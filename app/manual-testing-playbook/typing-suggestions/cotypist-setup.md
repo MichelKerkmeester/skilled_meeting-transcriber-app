@@ -23,7 +23,7 @@ Preconditions:
 - The typeahead model is already downloaded.
 - **Typeahead suggestions** is off and the Cotypist input source is not in the input source list of System Settings.
 - TextEdit is open with an empty document.
-- The **Privacy** switch in the gray line of **Meetings** is off.
+- The **Privacy** switch in the search row of **Meetings** is off.
 
 - Feature ID: MUE-149
 - Feature Name: Add the Cotypist input source

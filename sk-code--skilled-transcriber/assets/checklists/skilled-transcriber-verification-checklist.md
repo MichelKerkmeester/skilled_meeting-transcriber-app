@@ -37,7 +37,7 @@ Run every applicable section before the completion claim. Leave an inapplicable 
 - [ ] Gate 2 passed with zero failures and ended `gate exit=0`
 - [ ] Both gate counts are equal and at or above the recorded baseline
 - [ ] No Swift file is newer than either gate log or the staged binary
-- [ ] Any failed suite passed in its `-flakes.log` or the failure was fixed
+- [ ] Any failed suite passed when rerun alone with the same command and a filter of its type name, or the failure was fixed
 - [ ] A documentation-only change states that no build or gate applies
 
 ---
@@ -59,7 +59,7 @@ Run every applicable section before the completion claim. Leave an inapplicable 
 
 - [ ] The feature catalog entry names its anchors and source files
 - [ ] The playbook scenario matches the catalog entry
-- [ ] Both changelog folders follow the `0.1.0.0` pre-release line
+- [ ] Both changelog folders follow the `0.1.x` pre-release line
 - [ ] `check_changelog_shape.py` passed on changed entries
 - [ ] README, ARCHITECTURE, catalog and playbook links resolve
 - [ ] The `DOCS` line names every doc the change touched

@@ -33,11 +33,11 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open **Models** in the sidebar, choose **Dictation** and note the card that shows **Active**.
-2. Find the **Cohere Transcribe** card and click **Set Active** if the card does not already show **Active**.
+1. Press Command-comma, then click the **Models** tab in the Settings page, choose **Transcription** and note the card that shows **Active**.
+2. Find the **Cohere Transcribe** card and click **Set active** if the card does not already show **Active**.
 3. Open the **Language** menu on the same card and choose **German**.
-4. Open **Settings**, choose **Dictations** and read the rows under **Speech recognition**.
-5. Return to **Models**, **Dictation** and set the card **Language** back to **English**.
+4. Open **Settings**, choose **Dictation** and read the rows under **Speech recognition**.
+5. Return to **Models**, **Transcription** and set the card **Language** back to **English**.
 6. Open **Dictations** in the sidebar, click **Record Voice Note** and read the fixture script aloud.
 7. Click **Stop Voice Note** and wait for the list to change.
 
@@ -71,7 +71,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example no Cohere model is downloaded, so the card offers only **Download**.
-- Undo: click **Set Active** on the card you noted in step 1, set the card **Language** back to the value it showed before step 3, then select the new row in **Dictations**, press Control-X and confirm **Delete**.
+- Undo: click **Set active** on the card you noted in step 1, set the card **Language** back to the value it showed before step 3, then select the new row in **Dictations**, press Control-X and confirm **Delete**.
 
 ---
 

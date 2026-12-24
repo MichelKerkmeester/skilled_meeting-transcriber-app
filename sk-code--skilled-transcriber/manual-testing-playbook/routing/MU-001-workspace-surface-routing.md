@@ -17,13 +17,13 @@ version: 1.0.0.0
 
 # MU-001: Workspace surface routing
 
-This scenario checks that a prompt for a SwiftUI change in the Skilled Transcriber app classifies as `IMPLEMENTATION` and resolves the expected resource set. It also checks that `detectWorkspaceSurface` reports `TRANSCRIBER` for this repository and no hint for a non-Skilled-Transcriber Swift workspace.
+This scenario checks that a prompt for a SwiftUI change in the Skilled Transcriber app classifies as `IMPLEMENTATION` and resolves the expected resource set. It also checks that `detectWorkspaceSurface` reports `TRANSCRIBER` for this repository and no hint for a Swift workspace that holds none of the path markers.
 
 ---
 
 ## 1. OVERVIEW
 
-The surface detection block names seven path markers and four content markers. This scenario ties the detection to the routing map.
+The surface detection block in `graph-metadata.json` names the path markers and the content markers. This scenario ties the detection to the routing map.
 
 ---
 
@@ -31,8 +31,8 @@ The surface detection block names seven path markers and four content markers. T
 
 - Objective: confirm the workspace hint is `TRANSCRIBER` and the `IMPLEMENTATION` resource set resolves.
 - Prompt: `change a SwiftUI view in app/native`.
-- Expected signals: every `expected_resources` path exists under the skill root. The hint is `TRANSCRIBER` for this repository. A Swift file in another repository returns no `TRANSCRIBER` hint.
-- Pass and fail: PASS when the hint matches and every path resolves. FAIL when a path is missing or another repository gets the hint. SKIP when the shared link is not wired and the probe cannot run.
+- Expected signals: every `expected_resources` path exists under the skill root. The hint is `TRANSCRIBER` for this repository. A Swift file in another repository that holds none of the path markers returns no `TRANSCRIBER` hint.
+- Pass and fail: PASS when the hint matches and every path resolves. FAIL when a path is missing or a repository that holds none of the path markers gets the hint. SKIP when the shared link is not wired and the probe cannot run.
 
 ---
 

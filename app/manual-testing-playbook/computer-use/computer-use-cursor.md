@@ -22,8 +22,8 @@ Preconditions:
 - Skilled Transcriber is installed and open.
 - Microphone, Accessibility, Input Monitoring and Screen Recording are granted to Skilled Transcriber.
 - Dictation works on this Mac, so the spoken command can be transcribed.
-- On **Shortcuts**, the **Computer Use Command** switch is on and its key is not your dictation key.
-- On **Settings**, then **Experimental**, **Computer Use** shows **Enable planner** on, **Planner backend** set to **ChatGPT** and **Signed in** on its **Account** row.
+- On **Shortcuts**, the switch on the **Hold for a computer use command** row is on and its key is not your dictation key.
+- On **Settings**, then **Experimental**, **Computer Use** shows **Enable planner** on, **Planner provider** set to **ChatGPT** and **Signed in** on its **Account** row.
 - On **Settings**, then **Appearance**, the **Recording indicator** section shows **Classic** and **Keep visible when idle** is on.
 - A new TextEdit document is open with the line `Lantern Orchard` on it.
 
@@ -35,7 +35,7 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Click in the TextEdit document after the word `Orchard`.
-2. Hold the **Computer Use Command** key, say `In TextEdit, click after Orchard and type Velmoor` and release.
+2. Hold the key on the **Hold for a computer use command** row, say `In TextEdit, click after Orchard and type Velmoor` and release.
 3. Watch the floating indicator from the moment the **✕** appears.
 4. Watch the mouse pointer on the screen.
 5. Watch the floating indicator and the screen around the pointer until the run ends.

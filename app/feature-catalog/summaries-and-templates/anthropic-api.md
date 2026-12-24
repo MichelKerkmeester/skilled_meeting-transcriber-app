@@ -15,13 +15,13 @@ version: 1.0.0.0
 
 Anthropic API summaries send the meeting transcript to the Anthropic Messages API and save the returned notes.
 
-A user selects "Anthropic" as the "Summary backend" in Settings and enters an API key from the Claude Console.
+A user selects "Anthropic" as the "Summary provider" in Settings and enters an API key from the Claude Console.
 
 ---
 
 ## 2. HOW IT WORKS
 
-A user selects "Anthropic" as the "Summary backend" and enters a key from the Claude Console in the "API Key" row. The "Model" row lists Anthropic models. "Custom model ID" accepts a model ID that is not in the list. "Workspace ID" adds an optional workspace.
+A user selects "Anthropic" as the "Summary provider" and enters a key from the Claude Console in the "API key" row. The "Model" row lists Anthropic models. "Custom model ID" accepts a model ID that is not in the list. "Workspace ID" adds an optional workspace.
 
 `AnthropicAPISettings.resolvedValue` trims an environment value and the saved value. A nonblank `ANTHROPIC_API_KEY` overrides the saved `anthropicAPIKey` and a nonblank `ANTHROPIC_WORKSPACE_ID` overrides `anthropicWorkspaceID`. `MeetingSummaryClient.resolvedAnthropicAPIKey` and `resolvedAnthropicWorkspaceID` call it.
 
@@ -38,7 +38,7 @@ A user selects "Anthropic" as the "Summary backend" and enters a key from the Cl
 | `native/sources/transcriber-core/anthropic-api-settings.swift` | Shared | line 7: AnthropicAPISettings resolves the API key and workspace from an environment value or the saved value |
 | `native/sources/native-app/meeting-summary-client.swift` | Shared | Resolves the Anthropic credentials and routes the request to the Messages API |
 | `native/sources/transcriber-core/anthropic-api-request.swift` | Shared | Builds the POST request with the Anthropic headers |
-| `native/sources/native-app/settings-view.swift` | Handler | Shows the "API Key", "Model", "Custom model ID" and "Workspace ID" rows |
+| `native/sources/native-app/settings-view.swift` | Handler | Shows the "API key", "Model", "Custom model ID" and "Workspace ID" rows |
 | `native/sources/transcriber-cli/transcribe-command.swift` | Handler | Resolves the same key and workspace in the `transcribe` command |
 
 ### Validation And Tests

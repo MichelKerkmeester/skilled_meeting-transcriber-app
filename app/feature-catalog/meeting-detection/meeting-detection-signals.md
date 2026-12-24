@@ -23,7 +23,7 @@ Anyone who joins a call in a meeting app or in a browser tab meets it as the "Me
 
 `MeetingMonitor` starts `CameraActivityMonitor`, `MicrophoneActivityMonitor`, `RunningApplicationStore` and the sensor attribution monitor. Each of them reports a change. The monitor then runs one evaluation pass. A fallback loop runs a pass again after an interval, so a quiet system still re-checks. `installFallbackEvaluationLoop` replaces the loop only when the interval changes.
 
-One pass builds a `MeetingSignalSnapshot` from the microphone flag, the camera flag, the calendar event, the frontmost app, the browser meetings and the audio input processes. `MeetingCandidateResolver` turns the snapshot into at most one `MeetingCandidate` with an id, a platform and the evidence behind it. `MeetingPromptStateMachine` allows the card only after the same candidate has held for `candidateStabilityDelay`. `presentMeetingDetection` in the app controller then shows it. In this fork `autoRecordDetectedMeetingIfEnabled` runs first, and the card shows only when it returns false.
+One pass builds a `MeetingSignalSnapshot` from the microphone flag, the camera flag, the calendar event, the frontmost app, the browser meetings and the audio input processes. `MeetingCandidateResolver` turns the snapshot into at most one `MeetingCandidate` with an id, a platform and the evidence behind it. A browser audio candidate without a meeting URL needs input and output on the attributed process, so a tab running dictation or a voice memo does not raise the card, while a focused meeting URL still resolves before the microphone flips. `MeetingPromptStateMachine` allows the card only after the same candidate has held for `candidateStabilityDelay`. `presentMeetingDetection` in the app controller then shows it. In this fork `autoRecordDetectedMeetingIfEnabled` runs first, and the card shows only when it returns false.
 
 `MeetingDetector` is the pure evaluator: `MeetingSignals` in, `MeetingDetection` out, with no system calls. It ranks camera with microphone first, then a calendar event with microphone, then the app that was frontmost during the activity, then a strong meeting app, then a frontmost browser, then a weak app such as WhatsApp, while Slack is skipped at that tier because it needs attributed audio. `detectedKeys` keeps one detection per app or calendar event. After `idleResetThreshold` consecutive idle passes the detector clears that memory. `suppress` closes the detector for a time and `suppressWhileActive` closes it with no end date. No other implementation file names `MeetingDetector`, so the running app works from `MeetingCandidateResolver`. When `detectionEnabledProvider` reports false, a pass only dismisses a visible card. In this fork the provider also reports true while a platform is listed in `autoRecordDetectedMeetingPlatforms`.
 
@@ -37,9 +37,10 @@ One pass builds a `MeetingSignalSnapshot` from the microphone flag, the camera f
 |---|---|---|
 | `native/sources/native-app/meeting-detector.swift` | Shared | line 68: MeetingDetector scores the signals and returns one detection |
 | `native/sources/native-app/meeting-monitor.swift` | Shared | line 13: MeetingMonitor owns the sensors and runs the evaluation passes |
-| `native/sources/native-app/meeting-candidate-resolver.swift` | Shared | line 299: MeetingCandidateResolver turns a signal snapshot into one candidate |
+| `native/sources/native-app/control-center-sensor-attribution-monitor.swift` | Shared | ControlCenterSensorAttributionMonitor reads the Control Center mic and camera attributions and reports changes to MeetingMonitor |
+| `native/sources/native-app/meeting-candidate-resolver.swift` | Shared | line 327: MeetingCandidateResolver turns a signal snapshot into one candidate |
 | `native/sources/native-app/meeting-prompt-state-machine.swift` | Shared | line 42: MeetingPromptStateMachine decides when the card may appear |
-| `native/sources/native-app/controller.swift` | Handler | line 12105: presentMeetingDetection shows the detection for a candidate |
+| `native/sources/native-app/controller.swift` | Handler | line 14033: presentMeetingDetection shows the detection for a candidate |
 
 ### Validation And Tests
 
@@ -47,6 +48,7 @@ One pass builds a `MeetingSignalSnapshot` from the microphone flag, the camera f
 |---|---|---|
 | `native/tests/transcriber-tests/meeting-detector-tests.swift` | Automated test | Drives the detector through each signal priority |
 | `native/tests/transcriber-tests/meeting-candidate-resolver-tests.swift` | Automated test | Drives candidate resolution from a signal snapshot |
+| `native/tests/transcriber-tests/control-center-sensor-attribution-monitor-tests.swift` | Automated test | Covers the attribution log parse, snapshot persistence and stream stop |
 
 ---
 

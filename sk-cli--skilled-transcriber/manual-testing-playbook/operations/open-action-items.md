@@ -1,6 +1,6 @@
 ---
 title: "OPS-003 -- Roll up open action items for a week"
-description: "This scenario covers roll up open action items for a week for `OPS-003`. It focuses on whether the session lists only unticked action items, grouped by owner, with the meeting each came from."
+description: "This scenario covers rolling up open action items for a week for `OPS-003`. It focuses on whether the session lists only unticked action items, grouped by owner, with the meeting each came from."
 version: 1.1.0.0
 ---
 
@@ -12,7 +12,7 @@ This document captures the realistic user-testing contract, current behavior, ex
 
 ## 1. OVERVIEW
 
-This scenario covers roll up open action items for a week for `OPS-003`. It focuses on whether the session lists only unticked action items, grouped by owner, with the meeting each came from.
+This scenario covers rolling up open action items for a week for `OPS-003`. It focuses on whether the session lists only unticked action items, grouped by owner, with the meeting each came from.
 
 ### Why This Matters
 

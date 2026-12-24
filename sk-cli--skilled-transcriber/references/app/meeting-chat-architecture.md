@@ -369,4 +369,4 @@ metadata; actual operations and their ranges appear in the tool activity and res
 - [`history-skills.md`](./history-skills.md): slash skills, their tags and the read-only CLI commands.
 - [`system-map.md`](../system-map.md): the library layout and everyday CLI commands.
 - [`cli-capabilities.md`](../cli-capabilities.md): the CLI command table and verdicts.
-- [`../../app/AGENTS.md`](../../../app/AGENTS.md): the binding Ask Meetings rules.
+- [`../../../app/AGENTS.md`](../../../app/AGENTS.md): the binding Ask Meetings rules.

@@ -15,13 +15,13 @@ version: 1.0.0.0
 
 OpenAI API summaries send the meeting transcript to the OpenAI Responses API and save the returned notes.
 
-A user selects "OpenAI" as the "Summary backend" in Settings and enters an OpenAI API key.
+A user selects "OpenAI" as the "Summary provider" in Settings and enters an OpenAI API key.
 
 ---
 
 ## 2. HOW IT WORKS
 
-A user selects "OpenAI" as the "Summary backend" and enters an API key in the "API Key" row. The "Model" row lists OpenAI models. When the selected model supports reasoning effort, a "Thinking" row appears.
+A user selects "OpenAI" as the "Summary provider" and enters an API key in the "API key" row. The "Model" row lists OpenAI models. When the selected model supports reasoning effort, a "Thinking" row appears.
 
 `OpenAIAPISettings.resolvedAPIKey` trims an environment value and the saved value. A nonblank `OPENAI_API_KEY` overrides the saved `openAIAPIKey` and a blank environment value keeps it. `MeetingSummaryClient` reads the environment in `resolvedOpenAIAPIKey`.
 
@@ -37,7 +37,7 @@ A user selects "OpenAI" as the "Summary backend" and enters an API key in the "A
 |---|---|---|
 | `native/sources/transcriber-core/openai-api-settings.swift` | Shared | line 7: OpenAIAPISettings resolves the API key from an environment value or the saved value |
 | `native/sources/native-app/meeting-summary-client.swift` | Shared | Resolves the OpenAI key and routes the request to the Responses API |
-| `native/sources/native-app/settings-view.swift` | Handler | Shows the "API Key" and "Model" rows |
+| `native/sources/native-app/settings-view.swift` | Handler | Shows the "API key" and "Model" rows |
 | `native/sources/transcriber-cli/transcribe-command.swift` | Handler | Resolves the same key in the `transcribe` command |
 
 ### Validation And Tests

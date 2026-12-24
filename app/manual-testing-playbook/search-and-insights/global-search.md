@@ -45,15 +45,15 @@ Preconditions:
 12. Open System Settings, go to **Accessibility** > **Display** and turn on **Reduce motion**. Go back to Skilled Transcriber and click **Search** in the sidebar.
 13. Press Tab, then Shift-Tab, then type `Kestrelite`.
 14. Press Escape twice, then turn **Reduce motion** off again in System Settings.
-15. Click **Search** in the sidebar, press Command-K, choose **Filter by app…** and read the filter field.
+15. Click **Search** in the sidebar, press Command-K, choose **Search filters**, then **Filter by app…** and read the filter field.
 16. Press Tab.
 
 ### Expected Signals
 
-- Step 1: the panel fades in over the dimmed window, with no slide, and a scope menu that reads **All kinds · By date** right of the search field. The field shows only a blinking caret, with no colored ring or border, the centered line teaches that People can be browsed without typing, and the bottom bar reads **All history** with **Actions** and its **⌘** **K** key caps.
-- Step 2: after a moment one row appears, selected, with the two-person meeting icon on its left.
+- Step 1: the panel fades in over the dimmed window, with no slide, and a scope menu that reads **All kinds · By date** right of the search field. The field shows only a blinking caret, with no colored ring or border, a left-aligned line reading **Search everything, or start with** stands above the kind buttons Dictations, Meetings, People, Commands, Quill, Cotypist and Chats, and the bottom bar reads **All history** with **Actions** and its **⌘** **K** key caps.
+- Step 2: after a moment one row appears, selected, with the waveform icon on its left.
 - Step 3: the row is one line: the fixture meeting title, then one sentence that holds `Kestrelite` without a time stamp or speaker name, and on the right the match count in gray, such as **2 matches**, and the date. The row may show before its count, and the count fills in right after.
-- Step 4: the list is replaced by **No matches. Try a shorter word.**
+- Step 4: the list is replaced by the title **No matches for “"Kestrelite south"”** (the typed query with its quote marks) and the detail line **Try other words.**
 - Step 5: the fixture meeting row is back.
 - Step 6: the first Escape empties the field and the panel stays. The second Escape fades the panel out.
 - Step 7: exit status 0 and the `data` array holds one row with a non-empty `excerpt`.
@@ -66,6 +66,7 @@ Preconditions:
 - Step 14: the first Escape empties the field, and the second removes the panel at once with no fade.
 - Step 15: a row opens under the search line with a field that reads **Filter by app…**. It holds a blinking caret with no colored ring or border.
 - Step 16: the caret moves back to the panel's search field.
+- A section the panel's height cuts counts with a plus, and a query with no match keeps the button of its panel in sight.
 
 ### Evidence
 

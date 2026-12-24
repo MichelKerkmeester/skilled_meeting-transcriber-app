@@ -40,6 +40,8 @@ Preconditions:
 6. In **Keep meeting audio?**, click **Keep Audio**.
 7. Wait until the **Processing** badge is gone and check that an audio player shows under the meeting title.
 8. Press Command-K and check for **Show recording in Finder**.
+9. Start another meeting, read the fixture script aloud for half a minute, then open Activity Monitor, select Skilled Transcriber and click **Force Quit**.
+10. Open Skilled Transcriber again, click **Keep Audio** in **Keep meeting audio?** and open the interrupted meeting.
 
 ### Expected Signals
 
@@ -49,6 +51,7 @@ Preconditions:
 - Step 6: the alert closes.
 - Step 7: the **Processing** badge is gone and the audio player is visible.
 - Step 8: the panel lists **Show recording in Finder**.
+- Step 10: the alert says the recording was interrupted, and the meeting shows an audio player that plays the script.
 
 ### Evidence
 
@@ -56,8 +59,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the alert appears at the stop, **Keep Audio** closes it and the completed meeting shows an audio player and **Show recording in Finder**.
-- FAIL when no alert appears at the stop, or when after **Keep Audio** the meeting has no audio player and no **Show recording in Finder** entry.
+- PASS when the alert appears at the stop, **Keep Audio** closes it and the completed meeting shows an audio player and **Show recording in Finder**, and the interrupted meeting plays its audio after the relaunch.
+- FAIL when no alert appears at the stop, or when after **Keep Audio** the meeting has no audio player and no **Show recording in Finder** entry, or when the interrupted recording is gone after the relaunch.
 
 ### Failure Triage
 
@@ -71,7 +74,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example the meeting has a screen recording, which keeps the audio without the alert.
-- Undo: set **Save meeting recording** back to the value you noted, then open the fixture meeting, press Command-K, choose **Delete meeting…** and confirm **Delete**.
+- Undo: set **Save meeting recording** back to the value you noted, then open each fixture meeting, press Command-K, choose **Delete meeting…** and confirm **Delete**.
 
 ---
 

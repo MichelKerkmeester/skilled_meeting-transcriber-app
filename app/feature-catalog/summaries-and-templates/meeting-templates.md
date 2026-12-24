@@ -1,6 +1,6 @@
 ---
 title: "Meeting note templates"
-description: "A meeting template gives the summary model the sections and optional output skeleton to follow for one meeting."
+description: "A meeting template gives the summary model the sections and optional structured output skeleton with validated placeholders to follow for one meeting."
 trigger_phrases:
   - "meeting note templates"
   - "meeting template"
@@ -41,7 +41,9 @@ The placeholder registry, parser, validator, app-fill renderer, instruction comp
 
 ### Where the prompt and skeleton go
 
-For a prompt-only template, `summaryInstructions` closes the system prompt with "Follow this note template exactly:" and the template prompt, byte-identical to before. For a structured template, the app substitutes the app placeholders and appends the skeleton block after the prompt block and output-language sentence: the skeleton instruction, the model placeholder legend and the rendered output skeleton. A skeleton-only template omits the prompt heading. A recording meeting shows a menu whose label reads "Template:" followed by the template name, with a "Built-in Templates" section, a "Custom Templates" section when custom templates exist and a "Manage Templates…" action that opens the Templates page. The default setting with the `meeting_template` id offers the auto template, the built-in templates and the custom templates.
+For a prompt-only template, `summaryInstructions` closes the system prompt with "Follow this note template exactly:" and the template prompt, byte-identical to before. For a structured template, the app substitutes the app placeholders and appends the skeleton block after the prompt block and output-language sentence: the skeleton instruction, the model placeholder legend and the rendered output skeleton. A skeleton-only template omits the prompt heading. A recording meeting shows the "Template" action (Command-T, "Change template"), which opens a panel titled "Template" with an Auto row, a "Built-in templates" section, a "Custom templates" section when custom templates exist and a "Manage templates…" action that opens the Templates page. The default setting with the `meeting_template` id offers the auto template, the built-in templates and the custom templates.
+
+The drawn layout numbers its source lines and rings its well while the keyboard is in it. In one column an empty library keeps the invitation under the starters.
 
 ---
 
@@ -53,8 +55,8 @@ For a prompt-only template, `summaryInstructions` closes the system prompt with 
 |---|---|---|
 | `native/sources/transcriber-core/meeting-templates.swift` | Shared | line 149: MeetingTemplates declares the auto template, the built-ins, the skeletons and the resolution rules |
 | `native/sources/transcriber-core/meeting-template-skeleton.swift` | Shared | line 373: MeetingTemplateSkeleton owns the placeholder engine, validation, instruction block and fixture preview |
-| `native/sources/native-app/meeting-summary-client.swift` | Shared | line 681: summaryInstructions places the prompt or the structured skeleton block in the summary instructions |
-| `native/sources/native-app/controller.swift` | Handler | line 4216: createCustomMeetingTemplate stores a new template with its optional skeleton |
+| `native/sources/native-app/meeting-summary-client.swift` | Shared | line 713: summaryInstructions places the prompt or the structured skeleton block in the summary instructions |
+| `native/sources/native-app/controller.swift` | Handler | line 4467: createCustomMeetingTemplate stores a new template with its optional skeleton |
 | `native/sources/native-app/meeting-detail-view.swift` | Handler | Shows the template menu on a recording meeting |
 | `native/sources/native-app/settings-definitions.swift` | Handler | Declares the `meeting_template` default setting |
 

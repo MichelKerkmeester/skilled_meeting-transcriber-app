@@ -2,10 +2,10 @@
 name: sk-cli-skilled-transcriber
 description: "Run your Skilled Transcriber meeting library: file meetings, write daily and weekly recaps, roll up action items, edit notes safely."
 allowed-tools: [Read, Write, Edit, Bash, Glob, Grep]
-version: 0.1.12.0
+version: 0.1.13.0
 ---
 
-<!-- Keywords: Skilled Transcriber, meetings, meeting notes, transcript, recap, daily recap, weekly recap, action items, to-dos, decisions, file meetings, move meetings, folders, product strategy, daily, sam, meeting template, daily template, custom words, vocabulary, dictionary, transcriber-cli, re-transcribe, resummarize, re-summarize, regenerate summaries, batch resummarize, updated templates, recordings, biscotti import, transcription model, speaker names, improve transcript, reading copy, folder structure, export notes, meeting-notes, export tree -->
+<!-- Keywords: Skilled Transcriber, meetings, meeting notes, transcript, recap, daily recap, weekly recap, action items, to-dos, decisions, file meetings, move meetings, folders, product strategy, daily, strategy person, meeting template, daily template, custom words, vocabulary, dictionary, transcriber-cli, re-transcribe, resummarize, re-summarize, regenerate summaries, batch resummarize, updated templates, recordings, biscotti import, transcription model, speaker names, improve transcript, reading copy, folder structure, export notes, meeting-notes, export tree -->
 
 # Skilled Transcriber Meetings Operator
 
@@ -146,7 +146,7 @@ The task is complete when:
 
 ### Templates and Assets
 
-- `assets/config-snapshot/`: the meeting templates as of 2026-11-28 and the custom vocabulary as of 2026-12-01, for restoring after a reset.
+- `assets/config-snapshot/`: the meeting templates (`meeting-templates.json`), the custom vocabulary (`custom-words.json`) and the meeting recording settings (`meeting-recording.json`), each with its own `snapshot_date`, for restoring after a reset. The folder `README.md` lists all three.
 - `sk-cli--skilled-transcriber/scripts/status.sh`: the read-only status check.
 - `sk-cli--skilled-transcriber/scripts/collect_meetings.py`: the read-only meeting digest for recaps and filing.
 - `sk-cli--skilled-transcriber/scripts/render_summary.py`: the canonical Meeting/Daily summary renderer; `--write` updates notes after a backup, and the hook starts `--wait-for ID` after each meeting.

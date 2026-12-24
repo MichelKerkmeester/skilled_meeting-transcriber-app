@@ -23,7 +23,7 @@ Preconditions:
 - **Typeahead suggestions** is on and its typeahead model is downloaded.
 - **Suggestion length** is **Up to a sentence** and **How often to suggest** is **Balanced**.
 - TextEdit is open with an empty document.
-- The **Privacy** switch in the gray line of **Meetings** is off.
+- The **Privacy** switch in the search row of **Meetings** is off.
 
 - Feature ID: MUE-147
 - Feature Name: Inline typing suggestions

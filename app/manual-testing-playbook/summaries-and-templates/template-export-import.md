@@ -33,23 +33,23 @@ Preconditions:
 
 1. Click **Templates** in the sidebar and click **New template**.
 2. Type `Lantern Recap` in the name field, type `List the decisions and the owner of each action.` in the **Instructions** box and type `## Decisions\n{{decisions}}` in the **Output layout** box, then click **Save**.
-3. Open the **Template actions** menu and choose **Export**.
+3. Press Command-K and choose **Export templates…** in the **Templates** section.
 4. In the panel titled **Export Skilled Transcriber Templates**, keep the name `transcriber-templates.json` and save it to the Desktop.
-5. Open the **Template actions** menu on the `Lantern Recap` row, choose **Delete** and confirm **Delete**.
-6. Open the **Template actions** menu and choose **Import**, then choose `transcriber-templates.json` from the Desktop in the panel titled **Import Skilled Transcriber Templates**.
+5. Open the `Lantern Recap` row, press Command-K, choose the row's **Delete…** action and confirm **Delete**.
+6. Press Command-K and choose **Import templates…** in the **Templates** section, then choose `transcriber-templates.json` from the Desktop in the panel titled **Import Skilled Transcriber Templates**.
 7. Open the imported `Lantern Recap` row, change the **Output layout** to `## Summary\n{{summary}}` and click **Save**.
-8. Open the **Template actions** menu, choose **Import** and choose `transcriber-templates.json` from the Desktop again.
-9. Open any text editor and change `"version": 2` in a copy of the file to `"version": 3`; import that copy from the Templates page.
+8. Press Command-K, choose **Import templates…** in the **Templates** section and choose `transcriber-templates.json` from the Desktop again.
+9. Open any text editor and change `"version": 2` in a copy of the file to `"version": 3`. Import that copy from the Templates page.
 
 ### Expected Signals
 
-- Step 2: a `Lantern Recap` row appears under **Custom** with a **Layout** badge.
-- Step 3: the **Template actions** menu lists **Import** and **Export**.
+- Step 2: a `Lantern Recap` row appears under **Custom** with the subtitle line **Custom layout** under its name.
+- Step 3: the **Templates** section lists **Import templates…** and **Export templates…**.
 - Step 4: `transcriber-templates.json` appears on the Desktop and the page banner reports `Exported 1 templates.`.
-- Step 5: the `Lantern Recap` row disappears and **Custom** shows **No custom templates yet**.
-- Step 6: the page banner reports `Imported 1 new, updated 0, skipped 0 templates.` and the row returns with its **Layout** badge.
+- Step 5: the `Lantern Recap` row disappears from **Custom**. The list shows only the **Custom** header keeping **Import…** and **+ New** (the app has no empty-list message), and with no custom template left the detail pane shows **Create your first template** again.
+- Step 6: the page banner reports `Imported 1 new, updated 0, skipped 0 templates.` and the row returns with the subtitle line **Custom layout** under its name.
 - Step 7: the row shows the edited layout `## Summary` with `{{summary}}`.
-- Step 8: the page banner reports `Imported 0 new, updated 1, skipped 0 templates. Replaced the prompt, skeleton or icon of: Lantern Recap.` and the row shows `## Decisions` with `{{decisions}}` again.
+- Step 8: the page banner reports `Imported 0 new, updated 1, skipped 0 templates. Replaced the prompt, skeleton, icon or description of: Lantern Recap.` and the row shows `## Decisions` with `{{decisions}}` again.
 - Step 9: the page banner reports that the template file was made with a newer version of Skilled Transcriber and the `Lantern Recap` row stays unchanged.
 - An exported file holds `"format": "transcriber-templates"` and `"version": 2` around a `templates` list.
 

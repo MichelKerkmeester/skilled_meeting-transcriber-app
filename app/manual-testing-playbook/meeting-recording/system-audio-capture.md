@@ -35,7 +35,7 @@ Preconditions:
 
 1. Put the headphones on.
 2. Open the fixture audio file in a player and leave it paused at the start.
-3. Open the menu bar icon and choose **Start Meeting Recording**.
+3. Open the menu bar icon and choose **Start meeting recording**.
 4. Play the fixture audio file, which sends Part B into the headphones.
 5. Read Part A of the fixture script aloud at the same time.
 6. Click **Stop** in the meeting header when both parts end.

@@ -22,7 +22,7 @@ Preconditions:
 - Skilled Transcriber is installed and open.
 - A Gemma 4 model is downloaded on the **Models** page.
 - **Rewrite selected text** is on in the **Quill** section of **Settings** under **Experimental**.
-- **Writing model source** reads **Local Models** and **Writing model** names a downloaded Gemma 4 model.
+- **Writing model source** reads **Local models** and **Writing model** names a downloaded Gemma 4 model.
 - **Accessibility** and **Microphone** are granted for Skilled Transcriber in System Settings.
 - TextEdit holds no document with unsaved work.
 - The **Dictations** page shows no row with the text `We keep the Kestrelite frames and drop the painted glass.`
@@ -45,7 +45,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 2: the switch in the **Rewrite selected text** row is on and **Writing model source** reads **Local Models**.
+- Step 2: the switch in the **Rewrite selected text** row is on and **Writing model source** reads **Local models**.
 - Step 6: the indicator names **Quill** and shows **Listening…** while the key is held.
 - Step 6: after the release the indicator shows **Parsing instruction** and then your spoken words.
 - Step 7: the sentence now holds `varnished` where `painted` was and keeps `Kestrelite` and `glass`.
@@ -63,7 +63,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Open **Settings**, choose **Experimental** and check that **Writing model source** is **Local Models** and that **Models** shows the Gemma 4 model as downloaded.
+1. Open **Settings**, choose **Experimental** and check that **Writing model source** is **Local models** and that **Models** shows the Gemma 4 model as downloaded.
 2. Select the sentence again and hold the Quill key. If the indicator never shows your words, the microphone or the dictation model is the cause and not the writing model.
 3. Open **Dictations** and read the row with the **Quill** tag. A stored rewritten sentence there means the write worked and only the paste into TextEdit was refused.
 

@@ -18,7 +18,7 @@ Counts where misheard names still appear across meetings and turns new ones into
 
 ## 2. HOW IT WORKS
 
-`sk-cli--skilled-transcriber/scripts/vocabulary.py scan` opens the library read-only and counts each custom word's misheard form, plus any `--term` candidate, per meeting in transcripts and summaries. `export` writes the key-free dictionary. `references/templates-and-vocabulary.md` §5 sorts the hits: covered entries still in meetings from transcripts written before the entry was added, new mishearings to propose, and spellings that may be real people to ask about.
+`sk-cli--skilled-transcriber/scripts/vocabulary.py scan` opens the library read-only and counts the misheard form of each custom word that carries a replacement, plus any `--term` candidate, per meeting in transcripts and summaries. `export` writes the key-free dictionary. `references/templates-and-vocabulary.md` §5 sorts the hits: covered entries still in meetings from transcripts written before the entry was added, new mishearings to propose, and spellings that may be real people to ask about.
 
 ---
 

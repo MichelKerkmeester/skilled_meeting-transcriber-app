@@ -26,9 +26,9 @@ A user meets it in the sidebar as the **Terminal** row under **Chat**, which ope
 
 ### The launch plan and the folder
 
-The allowed start builds an `AgentTerminalLaunchPlan`: a login shell (`-l -i`) in the configured folder, with the app folder first on `PATH` so `transcriber-cli` resolves to the copy that belongs to this app, and no meeting text in the arguments or the environment. A missing folder refuses with the folder named. `AgentTerminalFolderPreparer` writes `AGENTS.md` and links the skill into the prepared folder, idempotently and without overwriting operator files. Preparing never starts a shell.
+The allowed start builds an `AgentTerminalLaunchPlan`: a login shell (`-l -i`) in the configured folder, with the app folder on `PATH` and no meeting text in the arguments or the environment. The login shell reads the profile of the person, and macOS and that profile decide the final order of `PATH`, so another `transcriber-cli` on this Mac can come first there. The plan therefore sets `TRANSCRIBER_CLI` to the full path of the app's own copy, and the prepared `AGENTS.md` tells an agent to use it. A missing folder refuses with the folder named. `AgentTerminalFolderPreparer` writes `AGENTS.md` and links the skill into the prepared folder, idempotently and without overwriting operator files. Preparing never starts a shell.
 
-The guide bars reading the current library folder and the folder an earlier version left in place, and `meeting-notes/`, `local-settings.json` and `config.json` in the skill and in the folder that holds it. An `AGENTS.md` that is still word for word the one an earlier version wrote is replaced. Any other file keeps every line, and a rule for a library folder it does not name is added at the end. The same check runs before an agent starts, but only for a file that already names a library folder. A stored skill folder whose skill moved into `sk-cli--skilled-transcriber/` is followed there.
+The guide bars reading the current library folder and the folder an earlier version left in place, and `meeting-notes/`, `local-settings.json` and `config.json` in the skill and in the folder that holds it. An `AGENTS.md` that is still word for word one an earlier version wrote is replaced, so an edited file does not learn of `TRANSCRIBER_CLI`. Any other file keeps every line, and a rule for a library folder it does not name is added at the end. The same check runs before an agent starts, but only for a file that already names a library folder. A stored skill folder whose skill moved into `sk-cli--skilled-transcriber/` is followed there.
 
 ### The permanent notice
 
@@ -59,11 +59,11 @@ The guide bars reading the current library folder and the folder an earlier vers
 | `native/sources/native-app/agent-terminal-start-policy.swift` | Shared | line 76: face turns the screen off in private mode whatever the session holds |
 | `native/sources/native-app/agent-terminal-start-policy.swift` | Shared | line 121: sidebarItemVisible hides the Terminal row while private mode is on |
 | `native/sources/native-app/agent-terminal-screen.swift` | Handler | line 10: face chooses what the screen draws from private mode and the session state |
-| `native/sources/native-app/agent-terminal-screen.swift` | Handler | line 82: decide routes the Start button through the policy before any shell starts |
+| `native/sources/native-app/agent-terminal-screen.swift` | Handler | line 83: decide routes the Start button through the policy before any shell starts |
 | `native/sources/native-app/agent-terminal-screen.swift` | Handler | line 47: AgentTerminalContentNoticeView draws the permanent notice at the top of every face |
 | `native/sources/native-app/agent-terminal-screen.swift` | Handler | line 68: AgentTerminalDisabledView shows the disabled message while private mode is on |
 | `native/sources/native-app/agent-terminal-view.swift` | Handler | line 58: endForPrivateMode ends a running shell when private mode turns on |
-| `native/sources/native-app/agent-terminal-launch-plan.swift` | Shared | line 52: make builds the login shell plan and refuses a missing folder |
+| `native/sources/native-app/agent-terminal-launch-plan.swift` | Shared | line 56: make builds the login shell plan and refuses a missing folder |
 | `native/sources/transcriber-core/content-privacy.swift` | Shared | line 12: didChangeNotification posts every real change of the private mode |
 | `native/sources/native-app/agent-terminal-start-policy.swift` | Shared | line 121: sidebarItemVisible hides the Terminal row in the full sidebar while private mode is on |
 

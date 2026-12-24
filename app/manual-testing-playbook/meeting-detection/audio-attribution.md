@@ -41,7 +41,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 4: a card appears near the top right with **Meeting detected** and **Zoom** under it.
+- Step 4: a card appears near the top right with **Zoom** over **now · meeting detected**.
 
 ### Evidence
 

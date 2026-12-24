@@ -29,7 +29,7 @@ The caller passes one or more words and may pass `--replacement`, `--threshold`,
 
 `DictionaryCLI.commit` reads config.json and refuses every write with `invalid_input` when the stored dictionary does not decode, until a backup is restored. A change that leaves the words as they are writes nothing, makes no backup, posts no notice, and `meta.warnings` says "This changes no word, so nothing was written." With `--dry-run` the command builds the new file through the same checks as a write and prints the change, and writes nothing and makes no backup.
 
-`DictionaryConfigFile.write` changes only the bytes of the `custom_words` value, and every other key keeps its exact bytes. It checks that the new file decodes and that no other key changed. It first saves the file as it was to `config-backup-<yyyy-MM-dd-HHmmss>.json` beside config.json, with mode 0600 and a `-2` or `-3` suffix when two writes share a second, and never overwrites a backup. It then replaces config.json atomically with mode 0600, but only when the file still holds the bytes that were read. When another writer changed it in between, nothing is written, the backup goes and the command fails with `config_changed` and exit 7, and the fix is to run it again.
+`DictionaryConfigFile.write` changes only the bytes of the `custom_words` value, and every other key keeps its exact bytes. It checks that the new file decodes and that no other key changed. It first saves the file as it was to `config-backup-<yyyy-MM-dd-HHmmss>.json` beside config.json, with mode 0600 and a `-2`, `-3` or higher numeric suffix when writes share a second, and never overwrites a backup. It then replaces config.json atomically with mode 0600, but only when the file still holds the bytes that were read. When another writer changed it in between, nothing is written, the backup goes and the command fails with `config_changed` and exit 7, and the fix is to run it again.
 
 After the swap the command posts `com.skilled.transcriber.dictionaryChanged` for immediate delivery, because AppKit holds back a notice for an inactive app, and Skilled Transcriber sits in the menu bar, inactive while the command runs in Terminal. The running app's `DictionaryExternalChangeRelay` reads the dictionary of the file and applies it the way a Dictionary screen edit does, so the app's next save carries the new words. When the app starts, the relay also reads the file once, so a write that landed between the app's first read and the relay's start is taken in too. That check compares the words without their ids, so a stored word without an id, which gets a new id on every read, never makes the app save at launch.
 
@@ -54,13 +54,13 @@ The payload carries `action`, `dryRun`, `changed`, `written`, `configPath`, `bac
 | `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 729: canonicalTags spells each tag as the dictionary already spells it |
 | `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 497: commit runs the dry run or the write, posts the notice, checks the file after a running app had time to react and retries once |
 | `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 420: DictionaryWritePayload holds the fields every dictionary write prints |
-| `native/sources/transcriber-cli/cli.swift` | Shared | line 97: CLIError gives `config_changed` exit 7 and `config_overwritten` exit 8 |
+| `native/sources/transcriber-cli/cli.swift` | Shared | line 102: CLIError gives `config_changed` exit 7 and `config_overwritten` exit 8 |
 | `native/sources/transcriber-core/dictionary-config-file.swift` | Shared | line 32: threshold refuses a percent outside 70 to 95 instead of clamping it |
-| `native/sources/transcriber-core/dictionary-config-file.swift` | Shared | line 71: write makes the dated backup, swaps the file only when it is unchanged and reads it back |
-| `native/sources/transcriber-core/dictionary-config-file.swift` | Shared | line 168: render replaces the bytes of custom_words only and checks the result decodes |
+| `native/sources/transcriber-core/dictionary-config-file.swift` | Shared | line 72: write makes the dated backup, swaps the file only when it is unchanged and reads it back |
+| `native/sources/transcriber-core/dictionary-config-file.swift` | Shared | line 169: render replaces the bytes of custom_words only and checks the result decodes |
 | `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 571: afterFirstWrite says the first write landed and names each backup on every later failure |
 | `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 553: storedNotes says a write over a file without custom_words stored the built-in default with the change |
-| `native/sources/transcriber-core/paths.swift` | Shared | line 65: postAcrossProcesses posts the notice the running app relays, for immediate delivery |
+| `native/sources/transcriber-core/paths.swift` | Shared | line 103: postAcrossProcesses posts the notice the running app relays, for immediate delivery |
 | `native/sources/native-app/dictionary-external-change-relay.swift` | Shared | line 12: DictionaryExternalChangeRelay takes the words the command wrote into the running app's copy, and reads the file once when it starts |
 
 ### Validation And Tests

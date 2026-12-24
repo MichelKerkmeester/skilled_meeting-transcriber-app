@@ -317,7 +317,7 @@ Prompt: `I want to compare the three recording indicator styles and pick the one
 
 Needs: none
 
-Desired user-visible outcome: Every card takes the filled circle, the rows follow the card and **Position** reads **Middle Right** again after **Classic**.
+Desired user-visible outcome: Every card takes the filled circle, the rows follow the card and **Position** reads **Middle right** again after **Classic**.
 
 #### Test Execution
 > **Feature File:** [MUE-011](dictation/indicator-style.md)
@@ -422,7 +422,7 @@ Desired user-visible outcome: The spoken words appear in TextEdit while Wi-Fi is
 ### MUE-018 | Voice notes
 
 #### Description
-The button records a note, reads **Stop Voice Note** while it runs and leaves one transcript row under **Today**.
+The button records a note, reads **Stop voice note** while it runs and leaves one transcript row under **Today**.
 
 #### Scenario Contract
 Prompt: `I want to say a quick note out loud and have Skilled Transcriber keep the words for me.`
@@ -453,7 +453,7 @@ Desired user-visible outcome: The chosen device stays on the row after a restart
 
 ---
 
-## 8. TRANSCRIPTION MODELS (`MUE-020..MUE-035`, `MUE-245..MUE-246`)
+## 8. TRANSCRIPTION MODELS (`MUE-020..MUE-035`, `MUE-245..MUE-246`, `MUE-267`, `MUE-269..MUE-271`)
 
 ### MUE-020 | Models page
 
@@ -602,7 +602,7 @@ Desired user-visible outcome: The size label follows the **Precision** choice, *
 ### MUE-027 | Nemotron streaming backend
 
 #### Description
-**Set Active** makes Nemotron the live caption model in **English**, Settings reports one model for live and final text and the command returns a transcript.
+**Set active** makes Nemotron the live caption model in **English**, Settings reports one model for live and final text and the command returns a transcript.
 
 #### Scenario Contract
 Prompt: `I want the live meeting text to use Nemotron in English and I want to see what it writes for a recorded file.`
@@ -634,14 +634,14 @@ Desired user-visible outcome: **Cohere language** follows the card menu, no prev
 ### MUE-029 | SenseVoice backend
 
 #### Description
-**SenseVoice Small** is listed under **Dictation · Experimental**, offers no language choice and returns text for the fixture script.
+**SenseVoice Small** is listed under **Transcription · Experimental**, offers no language choice and returns text for the fixture script.
 
 #### Scenario Contract
 Prompt: `I want to try the small SenseVoice model for a dictation and see what it asks me to choose first.`
 
 Needs: model-download, recording, permission
 
-Desired user-visible outcome: The row is listed under **Dictation · Experimental**, its pane carries no language control and a dictation returns text.
+Desired user-visible outcome: The row is listed under **Transcription · Experimental**, its pane carries no language control and a dictation returns text.
 
 #### Test Execution
 > **Feature File:** [MUE-029](transcription-models/sense-voice-backend.md)
@@ -711,6 +711,22 @@ Desired user-visible outcome: The **Model** and **Connection** rows appear after
 > **Feature File:** [MUE-033](transcription-models/openai-dictation-backend.md)
 > **Catalog:** [transcription-models/openai-dictation-backend.md](../feature-catalog/transcription-models/openai-dictation-backend.md)
 
+### MUE-267 | Mistral transcription
+
+#### Description
+With a real key the connection test succeeds, the file and realtime models return the fixture speech, and a dropped connection costs no audio.
+
+#### Scenario Contract
+Prompt: `I want to connect my Mistral key and check that both Mistral models work on my own voice.`
+
+Needs: recording, network-backend, api-key, model-download, permission
+
+Desired user-visible outcome: The connection test reads **Connected**, the check prints times, two speakers and the fixture speech for both models, the dictation is typed, and the meeting keeps every line that was read while the network was off.
+
+#### Test Execution
+> **Feature File:** [MUE-267](transcription-models/mistral-backend.md)
+> **Catalog:** [transcription-models/mistral-backend.md](../feature-catalog/transcription-models/mistral-backend.md)
+
 ### MUE-034 | Whisper language
 
 #### Description
@@ -743,9 +759,57 @@ Desired user-visible outcome: The **Bodhan language** row lists no **Chhattisgar
 > **Feature File:** [MUE-035](transcription-models/bodhan-language.md)
 > **Catalog:** [transcription-models/bodhan-language.md](../feature-catalog/transcription-models/bodhan-language.md)
 
+### MUE-269 | Phonon-2.5 backend
+
+#### Description
+The **Phonon-2.5** card installs the model, shows the Fermion Research terms line, becomes the active dictation model and transcribes the fixture audio file.
+
+#### Scenario Contract
+Prompt: `I want to install the Phonon-2.5 model, make it my dictation model and check that it transcribes my audio file.`
+
+Needs: recording, model-download
+
+Desired user-visible outcome: The card shows the **~290 MB** size and the Fermion Research terms line, installs the model, shows it as **Active** and the command returns a transcript through `phonon-2.5`.
+
+#### Test Execution
+> **Feature File:** [MUE-269](transcription-models/phonon-backend.md)
+> **Catalog:** [transcription-models/phonon-backend.md](../feature-catalog/transcription-models/phonon-backend.md)
+
+### MUE-270 | Parakeet Live live caption model
+
+#### Description
+The **Parakeet Live** card installs the model, **Set active** makes it the live caption backend and the command returns a transcript through `parakeet-eou-320ms`.
+
+#### Scenario Contract
+Prompt: `I want to install the Parakeet Live model, make it my live caption model and check that the command line accepts it.`
+
+Needs: model-download, recording
+
+Desired user-visible outcome: The card shows the **~430 MB** size, installs the model, **Set active** makes it the live caption backend and the command returns a non-empty transcript through `parakeet-eou-320ms`.
+
+#### Test Execution
+> **Feature File:** [MUE-270](transcription-models/parakeet-live-backend.md)
+> **Catalog:** [transcription-models/parakeet-live-backend.md](../feature-catalog/transcription-models/parakeet-live-backend.md)
+
+### MUE-271 | Preview of the final model live caption backend
+
+#### Description
+The **Live transcript model** menu lists **Preview of the final model**, choosing it shows the preview line while the final model can preview and the row names the reason when it cannot.
+
+#### Scenario Contract
+Prompt: `I want the live meeting text to preview the model I picked for the final transcript, and I want to see when that preview is not available.`
+
+Needs: model-download
+
+Desired user-visible outcome: The menu lists **Preview of the final model**, the line under the row reads **Previews the selected Parakeet or Whisper model while recording. Completed segments remain authoritative.** while the final model can preview and the row names the reason **Select a downloaded Parakeet, Whisper, or Bodhan final meeting model first.** when it cannot.
+
+#### Test Execution
+> **Feature File:** [MUE-271](transcription-models/final-model-preview.md)
+> **Catalog:** [transcription-models/final-model-preview.md](../feature-catalog/transcription-models/final-model-preview.md)
+
 ---
 
-## 9. MEETING RECORDING (`MUE-036..MUE-057`, `MUE-200`, `MUE-209..MUE-211`, `MUE-250..MUE-251`)
+## 9. MEETING RECORDING (`MUE-036..MUE-057`, `MUE-200`, `MUE-209..MUE-211`, `MUE-250..MUE-251`, `MUE-266`)
 
 ### MUE-036 | Start and stop a meeting recording
 
@@ -827,6 +891,22 @@ Desired user-visible outcome: The **Live** tab fills with captions while you spe
 > **Feature File:** [MUE-040](meeting-recording/live-transcript.md)
 > **Catalog:** [meeting-recording/live-transcript.md](../feature-catalog/meeting-recording/live-transcript.md)
 
+### MUE-266 | Model choice per meeting
+
+#### Description
+The event starts with its stored model, the live model changes while recording, and the default in Settings keeps its value.
+
+#### Scenario Contract
+Prompt: `I want to pick the transcription model for my next meeting and change it while the meeting runs.`
+
+Needs: recording, calendar-event, model-download, permission
+
+Desired user-visible outcome: The event records with its stored model, the live model changes without losing a line, the header names the model that made the transcript and the default is unchanged.
+
+#### Test Execution
+> **Feature File:** [MUE-266](meeting-recording/meeting-model-choice.md)
+> **Catalog:** [meeting-recording/meeting-model-choice.md](../feature-catalog/meeting-recording/meeting-model-choice.md)
+
 ### MUE-041 | Transcript beside the indicator
 
 #### Description
@@ -853,7 +933,7 @@ Prompt: `I want to pause a meeting recording for a moment and then carry on in t
 
 Needs: recording, model-download, permission
 
-Desired user-visible outcome: The panel entry swaps between **Pause recording** and **Resume recording**, the menu bar offers **Resume Meeting Recording** while paused and one saved transcript holds the words from before and after the pause.
+Desired user-visible outcome: The panel entry swaps between **Pause recording** and **Resume recording**, the menu bar offers **Resume meeting recording** while paused and one saved transcript holds the words from before and after the pause.
 
 #### Test Execution
 > **Feature File:** [MUE-042](meeting-recording/pause-resume-recording.md)
@@ -862,14 +942,14 @@ Desired user-visible outcome: The panel entry swaps between **Pause recording** 
 ### MUE-200 | Live meeting or In person
 
 #### Description
-The Up next line's menu switches an upcoming event between Live meeting and In person, the meeting starts in the chosen mode, a live switch moves the control and the recording tag, and the finished meeting names both modes in its header line.
+The menu of an upcoming Today card switches an event between Live meeting and In person, the meeting starts in the chosen mode, a live switch moves the control and the recording tag, and the finished meeting names both modes in its header line.
 
 #### Scenario Contract
 Prompt: `I'm in the room for this one, so record only my mic, and switch to the call if someone dials in.`
 
 Needs: recording, model-download, permission, calendar-event
 
-Desired user-visible outcome: The Up next line's menu switches the event both ways, the meeting starts In person, a live switch moves the control and the tag together or reads the old mode back with a bar notice, and the finished header names both modes.
+Desired user-visible outcome: The card's menu switches the event both ways, the meeting starts In person, a live switch moves the control and the tag together or reads the old mode back with a bar notice, and the finished header names both modes.
 
 #### Test Execution
 > **Feature File:** [MUE-200](meeting-recording/capture-mode.md)
@@ -889,6 +969,22 @@ Desired user-visible outcome: You lines hold only the local words, every line fi
 
 #### Test Execution
 > **Feature File:** [MUE-250](meeting-recording/bleed-filter.md)
+> **Catalog:** [meeting-recording/microphone-bleed-filter.md](../feature-catalog/meeting-recording/microphone-bleed-filter.md)
+
+### MUE-251 | Repair a stored meeting transcript
+
+#### Description
+A dry run reports the counts without writing, an apply writes one backup and one transcript change and a second apply is a no-op, leaving the summary and the recording untouched.
+
+#### Scenario Contract
+Prompt: `Repair the repeated You lines in this fixture meeting transcript without recording it again.`
+
+Needs: none
+
+Desired user-visible outcome: A dry run reports the counts without writing, an apply writes one backup and one transcript change and a second apply is a no-op.
+
+#### Test Execution
+> **Feature File:** [MUE-251](meeting-recording/microphone-bleed-filter.md)
 > **Catalog:** [meeting-recording/microphone-bleed-filter.md](../feature-catalog/meeting-recording/microphone-bleed-filter.md)
 
 ### MUE-043 | Screen recording of a meeting
@@ -917,7 +1013,7 @@ Prompt: `I want to record a window in my meeting and see that nothing is capture
 
 Needs: recording, model-download, permission
 
-Desired user-visible outcome: The sheet lists a window, **Record Screen** becomes enabled only after a card is picked and the meeting shows **Recording screen** and a saved clip after **Stop**.
+Desired user-visible outcome: The sheet lists a window, **Record screen** becomes enabled only after a card is picked and the meeting shows **Recording screen** and a saved clip after **Stop**.
 
 #### Test Execution
 > **Feature File:** [MUE-044](meeting-recording/screen-source-picker.md)
@@ -1118,14 +1214,14 @@ Desired user-visible outcome: The **Recording format** row follows the save sett
 ### MUE-057 | Microphone recovery
 
 #### Description
-Silencing the microphone while the Mac plays audio raises the silent microphone banner and speaking again clears it.
+Silencing the microphone while the Mac plays audio raises the silent microphone warning and speaking again clears it.
 
 #### Scenario Contract
 Prompt: `I want to see the warning when my microphone stops picking up my voice during a meeting.`
 
 Needs: recording, model-download, permission
 
-Desired user-visible outcome: The silent microphone banner appears while your voice is gone and clears after speech returns.
+Desired user-visible outcome: The silent microphone warning appears on the meeting page and in the sidebar while your voice is gone and clears after speech returns.
 
 #### Test Execution
 > **Feature File:** [MUE-057](meeting-recording/microphone-recovery.md)
@@ -1193,7 +1289,7 @@ Prompt: `I want a call on my usual platform to start recording by itself, with n
 
 Needs: recording, model-download, permission
 
-Desired user-visible outcome: No **Meeting detected** card appears and the menu shows that a meeting recording has started.
+Desired user-visible outcome: No **meeting detected** card appears and the menu shows that a meeting recording has started.
 
 #### Test Execution
 > **Feature File:** [MUE-058](meeting-detection/meeting-detection-signals.md)
@@ -1209,7 +1305,7 @@ Prompt: `I keep my calls in a browser tab and I want Skilled Transcriber to noti
 
 Needs: permission
 
-Desired user-visible outcome: The empty page produces no card and the fixture meeting page produces the **Meeting detected** card naming **Google Meet**.
+Desired user-visible outcome: The empty page produces no card and the fixture meeting page produces the **meeting detected** card naming **Google Meet**.
 
 #### Test Execution
 > **Feature File:** [MUE-059](meeting-detection/browser-meeting-activity.md)
@@ -1273,7 +1369,7 @@ Prompt: `I want to see what Skilled Transcriber offers when it notices a call by
 
 Needs: recording, model-download, permission
 
-Desired user-visible outcome: The card shows **Meeting detected** with **Google Meet** below it and a **Start Transcribing** button and the bar pauses under the pointer and the click starts a meeting recording.
+Desired user-visible outcome: The card shows **Google Meet** over **now · meeting detected** and a **Start transcribing** button and the bar pauses under the pointer and the click starts a meeting recording.
 
 #### Test Execution
 > **Feature File:** [MUE-063](meeting-detection/detection-notification.md)
@@ -1305,7 +1401,7 @@ Prompt: `I want Skilled Transcriber to stop asking me about calls in an app I ha
 
 Needs: permission
 
-Desired user-visible outcome: No prompt appears while Chrome is muted and a **Meeting detected** prompt appears within a minute of unmuting it.
+Desired user-visible outcome: No prompt appears while Chrome is muted and a **meeting detected** prompt appears within a minute of unmuting it.
 
 #### Test Execution
 > **Feature File:** [MUE-065](meeting-detection/mute-detection-apps.md)
@@ -1321,7 +1417,7 @@ Prompt: `I want a call on a platform I trust to start recording by itself withou
 
 Needs: recording, permission
 
-Desired user-visible outcome: No prompt appears, the banner above the meeting list reads **Recording now** and the command lists a meeting titled `Google Meet`.
+Desired user-visible outcome: No prompt appears, the **Meetings** page lists a row titled **Google Meet** under **Today** with the **Recording** tag and its action panel offers **Stop recording**, and the command lists a meeting titled `Google Meet`.
 
 #### Test Execution
 > **Feature File:** [MUE-066](meeting-detection/auto-record-detected.md)
@@ -1330,14 +1426,14 @@ Desired user-visible outcome: No prompt appears, the banner above the meeting li
 ### MUE-067 | Stop recording when a meeting ends
 
 #### Description
-With the switch on, losing the meeting tab raises the **Meeting signal lost** prompt and **Stop Transcribing** ends the recording.
+With the switch on, ending the call stops the recording: a tracked browser call stops at once with **Undo**, an untracked one counts down with **Keep recording** and **Stop now**, and an unconfirmed end shows the quiet notice with **Stop recording** while the recording runs on.
 
 #### Scenario Contract
 Prompt: `I want Skilled Transcriber to notice when my call ends and offer to stop the recording.`
 
 Needs: recording, permission
 
-Desired user-visible outcome: The switch stays on, the command lists the meeting as `recording`, the **Meeting signal lost** prompt appears within a minute of closing the tab and **Stop Transcribing** ends the recording.
+Desired user-visible outcome: The switch stays on, the command lists the meeting as `recording`, a reliable source stops at once with **Undo**, an unreliable source counts down with **Keep recording** and **Stop now**, and an unconfirmed end shows the quiet notice with **Stop recording** while the recording runs on.
 
 #### Test Execution
 > **Feature File:** [MUE-067](meeting-detection/auto-stop-meeting.md)
@@ -1353,7 +1449,7 @@ Prompt: `I want Skilled Transcriber to stop each call when its own source says t
 
 Needs: recording, permission
 
-Desired user-visible outcome: The diagnostic output names the signal groups with no meeting content, a reliable end stops with no prompt and Undo, and an unreliable end shows **Call ended. Stopping in 10 s.** with both actions.
+Desired user-visible outcome: The diagnostic output names the signal groups with no meeting content, a reliable end stops with no prompt and Undo, and an unreliable end shows the countdown **Recording stops in 10 seconds** with both actions.
 
 #### Test Execution
 > **Feature File:** [MUE-254](meeting-detection/call-end-detection.md)
@@ -1369,7 +1465,7 @@ Prompt: `I want to see a meeting I just added to my calendar in Skilled Transcri
 
 Needs: calendar-event, permission
 
-Desired user-visible outcome: The new event shows in **Coming Up**, its new title replaces the old one and the row leaves after the delete, all without a restart.
+Desired user-visible outcome: The new event shows on the **Up next** line or in its count, its new title replaces the old one and the row leaves after the delete, all without a restart.
 
 #### Test Execution
 > **Feature File:** [MUE-068](meeting-detection/calendar-monitor.md)
@@ -1378,14 +1474,14 @@ Desired user-visible outcome: The new event shows in **Coming Up**, its new titl
 ### MUE-069 | Calendar access
 
 #### Description
-The row shows **Granted** with access, turns to **Open Settings** without access, opens the right system pane and returns to **Granted** after access comes back.
+The row shows **Granted** with access, turns to **Open System Settings** without access, opens the Calendars pane and returns to **Granted** after access comes back.
 
 #### Scenario Contract
 Prompt: `I want to see whether Skilled Transcriber can read my calendar and get to the setting that controls it.`
 
 Needs: permission
 
-Desired user-visible outcome: The row reads **Granted**, turns to **Open Settings** with the denied description, its button opens the Calendars list and the row reads **Granted** again once access returns.
+Desired user-visible outcome: The row reads **Granted**, turns to **Open System Settings** once access is off, its button opens the Calendars list and the row reads **Granted** again once access returns.
 
 #### Test Execution
 > **Feature File:** [MUE-069](meeting-detection/calendar-access.md)
@@ -1426,14 +1522,14 @@ Desired user-visible outcome: The event set for tomorrow is missing under **Toda
 ### MUE-072 | Scheduled meeting reminders
 
 #### Description
-A panel titled **Upcoming meeting** appears before the fixture event starts once **Reminder timing** is set to `3 minutes before`.
+A panel naming the fixture event appears before the event starts once **Reminder timing** is set to `3 minutes before`.
 
 #### Scenario Contract
 Prompt: `I want Skilled Transcriber to remind me a few minutes before a calendar meeting starts.`
 
 Needs: calendar-event, permission
 
-Desired user-visible outcome: The panel titled **Upcoming meeting** appears one to three minutes before the event start and its green button reads **Join & transcribe**.
+Desired user-visible outcome: The panel naming the fixture event appears one to three minutes before the event start and its join button reads **Join & transcribe**.
 
 #### Test Execution
 > **Feature File:** [MUE-072](meeting-detection/scheduled-meeting-notifications.md)
@@ -1458,14 +1554,14 @@ Desired user-visible outcome: A recording starts within a minute for an event th
 ### MUE-074 | Default join action
 
 #### Description
-After **Default action** is set to **Transcribe only**, the **Coming Up** row arms **Transcribe only** on its main button, keeps the other two actions in its chevron menu and starts a recording without opening a browser.
+After **Default action** is set to **Transcribe only**, the **Up next** line shows **Transcribe only** as its action, its right-click menu keeps the other two actions and Command-T starts a recording without opening a browser.
 
 #### Scenario Contract
-Prompt: `I join my calls in another app and I want the green button in Skilled Transcriber to record without opening a browser.`
+Prompt: `I join my calls in another app and I want the join button in Skilled Transcriber to record without opening a browser.`
 
 Needs: calendar-event, model-download, permission, recording
 
-Desired user-visible outcome: The row arms **Transcribe only**, the chevron menu keeps the other two actions and that button starts a recording without opening a browser.
+Desired user-visible outcome: The **Up next** line shows **Transcribe only** as its action, its right-click menu keeps the other two actions and Command-T starts a recording without opening a browser.
 
 #### Test Execution
 > **Feature File:** [MUE-074](meeting-detection/meeting-join-action.md)
@@ -1490,14 +1586,14 @@ Desired user-visible outcome: The menu lists the fixture event under a **Starts 
 ### MUE-076 | Google Calendar account
 
 #### Description
-The **Calendars** section lists the calendars of this Mac by account with two links into macOS, and no Google sign-in control exists anywhere in the app.
+The **Calendars** section lists the Mac calendars by account, the **Calendar accounts** card carries **Connect Google** and **Connect Microsoft** in its header with one row per connected account, and the **Calendars on this Mac** card carries **Manage accounts** and **Open Calendar**.
 
 #### Scenario Contract
 Prompt: `I want to see my Google calendar meetings in Skilled Transcriber and I am looking for where to connect that account.`
 
 Needs: calendar-event, permission
 
-Desired user-visible outcome: The calendars of this Mac are listed by account, both links open their macOS app and no Google sign-in control appears anywhere in Skilled Transcriber.
+Desired user-visible outcome: The calendars of this Mac are listed by account, the **Calendar accounts** card shows **Connect Google** and **Connect Microsoft** in its header with one row per connected account, and **Manage accounts** and **Open Calendar** open their macOS apps.
 
 #### Test Execution
 > **Feature File:** [MUE-076](meeting-detection/google-calendar-account.md)
@@ -1506,14 +1602,14 @@ Desired user-visible outcome: The calendars of this Mac are listed by account, b
 ### MUE-077 | Meetings with a link only
 
 #### Description
-With the switch on, removing the join link from the fixture event takes it out of **Coming Up** and the menu bar list, and turning the switch off brings the row back.
+With the switch on, removing the join link from the fixture event takes its card out of **Today** and its row out of the menu bar list, and turning the switch off brings the card back.
 
 #### Scenario Contract
 Prompt: `I added a calendar event without a link and I want to know why Skilled Transcriber does not list it.`
 
 Needs: calendar-event, permission
 
-Desired user-visible outcome: The event leaves **Coming Up** and the menu bar list while the switch is on and returns as soon as the switch is off.
+Desired user-visible outcome: The event leaves the **Up next** line and the menu bar list while the switch is on and returns as soon as the switch is off.
 
 #### Test Execution
 > **Feature File:** [MUE-077](meeting-detection/meeting-links-only.md)
@@ -1522,10 +1618,10 @@ Desired user-visible outcome: The event leaves **Coming Up** and the menu bar li
 ### MUE-252 | Meeting now overlay
 
 #### Description
-One minute before the fixture event starts, the full-window overlay covers the Skilled Transcriber window with the meeting card, a 60 second snooze brings it back while the event runs and Escape closes it without stopping an established recording.
+One minute before the fixture event starts, the Meeting now veil covers the whole active display above the app in front with the meeting card, a 60 second snooze brings it back while the event runs and Escape closes it without stopping an established recording.
 
 #### Scenario Contract
-Prompt: `I want Skilled Transcriber to stop me with a full window prompt when my meeting is about to start, without taking over the rest of my Mac.`
+Prompt: `I want Skilled Transcriber to stop me with a prompt over my whole screen when my meeting is about to start, whatever app I am in.`
 
 Needs: calendar-event, model-download, permission, recording
 
@@ -1537,7 +1633,7 @@ Desired user-visible outcome: The overlay appears at the lead time with the titl
 
 ---
 
-## 11. MEETINGS LIBRARY (`MUE-078..MUE-092`, `MUE-212..MUE-220`, `MUE-247..MUE-248`, `MUE-253`)
+## 11. MEETINGS LIBRARY (`MUE-078..MUE-092`, `MUE-141`, `MUE-212..MUE-220`, `MUE-244`, `MUE-247..MUE-248`, `MUE-253`, `MUE-257`)
 
 ### MUE-078 | Meetings screen
 
@@ -1645,7 +1741,7 @@ Prompt: `I want to read a meeting transcript and add a line to the end of it.`
 
 Needs: recording
 
-Desired user-visible outcome: The meeting opens on **Transcript** with a bubble per turn, the line added in the editor is still the last bubble after a reopen, and a processing meeting's **Transcript** tab waits with **Transcribing…** and then fills in place.
+Desired user-visible outcome: The meeting opens on **Transcript** with a bubble per turn, the line added in the editor is still the last bubble after a reopen, and a processing meeting's **Transcript** tab waits with **Transcribing** and then fills in place.
 
 #### Test Execution
 > **Feature File:** [MUE-084](meetings-library/transcript-view.md)
@@ -1718,14 +1814,14 @@ Desired user-visible outcome: The run ends with **Re-transcription complete**, t
 ### MUE-244 | Automatic full pass after a meeting
 
 #### Description
-A meeting that ends with a saved recording is transcribed again in full without a click, the transcript is replaced, and the meeting cannot be edited while the pass runs.
+A meeting that ends with a saved recording is transcribed again in full without a click, the transcript is replaced, and the transcript edit stays greyed while the pass runs.
 
 #### Scenario Contract
 Prompt: `I want each meeting transcribed again in full as soon as it ends, without asking for it.`
 
 Needs: recording, model-download
 
-Desired user-visible outcome: The meeting shows **Re-transcribing**, the transcript is replaced with no second completion banner, and the pencil button stays greyed until the pass ends.
+Desired user-visible outcome: The meeting shows **Re-transcribing**, the transcript is replaced with no second completion banner, and the **Edit transcript** action stays greyed until the pass ends.
 
 #### Test Execution
 > **Feature File:** [MUE-244](meetings-library/automatic-full-pass.md)
@@ -1782,14 +1878,14 @@ Desired user-visible outcome: The search narrows the list to the matching person
 ### MUE-091 | Related meetings
 
 #### Description
-The shared people section lists the other meeting with the shared name and the chosen row opens that meeting.
+The **With the same people** section lists the other meeting that shares the name and the chosen row opens that meeting.
 
 #### Scenario Contract
 Prompt: `I want to see the other meetings I had with the person in this one.`
 
 Needs: recording, permission
 
-Desired user-visible outcome: The section lists the other meeting with `Captain Teasel` and the chosen row opens that meeting.
+Desired user-visible outcome: The **With the same people** section lists the other fixture recording and the chosen row opens that meeting.
 
 #### Test Execution
 > **Feature File:** [MUE-091](meetings-library/related-meetings.md)
@@ -1810,6 +1906,22 @@ Desired user-visible outcome: The capture starts only after the sheet, the label
 #### Test Execution
 > **Feature File:** [MUE-092](meetings-library/meeting-media.md)
 > **Catalog:** [meetings-library/meeting-media.md](../feature-catalog/meetings-library/meeting-media.md)
+
+### MUE-141 | Meetings activity feed
+
+#### Description
+The feed shows both fixture records by day, the search, the scope and the date menu each narrow it, Return opens the meeting with its column and the sidebar has no Timeline row.
+
+#### Scenario Contract
+Prompt: `I want to see everything I recorded in one list and narrow it down to one word or one day.`
+
+Needs: recording
+
+Desired user-visible outcome: The sidebar has no Timeline row, the feed groups the fixture records by day, each of the three controls narrows it, Return opens the meeting with its column and the figure opens Insights. The fixture meeting stays listed while it falls inside the chosen range.
+
+#### Test Execution
+> **Feature File:** [MUE-141](meetings-library/meetings-activity.md)
+> **Catalog:** [meetings-library/meetings-activity.md](../feature-catalog/meetings-library/meetings-activity.md)
 
 ### MUE-212 | Name a speaker
 
@@ -1958,7 +2070,7 @@ Desired user-visible outcome: The **Calibration** card shows the sample and meet
 ### MUE-247 | Today overview
 
 #### Description
-The Up next line at All meetings names the fixture event with its armed action on Command-T, steps aside for a search and other places, and a live meeting row keeps Stop behind its warning.
+The Today band shows the fixture event as a card, folds to the Up next line and remembers it, says what is missing without calendar access, steps aside for a search and in Unfiled, shows a folder its own meetings, and a live card keeps Stop behind its warning.
 
 #### Scenario Contract
 Prompt: `I want to see what is coming up next at the top of my meetings.`
@@ -1981,15 +2093,31 @@ Prompt: `I want to move a meeting into a folder and ask a question without touch
 
 Needs: recording
 
-Desired user-visible outcome: Command-K lists the row's actions with their shortcuts, the panel filters as typed, the move shows **Moved to Lantern Orchard** in the action bar at the top and Command-J opens and closes the composer with the typed text kept.
+Desired user-visible outcome: Command-K lists the row's actions with their shortcuts, the panel filters as typed, the move shows **Moved to Lantern Orchard** with **Undo** in a card over the list and Command-J opens and closes the composer with the typed text kept.
 
 #### Test Execution
 > **Feature File:** [MUE-248](meetings-library/meetings-list-keyboard.md)
 > **Catalog:** [meetings-library/meetings-list-keyboard.md](../feature-catalog/meetings-library/meetings-list-keyboard.md)
 
+### MUE-257 | Folder browser
+
+#### Description
+The browser opens in Columns on a wide window and List on a narrow one, column 1 lists All meetings, Unfiled and the folders, places open as date-grouped rows, the one header row carries the path and the person card opens from an avatar or a chip.
+
+#### Scenario Contract
+Prompt: `I want to see all my meetings and my folders in one place, and see who was in each meeting.`
+
+Needs: none
+
+Desired user-visible outcome: The browser opens in Columns on a wide window and List on a narrow one until a view is picked, column 1 always lists All meetings, Unfiled and the folders, the one header row carries the full path whose parts open their places in one click and the person card opens by hover with Open in People, Meetings with the person and Rename speaker working.
+
+#### Test Execution
+> **Feature File:** [MUE-257](meetings-library/folder-browser.md)
+> **Catalog:** [meetings-library/folder-browser.md](../feature-catalog/meetings-library/folder-browser.md)
+
 ---
 
-## 12. SUMMARIES AND TEMPLATES (`MUE-093..MUE-109`)
+## 12. SUMMARIES AND TEMPLATES (`MUE-093..MUE-109`, `MUE-268`)
 
 ### MUE-093 | Meeting notes by a model
 
@@ -2007,10 +2135,10 @@ Desired user-visible outcome: The finished meeting shows model-written notes wit
 > **Feature File:** [MUE-093](summaries-and-templates/meeting-summary.md)
 > **Catalog:** [summaries-and-templates/meeting-summary.md](../feature-catalog/summaries-and-templates/meeting-summary.md)
 
-### MUE-094 | Meeting summary backend
+### MUE-094 | Meeting summary provider
 
 #### Description
-Choosing **Ollama** in the **Summary backend** pop-up shows the **Ollama** rows and marks **Ollama** in the **Meetings Backend** submenu.
+Choosing **Ollama** in the **Summary provider** pop-up shows the **Ollama** rows and marks **Ollama** in the **Meeting summary provider** submenu.
 
 #### Scenario Contract
 Prompt: `I want to switch which service writes my meeting notes and see that the menu bar offers the same list.`
@@ -2026,14 +2154,14 @@ Desired user-visible outcome: The pop-up reads **Ollama**, the section shows **O
 ### MUE-095 | Sign in with ChatGPT
 
 #### Description
-A successful browser sign-in turns the **Account** row into **Signed in** with a **Sign Out** button and leaves **ChatGPT** as the summary backend.
+A successful browser sign-in turns the **Account** row into **Signed in** with a **Sign out** button and leaves **ChatGPT** as the summary backend.
 
 #### Scenario Contract
 Prompt: `I want to sign in to my ChatGPT account so Skilled Transcriber can write meeting notes with it.`
 
 Needs: network-backend
 
-Desired user-visible outcome: The browser reaches the **Signed in to Skilled Transcriber** page and the **Account** row then shows **Signed in** with **Sign Out**, while **Meetings Backend** marks **ChatGPT**.
+Desired user-visible outcome: The browser reaches the **Signed in to Skilled Transcriber** page and the **Account** row then shows **Signed in** with **Sign out**, while **Meeting summary provider** marks **ChatGPT**.
 
 #### Test Execution
 > **Feature File:** [MUE-095](summaries-and-templates/chatgpt-sign-in.md)
@@ -2154,14 +2282,14 @@ Desired user-visible outcome: The default row holds the chosen template, the mee
 ### MUE-103 | Templates manager
 
 #### Description
-A new custom template shows in the list, survives a round trip through an exported file and disappears again on delete.
+A custom template on the Templates page builds its output layout from headings and the Insert placeholder menu, shows invented sample notes, duplicates, moves, becomes the default and is deleted.
 
 #### Scenario Contract
-Prompt: `I want to make my own meeting template and keep a copy of it in a file.`
+Prompt: `I want to make my own structured meeting template on a Templates page and manage it there.`
 
 Needs: none
 
-Desired user-visible outcome: The row appears after **Create template**, the file is written, the import of that same file reports **All templates were already present.** and **Delete** removes the row.
+Desired user-visible outcome: The page lists custom templates first and explains Auto and the starters, and the new row builds its layout from the headings, takes the placeholder at the cursor, shows its sample result, duplicates with a unique name, moves within the custom list, becomes the default and disappears again on delete.
 
 #### Test Execution
 > **Feature File:** [MUE-103](summaries-and-templates/templates-manager.md)
@@ -2170,14 +2298,14 @@ Desired user-visible outcome: The row appears after **Create template**, the fil
 ### MUE-104 | Export and import templates
 
 #### Description
-A custom template exported to a file comes back when it is imported and a second import replaces a prompt edited after the first import with the exported one.
+A custom template exported to a file comes back when it is imported and a second import replaces an output layout edited after the first import with the exported one.
 
 #### Scenario Contract
 Prompt: `I want to export my meeting templates to a file, delete one and then import the file back.`
 
 Needs: none
 
-Desired user-visible outcome: The `Lantern Recap` row returns after the first import and the second import replaces the edited prompt with the exported one.
+Desired user-visible outcome: The `Lantern Recap` row returns after the first import and the second import replaces the edited output layout with the exported one.
 
 #### Test Execution
 > **Feature File:** [MUE-104](summaries-and-templates/template-export-import.md)
@@ -2262,6 +2390,22 @@ Desired user-visible outcome: The notes become a generated summary with several 
 #### Test Execution
 > **Feature File:** [MUE-109](summaries-and-templates/on-device-summary-model.md)
 > **Catalog:** [summaries-and-templates/on-device-summary-model.md](../feature-catalog/summaries-and-templates/on-device-summary-model.md)
+
+### MUE-268 | Summary output limit
+
+#### Description
+The Advanced disclosure under Meeting summaries offers the Output token limit row with No added limit as the default, a chosen token limit sticks and the row is hidden when the provider is ChatGPT or Claude Code.
+
+#### Scenario Contract
+Prompt: `I want to cap how many tokens the model may write for my meeting notes.`
+
+Needs: none
+
+Desired user-visible outcome: The Output token limit row reads No added limit (default), a chosen token limit stays chosen and the row is hidden when the provider is ChatGPT or Claude Code.
+
+#### Test Execution
+> **Feature File:** [MUE-268](summaries-and-templates/summary-output-limit.md)
+> **Catalog:** [summaries-and-templates/summary-output-limit.md](../feature-catalog/summaries-and-templates/summary-output-limit.md)
 
 ---
 
@@ -2678,14 +2822,14 @@ Desired user-visible outcome: The duplicated preset is renamed, marked **Active*
 ### MUE-134 | Cleanup model source
 
 #### Description
-The selected cleanup model is marked **Cleanup Active** in the **Cleanup** category and any **Update** offer names the download size and the model it keeps running.
+The selected cleanup model is marked **Active** in the **Cleanup** category and any **Update** offer names the download size and the model it keeps running.
 
 #### Scenario Contract
 Prompt: `I want to see which cleanup model my dictations use and whether a newer build is waiting.`
 
 Needs: model-download
 
-Desired user-visible outcome: The selected model's card is marked **Cleanup Active** and, if an **Update** is offered, its prompt names a download size and keeps the current model until the update finishes.
+Desired user-visible outcome: The selected model's card is marked **Active** and, if an **Update** is offered, its prompt names a download size and keeps the current model until the update finishes.
 
 #### Test Execution
 > **Feature File:** [MUE-134](transcript-cleanup/cleanup-source.md)
@@ -2694,14 +2838,14 @@ Desired user-visible outcome: The selected model's card is marked **Cleanup Acti
 ### MUE-135 | On-device cleanup model
 
 #### Description
-The **Skilled Transcriber Cleanup Lite** card turns to **Cleanup Active**, the **Cleanup model** row follows it and a dictation is cleaned after the files load.
+The **Skilled Transcriber Cleanup Lite** card turns to **Active**, the **Cleanup model** row follows it and a dictation is cleaned after the files load.
 
 #### Scenario Contract
 Prompt: `I want to pick a downloaded cleanup model and see it clean my dictation.`
 
 Needs: model-download, recording, permission
 
-Desired user-visible outcome: The card turns to **Cleanup Active**, the settings row follows it and the dictation drops `scratch that` and the dropped choice.
+Desired user-visible outcome: The card turns to **Active**, the settings row follows it and the dictation drops `scratch that` and the dropped choice.
 
 #### Test Execution
 > **Feature File:** [MUE-135](transcript-cleanup/on-device-cleanup-model.md)
@@ -2757,7 +2901,7 @@ Desired user-visible outcome: The TextEdit rule takes **Lowercase chat**, the pr
 
 ---
 
-## 16. SEARCH AND INSIGHTS (`MUE-139..MUE-146`)
+## 16. SEARCH AND INSIGHTS (`MUE-139..MUE-140`, `MUE-142..MUE-146`)
 
 ### MUE-139 | Global search panel
 
@@ -2790,22 +2934,6 @@ Desired user-visible outcome: The dictation copy carries the dictated text and s
 #### Test Execution
 > **Feature File:** [MUE-140](search-and-insights/search-results.md)
 > **Catalog:** [search-and-insights/search-results.md](../feature-catalog/search-and-insights/search-results.md)
-
-### MUE-141 | Meetings activity feed
-
-#### Description
-The feed shows both fixture records by day, the search, the scope and the date menu each narrow it, Return opens the meeting with its column and the sidebar has no Timeline row.
-
-#### Scenario Contract
-Prompt: `I want to see everything I recorded in one list and narrow it down to one word or one day.`
-
-Needs: recording
-
-Desired user-visible outcome: The sidebar has no Timeline row, the feed groups the fixture records by day, each of the three controls narrows it, Return opens the meeting with its column and the figure opens Insights. The fixture meeting stays listed while it falls inside the chosen range.
-
-#### Test Execution
-> **Feature File:** [MUE-141](meetings-library/meetings-activity.md)
-> **Catalog:** [meetings-library/meetings-activity.md](../feature-catalog/meetings-library/meetings-activity.md)
 
 ### MUE-142 | Insights
 
@@ -2858,30 +2986,30 @@ Desired user-visible outcome: No analytics switch appears and the dictated word 
 ### MUE-145 | Insights word analysis
 
 #### Description
-The meeting cloud carries the fixture content words and no label, and the Dutch question is answered from the fixture meeting.
+The Meetings chip row carries the fixture content words and no label, and the Dutch question is answered from the fixture meeting.
 
 #### Scenario Contract
 Prompt: `I want to see which words come up most in my meetings and then ask about them in Dutch.`
 
 Needs: recording, network-backend, api-key
 
-Desired user-visible outcome: The meeting cloud holds the fixture content words with no label and the Dutch question is answered from the fixture meeting.
+Desired user-visible outcome: The Meetings chip row holds the fixture content words with no label and the Dutch question is answered from the fixture meeting.
 
 #### Test Execution
 > **Feature File:** [MUE-145](search-and-insights/insights-word-analysis.md)
 > **Catalog:** [search-and-insights/insights-word-analysis.md](../feature-catalog/search-and-insights/insights-word-analysis.md)
 
-### MUE-146 | Contribution milestone prompt
+### MUE-146 | Achievements
 
 #### Description
-The dashboard shows no milestone alert below the next milestone and keeps counting the dictated words.
+Insights shows one badge per track and a badge opens its detail card with its tier steps.
 
 #### Scenario Contract
-Prompt: `I want to be sure the app does not ask me for anything until I have actually reached a milestone.`
+Prompt: `I want to see what I have achieved so far and what the next step is.`
 
-Needs: recording, permission
+Needs: none
 
-Desired user-visible outcome: No alert appears below the next milestone and the all-time word total rises by the words of the dictation.
+Desired user-visible outcome: The Achievements card lists eight tracks with the unlocked count and both a dated and a locked tile open a matching detail card.
 
 #### Test Execution
 > **Feature File:** [MUE-146](search-and-insights/contribution-milestone.md)
@@ -2901,7 +3029,7 @@ Prompt: `I want the app to offer the rest of my sentence while I type and take i
 
 Needs: model-download
 
-Desired user-visible outcome: Grey text follows the caret after a space, Tab inserts all of it, Option-Right inserts one word, a typed letter replaces what is left and the **Cotypist** feed in **Meetings** shows the accepted words under a **COTYPIST** badge.
+Desired user-visible outcome: Grey text follows the caret after a space, Tab inserts all of it, Option-Right inserts one word, a typed letter replaces what is left and the **Cotypist** feed in **Meetings** shows the accepted words in a row titled with the sentence, the app name in plain text on its right.
 
 #### Test Execution
 > **Feature File:** [MUE-147](typing-suggestions/cotypist-suggestions.md)
@@ -3033,7 +3161,7 @@ Prompt: `I want Skilled Transcriber to ask me which side of the Command key to u
 
 Needs: network-backend, permission
 
-Desired user-visible outcome: The panel shows **Your answer**, the option buttons, **Or type your answer**, **Cancel** and a greyed **Submit** and when **Cancel** ends the run on **Cancelled** and an option answer ends it on **Done** with the badge unchanged.
+Desired user-visible outcome: The panel shows **Your answer**, the option buttons, **Or type your answer**, **Cancel** and a greyed **Submit** and when **Cancel** ends the run on **Cancelled** and an option answer ends it on **Done** with the key cap unchanged.
 
 #### Test Execution
 > **Feature File:** [MUE-155](computer-use/computer-use-questions.md)
@@ -3065,7 +3193,7 @@ Prompt: `I want my spoken commands to be planned on this Mac instead of through 
 
 Needs: model-download, permission
 
-Desired user-visible outcome: **Planner backend** stays on **On-device** after the pane is left and reopened, no **Account** row shows, **Planner model** offers Gemma 4 names only and one spoken command ends on **Done** with `lantern` in the document and a trace whose **Final Status** reads done.
+Desired user-visible outcome: **Planner provider** stays on **On-device** after the pane is left and reopened, no **Account** row shows, **Planner model** offers Gemma 4 names only and one spoken command ends on **Done** with `lantern` in the document and a trace whose **Final Status** reads done.
 
 #### Test Execution
 > **Feature File:** [MUE-157](computer-use/computer-use-local-planner.md)
@@ -3090,7 +3218,7 @@ Desired user-visible outcome: One highlighted sentence is replaced in place by a
 ### MUE-159 | Quill assistant window
 
 #### Description
-One spoken question opens the **Quill** panel with the answer, **Copy** turns into **Copied**, **Follow up** starts a second turn that keeps the earlier answer in view and the pen button closes the panel.
+One spoken question opens the **Quill** panel with the answer, **Copy** turns into **Copied**, **Follow up** starts a second turn whose answer replaces the earlier one and the pen button closes the panel.
 
 #### Scenario Contract
 Prompt: `I want to ask my Mac a question out loud and read the answer in a small window on screen.`
@@ -3142,7 +3270,7 @@ Desired user-visible outcome: One spoken request makes the app list the Chrome t
 ### MUE-162 | Export a meeting
 
 #### Description
-**Export…** in the action panel writes the notes as a Markdown file and the whole meeting as a PDF and each saved file opens by itself.
+**Export** in the action panel writes the notes as a Markdown file and the whole meeting as a PDF and each saved file opens by itself.
 
 #### Scenario Contract
 Prompt: `I want to save my meeting notes as a Markdown file and the whole meeting as a PDF that I can send on.`
@@ -3213,7 +3341,7 @@ Prompt: `I want to see what Skilled Transcriber says about iCloud sync and wheth
 
 Needs: none
 
-Desired user-visible outcome: The section offers **Set up sync** with the note **Set up private iCloud text sync.** and no sync time or error appears at any point.
+Desired user-visible outcome: After **Set up sync** is clicked the row shows **iCloud sync is unavailable in this local-only build.** in place of the note **Set up private iCloud text sync.**, the button stays **Set up sync** and no **Last synced:** line appears.
 
 #### Test Execution
 > **Feature File:** [MUE-166](export-and-hooks/icloud-sync.md)
@@ -3238,14 +3366,14 @@ Desired user-visible outcome: The window shows the QR code and the three lines, 
 ### MUE-168 | Record origin badge
 
 #### Description
-The imported meeting shows **Imported from Granola** in the list and in its header and the local recording shows **Mac** in the Meetings activity feed.
+The imported meeting shows **Imported from Granola** in the list and the local recording shows no origin badge in the Meetings activity feed.
 
 #### Scenario Contract
 Prompt: `I want to see where each meeting came from, both the one I imported from Granola and the one I recorded here.`
 
 Needs: recording
 
-Desired user-visible outcome: The imported meeting shows **Imported from Granola** in the list and in its header and the local recording shows **Mac** in the Meetings activity feed.
+Desired user-visible outcome: The imported meeting shows **Imported from Granola** in the list and the local recording shows no origin badge in the Meetings activity feed.
 
 #### Test Execution
 > **Feature File:** [MUE-168](export-and-hooks/sync-origin.md)
@@ -3418,14 +3546,14 @@ Desired user-visible outcome: The record carries `rawText` with the words you sp
 ### MUE-179 | Sample history
 
 #### Description
-A dictation falls inside the sampled interval and is returned when its source is selected, while an unknown source and a timestamp without a zone are refused.
+A dictation falls inside the sampled interval and is returned when its source is selected, while a call with no source, an unknown source and a timestamp without a zone are refused.
 
 #### Scenario Contract
 Prompt: `I want to pull a bounded sample of my own saved history for a time range and see which source names the command accepts.`
 
 Needs: recording, model-download, permission
 
-Desired user-visible outcome: The interval returns the dictated sentence when the dictations source is selected. Both a bad source name and a timestamp without a zone are refused.
+Desired user-visible outcome: The interval returns the dictated sentence when the dictations source is selected. A call with no source, a bad source name and a timestamp without a zone are refused.
 
 #### Test Execution
 > **Feature File:** [MUE-179](command-line/history-sample.md)
@@ -3687,7 +3815,7 @@ Desired user-visible outcome: The dry run lists the rows it would remove and wri
 > **Feature File:** [MUE-233](command-line/speakers-review-undo.md)
 > **Catalog:** [command-line/speakers-review-undo.md](../feature-catalog/command-line/speakers-review-undo.md)
 
-### MUE-234 | List dictionary words
+### MUE-234 | List the dictionary words
 
 #### Description
 Three invented words of a lane dictionary come back in the Dictionary screen's order with its counts, each filter narrows them, a loosely typed tag still names its tag, and a bad limit, a missing folder, a blank tag and an unknown flag are refused.
@@ -3849,7 +3977,7 @@ Desired user-visible outcome: With inspection off the command exits 10 and the w
 
 ---
 
-## 22. APP SHELL (`MUE-183..MUE-208`, `MUE-242`, `MUE-255`, `MUE-258`, `MUE-260`, `MUE-261`)
+## 22. APP SHELL (`MUE-183..MUE-208`, `MUE-242`, `MUE-255`, `MUE-258`, `MUE-259`, `MUE-260`, `MUE-261`, `MUE-262`, `MUE-264`, `MUE-265`)
 
 ### MUE-183 | Menu bar menu
 
@@ -3973,7 +4101,7 @@ Prompt: `I want to move between the main pages from the menu bar and find the se
 
 Needs: none
 
-Desired user-visible outcome: **Dictations** and **Meetings** select those sidebar pages, Command-2 selects **People**, the second row in the default order, Command-F shows the search field, and both meeting commands stay greyed while no meeting records.
+Desired user-visible outcome: **Dictations** and **Meetings** select those sidebar pages, Command-3 selects **People**, the third row in the default order, Command-F shows the search field and, in the chat window, Find in chat, and both meeting commands stay greyed while no meeting records.
 
 #### Test Execution
 > **Feature File:** [MUE-190](app-shell/app-menus.md)
@@ -4085,7 +4213,7 @@ Prompt: `I want to switch the dictation sounds off and on and hear the differenc
 
 Needs: model-download, permission
 
-Desired user-visible outcome: No cue is heard with the switch off and one short cue is heard when a dictation starts with the switch on.
+Desired user-visible outcome: No cue is heard with the switch off and one short cue is heard when a dictation starts with the switch on. The overlay sound choices, the pause music flag and now-playing are covered by the sound and music tests with fixtures.
 
 #### Test Execution
 > **Feature File:** [MUE-197](app-shell/sound-effects.md)
@@ -4273,7 +4401,7 @@ Desired user-visible outcome: The item's actions open below the row, flip above 
 A narrow window starts with the 68 point icon rail, opens the full sidebar as an overlay above the detail and closes it on every path while remembering the wide collapse choice.
 
 #### Scenario Contract
-Prompt: `When it gets narrow the sidebar should start as the rail and open over the page, then close when I touch outside, press the collapse button or Escape, pick a destination or widen the window again.`
+Prompt: `When it gets narrow the sidebar should start as the rail and open over the page, then close when I touch outside, press the close button or Escape, pick a destination or widen the window again.`
 
 Needs: none
 
@@ -4331,6 +4459,69 @@ Desired user-visible outcome: The notice stays visible on the start face, the ru
 > **Feature File:** [MUE-261](app-shell/agent-terminal.md)
 > **Catalog:** [app-shell/agent-terminal.md](../feature-catalog/app-shell/agent-terminal.md)
 
+### MUE-262 | Widgets
+
+#### Description
+The Appearance pane adds an in-app widget board with the clock, calendar, up next, reminders, system stats, dictation, weather, music and Bluetooth audio kinds, a gallery, an inspector with resize, and user-owned placement per screen that persists across a relaunch and adapts to window sizes.
+
+#### Scenario Contract
+Prompt: `I want in-app widgets on the Appearance page that I can add, inspect, resize and place on each screen, and find them again after a relaunch and in a narrower window.`
+
+Needs: none
+
+Desired user-visible outcome: Every widget kind renders on the design tokens, the gallery adds kinds, the inspector edits and resizes, placement persists per screen across a relaunch and adapts across window sizes, weather and music without data say why, and the Bluetooth audio widget lists paired devices, switches the sound output and asks permission only from Allow.
+
+#### Test Execution
+> **Feature File:** [MUE-262](app-shell/widgets.md)
+> **Catalog:** [app-shell/widgets.md](../feature-catalog/app-shell/widgets.md)
+
+### MUE-264 | Local theme connector
+
+#### Description
+The transcriber-cli connector command serves a local MCP server over stdio for meeting overlay themes on Veil's theme tool shape, with sample-data previews, no calendar or meeting access and theme library sync off by default.
+
+#### Scenario Contract
+Prompt: `I want a local connector that lets Claude make and change my meeting overlay themes on this Mac without touching my calendar or sending anything off it.`
+
+Needs: none
+
+Desired user-visible outcome: JSON-RPC over stdio answers initialize, tools list and tools call, the eight theme tools create, update, copy, apply, delete and preview themes in the Appearance library with sample-data previews, calendar scopes are refused, and sync stays off with no network call.
+
+#### Test Execution
+> **Feature File:** [MUE-264](app-shell/connector.md)
+> **Catalog:** [app-shell/connector.md](../feature-catalog/app-shell/connector.md)
+
+### MUE-265 | Keyboard focus rings
+
+#### Description
+The shared focus modality shows a focus ring only after keyboard navigation moved focus and clears every stuck ring on a pointer press.
+
+#### Scenario Contract
+Prompt: `I want to click buttons and tabs with the mouse without them sticking in a keyboard-focused state, and still see a focus ring when I use Tab.`
+
+Needs: none
+
+Desired user-visible outcome: Mouse clicks on sidebar rows, page header actions, meeting tabs, menu triggers, switches, sliders and toolbar buttons leave no focus ring, while Tab navigation shows the shared ring and focus leaving clears it.
+
+#### Test Execution
+> **Feature File:** [MUE-265](app-shell/keyboard-focus.md)
+> **Catalog:** [app-shell/keyboard-focus.md](../feature-catalog/app-shell/keyboard-focus.md)
+
+### MUE-259 | Custom Menu panel
+
+#### Description
+Every dropdown, context menu, picker, pop-up button, chip, status panel and date field opens the custom Menu panel family with a mark column, drill-in pages, type-to-select and the full keyboard table, and no native dropdown remains outside the menu bar exceptions.
+
+#### Scenario Contract
+Prompt: `regarding dropdowns, make sure we dont use any native swift components anywhere and only use our custom design system components. Also make date fields and the graphical calendar custom.`
+
+Needs: none
+
+Desired user-visible outcome: Every listed surface opens a custom Menu panel or calendar, keyboard and pointer navigation follow the table, the mark column keeps its icons, and the panel closes on the expected triggers, with no native menu, pop-up, picker or popover outside the allowed exceptions.
+
+#### Test Execution
+> **Feature File:** [MUE-259](app-shell/custom-menu-panel.md)
+> **Catalog:** [app-shell/custom-menu-panel.md](../feature-catalog/app-shell/custom-menu-panel.md)
 
 ---
 
@@ -4341,6 +4532,8 @@ Each [feature catalog](../feature-catalog/feature-catalog.md) entry names the au
 ---
 
 ## 24. FEATURE CATALOG CROSS-REFERENCE INDEX
+
+Retired ids, never given to another scenario: `MUE-263`, the Board, removed on 2026-12-22.
 
 | Feature ID | Feature Name | Category | Feature File |
 |---|---|---|---|
@@ -4437,7 +4630,7 @@ Each [feature catalog](../feature-catalog/feature-catalog.md) entry names the au
 | MUE-091 | Related meetings | Meetings library | [MUE-091](meetings-library/related-meetings.md) |
 | MUE-092 | Meeting video playback | Meetings library | [MUE-092](meetings-library/meeting-media.md) |
 | MUE-093 | Meeting notes by a model | Summaries and templates | [MUE-093](summaries-and-templates/meeting-summary.md) |
-| MUE-094 | Meeting summary backend | Summaries and templates | [MUE-094](summaries-and-templates/summary-backend.md) |
+| MUE-094 | Meeting summary provider | Summaries and templates | [MUE-094](summaries-and-templates/summary-backend.md) |
 | MUE-095 | Sign in with ChatGPT | Summaries and templates | [MUE-095](summaries-and-templates/chatgpt-sign-in.md) |
 | MUE-096 | Custom LLM endpoint | Summaries and templates | [MUE-096](summaries-and-templates/custom-llm-endpoint.md) |
 | MUE-097 | Ollama and LM Studio servers | Summaries and templates | [MUE-097](summaries-and-templates/local-llm-servers.md) |
@@ -4489,7 +4682,7 @@ Each [feature catalog](../feature-catalog/feature-catalog.md) entry names the au
 | MUE-143 | Share insights | Search and insights | [MUE-143](search-and-insights/insights-share.md) |
 | MUE-144 | Word analytics | Search and insights | [MUE-144](search-and-insights/word-analytics.md) |
 | MUE-145 | Insights word analysis | Search and insights | [MUE-145](search-and-insights/insights-word-analysis.md) |
-| MUE-146 | Contribution milestone prompt | Search and insights | [MUE-146](search-and-insights/contribution-milestone.md) |
+| MUE-146 | Achievements | Search and insights | [MUE-146](search-and-insights/contribution-milestone.md) |
 | MUE-147 | Inline typing suggestions | Typing suggestions | [MUE-147](typing-suggestions/cotypist-suggestions.md) |
 | MUE-148 | Suggestion model | Typing suggestions | [MUE-148](typing-suggestions/cotypist-engine.md) |
 | MUE-149 | Add the Cotypist input source | Typing suggestions | [MUE-149](typing-suggestions/cotypist-setup.md) |
@@ -4578,7 +4771,7 @@ Each [feature catalog](../feature-catalog/feature-catalog.md) entry names the au
 | MUE-231 | Accept a speaker review batch | Command line | [MUE-231](command-line/speakers-review-accept.md) |
 | MUE-232 | Reject a speaker review batch | Command line | [MUE-232](command-line/speakers-review-reject.md) |
 | MUE-233 | Undo a speaker review batch | Command line | [MUE-233](command-line/speakers-review-undo.md) |
-| MUE-234 | List dictionary words | Command line | [MUE-234](command-line/dictionary-list.md) |
+| MUE-234 | List the dictionary words | Command line | [MUE-234](command-line/dictionary-list.md) |
 | MUE-235 | Show a dictionary word | Command line | [MUE-235](command-line/dictionary-show.md) |
 | MUE-236 | Add dictionary words | Command line | [MUE-236](command-line/dictionary-add.md) |
 | MUE-237 | Edit dictionary words | Command line | [MUE-237](command-line/dictionary-edit.md) |
@@ -4603,5 +4796,12 @@ Each [feature catalog](../feature-catalog/feature-catalog.md) entry names the au
 | MUE-256 | Chat skills | Meeting chat | [MUE-256](meeting-chat/chat-skills.md) |
 | MUE-257 | Folder browser | Meetings library | [MUE-257](meetings-library/folder-browser.md) |
 | MUE-258 | Phosphor icons | App shell | [MUE-258](app-shell/phosphor-icons.md) |
+| MUE-259 | Custom Menu panel | App shell | [MUE-259](app-shell/custom-menu-panel.md) |
 | MUE-260 | Responsive sidebar overlay | App shell | [MUE-260](app-shell/sidebar-overlay.md) |
 | MUE-261 | Agent terminal | App shell | [MUE-261](app-shell/agent-terminal.md) |
+| MUE-262 | Widgets | App shell | [MUE-262](app-shell/widgets.md) |
+| MUE-264 | Local theme connector | App shell | [MUE-264](app-shell/connector.md) |
+| MUE-265 | Keyboard focus rings | App shell | [MUE-265](app-shell/keyboard-focus.md) |
+| MUE-266 | Model choice per meeting | Meeting recording | [MUE-266](meeting-recording/meeting-model-choice.md) |
+| MUE-267 | Mistral transcription | Transcription models | [MUE-267](transcription-models/mistral-backend.md) |
+| MUE-268 | Summary output limit | Summaries and templates | [MUE-268](summaries-and-templates/summary-output-limit.md) |

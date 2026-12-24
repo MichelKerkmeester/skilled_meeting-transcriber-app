@@ -6,15 +6,23 @@
 
 """Unit tests for sk-cli--skilled-transcriber/scripts/resummarize_meetings.py using synthetic data."""
 
+import json
+import os
 import sqlite3
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "tests"))
 
+import move_meetings  # noqa: E402
 import resummarize_meetings as rm  # noqa: E402
+from stand_in_cli import make_library  # noqa: E402
 
 TEMPLATES = {
     rm.MEETING_TEMPLATE_ID: {
@@ -114,6 +122,142 @@ class ResummarizeTests(unittest.TestCase):
         self.assertIn("Meeting template", text)
         text2 = rm.summary_instructions(TEMPLATES[rm.DAILY_TEMPLATE_ID], None, "")
         self.assertNotIn("Current generated notes", text2)
+
+
+NEW = DAILY_OK.replace("Daily.", "A new and longer summary.")
+
+
+class RunTests(unittest.TestCase):
+    """Whole runs of the script on an invented library, with a stand-in for transcriber-cli."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        # An apostrophe and a percent sign, which a path may hold.
+        self.home = Path(folder.name).resolve() / "Robin's 100% library"
+        (self.home / "out" / "generated").mkdir(parents=True)
+        self.db = make_library(self.home / "transcriber.db")
+        self.addCleanup(self.db.close)
+        self.db.execute("INSERT INTO meeting_folders VALUES (1, 'Dailies', NULL)")
+        for number in (1, 2, 3):
+            self.db.execute("INSERT INTO meetings (id, title, formatted_notes, folder_id, selected_template_name, "
+                            "selected_template_skeleton) VALUES (?, 'Invented', ?, 1, 'Old', '## Old layout')",
+                            (number, "## Old\nold"))
+            (self.home / "out" / "generated" / f"{number}.md").write_text(NEW)
+        self.db.commit()
+        templates = [{"id": rm.MEETING_TEMPLATE_ID, "name": "Meeting", "prompt": "new meeting prompt"},
+                     {"id": rm.DAILY_TEMPLATE_ID, "name": "Daily", "prompt": "new daily prompt", "skeleton": "## New layout"}]
+        (self.home / "config.json").write_text(json.dumps({"custom_meeting_templates": templates}))
+
+    def run_script(self, *options, db=None, env=None):
+        done = subprocess.run(
+            [sys.executable, "-I", str(ROOT / "scripts" / "resummarize_meetings.py"), *options,
+             "--db", str(db or self.home / "transcriber.db"), "--config", str(self.home / "config.json"),
+             "--out-dir", str(self.home / "out"), "--cli", str(ROOT / "tests" / "stand_in_cli.py")],
+            capture_output=True, text=True, env={**os.environ, **(env or {})})
+        self.assertNotIn("Traceback", done.stderr)
+        return done
+
+    def rows(self, column):
+        return [row[0] for row in self.db.execute(f"SELECT {column} FROM meetings ORDER BY id")]
+
+    def test_an_excluded_meeting_stays_out_when_ids_name_it(self):
+        self.assertEqual(self.run_script("--apply-notes", "--ids", "1,2", "--exclude", "2").returncode, 0)
+        self.assertEqual(self.rows("formatted_notes"), [NEW, "## Old\nold", "## Old\nold"])
+
+    def test_templates_change_only_for_the_named_meetings(self):
+        done = self.run_script("--apply-templates", "--ids", "1")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(self.rows("selected_template_name"), ["Daily", "Old", "Old"])
+
+    def test_an_id_that_is_no_target_stops_the_run_before_it_starts(self):
+        done = self.run_script("--apply-notes", "--ids", "1,99")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("[99]", done.stderr)
+        self.assertEqual(self.rows("formatted_notes")[0], "## Old\nold")
+
+    def test_an_empty_ids_option_does_not_mean_every_meeting(self):
+        for ids in ("", ",", " "):
+            for action in ("--apply-notes", "--apply-templates"):
+                with self.subTest(ids=ids, action=action):
+                    self.assertEqual(self.run_script(action, "--ids", ids).returncode, 1)
+        self.assertEqual(self.rows("formatted_notes")[0], "## Old\nold")
+        self.assertEqual(self.rows("selected_template_name"), ["Old", "Old", "Old"])
+
+    def test_the_old_layout_does_not_stay_behind_under_the_new_prompt(self):
+        self.run_script("--apply-templates")
+        self.assertEqual(set(self.rows("selected_template_skeleton")), {"## New layout"})
+
+    def test_every_template_run_has_a_backup_of_its_own(self):
+        self.run_script("--apply-templates")
+        self.db.execute("UPDATE meetings SET title='Renamed between the runs' WHERE id=1")
+        self.db.commit()
+        self.run_script("--apply-templates")
+        backups = sorted(self.home.glob("transcriber-backup-*.db"), key=lambda path: path.stat().st_mtime_ns)
+        self.assertEqual(len(backups), 2)
+        copy = sqlite3.connect(backups[-1])
+        self.addCleanup(copy.close)
+        self.assertEqual(copy.execute("SELECT title FROM meetings WHERE id=1").fetchone()[0], "Renamed between the runs")
+
+    def test_written_notes_added_after_the_generation_stop_the_apply(self):
+        self.db.execute("UPDATE meetings SET manual_notes='- typed later' WHERE id=1")
+        self.db.execute("UPDATE meetings SET formatted_notes=? WHERE id=2", ("## Old\n\n### Written notes\n\n- mine",))
+        self.db.commit()
+        before = self.rows("formatted_notes")
+        done = self.run_script("--apply-notes")
+        self.assertIn("FAIL 1 written_notes", done.stdout)
+        self.assertIn("FAIL 2 written_notes", done.stdout)
+        self.assertEqual(self.rows("formatted_notes")[:2], before[:2])
+
+    def test_a_summary_edited_after_the_generation_is_not_replaced(self):
+        made_from = {"formattedNotes": "## Old\nold", "rawTranscript": self.rows("raw_transcript")[0]}
+        for number in (1, 2):
+            (self.home / "out" / "generated" / f"{number}.json").write_text(json.dumps({"source": rm.source_hash(made_from)}))
+        self.db.execute("UPDATE meetings SET formatted_notes=? WHERE id=2", ("## Old\nedited in the app",))
+        self.db.commit()
+        done = self.run_script("--apply-notes")
+        self.assertIn("ok 1 applied", done.stdout)
+        self.assertIn("FAIL 2 changed_since_generate", done.stdout)
+        self.assertEqual(self.rows("formatted_notes")[1], "## Old\nedited in the app")
+
+    def test_the_open_library_is_refused_under_every_name_it_has(self):
+        # An invented home whose library the stand-in says the app has open.
+        support = self.home / "Library" / "Application Support" / "Skilled Transcriber"
+        support.mkdir(parents=True)
+        live = support / "transcriber.db"
+        os.link(self.home / "transcriber.db", live)
+        tools = self.home / "bin"
+        tools.mkdir()
+        (tools / "pgrep").write_text("#!/bin/sh\necho 1\n")
+        (tools / "pgrep").chmod(0o755)
+        env = {"HOME": str(self.home), "PATH": f"{tools}{os.pathsep}{os.environ['PATH']}"}
+        names = [live, self.home / "transcriber.db"]
+        other_case = self.home / "LIBRARY" / "application support" / "Skilled Transcriber" / "transcriber.db"
+        if other_case.exists():
+            names.append(other_case)
+        for name in names:
+            with self.subTest(name=name):
+                done = self.run_script("--apply-templates", db=name, env=env)
+                self.assertEqual(done.returncode, 1)
+                self.assertIn("is running", done.stderr)
+        self.assertEqual(self.rows("selected_template_name"), ["Old", "Old", "Old"])
+        copy = self.home / "copy.db"
+        copy.write_bytes(live.read_bytes())
+        self.assertEqual(self.run_script("--apply-templates", db=copy, env=env).returncode, 0)
+
+    def test_the_folder_move_knows_the_open_library_the_same_way(self):
+        live = self.home / "transcriber.db"
+        linked = self.home / "other name.db"
+        os.link(live, linked)
+        with mock.patch.object(move_meetings, "DB_PATH", live):
+            self.assertTrue(move_meetings.is_live_library(linked))
+            self.assertTrue(move_meetings.is_live_library(self.home / "missing.db"))
+            self.assertFalse(move_meetings.is_live_library(self.home / "config.json"))
+
+    def test_half_a_batch_option_does_not_mean_every_meeting(self):
+        for options in (("--batch-index", "0"), ("--batch-count", "2"), ("--batch-index", "0", "--batch-count", "0")):
+            with self.subTest(options=options):
+                self.assertEqual(self.run_script("--generate", *options).returncode, 2)
 
 
 if __name__ == "__main__":

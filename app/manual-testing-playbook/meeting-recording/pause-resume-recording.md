@@ -32,9 +32,9 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open the menu bar icon and choose **Start Meeting Recording**.
+1. Open the menu bar icon and choose **Start meeting recording**.
 2. Read the opening line of the fixture script aloud.
-3. Press Command-K and choose **Pause recording**.
+3. Press Command-K and choose **Pause recording**. Wait two minutes and note the time on the clock.
 4. Open the menu bar icon and read the meeting items.
 5. Press Command-K and choose **Resume recording**.
 6. Read the closing line of the fixture script aloud.
@@ -44,10 +44,10 @@ Preconditions:
 ### Expected Signals
 
 - Step 3: the coral dot and timer in the header turn into an amber dot and **Paused**, and the panel now lists **Resume recording**.
-- Step 4: the menu shows **Resume Meeting Recording** and **Stop Meeting Recording**.
+- Step 4: the menu shows **Resume meeting recording** and **Stop meeting recording**.
 - Step 5: the dot turns coral again, the timer returns and the panel lists **Pause recording**.
 - Step 7: the meeting ends once and its row appears at the top of **Meetings**.
-- Step 8: the transcript holds the opening line and the closing line.
+- Step 8: the transcript holds the opening line and the closing line. The closing line starts a line of its own with the time on the clock, at least two minutes after the opening line, and the length of the meeting leaves the pause out.
 
 ### Evidence
 
@@ -55,8 +55,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the panel entry swaps between **Pause recording** and **Resume recording**, the menu bar offers **Resume Meeting Recording** while paused and one saved transcript holds the words from before and after the pause.
-- FAIL when the pause ends the meeting, the menu bar offers no **Resume Meeting Recording** while paused, or the saved transcript misses the words read after the resume.
+- PASS when the panel entry swaps between **Pause recording** and **Resume recording**, the menu bar offers **Resume meeting recording** while paused and one saved transcript holds the words from before and after the pause, each at the time it was said.
+- FAIL when the pause ends the meeting, the menu bar offers no **Resume meeting recording** while paused, the saved transcript misses the words read after the resume, or the closing line is early by the length of the pause.
 
 ### Failure Triage
 

@@ -31,7 +31,7 @@ Describe how the fixture-only render suite draws every screen and component, whi
 
 ### Source
 
-`app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift` lines 1-30, 31, 67-76 and 129, and `app/assets/screenshots/screens/index.md` line 36.
+`app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift` (the environment header, `ShotTerms` and `renderReference`), and `app/assets/screenshots/screens/index.md`.
 
 ---
 
@@ -43,9 +43,20 @@ Describe how the fixture-only render suite draws every screen and component, whi
 | `TRANSCRIBER_SCREENSHOT_ROOT` | Required output folder. Screens go to `screens/<theme>/` and components to `components/<theme>/` with `manifest.tsv` beside them |
 | `TRANSCRIBER_SCREENSHOT_THEMES` | Optional comma list. Dark is the only theme and the default |
 | `TRANSCRIBER_SCREENSHOT_ONLY` | Optional comma list of shot names to redraw a few |
+| `TRANSCRIBER_SCREENSHOT_ZOOM` | Optional zoom percent that replaces the zoom of every shot |
+| `TRANSCRIBER_SCREENSHOT_SIZE` | Optional `WIDTHxHEIGHT` for every window shot, or `scaled` to grow each shot's own size by the zoom. A sheet or gallery grows with the zoom. A floating surface keeps its size and must equal its picture at 100 percent |
+| `TRANSCRIBER_SCREENSHOT_WINDOW` | `1` draws the Settings pages in the real window with its sidebar |
+| `TRANSCRIBER_SCREENSHOT_PART` | Optional part of the catalog such as `2/8`, for several runs side by side. It counts for nothing once `TRANSCRIBER_SCREENSHOT_ONLY` names the shots |
+| `TRANSCRIBER_SCREENSHOT_END` | `1` scrolls every page to its end, for a state that stands below the fold at a larger zoom |
+| `TRANSCRIBER_SCREENSHOT_CONTRAST` | `1` forces Increase Contrast on every shot |
+| `TRANSCRIBER_SCREENSHOT_MOTION` | `1` forces Reduce Motion on every shot |
+| `TRANSCRIBER_SCREENSHOT_GREY` | `1` draws every picture grey |
 | `CFFIXED_USER_HOME` | Required synthetic home folder. The suite refuses the real home because pages scan folders under it |
 
-- The suite is `@Suite("Screenshot reference renders", .serialized, .enabled(if: ...))` at lines 28-31.
+- A name in `TRANSCRIBER_SCREENSHOT_ONLY` can carry its own terms, each behind an `@`: a zoom percent such as `150`, a canvas such as `1410x690`, `window`, `bars` for scroll bars that always show, `contrast` for Increase Contrast, `still` for Reduce Motion, `grey`, `2x`, `end` to scroll the page to its end, `scale<N>` for the fluid scale, and `rest`, `hover`, `pressed`, `focused`, `disabled` or `selected`. The scale term runs from `scale90` to `scale112` in steps of 2, and without it every picture stays at scale 1. `22-shortcuts@window@150@1410x690` is written as `22-shortcuts--window-150-1410x690.png`, and `pages@window@100@2560x1300@scale102` names a page at fluid scale 1.02. An unknown term fails the run.
+- `pages` stands for the main page of every tab, and it takes the same terms.
+- A menu stands in a window of its own and does not take `still` or a forced state. A moving part never draws the same twice, so give it `still` before you compare two runs.
+- The suite is `@Suite("Screenshot reference renders", .serialized, .enabled(if: ...))`, enabled only when `TRANSCRIBER_SCREENSHOT_RENDER=1`.
 - It draws from invented fixture data only. It never reads the operator's library.
 - It sets the render locale to `en_150` with `AppleLanguages` `en`, so no picture carries the drawing Mac's locale format.
 - It writes `manifest.tsv` with columns `kind`, `name`, `theme`, `file`, `width`, `height`, `stable`, `state`.
@@ -55,8 +66,8 @@ Describe how the fixture-only render suite draws every screen and component, whi
 
 ## 3. OUTPUT AND CHECK
 
-- Output belongs under the screenshot library in `app/assets/screenshots/` with `screens/index.md`, `components/` and `contact-sheet.html`.
-- The two index files and the contact sheet are written from the manifest. `python3 app/scripts/check_set.py app/assets/screenshots` checks links, counts and that no picture is blank.
+- Output belongs under the screenshot library in `app/assets/screenshots/` with `screens/index.md` and `screens/contact-sheet.html`, `components/index.md` and `components/contact-sheet.html`, plus `manifest.tsv` at its root.
+- The render suite writes the PNGs and `manifest.tsv` only. The two index files and the two contact sheets are maintained by hand beside the render output and kept consistent with `manifest.tsv`. `python3 app/scripts/check_set.py app/assets/screenshots` and the design-system catalog tests check them, including links, counts, that every table row has the cells its header has and that no picture is blank.
 - Run `app/scripts/check_set.py` with plain `python3`, not `-I`, after a render.
 - Never run a gate beside a render. The render suite is opt-in outside the gate.
 - Re-take the pictures for every changed screen or state and update the index rows.

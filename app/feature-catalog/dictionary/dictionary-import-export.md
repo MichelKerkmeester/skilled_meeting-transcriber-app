@@ -37,8 +37,8 @@ When the work ends, an alert titled "Dictionary" shows one message. A successful
 |---|---|---|
 | `native/sources/native-app/dictionary-file-operations.swift` | Handler | line 8: DictionaryFileOperation declares the importing and exporting states |
 | `native/sources/transcriber-core/custom-word-dictionary.swift` | Shared | line 16: CustomWordDictionaryCodec decodes, merges and encodes the portable dictionary |
-| `native/sources/native-app/dictionary-view.swift` | Handler | line 1137: importDictionary opens the open panel and starts the import |
-| `native/sources/native-app/app-state.swift` | Shared | line 293: dictionaryFileOperation stores the running file operation |
+| `native/sources/native-app/dictionary-view.swift` | Handler | line 1452: importDictionary opens the open panel and starts the import |
+| `native/sources/native-app/app-state.swift` | Shared | line 381: dictionaryFileOperation stores the running file operation |
 
 ### Validation And Tests
 

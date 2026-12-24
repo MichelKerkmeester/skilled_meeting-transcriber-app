@@ -23,7 +23,7 @@ A caller runs it with an id from `meetings list` to read the detail payload of t
 
 `transcriber-cli meetings get <id>` builds a `CLIContext` and calls `ensureDatabaseAvailable`. When the database file is missing the command fails with a database unavailable error instead of an empty result.
 
-The command reads the meeting through `withMigration` and `meeting(id:)`, then prints a `MeetingDetailPayload` in the success envelope. The payload holds `rawTranscript`, `formattedNotes`, `wordCount`, `status`, `folderID`, `calendarEventID`, `micAudioPath`, `systemAudioPath`, `savedRecordingPath`, `visualContext` and the applied template fields, including `selectedTemplatePrompt`.
+The command reads the meeting through `withMigration` and `meeting(id:)`, then prints a `MeetingDetailPayload` in the success envelope. The payload holds `id`, `title`, `startTime`, `durationSeconds`, `rawTranscript`, `formattedNotes`, `wordCount`, `folderID`, `status`, `manualNotes`, `notesState`, `calendarEventID`, `micAudioPath`, `systemAudioPath`, `savedRecordingPath`, `selectedTemplateID`, `selectedTemplateName`, `selectedTemplateKind`, `selectedTemplatePrompt`, `visualContext`, `captureMode`, `captureModeSegments` and `transcriptionModel`.
 
 `MeetingDetailPayload` fills `rawTranscript` through `SpeakerNameLayer.resolve` with the names the command reads through `speakerDisplayNames`. `data.rawTranscript` shows an applied name on the label at the start of a line. A name that is empty or is only an address or a phone number is left out.
 
@@ -37,9 +37,9 @@ When no live meeting has that id the command fails with a not found error. The `
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/transcriber-cli/cli.swift` | Handler | line 610: MeetingsGetCommand takes the id, reads the applied speaker names and emits the detail payload |
-| `native/sources/transcriber-cli/cli.swift` | Shared | line 301: MeetingDetailPayload maps a MeetingRecord to the response fields and resolves the transcript through the applied speaker names |
-| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 38: meeting returns one meeting that is not deleted |
+| `native/sources/transcriber-cli/cli.swift` | Handler | line 618: MeetingsGetCommand takes the id, reads the applied speaker names and emits the detail payload |
+| `native/sources/transcriber-cli/cli.swift` | Shared | line 306: MeetingDetailPayload maps a MeetingRecord to the response fields and resolves the transcript through the applied speaker names |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 1942: meeting returns one meeting that is not deleted |
 
 ### Validation And Tests
 

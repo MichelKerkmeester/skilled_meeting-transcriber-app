@@ -40,7 +40,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 2: the list holds at least one row with the waveform icon of a dictation and at least one with the two-person icon of a meeting.
+- Step 2: the list holds at least one row with the mic icon of a dictation and at least one with the waveform icon of a meeting.
 - Step 3: the scope menu reads **Dictations**, the list holds dictation rows only, and the first row is one line with the text, the app and the date of the dictation.
 - Step 4: the preview shows the dictated text with **Copy text**, and the paste into TextEdit shows the same text.
 - Step 5: the scope menu reads **Meetings** and the list holds meeting rows only.

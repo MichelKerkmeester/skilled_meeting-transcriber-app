@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that a detected browser meeting starts recording by itself, with no **Meeting detected** prompt, when its platform stands in the auto-record list. The point of the list is a call that begins before the person reaches the mouse. That list has no screen in Settings, so it is put in place before the run and everything after that is done in the app.
+This scenario checks that a detected browser meeting starts recording by itself, with no **meeting detected** prompt, when its platform stands in the auto-record list. The point of the list is a call that begins before the person reaches the mouse. That list has no screen in Settings, so it is put in place before the run and everything after that is done in the app.
 
 ---
 
@@ -43,7 +43,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 3: no **Meeting detected** prompt appears during that minute.
+- Step 3: no **meeting detected** prompt appears during that minute.
 - Step 4: the **Meetings** page lists a row titled **Google Meet** under **Today** with the **Recording** tag, and its action panel offers **Stop recording**.
 - Step 5: the command exits with status 0 and its newest entry carries the title `Google Meet`.
 - Step 6: the card shows its recorded status and the meeting stays in the list with its notes.
@@ -55,7 +55,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Pass/Fail Criteria
 
 - PASS when no prompt appears, the **Meetings** page shows the live row with the **Recording** tag and the command lists a meeting titled `Google Meet`.
-- FAIL when a **Meeting detected** prompt appears for the listed platform or no recording starts within a minute of the meeting tab sitting in front.
+- FAIL when a **meeting detected** prompt appears for the listed platform or no recording starts within a minute of the meeting tab sitting in front.
 
 ### Failure Triage
 

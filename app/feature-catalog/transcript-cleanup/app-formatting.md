@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 Dictated text takes the capitalization and the final period of the saved rule for the app that receives it.
 
-A user sets the rules in the "App formatting" section of the "Dictations" settings pane and meets the result in the app where the dictation lands.
+A user sets the rules in the "App formatting" section of the "Dictation" settings pane and meets the result in the app where the dictation lands.
 
 ---
 
@@ -36,7 +36,7 @@ A user sets the rules in the "App formatting" section of the "Dictations" settin
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/dictation-app-formatting.swift` | Shared | line 10: DictationAppFormatting defines the two styles and rewrites a text |
-| `native/sources/native-app/controller.swift` | Handler | line 14584: captureDictationFormatting freezes the active rules and the streaming mode at dictation start |
+| `native/sources/native-app/controller.swift` | Handler | line 16665: captureDictationFormatting freezes the active rules and the streaming mode at dictation start |
 | `native/sources/native-app/controller+dictation-formatting.swift` | Handler | line 10: updateDictationFormatting stores a change and drops a rule that returns to unchanged |
 
 ### Validation And Tests

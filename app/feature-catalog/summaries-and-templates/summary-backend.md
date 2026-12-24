@@ -1,27 +1,27 @@
 ---
-title: "Meeting summary backend"
-description: "The Summary backend menu chooses which service writes meeting notes and supplies the model for meeting chat."
+title: "Meeting summary provider"
+description: "The Summary provider menu chooses which service writes meeting notes and supplies the model for meeting chat."
 trigger_phrases:
-  - "meeting summary backend"
-  - "summary backend"
+  - "meeting summary provider"
+  - "summary provider"
   - "choose summary model"
-  - "meetings backend"
+  - "summary provider menu"
 version: 1.0.0.0
 ---
 
-# Meeting summary backend
+# Meeting summary provider
 
 ## 1. OVERVIEW
 
-The Summary backend menu chooses which service writes meeting notes and supplies the model for meeting chat.
+The Summary provider menu chooses which service writes meeting notes and supplies the model for meeting chat.
 
-The row sits in the "Meeting summaries" section of Settings. The menu bar offers the same list under "Meetings Backend".
+The row sits in the "Meeting summaries" section of Settings. The menu bar offers the same list under "Meeting summary provider".
 
 ---
 
 ## 2. HOW IT WORKS
 
-The "Summary backend" row uses the `summary_source` control. Its menu comes from `selectable`, which leaves out Claude Code when Skilled Transcriber cannot find the executable and Claude Code is not the selected backend.
+The "Summary provider" row uses the `summary_source` control. Its menu comes from `selectable`, which leaves out Claude Code when Skilled Transcriber cannot find the executable and Claude Code is not the selected backend.
 
 The choice is stored in `meetingSummaryBackend`. The backend lookup in `MeetingSummaryBackendOption` returns ChatGPT when the value is empty or unknown. `summaryConfiguration` copies the config with another backend and model for one request without changing the saved default.
 
@@ -35,11 +35,11 @@ When Skilled Transcriber writes notes, `summarizeOnce` sends the request to the 
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/meeting-text-generation-client.swift` | Shared | line 72: MeetingTextGenerationClient builds and sends text requests for the selected backend |
+| `native/sources/native-app/meeting-text-generation-client.swift` | Shared | line 82: MeetingTextGenerationClient builds and sends text requests for the selected backend |
 | `native/sources/native-app/models.swift` | Shared | Declares `MeetingSummaryBackendOption` and `meetingSummaryBackend` |
 | `native/sources/native-app/meeting-summary-client.swift` | Shared | Routes note generation to a function for each service |
-| `native/sources/native-app/settings-view.swift` | Handler | Shows the "Summary backend" row in the "Meeting summaries" section |
-| `native/sources/native-app/status-bar-controller.swift` | Handler | Shows the "Meetings Backend" submenu |
+| `native/sources/native-app/settings-view.swift` | Handler | Shows the "Summary provider" row in the "Meeting summaries" section |
+| `native/sources/native-app/status-bar-controller.swift` | Handler | Shows the "Meeting summary provider" submenu |
 
 ### Validation And Tests
 

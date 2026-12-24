@@ -79,7 +79,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example the imported fixture audio file shows one speaker label only, so no part B label can be confirmed for `Doctor Bramble`.
-- Undo: set **Show live speaker names** and **Remember voices** back to the states you noted. Open the live fixture meeting, press Command-K, choose **Delete meeting…** and confirm **Delete**. Repeat on the imported fixture meeting, which drops its confirmed sample with it. Then click **People** in the sidebar, choose `Doctor Bramble` under **Voices** and remove a sample that is still stored. Press Command-K, choose **Delete a sample…**, pick the sample and confirm **Delete sample**.
+- Undo: set **Show live speaker names** and **Remember voices** back to the states you noted. Open the live fixture meeting, press Command-K, choose **Delete meeting…** and confirm **Delete**. Repeat on the imported fixture meeting, which drops its confirmed sample with it. Then click **People** in the sidebar, choose `Doctor Bramble` under **Voices** and remove a sample that is still stored. Press Command-K, choose **Delete a sample**, pick the sample and confirm **Delete sample**.
 
 ---
 

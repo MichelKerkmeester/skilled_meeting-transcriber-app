@@ -21,7 +21,7 @@ A user meets it in the media area of a meeting, where the saved audio plays when
 
 ## 2. HOW IT WORKS
 
-On the approved meeting page the finished meeting places `MeetingRecordingPlayerView` inside the 58 point inset `TranscriberCard` player card above the tabs, with the playback controls, waveform, time readout, speed menu and space key cap. The card keeps its position and transport across the Notes and Transcript tabs. A live recording uses `TranscriberRecordingBar` for its state row instead. The owner method and its parts are documented below.
+On the approved meeting page the finished meeting places `MeetingRecordingPlayerView` inside the 58 point inset `TranscriberCard` player card above the tabs, with the playback controls, waveform, time readout, speed menu and space key cap. The card keeps its position and transport across the Notes and Transcript tabs. A resumed meeting with more than one saved recording shows a "Recording part" menu above the card, and each part names when its audio was saved. A live recording uses `TranscriberRecordingBar` for its state row instead. The owner method and its parts are documented below.
 
 The player is one raised row in the list style: the back and forward buttons around a filled Mist play button with an Iron glyph, the primary button treatment, the waveform, and a readout of the current position in white against the full duration in gray. The played part of the waveform and the playhead are Mist and the rest white at 36 percent, 3.32 to 1 on the row, so the player carries no hue: the color ledger in `design-system/styles/mapping.md` keeps Info Blue for agent activity, and coral stays with live recording. Hovering the waveform draws a thin line at the pointer, brightens the bars up to it and shows the time there; a click or drag seeks to it. The button carries `play.fill` while the audio rests and `pause.fill` while it runs.
 
@@ -42,10 +42,10 @@ Beside the play button sit a back button and a forward button that move the reco
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/meeting-recording-player-view.swift` | Handler | line 329: MeetingRecordingPlayerView runs the transport, the waveform and the time readout |
-| `native/sources/native-app/design-system/molecules/recording-bar.swift` | Shared | line 35: TranscriberRecordingBar draws the live recording state row and controls |
+| `native/sources/native-app/design-system/organisms/recording-bar.swift` | Shared | line 183: TranscriberRecordingBar draws the live recording state row and controls |
 | `native/sources/native-app/meeting-media-view.swift` | Handler | Places the player where the saved audio plays in the meeting media area |
-| `native/sources/native-app/meeting-recording-player-view.swift` | Shared | line 563: MeetingPlayerLayout splits played from unplayed bars, places the pointer and words the times |
-| `native/sources/native-app/meeting-recording-player-view.swift` | Handler | line 617: RecordingWaveformView draws the bars, the playhead and the hover line with its time |
+| `native/sources/native-app/meeting-recording-player-view.swift` | Shared | line 668: MeetingPlayerLayout splits played from unplayed bars, places the pointer and words the times |
+| `native/sources/native-app/meeting-recording-player-view.swift` | Handler | line 726: RecordingWaveformView draws the bars, the playhead and the hover line with its time |
 | `native/sources/native-app/meeting-playback-model.swift` | Shared | `MeetingPlaybackModel` keeps the player, the speed and the skip target of the open recording |
 
 ### Validation And Tests

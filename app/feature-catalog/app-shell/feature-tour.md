@@ -24,7 +24,7 @@ A user meets it as an invitation after an app launch, or starts it again from th
 
 ### The invitation
 
-At launch the controller asks `FeatureTourStore.automaticTour` for a tour. The store compares `AppIdentity.marketingVersion` with `FeatureTourCatalog.latest` through `FeatureTourPresentationPolicy.shouldPresentAutomatically` and keeps its version markers under the keys `featureTour.lastLaunchedVersion` and `featureTour.lastPresentedVersion`. The offer is skipped until onboarding is complete and while `canRunMainApp` is false. When the offer stands, the controller sets `pendingFeatureTourInvitation` and the dashboard shows `FeatureTourInvitationView` with the buttons "Take the Tour" and "Skip".
+At launch the controller asks `FeatureTourStore.automaticTour` for a tour. The store compares `AppIdentity.marketingVersion` with `FeatureTourCatalog.latest` through `FeatureTourPresentationPolicy.shouldPresentAutomatically` and keeps its version markers under the keys `featureTour.lastLaunchedVersion` and `featureTour.lastPresentedVersion`. The offer is skipped until onboarding is complete and while `canRunMainApp` is false. When the offer stands, the controller sets `pendingFeatureTourInvitation` and the dashboard shows `FeatureTourInvitationView` with the buttons "Take the tour" and "Skip".
 
 ### The steps
 
@@ -42,7 +42,7 @@ The callout shows the step position, a "Skip" button, a "Back" button from the s
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/feature-tour-view.swift` | Handler | line 204: FeatureTourOverlay dims the page and places the step callout |
+| `native/sources/native-app/feature-tour-view.swift` | Handler | line 319: FeatureTourOverlay dims the page and places the step callout |
 | `native/sources/native-app/feature-tour.swift` | Shared | Declares `FeatureTour`, `FeatureTourStep`, `FeatureTourTarget`, the catalog and the presentation policy |
 | `native/sources/native-app/dashboard-root-view.swift` | Handler | Hosts the invitation and the overlay above the dashboard content |
 | `native/sources/native-app/controller.swift` | Handler | Offers, starts, advances and ends the tour |

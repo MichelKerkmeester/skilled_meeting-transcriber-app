@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 Users write the cleanup instructions as named presets and choose which preset the cleanup model receives.
 
-The manager opens as a sheet from the "Manage Presets…" button under the "Cleanup preset" row in the "Dictation cleanup" section of the "Dictations" settings pane.
+The manager opens as a sheet from the "Manage presets…" button under the "Cleanup preset" row in the "Dictation cleanup" section of the "Dictation" settings pane.
 
 ---
 
@@ -25,7 +25,7 @@ The manager opens as a sheet from the "Manage Presets…" button under the "Clea
 
 The sheet is titled "Manage cleanup presets" and carries the line "Create reusable prompts for local and cloud dictation cleanup." It lists "Built-in presets" and "Custom presets" under gray sentence-case headings. `TranscriptCleanupPrompts.builtIns` holds "Default Cleanup", which carries `PostProcessorOption.defaultSystemPrompt`. The active preset is marked "Active".
 
-A built-in row offers "Duplicate" first and "Use" only on an inactive preset. An active row keeps its Active badge without a dim Use control. A custom row offers "Use" only when inactive, then "Edit" and "Delete". The prompt wraps at the 720 point reading limit and the card grows below its actions. An empty custom section gives plain guidance to duplicate a preset or start blank instead of an outlined pill, and New preset is the sole primary button. "New preset" opens an editor with a "Name" field and a "Prompt" field. Saving refuses an empty name, a name that repeats another preset and an empty prompt. "Duplicate" seeds the editor with the source prompt and a numbered copy of its name, counting up to 99 until the name is free.
+A row offers "Use" only while its preset is inactive. An active built-in row offers only "Duplicate" and an inactive built-in row adds "Use". An active custom row offers only "Edit" and "Delete" and an inactive custom row adds "Use" to them. "Default Cleanup" is active by default, so a first open shows only "Duplicate" on its row. "New preset" opens an editor that takes the title of the sheet, with a "Name" field and a "Prompt" field. Saving refuses an empty name, a name that repeats another preset and an empty prompt. "Duplicate" seeds the editor with the source prompt and a numbered copy of its name, counting up to 99 until the name is free.
 
 ### What saving changes
 
@@ -41,10 +41,10 @@ When the selected cleanup model uses trained instructions, the section shows a "
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/transcript-cleanup-prompts-manager-view.swift` | Handler | line 30: TranscriptCleanupPromptsManagerView draws the preset list, the editor and the delete alert |
-| `native/sources/native-app/controller.swift` | Handler | line 4127: selectTranscriptCleanupPrompt stores the active preset and copies its text into the cleanup prompt |
-| `native/sources/native-app/models.swift` | Shared | line 1662: TranscriptCleanupPrompts resolves a preset id to its name and prompt |
-| `native/sources/native-app/settings-view.swift` | Handler | line 1547: cleanupPromptSettings shows the "Cleanup preset" row and opens the manager |
+| `native/sources/native-app/transcript-cleanup-prompts-manager-view.swift` | Handler | line 93: TranscriptCleanupPromptsManagerView draws the preset list, the editor and the delete alert |
+| `native/sources/native-app/controller.swift` | Handler | line 4378: selectTranscriptCleanupPrompt stores the active preset and copies its text into the cleanup prompt |
+| `native/sources/native-app/models.swift` | Shared | line 1677: TranscriptCleanupPrompts resolves a preset id to its name and prompt |
+| `native/sources/native-app/settings-view.swift` | Handler | line 1629: cleanupPromptSettings shows the "Cleanup preset" row and opens the manager |
 | `native/sources/native-app/settings-definitions.swift` | Shared | Declares the `cleanup_preset` setting over `TranscriptCleanupPrompts.presets(custom:)` |
 
 ### Validation And Tests

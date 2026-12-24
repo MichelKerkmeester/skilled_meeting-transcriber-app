@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 A meeting screen recording starts only after the user picks a window or a display in a confirmation sheet.
 
-A user meets this sheet after pressing "Record Screen…" in a meeting that is already recording.
+A user meets this sheet after pressing "Record screen…" in a meeting that is already recording.
 
 ---
 
@@ -25,7 +25,7 @@ A user meets this sheet after pressing "Record Screen…" in a meeting that is a
 
 `requestRecording` checks screen capture access and asks for it through `FeaturePermission` when the check fails. It then reads the shareable content and builds one `MeetingScreenSource` per eligible window and per display. A window is listed when it belongs to another process, sits on the ordinary window layer, is larger than a minimum width and height and belongs to an app that runs with a regular activation policy. A display is listed with its width and height as subtitle. The sheet is titled "Record meeting screen" and holds `MeetingScreenSourcePicker`.
 
-The picker shows the heading "Choose what to record" and the segmented control "Source" with the choices "Windows" and "Entire displays". Each card renders a thumbnail through `SCScreenshotManager`. A card whose capture fails shows the label "Preview unavailable". The toggle "Play ‘This meeting is being recorded’" arms a bundled announcement sound. "Cancel" passes no source, and "Record Screen" stays disabled until a card is selected. A change of the segmented control clears the selection, and an empty list shows "No available windows. Choose an entire display instead.". After the choice, the filter and the source name are stored and the announcement plays when the toggle is on. If the sound cannot play, a message asks the user to notify the participants by hand and the recording continues.
+The picker shows the heading "Choose what to record" and the segmented control "Source" with the choices "Windows" and "Entire displays". Each card renders a thumbnail through `SCScreenshotManager`. A card whose capture fails shows the label "Preview unavailable". The toggle "Play ‘This meeting is being recorded’" arms a bundled announcement sound. "Cancel" passes no source, and "Record screen" stays disabled until a card is selected. A change of the segmented control clears the selection, and an empty list shows the title "No windows to record" with the detail "Choose an entire display instead.". After the choice, the filter and the source name are stored and the announcement plays when the toggle is on. If the sound cannot play, a message asks the user to notify the participants by hand and the recording continues.
 
 ---
 
@@ -35,10 +35,10 @@ The picker shows the heading "Choose what to record" and the segmented control "
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/meeting-screen-source-picker.swift` | Handler | line 20: MeetingScreenSourcePicker lays out the source grid, the announcement toggle and the two buttons |
+| `native/sources/native-app/meeting-screen-source-picker.swift` | Handler | line 37: MeetingScreenSourcePicker lays out the source grid, the announcement toggle and the two buttons |
 | `native/sources/native-app/meeting-screen-recording-controller.swift` | Handler | line 152: requestRecording builds the sources and presents the sheet before any capture starts |
-| `native/sources/native-app/controller.swift` | Handler | line 8535: startMeetingScreenRecording checks the active meeting and starts the request |
-| `native/sources/native-app/meeting-media-view.swift` | Handler | line 9: MeetingMediaView offers the "Record Screen…" button and the "Review permissions" action |
+| `native/sources/native-app/controller.swift` | Handler | line 9827: startMeetingScreenRecording checks the active meeting and starts the request |
+| `native/sources/native-app/meeting-media-view.swift` | Handler | line 135: MeetingScreenRecordingRow shows the progress of the choice and the "Review permissions" action |
 
 ### Validation And Tests
 

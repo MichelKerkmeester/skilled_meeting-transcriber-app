@@ -23,9 +23,9 @@ The sheet can appear after a diagnostic incident. The "Report a problem" row's "
 
 `DiagnosticIncidentReporter` creates a `DiagnosticIncident` in `record`, sends its telemetry and sets `pendingDiagnosticIncident` when automatic prompts are enabled and the incident kind was not prompted that day. The dashboard presents `DiagnosticIncidentReportView` as a sheet for that value.
 
-The sheet shows "Diagnostic Failure Detected" for an automatic incident and "Report a Problem" for a manual one. For an automatic incident it lists "Failure", "Stage", "Model", "Error" and "Meaning" rows. The issue body follows in a scroll view. The privacy note says only allowlisted categories and a random incident ID are included.
+The sheet shows "Diagnostic failure detected" for an automatic incident and "Report a problem" for a manual one. For an automatic incident it lists "Failure", "Stage", "Model", "Error" and "Meaning" rows. The issue body follows in a scroll view. The privacy note says only allowlisted categories and a random incident ID are included.
 
-The buttons are "Not Now" and "Open GitHub Issue". "Open GitHub Issue" calls `openDiagnosticIncidentIssue`, which opens `githubIssueURL` or the fallback URL. The "About" screen also has a "Report a Problem" action and an "Automatic issue reporting prompts" toggle.
+The buttons are "Not now" and "Open GitHub issue". "Open GitHub issue" calls `openDiagnosticIncidentIssue`, which opens `githubIssueURL` or the fallback URL. The "About" screen also has a "Report a problem" action and an "Automatic issue reporting prompts" toggle.
 
 ---
 
@@ -35,12 +35,12 @@ The buttons are "Not Now" and "Open GitHub Issue". "Open GitHub Issue" calls `op
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/diagnostic-incident-report-view.swift` | Handler | line 7: DiagnosticIncidentReportView renders the report sheet |
+| `native/sources/native-app/diagnostic-incident-report-view.swift` | Handler | line 8: DiagnosticIncidentReportView renders the report sheet |
 | `native/sources/native-app/diagnostic-incident-reporter.swift` | Shared | line 8: DiagnosticIncidentReporter records incidents and queues prompts |
 | `native/sources/native-app/diagnostic-incident.swift` | Shared | line 129: DiagnosticIncident builds the issue body and URL |
 | `native/sources/native-app/dashboard-root-view.swift` | Handler | Presents the report view as a sheet |
-| `native/sources/native-app/app-state.swift` | Shared | line 334: pendingDiagnosticIncident holds the incident shown in the sheet |
-| `native/sources/native-app/controller.swift` | Handler | line 10309: openDiagnosticIncidentIssue opens the prefilled issue |
+| `native/sources/native-app/app-state.swift` | Shared | line 427: pendingDiagnosticIncident holds the incident shown in the sheet |
+| `native/sources/native-app/controller.swift` | Handler | line 11852: openDiagnosticIncidentIssue opens the prefilled issue |
 | `native/sources/native-app/about-view.swift` | Handler | Offers the manual report action and the automatic prompt toggle |
 
 ### Validation And Tests

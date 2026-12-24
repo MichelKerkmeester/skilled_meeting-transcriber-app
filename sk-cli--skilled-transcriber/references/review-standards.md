@@ -432,8 +432,8 @@ Before approving, check:
 
 ## 19. RELATED RESOURCES
 
-- [`../app/AGENTS.md`](../../app/AGENTS.md): the app's binding engineering rules.
-- [`../app/ARCHITECTURE.md`](../../app/ARCHITECTURE.md): the package layout, flows and runtime subsystems.
+- [`../../app/AGENTS.md`](../../app/AGENTS.md): the app's binding engineering rules.
+- [`../../app/ARCHITECTURE.md`](../../app/ARCHITECTURE.md): the package layout, flows and runtime subsystems.
 - [`app references`](./app/README.md): the app reference index.
 - [`user-guide.md`](./user-guide.md): the operator's own steps in Skilled Transcriber.
 

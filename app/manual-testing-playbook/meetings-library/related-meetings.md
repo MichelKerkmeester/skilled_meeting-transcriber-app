@@ -1,6 +1,6 @@
 ---
 title: "MUE-091 -- Related meetings"
-description: "This scenario checks Related meetings for MUE-091: the context rail lists up to two other meetings in the meeting folder, or meetings that share a person when the meeting is unfiled, and a click opens one of them."
+description: "This scenario checks Related meetings for MUE-091: the context rail lists the meetings that share a person with the open meeting first, then the other meetings of its folder, and a click opens one of them."
 version: 1.0.0.0
 ---
 
@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the In folder section of the context rail beside the notes of a meeting, with its shared people fallback. It needs two fixture recordings that both list `Captain Teasel` and it opens the other one from the list. It matters because the people of a meeting are what link it to the rest of the library.
+This scenario checks the related groups of the context rail beside the document of a meeting, which list the meetings that share a person first and then the other meetings of the folder. It needs two fixture recordings that both list `Captain Teasel` and it opens the other one from the **With the same people** group. It matters because the people of a meeting are what link it to the rest of the library.
 
 ---
 
@@ -21,27 +21,27 @@ Needs: recording, permission
 Preconditions:
 - Skilled Transcriber is installed and open.
 - Two fixture recordings of the fixture script exist in **Meetings** and both are completed. Record the fixture script twice through the app first if the library has none.
-- Both recordings list the same `Captain Teasel` contact as a person. Create the contact once with **Create New Contact…** and add it to the other recording with **Choose from Contacts…**.
+- Both recordings list the same `Captain Teasel` contact as a person. Create the contact once with **Create new contact…** and add it to the other recording with **Choose from Contacts…**.
 - Contacts access for Skilled Transcriber is granted in System Settings.
 
 - Feature ID: MUE-091
 - Feature Name: Related meetings
-- Scenario Objective: The shared people section lists the other meeting with the shared name and the chosen row opens that meeting.
+- Scenario Objective: The **With the same people** section lists the other meeting that shares the name and the chosen row opens that meeting.
 - Exact Prompt: `I want to see the other meetings I had with the person in this one.`
 
 ### Exact Command Sequence
 
 1. Click **Meetings** in the sidebar and open one of the two fixture recordings.
 2. Click **Notes** if the meeting opens on **Transcript**.
-3. Scroll to the end of the notes.
-4. Read the section **Meetings with shared people**.
-5. Click the row whose second line starts with `Captain Teasel`.
+3. Scroll the context rail beside the document to its end.
+4. Read the section **With the same people**.
+5. Click the row of the other fixture recording.
 6. Look at the start time at the top of the meeting that opens.
 
 ### Expected Signals
 
-- Step 3: below the notes a heading reads **Meetings with shared people**.
-- Step 4: one row shows a meeting name and a second line with `Captain Teasel` and a start time.
+- Step 3: the rail beside the document ends with a heading that reads **With the same people**.
+- Step 4: one row shows the other fixture recording's title with its day and duration beside it.
 - Step 5: the other fixture recording opens.
 - Step 6: the start time at the top is not the start time of the first recording.
 
@@ -51,13 +51,13 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the section lists the other meeting with `Captain Teasel` and the chosen row opens that meeting.
+- PASS when the **With the same people** section lists the other fixture recording and the chosen row opens that meeting.
 - FAIL when no section appears although both meetings list the same `Captain Teasel` contact, or the chosen row leaves the first meeting open.
 
 ### Failure Triage
 
 1. Check that `Captain Teasel` was added in both meetings from the same contact, not typed by name.
-2. Check that the open meeting shows **Notes**, since the section sits at the end of the notes.
+2. Widen the window past 760 points when the rail is missing, since the rail hides below the narrow breakpoint.
 3. Quit and reopen Skilled Transcriber, then open the meeting again.
 
 ---

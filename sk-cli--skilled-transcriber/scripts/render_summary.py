@@ -13,7 +13,14 @@ Points, Decisions Made, Notable Quotes and Meeting Feedback.  The document view 
 the meeting header (date, title, Date/Duration/Words/Template) and the
 section dividers used by the reference markdown.
 
+No text is dropped.  Sections of the other template keep their place in the order,
+sections the template does not know follow at the end, and the operator's written
+notes stay last, word for word.  A list the renderer cannot repeat faithfully keeps
+its own lines.  A failed summary, and notes of another template with sections of its
+own, are left as they are.
+
 Usage: render_summary.py ID [--scope document|body] [--output PATH]
+       render_summary.py --input FILE [--speakers-json F]
        render_summary.py ID --write [--dry-run]
        render_summary.py --all [--write] [--dry-run]
        render_summary.py --wait-for ID [--settle-seconds N]
@@ -31,13 +38,17 @@ Options:
                        `transcriber-cli meetings update-notes`, after saving the
                        previous notes as notes-backup-ID-YYYY-MM-DD.md.
     --all              Render or write every live meeting with notes.
+    --exclude ID       Skip this meeting ID with --all (repeatable).
     --dry-run          Print what would change without writing.
     --wait-for ID      Wait until a meeting is completed and its transcript and
                        notes stay unchanged for --settle-seconds, then render
                        and write if needed.  Used by the post-meeting hook.
     --settle-seconds   Quiet period for --wait-for (default 30).
+    --poll-seconds N   Poll interval for --wait-for in seconds (default 2.0).
     --timeout          Maximum wait for --wait-for in seconds (default 900).
     --db-path          Pass a database path to transcriber-cli (for a test copy).
+    --cli PATH         transcriber-cli path (default $TRANSCRIBER_CLI or
+                       /Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli).
 
 Exit codes:
     0 success or nothing to change
@@ -88,11 +99,66 @@ SECTION_ALIASES = {
 
 DIVIDER_RE = re.compile(r"^\s*(?:\*\s*){3,}\s*$|^\s*-{3,}\s*$|^\s*_{3,}\s*$")
 EMPTY_HEADING_RE = re.compile(r"^\s*#{2,6}\s*$")
-HEADING_RE = re.compile(r"^#{2,3}\s+(.+?)\s*$")
+HEADING_RE = re.compile(r"^(#{2,3})\s+(.+?)\s*$")
 TOPIC_HEADING_RE = re.compile(r"^#{3,4}\s+(.+?)\s*$")
 BULLET_RE = re.compile(r"^(\s*)[-*+]\s+(.*)$")
-CHECKBOX_RE = re.compile(r"^\s*[-*+]\s+\[([ xX])\]\s*(.*)$")
+ITEM_RE = re.compile(r"^(\s*)(?:[-*+]|(\d+[.)]))\s+(.*)$")
+NUMBERED_RE = re.compile(r"^\d+[.)]\s")
+CHECKBOX_RE = re.compile(r"^\s*(?:[-*+]|(\d+[.)]))\s+\[([ xX])\]\s*(.*)$")
+EMPTY_BOX_RE = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+\[[ xX]?\]\s*$")
 MENTION_RE = re.compile(r"^\[@(.+?)\]\(#user_mention#[^)]+\)\s*$")
+# The two headings the app puts above the notes the operator typed. Everything below is theirs.
+WRITTEN_NOTES_RE = re.compile(r"^(?:### Written notes|## Manual Notes)\s*$")
+FENCE_RE = re.compile(r"^\s*(`{3,}(?=[^`]*$)|~{3,})(.*)$")
+# The header render_document() writes, line by line without the blank ones.
+DOCUMENT_HEADER = tuple(map(re.compile, (
+    r"# ", r"\*\*\*$", r"#### ", r"\*\*\*$", r"\*\*Date:\*\*", r"\*\*Duration:\*\*", r"\*\*Words:\*\*",
+    r"\*\*Template:\*\*", r"\*\*\*$")))
+# A toggle of the app's notes editor: these two lines and everything between them.
+TOGGLE_START_RE = re.compile(r"^\s*<details", re.IGNORECASE)
+TOGGLE_END_RE = re.compile(r"</details>", re.IGNORECASE)
+# Lines that are no list item and no text: a table row, a code fence, an image, HTML but for the marks the app
+# puts inside a line, a callout, and a line without any word, such as a rule or the line below a heading.
+_OWN_BLOCK = r"\||```|~~~|!\[|<(?!/?(?:span|a|u)\b)[/!a-z]|>\s*\[!|[^\w\s][^\w]*$"
+QUOTES_BLOCK_RE = re.compile(rf"^\s*(?:{_OWN_BLOCK})", re.IGNORECASE)
+# A quote is one too, except below Notable Quotes.
+TASKS_BLOCK_RE = re.compile(rf"^\s*(?:>|{_OWN_BLOCK})", re.IGNORECASE)
+# So is a deeper heading, where it names no owner and no speaker.
+BLOCK_LINE_RE = re.compile(rf"^\s*(?:#{{1,6}}\s|>|{_OWN_BLOCK})", re.IGNORECASE)
+# The mark of a list item. A list that stays a list keeps its numbers, so only a task may lose one.
+BULLET_MARK, TASK_MARK = r"^\s*[-*+]\s", r"^\s*(?:[-*+]|\d+[.)])\s"
+PLACEHOLDER_RE = re.compile(r"^(?:(?:[-*+]|\d+[.)])\s+)?(?:\[ \]\s+)?((?:none(?: noted)?|n/a)\.?)$", re.IGNORECASE)
+PLACEHOLDER_GROUPS = ("**team**", "**unattributed**")
+# Notes the app shows and repairs by their exact shape, so no layout may touch them.
+FAILED_PREFIXES = ("## summary failed", "## raw transcript")
+# The templates this layout belongs to. Another template with its own sections keeps its own layout.
+CANONICAL_TEMPLATES = ("", "auto", "meeting", "daily")
+FEEDBACK_LABELS = {
+    "sentiment & tone": "sentiment", "sentiment and tone": "sentiment", "sentiment": "sentiment",
+    "did well": "did_well", "what went well": "did_well",
+    "could improve": "could_improve", "improvements": "could_improve",
+}
+_LABELS = "|".join(re.escape(label) for label in sorted(FEEDBACK_LABELS, key=len, reverse=True))
+FEEDBACK_LABEL_RE = re.compile(
+    rf"^(?:[-*+]\s+)?(?:\*\*({_LABELS})\s*:?\s*\*\*\s*:?|({_LABELS})\s*:|#{{3,6}}\s+\**({_LABELS})\s*:?\**\s*:?$)\s*(.*)$",
+    re.IGNORECASE)
+OWNER_WORDS = frozenset(("unassigned", "none", "team"))
+
+
+class NotesChangedError(RuntimeError):
+    """The meeting changed between the read and the write, so nothing was written."""
+
+
+class ParsedNotes:
+    """A summary taken apart, with a place for every line of it."""
+    def __init__(self) -> None:
+        """Start with every known section empty."""
+        self.preamble: List[str] = []
+        self.sections: Dict[str, List[str]] = {
+            key: [] for key in (*SECTION_ORDER, "sentiment", "progress_updates", "blockers")
+        }
+        self.extras: List[List[str]] = []
+        self.written = ""
 
 
 def is_divider(line: str) -> bool:
@@ -105,28 +171,58 @@ def is_empty_heading(line: str) -> bool:
     return bool(EMPTY_HEADING_RE.match(line.strip()))
 
 
+def in_block(lines: Sequence[str]) -> List[bool]:
+    """Report for each line whether it belongs to a code block or a toggle, its first and last line included.
+
+    A block that never closes hides nothing, or it would swallow every section after it.
+    """
+    flags = [False] * len(lines)
+    fences = [(index, m.group(1), m.group(2).strip()) for index, m in enumerate(map(FENCE_RE.match, lines)) if m]
+    opened = dict((index, fence) for index, fence, _ in fences)
+    toggle_ends = [index for index, line in enumerate(lines) if TOGGLE_END_RE.search(line)]
+    at = 0
+    while at < len(lines):
+        end = None
+        if at in opened:
+            end = next((index for index, fence, info in fences
+                        if index > at and fence.startswith(opened[at]) and not info), None)
+        elif TOGGLE_START_RE.match(lines[at]):
+            end = next((index for index in toggle_ends if index > at), None)
+        if end is not None:
+            flags[at:end + 1] = [True] * (end + 1 - at)
+            at = end
+        at += 1
+    return flags
+
+
+def block_lines(lines: Sequence[str]) -> List[str]:
+    """Return the lines of the code blocks and toggles, without the indentation a layout may change."""
+    split = "\n".join(lines).split("\n")
+    return [line.strip() for line, kept in zip(split, in_block(split)) if kept]
+
+
 def clean_content(lines: Sequence[str]) -> List[str]:
-    """Strip divider and empty spacer-heading lines, keeping other lines."""
+    """Strip divider and empty spacer-heading lines, keeping other lines and every code block and toggle."""
     out: List[str] = []
-    for line in lines:
+    for line, code in zip(lines, in_block(lines)):
         line = line.rstrip()
-        if is_divider(line) or is_empty_heading(line):
+        if not code and (is_divider(line) or is_empty_heading(line)):
             continue
         out.append(line)
     return out
 
 
 def trim_blank_lines(lines: List[str]) -> List[str]:
-    """Drop leading and trailing blank lines and collapse long blank runs."""
+    """Drop leading and trailing blank lines and collapse long blank runs outside code and toggles."""
     while lines and not lines[0].strip():
         lines = lines[1:]
     while lines and not lines[-1].strip():
         lines = lines[:-1]
     out: List[str] = []
     blank = False
-    for line in lines:
+    for line, code in zip(lines, in_block(lines)):
         if not line.strip():
-            if not blank:
+            if code or not blank:
                 out.append("")
             blank = True
         else:
@@ -135,41 +231,60 @@ def trim_blank_lines(lines: List[str]) -> List[str]:
     return out
 
 
-def split_sections(notes: str) -> Tuple[Dict[str, List[str]], List[str]]:
-    """Split formatted notes into known sections.
+def note_lines(notes: str) -> List[str]:
+    """Split notes into lines, whichever line ending they were saved with."""
+    return notes.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+
+
+def split_sections(notes: str) -> ParsedNotes:
+    """Split formatted notes into known sections, other sections and written notes.
 
     Args:
         notes: The meeting's formattedNotes markdown.
 
     Returns:
-        A mapping of section key to its lines, and warnings.
+        Every line of the notes, in the part it belongs to.
     """
-    lines = notes.replace("\r\n", "\n").replace("\r", "\n").split("\n")
-    sections: Dict[str, List[str]] = {
-        key: [] for key in (*SECTION_ORDER, "sentiment", "progress_updates", "blockers")
-    }
-    warnings: List[str] = []
-    current: Optional[str] = None
-    for raw in lines:
+    lines = note_lines(notes)
+    parsed = ParsedNotes()
+    current, key, level = parsed.preamble, "", 0
+    for index, (raw, fenced) in enumerate(zip(lines, in_block(lines))):
         line = raw.rstrip()
-        m = HEADING_RE.match(line)
+        if not fenced and WRITTEN_NOTES_RE.match(line):
+            parsed.written = "\n".join(lines[index:]).rstrip()
+            break
+        m = None if fenced else HEADING_RE.match(line)
         if m:
-            title = m.group(1).strip().strip("*").strip().rstrip(":").strip()
-            key = SECTION_ALIASES.get(title.lower())
-            if key:
-                current = key
+            title = m.group(2).strip().strip("*").strip().rstrip(":").strip()
+            known = SECTION_ALIASES.get(title.lower())
+            if known:
+                current, key, level = parsed.sections[known], known, len(m.group(1))
                 continue
-        if current is not None:
-            sections[current].append(line)
-        else:
-            stripped = line.strip()
-            if not stripped:
+            if title.lower() in FEEDBACK_LABELS:
+                current, key = parsed.sections["feedback"], "feedback"
+                current.append(f"**{title}**")
                 continue
-            if (stripped.startswith("#") or is_divider(stripped)
-                    or re.match(r"^\*\*(Date|Duration|Words|Template):\*\*", stripped)):
-                continue
-            warnings.append("text before the first heading was ignored")
-    return sections, warnings
+            if key == "discussion" and not any(text.strip() for text in current):
+                # Topics written at the section's own level, right below its heading.
+                level = 2
+            # A topic, owner or speaker below the section's heading. Beside it stands another section.
+            inside = key in ("discussion", "actions", "quotes") and len(m.group(1)) > level
+            if inside:
+                # Sections stand at level 3 in the canonical layout, so what is inside one stands below it.
+                line = f"#### {m.group(2)}"
+            else:
+                parsed.extras.append([])
+                current, key = parsed.extras[-1], ""
+        # An empty box holds no task, and the next line must not become its text.
+        if not key or fenced or not EMPTY_BOX_RE.match(line):
+            current.append(line)
+    # The header render_document() builds is made again from the meeting, not kept twice.
+    parsed.preamble = trim_blank_lines(parsed.preamble)
+    shown = [index for index, line in enumerate(parsed.preamble) if line.strip()][:len(DOCUMENT_HEADER)]
+    if len(shown) == len(DOCUMENT_HEADER) and all(
+            shape.match(parsed.preamble[index]) for shape, index in zip(DOCUMENT_HEADER, shown)):
+        parsed.preamble = trim_blank_lines(parsed.preamble[shown[-1] + 1:])
+    return parsed
 
 
 def make_speaker_replacer(speaker_map: Dict[str, str]):
@@ -192,38 +307,66 @@ def make_speaker_replacer(speaker_map: Dict[str, str]):
 
 
 def parse_items(lines: Sequence[str]) -> List[str]:
-    """Turn a list section into plain item strings.
+    """Turn a list section into item strings.
 
-    Supports bullets, continuations, and paragraph lines without bullets.
+    Supports bullets, numbered items, continuations, and paragraph lines without bullets.
+    A numbered item keeps its number, and nested items stay on lines of their own.
     """
-    items: List[str] = []
-    current: List[str] = []
-
-    def flush() -> None:
-        if current:
-            text = " ".join(part.strip() for part in current if part.strip())
-            if text:
-                items.append(text)
-            current.clear()
-
-    for raw in lines:
-        line = raw.rstrip()
+    rows = [raw.expandtabs(4).rstrip() for raw in lines]
+    indents = [len(m.group(1)) for m in map(ITEM_RE.match, rows) if m]
+    base = min(indents) if indents else 0
+    items: List[List[str]] = []
+    after_blank = True
+    for line in rows:
         if not line.strip():
-            flush()
+            after_blank = True
             continue
         if is_divider(line) or is_empty_heading(line):
             continue
-        m = BULLET_RE.match(line)
-        if m:
-            if m.group(1):
-                current.append(m.group(2).strip())
-            else:
-                flush()
-                current.append(m.group(2).strip())
+        m = ITEM_RE.match(line)
+        if m and len(m.group(1)) - base >= 2 and items:
+            items[-1].append(line[base:])
+        elif m:
+            items.append([f"{m.group(2)} {m.group(3).strip()}" if m.group(2) else m.group(3).strip()])
+        elif items and (not after_blank or line.startswith(" ")):
+            items[-1][-1] += " " + line.strip()
         else:
-            current.append(line.strip())
-    flush()
-    return items
+            items.append([line.strip()])
+        after_blank = False
+    return [text for text in ("\n".join(item).strip() for item in items) if text]
+
+
+def bullet(item: str) -> str:
+    """Return the list line of one item from parse_items()."""
+    return item if NUMBERED_RE.match(item) else f"- {item}"
+
+
+def words(text: str) -> str:
+    """Return the words of a text with one space between them, for comparing layouts."""
+    return " ".join(re.findall(r"\w+", text.lower()))
+
+
+def keeps_every_word(source: Sequence[str], rendered: Sequence[str], ignored: Sequence[str] = (),
+                     mark: str = BULLET_MARK) -> bool:
+    """Report whether a rendered section still says everything its source lines say.
+
+    Args:
+        source: The section's lines.
+        rendered: The lines made from them.
+        ignored: Label texts the layout replaces by its own.
+        mark: The pattern of a list mark the layout may replace.
+
+    Returns:
+        False when a phrase of the source is missing from the rendered lines.
+    """
+    after = f" {words(' '.join(rendered))} "
+    for line in source:
+        # Bold owners, checkboxes and "(Speaker)" endings move, so each part is looked up alone.
+        for part in re.split(rf"\*\*|[()\[\]]|{mark}", line):
+            phrase = words(part or "")
+            if phrase and phrase not in ignored and f" {phrase} " not in after:
+                return False
+    return True
 
 
 def parse_summary(lines: Sequence[str], replace) -> str:
@@ -259,78 +402,93 @@ def parse_header_line(line: str) -> Optional[str]:
     m = re.match(r"^@(\S+)\s*$", text)
     if m:
         return m.group(1).strip()
+    m = re.match(r"^#{3,6}\s+(.+)$", text)
+    if m:
+        return m.group(1).strip().strip("*").strip().rstrip(":").strip()
     return None
 
 
+def split_owner(text: str) -> Tuple[Optional[str], str]:
+    """Split `**Owner:** task` into the owner, or None, and the task."""
+    m = re.match(r"^\*\*([^*:]+?)\s*:\s*\*\*\s*(.*)$", text) or re.match(r"^\*\*([^*:]+?)\*\*\s*:\s*(.*)$", text)
+    return (m.group(1).strip(), m.group(2).strip()) if m else (None, text)
+
+
 def parse_actions(lines: Sequence[str], replace) -> Tuple[List[dict], List[str]]:
-    """Parse Action Items into grouped owner entries."""
+    """Parse Action Items into grouped owner entries.
+
+    Every bullet, number and checkbox starts a task of its own, and so does a plain line that
+    does not run on from a list item right above it.
+    """
     items: List[dict] = []
     warnings: List[str] = []
     current_owner: Optional[str] = None
-    current_item: Optional[dict] = None
+    current: Optional[dict] = None
+    # What the line above was part of: "bullet", "number", "text", or "" after a header or at the start.
+    shape, after_blank = "", False
+    # Below a checkbox a plain bullet is a detail. In a list without any it is an item itself.
+    has_boxes = any(CHECKBOX_RE.match(line) for line in lines)
+    indents = [len(m.group(1).expandtabs(4)) for m in map(ITEM_RE.match, lines) if m]
+    base = min(indents) if indents else 0
+
+    def start(text: str, done: bool, new_shape: str) -> None:
+        """Open a task with its own owner, the group's, or the team's."""
+        nonlocal current, shape
+        owner, text = split_owner(text)
+        current = {
+            "owner": replace(clean_owner(owner)) if owner is not None else current_owner or "Team",
+            "done": done,
+            "text": replace(text),
+            "cont": [],
+        }
+        items.append(current)
+        shape = new_shape
+
     for raw in lines:
         line = raw.rstrip()
-        if not line.strip() or is_divider(line) or is_empty_heading(line):
+        if not line.strip():
+            after_blank = True
             continue
-        header = parse_header_line(line) if not CHECKBOX_RE.match(line) and not BULLET_RE.match(line) else None
+        if is_divider(line) or is_empty_heading(line):
+            continue
+        blank_above, after_blank = after_blank, False
+        box, item = CHECKBOX_RE.match(line), ITEM_RE.match(line)
+        header = parse_header_line(line) if not item else None
         if header is not None:
             current_owner = replace(clean_owner(header))
-            current_item = None
+            current, shape = None, ""
             continue
-        m = CHECKBOX_RE.match(line)
-        if m:
-            done = m.group(1).strip().lower() == "x"
-            rest = m.group(2).strip()
-            owner: Optional[str] = None
-            mo = re.match(r"^\*\*([^*:]+?)\s*:\s*\*\*\s*(.*)$", rest)
-            if not mo:
-                mo = re.match(r"^\*\*([^*:]+?)\*\*\s*:\s*(.*)$", rest)
-            if mo:
-                owner = mo.group(1).strip()
-                rest = mo.group(2).strip()
-            elif current_owner:
-                owner = current_owner
-            else:
-                owner = "Team"
-                if rest:
-                    warnings.append("action item without owner; placed under Team")
-            owner = replace(clean_owner(owner))
-            current_item = {
-                "owner": owner,
-                "done": done,
-                "text": replace(rest),
-                "cont": [],
-            }
-            items.append(current_item)
+        if box:
+            if box.group(3).strip() and not current_owner and split_owner(box.group(3).strip())[0] is None:
+                warnings.append("action item without owner; placed under Team")
+            start(box.group(3).strip(), box.group(2) != " ", "number" if box.group(1) else "bullet")
             continue
-        bm = BULLET_RE.match(line)
-        if bm or line.startswith((" ", "\t")):
-            if current_item is not None:
-                current_item["cont"].append(replace(line.rstrip()))
-            else:
-                text = bm.group(2).strip() if bm else line.strip()
-                current_item = {
-                    "owner": current_owner or "Team",
-                    "done": False,
-                    "text": replace(text),
-                    "cont": [],
-                }
-                items.append(current_item)
+        if item:
+            number, text = item.group(2), item.group(3).strip()
+            if current is not None and len(item.group(1).expandtabs(4)) - base >= 2:
+                current["cont"].append(replace(line))
+                continue
+            if number and shape in ("bullet", "text") and not has_boxes and not blank_above and int(number[:-1]) != 1:
+                # "before\n15. January": Markdown starts a list in running text only at 1.
+                pass
+            elif current is None or not has_boxes or (number and shape == "number") or shape == "text":
+                start(text, False, "number" if number else "bullet")
                 warnings.append("action line without a checkbox; rendered as an item")
+                continue
+            else:
+                current["cont"].append(replace(line))
+                continue
+        elif current is not None and line.startswith((" ", "\t")):
+            current["cont"].append(replace(line))
+            continue
+        text = line.strip()
+        if current is None or blank_above or shape == "text" or split_owner(text)[0] is not None:
+            start(text, False, "text")
+            warnings.append("action line without a checkbox; rendered as an item")
+        elif current["cont"]:
+            current["cont"].append("  " + replace(text))
         else:
-            if current_item is not None and not current_item["cont"]:
-                current_item["text"] = (current_item["text"] + " " + replace(line.strip())).strip()
-            elif current_item is not None:
-                current_item["cont"].append("  " + replace(line.strip()))
-            else:
-                current_item = {
-                    "owner": current_owner or "Team",
-                    "done": False,
-                    "text": replace(line.strip()),
-                    "cont": [],
-                }
-                items.append(current_item)
-                warnings.append("action line without a checkbox; rendered as an item")
+            current["text"] = (current["text"] + " " + replace(text)).strip()
     return items, warnings
 
 
@@ -355,16 +513,16 @@ def dedent_line(line: str, amount: int) -> str:
 def parse_discussion(lines: Sequence[str], replace) -> Tuple[List[dict], List[str]]:
     """Parse Discussion Points into topic blocks, preserving plain fallback."""
     cleaned = clean_content(lines)
+    fenced = in_block(cleaned)
     warnings: List[str] = []
     # Already canonical output: `#### **Topic**` headings.
-    has_topic_heading = any(TOPIC_HEADING_RE.match(line.strip()) for line in cleaned)
+    has_topic_heading = any(TOPIC_HEADING_RE.match(line.strip()) for line, code in zip(cleaned, fenced) if not code)
     if has_topic_heading:
         blocks: List[dict] = []
         intro: List[str] = []
         current: Optional[dict] = None
-        for raw in cleaned:
-            line = raw.rstrip()
-            m = TOPIC_HEADING_RE.match(line.strip())
+        for line, code in zip(cleaned, fenced):
+            m = None if code else TOPIC_HEADING_RE.match(line.strip())
             if m:
                 if current is not None:
                     current["body"] = "\n".join(trim_blank_lines(current["lines"])).strip()
@@ -383,7 +541,7 @@ def parse_discussion(lines: Sequence[str], replace) -> Tuple[List[dict], List[st
         return blocks, warnings
 
     # Source template: bullets, some beginning `**Topic:**`.
-    bullet_indents = [len(BULLET_RE.match(line).group(1)) for line in cleaned if BULLET_RE.match(line)]
+    bullet_indents = [len(m.group(1)) for m, code in zip(map(BULLET_RE.match, cleaned), fenced) if m and not code]
     base_indent = min(bullet_indents) if bullet_indents else 0
     items: List[dict] = []
     current: Optional[dict] = None
@@ -395,13 +553,21 @@ def parse_discussion(lines: Sequence[str], replace) -> Tuple[List[dict], List[st
             items.append(current)
             current = None
 
-    for raw in cleaned:
-        line = raw.rstrip()
+    # Each line below a bullet stands with the indentation it may lose. A code block or toggle moves as a whole.
+    margin: Optional[int] = None
+    for line, code in zip(cleaned, fenced):
+        if not code:
+            margin = None
+        elif margin is None:
+            margin = len(line) - len(line.lstrip(" "))
         if not line.strip():
             if current is not None:
-                current["cont"].append("")
+                current["cont"].append(("", 0))
+            elif code:
+                loose.append("")
             continue
-        m = BULLET_RE.match(line)
+        may_lose = len(line) if margin is None else margin
+        m = None if code else BULLET_RE.match(line)
         if m:
             indent = len(m.group(1))
             text = m.group(2).strip()
@@ -410,32 +576,24 @@ def parse_discussion(lines: Sequence[str], replace) -> Tuple[List[dict], List[st
                 topic, body = parse_topic_bullet(text)
                 current = {"topic": topic, "text": body, "cont": []}
             elif current is not None:
-                current["cont"].append(line)
+                current["cont"].append((line, may_lose))
             else:
                 current = {"topic": None, "text": line.strip(), "cont": []}
         else:
             if current is not None:
-                current["cont"].append(line)
+                current["cont"].append((line, may_lose))
             else:
                 loose.append(line)
     flush()
-    if loose and items:
-        items[0]["cont"] = loose + items[0]["cont"]
-    elif loose:
-        items.append({"topic": None, "text": "\n".join(loose).strip(), "cont": []})
-
-    blocks = []
+    # Lines before the first bullet stay before it.
+    intro = "\n".join(trim_blank_lines([replace(line) for line in loose])).strip()
+    blocks = [{"topic": None, "body": intro}] if intro else []
     if items and all(item.get("topic") for item in items):
         for item in items:
             body_lines: List[str] = []
             if item["text"]:
                 body_lines.append(item["text"])
-            for cont in item["cont"]:
-                if cont == "":
-                    body_lines.append("")
-                else:
-                    dedented = dedent_line(cont, base_indent + 2)
-                    body_lines.append(dedented if dedented else cont.strip())
+            body_lines += [dedent_line(cont, min(base_indent + 2, may_lose)) for cont, may_lose in item["cont"]]
             body = "\n".join(trim_blank_lines([replace(line) for line in body_lines])).strip()
             blocks.append({"topic": replace(item["topic"]), "body": body})
         return blocks, warnings
@@ -450,15 +608,9 @@ def parse_discussion(lines: Sequence[str], replace) -> Tuple[List[dict], List[st
             if item.get("topic"):
                 first = f"**{item['topic']}:** {first}".strip()
             if first:
-                raw_lines.append(f"- {first}" if not first.startswith(("-", "*")) else first)
-            for cont in item["cont"]:
-                if cont == "":
-                    raw_lines.append("")
-                else:
-                    raw_lines.append(dedent_line(cont, base_indent))
+                raw_lines.append(f"- {first}")
+            raw_lines += [dedent_line(cont, min(base_indent, may_lose)) for cont, may_lose in item["cont"]]
         blocks.append({"topic": None, "body": "\n".join(trim_blank_lines([replace(x) for x in raw_lines])).strip()})
-    elif loose:
-        blocks.append({"topic": None, "body": "\n".join(trim_blank_lines([replace(x) for x in loose])).strip()})
     return blocks, warnings
 
 
@@ -513,44 +665,26 @@ def parse_quotes(lines: Sequence[str], replace) -> Tuple[List[Tuple[str, List[st
     return [(speaker, groups[speaker]) for speaker in order], warnings
 
 
-def parse_feedback(feedback_lines: Sequence[str], sentiment_lines: Sequence[str],
-                   replace) -> Tuple[Dict[str, List[str]], List[str]]:
-    """Parse Meeting Feedback and the separate Sentiment & Tone section."""
+def parse_feedback(lines: Sequence[str], replace) -> Tuple[Dict[str, List[str]], List[str]]:
+    """Parse Meeting Feedback into its labelled parts."""
     warnings: List[str] = []
     buckets: Dict[str, List[str]] = {
-        "sentiment": [], "did_well": [], "could_improve": [], "__unlabeled": [],
+        "sentiment": [], "did_well": [], "could_improve": [], "unlabeled": [],
     }
-    current: Optional[str] = None
-    for raw in feedback_lines:
+    current = "unlabeled"
+    for raw in lines:
         line = raw.rstrip()
-        if not line.strip() or is_divider(line) or is_empty_heading(line):
+        if is_divider(line) or is_empty_heading(line):
             continue
-        m = re.match(r"^\*\*(.+?)\*\*\s*:?\s*$", line.strip())
+        m = FEEDBACK_LABEL_RE.match(line.strip())
         if m:
-            label = m.group(1).strip().lower()
-            if label in ("sentiment & tone", "sentiment and tone", "sentiment"):
-                current = "sentiment"
-                continue
-            if label in ("did well", "what went well"):
-                current = "did_well"
-                continue
-            if label in ("could improve", "improvements"):
-                current = "could_improve"
-                continue
-        buckets[current or "__unlabeled"].append(replace(line))
+            current = FEEDBACK_LABELS[(m.group(1) or m.group(2) or m.group(3)).lower()]
+            line = m.group(4)
+        buckets[current].append(replace(line))
 
-    if buckets["__unlabeled"]:
-        warnings.append("feedback without a Did well/Could improve label ignored")
-    sentiment_items = parse_items(buckets["sentiment"])
-    if not sentiment_items:
-        sentiment_items = parse_items(sentiment_lines)
-    elif parse_items(sentiment_lines):
-        pass
-    result = {
-        "sentiment": [replace(x) for x in sentiment_items],
-        "did_well": [replace(x) for x in parse_items(buckets["did_well"])],
-        "could_improve": [replace(x) for x in parse_items(buckets["could_improve"])],
-    }
+    if any(line.strip() for line in buckets["unlabeled"]):
+        warnings.append("feedback without a Did well/Could improve label; kept above the labels")
+    result = {key: parse_items(found) for key, found in buckets.items()}
     for key in ("sentiment", "did_well", "could_improve"):
         if not result[key]:
             warnings.append(f"missing feedback part: {key}")
@@ -564,6 +698,47 @@ def header_for_group(name: str, mentions: Optional[Dict[str, str]]) -> str:
     return f"**{name}**"
 
 
+def grouped(groups: Sequence[Tuple[str, Sequence[str]]], mentions: Optional[Dict[str, str]]) -> List[str]:
+    """Return the lines of owner or speaker groups with a blank line between them."""
+    lines: List[str] = []
+    for name, entries in groups:
+        lines += ([""] if lines else []) + [header_for_group(name, mentions), *entries]
+    return lines
+
+
+def action_lines(items: Sequence[dict], mentions: Optional[Dict[str, str]]) -> List[str]:
+    """Return the Action Items lines, grouped by owner in the order they appear."""
+    groups: Dict[str, List[str]] = {}
+    for item in items:
+        entries = groups.setdefault(item["owner"], [])
+        entries.append(f"- [{'x' if item['done'] else ' '}] {item['text']}")
+        entries.extend(item["cont"])
+    return grouped(list(groups.items()), mentions)
+
+
+def discussion_lines(blocks: Sequence[dict]) -> List[str]:
+    """Return the Discussion Points lines, one subheading per topic."""
+    lines: List[str] = []
+    for block in blocks:
+        if lines:
+            lines.append("")
+        if block.get("topic"):
+            lines += [f"#### **{block['topic']}**", DIVIDER]
+        if block.get("body"):
+            lines.append(block["body"])
+    return lines
+
+
+def feedback_lines(feedback: Dict[str, List[str]]) -> List[str]:
+    """Return the Meeting Feedback lines, unlabelled remarks first."""
+    lines = [bullet(item) for item in feedback["unlabeled"]]
+    for label, key in (("Sentiment & Tone", "sentiment"), ("Did well", "did_well"),
+                       ("Could improve", "could_improve")):
+        if feedback[key]:
+            lines += ([""] if lines else []) + [f"**{label}**", *map(bullet, feedback[key])]
+    return lines
+
+
 def render_body(meeting: dict, speaker_map: Dict[str, str],
                 mentions: Optional[Dict[str, str]] = None) -> Tuple[str, List[str]]:
     """Render the canonical notes body from a meeting record.
@@ -574,12 +749,19 @@ def render_body(meeting: dict, speaker_map: Dict[str, str],
         mentions: Optional name to group-header replacement map.
 
     Returns:
-        (body markdown, warnings).
+        (body markdown, warnings). The body is the unchanged notes when this layout is not theirs.
     """
     notes = meeting.get("formattedNotes") or ""
     replace = make_speaker_replacer(speaker_map)
-    sections, warnings = split_sections(notes)
+    if notes.lstrip().lower().startswith(FAILED_PREFIXES):
+        return notes, ["the summary failed; left as it is"]
+    parsed = split_sections(notes)
+    sections = parsed.sections
     template_name = (meeting.get("selectedTemplateName") or "").strip().lower()
+    if not any(line.strip() for lines in sections.values() for line in lines):
+        return notes, ["no section of the Meeting or Daily template; left as it is"]
+    if parsed.extras and template_name not in CANONICAL_TEMPLATES:
+        return notes, ["another template with sections of its own; left as it is"]
     is_daily = template_name == "daily"
     if not is_daily and not any((sections["discussion"], sections["quotes"], sections["feedback"])) \
             and any((sections["progress_updates"], sections["blockers"])):
@@ -589,112 +771,99 @@ def render_body(meeting: dict, speaker_map: Dict[str, str],
                 if is_daily else
                 ("summary", "in_short", "actions", "discussion",
                  "decisions", "quotes", "feedback"))
-    for key in expected:
-        if not any(line.strip() for line in sections[key]):
-            warnings.append(f"missing section: {key}")
+    warnings = [f"missing section: {key}" for key in expected
+                if not any(line.strip() for line in sections[key])]
     blocks: List[str] = []
 
-    summary = parse_summary(sections["summary"], replace)
-    if summary:
-        blocks.append(f"## Meeting Summary\n{DIVIDER}\n{summary}")
+    def add(heading: str, source: List[str], build, ignored: Sequence[str] = (),
+            stands_alone=BLOCK_LINE_RE.match, mark: str = BULLET_MARK) -> None:
+        """Add one section, in its own lines when the layout would lose or merge something."""
+        content = trim_blank_lines(clean_content(source))
+        if not content:
+            return
+        said = [line.strip() for line in content if line.strip() and line.strip().lower() not in PLACEHOLDER_GROUPS]
+        own = [replace(line) for line in content]
+        if len(said) == 1 and PLACEHOLDER_RE.match(said[0]):
+            # "None noted." is no task of the team and no quote of anybody.
+            own, lines, found = said, said, []
+        else:
+            lines, found = ([], []) if any(map(stands_alone, content)) else build()
+        if lines and keeps_every_word(own, lines, ignored, mark) and block_lines(own) == block_lines(lines):
+            warnings.extend(found)
+        else:
+            warnings.append(f"{heading.lstrip('# ')} kept in its own layout")
+            lines = own
+        only = PLACEHOLDER_RE.match(lines[0]) if len(lines) == 1 else None
+        blocks.append(f"{heading}\n{DIVIDER}\n" + (only.group(1) if only else "\n".join(lines)))
 
-    in_short = parse_in_short(sections["in_short"], replace)
-    if in_short:
-        blocks.append(f"### In Short\n{DIVIDER}\n" + "\n".join(f"- {item}" for item in in_short))
+    def nothing(_: str) -> bool:
+        """Say no line of this section needs its own layout."""
+        return False
 
-    action_items, action_warnings = parse_actions(sections["actions"], replace)
-    warnings.extend(action_warnings)
-    if action_items:
-        groups: Dict[str, List[dict]] = {}
-        order: List[str] = []
-        for item in action_items:
-            owner = item["owner"]
-            if owner not in groups:
-                groups[owner] = []
-                order.append(owner)
-            groups[owner].append(item)
-        lines = ["### Action Items", DIVIDER]
-        for index, owner in enumerate(order):
-            if index:
-                lines.append("")
-            lines.append(header_for_group(owner, mentions))
-            for item in groups[owner]:
-                box = "x" if item["done"] else " "
-                lines.append(f"- [{box}] {item['text']}")
-                for cont in item["cont"]:
-                    lines.append(cont)
-        blocks.append("\n".join(lines))
+    def items(key: str):
+        """Return a builder for a plain list section."""
+        return lambda: ([bullet(replace(item)) for item in parse_items(sections[key])], [])
 
-    if is_daily:
-        for title, key in (("Progress Updates", "progress_updates"),
-                             ("Blockers", "blockers")):
-            items = [replace(item) for item in parse_items(sections[key])]
-            if items:
-                blocks.append(f"### {title}\n{DIVIDER}\n"
-                              + "\n".join(f"- {item}" for item in items))
-        decisions = parse_decisions(sections["decisions"], replace)
-        if decisions:
-            blocks.append("### Decisions Made\n" + DIVIDER + "\n"
-                          + "\n".join(f"- {item}" for item in decisions))
-        body = "\n\n".join(block for block in blocks if block.strip()).strip()
-        return body, warnings
+    def actions() -> Tuple[List[str], List[str]]:
+        found, notices = parse_actions(sections["actions"], replace)
+        return action_lines(found, mentions), notices
 
-    blocks_discussion, disc_warnings = parse_discussion(sections["discussion"], replace)
-    warnings.extend(disc_warnings)
-    if blocks_discussion:
-        lines = ["### Discussion Points", DIVIDER]
-        first = True
-        for block in blocks_discussion:
-            if not first:
-                lines.append("")
-            first = False
-            if block.get("topic"):
-                lines.append(f"#### **{block['topic']}**")
-                lines.append(DIVIDER)
-            if block.get("body"):
-                lines.append(block["body"])
-        blocks.append("\n".join(lines))
+    def discussion() -> Tuple[List[str], List[str]]:
+        found, notices = parse_discussion(sections["discussion"], replace)
+        return discussion_lines(found), notices
 
-    decisions = parse_decisions(sections["decisions"], replace)
-    if decisions:
-        blocks.append("### Decisions Made\n" + DIVIDER + "\n"
-                      + "\n".join(f"- {item}" for item in decisions))
+    def quotes() -> Tuple[List[str], List[str]]:
+        found, notices = parse_quotes(sections["quotes"], replace)
+        return grouped([(name, [f"- {quote}" for quote in said]) for name, said in found], mentions), notices
 
-    quotes, quote_warnings = parse_quotes(sections["quotes"], replace)
-    warnings.extend(quote_warnings)
-    if quotes:
-        lines = ["### Notable Quotes", DIVIDER]
-        for index, (speaker, items) in enumerate(quotes):
-            if index:
-                lines.append("")
-            lines.append(header_for_group(speaker, mentions))
-            lines.extend(f"- {quote}" for quote in items)
-        blocks.append("\n".join(lines))
+    def feedback() -> Tuple[List[str], List[str]]:
+        found, notices = parse_feedback(own_feedback, replace)
+        return feedback_lines(found), notices
 
-    feedback, feedback_warnings = parse_feedback(sections["feedback"], sections["sentiment"], replace)
-    warnings.extend(feedback_warnings)
-    if any(feedback.values()):
-        lines = ["### Meeting Feedback", DIVIDER]
-        first = True
-        for label, key in (("Sentiment & Tone", "sentiment"),
-                           ("Did well", "did_well"),
-                           ("Could improve", "could_improve")):
-            items = feedback.get(key) or []
-            if not items:
-                continue
-            if not first:
-                lines.append("")
-            first = False
-            lines.append(f"**{label}**")
-            lines.extend(f"- {item}" for item in items)
-        blocks.append("\n".join(lines))
+    # A mention map may give a group another header, and then the name itself is meant to go.
+    names = tuple(words(name) for name in (mentions or {}))
+    owners = (*OWNER_WORDS, *names)
+    add("## Meeting Summary", sections["summary"],
+        lambda: (parse_summary(sections["summary"], replace).split("\n"), []), stands_alone=nothing)
+    add("### In Short", sections["in_short"], items("in_short"))
+    # A heading here names an owner or a speaker, so it does not make the section keep its own layout.
+    add("### Action Items", sections["actions"], actions, owners, stands_alone=TASKS_BLOCK_RE.match,
+        mark=TASK_MARK)
+    add("### Progress Updates", sections["progress_updates"], items("progress_updates"))
+    add("### Blockers", sections["blockers"], items("blockers"))
+    add("### Discussion Points", sections["discussion"], discussion, stands_alone=nothing)
+    add("### Decisions Made", sections["decisions"], items("decisions"))
+    add("### Notable Quotes", sections["quotes"], quotes, names, stands_alone=QUOTES_BLOCK_RE.match)
+    # The sentiment section moves under its label here, which a table or an unknown shape must not lose.
+    own_feedback = list(sections["feedback"])
+    if any(line.strip() for line in sections["sentiment"]):
+        own_feedback += ["", "**Sentiment & Tone**", *trim_blank_lines(list(sections["sentiment"]))]
+    add("### Meeting Feedback", own_feedback, feedback, tuple(words(label) for label in FEEDBACK_LABELS),
+        stands_alone=lambda line: BLOCK_LINE_RE.match(line) and not FEEDBACK_LABEL_RE.match(line.strip()))
 
+    title = (meeting.get("title") or "").strip()
+    preamble = [replace(line) for line in parsed.preamble
+                if not (title and line.strip() == f"# {title}")]
+    if any(line.strip() for line in preamble):
+        warnings.append("text before the first heading; kept at the top")
+        blocks.insert(0, "\n".join(preamble).strip())
+    for extra in parsed.extras:
+        warnings.append("section outside the template; kept at the end")
+        blocks.append("\n".join(replace(line) for line in extra).strip())
+    if parsed.written:
+        blocks.append(parsed.written)
     body = "\n\n".join(block for block in blocks if block.strip()).strip()
+    # A fence or toggle without an end pairs with another one once its section moves, and what was text turns into code.
+    if sorted(map(replace, block_lines(note_lines(notes)))) != sorted(block_lines([body])):
+        return notes, ["a code block or toggle without an end; left as it is"]
     return body, warnings
 
 
 def duration_text(seconds: Optional[float]) -> str:
-    """Format a duration as the app's header does."""
+    """Format a duration for the Duration line of the canonical document.
+
+    The form is the document's own, not the app export header's.
+    """
     total = int(seconds or 0)
     hours, rest = divmod(total, 3600)
     minutes, secs = divmod(rest, 60)
@@ -849,6 +1018,9 @@ def write_notes(cli: str, meeting_id: int, meeting: dict, meta: dict, body: str,
         return "unchanged"
     if dry_run:
         return "would-write"
+    now, _ = load_meeting(cli, meeting_id, db_path)
+    if any((now.get(key) or "") != (meeting.get(key) or "") for key in ("formattedNotes", "rawTranscript", "status")):
+        raise NotesChangedError(f"meeting {meeting_id} changed while it was rendered; nothing was written")
     support_dir = support_directory(meeting, meta)
     support_dir.mkdir(parents=True, exist_ok=True)
     backup = backup_path_for(support_dir, meeting_id, original)
@@ -915,6 +1087,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     """Run the requested command."""
     args = parse_args(argv)
     cli = str(Path(args.cli).expanduser()) if args.cli else DEFAULT_CLI
+    if (args.meeting_id is not None) + args.all + (args.wait_for is not None) > 1:
+        # One id beside --all would otherwise change every summary.
+        print("Error: give one of a meeting ID, --all and --wait-for", file=sys.stderr)
+        return 2
     if args.input and (args.write or args.all or args.wait_for):
         print("Error: --input cannot be combined with --write, --all or --wait-for", file=sys.stderr)
         return 2
@@ -953,8 +1129,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     if warnings:
                         print(f"meeting {args.wait_for}: warnings: {', '.join(dict.fromkeys(warnings))}")
                     if body != notes:
-                        result = write_notes(cli, args.wait_for, meeting, meta, body,
-                                             args.db_path, args.dry_run)
+                        try:
+                            result = write_notes(cli, args.wait_for, meeting, meta, body,
+                                                 args.db_path, args.dry_run)
+                        except NotesChangedError:
+                            # The app or the operator was faster, so the quiet period starts again.
+                            last_sig = None
+                            continue
                         print(f"meeting {args.wait_for}: {result}")
                     else:
                         print(f"meeting {args.wait_for}: unchanged")

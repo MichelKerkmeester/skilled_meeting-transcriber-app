@@ -25,7 +25,7 @@ A caller uses it to find the id that `meetings get` and `meetings update-notes` 
 
 When the database file is absent the command still succeeds. It prints an empty list and the warning "No Skilled Transcriber database exists at the resolved path."
 
-Otherwise it runs `recentMeetings(limit:folderID:)` inside `withMigration` and maps each `MeetingRecord` to a `MeetingListRow`. The store skips deleted meetings and orders rows by start time, newest first. A row also carries `manualNotes`, `notesState` and the applied template as `selectedTemplateID`, `selectedTemplateName` and `selectedTemplateKind`.
+Otherwise it runs `recentMeetings(limit:folderID:)` inside `withMigration` and maps each `MeetingRecord` to a `MeetingListRow`. The store skips deleted meetings and orders rows by start time, newest first. A row also carries `manualNotes`, `notesState`, `captureMode` and the applied template as `selectedTemplateID`, `selectedTemplateName` and `selectedTemplateKind`.
 
 ---
 
@@ -35,9 +35,9 @@ Otherwise it runs `recentMeetings(limit:folderID:)` inside `withMigration` and m
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/transcriber-cli/cli.swift` | Handler | line 587: MeetingsListCommand declares the options and emits the rows |
-| `native/sources/transcriber-cli/cli.swift` | Shared | line 260: MeetingListRow shapes one meeting for the envelope |
-| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 1649: recentMeetings reads live meeting rows ordered by start time |
+| `native/sources/transcriber-cli/cli.swift` | Handler | line 595: MeetingsListCommand declares the options and emits the rows |
+| `native/sources/transcriber-cli/cli.swift` | Shared | line 265: MeetingListRow shapes one meeting for the envelope |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 1712: recentMeetings reads live meeting rows ordered by start time |
 
 ### Validation And Tests
 

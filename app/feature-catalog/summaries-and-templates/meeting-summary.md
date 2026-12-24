@@ -25,6 +25,8 @@ When a recording stops, `MeetingSession` gathers the transcript, the participant
 
 The model returns markdown. `notesByRetainingManualNotes` adds a written note that the model left out under a "### Written notes" heading. When the transcript was shortened, Skilled Transcriber adds a final line that begins "> Summary made from a capped transcript:" and gives the number of characters that were not sent.
 
+Every backend says why its reply ended. A reply that stopped at the output token limit or at the end of the model's context is refused by `MeetingSummaryOutputPolicy` and is not retried, so a summary cut by a limit is never saved as a complete one. The message names what to change. A reply that a content filter or a refusal cut short is refused in the same way, with its own message. A reply that the provider broke off, which some report with HTTP 200 and half the text, is refused and tried again. A server that gives no reason counts as finished, except ChatGPT. Its reply is streamed and counts after the `response.completed` event. When that event never comes, a finished answer message with nothing after it counts as well. A stream that ends before that is an error that is tried again. The generated meeting title follows the same reasons in every backend that gives one. A title that was cut or broken off is not used, and the meeting keeps the title it has.
+
 A failed call saves notes that begin with "## Summary failed" and include the error text. The same notes hold the raw transcript under "## Raw Transcript" and, when the user typed any, the written notes under "### Written notes". The controller stores the result as the meeting's notes.
 
 ---
@@ -35,7 +37,8 @@ A failed call saves notes that begin with "## Summary failed" and include the er
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/meeting-summary-client.swift` | Shared | line 201: MeetingSummaryClient builds the prompt and calls the chosen backend |
+| `native/sources/native-app/meeting-summary-client.swift` | Shared | line 209: MeetingSummaryClient builds the prompt and calls the chosen backend |
+| `native/sources/transcriber-core/meeting-summary-output-policy.swift` | Shared | MeetingSummaryOutputPolicy refuses replies that stopped at a limit or were broken off |
 | `native/sources/native-app/meeting-session.swift` | Shared | Calls the summary client when a recording finishes |
 | `native/sources/native-app/speaker-stop-naming.swift` | Shared | line 21: captureThenName of `SpeakerStopNaming` builds the transcript the summary reads with the meeting's speaker names applied |
 | `native/sources/native-app/controller.swift` | Handler | Saves the generated notes on the meeting record |

@@ -12,7 +12,7 @@ version: 1.0.0.0
 
 This scenario checks that Skilled Transcriber offers the correction a tester makes right after a dictation and that accepting it adds the pair to the dictionary. The accepted entry must carry an added date, so it lands first under **Recently added**. The permission alert is not part of this run and Accessibility access is assumed.
 
-Design wave check: the suggestions row shows its short description near the label and VoiceOver reads the label and the switch value together with the hint. The empty dictionary centers below suggestions and Add word Command-N and Import dictionary Shift-Command-I run the controls with a visible focus ring on Import.
+Design wave check: the suggestions row shows its short description under the label and VoiceOver reads the label and the switch value together with the hint. The empty dictionary centers below suggestions without a scroll bar, Add word Shift-Command-N is the primary action in the action bar and Import dictionary Shift-Command-I is the one button in the group, with a visible focus ring.
 
 ---
 

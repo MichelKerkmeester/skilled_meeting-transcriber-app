@@ -12,6 +12,8 @@ version: 1.0.0.0
 
 This scenario checks that the short cue at the start of a dictation follows the **Play sound effects** switch in **Settings**. It also checks that turning the switch off silences the cue while the dictation itself still starts.
 
+The fork adds the meeting overlay sound choices beside these cues: synthesized chimes, Mac system sounds, a custom audio file, a Spotify song and the theme's own sound, with an optional music pause and Spotify and Music now-playing. The choice, volume and pause flag live in stored defaults with pause off and no sound playing at launch, and the `OverlaySoundsTests` and `MusicControlTests` suites cover them with fixtures. This scenario keeps to the dictation cue toggles.
+
 ---
 
 ## 2. SCENARIO CONTRACT

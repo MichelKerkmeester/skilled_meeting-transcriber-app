@@ -25,7 +25,7 @@ The person sets it in the "Meetings" pane of Settings, under the "Recording" gro
 
 The choice is stored in `meetingRecordingFileFormat` and read back as `resolvedMeetingRecordingFileFormat`. A new config saves `wav`, and an unknown stored value falls back to `wav`. A config that stores `m4a` keeps it.
 
-While a meeting runs, `MeetingRecordingWriter(channels: 2)` in `meeting-session.swift` writes the microphone to channel 0 and the system audio to channel 1. `writeMixedSamples` interleaves the two sides instead of averaging them.
+While a meeting runs, `MeetingRecordingWriter(channels: 2)` in `meeting-session.swift` writes the microphone to channel 0 and the system audio to channel 1. `writeMixedSamples` interleaves the two sides instead of averaging them. When one side runs five seconds ahead, silence stands in for the other, so an in-person meeting is written while it runs. `appendGap` adds silence for time a source did not deliver.
 
 `WavWriter.header(dataSize:channels:)` writes the channel count into the format chunk. `repairIncrementalWAV` reads that count, cuts the file to whole frames of two bytes per channel and rewrites the header.
 
@@ -41,22 +41,22 @@ An older one-channel recording still transcribes. `RecordingAudioWindowReader` w
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/meeting-recording-writer.swift` | Shared | line 56: MeetingRecordingFileFormat declares the saved audio formats |
-| `native/sources/native-app/meeting-recording-writer.swift` | Shared | line 78: resolved falls back to WAV for an unknown value |
-| `native/sources/native-app/meeting-recording-writer.swift` | Shared | line 201: persistTemporaryRecordingAsync repairs the WAV and writes the chosen format |
-| `native/sources/native-app/meeting-recording-writer.swift` | Shared | line 259: writeMixedSamples interleaves the microphone and the system side for two channels |
-| `native/sources/native-app/meeting-recording-writer.swift` | Shared | line 333: targetAACBitRatePerChannel asks for 64 kbps per channel |
-| `native/sources/native-app/meeting-recording-writer.swift` | Shared | line 406: transcodeWAVToM4AAsync falls back to the preset export |
-| `native/sources/native-app/wav-writer.swift` | Shared | line 12: header writes the channel count into the format chunk |
-| `native/sources/native-app/wav-writer.swift` | Shared | line 40: repairIncrementalWAV keeps whole frames of the declared channels |
-| `native/sources/native-app/meeting-session.swift` | Handler | line 286: MeetingRecordingWriter opens the retained writer with two channels |
+| `native/sources/native-app/meeting-recording-writer.swift` | Shared | line 83: MeetingRecordingFileFormat declares the saved audio formats |
+| `native/sources/native-app/meeting-recording-writer.swift` | Shared | line 105: resolved falls back to WAV for an unknown value |
+| `native/sources/native-app/meeting-recording-writer.swift` | Shared | line 291: persistTemporaryRecordingAsync repairs the WAV and writes the chosen format |
+| `native/sources/native-app/meeting-recording-writer.swift` | Shared | line 397: writeMixedSamples interleaves the microphone and the system side for two channels |
+| `native/sources/native-app/meeting-recording-writer.swift` | Shared | line 462: targetAACBitRatePerChannel asks for 64 kbps per channel |
+| `native/sources/native-app/meeting-recording-writer.swift` | Shared | line 540: transcodeWAVToM4AAsync falls back to the preset export |
+| `native/sources/native-app/wav-writer.swift` | Shared | line 14: header writes the channel count into the format chunk |
+| `native/sources/native-app/wav-writer.swift` | Shared | line 42: repairIncrementalWAV keeps whole frames of the declared channels |
+| `native/sources/native-app/meeting-session.swift` | Handler | line 315: MeetingRecordingWriter opens the retained writer with two channels |
 | `native/sources/native-app/meeting-recording-transcriber.swift` | Shared | line 16: RecordingAudioWindowReader writes mono chunks from a stereo or mono file |
 | `native/sources/native-app/meeting-recording-transcriber.swift` | Shared | line 133: DiarizationPCMWindowReader averages or picks a channel before resampling |
-| `native/sources/native-app/models.swift` | Shared | line 2177: meetingRecordingFileFormat stores the choice and defaults to wav |
-| `native/sources/native-app/models.swift` | Shared | line 2939: resolvedMeetingRecordingFileFormat resolves the stored value |
-| `native/sources/native-app/settings-definitions.swift` | Handler | line 654: recording_format exposes the format menu |
-| `native/sources/native-app/settings-view.swift` | Handler | line 3383: settingsRow renders the "Recording format" menu |
-| `native/sources/native-app/controller.swift` | Handler | line 11001: persistTemporaryRecordingAsync receives the resolved format on the stop path |
+| `native/sources/native-app/models.swift` | Shared | line 2194: meetingRecordingFileFormat stores the choice and defaults to wav |
+| `native/sources/native-app/models.swift` | Shared | line 2984: resolvedMeetingRecordingFileFormat resolves the stored value |
+| `native/sources/native-app/settings-definitions.swift` | Handler | line 688: recording_format exposes the format menu |
+| `native/sources/native-app/settings-view.swift` | Handler | line 3593: settingsRow renders the "Recording format" menu |
+| `native/sources/native-app/controller.swift` | Handler | line 12621: persistTemporaryRecordingAsync receives the resolved format on the stop path |
 
 ### Validation And Tests
 

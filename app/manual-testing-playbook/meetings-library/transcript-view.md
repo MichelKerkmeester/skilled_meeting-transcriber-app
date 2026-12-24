@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the transcript side of a finished meeting: speaker gutter turns with a fixed time gutter and speaker column, the find bar with the shared search highlight and the speaker filter, following playback, the context rail and an edit that survives a reopen. It ends with a meeting that is still being processed, which shows the same tabs. The fixture meeting was never summarized, so the page opens on the transcript and the added line sits at the end of the text. The transcript tab carries the visible page actions Add to notes, Copy, Export and Ask and the shared action bar footer.
+This scenario checks the transcript side of a finished meeting: speaker gutter turns with a fixed time gutter and speaker column, the find bar with the shared search highlight and the speaker filter, following playback, the context rail and an edit that survives a reopen. It ends with a meeting that is still being processed, which shows the same tabs. The fixture meeting was never summarized, so the page opens on the transcript and the added line sits at the end of the text. The transcript tab carries the visible page actions Add to notes and Export, with Copy transcript, Ask and Actions once in the shared header action bar.
 
 ---
 
@@ -62,7 +62,7 @@ Preconditions:
 - Step 12: the field empties and the tint leaves the words.
 - Step 13: the saved audio starts at that turn's moment and the bubble the audio has reached is tinted.
 - Step 14: the global search panel opens, because that meeting has no transcript to search.
-- Step 16: the page shows the **Notes** and **Transcript** tabs. **Transcript** shows **Transcribing…** with a line that says the transcript appears when processing finishes and a small spinner, and no made-up lines.
+- Step 16: the page shows the **Notes** and **Transcript** tabs. **Transcript** shows **Transcribing** with a line that says the transcript appears when processing finishes and a small spinner, and no made-up lines.
 - Step 17: the same **Transcript** tab fills with the bubbles of the new meeting without a click.
 
 ### Evidence

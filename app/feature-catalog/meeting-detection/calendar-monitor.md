@@ -25,7 +25,7 @@ A person meets the result in meeting titles, the upcoming meetings list and save
 
 `upcomingEvents` on `CalendarMonitor` creates a fresh `EKEventStore`, queries from now to `endDate` on `UpcomingMeetingsWindow`, skips all-day events and builds a `UnifiedCalendarEvent` for each event. Each event carries its calendar, occurrence identity, meeting link from `extractMeetingURL` and attendees. The result drops hidden calendars and sorts by start date.
 
-`CalendarMonitor` resolves the participants for a saved occurrence with `attendees` from a fresh store and skips resource and room participants. `CalendarAttendee` values are deduplicated by email address or calendar identifier. The controller uses the cached event attendees when it can and calls `attendees` otherwise.
+`CalendarMonitor` resolves the participants for a saved occurrence with `attendees` from a fresh store and skips resource and room participants. `CalendarAttendee` values are deduplicated by email address or calendar identifier. The controller uses the attendees of the listed meeting when it can, which are those of the Mac's copy and of the connected account's copy together, and calls `attendees` otherwise.
 
 ---
 
@@ -35,7 +35,7 @@ A person meets the result in meeting titles, the upcoming meetings list and save
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/calendar-monitor.swift` | Shared | line 85: CalendarMonitor reads events, attendees and available calendars |
+| `native/sources/native-app/calendar-monitor.swift` | Shared | line 100: CalendarMonitor reads events, attendees and available calendars |
 | `native/sources/native-app/controller.swift` | Handler | Starts the monitor and refreshes calendar data on a change |
 | `native/sources/native-app/upcoming-meetings-window.swift` | Shared | `endDate` bounds the upcoming event query |
 | `native/sources/native-app/google-calendar-client.swift` | Shared | `UnifiedCalendarEvent` holds the event, occurrence and attendee values |

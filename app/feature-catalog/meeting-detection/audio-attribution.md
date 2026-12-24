@@ -21,11 +21,11 @@ A person whose call runs inside a desktop app meets it as the app name on the de
 
 ## 2. HOW IT WORKS
 
-`activeInputProcesses()` on `AudioProcessAttributionCollector` reads the process list from `kAudioHardwarePropertyProcessObjectList` and keeps the objects where `kAudioProcessPropertyIsRunningInput` is true. For each one it reads `kAudioProcessPropertyPID` and `kAudioProcessPropertyBundleID`.
+`activeInputProcesses()` on `AudioProcessAttributionCollector` reads the process list from `kAudioHardwarePropertyProcessObjectList` and keeps the objects where `kAudioProcessPropertyIsRunningInput` is true. For each one it reads `kAudioProcessPropertyPID` and `kAudioProcessPropertyBundleID`, and it records the process start time through proc_pidinfo so a pid reused after the original process quit can be told apart from the process that was remembered.
 
 A missing bundle ID is taken from `NSRunningApplication(processIdentifier:)`. A missing app name falls back to the same running application, then to `MeetingCandidateResolver.browserApps` or `MeetingCandidateResolver.dedicatedApps`, then to the bundle ID. `deviceIDsForInput` lists the input devices the process holds.
 
-`refreshTrackedProcesses` rechecks only the objects kept by the previous full pass and drops one whose PID no longer matches, so a later pass does not enumerate every CoreAudio client again. `AudioAttributionService` runs the collection on a private queue and wakes the detector when the pass completes, so a blocked HAL call does not hold the detector actor.
+`refreshTrackedProcesses` rechecks only the objects kept by the previous full pass and drops one whose PID no longer matches, so a later pass does not enumerate every CoreAudio client again, and it carries the remembered start time forward so the liveness probe can compare it against the live process, or fills it in when it could not be read before. `AudioAttributionService` runs the collection on a private queue and wakes the detector when a full pass completes or a tracked pass changed something, so a blocked HAL call does not hold the detector actor.
 
 ---
 
@@ -35,15 +35,16 @@ A missing bundle ID is taken from `NSRunningApplication(processIdentifier:)`. A 
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/audio-process-attribution-collector.swift` | Shared | line 40: AudioProcessAttributionCollector maps audio input processes to apps |
-| `native/sources/native-app/meeting-monitor.swift` | Shared | line 372: AudioAttributionService runs the collection off the detector actor |
-| `native/sources/native-app/meeting-candidate-resolver.swift` | Shared | line 299: MeetingCandidateResolver names apps the collector cannot resolve |
+| `native/sources/native-app/audio-process-attribution-collector.swift` | Shared | line 149: AudioProcessAttributionCollector maps audio input processes to apps |
+| `native/sources/native-app/meeting-monitor.swift` | Shared | line 1326: AudioAttributionService runs the collection off the detector actor |
+| `native/sources/native-app/meeting-candidate-resolver.swift` | Shared | line 327: MeetingCandidateResolver names apps the collector cannot resolve |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
 | `native/tests/transcriber-tests/meeting-candidate-resolver-tests.swift` | Automated test | Builds audio process activities and resolves candidates from them |
+| `native/tests/transcriber-tests/audio-process-attribution-collector-tests.swift` | Automated test | Checks the default host enumeration, the pid scoped enumeration, failed property reads and process identity |
 
 ---
 

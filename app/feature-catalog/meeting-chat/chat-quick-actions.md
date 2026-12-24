@@ -27,6 +27,8 @@ The menu lists the actions by label: "My next steps", "Decisions", "Draft follow
 
 "Weekly recap" narrows the current date filter to the last seven days and names the start and end dates in the question. When the filter does not overlap those days, the prepared text asks the user to adjust the date filter and the prepared scope keeps an empty range instead of widening.
 
+A new chat also shows four first questions. They stand in one row only where each column has 160 points, else in two rows of two.
+
 ---
 
 ## 3. SOURCE FILES
@@ -36,8 +38,8 @@ The menu lists the actions by label: "My next steps", "Decisions", "Draft follow
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/meeting-chat-quick-action.swift` | Shared | line 14: MeetingChatQuickAction declares the prepared prompts and their labels |
-| `native/sources/native-app/meeting-chat-view.swift` | Handler | line 389: prepare fills the composer from the selected action |
-| `native/sources/native-app/meeting-chat-coordinator.swift` | Handler | line 716: applyPreparedPrompt applies the prompt scope and text to the composer |
+| `native/sources/native-app/meeting-chat-view.swift` | Handler | line 954: prepare fills the composer from the selected action |
+| `native/sources/native-app/meeting-chat-coordinator.swift` | Handler | line 749: applyPreparedPrompt applies the prompt scope and text to the composer |
 
 ### Validation And Tests
 

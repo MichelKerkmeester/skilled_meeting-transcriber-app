@@ -12,12 +12,15 @@ Usage: python3 -I vocabulary.py export --output PATH [--config PATH]
        python3 -I vocabulary.py scan [--from YYYY-MM-DD] [--to YYYY-MM-DD]
            [--term TEXT ...] [--format markdown|json] [--config PATH] [--db PATH]
 Output: export writes PATH and prints the entry count; scan prints per-term
-        counts; exit 0, 1 on bad input, 2 when config.json has no custom_words.
+        counts; exit 0, 1 on bad input, 2 when config.json has no custom_words,
+        and also 2 on a command-line usage error from argparse.
 
 Subcommands:
     export  Write the portable dictionary transcriber-cli transcribe --dictionary takes:
-            a JSON array of {word, replacement, matching_threshold}. config.json
-            also holds API keys, so pass this file to the CLI, never config.json.
+            a JSON array of {word, replacement, matching_threshold}. Pass this file to
+            the CLI, never config.json: the app keeps API keys in the login Keychain and
+            strips them from the config.json it writes, but a config an older app wrote
+            can still carry them until the app loads once.
     scan    Count each entry's misheard form (an entry with a replacement) in the
             stored transcripts and summaries of the chosen meetings. --term adds a
             candidate spelling to count, such as a name Skilled Transcriber may be mishearing.
@@ -28,7 +31,7 @@ import json
 import re
 import sqlite3
 import sys
-from datetime import date, datetime, timezone
+from datetime import date, datetime
 from pathlib import Path
 from typing import Dict, List, Optional
 
@@ -40,8 +43,9 @@ SUPPORT_DIR = Path.home() / "Library/Application Support/Skilled Transcriber"
 CONFIG_PATH = SUPPORT_DIR / "config.json"
 DB_PATH = SUPPORT_DIR / "transcriber.db"
 
-# The only fields copied out of config.json. Everything else in that file,
-# including the API keys, stays where it is.
+# The only fields copied out of config.json. Everything else in that file stays where
+# it is. The app keeps API keys in the login Keychain and strips them from the config.json
+# it writes, but a config an older app wrote can still carry them until the app loads once.
 DICTIONARY_FIELDS = ("word", "replacement", "matching_threshold")
 
 # ───────────────────────────────────────────────────────────────
@@ -89,13 +93,18 @@ def parse_day(value: Optional[str], name: str) -> Optional[date]:
 # ───────────────────────────────────────────────────────────────
 
 
+def in_support_folder(path: Path) -> bool:
+    """Report whether a path is in the app's own folder, in any spelling a Mac disk finds it under."""
+    return any(place.exists() and SUPPORT_DIR.exists() and place.samefile(SUPPORT_DIR) for place in path.parents)
+
+
 def export(args: argparse.Namespace) -> int:
     """Write the key-free dictionary file and print how many entries it holds."""
     entries = load_custom_words(Path(args.config))
     output = Path(args.output)
     # The app's own folder holds config.json and transcriber.db, and a stray --output
     # there would replace the settings or the library with this short list.
-    if output.expanduser().resolve().is_relative_to(SUPPORT_DIR.resolve()):
+    if in_support_folder(output.expanduser().resolve()):
         print(f"Error: --output must be outside {SUPPORT_DIR}, such as $TMPDIR/transcriber-dictionary.json", file=sys.stderr)
         raise SystemExit(1)
     output.write_text(json.dumps(entries, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
@@ -117,7 +126,8 @@ def scan(args: argparse.Namespace) -> int:
     }
     for term in args.term or []:
         terms.setdefault(term, None)
-    patterns = {term: re.compile(rf"\b{re.escape(term)}\b", re.IGNORECASE) for term in terms}
+    # A plain word boundary never matches beside the sign in ".NET" or "C++".
+    patterns = {term: re.compile(rf"(?<!\w){re.escape(term)}(?!\w)", re.IGNORECASE) for term in terms}
 
     db = connect_read_only(Path(args.db))
     rows = db.execute(
@@ -128,7 +138,7 @@ def scan(args: argparse.Namespace) -> int:
     results = {term: {"replacement": terms[term], "transcript": 0, "notes": 0, "meetings": []} for term in terms}
     scanned = 0
     for mid, title, start_time, transcript, notes in rows:
-        local = datetime.strptime(start_time, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).astimezone().date()
+        local = datetime.fromisoformat(start_time.replace("Z", "+00:00")).astimezone().date()
         if (day_from and local < day_from) or (day_to and local > day_to):
             continue
         scanned += 1

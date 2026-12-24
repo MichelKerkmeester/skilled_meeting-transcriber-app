@@ -1,6 +1,6 @@
 ---
 title: "MUE-168 -- Record origin badge"
-description: "This scenario checks Record origin badge for MUE-168: an imported Granola meeting carries its badge in the list and in its header while a meeting recorded here carries no origin badge in the Meetings activity feed."
+description: "This scenario checks Record origin badge for MUE-168: an imported Granola meeting carries its badge in the list while a meeting recorded here carries no origin badge in the Meetings activity feed."
 version: 1.0.0.0
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 
 - Feature ID: MUE-168
 - Feature Name: Record origin badge
-- Scenario Objective: The imported meeting shows **Imported from Granola** in the list and in its header and the local recording shows no origin badge in the Meetings activity feed.
+- Scenario Objective: The imported meeting shows **Imported from Granola** in the list and the local recording shows no origin badge in the Meetings activity feed.
 - Exact Prompt: `I want to see where each meeting came from, both the one I imported from Granola and the one I recorded here.`
 
 ### Exact Command Sequence
@@ -33,17 +33,15 @@ Preconditions:
 1. Open Skilled Transcriber, click **Meetings** in the sidebar.
 2. Find the row for `Lantern Orchard check-in`.
 3. Click that row and read the header.
-4. Rest the pointer on the badge in the header.
-5. Click **Meetings ›** at the top, choose **All activity** in the scope menu beside the search field and find the fixture recording.
-6. Rest the pointer on the badge of that row.
+4. Click **Meetings ›** at the top, choose **All activity** in the scope menu beside the search field and find the fixture recording.
+5. Rest the pointer on the row where an origin badge would sit.
 
 ### Expected Signals
 
 - Step 2: the row carries a badge reading **Imported from Granola** next to the title.
-- Step 3: the header carries the same badge and a **Created** line with no duration.
-- Step 4: the badge shows a help text about the Granola import.
-- Step 5: the meeting row in the feed carries only its duration and no origin badge.
-- Step 6: the row has no badge, so no origin help text shows.
+- Step 3: the header shows a **Created** line with no duration and carries no origin badge.
+- Step 4: the meeting row in the feed carries its start time and duration and no origin badge.
+- Step 5: the row has no badge, so no origin help text shows.
 
 ### Evidence
 
@@ -51,7 +49,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the imported meeting shows **Imported from Granola** in the list and in its header and the local recording shows no origin badge in the Meetings activity feed.
+- PASS when the imported meeting shows **Imported from Granola** in the list and the local recording shows no origin badge in the Meetings activity feed.
 - FAIL when the imported meeting shows no badge, or a meeting shows the badge of another origin.
 
 ### Failure Triage

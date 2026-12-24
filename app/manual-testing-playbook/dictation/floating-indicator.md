@@ -23,7 +23,7 @@ Preconditions:
 - A local dictation model is downloaded and selected. A short test dictation already works.
 - Microphone, Accessibility and Input Monitoring are granted.
 - In **Appearance**, the **Recording indicator** style is **Classic** and **Keep visible when idle** is on. It is off on a new install, so turn it on first.
-- The **Position** row reads **Middle Right**.
+- The **Position** row reads **Middle right**.
 
 - Feature ID: MUE-009
 - Feature Name: Floating recording indicator
@@ -33,7 +33,7 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Press Command and comma and choose **Appearance**.
-2. In **Recording indicator**, set **Position** to **Top Center**.
+2. In **Recording indicator**, set **Position** to **Top center**.
 3. Point at the small pill at the top center of the screen and keep the pointer there.
 4. Open TextEdit, click in a new document, hold your dictation key and say `lantern`.
 5. With the dictation key still held, click the small cross at the left end of the pill.
@@ -61,7 +61,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Open **Appearance** and check that the **Position** row no longer reads **Top Center** after the drag.
+1. Open **Appearance** and check that the **Position** row no longer reads **Top center** after the drag.
 2. Start a hands-free dictation by a double tap on the dictation key and click the middle of the pill. It should stop the dictation and paste the word. While the default Option key is held, any click counts as an Option click and cancels.
 3. Quit and reopen Skilled Transcriber, start a dictation and look at the place of the pill.
 
@@ -71,7 +71,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example the recording indicator style is **Notch**, so no floating pill shows.
-- Undo: In **Appearance**, set **Position** back to **Middle Right** and leave the style on **Classic**.
+- Undo: In **Appearance**, set **Position** back to **Middle right** and leave the style on **Classic**.
 
 ---
 

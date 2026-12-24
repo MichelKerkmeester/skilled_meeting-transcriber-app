@@ -13,7 +13,7 @@ version: 1.0.0.0
 
 # Skilled Transcriber Components
 
-Open this when building or changing a view, row, menu or shared component. The visual reference stays in `app/design-system/README.md` and packet `061-component-library`.
+Open this when building or changing a view, row, menu or shared component. Read the canonical style reference `app/design-system/DESIGN.md` first, as `app/DESIGN.md` requires before changing a shared component. The visual reference stays in `app/design-system/README.md` and packet `061-component-library`.
 
 ---
 
@@ -37,12 +37,12 @@ Distilled from `app/AGENTS.md` lines 145-227 before the app contract became a po
 
 ## 2. COMPONENT TIERS
 
-- The component library has token, atom, molecule and organism tiers. Reuse `PageHeader`, `TranscriberActionBar`, `TranscriberListSectionHeader`, `TranscriberBadge`, `TranscriberEmptyState`, `TranscriberCallout`, `TranscriberTagGroup`, `TranscriberSidePanel`, `TranscriberSwitchStyle` and the shared inline-table components before adding a new view.
-- Read the design-system README entry for a component before using it. The manifest and entries in `app/design-system/README.md` lines 693-1073 describe anatomy, variants, sizes, states and usage rules.
+- The component library files shared components as atoms, molecules and organisms under `app/native/sources/native-app/design-system/`, with shared non-component helpers outside those folders. The manifest in `app/design-system/components.json` classifies each component as tier 1 or tier 2. Tier 1 is a single configurable component whose enums are its variants. Tier 2 is a collection or overlay: a tested behaviour model plus a data-driven Root with named slots. The theme's own three tiers are separate: `TranscriberPalette` primitives, `TranscriberTheme` roles and each component's `Tokens` or `Metrics` enum. Reuse `TranscriberPaneHeader`, `TranscriberPathBar`, `TranscriberActionBar`, `TranscriberListSectionHeader`, `TranscriberBadge`, `TranscriberEmptyState`, `TranscriberCallout`, `TranscriberTagGroup`, `TranscriberSidePanel`, `TranscriberSwitchStyle` and the shared inline-table components before adding a new view. The list names examples, not every shared type the app already uses. The manifest in `app/design-system/components.json` is the canonical set to check first.
+- Read the design-system README entry for a component before using it. The manifest in `app/design-system/components.json` and the README section 'Component manifest and entries' describe anatomy, variants, sizes, states and usage rules.
 - Each component keeps its local sizes in a `Tokens` or `Metrics` enum. A screen reads `TranscriberTheme` roles and component enums, never raw values.
 - Settings rows use `SettingsRow`, `SettingsSectionHeading` and `SettingsNote`. Align control columns and stack them at narrow widths.
 - Editable tables use the shared inline-table component. Every editable cell is a native field so dictation, paste, input methods and undo work.
-- Menus and panels use the component family: `TranscriberMenuPanelLayout`, `TranscriberListMetrics`, `TranscriberMenuTriggerLayout`, `TranscriberPopUpButton` and `TranscriberPullDownButton`. Read the numbers from the component tier, never a raw hex.
+- Menus and panels use the component family: `TranscriberMenuPanelLayout`, `TranscriberListMetrics`, `TranscriberMenuTriggerLayout`, `TranscriberPopUpButton`, `TranscriberMenuButton` and `TranscriberMenuTrigger`. Read the numbers from the component tier, never a raw hex.
 
 ---
 

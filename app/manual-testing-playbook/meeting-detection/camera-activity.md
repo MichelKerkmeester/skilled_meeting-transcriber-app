@@ -45,7 +45,7 @@ Preconditions:
 - Step 2: the **Up next** line at **All meetings** on the **Meetings** page names the fixture event with its time range.
 - Step 3: no card appears while the calendar event is the only thing that is near.
 - Step 4: the menu bar shows the camera in use and the Photo Booth preview is live.
-- Step 5: a card appears near the top right with **Meeting detected** and a **Start Transcribing** button.
+- Step 5: a card appears near the top right with **meeting detected** and a **Start transcribing** button.
 
 ### Evidence
 

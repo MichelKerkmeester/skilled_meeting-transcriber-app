@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the **Create New Contact** sheet of a meeting. The sheet writes the fixture person to Apple Contacts and the meeting then lists that person. It matters because this is the only way a person of a meeting also lands in Apple Contacts.
+This scenario checks the **New contact** sheet of a meeting. The sheet writes the fixture person to Apple Contacts and the meeting then lists that person. It matters because this is the only way a person of a meeting also lands in Apple Contacts.
 
 ---
 
@@ -33,7 +33,7 @@ Preconditions:
 
 1. Click **Meetings** in the sidebar and open the fixture recording.
 2. Press Shift-Command-P for **Edit people…**.
-3. Open the **Add person** menu and choose **Create New Contact…**.
+3. Open the **Add person** menu and choose **Create new contact…**.
 4. Look at **Save contact** while **First name** and **Last name** are empty.
 5. Type `Captain` into **First name** and `Teasel` into **Last name**.
 6. Click **Save contact**.
@@ -41,7 +41,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 2: a popover titled **People** opens with **No one has been added yet.**
+- Step 2: a popover titled **People** opens with **Nobody was added yet.**
 - Step 3: a sheet titled **New contact** opens with **First name**, **Last name** and **Email (optional)** fields and the line **Enter a first or last name**.
 - Step 4: **Save contact** is greyed out.
 - Step 5: **Save contact** becomes active.

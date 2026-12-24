@@ -40,12 +40,12 @@ Preconditions:
 6. Click the `Speaker 2` label on a transcript line, then pick `Doctor Bramble`.
 7. Click **People** in the sidebar, then click the `Captain Teasel` row under **Voices**.
 8. Click the play button in the **Voice** column of that row.
-9. Press Command-K, choose **Delete a sample…**, choose the one sample listed, then click **Delete sample**.
+9. Press Command-K, choose **Delete a sample**, choose the one sample listed, then click **Delete sample**.
 
 ### Expected Signals
 
 - Step 1: the action panel lists **Import audio file…**.
-- Step 2: the **Meetings** page shows **Preparing transcription**, then the new meeting opens with **Notes** selected. Click **Transcript** to see lines that carry `Speaker 1` and `Speaker 2`.
+- Step 2: the **Meetings** page shows **Starting**, then the new meeting opens with **Notes** selected. Click **Transcript** to see lines that carry `Speaker 1` and `Speaker 2`.
 - Step 3: Shift-Command-P opens a popover headed **People**. Choosing **Enter a name…** opens an alert titled **Add person** with a **Name** field. After **Add**, the header shows `Captain Teasel`.
 - Step 4: the header shows `Captain Teasel +1`.
 - Step 5: the speaker chip opens the picker straight away. The picker is headed **Who is Speaker 1?** with a **Search or add a name** field that lists both names. After the choice, the label reads `Captain Teasel` with no waveform mark.

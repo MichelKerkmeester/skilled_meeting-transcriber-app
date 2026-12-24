@@ -1,6 +1,6 @@
 ---
 title: "MUE-179 -- Sample history"
-description: "This scenario checks Sample history for MUE-179: a fixed interval samples the selected source and refuses an unknown source name or a timestamp without a zone."
+description: "This scenario checks Sample history for MUE-179: a fixed interval samples the selected source and refuses a call with no source, an unknown source name or a timestamp without a zone."
 version: 1.0.0.0
 ---
 
@@ -10,8 +10,8 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that a chosen interval returns a bounded sample of the source the caller selects and that an empty source list returns an empty packet.
-It also checks the two refusals a caller meets first, an unknown source name and a timestamp without a timezone.
+This scenario checks that a chosen interval returns a bounded sample of the source the caller selects and that a call with no source is refused.
+It also checks two more refusals a caller meets, an unknown source name and a timestamp without a timezone.
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 
 - Feature ID: MUE-179
 - Feature Name: Sample history
-- Scenario Objective: A dictation falls inside the sampled interval and is returned when its source is selected, while an unknown source and a timestamp without a zone are refused.
+- Scenario Objective: A dictation falls inside the sampled interval and is returned when its source is selected, while a call with no source, an unknown source and a timestamp without a zone are refused.
 - Exact Prompt: `I want to pull a bounded sample of my own saved history for a time range and see which source names the command accepts.`
 
 ### Exact Command Sequence
@@ -41,7 +41,7 @@ Preconditions:
 ### Expected Signals
 
 - Step 2: the newest row shows the sentence you dictated.
-- Step 3: the JSON shows `ok` as `true` and both `meetings` and `history` are empty, since no source is selected. The output also has a `coverage` line that begins with `Partial samples`.
+- Step 3: the command exits with status 4, `ok` is `false`, `error.code` is `invalid_input` and the message is `Choose at least one source with --sources, such as meetings,dictations.`
 - Step 4: `history` holds one entry with a `kind` of `dictations` and a `text` that repeats the sentence you dictated.
 - Step 5: the command exits with status 4 and an error code of `invalid_input` with the message `Unknown history source: podcasts`.
 - Step 6: the command exits with status 4 and an error code of `invalid_input` with the message `Timestamp must include a timezone.`
@@ -52,8 +52,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the interval returns the dictated sentence when the dictations source is selected. Both a bad source name and a timestamp without a zone are refused.
-- FAIL when the selected source returns no entry for a dictation inside the interval or an unknown source name is accepted or a timestamp without a zone is accepted
+- PASS when the interval returns the dictated sentence when the dictations source is selected. A call with no source, a bad source name and a timestamp without a zone are refused.
+- FAIL when the selected source returns no entry for a dictation inside the interval or a call with no source is accepted or an unknown source name is accepted or a timestamp without a zone is accepted
 
 ### Failure Triage
 

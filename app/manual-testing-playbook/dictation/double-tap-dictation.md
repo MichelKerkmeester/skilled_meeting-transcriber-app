@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the double tap gesture. Two quick taps must start a take that keeps recording with no key held. The next single tap must insert the sentence once. The switch in **Hands-Free Mode** must remove the gesture again.
+This scenario checks the double tap gesture. Two quick taps must start a take that keeps recording with no key held. The next single tap must insert the sentence once. The **Hands-free mode** switch under **Options** must remove the gesture again.
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - The fixture script from the root playbook is at hand to read aloud.
 - A local dictation model is downloaded and selected in **Dictations**.
 - Microphone, Accessibility and Input Monitoring are granted to Skilled Transcriber.
-- The switch in the **Hands-Free Mode** section of **Shortcuts** is on.
+- The **Hands-free mode** switch in the **Options** section of **Shortcuts** is on.
 - The switch in the **Dictation** section of **Shortcuts** is on and the shortcut badge shows `Right ⌥`.
 
 - Feature ID: MUE-004
@@ -35,19 +35,19 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Open **Shortcuts** in the sidebar.
-2. Find the **Hands-Free Mode** section and read its switch.
+2. Find the **Hands-free mode** row under **Options** and read its switch.
 3. Open TextEdit, make a new document and click in it.
 4. Tap the right Option key twice in quick succession and let go after each tap.
 5. Say "Then we keep the Kestrelite frames and drop the painted glass" with no key held.
 6. Tap the right Option key once and let go.
 7. Wait for the text to appear in the document.
-8. Return to **Shortcuts** and turn the switch in **Hands-Free Mode** off.
+8. Return to **Shortcuts** and turn the **Hands-free mode** switch under **Options** off.
 9. Return to TextEdit, click at the end of the text and tap the right Option key twice in quick succession.
 10. Wait three seconds.
 
 ### Expected Signals
 
-- Step 2: the switch is on.
+- Step 2: the row reads **Double-tap dictation, Quill or Computer Use to start, and tap again to stop** and the switch is on.
 - Step 4: the recording indicator appears and keeps a moving waveform with no key held.
 - Step 6: the indicator leaves the recording state and the take is transcribed.
 - Step 7: the spoken sentence appears in the document once.
@@ -75,7 +75,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example Microphone permission is not granted.
-- Undo: turn the switch in **Hands-Free Mode** back on. On **Dictations**, select each new row, press Control-X and confirm **Delete**. Close the TextEdit document without saving.
+- Undo: turn the **Hands-free mode** switch under **Options** back on. On **Dictations**, select each new row, press Control-X and confirm **Delete**. Close the TextEdit document without saving.
 
 ---
 

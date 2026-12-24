@@ -41,19 +41,21 @@ Preconditions:
 9. Press Command-J again.
 10. Press Command-K, press Escape, then press Command-. only if no meeting is recording.
 11. Click the search field, type `lantern`, then click the clear button at the right end of the field and type `x`.
+12. Clear the field, narrow the window until the preview pane is gone, highlight the fixture row with the down arrow, then repeat the Shift-Command-M move to `Lantern Orchard` by typing the name and pressing Return. Move it back to **Unfiled** the same way.
 
 ### Expected Signals
 
 - Step 2: the list keeps the fixture row and the highlight sits on it, and the action bar at the top reads **Open meeting** with a Return key cap. The row ends its gray text with a match count such as **1 match** or more, the search bar shows the total after the field, and the field shows only its caret with no colored ring or border. A gray circled x sits at the right end of the field while it holds text.
-- Step 3: the action panel drops below the action bar at the top with a **Meeting** section (**Open meeting**, **Rename…** with Command-R, **Move to folder…** with Shift-Command-M, **Delete meeting…** with Control-X in coral) and a **Meetings** section that starts with **New meeting** and Command-N.
-- Step 4: only **Move to folder…** stays in the panel.
-- Step 5: the panel shows the folder page with **Unfiled**, every folder and **New folder…**; the filter narrows it to `Lantern Orchard`, the panel closes and the action bar reads **Moved to Lantern Orchard** for about three seconds.
+- Step 3: the action panel drops below the action bar at the top with a **Meeting** section (**Open meeting**, **Rename…** with Command-R, **Move to folder** with Shift-Command-M, **Delete meeting…** with Control-X in coral) and a **Meetings** section that starts with **Start meeting** and Command-N.
+- Step 4: only **Move to folder** stays in the panel.
+- Step 5: the panel shows the folder page with **Unfiled**, every folder except the current one and **New folder…**; the filter narrows it to `Lantern Orchard`, the panel closes and a card over the list reads **Moved to Lantern Orchard** with **Undo** for about twelve seconds.
 - Step 6: the first Escape empties the field, the second takes the caret out of it, and the folder view lists the fixture row.
 - Step 7: the folder page opens straight from the shortcut and the row returns to unfiled.
-- Step 8: the separate chat window opens over the library and its composer reads **Ask about your meetings, @ a meeting, / for skills…**; the typed text lands in it.
+- Step 8: the separate chat window opens over the library and its composer reads **Ask a question…**; the typed text lands in it.
 - Step 9: the chat window closes and the search field takes the keyboard again. Opening **People** shows the composer docked at the bottom with `hello` still in it.
 - Step 10: the panel opens and closes, and Command-. does nothing on the list because it belongs to **Stop Recording** in the Meeting menu.
 - Step 11: the clear button empties the field and goes away, the whole list comes back, and the typed `x` lands in the field because the caret stayed there.
+- Step 12: the arrow moves the highlight in the narrow list, the folder page opens over it, and Return moves the row both times without opening the meeting.
 
 ### Evidence
 

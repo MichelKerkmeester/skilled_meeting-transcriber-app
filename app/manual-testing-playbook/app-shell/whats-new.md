@@ -40,8 +40,8 @@ Preconditions:
 ### Expected Signals
 
 - Step 2: the dashboard window comes forward with **Meetings** selected in the sidebar.
-- Step 2: a dimmed overlay shows a callout with **GRANOLA IMPORT**, **Import your Granola conversations** and `1 of 10`, above the buttons **Skip** and **Next**.
-- Step 3: the callout shows **CHAT**, **Ask your meetings** and `2 of 10`, with a **Back** button beside **Skip** and **Next**.
+- Step 2: a dimmed overlay shows a callout with **Granola import**, **Import your Granola conversations** and `1 of 10`, above the buttons **Skip** and **Next**.
+- Step 3: the callout shows **Chat**, **Ask your meetings** and `2 of 10`, with a **Back** button beside **Skip** and **Next**.
 - Step 4: the callout returns to `1 of 10` and the **Back** button disappears.
 - Step 5: the overlay disappears.
 - Step 6: the Dictations page opens normally.

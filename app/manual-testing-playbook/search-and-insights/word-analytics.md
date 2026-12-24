@@ -32,17 +32,17 @@ Preconditions:
 
 1. Open Skilled Transcriber and click **About** in the sidebar.
 2. Check that the page has no analytics switch or analytics card.
-3. Click **Meetings** in the sidebar.
+3. Click **Meetings** in the sidebar and choose **All activity** in the scope menu.
 4. Click the **words** figure and read the **Words dictated** value under **Overview** and the **All time** row.
-5. Click **Back to Meetings** and dictate the fixture script through the app.
+5. Press Escape (or click **Meetings** in the sidebar) and dictate the fixture script through the app.
 6. Click the **words** figure again and read the same line.
 
 ### Expected Signals
 
-- Step 1: the About page opens with its Support, Data and Acknowledgements cards.
+- Step 1: the About page opens with its Support, Local data and licenses, Acknowledgements and Spread the word groups.
 - Step 2: no analytics switch appears anywhere on the About page.
-- Step 3: the Meetings page opens with its three figures in one gray line under the search field, above the list.
-- Step 4: the Insights header reads **Meetings**, then **Insights**, and **Overview** shows a whole number for **Words dictated** with its session count, while **All time** shows the lifetime words dictated.
+- Step 3: the activity feed opens with its figures in one gray line under the search field, above the list.
+- Step 4: the Insights header reads **Insights** with its chart glyph, and **Overview** shows a whole number for **Words dictated** with its session count, while **All time** shows the lifetime words dictated.
 - Step 5: the new dictation appears under **Today** in the feed.
 - Step 6: the same totals show a larger number that has risen by about the words you spoke.
 
@@ -58,7 +58,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Check the dictation appears under **Today** on the **Dictations** page, because a dictation that was not saved adds no words.
-2. Click the refresh button in the Insights header, because the screen keeps its old snapshot until it reloads.
+2. Click **Refresh** in the Overview row, because the screen keeps its old snapshot until it reloads.
 3. Return to **About** and check that the Privacy card is gone.
 
 ---

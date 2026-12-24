@@ -45,7 +45,7 @@ Preconditions:
 ### Expected Signals
 
 - Step 4: no card appears while the microphone runs alone.
-- Step 6: a card appears near the top right with **Meeting detected** and a **Start Transcribing** button.
+- Step 6: a card appears near the top right with **meeting detected** and a **Start transcribing** button.
 
 ### Evidence
 

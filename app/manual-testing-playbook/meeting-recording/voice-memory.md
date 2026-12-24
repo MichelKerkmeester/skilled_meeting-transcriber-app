@@ -24,7 +24,7 @@ Preconditions:
 - A meeting transcription model is downloaded.
 - A fixture audio file exists in a folder you choose. One person reads part A and a second person reads part B, so the file holds two voices.
 - `Captain Teasel` and `Doctor Bramble` exist as people. **People** lists only people who already hold a voice sample, so add both with **Edit people…** (Shift-Command-P) in the imported meeting that step 2 opens.
-- Neither person holds a voice sample. If one does, open the person on **People** and right-click each sample row, choose **Delete sample…** and confirm **Delete sample**.
+- Neither person holds a voice sample. If one does, select the person's row on **People**, right-click it (or press Command-K), choose **Delete a sample**, pick the sample row titled `<meeting title>, <day> · <length>` in its submenu and confirm **Delete this voice sample?** with the **Delete sample** button.
 - No meeting is recording and no model download is running.
 
 - Feature ID: MUE-209
@@ -40,7 +40,7 @@ Preconditions:
 4. Click the `Speaker 1` label, then type `Teasel` in **Search people** and click the `Captain Teasel` row.
 5. Click the `Speaker 2` label, then type `Bramble` in **Search people** and click the `Doctor Bramble` row.
 6. Click **People** in the sidebar and read the **Voices** section.
-7. Click the `Captain Teasel` row and read the sample row under the heading.
+7. Play the sample from the `Captain Teasel` row: click the play button in its **Voice** cell, press Space with the row selected, or choose **Play sample** in its Command-K panel.
 8. Click the scope menu right of the search field and choose **Everyone**, then open **Settings**, choose **Meetings** and turn **Remember voices** off.
 9. Click **Meetings** in the sidebar, press Command-K, choose **Import audio file…**, pick the same fixture audio file and click Open.
 10. Click **People** in the sidebar and read the **Voices** section.
@@ -48,12 +48,12 @@ Preconditions:
 ### Expected Signals
 
 - Step 1: the **Transcription** section holds a **Remember voices** row, its description reads "Keeps one voice sample per speaker on this Mac to recognize people later." and the switch is on.
-- Step 2: the panel closes and the **Meetings** page shows a **Preparing transcription** banner.
+- Step 2: the panel closes and the **Meetings** page shows a **Starting** banner.
 - Step 3: the lines carry numbered labels, and `Speaker 1` and `Speaker 2` sit above them.
 - Step 4: a popover headed **Who is Speaker 1?** opens with a **Search people** field, and the label then reads `Captain Teasel`.
 - Step 5: a popover headed **Who is Speaker 2?** opens in the same way and the label then reads `Doctor Bramble`.
-- Step 6: **Voices** lists `Captain Teasel` and `Doctor Bramble`, each row with "1 meeting" and "1 sample" at its right edge, and the pane of the selected person reads **Last heard** with a date and "1 voice sample". The page shows no **Unnamed voices** section.
-- Step 7: the heading reads `Captain Teasel`, the page reads "1 voice sample" and one sample row shows **Play**, a waveform and a length such as `0:06`, and its help reads `Speaker 1` in the meeting title.
+- Step 6: **Voices** lists `Captain Teasel` and `Doctor Bramble`, each row's **Meetings** column shows the count as a bare number, its **Voice** cell shows the play button, the sample bars and "1 sample", and a date sits in the **Last met** column. The page shows no **Unnamed voices** section.
+- Step 7: the sample plays from the row and no sample page opens, because a **Play a sample…** page with one row per sample appears only for a person with more than one sample.
 - Step 8: **Voices** keeps its two rows and the **Remember voices** switch turns off.
 - Step 9: the second meeting opens and its **Transcript** again carries `Speaker 1` and `Speaker 2`.
 - Step 10: **Voices** still reads "1 sample" on both rows and the page shows no **Unnamed voices** section.
@@ -70,7 +70,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Check the **Remember voices** switch before each import, because that switch alone decides whether a sample is kept.
-2. Open the person on **People** and check the sample row. A kept sample shows its label and its seconds of speech, and only a confirmed sample can name a voice later.
+2. Select the person's row on **People** and read its **Voice** cell. A kept sample shows the play button, the sample bars and the count "1 sample", and only a confirmed sample can name a voice later.
 3. Read the two parts as two different people with a pause between the parts if the transcript carries no label at all, since a file the app hears as one voice keeps no labels.
 4. Check that the named label held enough speech. A label of a few seconds may keep no usable sample, and the app names a speaker from a stored voice only when that sample came from a label with at least ten seconds of speech.
 

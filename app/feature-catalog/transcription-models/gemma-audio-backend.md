@@ -24,9 +24,9 @@ The user meets the model cards on the "Models" screen and picks one in the "Dict
 
 `gemma4E2BLiteRT` and `gemma4E4BLiteRT` define the dictation options for the Gemma 4 models. A recording goes to a shared `GemmaNativeAudioTranscriber` engine for the selected model when `GemmaNativeAudioPolicy` enables it, and to `Gemma4LiteRTTranscriber` otherwise. That actor loads the model files before the first decode.
 
-The `transcribe` function reads the recording as a mono WAV. The check at the top of the function requires a 16 kHz sample rate and at most 480000 samples, and throws `GemmaAudioError.invalid` with the message "Native Gemma expects 16 kHz mono audio up to 30 seconds". `isDigitalSilence` short-circuits the decode: when the absolute value of every sample is at or below 0.0000001, the function returns an empty result with `skippedSilence` set. Otherwise the Silero detector runs, and the same empty result comes back when no window scores above 0.5 probability. Generated text is rejected when the decode did not complete or contains a control token, a prompt leak or an assistant reply, and the user sees "Gemma could not produce a complete transcription. Please try again."
+The `transcribe` function reads the recording as a mono WAV. The check at the top of the function requires a 16 kHz sample rate and at most 480000 samples, and throws `GemmaAudioError.invalid` with the message "Native Gemma expects 16 kHz mono audio up to 30 seconds". A longer dictation does not reach that check whole: `DictationAudioWindow` splits it into windows of 28 seconds and joins the text, also on "Retry" and when a hosted dictation falls back to Gemma. `isDigitalSilence` short-circuits the decode: when the absolute value of every sample is at or below 0.0000001, the function returns an empty result with `skippedSilence` set. Otherwise the Silero detector runs, and the same empty result comes back when no window scores above 0.5 probability. Generated text is rejected when the decode did not complete or contains a control token, a prompt leak or an assistant reply, and the user sees "Gemma could not produce a complete transcription. Please try again."
 
-The "Models" screen lists the Gemma 4 rows under the "Dictation · Experimental" heading. Settings shows the selected model in the "Dictation model" row. When Gemma 4 is also the cleanup backend, that row adds the note "Gemma 4 dictation is unavailable while Gemma 4 is the cleanup backend." The engine is declared for macOS 15 and later.
+The "Models" screen lists the Gemma 4 rows under the "Transcription · Experimental" heading. Settings shows the selected model in the "Dictation model" row. When Gemma 4 is also the cleanup backend, that row adds the note "Gemma 4 dictation is unavailable while Gemma 4 cleans up your text." The engine is declared for macOS 15 and later.
 
 ---
 
@@ -39,13 +39,14 @@ The "Models" screen lists the Gemma 4 rows under the "Dictation · Experimental"
 | `native/sources/native-app/gemma-native-audio-transcriber.swift` | Shared | line 57: GemmaNativeAudioTranscriber holds the engine per model, the silence checks and the output check |
 | `native/sources/native-app/gemma4-litert-backend.swift` | Shared | line 54: Gemma4LiteRTModel declares the model cases with the labels "Gemma 4 E2B" and "Gemma 4 E4B" |
 | `native/sources/native-app/models.swift` | Shared | line 182: gemma4E2BLiteRT describes the dictation option the models list and the dictation menu show |
-| `native/sources/native-app/models-view.swift` | Handler | Lists the Gemma 4 rows under the "Dictation · Experimental" heading of the "Models" screen |
-| `native/sources/native-app/settings-view.swift` | Handler | line 956: dictationModelSettingsSection shows the "Dictation model" row and its note |
+| `native/sources/native-app/models-view.swift` | Handler | Lists the Gemma 4 rows under the "Transcription · Experimental" heading of the "Models" screen |
+| `native/sources/native-app/settings-view.swift` | Handler | line 1005: dictationModelSettingsSection shows the "Dictation model" row and its note |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
+| `native/tests/transcriber-tests/dictation-audio-window-tests.swift` | Automated test | Checks that a dictation above 30 seconds reaches the model in windows it accepts |
 | `native/tests/transcriber-tests/gemma-native-audio-tests.swift` | Automated test | Builds `GemmaNativeAudioTranscriber` engines and checks quiet speech, rejected output and the shared engine lifecycle |
 
 ---
@@ -59,4 +60,4 @@ The "Models" screen lists the Gemma 4 rows under the "Dictation · Experimental"
 
 Related references:
 - [models-page.md](models-page.md) - Lists every model and starts its download
-- [qwen3-backend.md](qwen3-backend.md) - Another local model under the same Dictation · Experimental heading
+- [qwen3-backend.md](qwen3-backend.md) - Another local model under the same Transcription · Experimental heading

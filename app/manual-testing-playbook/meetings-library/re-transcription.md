@@ -45,7 +45,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 3: a menu lists the names of the downloaded meeting models.
+- Step 3: a list shows the meeting models, with the model that made the transcript marked. A model that is not downloaded offers **Download**.
 - Step 4: a dialog titled **Re-transcribe saved recording?** opens with a **Re-transcribe** button and a **Cancel** button.
 - Step 5: the dialog closes and the strip reads **Preparing model…** with a **Cancel** button.
 - Step 6: the strip shows a growing percentage and the first words of the new text.

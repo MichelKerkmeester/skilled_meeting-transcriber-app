@@ -38,7 +38,8 @@ Preconditions:
 5. Wait until the answer and its source line are shown.
 6. Move the pointer under the answer and click **Copy**.
 7. Open TextEdit, make a new document and paste.
-8. Back in Skilled Transcriber click **Export**, choose **Export answer…**, choose **Markdown** in the **Format:** popup, pick a folder and save.
+8. Back in Skilled Transcriber click **Export**, choose **Export answer as Markdown**, pick a folder and save.
+9. Click **Export** again, choose **Export answer as PDF** and save.
 
 ### Expected Signals
 
@@ -46,6 +47,7 @@ Preconditions:
 - Step 6: the button label changes to **Copied** for a moment.
 - Step 7: the pasted text holds the answer alone, with numbers in square brackets where references were, and no source list.
 - Step 8: the app writes the file and opens it. The file starts with a title, then the question, then the provider and the model, and carries a sources section that repeats each number with its title and date.
+- Step 9: the app opens a PDF with the same title, question, provider and sources.
 
 ### Evidence
 
@@ -58,7 +60,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Check the **Format:** popup in the save panel. A file with a `.md` name that opens as a PDF means the PDF entry was left selected.
+1. Check which row of the **Export** menu you chose. Each row writes one format, and the save panel names the file after it.
 2. Open the saved file again from the folder and check for the sources section.
 3. Copy again and paste into a new TextEdit document, to rule out an older clipboard entry.
 

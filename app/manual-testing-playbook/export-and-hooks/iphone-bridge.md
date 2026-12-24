@@ -41,7 +41,7 @@ Preconditions:
 - Step 3: a window titled **Connect iPhone or iPad** opens and it carries a square QR code.
 - Step 4: the window's subtitle reads **Scan the code with the iPhone or iPad camera. This window closes when your device connects.**
 - Step 4: the window lists **Same iCloud account**, **Text sync only** and **Audio stays local**. The line **Waiting for iPhone or iPad…** never appears.
-- Step 5: the button changes to **Copied!** and then back to **Copy setup link**.
+- Step 5: the button changes to **Copied** and then back to **Copy setup link**.
 
 ### Evidence
 
@@ -50,7 +50,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Pass/Fail Criteria
 
 - PASS when the window shows the QR code and the three lines, the button copies the setup link, the note says where the copied link opens and no waiting line appears at any point.
-- FAIL when the window waits for a device or reports that no device was found or the button never shows **Copied!**.
+- FAIL when the window waits for a device or reports that no device was found or the button never shows **Copied**.
 
 ### Failure Triage
 

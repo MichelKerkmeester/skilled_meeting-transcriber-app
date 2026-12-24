@@ -32,8 +32,8 @@ Copy the boxes into the session notes or tick them as you go. Stop and escalate 
 ## 2. CAPTURE THE EVIDENCE
 
 - [ ] Read the failing command and its full output, not the last line alone
-- [ ] Read the gate log `root:` and `head:` lines and the last `gate exit=` line
-- [ ] Named every failed suite and whether a matching `-flakes.log` exists
+- [ ] Read the gate log `head=<sha>` line and the last `gate exit=` line
+- [ ] Named every failed suite and whether it passed when rerun alone with a filter of its type name
 - [ ] Read the `ok` line or the failing check from the build log
 - [ ] Confirmed the cache path and working tree hold the commit under test
 - [ ] Checked no Swift file is newer than the log or staged binary

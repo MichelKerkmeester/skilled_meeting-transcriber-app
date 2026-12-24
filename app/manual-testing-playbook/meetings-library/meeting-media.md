@@ -31,14 +31,14 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Choose **Start Meeting Recording** from the Skilled Transcriber menu in the menu bar.
+1. Click the Skilled Transcriber icon in the menu bar and choose **Start meeting recording** from the panel that opens.
 2. Read the fixture script aloud for about fifteen seconds.
 3. Press Command-K and choose **Record screen…**.
-4. In the sheet choose **Entire displays**, pick a display and click **Record Screen**.
+4. In the sheet choose **Entire displays**, pick a display and click **Record screen**.
 5. Click **Pause screen**, then click **Resume screen**.
 6. Click **Stop screen**.
 7. Click the play button on the video that appears in the media area.
-8. Choose **Stop Meeting Recording** from the Skilled Transcriber menu in the menu bar.
+8. Click the Skilled Transcriber icon in the menu bar and choose **Stop meeting recording** from the panel that opens.
 
 ### Expected Signals
 
@@ -47,7 +47,7 @@ Preconditions:
 - Step 5: the label reads **Screen paused** with a **Resume screen** button, then **Recording screen** with **Pause screen** again.
 - Step 6: **Saving screen recording…** shows for a moment while the **Recording screen** label is still there. Then both go away and a video appears in the media area.
 - Step 7: the clip plays with its inline controls.
-- Step 8: the Skilled Transcriber menu shows **Start Meeting Recording** again, so the recording has stopped.
+- Step 8: the panel shows **Start meeting recording** again, so the recording has stopped.
 
 ### Evidence
 

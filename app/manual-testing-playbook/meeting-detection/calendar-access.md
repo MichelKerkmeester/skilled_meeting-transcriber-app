@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the **Calendar access** row in the **Calendars** section and that it follows a change made in System Settings. Every meeting list and every reminder rests on that permission, so a stale row hides the reason a list is empty. The macOS request itself only appears for a copy of the app that has never asked, so this run checks the state texts and the way back.
+This scenario checks the **Calendars** row in the **Permissions** section of **General** and that it follows a change made in System Settings. Every meeting list and every reminder rests on that permission, so a stale row hides the reason a list is empty. The macOS request itself only appears for a copy of the app that has never asked, so this run checks the state texts and the way back.
 
 ---
 
@@ -21,29 +21,28 @@ Needs: permission
 Preconditions:
 - Skilled Transcriber is installed and open.
 - Skilled Transcriber holds Calendar access before step 1, so the row can be seen in both states.
-- At least one calendar exists in Apple Calendar.
-- No calendar is hidden in the **Calendars** section.
 
 - Feature ID: MUE-069
 - Feature Name: Calendar access
-- Scenario Objective: The row shows **Granted** with access, turns to **Open Settings** without access, opens the right system pane and returns to **Granted** after access comes back.
+- Scenario Objective: The row shows **Granted** with access, shows **Open System Settings** without it, opens the Calendars pane and returns to **Granted** after access comes back.
 - Exact Prompt: `I want to see whether Skilled Transcriber can read my calendar and get to the setting that controls it.`
 
 ### Exact Command Sequence
 
-1. In **Settings**, click **Meetings**, scroll to the **Calendars** section and note the **Calendar access** row.
-2. In System Settings, go to Privacy & Security then Calendars and turn Skilled Transcriber off.
-3. Open Skilled Transcriber again if macOS quit it, then click **Settings** then **Meetings**.
-4. Click **Open Settings** in the **Calendar access** row.
-5. Turn Skilled Transcriber back on in the Calendars list.
-6. Return to Skilled Transcriber and click **Settings** then **Meetings**.
+1. Click **Settings** in the sidebar and click **General**.
+2. Scroll to the **Permissions** heading and note the **Calendars** row.
+3. In System Settings, go to Privacy & Security then Calendars and turn Skilled Transcriber off.
+4. Return to Skilled Transcriber, click **Settings** then **General** and scroll to the **Permissions** heading.
+5. Click **Open System Settings** in the **Calendars** row.
+6. Turn Skilled Transcriber back on in the Calendars list.
+7. Return to Skilled Transcriber, click **Settings** then **General** and scroll to the **Permissions** heading.
 
 ### Expected Signals
 
-- Step 1: the row shows **Granted** and the section lists each calendar with a filled box.
-- Step 3: the row shows **Open Settings** with the description **Allow full Calendar access in System Settings.**
-- Step 4: System Settings opens on the Calendars list.
-- Step 6: the row shows **Granted** again and the calendars return with their filled boxes.
+- Step 2: the **Calendars** row shows **Granted** beside a small green dot, with the description **Used to show upcoming meetings and reminders.**
+- Step 4: the row shows an **Open System Settings** button where **Granted** stood, because macOS cannot ask again once it has answered.
+- Step 5: System Settings opens on the Calendars list under Privacy & Security.
+- Step 7: the row shows **Granted** again.
 
 ### Evidence
 
@@ -51,13 +50,13 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the row reads **Granted**, turns to **Open Settings** with the denied description, its button opens the Calendars list and the row reads **Granted** again once access returns.
-- FAIL when the row keeps reading **Granted** after access is turned off or its button opens another system pane or the row stays on **Open Settings** after access is turned back on.
+- PASS when the row reads **Granted**, turns to **Open System Settings** once access is off, its button opens the Calendars list and the row reads **Granted** again once access returns.
+- FAIL when the row keeps reading **Granted** after access is turned off, its button opens another system pane or the row stays on **Open System Settings** after access is turned back on.
 
 ### Failure Triage
 
 1. Check that the entry you switched in the Calendars list belongs to the copy of Skilled Transcriber you are running and not to another copy.
-2. Click **Meetings** again so the row reads the permission afresh.
+2. Click **General** again so the row reads the permission afresh, because the section rereads the state when a pane is selected and when the app becomes active.
 3. Quit Skilled Transcriber, open it again and check the row once more.
 
 ---
@@ -66,7 +65,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example the Calendars list in System Settings holds no entry for this copy of Skilled Transcriber.
-- Undo: turn Calendar access back on for Skilled Transcriber in System Settings, return to **Settings** then **Meetings** and confirm the row reads **Granted**.
+- Undo: turn Calendar access back on for Skilled Transcriber in System Settings, return to **Settings** then **General** and confirm the row reads **Granted**.
 
 ---
 

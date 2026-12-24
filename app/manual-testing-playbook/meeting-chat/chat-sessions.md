@@ -36,7 +36,7 @@ Preconditions:
 3. Open the composer plus menu, choose **Choose meetings…**, choose **Specific meetings** in the **Meeting context** sheet, tick the fixture recording and click **Apply**.
 4. Type `What did we decide about the north path?` into the composer and press Command Return.
 5. Wait until the answer is complete, then look at the chat window's history sidebar.
-6. Right-click the top row under **Recent**, choose **Rename…**, type `Lantern check-in` into the **Chat title** field and click **Save**.
+6. Right-click the top row under **Today**, choose **Rename…**, type `Lantern check-in` into the **Chat title** field and click **Save**.
 7. Click **New chat** in the window header, type `Lantern` into **Search chats…**, then press Return.
 8. Right-click the `Lantern check-in` row in the sidebar, choose **Delete chat…** and confirm with **Delete**.
 

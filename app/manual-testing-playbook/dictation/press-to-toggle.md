@@ -24,7 +24,7 @@ Preconditions:
 - The fixture script from the root playbook is at hand to read aloud.
 - A local dictation model is downloaded and selected in **Dictations**.
 - Microphone, Accessibility and Input Monitoring are granted to Skilled Transcriber.
-- The **Push to talk dictation** switch under **Options** in **Shortcuts** is on.
+- The **Push to talk dictation** switch on the **Hold to dictate** row in the **Dictation** section of **Shortcuts** is on.
 - The **Recording mode** menu shows **Hold to talk** and the key cap of the **Hold to dictate** row shows `Right ⌥`.
 
 - Feature ID: MUE-003
@@ -45,7 +45,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 2: the cell of the **Hold to dictate** row reads **Press keys…** and the line under it reads **Press a modifier and another key to turn on Toggle. Escape cancels; your current setup stays.**
+- Step 2: the cell of the **Hold to dictate** row reads **Press keys…** and the line under it reads **Press a modifier and another key to turn on Toggle. Escape cancels and keeps your current setup.**
 - Step 3: the row is renamed **Start or stop dictation**, its key cap shows `⌃⌥D` and the dictation **Activation delay** field is gone.
 - Step 5: the recording indicator appears after the press and keeps a moving waveform while you speak with no key held.
 - Step 6: the indicator leaves the recording state and the take is transcribed.

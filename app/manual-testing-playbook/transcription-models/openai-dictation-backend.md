@@ -32,9 +32,9 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open **Settings**, choose **Dictations** and note the value in the **Provider** row.
+1. Open **Settings**, choose **Dictation** and note the value in the **Provider** row.
 2. In **Provider**, choose **OpenAI**.
-3. Click the **API Key** field, paste your OpenAI key and press Return.
+3. Click the **API key** field, paste your OpenAI key and press Return.
 4. Open **Model** and read the list it offers.
 5. Click **Test connection** in the **Connection** row and wait for the row to change.
 6. Open **Shortcuts** and note the shortcut in the **Dictation** card and the line under it.
@@ -43,7 +43,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 2: an **API Key** row appears under **Provider** with the placeholder `sk-...`. The local model row is retitled **Fallback model**.
+- Step 2: an **API key** row appears under **Provider** with the placeholder `sk…`. The local model row is retitled **Fallback model**.
 - Step 3: a **Model** row and a **Connection** row appear. The **Fallback model** description says the local model is used if OpenAI transcription fails.
 - Step 4: the list holds `gpt-live-transcribe` and `gpt-transcribe`.
 - Step 5: the row shows **Testing…** and then **Connected**.
@@ -70,7 +70,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example no OpenAI key is held.
-- Undo: choose the value you noted in step 1 in the **Provider** row. If the **API Key** field was empty before this run, empty it again. On **Dictations**, select the row you added, press Control-X and confirm with **Delete**.
+- Undo: choose the value you noted in step 1 in the **Provider** row. If the **API key** field was empty before this run, empty it again. On **Dictations**, select the row you added, press Control-X and confirm with **Delete**.
 
 ---
 

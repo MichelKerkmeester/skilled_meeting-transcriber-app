@@ -70,7 +70,7 @@ A file of 200 lines or more takes numbered ALL-CAPS dividers, one line each.
 - Number from 1 in the order the file already has. A divider labels the order the file already has and never imposes a new order.
 - The count includes the three header lines, so a 199-line file before its header takes dividers.
 - A test source takes the header and comment rules and no dividers, whatever its length.
-- No tool writes or checks a divider. The logic check is its gate.
+- No tool writes or checks a divider, so a comment-only pass reviews them by hand.
 
 ---
 
@@ -92,7 +92,8 @@ A file of 200 lines or more takes numbered ALL-CAPS dividers, one line each.
 - Capital-first exceptions: a first word with a digit, `_`, `.`, `(`, `:`, `=`, `/` or inner capital, a code name or literal (`nil`, `true`, `false`, `self`, a declared function or type), a URL, a directive such as `swiftlint`, `shellcheck`, `pylint` or `pragma`, or a continuation of the previous plain comment line.
 - Placement: put the comment directly above the code at its indentation. Do not move one inside a multi-line string, after a trailing backslash or when it starts with a directive.
 - Ephemeral patterns that must go: issue and PR numbers, `T###`, `REQ-###`, `CHK-###`, `specs/` paths, packet numbers and hyphenated packet ids. History words: `used to`, `previously`, `no longer`, `was changed`, `legacy`, `originally`.
-- Checker rules: `header-missing`, `comment-lowercase`, `comment-trailing`, `comment-issue-id`. `comment-history` is advice only.
+- Checker rules: `header-missing`, `spdx-missing`, `comment-lowercase`, `comment-trailing`, `comment-issue-id`. `comment-history` is advice only.
+- `spdx-missing` means the file does not carry exactly one `SPDX-License-Identifier` line comment whose identifier its path expects: `Apache-2.0` for first-party sources and `MIT` for `phosphor-icon.swift`, `transcriber-llm` and `whisper-preview-segment-seeker.swift`.
 
 ---
 
@@ -102,9 +103,14 @@ A file of 200 lines or more takes numbered ALL-CAPS dividers, one line each.
 - Shell header is three `#` lines below line 1. Line 1 stays untouched. The name is the stem in capitals, such as `BUILD NATIVE APP`. The header is lines 2 to 4.
 - Shell strict mode does not apply to existing scripts. Do not add `set -euo pipefail` and do not change the shebang.
 - Shell dividers are one `#` line in the numbered ALL-CAPS form.
-- Python header applies and sits after a shebang and encoding line when present. The module docstring does not apply, so do not add or edit one.
-- A shell or Python line comment that is not the header takes the comment rules. A trailing `#` comment stays and is reported as `kept-trailing`.
-- The logic check for shell requires the old file to be a subsequence of the new one. Every inserted line is blank or starts with `#`. The Python check compares `ast.dump`.
+- Python header applies and sits after a shebang and encoding line when present. The name is the stem in title case. The module docstring does not apply, so do not add or edit one.
+- The checker enforces only a non-empty name after the prefix, so the exceptions below are convention, not checked rule.
+- A shell test script may move TEST to the end of the name or shorten the stem: `APP INSTALL TEST` for `test_app_install.sh`, `UPDATE FEED PUBLICATION TEST` for `test_update_feed_publication.sh` and `DEV SEED TEST` for `test_dev_seed_from_prod.sh`.
+- A shell wrapper may carry a descriptive name: `APP WRAPPER` for `app.sh` and `TRANSCRIBER SPM CACHE` for `spm_cache.sh`.
+- A Python test under `scripts/checks/` uses the `<Name> Tests` form, such as `Convention Check Tests` for `test_convention_check.py`, while the `app/scripts/` test files keep Test first.
+- A Python script may carry a descriptive name: `Check Screenshot Set` for `check_set.py`.
+- A shell or Python line comment that is not the header takes the comment rules. A trailing comment in Swift, Objective-C or C is reported as `comment-trailing`. In shell files the checker returns after the header, and in Python a trailing comment is never a violation, so in shell and Python files a trailing comment is not reported.
+- A comment-only conversion pass is a review rule, not a checker rule today: it must leave the Python `ast.dump` equal and insert only blank or `#` lines in shell. No command in this repository runs that comparison.
 
 ---
 

@@ -19,10 +19,11 @@ version: 1.0.0.0
 ## 2. HOW IT WORKS
 
 - `--list [--exclude ID ...] [--print-ids]` counts live meetings with a non-empty transcript and splits them by folder: `Dailies` and its children map to Daily; all others map to Meeting. Empty transcripts are skipped.
-- `--generate --out-dir DIR` builds Skilled Transcriber's exact summary instructions and user prompt from live templates, participant roster and speaker-named transcript; writes `generated/<id>.md` and `.json` without printing content. It supports `--engine claude-code` (configured backend parity) and an operator-approved `--engine opencode --model <provider/model#variant>`. Batch slices use `--batch-index/--batch-count`; existing outputs skip unless `--force`; meetings with written notes are refused.
+- `--generate --out-dir DIR` builds Skilled Transcriber's exact summary instructions and user prompt from live templates, participant roster and speaker-named transcript; writes `generated/<id>.md` and `.json` without printing content. It supports `--engine claude-code` (configured backend parity) and an operator-approved `--engine opencode --model <provider/model#variant>`. Batch slices use `--batch-index` and `--batch-count` together, and one without the other stops the run. Existing outputs skip unless `--force`; meetings with written notes are refused.
 - `--validate --out-dir DIR` checks the required headings and order for each mapped template, failure markers and minimum length.
-- `--apply-notes --out-dir DIR [--dry-run]` backs up each current summary to `notes-backup-ID-<date>-pre-resummarize.md`, calls `transcriber-cli meetings update-notes`, reads back, and confirms `rawTranscript` is unchanged.
-- `--apply-templates` requires Skilled Transcriber closed, backs up the database as `transcriber-backup-<date>-before-template-update.db`, updates `selected_template_id/name/kind/prompt`, `updated_at` and `sync_dirty` in one transaction, and runs `PRAGMA integrity_check`.
+- `--apply-notes --out-dir DIR [--dry-run]` backs up each current summary to `notes-backup-ID-<date>-pre-resummarize.md`, calls `transcriber-cli meetings update-notes`, reads back, and confirms `rawTranscript` is unchanged. It refuses a meeting that has written notes by now, and one whose summary or transcript changed since `--generate`.
+- `--apply-templates` requires Skilled Transcriber closed for the live library, whatever spelling or link names it in `--db`, backs up the database as `transcriber-backup-<date>-before-template-update.db`, with a number for each further run that day, updates `selected_template_id/name/kind/prompt/skeleton`, `updated_at` and `sync_dirty` in one transaction, and runs `PRAGMA integrity_check`.
+- `--ids` narrows every mode and stops the run at an id that is no live meeting with a transcript. `--exclude` always wins over it.
 - The workflow then runs `render_summary.py --all --exclude <id> --write` for the canonical `***` layout, `export_notes.py --all` for the export tree, `status.sh` and the history line. See [`references/batch-resummarize.md`](../../references/batch-resummarize.md) for the full procedure, operator approvals and rollback.
 
 ---
@@ -40,7 +41,7 @@ version: 1.0.0.0
 
 | File | Type | Role |
 |---|---|---|
-| `tests/test_resummarize_meetings.py` | Unit | Target filtering, folder mapping, participant filter, layout validation and instruction building |
+| `tests/test_resummarize_meetings.py` | Unit | Target filtering, folder mapping, participant filter, layout validation, instruction building, and whole apply and template runs on an invented library |
 | `manual-testing-playbook/notes-and-templates/batch-resummarize.md` | Manual playbook | NOTE-004 dry-run batch plan check |
 
 ---

@@ -1,32 +1,32 @@
 ---
-title: "Contribution milestone prompt"
-description: "The contribution milestone prompt asks for a GitHub star, a coffee or a social share after the dictation word total or the meeting total crosses a stored milestone."
+title: "Achievements"
+description: "Achievements turn library milestones into tiered badges on eight tracks, celebrate one newly reached tier in a card and list every track in the Achievements section of Insights."
 trigger_phrases:
+  - "achievements"
+  - "achievement unlocked"
   - "contribution milestone prompt"
   - "milestone prompt"
   - "star on github prompt"
-  - "word milestone"
-  - "meeting milestone"
-version: 1.0.0.0
+version: 1.1.0.0
 ---
 
-# Contribution milestone prompt
+# Achievements
 
 ## 1. OVERVIEW
 
-The contribution milestone prompt asks for a GitHub star, a coffee or a social share after the dictation word total or the meeting total crosses a stored milestone.
+Achievements turn library milestones into tiered badges on eight tracks: meetings captured, hours transcribed, words dictated, notes written, people met, dictionary terms, templates used and day streaks. Each track has six tiers with a count, a title and the date it was unlocked.
 
-The dashboard shows it as an alert after the history totals refresh. A person can act on one of the buttons or choose "Later".
+When a refresh of the history totals crosses a new tier, the dashboard shows one celebration card for the highest new tier. The card carries the badge, the tier title, what the next tier asks, a progress bar, the tier steps, the GitHub star and coffee asks the user has not given yet, Later and View in Insights. Insights lists every track in its Achievements section, and a tile opens the same card as a detail with Share image.
 
 ---
 
 ## 2. HOW IT WORKS
 
-`ContributionMilestonePolicy` sets `dictationWordInterval` to 1,000 and `meetingInterval` to 25. `refreshHistoryStats` reads the totals, and `refreshContributionMilestonePrompt` stores the resolved next milestone in `AppConfig` and builds a `ContributionMilestonePrompt` when the total has reached it. A prompt dismissed in this launch stays hidden until the next launch.
+`AchievementTrack` holds the tier goals. The first meeting tier stays at 25 and the first word tier at 1,000, the old contribution milestones. `achievementTotals` in the store reads whole hours recorded, meetings with written notes, distinct templates and distinct people met from completed meetings, and `refreshHistoryStats` adds the word total, the meeting total, the longest streak and the dictionary term count.
 
-The alert title names the kind and the formatted count. `formatCount` in `ContributionSocialShare` groups the count with an English locale. The message asks for a GitHub star or a coffee, and a word milestone can also offer a social share.
+`AchievementLedger` keeps the unlock dates in `AppConfig` under `achievement_ledger`. Its first complete scan seeds every tier the library already reached without a celebration, so a long-time user never sees a burst of old milestones. A later scan that crosses several tiers celebrates only the highest one, and the earlier track in order breaks a tie. A date stays after a deletion lowers a count. The ledger also stores which track still waits for its celebration, so a tier reached while no window is open, or just before the app quits, is celebrated on a later launch until the user answers the card. `refreshAchievements` shows at most one celebration per launch, and further unlocks in that launch wait in Insights. A gallery tile of an earned tier shows its date and how close the next tier is, or Every tier when none is left. A measure Insights also totals has the colour of its total. Share image on the detail card waits, with its reason, until the period has something to draw.
 
-The buttons appear only when their action is still open: "Star on GitHub", "Buy Me a Coffee", "Tweet about Skilled Transcriber" and "Post about Skilled Transcriber on LinkedIn". Skilled Transcriber points the support links at the fork repository and the maintainer's coffee page. "Later" dismisses the alert. A button calls `openContributionMilestoneAction`, which opens the link or the social composer, records the click and suppresses the prompt for this launch. Word prompts stop after all four actions are recorded. Meeting prompts stop after the GitHub star and the coffee.
+The star and coffee asks open the fork repository and the maintainer's coffee page. A click is stored in `contributionGitHubStarClicked` or `contributionBuyMeCoffeeClicked`, and the cards stop showing that ask. The sidebar share for a completed thousand words keeps its X and LinkedIn text from `ContributionSocialShare`.
 
 ---
 
@@ -36,17 +36,21 @@ The buttons appear only when their action is still open: "Star on GitHub", "Buy 
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/contribution-milestone-prompt.swift` | Shared | line 34: ContributionMilestonePrompt declares the prompt model, policy and share text |
-| `native/sources/native-app/controller.swift` | Handler | `refreshContributionMilestonePrompt` chooses the prompt and the action handlers record clicks |
-| `native/sources/native-app/dashboard-root-view.swift` | Handler | Shows the alert and its buttons |
-| `native/sources/native-app/models.swift` | Shared | `AppConfig` stores the next milestone counts and clicked flags |
-| `native/sources/native-app/app-state.swift` | Shared | Holds `contributionMilestonePrompt` |
+| `native/sources/transcriber-core/achievements.swift` | Shared | line 11: AchievementTrack declares the tracks, tiers, ledger and backfill |
+| `native/sources/native-app/design-system/organisms/achievement-card.swift` | Handler | The badge, the celebration and detail card and the Insights gallery |
+| `native/sources/native-app/controller.swift` | Handler | `refreshAchievements` records unlocks and offers one celebration per launch |
+| `native/sources/native-app/dashboard-root-view.swift` | Handler | Shows the celebration card |
+| `native/sources/native-app/insights-view.swift` | Handler | Places the Achievements section and the detail card |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | `achievementTotals` reads the meeting based tracks |
+| `native/sources/native-app/contribution-milestone-prompt.swift` | Shared | line 9: ContributionMilestoneAction keeps the support links and the share text |
+| `native/sources/native-app/models.swift` | Shared | `AppConfig` stores the ledger and the clicked flags |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `native/tests/transcriber-tests/contribution-milestone-tests.swift` | Automated test | Checks milestone boundaries, prompt eligibility, dismissal, action gating and share text |
+| `native/tests/transcriber-tests/achievement-tests.swift` | Automated test | Checks tier math, silent backfill, one celebration per unlock, a celebration no one saw, kept dates, the config round trip and the gallery render |
+| `native/tests/transcriber-tests/contribution-milestone-tests.swift` | Automated test | Checks the share text and the completed word milestone |
 
 ---
 
@@ -55,8 +59,8 @@ The buttons appear only when their action is still open: "Star on GitHub", "Buy 
 - Group: Search and insights
 - Canonical catalog source: `feature-catalog.md`
 - Feature file path: `search-and-insights/contribution-milestone.md`
-- Origin: upstream
+- Origin: fork-changed (insights-achievements)
 
 Related references:
-- [insights.md](insights.md) - Shows the totals that trigger the prompt
-- [word-analytics.md](word-analytics.md) - Counts dictated words after a save
+- [insights.md](insights.md) - Shows the Achievements section
+- [insights-share.md](insights-share.md) - Saves the image the detail card shares

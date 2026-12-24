@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 Right-clicking, Control-clicking or pressing Shift-F10 on an item opens the shared action panel anchored to it with only that item's actions, and Command-K labels its item and page groups.
 
-A person meets it on every list row, the Up next line, chip, sidebar row, search result and template row that has item actions. The panel opens below the item, flips above near the bottom edge and clamps inside the window.
+A person meets it on every list row, Today card, the Up next line, chip, sidebar row, search result and template row that has item actions. The panel opens below the item, flips above near the bottom edge and clamps inside the window.
 
 ---
 
@@ -33,7 +33,7 @@ Shift-F10 and the context-menu key map to the item menu command, the panel owns 
 
 ### Surfaces
 
-Meetings rows and the Up next line, the Activity and Dictations rows, People rows, Dictionary, Models, Shortcuts, the Chat index, history and composer skill rows, browser folder rows, sidebar tabs, the meeting page, transcript bubbles, the speaker chip, search results and template rows adopt the modifier with their existing item-action builders. Insights and voice samples have no item actions: Insights uses page buttons, and a voice sample plays from its person's row, whose menu deletes it.
+Meetings rows, Today cards and the Up next line, the Activity and Dictations rows, People rows, Dictionary, Models, Shortcuts, the Chat index, history and composer skill rows, browser folder rows, sidebar tabs, the meeting page, transcript bubbles, the speaker chip, search results and template rows adopt the modifier with their existing item-action builders. Insights and voice samples have no item actions: Insights uses page buttons, and a voice sample plays from its person's row, whose menu deletes it.
 
 ---
 
@@ -43,18 +43,18 @@ Meetings rows and the Up next line, the Activity and Dictations rows, People row
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/design-system/organisms/item-context-menu.swift` | Shared | line 49: TranscriberContextMenuLayout computes below, flip and clamp with place |
-| `native/sources/native-app/design-system/organisms/item-context-menu.swift` | Shared | line 149: register keeps one visible region and its press closure for the window registry |
-| `native/sources/native-app/design-system/organisms/item-context-menu.swift` | Shared | line 207: trigger opens the item menu from its Show actions accessibility action |
-| `native/sources/native-app/design-system/organisms/item-context-menu.swift` | Shared | line 266: TranscriberSecondaryClickRegion reports a secondary click without taking hit tests |
-| `native/sources/native-app/design-system/organisms/item-context-menu.swift` | Handler | line 347: TranscriberContextMenuCoordinator holds one request and one TranscriberActionPanelState |
-| `native/sources/native-app/design-system/organisms/item-context-menu.swift` | Handler | line 606: TranscriberItemContextMenuPresenter draws the catcher and the anchored action panel |
-| `native/sources/native-app/design-system/organisms/item-context-menu.swift` | Shared | line 709: transcriberItemContextMenu attaches the anchored menu to an item view |
-| `native/sources/native-app/design-system/molecules/list-row.swift` | Shared | line 22: actionPanelWidth holds the panel width in TranscriberListMetrics |
-| `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 419: TranscriberActionPanel draws the shared panel and its section headers |
+| `native/sources/native-app/design-system/organisms/item-context-menu.swift` | Shared | line 51: TranscriberContextMenuLayout computes below, flip and clamp with place |
+| `native/sources/native-app/design-system/organisms/item-context-menu.swift` | Shared | line 151: register keeps one visible region and its press closure for the window registry |
+| `native/sources/native-app/design-system/organisms/item-context-menu.swift` | Shared | line 209: trigger opens the item menu from its Show actions accessibility action |
+| `native/sources/native-app/design-system/organisms/item-context-menu.swift` | Shared | line 268: TranscriberSecondaryClickRegion reports a secondary click without taking hit tests |
+| `native/sources/native-app/design-system/organisms/item-context-menu.swift` | Handler | line 349: TranscriberContextMenuCoordinator holds one request and one TranscriberActionPanelState |
+| `native/sources/native-app/design-system/organisms/item-context-menu.swift` | Handler | line 608: TranscriberItemContextMenuPresenter draws the catcher and the anchored action panel |
+| `native/sources/native-app/design-system/organisms/item-context-menu.swift` | Shared | line 712: transcriberItemContextMenu attaches the anchored menu to an item view |
+| `native/sources/native-app/design-system/molecules/list-row.swift` | Shared | line 35: actionPanelWidth holds the panel width in TranscriberListMetrics |
+| `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 710: TranscriberActionPanel draws the shared panel and its section headers |
 | `native/sources/native-app/list-keyboard.swift` | Handler | line 39: TranscriberListCommand carries the context menu command |
-| `native/sources/native-app/dashboard-root-view.swift` | Handler | line 485: TranscriberItemContextMenuPresenter mounts once over the window |
-| `native/sources/native-app/meetings-view.swift` | Handler | line 2583: transcriberItemContextMenu attaches the meeting item actions to a row |
+| `native/sources/native-app/dashboard-root-view.swift` | Handler | line 557: TranscriberItemContextMenuPresenter mounts once over the window |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 3460: transcriberItemContextMenu attaches the meeting item actions to a row |
 
 ### Validation And Tests
 

@@ -34,12 +34,12 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open **Models** in the sidebar, choose **Dictation** and note the card that shows **Active**.
+1. Press Command-comma, then click the **Models** tab in the Settings page, choose **Transcription** and note the card that shows **Active**.
 2. Find the **MedASR** card and click **Download**.
 3. Click **Cancel** in the alert.
 4. Click **Download** again and click **Agree & Continue**.
-5. Wait until the card shows **Set Active** and click it.
-6. Open **Settings**, choose **Dictations** and read **Dictation model** under **Speech recognition**.
+5. Wait until the card shows **Set active** and click it.
+6. Open **Settings**, choose **Dictation** and read **Dictation model** under **Speech recognition**.
 7. Open **Dictations** in the sidebar, click **Record Voice Note** and read the fixture script aloud.
 8. Click **Stop Voice Note** and wait for the list to change.
 
@@ -64,7 +64,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Reopen **Models** and check the **MedASR** card shows **Set Active** or **Active** before you judge the alert.
+1. Reopen **Models** and check the **MedASR** card shows **Set active** or **Active** before you judge the alert.
 2. Check whether an earlier run already accepted the terms on this Mac, because deleting the model does not clear that acceptance.
 3. Scroll inside the alert to confirm the terms text loaded, so an empty alert is not mistaken for a refusal.
 
@@ -74,7 +74,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example the terms were already accepted on this Mac, so the alert never appears.
-- Undo: click **Set Active** on the card you noted in step 1, then select the new row in **Dictations**, press Control-X and confirm **Delete**. The accepted terms stay on this Mac, so a later run needs a Mac where they were never accepted.
+- Undo: click **Set active** on the card you noted in step 1, then select the new row in **Dictations**, press Control-X and confirm **Delete**. The accepted terms stay on this Mac, so a later run needs a Mac where they were never accepted.
 
 ---
 

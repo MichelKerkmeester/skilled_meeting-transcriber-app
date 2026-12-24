@@ -31,7 +31,7 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Open Skilled Transcriber and click **Dictionary** in the sidebar.
-2. Press Command-N, type `Velmoor` into the **New word** field, press Tab, type `lantern` into the **Write as** field and press Return.
+2. Press Shift-Command-N, type `Velmoor` into the **New word** field, press Tab, type `lantern` into the **Write as** field and press Return.
 3. Type `Kestrelite` into **New word**, which kept the caret, press Tab, type `lantern frame` into **Write as**, press Return and then Escape.
 4. Type `lantern` into the search field at the top of the page.
 5. Click the **Heard as** column header.
@@ -47,11 +47,11 @@ Preconditions:
 - Step 2: a `Velmoor` row appears with `lantern` after its arrow.
 - Step 3: a `Kestrelite` row appears with `lantern frame` after its arrow.
 - Step 4: only the two fixture rows remain and the count label in the action bar shows two visible words out of the total. `lantern` carries a light fill in each **Write as** cell, the field shows only its caret with no focus ring, and a clear button sits at its right end.
-- Step 5: `Kestrelite` sits above `Velmoor`, **Heard as** shows an up arrow and the sort chip reads `Sort: Heard as, A to Z`.
-- Step 6: `Velmoor` sits above `Kestrelite`, the arrow points down and the sort chip reads `Sort: Heard as, Z to A`.
-- Step 7: neither fixture row is shown, and **No words match** appears unless another word also matches.
-- Step 8: every row returns, the search field is empty and the sort chip still reads `Sort: Heard as, Z to A`.
-- Step 9: the sort chip reads `Sort: Write as, A to Z`, **Write as** shows the header arrow, and the **Sort** page of Command-K shows the check on **Write as**.
+- Step 5: `Kestrelite` sits above `Velmoor`, **Heard as** shows an up arrow and the sort chip reads `Heard as ↑`, with the full sentence "Sort: Heard as, A to Z" in its tooltip and VoiceOver.
+- Step 6: `Velmoor` sits above `Kestrelite`, the arrow points down and the sort chip reads `Heard as ↓`.
+- Step 7: neither fixture row is shown, and the empty state reads **No words match “lantern”** with a **Show all words** button.
+- Step 8: every row returns, the search field is empty and the sort chip still reads `Heard as ↓`.
+- Step 9: the sort chip reads `Write as ↑`, **Write as** shows the header arrow, and the **Sort** page of Command-K shows the check on **Write as**.
 - Step 10: the clear button empties the field and goes away, every row comes back, and the typed `x` lands in the field because the caret stayed there.
 
 ### Evidence
@@ -75,7 +75,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example a dictionary word already uses the spelling `Velmoor` and must stay.
-- Undo: choose **Clear filters** in the filter chip, Command-click the `Velmoor` and `Kestrelite` rows, click **Delete 2** in the action bar and click **Delete** in the dialog.
+- Undo: choose **Clear filters** in the filter chip, Command-click the `Velmoor` and `Kestrelite` rows, click **Delete…** in the action bar and click **Delete** in the dialog.
 
 ---
 

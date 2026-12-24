@@ -54,7 +54,7 @@ Preconditions:
 - Step 5: exit status 0 and the same word as step 4.
 - Step 6: exit status 0 and `word.word` is `Zentrabox Arch`.
 - Step 7: exit status 3, `error.code` is `not_found` and `error.fix` names `transcriber-cli dictionary list` to see every word with its id and `transcriber-cli dictionary list --query <text>` to find a word by its text.
-- Step 9: exit status 4, not 3, `error.code` is `invalid_input`, the message says the stored dictionary cannot be read, so Skilled Transcriber shows its built-in default instead, and `error.fix` says to restore a backup or correct the dictionary by hand.
+- Step 9: exit status 4, not 3, `error.code` is `invalid_input`, the message says the stored dictionary cannot be read in full, so this command falls back to the built-in default, and `error.fix` says to restore a backup or correct the dictionary by hand.
 - Step 10: exit status 0, `word.word` is `Skilled Transcriber`, `dictionaryState` is `undecodable`, `usesBuiltInDefault` is `true` and `meta.warnings` says the stored words cannot be read, so these are Skilled Transcriber's built-in default words.
 - Step 11: exit status 0, `dryRun` is `true` and `removed` lists both words.
 - Step 12: exit status 0, `written` is `true` and `verified` is `true`.

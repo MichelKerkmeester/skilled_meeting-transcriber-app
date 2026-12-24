@@ -11,7 +11,8 @@ roll-ups and filing decisions.
 Usage: python3 -I collect_meetings.py [--from YYYY-MM-DD] [--to YYYY-MM-DD]
            [--folder NAME] [--person NAME] [--unfiled] [--open-actions]
            [--full] [--format markdown|json] [--db PATH]
-Output: one block per meeting (newest first) on stdout; exit 0, or 1 on bad input.
+Output: one block per meeting (newest first) on stdout; exit 0, 1 on bad input,
+        2 on a command-line usage error from argparse.
 
 Options:
     --from / --to   Local calendar dates, inclusive. Default: no date limit.
@@ -30,7 +31,7 @@ import json
 import re
 import sqlite3
 import sys
-from datetime import date, datetime, timezone
+from datetime import date, datetime
 from pathlib import Path
 from typing import Dict, List, Optional
 
@@ -50,6 +51,12 @@ RECAP_SECTIONS = [
 # Headings that hold action items in some templates. --open-actions reads only
 # "Action Items", so the collector warns instead of dropping them silently.
 UNREAD_ACTION_SECTIONS = ("Commitments", "Next Steps", "Decision and Next Steps")
+
+# The marks render_summary.py knows: a section with a quote, an image or a table keeps the ones it was typed with.
+OPEN_BOX_RE = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+\[ \]\s*(\S.*?)\s*$")
+OWNER_LINE_RES = tuple(map(re.compile, (
+    r"^\*\*([^*]+)\*\*\s*:?\s*$", r"^\[@(.+?)\]\(#user_mention#[^)]+\)\s*$", r"^@(\S+)\s*$", r"^#{4,6}\s+(.+)$")))
+INLINE_OWNER_RE = re.compile(r"^\*\*(?:[^*]+:\s*\*\*|[^*:]+\*\*\s*:)")
 
 # ───────────────────────────────────────────────────────────────
 # 2. DATA ACCESS
@@ -99,62 +106,54 @@ def split_sections(notes: str) -> Dict[str, str]:
     sections: Dict[str, str] = {}
     current: Optional[str] = None
     lines: List[str] = []
+
+    def keep() -> None:
+        """Store the section read so far. A heading that comes twice holds both parts."""
+        if current is not None:
+            parts = (sections.get(current, ""), "\n".join(lines).strip())
+            sections[current] = "\n".join(part for part in parts if part)
+
     for line in (notes or "").splitlines():
         m = re.match(r"^#{2,3}\s+(.+?)\s*$", line)
         if m:
-            if current is not None:
-                sections[current] = "\n".join(lines).strip()
+            keep()
             current, lines = m.group(1).strip(), []
         elif current is not None:
             lines.append(line)
-    if current is not None:
-        sections[current] = "\n".join(lines).strip()
+    keep()
     return sections
 
 
+def open_boxes(text: str) -> List[str]:
+    """Return the text of each unticked box, whatever list mark it has."""
+    return [m.group(1) for m in map(OPEN_BOX_RE.match, text.splitlines()) if m]
+
+
 def open_actions(sections: Dict[str, str], manual: str) -> List[str]:
-    # Written notes have no fixed headings, so any unticked box there counts.
     """List the unticked action items of one meeting.
 
-    Canonical summaries group task lines under bold owner headers, so an
-    owner header is carried onto each of its item lines as `- [ ] **Owner:**`.
-    Old summaries already carry the owner on the line and are left as they are.
+    Canonical summaries group task lines under an owner of their own, bold or a
+    heading, so that owner is carried onto each of its item lines as `- [ ] **Owner:**`.
+    A line that names its owner already keeps it.
 
     Args:
         sections: The summary split by heading, from split_sections().
         manual: The operator's written notes, or None.
 
     Returns:
-        The summary's open items, then the written notes' open items.
+        The summary's open items, then the written notes' open items, each as `- [ ] `.
     """
     summary: List[str] = []
     current_owner: Optional[str] = None
-    for raw in sections.get("Action Items", "").splitlines():
-        line = raw.strip()
-        if not line:
-            continue
-        header = re.match(r"^\*\*([^*]+)\*\*\s*$", line)
-        if header:
-            current_owner = header.group(1).strip().rstrip(":")
-            continue
-        mention = re.match(r"^\[@(.+?)\]\(#user_mention#[^)]+\)\s*$", line)
-        if mention:
-            current_owner = mention.group(1).strip()
-            continue
-        team = re.match(r"^@(\S+)\s*$", line)
-        if team:
-            current_owner = team.group(1).strip()
-            continue
-        if not line.startswith("- [ ]"):
-            continue
-        if current_owner and not re.match(r"^\- \[ \] \*\*[^*]+:\*\*", line):
-            line = f"- [ ] **{current_owner}:** {line[len('- [ ] '):]}"
-        summary.append(line)
-    written = [
-        f"{line.strip()} (written notes)" for line in (manual or "").splitlines()
-        if line.strip().startswith("- [ ]")
-    ]
-    return summary + written
+    for line in sections.get("Action Items", "").splitlines():
+        owner = next((m for m in (known.match(line.strip()) for known in OWNER_LINE_RES) if m), None)
+        if owner:
+            current_owner = owner.group(1).strip().strip("*").strip().rstrip(":").strip()
+        for task in open_boxes(line):
+            named = not current_owner or INLINE_OWNER_RE.match(task)
+            summary.append(f"- [ ] {task}" if named else f"- [ ] **{current_owner}:** {task}")
+    # Written notes have no fixed headings, so any unticked box there counts.
+    return summary + [f"- [ ] {task} (written notes)" for task in open_boxes(manual or "")]
 
 
 # ───────────────────────────────────────────────────────────────
@@ -178,6 +177,11 @@ def parse_day(value: Optional[str], name: str) -> Optional[date]:
         return date.fromisoformat(value)
     except ValueError:
         raise SystemExit(f"Error: --{name} must be YYYY-MM-DD, got {value!r}")
+
+
+def parse_start(value: str) -> datetime:
+    """Read a stored start time as local time, with or without a zone or fractional seconds."""
+    return datetime.fromisoformat(value.replace("Z", "+00:00")).astimezone()
 
 
 def collect(args: argparse.Namespace) -> List[dict]:
@@ -213,7 +217,7 @@ def collect(args: argparse.Namespace) -> List[dict]:
         "SELECT id, title, start_time, duration_seconds, folder_id, formatted_notes, manual_notes "
         "FROM meetings WHERE deleted_at IS NULL ORDER BY julianday(start_time) DESC, id DESC"
     ):
-        local = datetime.strptime(start_time, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).astimezone()
+        local = parse_start(start_time)
         if (start and local.date() < start) or (end and local.date() > end):
             continue
         if args.unfiled and folder_id is not None:
@@ -301,9 +305,9 @@ def main() -> int:
     args = parser.parse_args()
 
     meetings = collect(args)
-    if args.open_actions:
-        meetings = [m for m in meetings if m["open_actions"]]
     if args.format == "json":
+        if args.open_actions:
+            meetings = [m for m in meetings if m["open_actions"]]
         for m in meetings:
             if not args.full:
                 m.pop("notes")

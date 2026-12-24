@@ -44,15 +44,17 @@ Taken from `app/docs/cleanup-model-updates.md` on 2026-12-04.
 
 ## 2. RELEASE MODEL
 
-Skilled Transcriber-published cleanup models (Cleanup Lite, Pro Cleanup — Qwen 3.5, Pro Cleanup — LFM 2.5) can be updated without shipping a new app. Installed users see an **Update** pill on the sidebar's Models row; the model's card moves to the top of Models → Cleanup with an **Update** button (release notes on hover and in the confirmation), and its select button reads **Use Legacy for Cleanup** until updated. Nothing downloads until the user confirms. Versions are internal and never shown to users.
+Skilled Transcriber-published cleanup models (Cleanup Lite and Pro Cleanup on Qwen 3.5) can be updated without shipping a new app. Installed users see an **Update** pill on the sidebar's Models row; the model's card moves to the top of Models → Cleanup with an **Update** button (release notes on hover and in the confirmation), and its select button reads **Use Legacy for Cleanup** until updated. Nothing downloads until the user confirms. Versions are internal and never shown to users.
 
-- **Slots:** Each managed cleanup option (`PostProcessorOption.id`) is a `CleanupModelSlot` with a fixed runtime (`mlx-qwen3.5` or `gguf-lfm2.5`), prompt contract and model filename. Only the weights change between releases.
+- **Slots:** Each managed cleanup option (`PostProcessorOption.id`) is a `CleanupModelSlot` with a fixed runtime (`mlx-qwen3.5`), prompt contract and model filename. Only the weights change between releases.
 - **Releases:** A `CleanupModelRelease` pins a `skilled-transcriber/*` repository to a full commit hash, with every file's size and SHA-256. Releases are ordered by an integer `sequence` (v14 → 14).
 - **Bundled releases:** `cleanup-model-release.swift` holds the newest release each app build knows. An app update that bundles a newer release shows the update offline.
 - **Signed catalog:** `app/docs/models/cleanup-models.json` is served by the project's own mirror release at `https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app/releases/download/downloads-identity-v1/cleanup-models.json`, with a detached Ed25519 signature in `cleanup-models.json.sig` made by the Sparkle update key. The app checks it at launch and when the Models page opens, at most every six hours. An unsigned, tampered or malformed catalog is ignored.
 - **App-side checks:** A catalog entry is used only if its slot exists, its runtime and model filename match the slot, its repo is under `skilled-transcriber/`, its revision is a commit hash, its file names are plain, and `minimum_app_version` (optional) is met. The highest valid `sequence` per slot wins; the catalog can never downgrade the bundled release.
 
-Every repository ID the app uses is in `model-source-table.swift`. IDs under `skilled-transcriber/` download from the mirror release, and each asset name carries the position of the file in its list. The LFM cleanup model stays with its publisher.
+Every repository ID the app uses is in `model-source-table.swift`. IDs under `skilled-transcriber/` download from the mirror release, and each asset name carries the position of the file in its list. A catalog entry from any other owner is refused.
+
+Pro Cleanup on LFM 2.5 is retired. A stored choice of it loads as Cleanup Lite, and the first launch deletes its files when their install record names its repository.
 
 ---
 

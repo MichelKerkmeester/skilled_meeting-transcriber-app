@@ -31,7 +31,7 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Click **Dictionary** in the sidebar.
-2. Press Command-N, type `lantern` into the **New word** field, leave the **Write as** field empty and press Return.
+2. Press Shift-Command-N, type `lantern` into the **New word** field, leave the **Write as** field empty and press Return.
 3. Press Command-E and save the file as `transcriber-dictionary.json` in the folder from the preconditions.
 4. Read the alert titled **Dictionary** and click **OK**.
 5. Click the **Write as** cell of the `lantern` row, type `lantern frame` and press Return.

@@ -35,8 +35,8 @@ The global `--db-path` and `--support-dir` options choose the database. `TRANSCR
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/transcriber-cli/cli.swift` | Handler | line 857: DictationsListCommand declares the subcommand, the limit option and the response rows |
-| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 1234: recentDictations reads the most recent dictation records |
+| `native/sources/transcriber-cli/cli.swift` | Handler | line 865: DictationsListCommand declares the subcommand, the limit option and the response rows |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 1297: recentDictations reads the most recent dictation records |
 
 ### Validation And Tests
 

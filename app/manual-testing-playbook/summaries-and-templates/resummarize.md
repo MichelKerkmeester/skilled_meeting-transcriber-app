@@ -23,7 +23,7 @@ Preconditions:
 - This Mac has a working network connection.
 - A fixture recording of the Lantern Orchard script, recorded through the app, is in the library with generated notes.
 - No custom template named `Lantern Recap` exists.
-- No OpenAI API key is stored in Skilled Transcriber, so the **API Key** row reads **No API key configured** when **OpenAI** is selected.
+- No OpenAI API key is stored in Skilled Transcriber, so the **API key** row reads **No API key configured** when **OpenAI** is selected.
 - An OpenAI API key is at hand.
 
 - Feature ID: MUE-105
@@ -33,21 +33,21 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Note the current **Summary backend** value. Click **Settings**, choose **Meetings** and set **Summary backend** to **OpenAI**.
-2. Click **API Key**, paste the key and press Tab. Under **Meeting notes**, click **Manage Templates…**.
-3. Click **New template**, type `Lantern Recap` in the **Name** field, type `Begin the notes with the exact line SNAPSHOT TEMPLATE.` in the **Prompt** field and click **Create template**. Click **Done**.
+1. Note the current **Summary provider** value. Click **Settings**, choose **Meetings** and set **Summary provider** to **OpenAI**.
+2. Click **API key**, paste the key and press Tab. Under **Meeting notes**, click **Manage templates…**.
+3. Click **New template**, type `Lantern Recap` into the title field (its placeholder reads **Untitled template**), type `Begin the notes with the exact line SNAPSHOT TEMPLATE.` into **Instructions** and press Command-S (or click **Save**).
 4. Open the fixture recording. Press Command-T and choose `Lantern Recap` under **Custom templates**.
-5. Press Command-K, choose **Regenerate with…** and then **OpenAI** > **GPT-6.1 Sol (default)**. Wait for the spinner with **Summarizing meeting** to stop. The notes contain `SNAPSHOT TEMPLATE`.
-6. Go to **Settings** > **Meetings** > **Manage Templates…**, click **Edit** on `Lantern Recap`, change the **Prompt** to `Begin the notes with the exact line EDITED TEMPLATE.` and click **Save changes**. Click **Done**.
-7. Return to the fixture meeting. Press Command-K, choose **Edit notes**, replace all notes with `Neutral notes` and click **Done**.
-8. Press Command-K, choose **Regenerate with…** and then **OpenAI** > **GPT-6.1 Sol (default)**. Wait for the spinner to stop.
+5. Press Command-K, choose **Regenerate with** and then **OpenAI** > **GPT-6.1 Sol (default)**. Wait until the amber **Processing** tag is gone or the notes stop changing. The notes contain `SNAPSHOT TEMPLATE`.
+6. Go to **Settings** > **Meetings** > **Manage templates…**, click the `Lantern Recap` row, change **Instructions** to `Begin the notes with the exact line EDITED TEMPLATE.` and press Command-S (or click **Save**).
+7. Return to the fixture meeting. Click into the notes text under **Notes**, select all and type `Neutral notes`. The notes block editor is always editable and autosaves (Saving then Saved on this Mac), and there is no **Done** button.
+8. Press Command-K, choose **Regenerate with** and then **OpenAI** > **GPT-6.1 Sol (default)**. Wait until the amber **Processing** tag is gone or the notes stop changing.
 
 ### Expected Signals
 
 - Step 2: **Key configured** appears in the **Meeting summaries** section.
-- Step 3: a `Lantern Recap` row appears with the marker prompt.
+- Step 3: a `Lantern Recap` row appears under **Custom** and its **Instructions** hold the marker sentence.
 - Step 5: the notes contain `SNAPSHOT TEMPLATE`.
-- Step 6: the row shows the new marker prompt.
+- Step 6: the `Lantern Recap` row's **Instructions** read the new marker sentence.
 - Step 7: the notes show only `Neutral notes`.
 - Step 8: the notes contain `SNAPSHOT TEMPLATE` and do not contain `EDITED TEMPLATE`.
 
@@ -62,9 +62,9 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Open **Manage Templates…** and check that the `Lantern Recap` prompt reads `Begin the notes with the exact line EDITED TEMPLATE.`
-2. Open the fixture meeting, press Command-K and check that the summary action reads **Regenerate notes** and not **Apply template**.
-3. Press Option-Command-E for **Edit notes** and check that the notes before step 8 contain `Neutral notes` and neither marker.
+1. Open the `Lantern Recap` row on the Templates page and check that its **Instructions** read `Begin the notes with the exact line EDITED TEMPLATE.`
+2. Open the fixture meeting, press Command-K and check that the summary action reads **Regenerate summary** and not **Apply template**.
+3. Click into the notes text and check that the notes before step 8 contain `Neutral notes` and neither marker. Option-Command-E toggles the transcript editor, not the notes.
 
 ---
 
@@ -72,7 +72,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example no OpenAI key is held, so the missing stored template name case stays unchecked.
-- Undo: Delete the fixture meeting. In **Manage Templates…**, delete `Lantern Recap`. Set **Summary backend** back to the noted value and clear the **API Key** field.
+- Undo: Delete the fixture meeting. On the Templates page, right-click the `Lantern Recap` row, choose **Delete…** and confirm **Delete**. Set **Summary provider** back to the noted value and clear the **API key** field.
 
 ---
 

@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks how a meeting's notes are drawn from Markdown and that an edit made in the notes editor is kept by the meeting. The fixture meeting was never summarized, so its notes are the title and the transcript, which makes the added line easy to spot. The notes surface is the always-editable notes block editor with the persistent Notes toolbar, block handles, selection bubble and visible page actions.
+This scenario checks how a meeting's notes are drawn from Markdown and that an edit made in the notes editor is kept by the meeting. The fixture meeting was never summarized, so its notes are the title and the transcript, which makes the added line easy to spot. The notes surface is the always-editable notes block editor with the block handles, the floating Notes toolbar that comes with a selection, the selection bubble and visible page actions.
 
 ---
 
@@ -34,9 +34,9 @@ Preconditions:
 1. Click **Meetings** in the sidebar.
 2. Click the row of `Lantern Orchard check-in`.
 3. Click the **Notes** tab over the document, or press Option-Command-1.
-4. Press Command-K and choose **Edit notes**.
+4. Click into the notes text. The notes block editor is always editable, so no edit mode turns on and no Command-K choice is needed.
 5. Click at the end of the text, press Return and type `- [ ] send the supplier the new order`.
-6. Click the button that now reads **Done**.
+6. Read the last line. The edit autosaves and there is no **Done** button to click.
 7. Click **Meetings ›** at the top, then click the row again and read the end of the notes.
 8. Run `transcriber-cli meetings list --limit 10` and read the entry for `Lantern Orchard check-in`.
 9. Read the row of controls above the notes.
@@ -44,18 +44,18 @@ Preconditions:
 11. Click **Meetings ›** at the top, then click the row again and read the last line.
 12. Click the square in front of that line again.
 13. Click **Meetings ›** at the top, then click the row again and read the last line.
-14. Press Command-K and choose **Edit notes**. At the end of the text, press Return and type these lines, each on its own line: `### level three`, `#### level four`, `* [ ] star task`, `| Item | Count |`, `| :--- | ---: |`, `| Boxes | 3 |`, an empty line, three backticks, `- [ ] not a task`, `let a: Array<Int> = []`, three backticks, an empty line, `---`, an empty line, `> - quoted point`, `> - [ ] quoted task`, an empty line, `1. first step`, an empty line, three spaces then `detail of the first step` and `2. second step`.
-15. Click **Done** and read the end of the notes.
+14. Click into the notes text. At the end of the text, press Return and type these lines, each on its own line: `### level three`, `#### level four`, `* [ ] star task`, `| Item | Count |`, `| :--- | ---: |`, `| Boxes | 3 |`, an empty line, three backticks, `- [ ] not a task`, `let a: Array<Int> = []`, three backticks, an empty line, `---`, an empty line, `> - quoted point`, `> - [ ] quoted task`, an empty line, `1. first step`, an empty line, three spaces then `detail of the first step` and `2. second step`.
+15. Read the end of the notes. The edit autosaves, and there is no **Done** button.
 16. Click the square in front of `star task`, then reopen the meeting and read that line.
 
 ### Expected Signals
 
 - Step 3: the pane shows the meeting title as a large heading and the transcript text below it.
-- Step 4: the pane becomes a plain text area holding the same notes. A checkmark button labelled **Done** appears above it, with an `⌥⌘E` key cap.
-- Step 6: the pane returns to styled text and its last line shows a small empty square followed by the words you typed.
+- Step 4: the notes text takes the caret where you click, still drawn as styled text. No plain-text mode opens, no **Done** button appears and no `⌥⌘E` key cap shows, because `⌥⌘E` is the transcript edit toggle's shortcut.
+- Step 6: the last line shows a small empty square followed by the words you typed, drawn as a checkbox row in the styled text.
 - Step 7: after reopening, the square and the words are still the last line.
 - Step 8: the command exits with status `0`, and its JSON output shows `notesState` as `structured_notes` for `Lantern Orchard check-in`.
-- Step 9: no row of controls sits above the notes: the template, Regenerate and Copy moved to the action bar and the Command-K panel, where **Regenerate notes** is greyed out when the summary provider in Settings is not set up. No **AI notes / My notes** switch shows, because nothing was typed during this recording.
+- Step 9: no row of controls sits above the notes: **Template** and **Regenerate summary** sit beside the tabs, **Copy notes** sits in the header action bar, and all three are in the Command-K panel, where **Regenerate summary** is greyed out when the summary provider in Settings is not set up. No **AI notes / My notes** switch shows, because nothing was typed during this recording.
 - Step 10: the empty square fills with a tick and the words stay as they were.
 - Step 11: the last line still carries the tick, so the click saved the notes.
 - Step 12: the tick leaves and the square is empty again.
@@ -76,7 +76,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Click **Notes** again and read the pane, since the transcript segment can stay in front of the notes.
-2. Reopen the meeting from the list and read the end of the notes, since the save can lag a second behind **Done**.
+2. Reopen the meeting from the list and read the end of the notes, since the autosave can lag a second behind the typing.
 3. Check the line starts with `-`, `*` or `+`, a space and `[ ]`, since a box without the space after the marker renders as plain text.
 4. Check the table's second line holds only dashes, colons and pipes, since a table without its delimiter row stays text.
 

@@ -52,7 +52,7 @@ Preconditions:
 - Step 5: the shell opens in the terminal surface and answers input.
 - Step 6: the same notice is still visible above the running shell.
 - Step 7: the Privacy switch is lit.
-- Step 8: the running shell has ended, the page shows **Private mode is on** with **Terminal is unavailable. Review Private mode in Settings.** instead of the shell, no setup or Start control remains in the tab order, the notice is still visible, and the **Terminal** row has disappeared from the sidebar.
+- Step 8: the running shell has ended, the page shows **Private mode is on** with **Terminal is unavailable. Turn private mode off with the Privacy switch on Meetings.** instead of the shell, no setup or Start control remains in the tab order, the notice is still visible, and the **Terminal** row has disappeared from the sidebar.
 - Step 9: the Privacy switch is no longer lit.
 - Step 10: the **Terminal** row is back in the sidebar and the page shows the start face again with the notice and the Start button.
 

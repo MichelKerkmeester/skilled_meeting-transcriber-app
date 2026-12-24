@@ -31,7 +31,7 @@ When the user paused inside a word the request carries the half-typed word as `h
 
 ### Models
 
-`CotypistModel` lists the choices. Each case carries a `label`, a `repoID`, a pinned `revision`, a download directory and a `release` file list. `isDownloaded` checks the files on disk. `firstWordGate` maps `CotypistFrequency` to the minimum log-probability of the first suggested word. For the balanced and the more frequent setting a request made inside a word gets its own value.
+`CotypistModel` lists three choices: "Qwen 3.5 0.8B", the default and recommended model, "Qwen 3.5 2B" and "Gemma 4 E2B Base". Each case carries a `label`, a `repoID`, a pinned `revision`, a download directory and a `release` file list. `isDownloaded` checks the files on disk. `firstWordGate` maps `CotypistFrequency` to the minimum log-probability of the first suggested word. For the balanced and the more frequent setting a request made inside a word gets its own value.
 
 `loadEngine` keeps one engine per selected model and warms it with a short request before the first suggestion. Changing the model in Settings loads the new one and frees the old one.
 
@@ -43,7 +43,7 @@ When the user paused inside a word the request carries the half-typed word as `h
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/cotypist-engine.swift` | Shared | line 163: CotypistEngine loads the model and generates the continuation |
+| `native/sources/native-app/cotypist-engine.swift` | Shared | line 239: CotypistEngine loads the model and generates the continuation |
 | `native/sources/native-app/cotypist-service.swift` | Handler | Keeps one engine per model, warms it and drops it when another model is selected |
 | `native/sources/native-app/models.swift` | Shared | Holds `cotypistModel` and `cotypistFrequency` in `AppConfig` |
 | `native/sources/native-app/settings-view.swift` | Handler | Shows the model in use with a "Change" button |

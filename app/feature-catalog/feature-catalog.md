@@ -6,7 +6,7 @@ trigger_phrases:
   - "Skilled Transcriber app features"
   - "fork features of the Skilled Transcriber app"
   - "feature catalog"
-last_updated: "2026-12-19"
+last_updated: "2026-12-24"
 version: 1.0.0.0
 ---
 
@@ -184,7 +184,7 @@ The notch surface shows dictation and meeting activity around the camera notch a
 
 #### Current Reality
 
-Upstream feature. It starts at `NotchIndicatorController` in `notch-indicator-controller.swift`.
+Upstream feature. It starts at `NotchIndicatorController` in `notch-indicator-controller.swift`, and a recording meeting draws the fork's recording island, `RecordingIslandView` in `recording-island.swift`, with close, the running recorded time, live waveform bars, pause and stop on even gaps.
 
 #### Source Files
 
@@ -308,7 +308,7 @@ See [`dictation/hosted-dictation-fallback.md`](dictation/hosted-dictation-fallba
 
 #### Description
 
-The Record Voice Note button records a note and saves its transcript in the history instead of pasting it into another app.
+The Record voice note button records a note and saves its transcript in the history instead of pasting it into another app.
 
 #### Current Reality
 
@@ -342,7 +342,7 @@ See [`dictation/microphone-selection.md`](dictation/microphone-selection.md) for
 
 #### Description
 
-The Models screen lists every speech, meeting, cleanup, Quill and Cotypist model in one searchable list grouped by category, with a status chip per row and the selected model's options and actions in a pane on the right.
+The Models screen lists every speech, meeting, cleanup, Quill and Cotypist model in one searchable list grouped by category, with a fixed status column and setting chips per row and the selected model's options and actions in a pane on the right.
 
 #### Current Reality
 
@@ -399,6 +399,22 @@ Upstream feature. It starts at `FluidAudioTranscriber` in `fluid-audio-backend.s
 #### Source Files
 
 See [`transcription-models/parakeet-backend.md`](transcription-models/parakeet-backend.md) for full implementation and test file listings.
+
+---
+
+### Phonon-2.5 backend
+
+#### Description
+
+The Phonon-2.5 backend loads a FluidAudio Core ML model and transcribes dictation in 25 languages on the Mac.
+
+#### Current Reality
+
+Upstream feature. It starts at `BackendOption.phonon25` in `models.swift`.
+
+#### Source Files
+
+See [`transcription-models/phonon-backend.md`](transcription-models/phonon-backend.md) for full implementation and test file listings.
 
 ---
 
@@ -498,6 +514,38 @@ See [`transcription-models/nemotron-backend.md`](transcription-models/nemotron-b
 
 ---
 
+### Parakeet Live live caption model
+
+#### Description
+
+The Parakeet Live model is the default live caption backend and writes fast English captions during meetings.
+
+#### Current Reality
+
+Upstream feature. It starts at `MeetingLiveCaptionBackend.parakeetRealtimeEOU` in `models.swift`.
+
+#### Source Files
+
+See [`transcription-models/parakeet-live-backend.md`](transcription-models/parakeet-live-backend.md) for full implementation and test file listings.
+
+---
+
+### Preview of the final model live caption backend
+
+#### Description
+
+The live model list offers a preview of the final model, which writes live text from the model chosen for the final transcript while a meeting runs.
+
+#### Current Reality
+
+Upstream feature. It starts at `MeetingLiveCaptionBackend.selectedModelBuffered` in `models.swift`.
+
+#### Source Files
+
+See [`transcription-models/final-model-preview.md`](transcription-models/final-model-preview.md) for full implementation and test file listings.
+
+---
+
 ### Cohere Transcribe backend
 
 #### Description
@@ -591,6 +639,24 @@ Upstream feature. It starts at `OpenAITranscriptionClient` in `openai-transcript
 #### Source Files
 
 See [`transcription-models/openai-dictation-backend.md`](transcription-models/openai-dictation-backend.md) for full implementation and test file listings.
+
+---
+
+### Mistral transcription
+
+#### Description
+
+With a Mistral key, dictation, live meeting text and finished transcripts can use the Voxtral 3.1 models that Mistral runs, after one confirmation that audio leaves this Mac.
+
+#### Current Reality
+
+Added by the fork feature `mistral-transcription`. It starts at `MistralTranscriptionClient` in `mistral-transcription-client.swift` and `MistralRealtimeSession` in `mistral-realtime-client.swift`.
+
+#### Source Files
+
+See [`transcription-models/mistral-backend.md`](transcription-models/mistral-backend.md) for full implementation and test file listings.
+
+---
 
 ### Whisper language
 
@@ -706,6 +772,22 @@ See [`meeting-recording/live-transcript.md`](meeting-recording/live-transcript.m
 
 ---
 
+### Model choice per meeting
+
+#### Description
+
+One small control names the live and the final transcription model of a meeting and changes them before, during and after it, or as the default.
+
+#### Current Reality
+
+Added by the fork feature `meeting-model-choice`. It starts at `MeetingModelControl` in `design-system/organisms/meeting-model-control.swift` and `MeetingModelResolver` in `meeting-model-choice.swift`.
+
+#### Source Files
+
+See [`meeting-recording/meeting-model-choice.md`](meeting-recording/meeting-model-choice.md) for full implementation and test file listings.
+
+---
+
 ### Transcript beside the indicator
 
 #### Description
@@ -742,7 +824,7 @@ See [`meeting-recording/pause-resume-recording.md`](meeting-recording/pause-resu
 
 #### Description
 
-Each meeting records as a Live meeting, the call audio plus your mic with the speakers split, or In person, the mic alone. The mode is picked from the Up next line's menu or a live row's actions, in the notification or in Settings, and switches while the meeting records.
+Each meeting records as a Live meeting, the call audio plus your mic with the speakers split, or In person, the mic alone. The mode is picked on a Today card, from the Up next line's menu or a live row's actions, in the notification or in Settings, and switches while the meeting records.
 
 #### Current Reality
 
@@ -918,7 +1000,7 @@ See [`meeting-recording/forced-chunk-rotation.md`](meeting-recording/forced-chun
 
 #### Description
 
-New meeting, Command-N on the Meetings list, starts a meeting recording at once, with no calendar event and no detected meeting.
+Start meeting, Command-N on any page, starts a meeting recording at once, with no calendar event and no detected meeting.
 
 #### Current Reality
 
@@ -998,7 +1080,7 @@ See [`meeting-recording/recording-format.md`](meeting-recording/recording-format
 
 #### Description
 
-When the microphone track stops delivering samples during a meeting, Skilled Transcriber opens a recovery episode and asks the microphone recorder for a new capture attempt.
+When the microphone track stops delivering samples during a meeting, Skilled Transcriber opens a recovery episode, asks the microphone recorder for a new capture attempt and warns on the live meeting page and by the sidebar's recording row, or at the head of the page in a window without a sidebar.
 
 #### Current Reality
 
@@ -1208,7 +1290,7 @@ See [`meeting-detection/auto-record-detected.md`](meeting-detection/auto-record-
 
 #### Description
 
-The app stops a meeting recording from each call source's own end signal: a reliable release stops at once with Undo, an unreliable source counts down and has a silence safety net.
+The app stops a meeting recording only on certain end evidence: a reliable release stops at once with Undo, a corroborated source counts down and has a silence safety net, and a likely end shows a quiet notice with Stop recording while the recording continues.
 
 #### Current Reality
 
@@ -1224,7 +1306,7 @@ See [`meeting-detection/auto-stop-meeting.md`](meeting-detection/auto-stop-meeti
 
 #### Description
 
-Every call source reports its own end signal, class and stop path: a reliable release stops at once with Undo, while an unreliable source counts down and has a silence safety net.
+Every call source reports its own end signal, class and stop path: a certain end stops at once with Undo or counts down with a silence safety net, while an uncertain end shows a quiet notice with Stop recording and keeps recording.
 
 #### Current Reality
 
@@ -1260,7 +1342,7 @@ The app asks for full macOS Calendar access and shows whether that access is all
 
 #### Current Reality
 
-Upstream feature. It starts at `CalendarAccessControl` in `calendar-integration-views.swift`.
+Upstream feature. It starts at `CalendarPermissionState` in `calendar-integration-views.swift` and surfaces in the Settings "Calendars" row in `settings-view.swift` and the "Calendars on this Mac" card.
 
 #### Source Files
 
@@ -1336,7 +1418,7 @@ See [`meeting-detection/calendar-auto-record.md`](meeting-detection/calendar-aut
 
 #### Description
 
-The default join action sets which of the three meeting actions is armed on the primary button of the meeting panel and on the Meetings page's Up next line.
+The default join action sets which of the three meeting actions is armed on the primary button of the meeting panel and on the Today band of the Meetings page.
 
 #### Current Reality
 
@@ -1356,7 +1438,7 @@ The menu bar menu lists the upcoming calendar meetings in groups, with the time 
 
 #### Current Reality
 
-Upstream feature. It starts at `addUpcomingEventsSection` in `status-bar-controller.swift`.
+Upstream feature. It starts at `upcomingSections` in `status-bar-controller.swift`.
 
 #### Source Files
 
@@ -1400,11 +1482,11 @@ See [`meeting-detection/meeting-links-only.md`](meeting-detection/meeting-links-
 
 #### Description
 
-The Meeting now overlay covers the whole Skilled Transcriber window when a calendar meeting is about to start or already running.
+The Meeting now overlay is a veil over the whole active display, above every app and the menu bar, when a calendar meeting is about to start or already running.
 
 #### Current Reality
 
-Added by the fork feature `meeting-now-overlay`. It starts at `MeetingNowLogic` and `MeetingNowOverlay` in `design-system/organisms/meeting-now-overlay.swift`.
+Added by the fork feature `meeting-now-overlay`. It starts at `MeetingNowLogic` and `MeetingNowOverlay` in `design-system/organisms/meeting-now-overlay.swift`, which hosts the theme artwork in `overlay-artwork/` behind one opaque card, inside `MeetingDisplayPanel`, the borderless panel that covers the active display.
 
 #### Source Files
 
@@ -1418,7 +1500,7 @@ See [`meeting-detection/meeting-now-overlay.md`](meeting-detection/meeting-now-o
 
 #### Description
 
-The Meetings screen is a keyboard browser of meetings with one path header, a search field, a gray line of figures with Privacy and the date range, the Up next line, date-grouped rows with people, a detail pane and an action bar.
+The Meetings screen is a keyboard browser of meetings with one path header, a search row with Privacy and the date range, the Today band, date-grouped rows with people, a detail pane and an action bar.
 
 #### Current Reality
 
@@ -1434,7 +1516,7 @@ See [`meetings-library/meetings-screen.md`](meetings-library/meetings-screen.md)
 
 #### Description
 
-The day overview behind the Meetings page's Up next line. Its Today band component describes live, upcoming, processing and failed meetings of the current local day as cards in time order, with finished meetings behind one quiet Finished disclosure, a count line and a day line. Each card's action row is a button: Stop on a live card and the armed join or Add to meetings action on an upcoming card, with a warning before Stop finalizes the recording.
+The Today band at the top of the Meetings page shows live, upcoming, processing and failed meetings of the current local day as cards in time order, with finished meetings behind one quiet Finished disclosure, a count line and a day line. It folds to the Up next line and says what is missing when no calendar can be read. Each card's action row is a button: Stop on a live card and the armed join or Add to meetings action on an upcoming card, with a warning before Stop finalizes the recording.
 
 #### Current Reality
 
@@ -1502,7 +1584,7 @@ The Meetings page is one Finder-style browser: column 1 lists All meetings, Unfi
 
 #### Current Reality
 
-Upstream feature that the fork feature `meetings-list-review` changed. The browser starts at `folderBrowserPage` in `meetings-view.swift`. Its rules start at `FolderSummaryLogic` and `FolderBrowserLogic` in `meetings-list-layout.swift`, its views start at `TranscriberPathBar` and `TranscriberBrowserColumns` in `meetings-folder-browser.swift`, and its people parts start at `TranscriberPersonTrigger` in `person-card.swift`.
+Upstream feature that the fork feature `meetings-list-review` changed. The browser starts at `folderBrowserPage` in `meetings-view.swift`. Its rules start at `FolderSummaryLogic` and `FolderBrowserLogic` in `meetings-list-layout.swift`, its views start at `TranscriberBrowserColumns` in `meetings-folder-browser.swift` and `TranscriberPathBar` in `path-bar.swift`, and its people parts start at `TranscriberPersonTrigger` in `person-card.swift`.
 
 #### Source Files
 
@@ -1530,7 +1612,7 @@ See [`meetings-library/meeting-filters.md`](meetings-library/meeting-filters.md)
 
 #### Description
 
-The meeting detail view shows one meeting under a slim header, with the action bar on its bottom edge and every action in the Command-K panel.
+The meeting detail view shows one meeting under a slim header, with the action bar under its path bar and every action in the Command-K panel.
 
 #### Current Reality
 
@@ -1598,7 +1680,7 @@ The meeting participants control lists the people attached to a meeting and lets
 
 #### Current Reality
 
-Upstream feature. It starts at `MeetingParticipantsView` in `meeting-participants-view.swift`.
+Upstream feature. It starts at `MeetingPeopleSheet` in `meeting-participants-view.swift`.
 
 #### Source Files
 
@@ -1726,7 +1808,7 @@ The meeting detail lists the other meetings that share at least one participant 
 
 #### Current Reality
 
-Upstream feature. It starts at `RelatedMeetingsSection` in `meeting-detail-view.swift`.
+Upstream feature. It starts at `MeetingDetailView.loadContextRail` in `meeting-detail-view.swift`, with the row rules at `ContextRailModel.relatedRows` in `context-rail.swift`.
 
 #### Source Files
 
@@ -1742,7 +1824,7 @@ The meeting media area plays the screen recordings captured for a meeting and of
 
 #### Current Reality
 
-Upstream feature. It starts at `MeetingMediaView` in `meeting-media-view.swift`.
+Upstream feature. It starts at `MeetingScreenVideoCard` in `meeting-media-view.swift`.
 
 #### Source Files
 
@@ -1912,11 +1994,11 @@ See [`summaries-and-templates/meeting-summary.md`](summaries-and-templates/meeti
 
 ---
 
-### Meeting summary backend
+### Meeting summary provider
 
 #### Description
 
-The Summary backend menu chooses which service writes meeting notes and supplies the model for meeting chat.
+The Summary provider menu chooses which service writes meeting notes and supplies the model for meeting chat.
 
 #### Current Reality
 
@@ -2038,6 +2120,22 @@ See [`summaries-and-templates/summary-transcript-cap.md`](summaries-and-template
 
 ---
 
+### Summary output limit
+
+#### Description
+
+The output token limit setting caps the tokens a summary model may write for one meeting, with No added limit as the default and no row when the backend is ChatGPT or Claude Code.
+
+#### Current Reality
+
+Upstream feature. It starts at `summary_output_limit` in `settings-definitions.swift`.
+
+#### Source Files
+
+See [`summaries-and-templates/summary-output-limit.md`](summaries-and-templates/summary-output-limit.md) for full implementation and test file listings.
+
+---
+
 ### Meeting note templates
 
 #### Description
@@ -2058,7 +2156,7 @@ See [`summaries-and-templates/meeting-templates.md`](summaries-and-templates/mee
 
 #### Description
 
-The dedicated Templates page lists read-only starters and custom meeting templates and lets the user create, duplicate, edit, delete, reorder, set default, preview, export and import them.
+The dedicated Templates page lists read-only starters and custom meeting templates and lets the user create, duplicate, edit, delete, reorder, set default, see a sample result, export and import them.
 
 #### Current Reality
 
@@ -2592,7 +2690,7 @@ See [`transcript-cleanup/cleanup-source.md`](transcript-cleanup/cleanup-source.m
 
 #### Description
 
-An on-device cleanup model is a pinned set of files from a Hugging Face repository that the app checks by size and SHA-256 before it loads the weights.
+An on-device cleanup model is a pinned set of files that the app checks by size and SHA-256 before it loads the weights.
 
 #### Current Reality
 
@@ -2690,7 +2788,7 @@ See [`search-and-insights/search-results.md`](search-and-insights/search-results
 
 #### Description
 
-The Insights screen shows dictation totals, daily activity, streaks, usage rankings and word clouds for a selected time range.
+The Insights screen shows period and lifetime dictation totals, a daily activity bar chart, a numbered dictation streaks calendar, app, speech model and meeting type breakdowns, typing suggestion figures, separate word chips, a first-dictation state and a local Save image PNG.
 
 #### Current Reality
 
@@ -2706,11 +2804,11 @@ See [`search-and-insights/insights.md`](search-and-insights/insights.md) for ful
 
 #### Description
 
-The share sheet renders the current insights snapshot as a fixed-size card that a person can copy, save as PNG or send through the system share picker.
+Save image renders the current insights snapshot as a fixed-size local aggregate PNG of totals, streaks and aggregate breakdowns, with anonymous meeting type ranks and no transcript, person name, template name, meeting title or email address.
 
 #### Current Reality
 
-Upstream feature. It starts at `InsightsShareSheet` in `insights-share-view.swift`.
+Upstream feature. It starts at `InsightsShareRenderer` in `insights-share-view.swift`.
 
 #### Source Files
 
@@ -2750,15 +2848,15 @@ See [`search-and-insights/insights-word-analysis.md`](search-and-insights/insigh
 
 ---
 
-### Contribution milestone prompt
+### Achievements
 
 #### Description
 
-The contribution milestone prompt asks for a GitHub star, a coffee or a social share after the dictation word total or the meeting total crosses a stored milestone.
+Achievements turn library milestones into tiered badges on eight tracks, celebrate one newly reached tier in a card and list every track in the Achievements section of Insights.
 
 #### Current Reality
 
-Upstream feature. It starts at `ContributionMilestonePrompt` in `contribution-milestone-prompt.swift`.
+Fork-changed feature that replaces the contribution milestone prompt. It starts at `AchievementTrack` in `achievements.swift`.
 
 #### Source Files
 
@@ -2920,7 +3018,7 @@ See [`computer-use/computer-use-questions.md`](computer-use/computer-use-questio
 
 #### Description
 
-The Computer Use settings choose the planner, the planner backend and model, the thinking effort and the execution timeout.
+The Computer Use settings choose the planner, the Planner provider row and model, the thinking effort and the execution timeout.
 
 #### Current Reality
 
@@ -3180,7 +3278,7 @@ See [`command-line/model-terms.md`](command-line/model-terms.md) for full implem
 
 #### Description
 
-The transcribe command turns a local audio file into text with a local model and prints text, Markdown or JSON.
+The transcribe command turns a local audio file into text with a local model, or with Mistral when you ask for it, and prints text, Markdown or JSON.
 
 #### Current Reality
 
@@ -3810,7 +3908,7 @@ Settings, Models, Shortcuts and About are one regular page in the main window wi
 
 #### Current Reality
 
-Upstream feature that the fork features `speaker-identification` and `settings-modal` changed. It starts at `SettingsPageView` in `settings-page.swift`, `SettingsSectionHistory` in `settings-page.swift` and `SettingsView` in `settings-view.swift`. Every caller opens the page through `openSettings` on the controller, and the sidebar keeps one Settings row at its foot, selected while the page is open.
+Upstream feature that the fork features `speaker-identification` and `settings-modal` changed. It starts at `SettingsPageView` in `settings-page.swift`, `SettingsSectionHistory` in `settings-page.swift` and `SettingsView` in `settings-view.swift`. Every caller opens the page through `openSettings` on the controller, and the sidebar keeps one Settings row at its foot, selected while the page is open. The page draws the Settings header with Find, Ask and Actions, a full-width search header, a side list of sections from a 1024 point window and header tabs below it, and each pane's groups in cards in a centred 784 point column.
 
 #### Source Files
 
@@ -3842,7 +3940,7 @@ The app builds the macOS menu bar with the application menu and the Edit, View, 
 
 #### Current Reality
 
-Upstream feature that the fork feature `raycast-layout-search-sidebar` changed: the View menu opens nine destinations with Command-1 to Command-9. It starts at `standardMenus` in `app-delegate.swift`.
+Upstream feature that the fork feature `raycast-layout-search-sidebar` changed: the View menu opens eight destinations with Command-1 to Command-8, Widgets on Command-5 in the default order. It starts at `standardMenus` in `app-delegate.swift`.
 
 #### Source Files
 
@@ -3854,11 +3952,11 @@ See [`app-shell/app-menus.md`](app-shell/app-menus.md) for full implementation a
 
 #### Description
 
-The approved first-run onboarding window at 800 by 560: seven steps in six views with the Setup rail, selectable use-case cards, speech model compare cards with background download progress, the shortcut keyboard preview, the shared Permissions and Meetings view, a live practice dictation and a Finish view with workflow shortcuts.
+The approved first-run onboarding window at 800 by 560: eight steps in seven views with the Setup rail, selectable use-case cards, speech model compare cards with background download progress, the shortcut keyboard preview, the shared Permissions and Meetings view, a live practice dictation and a Finish view with workflow shortcuts.
 
 #### Current Reality
 
-Fork change in this design wave: the window opens at 800 by 560 with `TranscriberSetupSteps`, `OnboardingFlow` orders the seven steps in six views, `OnboardingSetupState` holds the pure view state, and `OnboardingProgress` stores schema five progress. It starts at `OnboardingView` in `onboarding-view.swift`.
+Fork change in this design wave: the window opens at 800 by 560 with `TranscriberSetupSteps`, `OnboardingFlow` orders the eight steps in seven views, `OnboardingSetupState` holds the pure view state, and `OnboardingProgress` stores schema five progress. It starts at `OnboardingView` in `onboarding-view.swift`.
 
 #### Source Files
 
@@ -3934,7 +4032,7 @@ See [`app-shell/shortcuts-screen.md`](app-shell/shortcuts-screen.md) for full im
 
 #### Description
 
-TranscriberTheme holds the colors, fonts and spacing the screens draw from: one achromatic Dark palette, a neutral Mist accent and Inter, all taken from the Raycast Style Reference.
+TranscriberTheme holds the colors, fonts and spacing the screens draw from: one achromatic Dark palette, a neutral Mist accent and Inter, all taken from the Raycast Style Reference. The Appearance pane adds the overlay theme picker, whose themes resolve every chrome colour through the same roles and may use their own palette only inside overlay artwork.
 
 #### Current Reality
 
@@ -3946,15 +4044,63 @@ See [`app-shell/theme.md`](app-shell/theme.md) for full implementation and test 
 
 ---
 
+### Keyboard focus rings
+
+#### Description
+
+The shared focus modality shows a focus ring only after keyboard navigation moved focus and clears every stuck ring on a pointer press.
+
+#### Current Reality
+
+A fork design-system behavior that starts at `TranscriberFocusModalityLogic` in `design-system/tokens/focus-modality.swift`. The shared button styles, tab controls, switches, sliders, menu triggers and custom controls read it.
+
+#### Source Files
+
+See [`app-shell/keyboard-focus.md`](app-shell/keyboard-focus.md) for full implementation and test file listings.
+
+---
+
+### Widgets
+
+#### Description
+
+A **Widgets** page under Library shows the widgets at work, and the Appearance pane holds their editor: a board with the clock, calendar, up next, reminders, system stats, dictation, weather, music and Bluetooth audio kinds, a gallery to add them, an inspector to change their look and options, resize controls, and placement stored per screen and adapted to window sizes.
+
+#### Current Reality
+
+Added by the fork feature `veil-widgets`. It starts at `WidgetData` in `widgets/widget-data.swift`, `WidgetView` in `widgets/widget-kinds.swift`, `WidgetEditSession` in `widgets/widget-editor.swift` and `MyWidgets` in `widgets/my-widgets.swift`, and the Bluetooth audio source and widget live in `bluetooth-audio.swift` and `widgets/bluetooth-audio-widget.swift`, with the device rows and their explicit actions in `TranscriberBluetoothAudioPanel` in `design-system/organisms/bluetooth-audio-panel.swift`.
+
+#### Source Files
+
+See [`app-shell/widgets.md`](app-shell/widgets.md) for full implementation and test file listings.
+
+---
+
+### Connector
+
+#### Description
+
+The `transcriber-cli connector` command runs a local MCP server over stdio that lists, reads, creates, updates, applies, deletes and previews meeting overlay themes on Veil's theme tool shape. It is local only and themes only, uses sample-data previews, reads no calendar or meeting data, makes no network call and keeps theme library sync off by default.
+
+#### Current Reality
+
+Added by the fork feature `veil-connector`. It starts at `ConnectorServer` and `ConnectorCommand` in `transcriber-cli/connector/server.swift`, `ConnectorTools` in `transcriber-cli/connector/tools.swift`, `ConnectorThemeStore` and `ThemeLibrarySync` in `transcriber-cli/connector/theme-store.swift`, and `OverlayThemePreview` in `overlay-theme-preview.swift`.
+
+#### Source Files
+
+See [`app-shell/connector.md`](app-shell/connector.md) for full implementation and test file listings.
+
+---
+
 ### Sound effects
 
 #### Description
 
-The app plays cue sounds for dictation, Quill and model preparation events.
+The app plays cue sounds for dictation, Quill and model preparation events, and the meeting overlay plays synthesized chimes, Mac system sounds, custom audio files or a Spotify song with an optional music pause and Spotify and Music now-playing.
 
 #### Current Reality
 
-Upstream feature. It starts at `SoundController` in `sound-controller.swift`.
+Upstream feature that the fork feature `veil-sounds` changed. It starts at `SoundController` in `sound-controller.swift` and adds `ChimeSynth` in `chime-synth.swift`, `OverlaySounds` and `OverlaySoundPlayer` in `overlay-sounds.swift`, and `MusicControl` and `NowPlayingView` in `music-control.swift`.
 
 #### Source Files
 
@@ -4114,7 +4260,7 @@ Clear history deletes every saved dictation or every saved meeting after a destr
 
 #### Current Reality
 
-Upstream feature that the fork feature `speaker-identification` changed. It starts at `pendingDataDestruction` in `settings-view.swift`.
+Upstream feature that the fork feature `speaker-identification` changed. It starts at `SettingsClearHistoryButton` in `settings-section-list.swift`.
 
 #### Source Files
 
@@ -4194,7 +4340,7 @@ Every dropdown, context menu, picker list, pop-up button, pull-down, scope chip,
 
 #### Current Reality
 
-Added by the fork feature `custom-menu-panel`. It starts at `TranscriberActionPanel` in `list-components.swift`, `TranscriberMenuPanelHost` and `TranscriberPopUpButton` in `menu-panel.swift` and `TranscriberDateField` in `date-field.swift`.
+Added by the fork feature `custom-menu-panel`. It starts at `TranscriberActionPanel` in `design-system/organisms/action-panel.swift`, `TranscriberMenuPanelHost` and `TranscriberPopUpButton` in `menu-panel.swift` and `TranscriberDateField` in `date-field.swift`.
 
 #### Source Files
 
@@ -4337,6 +4483,7 @@ The entries below are the fork's. Each line names the fork feature, the entry an
 | `live-meeting-layout` | [Sidebar navigation](app-shell/sidebar.md) | fork-changed |
 | `live-meeting-layout` | [Rich text notes editor](meetings-library/rich-text-editor.md) | fork-changed |
 | `mode-style-references` | [Theme and appearance](app-shell/theme.md) | fork-changed |
+| `mode-style-references` | [Keyboard focus rings](app-shell/keyboard-focus.md) | fork-changed |
 | `dark-only-raycast` | [Dashboard window](app-shell/dashboard-window.md) | fork-changed |
 | `raycast-full-look` | [Local storage usage](app-shell/storage-usage.md) | fork-changed |
 | `raycast-layout-pilot` | [Today overview](meetings-library/today-overview.md) | fork-added |
@@ -4351,8 +4498,14 @@ The entries below are the fork's. Each line names the fork feature, the entry an
 | `cli-ui-inspection` | [Inspect and drive the running window](command-line/ui-inspection.md) | fork-added |
 | `item-context-menu` | [Item context menu](app-shell/item-context-menu.md) | fork-added |
 | `chat-skills-menu` | [Chat skills](meeting-chat/chat-skills.md) | fork-added |
+| `chat-settings-and-model-selector` | [Chat model choice](meeting-chat/chat-model-picker.md) | fork-changed |
 | `settings-modal` | [Settings page and panes](app-shell/settings-window.md) | fork-changed |
 | `stop-and-discard` | [Discard a recording](meeting-recording/discard-recording.md) | fork-changed |
 | `phosphor-icons` | [Phosphor icons](app-shell/phosphor-icons.md) | fork-added |
 | `custom-menu-panel` | [Custom Menu panel](app-shell/custom-menu-panel.md) | fork-added |
 | `responsive-sidebar-overlay` | [Responsive sidebar overlay](app-shell/sidebar-overlay.md) | fork-added |
+| `veil-widgets` | [Widgets](app-shell/widgets.md) | fork-added |
+| `veil-sounds` | [Sound effects](app-shell/sound-effects.md) | fork-changed |
+| `veil-connector` | [Connector](app-shell/connector.md) | fork-added |
+| `mistral-transcription` | [Mistral transcription](transcription-models/mistral-backend.md) | fork-added |
+| `meeting-model-choice` | [Model choice per meeting](meeting-recording/meeting-model-choice.md) | fork-added |

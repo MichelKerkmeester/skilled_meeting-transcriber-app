@@ -45,7 +45,7 @@ Preconditions:
 
 - Step 2: the **Up next** line at **All meetings** names `Lantern Orchard check-in` with its time range, or counts it in **N more today** when an earlier event comes first.
 - Step 3: beside the icon the menu bar title shows a shortened form of the meeting title with the time left, and the open menu starts with a grey header line reading **Starts in** followed by the time left, then a row with `Lantern Orchard check-in` and a second line holding its start and end time.
-- Step 4: the submenu shows **Record Meeting** and **Hide from Skilled Transcriber**.
+- Step 4: the submenu shows **Record meeting** and **Hide from Today**.
 - Step 8: the menu bar title no longer shows a meeting title.
 
 ### Evidence
@@ -55,7 +55,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Pass/Fail Criteria
 
 - PASS when the menu lists the fixture event under a **Starts in** header, its submenu holds both actions and the menu bar title carries the meeting until the switch is turned off.
-- FAIL when the fixture event is missing from the menu or its submenu lacks **Record Meeting** or **Hide from Skilled Transcriber**, or the menu bar title keeps a meeting title after the switch is turned off.
+- FAIL when the fixture event is missing from the menu or its submenu lacks **Record meeting** or **Hide from Today**, or the menu bar title keeps a meeting title after the switch is turned off.
 
 ### Failure Triage
 

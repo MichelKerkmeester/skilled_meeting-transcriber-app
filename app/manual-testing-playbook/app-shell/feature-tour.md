@@ -40,8 +40,8 @@ Preconditions:
 ### Expected Signals
 
 - Step 1: the menu bar menu opens with **What's New in Skilled Transcriber** among its items.
-- Step 2: the dashboard window comes forward on the **Meetings** page, dimmed, with a callout that reads **GRANOLA IMPORT**, **Import your Granola conversations** and `1 of 10`.
-- Step 3: the callout reads **CHAT**, **Ask your meetings** and `2 of 10`, a **Back** button shows and the **Chat** row is selected in the sidebar.
+- Step 2: the dashboard window comes forward on the **Meetings** page, dimmed, with a callout that reads **Granola import**, **Import your Granola conversations** and `1 of 10`.
+- Step 3: the callout reads **Chat**, **Ask your meetings** and `2 of 10`, a **Back** button shows and the **Chat** row is selected in the sidebar.
 - Step 4: the callout reads `1 of 10` again and **Back** is gone.
 - Step 5: the dimming and the callout disappear and the dashboard responds to a click.
 - Step 6: the same first callout shows `1 of 10` again.

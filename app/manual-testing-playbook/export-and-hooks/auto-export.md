@@ -63,6 +63,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 1. Open the file and check that it holds the meeting title and a **Date:** line, so it is a real export and not another file.
 2. Check that **Auto-export meetings** is still on and the **Destination folder** row still names `lantern-exports`.
 3. Check that nothing opened the file in an editor, because a file that changed after the export is never replaced.
+4. Open the second file and check whether it says **Summary failed** or only holds the transcript. Such a page is written beside the last export with a summary on purpose, so repair the summary provider and run the scenario again.
 
 ---
 

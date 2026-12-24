@@ -31,7 +31,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open the menu bar icon and choose **Start Meeting Recording**.
+1. Open the menu bar icon and choose **Start meeting recording**.
 2. Wait for the Skilled Transcriber window to open on the new meeting.
 3. Read the fixture script aloud at a normal pace.
 4. Click **Stop** in the meeting header.
@@ -40,7 +40,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 2: the Skilled Transcriber window opens on the new meeting and the header shows a coral dot with a running timer and **Stop**.
+- Step 2: the Skilled Transcriber window opens on the new meeting. The page says **Starting** with **Cancel** and shows no timer and no waveform until sound is recorded. Then the header shows a coral dot with a running timer and **Stop**.
 - Step 4: the header shows an amber **Processing** tag in place of the coral dot, the timer and **Stop** once capture stops.
 - Step 5: the row at the top of the list shows the time it started and a duration, and its **Processing** badge goes away within a few seconds.
 - Step 6: the transcript lists the words you read.
@@ -52,13 +52,14 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Pass/Fail Criteria
 
 - PASS when the meeting starts from the menu bar, records while you read and stops into a meeting whose **Transcript** holds the words you spoke.
-- FAIL when no meeting starts, the header never shows **Stop** while you read, or the stopped meeting has no transcript of your words.
+- FAIL when no meeting starts, the page shows **Recording** or a waveform before sound is recorded, the header never shows **Stop** while you read, or the stopped meeting has no transcript of your words.
 
 ### Failure Triage
 
 1. Check that a meeting transcription model is selected, because a meeting does not start without one.
 2. Check that no other meeting records, because a second start is ignored.
 3. Check that Microphone access is granted, then restart Skilled Transcriber after granting it.
+4. When the page says **Recording did not start**, read the cause and click **Try again** or **Record with the microphone only**.
 
 ---
 

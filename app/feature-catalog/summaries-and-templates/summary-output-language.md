@@ -35,8 +35,8 @@ The `summarize` function of `MeetingSummaryClient` passes the value to `template
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/meeting-summary-client.swift` | Shared | line 240: templateSnapshot appends the language sentence to the template prompt |
-| `native/sources/native-app/models.swift` | Shared | line 2265: meetingSummaryOutputLanguage declares the key and its decoding |
+| `native/sources/native-app/meeting-summary-client.swift` | Shared | line 250: templateSnapshot appends the language sentence to the template prompt |
+| `native/sources/native-app/models.swift` | Shared | line 2292: meetingSummaryOutputLanguage declares the key and its decoding |
 | `native/sources/native-app/config-store.swift` | Shared | Reads and writes `config.json` |
 
 ### Validation And Tests

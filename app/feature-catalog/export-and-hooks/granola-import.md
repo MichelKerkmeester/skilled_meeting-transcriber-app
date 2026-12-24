@@ -23,7 +23,7 @@ The user meets it on the "Meetings" list through "Import from Granola…" in the
 
 The user picks "Choose ZIP or CSV…" and selects files. `GranolaImport.read` accepts CSV and ZIP files, limits the input to `maximumBytes`, limits the uncompressed CSV to the same total and stops after `maximumMeetings`. For a ZIP it reads the archive directory first and rejects a damaged, encrypted or unsupported archive.
 
-The sheet previews the parsed records, and its import button states the number of parsed records, which can include documents the import then skips. `importGranolaMeetings` then calls `importGranola` on a `DictationStore`, refreshes the app state and schedules an iCloud sync when at least one meeting arrived.
+The sheet previews the parsed records, its header says how many were found and later that the import finished, and its import button states the number of parsed records, which can include documents the import then skips. `importGranolaMeetings` then calls `importGranola` on a `DictationStore`, refreshes the app state and schedules an iCloud sync when at least one meeting arrived.
 
 A CSV must carry the expected Granola header. The parser requires `document_id`, `user_email`, `document_title`, `workspace_name`, `document_created`, `summary`, `notes` and `transcript`, and a row with no summary, notes or transcript fails the file. Imported meetings land in a folder named "Granola". A document whose `syncIdentity` is already stored is skipped, and the report counts the imported and skipped records.
 
@@ -35,11 +35,11 @@ A CSV must carry the expected Granola header. The parser requires `document_id`,
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/granola-import-view.swift` | Handler | line 9: GranolaImportView shows the guide, the file picker and the preview |
-| `native/sources/native-app/meetings-view.swift` | Handler | line 865: screenActions opens the sheet from "Import from Granola…" in the action panel |
-| `native/sources/native-app/controller.swift` | Handler | line 1481: importGranolaMeetings stores the records and schedules a sync |
+| `native/sources/native-app/granola-import-view.swift` | Handler | line 83: GranolaImportView shows the guide, the file picker and the preview |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 1064: screenActions opens the sheet from "Import from Granola…" in the action panel |
+| `native/sources/native-app/controller.swift` | Handler | line 1640: importGranolaMeetings stores the records and schedules a sync |
 | `native/sources/transcriber-core/granola-import.swift` | Shared | line 39: GranolaImport parses CSV and ZIP exports and bounds their size |
-| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 7455: importGranola writes the meetings, reuses the "Granola" folder and skips known documents |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 8516: importGranola writes the meetings, reuses the "Granola" folder and skips known documents |
 
 ### Validation And Tests
 

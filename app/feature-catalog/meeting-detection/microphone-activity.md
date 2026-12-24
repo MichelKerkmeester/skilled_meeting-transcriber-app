@@ -35,7 +35,7 @@ The flag is one input, not a detection of its own. `MeetingMediaSignalFilter` dr
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/microphone-activity-observer.swift` | Shared | line 18: MicrophoneActivityMonitor publishes the input device state |
-| `native/sources/native-app/meeting-monitor.swift` | Shared | line 294: MeetingMediaSignalFilter removes the microphone signal that Skilled Transcriber owns |
+| `native/sources/native-app/meeting-monitor.swift` | Shared | line 331: MeetingMediaSignalFilter removes the microphone signal that Skilled Transcriber owns |
 | `native/sources/native-app/meeting-detector.swift` | Shared | line 68: MeetingDetector pairs the microphone with a second signal |
 
 ### Validation And Tests

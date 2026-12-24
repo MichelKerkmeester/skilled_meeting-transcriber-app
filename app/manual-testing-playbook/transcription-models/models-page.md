@@ -32,9 +32,9 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Press Command-comma, then click the **Models** tab in the Settings page's section navigation.
-2. Read the list, then type `whisper` in **Search models…**.
+2. Read the list, then type `whisper` in **Search settings and models…**.
 3. Clear the search, open **All categories** and choose **Cleanup**, then choose **All categories** again.
-4. Read the **Dictation** rows: the status pill column before each logo, the model name, the Language, Precision or Output value chips after the name where the model exposes them and the size at the right edge.
+4. Read the **Transcription** rows: the fixed status column before each logo, the model name, the Language, Precision or Output value chips after the name where the model exposes them and the size at the right edge.
 5. Click the **Language** chip on the **Whisper** row without selecting the row, and choose **English** in the native menu that opens at the chip.
 6. Click the same **Language** chip and choose **Auto-detect**.
 7. Click the **Parakeet** row, open the **Variant** menu in the pane, read its entries, then choose **Parakeet v3**.
@@ -45,7 +45,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 1: the Settings page shows the **Models** tab, and the list shows **Dictation**, **Live meetings**, **Cleanup** and **Quill** headings. The **Parakeet** row reads **Active** in green and the **Whisper** row reads **Downloaded**.
+- Step 1: the Settings page shows the **Models** tab, and the list shows **Transcription**, **Live meetings**, **Cleanup** and **Quill** headings. The **Parakeet** row reads **Active** in green and the **Whisper** row reads **Downloaded**.
 - Step 2: only rows with Whisper in their name or description remain.
 - Step 3: only the **Cleanup** group shows, then every group again.
 - Step 4: every status pill shares one column before the logo, every logo and name starts at one x, the **Language**, **Precision** or **Output** chip follows the name where the model exposes one and the size sits at the right edge.
@@ -53,7 +53,7 @@ Preconditions:
 - Step 6: the **Whisper** row's **Language** chip reads **Auto-detect** again.
 - Step 7: the menu lists **Parakeet Unified**, **Parakeet v3**, **Parakeet Redux** and **Parakeet v2**. The pane changes to the **Parakeet v3** size and reads **Not downloaded**, and the action bar names **Download** with the Return key. The row still reads **Active**, because it names the variant in use.
 - Step 8: the pane reads **Active** again.
-- Step 9: the pane shows **Whisper** with **Set Active** and **Delete**, and the panel lists **Set Active**, **Delete…**, **Choose variant…**, **Show category…** and **Check for model updates**.
+- Step 9: the pane shows **Whisper** with **Set active** and **Delete**, and the panel lists **Set active**, **Delete…**, **Choose variant…**, **Show category…** and **Check for model updates**.
 - Step 10: an alert appears with **Delete** and **Cancel**. **Cancel** closes it and the **Whisper** row still reads **Downloaded**.
 - Step 11: **Precision** sits on its own line under **Language**, in the same label column, and **Download** is the same height as the pane's other controls.
 
@@ -97,3 +97,19 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 - Playbook ID: MUE-020
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `transcription-models/models-page.md`
+
+---
+
+## 6. IDLE RELEASE SCENARIO
+
+Needs: a downloaded dictation model and a little over thirty minutes of quiet time.
+
+1. Open **Models** and read the status of the active dictation model. It reads **Active** or **Downloaded**.
+2. Leave the app untouched for a little over thirty minutes. No dictation, no meeting, no import.
+3. Open **Models** again. The status still reads **Active** or **Downloaded**, never **Not downloaded**, because no file was removed.
+4. Press the dictation key once and speak a short sentence. The microphone starts at once and the text can appear a few seconds later while the model loads again.
+5. Read the pasted text. It matches the sentence, with no word missing from the start.
+6. Start a meeting with live text. The live text, the voice detection and the speaker names work as before, because the meeting start loads its helpers again.
+7. Read the app's log lines. One line reports the idle release and one reports the models loading again, without any transcript content.
+
+Pass: the status column never reads **Not downloaded** for a downloaded model, the first dictation after the pause loses no word, and the meeting starts with live text and speakers.

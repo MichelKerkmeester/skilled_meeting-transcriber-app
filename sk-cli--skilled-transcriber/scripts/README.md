@@ -19,16 +19,17 @@ version: 1.0.0.0
 
 | File | What it does | Writes |
 | --- | --- | --- |
-| [`status.sh`](./status.sh) | One `ok` or `FAIL` line per area: app, CLI, library, recordings, folders, templates, vocabulary, hook, export and privacy | No |
+| [`status.sh`](./status.sh) | An `ok` or `FAIL` line per area: app, CLI, database, recordings, folders, templates, vocabulary, privacy, hook and export. The app, CLI and database lines always print, the recordings and folders lines only when transcriber.db exists, and the templates, vocabulary, privacy, hook and export lines only when config.json exists, otherwise one `config:` FAIL line | No |
 | [`collect_meetings.py`](./collect_meetings.py) | A digest of meetings by date, folder or person, the input for recaps, action items and filing | No |
-| [`vocabulary.py`](./vocabulary.py) | Exports the custom words without any key, and counts misheard names in meetings | Only the export file you name |
+| [`vocabulary.py`](./vocabulary.py) | Exports the custom words without any key, and counts their misheard forms in meetings | Only the export file you name |
 | [`move_meetings.py`](./move_meetings.py) | Moves meetings into a folder with the app closed, after a backup, and reads the move back | The library |
 | [`file_new_meeting.py`](./file_new_meeting.py) | The hook Skilled Transcriber runs after each meeting. Files it when a rule decides and journals every decision | The library |
-| [`render_summary.py`](./render_summary.py) | Renders a meeting's summary in the canonical Meeting/Daily markdown; `--write` updates `formatted_notes` after a notes backup, and `--wait-for ID` is started by the hook after each meeting | The library with `--write` |
-| [`resummarize_meetings.py`](./resummarize_meetings.py) | Lists targets and template mapping, generates summaries through the configured or approved engine, validates, applies notes with backups and updates template metadata with Skilled Transcriber closed | The library with `--generate`, `--apply-notes` or `--apply-templates` |
+| [`export_notes.py`](./export_notes.py) | Files each meeting's notes export in a tree that mirrors the folders. It replaces, moves or removes a file only when a stored hash or an exact byte-for-byte match with a fresh render proves its bytes to be the last ones written for the same meeting, and keeps a record of those hashes | The export folder |
+| [`render_summary.py`](./render_summary.py) | Renders a meeting's summary in the canonical Meeting/Daily markdown; `--write` updates `formatted_notes` after a notes backup, and `--wait-for ID` is started by the hook after each meeting | The library with `--write` or `--wait-for` |
+| [`resummarize_meetings.py`](./resummarize_meetings.py) | Lists targets and template mapping, generates summaries through the configured or approved engine, validates, applies notes with backups and updates template metadata with Skilled Transcriber closed | The library with `--apply-notes` or `--apply-templates`. `--generate` writes only the `--out-dir` folder |
 | [`app.sh`](../../scripts/app.sh) | The app in `app/`: shows the maintenance marker count and any installed or staged app, builds the app and installs it. See [`app/maintenance/README.md`](../../app/maintenance/README.md) | The app on an install |
 | [`gate-config.sh`](../../scripts/gate-config.sh) | The shared package path and test suite filter the wrapper and the external gate runners source | No |
-| [`checks/README.md`](../../scripts/checks/README.md) | The five source, documentation and notice checkers and their 128 tests | No |
+| [`checks/README.md`](../../scripts/checks/README.md) | The five Python checkers, the shell notes-page checker `check_notes_page.sh` and their 129 tests | No |
 | [`check_licenses.sh`](../../scripts/check_licenses.sh) | Checks the licence and notice layout: required license files, the top-level `THIRD-PARTY-NOTICES` file (or a path in `NOTICES_FILE`), every `Package.resolved` pin in the About acknowledgements and that notices file, and the main third-party component names; fails when the root notices file is missing | No |
 
 ---
@@ -47,17 +48,18 @@ bash scripts/app.sh status
 bash scripts/app.sh build
 ```
 
-Each Python script prints its options with `--help`. Skilled Transcriber starts `file_new_meeting.py` itself and writes one JSON event to its stdin. Add `--dry-run` to decide and journal without writing.
+Each Python script prints its options with `--help`. Skilled Transcriber starts `file_new_meeting.py` itself with no arguments and writes one JSON event to its stdin. Run it by hand as `python3 -I sk-cli--skilled-transcriber/scripts/file_new_meeting.py --dry-run < event.json` to decide and journal without writing to the database (the journal and the two hook logs still gain a line each, and both background jobs start with `--dry-run`).
 
 | Script | Exit codes |
 | --- | --- |
 | `status.sh` | `0` every check is ok, `1` at least one failed |
-| `collect_meetings.py` | `0` success, `1` bad input |
-| `move_meetings.py` | `0` moved, `1` nothing written |
+| `collect_meetings.py` | `0` success, `1` bad input, `2` a command-line usage error |
+| `move_meetings.py` | `0` moved, also a dry run that wrote nothing, `1` the app running or an unknown folder or id before the write, or a read-back that does not match after it, `2` a command-line usage error |
 | `file_new_meeting.py` | `0` filed or left unfiled on purpose, `1` an error Skilled Transcriber logs, `2` an event it does not understand |
+| `export_notes.py` | `0` every export is in its folder, also when a file nothing proves was kept, `1` a file of a deleted meeting was left, a file could not be placed or an error, `2` usage error, also a copy of the library without its own `--out` |
 | `render_summary.py` | `0` success or unchanged, `1` render or write verification error, `2` usage error |
 | `resummarize_meetings.py` | `0` success/unchanged, `1` generation, validation or write error, `2` usage error |
-| `vocabulary.py` | `0` success, `1` bad input, `2` no `custom_words` in `config.json` |
+| `vocabulary.py` | `0` success, `1` bad input, `2` no `custom_words` in `config.json`, and also a command-line usage error |
 | `app.sh` | `0` done, `1` a step failed (build or check), `2` refused before any change |
 
 ---
@@ -67,7 +69,7 @@ Each Python script prints its options with `--help`. Skilled Transcriber starts 
 Run from the system folder:
 
 ```bash
-for s in scripts/*.sh; do bash -n "$s" && shellcheck "$s" || exit 1; done && for f in scripts/*.py; do python3 -m py_compile "$f" || exit 1; done && python3 -m unittest discover -s tests && echo ok
+for s in sk-cli--skilled-transcriber/scripts/*.sh; do bash -n "$s" && shellcheck "$s" || exit 1; done && for f in sk-cli--skilled-transcriber/scripts/*.py; do python3 -m py_compile "$f" || exit 1; done && python3 -m unittest discover -s sk-cli--skilled-transcriber/tests && echo ok
 ```
 
 Expected output: `ok`.

@@ -33,7 +33,7 @@ Preconditions:
 1. Click **Chat** in the sidebar. The separate non-modal chat window opens over the library.
 2. Click **New chat** in the window header.
 3. Click the composer field and type `What did we decide about the Kestrelite frames?`
-4. Click the square **Send** button at the right end of the composer row. Its tooltip reads **Send question (⌘↵). Return starts a new line.**
+4. Click the square **Send** button at the right end of the composer row. Its tooltip reads **Send question. ⌘↵ sends, ↵ starts a new line.**
 5. Wait for the answer to finish.
 6. Move the pointer over the new answer.
 7. Click the composer field, type `Who tells the volunteers about the new path?` and press Command Return.
@@ -45,10 +45,11 @@ Preconditions:
 - Step 2: the composer is empty with the placeholder **Ask a question…**, the header subtitle shows the model, no history row is selected, the sidebar shows one **No chats yet** line if the library is empty and the pane invites **What would you like to know?** with **Use @ to add a meeting or / to choose a skill.**
 - Step 3: the text you typed shows in the composer.
 - Step 4: the question shows as a gray pill above the composer and the composer grows by a line.
-- Step 5: a streaming line fades at its leading edge while the answer runs, the square send button becomes Stop with a visible **Stop** label and the `esc` tooltip, and the dimmed model, attachment and plus controls read as unavailable.
-- Step 6: answer text shows under the question pill, Find in chat marks matches with the shared highlight and **1 match** or **N matches** count, and a **Copy** action shows on hover and copies selected answer text when there is a selection.
+- Step 5: a streaming line fades at its leading edge while the answer runs, the square send button becomes Stop with a visible **Stop** label and the tooltip **Stop answer (esc)**, and the dimmed model, attachment and plus controls read as unavailable.
+- Step 6: answer text shows under the question pill, Find in chat marks matches with the shared highlight and **1 match** or **N matches** count, and a **Copy** action shows on hover and copies the whole answer text, with citation markers as bracketed numbers and bold markers dropped.
 - Step 7: the second question and its answer appear below the first, the first answer is still on screen, and Escape closes Find first then stops a running answer while keeping its partial text and returning focus to the draft.
 - Step 8: the window moves with the pointer from the non-interactive area, typing and text selection in the composer and messages still work, and reopening the chat window restores the moved frame.
+- The floating chat panel stands 16 points over the foot of the page with a corner of 12, and in a low window it stays inside the window.
 
 ### Evidence
 
@@ -61,7 +62,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Look for **Connect your meeting AI provider in AI Settings. Your question is saved here.** above the composer and connect the provider from **Settings** if it shows.
+1. Look for **Connect your meeting AI provider in Settings. Your question is saved here.** above the composer and connect the provider from **Settings** if it shows.
 2. Click the model name on the second line of the chat header and check that the chosen provider is not greyed out in the provider menu.
 3. Click **New chat**, open the composer plus menu, choose **@ Attach a meeting…** and ask the same question again.
 

@@ -33,11 +33,11 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Click **Models** in the sidebar.
+1. Press Command-comma, then click the **Models** tab in the Settings page.
 2. Click the **Parakeet** row, open the **Variant** menu in the pane and choose **Parakeet v3**.
 3. Open the **Language** menu in the pane, note the choice it holds and choose **English**.
 4. Click **Download** in the pane and wait until the download ends.
-5. Click **Set Active** in the pane.
+5. Click **Set active** in the pane.
 6. Run `transcriber-cli transcribe ~/fixture-audio.m4a --model parakeet-v3 --format json`.
 
 ### Expected Signals
@@ -45,7 +45,7 @@ Preconditions:
 - Step 2: the pane shows the **Parakeet v3** size and description. A **Language** menu appears under **Variant**. The row keeps the state of the variant in use.
 - Step 3: the **Language** menu lists **Auto-detect**, **English** and further languages. After the choice the menu reads **English**.
 - Step 4: a progress bar runs in the pane, then its **Status** reads **Downloaded**.
-- Step 5: the row's chip and the pane's **Status** read **Active**, and the **Set Active** button is gone.
+- Step 5: the row's chip and the pane's **Status** read **Active**, and the **Set active** button is gone.
 - Step 6: the command exits with status 0 and its JSON shows `"model" : "parakeet-v3"` with a transcript that holds words from the script.
 
 ### Evidence
@@ -55,7 +55,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Pass/Fail Criteria
 
 - PASS when the card installs **Parakeet v3**, shows it as **Active** with **English** and the command returns a transcript through `parakeet-v3`.
-- FAIL when the variant cannot be chosen or **Set Active** leaves another model active. It also fails when the command returns an error or an empty transcript.
+- FAIL when the variant cannot be chosen or **Set active** leaves another model active. It also fails when the command returns an error or an empty transcript.
 
 ### Failure Triage
 
@@ -69,7 +69,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example there is no fixture audio file at `~/fixture-audio.m4a`.
-- Undo: with **Parakeet v3** still chosen in **Variant**, set **Language** back to the choice you noted. Then choose **Parakeet Unified** in **Variant** and click **Set Active**. Then choose **Parakeet v3** again in the **Variant** menu of the pane, click **Delete** and confirm **Delete**.
+- Undo: with **Parakeet v3** still chosen in **Variant**, set **Language** back to the choice you noted. Then choose **Parakeet Unified** in **Variant** and click **Set active**. Then choose **Parakeet v3** again in the **Variant** menu of the pane, click **Delete** and confirm **Delete**.
 
 ---
 

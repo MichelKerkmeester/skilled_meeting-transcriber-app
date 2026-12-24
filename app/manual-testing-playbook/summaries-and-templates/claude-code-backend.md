@@ -31,12 +31,12 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Note the current **Summary backend** value. Click **Settings**, choose **Meetings** and set **Summary backend** to **Claude Code**.
+1. Note the current **Summary provider** value. Click **Settings**, choose **Meetings** and set **Summary provider** to **Claude Code**.
 2. Check that the **Account** row shows **Connected to Claude Code**.
 3. Open the fixture recording.
-4. Press Command-K, choose **Edit notes**, replace all notes with `Claude Code check` and click **Done**.
-5. Press Command-K, choose **Regenerate with…** and then **Claude Code** > **Claude Sonnet**.
-6. Wait for the spinner with **Summarizing meeting** to stop.
+4. Click into the notes text under **Notes**, select all and type `Claude Code check`. The notes block editor is always editable and autosaves, and there is no **Done** button.
+5. Press Command-K, choose **Regenerate with** and then **Claude Code** > **Claude Sonnet**.
+6. Wait until the amber **Processing** tag is gone or the notes stop changing.
 
 ### Expected Signals
 
@@ -52,13 +52,13 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Pass/Fail Criteria
 
 - PASS when the notes become a generated summary with several sections instead of only the placeholder line and no **Couldn't Save Summary** alert appears.
-- FAIL when the run leaves only `Claude Code check`, a **Couldn't Save Summary** alert appears or **Claude Code** is missing from the **Summary backend** menu.
+- FAIL when the run leaves only `Claude Code check`, a **Couldn't Save Summary** alert appears or **Claude Code** is missing from the **Summary provider** menu.
 
 ### Failure Triage
 
 1. Confirm that the **Account** row reads **Connected to Claude Code**. If it offers a sign-in instead, sign in and click **Check again**.
 2. Reopen the meeting and try **Claude Sonnet** once more.
-3. Set **Summary backend** to another provider that is configured and re-summarize once, to check whether the summary path works at all.
+3. Set **Summary provider** to another provider that is configured and re-summarize once, to check whether the summary path works at all.
 
 ---
 
@@ -66,7 +66,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example Claude Code is not installed or not signed in.
-- Undo: Set **Summary backend** back to the noted value. Delete the fixture meeting.
+- Undo: Set **Summary provider** back to the noted value. Delete the fixture meeting.
 
 ---
 

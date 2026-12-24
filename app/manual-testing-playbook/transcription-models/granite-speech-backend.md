@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the "Granite Speech 4.1" model listed under the **Dictation · Experimental** heading of **Models**. It selects that row, installs the model, sets it as the **Final transcript** model and re-transcribes the fixture recording. The card, the settings row and the returned transcript are the parts a person can see.
+This scenario checks the "Granite Speech 4.1" model listed under the **Transcription · Experimental** heading of **Models**. It selects that row, installs the model, sets it as the **Final transcript** model and re-transcribes the fixture recording. The card, the settings row and the returned transcript are the parts a person can see.
 
 ---
 
@@ -21,7 +21,7 @@ Needs: recording, model-download
 Preconditions:
 - Skilled Transcriber is installed and open on macOS 15 or later.
 - Parakeet Unified is the active dictation model and it is downloaded.
-- The **Granite Speech 4.1** row under **Dictation · Experimental** offers **Download** in its pane.
+- The **Granite Speech 4.1** row under **Transcription · Experimental** offers **Download** in its pane.
 - The MLX shader library is present: `mlx.metallib` sits in `~/.cache/transcriber/models/mlx-speech/`.
 - **Save meeting recording** in **Settings** under **Meetings** is set to **Always**, and the fixture recording kept its audio.
 - The fixture recording of the fixture script is completed in **Meetings**.
@@ -35,8 +35,8 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Click **Models** in the sidebar.
-2. Find the **Granite Speech 4.1** row under the **Dictation · Experimental** heading and click it.
+1. Press Command-comma, then click the **Models** tab in the Settings page.
+2. Find the **Granite Speech 4.1** row under the **Transcription · Experimental** heading and click it.
 3. Click **Download** in the pane and wait until the row's chip changes.
 4. Open Settings, choose **Meetings** and pick **Granite Speech 4.1** in the **Final transcript** menu.
 5. Click **Meetings** in the sidebar, open the fixture recording and click **Re-transcribe** in the meeting header.
@@ -46,7 +46,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 2: the row shows `~4.6 GB`, and the pane shows the **Granite Speech 4.1** card with **Dictation · on device · experimental** under its name.
+- Step 2: the row shows `~4.6 GB`, and the pane shows the **Granite Speech 4.1** card with **IBM · Transcription · experimental · on this Mac** under its name.
 - Step 3: the chip counts up in percent with a progress bar in the pane, then reads **Downloaded**. The first run can take several minutes.
 - Step 4: the **Final transcript** row reads **Granite Speech 4.1**.
 - Step 5: the **Re-transcribe** menu lists **Granite Speech 4.1**.
@@ -76,7 +76,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example `mlx.metallib` does not sit in `~/.cache/transcriber/models/mlx-speech/` and `TRANSCRIBER_MLX_METALLIB` names no file, so both MLX models refuse with the shader message.
-- Undo: choose **Parakeet Unified** in the **Final transcript** menu, then click the **Granite Speech 4.1** row under **Dictation · Experimental**, click **Delete** in the pane and confirm **Delete**.
+- Undo: choose **Parakeet Unified** in the **Final transcript** menu, then click the **Granite Speech 4.1** row under **Transcription · Experimental**, click **Delete** in the pane and confirm **Delete**.
 
 ---
 

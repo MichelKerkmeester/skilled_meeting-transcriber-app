@@ -23,7 +23,9 @@ Users meet it as the "Cohere Transcribe" card on the "Models" screen, which carr
 
 The "Cohere Transcribe" card on the "Models" screen carries a "Language" menu. Settings shows "Cohere language" when Cohere is the dictation model. `selectCohereLanguage` saves the choice and `CohereTranscribeLanguage` turns it into the prompt token ids for the decoder.
 
-`CohereTranscribeTranscriber` resolves the model folder, loads the encoder plus the prefill and decode decoders and starts a background warmup. A dictation is resampled, split into chunks with overlap and converted to mel spectrograms. The models generate token ids and `CohereTranscribeUtils` merges the chunk texts and removes special tokens and repeated tails.
+A download takes every file from one fixed commit and checks its size and SHA-256 digest. A complete model that was installed before is used as it is.
+
+`CohereTranscribeTranscriber` resolves the model folder, loads the encoder plus the prefill and decode decoders and starts a background warmup. A dictation is resampled, split into chunks with overlap and converted to mel spectrograms. The chunks are sliced one at a time, so a long recording never holds a second copy of every chunk at once. The models generate token ids and `CohereTranscribeUtils` merges the chunk texts and removes special tokens and repeated tails.
 
 The "Watch text appear during hands-free mode" control does not appear when Cohere is the dictation model, so the text arrives after the recording is processed. During dictation, a voice activity check skips Cohere for silent audio when voice activity detection is available.
 
@@ -35,7 +37,7 @@ The "Watch text appear during hands-free mode" control does not appear when Cohe
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/cohere-transcribe-backend.swift` | Shared | line 1196: CohereTranscribeTranscriber downloads or resolves the model, transcribes files and runs the background warmup |
+| `native/sources/native-app/cohere-transcribe-backend.swift` | Shared | line 1228: CohereTranscribeTranscriber downloads or resolves the model, transcribes files and runs the background warmup |
 | `native/sources/native-app/transcription-runtime.swift` | Shared | Routes dictation to Cohere and skips silent audio before inference |
 | `native/sources/native-app/models-view.swift` | Handler | Draws the "Cohere Transcribe" card with its "Language" menu |
 | `native/sources/native-app/settings-view.swift` | Handler | Shows the "Cohere language" row |
@@ -47,8 +49,9 @@ The "Watch text appear during hands-free mode" control does not appear when Cohe
 
 | File | Type | Role |
 |---|---|---|
-| `native/tests/transcriber-tests/transcription-runtime-tests.swift` | Automated test | Checks `CohereTranscribeLanguage` prompt ids and `CohereTranscribeUtils` merge and cleanup rules |
+| `native/tests/transcriber-tests/transcription-runtime-tests.swift` | Automated test | Checks the fixed commit and digests of a download, `CohereTranscribeLanguage` prompt ids and `CohereTranscribeUtils` merge and cleanup rules |
 | `native/tests/transcriber-tests/cleanup-v2-tests.swift` | Automated test | Checks the `CohereTranscribeModelStore` cache folder and the `CohereTranscribeTranscriber` load path |
+| `native/tests/transcriber-tests/cohere-chunk-schedule-tests.swift` | Automated test | Checks the borders of the chunk schedule and that a long input leaves no gap |
 
 ---
 

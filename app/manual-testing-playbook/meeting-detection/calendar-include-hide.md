@@ -20,7 +20,7 @@ Needs: calendar-event, permission
 
 Preconditions:
 - Skilled Transcriber is installed and open.
-- Skilled Transcriber holds Calendar access, shown as **Granted** in the **Calendar access** row of the **Calendars** section in the **Meetings** pane.
+- Skilled Transcriber holds Calendar access, shown as **Access granted** with a check icon in the **Calendars on this Mac** card of the **Calendars** section in the **Meetings** pane.
 - The fixture calendar event exists in a calendar named `Lantern Orchard` that holds no other event, and it falls on today, since the **Up next** line shows only today's events, and only at **All meetings**: a folder does not show it, and a search hides it.
 - Every calendar is included before step 1.
 
@@ -59,7 +59,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Check that the button you clicked belongs to the `Lantern Orchard` calendar and not to another calendar with a similar name.
 2. Open the **Meetings** page again, since the list is rebuilt when the page is drawn.
-3. Check that the **Calendar access** row still reads **Granted**.
+3. Check that the **Calendars on this Mac** card still reads **Access granted**.
 
 ---
 

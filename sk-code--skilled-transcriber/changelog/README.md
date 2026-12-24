@@ -4,7 +4,7 @@ description: "Release notes for the private Skilled Transcriber sk-code surface,
 trigger_phrases:
   - "sk-code-skilled-transcriber changelog"
   - "transcriber surface release notes"
-version: 0.1.1.0
+version: 0.1.2.0
 ---
 
 # Changelog
@@ -25,6 +25,7 @@ Each release gets one file named after its version on the pre-release `0.1.x` li
 | --- | --- |
 | [`v0.1.0.0.md`](./v0.1.0.0.md) | The first release: detection, references, checklists, playbook and benchmark layout |
 | [`v0.1.1.0.md`](./v0.1.1.0.md) | The rename to `sk-code-skilled-transcriber` and the move to `sk-code--skilled-transcriber/` at the repository root |
+| [`v0.1.2.0.md`](./v0.1.2.0.md) | The references and templates repaired against the current app code |
 
 ---
 

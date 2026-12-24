@@ -33,13 +33,13 @@ Preconditions:
 2. Find the **Support** card and its **Report a problem** row.
 3. Click **Open report**.
 4. Scroll the report body to its end.
-5. Click **Open GitHub Issue**.
+5. Click **Open GitHub issue**.
 6. Return to Skilled Transcriber and click **Open report** again.
-7. Click **Not Now**.
+7. Click **Not now**.
 
 ### Expected Signals
 
-- Step 3: a sheet opens titled **Report a Problem** with a note about the anonymized report and a scrolling body of text.
+- Step 3: a sheet opens titled **Report a problem** with a note about the anonymized report and a scrolling body of text.
 - Step 4: the body ends with the anonymized diagnostics list and an incident id.
 - Step 5: the sheet closes and the default browser opens a GitHub page.
 - Step 7: the sheet closes and **About** is shown again.
@@ -50,7 +50,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the sheet shows the anonymized report and its buttons close it, with the browser opening from **Open GitHub Issue**.
+- PASS when the sheet shows the anonymized report and its buttons close it, with the browser opening from **Open GitHub issue**.
 - FAIL when no sheet opens from **Open report** or the report body is empty or a button leaves the sheet on screen.
 
 ### Failure Triage

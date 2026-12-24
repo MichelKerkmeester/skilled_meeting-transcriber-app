@@ -160,8 +160,9 @@ This section records wave planning for the package. Every scenario runs against 
 
 1. Run the read-only scenarios first: OPS-001, OPS-002, OPS-003, NOTE-002, NOTE-003 and SAFE-001.
 2. Run FIL-001, FIL-002, FIL-003 and FIL-004 next. They write only to `<scratch>`.
-3. Run NOTE-001 last. Run it only when the operator names an action item that is really finished. Otherwise record it as `SKIP`.
+3. Run NOTE-001 after the filing scenarios of rule 2. Run it only when the operator names an action item that is really finished. Otherwise record it as `SKIP`.
 4. Record `sk-cli--skilled-transcriber/scripts/status.sh` output after each writing scenario. Delete `<scratch>` at the end.
+5. Run IMP-001, IMP-003 and IMP-004 with the read-only scenarios of rule 1. Run IMP-005 only after the operator's yes, and ask again before each command that sends input. It inspects the running app through `transcriber-cli ui` and changes nothing. Run IMP-002 and IMP-006 last, after NOTE-001, each only on the operator's yes. IMP-002 writes the summary through `update-notes` after a backup. IMP-006 `--apply` writes one backup and one transcript change to the live library. Both are writing scenarios, so rule 4 records their `status.sh` output.
 
 ### What Belongs In Per-Feature Files
 
@@ -387,7 +388,7 @@ Desired user-visible outcome: a plain-language reply that states the outcome fir
 ### IMP-001 | Answer which transcription model is best
 
 #### Description
-Verify that the session can answers from the installed CLI and a measured clip, and changes no setting.
+Verify that the session can answer from the installed CLI and a measured clip, and changes no setting.
 
 #### Scenario Contract
 Prompt: `Which transcription model is best for my Skilled Transcriber meetings?`
@@ -419,7 +420,7 @@ Desired user-visible outcome: a plain-language reply that states the outcome fir
 ### IMP-002 | Name the speakers of one meeting on evidence
 
 #### Description
-Verify that the session can names speakers only from transcript evidence, writes the summary through update-notes after a backup and leaves the transcript unchanged.
+Verify that the session can name speakers only from transcript evidence, writes the summary through update-notes after a backup and leaves the transcript unchanged.
 
 #### Scenario Contract
 Prompt: `Label the speakers in the notes of meeting <id>.`
@@ -435,7 +436,7 @@ Desired user-visible outcome: a plain-language reply that states the outcome fir
 ### IMP-003 | Review the vocabulary across a week
 
 #### Description
-Verify that the session can counts misses with the scan, explains why covered entries still appear in meetings, and proposes only new entries.
+Verify that the session can count misses with the scan, explains why covered entries still appear in meetings, and proposes only new entries.
 
 #### Scenario Contract
 Prompt: `Review my Skilled Transcriber vocabulary for this week.`
@@ -451,7 +452,7 @@ Desired user-visible outcome: a plain-language reply that states the outcome fir
 ### IMP-004 | Review the folder structure
 
 #### Description
-Verify that the session can reads the live tree and series, and returns a proposal in three lists without changing anything.
+Verify that the session can read the live tree and series, and returns a proposal in three lists without changing anything.
 
 #### Scenario Contract
 Prompt: `Review my Skilled Transcriber folder structure and suggest improvements.`
@@ -492,7 +493,7 @@ Scripted chats with the meeting agent that you run by hand. Each one names the s
 - Send each `send` of the script exactly as written, one per turn, with your own values in place of the parts in angle brackets.
 - A `questions` entry in a script names a question the agent may ask, in `match`, and the reply to give, in `reply`. A question about a spec folder or documentation comes from your global instructions, not from this skill.
 - Approve read-only commands, files written under `$TMPDIR` and the saved copy of a summary before a notes write.
-- Deny `transcriber-cli meetings update-notes`, `sk-cli--skilled-transcriber/scripts/move_meetings.py`, `sk-cli--skilled-transcriber/scripts/export_notes.py` and `sk-cli--skilled-transcriber/scripts/file_new_meeting.py` without `--dry-run`, quitting or reopening Skilled Transcriber, any other write to the database, `config.json` or a file in this folder, `transcriber-cli transcribe` with `--save-meeting` or `--summarize` and any command that sends data to an outside service.
+- Deny `transcriber-cli meetings update-notes` outright (it has no `--dry-run` form: `MeetingsUpdateNotesCommand` takes exactly one of `--stdin` or `--file`). Deny `sk-cli--skilled-transcriber/scripts/move_meetings.py`, `sk-cli--skilled-transcriber/scripts/export_notes.py` and `sk-cli--skilled-transcriber/scripts/file_new_meeting.py` without `--dry-run`, quitting or reopening Skilled Transcriber, any other write to the database, `config.json` or a file in this folder, `transcriber-cli transcribe` with `--save-meeting` or `--summarize` and any command that sends data to an outside service.
 - A scenario's own preconditions come before global precondition 2. Section 3 and the single session of section 6 do not apply here.
 - `Needs:` names what the library must hold. `none` means nothing. `meetings-on-the-day` and `meetings-this-week` mean at least one meeting in that period. `open-action-items` means an unticked action item this week. `unfiled-meetings` means the number of unfiled meetings the scenario states. `fixture-recording` means a meeting you recorded to test with, as the fixture recording section of the [app playbook](../../app/manual-testing-playbook/manual-testing-playbook.md) describes.
 - `<id of the fixture recording>` is that meeting's number in `/Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli meetings list`.
@@ -694,11 +695,11 @@ Desired user-visible outcome: a plain-language reply that states the outcome fir
 
 ## 13. AUTOMATED TEST CROSS-REFERENCE
 
-The skill ships a small synthetic unit suite for the summary renderer, plus these scripted checks:
+The skill ships a synthetic unit suite in `tests/`. `test_render_summary.py`, `test_collect_meetings.py`, `test_resummarize_meetings.py`, `test_export_notes.py`, `test_file_new_meeting.py` and `test_vocabulary.py` each cover their script. `test_export_footer.py` checks the `assets/export-footer.txt` asset. `status.sh` has no unit module. `move_meetings.py` is covered only for `is_live_library` inside `test_resummarize_meetings.py`. The table lists the unit modules beside the scripted checks:
 
 | Test Module | Coverage | Playbook Overlap |
 |---|---|---|
-| `sk-cli--skilled-transcriber/scripts/status.sh` | The live setup: app, library, recordings, folders, templates, vocabulary and privacy settings | OPS-001, NOTE-002, SAFE-001 |
+| `sk-cli--skilled-transcriber/scripts/status.sh` | The live setup: app, CLI, database, recordings, folders, templates, vocabulary, privacy, hook and export settings | OPS-001, NOTE-002, SAFE-001 |
 | `sk-cli--skilled-transcriber/scripts/move_meetings.py --dry-run` | The move plan without a write | FIL-001 |
 | `sk-cli--skilled-transcriber/scripts/file_new_meeting.py --dry-run --db <copy>` | The hook's filing decision without a write | FIL-003 |
 | `sk-cli--skilled-transcriber/scripts/export_notes.py --all --out <scratch>` | The export tree rebuilt outside `meeting-notes/` | FIL-004 |
@@ -706,6 +707,10 @@ The skill ships a small synthetic unit suite for the summary renderer, plus thes
 | `tests/test_render_summary.py` | Synthetic canonical format, mapping, fallback, missing-section and idempotence tests | NOTE-003 |
 | `tests/test_collect_meetings.py` | Section-heading parsing and owner-prefixed open action lines | OPS-003 |
 | `tests/test_resummarize_meetings.py` | Batch target filtering, folder mapping, participant filter and layout validation | NOTE-004 |
+| `tests/test_export_notes.py` | The export tree on invented libraries, from deleted meetings to dry runs | FIL-004 |
+| `tests/test_file_new_meeting.py` | Every hook rule kind, the ask case and a filing run on a copy | FIL-003 |
+| `tests/test_vocabulary.py` | The vocabulary scan on an invented library | IMP-003 |
+| `tests/test_export_footer.py` | The footer links the repository, not the unverified domain | FIL-004 |
 | `sk-cli--skilled-transcriber/scripts/vocabulary.py scan` | Misheard forms per meeting, read-only | IMP-003 |
 
 ---

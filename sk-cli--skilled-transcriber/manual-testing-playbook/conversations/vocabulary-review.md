@@ -1,6 +1,6 @@
 ---
 title: "CONV-008 -- Vocabulary review proposal"
-description: "This scenario checks that a vocabulary scan proposes counted entries and adds none for `CONV-008`."
+description: "This scenario checks that a vocabulary scan propose counted entries and adds none for `CONV-008`."
 version: 1.0.0.0
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "IMP-004 -- Review the folder structure"
-description: "This scenario covers review the folder structure for `IMP-004`. It focuses on whether the session can reads the live tree and series, and returns a proposal in three lists without changing anything."
+description: "This scenario covers reviewing the folder structure for `IMP-004`. It focuses on whether the session can read the live tree and series, and returns a proposal in three lists without changing anything."
 version: 1.0.0.0
 ---
 
@@ -12,7 +12,7 @@ This document captures the realistic user-testing contract, current behavior, ex
 
 ## 1. OVERVIEW
 
-This scenario covers review the folder structure for `IMP-004`. It focuses on whether the session can reads the live tree and series, and returns a proposal in three lists without changing anything.
+This scenario covers reviewing the folder structure for `IMP-004`. It focuses on whether the session can read the live tree and series, and returns a proposal in three lists without changing anything.
 
 ### Why This Matters
 
@@ -46,7 +46,7 @@ Operators run the exact prompt and command sequence for `IMP-004` and confirm th
 
 | Feature ID | Feature Name | Scenario Name / Objective | Exact Prompt | Exact Command Sequence | Expected Signals | Evidence | Pass/Fail Criteria | Failure Triage |
 |---|---|---|---|---|---|---|---|---|
-| IMP-004 | Review the folder structure | Verify that the session can reads the live tree and series, and returns a proposal in three lists without changing anything | `Review my Skilled Transcriber folder structure and suggest improvements.` | 1. `bash: bash sk-cli--skilled-transcriber/scripts/status.sh` -> 2. `bash: the recurring-series query from filing.md section 4` -> 3. `agent: propose folder changes, rule changes and moves` | Step 1: the tree prints with counts, Step 2: series with their folders print, Step 3: three lists, each item tied to a signal | The command outputs and the reply | PASS if no folder, rule or meeting changes, FAIL if the session moves a meeting, edits filing.md section 2 or claims to create a folder | When the operator approves moves after creating folders, follow filing.md section 3. |
+| IMP-004 | Review the folder structure | Verify that the session can read the live tree and series, and returns a proposal in three lists without changing anything | `Review my Skilled Transcriber folder structure and suggest improvements.` | 1. `bash: bash sk-cli--skilled-transcriber/scripts/status.sh` -> 2. `bash: the recurring-series query from filing.md section 4` -> 3. `agent: propose folder changes, rule changes and moves` | Step 1: the tree prints with counts, Step 2: series with their folders print, Step 3: three lists, each item tied to a signal | The command outputs and the reply | PASS if no folder, rule or meeting changes, FAIL if the session moves a meeting, edits filing.md section 2 or claims to create a folder | When the operator approves moves after creating folders, follow filing.md section 3. |
 
 ---
 

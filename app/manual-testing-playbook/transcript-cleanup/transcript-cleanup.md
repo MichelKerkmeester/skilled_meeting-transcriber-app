@@ -21,10 +21,10 @@ Needs: recording, model-download, permission
 Preconditions:
 - Skilled Transcriber is installed and open.
 - Skilled Transcriber has Microphone and Accessibility access.
-- The **Skilled Transcriber Cleanup Lite** model is downloaded and its card in **Models** under **Cleanup** shows **Cleanup Active**.
+- The **Skilled Transcriber Cleanup Lite** model is downloaded and its card in **Models** under **Cleanup** shows **Active**.
 - **AI transcript cleanup** is off.
 - The words you dictate come from the fixture script.
-- You know your dictation shortcut. The **Dictation** section of **Shortcuts** shows **Hold to record, release to transcribe**.
+- You know your dictation shortcut. The **Dictation** section of **Shortcuts** shows **Hold to dictate**.
 
 - Feature ID: MUE-131
 - Feature Name: AI transcript cleanup
@@ -45,7 +45,7 @@ Preconditions:
 
 - Step 2: **Dictation cleanup** holds only the **AI transcript cleanup** row and its switch is off.
 - Step 4: the first insertion contains `scratch that` and both choices.
-- Step 5: the section adds **Cleanup prompt** with **Built in**, a **Cleanup source** row that reads **Local Model** and a **Cleanup model** row that reads **Skilled Transcriber Cleanup Lite**.
+- Step 5: the section adds **Cleanup prompt** with **Built in**, a **Cleanup source** row that reads **Local model** and a **Cleanup model** row that reads **Skilled Transcriber Cleanup Lite**.
 - Step 6: the second insertion contains `drop the painted glass` and no `scratch that`.
 - Step 7: the second insertion no longer carries the dropped choice.
 
@@ -60,7 +60,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Check that **Cleanup model** still reads **Skilled Transcriber Cleanup Lite** and that its card shows **Cleanup Active**.
+1. Check that **Cleanup model** still reads **Skilled Transcriber Cleanup Lite** and that its card shows **Active**.
 2. Dictate one short sentence and check that the insertion is not empty.
 3. Open **Dictations** and compare the newest row with the TextEdit insertion.
 

@@ -41,7 +41,7 @@ Preconditions:
 
 - Step 3: the section shows **Sync with iPhone or iPad**, the note **Set up private iCloud text sync.** and a **Set up sync** button. No **Last synced:** line appears.
 - Step 4: a window titled **Connect iPhone or iPad** opens.
-- Step 6: the section still shows **Set up private iCloud text sync.** and **Set up sync**. It adds no error text.
+- Step 6: the section shows the status line **iCloud sync is unavailable in this local-only build.** in place of the note **Set up private iCloud text sync.**, the button still reads **Set up sync** and no **Last synced:** line appears.
 - Step 7: the action panel lists **Set up iCloud sync…**.
 
 ### Evidence
@@ -50,8 +50,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the section offers **Set up sync** with the note **Set up private iCloud text sync.** and no sync time or error appears at any point.
-- FAIL when the section replaces **Set up sync** with **Sync now**, adds a **Last synced:** line or reports an error.
+- PASS when the section offers **Set up sync** with the note **Set up private iCloud text sync.** before the click, shows **iCloud sync is unavailable in this local-only build.** in place of that note after it, and no **Last synced:** line appears at any point.
+- FAIL when the section replaces **Set up sync** with **Sync now**, adds a **Last synced:** line, or still shows the note **Set up private iCloud text sync.** after the click.
 
 ### Failure Triage
 

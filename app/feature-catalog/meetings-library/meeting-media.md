@@ -15,17 +15,17 @@ version: 1.0.0.0
 
 The meeting media area plays the screen recordings captured for a meeting and offers the controls that start, pause or stop a capture.
 
-A user meets it in the meeting detail, above the notes and the transcript.
+A user meets the finished recording under the audio player of the meeting page, or alone when the meeting has no sound. The controls of a running one stand under the recording bar.
 
 ---
 
 ## 2. HOW IT WORKS
 
-The area shows "Recording screen" or "Screen paused" while a screen recording runs for the open meeting, next to the buttons "Resume screen" or "Pause screen" and "Stop screen". When the active meeting has no capture, it offers "Record Screen…" and states "Screen capture starts only after confirmation". Under the compact quick notes header of a meeting in progress the area leaves that offer out, and the "Details" popover of that header holds "Record Screen…" while the meeting records without a capture. A missing screen permission adds a "Review permissions" button.
+While a screen recording runs for the open meeting, `MeetingScreenRecordingRow` shows "Recording screen" or "Screen paused" with the name of the source, next to "Pause screen" or "Resume screen" and "Stop screen". It also says when a recording is prepared or saved. Without a capture it draws nothing, and "Record screen…" in the Command-K panel starts one. A missing screen permission adds a "Review permissions" button.
 
-`MeetingMediaView` collects the clips that `MeetingScreenRecordingController` holds for the meeting and lists them in a "Recording" picker as "Part 1 · time" and so on when more than one clip exists. The chosen clip plays in `MeetingVideoPlayerView`, which hosts an `AVPlayerView` with inline controls. A file that is gone shows "Screen recording unavailable".
+`MeetingScreenVideoCard` lists the clips that `MeetingScreenRecordingController` holds for the meeting. It is one row that names the length or the number of parts, and it starts closed. "Show video" opens the player under it and "Hide video" closes it. With more than one clip a "Part" picker lists them as "Part 1 · time" and so on. The chosen clip plays in `MeetingVideoPlayerView`, which hosts an `AVPlayerView` with inline controls. A file that is gone shows "Screen recording unavailable".
 
-When the meeting also keeps a separate audio file, a "Media" picker switches between "Video" and "Audio". The "Audio" side shows the saved recording instead of a clip.
+The audio player and the video stand under each other, so neither hides the other. Starting one pauses the other.
 
 ---
 
@@ -35,7 +35,7 @@ When the meeting also keeps a separate audio file, a "Media" picker switches bet
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/meeting-media-view.swift` | Handler | line 9: MeetingMediaView shows the capture controls, the clip picker and the video player |
+| `native/sources/native-app/meeting-media-view.swift` | Handler | line 32: MeetingScreenVideoCard shows the clips of a finished meeting, and `MeetingScreenRecordingRow` the controls of a running one |
 | `native/sources/native-app/meeting-screen-recording-controller.swift` | Shared | Holds the captured clips, the capture state and the file URL of a clip |
 | `native/sources/transcriber-core/meeting-video-store.swift` | Shared | `MeetingVideoClip` with its `meetingVideo` kind |
 | `native/sources/native-app/controller.swift` | Handler | `startMeetingScreenRecording`, `stopMeetingScreenRecording` and `toggleMeetingScreenPause` |
@@ -45,6 +45,7 @@ When the meeting also keeps a separate audio file, a "Media" picker switches bet
 | File | Type | Role |
 |---|---|---|
 | `native/tests/transcriber-tests/meeting-video-store-tests.swift` | Automated test | Saves and reads back a `MeetingVideoClip` of the `meetingVideo` kind |
+| `native/tests/transcriber-tests/meeting-page-tests.swift` | Automated test | Finds the video row and Stop screen on the drawn page |
 
 ---
 
@@ -56,5 +57,5 @@ When the meeting also keeps a separate audio file, a "Media" picker switches bet
 - Origin: upstream
 
 Related references:
-- [recording-player.md](recording-player.md) - Plays the saved audio that the "Audio" mode shows
+- [recording-player.md](recording-player.md) - Plays the saved audio above the video
 - [meeting-detail.md](meeting-detail.md) - The meeting detail view that hosts the media area

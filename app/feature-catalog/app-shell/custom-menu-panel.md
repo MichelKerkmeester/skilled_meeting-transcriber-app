@@ -16,7 +16,7 @@ version: 1.0.0.0
 
 The app's menus, pickers, pop-up buttons, pull-downs, scope chips, context menus, the status item panel and date fields are custom design-system controls, not native SwiftUI or AppKit menus. The one component family is the Menu panel (`TranscriberActionPanel` and its model) drawn by the floating host `TranscriberMenuPanelWindow`. The custom date field and calendar (`TranscriberDateField`, `TranscriberCalendarPanelView`) join the same family on the same floating surface.
 
-A person meets the Menu panel on every list and meeting surface through Command-K, on a right click or Control-click, on the status item button, and behind every pop-up button, chip, pull-down, settings row, picker and date field. The only native dropdowns left are the macOS menu bar menus, the system text editing menu, the save and open panels, `NSAlert`, and the share and contact pickers.
+A person meets the Menu panel on every list and meeting surface through Command-K, on a right click or Control-click, on the status item button, and behind every pop-up button, chip, pull-down, settings row, picker and date field. A list longer than its panel ends on a whole row above a More below line that fades at the end of the list. The only native dropdowns left are the macOS menu bar menus, the system text editing menu, the save and open panels, `NSAlert`, and the share and contact pickers.
 
 ---
 
@@ -43,25 +43,25 @@ The status item no longer owns an `NSMenu`. `StatusBarController` opens the Menu
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 15: TranscriberMenuPanelVariant names the four Menu panel variants |
-| `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 87: TranscriberMenuPanelLayout places a panel and fits a list width |
-| `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 282: TranscriberMenuPanelKeyboard maps the full keyboard table |
-| `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 328: TranscriberMenuAccessibilityBuilder builds the menu role tree |
-| `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 483: TranscriberMenuPanelModel holds the live state of one hosted panel |
-| `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 732: TranscriberMenuPanelWindow is the borderless non-activating floating host window |
-| `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 756: TranscriberMenuPanelHost presents and closes the one floating Menu panel |
-| `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 1365: TranscriberPopUpButton is the closed pop-up control showing its current value |
+| `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 109: TranscriberMenuPanelLayout places a panel and fits a list width |
+| `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 399: TranscriberMenuPanelKeyboard maps the full keyboard table |
+| `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 449: TranscriberMenuAccessibilityBuilder builds the menu role tree |
+| `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 604: TranscriberMenuPanelModel holds the live state of one hosted panel |
+| `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 860: TranscriberMenuPanelWindow is the borderless non-activating floating host window |
+| `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 884: TranscriberMenuPanelHost presents and closes the one floating Menu panel |
+| `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 1561: TranscriberPopUpButton is the closed pop-up control showing its current value |
 | `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 9: TranscriberActionMark and TranscriberActionGroupKind extend the row and section model |
-| `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 419: TranscriberActionPanel draws the panel with back row, mark column and value text |
+| `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 710: TranscriberActionPanel draws the panel with back row, mark column and value text |
 | `native/sources/native-app/design-system/organisms/date-field.swift` | Shared | line 25: TranscriberCalendarLogic holds the locale calendar, grid and typed date rules |
-| `native/sources/native-app/design-system/organisms/date-field.swift` | Shared | line 168: TranscriberDatePickerModel holds the open calendar state |
-| `native/sources/native-app/design-system/organisms/date-field.swift` | Shared | line 266: TranscriberCalendarPanelView draws the month grid and date entry |
-| `native/sources/native-app/design-system/organisms/date-field.swift` | Shared | line 531: TranscriberDateField is the closed date field with calendar button |
-| `native/sources/native-app/custom-panel.swift` | Shared | line 15: TranscriberFloatingPanelSurface draws the Menu panel surface around custom content |
+| `native/sources/native-app/design-system/organisms/date-field.swift` | Shared | line 237: TranscriberDatePickerModel holds the open calendar state |
+| `native/sources/native-app/design-system/organisms/date-field.swift` | Shared | line 351: TranscriberCalendarPanelView draws the month grid and date entry |
+| `native/sources/native-app/design-system/organisms/date-field.swift` | Shared | line 675: TranscriberDateField is the closed date field with calendar button |
+| `native/sources/native-app/custom-panel.swift` | Shared | line 16: TranscriberFloatingPanelSurface draws the Menu panel surface around custom content |
 | `native/sources/native-app/folder-sections.swift` | Shared | line 12: TranscriberFolderSections builds one folder list for every folder picker |
 | `native/sources/native-app/status-panel-menu.swift` | Handler | line 31: StatusPanelMenu orders the status panel root and pages |
-| `native/sources/native-app/status-bar-controller.swift` | Handler | line 135: openStatusPanel opens the status item as the custom floating panel |
-| `native/sources/native-app/meeting-notification-controller.swift` | Handler | line 700: chevronMenuSections builds the notification pull-down sections |
-| `native/sources/native-app/design-system/organisms/item-context-menu.swift` | Handler | line 606: TranscriberItemContextMenuPresenter bridges context requests to the floating host |
+| `native/sources/native-app/status-bar-controller.swift` | Handler | line 132: openStatusPanel opens the status item as the custom floating panel |
+| `native/sources/native-app/meeting-notification-controller.swift` | Handler | line 609: chevronMenuSections builds the notification pull-down sections |
+| `native/sources/native-app/design-system/organisms/item-context-menu.swift` | Handler | line 608: TranscriberItemContextMenuPresenter bridges context requests to the floating host |
 | `native/sources/native-app/meeting-exporter.swift` | Handler | line 56: MeetingExportFormat names PDF and Markdown for the Export page |
 
 ### Validation And Tests

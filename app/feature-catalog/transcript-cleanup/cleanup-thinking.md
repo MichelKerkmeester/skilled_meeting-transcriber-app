@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 The user picks how much reasoning the hosted cleanup model spends before it returns the cleaned text.
 
-The choice is the "Thinking" row in the "Dictation cleanup" section of the "Dictations" settings pane. The row appears only for a cleanup source whose selected model lists thinking levels.
+The choice is the "Thinking" row in the "Dictation cleanup" section of the "Dictation" settings pane. The row appears only for a cleanup source whose selected model lists thinking levels.
 
 ---
 
@@ -35,10 +35,10 @@ The setting covers the ChatGPT and OpenAI cleanup sources. The Anthropic cleanup
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/models.swift` | Shared | line 2299: transcriptCleanupReasoningEffort stores the chosen level on the app config |
-| `native/sources/native-app/transcript-cleanup-client.swift` | Shared | line 145: generate forwards the level to the hosted cleanup request |
+| `native/sources/native-app/models.swift` | Shared | line 2328: transcriptCleanupReasoningEffort stores the chosen level on the app config |
+| `native/sources/native-app/transcript-cleanup-client.swift` | Shared | line 217: generate forwards the level to the hosted cleanup request |
 | `native/sources/native-app/settings-definitions.swift` | Shared | Declares the `cleanup_thinking` setting over the levels the model accepts |
-| `native/sources/native-app/settings-view.swift` | Handler | line 1431: hostedCleanupSettings draws the "Thinking" row for the ChatGPT and OpenAI sources |
+| `native/sources/native-app/settings-view.swift` | Handler | line 1500: hostedCleanupSettings draws the "Thinking" row for the ChatGPT and OpenAI sources |
 
 ### Validation And Tests
 

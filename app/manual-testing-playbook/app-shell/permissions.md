@@ -42,7 +42,7 @@ Preconditions:
 ### Expected Signals
 
 - Step 2: the **General** pane shows the headings **General** and **Permissions**, with **Local storage** and **Data** below them.
-- Step 4: each row shows either **Granted** with a small green dot or a **Grant** button, and the **Calendars** row shows **Grant** or **Open Settings**.
+- Step 4: each row shows either **Granted** with a small green dot or a **Grant** button, and the **Calendars** row shows **Grant** or **Open System Settings**.
 - Step 5: the tooltip reads **Open in System Settings**.
 - Step 6: System Settings opens in front on the pane for that permission.
 - Step 7: the last row says **Already enabled access in System Settings? Restart Skilled Transcriber to apply permission changes.** and shows **Restart Skilled Transcriber…**.

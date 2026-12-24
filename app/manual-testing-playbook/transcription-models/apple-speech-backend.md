@@ -21,7 +21,7 @@ Needs: recording, permission
 Preconditions:
 - **Dictations** shows **Record Voice Note**, which it does only when the setup chose voice notes. Without that button, replace the voice note step by a dictation: hold the dictation key in an empty TextEdit document and read the same text. That also needs Accessibility.
 - Skilled Transcriber is installed and open on macOS 26 or later.
-- The **Apple Speech** card appears in **Models**, **Dictation**.
+- The **Apple Speech** card appears in **Models**, **Transcription**.
 - In **Settings**, **Dictations**, **Speech recognition**, **Provider** is **Local**.
 - Skilled Transcriber holds Microphone permission in macOS Privacy & Security.
 - The Mac has an internet connection for the first use of a speech language.
@@ -34,14 +34,14 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open **Models** in the sidebar, choose **Dictation** and note the card that shows **Active**.
+1. Press Command-comma, then click the **Models** tab in the Settings page, choose **Transcription** and note the card that shows **Active**.
 2. Find the **Apple Speech** card and open its **Language** menu.
 3. Choose the entry for English if it is not the one already selected.
-4. Click **Set Active** on the same card if it does not already show **Active**.
-5. Open **Settings**, choose **Dictations** and read **Dictation model** under **Speech recognition**.
+4. Click **Set active** on the same card if it does not already show **Active**.
+5. Open **Settings**, choose **Dictation** and read **Dictation model** under **Speech recognition**.
 6. Open **Dictations** in the sidebar, click **Record Voice Note** and read the fixture script aloud.
 7. Click **Stop Voice Note** and wait for the list to change.
-8. Open **Models**, click the **Apple Speech** row under the **Live meetings** heading and click **Set Active** in the pane if its chip does not already read **Active**.
+8. Open **Models**, click the **Apple Speech** row under the **Live meetings** heading and click **Set active** in the pane if its chip does not already read **Active**.
 9. Open **Settings**, choose **Meetings** and read the rows under **Transcription**.
 
 ### Expected Signals
@@ -76,7 +76,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example the Mac runs an older macOS, so no **Apple Speech** card exists.
-- Undo: set the card **Language** menu back to the entry it showed before step 3, click **Set Active** on the card you noted in step 1, set **Live transcript model** back to the value you noted and select the new row in **Dictations**, press Control-X and confirm **Delete**.
+- Undo: set the card **Language** menu back to the entry it showed before step 3, click **Set active** on the card you noted in step 1, set **Live transcript model** back to the value you noted and select the new row in **Dictations**, press Control-X and confirm **Delete**.
 
 ---
 

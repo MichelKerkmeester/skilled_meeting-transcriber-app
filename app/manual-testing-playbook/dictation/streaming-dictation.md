@@ -26,7 +26,7 @@ Preconditions:
 - The **Nemotron 3.5 Multilingual** model is downloaded from **Models**.
 - In **Dictations**, **Provider** is **Local** and **Dictation model** is **Nemotron 3.5 Multilingual**.
 - Microphone, Accessibility and Input Monitoring are granted to Skilled Transcriber.
-- The switch in the **Dictation** section of **Shortcuts** is on, the switch in the **Hands-Free Mode** section is on and the shortcut badge shows `Right ⌥`.
+- The switch in the **Dictation** section of **Shortcuts** is on, the **Hands-free mode** switch under **Options** is on and the shortcut badge shows `Right ⌥`.
 
 - Feature ID: MUE-005
 - Feature Name: Live streaming dictation

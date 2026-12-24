@@ -18,7 +18,7 @@ Check a recorded meeting, get a corrected reading of its audio, compare models, 
 
 ## 2. HOW IT WORKS
 
-`references/improving-meetings.md` holds six workflows. The check reads notes state, speaker labels, doubled lines, vocabulary misses and summary hedges. A reading copy transcribes the saved recording with the exported dictionary into `$TMPDIR`. A model comparison runs candidates on a clip. Microphone bleed repair dry-runs `transcriber-cli meetings repair-transcript`, then applies filter or recording mode on the operator's yes after a sidecar backup and leaves the summary untouched. Speaker names go into the summary only where the transcript ties a line to a person. The summary review saves the original, writes through `update-notes` and reads it back.
+`references/improving-meetings.md` holds five workflows. The check reads notes state, speaker labels, doubled lines, vocabulary misses and summary hedges. A reading copy transcribes the saved recording with the exported dictionary into `$TMPDIR`. A model comparison runs candidates on a clip. Microphone bleed repair dry-runs `transcriber-cli meetings repair-transcript`, then applies filter or recording mode on the operator's yes after a sidecar backup and leaves the summary untouched. Speaker names go into the summary only where the transcript ties a line to a person. The summary review saves the original, writes through `update-notes` and reads it back.
 
 ---
 
@@ -36,6 +36,7 @@ Check a recorded meeting, get a corrected reading of its audio, compare models, 
 | File | Type | Role |
 |---|---|---|
 | `manual-testing-playbook/improvement/label-speakers.md` | Manual playbook | IMP-002 |
+| `manual-testing-playbook/improvement/repair-transcript.md` | Manual playbook | IMP-006 |
 
 ---
 

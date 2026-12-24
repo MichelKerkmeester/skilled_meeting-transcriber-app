@@ -33,11 +33,11 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Click **Dictionary** in the sidebar and check that the `vel more` row replaces it with `Velmoor`.
-2. Open the menu bar icon and choose **Start Meeting Recording**.
+2. Open the menu bar icon and choose **Start meeting recording**.
 3. Read the opening lines of the fixture script aloud.
-4. Click **Live** in the meeting header.
-5. Drag the right edge of the meeting window to the right until the window nearly fills the screen, then read the meeting header.
-6. Drag the right edge of the window to the left until the content narrows, then read the header again.
+4. Click **Transcript** in the path bar, or the transcript glyph there on a wide window.
+5. Drag the right edge of the meeting window to the right until the window nearly fills the screen, choose both panes in the path bar and read the page.
+6. Drag the right edge of the window to the left until the content narrows, then read the page again.
 7. Read the rest of the fixture script and watch the live pane.
 8. Click **Copy** at the top right of the live pane.
 9. Click **Stop** in the meeting header.
@@ -47,9 +47,9 @@ Preconditions:
 
 - Step 1: the dictionary row shows `vel more` on the left and `Velmoor` on the right.
 - Step 3: the meeting header shows the coral **Recording** tag and **Stop**.
-- Step 4: the **Live** tab shows caption bubbles with a speaker. Solid bubbles also show a time. A dashed bubble is the model's unfinished text and has no time.
-- Step 5: the notes and the live transcript sit side by side and the **Notes** and **Live** tabs are gone from the header.
-- Step 6: the two panes give way to the **Notes** and **Live** tabs again, with one pane at a time.
+- Step 4: the live transcript shows caption bubbles with a speaker. Solid bubbles also show a time. A dashed bubble is the model's unfinished text and has no time.
+- Step 5: My notes and Live transcript sit side by side under one header line, and the path bar offers three layout glyphs. The floating notes toolbar stays in its pane when a selection brings it up, and **Pause** and **Stop** are whole.
+- Step 6: the path bar offers **Notes** and **Transcript** and one pane shows at a time. The floating toolbar moves tools into its three dots menu, the waveform gets shorter, and **Pause** and **Stop** stay whole.
 - Step 7: a new bubble appears after each spoken sentence.
 - Step 8: **Copy** changes to **Copied**.
 - Step 10: the transcript holds the same sentences.

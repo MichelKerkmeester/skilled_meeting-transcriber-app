@@ -29,31 +29,31 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Click **About** in the sidebar.
-2. Read the value beside **Version** and the text beside **Updates**.
+1. Open **Settings** from the sidebar's **Settings** row, or click the update badge on that row, and choose the **About** tab.
+2. Read the version card at the top of the page.
 3. Click **Open report**.
-4. Click **Not Now** in the sheet.
-5. Scroll down to the **Licenses** group and read the **Skilled Transcriber** and **The upstream project** rows.
-6. Click **View notices** on the **Third-party notices** row.
-7. Read the **All notices** sheet and press Escape.
-8. Click **View terms** on the **Model terms** row, then click **Done**.
-9. Scroll down to the **Acknowledgements** group and read the credited entries.
-10. Scroll back to the folder path in the **Data** group and click **Open**.
+4. Click **Not now** in the sheet.
+5. Scroll down to the **Local data and licenses** group and read the **App data**, **App licenses**, **Third-party notices** and **Model terms** rows.
+6. Click the **App licenses** row, read the **All notices** sheet and press Escape.
+7. Click the **Third-party notices** row, read the sheet and press Escape.
+8. Click the **Model terms** row, read the sheet and click **Done**.
+9. Click the **Acknowledgements** row to expand the group and read the credited entries.
+10. Scroll back to the **App data** row and click **Open data folder**.
 11. Switch to the Finder window that opens.
 
 ### Expected Signals
 
-- Step 1: a page headed **About Skilled Transcriber** opens with the tagline **Private meeting transcription and dictation for your Mac.** under the title and the **Version** and **Updates** rows in the first card, under the gray heading **App info** in sentence case.
-- Step 2: the version reads as `v` followed by the version number of the installed app, while the guidance reads **Use the menu bar icon > Check for Updates...**.
-- Step 3: a sheet opens with the title **Report a Problem**, a monospaced report body and the buttons **Not Now** and **Open GitHub Issue**.
+- Step 1: the Settings page opens on the **About** tab, a page headed **About Skilled Transcriber** with the tagline **Private meeting transcription and dictation for your Mac.** under the title and one version card at the top.
+- Step 2: the version card shows a single title with no `v` before the number, such as **Version 0.2.0**, **Version 9.9.9 is available** or **Skilled Transcriber is up to date**, and the line under it starts with **Installed on this Mac**. The **Open updater** action shows when the card offers one, and the guidance **Use Check for Updates in the menu bar icon to try again.** shows only after a failed update check.
+- Step 3: a sheet opens with the title **Report a problem**, a monospaced report body and the buttons **Not now** and **Open GitHub issue**.
 - Step 4: the sheet closes and the About page shows again.
-- Step 5: the **Licenses** group shows **Apache License 2.0** with **Copyright (c) 2026 Michel Kerkmeester** on the **Skilled Transcriber** row and **Based on work by Pranav Hari, MIT** with **Copyright (c) 2026 Pranav Hari** on the **The upstream project** row, plus the **View notices** and **View terms** buttons.
-- Step 6: a sheet titled **All notices** opens at the top with the app's Apache License 2.0 notice and the upstream MIT text, then the **Third-party notices** list and the **Model terms** list.
-- Step 7: Escape closes the sheet and the About page shows again.
+- Step 5: the **Local data and licenses** group shows the **App data** row with the **Open data folder** button and no folder path printed on the page, then the **App licenses** row with the line **Apache License 2.0 · Based on work by Pranav Hari, MIT**, the **Third-party notices** row with **Libraries and fonts** and the **Model terms** row with **Licenses and usage policies**, each row with a chevron.
+- Step 6: the **All notices** sheet opens at the top with the app's Apache License 2.0 notice and the upstream MIT text, then the **Third-party notices** list and the **Model terms** list, and Escape closes it.
+- Step 7: the same sheet opens scrolled to the **Third-party notices** section, and Escape closes it.
 - Step 8: the same sheet opens scrolled to the **Model terms** section, and **Done** closes it.
-- Step 9: the **Acknowledgements** group shows the headings **Vendored and adapted source**, **Swift packages**, **Models** and **Fonts and assets**, with entries such as **FluidAudio Qwen3 ASR**, one-line **SwiftTerm** and **Sparkle** rows and **Inter by the Inter Project Authors**. It does not repeat the **Skilled Transcriber** and **Skilled Transcriber by Pranav Hari** rows of the **Licenses** group.
-- Step 10: a Finder window opens at the folder path printed beside the **Open** button.
-- Step 11: the Finder window shows the same folder as that path.
+- Step 9: the **Acknowledgements** group expands under its row and shows the headings **Vendored and adapted source**, **Swift packages**, **Models** and **Fonts and assets**, with entries such as **FluidAudio Qwen3 ASR**, one-line **SwiftTerm** and **Sparkle** rows and **Inter by the Inter Project Authors**. It does not repeat the **Skilled Transcriber** and **Inherited code by Pranav Hari** entries.
+- Step 10: a Finder window opens at the app data folder. The page prints no folder path.
+- Step 11: the Finder window shows the **Skilled Transcriber** folder that holds the app data.
 
 ### Evidence
 
@@ -61,22 +61,22 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the version and the guidance show, the report sheet opens and closes with **Not Now**, the notices sheet opens at the top from **View notices** and at the model terms from **View terms** and closes with Escape and **Done**, the licenses and acknowledgements show and the Open button reveals the folder printed on the page
-- FAIL when the version row is missing, the report or notices button opens nothing, a license or credited entry is missing or the Open button reveals a different folder
+- PASS when the version card and its guidance show, the report sheet opens and closes with **Not now**, the notices sheet opens at the top from the **App licenses** row, at the **Third-party notices** section from the **Third-party notices** row and at the **Model terms** section from the **Model terms** row and closes with Escape and **Done**, the **Acknowledgements** row expands its group and the **Open data folder** button reveals the app data folder in Finder
+- FAIL when the version card is missing, a report or notices row opens nothing, a license or credited entry is missing or the **Open data folder** button reveals a different folder
 
 ### Failure Triage
 
 1. Check that no report or notices sheet is open behind the dashboard window.
 2. Quit and reopen Skilled Transcriber, then open the About page again.
-3. Copy the folder path from the page and open it from Finder with Go to Folder.
+3. Run `transcriber-cli info` and open the support folder it prints from Finder with Go to Folder.
 
 ---
 
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name that blocker, for example the dashboard window is closed and the About row cannot be reached.
-- Undo: Nothing to undo. Close the Finder window that the Open button revealed.
+- Skip: record `SKIP` when a precondition is missing and name that blocker, for example the dashboard window is closed and the Settings row cannot be reached.
+- Undo: Nothing to undo. Close the Finder window that the **Open data folder** button revealed.
 
 ---
 

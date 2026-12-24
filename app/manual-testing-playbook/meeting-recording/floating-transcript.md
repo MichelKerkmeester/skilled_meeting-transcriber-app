@@ -33,7 +33,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open the menu bar icon and choose **Start Meeting Recording**.
+1. Open the menu bar icon and choose **Start meeting recording**.
 2. Read the first two lines of the fixture script aloud.
 3. Move the pointer onto the floating recording pill and rest it there.
 4. Read the panel header and the captions in it.
@@ -43,7 +43,7 @@ Preconditions:
 ### Expected Signals
 
 - Step 3: a panel appears beside the pill and its header reads **Live transcript**.
-- Step 4: the panel lists your captions in order and a green dot and the Live meeting or In person control sit next to the pause control.
+- Step 4: the panel lists your captions in order and a green dot and the Live meeting or In person control sit next to the pause control. A row under the header names the transcription models.
 - Step 5: the panel disappears and the meeting keeps recording.
 - Step 6: the meeting stops.
 

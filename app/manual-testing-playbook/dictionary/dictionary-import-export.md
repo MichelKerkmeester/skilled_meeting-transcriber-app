@@ -33,7 +33,7 @@ Preconditions:
 
 1. Open Skilled Transcriber and click **Dictionary** in the sidebar.
 2. Note how many rows the word list shows.
-3. Press Command-N, type `Velmoor` into the **New word** field and press Return.
+3. Press Shift-Command-N, type `Velmoor` into the **New word** field and press Return.
 4. Press Command-K, choose **Export dictionary…**, choose the Desktop and keep the name `transcriber-dictionary.json`, then click **Export** in the panel.
 5. Select the `Velmoor` row, press Control-X and click **Delete** in the dialog.
 6. Press Command-K, choose **Import dictionary…** and choose the `transcriber-dictionary.json` file on the Desktop.
@@ -41,7 +41,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 3: a `Velmoor` row appears in the list and the **Words** header shows one more word.
+- Step 3: a `Velmoor` row appears in the list and the count label beside the **Dictionary** title in the action bar shows one more word.
 - Step 4: the alert titled **Dictionary** gives the number of entries it exported and `transcriber-dictionary.json` is on the Desktop.
 - Step 5: the `Velmoor` row disappears.
 - Step 7: the alert reports one new entry and the `Velmoor` row is back in the list.

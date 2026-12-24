@@ -31,7 +31,7 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Click the menu bar icon.
-2. Check that the menu shows **Start Meeting Recording** near the top and **Recent Dictations**, **Dictation Model** and **Meetings Backend** below it.
+2. Check that the menu shows **Start meeting recording** near the top and **Recent Dictations**, **Dictation Model** and **Meetings Backend** below it.
 3. Move the pointer over **Recent Dictations**.
 4. Move the pointer over **Dictation Model**.
 5. Move the pointer over **Meetings Backend**.

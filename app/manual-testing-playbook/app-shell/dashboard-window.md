@@ -31,13 +31,13 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Click the menu bar icon.
-2. Choose the item that opens the dashboard. It sits directly above **Start Meeting Recording**.
+2. Choose the item that opens the dashboard. It sits directly above **Start meeting recording**.
 3. Click **Dictations** in the sidebar.
 4. Click the red close button of the window.
 5. Click the menu bar icon.
 6. Choose the same item as in step 2.
 7. Drag the right edge of the window to the left until it stops.
-8. Press Command-F.
+8. On any page but Settings, press Command-F.
 9. Press Escape.
 
 ### Expected Signals

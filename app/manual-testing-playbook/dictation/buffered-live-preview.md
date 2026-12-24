@@ -24,7 +24,7 @@ Preconditions:
 - The fixture script from the root playbook is at hand to read aloud.
 - In **Dictations**, **Provider** is **Local** and **Dictation model** is **Parakeet Unified**, which is downloaded from **Models**.
 - Microphone, Accessibility and Input Monitoring are granted to Skilled Transcriber.
-- The switch in the **Dictation** section of **Shortcuts** is on, the switch in the **Hands-Free Mode** section is on and the shortcut badge shows `Right ⌥`.
+- The switch in the **Dictation** section of **Shortcuts** is on, the **Hands-free mode** switch under **Options** is on and the shortcut badge shows `Right ⌥`.
 - The switch for **Watch text appear during hands-free mode** is off.
 
 - Feature ID: MUE-006

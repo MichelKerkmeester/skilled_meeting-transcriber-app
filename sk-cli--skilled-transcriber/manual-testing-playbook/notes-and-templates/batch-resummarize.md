@@ -27,7 +27,7 @@ Operators run the exact prompt and command sequence for `NOTE-004` and confirm t
 - Objective: confirm the helper lists targets without writing, maps Dailies folders to Daily, and its tests cover validation and mapping
 - Real user request: `What would re-summarizing all meetings with the updated templates touch, excluding meeting <id>?`
 - Prompt: `List the batch resummarization targets for the updated templates, excluding meeting <id>, without changing anything.`
-- Expected execution process: bash: python3 -I tests/test_resummarize_meetings.py -> bash: python3 -I sk-cli--skilled-transcriber/scripts/resummarize_meetings.py --list --exclude <id> --print-ids -> agent: report the target_count, daily and meeting counts and confirm no writes
+- Expected execution process: bash: python3 -I sk-cli--skilled-transcriber/tests/test_resummarize_meetings.py -> bash: python3 -I sk-cli--skilled-transcriber/scripts/resummarize_meetings.py --list --exclude <id> --print-ids -> agent: report the target_count, daily and meeting counts and confirm no writes
 - Expected signals: Step 1 passes all tests, Step 2 exits 0 and prints target_count, daily, meeting and ids without meeting content, Step 3 confirms nothing changed
 - Desired user-visible outcome: a plain-language reply that states the outcome first
 - Pass/fail: PASS if all tests pass, the list counts match the live library without an excluded ID and no note, transcript or template metadata changed, FAIL otherwise
@@ -47,7 +47,7 @@ Operators run the exact prompt and command sequence for `NOTE-004` and confirm t
 
 | Feature ID | Feature Name | Scenario Name / Objective | Exact Prompt | Exact Command Sequence | Expected Signals | Evidence | Pass/Fail Criteria | Failure Triage |
 |---|---|---|---|---|---|---|---|---|
-| NOTE-004 | Plan a batch resummarize without writing | Verify target counts and template mapping for batch resummarizing without a write | `List the batch resummarization targets for the updated templates, excluding meeting <id>, without changing anything.` | 1. `bash: python3 -I tests/test_resummarize_meetings.py` -> 2. `bash: python3 -I sk-cli--skilled-transcriber/scripts/resummarize_meetings.py --list --exclude <id> --print-ids` -> 3. `agent: report counts and confirm no writes` | Step 1 passes, Step 2 exits 0 with target_count/daily/meeting/ids and no content, Step 3 confirms no changes | command outputs and reply | PASS if tests pass, counts match live library excluding the ID and no data changed; FAIL otherwise | A count mismatch points at empty transcripts or the exclude flag; do not run generate or apply in this scenario. |
+| NOTE-004 | Plan a batch resummarize without writing | Verify target counts and template mapping for batch resummarizing without a write | `List the batch resummarization targets for the updated templates, excluding meeting <id>, without changing anything.` | 1. `bash: python3 -I sk-cli--skilled-transcriber/tests/test_resummarize_meetings.py` -> 2. `bash: python3 -I sk-cli--skilled-transcriber/scripts/resummarize_meetings.py --list --exclude <id> --print-ids` -> 3. `agent: report counts and confirm no writes` | Step 1 passes, Step 2 exits 0 with target_count/daily/meeting/ids and no content, Step 3 confirms no changes | command outputs and reply | PASS if tests pass, counts match live library excluding the ID and no data changed; FAIL otherwise | A count mismatch points at empty transcripts or the exclude flag; do not run generate or apply in this scenario. |
 
 ### Destructive Scope
 

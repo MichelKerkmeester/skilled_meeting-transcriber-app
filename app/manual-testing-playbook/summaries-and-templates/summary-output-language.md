@@ -20,7 +20,7 @@ Needs: recording, network-backend
 
 Preconditions:
 - Skilled Transcriber is installed and open.
-- A ChatGPT account is signed in and the **Summary backend** row reads **ChatGPT**.
+- A ChatGPT account is signed in and the **Summary provider** row reads **ChatGPT**.
 - The fixture recording of the fixture script is in the library with its notes.
 - The `meeting_summary_output_language` setting is already `German`. Skilled Transcriber has no control for it and the playbook edits no file, so record `SKIP` when it is not set.
 
@@ -32,7 +32,7 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Click **Meetings** in the sidebar and open the fixture recording.
-2. Press Command-K, choose **Regenerate with…** and then the entry that starts with **Use Settings**.
+2. Press Command-K, choose **Regenerate with** and then the entry that starts with **Use Settings**.
 3. Wait until the notes stop changing and read the first lines of the notes.
 4. Click **Transcript** above the text and read a line there.
 
@@ -55,7 +55,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Check that the setting holds `German` and not an empty value.
 2. Press Command-R once more and read the notes again.
-3. Check that the **Summary backend** row still reads **ChatGPT** and that the account is signed in.
+3. Check that the **Summary provider** row still reads **ChatGPT** and that the account is signed in.
 
 ---
 

@@ -115,8 +115,8 @@ The script writes `<scratch>/generated/<id>.md` and `<id>.json` (template, folde
    python3 -I sk-cli--skilled-transcriber/scripts/resummarize_meetings.py --apply-notes --out-dir <scratch> --exclude <excluded-id> --dry-run
    python3 -I sk-cli--skilled-transcriber/scripts/resummarize_meetings.py --apply-notes --out-dir <scratch> --exclude <excluded-id>
    ```
-   Require `failed=0`. The transcript and written notes are never touched.
-3. **Update template metadata** so future Regenerate notes and the `Template` header use the new prompts. Quit Skilled Transcriber first; the script backs up the database (`transcriber-backup-<date>-before-template-update.db`), updates `selected_template_id/name/kind/prompt`, `updated_at` and `sync_dirty` in one transaction, and checks `PRAGMA integrity_check`:
+   Require `failed=0`. The transcript and written notes are never touched. `written_notes` names a meeting that has typed notes by now, and `changed_since_generate` one whose summary or transcript changed after step 3. Generate the second kind again with `--force --ids`.
+3. **Update template metadata** so future Regenerate notes and the `Template` header use the new prompts. Quit Skilled Transcriber first; the script backs up the database (`transcriber-backup-<date>-before-template-update.db`, numbered for each further run that day), updates `selected_template_id/name/kind/prompt/skeleton`, `updated_at` and `sync_dirty` in one transaction, and checks `PRAGMA integrity_check`:
    ```bash
    python3 -I sk-cli--skilled-transcriber/scripts/resummarize_meetings.py --apply-templates --exclude <excluded-id> --dry-run
    # quit Skilled Transcriber, then:
@@ -138,7 +138,7 @@ The script writes `<scratch>/generated/<id>.md` and `<id>.json` (template, folde
 
 ## 5. RE-EXPORT, VERIFY AND RECORD
 
-1. Refresh the export tree: `python3 -I sk-cli--skilled-transcriber/scripts/export_notes.py --all`. It may exit 1 when a pre-existing file matches no meeting; report any `left` file rather than deleting it.
+1. Refresh the export tree: `python3 -I sk-cli--skilled-transcriber/scripts/export_notes.py --all`. It may exit 1 when a file belongs to a deleted meeting; report any `left` or `kept` file rather than deleting it.
 2. Run `bash sk-cli--skilled-transcriber/scripts/status.sh`; require exit 0 and no `FAIL` line.
 3. Record a dated line in [`history-and-open-items.md`](./history-and-open-items.md) with counts, template split, backups and the model/engine used. Do not write meeting titles, names or summary content into tracked files.
 4. Keep the generated summaries and scripts in the personal scratch packet, not in the tracked skill folder.
@@ -165,6 +165,8 @@ The script writes `<scratch>/generated/<id>.md` and `<id>.json` (template, folde
 | `--validate --out-dir DIR` | Nothing | Checks required headings, order, failure markers and minimum length |
 | `--apply-notes --out-dir DIR` | Notes via `transcriber-cli update-notes` and per-meeting backups | `--dry-run` previews; read-back and transcript hash checked |
 | `--apply-templates` | Closed-app DB transaction and database backup | Refuses while Skilled Transcriber runs; `--dry-run` counts rows; checks integrity |
+
+`--ids` narrows every mode, `--apply-templates` included, and an id that is no target stops the run before it changes anything. `--exclude` wins over `--ids`. `--batch-index` and `--batch-count` only work together.
 
 Common options: `--exclude ID` (repeatable), `--ids`, `--batch-index`, `--batch-count`, `--engine claude-code|opencode`, `--model`, `--db`, `--config`.
 

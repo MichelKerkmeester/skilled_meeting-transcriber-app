@@ -32,7 +32,7 @@ The answer panel draws through the shared `QuillAssistantView` in `design-system
 
 ### Actions
 
-"Copy" writes the answer to the pasteboard and switches its label to "Copied" until the answer changes. "Follow up" starts another Quill turn through `startToggleMode`. The pen button, labelled "New conversation", hides the panel, resets the conversation and clears the preview.
+"Copy" writes the answer to the pasteboard and switches its label to "Copied" until the answer changes. "Follow up" starts another Quill turn through `startToggleMode`. The pen button, labelled "New conversation", hides the panel, resets the conversation, clears the preview and starts a new listening turn.
 
 When a paste does not finish, `finishQuilTask` puts the message above the generated text, so the panel shows both.
 

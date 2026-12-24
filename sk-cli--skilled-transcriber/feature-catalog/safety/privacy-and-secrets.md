@@ -14,7 +14,7 @@ version: 1.0.0.0
 
 The rules that keep API keys, meeting content and screen capture under the operator's control.
 
-`config.json` holds API keys. The meetings hold names and email addresses. These rules hold in every request, whatever reference it routes to.
+`config.json` can still carry API keys that an older app wrote, until the app moves them to the login Keychain. The meetings hold names and email addresses. These rules hold in every request, whatever reference it routes to.
 
 ---
 

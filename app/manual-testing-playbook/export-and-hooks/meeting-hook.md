@@ -37,7 +37,7 @@ Preconditions:
 4. Turn on **Enable post-meeting hook**.
 5. Click the folder button whose help text reads **Choose hook script**.
 6. In the panel titled **Choose a hook script**, press Shift-Command-G, type `/usr/bin/pbcopy`, press Return and click **Choose Script**.
-7. Open the Skilled Transcriber icon in the menu bar and choose **Start Meeting Recording**.
+7. Open the Skilled Transcriber icon in the menu bar and choose **Start meeting recording**.
 8. Say two lines of the fixture script and click **Stop** in the meeting window.
 9. When the meeting is finished, open a new document in TextEdit and press Command-V.
 

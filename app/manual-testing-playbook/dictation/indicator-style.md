@@ -12,8 +12,6 @@ version: 1.0.0.0
 
 This scenario checks the three cards of the recording indicator style and the rows each choice shows. Every card carries a preview at rest and while recording, so the choice can be judged without starting a dictation. The rows under the cards decide whether the indicator stays visible, where it sits and whether it shows the shortcut.
 
-
-Design review note: the floating surface scenario checks the approved copy and states from the design review wave: call notice wording and Undo remaining time, the named Capture block and no-link variant, the Review needed lead line, the shared Style, At rest and Recording headers, the labelled New conversation control.
 ---
 
 ## 2. SCENARIO CONTRACT
@@ -23,7 +21,7 @@ Needs: none
 Preconditions:
 - Skilled Transcriber is installed and open.
 - No capture is running, because the cards are disabled while a capture owns the microphone.
-- In **Appearance**, the **Recording indicator** style is **Classic** and the **Position** row reads **Middle Right**.
+- In **Appearance**, the **Recording indicator** style is **Classic** and the **Position** row reads **Middle right**.
 
 - Feature ID: MUE-011
 - Feature Name: Recording indicator style
@@ -41,11 +39,11 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 2: three cards are titled **Classic**, **Minimal** and **Notch**, each with a preview over the words **At rest** and **Recording**. **Position** reads **Middle Right**.
+- Step 2: three cards are titled **Classic**, **Minimal** and **Notch**, each with a preview over the words **At rest** and **Recording**. **Position** reads **Middle right**.
 - Step 3: the filled circle moves to **Minimal** and **Keep visible when idle**, **Position** and **Show keyboard shortcut on hover** stay under the cards.
 - Step 4: the indicator is a small grey grip and it widens into a bar that names your dictation key.
-- Step 5: the note reads **Shows during recording and processing. Click the logo or status to open Skilled Transcriber. On external displays, it appears at the top center.** and the three rows are gone.
-- Step 6: the three rows return and **Position** reads **Middle Right**.
+- Step 5: the note reads **Shows during recording and processing. Click the logo or status to open the app. On external displays, it appears at the top center.** and the three rows are gone.
+- Step 6: the three rows return and **Position** reads **Middle right**.
 
 ### Evidence
 
@@ -53,7 +51,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when every card takes the filled circle, the rows follow the card and **Position** reads **Middle Right** again after **Classic**.
+- PASS when every card takes the filled circle, the rows follow the card and **Position** reads **Middle right** again after **Classic**.
 - FAIL when a card keeps the circle on the old style, when the three rows stay while **Notch** is chosen, or when **Position** loses the saved place after **Classic**.
 
 ### Failure Triage

@@ -21,7 +21,7 @@ A person picks it under "Upcoming meetings" in the "Calendars" section of Settin
 
 ## 2. HOW IT WORKS
 
-The choices are "Next 6 hours", "Next 12 hours", "Today only", "Two days" and "Three days". An hour choice ends the window a number of hours from now. A day choice ends it at the start of the day that many days from today. The default is "Today only".
+The choices are "Next 6 hours", "Next 12 hours", "Today only", "Two days" and "Three days". An hour choice ends the window a number of hours from now. A day choice ends it at the start of the day that many days from today. Every choice reaches at least two hours ahead, so late in the evening a meeting just after midnight still shows and still gets its reminder. The default is "Today only".
 
 `updateUpcomingMeetingsWindow` stores `upcomingMeetingsDayCount` and `upcomingMeetingsHourCount`, then refreshes the upcoming events, checks the scheduled meeting notifications and refreshes meeting detection. `upcomingEvents` on `CalendarMonitor` uses `endDate` on `UpcomingMeetingsWindow` to bound its event query. `staleHiddenEventIDs` prunes hidden event IDs only when the selected window reaches `maxDayCount`.
 

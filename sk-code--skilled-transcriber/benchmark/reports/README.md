@@ -6,6 +6,7 @@ trigger_phrases:
   - "transcriber surface run index"
 importance_tier: "normal"
 contextType: "general"
+version: 1.0.0.0
 ---
 
 # sk-code-skilled-transcriber Benchmark Reports

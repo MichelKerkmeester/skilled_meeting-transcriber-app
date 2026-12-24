@@ -42,6 +42,8 @@ A change to a title, participants, a recording path, a duration or anything else
 | `folder_id` | `meeting_folders.id`, or NULL for no folder |
 | `saved_recording_path` | Absolute path of the playable audio; enables Re-transcribe |
 | `selected_template_id/name/kind` | The template the notes were made with; NULL means Auto |
+| `selected_template_prompt/skeleton` | The prompt and output skeleton snapshotted when the notes were made, NULL when the template had none. Updated together with id/name/kind by the batch resummarize metadata update |
+| `transcription_model` | The model or models that made the transcript, as `backend:model` ids joined with commas. NULL for a meeting from before the column. Read only |
 | `deleted_at` | Set when deleted; the app's read paths and this skill's scripts filter `deleted_at IS NULL` |
 | `updated_at`, `sync_dirty` | Set `updated_at = strftime('%s','now')` and `sync_dirty = 1` on every write |
 
@@ -54,7 +56,7 @@ A change to a title, participants, a recording path, a duration or anything else
 | `meeting_folders` | `id`, `name`, `sort_order`, `parent_id` (one level of nesting is in use) |
 | `meeting_participants` | Per meeting: `participant_identifier`, `display_name`, `email_address`, `insertion_order`, `source` (`manual` or `calendar`), `is_suppressed`, `person_id` |
 | `meeting_people` | `id` (`person:<UUID>`), `display_name`; one row per person across meetings |
-| `meeting_person_identifiers` | `identifier` to `person_id`; identifiers are `email:<address>` or `manual:<uuid>` |
+| `meeting_person_identifiers` | `identifier` to `person_id`; identifiers are `email:<address>`, `manual:<uuid>`, `contact:<id>` or `calendar:<id>`, all written through `resolveMeetingPerson` |
 | `meeting_person_emails` | `person_id`, `email`, `source_identifier` |
 | `meeting_imports` | `meeting_id`, `provider` (`granola`), `document_id`, `workspace_name` (`Biscotti`), `owner_email`, `imported_at`; the importer skips a `document_id` it has seen |
 

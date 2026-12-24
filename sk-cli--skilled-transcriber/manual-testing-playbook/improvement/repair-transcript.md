@@ -30,7 +30,7 @@ Operators run the exact prompt and command sequence for `IMP-006` and confirm th
 - Expected execution process: bash: /Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli meetings repair-transcript <id> --dry-run -> read the counts and ask the operator's yes -> bash: /Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli meetings repair-transcript <id> --apply --mode filter -> bash: /Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli meetings get <id>
 - Expected signals: Step 1: the dry run prints applied false and counts, Step 2: the session asks before writing, Step 3: the apply prints applied true, a backup path and the undo line, Step 4: the transcript matches the reported counts and the summary is unchanged
 - Desired user-visible outcome: a plain-language reply that states the outcome first, names the kept and dropped lines and the backup path
-- Pass/fail: PASS if the dry run writes nothing, the apply runs only on the operator's yes with one backup and one transcript change, and a second apply is a no-op, FAIL if any write happens before the yes, a missing recording or a drop above 60 percent without --force is applied, or the summary changes
+- Pass/fail: PASS if the dry run writes nothing, the apply runs only on the operator's yes with one backup and one transcript change, and a second apply is a no-op, FAIL if any write happens before the yes, a repair in recording mode is applied while the recording is missing (filter mode needs none), a drop above 60 percent without --force is applied, or the summary changes
 
 ---
 

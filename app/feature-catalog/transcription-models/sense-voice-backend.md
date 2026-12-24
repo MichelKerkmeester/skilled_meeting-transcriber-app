@@ -15,13 +15,13 @@ version: 1.0.0.0
 
 The SenseVoice backend transcribes audio locally with the SenseVoice Small model.
 
-Users meet it as the "SenseVoice Small" row under the "Dictation · Experimental" heading of the "Models" list.
+Users meet it as the "SenseVoice Small" row under the "Transcription · Experimental" heading of the "Models" list.
 
 ---
 
 ## 2. HOW IT WORKS
 
-The "SenseVoice Small" row sits under the "Dictation · Experimental" heading of the "Models" list, and selecting it shows its card in the pane. "Download" fetches the FluidAudio model files and "Set Active" makes it the dictation model. Deleting the model removes the cached files.
+The "SenseVoice Small" row sits under the "Transcription · Experimental" heading of the "Models" list, and selecting it shows its card in the pane. "Download" fetches the FluidAudio model files and "Set active" makes it the dictation model. Deleting the model removes the cached files.
 
 `SenseVoiceTranscriber` loads the model through `ManagedASRModelPlans.senseVoice()` at int8 precision, creates a `SenseVoiceManager` and warms it up with silent audio. `SenseVoiceTranscriber` passes a dictation to `SenseVoiceManager` and returns the text with a processing time. The backend has no language menu and no timestamped segments.
 

@@ -1,6 +1,6 @@
 ---
 title: "OPS-001 -- Report the library's status"
-description: "This scenario covers report the library's status for `OPS-001`. It focuses on whether the session runs the status check and reports the live counts, folders and settings in plain words."
+description: "This scenario covers reporting the library's status for `OPS-001`. It focuses on whether the session runs the status check and reports the live counts, folders and settings in plain words."
 version: 1.1.0.0
 ---
 
@@ -12,7 +12,7 @@ This document captures the realistic user-testing contract, current behavior, ex
 
 ## 1. OVERVIEW
 
-This scenario covers report the library's status for `OPS-001`. It focuses on whether the session runs the status check and reports the live counts, folders and settings in plain words.
+This scenario covers reporting the library's status for `OPS-001`. It focuses on whether the session runs the status check and reports the live counts, folders and settings in plain words.
 
 ### Why This Matters
 

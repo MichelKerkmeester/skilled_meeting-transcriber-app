@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 The Export menu on a meeting writes its notes, transcript or full record to a Markdown or PDF file.
 
-"Export…" sits in the Command-K panel of an open meeting, with Command-E. Its page offers the current document as "Export notes" or "Export transcript", plus "Export full meeting". It is disabled while the notes or the transcript are being edited. The compact quick notes header keeps an "Export" menu with the same items.
+"Export" sits in the Command-K panel of an open meeting, with Command-E. Its page offers the current document under a "Notes" or "Transcript" header as "Export notes as PDF" and "Export notes as Markdown" or "Export transcript as PDF" and "Export transcript as Markdown", plus "Export full meeting as PDF" and "Export full meeting as Markdown" under a "Full meeting" header. It is disabled while the notes or the transcript are being edited. The compact quick notes header keeps an "Export" menu with the same items.
 
 ---
 
@@ -25,7 +25,9 @@ The Export menu on a meeting writes its notes, transcript or full record to a Ma
 
 The meeting view passes the applied speaker names to the export. `buildMarkdown` runs the stored transcript through `SpeakerNameLayer.resolve`, so a label such as "Speaker 2" at the start of a line shows the applied name. A name that is empty or is only an address or a phone number is left out. The stored transcript keeps its numbered labels.
 
-The save panel carries a format control with the label "Format:" and the items "PDF" and "Markdown". Markdown writes a `.md` file. PDF renders the Markdown through `buildAttributedString` and `writePDF`. Both paths open the finished file, and both report "Export Failed" when the write fails.
+Notes that a person typed into the transcript of a meeting without a summary export with the applied names. When their copy of the transcript is older or cut, the whole transcript follows them.
+
+The format is chosen on the Export page, where each content has a row for PDF and one for Markdown, and the save panel opens with that format. Markdown writes a `.md` file. PDF renders the Markdown through `buildAttributedString` and `writePDF`. Both paths open the finished file, and both report "Export Failed" when the write fails.
 
 The header of the file holds the title, the date, the duration and the word count, and it adds the template name when the meeting has one. A Granola import shows "Created in Granola" and "Source: Imported from Granola" in place of the date and the duration. `MeetingExportBranding` appends a logo footer to the Markdown and stamps the same footer on each PDF page.
 
@@ -38,7 +40,7 @@ The header of the file holds the title, the date, the duration and the word coun
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/meeting-exporter.swift` | Handler | line 88: MeetingExporter builds the Markdown, resolves each transcript block through the applied speaker names, presents the save panel and writes the file |
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 1382: exportPage offers the current document and the full meeting as PDF and Markdown before the save panel opens |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 2039: exportPage offers the current document and the full meeting as PDF and Markdown before the save panel opens |
 | `native/sources/native-app/meeting-export-branding.swift` | Shared | line 12: MeetingExportBranding adds the logo footer to Markdown and PDF output |
 
 ### Validation And Tests

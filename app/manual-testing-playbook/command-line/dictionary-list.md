@@ -1,10 +1,10 @@
 ---
-title: "MUE-234 -- List dictionary words"
-description: "This scenario checks List dictionary words for MUE-234: three invented words of a lane dictionary come back in the Dictionary screen's order with its counts, each filter narrows them, a loosely typed tag still names its tag, and a bad limit, a missing folder, a blank tag and an unknown flag are refused"
+title: "MUE-234 -- List the dictionary words"
+description: "This scenario checks List the dictionary words for MUE-234: three invented words of a lane dictionary come back in the Dictionary screen's order with its counts, each filter narrows them, a loosely typed tag still names its tag, and a bad limit, a missing folder, a blank tag and an unknown flag are refused"
 version: 1.0.0.0
 ---
 
-# MUE-234 -- List dictionary words
+# MUE-234 -- List the dictionary words
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 - In the lane app, the **Dictionary** page lists none of the words `Caivex`, `Plinthwick`, `Zentrabox` and `Quillmere`, and no word carries the tag `lantern` or `orchard`.
 
 - Feature ID: MUE-234
-- Feature Name: List dictionary words
+- Feature Name: List the dictionary words
 - Scenario Objective: The three invented words come back with the tag filter in the screen's order and count label, each other filter and sort gives the screen's rows, an unknown tag is dropped with a warning, a tag typed with other case and spaces still names its tag, and the bad limit, the missing folder, the blank tag and the unknown flag are refused with their own exit status.
 - Exact Prompt: `I want to see the words in my Skilled Transcriber dictionary from the command line, filtered and sorted the way the Dictionary screen does it.`
 

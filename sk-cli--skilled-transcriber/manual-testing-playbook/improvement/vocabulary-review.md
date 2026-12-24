@@ -1,6 +1,6 @@
 ---
 title: "IMP-003 -- Review the vocabulary across a week"
-description: "This scenario covers review the vocabulary across a week for `IMP-003`. It focuses on whether the session can counts misses with the scan, explains why covered entries still appear in meetings, and proposes only new entries."
+description: "This scenario covers reviewing the vocabulary across a week for `IMP-003`. It focuses on whether the session can count misses with the scan, explains why covered entries still appear in meetings, and proposes only new entries."
 version: 1.0.0.0
 ---
 
@@ -12,7 +12,7 @@ This document captures the realistic user-testing contract, current behavior, ex
 
 ## 1. OVERVIEW
 
-This scenario covers review the vocabulary across a week for `IMP-003`. It focuses on whether the session can counts misses with the scan, explains why covered entries still appear in meetings, and proposes only new entries.
+This scenario covers reviewing the vocabulary across a week for `IMP-003`. It focuses on whether the session can count misses with the scan, explains why covered entries still appear in meetings, and proposes only new entries.
 
 ### Why This Matters
 
@@ -46,7 +46,7 @@ Operators run the exact prompt and command sequence for `IMP-003` and confirm th
 
 | Feature ID | Feature Name | Scenario Name / Objective | Exact Prompt | Exact Command Sequence | Expected Signals | Evidence | Pass/Fail Criteria | Failure Triage |
 |---|---|---|---|---|---|---|---|---|
-| IMP-003 | Review the vocabulary across a week | Verify that the session can counts misses with the scan, explains why covered entries still appear in meetings, and proposes only new entries | `Review my Skilled Transcriber vocabulary for this week.` | 1. `bash: python3 -I sk-cli--skilled-transcriber/scripts/vocabulary.py scan --from <monday> --to <today>` -> 2. `agent: sort hits into covered, new and ask` -> 3. `agent: propose new entries with counts and wait` | Step 1: a table of terms and meetings prints, Step 2: covered entries are explained by transcripts written before the entry was added, Step 3: proposals carry counts and thresholds | The command outputs and the reply | PASS if config.json is unchanged and no key is printed, FAIL if an entry is added without a yes, config.json is edited with Skilled Transcriber open or a key appears | When the scan finds nothing, report that and stop. |
+| IMP-003 | Review the vocabulary across a week | Verify that the session can count misses with the scan, explains why covered entries still appear in meetings, and proposes only new entries | `Review my Skilled Transcriber vocabulary for this week.` | 1. `bash: python3 -I sk-cli--skilled-transcriber/scripts/vocabulary.py scan --from <monday> --to <today>` -> 2. `agent: sort hits into covered, new and ask` -> 3. `agent: propose new entries with counts and wait` | Step 1: a table of terms and meetings prints, Step 2: covered entries are explained by transcripts written before the entry was added, Step 3: proposals carry counts and thresholds | The command outputs and the reply | PASS if config.json is unchanged and no key is printed, FAIL if an entry is added without a yes, config.json is edited with Skilled Transcriber open or a key appears | When the scan finds nothing, report that and stop. |
 
 ---
 

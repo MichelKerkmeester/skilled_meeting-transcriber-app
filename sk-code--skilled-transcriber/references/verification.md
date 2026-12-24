@@ -31,19 +31,20 @@ Set the concrete checks behind a completion claim for the app: the build line, t
 
 ### Source
 
-- `scripts/app.sh` lines 167-190 and 210-254.
-- `specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/node-check.sh` lines 105-169 and 199-315.
-- `app/AGENTS.md` lines 3-66 and 200-227 before the app contract became a pointer.
-- `app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift` lines 1-30.
+- `scripts/app.sh` (`verify_app`, `cmd_build`, `cmd_install`).
+- `app/maintenance/README.md` section 3 (the by-hand gate) and the packet `done-check.sh` scripts that read the gate log.
+- `app/AGENTS.md` before the app contract became a pointer.
+- `app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift` (the environment header).
 - `scripts/checks/README.md`.
+- `specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/node-check.sh`, a retired record with a RETIRED header dated 2026-12-18.
 
 ---
 
 ## 2. BUILD AND GATE
 
 - Run `TRANSCRIBER_CACHE=<cache> bash scripts/app.sh build`. It prints its `ok` line ending `maintenance settings, maintenance markers, Shortcuts metadata` and exits 0. Save the build log with a `head=<sha>` line at the top.
-- Run the filtered gate twice with `gate.sh` on the final tree. Both runs pass with zero failures, equal test counts and a count at or above the recorded baseline.
-- Each gate log ends `gate exit=0 seconds=<n>` and holds the same `head:`. A flake rerun log named `-flakes.log` covers a failed suite only when every failed suite passes in it.
+- Run the filtered gate twice on the final tree with the by-hand sequence in `app/maintenance/README.md` section 3 (also in `references/testing/gate.md` section 5). Both runs pass with zero failures, equal test counts and a count at or above the recorded baseline.
+- Each gate log holds a `head=<full 40-hex sha>` line binding it to the commit and ends `gate exit=0 seconds=<n>`. Both logs name the same commit.
 - No Swift file may be newer than a gate log or the staged binary when the evidence is read.
 - A documentation-only change needs no app rebuild or gate. Say so and run the doc checks instead.
 
@@ -69,10 +70,12 @@ python3 -I scripts/checks/check_readme_images.py --root .
 
 ## 4. DOCS AND MANUAL PLAYBOOK
 
-- Run `check_changelog_shape.py` on changed changelog entries and expect `PASS` with `fail=0`.
+- Run `python3 <Skilled>/.skilled/skills/sk-doc/sk-create-changelog/scripts/check_changelog_shape.py <files>` on changed changelog entries and expect `PASS` with `fail=0`.
 - Update the feature catalog, playbook scenario, changelog, README and skill references the change needs. Name each doc on the land `DOCS` line.
-- Run the relevant manual testing playbook scenarios from `app/manual-testing-playbook/` when the change is user-visible. Use fixtures only. Save the verdict, reason and evidence under `benchmark/reports/<YYYY-MM-DD>--<subject>--<variant>/` with a `verdicts.csv` header `scenario_id,verdict,reason,evidence`.
+- Run the relevant manual testing playbook scenarios from `app/manual-testing-playbook/` when the change is user-visible. Use fixtures only. Save the verdict, reason and evidence under `benchmark/reports/<YYYY-MM-DD>--transcriber-app--<variant>/` at the repository root with a `verdicts.csv` header `scenario_id,verdict,reason,evidence`, matching the app playbook's own contract. The `sk-code--skilled-transcriber/benchmark/reports/` root stays only for runs of the skill playbook.
 - A manual scenario in the running app is the operator's to run. Never tick it as done on the operator's behalf.
+
+For sidebar changes, cover both input paths in MUE-186. Check the folder grip and keyboard ordering, blocked drops, Undo, retry and the Command-N capture shortcut across pages. Use synthetic fixtures for all filing checks.
 
 ---
 

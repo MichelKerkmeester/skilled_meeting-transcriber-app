@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 Two quick taps of the dictation key start a hands-free session, and a later press stops it.
 
-The user turns the gesture on in the "Shortcuts" screen in the "Hands-Free Mode" section.
+The user turns the gesture on in the "Shortcuts" screen on the "Hands-free mode" row of the "Options" section.
 
 ---
 
@@ -25,7 +25,7 @@ The user turns the gesture on in the "Shortcuts" screen in the "Hands-Free Mode"
 
 The next key down while `toggleActive` stops the session through `onToggleStop`. A key release does not stop a toggle. Escape cancels the take. If the second press arrives after `doubleTapWindow`, the monitor arms a normal held session instead of a toggle.
 
-The "Hands-Free Mode" section holds the `double_tap_dictation` switch. The setting label is "Double tap dictation". The section caption says that a double tap starts dictation for dictation, Quill and CUA, and that a second tap stops it. Turning the switch off removes the toggle gesture, so a short tap no longer starts a hands-free session.
+The "Options" section holds the `double_tap_dictation` switch on its "Hands-free mode" row, with the detail "Double-tap dictation, Quill or Computer Use to start, and tap again to stop". The setting label is "Double tap dictation". Turning the switch off removes the toggle gesture, so a short tap no longer starts a hands-free session.
 
 ---
 
@@ -35,11 +35,11 @@ The "Hands-Free Mode" section holds the `double_tap_dictation` switch. The setti
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/models.swift` | Shared | line 2193: enableDoubleTapDictation stores the switch that the controller copies to each monitor |
+| `native/sources/native-app/models.swift` | Shared | line 2210: enableDoubleTapDictation stores the switch that the controller copies to each monitor |
 | `native/sources/native-app/hotkey-monitor.swift` | Handler | Detects the second tap inside doubleTapWindow and runs the hands-free start and stop |
 | `native/sources/native-app/controller.swift` | Handler | Applies enableDoubleTapDictation to the dictation, Quill and computer use monitors |
 | `native/sources/native-app/settings-definitions.swift` | Handler | Defines the `double_tap_dictation` switch with the label "Double tap dictation" |
-| `native/sources/native-app/shortcuts-view.swift` | Handler | Shows the "Hands-Free Mode" section with the double-tap switch |
+| `native/sources/native-app/shortcuts-view.swift` | Handler | Shows the "Hands-free mode" row of the "Options" section with the double-tap switch |
 
 ### Validation And Tests
 

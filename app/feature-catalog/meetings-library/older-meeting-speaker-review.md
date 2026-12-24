@@ -27,7 +27,7 @@ The "People" screen opens the review from its panel and draws it in the "Older m
 
 ### Candidates and skipped meetings
 
-`candidates` offers every stored meeting that is finished, that kept a recording, that holds transcript text and that has no stored voice print. The recording is read only during the review, so a meeting whose file has gone still counts in the idle number and is skipped in the run. The run reads each candidate in turn and diarizes its recording again. A candidate whose recording, start time or transcript cannot be used is skipped and the run goes on. A store error stops the pass, removes its rows and shows "The review stopped: a meeting could not be read." The pass stores the voice samples it reads, so a reviewed meeting leaves the list until the review is undone. The finished state counts those meetings in a line that reads the number, then "skipped: the recording or the transcript could not be used."
+`candidates` offers every stored meeting that is finished, that kept a recording, that holds transcript text and that has no stored voice print. The recording is read only during the review, so a meeting whose file has gone still counts in the idle number and is skipped in the run. The run reads each candidate in turn and diarizes its recording again. The times in the transcript place its lines in the recording, both when they show the time of day and when they count from 00:00:00, as an import and a re-transcription write them. When more than one in ten times fall outside the recording on both clocks, the meeting is skipped, because lines at the wrong place could give a voice the label of somebody else. A resumed meeting is skipped for the same reason: its recording holds one session and its transcript holds all of them. A candidate whose recording, start time or transcript cannot be used is skipped and the run goes on. A store error stops the pass, removes its rows and shows "The review stopped: a meeting could not be read." The pass stores the voice samples it reads, so a reviewed meeting leaves the list until the review is undone. The finished state counts those meetings in a line that reads the number, then "skipped: the recording or the transcript could not be used."
 
 ### Idle, running and cancelling
 
@@ -49,13 +49,13 @@ With voice memory off the sheet shows "Voice memory is off. Turn it on to review
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/people-view.swift` | Handler | line 1078: reviewSection draws the "Older meetings" row with its description and the button that opens the sheet |
-| `native/sources/native-app/people-view.swift` | Handler | line 1178: lastReviewRow draws "Undo last review" with the button "Undo", reads the entry of the last review for this database and shows the caption of a failed undo |
-| `native/sources/native-app/speaker-backfill-review-view.swift` | Handler | line 91: SpeakerBackfillLastReviews keeps the newest finished review and its decisions per database, so the page can undo it after the sheet closes |
-| `native/sources/native-app/speaker-backfill-review-view.swift` | Handler | line 157: SpeakerBackfillReviewModel counts the candidates, runs the pass and records each choice |
+| `native/sources/native-app/people-view.swift` | Handler | line 1337: reviewSection draws the "Older meetings" row with its description and the button that opens the sheet |
+| `native/sources/native-app/people-view.swift` | Handler | line 1365: lastReviewRow draws "Undo last review" with the button "Undo", reads the entry of the last review for this database and shows the caption of a failed undo |
+| `native/sources/native-app/speaker-backfill-review-view.swift` | Handler | line 104: SpeakerBackfillLastReviews keeps the newest finished review and its decisions per database, so the page can undo it after the sheet closes |
+| `native/sources/native-app/speaker-backfill-review-view.swift` | Handler | line 170: SpeakerBackfillReviewModel counts the candidates, runs the pass and records each choice |
 | `native/sources/transcriber-core/speaker-backfill-service.swift` | Shared | line 134: candidates lists the finished meetings that kept a recording and carry no voice print |
-| `native/sources/transcriber-core/speaker-backfill-service.swift` | Shared | line 247: undo drops every row one pass wrote and the rejections named with it |
-| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1425: deleteSpeakerRows removes the prints and the names of one batch |
+| `native/sources/transcriber-core/speaker-backfill-service.swift` | Shared | line 460: undo drops every row one pass wrote and the rejections named with it |
+| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1439: deleteSpeakerRows removes the prints and the names of one batch |
 | `native/sources/transcriber-core/speaker-backfill-alignment.swift` | Shared | line 16: SpeakerBackfillAlignment relates a fresh diarization to the labels a saved transcript shows |
 | `native/sources/transcriber-core/speaker-assignment-service.swift` | Shared | line 53: accept keeps the batch of the suggestion, so an undo of the review also removes that name |
 

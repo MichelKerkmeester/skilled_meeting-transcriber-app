@@ -45,8 +45,8 @@ Each word carries `id`, `word`, `replacement`, `thresholdPercent`, `tags` and `a
 | `native/sources/transcriber-core/dictionary-browser.swift` | Shared | line 279: countLabel builds the screen's count label |
 | `native/sources/transcriber-core/dictionary-config-file.swift` | Shared | line 29: read reads the dictionary of config.json and tells a stored list from the built-in default |
 | `native/sources/transcriber-core/dictionary-browser.swift` | Shared | line 273: canonicalTag trims a tag and makes each run of spaces one, as edit stores it |
-| `native/sources/transcriber-cli/cli.swift` | Shared | line 401: main runs the dictionary commands itself, so each refusal exits with its own code |
-| `native/sources/transcriber-cli/cli.swift` | Shared | line 103: exit turns a dictionary call the parser refuses into `invalid_input` with exit 4 |
+| `native/sources/transcriber-cli/cli.swift` | Shared | line 416: main runs the dictionary commands itself, so each refusal exits with its own code |
+| `native/sources/transcriber-cli/cli.swift` | Shared | line 456: exit turns a dictionary call the parser refuses into `invalid_input` with exit 4 |
 
 ### Validation And Tests
 

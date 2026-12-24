@@ -12,8 +12,6 @@ version: 1.0.0.0
 
 This scenario checks the notch style of the recording indicator during a dictation. The style promises activity around the camera housing and a status that closes again when the dictation ends. A Mac without a camera housing shows the same status at the top center of the screen, so judge the shape you actually see.
 
-
-Design review note: the floating surface scenario checks the approved copy and states from the design review wave: call notice wording and Undo remaining time, the named Capture block and no-link variant, the Review needed lead line, the shared Style, At rest and Recording headers, the labelled New conversation control.
 ---
 
 ## 2. SCENARIO CONTRACT
@@ -42,7 +40,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 2: the **Notch** card takes the filled circle and the note **Shows during recording and processing. Click the logo or status to open Skilled Transcriber. On external displays, it appears at the top center.** replaces **Keep visible when idle**, **Position** and **Show keyboard shortcut on hover**.
+- Step 2: the **Notch** card takes the filled circle and the note **Shows during recording and processing. Click the logo or status to open the app. On external displays, it appears at the top center.** replaces **Keep visible when idle**, **Position** and **Show keyboard shortcut on hover**.
 - Step 3: at the top of the screen, beside the camera housing, **Listening** shows with a moving waveform.
 - Step 4: **Transcribing** shows, then `lantern` appears in the document and the status closes.
 - Step 6: the status closes and the document gains no text.

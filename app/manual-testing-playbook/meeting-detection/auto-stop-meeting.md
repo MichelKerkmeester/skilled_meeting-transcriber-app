@@ -1,6 +1,6 @@
 ---
 title: "MUE-067 -- Stop recording when a meeting ends"
-description: "This scenario checks Stop recording when a meeting ends for MUE-067: the switch turns on and a lost call signal raises the stop prompt"
+description: "This scenario checks Stop recording when a meeting ends for MUE-067: the switch turns on and a call end stops the recording at once, after a countdown or behind a quiet notice"
 version: 1.0.0.0
 ---
 
@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the **Stop recording when a meeting ends** switch and the **Meeting signal lost** prompt that follows once the meeting app stops reporting a call. The prompt is the last guard before a recording runs on into the rest of the day. A silent automatic stop needs the call app to hold its own system sleep assertion, which a written run cannot force, so this run checks the prompt and the stop it offers.
+This scenario checks the **Stop recording when a meeting ends** switch and what a call end does to a running recording. A tracked browser call stops at once and shows the **Meeting stopped** notice with **Undo**. An untracked call shows a countdown titled **Recording stops in 10 seconds** with **Keep recording** and **Stop now**. With the switch off or an unconfirmed end, the quiet notice reads **The call seems to have ended** over **Recording is still running.** with **Stop recording** while the recording runs on. The **Meeting signal lost** advisory reads **Recording continues even if this notice closes.** and keeps its **Stop recording** button, but it appears only for a source with no end rule, so closing a browser tab never raises it. A silent automatic stop needs the call app to hold its own system sleep assertion, which a written run cannot force, so this run checks the notices and the stops they offer.
 
 ---
 
@@ -28,7 +28,7 @@ Preconditions:
 
 - Feature ID: MUE-067
 - Feature Name: Stop recording when a meeting ends
-- Scenario Objective: With the switch on, losing the meeting tab raises the **Meeting signal lost** prompt and **Stop Transcribing** ends the recording.
+- Scenario Objective: With the switch on, ending the call stops the recording: a tracked browser call stops at once with **Undo**, an untracked one counts down with **Keep recording** and **Stop now**, and an unconfirmed end shows the quiet notice with **Stop recording** while the recording runs on.
 - Exact Prompt: `I want Skilled Transcriber to notice when my call ends and offer to stop the recording.`
 
 ### Exact Command Sequence
@@ -36,8 +36,8 @@ Preconditions:
 1. In **Settings**, click **Meetings**, scroll to the **Recording** section and note whether **Stop recording when a meeting ends** is on.
 2. Turn the **Stop recording when a meeting ends** switch on and read the description under the row.
 3. Open a Chrome tab at `https://meet.google.com/abc-defg-hij` and keep that tab in the front window.
-4. Click the Skilled Transcriber window, then click the Chrome window again and wait for a **Meeting detected** prompt.
-5. Click **Start Transcribing** in that prompt.
+4. Click the Skilled Transcriber window, then click the Chrome window again and wait for a **meeting detected** prompt.
+5. Click **Start transcribing** in that prompt.
 6. Run `transcriber-cli meetings list --limit 3`.
 7. Run `transcriber-cli meetings signals --bundle com.google.Chrome --watch --seconds 60 --follow-log` before closing the Chrome tab and again after it closes.
 8. Close the Chrome tab and wait thirty seconds.
@@ -51,15 +51,15 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 2: the switch shows on and the row names Zoom, Teams, Webex and browser meetings, and says a reliable end stops at once with Undo while an unreliable source counts down with Keep recording and Stop now.
-- Step 5: the **Meeting detected** prompt closes.
+- Step 2: the switch shows on and the row reads "On by default. Stops recording when a call ends with confidence. A certain end stops at once with Undo or counts down first, and an unconfirmed end shows a quiet notice with Stop recording while the recording continues. The silence safety net stops a recording that stays quiet. With this off, a call end shows the notice and the recording continues." The row names no apps.
+- Step 5: the **meeting detected** prompt closes.
 - Step 6: the command exits with status 0 and its newest entry carries the status `recording`.
 - Step 7: the diagnostic command prints the assertion names, mic clients, camera attribution, room state and default output state without a meeting title, URL text or file path; the followed `call_signal` line shows the live mic and system buckets fall after the tab closes.
 - Step 10: after the Slack call ends the recording stops with no prompt and shows **Meeting stopped** with **Undo**.
 - Step 11 and step 12: the browser huddle and FaceTime calls stop the same way when their mic client is tracked.
-- Step 13: the other-device call shows **Call ended. Stopping in 10 s.** with **Keep recording** and **Stop now**, and the silence safety net stops it after 10 quiet minutes.
+- Step 13: the other-device call shows the countdown titled **Recording stops in 10 seconds** over the state **Call ended** and the message **still recording**, with **Keep recording** and **Stop now** (singular **Recording stops in 1 second** when one second remains), and the silence safety net stops it after 10 quiet minutes.
 - Step 14: **Keep recording** keeps the recording running and the next countdown still ends the call; **Stop now** stops at once.
-- Step 15: **Undo** reopens the meeting and continues the same audio file.
+- Step 15: a recording runs again within a second or two of the click. While the stopped meeting is still processing it is a new **Follow-up** meeting in the same folder, linked to the first one. When the stopped meeting is already finished, that meeting reopens and records on.
 
 ### Evidence
 

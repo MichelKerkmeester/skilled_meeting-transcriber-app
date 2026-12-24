@@ -36,12 +36,12 @@ Send a reader to the one source that owns the Skilled Transcriber code conventio
 - [`../../sk-code--skilled-transcriber/references/swift/skilled-transcriber-swift.md`](../../sk-code--skilled-transcriber/references/swift/skilled-transcriber-swift.md) owns the header, comment rules, dividers, language forms, kebab-case names and what never changes.
 - [`../../sk-code--skilled-transcriber/references/python-and-shell.md`](../../sk-code--skilled-transcriber/references/python-and-shell.md) owns the repository script rules and the `shellcheck` command.
 - Generic Swift style, quality, concurrency and SwiftUI state standards live in the shared `sk-code-skilled` surface from packet `075-sk-code-alignment` Track A when it lands.
-- The mechanical checker is [`../scripts/checks/convention_check.py`](../../scripts/checks/convention_check.py) with exclusions in [`../scripts/checks/exclusions.txt`](../../scripts/checks/exclusions.txt).
+- The mechanical checker is [`../../scripts/checks/convention_check.py`](../../scripts/checks/convention_check.py) with exclusions in [`../../scripts/checks/exclusions.txt`](../../scripts/checks/exclusions.txt).
 
 ---
 
 ## 3. RELATED RESOURCES
 
 - [`../../sk-code--skilled-transcriber/SKILL.md`](../../sk-code--skilled-transcriber/SKILL.md): the mode contract and routing map.
-- [`../app/AGENTS.md`](../../app/AGENTS.md): the app contract and pointers.
-- [`../app/maintenance/README.md`](../../app/maintenance/README.md): the maintenance records and the wrapper, and [`../scripts/checks/README.md`](../../scripts/checks/README.md): the checkers.
+- [`../../app/AGENTS.md`](../../app/AGENTS.md): the app contract and pointers.
+- [`../../app/maintenance/README.md`](../../app/maintenance/README.md): the maintenance records and the wrapper, and [`../../scripts/checks/README.md`](../../scripts/checks/README.md): the checkers.

@@ -15,13 +15,13 @@ version: 1.0.0.0
 
 Claude Code summaries run the installed Claude Code command line on this Mac to write meeting notes from the transcript.
 
-A user selects "Claude Code" as the "Summary backend" in Settings and signs in with the Claude Code account on this Mac.
+A user selects "Claude Code" as the "Summary provider" in Settings and signs in with the Claude Code account on this Mac.
 
 ---
 
 ## 2. HOW IT WORKS
 
-A user selects "Claude Code" as the "Summary backend". The "Account" row shows "Connected to Claude Code" when `ClaudeCodeSummarizer.authenticationStatus` reports `.signedIn`. When the CLI is signed out, the row offers a sign-in button and "Check again". The sign-in button opens Terminal and runs the Claude Code executable with `auth login`.
+A user selects "Claude Code" as the "Summary provider". The "Account" row shows "Connected to Claude Code" when `ClaudeCodeSummarizer.authenticationStatus` reports `.signedIn`. When the CLI is signed out, the row offers a sign-in button and "Check again". The sign-in button opens Terminal and runs the Claude Code executable with `auth login`.
 
 `ClaudeCodeSummarizer.run` finds the `claude` executable from the configured path or from `PATH` and common install folders. It sends the template instructions as the prompt and the transcript on standard input. The arguments ask for JSON output. They disable slash commands and MCP configuration and allow no tools. The app reads only a final `result` message.
 

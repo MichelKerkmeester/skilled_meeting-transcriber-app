@@ -28,14 +28,14 @@ Preconditions:
 
 - Feature ID: MUE-027
 - Feature Name: Nemotron streaming backend
-- Scenario Objective: **Set Active** makes Nemotron the live caption model in **English**, Settings reports one model for live and final text and the command returns a transcript.
+- Scenario Objective: **Set active** makes Nemotron the live caption model in **English**, Settings reports one model for live and final text and the command returns a transcript.
 - Exact Prompt: `I want the live meeting text to use Nemotron in English and I want to see what it writes for a recorded file.`
 
 ### Exact Command Sequence
 
-1. Open **Models** in the sidebar, open the **All categories** chip right of the search field and choose **Live meetings**.
+1. Press Command-comma, then click the **Models** tab in the Settings page, open the **All categories** chip right of the search field and choose **Live meetings**.
 2. Click the **Nemotron 3.5 Multilingual** row, open the **Language** menu in the pane and choose **English**.
-3. Click **Set Active** in the pane if the row's chip does not already read **Active**.
+3. Click **Set active** in the pane if the row's chip does not already read **Active**.
 4. Open **Settings**, choose **Meetings** and read the rows under **Transcription**.
 5. Run `transcriber-cli transcribe <fixture audio file> --model nemotron35 --format json`.
 
@@ -53,7 +53,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Pass/Fail Criteria
 
 - PASS when the card becomes the active live model, Settings reports one model for the live and final text in **English** and the command returns a non-empty transcript.
-- FAIL when **Set Active** leaves the card without the **Active** badge, Settings still reads **Shows completed transcript segments only.**, the **Language** choice is lost or the command reports another model name or an empty transcript.
+- FAIL when **Set active** leaves the card without the **Active** badge, Settings still reads **Shows completed transcript segments only.**, the **Language** choice is lost or the command reports another model name or an empty transcript.
 
 ### Failure Triage
 

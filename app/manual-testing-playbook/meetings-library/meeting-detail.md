@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the approved meeting page: the path bar, the 104 point header with the title, metadata, folder chip and people control, the inset player card, the Notes and Transcript tabs, the notes reading surface with decision and action item rows, the context rail and the action bar on its bottom edge. It also checks the Command-K action panel, Return to copy the shown document and Escape to go back. The meeting page shows the notes block editor with its notes toolbar and block handle, and the visible page actions beside the tabs.
+This scenario checks the approved meeting page: the path bar, the 104 point header with the title, metadata, folder chip and people control, the inset player card, the Notes and Transcript tabs, the notes reading surface with decision and action item rows, the context rail and the action bar in the header under the path bar. It also checks that the Command-K action panel opens under the Actions button, Return to copy the shown document and Escape to go back. The meeting page shows the notes block editor with its block handle and the floating notes toolbar that comes with a selection, and the visible page actions beside the tabs.
 
 ---
 
@@ -34,22 +34,31 @@ Preconditions:
 
 1. Click **Meetings** in the sidebar.
 2. Select the row of `Lantern Orchard check-in` and press Return.
-3. Read the top of the page, the tabs, the notes surface, the rail and the bar along the bottom edge.
+3. Read the top of the page, the tabs, the notes surface and the rail.
 4. Click an empty part of the page, press Return and read the bar.
 5. Press Option-Command-1 and read the pane and the bar.
 6. Press Command-K, read the panel, type `export` and read what is left, then press Escape twice.
 7. Narrow the window below 760 points and read the header padding, the player card width and the rail.
-8. Widen the window again and press Escape.
+8. Widen the window again, then click the **Meetings** crumb in the path bar.
+9. Click the back chevron, then the forward chevron, then press Command-[ and Command-].
+10. Click the **Transcript** tab, then click the avatar or name of `Speaker 2` on any row.
+11. Type the first letters of a person, choose them, then click **Undo** on the toast.
+12. Press Escape.
 
 ### Expected Signals
 
 - Step 2: the list is replaced by the meeting page.
-- Step 3: the path bar carries back, forward and the trail Meetings then the meeting title. The header gives the title its own line and one metadata line with the date and time, the length and the folder chip. The avatar stack sits at the trailing edge beside the people count. Below it the 58 point inset player card holds the transport, waveform, time, speed control and space key cap, directly above the **Notes** and **Transcript** tabs with `⌥⌘1` and `⌥⌘2` key caps and the trailing **Edit notes** action. The transcript opens as speaker gutter turns with a time link gutter, a fixed speaker column and message text. The bottom bar reads the open tab with **Copy notes** or **Copy transcript** on Return, **Ask** `⌘J` and **Actions** `⌘K`.
+- Step 3: the path bar carries back, forward and the trail Meetings, each folder down to the meeting's own, then the meeting title. The header gives the title its own line and one metadata line with the date and time, the length and the folder chip. The avatar stack sits at the trailing edge beside the people count. Below it the 58 point inset player card holds the transport, waveform, time, speed control and space key cap, directly above the **Notes** and **Transcript** tabs with `⌥⌘1` and `⌥⌘2` key caps and the trailing **Add to notes** and **Export** actions. The transcript opens as speaker gutter turns with a time link gutter, a fixed speaker column and message text. Directly under the path bar the page's action bar reads the open tab with **Copy notes** or **Copy transcript**, **Ask** `⌘J` and **Actions** `⌘K`, and nothing runs along the bottom edge.
 - Step 4: the bar shows the copy confirmation toast for about three seconds.
 - Step 5: the **Notes** tab turns active with its indicator under the line and the pane shows the reading surface.
-- Step 6: the panel lists **Copy notes** `⇧⌘C`, **Show notes**, **Show transcript**, **Ask about this meeting**, then **Export…** `⌘E`, **Regenerate notes** `⌘R`, **Regenerate with…**, **Change template…** `⌘T`, **Edit notes**, then **Rename…**, **Move to folder…** `⇧⌘M`, **Edit people…** `⇧⌘P`, and **Delete meeting…** `⌃X` in coral as the last of the meeting's own rows. Typing `export` leaves **Export…** alone. The first Escape closes the panel and the second does nothing on the page.
-- Step 7: the sidebar collapses to the 68 point icon rail, the header padding narrows to 24 points, the player card narrows to 624 points and the context rail hides so one pane fills the width. Nothing clips or scrolls horizontally.
-- Step 8: the meeting list comes back.
+- Step 6: the panel opens at the top right, directly under the **Actions** button, and lists **Copy notes** `⇧⌘C`, **Show notes**, **Show transcript**, **Ask about this meeting**, then **Export** `⌘E`, **Regenerate summary** `⌘R`, **Regenerate with**, **Change template** `⌘T`, then **Rename…**, **Move to folder** `⇧⌘M`, **Edit people…** `⇧⌘P`, and **Delete meeting…** `⌃X` in coral as the last of the meeting's own rows. The panel holds no edit item while the notes show. While the transcript shows, its Notes group ends with **Edit transcript** `⌥⌘E`, titled **Done editing** during an edit and greyed during a re-transcription or split. Typing `export` leaves **Export** alone. The first Escape closes the panel and the second does nothing on the page.
+- Step 7: the sidebar collapses to the 68 point icon rail, the header padding narrows to 24 points, the player card keeps the page margin on each side and the context rail hides so one pane fills the width. Nothing clips or scrolls horizontally.
+- Step 8: the Meetings part is a link, and clicking it opens the library root with no meeting carried over as the selection. Each folder part opens that folder.
+- Step 9: back returns to the meeting page, forward returns to Meetings, and the two shortcuts do the same.
+- Step 10: a people picker opens on the action panel with a search field, everyone in People, **New person…** and **Just this line**.
+- Step 11: every line of `Speaker 2` shows the chosen name, the All speakers filter lists it, and Undo puts `Speaker 2` back.
+- Step 12: the picker closes.
+- On a meeting whose recording is gone, decisions and chapters show no play mark and chapter times stay as text.
 
 ### Evidence
 
@@ -57,7 +66,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the page draws the path bar, the header with its people control, the inset player card, the Notes and Transcript tabs with their keys and Edit notes action, the notes reading surface, the context rail on a wide window, the narrow rules below 760 points and the action bar with Copy, Ask and Actions.
+- PASS when the page draws the path bar with linked crumbs and working history, the action bar in the header, the header with its people control, the transcript speaker picker, the inset player card, the Notes and Transcript tabs with their keys and page actions, the notes reading surface, the context rail on a wide window, the narrow rules below 760 points and the action bar with Copy, Ask and Actions.
 - FAIL when an old date meetings column shows, the player card is missing above the tabs, Return copies the other document or nothing, a listed key does nothing, the context rail stays on a narrow window, or Escape stays on the page while no field holds the keyboard.
 
 ### Failure Triage

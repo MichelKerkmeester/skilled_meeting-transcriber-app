@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 Skilled Transcriber records the meeting screen into a video file and writes the meeting audio into the same file.
 
-A user chooses "Record Screen…" in the meeting view or the status bar menu and confirms a source. The clip is stored with the meeting.
+A user chooses "Record screen…" in the meeting view or the status bar menu and confirms a source. The clip is stored with the meeting.
 
 ---
 
@@ -37,9 +37,9 @@ A user chooses "Record Screen…" in the meeting view or the status bar menu and
 |---|---|---|
 | `native/sources/native-app/screen-video-recorder.swift` | Shared | line 15: ScreenVideoRecorder writes the screen video and the meeting audio |
 | `native/sources/native-app/meeting-screen-recording-controller.swift` | Handler | line 152: requestRecording runs the permission check and the source picker |
-| `native/sources/native-app/controller.swift` | Handler | line 8535: startMeetingScreenRecording connects the meeting audio sink |
-| `native/sources/native-app/meeting-media-view.swift` | Handler | line 9: MeetingMediaView shows the clips and the "Record Screen…" control |
-| `native/sources/native-app/meeting-session.swift` | Shared | line 282: setScreenAudioSink forwards meeting samples to the video recorder |
+| `native/sources/native-app/controller.swift` | Handler | line 9827: startMeetingScreenRecording connects the meeting audio sink |
+| `native/sources/native-app/meeting-media-view.swift` | Handler | line 135: MeetingScreenRecordingRow draws the running recording with Pause and Stop, and MeetingScreenVideoCard plays the clips of a finished meeting |
+| `native/sources/native-app/meeting-session.swift` | Shared | line 309: setScreenAudioSink forwards meeting samples to the video recorder |
 | `native/sources/transcriber-core/meeting-video-audio.swift` | Shared | line 27: MeetingVideoAudioBuffer mixes microphone and system samples |
 
 ### Validation And Tests

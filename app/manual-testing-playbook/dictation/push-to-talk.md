@@ -35,7 +35,7 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Open **Shortcuts** in the sidebar.
-2. In the **Dictation** section, read the caption and the shortcut badge.
+2. In the **Dictation** section, read the **Hold to dictate** row and its shortcut badge.
 3. Open TextEdit, make a new document and click in it.
 4. Hold the right Option key down and say "The Kestrelite frames cost three hundred." Keep the key down until the sentence ends.
 5. Release the right Option key.
@@ -45,7 +45,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 2: the caption reads **Hold to record, release to transcribe** and the badge shows `Right ⌥`.
+- Step 2: the **Hold to dictate** row shows no detail line and the badge shows `Right ⌥`.
 - Step 4: the floating recording indicator appears with a moving waveform and stays while the key is held.
 - Step 5: the waveform stops and the indicator shows **Transcribing**.
 - Step 6: the spoken sentence appears at the cursor in the document.

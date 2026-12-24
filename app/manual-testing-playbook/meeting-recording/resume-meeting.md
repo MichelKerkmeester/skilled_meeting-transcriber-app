@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that **Resume recording** on a finished meeting records a second part onto the same meeting. It matters because the earlier transcript, notes and duration must stay together in one meeting. The notes may show a generation error when no summary backend is set up but the transcript check does not depend on them.
+This scenario checks that **Resume recording** on a finished meeting records a second part onto the same meeting. It matters because the earlier transcript, notes and duration must stay together in one meeting. Without a summary backend the AI notes stay as they are and a warning shows. The transcript check does not depend on them.
 
 ---
 
@@ -34,12 +34,15 @@ Preconditions:
 
 1. Open Skilled Transcriber, click **Meetings** in the sidebar.
 2. Click the fixture meeting of the Lantern Orchard recording.
-3. Note the duration shown beside the date in the header.
+3. Note the duration shown beside the date in the header, click at the end of the AI notes and type `Call the supplier`.
 4. Press Shift-Command-R, which the Command-K panel lists as **Resume recording**.
 5. Wait until the header shows a running timer and say the last line of the fixture script aloud.
 6. Click **Stop** in the header.
 7. Wait until the **Notes** and **Transcript** tabs are shown again and compare the duration with the one you noted.
 8. Click **Transcript** and read the end of the transcript.
+9. When the save setting keeps recordings, open the **Recording part** menu above the player and play both parts.
+10. Press Command-K, choose **Restore previous notes** and read the end of the AI notes. When the row is not there, read the notes as they are.
+11. With the recording kept, press Command-K, choose **Re-transcribe** with a downloaded model, confirm and read the whole transcript when it is done.
 
 ### Expected Signals
 
@@ -49,6 +52,9 @@ Preconditions:
 - Step 6: the status chip reads **Processing** briefly.
 - Step 7: the **Processing** tag is gone, the **Notes** and **Transcript** tabs are shown and the duration is larger than the value you noted.
 - Step 8: the end of the transcript holds the words you just said and the words of the first recording are still above them.
+- Step 9: the menu lists one part for each session that saved its audio, and each part plays its own session.
+- Step 10: `Call the supplier` is in the AI notes. Without a working summary provider the notes were never replaced, and a warning under the title says so.
+- Step 11: the words of the first recording are unchanged and only the text of the resumed part is new.
 
 ### Evidence
 
@@ -57,7 +63,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Pass/Fail Criteria
 
 - PASS when the earlier transcript is still shown, the new words follow it on the same meeting and the duration is larger than before.
-- FAIL when a second meeting row appears, the earlier transcript is replaced or the new words never reach the transcript.
+- FAIL when a second meeting row appears, the earlier transcript is replaced, also after step 11, the new words never reach the transcript, a saved part is missing from the menu or the typed line cannot be brought back.
 
 ### Failure Triage
 

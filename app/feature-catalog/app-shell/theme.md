@@ -17,7 +17,7 @@ version: 1.1.0.0
 
 TranscriberTheme holds the colors, fonts and spacing that the screens draw from, in one Dark palette taken from the Raycast Style Reference. Controls are neutral: primary buttons are Mist with Iron labels, and selection, links and focus are white or gray. A switch that is on turns green, because on is a state. Color marks meaning only, such as recording, a status or a destructive action. Text is set in the bundled Inter.
 
-A user meets it on every screen. The "Appearance" pane of the "Settings" screen has no theme choice and no accent choice.
+A user meets it on every screen. The "Appearance" pane of the "Settings" screen offers the overlay theme picker in its Themes section, with designed, minimal and imported themes drawn behind a per-theme artwork flag, while the chrome keeps the design roles and no accent or light theme choice exists.
 
 ---
 
@@ -28,6 +28,8 @@ A user meets it on every screen. The "Appearance" pane of the "Settings" screen 
 `TranscriberAccentPalette` derives `accent`, `onAccent`, `accentText` and the state shades once from Mist `#E6E6E6`, with Iron `#454647` labels; every switch draws through `TranscriberSwitchStyle` (`.toggleStyle(.transcriberSwitch)`), whose on track is `toggleAccent`, Success Green `#59D499`, while an off switch keeps its gray track. The Timeline statline uses its compact size. Coral `#FF6363` marks recording, live state and destructive actions, and amber, green and blue mark status only; `mapping.md` lists every color with its role. `AppFonts` registers the six bundled Inter faces with tabular figures, and `TranscriberTheme` builds every text font from them. `applyAppThemeAppearance` sets `NSApp.appearance` to `TranscriberTheme.appKitAppearanceName`, which is `.darkAqua`, so windows, panels, native controls and AppKit chrome stay dark whatever macOS draws.
 
 The theme is split into three tiers: `TranscriberPalette` holds the raw values, `TranscriberTheme` names what each one means, and a component's own metrics enum holds its local sizes. A screen reads the semantic roles only, and a raw hex value is written once, in the palette. The semantic tier also names the pane title, the regular and compact control heights, a hairline and three icon sizes, all carrying the values the screens already draw.
+
+The overlay theme engine adds designed, minimal and user themes on our dark-only role map. `OverlayThemeCatalog` and `OverlayThemeLibrary` store the selected theme id and the user's `.veiltheme` imports locally under UserDefaults, with no network call. `OverlayThemeChrome` resolves every theme colour role to one of the `TranscriberTheme` roles documented in the theme role table of `mapping.md`, while `OverlayThemeArtwork` may paint the theme's own colours only behind the theme's `artworkUsesThemeColours` flag. `ThemeSharing` reads and writes `.veiltheme` files and `veil://theme` links, clamps hostile values and refuses light themes. An unknown enum value in an imported style, such as an unported font or entrance, falls back to its default instead of making the whole file unreadable, and the importer checks the 4 MB limit before reading the file into memory. The Appearance page lists the tiers with artwork thumbnails, applies a theme and names each theme in its delete button's accessibility label. The Themes section also offers an Overlay artwork quality choice that stores the full, reduced or static tier. `ThemeFonts` registers the six bundled Veil display faces beside their OFL texts. The Meeting now overlay reads the selected theme to draw its animated or Metal shader background, its composition layout and its urgency motion behind the card, cleanly across the whole display and on the design roles for every control. The stored quality tier reaches the background, the urgency layer, the urgency glow and the shader scale controller, so the static tier holds every artwork layer still.
 
 `design-system/tokens/tokens.json` publishes these tokens for design tools in the W3C design tokens format, as the three Figma variable collections Primitives, Roles and Metrics at actual size. Swift stays the source, and `DesignTokenExportTests` fails when the file and the theme differ. `design-system/components.json` lists every shared component with its tier, its Swift type, the enum axes a designer sees as variant properties, its component folder page and its dedicated gallery, and `DesignSystemManifestTests` fails where the code or the docs drift from it or a shared view is missing from it.
 
@@ -55,9 +57,12 @@ A configuration that still holds `dark_mode`, `follow_system_appearance` or `ult
 | `native/sources/native-app/design-system/atoms/switch-style.swift` | Shared | line 19: TranscriberSwitchStyle draws every switch, the native switch with a Success Green on track and a compact hand-drawn size for the Timeline statline |
 | `native/sources/native-app/accent-palette.swift` | Shared | line 46: TranscriberAccentPalette derives the accent fill, label, text and state shades from Mist |
 | `native/sources/native-app/app-fonts.swift` | Shared | line 12: AppFonts registers the bundled Inter faces and turns on tabular figures |
-| `native/sources/native-app/dashboard-root-view.swift` | Shared | line 114: DashboardContentLayout pins the sidebar column to its leading edge behind a hairline |
-| `native/sources/native-app/controller.swift` | Handler | line 2227: applyAppThemeAppearance sets `NSApp.appearance` to `TranscriberTheme.appKitAppearanceName` |
-| `native/sources/native-app/settings-view.swift` | Handler | line 3372: settingsSection draws the "Appearance" pane with no theme or accent picker |
+| `native/sources/native-app/dashboard-root-view.swift` | Shared | line 131: DashboardContentLayout pins the sidebar column to its leading edge behind a hairline |
+| `native/sources/native-app/controller.swift` | Handler | line 2533: applyAppThemeAppearance sets `NSApp.appearance` to `TranscriberTheme.appKitAppearanceName` |
+| `native/sources/native-app/overlay-theme.swift` | Shared | OverlayThemeCatalog, OverlayThemeLibrary and OverlayTheme define the three theme tiers, the role resolution and the local library |
+| `native/sources/native-app/overlay-theme-codec.swift` | Shared | ThemeSharing reads and writes `.veiltheme` files and `veil://theme` links and refuses light themes and hostile values |
+| `native/sources/native-app/appearance-view.swift` | Shared | AppearanceThemesView lists the theme tiers with artwork thumbnails and applies, imports and exports themes |
+| `native/sources/native-app/settings-view.swift` | Handler | line 3581: settingsSection draws the Appearance pane with its Themes, Recording indicator and Appearance sections |
 
 ### Validation And Tests
 
@@ -72,6 +77,8 @@ A configuration that still holds `dark_mode`, `follow_system_appearance` or `ult
 | `native/tests/transcriber-tests/dark-only-appearance-tests.swift` | Automated test | Checks that an old config loads as Dark with its other settings and that no setting, picker or voice choice offers another appearance |
 | `native/tests/transcriber-tests/neutral-accent-tests.swift` | Automated test | Checks that a config naming an old accent preset loads and saves without it, that no accent setting exists, that the accent roles are gray, that a switch that is on takes Success Green with readable tracks and knobs, and that every switch in the sources goes through `TranscriberSwitchStyle` |
 | `native/tests/transcriber-tests/typography-tests.swift` | Automated test | Checks that every weight resolves to a bundled Inter face and that digits keep one width |
+| `native/tests/transcriber-tests/overlay-theme-codec-tests.swift` | Automated test | Checks the `.veiltheme` codec round trip, refusal reasons, hostile value cleaning and the local theme library |
+| `native/tests/transcriber-tests/overlay-theme-conformance-tests.swift` | Automated test | Checks every theme colour role resolves through the role map, artwork stays behind the theme flag, the Appearance page lists and renders themes, and every bundled font sits beside its OFL text |
 
 ---
 

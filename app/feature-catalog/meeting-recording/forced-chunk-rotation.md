@@ -23,7 +23,7 @@ In this fork, a forced audio chunk cut that falls during speech waits for the en
 
 `configureRealtimeAudioCallbacks` creates one `StreamingVadController` for the microphone stream and one for the system stream. Every audio block goes to `processAudio`, and the controller drains its queue one chunk at a time so a single chunk is in flight against the mutable stream state. A speech end from the VAD calls `onChunkBoundary`, and `rotateChunkOnQueue` closes the microphone chunk and sends it to transcription.
 
-`start` schedules `maxDurationTimer` with `maxChunkDuration`. On each fire, `handleMaxDurationTimer` compares the elapsed time with `minChunkDuration`. When no speech is active it rotates at once. During speech it sets `rotationPending` and moves the timer forward by `hardLimitExtension`, and it writes `[vad] max chunk duration reached during speech, waiting for speech end` to stderr. When speech never ends, that later fire performs the rotation and writes `[vad] max chunk duration reached, forcing rotation`.
+`start` schedules `rotationTimer` with `maxChunkDuration`. On each fire, `handleMaxDurationTimer` compares the elapsed time with `minChunkDuration`. When no speech is active it rotates at once. During speech it sets `rotationPending` and moves the timer forward by `hardLimitExtension`, and it writes `[vad] max chunk duration reached during speech, waiting for speech end` to stderr. When speech never ends, that later fire performs the rotation and writes `[vad] max chunk duration reached, forcing rotation`.
 
 A speech end while `rotationPending` is set rotates the chunk and clears the flag, so the pending cut is spent on the sentence it was waiting for. The convenience initializer for a meeting sets the minimum and the maximum chunk duration, and the hard limit extension keeps its default value. The VAD chunk is not the transcript line: the transcript line cap of 600 characters and 90 seconds lives in `TranscriptFormatter`.
 
@@ -36,7 +36,7 @@ A speech end while `rotationPending` is set rotates the chunk and clears the fla
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/streaming-vad-controller.swift` | Shared | line 85: StreamingVadController holds the speech state and defers the forced cut until speech ends |
-| `native/sources/native-app/meeting-session.swift` | Handler | line 842: rotateChunkOnQueue closes the microphone chunk when the controller reports a boundary |
+| `native/sources/native-app/meeting-session.swift` | Handler | line 1773: rotateChunkOnQueue closes the microphone chunk when the controller reports a boundary |
 
 ### Validation And Tests
 

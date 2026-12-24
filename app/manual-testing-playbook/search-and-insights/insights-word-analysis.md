@@ -37,18 +37,18 @@ Preconditions:
 2. Scroll to **Most-used words** and read the **Meetings** chip row.
 3. Look for the fixture words and for any speaker label.
 4. Read the count beside `kestrelite` in the Meetings chip row.
-5. Click **Back to Meetings**, then click **Chat** in the sidebar.
+5. Press Escape (or click **Meetings** in the sidebar), then click **Chat** in the sidebar.
 6. Type `@` into the composer and choose the fixture meeting from the list.
 7. Type `Wat is het besluit over de Kestrelite frames?` and press Return.
 8. Read the answer and the source card under it.
 
 ### Expected Signals
 
-- Step 1: the Insights screen opens with the **Meetings** then **Insights** breadcrumb header.
+- Step 1: the Insights screen opens with the **Insights** header bar.
 - Step 2: the card is titled **Most-used words** with a **Dictations** chip row and a **Meetings** chip row.
 - Step 3: `kestrelite`, `frame`, `lantern` and `south` appear in the **Meetings** chip row, which shows a plural as its singular, and the word `speaker` does not appear in either row.
 - Step 4: the chip shows the number of times that word was used and its accessibility label reads it out.
-- Step 5: the chat window opens with the composer at the bottom, showing the placeholder `Ask about your meetings, @ a meeting, / for skills…`.
+- Step 5: the chat window opens with the composer at the bottom, showing the placeholder `Ask a question…`.
 - Step 6: a chip naming the fixture meeting appears above the composer.
 - Step 7: the question appears as a sent message and an answer follows after a short wait.
 - Step 8: open the source list under the answer and click one passage. The card that opens has the button **Open in meeting**.
@@ -64,7 +64,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Click the refresh button in the Insights header, because a new recording reaches the chip rows only when the snapshot reloads.
+1. Click **Refresh** in the Overview row, because a new recording reaches the chip rows only when the snapshot reloads.
 2. Click **All time** in the range picker, because the default range may not cover the fixture recording.
 3. Check that the fixture meeting shows **Completed** and has a transcript, because the chip rows count a finished transcript only.
 

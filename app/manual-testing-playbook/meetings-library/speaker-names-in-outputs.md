@@ -25,7 +25,7 @@ Preconditions:
 - A fixture audio file of the fixture script exists in a folder you choose. Part A is read by one person and part B by another. The file plays with speech.
 - A finished meeting made from that file is in **Meetings**. Its bubbles read **Speaker 1** and **Speaker 2** and no name. Press Command-K and choose **Import audio file…** if the library has none.
 - That meeting lists `Captain Teasel` and `Doctor Bramble`. Add a missing one with **Edit people…** (Shift-Command-P) on the meeting page, then **Add person** and **Enter a name…**, then click **Add** in the alert that opens.
-- **Summary backend** in **Settings** under **Meeting summaries** is set to a provider that answers and its key is saved. Meeting chat uses the same model.
+- **Summary provider** in **Settings** under **Meeting summaries** is set to a provider that answers and its key is saved. Meeting chat uses the same model.
 
 - Feature ID: MUE-214
 - Feature Name: Speaker names in exports, summaries and chat
@@ -38,8 +38,8 @@ Preconditions:
 2. Click the **Speaker 1** label above a bubble, then click `Captain Teasel` in the list.
 3. Click the **Speaker 2** label above another bubble, then click `Doctor Bramble` in the list.
 4. Click an empty part of the page and press Return, which the bar names **Copy transcript**, then open TextEdit and paste into a new document.
-5. Press Command-E, choose **Export transcript**, set **Format:** to **Markdown** and click Save.
-6. Press Command-K, choose **Regenerate with…** and then the item that begins **Use Settings**.
+5. Press Command-E, choose **Export transcript as Markdown** and click Save.
+6. Press Command-K, choose **Regenerate with** and then the item that begins **Use Settings**.
 7. Click **Notes** and read the summary that replaced the earlier notes.
 8. Click **Chat** in the sidebar, click the button whose help text reads **Attach a meeting with @** and click the row of the fixture meeting in the list.
 9. Type `What did the two speakers agree on?` and press Command-Return.
@@ -51,8 +51,8 @@ Preconditions:
 - Step 2: the label opens a menu. The popover it opens is headed **Who is Speaker 1?**, its field reads **Search or add a name** and the list under it holds `Captain Teasel`. After the click the popover closes and the line above that bubble reads `Captain Teasel`.
 - Step 3: the same happens for **Who is Speaker 2?**. Every named bubble shows `Captain Teasel` or `Doctor Bramble` and no named bubble shows a numbered label. A bubble whose label is **Multiple speakers** or **Unknown speaker** keeps that label.
 - Step 4: the new document holds the meeting title as a heading, then a line for the date, the duration and the word count, then the transcript. Every spoken line replaces its numbered label with `Captain Teasel:` or `Doctor Bramble:`, after the time when the line carries one, and no line still reads **Speaker 1** or **Speaker 2** there.
-- Step 5: a save panel opens with a name built from the meeting title and the word `transcript`. Its **Format:** menu offers **PDF** and **Markdown**. After Save the file opens in a window of its own with the heading `## Raw Transcript` and the two names where the spoken lines carried a label.
-- Step 6: the **Regenerate with…** page lists the summary provider and choosing an item starts the run. A small spinner then sits in the meeting header.
+- Step 5: a save panel opens with a name built from the meeting title and the word `transcript`. After Save the file opens in a window of its own with the heading `## Raw Transcript` and the two names where the spoken lines carried a label.
+- Step 6: the **Regenerate with** page lists the summary provider and choosing an item starts the run. A small spinner then sits in the meeting header.
 - Step 7: the spinner is gone and **Notes** shows a written summary that calls the two people `Captain Teasel` and `Doctor Bramble`. The title at the top of the meeting may read differently.
 - Step 8: a chip with the title of the fixture meeting sits above the field of the composer.
 - Step 9: the question appears in the conversation and an answer arrives below it. Below the answer sits a collapsed source list with a heading that counts the fixture meeting and its passages, for example **1 meeting · 3 passages**.

@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 The app checks for application updates through Sparkle and installs a chosen update.
 
-The user meets the updater in the application menu, in the menu bar icon menu and on the "About" screen. The sidebar's Settings row carries the "Update" or "Ready" badge when an update is available or ready and opens the Settings window on "About", whose tab shows a dot.
+The user meets the updater in the application menu, in the menu bar icon menu and on the "About" screen. The sidebar's Settings row carries the "Update" or "Ready" badge when an update is available or ready and opens the Settings page on "About", whose tab shows a dot.
 
 ---
 
@@ -35,12 +35,12 @@ The application menu and the menu bar icon menu offer "Check for Updates…". Th
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/app-delegate.swift` | Handler | line 552: SparkleUpdateDelegate reports update states and recovery guidance |
-| `native/sources/native-app/controller.swift` | Handler | line 7002: checkForUpdates starts the standard Sparkle check after menu tracking |
-| `native/sources/native-app/status-bar-controller.swift` | Handler | line 198: checkForUpdates adds the status panel update command when an updater exists |
-| `native/sources/native-app/about-view.swift` | Handler | line 207: versionCard renders the version card and update status |
+| `native/sources/native-app/app-delegate.swift` | Handler | line 564: SparkleUpdateDelegate reports update states and recovery guidance |
+| `native/sources/native-app/controller.swift` | Handler | line 7807: checkForUpdates starts the standard Sparkle check after menu tracking |
+| `native/sources/native-app/status-bar-controller.swift` | Handler | line 195: checkForUpdates adds the status panel update command when an updater exists |
+| `native/sources/native-app/about-view.swift` | Handler | line 185: versionCard renders the version card and update status |
 | `native/sources/native-app/sparkle-update-presentation.swift` | Shared | line 9: SparkleUpdatePresentation defers checks and finds updater windows |
-| `native/sources/native-app/app-state.swift` | Shared | line 139: SparkleUpdateStatus declares the update states |
+| `native/sources/native-app/app-state.swift` | Shared | line 142: SparkleUpdateStatus declares the update states |
 
 ### Validation And Tests
 

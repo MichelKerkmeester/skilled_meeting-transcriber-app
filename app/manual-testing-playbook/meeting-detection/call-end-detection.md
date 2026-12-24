@@ -10,10 +10,8 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks **Call-end detection**: a call source is classified from the signals it actually emits, a reliable end stops at once with **Undo**, an unreliable end shows **Call ended. Stopping in 10 s.** with **Keep recording** and **Stop now**, and `transcriber-cli meetings signals` prints the diagnostic row before and after the call ends without meeting content.
+This scenario checks **Call-end detection**: a call source is classified from the signals it actually emits, a reliable end stops at once with **Undo**, an unreliable end shows the countdown **Recording stops in 10 seconds** with **Keep recording** and **Stop now**, and `transcriber-cli meetings signals` prints the diagnostic row before and after the call ends without meeting content.
 
-
-Design review note: the floating surface scenario checks the approved copy and states from the design review wave: call notice wording and Undo remaining time, the named Capture block and no-link variant, the Review needed lead line, the shared Style, At rest and Recording headers, the labelled New conversation control.
 ---
 
 ## 2. SCENARIO CONTRACT
@@ -36,8 +34,8 @@ Preconditions:
 ### Exact Command Sequence
 
 1. In **Settings**, click **Meetings**, scroll to the **Recording** section, turn on **Stop recording when a meeting ends** and note **Countdown before stopping**, **Silence safety net** and the rows under **Advanced call-end timing**.
-2. Open a Chrome tab at `https://meet.google.com/abc-defg-hij`, start a recording from the **Meeting detected** prompt and run `transcriber-cli meetings signals --bundle com.google.Chrome --watch --seconds 60 --follow-log` while the call is live.
-3. Leave the call or close the tab, keep the diagnostic capture running for thirty seconds, and read the output.
+2. Open a Chrome tab at `https://meet.google.com/abc-defg-hij`, start a recording from the **meeting detected** prompt and run `transcriber-cli meetings signals --bundle com.google.Chrome --watch --seconds 60 --follow-log` while the call is live.
+3. Leave the call from the call page so the browser stops its mic client, keep the diagnostic capture running for thirty seconds, and read the output.
 4. Repeat with a Slack desktop call, running `transcriber-cli meetings signals --bundle com.tinyspeck.slackmacgap --watch --seconds 60 --follow-log` before and after the call ends.
 5. Take and end a call on another audio device, running `transcriber-cli meetings signals --watch --seconds 60 --follow-log` before and after the call ends.
 6. When a countdown notice appears, click **Stop now** once; on a later countdown click **Keep recording** and wait for the next countdown.
@@ -45,11 +43,11 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 2 and step 3: the diagnostic output prints the assertion names, mic clients with pid, input, output and device count, camera attribution, room state and default output state; no meeting title, URL text or file path appears; the followed `call_signal` line shows the mic and system buckets fall after the call ends.
-- Step 4: the Slack call stops with no prompt and shows **Meeting stopped** with **Undo**.
-- Step 5: the other-device call shows **Call ended. Stopping in 10 s.** with **Keep recording** and **Stop now**, and the silence safety net stops it only after both streams stay quiet past the threshold.
+- Step 2 and step 3: the diagnostic output prints the assertion names, mic clients with pid, input, output and device count, camera attribution, room state and default output state; no meeting title, URL text or file path appears; the followed `call_signal` line shows the mic and system buckets fall after the call ends. Leaving the call so the browser stops its mic client ends the browser call on the mic client release past the grace, with the room state only corroborating. Closing the call tab while the browser process keeps the mic for another tab does not end the recording: the operator decision of 2026-12-21 dropped the standalone room-gone end after three review rounds could not prove it safe, and that closed-tab case stays an open item waiting for the operator live capture.
+- Step 4: the Slack call stops with no prompt and shows **Meeting stopped** with **Undo**. Quitting Slack after the call reads as a mic client release once its process is gone and stops the recording the same way. Switch the audio output device mid-call, for example by connecting earbuds, and end the huddle with Slack still open: the tracking gap the device switch causes recovers on its own and the end still fires after the grace instead of waiting for the silence net.
+- Step 5: the other-device call shows the countdown titled **Recording stops in 10 seconds** over the state **Call ended** and the message **still recording**, with **Keep recording** and **Stop now** (singular **Recording stops in 1 second** when one second remains), and the silence safety net stops it only after both streams stay quiet past the threshold.
 - Step 6: **Keep recording** cancels the pending stop and the next countdown still ends the call; **Stop now** stops at once.
-- Step 7: **Undo** reopens the meeting and continues the same recording.
+- Step 7: **Undo** records again at once, in a linked **Follow-up** meeting while the stopped one is still processing and otherwise in the same meeting.
 
 ### Evidence
 

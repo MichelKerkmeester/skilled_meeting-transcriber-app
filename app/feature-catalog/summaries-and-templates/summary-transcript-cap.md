@@ -21,7 +21,7 @@ In this fork the `meeting_summary_max_transcript_characters` key sets the limit 
 
 ## 2. HOW IT WORKS
 
-`summarize` passes `meetingSummaryMaxTranscriptCharacters` to `transcriptCap` before the first request, and it prints one line to stderr when characters are dropped. A limit of zero or less sends the whole transcript. A limit below `minimumTranscriptCap` is raised to that value.
+`summarize` passes `meetingSummaryMaxTranscriptCharacters` to `transcriptCap` before the first request, and it prints one line to stderr when characters are dropped. A limit of zero or less sends the whole transcript. A limit below `minimumTranscriptCap` is raised to that value. For an Ollama model that is too small for the whole transcript, `ollamaTranscriptCap` gives a limit of its own, and the smaller one counts.
 
 When the transcript is longer than the limit, the function keeps the start and the end and joins them with one marker line that states how many characters were left out. The head takes 60 percent of the space that the marker leaves, and the tail takes the rest. The marker counts against the limit, so the returned text stays inside it.
 
@@ -35,8 +35,8 @@ When the transcript is longer than the limit, the function keeps the start and t
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/meeting-summary-client.swift` | Shared | line 253: transcriptCap cuts the transcript and counts the omitted characters |
-| `native/sources/native-app/models.swift` | Shared | line 2266: meetingSummaryMaxTranscriptCharacters declares the key and its decoding |
+| `native/sources/native-app/meeting-summary-client.swift` | Shared | line 263: transcriptCap cuts the transcript and counts the omitted characters |
+| `native/sources/native-app/models.swift` | Shared | line 2293: meetingSummaryMaxTranscriptCharacters declares the key and its decoding |
 | `native/sources/native-app/config-store.swift` | Shared | Reads and writes `config.json` |
 
 ### Validation And Tests

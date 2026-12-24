@@ -4,6 +4,7 @@ description: "Release notes for the Skilled Transcriber meeting skill, one file 
 trigger_phrases:
   - "Skilled Transcriber changelog"
   - "Skilled Transcriber release notes"
+version: 1.0.0.0
 ---
 
 # Changelog
@@ -35,6 +36,7 @@ Each release gets one file named after its version, such as `v0.1.3.0.md`. The f
 | [`v0.1.10.0.md`](./v0.1.10.0.md) | Skilled Transcriber naming, sponsor removal, no network analytics and legal attribution kept |
 | [`v0.1.11.0.md`](./v0.1.11.0.md) | Public README and docs marketing: house hero, screenshot library wiring, stale-image check and rebranded user-facing docs |
 | [`v0.1.12.0.md`](./v0.1.12.0.md) | One name for the skill, the app and the command line, with the library under the app's own identity |
+| [`v0.1.13.0.md`](./v0.1.13.0.md) | Docs that match the code: the model count, the meeting allowlist, the connector and the corrected claims |
 
 ---
 
@@ -54,5 +56,5 @@ Expected output: one `PASS` line per file and `fail=0` in the summary.
 
 | Resource | What it is |
 | --- | --- |
-| [`../README.md`](../../README.md) | The front page |
+| [`../../README.md`](../../README.md) | The front page |
 | [Skilled](https://github.com/MichelKerkmeester/skilled-agent-harness_spec-driven-loops) | The framework whose changelog standard these files follow |

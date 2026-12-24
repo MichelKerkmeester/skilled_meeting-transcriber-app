@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 The summary thinking setting sets the reasoning effort that the ChatGPT and OpenAI summary models receive with a notes request.
 
-A user meets it as the "Thinking" row of the "Meeting summaries" section in the "Meetings" pane of Settings, and as a slider in the model menu of a meeting chat. Only the ChatGPT and OpenAI summary requests carry the effort.
+A user meets it as the "Thinking" row of the "Meeting summaries" section in the "Meetings" pane of Settings, and in a meeting chat as the rows of the "Thinking" section on a chat model's settings page in the model menu and as a "Thinking level" menu in the chat settings inspector. The app registers three thinking sliders: Meeting summary thinking, Transcript cleanup thinking and Computer use thinking. Only the ChatGPT and OpenAI summary requests carry the effort.
 
 ---
 
@@ -35,7 +35,7 @@ The "Thinking" row appears only when the backend is ChatGPT or OpenAI and the mo
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/models.swift` | Shared | line 2230: meetingSummaryReasoningEffort declares the stored level and the policy that validates it |
+| `native/sources/native-app/models.swift` | Shared | line 2257: meetingSummaryReasoningEffort declares the stored level and the policy that validates it |
 | `native/sources/native-app/settings-definitions.swift` | Handler | Declares the `summary_thinking` setting and writes the chosen level |
 | `native/sources/native-app/settings-view.swift` | Handler | Renders the "Thinking" row for the ChatGPT and OpenAI backends |
 | `native/sources/native-app/meeting-summary-client.swift` | Shared | Puts the resolved effort into the OpenAI request body |

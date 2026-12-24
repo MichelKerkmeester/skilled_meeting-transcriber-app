@@ -34,7 +34,7 @@ Preconditions:
 3. Type `candidate`, then press Escape.
 4. Click the sparkle again, press Down until **Manage skills…** is highlighted and press Return.
 5. In the sheet, click **Hiring** under **Meeting templates** and clear its **In menu** box.
-6. Click **Stand-Up**, press Option-Command-Up once, then press Escape.
+6. Click **Stand-up**, press Option-Command-Up once, then press Escape.
 7. Click the sparkle, read the **Meeting templates** group, then type `candidate`.
 8. Press Escape, click in the composer and type `/` and then `hiring`.
 9. Press Return.
@@ -45,8 +45,8 @@ Preconditions:
 - Step 3: the list narrows to **Hiring**, found by its line with the shared highlight, and Escape closes the menu.
 - Step 4: the **Manage skills** sheet opens over the Chat window with the groups, an **In menu** checkbox column and a drag handle per skill, and the detail of the selected skill.
 - Step 5: the detail of **Hiring** shows the **Hidden** badge and the sentence "Hidden from the Skills menu and the initial / list. You can still find Hiring by typing /hir or searching Skills." beside the **In menu** checkbox turned off, and the actions offer **Duplicate to edit…** and **Open in Templates** with the editing rule "Built-in skills can't be edited or deleted. Edit a copy instead." and no **Delete…**.
-- Step 6: **Stand-Up** moves one place up inside **Meeting templates**, and Escape closes the sheet without closing the window while focus returns to the opener.
-- Step 7: **Hiring** is not in **Meeting templates** and **Stand-Up** sits in its new place. Typing `candidate` shows **Hiring** marked **Hidden** marked with the shared highlight.
+- Step 6: **Stand-up** moves one place up inside **Meeting templates**, and Escape closes the sheet without closing the window while focus returns to the opener.
+- Step 7: **Hiring** is not in **Meeting templates** and **Stand-up** sits in its new place. Typing `candidate` shows **Hiring** marked **Hidden** marked with the shared highlight.
 - Step 8: the "/" list opens as the Insert skill panel with **Keep /hiring** for the typed `/hiring` query and an Esc key cap, ranks title prefixes first, shows **Hiring** with **Meeting template** and the **Hidden** badge, marks the match with the shared highlight, and keeps **Insert**, **Review before sending**, New…, Import… and Manage… in a fixed footer while Send is suppressed.
 - Step 9: the composer shows **Hiring** as a bold tag in front of the draft and no answer starts.
 
@@ -56,7 +56,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the menu shows the three groups with a line per skill, **Hiring** leaves the menu after step 5 and comes back for a search marked **Hidden**, **Stand-Up** moved inside its group and step 9 only tags the draft.
+- PASS when the menu shows the three groups with a line per skill, **Hiring** leaves the menu after step 5 and comes back for a search marked **Hidden**, **Stand-up** moved inside its group and step 9 only tags the draft.
 - FAIL when the menu is a plain native list, a skill has no line, **Hiring** still shows in the menu after step 5 or a search cannot find it, the order did not change, or Return sends a question.
 
 ### Failure Triage
@@ -71,7 +71,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example Chat does not open.
-- Undo: clear the draft, open **Manage skills…**, tick **In menu** for **Hiring**, click **Stand-Up** and press Option-Command-Down once.
+- Undo: clear the draft, open **Manage skills…**, tick **In menu** for **Hiring**, click **Stand-up** and press Option-Command-Down once.
 
 ---
 

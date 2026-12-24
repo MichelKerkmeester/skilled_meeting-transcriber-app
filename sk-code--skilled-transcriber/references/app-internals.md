@@ -32,7 +32,7 @@ Hold the app-internal rules that are too specific for the shared hub: database o
 
 ### Source
 
-Distilled from `app/AGENTS.md` lines 92-143, 200-227 and 285-299 before the app contract became a pointer, plus `references/app/meeting-chat-architecture.md`.
+Distilled from `app/AGENTS.md` before the app contract became a pointer, plus `sk-cli--skilled-transcriber/references/app/meeting-chat-architecture.md`.
 
 ---
 
@@ -51,7 +51,7 @@ Distilled from `app/AGENTS.md` lines 92-143, 200-227 and 285-299 before the app 
 
 ## 3. ASK MEETINGS
 
-The full contract is in `references/app/meeting-chat-architecture.md` and the rules in `app/AGENTS.md` lines 110-143 at commit `2a15bfa9`.
+The full contract is in `sk-cli--skilled-transcriber/references/app/meeting-chat-architecture.md` and the rules in `app/AGENTS.md` at commit `2a15bfa9`.
 
 - Let the model interpret prompts, choose applicable skills and tools, and supply structured arguments. Never match words or phrases in a user question to route intent, infer dates or silently change retrieval scope.
 - The harness validates arguments and permissions, executes registered operations and verifies evidence. Explicit UI selections and skill tags are structured user input.

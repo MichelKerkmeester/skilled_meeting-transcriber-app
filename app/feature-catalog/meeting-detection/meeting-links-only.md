@@ -23,7 +23,7 @@ A person sets it in Settings, on the "Meetings" pane under "Calendars", with the
 
 `updateCalendarMeetingLinkFilter` writes `calendarMeetingLinksOnly` through `updateConfig`, then refreshes the status bar menu and the meeting monitor with the `calendarChanged` trigger. `visibleUpcomingCalendarEvents` on `AppState` reads the cached `upcomingCalendarEvents` and drops the all-day events and the events in `hiddenCalendarEventIDs`. While the setting is on it also drops the events that carry no `meetingURL`. The cached list itself is not changed.
 
-The menu bar section built by `upcomingSections` and the Up next line of the Meetings page both work from the filtered list. Scheduled prompts and auto-record read the unfiltered cache and call `isJoinableMeeting`, which needs a link, so turning the filter off does not widen them.
+The menu bar section built by `upcomingSections` and the Today band of the Meetings page both work from the filtered list. Scheduled prompts and auto-record read the unfiltered cache and call `isJoinableMeeting`, which needs a link, so turning the filter off does not widen them.
 
 ---
 
@@ -33,11 +33,11 @@ The menu bar section built by `upcomingSections` and the Up next line of the Mee
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/controller.swift` | Handler | line 3380: updateCalendarMeetingLinkFilter saves the switch and refreshes the calendar surfaces |
-| `native/sources/native-app/app-state.swift` | Shared | line 287: visibleUpcomingCalendarEvents applies the link filter to the cached events |
-| `native/sources/native-app/models.swift` | Shared | line 2489: calendarMeetingLinksOnly stores the switch |
-| `native/sources/native-app/scheduled-meeting-notification-policy.swift` | Shared | line 127: isJoinableMeeting keeps the link requirement for prompts and auto-record |
-| `native/sources/native-app/status-bar-controller.swift` | Handler | line 396: upcomingSections builds the status panel event sections from the filtered list |
+| `native/sources/native-app/controller.swift` | Handler | line 3620: updateCalendarMeetingLinkFilter saves the switch and refreshes the calendar surfaces |
+| `native/sources/native-app/app-state.swift` | Shared | line 372: visibleUpcomingCalendarEvents applies the link filter to the cached events |
+| `native/sources/native-app/models.swift` | Shared | line 2524: calendarMeetingLinksOnly stores the switch |
+| `native/sources/native-app/scheduled-meeting-notification-policy.swift` | Shared | line 218: isJoinableMeeting keeps the link requirement for prompts and auto-record |
+| `native/sources/native-app/status-bar-controller.swift` | Handler | line 403: upcomingSections builds the status panel event sections from the filtered list |
 | `native/sources/native-app/settings-definitions.swift` | Shared | Declares the `calendar_meeting_links_only` toggle labelled "Only show events with a meeting link" |
 | `native/sources/native-app/settings-view.swift` | Handler | Renders the "Only show events with a meeting link" row in the "Calendars" section |
 

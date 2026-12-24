@@ -35,7 +35,7 @@ Preconditions:
 
 1. Open the menu bar icon and choose **Settings…**.
 2. Choose **Meetings** and check that **Microphone** reads **Automatic** under **Transcription**.
-3. Open the menu bar icon and choose **Start Meeting Recording**.
+3. Open the menu bar icon and choose **Start meeting recording**.
 4. Read the opening line of the fixture script into the Mac built-in microphone.
 5. Open System Settings and choose the headset as the sound input.
 6. Return to Skilled Transcriber and read the budget line of the fixture script into the headset.
@@ -62,7 +62,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Check that **Microphone** reads **Automatic**, because a chosen device ignores the system input.
 2. Check that the headset is the selected sound input while you speak into it.
-3. Check that the meeting did not stop with an audio warning banner after the switch.
+3. Check that the meeting did not stop and shows no microphone warning after the switch.
 
 ---
 

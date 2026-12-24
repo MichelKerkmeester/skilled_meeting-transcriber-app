@@ -22,7 +22,7 @@ Preconditions:
 - **Dictations** shows **Record Voice Note**, which it does only when the setup chose voice notes. Without that button, replace the voice note step by a dictation: hold the dictation key in an empty TextEdit document and read the same text. That also needs Accessibility.
 - Skilled Transcriber is installed and open.
 - macOS is version 15 or later.
-- Both **Bodhan Flex** tiers are downloaded in **Models**, so **Set Active** stays available after step 3.
+- Both **Bodhan Flex** tiers are downloaded in **Models**, so **Set active** stays available after step 3.
 - In **Settings**, **Dictations**, **Speech recognition**, **Provider** is **Local**.
 - Skilled Transcriber holds Microphone permission in macOS Privacy & Security.
 
@@ -33,12 +33,12 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open **Models** in the sidebar, choose **Dictation** and note the card that shows **Active**.
+1. Press Command-comma, then click the **Models** tab in the Settings page, choose **Transcription** and note the card that shows **Active**.
 2. In the **Bodhan Flex** card, open **Precision** and choose **Pro**.
 3. Open **Precision** again and choose **Lite**.
 4. Open **Output** on the same card and choose **Romanized**.
-5. Click **Set Active** on the **Bodhan Flex** card if the card does not already show **Active**.
-6. Open **Settings**, choose **Dictations** and read the rows under **Speech recognition**.
+5. Click **Set active** on the **Bodhan Flex** card if the card does not already show **Active**.
+6. Open **Settings**, choose **Dictation** and read the rows under **Speech recognition**.
 7. Open **Dictations** in the sidebar, click **Record Voice Note** and read the fixture script aloud.
 8. Click **Stop Voice Note** and wait for the list to change.
 
@@ -63,7 +63,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Return to **Models**, **Dictation** and check the **Bodhan Flex** card still shows the **Precision** tier you chose.
+1. Return to **Models**, **Transcription** and check the **Bodhan Flex** card still shows the **Precision** tier you chose.
 2. Check that **Dictation model** in **Settings**, **Dictations** names the Flex model before you judge the two rows.
 3. Wait one more minute before judging the missing row, because the first run prepares the model.
 
@@ -73,7 +73,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example no **Bodhan Flex** model is downloaded, so the card offers only **Download**.
-- Undo: set **Bodhan output** back to the value it showed before step 4, set **Precision** back to the tier it showed before step 2, click **Set Active** on the card you noted in step 1, then select the new row in **Dictations**, press Control-X and confirm **Delete**.
+- Undo: set **Bodhan output** back to the value it showed before step 4, set **Precision** back to the tier it showed before step 2, click **Set active** on the card you noted in step 1, then select the new row in **Dictations**, press Control-X and confirm **Delete**.
 
 ---
 

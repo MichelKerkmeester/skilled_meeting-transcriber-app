@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 The Granite Speech backend loads IBM's Granite Speech 4.1 model through MLX and transcribes audio on the GPU.
 
-A person finds the "Granite Speech 4.1" row under the "Dictation · Experimental" heading of the "Models" list, or searches for it. Selecting the row shows its card in the pane; the heading has nothing to open.
+A person finds the "Granite Speech 4.1" row under the "Transcription · Experimental" heading of the "Models" list, or searches for it. Selecting the row shows its card in the pane; the heading has nothing to open.
 
 ---
 
@@ -26,6 +26,8 @@ A person finds the "Granite Speech 4.1" row under the "Dictation · Experimental
 The model downloads about 4.6 GB into `~/.cache/transcriber/models/mlx-speech/granite-speech-4.1-2b`. `MLXSpeechModel.isDownloaded` checks that plan, and `deleteModelFiles` removes the folder. The card shows the "~4.6 GB" size label and offers "Download".
 
 Granite is strongest on English, with French, German, Spanish, Portuguese and Japanese, so the card lists no language menu. `granite.generate(audio:punctuate:)` asks for punctuation, and the measured English sample still came back in lower case without it.
+
+The model stops at 4,096 tokens without an error. A dictation up to eight minutes goes to it whole. `DictationAudioWindow` splits a longer one into windows and joins the text. When the model still reaches its limit, the dictation fails with `MLXSpeechError.outputLimitReached`, so the recording is kept.
 
 MLX aborts the process without its shader library, so `MLXShaderLibrary.prepare` runs before MLX loads and throws `MLXSpeechError.shaderLibraryMissing` when none is found. `locate` reads `TRANSCRIBER_MLX_METALLIB`, then the app bundle, then `mlx.metallib` in `~/.cache/transcriber/models/mlx-speech/` through `userShaderLibraryURL`, and `prepare` sets `GPU.metallib` once. This fork's build ships no library because the Metal Toolchain is not installed, so both MLX models refuse until a library is provided, either by a rebuild with the toolchain or by an `mlx.metallib` that `locate` finds.
 
@@ -44,13 +46,13 @@ Measured on this Mac with the Homebrew MLX shader library: Granite transcribed a
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/mlx-speech-backend.swift` | Shared | line 12: MLXSpeechModel names Granite Speech 4.1 and Voxtral Mini and maps each to its plan |
-| `native/sources/native-app/mlx-speech-backend.swift` | Shared | line 53: MLXShaderLibrary finds the Metal shader library or refuses before MLX loads |
-| `native/sources/native-app/mlx-speech-backend.swift` | Shared | line 132: MLXSpeechTranscriber holds one MLX model and transcribes audio on the GPU |
+| `native/sources/native-app/mlx-speech-backend.swift` | Shared | line 64: MLXShaderLibrary finds the Metal shader library or refuses before MLX loads |
+| `native/sources/native-app/mlx-speech-backend.swift` | Shared | line 147: MLXSpeechTranscriber holds one MLX model and transcribes audio on the GPU |
 | `native/sources/transcriber-core/managed-asr-model-downloads.swift` | Shared | line 348: graniteSpeech41 downloads the pinned Granite Speech files into the MLX speech folder |
-| `native/sources/native-app/models.swift` | Shared | line 11: BackendOption.graniteSpeech41 declares the "Granite Speech 4.1" row in the `experimental` list, shown under the "Dictation · Experimental" heading |
+| `native/sources/native-app/models.swift` | Shared | line 11: BackendOption.graniteSpeech41 declares the "Granite Speech 4.1" row in the `experimental` list, shown under the "Transcription · Experimental" heading |
 | `native/sources/native-app/models.swift` | Shared | line 355: supportsMeetingTranscription accepts the `mlx-speech` backend |
-| `native/sources/native-app/transcription-runtime.swift` | Shared | line 2142: transcribeWithMLXSpeech sends the model and a nil language to MLXSpeechTranscriber |
-| `native/sources/native-app/models-view.swift` | Handler | line 2841: deleteModelFiles removes the Granite Speech 4.1 cache folder |
+| `native/sources/native-app/transcription-runtime.swift` | Shared | line 2512: transcribeWithMLXSpeech sends the model and a nil language to MLXSpeechTranscriber |
+| `native/sources/native-app/models-view.swift` | Handler | line 3197: deleteModelFiles removes the Granite Speech 4.1 cache folder |
 | `native/sources/native-app/native-file-transcriber.swift` | Shared | line 21: graniteSpeech41 maps `granite-speech-4.1` to the MLX speech backend |
 | `native/sources/transcriber-cli/transcribe-command.swift` | Handler | line 31: graniteSpeech41 accepts `--model granite-speech-4.1` |
 | `native/Package.swift` | Shared | line 25: mlx pins the mlx-audio-swift package at 0.1.7, the last release that accepts mlx-swift 0.32.3 |
@@ -60,6 +62,7 @@ Measured on this Mac with the Homebrew MLX shader library: Granite transcribed a
 | File | Type | Role |
 |---|---|---|
 | `native/tests/transcriber-tests/mlx-speech-backend-tests.swift` | Automated test | Checks the pinned repositories and cache folders, the environment override, the candidate order, the missing library refusal and the model metadata |
+| `native/tests/transcriber-tests/dictation-audio-window-tests.swift` | Automated test | Checks that a long dictation reaches the model in windows it can hold and that a full output limit is an error |
 | `native/tests/transcriber-tests/mlx-speech-wiring-tests.swift` | Automated test | Checks that both cards join the catalog, support meeting transcription and map the native file models |
 | `native/tests/transcriber-tests/models-tests.swift` | Automated test | Checks that every backend is known and that the MLX models support meeting transcription |
 | `native/tests/transcriber-tests/cli-tests.swift` | Automated test | Checks the `--model` values of `transcriber-cli transcribe` and the native file models on macOS 14 |

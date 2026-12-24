@@ -15,13 +15,13 @@ version: 1.0.0.0
 
 The on-device summary model writes meeting notes with a downloaded Gemma 4 model that runs on this Mac.
 
-A user selects "Gemma 4 (on-device)" as the "Summary backend" in Settings and picks a downloaded model in the "Model" row.
+A user selects "Gemma 4 (on-device)" as the "Summary provider" in Settings and picks a downloaded model in the "Model" row.
 
 ---
 
 ## 2. HOW IT WORKS
 
-A user selects "Gemma 4 (on-device)" as the "Summary backend" and picks a downloaded model in the "Model" row. The row description says "Runs entirely on this Mac. Uses downloaded Gemma 4 models and supports meeting and document text."
+A user selects "Gemma 4 (on-device)" as the "Summary provider" and picks a downloaded model in the "Model" row. The row description says "Runs entirely on this Mac. Uses downloaded Gemma 4 models and supports meeting and document text."
 
 The choice is stored in `gemmaChatModel`. The `gemmaMLX` backend reads it as its model setting through `modelKeyPath`. The model list comes from `Gemma4LiteRTModel.generalPurpose`. Each model uses its `nativeChatModelID`.
 
@@ -35,7 +35,7 @@ The choice is stored in `gemmaChatModel`. The `gemmaMLX` backend reads it as its
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/models.swift` | Shared | line 1311: gemmaChatModel stores the selected on-device Gemma model |
+| `native/sources/native-app/models.swift` | Shared | line 1316: gemmaChatModel stores the selected on-device Gemma model |
 | `native/sources/native-app/gemma4-litert-backend.swift` | Shared | Defines `Gemma4LiteRTModel` and the general-purpose model list |
 | `native/sources/native-app/gemma-meeting-chat.swift` | Shared | Defines `nativeChatModelID` and `GemmaChatCapabilities` |
 | `native/sources/native-app/meeting-text-generation-client.swift` | Shared | Routes the local backend to the native Gemma chat runtime |

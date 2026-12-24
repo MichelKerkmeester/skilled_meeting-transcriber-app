@@ -23,7 +23,7 @@ The operator asks for "status". A session also runs it before and after every ch
 
 ### Core Behavior
 
-`bash sk-cli--skilled-transcriber/scripts/status.sh` prints one line per area, each starting with `ok` or `FAIL`. The areas are the app and its version, whether `transcriber-cli info` reports the database, the meeting count with the unfiled count and SQLite's `quick_check`, the recordings, the folder tree with a count per folder, the templates with the default and the summary backend, the custom vocabulary and the privacy settings. It exits 0 only when no line reads `FAIL`.
+`bash sk-cli--skilled-transcriber/scripts/status.sh` prints one `ok` or `FAIL` verdict line per area. The folders area then prints one indented line per folder (8 spaces, then the parent name if any, the folder name and its meeting count) after its `ok    folders:` verdict line. The areas are the app and its version, whether `transcriber-cli info` reports the database, the meeting count with the unfiled count and SQLite's `quick_check`, the recordings, the folder tree with a count per folder, the templates with the default and the summary backend, the custom vocabulary, the privacy settings, the post-meeting hook path and the notes export folder. It exits 0 only when no line reads `FAIL`.
 
 ### Read-Only Access
 

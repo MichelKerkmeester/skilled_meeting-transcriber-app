@@ -14,7 +14,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-`assets/` holds copies of Skilled Transcriber settings a session needs when the app loses them. Nothing here runs, and nothing here is loaded on every request.
+`assets/` holds copies of Skilled Transcriber settings a session needs when the app loses them. Nothing here runs, but `export-footer.txt` is loaded on every run of `scripts/export_notes.py`, which reads it at module import. Its logo PNG and repository link bytes must stay identical to the app's own export footer. The leading `\n\n---\n\n` rule is not in the file: `scripts/export_notes.py` adds it when writing (`render()`) and `FOOTER_SHAPE` expects it when reading.
 
 ---
 
@@ -22,7 +22,8 @@ version: 1.0.0.0
 
 ```text
 assets/
-└── config-snapshot/    the meeting templates and the custom words
+├── config-snapshot/    the meeting templates, the custom words and the meeting-recording defaults
+└── export-footer.txt   the app's export footer, read by scripts/export_notes.py on every run
 ```
 
 ---

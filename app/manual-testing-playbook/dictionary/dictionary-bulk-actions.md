@@ -30,19 +30,19 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Open Skilled Transcriber and click **Dictionary** in the sidebar.
-2. Press Command-N, type `Velmoor` into the **New word** field and press Return.
-3. Press Command-N again, type `Kestrelite` into **New word** and press Return.
+2. Press Shift-Command-N, type `Velmoor` into the **New word** field and press Return.
+3. Press Shift-Command-N again, type `Kestrelite` into **New word** and press Return.
 4. Click the `Velmoor` row, then Command-click the `Kestrelite` row.
-5. Press Shift-Command-Return twice, then press Return. Press Escape once to close the panel.
+5. Press Shift-Command-Return twice, then press Return. Press Escape once to close the choices.
 6. Click **Add tag** in the action bar, type `lantern` into the **New tag** field and press Return.
 7. Type `Velmoor` into the search field at the top of the page.
-8. Clear the search field, then click **Delete 2** in the action bar.
+8. Clear the search field, then click **Delete…** in the action bar.
 9. Check the dialog title and click **Delete** in the dialog.
 
 ### Expected Signals
 
-- Step 4: the action bar shows `2 selected` with **Clear**, **Set threshold**, **Add tag** and **Delete 2**, and both rows show a ticked check box.
-- Step 5: the first press unmarks `Kestrelite` and the bar shows `1 selected`, the second marks it again. Return opens the action panel headed `2 selected` with **Deselect Kestrelite** at the top, and both rows stay marked after Escape.
+- Step 4: the action bar shows `2 selected` with **Clear**, **Delete…** in coral (VoiceOver reads "Delete 2 words"), **Add tag** and **Set match**, then **Ask** (Command-J) beside **Actions** (Command-K), and both rows show a ticked check box.
+- Step 5: the first press unmarks `Kestrelite` and the bar shows `1 selected`, the second marks it again. **Set match** draws the Return key cap, Return opens its choices under the button, and both rows stay marked after Escape.
 - Step 6: both fixture rows show a `lantern` chip.
 - Step 7: only the `Velmoor` row remains and the action bar shows `1 selected`.
 - Step 8: the dialog is titled `Delete 2 words?` and its message says the words leave the dictionary.

@@ -30,20 +30,20 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Open Skilled Transcriber and click **Dictionary** in the sidebar.
-2. Press Command-N, type `Velmoor` into the **New word** field and press Return.
-3. Click the `Velmoor` row and press Command-T.
-4. Type `lantern` into the **New tag** field and press Return.
+2. Press Shift-Command-N, type `Velmoor` into the **New word** field and press Return.
+3. Click the `Velmoor` row, press Command-T and choose **Add tag…** on the **Tags** page that opens.
+4. Type `lantern` into the **New tag** field of the popover and press Return.
 5. Click outside the editor, open the filter chip that reads **All words** and choose `lantern (1)` under **Tag**.
-6. Without the mouse, press Command-K, choose **Remove tag** with the arrow keys and Return, then choose `lantern` and press Return.
-7. Choose **Clear filters** from Command-K, select the `Velmoor` row, press Command-T, type `all` into the **New tag** field and press Return, then press Escape. Press Command-K, choose **Tag**, press the Down Arrow until the cursor passes `all (1)` and reaches the last row, come back to `all (1)` and press Return.
+6. Without the mouse, press Command-K, choose **Tags** with the arrow keys and Return, then press Return on the checkable `lantern` row to uncheck it.
+7. Choose **Clear filters** from Command-K, select the `Velmoor` row, press Command-T, choose **Add tag…** on the **Tags** page, type `all` into the **New tag** field of the popover and press Return, then press Escape. Press Command-K, choose **Tag**, press the Down Arrow until the cursor passes `all (1)` and reaches the last row, come back to `all (1)` and press Return.
 
 ### Expected Signals
 
 - Step 2: a row for `Velmoor` appears in the word list.
-- Step 3: the **New tag** field holds the caret as soon as the popover opens.
+- Step 3: Command-T opens the **Tags** page, and **Add tag…** opens the popover with the caret in the **New tag** field.
 - Step 4: a `lantern` chip shows in the editor and in the row.
 - Step 5: the list shows the `Velmoor` row and no other word, and the filter chip reads `lantern`.
-- Step 6: the bar says `Removed lantern from Velmoor`, and the row leaves the list because it no longer carries the tag.
+- Step 6: no toast appears, and with the `lantern` filter still on the row leaves the filtered list because it no longer carries the tag.
 - Step 7: the cursor moves through every row of the **Tag** page, and Return leaves the filter chip reading `all` with only `Velmoor` listed, not **All words**.
 
 ### Evidence
@@ -53,7 +53,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Pass/Fail Criteria
 
 - PASS when the chip shows on the row, the tag filter leaves only `Velmoor` and the keyboard removes the tag again, and a tag named `all` stays its own choice.
-- FAIL when no chip appears after Return, or **Remove tag** is missing from Command-K, or the filtered list shows a word that does not carry the tag, or the cursor sticks on `all (1)` or Return on it shows every word.
+- FAIL when no chip appears after Return, or the `lantern` row stays in the filtered list after its tag is unchecked, or the filtered list shows a word that does not carry the tag, or the cursor sticks on `all (1)` or Return on it shows every word.
 
 ### Failure Triage
 

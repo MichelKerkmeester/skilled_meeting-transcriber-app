@@ -24,7 +24,7 @@ Preconditions:
 - The fixture script from the root playbook is at hand to read aloud.
 - A local dictation model is downloaded and selected in **Dictations**.
 - Microphone, Accessibility and Input Monitoring are granted to Skilled Transcriber.
-- The **Push to talk dictation** switch under **Options** in **Shortcuts** is on.
+- The **Push to talk dictation** switch on the **Hold to dictate** row in the **Dictation** section of **Shortcuts** is on.
 - The key cap of the **Hold to dictate** row in **Shortcuts** shows `Right ⌥`, the **Recording mode** menu shows **Hold to talk** and the dictation **Activation delay** field shows `250`.
 
 - Feature ID: MUE-001
@@ -64,7 +64,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Reopen **Shortcuts** and check that the key cap still shows `⌃⌥D` and the field still shows `400`.
-2. Check that the **Push to talk dictation** switch under **Options** is on and that Microphone, Accessibility and Input Monitoring are granted to Skilled Transcriber.
+2. Check that the **Push to talk dictation** switch on the **Hold to dictate** row in the **Dictation** section is on and that Microphone, Accessibility and Input Monitoring are granted to Skilled Transcriber.
 3. Check in the macOS Keyboard settings that no other app has claimed the same keys.
 
 ---

@@ -54,7 +54,7 @@ Never read, print, copy or commit these while working on app code:
 
 - `meeting-notes/`
 - `local-settings.json`
-- `config.json` (holds API keys, read named settings only and never print the file or a key)
+- `config.json` (can still hold API keys from an older app, read named settings only and never print the file or a key)
 - `~/Library/Application Support/Skilled Transcriber` and its database, recordings, backups and logs
 - Any live database, recording or transcript from the operator's library
 
@@ -67,7 +67,7 @@ Use synthetic fixtures instead. A migration or schema check reads schema metadat
 - The fork sends no network telemetry. `TranscriberTelemetry` is local-only and the local word counts in Insights come from the on-device database.
 - Build scripts carry no analytics identifiers or channel settings.
 - Do not add a network analytics vendor or event sender without an operator decision.
-- Local diagnostics stay on the Mac and never include audio, transcripts, meeting or calendar titles, clipboard or screen contents, API keys, auth tokens, local file paths, raw logs, database content, raw localized error messages or other user-provided text.
+- Local diagnostics stay on the Mac and never include audio, transcripts, meeting or calendar titles, call addresses or meeting numbers, clipboard or screen contents, API keys, auth tokens, local file paths, raw logs, database content, raw localized error messages or other user-provided text.
 - The one allowed outbound call is Skilled Transcriber's own summary call to the backend the operator set. A session never adds another.
 
 ---

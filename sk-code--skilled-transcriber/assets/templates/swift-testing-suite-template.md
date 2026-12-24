@@ -12,7 +12,7 @@ version: 1.0.0.0
 
 # Swift Testing Suite Template
 
-Copy this shape for a new suite under `app/native/tests/transcriber-tests/`. Add the suite type name to `TEST_FILTERS` in the same commit.
+Copy this shape for a new suite under `app/native/tests/transcriber-tests/`. Add the suite type name to `GATE_TEST_FILTERS` in `scripts/gate-config.sh` and to one shard's filter list in `app/scripts/run_ci_test_shard.sh` in the same commit.
 
 ---
 
@@ -24,7 +24,7 @@ Provide a swift-testing skeleton with `@Suite`, `@Test`, `#expect` and `#require
 
 ### Usage
 
-Copy the Swift block into a kebab-case `*-tests.swift` file, rename the suite and type, then add the type name to `GATE_TEST_FILTERS` in `scripts/gate-config.sh`.
+Copy the Swift block into a kebab-case `*-tests.swift` file, rename the suite and type, then add the type name to `GATE_TEST_FILTERS` in `scripts/gate-config.sh` and to one shard's filter list in `app/scripts/run_ci_test_shard.sh`.
 
 ---
 
@@ -38,17 +38,18 @@ Copy the Swift block into a kebab-case `*-tests.swift` file, rename the suite an
 import Foundation
 import Testing
 @testable import TranscriberCore
-@testable import TranscriberNativeApp
+@testable import TranscriberApp
 
 @Suite("<Display name>")
 struct <FeatureName>Tests {
     @Test("<behaviour sentence>")
     func <behaviourName>() throws {
-        let fixture = try Fixture.make()
+        // Each suite defines its own Fixture type nested in the suite. The one shared Fixture is the file-scope class in screenshot-reference-render-tests.swift, which the *-state-shots.swift and *-render-shots.swift catalogs read through ScreenshotReferenceRenderTests.Shot.
+        let fixture = try <Fixture>.make()
         let value = try #require(fixture.<entry>)
         #expect(value == "<expected>")
     }
 }
 ```
 
-Write invented fixture data only. Never call a network provider from the suite. A file with more than one `@Suite` needs one `TEST_FILTERS` line per suite type name.
+Write invented fixture data only. Never call a network provider from the suite. A file with more than one `@Suite` needs one `GATE_TEST_FILTERS` line per suite type name.

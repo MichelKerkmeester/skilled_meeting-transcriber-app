@@ -25,7 +25,7 @@ Skilled Transcriber captures the audio that other apps play and adds it to the m
 
 `sampleRate` sets the stream to 16 kHz and `channels` sets mono output. `excludesCurrentProcessAudio` keeps Skilled Transcriber's own playback out of the capture. Each buffer is converted to Int16 and mixed to mono. An integer buffer that is not 16 bit interleaved PCM at the stream rate is counted as unsupported and dropped. The samples are written to the WAV and passed to `onPCMSamples`.
 
-`start` allows 5 seconds for the stream to begin. It fails after that deadline and removes the partial file. `pause` and `resume` gate the callback without stopping the stream. `stop` stops the capture and writes the final WAV header. It returns the file URL.
+`start` allows 5 seconds for the stream to begin. It fails after that deadline and removes the partial file. `pause` and `resume` gate the callback without stopping the stream. When macOS ends the stream, `noteStreamEnded` reports it, the meeting shows a line about the missing call audio and the next `resume` starts a new stream in the same file. `stop` stops the capture and writes the final WAV header. It returns the file URL.
 
 ---
 

@@ -19,12 +19,12 @@ This scenario checks that a computer use run reaches Google Chrome through its o
 Needs: network-backend, model-download, permission
 
 Preconditions:
-- **Recording indicator style** is **Notch**, because the lines for tool results are drawn only in the notch panel. Note your value first.
+- The **Recording indicator** section of **Settings** under **Appearance** is set to **Notch**, because the lines for tool results are drawn only in the notch panel. Note your value first.
 - Skilled Transcriber is installed and open.
-- A ChatGPT account is connected and **Planner backend** is **ChatGPT**, because the on-device planner is not offered the browser tools.
+- A ChatGPT account is connected and **Planner provider** is **ChatGPT**, because the on-device planner is not offered the browser tools.
 - The switch in the **Enable planner** row of the **Computer Use** section is on.
 - A dictation model is downloaded and selected so the spoken request can be transcribed.
-- The switch beside **Computer Use Command** on the **Shortcuts** page is on and a key is shown there.
+- The switch on the **Hold for a computer use command** row of the **Shortcuts** page is on and a key is shown there.
 - **Screen Recording** and **Accessibility** are granted for Skilled Transcriber and macOS allows Skilled Transcriber to control Google Chrome.
 - Google Chrome is the browser in use and Chrome allows JavaScript from Apple Events.
 - Chrome is in front on a local page you prepared that holds the sentence `We keep the Kestrelite frames and drop the painted glass.`
@@ -37,14 +37,14 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Bring Chrome to the front with the fixture page showing.
-2. Click **Shortcuts** in the sidebar and note the key shown beside **Computer Use Command**.
-3. Hold the Computer Use key, say `tell me which tabs I have open in Chrome` and release the key.
+2. Click **Shortcuts** in the sidebar and note the key shown on the **Hold for a computer use command** row.
+3. Hold the key on the **Hold for a computer use command** row, say `tell me which tabs I have open in Chrome` and release the key.
 4. Read the indicator at the top of the screen and wait for the run to end.
 5. Hold the key again, say `read the text of the page in the front Chrome tab` and release the key.
 6. Read the indicator and wait for the run to end.
-7. Click **Dictations** in the sidebar and right-click the older of the two new rows with the **CUA** tag, then choose **Copy CUA Trace**.
+7. Click **Dictations** in the sidebar and right-click the older of the two new rows with the **CUA** tag, then choose **Copy CUA trace**.
 8. Open TextEdit, press Command and N and press Command and V, then read the pasted lines.
-9. Return to **Dictations**, right-click the newer row, choose **Copy CUA Trace**, then press Command and V in the TextEdit document and read the new lines.
+9. Return to **Dictations**, right-click the newer row, choose **Copy CUA trace**, then press Command and V in the TextEdit document and read the new lines.
 
 ### Expected Signals
 
@@ -64,9 +64,9 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Repeat step 3 with Chrome in front and read the run message. A message that browser tools support Google Chrome only means a different browser owned the front window.
+1. Repeat step 3 with Chrome in front and read the copied trace, because a run goes on with the screen after a failed page call. A message that browser tools support Google Chrome only means a different browser owned the front window.
 2. Check the JavaScript from Apple Events switch in the Chrome developer menu. A page read that fails while the tab list works points at that switch.
-3. Set **Planner backend** to **ChatGPT** in **Settings** under **Experimental** and repeat step 3. A run that then lists the tabs means the on-device planner was in use and is never offered the browser tools.
+3. Set **Planner provider** to **ChatGPT** in **Settings** under **Experimental** and repeat step 3. A run that then lists the tabs means the on-device planner was in use and is never offered the browser tools.
 
 ---
 

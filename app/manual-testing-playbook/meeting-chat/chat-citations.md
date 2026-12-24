@@ -33,7 +33,7 @@ Preconditions:
 1. Click **Chat** in the sidebar and click **New chat** in the header.
 2. Open the composer plus menu and choose **Choose meetings…**, choose **Specific meetings**, tick the fixture recording and click **Apply**.
 3. Click the composer field and type `What did Doctor Bramble say about the budget?`
-4. Click the square **Send** button at the right end of the composer row. Its tooltip reads **Send question (⌘↵). Return starts a new line.**
+4. Click the square **Send** button at the right end of the composer row. Its tooltip reads **Send question. ⌘↵ sends, ↵ starts a new line.**
 5. When the answer shows, click a numbered marker inside the answer text.
 6. Press Escape to close the popover, then click the source list title under the answer to open it.
 7. Click the first row in that list and click **Open in meeting**.

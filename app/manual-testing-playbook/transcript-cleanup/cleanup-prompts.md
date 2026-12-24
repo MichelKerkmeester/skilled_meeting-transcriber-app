@@ -21,7 +21,7 @@ Needs: model-download
 Preconditions:
 - Skilled Transcriber is installed and open.
 - **AI transcript cleanup** is on.
-- **Cleanup source** is **Local Model** and **Cleanup model** is **Qwen Basic Cleanup**.
+- **Cleanup source** is **Local model** and **Cleanup model** is **Qwen Basic Cleanup**.
 - No cleanup preset is named `Lantern cleanup`.
 
 - Feature ID: MUE-133
@@ -31,13 +31,13 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Click **Settings** in the sidebar, choose **Dictations** and find **Dictation cleanup**. Note the **Cleanup preset** value.
-2. Click **Manage Presets…** and read the sheet title.
+1. Click **Settings** in the sidebar, choose **Dictation** and find **Dictation cleanup**. Note the **Cleanup preset** value.
+2. Click **Manage presets…** and read the sheet title.
 3. Under **Built-in presets**, click **Duplicate** on **Default Cleanup**.
 4. In **Name**, replace the text with `Lantern cleanup`. In **Prompt**, replace the text with `Keep Velmoor and Kestrelite exactly as spoken.` Then click **Create preset**.
 5. Check the new row under **Custom presets** and click **Done**.
 6. Read the **Cleanup preset** row and the prompt preview under it.
-7. Click **Manage Presets…**, click **Delete** on `Lantern cleanup` and confirm with **Delete**.
+7. Click **Manage presets…**, click **Delete** on `Lantern cleanup` and confirm with **Delete**.
 
 ### Expected Signals
 
@@ -68,7 +68,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example no configurable cleanup model is downloaded.
-- Undo: If `Lantern cleanup` still exists, delete it in **Manage Presets…**. Choose the preset you noted in step 1 from the **Cleanup preset** menu.
+- Undo: If `Lantern cleanup` still exists, delete it in **Manage presets…**. Choose the preset you noted in step 1 from the **Cleanup preset** menu.
 
 ---
 

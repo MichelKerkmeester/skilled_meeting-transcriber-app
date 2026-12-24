@@ -25,7 +25,7 @@ A caller reads it before running a command. The CLI also points at it in the fix
 
 The entries come from `TranscriberCLI.specPayload()`. In this fork the list also holds `meetings search`. Running `transcriber-cli` with no subcommand reaches `TranscriberCLI.run()` and prints the same payload under the command name `transcriber-cli`.
 
-When a caller passes an argument that the parser rejects, `TranscriberCLI.exit(withError:)` prints a failure envelope. Its `fix` field tells the caller to run `transcriber-cli spec`, except for a rejection under `captures list`, `get`, `frames` or `zoom`, which prints an input error of its own.
+When a caller passes an argument that the parser rejects, `TranscriberCLI.exit(withError:)` prints a failure envelope whose `fix` field tells the caller to run `transcriber-cli spec`. A rejection under `speakers` or `dictionary` prints an `invalid_input` envelope of its own with exit 4 and the same fix, and every other parser rejection keeps the spec fix under the parser's own usage exit.
 
 ---
 
@@ -35,8 +35,8 @@ When a caller passes an argument that the parser rejects, `TranscriberCLI.exit(w
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/transcriber-cli/cli.swift` | Handler | line 389: SpecCommand declares the `spec` command and emits the payload |
-| `native/sources/transcriber-cli/cli.swift` | Shared | line 388: CommandSpecPayload shapes the payload and its per-command entries |
+| `native/sources/transcriber-cli/cli.swift` | Handler | line 396: SpecCommand declares the `spec` command and emits the payload |
+| `native/sources/transcriber-cli/cli.swift` | Shared | line 395: CommandSpecPayload shapes the payload and its per-command entries |
 
 ### Validation And Tests
 

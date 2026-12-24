@@ -42,7 +42,7 @@ Preconditions:
 
 - Step 1: the address bar stands empty, so Safari shows no meeting address.
 - Step 2: no card appears, because an empty page is not a meeting.
-- Step 4: a card appears near the top right with **Meeting detected** and **Google Meet** under it, plus a **Start Transcribing** button.
+- Step 4: a card appears near the top right with **Google Meet** over **now · meeting detected**, plus a **Start transcribing** button.
 
 ### Evidence
 
@@ -50,7 +50,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the empty page produces no card and the fixture meeting page produces the **Meeting detected** card naming **Google Meet**.
+- PASS when the empty page produces no card and the fixture meeting page produces the **meeting detected** card naming **Google Meet**.
 - FAIL when no card appears for the meeting page or a card appears for the empty page.
 
 ### Failure Triage

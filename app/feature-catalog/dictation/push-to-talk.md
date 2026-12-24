@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 Holding the dictation shortcut records while the key is down, and releasing it stops the take.
 
-The user meets the mode in the "Shortcuts" screen as a switch in the "Dictation" section, next to a caption that reads "Hold to record, release to transcribe" while the shortcut is not a toggle combination.
+The user meets the mode in the "Shortcuts" screen as the switch on the "Hold to dictate" row of the "Dictation" section. The row shows no detail line while it is idle with the switch on. With the switch off the line reads "Push to Talk is turned off." when the setup use case includes push to talk, and "Dictation wasn’t enabled during setup." otherwise. While a new shortcut is being recorded the line reads "Press a modifier for Hold to talk, or a modifier and a key for Toggle. Escape cancels, Delete clears."
 
 ---
 
@@ -25,7 +25,7 @@ While the user holds the shortcut, `HotkeyMonitor` arms the session on key down 
 
 For a key combination, the `pushToTalk` activation ends the session when the chord key or one of its modifiers is released. `finishCombinationPushToTalk` calls `onStop` after recording started and `onCancel` when the take was only prepared.
 
-The `PermissionProfile` of `PushToTalkEnablementPolicy` chooses the `.paste` or `.voiceNote` permission set. The `.paste` set also requires Accessibility. When permissions are missing, `missingPermissionsMessage` states them, for example "Grant Microphone, Accessibility, and Input Monitoring to use Push to Talk." A pending enable is stored by `PushToTalkEnablementIntentStore` under `pushToTalk.pendingEnable`, and the app asks for the missing permissions. `reconcilePendingPushToTalkEnableIfReady` retries the enable after onboarding, and the monitor starts when the permission profile is satisfied.
+The `PermissionProfile` of `PushToTalkEnablementPolicy` chooses the `.paste` or `.voiceNote` permission set. The `.paste` set also requires Accessibility. When permissions are missing, `missingPermissionsMessage` states them, for example "Grant Microphone, Accessibility and Input Monitoring to use Push to Talk." A pending enable is stored by `PushToTalkEnablementIntentStore` under `pushToTalk.pendingEnable`, and the app asks for the missing permissions. `reconcilePendingPushToTalkEnableIfReady` retries the enable after onboarding, and the monitor starts when the permission profile is satisfied.
 
 ---
 

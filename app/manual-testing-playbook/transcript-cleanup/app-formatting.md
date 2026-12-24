@@ -21,11 +21,11 @@ Needs: recording, permission
 Preconditions:
 - Skilled Transcriber is installed and open.
 - Skilled Transcriber has Microphone and Accessibility access.
-- No formatting rule exists for TextEdit. Add one for this scenario with **Add App…** and the **Template** menu, choosing **Lowercase chat**.
+- No formatting rule exists for TextEdit. Add one for this scenario with **Add app…** and the **Template** menu, choosing **Lowercase chat**.
 - No formatting rule exists for Notes.
 - **AI transcript cleanup** is off, so the recognizer, the filler filter, the custom words and the app rule shape the text.
 - The words you dictate come from the fixture script.
-- You know your dictation shortcut. The **Dictation** section of **Shortcuts** shows **Hold to record, release to transcribe**.
+- You know your dictation shortcut. The **Dictation** section of **Shortcuts** shows **Hold to dictate**.
 
 - Feature ID: MUE-137
 - Feature Name: Per-app dictation formatting
@@ -34,7 +34,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Click **Settings**, choose **Dictations** and find **App formatting**. Check that the TextEdit row shows **Lowercase chat**.
+1. Click **Settings**, choose **Dictation** and find **App formatting**. Check that the TextEdit row shows **Lowercase chat**.
 2. Open TextEdit, click in a new document and dictate `I will redraw the walking map tomorrow`.
 3. Read the inserted sentence.
 4. Open Notes, click in a new note and dictate the same sentence.
@@ -68,7 +68,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example Accessibility access is missing, so the paste does not land.
-- Undo: In **App formatting**, open the TextEdit row and click **Remove App**. Delete the two new dictations in **Dictations**.
+- Undo: In **App formatting**, open the TextEdit row and click **Remove app**. Delete the two new dictations in **Dictations**.
 
 ---
 

@@ -23,11 +23,11 @@ A person opens the Skilled Transcriber menu from the menu bar. The list sits abo
 
 ### Menu content
 
-`StatusBarController` rebuilds the menu each time it opens, through `menuNeedsUpdate` and `rebuildMenu`. `rebuildMenu` reads `visibleUpcomingCalendarEvents` from `AppState` and passes the events to `upcomingSections` when the list is not empty, then adds a separator and the usual commands.
+`StatusBarController` rebuilds the menu each time it opens through `makeRootSections`, which `openStatusPanel` calls. `makeRootSections` reads `visibleUpcomingCalendarEvents` from `AppState` and passes the events to `upcomingSections` whether the list is empty or not, then composes the recording rows and the usual commands in `StatusPanelMenu.sections`.
 
 `upcomingSections` drops the events that have already started and sorts the rest by start. The events that start within the coming hour share one header that reads "Starts in" followed by the time left. Later events are grouped by day under a "Today", "Tomorrow" or date header, and each day group shows only its first events. A row shows the event title and its start and end time.
 
-Each row carries a submenu. "Record Meeting" starts a recording for the event. "Hide from Skilled Transcriber" hides the occurrence from the Up next line of the Meetings page and from reminders without deleting the calendar event.
+Each row carries a submenu. "Record meeting" starts a recording for the event. "Hide from Today" hides the occurrence from the Today band of the Meetings page and from reminders without deleting the calendar event.
 
 ### Menu bar title
 
@@ -41,9 +41,9 @@ Each row carries a submenu. "Record Meeting" starts a recording for the event. "
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/status-bar-controller.swift` | Handler | line 396: upcomingSections groups the events and builds their page rows |
-| `native/sources/native-app/app-state.swift` | Shared | line 287: visibleUpcomingCalendarEvents filters the cached events for the list |
-| `native/sources/native-app/models.swift` | Shared | line 2282: showNextMeetingInMenuBar stores the menu bar title switch |
+| `native/sources/native-app/status-bar-controller.swift` | Handler | line 403: upcomingSections groups the events and builds their page rows |
+| `native/sources/native-app/app-state.swift` | Shared | line 372: visibleUpcomingCalendarEvents filters the cached events for the list |
+| `native/sources/native-app/models.swift` | Shared | line 2309: showNextMeetingInMenuBar stores the menu bar title switch |
 | `native/sources/native-app/settings-definitions.swift` | Shared | Declares the `show_next_meeting` toggle labelled "Show next meeting in menu bar" |
 | `native/sources/native-app/settings-view.swift` | Handler | Renders the "Show next meeting in menu bar" row in Settings |
 

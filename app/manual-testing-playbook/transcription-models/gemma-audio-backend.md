@@ -23,7 +23,7 @@ Preconditions:
 - **Provider** in **Settings** → **Dictations** → **Speech recognition** is **Local**.
 - The **Gemma 4 E2B** model is downloaded and no download is running.
 - Gemma 4 is not the selected cleanup backend.
-- The dictation model is another downloaded local model and not a Gemma 4 model, so the card offers **Set Active** and the run can end with that model again.
+- The dictation model is another downloaded local model and not a Gemma 4 model, so the card offers **Set active** and the run can end with that model again.
 - Microphone access, Accessibility and Input Monitoring are granted to Skilled Transcriber in macOS Privacy and Security.
 - The fixture script is at hand to read one line aloud.
 
@@ -34,18 +34,18 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open **Settings**, choose **Dictations** and note the value in the **Dictation model** row.
-2. Open **Models** in the sidebar.
-3. Find the **Gemma 4 E2B** row under the **Dictation · Experimental** heading and click it.
-4. Click **Set Active** in the pane.
-5. Open **Settings**, choose **Dictations** and read the **Dictation model** row.
+1. Open **Settings**, choose **Dictation** and note the value in the **Dictation model** row.
+2. Press Command-comma, then click the **Models** tab in the Settings page.
+3. Find the **Gemma 4 E2B** row under the **Transcription · Experimental** heading and click it.
+4. Click **Set active** in the pane.
+5. Open **Settings**, choose **Dictation** and read the **Dictation model** row.
 6. Open **Shortcuts** and note the shortcut in the **Dictation** card and the line under it.
 7. In TextEdit, start a dictation with that shortcut, read the first line of the fixture script aloud, then stop the dictation as the line on **Shortcuts** says.
 8. Open **Dictations** and look at the newest row.
 
 ### Expected Signals
 
-- Step 3: the row's chip reads **Downloaded** and the pane offers the button **Set Active**.
+- Step 3: the row's chip reads **Downloaded** and the pane offers the button **Set active**.
 - Step 4: the row's chip reads **Active**.
 - Step 5: the **Dictation model** row names `Gemma 4 E2B`.
 - Step 8: the newest row on **Dictations** holds a new dictation with text.
@@ -61,8 +61,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Read the note under **Dictation model**. It says **Gemma 4 dictation is unavailable while Gemma 4 is the cleanup backend.** when Gemma 4 is also the cleanup backend. Choose another cleanup backend and try again.
-2. Check the macOS version. Before macOS 15 the **Dictation · Experimental** heading does not list **Gemma 4 E2B** at all.
+1. Read the note under **Dictation model**. It says **Gemma 4 dictation is unavailable while Gemma 4 cleans up your text.** when Gemma 4 is also the cleanup backend. Choose another cleanup backend and try again.
+2. Check the macOS version. Before macOS 15 the **Transcription · Experimental** heading does not list **Gemma 4 E2B** at all.
 3. Open **Dictations** and check whether **Recordings to recover** lists the attempt before you record FAIL.
 
 ---
@@ -71,7 +71,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example the Gemma 4 model is not downloaded and its download cannot finish in this run.
-- Undo: in **Settings**, choose **Dictations** and pick the model you noted in step 1 in the **Dictation model** row. On **Dictations**, select the row you added, press Control-X and confirm with **Delete**.
+- Undo: in **Settings**, choose **Dictation** and pick the model you noted in step 1 in the **Dictation model** row. On **Dictations**, select the row you added, press Control-X and confirm with **Delete**.
 
 ---
 

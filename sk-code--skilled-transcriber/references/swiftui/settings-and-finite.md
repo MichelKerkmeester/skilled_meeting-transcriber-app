@@ -38,7 +38,7 @@ Distilled from `app/AGENTS.md` lines 229-283 before the app contract became a po
 ## 2. DEFINITIONS AND RENDERING
 
 - Settings rendering must use `AppState.settingsModelAvailability` and the surface-owned `SettingsPresentationCatalog`. Do not probe model files or executable paths from view bodies or presentation availability closures.
-- Refresh disk-backed facts off the main actor at launch, app activation, model-file mutation completion and executable-path changes.
+- Refresh disk-backed facts off the main actor at launch, model-file mutation completion and executable-path changes. On a return to the app, recheck only when the Settings page shows its Models section or a model folder moved since the last scan. `recheckSettingsModelAvailabilityOnReturn` in `app/native/sources/native-app/controller.swift` holds that gate. The Models and Settings panes ask for a fresh scan when they open.
 - Keep live validation in the shared mutation executor. Publish controller config through `publishConfig()` so equal values do not invalidate the observation graph.
 - Tour scrolling must be cancellable and scoped to the active target and destination pane. Do not enqueue animated scrolling from repeated appearance callbacks.
 - Define persistent toggles and selection menus once in `settings-definitions.swift`. Use `toggle`, `menu`, `textMenu`, `presets` or `add` with stable option IDs, readback, availability checks and the existing controller setter.
@@ -73,3 +73,9 @@ Distilled from `app/AGENTS.md` lines 229-283 before the app contract became a po
 - `activation` declares compatible model-setting dependencies and opens the shared scope and model questions before writes. `voiceUnavailable` declares other hard prerequisites.
 - Only the local activation workflow may use `.confirmedPreference`, after an explicit activation or save-for-later answer. Never derive the mutation source from model arguments.
 - Manual model cards may configure inactive models. Voice must distinguish saved-for-later preferences from effective model activation and report partial writes accurately.
+
+---
+
+## 5. WIDGET, CALENDAR AND MEETINGS PANE CHECKS
+
+For Widgets, exercise pointer and keyboard placement, the narrow inspector anchor and weekly Dictation in WidgetLayoutTests. Keep saved Weather tiles readable. Calendar event forms share the same validation for inline editing and popovers. Check provider refresh separately from Mac access in the Meetings pane.

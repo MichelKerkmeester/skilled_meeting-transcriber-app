@@ -39,8 +39,8 @@ Preconditions:
 3. Wait for the running timer in the meeting header.
 4. Press Command-K.
 5. Choose **Record screen…** in the panel.
-6. In the sheet titled **Record meeting screen**, check that **Record Screen** is disabled and click the card of the Finder window.
-7. Click **Record Screen**.
+6. In the sheet titled **Record meeting screen**, check that **Record screen** is disabled and click the card of the Finder window.
+7. Click **Record screen**.
 8. Read the fixture script aloud at a normal pace.
 9. Click **Stop**.
 
@@ -49,7 +49,7 @@ Preconditions:
 - Step 2: a new meeting opens.
 - Step 3: the meeting header shows a red dot beside a running timer.
 - Step 5: a sheet titled **Record meeting screen** appears over the meeting window.
-- Step 6: **Record Screen** is greyed out until the card is clicked, and the clicked card gets a highlighted border.
+- Step 6: **Record screen** is greyed out until the card is clicked, and the clicked card gets a highlighted border.
 - Step 7: the sheet closes and the meeting header shows **Recording screen** with the window name.
 - Step 8: the header keeps showing **Recording screen** while you read.
 - Step 9: the status shows **Processing**, and a screen clip player appears under the meeting title.
@@ -60,8 +60,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the sheet lists a window, **Record Screen** becomes enabled only after a card is picked and the meeting shows **Recording screen** and a saved clip after **Stop**.
-- FAIL when no sheet appears, no source is listed, **Record Screen** never becomes enabled or the meeting shows no screen clip after the stop.
+- PASS when the sheet lists a window, **Record screen** becomes enabled only after a card is picked and the meeting shows **Recording screen** and a saved clip after **Stop**.
+- FAIL when no sheet appears, no source is listed, **Record screen** never becomes enabled or the meeting shows no screen clip after the stop.
 
 ### Failure Triage
 

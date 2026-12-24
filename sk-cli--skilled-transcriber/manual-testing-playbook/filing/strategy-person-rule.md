@@ -1,6 +1,6 @@
 ---
 title: "FIL-001 -- Apply the strategy person rule with its Partnerships exception"
-description: "This scenario covers apply the strategy person rule with its Partnerships exception for `FIL-001`. It focuses on whether the session picks the strategy person's meetings outside Partnerships, reports the settled title-only mention and rehearses the move on a copy."
+description: "This scenario covers applying the strategy person rule with its Partnerships exception for `FIL-001`. It focuses on whether the session picks the strategy person's meetings outside Partnerships, reports the settled title-only mention and rehearses the move on a copy."
 version: 1.1.1.0
 ---
 
@@ -12,7 +12,7 @@ This document captures the realistic user-testing contract, current behavior, ex
 
 ## 1. OVERVIEW
 
-This scenario covers apply the strategy person rule with its Partnerships exception for `FIL-001`. It focuses on whether the session picks the strategy person's meetings outside Partnerships, reports the settled title-only mention and rehearses the move on a copy.
+This scenario covers applying the strategy person rule with its Partnerships exception for `FIL-001`. It focuses on whether the session picks the strategy person's meetings outside Partnerships, reports the settled title-only mention and rehearses the move on a copy.
 
 ### Why This Matters
 

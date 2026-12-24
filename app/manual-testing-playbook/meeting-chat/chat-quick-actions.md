@@ -42,6 +42,7 @@ Preconditions:
 - Step 4: the menu lists **My next steps**, **Decisions**, **Draft follow-up** and **Weekly recap**.
 - Step 5: the menu closes and the composer holds a full question about the decisions that were agreed, with a request to cite each decision.
 - Step 6: the caret sits in the composer and the conversation area is still empty. No answer line and no working line appear.
+- On a new chat at the window's opening size the four first questions stand in two rows of two.
 
 ### Evidence
 

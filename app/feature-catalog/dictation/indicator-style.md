@@ -21,7 +21,7 @@ The user meets it in Settings as the "Recording indicator style" row, and each s
 
 ## 2. HOW IT WORKS
 
-`RecordingIndicatorStyle` has three cases: `classic`, `minimal` and `notch`. `title` capitalizes the raw value, so the cards read "Classic", "Minimal" and "Notch". `RecordingIndicatorStyleLogic` owns the row models, descriptions "A compact floating capsule.", "A quiet bar until you start recording." and "Activity around your camera notch." and the preview pairs. Classic and Minimal keep both previews even where they match while recording.
+`RecordingIndicatorStyle` has three cases: `classic`, `minimal` and `notch`. `title` reads the row title from `RecordingIndicatorStyleLogic`, so the cards read "Classic", "Minimal" and "Notch". `RecordingIndicatorStyleLogic` owns the row models, descriptions "A compact floating capsule.", "A quiet bar until you start recording." and "Activity around your camera notch." and the preview pairs. Classic and Minimal keep both previews even where they match while recording.
 
 `recordingIndicatorStyle` on `AppConfig` reads the saved pair and returns notch when `indicatorAnchor` is notch, minimal when `indicatorHoverStyle` is shortcutPill, and classic otherwise. `selectRecordingIndicatorStyle` writes the pair back. Choosing notch stores the previous floating anchor in `savedFloatingIndicatorAnchor`, and leaving notch restores that anchor or falls back to top center.
 
@@ -36,6 +36,8 @@ The user meets it in Settings as the "Recording indicator style" row, and each s
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/design-system/organisms/recording-indicator-picker.swift` | Component | line 52: RecordingIndicatorStyle names the three styles, their labels and their descriptions |
+| `native/sources/native-app/recording-indicator-style-picker.swift` | Shared | `recordingIndicatorStyle` and `selectRecordingIndicatorStyle` map the saved anchor and hover pair to the three styles and keep `savedFloatingIndicatorAnchor` |
+| `native/sources/native-app/models.swift` | Shared | Stores `indicatorAnchor`, `indicatorHoverStyle` and `savedFloatingIndicatorAnchor` |
 | `native/sources/native-app/settings-definitions.swift` | Handler | The `indicator_style` and `indicator_position` definitions save the choice and refresh visibility |
 
 ### Validation And Tests

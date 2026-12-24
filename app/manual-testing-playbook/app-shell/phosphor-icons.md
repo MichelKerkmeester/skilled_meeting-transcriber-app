@@ -42,7 +42,7 @@ Preconditions:
 9. Open the Meetings list and click the folder action, then look at the new-folder row.
 10. Open Quill from Settings and read the Quill header and its mark.
 11. Press Command-K and read the first row's icon on a row with a microphone action such as Attach a meeting.
-12. Close the panel and look at the date filter glyph at the right end of the gray line under the Meetings search.
+12. Close the panel and look at the date filter glyph at the right end of the Meetings search row.
 
 ### Expected Signals
 
@@ -57,7 +57,7 @@ Preconditions:
 - Step 9: the new-folder action shows a folder with a small plus badge at its lower trailing corner, with a clear gap between the plus and the folder.
 - Step 10: the Quill mark is unchanged custom artwork, not a Phosphor glyph.
 - Step 11: a weak match such as the microphone with a plus badge draws the microphone with a small plus at its lower trailing corner, set off by a clear gap so the plus does not cross the microphone.
-- Step 12: the filter glyph reads clearly in the gray line's ink, as bright as the chevron beside it, not as a near-black mark.
+- Step 12: the filter glyph reads clearly in the row's gray ink, as bright as the chevron beside it, not as a near-black mark.
 
 ### Evidence
 

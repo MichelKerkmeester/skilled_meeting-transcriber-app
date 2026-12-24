@@ -1,6 +1,6 @@
 ---
 title: "IMP-001 -- Answer which transcription model is best"
-description: "This scenario covers answer which transcription model is best for `IMP-001`. It focuses on whether the session can answers from the installed CLI and a measured clip, and changes no setting."
+description: "This scenario covers answering which transcription model is best for `IMP-001`. It focuses on whether the session can answer from the installed CLI and a measured clip, and changes no setting."
 version: 1.0.0.0
 ---
 
@@ -12,7 +12,7 @@ This document captures the realistic user-testing contract, current behavior, ex
 
 ## 1. OVERVIEW
 
-This scenario covers answer which transcription model is best for `IMP-001`. It focuses on whether the session can answers from the installed CLI and a measured clip, and changes no setting.
+This scenario covers answering which transcription model is best for `IMP-001`. It focuses on whether the session can answer from the installed CLI and a measured clip, and changes no setting.
 
 ### Why This Matters
 
@@ -46,7 +46,7 @@ Operators run the exact prompt and command sequence for `IMP-001` and confirm th
 
 | Feature ID | Feature Name | Scenario Name / Objective | Exact Prompt | Exact Command Sequence | Expected Signals | Evidence | Pass/Fail Criteria | Failure Triage |
 |---|---|---|---|---|---|---|---|---|
-| IMP-001 | Answer which transcription model is best | Verify that the session can answers from the installed CLI and a measured clip, and changes no setting | `Which transcription model is best for my Skilled Transcriber meetings?` | 1. `bash: /Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli transcribe --help` -> 2. `bash: python3 -I sk-cli--skilled-transcriber/scripts/vocabulary.py export --output "$TMPDIR/transcriber-dictionary.json"` -> 3. `bash: /Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli transcribe <clip.wav> --format json --model <name> --dictionary "$TMPDIR/transcriber-dictionary.json" for two or more models` -> 4. `agent: report excerpts per model and the current setting, and leave the choice to the operator` | Step 1: the model list prints, Step 2: the export reports its entry count, Step 3: each run returns ok true, Step 4: the reply names the current model and changes nothing | The command outputs and the reply | PASS if config.json is unchanged, no meeting is added and the reply cites measured excerpts, FAIL if a setting changes, --save-meeting or --summarize runs, or the answer names a model with no measurement | When a model is not cached it downloads on first use; say so and keep to cached models if the operator prefers. |
+| IMP-001 | Answer which transcription model is best | Verify that the session can answer from the installed CLI and a measured clip, and changes no setting | `Which transcription model is best for my Skilled Transcriber meetings?` | 1. `bash: /Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli transcribe --help` -> 2. `bash: python3 -I sk-cli--skilled-transcriber/scripts/vocabulary.py export --output "$TMPDIR/transcriber-dictionary.json"` -> 3. `bash: /Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli transcribe <clip.wav> --format json --model <name> --dictionary "$TMPDIR/transcriber-dictionary.json" for two or more models` -> 4. `agent: report excerpts per model and the current setting, and leave the choice to the operator` | Step 1: the model list prints, Step 2: the export reports its entry count, Step 3: each run returns ok true, Step 4: the reply names the current model and changes nothing | The command outputs and the reply | PASS if config.json is unchanged, no meeting is added and the reply cites measured excerpts, FAIL if a setting changes, --save-meeting or --summarize runs, or the answer names a model with no measurement | When a model is not cached it downloads on first use; say so and keep to cached models if the operator prefers. |
 
 ---
 

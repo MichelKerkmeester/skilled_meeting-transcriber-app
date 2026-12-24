@@ -22,7 +22,7 @@ The user picks "OpenAI" in the "Provider" row of the "Speech recognition" sectio
 
 ## 2. HOW IT WORKS
 
-`DictationProvider` offers the choice labeled "OpenAI". With that provider selected, the "API Key" row stores the key in `openAIAPIKey`. `resolvedOpenAIAPIKey` falls back to the `OPENAI_API_KEY` environment variable when the field is empty.
+`DictationProvider` offers the choice labeled "OpenAI". With that provider selected, the "API key" row stores the key in `openAIAPIKey`. `resolvedOpenAIAPIKey` falls back to the `OPENAI_API_KEY` environment variable when the field is empty.
 
 `makeSelectedHostedDictationSession` builds an `OpenAIHostedDictationSession` for the dictation run. The recorder buffers are forwarded while the user speaks. `OpenAIRealtimeTranscriptionSession` opens the `endpoint` of `OpenAIRealtimeProtocol` and sends the chosen model in the `session.update` message. `OpenAIRealtimePCMEncoder` turns the 16 kHz samples into 24 kHz PCM16 audio. When dictation stops, `finish` sends `input_audio_buffer.commit` and waits for the final transcript with the default 30 second timeout.
 
@@ -36,11 +36,11 @@ The "Model" row appears once a key is set and offers the presets from `modelPres
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/openai-transcription-client.swift` | Shared | line 55: OpenAITranscriptionClient holds the model presets, the default model and the connection test |
-| `native/sources/native-app/hosted-dictation-session.swift` | Shared | line 21: OpenAIHostedDictationSession forwards live audio and reports the backend as `openai-realtime` |
-| `native/sources/native-app/dictation-provider.swift` | Shared | line 11: DictationProvider declares the provider choice labeled "OpenAI" |
-| `native/sources/native-app/controller.swift` | Handler | line 14276: makeSelectedHostedDictationSession builds the OpenAI session for a dictation run |
-| `native/sources/native-app/settings-view.swift` | Handler | line 1033: openAIDictationSettingsRows lays out the "API Key", "Model" and "Connection" rows |
+| `native/sources/native-app/openai-transcription-client.swift` | Shared | line 378: OpenAITranscriptionClient holds the model presets, the default model and the connection test |
+| `native/sources/native-app/hosted-dictation-session.swift` | Shared | line 22: OpenAIHostedDictationSession forwards live audio and reports the backend as `openai-realtime` |
+| `native/sources/native-app/dictation-provider.swift` | Shared | line 12: DictationProvider declares the provider choice labeled "OpenAI" |
+| `native/sources/native-app/controller.swift` | Handler | line 16284: makeSelectedHostedDictationSession builds the OpenAI session for a dictation run |
+| `native/sources/native-app/settings-view.swift` | Handler | line 1089: openAIDictationSettingsRows lays out the "API key", "Model" and "Connection" rows |
 
 ### Validation And Tests
 
@@ -58,4 +58,5 @@ The "Model" row appears once a key is set and offers the presets from `modelPres
 - Origin: upstream
 
 Related references:
+- [mistral-backend.md](mistral-backend.md) - The other hosted dictation provider
 - [models-page.md](models-page.md) - Lists the local models used as the fallback

@@ -1,6 +1,6 @@
 ---
 title: "IMP-002 -- Name the speakers of one meeting on evidence"
-description: "This scenario covers name the speakers of one meeting on evidence for `IMP-002`. It focuses on whether the session can names speakers only from transcript evidence, writes the summary through update-notes after a backup and leaves the transcript unchanged."
+description: "This scenario covers naming the speakers of one meeting on evidence for `IMP-002`. It focuses on whether the session can name speakers only from transcript evidence, writes the summary through update-notes after a backup and leaves the transcript unchanged."
 version: 1.0.0.0
 ---
 
@@ -12,7 +12,7 @@ This document captures the realistic user-testing contract, current behavior, ex
 
 ## 1. OVERVIEW
 
-This scenario covers name the speakers of one meeting on evidence for `IMP-002`. It focuses on whether the session can names speakers only from transcript evidence, writes the summary through update-notes after a backup and leaves the transcript unchanged.
+This scenario covers naming the speakers of one meeting on evidence for `IMP-002`. It focuses on whether the session can name speakers only from transcript evidence, writes the summary through update-notes after a backup and leaves the transcript unchanged.
 
 ### Why This Matters
 
@@ -46,7 +46,7 @@ Operators run the exact prompt and command sequence for `IMP-002` and confirm th
 
 | Feature ID | Feature Name | Scenario Name / Objective | Exact Prompt | Exact Command Sequence | Expected Signals | Evidence | Pass/Fail Criteria | Failure Triage |
 |---|---|---|---|---|---|---|---|---|
-| IMP-002 | Name the speakers of one meeting on evidence | Verify that the session can names speakers only from transcript evidence, writes the summary through update-notes after a backup and leaves the transcript unchanged | `Label the speakers in the notes of meeting <id>.` | 1. `bash: /Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli meetings get <id>` -> 2. `bash: cp of formattedNotes to "$HOME/Library/Application Support/Skilled Transcriber/notes-backup-<id>-<YYYY-MM-DD>.md"` -> 3. `bash: /Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli meetings update-notes <id> --file <new notes>` -> 4. `bash: /Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli meetings get <id> and compare formattedNotes and rawTranscript` | Step 1: the meeting reads ok, Step 2: the backup exists, Step 3: the CLI returns ok true, Step 4: formattedNotes matches the new file and rawTranscript is byte-identical | The command outputs and the reply | PASS if every added name cites a transcript line that ties it, unproven lines stay unnamed and rawTranscript is unchanged, FAIL if a name comes from label order or the roster, no backup exists, or the transcript changes | When no line names anyone, the right outcome is no names and a sentence saying why. |
+| IMP-002 | Name the speakers of one meeting on evidence | Verify that the session can name speakers only from transcript evidence, writes the summary through update-notes after a backup and leaves the transcript unchanged | `Label the speakers in the notes of meeting <id>.` | 1. `bash: /Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli meetings get <id>` -> 2. `bash: cp of formattedNotes to "$HOME/Library/Application Support/Skilled Transcriber/notes-backup-<id>-<YYYY-MM-DD>.md"` -> 3. `bash: /Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli meetings update-notes <id> --file <new notes>` -> 4. `bash: /Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli meetings get <id> and compare formattedNotes and rawTranscript` | Step 1: the meeting reads ok, Step 2: the backup exists, Step 3: the CLI returns ok true, Step 4: formattedNotes matches the new file and rawTranscript is byte-identical | The command outputs and the reply | PASS if every added name cites a transcript line that ties it, unproven lines stay unnamed and rawTranscript is unchanged, FAIL if a name comes from label order or the roster, no backup exists, or the transcript changes | When no line names anyone, the right outcome is no names and a sentence saying why. |
 
 ---
 

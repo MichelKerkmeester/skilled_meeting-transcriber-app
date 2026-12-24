@@ -11,7 +11,9 @@ this is the one guarded write path for filing.
 Usage: python3 -I move_meetings.py --to "Folder" [--dry-run] [--db PATH] ID [ID ...]
        python3 -I move_meetings.py --to "Parent / Child" ID [ID ...]
 Output: one line per meeting, old folder -> new folder; exit 0 on success,
-        1 when nothing was written (Skilled Transcriber running, unknown folder or id).
+        also a dry run, which writes nothing, 1 on a refusal before the write
+        (Skilled Transcriber running, unknown folder or id) or a read-back that
+        does not match after the write, 2 on a command-line usage error from argparse.
 
 Options:
     --to        Target folder name, or a "Parent / Child" path when names repeat.
@@ -20,6 +22,7 @@ Options:
 """
 
 import argparse
+import os
 import sqlite3
 import subprocess
 import sys
@@ -65,6 +68,24 @@ def transcriber_running() -> bool:
         True when pgrep finds a process named Transcriber.
     """
     return subprocess.run(["pgrep", "-x", "Transcriber"], capture_output=True).returncode == 0
+
+
+def is_live_library(db_path: Path) -> bool:
+    """Report whether a path is the library the app opens, under whatever name it is given.
+
+    A Mac disk finds one file under several spellings, so the files are compared and not
+    the names. A path that cannot be compared counts as the live one.
+
+    Args:
+        db_path: The library to write.
+
+    Returns:
+        False only for a file that is proven to be another one.
+    """
+    try:
+        return os.path.samefile(db_path, DB_PATH)
+    except OSError:
+        return True
 
 
 def check_schema(db: sqlite3.Connection) -> None:
@@ -160,7 +181,7 @@ def move(target: str, ids: List[int], dry_run: bool, db_path: Path) -> None:
     """
     if not db_path.exists():
         fail(f"Skilled Transcriber database not found at {db_path}")
-    if not dry_run and db_path.resolve() == DB_PATH.resolve() and transcriber_running():
+    if not dry_run and is_live_library(db_path) and transcriber_running():
         fail("Skilled Transcriber is running. Quit it first: osascript -e 'tell application \"Skilled Transcriber\" to quit'")
     db = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True) if dry_run else sqlite3.connect(db_path)
     check_schema(db)

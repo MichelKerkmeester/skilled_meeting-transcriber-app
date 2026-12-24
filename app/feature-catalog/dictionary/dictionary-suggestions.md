@@ -31,13 +31,13 @@ A suggestion appears as a floating card titled "Add correction?" with the observ
 
 ### The list
 
-The "Suggestions" section lists the stored `dictionarySuggestions` as one line each with the observed text, the replacement, how often it was seen and the app name. Each line has the buttons "Add" and "Dismiss", which VoiceOver reads as "Add correction" and "Dismiss correction". The section shows ten at a time and a "Show 10 more" line when more exist.
+The "Suggestions" section lists the stored `dictionarySuggestions` as one line each with the observed text, the replacement, how often it was seen and the app name. Each line has the buttons "Add" and "Dismiss", which VoiceOver reads as "Add correction" and "Dismiss correction". The section shows ten at a time and a "Show N more of M" line when more exist, such as "Show 10 more of 23", where N is ten at most and smaller when little remains and M is the total.
 
 `addDictionarySuggestion` stores a new pair at the front of the list or increments the count of an existing pair. `acceptDictionarySuggestion` appends the pair as a dictionary entry unless the dictionary already holds it. In this fork the new entry carries an added date. A dismissed pair goes to `dismissedDictionarySuggestionKeys` and is not offered again while it is among the newest `maxDismissedDictionarySuggestionKeys` keys. The stored list is cut to `maxDictionarySuggestions` entries.
 
 ---
 
-The suggestions row explains beside its label what turning suggestions on does ("Fix words that dictation gets wrong as you type.") and hands VoiceOver the label, the switch value and the hint together as one control. The empty dictionary centers below the suggestions row, Add word is the primary control with Command-N, Import dictionary is a bordered secondary button with Shift-Command-I and a visible focus ring, and cancelling the file panel returns focus to Import dictionary.
+The suggestions row explains under its label what turning suggestions on does ("Suggest corrections for words that dictation gets wrong.") and hands VoiceOver the label, the switch value and the hint together as one control. The empty dictionary centers below the suggestions row, Add word leads in the action bar as its primary action with Shift-Command-N, Import dictionary is the one button in the group, bordered, with Shift-Command-I and a visible focus ring, and cancelling the file panel returns focus to Import dictionary.
 
 ## 3. SOURCE FILES
 
@@ -45,13 +45,12 @@ The suggestions row explains beside its label what turning suggestions on does (
 
 | File | Layer | Role |
 |---|---|---|
-| `native/tests/transcriber-tests/design-review-experimental-tests.swift` | Automated test | line 15: DesignReviewExperimentalTests covers the suggestions description, combined VoiceOver label and value, and the empty dictionary shortcuts |
-| `native/sources/native-app/dictionary-suggestion-prompt-controller.swift` | Handler | line 11: DictionarySuggestionPromptController shows the floating card and runs its countdown |
+| `native/sources/native-app/dictionary-suggestion-prompt-controller.swift` | Handler | line 12: DictionarySuggestionPromptController shows the floating card and runs its countdown |
 | `native/sources/native-app/dictation-correction-monitor.swift` | Handler | line 976: DictationCorrectionMonitor polls focused text and emits suggestions |
 | `native/sources/native-app/dictation-correction-monitor.swift` | Handler | line 31: DictionaryCorrectionDetector selects the correction pairs |
-| `native/sources/native-app/dictionary-view.swift` | Handler | line 580: handleDictionaryCorrectionPromptsToggle routes the switch through the controller |
-| `native/sources/native-app/controller.swift` | Handler | line 5205: addDictionarySuggestion stores a suggestion and queues the prompt |
-| `native/sources/native-app/models.swift` | Shared | line 1693: DictionarySuggestion carries the observed and replacement text |
+| `native/sources/native-app/dictionary-view.swift` | Handler | line 715: handleDictionaryCorrectionPromptsToggle routes the switch through the controller |
+| `native/sources/native-app/controller.swift` | Handler | line 5825: addDictionarySuggestion stores a suggestion and queues the prompt |
+| `native/sources/native-app/models.swift` | Shared | line 1708: DictionarySuggestion carries the observed and replacement text |
 
 ### Validation And Tests
 
@@ -60,6 +59,7 @@ The suggestions row explains beside its label what turning suggestions on does (
 | `native/tests/transcriber-tests/dictionary-suggestion-prompt-controller-tests.swift` | Automated test | Checks the auto-dismiss decisions at timer fire and after the fade |
 | `native/tests/transcriber-tests/dictionary-correction-detector-tests.swift` | Automated test | Checks which edit shapes become suggestions |
 | `native/tests/transcriber-tests/dictionary-browser-tests.swift` | Automated test | Checks that an accepted suggestion gets an added date |
+| `native/tests/transcriber-tests/design-review-experimental-tests.swift` | Automated test | DesignReviewExperimentalTests covers the suggestions description, the combined VoiceOver label and value and the empty dictionary shortcuts |
 
 ---
 

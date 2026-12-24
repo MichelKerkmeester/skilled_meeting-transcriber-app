@@ -22,7 +22,7 @@ Users choose the "Bodhan Core" or "Bodhan Flex" card on the "Models" screen and 
 
 ## 2. HOW IT WORKS
 
-The "Bodhan Core" and "Bodhan Flex" cards each offer a "Precision" picker with the Pro and Lite variants and a "Language" menu. "Download" fetches the model files and "Set Active" makes the selected variant the dictation model.
+The "Bodhan Core" and "Bodhan Flex" cards each offer a "Precision" picker with the Pro and Lite variants and a "Language" menu. "Download" fetches the model files and "Set active" makes the selected variant the dictation model.
 
 `BodhanTranscriber` loads the selected model and warms it up with silent audio. It decodes a full recording in overlapping windows and `BodhanTranscriptMerger` joins the window texts. Core models force the `native` output mode. Flex models also accept `mixed` and `romanized`. If the selected model does not offer the saved language, `BodhanLanguage` uses `automatic`.
 

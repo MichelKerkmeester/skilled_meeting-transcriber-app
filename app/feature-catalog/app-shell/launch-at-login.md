@@ -35,7 +35,7 @@ On startup `reconcileOnStartup` enables the login item when the saved config ask
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/launch-at-login-manager.swift` | Shared | line 35: LaunchAtLoginCoordinator reconciles the saved setting with the system registration state |
+| `native/sources/native-app/launch-at-login-manager.swift` | Shared | line 36: LaunchAtLoginCoordinator reconciles the saved setting with the system registration state |
 | `native/sources/native-app/controller.swift` | Handler | Applies the coordinator result to the config and app state |
 | `native/sources/native-app/settings-definitions.swift` | Shared | Defines the `launch_at_login` toggle with the label "Launch at login" |
 | `native/sources/native-app/settings-view.swift` | Handler | Shows the "Launch at login" row and the approval prompt |

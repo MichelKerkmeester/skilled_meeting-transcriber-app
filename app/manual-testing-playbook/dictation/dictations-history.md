@@ -12,7 +12,7 @@ version: 1.0.0.0
 
 This scenario checks that a dictation lands in the history list as one line under the day it was made, and that Command-Y shows it in full, Return copies it and the action panel deletes it. The row has no buttons of its own, so a key that does nothing leaves the text out of reach. It uses one fixture take so no earlier dictation is touched.
 
-Design wave check: with no dictation yet, the page hides counts, filters and formatting tips and centers Dictate into any text field, the cursor line, the Hold and Release to insert gesture row with the configured binding in the prompt key cap, Change shortcut, and the footer No dictations yet with Ask and Actions.
+Design wave check: with no dictation yet, the page hides counts, filters and formatting tips and centers Dictate into any text field, the cursor line, the Hold and Release to insert gesture row with the configured binding in the prompt key cap, Change shortcut, and the action bar No dictations yet with Ask and Actions.
 
 ---
 
@@ -50,7 +50,7 @@ Preconditions:
 - Step 4: the whole text shows under the row.
 - Step 5: the action bar at the top reads **Copied** for about three seconds.
 - Step 6: the field shows only its caret with no colored ring or border, the row ends its gray text with a count such as **3 matches**, and the search bar shows the total after the field. The first Escape empties the field and the second takes the caret out of it.
-- Step 7: the panel lists **Copy**, **Paste to front app** with Command-Return, **Hide details** with Command-Y and **Delete dictation…** in coral with Control-X, and an alert titled **Delete Dictation** appears with the text **Are you sure you want to delete this dictation? This cannot be undone.**
+- Step 7: the panel lists **Copy**, **Paste to front app** with Command-Return, **Hide details** with Command-Y and **Delete dictation…** in coral with Control-X, and an alert titled **Delete dictation** appears with the text **Are you sure you want to delete this dictation? This cannot be undone.**
 - Step 8: the row leaves the list and, when no row is left, the list shows **No dictations yet**.
 - Library page review: the date filter is a labelled chip beside All apps, the stats strip starts with the period, search highlights every occurrence with a fixed trailing count, the panel header names time and source, paste names the destination, Setup groups formatting and sync, and dismissing a setup tip keeps the slot quiet for the session.
 

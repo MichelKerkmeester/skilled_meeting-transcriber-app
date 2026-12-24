@@ -33,7 +33,7 @@ State what every change owes the docs: one catalog entry with anchored source an
 
 - `specs/system/010-app-fork-improvements/073-prerelease-version-renumber/spec.md` lines 60, 129-136 and 261-291.
 - `specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/goal.md` lines 50-54.
-- `specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/node-check.sh` lines 155-169 and 199-256.
+- `specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/node-check.sh`, a retired record (section 5).
 - `app/maintenance/README.md` sections 2 and 3.
 - `app/changelog/README.md` lines 20-38.
 - `scripts/checks/README.md`.
@@ -42,10 +42,10 @@ State what every change owes the docs: one catalog entry with anchored source an
 
 ## 2. FEATURE CATALOG AND PLAYBOOK
 
-- The feature catalog at `app/feature-catalog/` has one entry per behaviour, in 16 category folders plus the root `feature-catalog.md`.
+- The feature catalog at `app/feature-catalog/` has one entry per behaviour, in 15 category folders plus the root `feature-catalog.md`.
 - Each entry names its source and test files, an anchored `line <n>: <symbol>` and whether the origin is upstream or a fork feature. The anchor line must hold the symbol.
 - The app playbook at `app/manual-testing-playbook/` has one scenario per catalog entry with the same folder and file name. Its root index holds the run rules, fixtures and index. The root playbook's scenarios use the `MUE-` ids.
-- The skill catalog and playbook at `feature-catalog/` and `manual-testing-playbook/` cover the operator-facing skill.
+- The skill catalog and playbook at `sk-cli--skilled-transcriber/feature-catalog/` and `sk-cli--skilled-transcriber/manual-testing-playbook/` cover the operator-facing skill.
 - Run the catalog and playbook checkers after a source, catalog or playbook change and keep their baselines.
 
 ---
@@ -65,7 +65,7 @@ State what every change owes the docs: one catalog entry with anchored source an
 - When a page changes, re-take the screenshot reference set with the fixture-only render harness described in `references/testing/screenshots.md`, update `app/assets/screenshots/screens/index.md` and the contact sheet, and run `python3 app/scripts/check_set.py app/assets/screenshots` with plain `python3`.
 - Keep the root `README.md`, `app/README.md`, `app/ARCHITECTURE.md`, the skill references, `references/user-guide.md`, `app/database-schema.md` and the `DOCS` line aligned with the change.
 - `check_readme_images.py` checks every README image path, index row, moving mark and the index `Head:` commit against the newest UI commit.
-- Do not edit `app/LICENSE`, `app/NOTICE`, the root `LICENSE`, `NOTICE` or `DCO` as part of copy cleanup. Keep legal notices byte-identical.
+- Do not edit `app/LICENSE`, `app/NOTICE`, the root `LICENSE`, `NOTICE`, `THIRD-PARTY-NOTICES` or `DCO` as part of copy cleanup. Keep legal notices byte-identical.
 
 ---
 
@@ -80,6 +80,7 @@ python3 -I scripts/checks/check_playbook_scenarios.py --playbook app/manual-test
 python3 -I scripts/checks/check_readme_images.py --root .
 ```
 
-- `convention_check.py` ends with `violations=<n>`. `check_catalog_anchors.py` ends with `entries=<n> anchors=<n> violations=<n>`. `check_playbook_scenarios.py` ends with `scenarios=<n> entries=<n> violations=<n>`. `check_readme_images.py` ends with `readme_images=<n> missing=<n> unlisted=<n> moving=<n> stale=<n>`.
-- `DOCS` is a line in the land note that names one doc path per line, or `DOCS none <reason>`. Every path it names must be touched by the change. `node-check.sh` checks that at lines 219-223.
-- `check_change_set` requires a changelog bullet under `changelog/` or `app/changelog/`, catalog and playbook updates when `app/.../sources/` changes, and root catalog and playbook updates when a root script other than `scripts/app.sh` changes.
+- `convention_check.py` ends with `violations=<n>`. `check_catalog_anchors.py` ends with `entries=<n> anchors=<n> violations=<n>`. `check_playbook_scenarios.py` ends with `scenarios=<n> entries=<n> violations=<n>`. `check_readme_images.py` prints `readme_images=<n> missing=<n> unlisted=<n> moving=<n> stale=<n>` and then `RESULT: PASS` or `RESULT: FAIL`.
+- `DOCS` is a line in the land note that names one doc path per line, or `DOCS none <reason>`. Every path it names must be touched by the change. The retired `node-check.sh` checked that in its `check_change_set` function.
+- The 059 loop and its `node-check.sh` are retired records kept for history: the script carries a RETIRED header dated 2026-12-18, and ADR-003 in the 059 decision record states that nothing may present them as runnable. The checks that run today are the four `scripts/checks/` checkers listed above and the packet `done-check.sh` scripts.
+- The retired `check_change_set` also required a changelog bullet under `changelog/` or `app/changelog/`, catalog and playbook updates when `app/.../sources/` changes, and root catalog and playbook updates when a root script other than `scripts/fork.sh` changed. `scripts/fork.sh` no longer exists, which is one reason the check is retired.

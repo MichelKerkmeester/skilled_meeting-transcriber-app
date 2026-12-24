@@ -31,7 +31,7 @@ Skilled Transcriber applies `custom_words` after transcription: an exact match f
 
 ### Changing Either
 
-A template or vocabulary change edits `config.json`, so it waits until Skilled Transcriber is closed and the file is backed up. The session then updates `assets/config-snapshot/`, which holds both without any key. The template snapshot restores the live template names and prompts; the custom-words snapshot holds 15 generic examples to replace with your own words.
+A template or vocabulary change edits `config.json`, so it waits until Skilled Transcriber is closed and the file is backed up. The session then updates `assets/config-snapshot/`, which holds the template, custom-words and meeting-recording snapshots without any key. The template snapshot restores the live template names and prompts; the custom-words snapshot holds 15 generic examples to replace with your own words.
 
 ---
 
@@ -45,6 +45,7 @@ A template or vocabulary change edits `config.json`, so it waits until Skilled T
 | `assets/config-snapshot/meeting-templates.json` | Shared | The two meeting templates |
 | `sk-cli--skilled-transcriber/scripts/render_summary.py` | Script | Canonical renderer for Meeting summaries |
 | `assets/config-snapshot/custom-words.json` | Shared | The custom vocabulary |
+| `assets/config-snapshot/meeting-recording.json` | Shared | The meeting-recording defaults |
 | `sk-cli--skilled-transcriber/scripts/status.sh` | Script | Checks the templates are present and reports the default and the vocabulary |
 
 ### Validation And Tests

@@ -24,7 +24,7 @@ A user reaches it from the "Data" group in Settings.
 
 ### The confirmation
 
-The "Data" group in the "General" settings pane holds the buttons "Clear dictation history" and "Clear meeting history". Both buttons only set `pendingDataDestruction`, and that value presents one alert built from `PendingDataDestruction`. The alert title is "Clear dictation history?" or "Clear meeting history?", the message names what the button removes and the destructive button reads "Clear Dictations" or "Clear Meetings". "Cancel" closes the alert and touches nothing.
+The "Data" group in the "General" settings pane holds the rows "Dictation history" and "Meeting history", each with a "Clear…" button. A row found by the Settings search carries the same button. Both places use `SettingsClearHistoryButton`, which asks its question in an alert built from `SettingsHistory`. The alert title is "Clear dictation history?" or "Clear meeting history?", the message names what the button removes and the destructive button reads "Clear Dictations" or "Clear Meetings". "Cancel" closes the alert and touches nothing.
 
 ### Clearing dictations
 
@@ -32,7 +32,7 @@ Confirming calls `clearDictationHistory`. The call refuses with the alert "Dicta
 
 ### Clearing meetings
 
-Confirming calls `clearMeetingHistory`. It refuses with "Couldn't Clear Meeting History" while a meeting records, starts or still processes. It deletes the saved recordings and the waveform cache first and stops when the audio files cannot be removed, so the meeting rows stay in place. On success it clears the meeting rows, resets the selected meeting and reloads the history window. The clear also deletes the saved speaker rows. That removes the voice samples behind the People page and the speaker names assigned from them. The "Clear meeting history" button stays disabled while a meeting records.
+Confirming calls `clearMeetingHistory`. It refuses with "Couldn't Clear Meeting History" while a meeting records, starts or still processes. It clears the meeting rows first. When the library refuses, the same title shows with the reason, and every meeting keeps its recording. After the rows it deletes the waveform cache, the saved recordings, the undo records of splits and the transcript copies kept before a repair. When a file cannot be removed, the alert "Some meeting files are left" says so, and clearing once more tries again. It then resets the selected meeting and reloads the history window. The clear also deletes the saved speaker rows. That removes the voice samples behind the People page and the speaker names assigned from them. The "Clear…" button of the "Meeting history" row stays disabled while a meeting records.
 
 ---
 
@@ -42,10 +42,11 @@ Confirming calls `clearMeetingHistory`. It refuses with "Couldn't Clear Meeting 
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/settings-view.swift` | Handler | line 157: pendingDataDestruction selects the alert and its confirm button |
+| `native/sources/native-app/settings-section-list.swift` | Handler | line 940: SettingsClearHistoryButton asks the question and starts the clear |
+| `native/sources/native-app/settings-view.swift` | Handler | line 765: SettingsClearHistoryButton stands in the rows of the "Data" group |
 | `native/sources/native-app/controller.swift` | Handler | `clearDictationHistory` and `clearMeetingHistory` delete the history and refuse while work runs |
 | `native/sources/transcriber-core/dictation-store.swift` | Shared | `clearDictations` and `clearMeetings` blank the saved rows and mark them deleted |
-| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1446: clearSpeakerRows deletes every speaker table, so the voice samples and the assigned names go with the history |
+| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1460: clearSpeakerRows deletes every speaker table, so the voice samples and the assigned names go with the history |
 
 ### Validation And Tests
 

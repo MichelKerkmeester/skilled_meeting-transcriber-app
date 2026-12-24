@@ -1,6 +1,6 @@
 ---
 title: "MUE-057 -- Microphone recovery"
-description: "This scenario checks Microphone recovery for MUE-057: a silent microphone during a meeting raises a warning banner that clears once the voice returns."
+description: "This scenario checks Microphone recovery for MUE-057: a silent microphone during a meeting raises a warning on the meeting page and in the sidebar that clears once the voice returns."
 version: 1.0.0.0
 ---
 
@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the warning banner that appears when the microphone stops delivering sound while the meeting still hears the Mac. It matters because the transcript then quietly loses your side of the meeting. The recovery attempt behind the banner runs on its own and cannot be started by hand, so this scenario checks the banner and the words that follow it.
+This scenario checks the warning that appears when the microphone stops delivering sound while the meeting still hears the Mac. It matters because the transcript then quietly loses your side of the meeting. The recovery attempt behind the warning runs on its own and cannot be started by hand, so this scenario checks the banner and the words that follow it.
 
 ---
 
@@ -28,7 +28,7 @@ Preconditions:
 
 - Feature ID: MUE-057
 - Feature Name: Microphone recovery
-- Scenario Objective: Silencing the microphone while the Mac plays audio raises the silent microphone banner and speaking again clears it.
+- Scenario Objective: Silencing the microphone while the Mac plays audio raises the silent microphone warning and speaking again clears it.
 - Exact Prompt: `I want to see the warning when my microphone stops picking up my voice during a meeting.`
 
 ### Exact Command Sequence
@@ -38,16 +38,18 @@ Preconditions:
 3. In a window narrower than about 880 points click **Live**, or in a wider window read the live transcript beside the notes.
 4. Play the fixture audio file of part B through the Mac speakers and read part A aloud.
 5. Open System Settings, click Sound, note the current input volume of the chosen input and drag that volume to zero.
-6. Watch the meeting header for ten seconds.
-7. Raise the input volume back and read part A aloud again.
-8. Watch the meeting header and the **Live** view for fifteen seconds.
+6. Watch the space under the recording bar for ten seconds.
+7. Click **Dictionary** in the sidebar, then click the recording row in the sidebar to return.
+8. Raise the input volume back and read part A aloud again.
+9. Watch the space under the recording bar and the **Live** view for fifteen seconds.
 
 ### Expected Signals
 
 - Step 2: the new meeting opens and its header shows a red dot beside a running timer.
 - Step 4: lines from the played audio and from your voice appear in the **Live** view.
-- Step 6: an orange banner with a warning triangle appears in the header, reading **Microphone audio is silent. This meeting transcript may miss your side.**
-- Step 8: the banner is gone and new lines with your words appear in the **Live** view.
+- Step 6: an amber notice with a warning triangle appears directly under the recording bar, reading **Microphone audio is silent. This meeting transcript may miss your side.** **Pause** and **Stop** stay where they were.
+- Step 7: on **Dictionary** the same words stand under the sidebar's recording row.
+- Step 9: the warning is gone and new lines with your words appear in the **Live** view.
 
 ### Evidence
 
@@ -55,8 +57,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the silent microphone banner appears while your voice is gone and clears after speech returns.
-- FAIL when no banner appears while the microphone is silent or the banner stays after speech returns.
+- PASS when the warning appears on the meeting page and in the sidebar while your voice is gone and clears after speech returns.
+- FAIL when either place shows no warning while the microphone is silent or the warning stays after speech returns.
 
 ### Failure Triage
 

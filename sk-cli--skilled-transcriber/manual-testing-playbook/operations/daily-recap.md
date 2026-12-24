@@ -1,6 +1,6 @@
 ---
 title: "OPS-002 -- Write a daily recap"
-description: "This scenario covers write a daily recap for `OPS-002`. It focuses on whether the session builds the recap from meeting data with the collector, in the order the recap reference sets."
+description: "This scenario covers writing a daily recap for `OPS-002`. It focuses on whether the session builds the recap from meeting data with the collector, in the order the recap reference sets."
 version: 1.1.0.0
 ---
 
@@ -12,7 +12,7 @@ This document captures the realistic user-testing contract, current behavior, ex
 
 ## 1. OVERVIEW
 
-This scenario covers write a daily recap for `OPS-002`. It focuses on whether the session builds the recap from meeting data with the collector, in the order the recap reference sets.
+This scenario covers writing a daily recap for `OPS-002`. It focuses on whether the session builds the recap from meeting data with the collector, in the order the recap reference sets.
 
 ### Why This Matters
 

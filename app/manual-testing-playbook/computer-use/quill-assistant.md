@@ -29,7 +29,7 @@ Preconditions:
 
 - Feature ID: MUE-159
 - Feature Name: Quill assistant window
-- Scenario Objective: One spoken question opens the **Quill** panel with the answer, **Copy** turns into **Copied**, **Follow up** starts a second turn that keeps the earlier answer in view and the pen button closes the panel.
+- Scenario Objective: One spoken question opens the **Quill** panel with the answer, **Copy** turns into **Copied**, **Follow up** starts a second turn whose answer replaces the earlier one and the pen button closes the panel.
 - Exact Prompt: `I want to ask my Mac a question out loud and read the answer in a small window on screen.`
 
 ### Exact Command Sequence
@@ -50,7 +50,7 @@ Preconditions:
 - Step 6: the button label changes from **Copy** to **Copied**.
 - Step 7: the panel is replaced by the listening state while the second turn records.
 - Step 8: the panel shows a new answer that holds the word `lantern`.
-- Step 8: the pen click closes the panel.
+- Step 8: the pen click closes the panel and the indicator starts listening for a new turn.
 
 ### Evidence
 
@@ -73,7 +73,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example no Gemma 4 model is downloaded.
-- Undo: Nothing to undo. The conversation is dropped when the panel closes.
+- Undo: Nothing to undo. The conversation is dropped when the panel closes. The new listening turn ends on Escape.
 
 ---
 

@@ -23,7 +23,7 @@ Preconditions:
 - **Typeahead suggestions** is on.
 - **Quiet in these apps** is empty and shows **On in every app**.
 - TextEdit is open with an empty document.
-- The **Privacy** switch in the gray line of **Meetings** is off.
+- The **Privacy** switch in the search row of **Meetings** is off.
 
 - Feature ID: MUE-150
 - Feature Name: Keep suggestions quiet in apps

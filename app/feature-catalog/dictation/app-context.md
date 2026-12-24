@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 App context for dictation reads the frontmost app, the text before the cursor and the selected text and adds them to the cleanup prompt for a dictation.
 
-The user meets it in Settings as the "App context" row and, one step further, as the "Screen OCR context for dictation" row.
+The user meets it in Settings as the "App context" row and, one step further, as the "Screen OCR context" row.
 
 ---
 

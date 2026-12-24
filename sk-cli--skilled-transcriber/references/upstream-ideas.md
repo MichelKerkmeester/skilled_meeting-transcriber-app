@@ -43,4 +43,4 @@ When an idea lands, record it in the feature catalog, the manual testing playboo
 ## 4. RELATED
 
 - [`system-map.md`](./system-map.md): where the fork sits in the system
-- [`../app/maintenance/README.md`](../../app/maintenance/README.md): the fork layer, its records and its commands
+- [`../../app/maintenance/README.md`](../../app/maintenance/README.md): the fork layer, its records and its commands

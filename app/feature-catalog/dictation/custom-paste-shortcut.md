@@ -23,7 +23,7 @@ A user meets it in Settings, and the chord it records is the one Skilled Transcr
 
 Settings lists a "Paste shortcut" row. The menu offers "Automatic (⌘V)" and, when a custom chord is already saved, that chord. The last choice is "Record custom shortcut…", which hands the work to `PasteShortcutRecorder`.
 
-The recorder asks for "Press a modifier + key. Escape cancels." A chord is kept only after the key and the modifier are released, and `supportedModifiers` on `PasteKeyChord` limits the modifiers to Command, Control, Option and Shift. Caps Lock and Fn flags are not part of a saved chord, and a modifier key code is refused. The recorder also stops when Skilled Transcriber resigns active, when the settings window loses key focus, when dictation leaves idle or when a meeting starts or records. `paste-shortcut-control.swift` ends the attempt after 30 seconds.
+The recorder asks for "Press a modifier + key. Escape cancels." A chord is kept only after the key and the modifier are released, and `supportedModifiers` on `PasteKeyChord` limits the modifiers to Command, Control, Option and Shift. Caps Lock and Fn flags are not part of a saved chord, and a modifier key code is refused. The recorder also stops when Skilled Transcriber resigns active, when a window of the app loses key focus, when dictation leaves idle, when a meeting starts or records, and when Find, Actions or a click in a text field takes the keyboard. `paste-shortcut-control.swift` ends the attempt after 30 seconds.
 
 A chord that already activates another Skilled Transcriber feature is refused with "That shortcut activates another Skilled Transcriber feature. Choose a different chord." A free chord is committed through `updatePasteShortcut` and stored as the `custom` case of `PasteShortcut`. With the `automatic` case, `resolve` in `PasteKeyboardLayout` finds the key that types "v" under Command in the current input layout at dispatch time and falls back to the ASCII-capable layout. No global hotkey is registered for the chord.
 
@@ -35,7 +35,7 @@ A chord that already activates another Skilled Transcriber feature is refused wi
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/paste-shortcut-control.swift` | Handler | line 121: PasteShortcutControl draws the menu, the capture state and the messages |
+| `native/sources/native-app/paste-shortcut-control.swift` | Handler | line 125: PasteShortcutControl draws the menu, the capture state and the messages |
 | `native/sources/native-app/paste-shortcut.swift` | Shared | `PasteShortcut`, `PasteKeyChord` and `PasteKeyboardLayout` hold the saved chord and resolve the automatic key |
 | `native/sources/native-app/settings-definitions.swift` | Handler | The `paste_shortcut` definition selects Automatic or the saved chord |
 

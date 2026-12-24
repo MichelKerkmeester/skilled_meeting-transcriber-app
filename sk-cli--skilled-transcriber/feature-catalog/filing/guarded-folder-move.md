@@ -30,7 +30,7 @@ The script refuses when Skilled Transcriber is running and the target is the liv
 
 ### Rollback
 
-When the read-back finds an id outside the target folder, the script exits 1 and prints the restore step: quit Skilled Transcriber, copy the backup over `transcriber.db` and delete `transcriber.db-wal` and `transcriber.db-shm`. `--db PATH` points the script at a copy, which is how a move is rehearsed without touching the library.
+When the read-back finds an id outside the target folder, the script exits 1, prints the backup path and says to restore it, removing `transcriber.db-wal` and `transcriber.db-shm` beside it. Quitting Skilled Transcriber and copying the backup over `transcriber.db` are the restore steps of `references/filing.md` §3. `--db PATH` points the script at a copy, which is how a move is rehearsed without touching the library.
 
 ---
 

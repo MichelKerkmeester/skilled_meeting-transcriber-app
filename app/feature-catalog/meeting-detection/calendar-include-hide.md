@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 A person chooses which calendars supply meetings and hides the other calendars from the meeting lists.
 
-The choices sit in the "Calendars" section of Settings after calendar access is granted. The app stores hidden calendar identifiers in `disabledCalendarIDs`.
+The choices sit in the "Calendars" section of Settings after calendar access is granted. The app stores hidden calendar identifiers in `disabledCalendarIDs`. Connected Google and Microsoft accounts use the same include switch per account.
 
 ---
 
@@ -23,7 +23,7 @@ The choices sit in the "Calendars" section of Settings after calendar access is 
 
 `calendarSourcesControl` groups the calendars by account source. Each calendar has a checkbox button with the accessibility value "Included" or "Hidden". Pressing a button calls `updateDisabledCalendar` and sends the change through `setSettingFromUI`. The per-calendar setting adds or removes the ID in `disabledCalendarIDs` and refreshes the upcoming calendar events.
 
-The filter drops an event when its `calendarID` is in the set. An event with no calendar ID passes through. `upcomingEvents` on `CalendarMonitor` applies the filter to EventKit events.
+The filter drops an event when its `calendarID` is in the set. An event with no calendar ID passes through. `upcomingEvents` on `CalendarMonitor` applies the filter to EventKit events, and `refreshUpcomingCalendarEvents` passes the same hidden calendar IDs to `CalendarAccountLoop` so disabled account calendars are skipped too.
 
 When every calendar is hidden, the upcoming list can be empty. The settings list still shows each calendar so a person can turn it back on.
 
@@ -35,7 +35,7 @@ When every calendar is hidden, the upcoming list can be empty. The settings list
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/models.swift` | Shared | line 2288: disabledCalendarIDs stores hidden calendar IDs in the app config |
+| `native/sources/native-app/models.swift` | Shared | line 2315: disabledCalendarIDs stores hidden calendar IDs in the app config |
 | `native/sources/native-app/settings-view.swift` | Handler | `calendarSourcesControl` draws the calendar buttons and sends each change |
 | `native/sources/native-app/settings-definitions.swift` | Handler | Defines a per-calendar setting with "Included" and "Hidden" choices |
 | `native/sources/native-app/calendar-monitor.swift` | Shared | `upcomingEvents` filters events from hidden calendars |

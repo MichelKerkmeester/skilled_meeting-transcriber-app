@@ -2,7 +2,7 @@
 name: sk-code-skilled-transcriber
 description: "sk-code TRANSCRIBER surface: Skilled Transcriber Swift, SwiftUI, testing, build, privacy and docs rules."
 allowed-tools: [Read, Bash, Grep, Glob]
-version: 0.1.1.0
+version: 0.1.2.0
 metadata:
   family: sk-code
 ---
@@ -17,15 +17,13 @@ Read-only evidence for the Skilled Transcriber app fork in this repository. This
 
 ## 1. WHEN TO USE
 
-- A task touches `app/`, the packages under `app/native/`, the input method sources at `app/native/sources/cotypist-input-method/`, or `scripts/app.sh`.
+- A task touches the Skilled Transcriber app fork, its packages, its input method sources or its build wrapper.
 - The change touches `TranscriberTheme`, `transcriberSettingDefinitions`, `transcriber-cli` or `GATE_TEST_FILTERS`.
 - The task needs Skilled Transcriber build, install, privacy, docs alignment or verification rules.
 
-Activation markers live in `graph-metadata.json` as `surface_detection` with label `TRANSCRIBER`. A bare `.swift` marker is never used, so a Swift repository elsewhere on this Mac does not match.
-
 ### When NOT to Use
 
-- Meeting-library operations (recaps, filing, templates and vocabulary): use `sk-cli-skilled-transcriber` in `sk-cli--skilled-transcriber/` at the repository root.
+- Meeting-library operations (recaps, filing, templates and vocabulary): use the `sk-cli-skilled-transcriber` skill.
 - Generic Swift style, concurrency or quality standards: use the shared `sk-code-skilled` Swift surface from packet 075 Track A when present, reached through `sk-code`.
 - Review findings or author-side quality gates: use `sk-code-review` or `sk-code-quality` from the hub.
 
@@ -34,6 +32,8 @@ Activation markers live in `graph-metadata.json` as `surface_detection` with lab
 ## 2. SMART ROUTING
 
 The reference map below is the human view. The machine-readable block in section 2b is the complete routing map for this skill. No other skill projects it and no drift guard mirrors it.
+
+The surface covers `app/`, the packages under `app/native/`, the input method sources at `app/native/sources/cotypist-input-method/` and `scripts/app.sh`. The operator-facing skill lives in `sk-cli--skilled-transcriber/` at the repository root.
 
 - Implementation and quality: `references/swift/skilled-transcriber-swift.md`, `references/swiftui/design-system.md`, `references/swiftui/components.md`, `references/swiftui/settings-and-finite.md`.
 - Testing and debugging: `references/testing/swift-testing.md`, `references/testing/gate.md`, `references/testing/screenshots.md`, `references/debugging.md`, `references/verification.md`.
@@ -122,7 +122,7 @@ RESOURCE_MAP = {
 
 ## 3. HOW IT WORKS
 
-1. The advisor or the `sk-code` hub detects the `TRANSCRIBER` surface from the markers in `graph-metadata.json`.
+1. The advisor or the `sk-code` hub detects the `TRANSCRIBER` surface from the activation markers in `graph-metadata.json`, filed as `surface_detection` with label `TRANSCRIBER`. A bare `.swift` marker is never used. The path markers name this repository's own folders and scripts, so a workspace matches only when it holds one of those paths or sits inside one.
 2. The intent in the request selects references from the resource map above.
 3. The shared `sk-code` implement, debug and verify doctrine applies through `references/workflow-*.md`.
 4. The acting agent makes the change. This surface stays read-only evidence.
@@ -140,7 +140,7 @@ The frontmatter allows `Read`, `Bash`, `Grep` and `Glob` only. The surface never
 
 - Read the target source and its folder `README.md` before changing it.
 - Use the design-system tokens and the shared settings definitions.
-- Add a new test suite to `GATE_TEST_FILTERS` in `scripts/gate-config.sh` in the same commit.
+- Add a new test suite to `GATE_TEST_FILTERS` in `scripts/gate-config.sh` and to one shard's filter list in `app/scripts/run_ci_test_shard.sh` in the same commit.
 - Keep fixtures synthetic and never commit meeting content, names or email addresses.
 - Verify against the commit and app lane that actually ran.
 
@@ -172,7 +172,7 @@ The frontmatter allows `Read`, `Bash`, `Grep` and `Glob` only. The surface never
 
 - Shared hub: `sk-code` reaches this surface through its `surface_detection` block and `family: sk-code`.
 - Shared workflow doctrine: `references/workflow-implement.md`, `references/workflow-debug.md` and `references/workflow-verify.md` point at the single shared source under `sk-code/shared/references/`.
-- Repository docs: `app/AGENTS.md`, `app/maintenance/README.md`, `references/system-map.md` and `references/history-and-open-items.md` point here.
+- Repository docs: `app/AGENTS.md`, `app/maintenance/README.md`, `sk-cli--skilled-transcriber/references/system-map.md` and `sk-cli--skilled-transcriber/references/history-and-open-items.md` point here.
 
 ---
 
@@ -182,6 +182,6 @@ The frontmatter allows `Read`, `Bash`, `Grep` and `Glob` only. The surface never
 - Detection and graph identity: `graph-metadata.json`.
 - Checklists: `assets/checklists/`.
 - Templates: `assets/templates/`.
-- Changelog: `changelog/v0.1.0.0.md`.
+- Changelog: `changelog/v0.1.2.0.md` (earlier entries in `changelog/`).
 - Playbook: `manual-testing-playbook/manual-testing-playbook.md`.
 - Benchmark layout: `benchmark/README.md`.

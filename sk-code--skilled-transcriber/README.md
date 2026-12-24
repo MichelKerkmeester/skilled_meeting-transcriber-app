@@ -5,7 +5,7 @@ trigger_phrases:
   - "sk-code-skilled-transcriber"
   - "skilled transcriber sk-code surface"
   - "transcriber surface mode"
-version: 0.1.0.0
+version: 0.1.2.0
 ---
 
 # sk-code-skilled-transcriber: Skilled Transcriber sk-code surface
@@ -31,7 +31,7 @@ A private local `sk-code` surface for the Skilled Transcriber app fork. It carri
 
 ### How routing works
 
-`graph-metadata.json` declares `family: sk-code` and a `surface_detection` block with label `TRANSCRIBER`, role `specific`, six repository path markers and four content markers. The advisor reads `domains` and `intent_signals`. The shared `sk-code` hub reads the `surface_detection` block ahead of its `SKILLED` fallback. `SKILL.md` section 2b holds the machine-readable `INTENT_SIGNALS` and `RESOURCE_MAP`.
+`graph-metadata.json` declares `family: sk-code` and a `surface_detection` block with label `TRANSCRIBER`, role `specific`, repository path markers and content markers. The advisor reads `domains` and `intent_signals`. The shared `sk-code` hub reads the `surface_detection` block ahead of its `SKILLED` fallback. `SKILL.md` section 2b holds the machine-readable `INTENT_SIGNALS` and `RESOURCE_MAP`.
 
 ### Related documents
 

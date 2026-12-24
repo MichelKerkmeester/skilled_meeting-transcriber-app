@@ -36,6 +36,7 @@ Under the answer, `MeetingChatSourcesView` groups the citations by meeting throu
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/meeting-chat-citation-view.swift` | Handler | line 33: MeetingChatCitationView shows one cited passage and its open action |
+| `native/sources/native-app/meeting-chat-coordinator.swift` | Shared | `source` reads the meeting again so the popover can compare its `revision` with the citation |
 | `native/sources/native-app/speaker-name-citation-text.swift` | Shared | line 53: followShownExcerpts of `SpeakerNameCitationText` keeps the shown excerpts named until the view closes |
 | `native/sources/native-app/meeting-chat-view.swift` | Handler | Sends answer links to the popover and lists the sources under the answer |
 | `native/sources/native-app/meeting-chat-response-view.swift` | Shared | `attributedAnswer` rewrites markers and drops links that are not citations |

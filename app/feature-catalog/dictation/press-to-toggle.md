@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 A key combination can be set to start dictation on one press and stop it on the next press.
 
-The user chooses the mode in the "Shortcuts" screen under "Recording mode" in the "Dictation" section.
+The user chooses the mode in the "Shortcuts" screen under "Recording mode" in the "Options" section.
 
 ---
 
@@ -23,7 +23,7 @@ The user chooses the mode in the "Shortcuts" screen under "Recording mode" in th
 
 `AppConfig` stores the mode in `dictationCombinationActivation`, which is `.pushToTalk` or `.toggle`. Toggle mode applies only when `dictationHotkey` is a key combination. With `.toggle`, a single key press calls `fireCombinationToggle`, which calls `onToggleStart`. The next press calls `onToggleStop`. The controller sets `combinationToggleRequiresHold` to false on the dictation monitor, so the press does not wait for a hold. Escape cancels a hands-free take.
 
-The "Dictation" section of the "Shortcuts" screen shows a "Recording mode" menu backed by the `dictation_activation` setting. Its choices are "Hold to talk" and "Press to toggle". The menu is disabled while push to talk is off, while a shortcut is being recorded and while a dictation session is active. The caption under "Dictation" reads "Press once to record, press again to transcribe" in toggle mode, and `dictationStartPrompt` changes from "Hold" to "Press" for the saved shortcut.
+The "Options" section of the "Shortcuts" screen shows a "Recording mode" menu backed by the `dictation_activation` setting, with the detail "Dictation: hold to talk, or press once to start and again to stop". Its choices are "Hold to talk" and "Press to toggle". The menu is disabled while push to talk is off, while a shortcut is being recorded and while a dictation session is active. The mode-dependent prompt is `dictationStartPrompt`, which the floating indicator shows while the pointer hovers over it, not a caption under "Dictation": "Hold <shortcut label> to dictate" in hold mode and "Press <shortcut label> to dictate" in toggle mode.
 
 Selecting "Press to toggle" while the shortcut is a bare modifier starts a shortcut capture. `updateDictationCombinationActivation` rejects toggle mode without a combination, and the setting reports "Choose a modifier + key before enabling Press to toggle." Assigning a bare modifier shortcut later returns the mode to `.pushToTalk`.
 
@@ -35,10 +35,10 @@ Selecting "Press to toggle" while the shortcut is a bare modifier starts a short
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/models.swift` | Shared | line 2196: dictationCombinationActivation stores the chosen mode and isDictationCombinationToggle requires a saved key combination |
+| `native/sources/native-app/models.swift` | Shared | line 2213: dictationCombinationActivation stores the chosen mode and isDictationCombinationToggle requires a saved key combination |
 | `native/sources/native-app/hotkey-monitor.swift` | Handler | Fires the toggle on the key press when the monitor does not require a hold |
 | `native/sources/native-app/settings-definitions.swift` | Handler | Defines the "Dictation recording mode" setting with the "Hold to talk" and "Press to toggle" choices |
-| `native/sources/native-app/shortcuts-view.swift` | Handler | Shows the "Recording mode" menu in the "Dictation" section and the toggle wording in the caption |
+| `native/sources/native-app/shortcuts-view.swift` | Handler | Shows the "Recording mode" menu in the "Options" section with its detail line |
 | `native/sources/native-app/controller.swift` | Handler | updateDictationCombinationActivation validates the mode and handleToggleStart and handleToggleStop run the session |
 
 ### Validation And Tests

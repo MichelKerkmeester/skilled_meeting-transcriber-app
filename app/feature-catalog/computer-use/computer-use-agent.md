@@ -15,13 +15,13 @@ version: 1.0.0.0
 
 The computer use agent observes the active screen and runs one tool action at a time until a spoken task is done or stopped.
 
-A person holds the "Computer Use Command" shortcut and speaks a command. Skilled Transcriber records the command, transcribes it and plans the steps in the current app.
+A person holds the "Hold for a computer use command" shortcut and speaks a command. Skilled Transcriber records the command, transcribes it and plans the steps in the current app.
 
 ---
 
 ## 2. HOW IT WORKS
 
-Skilled Transcriber records the command from the "Computer Use Command" shortcut and transcribes the audio. It first checks whether the command is a Skilled Transcriber settings request. If not, it checks Screen Recording access and calls `run` on a `ComputerUsePlannerRuntime` when access is granted.
+Skilled Transcriber records the command from the "Hold for a computer use command" shortcut and transcribes the audio. It first checks whether the command is a Skilled Transcriber settings request. If not, it checks Screen Recording access and calls `run` on a `ComputerUsePlannerRuntime` when access is granted.
 
 The runtime observes the active window, sends the command, the step number, the window state and the earlier tool results to the planner and receives one tool call. `ComputerUsePlannerClient` builds that request in `planNextTool` and sends it to the planner model. `ComputerUseToolExecutor` performs the call. After a change the runtime observes again and compares the window state. A repeated action with no visible change stops the run.
 
@@ -40,7 +40,7 @@ The loop ends when the planner returns `finish` or `fail`, when it reaches the s
 | `native/sources/native-app/computer-use-executor.swift` | Shared | Performs the selected tool call against the screen or an accessibility element. |
 | `native/sources/native-app/computer-use-observation.swift` | Shared | Captures the window, screenshot, accessibility elements, selection and cursor. |
 | `native/sources/native-app/controller.swift` | Handler | Starts the command recording, runs the runtime and presents the result. |
-| `native/sources/native-app/shortcuts-view.swift` | Handler | Shows the "Computer Use Command" shortcut and its hold-to-record description. |
+| `native/sources/native-app/shortcuts-view.swift` | Handler | Shows the "Hold for a computer use command" row with its key cap and switch. |
 
 ### Validation And Tests
 

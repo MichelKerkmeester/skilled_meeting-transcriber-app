@@ -20,7 +20,7 @@ Needs: network-backend
 
 Preconditions:
 - Skilled Transcriber is installed and open.
-- A ChatGPT account is signed in and the **Summary backend** row reads **ChatGPT**.
+- A ChatGPT account is signed in and the **Summary provider** row reads **ChatGPT**.
 - The **Model** row in **Meeting summaries** reads **GPT-6.1 Sol (default)**.
 - The level at the right of the **Thinking** row is noted before step 3.
 
@@ -34,18 +34,18 @@ Preconditions:
 1. Click **Settings** in the sidebar, then click the **Meetings** tab in the Settings page's section navigation.
 2. Find the **Thinking** row in **Meeting summaries** and note the level word at its right.
 3. Drag the **Thinking** slider to its right end.
-4. Click **Chat** in the sidebar and click the model button in the message box. Its tooltip reads **Choose the model and thinking level shared by meeting chats and summaries**.
-5. Look at the slider in the popover, just above **Shared with meeting summaries**.
-6. Click **AI Settings…** in that popover.
-7. Look at the **Thinking** row on the pane that opens.
+4. Click **Chat** in the sidebar and click the model button in the message box. Its help reads **Choose the model for this chat (⌥⌘M)**.
+5. Press the Right arrow on the current model row and read the **Thinking** section of the settings page that opens. The menu footer ends with **→ Settings**.
+6. Press Escape, click the model button again and choose **Chat settings…**.
+7. Read the **Thinking level** menu in the chat settings panel that opens.
 
 ### Expected Signals
 
 - Step 2: the **Thinking** row shows a slider with one level word at its right.
 - Step 3: the level word at the right of the row changes to **Maximum** as the slider reaches its end.
-- Step 5: the slider in the popover shows **Maximum** at its right.
-- Step 6: Settings opens on the **Meetings** pane.
-- Step 7: the **Thinking** row still shows **Maximum**.
+- Step 5: the **Thinking** section lists the levels with **Maximum** marked as the one in force.
+- Step 6: the chat settings panel opens beside the chat, not the Settings page.
+- Step 7: the **Thinking level** menu names **Maximum**.
 
 ### Evidence
 
@@ -53,12 +53,12 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the level word moves to **Maximum**, the chat popover shows the same level and the level is still there after returning to Settings
-- FAIL when the **Thinking** row is missing while **ChatGPT** is the backend, the level word does not follow the slider, the chat popover shows another level, or the level is gone after returning
+- PASS when the level word moves to **Maximum**, the chat model menu shows the same level and the chat settings panel still names it
+- FAIL when the **Thinking** row is missing while **ChatGPT** is the backend, the level word does not follow the slider, the chat model menu shows another level, or the chat settings panel names another one
 
 ### Failure Triage
 
-1. Check that the **Summary backend** row reads **ChatGPT** and that the **Model** row names a model with a level list.
+1. Check that the **Summary provider** row reads **ChatGPT** and that the **Model** row names a model with a level list.
 2. Click the slider and move it with the arrow keys instead of dragging.
 3. Quit Skilled Transcriber, open it again and look at the **Thinking** row once more.
 

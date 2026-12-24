@@ -46,11 +46,11 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 1: the panel closes, the **Meetings** page shows a **Preparing transcription** banner and the new meeting opens with an audio player under the title.
+- Step 1: the panel closes, the **Meetings** page shows a **Starting** banner and the new meeting opens with an audio player under the title.
 - Step 2: the gray line under the title names both people.
 - Step 3: the label above the first bubble reads `Captain Teasel`.
 - Step 4: the other label reads `Doctor Bramble`.
-- Step 5: the page shows `Doctor Bramble`, **1 voice sample**, and the Command-K panel lists **Forget voice…**. After **Forget voice** the **Voices** list no longer lists `Doctor Bramble`.
+- Step 5: the page shows `Doctor Bramble`, **1 sample**, and the Command-K panel lists **Forget voice…**. After **Forget voice** the **Voices** list no longer lists `Doctor Bramble`.
 - Step 6: the transcript shows `Captain Teasel` on one label and `Doctor Bramble` on the other. The **Transcript** side of the picker is selected.
 - Step 7: a menu lists the names of the downloaded meeting models.
 - Step 8: a dialog titled **Re-transcribe saved recording?** opens with a **Re-transcribe** button and a **Cancel** button. After the click the dialog closes and the strip reads **Preparing model…** with a **Cancel** button.

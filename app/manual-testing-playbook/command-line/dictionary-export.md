@@ -73,7 +73,7 @@ Preconditions:
 - Step 16: exit status 4, `error.code` is `invalid_input` and the message says a file already exists there and export never replaces one.
 - Step 17: exit status 4, `error.code` is `invalid_input` and the message says the file could not be written: File name too long.
 - Step 18: exit status 4, `error.code` is `invalid_input` and the message says the path ending in `/` names a folder and export writes a file. `ls` lists `broken`, `dangling.json` and `locked`, and no `new-folder`.
-- Step 19: exit status 4, `error.code` is `invalid_input` and the message says the stored dictionary cannot be read, so Skilled Transcriber shows its built-in default instead.
+- Step 19: exit status 4, `error.code` is `invalid_input` and the message says the stored dictionary cannot be read in full, so this command falls back to the built-in default.
 - Step 20: exit status 0, `dictionaryState` is `undecodable`, `usesBuiltInDefault` is `true`, `words` holds the one entry `Skilled Transcriber` and `meta.warnings` says the stored words cannot be read, so these are Skilled Transcriber's built-in default words.
 - Step 22: exit status 0, `written` is `true` and `verified` is `true`.
 

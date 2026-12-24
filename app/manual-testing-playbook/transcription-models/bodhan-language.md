@@ -22,7 +22,7 @@ Preconditions:
 - Skilled Transcriber is open.
 - **Provider** in **Settings** → **Dictations** → **Speech recognition** is **Local**.
 - The variant shown in the **Bodhan Core** card and the variant shown in the **Bodhan Flex** card are downloaded and no download is running.
-- The dictation model is not a Bodhan model, so the **Bodhan Core** card offers **Set Active**.
+- The dictation model is not a Bodhan model, so the **Bodhan Core** card offers **Set active**.
 
 - Feature ID: MUE-035
 - Feature Name: Bodhan language
@@ -31,12 +31,12 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open **Models**, keep the **Dictation** category selected and note which card shows **Active**.
-2. Click **Set Active** on the **Bodhan Core** card.
-3. Open **Settings**, choose **Dictations** and note the values in the **Dictation model** and **Bodhan language** rows.
+1. Open **Models**, keep the **Transcription** category selected and note which card shows **Active**.
+2. Click **Set active** on the **Bodhan Core** card.
+3. Open **Settings**, choose **Dictation** and note the values in the **Dictation model** and **Bodhan language** rows.
 4. Open **Bodhan language** and choose **Tamil**.
-5. Open **Models** and click **Set Active** on the **Bodhan Flex** card.
-6. Open **Settings**, choose **Dictations** and open **Bodhan language**.
+5. Open **Models** and click **Set active** on the **Bodhan Flex** card.
+6. Open **Settings**, choose **Dictation** and open **Bodhan language**.
 7. Choose **Chhattisgarhi**.
 
 ### Expected Signals
@@ -69,7 +69,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example no Bodhan model is downloaded.
-- Undo: first set **Bodhan language** in **Settings** → **Dictations** → **Speech recognition** back to the value you noted in step 3, while a Bodhan model is still the dictation model. Then on **Models** click **Set Active** on the card you noted in step 1.
+- Undo: first set **Bodhan language** in **Settings** → **Dictations** → **Speech recognition** back to the value you noted in step 3, while a Bodhan model is still the dictation model. Then on **Models** click **Set active** on the card you noted in step 1.
 
 ---
 

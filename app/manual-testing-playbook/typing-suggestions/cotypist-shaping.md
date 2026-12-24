@@ -23,7 +23,7 @@ Preconditions:
 - **Typeahead suggestions** is on and its typeahead model is downloaded.
 - **Suggestion length** is **Up to a sentence**, **How often to suggest** is **Balanced** and **Finish half-typed words** is on.
 - TextEdit is open with an empty document.
-- The **Privacy** switch in the gray line of **Meetings** is off.
+- The **Privacy** switch in the search row of **Meetings** is off.
 
 - Feature ID: MUE-151
 - Feature Name: Suggestion length and frequency
@@ -40,6 +40,7 @@ Preconditions:
 6. Back in Skilled Transcriber, drag **How often to suggest** to **Fewer, more accurate**.
 7. Turn **Finish half-typed words** off and read the rows under it.
 8. In TextEdit, press Return, type `Thank you for the `, wait for the grey text, then type `Velm` and pause for two seconds.
+9. Back in Skilled Transcriber, turn **Use on-screen text** off and on again and read the row.
 
 ### Expected Signals
 
@@ -51,6 +52,7 @@ Preconditions:
 - Step 6: the **How often to suggest** row reads **Fewer, more accurate**.
 - Step 7: the **Pause before completing** row is gone.
 - Step 8: grey text appears after the space and no grey text follows `Velm` while it is left alone.
+- Step 9: the **Use on-screen text** switch follows each click and the row keeps its description about the window around the text field.
 
 ### Evidence
 

@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 The Voxtral backend loads Mistral's Voxtral Mini model through MLX and transcribes audio on the GPU with automatic language detection.
 
-A person finds the "Voxtral Mini" row under the "Dictation · Experimental" heading of the "Models" list, or searches for it. Selecting the row shows its card in the pane; the heading has nothing to open.
+A person finds the "Voxtral Mini" row under the "Transcription · Experimental" heading of the "Models" list, or searches for it. Selecting the row shows its card in the pane; the heading has nothing to open.
 
 ---
 
@@ -26,6 +26,8 @@ A person finds the "Voxtral Mini" row under the "Dictation · Experimental" head
 The model downloads about 3.2 GB into `~/.cache/transcriber/models/mlx-speech/voxtral-mini-3b-4bit-mixed`. `MLXSpeechModel.isDownloaded` checks that plan, and `deleteModelFiles` removes the folder. The card shows the "~3.2 GB" size label and offers "Download".
 
 Voxtral is a multilingual model that covers Dutch, with automatic language detection, so the card lists no language menu. `voxtral.generate(audio:generationParameters:)` sends `STTGenerateParameters(maxTokens: 1024, language:)` with the language it is given, and a nil value keeps detection on.
+
+The model stops at 1,024 tokens without an error. A dictation up to two minutes goes to it whole. `DictationAudioWindow` splits a longer one into windows of 118 seconds and joins the text. When the model still reaches its limit, the dictation fails with `MLXSpeechError.outputLimitReached`, so the recording is kept and can be retried with another model.
 
 MLX aborts the process without its shader library, so `MLXShaderLibrary.prepare` runs before MLX loads and throws `MLXSpeechError.shaderLibraryMissing` when none is found. `locate` reads `TRANSCRIBER_MLX_METALLIB`, then the app bundle, then `mlx.metallib` in `~/.cache/transcriber/models/mlx-speech/` through `userShaderLibraryURL`, and `prepare` sets `GPU.metallib` once. This fork's build ships no library because the Metal Toolchain is not installed, so both MLX models refuse until a library is provided, either by a rebuild with the toolchain or by an `mlx.metallib` that `locate` finds.
 
@@ -44,13 +46,13 @@ Measured on this Mac with the Homebrew MLX shader library: Voxtral transcribed a
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/mlx-speech-backend.swift` | Shared | line 12: MLXSpeechModel names Granite Speech 4.1 and Voxtral Mini and maps each to its plan |
-| `native/sources/native-app/mlx-speech-backend.swift` | Shared | line 53: MLXShaderLibrary finds the Metal shader library or refuses before MLX loads |
-| `native/sources/native-app/mlx-speech-backend.swift` | Shared | line 132: MLXSpeechTranscriber holds one MLX model and transcribes audio on the GPU |
+| `native/sources/native-app/mlx-speech-backend.swift` | Shared | line 64: MLXShaderLibrary finds the Metal shader library or refuses before MLX loads |
+| `native/sources/native-app/mlx-speech-backend.swift` | Shared | line 147: MLXSpeechTranscriber holds one MLX model and transcribes audio on the GPU |
 | `native/sources/transcriber-core/managed-asr-model-downloads.swift` | Shared | line 368: voxtralMini4Bit downloads the pinned Voxtral Mini files into the MLX speech folder |
-| `native/sources/native-app/models.swift` | Shared | line 11: BackendOption.voxtralMini declares the "Voxtral Mini" row in the `experimental` list, shown under the "Dictation · Experimental" heading |
+| `native/sources/native-app/models.swift` | Shared | line 11: BackendOption.voxtralMini declares the "Voxtral Mini" row in the `experimental` list, shown under the "Transcription · Experimental" heading |
 | `native/sources/native-app/models.swift` | Shared | line 355: supportsMeetingTranscription accepts the `mlx-speech` backend |
-| `native/sources/native-app/transcription-runtime.swift` | Shared | line 2142: transcribeWithMLXSpeech sends the model and a nil language to MLXSpeechTranscriber |
-| `native/sources/native-app/models-view.swift` | Handler | line 2841: deleteModelFiles removes the Voxtral Mini cache folder |
+| `native/sources/native-app/transcription-runtime.swift` | Shared | line 2512: transcribeWithMLXSpeech sends the model and a nil language to MLXSpeechTranscriber |
+| `native/sources/native-app/models-view.swift` | Handler | line 3197: deleteModelFiles removes the Voxtral Mini cache folder |
 | `native/sources/native-app/native-file-transcriber.swift` | Shared | line 22: voxtralMini maps `voxtral-mini` to the MLX speech backend |
 | `native/sources/transcriber-cli/transcribe-command.swift` | Handler | line 32: voxtralMini accepts `--model voxtral-mini` |
 | `native/Package.swift` | Shared | line 25: mlx pins the mlx-audio-swift package at 0.1.7, the last release that accepts mlx-swift 0.32.3 |
@@ -60,6 +62,7 @@ Measured on this Mac with the Homebrew MLX shader library: Voxtral transcribed a
 | File | Type | Role |
 |---|---|---|
 | `native/tests/transcriber-tests/mlx-speech-backend-tests.swift` | Automated test | Checks the pinned repositories and cache folders, the environment override, the candidate order, the missing library refusal and the model metadata |
+| `native/tests/transcriber-tests/dictation-audio-window-tests.swift` | Automated test | Checks that a long dictation reaches the model in windows it can hold and that a full output limit is an error |
 | `native/tests/transcriber-tests/mlx-speech-wiring-tests.swift` | Automated test | Checks that both cards join the catalog, support meeting transcription and map the native file models |
 | `native/tests/transcriber-tests/models-tests.swift` | Automated test | Checks that every backend is known and that the MLX models support meeting transcription |
 | `native/tests/transcriber-tests/cli-tests.swift` | Automated test | Checks the `--model` values of `transcriber-cli transcribe` and the native file models on macOS 14 |

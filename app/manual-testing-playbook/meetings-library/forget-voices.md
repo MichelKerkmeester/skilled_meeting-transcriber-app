@@ -46,7 +46,7 @@ Preconditions:
 ### Expected Signals
 
 - Step 1: the action panel lists **Import audio file…**.
-- Step 2: the panel closes and the **Meetings** page shows a **Preparing transcription** banner.
+- Step 2: the panel closes and the **Meetings** page shows a **Starting** banner.
 - Step 3: every transcript line carries a speaker label, the lines of part A carry `Captain Teasel`, the lines of part B carry `Doctor Bramble` and both labels show a waveform mark whose help text reads **Named from a stored voice**.
 - Step 4: the **Voices** section lists `Captain Teasel` and `Doctor Bramble` with a count of samples each.
 - Step 5: the dialog is titled **Forget all voices?** and holds **Forget all voices**, **Cancel** and the message "Deletes every stored voice sample, automatic speaker name and rejection on this Mac. Names you confirmed, meetings, people and transcripts stay." After **Cancel** both people are still listed.
@@ -67,7 +67,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Check that **Remember voices** and **Name speakers automatically** are on, then open **People**, select each fixture person, press Command-K, choose **Delete a sample…** and check that its sample is listed, then press Escape. Each part needs at least 10 seconds of speech, since a confirmed sample teaches a voice only from that length.
+1. Check that **Remember voices** and **Name speakers automatically** are on, then open **People**, select each fixture person, press Command-K, choose **Delete a sample** and check that its sample is listed, then press Escape. Each part needs at least 10 seconds of speech, since a confirmed sample teaches a voice only from that length.
 2. If only one label of the import took a name, check that part A and part B were read by two different people and that each part holds at least 3 seconds of speech, since a shorter label is never matched.
 3. If the label of the forgotten voice keeps its name, check whether that name was set with the speaker chip in that meeting, since a name you confirmed stays by design. If the page shows **That voice could not be forgotten.**, the delete did not land and the samples and the names are as they were.
 

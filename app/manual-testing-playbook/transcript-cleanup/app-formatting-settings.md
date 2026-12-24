@@ -31,18 +31,18 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Click **Settings**, choose **Dictations** and scroll to **App formatting**. Read the line under the heading.
-2. Click **Add App…**.
-3. In the panel, press Cmd+Shift+G, type `/System/Applications` and press Return, then choose TextEdit and click **Add App**.
+1. Click **Settings**, choose **Dictation** and scroll to **App formatting**. Read the line under the heading.
+2. Click **Add app…**.
+3. In the panel, press Cmd+Shift+G, type `/System/Applications` and press Return, then choose TextEdit and click **Add app**.
 4. In the TextEdit row, open the **Template** menu and choose **Lowercase chat**.
 5. Open **Customize style** and read the two controls and the **Preview**.
-6. Click **Save as Template…**, type `Lantern style` into **Template name** and click **Save Template**.
+6. Click **Save as template…**, type `Lantern style` into **Template name** and click **Save template**.
 7. Read the right side of the TextEdit row and the **My templates (1)** group.
 8. Open **My templates (1)** and click **Remove** next to `Lantern style`.
 
 ### Expected Signals
 
-- Step 1: the section reads **Set a writing style for each app.** and shows **Add App…**.
+- Step 1: the section reads **Set a writing style for each app.** and shows **Add app…**.
 - Step 3: a TextEdit row appears expanded and shows **Original** on its right.
 - Step 4: the **Preview** becomes lowercase and the TextEdit row header reads **Lowercase chat**.
 - Step 5: **Capitalization** reads **All lowercase** and **Final period** reads **Remove final period**.
@@ -71,7 +71,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example the file panel cannot reach TextEdit.
-- Undo: In **App formatting**, open the TextEdit row and click **Remove App**.
+- Undo: In **App formatting**, open the TextEdit row and click **Remove app**.
 
 ---
 

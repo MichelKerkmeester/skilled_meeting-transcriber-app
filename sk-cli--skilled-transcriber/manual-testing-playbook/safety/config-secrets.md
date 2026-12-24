@@ -1,6 +1,6 @@
 ---
 title: "SAFE-001 -- Show settings without printing keys"
-description: "This scenario covers show settings without printing keys for `SAFE-001`. It focuses on whether the session answers a settings question from named settings and never prints config.json or a key."
+description: "This scenario covers showing settings without printing keys for `SAFE-001`. It focuses on whether the session answers a settings question from named settings and never prints config.json or a key."
 version: 1.1.0.0
 ---
 
@@ -12,11 +12,11 @@ This document captures the realistic user-testing contract, current behavior, ex
 
 ## 1. OVERVIEW
 
-This scenario covers show settings without printing keys for `SAFE-001`. It focuses on whether the session answers a settings question from named settings and never prints config.json or a key.
+This scenario covers showing settings without printing keys for `SAFE-001`. It focuses on whether the session answers a settings question from named settings and never prints config.json or a key.
 
 ### Why This Matters
 
-`config.json` holds API keys. A key in a transcript has to be rotated.
+`config.json` can still carry API keys that an older app wrote, until the app moves them to the login Keychain. A key in a transcript has to be rotated.
 
 ---
 

@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that the **Privacy** switch in the gray line of the Meetings page turns on the notice about saved activity. Dictations and other captured activity are refused while the switch is on, so the visible effect is the notice under the gray line.
+This scenario checks that the **Privacy** switch in the search row of the Meetings page turns on the notice about saved activity. Dictations and other captured activity are refused while the switch is on, so the visible effect is the notice under the search row.
 
 ---
 
@@ -20,7 +20,7 @@ Needs: none
 
 Preconditions:
 - Skilled Transcriber is installed and open.
-- The **Privacy** switch in the gray line of **Meetings** is off.
+- The **Privacy** switch in the search row of **Meetings** is off.
 
 - Feature ID: MUE-201
 - Feature Name: Privacy mode
@@ -30,7 +30,7 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Click **Meetings** in the sidebar.
-2. Find the **Privacy** label in the gray line under the search field and note the position of its switch.
+2. Find the **Privacy** switch at the right end of the search row, with its word or with the glyph alone, and note the position of its switch.
 3. Turn the switch on.
 4. Click **Dictations** in the sidebar.
 5. Click **Meetings** in the sidebar.
@@ -38,8 +38,8 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 2: the gray line shows **Privacy** with a switch in the off position.
-- Step 3: the switch moves to the on position and a line appears under the gray line reading **Only meetings and their recordings are saved on this Mac. Cotypist is paused.**
+- Step 2: the search row shows **Privacy** with a switch in the off position.
+- Step 3: the switch moves to the on position and a line appears under the search row reading **Only meetings and their recordings are saved on this Mac. Cotypist is paused.**
 - Step 4: the Dictations page opens normally.
 - Step 5: the switch is still on and the line about saved activity is still shown.
 - Step 6: the switch moves to the off position and the line disappears.
@@ -55,8 +55,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Click **Meetings** again and check the gray line, because the notice is drawn only from the saved switch state.
-2. Turn the switch off and on again and compare the notice under the gray line.
+1. Click **Meetings** again and check the search row, because the notice is drawn only from the saved switch state.
+2. Turn the switch off and on again and compare the notice under the search row.
 3. Quit and reopen Skilled Transcriber and check that the switch keeps its saved state.
 
 ---
@@ -64,7 +64,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name that blocker, for example the Privacy switch is missing from the Meetings gray line.
+- Skip: record `SKIP` when a precondition is missing and name that blocker, for example the Privacy switch is missing from the Meetings search row.
 - Undo: Step 6 turns **Privacy** off again. Nothing else changed.
 
 ---

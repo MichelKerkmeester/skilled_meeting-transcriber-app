@@ -56,7 +56,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Pass/Fail Criteria
 
 - PASS when the meeting finishes processing, the transcript shows the part B lines and each of those lines reads **Others**, which is the fallback after a failed speaker labelling. Record `SKIP` when the lines carry numbered speaker labels, since no failure happened.
-- FAIL when the meeting ends in **Needs attention**, the transcript is missing or a remote line has no speaker label.
+- FAIL when the meeting ends in **Failed**, the transcript is missing or a remote line has no speaker label.
 
 ### Failure Triage
 

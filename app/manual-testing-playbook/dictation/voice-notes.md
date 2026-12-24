@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that the **Record Voice Note** button records a spoken note and saves its transcript in the dictations history. A voice note is not typed into the frontmost app, so the new history row is the proof.
+This scenario checks that the **Record voice note** button records a spoken note and saves its transcript in the dictations history. A voice note is not typed into the frontmost app, so the new history row is the proof.
 
 ---
 
@@ -19,7 +19,7 @@ This scenario checks that the **Record Voice Note** button records a spoken note
 Needs: recording, model-download, permission
 
 Preconditions:
-- The Skilled Transcriber setup chose voice notes, so **Dictations** shows **Record Voice Note**. Without that button record `SKIP`.
+- The Skilled Transcriber setup chose voice notes, so **Dictations** shows **Record voice note**. Without that button record `SKIP`.
 - Skilled Transcriber is installed and open.
 - The app was set up with an onboarding choice that includes voice notes, for example **Everything**.
 - A local dictation model is downloaded from **Models**.
@@ -28,22 +28,22 @@ Preconditions:
 
 - Feature ID: MUE-018
 - Feature Name: Voice notes
-- Scenario Objective: The button records a note, reads **Stop Voice Note** while it runs and leaves one transcript row under **Today**.
+- Scenario Objective: The button records a note, reads **Stop voice note** while it runs and leaves one transcript row under **Today**.
 - Exact Prompt: `I want to say a quick note out loud and have Skilled Transcriber keep the words for me.`
 
 ### Exact Command Sequence
 
 1. Open **Dictations** in the sidebar.
-2. Click **Record Voice Note**.
+2. Click **Record voice note**.
 3. Read aloud the first fixture line about the planning check-in and the second one about the budget.
-4. Click **Stop Voice Note**.
+4. Click **Stop voice note**.
 5. In Terminal run `transcriber-cli dictations list --limit 1`.
 
 ### Expected Signals
 
-- Step 2: the button changes to **Stop Voice Note**.
-- Step 3: the button keeps reading **Stop Voice Note** while you speak.
-- Step 4: the button returns to **Record Voice Note** and a new row appears under **Today** with the words you read.
+- Step 2: the button changes to **Stop voice note**.
+- Step 3: the button keeps reading **Stop voice note** while you speak.
+- Step 4: the button returns to **Record voice note** and a new row appears under **Today** with the words you read.
 - Step 5: exit status 0 and `data` holds one row with a `wordCount` above zero.
 
 ### Evidence
@@ -53,7 +53,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Pass/Fail Criteria
 
 - PASS when the note's transcript shows under **Today** and the command reports a saved row with words.
-- FAIL when no row appears after **Stop Voice Note** or the button never returns to **Record Voice Note**.
+- FAIL when no row appears after **Stop voice note** or the button never returns to **Record voice note**.
 
 ### Failure Triage
 

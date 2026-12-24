@@ -22,7 +22,7 @@ Preconditions:
 - Skilled Transcriber is installed and open and no meeting is recording.
 - Microphone access is granted to Skilled Transcriber in System Settings.
 - A meeting transcription model is downloaded and selected in Settings → **Meetings** → **Transcription**.
-- In **Meeting summaries**, the **Summary backend** reads **OpenAI** and its **API Key** row holds a working key.
+- In **Meeting summaries**, the **Summary provider** reads **OpenAI** and its **API key** row holds a working key.
 - A post-meeting hook or an automatic export, if either is configured, also acts on the fixture recording. Leave both settings as they are.
 
 - Feature ID: MUE-093
@@ -33,7 +33,7 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Click **Meetings** in the sidebar.
-2. Press Command-K and read the **New meeting** row with its Command-N key cap. Then press Escape and press Command-N.
+2. Press Command-K and read the **Start meeting** row with its Command-N key cap. Then press Escape and press Command-N.
 3. Read the fixture script aloud at a normal pace.
 4. Click **Stop** in the meeting window.
 5. Wait until the amber **Processing** tag is gone and the **Notes** and **Transcript** tabs appear.
@@ -43,7 +43,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 2: the panel lists **New meeting** with a Command-N key cap and closes after Escape. After Command-N the meeting window opens with the title **Meeting** and a timer.
+- Step 2: the panel lists **Start meeting** with a Command-N key cap and closes after Escape. After Command-N the meeting window opens with the title **Meeting** and a timer.
 - Step 4: a chip under the title reads **Processing**.
 - Step 5: the amber **Processing** tag is replaced by the **Notes** and **Transcript** tabs and the note editor is replaced by the finished notes.
 - Step 6: the notes show headings and bullet lines and no line begins with `## Summary failed`.
@@ -61,7 +61,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Read the **Transcript** segment: an empty transcript means the microphone captured nothing.
-2. Check that **Summary backend** still reads **OpenAI** and that its **API Key** row holds a key.
+2. Check that **Summary provider** still reads **OpenAI** and that its **API key** row holds a key.
 3. Press Command-R on the meeting to write the notes once more.
 
 ---
@@ -70,7 +70,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example no OpenAI key is saved, so no notes are written.
-- Undo: delete the fixture recording: open it, press Command-K, choose **Delete meeting…** and confirm with **Delete**. Leave **Summary backend** and **Output token limit** as they were.
+- Undo: delete the fixture recording: open it, press Command-K, choose **Delete meeting…** and confirm with **Delete**. Leave **Summary provider** and **Output token limit** as they were.
 
 ---
 

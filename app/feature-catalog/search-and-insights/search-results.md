@@ -16,7 +16,7 @@ version: 1.0.0.0
 
 The search results view shows dictation and meeting matches in two tabs and opens a meeting from its row.
 
-The view is no longer reachable in the app. The dashboard still shows it in place of the selected tab while a search query is active, but nothing in the app calls `performSearch`, the only code that sets a query, so no query is ever active. Dictations and meetings are searched in the global search panel instead.
+The view is no longer reachable in the app. Nothing shows the view: no code instantiates `SearchResultsView`, and the dashboard routes search to the global search panel instead. Nothing in the app calls `performSearch`, the only code that sets a query, so no query is ever active.
 
 ---
 
@@ -46,7 +46,7 @@ A meeting row shows the title with the shared query highlight, the start time an
 | `native/sources/native-app/controller.swift` | Handler | `performSearch` fills the result arrays and `clearSearch` empties them |
 | `native/sources/transcriber-core/dictation-store.swift` | Shared | `searchDictations` and `searchMeetings` read the matching records |
 | `native/sources/native-app/app-state.swift` | Shared | Holds `searchQuery`, `searchResultDictations` and `searchResultMeetings` |
-| `native/sources/native-app/dashboard-root-view.swift` | Handler | Shows the view while a search is active |
+| `native/sources/native-app/dashboard-root-view.swift` | Handler | Floats `GlobalSearchOverlay` and never shows this view |
 
 ### Validation And Tests
 

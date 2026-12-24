@@ -22,7 +22,7 @@ Preconditions:
 - Skilled Transcriber is installed and open.
 - Ollama runs on this Mac and holds the `qwen3.5` model.
 - A fixture recording is in the library. Record the fixture script through the app or use the fixture recording.
-- The service named in the **Summary backend** pop-up is written down for Undo.
+- The service named in the **Summary provider** pop-up is written down for Undo.
 
 - Feature ID: MUE-097
 - Feature Name: Ollama and LM Studio servers
@@ -33,11 +33,11 @@ Preconditions:
 
 1. Click **Settings** in the sidebar.
 2. Click the **Meetings** tab in the Settings page's section navigation.
-3. Choose **Ollama** in the **Summary backend** pop-up and read the two rows under it.
-4. Choose **LM Studio** in the **Summary backend** pop-up and read the two rows under it.
-5. Choose **Ollama** in the **Summary backend** pop-up, then click **Meetings** in the sidebar.
+3. Choose **Ollama** in the **Summary provider** pop-up and read the two rows under it.
+4. Choose **LM Studio** in the **Summary provider** pop-up and read the two rows under it.
+5. Choose **Ollama** in the **Summary provider** pop-up, then click **Meetings** in the sidebar.
 6. Open the fixture recording.
-7. Press Command-K, choose **Regenerate with…** and then **Use Settings (Ollama)**.
+7. Press Command-K, choose **Regenerate with** and then **Use Settings (Ollama)**.
 8. Wait a few seconds, then read **Notes**.
 
 ### Expected Signals
@@ -68,7 +68,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example Ollama is not running on this Mac with the `qwen3.5` model.
-- Undo: choose the noted service in the **Summary backend** pop-up, then delete the fixture recording if you recorded it for this run: open it, press Command-K and choose **Delete meeting…**.
+- Undo: choose the noted service in the **Summary provider** pop-up, then delete the fixture recording if you recorded it for this run: open it, press Command-K and choose **Delete meeting…**.
 
 ---
 

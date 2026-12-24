@@ -40,7 +40,7 @@ The "You" fallback is what made microphone bleed read as the local user. `Transc
 | `native/sources/native-app/speaker-attribution.swift` | Shared | line 11: SpeakerAttribution matches a recognized segment to a diarized speaker and decides when the microphone channel holds several voices |
 | `native/sources/native-app/transcript-formatter.swift` | Shared | line 11: TranscriptFormatter turns diarizer IDs into the labels written on each transcript line |
 | `native/sources/native-app/transcript-reconciler.swift` | Shared | line 26: TranscriptReconciler keeps microphone turns apart when the local speaker changes |
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 2924: TranscriptChatMessage splits each stored line into the speaker and the text the meeting screen shows |
+| `native/sources/native-app/meeting-transcript-view.swift` | Handler | line 13: TranscriptChatMessage splits each stored line into the speaker and the text the meeting screen shows |
 | `native/sources/native-app/meeting-speaker-assignment-view.swift` | Handler | `MeetingSpeakerChip` shows the name assigned to a label and opens the person picker |
 | `native/sources/native-app/audio-file-import-controller.swift` | Handler | Passes the conservative attribution mode when it builds the transcript of an imported file |
 

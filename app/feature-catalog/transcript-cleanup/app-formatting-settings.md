@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 The App Formatting settings section lets a user add an app, pick a template and set capitalization and the final period for that app.
 
-A user reaches it under "App formatting" in the "Dictations" settings pane, or through "Set up" on the one-time notice in the action bar of the Dictations screen.
+A user reaches it under "App formatting" in the "Dictation" settings pane, or through "Set up" on the one-time notice in the action bar of the Dictations screen.
 
 ---
 
@@ -23,9 +23,9 @@ A user reaches it under "App formatting" in the "Dictations" settings pane, or t
 
 The section opens with the line "Set a writing style for each app." and lists one expandable row per app whose rule changes the text or whose row is expanded. The row shows the app icon, its name and the name of the template it follows, or "Custom". Expanding a row shows the "Template" menu, a "Preview" of `DictationFormattingTemplate.previewText` in the chosen style and a "Customize style" group with "Capitalization" and "Final period". The note under that group reads "Lowercase includes names, acronyms and links." and "Removing the final period keeps other punctuation."
 
-"Add App…" opens a panel that accepts an application bundle. `addDictationFormattingApp` stores the bundle id and display name. The "Most-used apps" list ranks the apps that appear in recent dictation usage and marks a messaging app with a hint to try lowercase chat. A row offers "Customize" and a dismiss button that hides the suggestion for that app. "Remove App" deletes the rule.
+"Add app…" opens a panel that accepts an application bundle. `addDictationFormattingApp` stores the bundle id and display name. The "Most-used apps" list ranks the apps that appear in recent dictation usage and marks a messaging app with a hint to try lowercase chat. A row offers "Customize" and a dismiss button that hides the suggestion for that app. "Remove app" deletes the rule.
 
-"Save as Template…" opens a sheet with a "Template name" field and a "Save Template" button. `saveDictationFormattingTemplate` rejects an empty name, a name that repeats a built-in or saved template and a rule that changed in the meantime. The "My templates" group lists saved templates with a "Remove" button and states that removing a template keeps the formatting already applied to apps.
+"Save as template…" opens a sheet with a "Template name" field and a "Save template" button. `saveDictationFormattingTemplate` rejects an empty name, a name that repeats a built-in or saved template and a rule that changed in the meantime. The "My templates" group lists saved templates with a "Remove" button and states that removing a template keeps the formatting already applied to apps.
 
 ---
 
@@ -39,7 +39,7 @@ The section opens with the line "Set a writing style for each app." and lists on
 | `native/sources/native-app/controller+dictation-formatting.swift` | Handler | line 35: saveDictationFormattingTemplate stores a named template and links it to the app rule |
 | `native/sources/native-app/dictation-app-formatting.swift` | Shared | line 73: DictationFormattingTemplate holds the built-in templates and the preview text the sheet renders |
 | `native/sources/native-app/settings-definitions.swift` | Shared | Declares the per-app `dictation_format_case_` and `dictation_format_period_` settings that the rows render |
-| `native/sources/native-app/settings-view.swift` | Handler | Mounts the view as the "App formatting" section of the "Dictations" pane |
+| `native/sources/native-app/settings-view.swift` | Handler | Mounts the view as the "App formatting" section of the "Dictation" pane |
 
 ### Validation And Tests
 

@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks a new folder in column 1 of the meetings browser, the **Move to folder…** action that puts a meeting into it, and how the folder's meetings show inside it. The folder count and the folder's column are how a long library stays sorted. A search narrows the folder's meetings, and deleting a folder must never take the meetings with it: they return to Unfiled.
+This scenario checks a new folder in column 1 of the meetings browser, the **Move to folder** action that puts a meeting into it, and how the folder's meetings show inside it. The folder count and the folder's column are how a long library stays sorted. A search narrows the folder's meetings, and deleting a folder must never take the meetings with it: they return to Unfiled.
 
 ---
 
@@ -50,7 +50,7 @@ Preconditions:
 - Step 1: the sidebar shows one **Meetings** row with no folders under it. Column 1 lists All meetings, Unfiled, a hairline, a **Folders** header with a plus button and the top-level folders.
 - Step 3: a folder row named `Lantern Orchard` appears in column 1 with a count of `0`.
 - Step 4: the next column reads `Lantern Orchard` with its own plus button and the empty state **Empty folder**. The header path reads Meetings, Lantern Orchard.
-- Step 6: the action bar shows "Moved to Lantern Orchard" for a few seconds and the row's folder chip reads `Lantern Orchard`.
+- Step 6: a card over the list shows "Moved to Lantern Orchard" with **Undo** for about twelve seconds and the row's folder chip reads `Lantern Orchard`.
 - Step 7: the count beside the folder row reads `1` and the folder's column lists the `Lantern Orchard check-in` row under a week or month header such as This week, as a row and never as a tile.
 - Step 8: while `lantern` is typed the folder's column keeps the row with its match count, and after Escape the full column is back.
 - Step 9: Escape reverts the name field and the folder keeps the name `Lantern Orchard`.

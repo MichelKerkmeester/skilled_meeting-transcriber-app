@@ -35,15 +35,15 @@ Preconditions:
 3. Save the file on your Desktop as `lantern-orchard.csv`.
 4. Open Skilled Transcriber, click **Meetings** in the sidebar, press Command-K and choose **Import from Granola…**.
 5. In the sheet titled **Import from Granola**, click **Choose ZIP or CSV…** and pick `lantern-orchard.csv`.
-6. Check the preview and click **Import 1 meetings**.
+6. Check the preview and click **Import 1 meeting**.
 7. Click **Done**, then press Command-K again and choose **Import from Granola…**.
-8. Click **Choose ZIP or CSV…**, pick the same file and click **Import 1 meetings**.
+8. Click **Choose ZIP or CSV…**, pick the same file and click **Import 1 meeting**.
 9. Read the message at the top of the sheet.
 
 ### Expected Signals
 
-- Step 5: the sheet lists one document named `Lantern Orchard check-in` with `Lantern Orchard` under it. A button reading **Import 1 meetings** appears at the bottom.
-- Step 6: the sheet reports **Your meetings have been imported.** and the only button left reads **Done**.
+- Step 5: the sheet lists one document named `Lantern Orchard check-in` with `Lantern Orchard` under it. A button reading **Import 1 meeting** appears at the bottom.
+- Step 6: the sheet reports **1 meeting imported.** and the only button left reads **Done**.
 - Step 7: the sidebar shows a **Granola** folder and the **Meetings** list holds the new row.
 - Step 9: the sheet reports **These meetings are already in Skilled Transcriber.**
 

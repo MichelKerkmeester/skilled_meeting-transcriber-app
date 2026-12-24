@@ -20,13 +20,13 @@ Needs: recording, network-backend, api-key, permission
 
 Preconditions:
 - Skilled Transcriber is installed and open.
-- An OpenAI API key is entered in the **API Key** row and has credit.
+- An OpenAI API key is entered in the **API key** row and has credit.
 - **AI transcript cleanup** is on.
 - **Cleanup source** is **OpenAI** and **Cleanup model** is **GPT-6.1 Sol (default)**.
 - The **Thinking** value is **Medium**.
 - Skilled Transcriber has Microphone and Accessibility access.
 - The words you dictate come from the fixture script.
-- You know your dictation shortcut. The **Dictation** section of **Shortcuts** shows **Hold to record, release to transcribe**.
+- You know your dictation shortcut. The **Dictation** section of **Shortcuts** shows **Hold to dictate**.
 
 - Feature ID: MUE-136
 - Feature Name: Cleanup thinking level
@@ -35,7 +35,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Click **Settings**, choose **Dictations** and find the **Thinking** row under **Dictation cleanup**. Read its value.
+1. Click **Settings**, choose **Dictation** and find the **Thinking** row under **Dictation cleanup**. Read its value.
 2. Drag the **Thinking** slider one step to the right.
 3. Click the **Cleanup model** menu and choose **Chat Latest (Instant)**.
 4. Choose **GPT-6.1 Sol (default)** again and read the **Thinking** row.
@@ -61,7 +61,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Check that the **API Key** row is filled and that the key has credit.
+1. Check that the **API key** row is filled and that the key has credit.
 2. Check that the **Cleanup model** row still reads **GPT-6.1 Sol (default)**, because each model offers its own levels.
 3. Check that the newest row in **Dictations** holds the same words as TextEdit.
 

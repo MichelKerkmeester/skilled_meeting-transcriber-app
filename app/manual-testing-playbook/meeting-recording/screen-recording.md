@@ -33,11 +33,11 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open the menu bar icon and choose **Start Meeting Recording**.
-2. Open the menu bar icon and choose **Record Screen…**.
+1. Open the menu bar icon and choose **Start meeting recording**.
+2. Open the menu bar icon and choose **Record screen…**.
 3. Choose **Entire displays** in the sheet.
 4. Click the card for the display you want to record.
-5. Click **Record Screen**.
+5. Click **Record screen**.
 6. Switch to another app for a few seconds.
 7. Click **Stop screen** in the meeting.
 8. Click **Stop** in the meeting header.
@@ -47,7 +47,7 @@ Preconditions:
 
 - Step 2: a sheet titled **Record meeting screen** opens.
 - Step 3: the sheet heads **Choose what to record** and the **Source** control offers **Windows** and **Entire displays**.
-- Step 4: **Record Screen** is no longer dimmed after you pick a card.
+- Step 4: **Record screen** is no longer dimmed after you pick a card.
 - Step 5: the meeting shows **Recording screen** next to a **Pause screen** control.
 - Step 7: the clip appears in the meeting with a play control.
 - Step 9: the video plays and shows what your screen showed.
@@ -59,13 +59,13 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Pass/Fail Criteria
 
 - PASS when the clip records after you confirm a source, it stays with the meeting and it plays back what the screen showed.
-- FAIL when **Record Screen** stays dimmed after a card is picked, the meeting records no clip, or the clip does not play.
+- FAIL when **Record screen** stays dimmed after a card is picked, the meeting records no clip, or the clip does not play.
 
 ### Failure Triage
 
 1. Check that the **Screen Recording** row under **Permissions** in **Settings** reads **Granted**.
 2. Check the free disk space, because a clip needs `2 GB` free.
-3. Check that the meeting still records, because **Record Screen…** only appears while it does.
+3. Check that the meeting still records, because **Record screen…** only appears while it does.
 
 ---
 

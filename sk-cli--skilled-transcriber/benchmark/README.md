@@ -17,7 +17,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This skill is measured against its manual testing playbook in [`../manual-testing-playbook/`](../manual-testing-playbook/): operator scenarios across operations, filing, safety plus notes and templates, at least one per feature in [`../feature-catalog/`](../feature-catalog/). A run is recorded with `record-playbook-run.cjs`, which writes one dated folder under `reports/`. No run has been recorded yet.
+This skill is measured against its manual testing playbook in [`../manual-testing-playbook/`](../manual-testing-playbook/): operator scenarios across operations, filing, notes and templates, safety, improvement and conversations, at least one per feature in [`../feature-catalog/`](../feature-catalog/). A run is recorded with `record-playbook-run.cjs`, which writes one dated folder under `reports/`. No run has been recorded yet.
 
 ---
 

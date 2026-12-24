@@ -21,7 +21,7 @@ Users meet it as the "Apple Speech" card on the "Models" screen. When it supplie
 
 ## 2. HOW IT WORKS
 
-The "Apple Speech" card appears on the "Models" screen only when the system speech analyzer is available. The operating system manages the model, so the card shows "Available" and has no Delete button. "Set Active" makes it the dictation model. The same card under "Live meetings" can make it the live caption model.
+The "Apple Speech" card appears on the "Models" screen only when the system speech analyzer is available. The operating system manages the model, so the card shows "Available" and has no Delete button. "Set active" makes it the dictation model. The same card under "Live meetings" can make it the live caption model.
 
 The card's "Language" menu lists a system language entry and the locales that the speech analyzer reports. `AppleSpeechAnalyzerTranscriber` resolves the requested locale in `prepare`, reserves it with `AssetInventory`, installs missing assets and verifies the analyzer. When `ManagedASRModelDownloader.localOnly` is set, `prepare` only resolves the locale and fails unless its assets are installed. `prepareAndRetain` keeps a lease for each active use and `releaseUse` ends it. Settings shows "Set in Models → Apple Speech" when Apple Speech supplies the final transcript.
 

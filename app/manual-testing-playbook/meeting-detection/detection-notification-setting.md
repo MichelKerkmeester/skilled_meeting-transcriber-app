@@ -45,11 +45,11 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 2: **Meeting notifications** holds the **Auto-detected meetings** row with the text "Detects calls from browser, camera, microphone, or app audio activity." and the line "Don't notify me when a call is detected in these apps:" below it, over a grid of app buttons.
-- Step 3: that line and the app buttons disappear.
+- Step 2: **Meeting notifications** holds the **Auto-detected meetings** row with the text "Detects calls from browser, camera, microphone, or app audio activity." and the **Muted apps** disclosure below it, which opens over a grid of app buttons and adds the number of muted apps to its title when there are any.
+- Step 3: the **Muted apps** disclosure disappears.
 - Step 5: no card appears in the top right corner while the switch is off.
-- Step 7: the line and the app buttons come back.
-- Step 9: a card appears near the top right with **Meeting detected** and **Google Meet** under it.
+- Step 7: the **Muted apps** disclosure comes back.
+- Step 9: a card appears near the top right with **Google Meet** over **now · meeting detected**.
 
 ### Evidence
 

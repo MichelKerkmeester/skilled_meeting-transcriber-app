@@ -27,7 +27,7 @@ The reconciler logs `[meeting] bleed filter dropped N mic sentences (M words)` w
 
 `TranscriptFormatter.consolidate` splits any line that would exceed 600 characters or 90 seconds, on a sentence boundary when there is one and on word chunks otherwise, with interpolated starts that never go backwards.
 
-`MeetingTranscriptRepair` and `transcriber-cli meetings repair-transcript` reuse the filter on a stored transcript. The command offers `--dry-run`, `--apply`, `--mode filter|recording`, `--threshold` and `--force`. It writes a sidecar backup before one compare-and-swap write to `raw_transcript`, refuses a drop above 60 percent of microphone words without `--force`, a missing recording in recording mode, a recording that is not two-channel and a transcript that changed since it was read. The meeting page offers **Repair transcript** in its Command-K panel with the kept-versus-dropped result and leaves the summary untouched.
+`MeetingTranscriptRepair` and `transcriber-cli meetings repair-transcript` reuse the filter on a stored transcript. The command offers `--dry-run`, `--apply`, `--mode filter|recording`, `--threshold` and `--force`. Filter mode reads each session of a resumed meeting alone and leaves every line as it is that loses no sentence. Recording mode replaces only the session the recording holds when the meeting was resumed. Its pass numbers the speakers again, so the names move with their voices as in a re-transcription, and without voices they go to the list of names without a speaker. It writes a sidecar backup before one compare-and-swap write to `raw_transcript`, refuses a drop above 60 percent of microphone words without `--force`, a missing recording in recording mode, a recording that is not two-channel, a transcript that changed since it was read and, with `--apply`, a meeting that is being recorded or transcribed. The meeting page offers **Repair transcript** in its Command-K panel with the kept-versus-dropped result and leaves the summary untouched.
 
 ---
 
@@ -37,18 +37,18 @@ The reconciler logs `[meeting] bleed filter dropped N mic sentences (M words)` w
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/microphone-bleed-filter.swift` | Shared | line 8: BleedFilterConfiguration holds the switch, threshold, padding and word floor; line 41: MicrophoneBleedFilter drops matching sentences and returns the counts |
+| `native/sources/native-app/microphone-bleed-filter.swift` | Shared | line 8: BleedFilterConfiguration holds the switch, threshold, padding and word floor; line 44: MicrophoneBleedFilter drops matching sentences and returns the counts |
 | `native/sources/native-app/sentence-timeline.swift` | Shared | line 9: SentenceTimeline splits text into sentences with proportional times |
 | `native/sources/native-app/transcript-reconciler.swift` | Shared | line 62: MicrophoneBleedFilter.filter drops matching microphone sentences before overlap windows are built |
-| `native/sources/native-app/transcript-formatter.swift` | Shared | line 102: maxLineCharacters caps every line at 600 characters and 90 seconds |
-| `native/sources/native-app/meeting-transcript-repair.swift` | Shared | line 125: MeetingTranscriptRepair runs filter and recording repair with backup and refusal guards |
-| `native/sources/native-app/models.swift` | Shared | line 2184: microphoneBleedFilterEnabled and microphoneBleedFilterThreshold store the filter settings |
-| `native/sources/native-app/settings-definitions.swift` | Handler | line 623: microphone_bleed_filter toggle and microphone_bleed_filter_threshold menu in the settings catalog |
-| `native/sources/native-app/settings-view.swift` | Handler | line 3438: settingsControl renders the microphone_bleed_filter row in the Meetings pane |
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 664: repairSummary formats the kept-versus-dropped result |
-| `native/sources/native-app/controller.swift` | Handler | line 7568: repairMeetingTranscript runs the repair from the meeting page and stores progress |
-| `native/sources/transcriber-cli/cli.swift` | Handler | line 780: MeetingsRepairTranscriptCommand declares repair-transcript and its flags |
-| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 4410: updateRawTranscript writes one compare-and-swap transcript change after a backup |
+| `native/sources/native-app/transcript-formatter.swift` | Shared | line 105: maxLineCharacters caps every line at 600 characters and 90 seconds |
+| `native/sources/native-app/meeting-transcript-repair.swift` | Shared | line 132: MeetingTranscriptRepair runs filter and recording repair with backup and refusal guards |
+| `native/sources/native-app/models.swift` | Shared | line 2201: microphoneBleedFilterEnabled and microphoneBleedFilterThreshold store the filter settings |
+| `native/sources/native-app/settings-definitions.swift` | Handler | line 657: microphone_bleed_filter toggle and microphone_bleed_filter_threshold menu in the settings catalog |
+| `native/sources/native-app/settings-view.swift` | Handler | line 3665: settingsControl renders the microphone_bleed_filter row in the Meetings pane |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 1079: repairSummary formats the kept-versus-dropped result |
+| `native/sources/native-app/controller.swift` | Handler | line 8483: repairMeetingTranscript runs the repair from the meeting page and stores progress |
+| `native/sources/transcriber-cli/cli.swift` | Handler | line 788: MeetingsRepairTranscriptCommand declares repair-transcript and its flags |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 4867: updateRawTranscript writes one compare-and-swap transcript change after a backup |
 
 ### Validation And Tests
 
@@ -56,7 +56,7 @@ The reconciler logs `[meeting] bleed filter dropped N mic sentences (M words)` w
 |---|---|---|
 | `native/tests/transcriber-tests/microphone-bleed-filter-tests.swift` | Automated test | Names `MicrophoneBleedFilter` and checks the fixture, boundary, word floor, time window and normalisation cases |
 | `native/tests/transcriber-tests/microphone-bleed-filter-fixtures.swift` | Automated test fixture | Invented sentences in the measured shape with no real meeting content |
-| `native/tests/transcriber-tests/meeting-transcript-repair-tests.swift` | Automated test | Names `MeetingTranscriptRepair` and checks dry run, apply, second apply, the refusal guards and the JSON envelope |
+| `native/tests/transcriber-tests/meeting-transcript-repair-tests.swift` | Automated test | Names `MeetingTranscriptRepair` and checks dry run, apply, second apply, each session alone, a clean transcript, a mixed line, names after a new pass, the refusal guards and the JSON envelope |
 | `native/tests/transcriber-tests/transcript-formatter-tests.swift` | Automated test | Names `TranscriptFormatter` and checks the 600 character and 90 second caps |
 | `native/tests/transcriber-tests/transcript-reconciler-tests.swift` | Automated test | Names `TranscriptReconciler` and checks the duplicate drop beside the kept local cases |
 | `native/tests/transcriber-tests/dictation-store-tests.swift` | Automated test | Names `DictationStore.updateRawTranscript` and checks compare-and-swap and unchanged refusal |

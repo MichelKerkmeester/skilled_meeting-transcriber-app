@@ -42,9 +42,9 @@ Taken from `app/docs/credential-storage.md` on 2026-12-04.
 
 ## 2. KEYCHAIN NAMESPACE AND ACCESS
 
-- **Stored items:** Provider keys and OAuth tokens live in the user's login Keychain. `AppConfig` remains the hydrated runtime configuration, but its saved JSON has empty credential fields. Custom request headers and credential commands also live in the Keychain because either can contain secrets. Environment variables keep their existing precedence and are not imported into persistent storage.
+- **Stored items:** Provider keys and OAuth tokens live in the user's login Keychain. `AppConfig` remains the hydrated runtime configuration, but its saved JSON has empty credential fields. Custom request headers and credential commands also live in the Keychain because either can contain secrets. Environment variables keep their existing precedence and are not imported into persistent storage. The Mistral key follows the same rule but has no coding key and no environment variable, so no path writes or reads it elsewhere. Only the live check `mistral-check` falls back to a login Keychain item with the service `mistral-api-key` when the app holds no key.
 - **Service name:** `com.skilled.transcriber.credentials.` followed by the SHA-256 of the standardized support-directory path.
-- **Accounts:** `provider-config`, `chatgpt-auth` and `google-calendar-auth`.
+- **Accounts:** `provider-config`, `chatgpt-auth`, `google-calendar-auth` and one `microsoft-calendar-auth.<account id>` for each connected Microsoft calendar, for example `microsoft-calendar-auth.ms:name@example.com`.
 - **Lane separation:** The service name keeps stable, preproduction and fixed development lanes separate. Moving a support directory changes its namespace, so the first launch copies the sign-ins of an earlier build into the current one.
 - **Trusted clients:** New items trust the signed app and its signed bundled `transcriber-cli`, rather than all applications. Command-line builds outside the app bundle use their own creator trust, and a separately signed or rebuilt executable may be denied access.
 - **No prompt loops:** Keychain queries suppress interactive authorization, so a background API request never starts a recurring permission-prompt loop. A locked or inaccessible Keychain causes an actionable storage or authentication failure.

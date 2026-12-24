@@ -133,4 +133,4 @@ For changes, inspect a dev lane at normal and narrow window widths in the one Da
 - [`meeting-chat-architecture.md`](./meeting-chat-architecture.md): Chat presentation and the composer.
 - [`meeting-screen-recording.md`](./meeting-screen-recording.md): the meeting media and recording controls.
 - [`../../ROUTER.md`](../../ROUTER.md): how this app reference is routed.
-- [`../../app/AGENTS.md`](../../../app/AGENTS.md): the binding app rules this reference points at.
+- [`../../../app/AGENTS.md`](../../../app/AGENTS.md): the binding app rules this reference points at.

@@ -23,7 +23,7 @@ Preconditions:
 - Skilled Transcriber has Microphone and Accessibility access.
 - **AI transcript cleanup** is off and no **App formatting** rule exists for the app you dictate into, so only the recognizer and the filler filter shape the text.
 - The words you dictate come from the fixture script.
-- You know your dictation shortcut. The **Dictation** section of **Shortcuts** shows **Hold to record, release to transcribe**.
+- You know your dictation shortcut. The **Dictation** section of **Shortcuts** shows **Hold to dictate**.
 
 - Feature ID: MUE-132
 - Feature Name: Filler word removal
@@ -32,7 +32,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Click **Settings** in the sidebar, choose **Dictations** and check under **Dictation cleanup** that **AI transcript cleanup** is off.
+1. Click **Settings** in the sidebar, choose **Dictation** and check under **Dictation cleanup** that **AI transcript cleanup** is off.
 2. Open TextEdit and click in a new document.
 3. Hold the dictation shortcut and say `uh, um, we keep the Kestrelite frames and we move the lanterns to the south path` then release.
 4. Read the inserted sentence.

@@ -1,6 +1,6 @@
 ---
 title: "MUE-029 -- SenseVoice backend"
-description: "This scenario checks SenseVoice backend for MUE-029: the row is listed under Dictation · Experimental and returns text without a language menu"
+description: "This scenario checks SenseVoice backend for MUE-029: the row is listed under Transcription · Experimental and returns text without a language menu"
 version: 1.0.0.0
 ---
 
@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that **SenseVoice Small** appears under the **Dictation · Experimental** heading, carries no language or precision control and still returns text for a dictation. It matters because a missing control and a deliberately omitted control look the same unless the row and its pane are checked first.
+This scenario checks that **SenseVoice Small** appears under the **Transcription · Experimental** heading, carries no language or precision control and still returns text for a dictation. It matters because a missing control and a deliberately omitted control look the same unless the row and its pane are checked first.
 
 ---
 
@@ -27,15 +27,15 @@ Preconditions:
 
 - Feature ID: MUE-029
 - Feature Name: SenseVoice backend
-- Scenario Objective: **SenseVoice Small** is listed under **Dictation · Experimental**, offers no language choice and returns text for the fixture script.
+- Scenario Objective: **SenseVoice Small** is listed under **Transcription · Experimental**, offers no language choice and returns text for the fixture script.
 - Exact Prompt: `I want to try the small SenseVoice model for a dictation and see what it asks me to choose first.`
 
 ### Exact Command Sequence
 
-1. Open **Models** in the sidebar, choose **Dictation** and note the card that shows **Active**.
-2. Find the **Dictation · Experimental** heading in the list.
-3. Click the **SenseVoice Small** row and click **Set Active** in the pane if the row's chip does not already read **Active**.
-4. Open **Settings**, choose **Dictations** and read **Dictation model** under **Speech recognition**.
+1. Press Command-comma, then click the **Models** tab in the Settings page, choose **Transcription** and note the card that shows **Active**.
+2. Find the **Transcription · Experimental** heading in the list.
+3. Click the **SenseVoice Small** row and click **Set active** in the pane if the row's chip does not already read **Active**.
+4. Open **Settings**, choose **Dictation** and read **Dictation model** under **Speech recognition**.
 5. Open **Dictations** in the sidebar, click **Record Voice Note** and read the fixture script aloud.
 6. Click **Stop Voice Note** and wait for the list to change.
 
@@ -53,13 +53,13 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the row is listed under **Dictation · Experimental**, its pane carries no language control and a dictation returns text.
-- FAIL when the row is missing from **Dictation · Experimental**, a **Language** menu appears in its pane or no new dictation row appears after you stop.
+- PASS when the row is listed under **Transcription · Experimental**, its pane carries no language control and a dictation returns text.
+- FAIL when the row is missing from **Transcription · Experimental**, a **Language** menu appears in its pane or no new dictation row appears after you stop.
 
 ### Failure Triage
 
 1. Check that **Dictation model** in **Settings**, **Dictations** names the SenseVoice model before judging the missing row.
-2. Type `SenseVoice` in **Search models…**, then clear the field and check the row is still listed under **Dictation · Experimental**.
+2. Type `SenseVoice` in **Search settings and models…**, then clear the field and check the row is still listed under **Transcription · Experimental**.
 3. Dictate the fixture script once more and check whether text arrives on that run.
 
 ---
@@ -68,7 +68,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example no SenseVoice model is downloaded, so the card offers only **Download**.
-- Undo: click **Set Active** on the card you noted in step 1, then select the new row in **Dictations**, press Control-X and confirm **Delete**.
+- Undo: click **Set active** on the card you noted in step 1, then select the new row in **Dictations**, press Control-X and confirm **Delete**.
 
 ---
 

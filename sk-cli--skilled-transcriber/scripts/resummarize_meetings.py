@@ -9,35 +9,48 @@ Planning, generation, validation and apply helper for re-summarizing meetings
 with the operator's current Meeting and Daily templates.
 
 Usage:
-  resummarize_meetings.py --list [--exclude ID ...] [--db PATH]
+  resummarize_meetings.py --list [--exclude ID ...] [--print-ids] [--db PATH]
   resummarize_meetings.py --generate --out-dir DIR [--engine claude-code|opencode]
        [--model M] [--ids 1,2] [--batch-index I --batch-count N]
        [--exclude ID ...] [--force] [--db PATH]
   resummarize_meetings.py --validate --out-dir DIR [--ids 1,2] [--exclude ID ...] [--db PATH]
   resummarize_meetings.py --apply-notes --out-dir DIR [--ids 1,2] [--exclude ID ...]
        [--dry-run] [--db PATH]
-  resummarize_meetings.py --apply-templates [--exclude ID ...] [--dry-run] [--db PATH]
+  resummarize_meetings.py --apply-templates [--ids 1,2] [--exclude ID ...] [--dry-run]
+       [--db PATH]
+  Shared options: [--cli PATH] [--config FILE]
+       --cli defaults to $TRANSCRIBER_CLI or
+       /Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli
+       --config defaults to ~/Library/Application Support/Skilled Transcriber/config.json
 
 Output:
   IDs, template names, counts and error lines only. Meeting content is never printed.
 
 Behavior:
-  - Targets are live meetings with a non-empty raw_transcript; IDs passed to
-    --exclude are skipped.
+  - Targets are live meetings with a non-empty raw_transcript. --ids narrows them and
+    stops at an id that is none. IDs passed to --exclude are always skipped.
   - Meetings whose folder path is Dailies or under Dailies / use Daily;
     all others use Meeting.
-  - --generate reproduces the app's summary instructions and user prompt from
-    the live templates and writes generated/<id>.md and generated/<id>.json.
-  - --apply-notes backs up each old summary, calls transcriber-cli update-notes,
+  - --generate builds the summary instructions and user prompt from the live
+    templates and writes generated/<id>.md and generated/<id>.json. The instructions
+    always append "Follow this note template exactly:" and the template prompt, which
+    is the app's fallback for a template without a valid skeleton, and never use the
+    template skeleton the app would prefer. The user prompt holds the title, roster,
+    existing notes, written notes and transcript only, with no captured meeting
+    context and no follow-up sections.
+  - --generate and --apply-notes refuse a meeting with written notes, and
+    --apply-notes refuses one whose notes or transcript changed since --generate.
+  - --apply-notes backs up each old summary, calls transcriber-cli meetings update-notes,
     reads it back, and verifies the transcript is unchanged.
   - --apply-templates requires Skilled Transcriber closed, backs up the database, updates
-    selected_template_id/name/kind/prompt for the target meetings in one
+    selected_template_id/name/kind/prompt/skeleton for the target meetings in one
     transaction, sets updated_at and sync_dirty, and runs integrity_check.
 
 Exit codes: 0 success/unchanged, 1 an error or failed validation, 2 usage error.
 """
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -115,7 +128,7 @@ DAILY_HEADINGS = (
     "Decisions Made",
 )
 HEADING_RE = re.compile(r"^#{2,3}\s+(.+?)\s*$")
-FAILURE_MARKERS = ("## Summary failed", "Could not regenerate")
+FAILURE_MARKERS = ("## Summary failed", "could not generate structured meeting notes")
 MANUAL_NOTE_MARKERS = (
     "\n\n### Written notes\n\n",
     "\n### Written notes\n\n",
@@ -128,7 +141,19 @@ MANUAL_NOTE_MARKERS = (
 
 def resolve_db_path(value: Optional[str]) -> Path:
     """Resolve an explicit database path or fall back to the live library."""
-    return Path(value).expanduser().resolve() if value else DEFAULT_DB
+    return (Path(value).expanduser() if value else DEFAULT_DB).resolve()
+
+
+def is_live_library(db_path: Path) -> bool:
+    """Report whether a path is the library the app opens, under whatever name it is given.
+
+    A Mac disk finds one file under several spellings, so the files are compared and not
+    the names. A path that cannot be compared counts as the live one.
+    """
+    try:
+        return os.path.samefile(db_path, DEFAULT_DB)
+    except OSError:
+        return True
 
 
 def run_cli(args: List[str], cli: str, db_path: Optional[str] = None) -> dict:
@@ -157,6 +182,7 @@ def load_templates(config_path: Path) -> Dict[str, dict]:
                 "name": tpl["name"],
                 "kind": "custom",
                 "prompt": tpl["prompt"],
+                "skeleton": tpl.get("skeleton") or None,
             }
     if MEETING_TEMPLATE_ID not in out or DAILY_TEMPLATE_ID not in out:
         raise RuntimeError(f"{MEETING_TEMPLATE_NAME} and {DAILY_TEMPLATE_NAME} templates must both exist")
@@ -186,6 +212,37 @@ def target_ids(con: sqlite3.Connection, excluded: Optional[List[int]] = None) ->
         "AND length(trim(coalesce(raw_transcript,''))) > 0 ORDER BY id"
     ).fetchall()
     return [int(row[0]) for row in rows if int(row[0]) not in excluded_set]
+
+
+def select_ids(con: sqlite3.Connection, args: argparse.Namespace) -> List[int]:
+    """Return the targets a run may touch: --ids or all of them, never an excluded one.
+
+    Raises:
+        ValueError: When --ids is empty or names something that is no target, before anything is done.
+    """
+    targets = target_ids(con)
+    if args.ids is not None:
+        wanted = [int(part) for part in args.ids.split(",") if part.strip()]
+        if not wanted:
+            # An unset shell variable must not mean the whole library.
+            raise ValueError("--ids names no meeting")
+        unknown = sorted(set(wanted) - set(targets))
+        if unknown:
+            raise ValueError(f"not a live meeting with a transcript: {unknown}")
+        targets = [mid for mid in targets if mid in set(wanted)]
+    return [mid for mid in targets if mid not in set(args.exclude)]
+
+
+def has_written_notes(meeting: dict) -> bool:
+    """Report whether the operator typed notes, in their own field or kept inside the summary."""
+    notes = meeting.get("formattedNotes") or ""
+    return bool((meeting.get("manualNotes") or "").strip()) or strip_manual_notes(notes) != notes
+
+
+def source_hash(meeting: dict) -> str:
+    """Hash what a summary is made from, so a later edit of it shows."""
+    text = "\0".join((meeting.get("formattedNotes") or "", meeting.get("rawTranscript") or ""))
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 def template_for_meeting(con: sqlite3.Connection, meeting_id: int, templates: Dict[str, dict],
@@ -380,8 +437,12 @@ def find_executable(name: str, configured: str = "") -> Optional[Path]:
 
 
 def generate_one(meeting_id: int, con: sqlite3.Connection, templates: Dict[str, dict],
-                 config: dict, args: argparse.Namespace) -> Tuple[str, dict, str]:
-    """Generate one meeting summary through the selected backend with retries."""
+                 config: dict, args: argparse.Namespace) -> Tuple[str, dict, str, str]:
+    """Generate one meeting summary through the selected backend with retries.
+
+    Returns:
+        (summary, template, folder path, hash of the notes and transcript it was made from).
+    """
     cli = args.cli
     meeting = run_cli(["meetings", "get", str(meeting_id)], cli, args.db)["data"]
     template, folder = template_for_meeting(con, meeting_id, templates)
@@ -389,7 +450,7 @@ def generate_one(meeting_id: int, con: sqlite3.Connection, templates: Dict[str, 
     if not transcript.strip():
         raise RuntimeError("no transcript")
     manual_notes = meeting.get("manualNotes") or ""
-    if manual_notes.strip():
+    if has_written_notes(meeting):
         raise RuntimeError("written notes present; regenerate in Skilled Transcriber or handle manually")
     existing_notes = existing_notes_context(meeting)
     title = meeting.get("title") or "Meeting"
@@ -428,7 +489,7 @@ def generate_one(meeting_id: int, con: sqlite3.Connection, templates: Dict[str, 
                 text = parse_opencode_result(proc.stdout, proc.stderr, proc.returncode)
             if len(text) < MIN_RESULT_CHARS:
                 raise RuntimeError(f"summary too short: {len(text)}")
-            return text, template, folder
+            return text, template, folder, source_hash(meeting)
         except (RuntimeError, OSError, subprocess.SubprocessError, ValueError) as exc:
             last_err = exc
             if attempt < GENERATION_ATTEMPTS:
@@ -490,12 +551,11 @@ def backup_current_notes(support_dir: Path, meeting_id: int, text: str, today: s
 def summary_validate_mode(args: argparse.Namespace) -> int:
     """Validate generated files against each meeting's mapped template."""
     db_path = resolve_db_path(args.db)
-    con = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+    con = sqlite3.connect(f"{db_path.as_uri()}?mode=ro", uri=True)
     templates = load_templates(args.config)
     out_dir = Path(args.out_dir).expanduser().resolve()
     generated = out_dir / "generated"
-    ids = ([int(x) for x in args.ids.split(",") if x.strip()] if args.ids
-           else target_ids(con, args.exclude))
+    ids = select_ids(con, args)
     bad: List[Tuple[int, List[str]]] = []
     daily = meeting = 0
     for mid in ids:
@@ -525,9 +585,9 @@ def summary_validate_mode(args: argparse.Namespace) -> int:
 def summary_list_mode(args: argparse.Namespace) -> int:
     """Print target counts and template split without meeting content."""
     db_path = resolve_db_path(args.db)
-    con = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+    con = sqlite3.connect(f"{db_path.as_uri()}?mode=ro", uri=True)
     templates = load_templates(args.config)
-    ids = target_ids(con, args.exclude)
+    ids = select_ids(con, args)
     counts = {DAILY_TEMPLATE_NAME: 0, MEETING_TEMPLATE_NAME: 0}
     for mid in ids:
         tpl, _ = template_for_meeting(con, mid, templates)
@@ -543,25 +603,20 @@ def summary_list_mode(args: argparse.Namespace) -> int:
 def summary_generate_mode(args: argparse.Namespace) -> int:
     """Generate summary files for selected, batched or all target meetings."""
     db_path = resolve_db_path(args.db)
-    con = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+    con = sqlite3.connect(f"{db_path.as_uri()}?mode=ro", uri=True)
     templates = load_templates(args.config)
     config = json.loads(args.config.read_text(encoding="utf-8"))
     out_dir = Path(args.out_dir).expanduser().resolve()
     generated = out_dir / "generated"
     generated.mkdir(parents=True, exist_ok=True)
-    if args.ids:
-        ids = [int(x.strip()) for x in args.ids.split(",") if x.strip()]
-    elif args.batch_index is not None and args.batch_count:
-        all_ids = target_ids(con, args.exclude)
-        if args.batch_count <= 0 or args.batch_index < 0 or args.batch_index >= args.batch_count:
-            print("Error: bad batch index", file=sys.stderr)
+    ids = select_ids(con, args)
+    if args.batch_index is not None or args.batch_count is not None:
+        index, count = args.batch_index, args.batch_count
+        # Half a batch option must not quietly mean the whole library.
+        if index is None or count is None or count <= 0 or not 0 <= index < count:
+            print("Error: --batch-index and --batch-count go together, with 0 <= index < count", file=sys.stderr)
             return 2
-        ids = [mid for i, mid in enumerate(all_ids) if i % args.batch_count == args.batch_index]
-    else:
-        ids = target_ids(con, args.exclude)
-    if args.exclude:
-        excluded = set(args.exclude)
-        ids = [mid for mid in ids if mid not in excluded]
+        ids = [mid for i, mid in enumerate(ids) if i % count == index]
     ok = skipped = 0
     failed: List[int] = []
     for mid in ids:
@@ -571,7 +626,7 @@ def summary_generate_mode(args: argparse.Namespace) -> int:
             print(f"skip {mid} exists")
             continue
         try:
-            text, template, folder = generate_one(mid, con, templates, config, args)
+            text, template, folder, source = generate_one(mid, con, templates, config, args)
             tmp = target.with_suffix(".md.tmp")
             tmp.write_text(text, encoding="utf-8")
             tmp.replace(target)
@@ -581,6 +636,7 @@ def summary_generate_mode(args: argparse.Namespace) -> int:
                 "template_name": template["name"],
                 "template_kind": template["kind"],
                 "folder": folder,
+                "source": source,
                 "engine": args.engine,
                 "model": args.model or (
                     config.get("claude_code_model") if args.engine == "claude-code" else ""
@@ -600,16 +656,40 @@ def summary_generate_mode(args: argparse.Namespace) -> int:
     return 1 if failed else 0
 
 
+def generated_source(path: Path) -> str:
+    """Return the source hash --generate noted beside a summary, or '' when there is none."""
+    try:
+        return str(json.loads(path.read_text(encoding="utf-8")).get("source") or "")
+    except (OSError, ValueError, AttributeError):
+        return ""
+
+
+def backup_database(db_path: Path) -> Path:
+    """Copy the whole library beside itself under a name no earlier backup has."""
+    base = f"transcriber-backup-{date.today().isoformat()}-before-template-update"
+    target, number = db_path.parent / f"{base}.db", 2
+    while target.exists():
+        target, number = db_path.parent / f"{base}-{number}.db", number + 1
+    source, copy = sqlite3.connect(f"{db_path.as_uri()}?mode=ro", uri=True), sqlite3.connect(str(target))
+    try:
+        source.backup(copy)
+        if copy.execute("PRAGMA quick_check").fetchone()[0] != "ok":
+            raise RuntimeError(f"database backup {target.name} is not readable")
+    finally:
+        copy.close()
+        source.close()
+    return target
+
+
 def summary_apply_notes_mode(args: argparse.Namespace) -> int:
-    """Back up and apply validated summaries through transcriber-cli update-notes."""
+    """Back up and apply validated summaries through transcriber-cli meetings update-notes."""
     db_path = resolve_db_path(args.db)
     support_dir = db_path.parent
-    con = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+    con = sqlite3.connect(f"{db_path.as_uri()}?mode=ro", uri=True)
     templates = load_templates(args.config)
     out_dir = Path(args.out_dir).expanduser().resolve()
     generated = out_dir / "generated"
-    ids = ([int(x) for x in args.ids.split(",") if x.strip()] if args.ids
-           else target_ids(con, args.exclude))
+    ids = select_ids(con, args)
     today = date.today().isoformat()
     ok = skipped = 0
     failed: List[Tuple[int, str]] = []
@@ -633,6 +713,13 @@ def summary_apply_notes_mode(args: argparse.Namespace) -> int:
         if old_notes == text:
             skipped += 1
             print(f"skip {mid} unchanged")
+            continue
+        if has_written_notes(meeting):
+            failed.append((mid, "written_notes"))
+            continue
+        made_from = generated_source(generated / f"{mid}.json")
+        if made_from and made_from != source_hash(meeting):
+            failed.append((mid, "changed_since_generate"))
             continue
         if args.dry_run:
             print(f"would-apply {mid}")
@@ -672,41 +759,36 @@ def summary_apply_notes_mode(args: argparse.Namespace) -> int:
 def summary_apply_templates_mode(args: argparse.Namespace) -> int:
     """Update selected-template metadata for targets in one closed-app transaction."""
     db_path = resolve_db_path(args.db)
-    con = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+    con = sqlite3.connect(f"{db_path.as_uri()}?mode=ro", uri=True)
     templates = load_templates(args.config)
-    ids = target_ids(con, args.exclude)
+    ids = select_ids(con, args)
     rows = []
     for mid in ids:
         tpl, _ = template_for_meeting(con, mid, templates)
-        rows.append((mid, tpl["id"], tpl["name"], tpl["kind"], tpl["prompt"]))
+        rows.append((mid, tpl["id"], tpl["name"], tpl["kind"], tpl["prompt"], tpl["skeleton"]))
     if args.dry_run:
         print(f"would update template metadata for {len(rows)} meetings")
         return 0
-    running = subprocess.run(["pgrep", "-x", "Transcriber"], capture_output=True, text=True)
-    if running.stdout.strip():
-        print("Error: Skilled Transcriber is running; quit it first", file=sys.stderr)
-        return 1
-    backup = db_path.parent / (
-        f"transcriber-backup-{date.today().isoformat()}-before-template-update.db"
-    )
-    if not backup.exists():
-        try:
-            subprocess.run(["sqlite3", str(db_path), f".backup '{backup}'"], check=True)
-        except (OSError, subprocess.SubprocessError) as exc:
-            raise RuntimeError(f"database backup failed: {exc}") from exc
+    # A copy for a test is not the library the app holds open.
+    if is_live_library(db_path):
+        running = subprocess.run(["pgrep", "-x", "Transcriber"], capture_output=True, text=True)
+        if running.stdout.strip():
+            print("Error: Skilled Transcriber is running; quit it first", file=sys.stderr)
+            return 1
+    backup = backup_database(db_path)
     writer = sqlite3.connect(str(db_path), timeout=SQLITE_TIMEOUT_SECONDS)
     try:
         writer.execute("BEGIN IMMEDIATE")
-        for mid, tid, name, kind, prompt in rows:
+        for mid, tid, name, kind, prompt, skeleton in rows:
             writer.execute(
                 "UPDATE meetings SET selected_template_id=?, selected_template_name=?, "
-                "selected_template_kind=?, selected_template_prompt=?, "
+                "selected_template_kind=?, selected_template_prompt=?, selected_template_skeleton=?, "
                 "updated_at=strftime('%s','now'), sync_dirty=1 WHERE id=? AND deleted_at IS NULL",
-                (tid, name, kind, prompt, mid),
+                (tid, name, kind, prompt, skeleton, mid),
             )
         writer.commit()
         check = writer.execute("PRAGMA integrity_check").fetchone()[0]
-        print(f"template metadata updated rows={len(rows)} integrity={check}")
+        print(f"template metadata updated rows={len(rows)} integrity={check} backup={backup.name}")
         return 0 if check == "ok" else 1
     finally:
         writer.close()

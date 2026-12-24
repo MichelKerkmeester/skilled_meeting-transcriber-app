@@ -48,7 +48,7 @@ Preconditions:
 
 - Step 1: the switch on the **Name speakers automatically** row is off and the switch on the **Remember voices** row stays on.
 - Step 2: the action panel lists **Import audio file…**.
-- Step 3: the panel closes, **Meetings** shows a **Preparing transcription** banner and the new meeting opens with the fixture script in its transcript. Every line carries a time and a label. The part A lines and the part B lines carry different labels such as **Speaker 1** and **Speaker 2**.
+- Step 3: the panel closes, **Meetings** shows a **Starting** banner and the new meeting opens with the fixture script in its transcript. Every line carries a time and a label. The part A lines and the part B lines carry different labels such as **Speaker 1** and **Speaker 2**.
 - Step 4: the popover reads **Who is Speaker 1?** for a **Speaker 1** line, with a **Search or add a name** field and a **Cancel** button. After you choose, the part A lines show `Captain Teasel` in place of their label.
 - Step 5: the part B lines show `Doctor Bramble` in place of their label.
 - Step 6: the action panel lists **Import audio file…**.

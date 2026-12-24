@@ -45,7 +45,7 @@ Preconditions:
 - Step 2: the new meeting opens with a running timer in the header and an X button beside **Stop**.
 - Step 3: the note area holds the note you typed.
 - Step 4: **Stop recording** leads the **Recording** group, and **Stop and discard…** with ⌥⌘. leads the **Delete** group, below **Organize** and above **Delete meeting…**.
-- Step 5: a sheet titled **Stop and discard “…”?** says nothing is processed, shows the keep box unticked and lists **Cancel**, **Stop and process instead** and **Stop and discard** last.
+- Step 5: a sheet titled **Stop and discard?** shows the meeting name at the head of its message, says nothing is processed, shows the keep box unticked and lists **Cancel**, **Stop and process instead** and **Stop and discard** last.
 - Step 6: the sheet closes and the timer is still running.
 - Step 7: the keep box is ticked.
 - Step 8: the status chip reads **Note only**, the note is still in the note area, and no summary or notes export appears.

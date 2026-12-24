@@ -65,7 +65,7 @@ A roll-up of the unticked action items across a period, grouped by owner, with t
 
 #### Current Reality
 
-`collect_meetings.py --open-actions` returns the unticked `- [ ]` lines from each summary's Action Items section and from the operator's written notes. It drops meetings that have none. Items from written notes carry the label `(written notes)`.
+`collect_meetings.py --open-actions` returns the unticked checkbox lines (any list mark) from each summary's Action Items section and from the operator's written notes. It drops meetings that have none. Items from written notes carry the label `(written notes)`.
 
 #### Source Files
 
@@ -131,7 +131,7 @@ Skilled Transcriber runs a script after each meeting that files it by the standi
 
 #### Current Reality
 
-Skilled Transcriber starts `sk-cli--skilled-transcriber/scripts/file_new_meeting.py` with the meeting id on stdin. The script files a meeting that has no folder by the rules of `references/filing.md` §2: Communities by title, the strategy person by participant list, then the title patterns of rules 3 to 10. A title naming the strategy person without them taking part, and anything rule 11 would catch, stays unfiled for a reading. Each decision is a line in `meeting-hook-filing.jsonl` beside the database.
+Skilled Transcriber starts `sk-cli--skilled-transcriber/scripts/file_new_meeting.py` and writes the JSON event `{"schemaVersion":1,"event":"meeting.completed","kind":"meeting","id":N,...}` to its stdin. The script files a meeting that has no folder by the rules of `references/filing.md` §2: Partnerships by title, the strategy person by participant list, then the title patterns of rules 3 to 10. A title naming the strategy person without them taking part, and anything rule 11 would catch, stays unfiled for a reading. Each decision is a line in `meeting-hook-filing.jsonl` beside the database.
 
 #### Source Files
 
@@ -147,7 +147,7 @@ Each meeting's notes export sits in a folder under `meeting-notes/` that mirrors
 
 #### Current Reality
 
-`sk-cli--skilled-transcriber/scripts/export_notes.py --all` writes every meeting's export into its mirrored folder, with unfiled meetings at the top level, and removes older copies. The post-meeting hook starts `--wait-for ID` in the background, which moves Skilled Transcriber's new flat export into place. A file whose header names no meeting, or several, stays where it is and is reported.
+`sk-cli--skilled-transcriber/scripts/export_notes.py --all` writes every meeting's export into its mirrored folder, with unfiled meetings at the top level, and removes the same meeting's older notes exports. The post-meeting hook starts `--wait-for ID` in the background, which moves Skilled Transcriber's new flat export into place. A file is replaced, moved or removed only when a stored hash proves its bytes to be the last ones written for that meeting. Any other file, such as one edited by hand or under a name of your own, is kept and reported.
 
 #### Source Files
 
@@ -181,7 +181,7 @@ The meeting templates and the custom vocabulary that shape what Skilled Transcri
 
 #### Current Reality
 
-`config.json` holds the Meeting template as the default and the Daily template, plus the custom words that correct names and product terms Skilled Transcriber mishears. `assets/config-snapshot/` keeps a copy of both without any key. A change to either needs Skilled Transcriber closed and a backup of `config.json`. Skilled Transcriber applies custom words to dictation and to `transcriber-cli transcribe --dictionary`, not to meeting transcripts (upstream issue #414). The Meeting prompt now follows the canonical layout: In Short, Action Items, Discussion Points, Decisions Made, Notable Quotes and Meeting Feedback.
+`config.json` holds the Meeting template as the default and the Daily template, plus the custom words that correct names and product terms Skilled Transcriber mishears. `assets/config-snapshot/` keeps a copy of the templates, the custom words and the meeting-recording defaults without any key. A change to either needs Skilled Transcriber closed and a backup of `config.json`. Skilled Transcriber applies custom words to dictation, CLI transcription and meeting transcripts, including re-transcribed and imported ones. A transcript stored before a word was added keeps its old spelling. The Meeting prompt now follows the canonical layout: Meeting Summary, In Short, Action Items, Discussion Points, Decisions Made, Notable Quotes and Meeting Feedback.
 
 #### Source Files
 
@@ -197,7 +197,7 @@ Deterministic canonical Meeting markdown renderer for Skilled Transcriber meetin
 
 #### Current Reality
 
-`sk-cli--skilled-transcriber/scripts/render_summary.py` parses `formattedNotes`, maps speaker labels to names through `transcriber-cli speakers show`, groups action items by owner, turns bold discussion topics into `#### **Topic**` subheadings, groups quotes by speaker, and emits the canonical section order and dividers. `--write` backs up the previous notes and writes through `transcriber-cli meetings update-notes`; `--wait-for ID` is started detached by the post-meeting hook and waits for the meeting to settle before formatting. Existing notes were converted with `--all --write`, and the template prompt was updated with Skilled Transcriber closed and a dated `config.json` backup.
+`sk-cli--skilled-transcriber/scripts/render_summary.py` parses `formattedNotes`, maps speaker labels to names through `transcriber-cli speakers show`, groups action items by owner, turns bold discussion topics into `#### **Topic**` subheadings, groups quotes by speaker, and emits the canonical section order and dividers. No text is dropped: written notes stay word for word, sections outside the template follow at the end, and failed summaries and other templates' notes are left alone. `--write` backs up the previous notes and writes through `transcriber-cli meetings update-notes`; `--wait-for ID` is started detached by the post-meeting hook and waits for the meeting to settle before formatting. Existing notes were converted with `--all --write`, and the template prompt was updated with Skilled Transcriber closed and a dated `config.json` backup.
 
 #### Source Files
 
@@ -265,7 +265,7 @@ Every transcriber-cli command, transcription model and dictionary format, with t
 
 #### Current Reality
 
-`references/cli-capabilities.md` lists the commands the installed `transcriber-cli spec` prints, the JSON envelope and error fields, the 24 models `transcribe --help` names and both dictionary formats. Each command is allowed, ask first or off by decision: `--save-meeting`, `--summarize` and `model-terms --accept` wait for the operator, and no screen capture command remains. The `ui` commands check the running app itself: with UI inspection switched on by the operator, `ui tree`, `ui focus`, `ui windows` and a `ui snapshot` to `$TMPDIR` are allowed, and `ui key`, `ui click` and `ui navigate` ask first. The installed `spec` outranks the file.
+`references/cli-capabilities.md` lists the commands the installed `transcriber-cli spec` prints, the JSON envelope and error fields, the 27 models `transcribe --help` names and both dictionary formats. Each command is allowed, ask first or off by decision: `--save-meeting`, `--title`, `--summarize` and `model-terms --accept` wait for the operator, and no screen capture command remains. The `ui` commands check the running app itself: with UI inspection switched on by the operator, `ui tree`, `ui focus`, `ui windows` and a `ui snapshot` to `$TMPDIR` are allowed, and `ui key`, `ui click` and `ui navigate` ask first. The installed `spec` outranks the file.
 
 #### Source Files
 
@@ -281,7 +281,7 @@ Remove microphone bleed from a stored meeting transcript through `transcriber-cl
 
 #### Current Reality
 
-The skill procedure lives in `references/improving-meetings.md` under Repair Microphone Bleed. The `--dry-run` path is allowed; `--apply` waits for the operator's yes, refuses a drop above 60 percent without `--force`, a missing recording and a stale transcript, and writes one compare-and-swap change.
+The skill procedure lives in `references/improving-meetings.md` under Repair Microphone Bleed. The `--dry-run` path is allowed; `--apply` waits for the operator's yes, refuses a drop above 60 percent without `--force`, a missing recording in recording mode and a stale transcript, and writes one compare-and-swap change.
 
 #### Source Files
 
@@ -297,7 +297,7 @@ Check a recorded meeting, get a corrected reading of its audio, compare models, 
 
 #### Current Reality
 
-`references/improving-meetings.md` holds five workflows. The check reads notes state, speaker labels, doubled lines, vocabulary misses and summary hedges. A reading copy transcribes the saved recording with the exported dictionary into `$TMPDIR`. A model comparison runs candidates on a clip. Speaker names go into the summary only where the transcript ties a line to a person. The summary review saves the original, writes through `update-notes` and reads it back.
+`references/improving-meetings.md` holds these workflows. Section 3 has Check a meeting. Section 4 has Corrected Reading Copy, Compare Models On A Clip, Repair Microphone Bleed and Re-transcribe In The App. Section 5 has Name Lines In The Summary and Name Speakers In Past Meetings. Section 6 has Summary Review. The check reads notes state, speaker labels, doubled lines, vocabulary misses and summary hedges. A reading copy transcribes the saved recording with the exported dictionary into `$TMPDIR`. A model comparison runs candidates on a clip. Speaker names go into the summary only where the transcript ties a line to a person. The summary review saves the original, writes through `update-notes` and reads it back.
 
 #### Source Files
 
@@ -313,7 +313,7 @@ Counts where misheard names still appear across meetings and turns new ones into
 
 #### Current Reality
 
-`sk-cli--skilled-transcriber/scripts/vocabulary.py scan` opens the library read-only and counts each custom word's misheard form, plus any `--term` candidate, per meeting in transcripts and summaries. `export` writes the key-free dictionary. `references/templates-and-vocabulary.md` §5 sorts the hits: covered entries still in meetings because the app skips them, new mishearings to propose, and spellings that may be real people to ask about.
+`sk-cli--skilled-transcriber/scripts/vocabulary.py scan` opens the library read-only and counts the misheard form of each custom word that carries a replacement, plus any `--term` candidate, per meeting in transcripts and summaries. `export` writes the key-free dictionary. `references/templates-and-vocabulary.md` §5 sorts the hits: covered entries still in meetings because the app skips them, new mishearings to propose, and spellings that may be real people to ask about.
 
 #### Source Files
 

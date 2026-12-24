@@ -31,13 +31,13 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open **Settings**, choose **Dictations** and note the value in the **Dictation model** row.
-2. Open **Models** and keep the **Dictation** category selected.
-3. In the **Whisper** card, choose **Whisper Large Turbo Multilingual** in **Variant** and click **Set Active**.
-4. Open **Settings**, choose **Dictations** and open **Whisper language**. Note the entry it shows.
+1. Open **Settings**, choose **Dictation** and note the value in the **Dictation model** row.
+2. Open **Models** and keep the **Transcription** category selected.
+3. In the **Whisper** card, choose **Whisper Large Turbo Multilingual** in **Variant** and click **Set active**.
+4. Open **Settings**, choose **Dictation** and open **Whisper language**. Note the entry it shows.
 5. Choose **Cantonese** in that row.
-6. Open **Models**, choose **Whisper Tiny English** in **Variant** and click **Set Active**.
-7. Open **Settings**, choose **Dictations** and look for the **Whisper language** row.
+6. Open **Models**, choose **Whisper Tiny English** in **Variant** and click **Set active**.
+7. Open **Settings**, choose **Dictation** and look for the **Whisper language** row.
 
 ### Expected Signals
 
@@ -68,7 +68,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example neither Whisper model is downloaded.
-- Undo: in **Settings**, choose **Dictations** and open **Speech recognition**. Choose the model you noted in step 1 in the **Dictation model** row, then set **Whisper language** back to the entry you noted in step 4 when that row shows.
+- Undo: in **Settings**, choose **Dictation** and open **Speech recognition**. Choose the model you noted in step 1 in the **Dictation model** row, then set **Whisper language** back to the entry you noted in step 4 when that row shows.
 
 ---
 

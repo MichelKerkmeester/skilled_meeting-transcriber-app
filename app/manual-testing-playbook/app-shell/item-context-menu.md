@@ -44,7 +44,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 2: the action panel opens below the third row with Open meeting, Copy notes, Rename, Move to folder and Delete only, and no New meeting or Import audio file.
+- Step 2: the action panel opens below the third row with Open meeting, Copy notes, Rename, Move to folder and Delete only, and no Start meeting or Import audio file.
 - Step 3: Escape closes the panel and returns focus to the list; Shift-F10 opens the same panel for the selected row.
 - Step 4: Control-click opens the same panel as a right click.
 - Step 5: the panel flips above the row near the bottom edge and stays fully inside the window.

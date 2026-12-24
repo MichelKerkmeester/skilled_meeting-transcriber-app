@@ -22,7 +22,7 @@ Preconditions:
 - Skilled Transcriber is installed and open.
 - The MedASR terms have not been accepted on this Mac.
 - MedASR is not downloaded on this Mac.
-- The **MedASR** card shows in the **Dictation** category.
+- The **MedASR** card shows in the **Transcription** category.
 - The Mac has a working internet connection and about 212 MB of free disk space.
 
 - Feature ID: MUE-022
@@ -32,7 +32,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Click **Models** in the sidebar.
+1. Press Command-comma, then click the **Models** tab in the Settings page.
 2. Click the **MedASR** row and click **Download** in the pane.
 3. Read the alert, scroll the agreement to its end and click **Cancel**.
 4. Read the **MedASR** row and pane again.
@@ -47,7 +47,7 @@ Preconditions:
 - Step 4: the chip still reads **Download** and no progress bar shows in the pane.
 - Step 5: the alert appears again and **Agree & Continue** closes it.
 - Step 6: a progress bar runs under the card with a line that reports the transfer.
-- Step 7: the badge reads **Downloaded** and the button reads **Set Active**. No terms alert comes back.
+- Step 7: the badge reads **Downloaded** and the button reads **Set active**. No terms alert comes back.
 
 ### Evidence
 

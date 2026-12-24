@@ -44,7 +44,7 @@ Preconditions:
 ### Expected Signals
 
 - Step 4: the switch turns on and no panel asks for confirmation.
-- Step 5: the menu offers **Pause Meeting Recording** and **Stop Meeting Recording** in place of **Start Meeting Recording**, and a recording indicator is visible on screen.
+- Step 5: the menu offers **Pause meeting recording** and **Stop meeting recording** in place of **Start meeting recording**, and a recording indicator is visible on screen.
 - Step 6: the **Meetings** page lists a row titled `Lantern Orchard check-in` under **Today** with the **Recording** tag, and its action panel offers **Stop recording**.
 - Step 7: the command exits 0 and its `data` holds a row whose `title` reads `Lantern Orchard check-in`.
 
@@ -55,13 +55,13 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Pass/Fail Criteria
 
 - PASS when a recording starts within a minute for an event that began three minutes earlier and the calendar title reaches the meeting list.
-- FAIL when no recording starts and no panel appears within two minutes for an event that began three minutes earlier. A panel titled **Confirm transcription** or **Meeting already active** means Skilled Transcriber saw a call or could not rule one out, so record `SKIP` with that blocker.
+- FAIL when no recording starts and no panel appears within two minutes for an event that began three minutes earlier. A panel that names the event and offers **Join & transcribe** means Skilled Transcriber saw a call or could not rule one out, so record `SKIP` with that blocker.
 
 ### Failure Triage
 
 1. Check the fixture event in Calendar. Its location field must still hold the link and its end time must still be ahead, because an event with no link or no time left is never recorded.
 2. Check the **Transcription** section on the **Meetings** pane. When no model is ready, a recording attempt shows an alert titled **Meeting failed to start**.
-3. Check that no call app and no browser tab with a call is running. A running call makes Skilled Transcriber ask first with a panel titled **Meeting already active**, and a refused power read makes it ask with **Confirm transcription**.
+3. Check that no call app and no browser tab with a call is running. A running call or a refused power read makes Skilled Transcriber ask first with a panel that names the event.
 
 ---
 
@@ -69,7 +69,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example no meeting transcription model is downloaded.
-- Undo: set **Auto-record calendar meetings** back to the value noted in step 2. Open the Skilled Transcriber menu and click **Stop Meeting Recording**. When the meeting has finished processing, open it on the **Meetings** page, press Command-K, choose **Delete meeting…** and confirm with **Delete**. Then delete the fixture calendar event.
+- Undo: set **Auto-record calendar meetings** back to the value noted in step 2. Open the Skilled Transcriber menu and click **Stop meeting recording**. When the meeting has finished processing, open it on the **Meetings** page, press Command-K, choose **Delete meeting…** and confirm with **Delete**. Then delete the fixture calendar event.
 
 ---
 

@@ -43,6 +43,7 @@ Changes notes, templates and vocabulary without breaking the app's view of them 
 - `ID --scope document` (the default) prints the reference document: the date title, meeting title, Date/Duration/Words/Template header and dividers around the canonical body.
 - `ID --scope body` prints the canonical notes body. `ID --write` writes that body to `formatted_notes`; `--all --write` processes every live meeting with notes, and `--exclude ID` (repeatable) skips an excluded meeting.
 - The Meeting order is Meeting Summary, In Short, Action Items (grouped by owner), Discussion Points (each bold topic becomes a `#### **Topic**` subheading), Decisions Made, Notable Quotes (grouped by speaker) and Meeting Feedback (Sentiment & Tone, Did well, Could improve). Daily keeps Meeting Summary, In Short, Action Items, Progress Updates, Blockers and Decisions Made. Missing sections are omitted with a warning; plain Discussion Points bullets are kept rather than inventing topics.
+- No text is dropped. The operator's written notes stay last and word for word, a section of the other template is laid out too, and a section neither template knows follows at the end. A failed summary, and notes of another template with sections of its own, are left as they are. Every line of a code block or a toggle stays. A list section with a table, a toggle, a callout, an image or a quote in it keeps its own lines, so none of them turns into a task. Otherwise each numbered or plain line under Action Items becomes a task with its own owner and state.
 - `--mentions FILE` accepts a JSON name-to-header map for ClickUp mention lines; plain names are the default.
 - The post-meeting hook starts `render_summary.py --wait-for ID` in the background. It waits for the meeting's automatic full pass to finish and the transcript and notes to stay stable for 30 seconds before formatting, so it never races that pass.
 
@@ -59,7 +60,9 @@ Both were shaped on the sections the operator used in Biscotti. Skilled Transcri
 
 ### Structured templates and placeholders
 
-The app's Templates page edits the same `custom_meeting_templates` entries. On that page the prompt is labelled Instructions and the skeleton Output layout, while the stored keys keep their names. Each custom template may carry an optional `skeleton` string next to its `prompt`: a markdown output skeleton the summarisation request asks the model to fill. A template without a `skeleton` (or one whose value is nil or blank) is prompt-only and sends byte-identical instructions to before. The five built-in app starters carry skeletons matching their headings; Auto stays prompt-only. The skill's Meeting and Daily entries carry skeletons whose headings are the renderer's section names, so a structured template's output still renders through `sk-cli--skilled-transcriber/scripts/render_summary.py` (`SECTION_ORDER` and `SECTION_ALIASES`).
+The app's Templates page edits the same `custom_meeting_templates` entries. On that page the prompt is labelled Instructions and the skeleton Output layout, while the stored keys keep their names. The layout is edited there as a formatted document that shows each placeholder as a named chip, or as its stored text, and the stored string does not change by being opened. Each custom template may carry an optional `skeleton` string next to its `prompt`: a markdown output skeleton the summarisation request asks the model to fill. A template without a `skeleton` (or one whose value is nil or blank) is prompt-only and sends byte-identical instructions to before. The five built-in app starters carry skeletons matching their headings; Auto stays prompt-only. The skill's Meeting and Daily entries carry skeletons whose headings are the renderer's section names, so a structured template's output still renders through `sk-cli--skilled-transcriber/scripts/render_summary.py` (`SECTION_ORDER` and `SECTION_ALIASES`).
+
+The Templates page keeps its edits as a draft. The draft is written on every way out of the page, including quitting the app, and the stored template is checked when the draft is restored and again on Save. A damaged draft file is moved aside to a dated `templates-unsaved-draft-<date>-<uuid>.json` copy and kept, and a failed write is reported while the text stays in memory. A kept draft whose stored template changed or was removed opens as a new unsaved template with a free name and a banner that says so.
 
 Placeholder syntax in a skeleton is `{{name}}` with no whitespace and a lowercase name matching `[a-z][a-z0-9_]*`. Escapes are scanned left to right before placeholders: `{{{{` renders as a literal `{{`, `}}}}` renders as a literal `}}`, and lone braces are literal. To print a literal `{{title}}`, write `{{{{title}}}}`. Placeholders are recognised only in the skeleton; the prompt stays verbatim. Malformed input (an unclosed `{{`, an empty `{{}}`, whitespace inside the braces, uppercase or symbols in the name) is a validation error, and a skeleton is limited to 16 KB.
 
@@ -86,6 +89,7 @@ Template export writes a versioned JSON object:
     {
       "name": "Fixture Follow-up",
       "icon": "square.and.pencil",
+      "description": "For a follow-up call",
       "prompt": "Use a concise, factual tone.",
       "skeleton": "# {{title}}\n\nDate: {{date}}\nAttendees: {{attendees}}\n\n## Summary\n{{summary}}\n"
     }
@@ -93,7 +97,7 @@ Template export writes a versioned JSON object:
 }
 ```
 
-A `skeleton` key is omitted when nil. Import accepts this v2 object, the legacy bare array of `{name, prompt, icon}` entries, and the app config shape `{ "custom_meeting_templates": [...] }`. A file with a version above 2 is refused with a newer-version message. Import merges by trimmed lowercased name, preserves existing ids and names, and updates an entry when its prompt, skeleton or icon differs; an entry whose skeleton fails placeholder validation is skipped and counted.
+The `skeleton` and `description` keys are omitted when nil. Import accepts this v2 object, the legacy bare array of `{name, prompt, icon}` entries, and the app config shape `{ "custom_meeting_templates": [...] }`. A file with a version above 2 is refused with a newer-version message. Import merges by trimmed lowercased name, preserves existing ids and names, and updates an entry when its prompt, skeleton, icon or description differs. An entry without an `icon` or a `description` keeps the one the template already has; an entry whose skeleton fails placeholder validation is skipped and counted.
 
 To change or restore them, with Skilled Transcriber closed:
 1. Copy `config.json` to `config-backup-<date>.json`.
@@ -105,9 +109,9 @@ To change or restore them, with Skilled Transcriber closed:
 
 ## 4. VOCABULARY
 
-Skilled Transcriber applies `custom_words` to dictation and to `transcriber-cli transcribe --dictionary`: an exact match first, then Jaro-Winkler similarity at the entry's `matching_threshold` (0.70 to 0.95). Each entry is `{id, word, replacement?, matching_threshold}`.
+Skilled Transcriber applies `custom_words` to dictation, to meeting transcripts and to `transcriber-cli transcribe --dictionary`: an exact match first, then Jaro-Winkler similarity at the entry's `matching_threshold` (0.70 to 0.95). Each entry is `{id, word, replacement?, matching_threshold}`.
 
-**It does not apply them to meeting transcripts.** In the operator's library, eight consecutive meetings held a misheard name 28 times despite the custom-word entry that corrects it, while the CLI with `--dictionary` corrected the same audio. Upstream issue #414 asks for the dictionary in meetings. Until it lands, a meeting gets the vocabulary through a reading copy and a summary review ([`improving-meetings.md`](./improving-meetings.md) §4 and §6).
+**A stored transcript keeps its old spelling.** The words reach the live lines, the finished transcript of a new meeting, an imported file and a re-transcription. A meeting recorded before a word was added gets the vocabulary through a re-transcription in the app, or through a reading copy and a summary review ([`improving-meetings.md`](./improving-meetings.md) §4 and §6).
 
 | Rule | Why |
 |---|---|
@@ -115,7 +119,7 @@ Skilled Transcriber applies `custom_words` to dictation and to `transcriber-cli 
 | Add a replacement only for a mishearing seen in real transcripts | A misheard name appeared 80 times. A misheard colleague name waited for the operator's word before its entry (2026-12-01) |
 | Phrases are fine | `Contoson Managed` → `Contoso Managed`, `Contos Deals` → `Contoso Deals` |
 
-The snapshot in [`../assets/config-snapshot/custom-words.json`](../assets/config-snapshot/custom-words.json) holds 15 example entries. Replace them with your own words. Add one the same way as a template change, with a new UUID, then update the snapshot. An entry changes future dictation and CLI output only; it never rewrites a stored transcript. An entry may carry `added_at`, an ISO 8601 UTC time such as `2026-12-05T16:00:00Z`, and `tags`, a list of labels, and Skilled Transcriber's Dictionary screen sets both.
+The snapshot in [`../assets/config-snapshot/custom-words.json`](../assets/config-snapshot/custom-words.json) holds 15 example entries. Replace them with your own words. Add one the same way as a template change, with a new UUID, then update the snapshot. An entry changes future dictation, meetings and CLI output. It never rewrites a stored transcript. An entry may carry `added_at`, an ISO 8601 UTC time such as `2026-12-05T16:00:00Z`, and `tags`, a list of labels, and Skilled Transcriber's Dictionary screen sets both.
 
 With the app's `transcriber-cli dictionary` commands, an agent checks a word with `transcriber-cli dictionary list --query T` and tries it on a text or a meeting with `transcriber-cli dictionary apply`, which saves nothing. It changes words only through the rule of [`cli-capabilities.md`](./cli-capabilities.md) §6: `--dry-run` first, then the write on the operator's yes for that change.
 

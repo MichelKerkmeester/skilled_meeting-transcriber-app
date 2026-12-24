@@ -23,7 +23,7 @@ Preconditions:
 - **Typeahead suggestions** is on.
 - The models **Qwen 3.5 0.8B** and **Qwen 3.5 2B** are both downloaded and **Qwen 3.5 0.8B** is the selected one.
 - TextEdit is open with an empty document.
-- The **Privacy** switch in the gray line of **Meetings** is off.
+- The **Privacy** switch in the search row of **Meetings** is off.
 
 - Feature ID: MUE-148
 - Feature Name: Suggestion model
@@ -37,7 +37,7 @@ Preconditions:
 3. Click **Change** beside it.
 4. Read the cards under the **Cotypist** category.
 5. Click **Use for Cotypist** on the **Qwen 3.5 2B** card.
-6. Read the two cards again.
+6. Read the three cards again.
 7. Click **Settings** in the sidebar, choose **Experimental** and read the **Model** row.
 8. Switch to TextEdit, click in the document and type `The Kestrelite frames cost ` with a space at the end.
 
@@ -45,9 +45,9 @@ Preconditions:
 
 - Step 2: the **Model** row shows the label **Qwen 3.5 0.8B**.
 - Step 3: the window moves to **Models** with the **Cotypist** category selected.
-- Step 4: **Qwen 3.5 0.8B** carries **Recommended** and **Cotypist Active**. **Qwen 3.5 2B** carries **Downloaded** and **Use for Cotypist**.
-- Step 5: the **Qwen 3.5 2B** card takes the **Cotypist Active** badge.
-- Step 6: **Qwen 3.5 0.8B** shows **Downloaded** with a **Use for Cotypist** button and no active badge.
+- Step 4: **Qwen 3.5 0.8B** carries **Recommended** and **Active**. **Qwen 3.5 2B** carries **Downloaded** and **Use for Cotypist**. A third card, **Gemma 4 E2B Base**, shows its own download state.
+- Step 5: the **Qwen 3.5 2B** card takes the **Active** badge.
+- Step 6: **Qwen 3.5 0.8B** shows **Downloaded** with a **Use for Cotypist** button and no active badge. The **Gemma 4 E2B Base** card keeps the state it showed in step 4.
 - Step 7: the **Model** row shows **Qwen 3.5 2B**.
 - Step 8: grey text appears after the caret within a few seconds.
 
@@ -62,7 +62,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Check that both cards carry **Downloaded** or **Cotypist Active** before the switch.
+1. Check that both cards carry **Downloaded** or **Active** before the switch.
 2. Check that **Typeahead suggestions** is still on and that the **Privacy** switch in **Meetings** is off.
 3. Type one more word that ends with a space in TextEdit and wait three seconds.
 

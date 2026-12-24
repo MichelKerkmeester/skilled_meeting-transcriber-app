@@ -36,13 +36,13 @@ The labels "You", "Others", "Local speaker", "Multiple speakers" and "Unknown sp
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/transcriber-core/speaker-voiceprint-matcher.swift` | Shared | line 32: SpeakerVoiceprintMatcher scores each label against the confirmed samples and returns no name, a suggestion or an automatic name |
-| `native/sources/transcriber-core/speaker-voiceprint-matcher.swift` | Shared | line 105: `reservedLabels` holds the labels that are never named |
-| `native/sources/native-app/speaker-identity-capture.swift` | Shared | line 94: `thresholds(from:)` copies the floors and the margin from the app config into the matcher |
-| `native/sources/native-app/speaker-stop-naming.swift` | Shared | line 20: `captureThenName` runs the naming pass of a stopped meeting and renders the names into the transcript the summary reads |
+| `native/sources/transcriber-core/speaker-voiceprint-matcher.swift` | Shared | line 106: `reservedLabels` holds the labels that are never named |
+| `native/sources/native-app/speaker-identity-capture.swift` | Shared | line 95: `thresholds(from:)` copies the floors and the margin from the app config into the matcher |
+| `native/sources/native-app/speaker-stop-naming.swift` | Shared | line 21: `captureThenName` runs the naming pass of a stopped meeting and renders the names into the transcript the summary reads |
 | `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | `personVoiceSamples` returns confirmed samples only. `writeSpeakerAssignment` leaves a locked row alone for an automatic write |
-| `native/sources/native-app/models.swift` | Shared | line 2489: `speakerSuggestSimilarity` holds the default suggest floor beside the other voice defaults |
+| `native/sources/native-app/models.swift` | Shared | line 2563: `speakerSuggestSimilarity` holds the default suggest floor beside the other voice defaults |
 | `native/sources/native-app/settings-definitions.swift` | Handler | Carries the "Name speakers automatically" switch with the setting id "speaker_auto_naming" |
-| `native/sources/native-app/audio-file-import-controller.swift` | Handler | line 144: `importAudioFile` names the labels of an import in the summary and stores the prints of the saved meeting |
+| `native/sources/native-app/audio-file-import-controller.swift` | Handler | line 145: `importAudioFile` names the labels of an import in the summary and stores the prints of the saved meeting |
 
 ### Validation And Tests
 

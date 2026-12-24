@@ -36,7 +36,7 @@ Preconditions:
 1. Open the menu bar icon and choose **Settings…**.
 2. Choose **General** and find **System Audio** under **Permissions**.
 3. If the row shows **Grant**, click it and allow the request.
-4. Open the menu bar icon and choose **Start Meeting Recording** while the room is silent.
+4. Open the menu bar icon and choose **Start meeting recording** while the room is silent.
 5. Wait five seconds and look at the meeting header.
 6. Play the fixture audio file into the headphones while you read Part A.
 7. Click **Stop** in the meeting header.
@@ -45,8 +45,8 @@ Preconditions:
 ### Expected Signals
 
 - Step 2: the **System Audio** row shows **Granted** or a **Grant** button.
-- Step 3: the row changes to **Granted** after the request.
-- Step 5: the header still shows the coral **Recording** tag and **Stop**.
+- Step 3: the row changes to **Granted** after **Allow** and not before. After an earlier **Don't Allow** the button opens System Settings.
+- Step 5: the header still shows the coral **Recording** tag and **Stop**. If macOS asks for system audio, the bar keeps the chosen mode and a note says that system audio waits for your answer. After **Allow** the note goes away, also when you answer later than 30 seconds. After **Don't Allow** the note says **System audio could not start** and offers **Try again** and **Open permissions**.
 - Step 8: the transcript holds a line with `four hundred and twenty tokens`.
 
 ### Evidence
@@ -62,7 +62,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Check that the row reads **Granted** after the request, because the tap cannot capture without it.
 2. Check that the headphones are the sound output and their volume is audible.
-3. Check that the room stayed silent at step 4, because a failed tap start stops the meeting.
+3. Check that no note says **System audio could not start** or **No system audio heard yet**, because the meeting then records the microphone alone. Click **Open permissions** in the note, grant access and click **Try again**.
 
 ---
 

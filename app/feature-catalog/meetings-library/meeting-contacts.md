@@ -15,13 +15,13 @@ version: 1.0.0.0
 
 The participants menu opens a sheet that writes a new person to Apple Contacts and attaches that person to the meeting.
 
-A user meets it from the "Create New Contact…" item in the "Add person" menu of a meeting.
+A user meets it from the "Create new contact…" item in the "Add person" menu of a meeting.
 
 ---
 
 ## 2. HOW IT WORKS
 
-The people popover of a meeting, opened with "Edit people…" (Shift-Command-P), holds the participants control. Its "Add person" menu lists "Enter a name…", "Choose from Contacts…" and "Create New Contact…". The last item presents a sheet titled "New contact" with a "First name", a "Last name" and an "Email (optional)" field, and the line "Enter a first or last name" explains when Save enables.
+The people popover of a meeting, opened with "Edit people…" (Shift-Command-P), holds the participants control. Its "Add person" menu lists "Enter a name…", "Choose from Contacts…" and "Create new contact…". The last item presents a sheet titled "New contact" with a "First name", a "Last name" and an "Email (optional)" field, and the line "Enter a first or last name" explains when Save enables.
 
 "Save contact" stays disabled until the first or the last name holds a non-blank value. While the write runs the sheet shows "Saving to Contacts…" and blocks the interactive dismissal, while "Cancel" stays enabled.
 
@@ -36,7 +36,7 @@ The people popover of a meeting, opened with "Edit people…" (Shift-Command-P),
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/meeting-contact-creator.swift` | Shared | line 48: MeetingContactCreator writes the contact and returns the participant draft |
-| `native/sources/native-app/new-meeting-contact-view.swift` | Handler | The "Create New Contact" sheet with its three fields and its save button |
+| `native/sources/native-app/new-meeting-contact-view.swift` | Handler | The "New contact" sheet with its three fields and its save button |
 | `native/sources/native-app/meeting-participants-view.swift` | Handler | The "Add person" menu and the attach call that adds the new person to the meeting |
 | `native/sources/native-app/meeting-contact-identity.swift` | Shared | Builds the participant snapshot from the saved contact |
 

@@ -28,7 +28,7 @@ Preconditions:
 
 - Feature ID: MUE-072
 - Feature Name: Scheduled meeting reminders
-- Scenario Objective: A panel titled **Upcoming meeting** appears before the fixture event starts once **Reminder timing** is set to `3 minutes before`.
+- Scenario Objective: A panel naming the fixture event appears before the event starts once **Reminder timing** is set to `3 minutes before`.
 - Exact Prompt: `I want Skilled Transcriber to remind me a few minutes before a calendar meeting starts.`
 
 ### Exact Command Sequence
@@ -44,7 +44,7 @@ Preconditions:
 
 - Step 3: **Reminder timing** now reads `3 minutes before`.
 - Step 5: the **Up next** line at **All meetings** names `Lantern Orchard check-in` with its time range, or counts it in **N more today** when an earlier event comes first.
-- Step 6: a dark panel appears with the title **Upcoming meeting** and, under it, a second line holding the event title and the minutes left. A light gray button on the panel reads **Join & transcribe** with a chevron beside it, and with the pointer away from the panel it leaves by itself after about 15 seconds.
+- Step 6: a dark panel appears with `Lantern Orchard check-in` as its title and, under it, a second line holding **in N min** and the time range. A neutral button on the panel reads **Join & transcribe** with a chevron beside it, and with the pointer away from the panel it leaves by itself after about 15 seconds.
 
 ### Evidence
 
@@ -52,7 +52,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the panel titled **Upcoming meeting** appears one to three minutes before the event start and its join button reads **Join & transcribe**.
+- PASS when the panel titled `Lantern Orchard check-in` appears one to three minutes before the event start and its join button reads **Join & transcribe**.
 - FAIL when no panel appears before the event start, or the panel that appears does not carry a join button reading **Join & transcribe**.
 
 ### Failure Triage

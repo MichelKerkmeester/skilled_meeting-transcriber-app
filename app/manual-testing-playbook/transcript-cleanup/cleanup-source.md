@@ -26,20 +26,20 @@ Preconditions:
 
 - Feature ID: MUE-134
 - Feature Name: Cleanup model source
-- Scenario Objective: The selected cleanup model is marked **Cleanup Active** in the **Cleanup** category and any **Update** offer names the download size and the model it keeps running.
+- Scenario Objective: The selected cleanup model is marked **Active** in the **Cleanup** category and any **Update** offer names the download size and the model it keeps running.
 - Exact Prompt: `I want to see which cleanup model my dictations use and whether a newer build is waiting.`
 
 ### Exact Command Sequence
 
-1. Click **Settings**, choose **Dictations** and read the **Cleanup model** value under **Dictation cleanup**.
-2. Click **Models** in the sidebar, open the **All categories** chip and choose **Cleanup**.
+1. Click **Settings**, choose **Dictation** and read the **Cleanup model** value under **Dictation cleanup**.
+2. Press Command-comma, then click the **Models** tab in the Settings page, open the **All categories** chip and choose **Cleanup**.
 3. Click the row with the same model name and read its chip and the pane's **Status**.
-4. If the pane offers **Update…**, click it and read the prompt. Then click **Cancel**.
+4. If the pane offers **Update**, click it and read the prompt. Then click **Cancel**.
 
 ### Expected Signals
 
 - Step 1: **Cleanup model** reads **Skilled Transcriber Cleanup Lite**.
-- Step 3: the matching row shows a size and an **Active** chip, or an **Update** chip with the green dot when an update is offered, and the pane's **Status** reads **Cleanup Active** or **Active, update available**.
+- Step 3: the matching row shows a size and an **Active** chip, or an **Update** chip with the green dot when an update is offered, and the pane's **Status** reads **Active** or **Active, update available**.
 - Step 4: the prompt is titled with the model name and offers **Update** and **Cancel**. Its message names a download size and says **Cleanup keeps using the current model until the update finishes.**
 
 ### Evidence
@@ -48,12 +48,12 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the selected model's card is marked **Cleanup Active** and, if an **Update** is offered, its prompt names a download size and keeps the current model until the update finishes.
+- PASS when the selected model's card is marked **Active** and, if an **Update** is offered, its prompt names a download size and keeps the current model until the update finishes.
 - FAIL when the card marks another model active, an **Update** button starts a download without a prompt or the prompt names no download size.
 
 ### Failure Triage
 
-1. Check that **Cleanup source** is **Local Model**, because a hosted source has no card in **Cleanup**.
+1. Check that **Cleanup source** is **Local model**, because a hosted source has no card in **Cleanup**.
 2. Quit and reopen Skilled Transcriber, then revisit **Models** so the catalog check runs again.
 3. Compare the card badge with the **Cleanup model** row in Settings.
 

@@ -14,7 +14,7 @@ version: 1.0.0.0
 
 Local word counts keep the dictated word total and its Insights breakdown on this Mac. Skilled Transcriber sends no network analytics.
 
-The count appears in the Dictations list, the Meetings figures line and the Insights page.
+The count appears in the Dictations list, the figures line of the activity feed and the Insights page.
 
 ---
 
@@ -22,7 +22,7 @@ The count appears in the Dictations list, the Meetings figures line and the Insi
 
 `DictationStore` saves every local dictation and `insightsSnapshot` reads the totals for the Insights page. The period Words dictated figure and the lifetime words dictated figure come from that local database view, and the period session count counts one saved non-deleted dictation record as one session, excluding Quill and computer use, so the overview, app breakdown and lifetime session counts agree.
 
-`DictationWordAnalytics` still persists its baseline and daily count state for tests and future local use, but its default token and sink send nothing. `TranscriberTelemetry` is local-only: it holds no network transport and no analytics vendor identifiers.
+`DictationWordAnalytics` still persists its baseline and daily count state for tests and future local use, but its default token and sink send nothing. `TranscriberTelemetry` is local-only: it holds no network transport and no analytics vendor identifiers, and `TranscriberTelemetry.signal` maps legacy names through `ProductAnalytics.migratedEvent(name)`. The app-wide emitter is `ProductAnalytics.emitter`: its consent returns nil and its sink does nothing, so no event leaves the Mac.
 
 ---
 
@@ -34,8 +34,8 @@ The count appears in the Dictations list, the Meetings figures line and the Insi
 |---|---|---|
 | `native/sources/native-app/dictation-word-analytics.swift` | Shared | line 50: DictationWordAnalytics declares the worker and its persisted local state |
 | `native/sources/native-app/telemetry-privacy.swift` | Shared | line 16: TranscriberTelemetry is a local-only no-op |
-| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 3471: insightsSnapshot reads the local totals, meeting type usage and first dictation for Insights |
-| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 3471: insightsSnapshot reads the local totals for Insights |
+| `native/sources/native-app/product-analytics.swift` | Shared | `ProductAnalytics.emitter` is the emitter every analytics call reaches, used in global-search-panel.swift and the default for `AnalyticsAttempt`. Its consent returns nil and its sink does nothing, so no event leaves the Mac |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 3731: insightsSnapshot reads the local totals, meeting type usage and first dictation for Insights |
 
 ### Validation And Tests
 

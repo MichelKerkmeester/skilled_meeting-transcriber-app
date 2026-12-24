@@ -33,6 +33,8 @@ Later words are kept while their average token log-probability clears `trim`. Th
 
 The helper asks in two stages: the first word alone with `maxTokens` 4, then the whole suggestion with `maxTokens` 10. With a one-word setting a first reply that holds a word is complete, so the second request is skipped. A first word that ran past the first budget sets `retryFull`, and the second request still runs.
 
+The Cotypist section of Settings also carries a "Use on-screen text" row over the `cotypist_screen_context` control and the `cotypistUseScreenContext` config value, on by default. While it is on and the prompt is under 200 characters with a source other than an agent prompt, the service prepends the screen text of the focused document to the model prompt, and it never reads the screen while a meeting records.
+
 ---
 
 ## 3. SOURCE FILES
@@ -43,8 +45,8 @@ The helper asks in two stages: the first word alone with `maxTokens` 4, then the
 |---|---|---|
 | `native/sources/native-app/cotypist-shaper.swift` | Shared | line 15: CotypistShaper applies the first-word gate, the word limit and the trim rule |
 | `native/sources/native-app/cotypist-service.swift` | Handler | Builds the thresholds per request and sets the token budget |
-| `native/sources/native-app/cotypist-engine.swift` | Shared | line 132: firstWordGate maps the frequency setting to a minimum first-word log-probability |
-| `native/sources/native-app/models.swift` | Shared | line 2060: CotypistSuggestionLength sets `maxWords` for each choice |
+| `native/sources/native-app/cotypist-engine.swift` | Shared | line 133: firstWordGate maps the frequency setting to a minimum first-word log-probability |
+| `native/sources/native-app/models.swift` | Shared | line 2075: CotypistSuggestionLength sets `maxWords` for each choice |
 | `native/sources/cotypist-input-method/CotypistController.m` | Handler | Sends the first-word request and then the full one |
 | `native/sources/native-app/settings-view.swift` | Handler | Draws the "Suggestion length" and "How often to suggest" rows |
 | `native/sources/native-app/settings-definitions.swift` | Shared | Declares `cotypist_length` and `cotypist_frequency` in the shared catalog |

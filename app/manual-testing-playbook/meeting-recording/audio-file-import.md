@@ -46,7 +46,7 @@ Preconditions:
 - Step 2: a row of empty fields appears above the word list.
 - Step 3: a new row shows `vel more` under **Heard as** and `Velmoor` under **Write as**.
 - Step 5: the action panel lists **Import audio file…**.
-- Step 6: the panel closes and the **Meetings** page shows a **Preparing transcription** banner.
+- Step 6: the panel closes and the **Meetings** page shows a **Starting** banner.
 - Step 7: a new meeting opens with the fixture script in its transcript, an audio player under the title and **Transcript** selected.
 - Step 8: the transcript reads `Velmoor` and contains no `vel more`.
 

@@ -1,6 +1,6 @@
 ---
 title: "MUE-152 -- Computer use agent"
-description: "This scenario checks Computer use agent for MUE-152: holding the Computer Use Command key records a spoken command, the floating indicator shows the words and a stop control while the run reports its final state on screen and on Dictations."
+description: "This scenario checks Computer use agent for MUE-152: holding the key on the Hold for a computer use command row records a spoken command, the floating indicator shows the words and a stop control while the run reports its final state on screen and on Dictations."
 version: 1.0.0.0
 ---
 
@@ -22,8 +22,8 @@ Preconditions:
 - Skilled Transcriber is installed and open.
 - Microphone, Accessibility, Input Monitoring and Screen Recording are granted to Skilled Transcriber.
 - Dictation works on this Mac, so the spoken command can be transcribed.
-- On **Shortcuts**, the **Computer Use Command** switch is on and its key is not your dictation key.
-- On **Settings**, then **Experimental**, the **Computer Use** section shows **Enable planner** on, **Planner backend** set to **ChatGPT** and **Signed in** on its **Account** row.
+- On **Shortcuts**, the switch on the **Hold for a computer use command** row is on and its key is not your dictation key.
+- On **Settings**, then **Experimental**, the **Computer Use** section shows **Enable planner** on, **Planner provider** set to **ChatGPT** and **Signed in** on its **Account** row.
 - A new TextEdit document is open with an empty body and you clicked in it so the insertion point blinks.
 
 - Feature ID: MUE-152
@@ -33,7 +33,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Hold the **Computer Use Command** key, say `In TextEdit, type Velmoor on the first line and lantern on the second line` and release.
+1. Hold the key on the **Hold for a computer use command** row, say `In TextEdit, type Velmoor on the first line and lantern on the second line` and release.
 2. Watch the floating indicator and TextEdit until the run ends.
 3. Click **Dictations** in the sidebar and find the row with your spoken words.
 4. Hold the key again, say `In TextEdit, type the word Kestrelite` and release.
@@ -62,7 +62,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. If the run ends on **Failed**, check that the **Account** row in **Computer Use** shows **Signed in**, then repeat the command.
 2. If the words never appear, click in the document body again, grant Accessibility to Skilled Transcriber in System Settings and repeat.
-3. If holding the key does nothing, check that the **Computer Use Command** switch is on and that its key differs from your dictation key.
+3. If holding the key does nothing, check that the switch on the **Hold for a computer use command** row is on and that its key differs from your dictation key.
 
 ---
 

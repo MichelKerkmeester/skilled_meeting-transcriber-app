@@ -20,7 +20,7 @@ Needs: recording, network-backend, api-key
 
 Preconditions:
 - Skilled Transcriber is installed and open.
-- No OpenAI API key is stored in Skilled Transcriber, so the **API Key** row reads **No API key configured** when **OpenAI** is selected.
+- No OpenAI API key is stored in Skilled Transcriber, so the **API key** row reads **No API key configured** when **OpenAI** is selected.
 - An OpenAI API key is at hand.
 - This Mac has a working network connection.
 - A fixture recording of the Lantern Orchard script, recorded through the app, is in the library with generated notes.
@@ -32,13 +32,13 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Note the current **Summary backend** value. Click **Settings**, choose **Meetings**, set **Summary backend** to **OpenAI** and note the **Model** value that appears.
-2. Click **API Key**, paste the key and press Tab.
+1. Note the current **Summary provider** value. Click **Settings**, choose **Meetings**, set **Summary provider** to **OpenAI** and note the **Model** value that appears.
+2. Click **API key**, paste the key and press Tab.
 3. Choose **GPT-6.1 Sol (default)** in the **Model** menu and check the row under it.
 4. Open the fixture recording.
-5. Press Command-K, choose **Edit notes**, replace all notes with `OpenAI check` and click **Done**.
-6. Press Command-K, choose **Regenerate with…** and then **OpenAI** > **GPT-6.1 Sol (default)**.
-7. Wait for the spinner with **Summarizing meeting** to stop.
+5. Click into the notes text under **Notes**, select all and type `OpenAI check`. The notes block editor is always editable and autosaves, and there is no **Done** button.
+6. Press Command-K, choose **Regenerate with** and then **OpenAI** > **GPT-6.1 Sol (default)**.
+7. Wait until the amber **Processing** tag is gone or the notes stop changing.
 
 ### Expected Signals
 
@@ -55,13 +55,13 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Pass/Fail Criteria
 
 - PASS when the notes become a generated summary with several sections instead of only the placeholder line and no **Couldn't Save Summary** alert appears.
-- FAIL when the **OpenAI** option is missing from **Summary backend**, the key never shows **Key configured**, the run leaves only `OpenAI check` or an error alert appears.
+- FAIL when the **OpenAI** option is missing from **Summary provider**, the key never shows **Key configured**, the run leaves only `OpenAI check` or an error alert appears.
 
 ### Failure Triage
 
-1. Check that the key was pasted into the **API Key** field and that **Key configured** appears.
+1. Check that the key was pasted into the **API key** field and that **Key configured** appears.
 2. Reopen the meeting and try **GPT-6.1 Sol (default)** once more.
-3. Set **Summary backend** to another provider that is configured and re-summarize once, to check whether the summary path works at all.
+3. Set **Summary provider** to another provider that is configured and re-summarize once, to check whether the summary path works at all.
 
 ---
 
@@ -69,7 +69,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example no OpenAI key is held.
-- Undo: Set the **Model** value back to the noted OpenAI value, then set **Summary backend** back to the noted value. Clear the **API Key** field. Delete the fixture meeting.
+- Undo: Set the **Model** value back to the noted OpenAI value, then set **Summary provider** back to the noted value. Clear the **API key** field. Delete the fixture meeting.
 
 ---
 

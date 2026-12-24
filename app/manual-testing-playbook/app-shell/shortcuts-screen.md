@@ -39,7 +39,7 @@ Preconditions:
 5. Click the key cap again and then press and release Control-Option-J.
 6. Wait a few seconds and then read the key cap again.
 7. Turn on the **Quill shortcut** switch under **Options**, click the key cap of the **Hold to edit with Quill** row and press and release Command-J.
-8. Type `command j` into the **Search shortcuts…** field.
+8. Type `command j` into the **Search settings and shortcuts…** field.
 9. Replace the search with `meeting` and click **1 conflict**.
 10. Type `meeting` again, press Command-K and choose **Show first conflict**.
 11. Type `zoom` into the search field, read the rows, then click the **x** at the end of the field.
@@ -47,18 +47,18 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 1: a **Search shortcuts…** field, the columns **Action**, **Shortcut** and **Scope**, groups starting with **Recording**, **Dictation** and **Quill and Computer Use**, and rows such as **Quit Skilled Transcriber** marked **Fixed**.
+- Step 1: one search field, **Search settings and shortcuts…**, the columns **Action**, **Shortcut** and **Scope**, groups starting with **Recording**, **Dictation** and **Quill and Computer Use**, and rows such as **Quit Skilled Transcriber** marked **Fixed**.
 - Step 2: the **Hold to dictate** row shows one key cap and the scope **Global**.
-- Step 3: the cell reads **Press keys…** with a coral dot and the action bar reads **Recording: press the new keys** with **Clear**, **Actions** and **Cancel**.
+- Step 3: the cell reads **Press keys…** with a coral dot and the action bar reads **Recording: press the new keys** with **Clear** and **Cancel**, and **Actions** in the Settings header shows no key cap.
 - Step 4: the cell shows the key from step 2 again and the action bar shows the shortcut count.
 - Step 5: the cell switches to the new chord and shows **Saving…** for as long as the save takes.
 - Step 6: the key cap shows `⌃⌥J`.
-- Step 7: the **Hold to edit with Quill** row shows `⌘J` with an amber note **Conflicts with Ask about meetings in Chat**, and the search bar shows **1 conflict**.
-- Step 8: the table shows only the rows **Hold to edit with Quill** and **Ask about meetings**, both on `⌘J`.
+- Step 7: the **Hold to edit with Quill** row shows `⌘J` with an amber note **Conflicts with Ask about meetings in Chat**, and a line under the search field shows **1 conflict**.
+- Step 8: the table shows only the rows **Hold to edit with Quill** and **Ask about meetings**, both on `⌘J`, and the action bar reads **2 of** the whole count.
 - Step 9: the search clears and the **Hold to edit with Quill** row is selected and in view.
 - Step 10: the search clears again and **Hold to edit with Quill** is selected.
 - Step 11: the rows read **Zoom in** and **Zoom out** in sentence case. The **x** empties the field, every row shows again and the caret stays in the field.
-- Step 12: the panel lists **Recording mode** and **Turn on hands-free mode** or **Turn off hands-free mode**. Escape closes it.
+- Step 12: the one Actions panel opens under the Settings header and lists **Recording mode** and **Turn on hands-free mode** or **Turn off hands-free mode**. Escape closes it.
 
 ### Evidence
 

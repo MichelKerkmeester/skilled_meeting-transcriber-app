@@ -1,6 +1,6 @@
 ---
 title: "FIL-003 -- File a finished meeting through the post-meeting hook"
-description: "This scenario covers file a finished meeting through the post-meeting hook for `FIL-003`. It focuses on whether the hook files an unfiled daily by its title rule, leaves a filed meeting alone and rejects an event it does not understand, on a copy of the library."
+description: "This scenario covers filing a finished meeting through the post-meeting hook for `FIL-003`. It focuses on whether the hook files an unfiled daily by its title rule, leaves a filed meeting alone and rejects an event it does not understand, on a copy of the library."
 version: 1.0.0.0
 ---
 
@@ -12,7 +12,7 @@ This document captures the realistic user-testing contract, current behavior, ex
 
 ## 1. OVERVIEW
 
-This scenario covers file a finished meeting through the post-meeting hook for `FIL-003`. It focuses on whether the hook files an unfiled daily by its title rule, leaves a filed meeting alone and rejects an event it does not understand, on a copy of the library.
+This scenario covers filing a finished meeting through the post-meeting hook for `FIL-003`. It focuses on whether the hook files an unfiled daily by its title rule, leaves a filed meeting alone and rejects an event it does not understand, on a copy of the library.
 
 ### Why This Matters
 

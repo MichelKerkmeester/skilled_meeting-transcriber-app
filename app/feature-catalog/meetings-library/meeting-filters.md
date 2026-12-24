@@ -23,7 +23,7 @@ The search field and the scope menu sit on top of the "Meetings" list; the date 
 
 `MeetingBrowserFilter` offers "All time", "Last 2 days", "Last week", "Last 2 weeks", "Last month" and "Last 3 months". `availableFilters` always starts with `.all` and adds an option based on how far back the oldest meeting starts. "Date range" in the action panel (Command-K) lists them, with a checkmark next to the active option.
 
-`MeetingBrowserSort` offers "Newest first" and "Oldest first" under "Sort order" in the View section of the action panel. `MeetingBrowserLogic` parses each start time, keeps the rows at or after the threshold, sorts them and marks the meetings that have follow-ups. An invalid date survives the "All time" filter and sorts to the oldest end.
+`MeetingBrowserSort` offers "Newest first" and "Oldest first" under "Order" in the action panel, with the sort field under "Sort by". `MeetingBrowserLogic` parses each start time, keeps the rows at or after the threshold, sorts them and marks the meetings that have follow-ups. An invalid date survives the "All time" filter and sorts to the oldest end.
 
 The scope menu lists the sources when `showsDeviceOriginFilter` is true: "All sources", "This Mac" and "From iPhone". The selection calls `filterMeetings`, which stores the choice in `meetingOriginFilter` and reloads the rows through `recentMeetings`.
 
@@ -39,7 +39,7 @@ The search field, "Search meetings…", narrows the rows through `titleQuery`, m
 |---|---|---|
 | `native/sources/native-app/meetings-view.swift` | Handler | line 9: MeetingBrowserFilter declares the date choices and their labels |
 | `native/sources/native-app/sync-origin-display.swift` | Handler | `RecordOriginFilter.label` names each source in the scope menu |
-| `native/sources/native-app/meetings-view.swift` | Handler | line 865: screenActions holds the date range in the action panel, while viewActions offers the sort order in the View section |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 2456: folderActionSections holds the date range in its View section and the sort field and direction under "Sort by" and "Order" |
 | `native/sources/native-app/controller.swift` | Handler | `filterMeetings` stores the origin and refreshes the meeting rows |
 | `native/sources/native-app/app-state.swift` | Shared | `meetingOriginFilter` holds the selected source |
 

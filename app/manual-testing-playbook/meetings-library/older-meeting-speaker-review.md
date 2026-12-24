@@ -69,7 +69,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Pass/Fail Criteria
 
 - PASS when the sheet offers the one older fixture meeting, the run proposes `Captain Teasel` for a label, **Accept** marks the row **Accepted**, **Undo this review** removes the row and returns the sheet to **1 meeting to review**, and the second pass stays undoable from the **People** page after its sheet closed.
-- FAIL when the sheet reads **No older meetings to review.** while the second import kept its recording or the run ends with **No stored voice matched these meetings.** after the label was named or **Accept** leaves the row undecided or **Undo this review** leaves the row on screen or the sheet shows **The review stopped: a meeting could not be read.** or closing the sheet removes the **Undo last review** row or **Undo** leaves that row on screen or the count does not come back to **1 meeting to review**
+- FAIL when the sheet reads **No meetings to review** while the second import kept its recording or the run ends with **No stored voice matched these meetings.** after the label was named or **Accept** leaves the row undecided or **Undo this review** leaves the row on screen or the sheet shows **The review stopped: a meeting could not be read.** or closing the sheet removes the **Undo last review** row or **Undo** leaves that row on screen or the count does not come back to **1 meeting to review**
 
 ### Failure Triage
 

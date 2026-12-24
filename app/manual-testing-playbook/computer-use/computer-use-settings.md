@@ -1,6 +1,6 @@
 ---
 title: "MUE-156 -- Computer use settings"
-description: "This scenario checks Computer use settings for MUE-156: the Computer Use section shows the planner, backend, model, thinking and timeout controls, a timeout change survives a pane switch and the planner switch stops spoken commands when it is off."
+description: "This scenario checks Computer use settings for MUE-156: the Computer Use section shows the planner, Planner provider, model, thinking and timeout controls, a timeout change survives a pane switch and the planner switch stops spoken commands when it is off."
 version: 1.0.0.0
 ---
 
@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-The Computer Use settings choose the planner, its backend and model, the thinking effort and the execution timeout. This scenario checks the rows in the section, a timeout change that survives leaving the pane and a spoken command that ends on Failed while the planner is switched off. It puts both changed values back at the end.
+The Computer Use settings choose the planner, the Planner provider row and the model, the thinking effort and the execution timeout. This scenario checks the rows in the section, a timeout change that survives leaving the pane and a spoken command that ends on Failed while the planner is switched off. It puts both changed values back at the end.
 
 ---
 
@@ -22,7 +22,7 @@ Preconditions:
 - Skilled Transcriber is installed and open.
 - Microphone, Accessibility, Input Monitoring and Screen Recording are granted to Skilled Transcriber.
 - Dictation works on this Mac, so the spoken command can be transcribed.
-- On **Shortcuts**, the **Computer Use Command** switch is on and its key is not your dictation key.
+- On **Shortcuts**, the switch on the **Hold for a computer use command** row is on and its key is not your dictation key.
 - The **Computer Use** section shows **Signed in** on its **Account** row.
 - You know the current value of **Execution timeout**, so you can put it back.
 
@@ -34,19 +34,19 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Click **Settings** in the sidebar and choose **Experimental**.
-2. Read **Enable planner**, **Planner backend**, **Planner model**, **Thinking** and **Execution timeout** in **Computer Use**.
-3. Click **Planner backend** and read the menu.
+2. Read **Enable planner**, **Planner provider**, **Planner model**, **Thinking** and **Execution timeout** in **Computer Use**.
+3. Click **Planner provider** and read the menu.
 4. Press Escape.
 5. Type `30` into the **Execution timeout** field and press Return.
 6. Click **General**.
 7. Click **Experimental** and read **Execution timeout** again.
 8. Switch **Enable planner** off.
-9. Hold the **Computer Use Command** key, say `Open TextEdit` and release.
+9. Hold the key on the **Hold for a computer use command** row, say `Open TextEdit` and release.
 10. Watch the floating indicator and the screen.
 
 ### Expected Signals
 
-- Step 2: those rows appear, with **Enable planner** on, **Planner backend** showing **ChatGPT**, **Planner model** showing **GPT-6.1 Sol (default)** unless you changed it, **Thinking** showing **Medium** unless you changed it and **Execution timeout** showing its number with **seconds** at its right.
+- Step 2: those rows appear, with **Enable planner** on, **Planner provider** showing **ChatGPT**, **Planner model** showing **GPT-6.1 Sol (default)** unless you changed it, **Thinking** showing **Medium** unless you changed it and **Execution timeout** showing its number with **seconds** at its right.
 - Step 3: the menu lists **ChatGPT** and **On-device**.
 - Step 5: the field shows 30 with **seconds** at its right.
 - Step 7: the field still shows 30 after you leave the pane and come back.

@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks what Skilled Transcriber does when the microphone and a meeting page in a browser are active together and the platform is listed for automatic recording. The call must record at once and no **Meeting detected** card may appear, because the card is only the fallback for every other call.
+This scenario checks what Skilled Transcriber does when the microphone and a meeting page in a browser are active together and the platform is listed for automatic recording. The call must record at once and no **meeting detected** card may appear, because the card is only the fallback for every other call.
 
 ---
 
@@ -43,8 +43,8 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 5: no card appears in the top right corner, so no **Meeting detected** title shows anywhere.
-- Step 6: the menu lists **Stop Meeting Recording** and **Discard Meeting Recording...** in place of **Start Meeting Recording**.
+- Step 5: no card appears in the top right corner, so no **meeting detected** title shows anywhere.
+- Step 6: the menu lists **Stop meeting recording** and **Stop and discard recording…** in place of **Start meeting recording**.
 
 ### Evidence
 
@@ -52,13 +52,13 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when no **Meeting detected** card appears and the menu shows that a meeting recording has started.
-- FAIL when the **Meeting detected** card appears for the call or no meeting recording starts.
+- PASS when no **meeting detected** card appears and the menu shows that a meeting recording has started.
+- FAIL when the **meeting detected** card appears for the call or no meeting recording starts.
 
 ### Failure Triage
 
 1. Check the **Final transcript** row and the **Microphone** permission, since a missing model or a refused microphone stops the recording before it begins.
-2. Click the Skilled Transcriber icon and look for **Start Meeting Recording**, which means the platform is not listed after all.
+2. Click the Skilled Transcriber icon and look for **Start meeting recording**, which means the platform is not listed after all.
 3. Close and reopen Skilled Transcriber and repeat steps 4 to 6, in case the browser page arrived while the app was busy.
 
 ---
@@ -67,7 +67,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example the Google Meet platform is not listed for automatic recording.
-- Undo: Click the Skilled Transcriber icon, choose **Discard Meeting Recording...** and confirm with **Discard**. Then stop the Voice Memos recording and delete it.
+- Undo: Click the Skilled Transcriber icon, choose **Stop and discard recording…** and confirm with **Stop and discard**. Then stop the Voice Memos recording and delete it.
 
 ---
 

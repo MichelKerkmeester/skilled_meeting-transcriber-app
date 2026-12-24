@@ -23,7 +23,7 @@ Preconditions:
 - In **Settings** under **Meetings**, **Auto-detected meetings** is switched on.
 - In **Settings** under **Meetings**, the **Transcription** section shows a model in the **Final transcript** row, not **No downloaded models**.
 - In **Settings** under **General**, the **Permissions** section shows **Granted** next to **Microphone** and next to **Accessibility**.
-- No platform is listed for automatic recording of detected meetings. No screen in the app edits that list, so record `SKIP` when a platform is listed.
+- Google Meet is not listed for automatic recording of detected meetings, because steps 1 to 8 need the card. No screen in the app edits that list, so record `SKIP` when Google Meet is listed. Slack may be listed, since step 9 expects the card or the no-card recording either way.
 - No calendar event starts within the next five minutes.
 
 - Feature ID: MUE-063
@@ -37,16 +37,22 @@ Preconditions:
 2. When the card appears near the top right, read its two lines and its button.
 3. Rest the pointer on the card and keep it still for 20 seconds.
 4. Move the pointer off the card.
-5. Click **Start Transcribing** before the countdown ends.
+5. Click **Start transcribing** before the countdown ends.
 6. Click the Skilled Transcriber icon in the menu bar.
+7. Stop the recording from the menu, then open the same Meet link in Chrome and in Arc and read the card in each browser.
+8. Open a browser tab that runs microphone input without a call, such as a dictation or voice memo web app, and wait one minute.
+9. Start a huddle in the Slack desktop app and wait one minute.
 
 ### Expected Signals
 
-- Step 2: the card shows **Meeting detected** with **Google Meet** under it, a thin blue bar along its bottom edge and a **Start Transcribing** button.
+- Step 2: the card shows **Google Meet** over **now · meeting detected**, a thin blue bar along its bottom edge and a **Start transcribing** button.
 - Step 3: the card stays on screen past 15 seconds and the blue bar stops shrinking.
 - Step 4: the bar shrinks again from the point where it stopped.
 - Step 5: the card fades out and disappears.
-- Step 6: the menu lists **Stop Meeting Recording** in place of **Start Meeting Recording**.
+- Step 6: the menu lists **Stop meeting recording** in place of **Start meeting recording**.
+- Step 7: the card shows **Google Meet** over **now · meeting detected** in Chrome and in Arc as it did in Safari.
+- Step 8: no card appears for the tab that runs microphone input without a call.
+- Step 9: the card names **Slack**, or the recording starts with no card when Slack is listed for automatic recording.
 
 ### Evidence
 
@@ -54,14 +60,15 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the card shows **Meeting detected** with **Google Meet** below it and a **Start Transcribing** button and the bar pauses under the pointer and the click starts a meeting recording.
-- FAIL when no card appears within a minute or the card shows no **Meeting detected** or no **Google Meet** or no **Start Transcribing** button or the bar keeps shrinking under the pointer or the click starts no recording.
+- PASS when the card shows **Google Meet** over **now · meeting detected** and a **Start transcribing** button and the bar pauses under the pointer and the click starts a meeting recording, the card appears the same way in Chrome and in Arc, no card appears for a tab that runs microphone input without a call, and the Slack huddle either names **Slack** on the card or records with no card when Slack is listed.
+- FAIL when no card appears within a minute or the card shows no **meeting detected** or no **Google Meet** or no **Start transcribing** button or the bar keeps shrinking under the pointer or the click starts no recording or a tab that runs microphone input without a call raises the card.
 
 ### Failure Triage
 
-1. Check that Safari is the frontmost app and that the address bar still shows the fixture link.
+1. Check that the browser of the failing step is the frontmost app and that its address bar still shows the fixture link, and for step 9 that the Slack huddle is still running.
 2. Check the **Final transcript** row and the **Microphone** permission, since a missing model stops the recording with an alert instead.
-3. Check that no platform is listed for automatic recording, since a listed platform records with no card at all.
+3. Check that Google Meet is not listed for automatic recording, since a listed platform records with no card at all, and that the Slack listing matches the branch step 9 expects.
+4. For the false start check, confirm the tab really holds the microphone and that no meeting URL is open in that browser, then read the detector log for the audio candidate it saw.
 
 ---
 
@@ -69,7 +76,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example no meeting transcription model is downloaded.
-- Undo: Click the Skilled Transcriber icon, choose **Discard Meeting Recording...** and confirm with **Discard**. Then close the tab in Safari.
+- Undo: Click the Skilled Transcriber icon, choose **Stop and discard recording…** and confirm with **Stop and discard**. Then close the tab in Safari, close the extra tabs in Chrome and Arc, and leave the Slack huddle.
 
 ---
 

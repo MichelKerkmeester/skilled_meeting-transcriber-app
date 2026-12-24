@@ -22,8 +22,8 @@ Preconditions:
 - Skilled Transcriber is installed and open.
 - Microphone, Accessibility, Input Monitoring and Screen Recording are granted to Skilled Transcriber.
 - Dictation works on this Mac, so the spoken command can be transcribed.
-- On **Shortcuts**, the **Computer Use Command** switch is on and its key is not your dictation key.
-- On **Settings**, then **Experimental**, **Computer Use** shows **Enable planner** on, **Planner backend** set to **ChatGPT** and **Signed in** on its **Account** row.
+- On **Shortcuts**, the switch on the **Hold for a computer use command** row is on and its key is not your dictation key.
+- On **Settings**, then **Experimental**, **Computer Use** shows **Enable planner** on, **Planner provider** set to **ChatGPT** and **Signed in** on its **Account** row.
 - A new TextEdit document is open and you clicked in its body so the insertion point blinks.
 
 - Feature ID: MUE-153
@@ -33,7 +33,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Hold the **Computer Use Command** key, say `In TextEdit, type Velmoor and then press Return` and release.
+1. Hold the key on the **Hold for a computer use command** row, say `In TextEdit, type Velmoor and then press Return` and release.
 2. Watch the document and the floating indicator until the run ends.
 3. Hold the key again, say `In TextEdit, press Command Q to quit` and release.
 4. Watch the floating indicator and TextEdit.

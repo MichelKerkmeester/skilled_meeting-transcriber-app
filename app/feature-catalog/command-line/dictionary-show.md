@@ -25,7 +25,7 @@ An agent reads it to check one word before it edits or removes it. The command i
 
 The payload carries `word` with `id`, `word`, `replacement`, `thresholdPercent`, `tags` and `addedAt`, and `dictionaryState` and `usesBuiltInDefault` as `dictionary list` gives them. The command reads only the `custom_words` key of config.json, and a missing file fails with `not_found`.
 
-When the stored `custom_words` value does not decode, the words searched are the built-in default. A word the default holds, `Skilled Transcriber`, is shown with `dictionaryState` `undecodable` and the warning. Any other word fails with `invalid_input` and exit 4, the message "The dictionary stored in config.json cannot be read, so Skilled Transcriber shows its built-in default instead." and the fix to restore a backup, as every write is refused, because `not_found` would say the word was never added.
+When the stored `custom_words` value does not decode, the words searched are the built-in default. A word the default holds, `Skilled Transcriber`, is shown with `dictionaryState` `undecodable` and the warning. Any other word fails with `invalid_input` and exit 4, the message "The dictionary stored in config.json cannot be read in full, so this command falls back to the built-in default." and the fix to restore a backup, as every write is refused, because `not_found` would say the word was never added.
 
 ---
 

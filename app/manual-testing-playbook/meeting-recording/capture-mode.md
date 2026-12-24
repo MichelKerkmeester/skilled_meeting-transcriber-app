@@ -1,6 +1,6 @@
 ---
 title: "MUE-200 -- Live meeting or In person"
-description: "This scenario checks Live meeting or In person for MUE-200: the Up next line's menu switches an upcoming event's mode, the meeting starts in it, and a live switch moves to the other mode or reads the old one back."
+description: "This scenario checks Live meeting or In person for MUE-200: the menu of an upcoming Today card switches an upcoming event's mode, the meeting starts in it, and a live switch moves to the other mode or reads the old one back."
 version: 1.0.0.0
 ---
 
@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that a meeting's capture mode can be picked from the Up next line before it starts and switched while it records. It matters because an in-room meeting must not open the call tap, and a switch that cannot apply must show the mode the meeting really records in.
+This scenario checks that a meeting's capture mode can be picked on a Today card before it starts and switched while it records. It matters because an in-room meeting must not open the call tap, and a switch that cannot apply must show the mode the meeting really records in.
 
 ---
 
@@ -28,15 +28,15 @@ Preconditions:
 
 - Feature ID: MUE-200
 - Feature Name: Live meeting or In person
-- Scenario Objective: The Up next line's menu switches the event between Live meeting and In person, the meeting starts in the chosen mode, a live switch moves the control and the recording tag, and the finished meeting names both modes in its header line.
+- Scenario Objective: The menu of an upcoming Today card switches the event between Live meeting and In person, the meeting starts in the chosen mode, a live switch moves the control and the recording tag, and the finished meeting names both modes in its header line.
 - Exact Prompt: `I'm in the room for this one, so record only my mic, and switch to the call if someone dials in.`
 
 ### Exact Command Sequence
 
-1. On **Meetings**, click **All meetings** in column 1 and right-click the Up next line for the linked event.
+1. On **Meetings**, click **All meetings** in column 1 and right-click the **Today** card of the linked event.
 2. Pick **Switch to In person** in the Menu panel.
 3. Right-click the line again, pick **Switch to Live meeting**, then right-click it once more and pick **Switch to In person**.
-4. Press Command-T to start the event's recording.
+4. Press Command-T to join the event and start its recording.
 5. Read the opening line of the fixture script aloud.
 6. In the meeting header, click the left segment of the control beside Stop.
 7. Read the closing line of the fixture script aloud.
@@ -47,8 +47,8 @@ Preconditions:
 - Step 1: the app's own Menu panel opens with the event's actions and **Switch to In person**, since the event starts as a Live meeting.
 - Step 2: the menu closes and the event now records In person.
 - Step 3: the menu offers **Switch to In person** after the first switch and **Switch to Live meeting** after the second, so the event ends on In person.
-- Step 4: the meeting starts and its recording tag reads **Recording · In person** with the right segment selected.
-- Step 6: the left segment takes the plate and the tag reads **Live meeting**. With audio capture refused instead, the control returns to In person and the bar reads **Couldn't switch to Live meeting**.
+- Step 4: the meeting starts and the bar shows the state word **Recording** with the running timer, then a divider, then the mode control reading **In person** (its menu titled **Capture mode, In person**).
+- Step 6: after the switch the mode control reads **Live meeting**. With audio capture refused instead, the control returns to In person and the bar reads **Couldn't switch to Live meeting**.
 - Step 8: the header line of the finished meeting reads **Live meeting, then In person** or **In person, then Live meeting** as the switch landed.
 
 ### Evidence
@@ -57,12 +57,12 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the Up next line's menu switches the event both ways, the meeting starts In person, the live switch moves the control and the tag together, or a refusal reads the old mode back with the bar notice, and the finished header names both modes.
+- PASS when the menu of an upcoming Today card switches the event both ways, the meeting starts In person, the live switch moves the control and the tag together, or a refusal reads the old mode back with the bar notice, and the finished header names both modes.
 - FAIL when the menu switch does not hold, the meeting starts as a Live meeting after the menu set In person, the control shows a mode the tag does not, or a refused switch leaves the control on the mode it could not reach.
 
 ### Failure Triage
 
-1. Check that the Up next line and the recording use the same event, because a choice is kept by event id until that recording starts.
+1. Check that the card and the recording use the same event, because a choice is kept by event id until that recording starts.
 2. Check the Capture mode setting, because it decides the mode of an event nobody switched.
 3. Check audio capture access in System Settings, because a switch to Live meeting is refused without it.
 

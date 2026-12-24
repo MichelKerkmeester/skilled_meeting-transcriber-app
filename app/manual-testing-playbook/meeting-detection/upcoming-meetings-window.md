@@ -20,7 +20,7 @@ Needs: calendar-event, permission
 
 Preconditions:
 - Skilled Transcriber is installed and open.
-- Skilled Transcriber holds Calendar access, shown as **Granted** in the **Calendar access** row of the **Calendars** section in the **Meetings** pane.
+- Skilled Transcriber holds Calendar access, shown as **Access granted** with a check icon in the **Calendars on this Mac** card of the **Calendars** section in the **Meetings** pane.
 - Every calendar is included in the **Calendars** section.
 - The fixture calendar event exists with a start tomorrow and not today. Fewer than five events start earlier on that same day, because the menu draws at most five rows for a day.
 - No meeting is recording.
@@ -59,7 +59,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Check that the fixture event starts tomorrow, since the wider choices reach only so far ahead.
 2. Wait one minute for the next calendar refresh and look again.
-3. Check that the **Calendar access** row reads **Granted**.
+3. Check that the **Calendars on this Mac** card reads **Access granted**.
 
 ---
 

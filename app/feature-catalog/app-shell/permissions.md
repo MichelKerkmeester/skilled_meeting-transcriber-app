@@ -21,7 +21,7 @@ A user meets it in the "General" pane of the "Settings" screen. A shortcut toggl
 
 ## 2. HOW IT WORKS
 
-The section shows a row for "Microphone", "Accessibility", "Input Monitoring", "Screen Recording" and "Calendars", plus "System Audio" when the Core Audio tap is on. A row reads "Granted" beside a small green dot once access exists. Otherwise it offers a "Grant" button that asks macOS for access and a second button with the help text "Open in System Settings". The "Calendars" row labels the first button "Open Settings" when access cannot be requested.
+The section shows a row for "Microphone", "Accessibility", "Input Monitoring", "Screen Recording" and "Calendars", plus "System Audio" when the Core Audio tap is on. A row reads "Granted" beside a small green dot once access exists. Otherwise it offers a "Grant" button that asks macOS for access and a second button with the help text "Open in System Settings". The "System Audio" row reads "Granted" only when macOS stored that answer, and its "Grant" button opens System Settings after a refusal, because macOS asks only once. The "Calendars" row labels the first button "Open System Settings" when access cannot be requested.
 
 The rows read their state from `interactionPermissionSnapshot`, except "Calendars" and "System Audio", which keep their own state. The screen starts `InteractionPermissionMonitor` while it is open. The monitor reports a new snapshot when a permission changes. `SettingsPermissionRefreshReason` names the moments that reload the section: `.initialDisplay`, `.permissionRequested`, `.settingsSelected` and `.appActivated`. Only `.appActivated` also refreshes the launch at login state. Every reason except `.permissionRequested` rechecks system audio while the Core Audio tap is on.
 

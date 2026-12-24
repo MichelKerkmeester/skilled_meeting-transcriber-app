@@ -4,7 +4,7 @@
 # ───────────────────────────────────────────────────────────────
 # SPDX-License-Identifier: Apache-2.0
 # Read-only health check of the operator's Skilled Transcriber library: app, CLI,
-# database, recordings, folders, templates, vocabulary and privacy settings.
+# database, recordings, folders, templates, vocabulary, privacy, hook and export settings.
 # Opens the database read-only and never prints a config value that is a key.
 #
 # Usage: status.sh
@@ -93,7 +93,9 @@ if [[ -f "${DB}" ]]; then
 fi
 
 if [[ -f "${CONFIG}" ]]; then
-    # Only named, non-secret keys are read; config.json also holds API keys.
+    # Only named, non-secret keys are read. The app keeps API keys in the login Keychain
+    # and strips them from the config.json it writes, but a config an older app wrote can
+    # still carry them until the app loads once.
     summary="$(python3 -I - "${CONFIG}" <<'PY'
 import json, sys
 cfg = json.load(open(sys.argv[1]))

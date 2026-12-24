@@ -1,53 +1,50 @@
 ---
-title: "MUE-146 -- Contribution milestone prompt"
-description: "This scenario checks Contribution milestone prompt for MUE-146: a dictation that keeps the totals below the next milestone leaves the dashboard free of an alert."
-version: 1.0.0.0
+title: "MUE-146 -- Achievements"
+description: "This scenario checks Achievements for MUE-146: Insights lists one badge per track, unlocked badges carry a date and a tile opens its detail card with the support asks and Share image."
+version: 1.1.0.0
 ---
 
-# MUE-146 -- Contribution milestone prompt
+# MUE-146 -- Achievements
 
 ---
 
 ## 1. OVERVIEW
 
-This scenario checks that the milestone alert stays away while the all-time totals sit below the next milestone, and that the totals it reads still move after a dictation. The alert appears only once a total crosses a stored milestone of one thousand dictated words or twenty-five meetings, so the alert itself, its buttons and its dismissal are out of reach in a short run. The library state that keeps it away is what this run can judge.
+This scenario checks the Achievements section of Insights and the detail card a badge opens. The celebration card appears only when a refresh crosses a new tier after the first scan, so it is out of reach in a short run. The gallery, the unlock dates and the detail card are what this run can judge.
 
 ---
 
 ## 2. SCENARIO CONTRACT
 
-Needs: recording, permission
+Needs: none
 
 Preconditions:
 - Skilled Transcriber is installed and open.
-- **Microphone** access is granted to Skilled Transcriber in the macOS privacy settings.
-- The library holds fewer than 1,000 dictated words and fewer than 25 meetings.
-- No milestone alert is on screen when the run starts.
-- The fixture script is ready to read aloud as one dictation.
+- The library holds at least one dictation or one completed meeting.
+- No achievement card is on screen when the run starts.
 
 - Feature ID: MUE-146
-- Feature Name: Contribution milestone prompt
-- Scenario Objective: The dashboard shows no milestone alert below the next milestone and keeps counting the dictated words.
-- Exact Prompt: `I want to be sure the app does not ask me for anything until I have actually reached a milestone.`
+- Feature Name: Achievements
+- Scenario Objective: Insights shows one badge per track and a badge opens its detail card with its tier steps.
+- Exact Prompt: `I want to see what I have achieved so far and what the next step is.`
 
 ### Exact Command Sequence
 
-1. Open Skilled Transcriber and click **Meetings** in the sidebar.
-2. Read the **words** figure in the gray line under the search field.
-3. Click the **words** figure and read the number under **Words dictated · all time**.
-4. Click **Back to Meetings**.
-5. Dictate the fixture script through the app and watch the dashboard for an alert.
-6. Click **Meetings** in the sidebar, choose **All activity** in the scope menu and find the new dictation in the feed.
-7. Click the **words** figure and read the same line.
+1. Click **Insights** in the sidebar.
+2. Scroll down to the **Achievements** card.
+3. Read the count at the top right of the card.
+4. Click a tile that shows a date.
+5. Read the card that opens.
+6. Click **Close**.
+7. Click a grey tile with a lock, if one is there, and read its card.
+8. Click **Close**.
 
 ### Expected Signals
 
-- Step 1: the Meetings page shows its three figures in one gray line under the search field, above the list.
-- Step 2: the **words** figure shows a number below 1,000.
-- Step 3: the line under the large number reads **Words dictated · all time**.
-- Step 5: no alert appears over the dashboard.
-- Step 6: the dictation sits under **Today** in the feed with the words you spoke, and the gray line there adds a **meetings** figure below 25.
-- Step 7: the number is larger than the one you read in step 3.
+- Step 2: the card shows eight tiles, one per track, each with a round badge.
+- Step 3: the count reads like **3 of 8 unlocked**.
+- Step 5: the card shows the large coloured badge, a **Tier N of 6** label, the tier title, the unlock date, a progress bar toward the next tier, six tier steps and **Close** beside **Share image**, which is dimmed with a reason in its tooltip while the chosen period is empty. The star or coffee ask shows only when it was never clicked.
+- Step 7: the card shows a grey lock badge, **Locked** and how many more counts the first tier needs.
 
 ### Evidence
 
@@ -55,21 +52,21 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when no alert appears below the next milestone and the all-time word total rises by the words of the dictation.
-- FAIL when an alert appears while the library holds fewer than 1,000 dictated words and fewer than 25 meetings, or the all-time word total does not move.
+- PASS when the card lists eight tracks with the unlocked count and both a dated and a locked tile open a matching detail card.
+- FAIL when a track is missing, an unlocked tile has no date, or a tile opens no card.
 
 ### Failure Triage
 
-1. Look at the dashboard again a few seconds later, because the alert follows a refresh of the history totals.
-2. Quit Skilled Transcriber and reopen it, because an alert dismissed in this launch stays hidden until the next launch.
-3. Check **meetings** as well, because the meeting milestone is 25 and a library above it raises a meeting alert instead.
+1. Click **Refresh** next to **Overview**, because the badges follow the history totals refresh.
+2. Quit Skilled Transcriber and reopen it, because the first scan of a new library seeds the badges silently on launch.
+3. Check that the library holds a completed meeting or a dictation, because an empty library has no unlocked badge.
 
 ---
 
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name that blocker, for example the library already holds 1,000 dictated words or 25 meetings.
+- Skip: record `SKIP` when a precondition is missing and name that blocker, for example the library is empty.
 - Undo: Nothing to undo.
 
 ---

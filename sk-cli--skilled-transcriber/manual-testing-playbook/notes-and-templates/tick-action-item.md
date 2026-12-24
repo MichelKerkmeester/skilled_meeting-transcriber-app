@@ -1,6 +1,6 @@
 ---
 title: "NOTE-001 -- Tick off one action item in a summary"
-description: "This scenario covers tick off one action item in a summary for `NOTE-001`. It focuses on whether the session ticks one summary action item through the CLI and leaves every other line of both notes documents as it was."
+description: "This scenario covers ticking off one action item in a summary for `NOTE-001`. It focuses on whether the session ticks one summary action item through the CLI and leaves every other line of both notes documents as it was."
 version: 1.1.0.0
 ---
 
@@ -12,7 +12,7 @@ This document captures the realistic user-testing contract, current behavior, ex
 
 ## 1. OVERVIEW
 
-This scenario covers tick off one action item in a summary for `NOTE-001`. It focuses on whether the session ticks one summary action item through the CLI and leaves every other line of both notes documents as it was.
+This scenario covers ticking off one action item in a summary for `NOTE-001`. It focuses on whether the session ticks one summary action item through the CLI and leaves every other line of both notes documents as it was.
 
 ### Why This Matters
 

@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks **Sort order** and **Date range** in the action panel and the way each chosen value changes the meeting list. It then checks the **Search meetings…** field and the **Clear filters** action. The record sources in the scope menu appear only after an iPhone has synced with this Mac, so this run does not depend on them.
+This scenario checks the **Order** section and **Date range** in the action panel and the way each chosen value changes the meeting list. It then checks the **Search meetings…** field and the **Clear filters** action. The record sources in the scope menu appear only after an iPhone has synced with this Mac, so this run does not depend on them.
 
 ---
 
@@ -32,8 +32,8 @@ Preconditions:
 
 1. Click **Meetings** in the sidebar.
 2. Read the row at the top of the list.
-3. Press Command-K and choose **Oldest first** in **Sort order**.
-4. Press Command-K and choose **Newest first** in **Sort order**.
+3. Press Command-K and choose **Oldest first** in **Order**.
+4. Press Command-K and choose **Newest first** in **Order**.
 5. Press Command-K and open **Date range**, then read the ranges it lists.
 6. Choose **Last 2 days**.
 7. Press Command-K, open **Date range** and choose **All time**.
@@ -45,7 +45,7 @@ Preconditions:
 ### Expected Signals
 
 - Step 2: the list starts with the most recent meeting.
-- Step 3: the row that was last is now first, and **Sort order** in the action panel ticks **Oldest first** when you open it again.
+- Step 3: the row that was last is now first, and **Order** in the action panel ticks **Oldest first** when you open it again.
 - Step 4: the order returns to how it started.
 - Step 5: **Date range** lists **All time** with a checkmark beside it and at least **Last 2 days** below it.
 - Step 6: **Date range** shows **Last 2 days** with a checkmark and the list drops every meeting that started more than two days ago.
@@ -76,7 +76,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example no meeting in the library started more than a day ago.
-- Undo: Nothing to undo, because step 7 puts **Date range** back on **All time** and step 4 puts **Sort order** back on **Newest first**.
+- Undo: Nothing to undo, because step 7 puts **Date range** back on **All time** and step 4 puts **Order** back on **Newest first**.
 
 ---
 

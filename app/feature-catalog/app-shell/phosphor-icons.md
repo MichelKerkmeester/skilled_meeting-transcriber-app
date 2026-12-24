@@ -24,7 +24,7 @@ A person meets the icons in every menu, list row, toolbar, sidebar row, meeting 
 
 `app/design-system/scripts/generate_icons.py` reads the checked-in SVGs under `app/design-system/assets/icons/phosphor/{bold,fill,regular}` and writes `app/native/sources/native-app/design-system/atoms/phosphor-icon.swift`. The generator expands SVG arcs and smooth cubic and quadratic segments into SwiftUI `Path` operations and fails on an unsupported element, view box or command. The generated file declares `TranscriberPhosphorName` (200 cases), `TranscriberPhosphorWeight` (`bold`, `fill`, `regular`), `TranscriberPhosphorBadge` (twelve composed badges), `TranscriberPhosphorIcon` and `TranscriberPhosphorShape`. `app/design-system/assets/icons/phosphor/manifest.json` records the package, version and SHA-256 of the 600 files. `TranscriberPhosphorImage` in `phosphor-icon-image.swift` draws a cached template `NSImage` for AppKit surfaces.
 
-The app reads the four semantic glyph roles from `TranscriberTheme`: `glyphSmall` 14, `glyphMedium` 16, `glyphLarge` 20 and `glyphDisplay` 32, all through `rem`, plus the fixed weights `glyphWeightLine` (Bold), `glyphWeightState` (Fill) and `glyphWeightDisplay` (Regular). `TranscriberIcon` wraps `TranscriberPhosphorIcon` with a `TranscriberGlyphWeight` axis (`line`, `state`, `display`) and a `TranscriberIconBadge` axis (`none` plus twelve badges). `TranscriberStoredIcon` translates a stored SF Symbol name through `TranscriberGlyphTranslation` (255 names, built from the icon mapping by `scripts/generate_translation.py`). A name with no counterpart falls back to the system symbol. A weak match composes the nearest glyph with a small badge at its lower trailing corner: for example `mic.badge.plus` draws a microphone with a plus, `waveform.badge.exclamationmark` a waveform with a warning, and `folder.badge.gearshape` a folder with a gear. `TranscriberGlyphImage` is the AppKit-template helper for literal and stored names, and `MenuBarIconRenderer` keeps its menu bar choices as 18 point template images.
+The app reads the five semantic glyph roles from `TranscriberTheme`: `glyphMicro` 10, `glyphSmall` 14, `glyphMedium` 16, `glyphLarge` 20 and `glyphDisplay` 32, all through `rem`, plus the fixed weights `glyphWeightLine` (Bold), `glyphWeightState` (Fill) and `glyphWeightDisplay` (Regular). `TranscriberIcon` wraps `TranscriberPhosphorIcon` with a `TranscriberGlyphWeight` axis (`line`, `state`, `display`) and a `TranscriberIconBadge` axis (`none` plus twelve badges). `TranscriberStoredIcon` translates a stored SF Symbol name through `TranscriberGlyphTranslation` (255 names, built from the icon mapping by `scripts/generate_translation.py`). A name with no counterpart falls back to the system symbol. A weak match composes the nearest glyph with a small badge at its lower trailing corner: for example `mic.badge.plus` draws a microphone with a plus, `waveform.badge.exclamationmark` a waveform with a warning, and `folder.badge.gearshape` a folder with a gear. `TranscriberGlyphImage` is the AppKit-template helper for literal and stored names, and `MenuBarIconRenderer` keeps its menu bar choices as 18 point template images.
 
 The shared renderers route symbol strings through the translator: `TranscriberActionRow` (`TranscriberAction.symbol`), `TranscriberEmptyState(symbol:)` at the 32 point display weight, `TranscriberTheme.menuLabelSymbol`, the sidebar row helpers, `TranscriberBadge` and `TranscriberListRow`. The legacy `iconSmall`, `iconMedium` and `iconLarge` tokens are retired. `UIPolishConventionTests` fails on a new `Image(systemName:)` or `NSImage(systemSymbolName:)` outside the allowlist (App Shortcuts, `apple.logo` and the translator fallback). Lucide artwork, its licence file and its notices were removed in the same change.
 
@@ -38,11 +38,11 @@ The licence is MIT, `Copyright (c) 2023 Phosphor Icons`, read from the pinned pa
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/design-system/atoms/phosphor-icon.swift` | Generated | line 6: TranscriberPhosphorName lists the 200 generated Phosphor cases |
-| `native/sources/native-app/design-system/atoms/phosphor-icon.swift` | Generated | line 211: TranscriberPhosphorWeight names the Bold, Fill and Regular weights |
-| `native/sources/native-app/design-system/atoms/phosphor-icon.swift` | Generated | line 219: TranscriberPhosphorBadge names the twelve composed corner badges |
-| `native/sources/native-app/design-system/atoms/phosphor-icon.swift` | Generated | line 255: TranscriberPhosphorIcon draws a Phosphor glyph with a weight and an optional badge |
-| `native/sources/native-app/design-system/atoms/phosphor-icon.swift` | Generated | line 278: TranscriberPhosphorShape fills the generated 256 unit path for each name and weight |
+| `native/sources/native-app/design-system/atoms/phosphor-icon.swift` | Generated | line 13: TranscriberPhosphorName lists the 200 generated Phosphor cases |
+| `native/sources/native-app/design-system/atoms/phosphor-icon.swift` | Generated | line 218: TranscriberPhosphorWeight names the Bold, Fill and Regular weights |
+| `native/sources/native-app/design-system/atoms/phosphor-icon.swift` | Generated | line 226: TranscriberPhosphorBadge names the twelve composed corner badges |
+| `native/sources/native-app/design-system/atoms/phosphor-icon.swift` | Generated | line 262: TranscriberPhosphorIcon draws a Phosphor glyph with a weight and an optional badge |
+| `native/sources/native-app/design-system/atoms/phosphor-icon.swift` | Generated | line 390: TranscriberPhosphorShape fills the generated 256 unit path for each name and weight |
 | `native/sources/native-app/design-system/atoms/phosphor-icon-image.swift` | Shared | line 11: TranscriberPhosphorImage caches a template NSImage of a Phosphor glyph for AppKit |
 | `design-system/scripts/generate_icons.py` | Script | line 8: artwork converts one Phosphor SVG path to SwiftUI path calls |
 | `design-system/scripts/generate_icons.py` | Script | line 199: main writes phosphor-icon.swift from the pinned upstream subset |
@@ -53,13 +53,13 @@ The licence is MIT, `Copyright (c) 2023 Phosphor Icons`, read from the pinned pa
 | `native/sources/native-app/design-system/atoms/icon.swift` | Shared | line 141: TranscriberGlyphImage returns a template NSImage for literal and stored names |
 | `native/sources/native-app/glyph-translation.swift` | Shared | line 8: TranscriberGlyphDescriptor holds the translated name, weight and badge |
 | `native/sources/native-app/glyph-translation.swift` | Shared | line 24: TranscriberGlyphTranslation maps 255 SF names to their Phosphor descriptors |
-| `native/sources/native-app/design-system/tokens/theme.swift` | Shared | line 165: glyphSmall starts the four Phosphor glyph size roles |
-| `native/sources/native-app/design-system/tokens/theme.swift` | Shared | line 171: glyphWeightLine starts the three fixed glyph weights |
+| `native/sources/native-app/design-system/tokens/theme.swift` | Shared | line 171: glyphMicro starts the five Phosphor glyph size roles |
+| `native/sources/native-app/design-system/tokens/theme.swift` | Shared | line 178: glyphWeightLine starts the three fixed glyph weights |
 | `native/sources/native-app/design-system/molecules/empty-state.swift` | Shared | line 8: TranscriberEmptyState draws its symbol at the display glyph through the translator |
-| `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 677: TranscriberActionRow routes TranscriberAction.symbol through TranscriberStoredIcon |
+| `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 1139: TranscriberActionRow routes TranscriberAction.symbol through TranscriberStoredIcon |
 | `native/sources/native-app/menu-bar-icon-renderer.swift` | Shared | line 9: MenuBarIconRenderer.make translates the stored menu bar choice to an 18 point template |
-| `native/sources/native-app/about-acknowledgements.swift` | Shared | line 28: AboutAcknowledgement lists Phosphor Icons with its MIT notice |
-| `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 188: TranscriberStoredIcon draws the sidebar row glyph for its icon string |
+| `native/sources/native-app/about-acknowledgements.swift` | Shared | line 38: AboutAcknowledgement lists Phosphor Icons with its MIT notice |
+| `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 477: TranscriberStoredIcon draws the sidebar row glyph for its icon string |
 
 ### Validation And Tests
 

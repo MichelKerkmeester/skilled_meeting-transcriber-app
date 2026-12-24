@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 The app sends a dictated transcript to a language model and inserts the cleaned reply in place of the raw words.
 
-A user meets the feature as the "AI transcript cleanup" switch in the "Dictation cleanup" section of the "Dictations" settings pane. The stored value is `enablePostProcessor`.
+A user meets the feature as the "AI transcript cleanup" switch in the "Dictation cleanup" section of the "Dictation" settings pane. The stored value is `enablePostProcessor`.
 
 ---
 
@@ -27,11 +27,17 @@ A user meets the feature as the "AI transcript cleanup" switch in the "Dictation
 
 An empty reply is accepted only when the dictated words carried a deletion cue. A reply that the output cleaner judges unusable raises `TranscriptCleanupError.rejectedOutput`. `postProcessDictationWithHostedBackend` turns a refused empty reply and a rejected output into a nil result, so the dictation keeps its raw words and the runtime applies `FillerWordFilter` instead.
 
+The room for the reply grows with the length of the dictation, up to 16,000 tokens. ChatGPT gets no limit. Each provider names why it stopped. When a reply ended at a limit, or was cut off by a filter, `clean` raises `TranscriptCleanupError.incompleteOutput` and the dictation keeps its raw words, so a cut reply never replaces what was said. A server that names no reason counts as finished. ChatGPT is stricter, because it streams its reply. `collectReply` on `ChatGPTResponsesClient` uses the text after the `response.completed` event. When the stream ends without it, a finished answer message with nothing after it is enough. A stop at a limit or a filter, a reported failure and a stream that just ends raise a `ChatGPTResponsesError`, and the raw words stay as well. An Ollama model too small for that room gets what it can hold. When the dictation and a reply of the same length do not fit, nothing is sent and the raw words stay.
+
+When a cloud provider, a local server, S1-mini or Qwen Basic Cleanup stopped a reply early, the app shows the notice "Cleanup stopped early. Your original words were used." after the text is inserted. A ChatGPT reply counts as begun after its first words, so a connection that is lost or times out after them shows the notice too. A request that fails before the first words and a rejected output keep the raw words without a notice. After "Retry locally" on a failed dictation the notice stands in the alert that reports the result.
+
+S1-mini and Qwen Basic Cleanup follow the same rule on this Mac. Prompt, dictation and reply share 4,096 tokens. `acceptedText` uses a reply only when the model reached its own end, also an empty S1-mini reply. A dictation that does not fit keeps its raw words.
+
 Meeting transcripts do not go to the cleanup model. The recording path calls `cleanMeetingTranscript`, which removes engine artifacts and filler words.
 
 ### Settings
 
-"Cleanup source" chooses the backend. The ChatGPT and OpenAI sources add a "Cleanup model" row and an account or API key row. They also add a "Thinking" row when the chosen model lists selectable efforts. The other hosted sources show their own key and model rows. "Cleanup preset" picks the instructions that travel with the transcript.
+"Cleanup source" chooses the backend. The ChatGPT and OpenAI sources add a "Cleanup model" row and an account or API key row. They also add a "Thinking" row when the chosen model lists selectable efforts. The other hosted sources show their own URL or key row and a model row. "Cleanup preset" picks the instructions that travel with the transcript.
 
 `setPostProcessorEnabled` clears the switch again when the chosen backend cannot run with the transcription model. When the on-device model is missing it clears the switch and offers "Choose Model…".
 
@@ -43,17 +49,21 @@ Meeting transcripts do not go to the cleanup model. The recording path calls `cl
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/transcript-cleanup-client.swift` | Shared | line 38: TranscriptCleanupClient sends the transcript to the selected backend and cleans the reply |
-| `native/sources/native-app/transcription-runtime.swift` | Handler | line 372: finalizeDictationTranscript runs cleanup for a dictation and keeps the raw words when cleanup returns nil |
-| `native/sources/native-app/qwen3-post-processor.swift` | Shared | line 45: Qwen3PostProcessorOutputCleaner strips model scaffolding and decides when the reply is unusable |
-| `native/sources/native-app/settings-view.swift` | Handler | line 1245: dictationCleanupSettingsSection draws the switch and the cleanup rows in the "Dictations" pane |
-| `native/sources/native-app/controller.swift` | Handler | line 3924: setPostProcessorEnabled checks the model and stores the switch value |
+| `native/sources/native-app/transcript-cleanup-client.swift` | Shared | line 62: TranscriptCleanupClient sends the transcript to the selected backend and cleans the reply |
+| `native/sources/native-app/transcription-runtime.swift` | Handler | line 1779: finalizeDictationTranscript runs cleanup for a dictation and keeps the raw words when cleanup returns nil |
+| `native/sources/native-app/qwen3-post-processor.swift` | Shared | line 60: Qwen3PostProcessorOutputCleaner strips model scaffolding and decides when the reply is unusable |
+| `native/sources/native-app/settings-view.swift` | Handler | line 1305: dictationCleanupSettingsSection draws the switch and the cleanup rows in the "Dictation" pane |
+| `native/sources/native-app/controller.swift` | Handler | line 4175: setPostProcessorEnabled checks the model and stores the switch value |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
 | `native/tests/transcriber-tests/cleanup-formatting-tests.swift` | Automated test | Checks that `TranscriptCleanupClient.cleanOutput` keeps lists, paragraphs and inline spacing |
+| `native/tests/transcriber-tests/cleanup-length-stop-tests.swift` | Automated test | Checks that every provider except ChatGPT refuses a cut reply here and that the output limit grows with the dictation |
+| `native/tests/transcriber-tests/chatgpt-codex-transport-tests.swift` | Automated test | Checks that a whole ChatGPT reply is used, also without its closing event, and that a cut, failed or ended stream is refused |
+| `native/tests/transcriber-tests/dictation-app-formatting-tests.swift` | Automated test | Checks that a cut cleanup shows its notice after the paste |
+| `native/tests/transcriber-tests/local-cleanup-stop-tests.swift` | Automated test | Checks that S1-mini and Qwen Basic Cleanup refuse a cut reply and an input that did not fit |
 | `native/tests/transcriber-tests/cleanup-v2-tests.swift` | Automated test | Checks that `TranscriptCleanupClient.cleanOutput` pulls spaces before punctuation and leaves relative paths alone |
 
 ---

@@ -44,7 +44,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 2: the switch is off and the **Screen OCR context** row is greyed out with the text **Turn on App context first.**
+- Step 2: the switch is off and the **Screen OCR context** row is greyed out with the text **Enable app context first.**
 - Step 3: the **App context** switch shows on.
 - Step 4: the row shows a **Grant** button and the text **Grant Screen Recording to add frontmost-window OCR text.**
 - Step 6: the spoken words appear at the end of the line in TextEdit.
@@ -57,7 +57,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Pass/Fail Criteria
 
 - PASS when the newest dictation holds the typed line in its app context and the **Screen OCR context** row stops asking for App context.
-- FAIL when the newest dictation holds no document text, the **App context** switch does not stay on or the **Screen OCR context** row still reads **Turn on App context first.**
+- FAIL when the newest dictation holds no document text, the **App context** switch does not stay on or the **Screen OCR context** row still reads **Enable app context first.**
 
 ### Failure Triage
 

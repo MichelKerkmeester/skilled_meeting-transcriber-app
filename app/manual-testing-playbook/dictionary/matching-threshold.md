@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the threshold cell of a dictionary word and the small popover behind it. Typed percentages above and below the range must each land on the nearest end of the range. The import message that reports adjusted thresholds is left out, because a dictionary exported by the app always holds values inside the range.
+This scenario checks the threshold cell of a dictionary word and the small panel behind it. Typed percentages above and below the range must each land on the nearest end of the range. The import message that reports adjusted thresholds is left out, because a dictionary exported by the app always holds values inside the range.
 
 ---
 
@@ -30,20 +30,20 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Click **Dictionary** in the sidebar.
-2. Press Command-N, type `Kestrelite` into the **New word** field, press Return and then Escape.
+2. Press Shift-Command-N, type `Kestrelite` into the **New word** field, press Return and then Escape.
 3. Click the **Match** cell of the `Kestrelite` row, which reads `85%` and `Default`.
 4. Type `99` into the field beside the **Match threshold** caption and press Return.
 5. Type `10` into the same field and press Return.
-6. Type `90` into the same field, press Return and click outside the popover.
+6. Type `90` into the same field, press Return and click outside the panel.
 7. Click the **Write as** cell of the `Kestrelite` row, press Tab, then press the Right Arrow key twice and press Escape.
 8. Open the filter chip on the right of the search field, which reads **All words**, and choose **Strict, above 85%** under **Threshold**.
 
 ### Expected Signals
 
-- Step 3: a popover opens with the **Match threshold** caption, a field reading `85`, a slider, the three presets **Loose 75**, **Default 85** and **Strict 95** with **Default 85** filled, and a line that says the arrow keys step by one.
+- Step 3: a panel opens under the cell with the **Match threshold** caption, a field reading `85`, a slider, the three presets **Loose 75**, **Default 85** and **Strict 95** with **Default 85** filled, and a line that says the arrow keys step by one.
 - Step 4: the field shows `95` and the slider handle sits at the right end.
 - Step 5: the field shows `70` and the slider handle sits at the left end.
-- Step 6: the field shows `90`, and once the popover closes the row's **Match** cell reads `90%` and `Strict` with a longer meter.
+- Step 6: the field shows `90`, and once the panel closes the row's **Match** cell reads `90%` and `Strict` with a longer meter.
 - Step 7: Tab moves the field well from **Write as** to the **Match** cell, each Right Arrow raises the percent by one, and the cell reads `92%`.
 - Step 8: the `Kestrelite` row stays in the list, next to any word of yours with a threshold above 85%.
 

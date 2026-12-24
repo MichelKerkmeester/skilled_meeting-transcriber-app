@@ -27,7 +27,7 @@ The app has no scheduled recap of its own. The skill writes the recap from the m
 
 ### Writing
 
-The session writes the recap in the order `references/recaps-and-actions.md` sets: a headline, the decisions, the operator's own action items, two lines per meeting and the loose ends. Every point names its meeting and owner. A topic across meetings starts from `transcriber-cli history sample --query` and then reads the matching days with the collector.
+The session writes the recap in the order `references/recaps-and-actions.md` sets: a headline, the decisions, the operator's own action items, two lines per meeting and the loose ends. Every point names its meeting and owner. A topic across meetings starts from `transcriber-cli history sample --from ISO --until ISO --sources meetings --query TOPIC` and then reads the matching days with the collector.
 
 ### Edge Cases
 

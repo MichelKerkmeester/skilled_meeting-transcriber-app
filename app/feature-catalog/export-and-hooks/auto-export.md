@@ -29,9 +29,17 @@ The user meets it in Settings, in the "Auto export" section, with the "Auto-expo
 
 The exporter writes the formats that `resolvedAutoExportFileFormat` includes. The file name adds a date from the meeting `startTime` when the app can parse it, and continues with the title stem from `suggestedFilename`.
 
+An audio file that a person imports is a finished meeting too. `persistImportedAudioMeeting` stores the names a voice match applies to the import and then starts the same export, so the file shows them too. Meetings that come from Granola or from `transcriber-cli transcribe --save-meeting` are left out.
+
 ### Repeated exports
 
-The exporter keeps `meeting-markdown-export-index.json` beside its log. An entry records the path, the content kind, the size and the modification date. When the indexed file still matches all of them, the next export of the same meeting replaces that file. When the file changed, moved or holds another content kind, the export takes the next free name.
+The exporter keeps `meeting-markdown-export-index.json` beside its log. An entry records the path, the content kind, the size and the modification date. A Markdown entry also has a SHA-256 of the written text and the start of the meeting, by which the notes export script proves whose file it is, and the hashes of the versions the app wrote over. When the indexed file still matches the first four, the next export of the same meeting replaces that file. When the file changed, moved or holds another content kind, the export takes the next free name.
+
+An export without a summary never replaces one that has it, because the library may no longer hold the earlier summary. `lacksSummary` in `MeetingExporter` recognises a failure page, the raw transcript, the empty-recording line and empty notes. Such a page gets an entry of its own, `<id>.page.md` or `<id>.page.pdf`, and the next free name. A later page replaces that page. A summary replaces the earlier summary, or the page when there is no earlier summary it may replace. This holds for the "Notes" and "Full Meeting" content.
+
+An entry with a hash stays in the index after its file is gone. When another export gets its path, the entry is marked `retired` and that file is no longer its own to replace. An entry without a hash is dropped as before.
+
+The automatic full pass can replace the transcript and the notes after the first export. The exporter then runs again on the new text and replaces the file under the same rule. Exports run one after the other, so an older text never lands over a newer one. A later edit, a new summary and a re-transcription a person starts do not write the file again.
 
 ### Log
 
@@ -49,17 +57,17 @@ Each export attempt appends a line to `meeting-markdown-export.log`. `rotateLogI
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/meeting-markdown-auto-exporter.swift` | Shared | line 69: MeetingMarkdownAutoExporter writes each export from the speaker names it is given, keeps the index and rotates the log |
-| `native/sources/native-app/controller.swift` | Handler | line 10810: persistCompletedMeetingResultAndDispatchHook starts the export after the meeting is stored and passes its applied speaker names |
-| `native/sources/native-app/meeting-exporter.swift` | Handler | line 157: buildMarkdown composes the text the exporter writes and resolves the transcript through the applied speaker names |
-| `native/sources/native-app/settings-view.swift` | Handler | line 3700: autoExportFolderPicker chooses and clears the destination folder |
+| `native/sources/native-app/meeting-markdown-auto-exporter.swift` | Shared | line 97: MeetingMarkdownAutoExporter writes each export from the speaker names it is given, keeps the index and rotates the log |
+| `native/sources/native-app/controller.swift` | Handler | line 12420: persistCompletedMeetingResultAndDispatchHook starts the export after the meeting is stored and passes its applied speaker names |
+| `native/sources/native-app/meeting-exporter.swift` | Handler | line 175: buildMarkdown composes the text the exporter writes and resolves the transcript through the applied speaker names |
+| `native/sources/native-app/settings-view.swift` | Handler | line 3901: autoExportFolderPicker chooses and clears the destination folder |
 | `native/sources/native-app/settings-definitions.swift` | Shared | Declares the auto-export switch and the content and format menus |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `native/tests/transcriber-tests/meeting-markdown-auto-exporter-tests.swift` | Automated test | Covers the destination rules, the replacement of an earlier file and the log rotation |
+| `native/tests/transcriber-tests/meeting-markdown-auto-exporter-tests.swift` | Automated test | Covers the destination rules, the replacement of an earlier file, pages without a summary, the hashes in the index and the log rotation |
 
 ---
 

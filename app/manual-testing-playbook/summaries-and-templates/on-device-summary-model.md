@@ -31,13 +31,13 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Note the current **Summary backend** value. Click **Settings**, choose **Meetings**, set **Summary backend** to **Gemma 4 (on-device)** and note the **Model** value that appears.
+1. Note the current **Summary provider** value. Click **Settings**, choose **Meetings**, set **Summary provider** to **Gemma 4 (on-device)** and note the **Model** value that appears.
 2. Check the **Model** row description and menu.
 3. Choose **Gemma 4 E2B** in the **Model** menu.
 4. Open the fixture recording.
-5. Press Command-K, choose **Edit notes**, replace all notes with `On-device check` and click **Done**.
-6. Press Command-K, choose **Regenerate with…** and then **Gemma 4 (on-device)** > **Gemma 4 E2B**.
-7. Wait for the spinner with **Summarizing meeting** to stop.
+5. Click into the notes text under **Notes**, select all and type `On-device check`. The notes block editor is always editable and autosaves, and there is no **Done** button.
+6. Press Command-K, choose **Regenerate with** and then **Gemma 4 (on-device)** > **Gemma 4 E2B**.
+7. Wait until the amber **Processing** tag is gone or the notes stop changing.
 
 ### Expected Signals
 
@@ -68,7 +68,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example no general-purpose Gemma 4 model is downloaded.
-- Undo: Set the **Model** value back to the noted Gemma value, then set **Summary backend** back to the noted value. Delete the fixture meeting.
+- Undo: Set the **Model** value back to the noted Gemma value, then set **Summary provider** back to the noted value. Delete the fixture meeting.
 
 ---
 

@@ -31,7 +31,9 @@ A computer use run reaches these tools when the planner chooses a browser action
 
 ### Process and failures
 
-The script runs as an `/usr/bin/osascript` process. Cancelling the task terminates that process and returns a cancelled result. When Chrome blocks JavaScript from Apple Events, the failure reads "Chrome Apple Events JavaScript permission is required for browser page tools".
+The script runs as an `/usr/bin/osascript` process. Cancelling the task terminates that process and returns a cancelled result. Both of its pipes are read while it runs, so a long answer cannot stall the run. When Chrome blocks JavaScript from Apple Events, the failure reads "Chrome Apple Events JavaScript permission is required for browser page tools". Any other error keeps its own words. A page script that gives no answer is a failure as well.
+
+A failed tab list, page read or DOM query does not end the run. The planner gets the reason and goes on with the screenshot and the visible elements, so it then sees the visible part of the page only. A failed tab switch or navigation goes on the same way only when Chrome or macOS refused the control.
 
 `ComputerUseToolExecutor` maps `listBrowserTabs`, `activateBrowserTab`, `openNewBrowserTab`, `navigateURL`, `navigateActiveBrowserTab`, `pageGetText` and `pageQueryDOM` to these calls. The tool registry declares each one with its required arguments.
 

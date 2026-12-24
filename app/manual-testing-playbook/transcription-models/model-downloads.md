@@ -31,7 +31,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Click **Models** in the sidebar.
+1. Press Command-comma, then click the **Models** tab in the Settings page.
 2. Click the **Whisper** row and choose **Whisper Medium English** in the **Variant** menu of the pane.
 3. Click **Download** and watch the pane.
 4. Click **Pause** while the bar is still moving.
@@ -43,9 +43,9 @@ Preconditions:
 
 - Step 3: a progress bar appears in the pane, the button reads **Pause** and a line starts with **Downloading** and names a file. A second line shows the size moved, the total and the speed. The left of the action bar reads **Downloading 1 model**.
 - Step 4: the button stops reading **Pause** and reads **Download** a moment later.
-- Step 5: the bar stops moving and a line in the pane reads **Paused. Select Download to resume.**
+- Step 5: the bar stops moving and a line in the pane reads **Paused. Resume to finish downloading.**
 - Step 6: the bar moves again and the **Downloading** line comes back.
-- Step 7: the **Status** reads **Downloaded**, the button reads **Set Active** and the progress line is gone.
+- Step 7: the **Status** reads **Downloaded**, the button reads **Set active** and the progress line is gone.
 
 ### Evidence
 

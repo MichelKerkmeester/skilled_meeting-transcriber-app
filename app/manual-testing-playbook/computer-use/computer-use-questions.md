@@ -22,8 +22,8 @@ Preconditions:
 - Skilled Transcriber is installed and open.
 - Microphone, Accessibility, Input Monitoring and Screen Recording are granted to Skilled Transcriber.
 - Dictation works on this Mac, so the spoken command can be transcribed.
-- On **Shortcuts**, the **Computer use shortcut** switch under **Options** is on and the key cap of the **Hold for a computer use command** row shows **Right ⌘**.
-- On **Settings**, then **Experimental**, **Computer Use** shows **Enable planner** on, **Planner backend** set to **ChatGPT** and **Signed in** on its **Account** row.
+- On **Shortcuts**, the switch on the **Hold for a computer use command** row is on and its key cap shows **Right ⌘**.
+- On **Settings**, then **Experimental**, **Computer Use** shows **Enable planner** on, **Planner provider** set to **ChatGPT** and **Signed in** on its **Account** row.
 - The floating indicator is the classic one, so the question opens beside it.
 
 - Feature ID: MUE-155

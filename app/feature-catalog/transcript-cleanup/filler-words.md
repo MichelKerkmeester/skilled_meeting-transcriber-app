@@ -36,8 +36,8 @@ After the removal the filter collapses repeated spaces, trims the ends and capit
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/filler-word-filter.swift` | Shared | line 10: FillerWordFilter holds the filler lists and rewrites the text |
-| `native/sources/native-app/transcription-runtime.swift` | Handler | line 1784: removeFillers applies the filter to a dictation or meeting transcript and keeps the segments |
-| `native/sources/native-app/controller.swift` | Handler | line 15055: finishNemotronStreamingStop filters the final text of a streamed dictation |
+| `native/sources/native-app/transcription-runtime.swift` | Handler | line 2051: removeFillers applies the filter to a dictation or meeting transcript and keeps the segments |
+| `native/sources/native-app/controller.swift` | Handler | line 17174: finishNemotronStreamingStop filters the final text of a streamed dictation |
 
 ### Validation And Tests
 

@@ -5,7 +5,7 @@ trigger_phrases:
   - "filing rules"
   - "file my new meetings"
   - "which folder does this meeting go in"
-  - "sam rule"
+  - "strategy person rule"
 version: 1.0.0.0
 ---
 
@@ -23,7 +23,7 @@ The rules came from the operator and change when the operator states a new one. 
 
 ### Rule Order
 
-`references/filing.md` lists the rules in the order they apply. The first rule that matches decides the folder. The rules themselves sit in `filing_rules` in the git-ignored `local-settings.json`, and the tracked `local-settings.example.json` shows them with invented folders. In the example, Partnerships comes first, so a partnership meeting stays there even when the strategy person attended. The strategy person rule follows: a meeting the strategy person took part in goes to Roadmap Planning. The Daily rules split stand-ups into their subfolders. Random takes what nothing else claims.
+`references/filing.md` lists the rules in the order they apply. The first rule that matches decides the folder. The rules themselves sit in `filing_rules` in the git-ignored `local-settings.json`, and the tracked `local-settings.example.json` shows rules 1 to 10 with invented folders. In the example, Partnerships comes first, so a partnership meeting stays there even when the strategy person attended. The strategy person rule follows: a meeting the strategy person took part in goes to Roadmap Planning. The Daily rules split stand-ups into their subfolders. Rule 11 (Random) is never written down in `filing_rules`, so the hook never applies it and what nothing else claims stays unfiled for the hook. In a manual "file my new meetings" pass the session still decides from the rule table in `references/filing.md` §2, which lists rule 11 as Random.
 
 ### Reading the Live Tree
 

@@ -26,7 +26,7 @@ The repository holds two halves of one workflow. The app keeps a local library o
 Runs as a macOS app at `/Applications/Skilled Transcriber.app` and as a skill in Claude Code, OpenCode and Pi, or any agent CLI that reads `AGENTS.md`.
 
 <p align="center">
-  <img src="app/assets/screenshots/screens/dark/01-meetings-list.png" alt="Skilled Transcriber meetings browser with column 1, the Up next line, day-grouped meeting rows with avatar stacks, the preview pane and the action bar" width="900" />
+  <img src="app/assets/screenshots/screens/dark/01-meetings-list.png" alt="Skilled Transcriber meetings browser with column 1, the Today band, day-grouped meeting rows with avatar stacks, the preview pane and the action bar" width="900" />
 </p>
 <p align="center"><sub>Every screenshot in this README is drawn from invented fixture data by the fixture-only screenshot library.</sub></p>
 
@@ -35,9 +35,11 @@ Runs as a macOS app at `/Applications/Skilled Transcriber.app` and as a skill in
 - **On-device dictation** - hold a hotkey, double-tap for hands-free recording or use press to toggle, then paste text at your cursor.
 - **Meeting recording** - capture your microphone and system audio with speaker labels and no bot in the call.
 - **Meeting notes** - summaries, decisions, action items and a Markdown notes editor, with templates and re-summarization.
-- **Transcript bubbles** - one bubble per turn, speaker chips you can click to name and a transcript find bar.
+- **Transcript turns** - one row per turn with a time gutter and a speaker column, speaker chips you can click to name and a transcript find bar.
 - **Ask Meetings** - chat with your notes and transcripts, attach meetings and open cited passages.
-- **Local models** - Parakeet, Nemotron, Whisper, Qwen3 ASR, SenseVoice, Cohere, Bodhan and Apple Speech, with optional hosted providers.
+- **Local models** - such as Parakeet, Nemotron, Whisper, Qwen3 ASR, SenseVoice, Cohere, Bodhan, Apple Speech, Phonon-2.5, MedASR, Gemma 4 E2B and E4B, Granite Speech 4.1 and Voxtral Mini, with optional hosted providers such as Mistral and OpenAI.
+- **Insights** - period and lifetime totals, a daily activity chart, dictation streaks and breakdowns by app, model and meeting type, all counted from the library on this Mac.
+- **Widgets** - in-app widgets on a page of their own, clock, calendar, up next, reminders, system stats, dictation, weather, music and Bluetooth audio, with an editor in the Appearance settings.
 - **Agent skill and CLI** - daily and weekly recaps, action items, filing rules, guarded folder moves and safe notes edits.
 - **Library tools** - search across everything, a dictionary of custom words you edit in place in a sortable table, People voice memory in the same kind of table, Shortcuts and Siri actions.
 
@@ -47,11 +49,7 @@ Runs as a macOS app at `/Applications/Skilled Transcriber.app` and as a skill in
 
 ### The meetings browser
 
-The Meetings page is one keyboard-first browser. Column 1 lists All meetings, Unfiled and your folders, and a place opens as meeting rows grouped by day, or inside a folder by week and month. It shows Columns when the window has room for two and List when it does not, and a view you pick stays. One header row holds back, forward and the full path, and each part opens the folders at that level. The Up next line names the next event of today with its join key, rows show who took part, and hovering a face opens a person card with Open in People, Meetings with the person and Rename speaker. Up and down move the selection, Return opens the meeting, and Command K lists every action.
-
-<p align="center">
-  <img src="app/assets/screenshots/screens/dark/02-meetings-today.png" alt="Skilled Transcriber meetings browser at All meetings with the Up next line, a live recording row and the day groups" width="900" />
-</p>
+The Meetings page is one keyboard-first browser. Column 1 lists All meetings, Unfiled and your folders, and a place opens as meeting rows grouped by day, or inside a folder by week and month. It shows Columns when the window has room for two and List when it does not, and a view you pick stays. One header row holds back, forward and the full path, and each part opens the folders at that level. The Today band shows today's meetings and events as cards with the present time on a day line, and folds to one Up next line. Rows show who took part, and hovering a face opens a person card with Open in People, Meetings with the person and Rename speaker. Up and down move the selection, Return opens the meeting, and Command K lists every action.
 
 ### Meeting notes and summaries
 
@@ -61,29 +59,21 @@ A finished meeting opens on its notes: a summary, decisions, action items, a Mar
   <img src="app/assets/screenshots/screens/dark/04-meeting-notes.png" alt="A finished meeting on its notes with summary, decisions, action items and Notes and Transcript tabs" width="900" />
 </p>
 
-### Transcript bubbles
+### Transcript turns
 
-The transcript reads like a chat. Each turn is a bubble, your turns sit on the right and the speaker sits in a chip above the bubble. Click a Speaker 1 chip to pick or add the person, and every turn of that voice follows.
+The transcript reads as one row per turn: a time on the left, the speaker chip in its own column and the message beside it. Click a Speaker 1 chip to pick or add the person, and every turn of that voice follows. The find bar above the transcript steps through matches.
 
 <p align="center">
-  <img src="app/assets/screenshots/screens/dark/05-meeting-transcript.png" alt="A meeting transcript drawn as one bubble per turn with speaker chips" width="900" />
+  <img src="app/assets/screenshots/screens/dark/05-meeting-transcript.png" alt="A meeting transcript drawn as one gutter row per turn with a time, a speaker chip and the message" width="900" />
 </p>
 
 ### Live recording
 
 Record a meeting as a Live meeting with the call and your microphone, or In person with only your microphone. Notes and the live transcript sit side by side in a wide window, and the live meeting keeps Stop on the page. Stop and discard, Option-Command-period, ends a recording you do not want without transcribing or summarizing it, after a sheet where Return cancels.
 
-<p align="center">
-  <img src="app/assets/screenshots/screens/dark/07-meeting-recording-side-by-side.png" alt="A live meeting recording with notes and the live transcript side by side" width="900" />
-</p>
-
 ### Ask Meetings
 
-Ask Meetings opens a chat composer over the action bar with Command J. Attach saved meetings with `@`, continue with follow-ups and open a cited passage to check the source in the meeting.
-
-<p align="center">
-  <img src="app/assets/screenshots/screens/dark/04c-meeting-chat-panel.png" alt="The Ask Meetings composer floating over the action bar of a finished meeting" width="900" />
-</p>
+Ask Meetings opens the separate chat window with Command J. The Ask button in the action bar opens the same chat as a floating composer in the lower corner of the page. Attach saved meetings with `@`, continue with follow-ups and open a cited passage to check the source in the meeting.
 
 ### Dictation and the notch
 
@@ -93,41 +83,31 @@ Dictation works anywhere: hold the hotkey, double-tap for hands-free recording o
   <img src="app/assets/screenshots/screens/dark/15-dictations.png" alt="The Dictations list with one-line dictations under the search field" width="900" />
 </p>
 
-<p align="center">
-  <img src="app/assets/screenshots/screens/dark/49-notch-live-instruction.png" alt="The notch indicator while a spoken instruction is in progress" width="420" />
-</p>
+### Models
 
-### Local models
+Models opens on one searchable list grouped as Transcription, Live meetings, Cleanup, Quill and Cotypist. Each row shows its size and state, and the pane on the right holds the variant, language, progress and buttons. Choose Parakeet for English, multilingual models for other languages and local or hosted cleanup when you want it. One small control names the live and the final model of a meeting. You can change either before the meeting, while it runs, afterwards with Re-transcribe or as the default.
 
-Models opens on one searchable list grouped as Dictation, Live meetings, Cleanup, Quill and Cotypist. Each row shows its size and state, and the pane on the right holds the variant, language, progress and buttons. Choose Parakeet for English, multilingual models for other languages and local or hosted cleanup when you want it.
+With your own Mistral key, the Voxtral 3.1 models can write dictation, live text and finished transcripts with speaker labels. They stay off until you choose one, and the first choice asks before any audio leaves your Mac. The live test with a real key is still open.
 
 <p align="center">
-  <img src="app/assets/screenshots/screens/dark/31-models-dictation.png" alt="The Models list with every dictation model, states and the model detail pane" width="900" />
+  <img src="app/assets/screenshots/screens/dark/31-models-dictation.png" alt="The Models list with every model by category, their states and the model detail pane" width="900" />
 </p>
 
 ### People and search
 
-People is a sortable table of everyone with a stored voice, with each name, email, source, meeting count and voice on its row. Names edit in place, Space plays a voice, the meetings fold out under a row and the voices nobody has named yet stay pinned on top. Global search with Command F looks across dictations, meetings and chats, with a scope menu, match counts and cited excerpts.
+People is a sortable table of everyone with a stored voice, with each name, email, source, meeting count, last met and voice on its row. Names edit in place, Space plays a voice, the meetings fold out under a row and the voices nobody has named yet stay pinned on top. Global search with Command F looks across dictations, meetings, chats, commands, Quill and Cotypist entries and the People directory, with a scope menu, match counts and cited excerpts.
 
-<p align="center">
-  <img src="app/assets/screenshots/screens/dark/12-people.png" alt="The People table with an unnamed voice pinned on top and two named voices with their fields" width="900" />
-</p>
+### Insights
 
-<p align="center">
-  <img src="app/assets/screenshots/screens/dark/46g-panel-global-search-overlay.png" alt="Global search floating over the dimmed meetings list" width="900" />
-</p>
+Insights turns the library into figures that stay on this Mac. Pick a period from 7 days to All time for the totals of dictated and transcribed words, meetings and dictation pace, a Daily activity bar chart, a Dictation streaks calendar and breakdowns by app, speech model and meeting type. Save image writes a local aggregate PNG that names no meeting, person or template. A quiet period offers All time instead of empty cards.
+
+### Widgets
+
+Widgets is a page of in-app tiles you arrange yourself: clock, calendar, up next, reminders, system stats, dictation, weather, music and Bluetooth audio. A switch chooses the Widgets or the Up next board. Edit widgets opens the editor in the Appearance settings, where the placement is kept across relaunches. The tiles read the app's own calendar, battery and dictation history. The weather tile stays offline until you turn on its Open-Meteo lookup.
 
 ### Action panel and settings
 
 Every list screen shares the same keyboard model. Command K opens a filterable action panel with every action and its key. Settings is a regular page in the main window with its own section navigation for General, Dictation, Meetings, Appearance, Experimental, Models, Shortcuts and About and one search over every setting and shortcut. Command-comma opens it on its last section.
-
-<p align="center">
-  <img src="app/assets/screenshots/screens/dark/04b-meeting-action-panel.png" alt="The action panel open on every action of a finished meeting" width="900" />
-</p>
-
-<p align="center">
-  <img src="app/assets/screenshots/screens/dark/26-settings-general.png" alt="The Settings page on the General section with its section navigation and search" width="900" />
-</p>
 
 &nbsp;
 
@@ -135,13 +115,9 @@ Every list screen shares the same keyboard model. Command K opens a filterable a
 
 Skilled Transcriber is local-first. On-device speech recognition is the default, no bot joins your call, and recordings and transcripts stay on your Mac.
 
-Hosted providers are optional. If you choose a hosted dictation provider, a hosted cleanup model or a hosted summary backend, the app sends the content needed for that task to the provider you selected. OpenAI, Anthropic, a custom endpoint or your chosen local server each carry their own terms. The Privacy switch and its note under the Meetings figures line describe what is stored.
+Hosted providers are optional. If you choose a hosted transcription model, a hosted dictation provider, a hosted cleanup model or a hosted summary backend, the app sends the content needed for that task to the provider you selected. OpenAI, Mistral, Anthropic, a custom endpoint or your chosen local server each carry their own terms. The Privacy switch in the Meetings search row and its note describe what is stored.
 
 Nothing syncs to a cloud account. The app sends no network analytics. The local word counts in Insights come from the database on this Mac.
-
-<p align="center">
-  <img src="app/assets/screenshots/screens/dark/14c-meetings-privacy-on.png" alt="Meetings with the Privacy switch on and its privacy note under the figures line" width="900" />
-</p>
 
 &nbsp;
 
@@ -175,7 +151,7 @@ transcriber-cli meetings get 42
 | --- | --- |
 | Mac | Apple Silicon, macOS 14.2 or later. Some models need macOS 15 or 26. |
 | App install | The latest release build of the app. |
-| Source build | Xcode 26.6 with Swift 6.3 on macOS 26, matching CI. |
+| Source build | Xcode 26.6 with Swift 6.3 on macOS 26, matching upstream CI. |
 | Agent skill | Claude Code, OpenCode, Pi or another agent CLI that reads `AGENTS.md`, plus `python3` and `sqlite3` from macOS. |
 
 ### Install the app
@@ -236,7 +212,7 @@ Three building blocks sit in one folder:
                                          └─────────────────────────────┘
 ```
 
-The app is two Swift packages with a one-way dependency direction. `app/ARCHITECTURE.md` describes the targets, the dictation and meeting flows and the build. The skill's references describe the library schema, the files and the rules for each change.
+The app is one Swift package (`app/native`) whose targets keep a one-way dependency direction. `app/ARCHITECTURE.md` describes the targets, the dictation and meeting flows and the build. The skill's references describe the library schema, the files and the rules for each change.
 
 &nbsp;
 
@@ -248,11 +224,13 @@ The app is built for the keyboard. Every list shares search, selection, Return f
 | --- | --- |
 | Command K | Open the action panel for the selection |
 | Command J | Open Ask Meetings chat |
-| Command F | Search everything |
-| Command 1 to Command 9 | Open a sidebar page |
-| Command N | New meeting or new dictionary word |
+| Command F | Find in the open meeting's transcript, search everything or find a setting on the Settings page |
+| Command Shift F | Find words in the open chat in the chat window |
+| Command 1 to Command 8 | Open a sidebar page |
+| Command N | Start meeting from any page |
+| Shift Command N | Add a word in Dictionary or create a template in Templates |
 | Command R | Regenerate notes or rename a person |
-| Command T | Change the meeting template or jump to the next meeting |
+| Command T | Change the meeting template or join the next meeting |
 | Command E | Export a meeting or export the dictionary |
 | Command Shift M | Move to folder, merge two people or mark the moment while recording |
 | Command L | Switch between Live meeting and In person |
@@ -260,10 +238,6 @@ The app is built for the keyboard. Every list shares search, selection, Return f
 | Option Command 1 | Show the meeting notes |
 | Option Command 2 | Show the meeting transcript |
 | Command Return | Send a chat message or paste a dictation to the front app |
-
-<p align="center">
-  <img src="app/assets/screenshots/screens/dark/22-shortcuts.png" alt="The Shortcuts section of the Settings page with every shortcut grouped by area" width="900" />
-</p>
 
 &nbsp;
 

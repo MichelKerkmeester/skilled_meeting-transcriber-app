@@ -34,7 +34,7 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Choose **View**, **Actual Size**, then open the **View** menu and read the zoom items.
-2. Open the menu bar icon and choose **Start Meeting Recording**. Start reading the fixture script aloud and keep reading through steps 3 and 4.
+2. Open the menu bar icon and choose **Start meeting recording**. Start reading the fixture script aloud and keep reading through steps 3 and 4.
 3. While you read, press Command-= three times, then Command-minus twice, with the meeting window in front.
 4. Open the menu bar icon and look at its menu, then look at the notch pill or the floating indicator.
 5. Finish the script and click **Stop** in the meeting header. Open the new meeting and click **Transcript**.

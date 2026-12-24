@@ -20,11 +20,11 @@ Copy this shape for a new view in the Skilled Transcriber app. Replace every ang
 
 ### Purpose
 
-Provide a small SwiftUI view skeleton that follows the app conventions: three-line header, numbered dividers above 200 lines, semantic tokens and shared components.
+Provide a small SwiftUI view skeleton that follows the app conventions: three-line header, numbered dividers at 200 lines or more counting the three header lines, semantic tokens and shared components.
 
 ### Usage
 
-Copy the Swift block into a new kebab-case file under `app/native/sources/native-app/` and rename `MODULE:` to match the file.
+Copy the Swift block into a new kebab-case file under `app/native/sources/native-app/` and rename `MODULE:` to match the file. `TranscriberSettingControl` reads the `transcriberSettingDefinitions` environment, whose key `TranscriberSettingDefinitionsKey` defaults to an empty array. Keep the view inside a settings surface that supplies `.environment(\.transcriberSettingDefinitions, definitions)`, as `settings-page.swift` does. Outside one the control draws `Setting unavailable` for a setting that exists. `SettingsRow` does not supply the environment.
 
 ---
 
@@ -45,19 +45,19 @@ struct <ViewName>: View {
     let onAction: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: TranscriberTheme.spacing)
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing16)
         {
             Text("<Title>")
-                .font(TranscriberTheme.headline)
+                .font(TranscriberTheme.headline())
                 .foregroundStyle(TranscriberTheme.textPrimary)
             Text("<Helper>")
-                .font(TranscriberTheme.caption)
+                .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textSecondary)
-            SettingsRow("<Label>") {
+            SettingsRow(label: "<Label>") {
                 TranscriberSettingControl(controller: <controller>, id: <settingID>)
             }
         }
-        .padding(rem(16))
+        .padding(TranscriberTheme.spacing16)
         .background(TranscriberTheme.backgroundBase)
     }
 }

@@ -25,7 +25,7 @@ A person meets it as the main app window. The sidebar and the selected screen li
 
 Opening the window applies the one dark appearance through `applyAppearance`, which sets `TranscriberTheme.appKitAppearanceName` and the deep window background whatever macOS draws, calls `syncAppState` and activates the app. The controller counts open windows. `noteWindowOpened` switches the activation policy to `.regular` and `noteWindowClosed` returns it to `.accessory` when the last window closes.
 
-A local key monitor asks `TranscriptFind.commandFTarget` where Command-F goes: to the find bar of an open meeting that has a transcript to search, and otherwise into `focusSearchField`, which opens the global search panel. Shift-Command-F always opens the global search panel. A meeting can open the window in the compact meeting presentation, where `DashboardWindowPlacement.compactTrailingFrame` places it at the top trailing corner of the screen. `applyThemeAppearance` reapplies that appearance without rebuilding the window.
+A local key monitor hands Command-F to `find(from:everywhere:)`, which the "Find" menu item calls too. In this window `TranscriptFind.commandFTarget` picks the find bar of an open meeting that has a transcript to search, the settings search on the Settings page, and otherwise the global search panel. A popover or menu panel counts as the window it hangs from, and a sheet leaves the key alone. In the chat window the key opens Find in chat, and in any other titled window of the app it does nothing. The monitor stands aside while a shortcut is recorded, and it comes back each time a closed window reopens. A global search that is already open keeps the key. Shift-Command-F in this window always opens the global search panel. A meeting can open the window in the compact meeting presentation, where `DashboardWindowPlacement.compactTrailingFrame` places it at the top trailing corner of the screen. `applyThemeAppearance` reapplies that appearance without rebuilding the window.
 
 ---
 
@@ -35,7 +35,7 @@ A local key monitor asks `TranscriptFind.commandFTarget` where Command-F goes: t
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/recent-history-window-controller.swift` | Handler | line 68: RecentHistoryWindowController builds the window, sets its placement and tracks open and close |
+| `native/sources/native-app/recent-history-window-controller.swift` | Handler | line 117: RecentHistoryWindowController builds the window, sets its placement and tracks open and close |
 | `native/sources/native-app/dashboard-root-view.swift` | Handler | Provides `DashboardRootView` and the `DashboardWindowLayout` size limits |
 | `native/sources/native-app/controller.swift` | Handler | Opens the window and updates the activation policy for open and closed windows |
 

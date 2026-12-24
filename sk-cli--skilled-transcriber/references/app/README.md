@@ -4,7 +4,6 @@ description: "Index of the eight app references: credential storage, cleanup mod
 trigger_phrases:
   - "Skilled Transcriber app references"
   - "app reference"
-  - "Skilled Transcriber app references"
   - "Skilled Transcriber architecture notes"
 importance_tier: normal
 contextType: general
@@ -57,4 +56,4 @@ Load the single reference a request needs, then follow any app-side source it na
 - [`../README.md`](../README.md): the skill reference index.
 - [`../system-map.md`](../system-map.md): the base model that loads first.
 - [`../../ROUTER.md`](../../ROUTER.md): the `APP` intent and machine router.
-- [`../../app/AGENTS.md`](../../../app/AGENTS.md): the app's binding engineering rules.
+- [`../../../app/AGENTS.md`](../../../app/AGENTS.md): the app's binding engineering rules.

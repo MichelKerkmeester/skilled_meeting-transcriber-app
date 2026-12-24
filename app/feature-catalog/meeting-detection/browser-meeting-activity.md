@@ -33,9 +33,9 @@ A person who joins a call in Safari, Chrome, Brave, Arc, Edge or Aside meets it 
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/browser-meeting-activity-collector.swift` | Shared | line 22: BrowserMeetingActivityCollector probes browser windows and tabs |
+| `native/sources/native-app/browser-meeting-activity-collector.swift` | Shared | line 62: BrowserMeetingActivityCollector probes browser windows and tabs |
 | `native/sources/native-app/meeting-candidate-resolver.swift` | Shared | line 190: MeetingURLNormalizer decides which URLs are meetings |
-| `native/sources/native-app/meeting-monitor.swift` | Shared | line 371: MeetingSignalCollector calls collect on each pass |
+| `native/sources/native-app/meeting-monitor.swift` | Shared | line 1605: MeetingSignalCollector calls collect on each pass |
 
 ### Validation And Tests
 
