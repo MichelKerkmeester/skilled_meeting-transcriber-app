@@ -39,7 +39,7 @@ The search field, "Search meetings…", narrows the rows through `titleQuery`, m
 |---|---|---|
 | `native/sources/native-app/meetings-view.swift` | Handler | line 9: MeetingBrowserFilter declares the date choices and their labels |
 | `native/sources/native-app/sync-origin-display.swift` | Handler | `RecordOriginFilter.label` names each source in the scope menu |
-| `native/sources/native-app/meetings-view.swift` | Handler | line 2458: folderActionSections holds the date range in its View section and the sort field and direction under "Sort by" and "Order" |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 2460: folderActionSections holds the date range in its View section and the sort field and direction under "Sort by" and "Order" |
 | `native/sources/native-app/controller.swift` | Handler | `filterMeetings` stores the origin and refreshes the meeting rows |
 | `native/sources/native-app/app-state.swift` | Shared | `meetingOriginFilter` holds the selected source |
 

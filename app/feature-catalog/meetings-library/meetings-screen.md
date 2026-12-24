@@ -60,8 +60,8 @@ A pristine library with no meetings, query or filter merges the results and prev
 | `native/sources/native-app/meetings-list-layout.swift` | Handler | line 831: MeetingsDetailPane draws the pane that follows the selection |
 | `native/sources/native-app/meetings-list-layout.swift` | Shared | line 730: MeetingsPreviewCopy picks the summary section, or the whole text, that Copy summary puts on the pasteboard |
 | `native/sources/native-app/meetings-view.swift` | Handler | line 999: copySummary puts the text on the pasteboard and names it in the action bar |
-| `native/sources/native-app/meetings-view.swift` | Handler | line 3347: TranscriberListSectionHeader draws one section header per date group |
-| `native/sources/native-app/meetings-view.swift` | Handler | line 2458: folderActionSections lists the view, sort, icon size and Use as defaults in the action panel |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 3359: TranscriberListSectionHeader draws one section header per date group |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 2460: folderActionSections lists the view, sort, icon size and Use as defaults in the action panel |
 | `native/sources/native-app/meetings-list-layout.swift` | Shared | line 2727: sections groups the rows by day, or by week and month inside a folder |
 | `native/sources/native-app/design-system/molecules/list-row.swift` | Shared | line 376: TranscriberListRow draws the one-line row with its accessories and selection plate |
 | `native/sources/native-app/controller.swift` | Handler | `showMeetingsHome` sets the selected folder and the route, and `showMeetingDocument` sets the selected meeting and the route |

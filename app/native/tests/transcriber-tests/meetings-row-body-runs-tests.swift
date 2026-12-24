@@ -49,13 +49,15 @@ struct MeetingsRowBodyRunsTests {
             let tree = PerformanceCounters.value(.meetingsActionTreeBuilds) - treeBefore
             #expect(rows <= 2, "arrow press \(press) ran \(rows) row bodies")
             #expect(tree == 0, "arrow press \(press) built the action tree \(tree) times")
+            let selected = fixture.selectedMeetingIDs()
+            #expect(selected.count <= 1, "after arrow press \(press) these meetings all draw as selected: \(selected.sorted())")
         }
 
         // Walk on until the highlight stands on a meeting row, reading the selected row from the
         // accessibility tree, so Return and the shortcut act on a meeting in any order.
         var highlighted: Int64?
         for _ in 0..<20 {
-            if let id = fixture.selectedMeetingID() { highlighted = id; break }
+            if let id = fixture.selectedMeetingIDs().first { highlighted = id; break }
             try #require(monitor.configuration?.handler(.moveDown, .none) == true,
                          "the list stopped taking arrow presses")
             fixture.draw()
@@ -311,16 +313,16 @@ private final class RowBodyFixture {
     }
 
     /// The meeting the highlight stands on, read from the selected row of the accessibility tree.
-    func selectedMeetingID() -> Int64? {
+    /// Every meeting whose row draws as selected. A row that kept an old highlight shows up here.
+    func selectedMeetingIDs() -> Set<Int64> {
+        var found: Set<Int64> = []
         for node in nodes() where node.isSelected {
             let words = RenderedAccessibilityNode.all(node.node).flatMap { element in
                 [element.label, element.value, element.help].compactMap { $0 }
             }
-            for (title, id) in titles where words.contains(where: { $0.contains(title) }) {
-                return id
-            }
+            for (title, id) in titles where words.contains(where: { $0.contains(title) }) { found.insert(id) }
         }
-        return nil
+        return found
     }
 
     func close() {

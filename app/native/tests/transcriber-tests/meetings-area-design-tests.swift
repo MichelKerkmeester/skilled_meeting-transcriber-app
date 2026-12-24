@@ -495,10 +495,14 @@ struct MeetingsAreaDesignTests {
     /// Both widths draw one preview and one row, so a match is marked in each of them.
     @Test func previewAndRowsMarkTheSearch() throws {
         let view = try Self.source("app/native/sources/native-app/meetings-view.swift")
+        let row = try Self.source("app/native/sources/native-app/meetings-row-shell.swift")
         #expect(view.components(separatedBy: "MeetingsDetailPane(").count == 2)
-        #expect(view.components(separatedBy: "TranscriberListRow(").count == 2)
+        #expect(view.components(separatedBy: "EquatableMeetingRowView(").count == 2)
+        #expect(!view.contains("TranscriberListRow("))
+        #expect(row.components(separatedBy: "TranscriberListRow(").count == 2)
         #expect(view.contains("searchTerms: TranscriberSearchHighlightLogic.terms(in: titleQuery)"))
-        #expect(view.contains("titleHighlights: terms"))
+        #expect(view.contains("highlights: terms"))
+        #expect(row.contains("titleHighlights: highlights"))
         let columns = FolderBrowserLogic.columns(location: .folder(5), folders: Self.folders,
                                                  summaries: Self.summaries(), meetings: Self.rows,
                                                  query: "Quillet", sort: .default)

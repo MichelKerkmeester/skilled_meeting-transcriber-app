@@ -41,7 +41,8 @@ struct WindowResizeBodyRunsTests {
         let firstWidth = (columnFloor + 10 * 8 + 40).rounded(.up)
         try #require(firstWidth >= DashboardWindowLayout.sidebarOverlayBreakpoint * factor,
                      "the steps would leave the regular layout class")
-        fixture.hostDashboard(width: firstWidth)
+        let chrome = MeetingsListChrome()
+        fixture.hostDashboard(width: firstWidth, chrome: chrome, opensChat: false)
         // The Dictations page, where the composer is mounted but folded away at height zero.
         fixture.state.meetingsNavigationState = .browser
         fixture.state.selectedTab = .dictations
@@ -121,18 +122,14 @@ struct WindowResizeBodyRunsTests {
         DashboardSidebarCommand.perform(fixture.presentation)
         try await fixture.expectSidebarMatchesFreshHost()
 
-        // The Meetings page with an open meeting, in a window of its own: a page that leaves closes
-        // the chat panel after the next page opened it. The door the fixture sets opens the panel
-        // once the page appeared, which unfolds the composer.
-        let widthBefore = fixture.window.frame.width
+        // The Meetings page with an open meeting. Opening the chat panel unfolds the composer.
         fixture.controller.showMeetingDocument(id: fixture.meetingID)
-        fixture.window.contentView = nil
-        fixture.window.close()
-        fixture.hostDashboard(width: widthBefore)
         fixture.draw()
         try await fixture.settle(500)
+        chrome.toggleChatPanel()
         fixture.draw()
-        try await fixture.settle(200)
+        try await fixture.settle(300)
+        fixture.draw()
 
         // It draws inside the window at the width the window has now. The send button sits at the
         // trailing edge inside the window.
@@ -342,7 +339,7 @@ private final class ResizeBodyFixture {
     /// Hosts the dashboard in a window far outside every screen that is never ordered in. The
     /// door opens the chat panel as a meeting page appears, the same door the screenshot
     /// reference uses. No meetings list mounts before the meeting page, so the door opens there.
-    func hostDashboard(width: CGFloat, chrome: MeetingsListChrome? = nil) {
+    func hostDashboard(width: CGFloat, chrome: MeetingsListChrome? = nil, opensChat: Bool = true) {
         let dashboard: DashboardRootView
         if let chrome {
             dashboard = DashboardRootView(appState: state, controller: controller,
@@ -352,7 +349,7 @@ private final class ResizeBodyFixture {
             dashboard = DashboardRootView(appState: state, controller: controller,
                                           sidebarPresentation: presentation)
         }
-        let root = dashboard.environment(\.meetingsListOpenPanel, .chat)
+        let root = dashboard.environment(\.meetingsListOpenPanel, opensChat ? .chat : .none)
         host = NSHostingView(rootView: AnyView(root))
         window = NSWindow(
             contentRect: NSRect(x: -20_000, y: -20_000, width: width, height: contentHeight),
