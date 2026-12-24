@@ -1232,9 +1232,22 @@ extension MeetingsAreaDesignTests {
     func aFaceAndTheCountInTheColumnsListAt1120() async throws {
         let page = try MeetingsListPage(width: rem(1_120 - DashboardWindowLayout.sidebarWidth - 1), view: .columns)
         defer { page.close() }
+        // A scroll bar that always shows takes room from the row, and the Mac can switch its style while
+        // the tests run. So the title is the longest one that calls for this step in the room there is.
+        let list = MeetingsPaneWidths.resolve(pane: 1_120 - DashboardWindowLayout.sidebarWidth - 1).list
+        let row = TranscriberInlineTableLayout.rowWidth(scrollWidth: list, margins: 0) - 2 * TranscriberPageGrid.listPlateInset
+        func cuts(_ title: String, faceAndCount: Bool) -> Bool {
+            MeetingsListLogic.cutsTitle(
+                title, rowWidth: row, accessories: [.column("9:53", .time), .column("25m", .length)], people: 3,
+                faceLimit: TranscriberAvatarStack.listFaces(width: list), faceAndCount: faceAndCount)
+        }
+        let words = "Zorvane quarterly planning"
+        let title = try #require(words.indices.reversed().map { String(words[...$0]) }.first {
+            cuts($0, faceAndCount: false) && !cuts($0, faceAndCount: true)
+        })
         let start = Date().addingTimeInterval(-86_400)
         let id = try page.store.insertMeeting(
-            title: "Zorvane quarterly planning", calendarEventID: nil, startTime: start,
+            title: title, calendarEventID: nil, startTime: start,
             endTime: start.addingTimeInterval(1_500), rawTranscript: "", formattedNotes: "", micAudioPath: nil,
             systemAudioPath: nil)
         for name in ["Avery Quinn", "Jordan Vale", "Sam Ortega"] {

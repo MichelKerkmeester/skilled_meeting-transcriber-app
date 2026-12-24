@@ -808,7 +808,8 @@ struct PathBarNavigationTests {
         // A loaded machine can drop the first synthetic move, so the pointer is moved until it shows.
         for _ in 0..<20 where page.rowPicture() == resting { await page.point(at: part) }
         // Without a visible change the pointer never reached the part and the edges prove nothing.
-        #expect(page.rowPicture() != resting)
+        #expect(page.rowPicture() != resting,
+                "window shown \(page.window.isVisible), tracking areas \(page.host.trackingAreas.count), pointer \(NSEvent.mouseLocation)")
         #expect(page.rowEdges == edges)
     }
 
