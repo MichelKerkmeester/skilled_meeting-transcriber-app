@@ -3045,8 +3045,8 @@ enum ScreenCatalog {
         let height: CGFloat
         switch example {
         case .accounts, .newEvent: height = 860
-        case .consent, .setup, .editEvent, .denied: height = 940
-        case .empty, .loading, .jump: height = 680
+        case .consent, .setup, .editEvent, .denied, .empty, .loading: height = 940
+        case .jump: height = 680
         }
         let shot = settings(name, state, size: NSSize(width: settingsWindow.width, height: height)) { fixture in
             fixture.showCalendars(example)
@@ -3059,10 +3059,11 @@ enum ScreenCatalog {
         }
         // The window keeps its size under the zoom, so the page overflows at 150 percent and an
         // end-scrolled picture rests on the last real rows instead of repeating the plain shot.
-        // The consent box, the expanded Client ID block, the failed-save notice and the denied
-        // notice stand below the section head, under the fold at a larger zoom, so those pictures
-        // scroll the named state into the window itself. The anchor is left as the prepare set it,
-        // because setting it again here would scroll back to the head after the reveal.
+        // The consent box, the expanded Client ID block, the failed-save notice, the denied
+        // notice, the empty account card and the loading shimmer stand below the section head,
+        // under the fold at a larger zoom, so those pictures scroll the named state into the
+        // window itself. The anchor is left as the prepare set it, because setting it again
+        // here would scroll back to the head after the reveal.
         return shot.opening { fixture, window in
             guard example != .jump else { return }
             switch example {
@@ -3074,6 +3075,10 @@ enum ScreenCatalog {
                 reveal("Google couldn't save this edit", in: window)
             case .denied:
                 reveal("Calendar access is off", in: window)
+            case .empty:
+                reveal("No accounts connected", in: window)
+            case .loading:
+                reveal("Checking calendar access", in: window)
             default:
                 fixture.appState.settingsSearchAnchor = SettingsMeetingsCopy.jumpAnchor(forSection: "Calendars")
             }
