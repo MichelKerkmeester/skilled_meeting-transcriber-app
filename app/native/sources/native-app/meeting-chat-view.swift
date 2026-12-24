@@ -7,6 +7,11 @@ import SwiftUI
 import UniformTypeIdentifiers
 import TranscriberCore
 
+extension PerformanceCounters.Name {
+    /// The chat's body ran, rebuilding the composer and its setting definitions.
+    static let chatBodyRuns = PerformanceCounters.Name(rawValue: "chatBodyRuns")
+}
+
 // MARK: - 2. MEETING CHAT VIEW
 struct MeetingChatView: View {
     /// The floating panel's conversation, above its composer.
@@ -185,6 +190,7 @@ struct MeetingChatView: View {
         return TranscriberSearchHighlightLogic.terms(in: findQuery)
     }
     var body: some View {
+        let _ = PerformanceCounters.count(.chatBodyRuns)
         // Share one canonical catalog across every setting control on this surface.
         let _ = appState.config
         return chatWithInspector.environment(\.transcriberSettingDefinitions, controller.settingsDefinitions())
@@ -337,8 +343,14 @@ struct MeetingChatView: View {
                 inspector.frame(width: metrics.inspectorWidth(surface: effectiveSurfaceWidth))
             }
         }
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { surfaceWidth = $0 }
-        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { surfaceHeight = $0 }
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { size in
+            if surfaceHeight != size.height { surfaceHeight = size.height }
+            // Folded away at height zero the composer draws nothing, so a width step must not
+            // store the width and run the body again. The pass that shows the composer again
+            // carries the size it has then, so nothing drawn ever reads a width from before the
+            // fold. Shown, the width is stored as before.
+            if size.height > 0, surfaceWidth != size.width { surfaceWidth = size.width }
+        }
         .transcriberKeyMonitor(isActive: showsHeader || showInspector, editorShortcuts: ChatPopoverKeys.surfaceKeys) { command, _ in
             if TranscriberContextMenuCoordinator.isAnyOpen { return false }
             // Find closes before the inspector or a running answer inside the panel.

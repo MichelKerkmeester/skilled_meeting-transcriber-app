@@ -156,6 +156,7 @@ struct SidebarView: View {
     }
 
     var body: some View {
+        let _ = PerformanceCounters.count(.sidebarBodyRuns)
         Group {
             if isCollapsed {
                 collapsedSidebar
@@ -1831,6 +1832,8 @@ struct FolderDragTargetKey: PreferenceKey {
 extension PerformanceCounters.Name {
     /// A drag target preference was reduced over the rows that publish it.
     static let folderDragTargetReductions = PerformanceCounters.Name(rawValue: "folderDragTargetReductions")
+    /// The sidebar's body ran, rebuilding its rows.
+    static let sidebarBodyRuns = PerformanceCounters.Name(rawValue: "sidebarBodyRuns")
 }
 
 extension View {

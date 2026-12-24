@@ -455,7 +455,9 @@ struct DashboardRootView: View {
                 presentation: sidebarPresentation,
                 usesCompactQuickNotes: usesCompactQuickNotes
             ) { style, focus in
-                sidebarContent(style, focus: focus)
+                EquatableSidebarView(content: sidebarContent(style, focus: focus),
+                                     style: style, model: sidebarPresentation)
+                    .equatable()
             } detail: {
                 VStack(spacing: 0) {
                     detailContent.frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -665,11 +667,12 @@ struct DashboardRootView: View {
             // a panel only change its frame and chrome, never its place in the tree, so a draft
             // survives the panel closing and the move between the list and a meeting.
             if layout.composer != .none {
-                MeetingChatView(appState: appState, controller: controller,
+                EquatableMeetingChatView(content: MeetingChatView(appState: appState, controller: controller,
                                 coordinator: controller.meetingChatCoordinator, docked: true,
                                 focusRequest: meetingsChrome.chatFocusRequest,
                                 onEscape: floats ? { meetingsChrome.closeChatPanel() } : nil,
-                                floats: floats)
+                                floats: floats))
+                    .equatable()
                     .id(appState.privateMode)
                     .frame(height: collapsed ? 0 : nil)
                     .clipped()
@@ -865,6 +868,61 @@ struct DashboardRootView: View {
             }
         }
     }
+}
+
+// MARK: - 7b. EQUATABLE SHELLS
+/// The sidebar as the dashboard describes it, compared on the inputs that change what it draws.
+/// A width step describes the window again and would rebuild every folder row, so the dashboard
+/// wraps the sidebar in this shell and calls .equatable(). While the compared inputs hold, the
+/// older description stands and the sidebar's body does not run. The two actions and the focus
+/// binding stay out of the comparison. The actions read the presentation model through the root's
+/// state box, which keeps the same model instance at the same place in the tree across a width
+/// step, and the binding addresses the layout's focus storage, which persists the same way, so an
+/// older action or binding does what a newer one does. What the sidebar reads itself, appState,
+/// config, zoom, theme and the environment values, still reaches its body directly, and a change
+/// of style, surface or focus value fails the comparison and describes it again.
+struct EquatableSidebarView: View, Equatable {
+    let content: SidebarView
+    let style: DashboardSidebarPresentationStyle
+    /// The model the sidebar reads from the environment, compared by identity so a replaced model
+    /// never leaves an older action acting on the old one.
+    let model: DashboardSidebarPresentation
+
+    static func == (left: Self, right: Self) -> Bool {
+        left.style == right.style
+            && left.content.surface == right.content.surface
+            && left.content.toggleFocusValue == right.content.toggleFocusValue
+            && left.content.appState === right.content.appState
+            && left.content.controller === right.content.controller
+            && left.model === right.model
+    }
+
+    var body: some View { content }
+}
+
+/// The chat composer as the dashboard's bottom edge describes it, compared on the inputs that
+/// change what it draws. A width step describes the window again, and the composer holds a
+/// closure, so without this shell every step would run its body and rebuild the whole composer.
+/// The escape action stays out of the comparison. It closes the panel through the chrome object
+/// the root keeps in its state box, the same instance across a width step, so an older closure
+/// closes the same panel. Whether the action is there at all is compared, because its presence
+/// changes what Escape does. The shell serves this one bottom edge, where the composer's other
+/// inputs are constant. What the composer reads itself, appState, the coordinator, zoom and the
+/// environment, still reaches its body directly.
+struct EquatableMeetingChatView: View, Equatable {
+    let content: MeetingChatView
+
+    static func == (left: Self, right: Self) -> Bool {
+        left.content.docked == right.content.docked
+            && left.content.focusRequest == right.content.focusRequest
+            && left.content.floats == right.content.floats
+            && (left.content.onEscape == nil) == (right.content.onEscape == nil)
+            && left.content.appState === right.content.appState
+            && left.content.controller === right.content.controller
+            && left.content.coordinator === right.content.coordinator
+    }
+
+    var body: some View { content }
 }
 
 // MARK: - DASHBOARD ROOT VIEW METRICS
