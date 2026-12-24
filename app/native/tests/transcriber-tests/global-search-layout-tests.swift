@@ -239,6 +239,18 @@ struct GlobalSearchRowTests {
         #expect(String(panel[preview.lowerBound...].prefix(900)).contains(".transcriber(.quiet, size: .regular)"))
     }
 
+    /// Guards a preview that opens plain text while the rows behind it mark the searched word.
+    @Test("The preview marks the searched words in the opened text")
+    func previewMarksSearchedWords() throws {
+        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("sources/native-app/global-search-panel.swift")
+        let panel = try String(contentsOf: file, encoding: .utf8)
+        let preview = try #require(panel.range(of: "private func previewView"))
+        let body = String(panel[preview.lowerBound...].prefix(1_900))
+        #expect(body.contains("TranscriberSearchHighlight(text, terms: TranscriberSearchHighlightLogic.terms(in: request.text)"))
+        #expect(body.contains(".textSelection(.enabled)"))
+    }
+
     /// Guards one kind alone on a second row, and a sentence that says everything once a kind is chosen.
     @Test("The start names the chosen kind and stands in rows of four and three")
     func startFollowsTheKind() {

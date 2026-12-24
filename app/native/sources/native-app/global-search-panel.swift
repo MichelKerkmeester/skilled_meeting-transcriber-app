@@ -1168,7 +1168,12 @@ struct GlobalSearchPanel: View {
                 Text(result.kind.searchLabel + " · " + result.date.formatted(date: .abbreviated, time: .shortened))
                     .font(TranscriberTheme.headline())
             }
-            ScrollView { Text(text).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading) }
+            // The words the rows marked stay marked in the text they opened.
+            ScrollView {
+                TranscriberSearchHighlight(text, terms: TranscriberSearchHighlightLogic.terms(in: request.text),
+                                           font: TranscriberTheme.body())
+                    .textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
+            }
         }
         // The text line of the panel's rows and field.
         .padding(.horizontal, TranscriberTheme.spacing16).padding(.vertical, TranscriberTheme.spacing20)
