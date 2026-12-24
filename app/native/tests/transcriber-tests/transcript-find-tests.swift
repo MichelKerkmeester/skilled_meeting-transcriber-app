@@ -103,12 +103,14 @@ struct TranscriptFindTests {
         #expect(TranscriptFind.counterLabel(index: 2, count: 12) == "3 of 12")
     }
 
-    @Test("command F finds inside an open meeting unless shift asks for global search")
+    @Test("command F finds inside an open meeting or the open Settings page unless shift asks for global search")
     func commandFTarget() {
         #expect(TranscriptFind.commandFTarget(meetingOpen: true, shift: false) == .transcriptFind)
         #expect(TranscriptFind.commandFTarget(meetingOpen: false, shift: false) == .globalSearch)
         #expect(TranscriptFind.commandFTarget(meetingOpen: true, shift: true) == .globalSearch)
         #expect(TranscriptFind.commandFTarget(meetingOpen: false, shift: true) == .globalSearch)
+        #expect(TranscriptFind.commandFTarget(meetingOpen: false, settingsOpen: true, shift: false) == .settingsSearch)
+        #expect(TranscriptFind.commandFTarget(meetingOpen: false, settingsOpen: true, shift: true) == .globalSearch)
     }
 
     @Test("an open meeting offers find only when it has a transcript to search")

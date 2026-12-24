@@ -32,6 +32,72 @@ enum MeetingResumePolicy {
         return prior + resumeSeparator + new
     }
 
+    /// Said when a second pass added its text because nothing told which session the recording holds.
+    static let unknownSessionNotice = "The app cannot tell which part of this meeting the recording holds. "
+        + "It added the new text at the end and replaced nothing, so one part can be there twice."
+
+    /// The session whose text a second pass over a recording replaces. The store knows it for every
+    /// session saved since it writes that down. Only a resumed meeting of an earlier version is told by
+    /// its words, and only when they clearly match one session. Another language or a bad first pass
+    /// leaves no such match, and then no session may be replaced, because its text can be the only copy.
+    /// An edit can also have joined two sessions. The new text then matches one part of the stored text,
+    /// so it replaces it only when it covers the whole of it,
+    /// and never when the store knows that the transcript once had more sessions.
+    /// - Returns: Nil when the text is added as a session of its own.
+    static func sessionIndex(of recordingText: String, in sessions: [String], recorded: RecordedSession) -> Int? {
+        switch recorded {
+        case .at(let index): return sessions.indices.contains(index) ? index : nil
+        case .missing, .joined: return nil
+        case .unknown: break
+        }
+        let pairs = wordPairs(in: recordingText)
+        let scores = sessions.map { similarity(pairs, wordPairs(in: $0)) }
+        guard let best = scores.indices.max(by: { scores[$0] < scores[$1] }), scores[best] >= 0.3,
+              scores.indices.allSatisfy({ $0 == best || scores[best] >= 2 * scores[$0] }),
+              covers(pairs, orderedWordPairs(in: sessions[best])) else { return nil }
+        return best
+    }
+
+    /// Whether the new text says what the stored text says, from its start to its end. Most pairs have to
+    /// be there, and no stretch of about ten seconds of speech may be missing from it.
+    private static func covers(_ new: [String: Int], _ stored: [String]) -> Bool {
+        let counts = stored.reduce(into: [String: Int]()) { $0[$1, default: 0] += 1 }
+        let shared = counts.reduce(0) { $0 + min($1.value, new[$1.key] ?? 0) }
+        guard !stored.isEmpty, Double(shared) >= 0.6 * Double(stored.count) else { return false }
+        let length = min(stretchLength, stored.count)
+        // The last stretch reaches back from the end, so a short rest is judged as well.
+        let starts = Array(stride(from: 0, to: stored.count - length, by: length)) + [stored.count - length]
+        return starts.allSatisfy { start in
+            4 * stored[start..<start + length].filter { new[$0] != nil }.count >= length
+        }
+    }
+
+    private static let stretchLength = 24
+
+    /// Counts each pair of neighbouring words, without the time and the speaker of a line. Pairs tell
+    /// two talks in one language apart, single words do not.
+    private static func wordPairs(in text: String) -> [String: Int] {
+        orderedWordPairs(in: text).reduce(into: [:]) { $0[$1, default: 0] += 1 }
+    }
+
+    private static func orderedWordPairs(in text: String) -> [String] {
+        var words: [Substring] = []
+        for line in text.lowercased().split(separator: "\n") {
+            var spoken = line
+            if line.hasPrefix("["), let label = line.range(of: ": ") { spoken = line[label.upperBound...] }
+            words += spoken.split { !$0.isLetter && !$0.isNumber }
+        }
+        return zip(words, words.dropFirst()).map { "\($0) \($1)" }
+    }
+
+    /// The share of word pairs two texts have in common, from 0 to 1.
+    private static func similarity(_ left: [String: Int], _ right: [String: Int]) -> Double {
+        let total = left.values.reduce(0, +) + right.values.reduce(0, +)
+        guard total > 0 else { return 0 }
+        let shared = left.reduce(0) { $0 + min($1.value, right[$1.key] ?? 0) }
+        return Double(2 * shared) / Double(total)
+    }
+
     static func hasNewTranscriptContent(prior: String, new: String) -> Bool {
         combinedResumeTranscript(prior: prior, new: new) != prior
     }
@@ -52,5 +118,28 @@ enum MeetingResumePolicy {
         if trimmedNew.isEmpty { return trimmedPrior.isEmpty ? nil : prior }
         guard !trimmedPrior.isEmpty, let prior, let new else { return new }
         return String((prior + resumeSeparator + new).suffix(combinedVisualContextLimit))
+    }
+}
+
+/// The saved audio of one session of a meeting. A resumed meeting has one for each session that kept
+/// its recording.
+struct MeetingRecordingPart: Equatable, Identifiable {
+    let path: String
+    let savedAt: Date
+    var id: String { path }
+
+    /// The parts that are on disk, oldest first, each path once.
+    static func parts(paths: [String], savedAt: (String) -> Date? = Self.creationDate) -> [MeetingRecordingPart] {
+        var seen: Set<String> = []
+        return paths
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty && seen.insert($0).inserted }
+            .compactMap { path in savedAt(path).map { MeetingRecordingPart(path: path, savedAt: $0) } }
+            .sorted { $0.savedAt < $1.savedAt }
+    }
+
+    static func creationDate(_ path: String) -> Date? {
+        guard let attributes = try? FileManager.default.attributesOfItem(atPath: path) else { return nil }
+        return attributes[.creationDate] as? Date ?? .distantPast
     }
 }

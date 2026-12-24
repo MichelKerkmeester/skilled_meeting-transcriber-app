@@ -25,36 +25,42 @@ struct LocalStorageUsageView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
-            // One form row: the label on the left, the total and refresh on the right. The
-            // breakdown opens beneath it on demand.
+            // One form row: the label on the left, then the total, refresh and the caret. The
+            // breakdown opens beneath it on demand, from anywhere on the row but refresh.
             HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
-                Button { showDetails.toggle() } label: {
-                    HStack(spacing: TranscriberTheme.spacing6) {
-                        Text("\(AppIdentity.displayName) data and downloaded models")
+                Button(action: toggleDetails) {
+                    HStack(spacing: TranscriberTheme.spacing8) {
+                        Text("App data and downloaded models")
                             .font(TranscriberTheme.body())
                             .foregroundStyle(TranscriberTheme.textPrimary)
-                        if usage != nil {
-                            TranscriberIcon((showDetails) ? .caretDown : .caretRight, size: TranscriberTheme.glyphSmall)
-                                .foregroundStyle(TranscriberTheme.textTertiary)
-                        }
+                        Spacer()
+                        if isScanning { ProgressView().transcriberSpinner() }
+                        Text(totalText)
+                            .font(TranscriberTheme.body())
+                            .monospacedDigit()
+                            .foregroundStyle(TranscriberTheme.textSecondary)
                     }
+                    .frame(minHeight: rem(SettingsFormMetrics.rowHeight))
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .disabled(usage == nil)
-                .accessibilityLabel("\(AppIdentity.displayName) data and downloaded models")
-                .accessibilityValue(showDetails ? "Expanded" : "Collapsed")
-                Spacer()
-                if isScanning { ProgressView().controlSize(TranscriberTheme.controlSize(.small)) }
-                Text(usage.map { formatted($0.totalBytes) } ?? "Calculating…")
-                    .font(TranscriberTheme.body())
-                    .monospacedDigit()
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                .accessibilityLabel("App data and downloaded models")
+                .accessibilityValue("\(totalText), \(showDetails ? "Expanded" : "Collapsed")")
                 Button { refreshID = UUID() } label: {
-                    TranscriberIcon(.arrowClockwise, size: TranscriberTheme.glyphMedium).frame(width: rem(24), height: rem(24))
+                    TranscriberIcon(.arrowClockwise, size: TranscriberTheme.glyphMedium).frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
                 }
                     .buttonStyle(.transcriber(.quiet)).disabled(isScanning).help("Refresh storage usage")
                     .accessibilityLabel("Refresh storage usage")
+                // The caret keeps its place while the first total is still being measured. The
+                // row's button speaks for it.
+                TranscriberIcon(showDetails ? .caretDown : .caretRight, size: TranscriberTheme.glyphSmall)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .frame(minHeight: rem(SettingsFormMetrics.rowHeight))
+                    .contentShape(Rectangle())
+                    .onTapGesture(perform: toggleDetails)
+                    .opacity(usage == nil ? 0 : 1)
+                    .accessibilityHidden(true)
             }
             .frame(minHeight: rem(SettingsFormMetrics.rowHeight))
             if let usage, showDetails {
@@ -65,13 +71,13 @@ struct LocalStorageUsageView: View {
                         }
                     }
                 }
-                .frame(height: rem(8)).background(.quaternary).clipShape(Capsule())
+                .frame(height: LocalStorageUsageMetrics.barHeight).background(TranscriberTheme.chartTrack).clipShape(Capsule())
                 .accessibilityHidden(true)
 
                 ForEach(categories, id: \.0) { category, title, icon, color in
                     VStack(spacing: TranscriberTheme.spacing12) {
                         HStack(spacing: TranscriberTheme.spacing12) {
-                            TranscriberStoredIcon(symbol: icon, size: TranscriberTheme.glyphMedium).foregroundStyle(color).frame(width: rem(20))
+                            TranscriberStoredIcon(symbol: icon, size: TranscriberTheme.glyphMedium).foregroundStyle(color).frame(width: LocalStorageUsageMetrics.iconColumn)
                             if category == .models && !usage.models.isEmpty {
                                 Button { showModels.toggle() } label: {
                                     HStack(spacing: TranscriberTheme.spacing6) {
@@ -96,7 +102,7 @@ struct LocalStorageUsageView: View {
                         }
                     }
                 }
-                Divider()
+                SettingsDivider()
                 HStack {
                     Text("Includes shared model caches")
                         .help("Allocated file sizes in \(AppIdentity.displayName)'s app data and known model folders. Model caches may also be used by other \(AppIdentity.displayName) builds or apps. The database includes dictation history. APFS sharing and compression can affect physical disk usage. App binaries, temporary recordings and system-managed caches are excluded.")
@@ -108,6 +114,8 @@ struct LocalStorageUsageView: View {
                 }
             }
         }
+        // Opened, the last line would stand on the card's edge.
+        .padding(.bottom, showDetails && usage != nil ? rem(SettingsFormMetrics.cardBlockCompactInset) : 0)
         .task(id: refreshID) {
             isScanning = true
             let support = AppIdentity.supportDirectoryURL
@@ -123,8 +131,20 @@ struct LocalStorageUsageView: View {
         }
     }
 
-    private func formatted(_ bytes: Int64) -> String {
-        ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
+    private var totalText: String { usage.map { formatted($0.totalBytes) } ?? "Calculating…" }
+
+    private func toggleDetails() {
+        if usage != nil { showDetails.toggle() }
+    }
+
+    private func formatted(_ bytes: Int64) -> String { Self.sizeText(bytes) }
+
+    /// Nothing reads as a figure like every other size, not as the word "Zero".
+    static func sizeText(_ bytes: Int64) -> String {
+        let formatter = ByteCountFormatter()
+        formatter.countStyle = .file
+        formatter.allowsNonnumericFormatting = false
+        return formatter.string(fromByteCount: bytes)
     }
 }
 
@@ -133,4 +153,6 @@ struct LocalStorageUsageView: View {
 /// the window zoom when it reads a length.
 private enum LocalStorageUsageMetrics {
     static var modelRowLeadingInset: CGFloat { rem(30) }
+    static var barHeight: CGFloat { rem(8) }
+    static var iconColumn: CGFloat { rem(20) }
 }

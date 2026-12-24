@@ -20,7 +20,7 @@ struct ChatHeaderIconButton<Label: View>: View {
     let action: () -> Void
     @ViewBuilder let label: () -> Label
     @State private var hovering = false
-    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.transcriberLooksEnabled) private var isEnabled
 
     var body: some View {
         let metrics = ChatPopoverMetrics.live
@@ -68,6 +68,9 @@ struct ChatHeaderBar<Leading: View, ModelChip: View, Skills: View, Trailing: Vie
     let skills: Skills
     let trailing: Trailing
 
+    /// The hairline between the two buttons of the plate, in unzoomed points.
+    private static var plateDividerHeight: CGFloat { 16 }
+
     init(
         title: String,
         isBusy: Bool,
@@ -112,20 +115,23 @@ struct ChatHeaderBar<Leading: View, ModelChip: View, Skills: View, Trailing: Vie
                     .disabled(isBusy)
             }
             .layoutPriority(1)
-            Spacer(minLength: metrics.rem(4))
+            Spacer(minLength: TranscriberTheme.spacing4)
             ChatHeaderIconButton(help: "Find in chat (⇧⌘F)", accessibilityLabel: ChatPopoverCopy.searchLabel,
                                  identifier: ChatPopoverIdentifiers.find, action: onSearch) {
                 TranscriberIcon(.magnifyingGlass, size: TranscriberTheme.glyphMedium)
             }
+            // The plate keeps the two buttons inset by the ring's gap and width, so the focus
+            // ring draws whole inside the plate instead of being clipped flush at its edges.
             HStack(spacing: 0) {
                 skills
                     .frame(width: metrics.controlSize, height: metrics.controlSize)
                 Rectangle()
                     .fill(TranscriberTheme.listHairline)
-                    .frame(width: TranscriberTheme.hairline, height: metrics.rem(16))
+                    .frame(width: TranscriberTheme.hairline, height: metrics.rem(Self.plateDividerHeight))
                     .accessibilityHidden(true)
                 settingsControl
             }
+            .padding(TranscriberTheme.focusRingGap + TranscriberTheme.focusRingWidth)
             .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
             .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
             trailing
@@ -150,21 +156,25 @@ struct ChatHeaderBar<Leading: View, ModelChip: View, Skills: View, Trailing: Vie
 }
 
 // MARK: - 2A. SKILLS BUTTON
-/// The sparkle in the header's grouped control. It is the label of a Menu panel trigger, so it
+/// The Skills book in the header's grouped control. It is the label of a Menu panel trigger, so it
 /// draws the header button's hover and pressed fills itself, and stays filled while the skills
 /// menu is open, as the settings button does while its panel is open.
 struct ChatSkillsButtonLabel: View {
     var isOpen = false
     @State private var hovering = false
-    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.isFocused) private var isFocused
+    @Environment(\.transcriberLooksEnabled) private var isEnabled
 
     var body: some View {
         let metrics = ChatPopoverMetrics.live
-        TranscriberIcon(.sparkle, size: TranscriberTheme.glyphLarge)
+        let shape = RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
+        // A book of instructions. The sparkle stands for the hosted model beside it.
+        TranscriberIcon(.book, size: TranscriberTheme.glyphMedium)
             .foregroundStyle(isEnabled ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
             .frame(width: metrics.controlSize, height: metrics.controlSize)
             .background(isOpen ? TranscriberTheme.surfaceSelected : (hovering && isEnabled ? TranscriberTheme.backgroundHover : Color.clear),
-                        in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
+                        in: shape)
+            .transcriberFocusRing(shape, isFocused: isFocused)
             .contentShape(Rectangle())
             .onHover { hovering = $0 }
     }
@@ -247,12 +257,12 @@ extension View {
 }
 
 // MARK: - 4. COMPOSER BAR
-/// The single row composer: a 44 point rounded field with a hairline edge and no focus ring,
-/// holding the host's leading plus menu, the native editor with its placeholder, and one
-/// 24 point square send or stop. The host supplies the editor and its handlers, so every text
-/// edit still runs through the one native editor and its undo stack. Inside the floating
-/// panel the card is already the field, so `drawsField` turns the composer's own fill and
-/// edge off and one edge remains.
+/// The single row composer: a 44 point rounded field with a hairline edge that shows focus with
+/// its caret alone, so only a picture's forced focus draws the shared ring on it. It holds the
+/// host's leading plus menu, the native editor with its placeholder, and one 24 point square send
+/// or stop. The host supplies the editor and its handlers, so every text edit still runs through
+/// the one native editor and its undo stack. Inside the floating panel the card is already the
+/// field, so `drawsField` turns the composer's own fill and edge off and one edge remains.
 struct ChatComposerBar<Leading: View, Editor: View>: View {
     let isFocused: Bool
     let isBusy: Bool
@@ -338,6 +348,8 @@ struct ChatComposerBar<Leading: View, Editor: View>: View {
                 .stroke(drawsField ? TranscriberTheme.surfaceBorder : Color.clear, lineWidth: 1)
                 .allowsHitTesting(false)
         )
+        // Never focused here, so the ring draws only where a picture forces it.
+        .transcriberFocusRing(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium), isFocused: false)
     }
 
     @ViewBuilder
@@ -345,7 +357,7 @@ struct ChatComposerBar<Leading: View, Editor: View>: View {
         // SF Symbols, which every button style draws, rather than stroked paths. A Send with
         // nothing to send keeps its arrow on the soft chip fill instead of fading the whole tile.
         if !showsSend {
-            // An open skill list owns Return, so the send control is suppressed until a choice is made.
+            // An open suggestion list owns Return, so the send control is suppressed until it closes.
             Color.clear
                 .frame(width: metrics.sendButtonSize, height: metrics.sendButtonSize)
                 .accessibilityHidden(true)
@@ -359,10 +371,8 @@ struct ChatComposerBar<Leading: View, Editor: View>: View {
                     TranscriberIcon(.stop, size: TranscriberTheme.glyphSmall, weight: .state)
                         .foregroundStyle(TranscriberTheme.onAccent)
                         .frame(width: metrics.sendButtonSize, height: metrics.sendButtonSize)
-                        .background(TranscriberTheme.accent, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
-                        .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(ChatComposerButtonStyle(fill: TranscriberTheme.accent))
                 .help(ChatPopoverCopy.stopHelp)
                 .accessibilityLabel(ChatPopoverCopy.stopLabel)
             }
@@ -371,11 +381,8 @@ struct ChatComposerBar<Leading: View, Editor: View>: View {
                 TranscriberIcon(.arrowUp, size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(canSend ? TranscriberTheme.onAccent : TranscriberTheme.textTertiary)
                     .frame(width: metrics.sendButtonSize, height: metrics.sendButtonSize)
-                    .background(canSend ? TranscriberTheme.accent : TranscriberTheme.surfacePrimary,
-                                in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
-                    .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(ChatComposerButtonStyle(fill: canSend ? TranscriberTheme.accent : TranscriberTheme.surfacePrimary))
             .disabled(!canSend)
             .help(ChatPopoverCopy.sendHelp)
             .accessibilityLabel(ChatPopoverCopy.sendLabel)
@@ -437,6 +444,8 @@ struct ChatHistorySidebar: View {
             TranscriberSearchField(ChatPopoverCopy.searchChatsPlaceholder, text: $indexSearch, isFocused: $indexSearchFocused,
                               accessibilityLabel: "Search chats",
                               accessibilityIdentifier: ChatPopoverIdentifiers.search)
+                // The bare search field shows focus with its caret. The ring is for a picture's forced focus.
+                .transcriberFocusRing(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium), isFocused: false)
                 .padding(.horizontal, TranscriberTheme.spacing12)
                 .frame(height: metrics.historySearchHeight)
                 .overlay(alignment: .bottom) {
@@ -558,6 +567,7 @@ struct ChatHistorySidebar: View {
             titleWeight: .semibold,
             isSelected: selected,
             accessibilityHint: "Open chat",
+            onRaisedSurface: true,
             onSelect: { index.selection = ChatIndexLogic.itemID(chat.id) },
             onActivate: {
                 index.selection = ChatIndexLogic.itemID(chat.id)
@@ -636,9 +646,12 @@ struct ChatHistorySidebar: View {
         TranscriberActionBar(
             title: "Chat",
             detail: ChatIndexLogic.chatCount(state.order.count),
+            titleSymbol: DashboardTab.meetingChat.barSymbol,
             toast: index.toast,
             onActions: { index.togglePanel(chrome: indexChrome) },
             placement: .footer,
+            // Actions is the column's only control, so a picture of its focus rings it.
+            pictureFocusedSlot: .actions,
             barHeight: TranscriberChatLayout.historyFooterHeight
         )
     }

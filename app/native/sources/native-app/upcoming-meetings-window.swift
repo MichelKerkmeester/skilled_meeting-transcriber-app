@@ -13,6 +13,10 @@ enum UpcomingMeetingsWindow: Int, CaseIterable, Identifiable {
 
     static let defaultDayCount = UpcomingMeetingsWindow.today.rawValue
 
+    /// How far every window reaches at least. Late in the evening a day ends before the next meeting,
+    /// and one at ten past midnight still needs its reminder.
+    static let nearTime: TimeInterval = 2 * 60 * 60
+
     static var maxDayCount: Int {
         allCases.map(\.dayCount).max() ?? defaultDayCount
     }
@@ -65,6 +69,22 @@ enum UpcomingMeetingsWindow: Int, CaseIterable, Identifiable {
         }
         let startOfToday = calendar.startOfDay(for: now)
         return calendar.date(byAdding: .day, value: window.dayCount, to: startOfToday)
+    }
+
+    /// Where the chosen window ends for the events of one source. macOS follows the hours and days as
+    /// chosen, a Google account its days up to midnight and a Microsoft account 24 hours for each day.
+    /// None ends before `nearTime` has passed.
+    static func end(for source: UnifiedCalendarEvent.CalendarSource, from now: Date, calendar: Calendar = .current,
+                    dayCount: Int, hourCount: Int? = nil) -> Date {
+        let near = now.addingTimeInterval(nearTime)
+        switch source {
+        case .eventKit:
+            return max(near, endDate(from: now, calendar: calendar, dayCount: dayCount, hourCount: hourCount) ?? now)
+        case .googleCalendar:
+            return max(near, endDate(from: now, calendar: calendar, dayCount: dayCount) ?? now)
+        case .microsoftCalendar:
+            return now.addingTimeInterval(Double(max(1, dayCount)) * 86_400)
+        }
     }
 
     static func staleHiddenEventIDs(

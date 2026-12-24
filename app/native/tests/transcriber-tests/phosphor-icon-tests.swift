@@ -55,7 +55,7 @@ struct PhosphorIconTests {
     @Test("The weak matches compose the nearest glyph with a meaning-keeping badge")
     func weakMatchesComposeBadges() {
         let badged = TranscriberGlyphTranslation.table.filter { $0.value.badge != nil }
-        #expect(badged.count == 17)
+        #expect(badged.count == 16)
         #expect(Self.descriptor("clock.badge.questionmark") == TranscriberGlyphDescriptor(name: .clock, weight: .line, badge: .questionMark))
         #expect(Self.descriptor("doc.badge.gearshape") == TranscriberGlyphDescriptor(name: .fileText, weight: .line, badge: .gear))
         #expect(Self.descriptor("folder.badge.gearshape") == TranscriberGlyphDescriptor(name: .folderSimple, weight: .line, badge: .gear))
@@ -64,7 +64,6 @@ struct PhosphorIconTests {
         #expect(Self.descriptor("exclamationmark.lock") == TranscriberGlyphDescriptor(name: .lockKey, weight: .line, badge: .warning))
         #expect(Self.descriptor("iphone.and.arrow.forward") == TranscriberGlyphDescriptor(name: .deviceMobile, weight: .line, badge: .arrowRight))
         #expect(Self.descriptor("mic.badge.plus") == TranscriberGlyphDescriptor(name: .microphone, weight: .line, badge: .plus))
-        #expect(Self.descriptor("person.2.wave.2") == TranscriberGlyphDescriptor(name: .usersThree, weight: .line, badge: .waveform))
         #expect(Self.descriptor("questionmark.bubble") == TranscriberGlyphDescriptor(name: .question, weight: .line, badge: .chat))
         #expect(Self.descriptor("rectangle.dashed.badge.record") == TranscriberGlyphDescriptor(name: .selectionBackground, weight: .line, badge: .record))
         #expect(Self.descriptor("text.badge.checkmark") == TranscriberGlyphDescriptor(name: .listChecks, weight: .line, badge: .check))
@@ -90,6 +89,9 @@ struct PhosphorIconTests {
         #expect(Self.descriptor("trash") == TranscriberGlyphDescriptor(name: .trash, weight: .line))
         #expect(Self.descriptor("person.2") == TranscriberGlyphDescriptor(name: .users, weight: .line))
         #expect(Self.descriptor("person.2.fill") == TranscriberGlyphDescriptor(name: .users, weight: .state))
+        // The Live meeting sign is one drawing at every size: three heads under a badge blurred
+        // into a blob at 14 points, and it has to stand apart from the two heads of In person.
+        #expect(Self.descriptor("person.2.wave.2") == TranscriberGlyphDescriptor(name: .userSound, weight: .line))
         #expect(Self.descriptor("mic") == TranscriberGlyphDescriptor(name: .microphone, weight: .line))
         #expect(Self.descriptor("record.circle") == TranscriberGlyphDescriptor(name: .record, weight: .line))
     }

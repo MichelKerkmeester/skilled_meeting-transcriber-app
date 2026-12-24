@@ -28,6 +28,7 @@ enum OnboardingFlow {
         case hotkey
         case access
         case tryIt
+        case calendar
         case finish
     }
 
@@ -38,13 +39,15 @@ enum OnboardingFlow {
         case permissions = 3
         case meetings = 4
         case dictationTest = 5
-        case finish = 6
+        case calendar = 6
+        case finish = 7
     }
 
     static let modelStep = Step.model.rawValue
     static let permissionsStep = Step.permissions.rawValue
     static let meetingsStep = Step.meetings.rawValue
     static let dictationTestStep = Step.dictationTest.rawValue
+    static let calendarStep = Step.calendar.rawValue
     static let finishStep = Step.finish.rawValue
 
     /// Reconfirm a restored model whenever sanitization replaces it, without skipping
@@ -150,6 +153,10 @@ enum OnboardingFlow {
         if useCase.includesPushToTalk {
             steps.append(Step.dictationTest.rawValue)
         }
+        // After Try it, because the permission restart returns to that step.
+        if useCase.includesMeetings {
+            steps.append(Step.calendar.rawValue)
+        }
         steps.append(Step.finish.rawValue)
         return steps
     }
@@ -171,6 +178,7 @@ enum OnboardingFlow {
         case .hotkey: return .hotkey
         case .permissions, .meetings: return .access
         case .dictationTest: return .tryIt
+        case .calendar: return .calendar
         case .finish: return .finish
         case nil: return .welcome
         }
@@ -184,6 +192,7 @@ enum OnboardingFlow {
         case .permissions: return .permissions
         case .meetings: return .meetings
         case .dictationTest: return .dictationTest
+        case .calendar: return .calendar
         case .finish: return .finish
         case nil: return .welcome
         }

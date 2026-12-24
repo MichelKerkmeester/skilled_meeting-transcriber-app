@@ -152,25 +152,29 @@ struct MeetingTemplatePlaceholderTests {
         let skeleton = "# {{title}}\nDate: {{date}}\nAttendees: {{attendees}}\n\n## Summary\n{{summary}}\n\n## Action Items\n{{action_items}}\n\n## Decisions\n{{decisions}}\n"
 
         let planning = MeetingTemplateSkeleton.preview(skeleton: skeleton, fixture: MeetingTemplateSkeleton.fixturePlanningSession)
-        #expect(planning.contains("# Fixture Planning Session"))
+        #expect(planning.contains("# Planning session"))
         #expect(planning.contains("Date: 2026-10-14"))
-        #expect(planning.contains("Attendees: Fixture Owner, Fixture Reviewer"))
-        #expect(planning.contains("- [ ] Fixture Owner: review the launch checklist"))
-        #expect(planning.contains("- Launch checklist approved (Fixture Owner)"))
+        #expect(planning.contains("Attendees: Nila Venn, Tomi Dax"))
+        #expect(planning.contains("- [ ] Nila Venn: Review the launch checklist"))
+        #expect(planning.contains("- Launch checklist approved (Nila Venn)"))
         #expect(!planning.contains("{{"))
         #expect(planning == MeetingTemplateSkeleton.preview(skeleton: skeleton, fixture: MeetingTemplateSkeleton.fixturePlanningSession))
 
         let customer = MeetingTemplateSkeleton.preview(skeleton: skeleton, fixture: MeetingTemplateSkeleton.fixtureCustomerCall)
-        #expect(customer.contains("# Fixture Customer Call"))
+        #expect(customer.contains("# Customer call"))
         #expect(customer.contains("Date: Date not recorded"))
-        #expect(customer.contains("Attendees: Fixture Owner"))
-        #expect(customer.contains("- [ ] Fixture Owner: send the follow-up summary"))
-        #expect(customer.contains("- Keep the sample rollout plan unchanged (Fixture Customer)"))
+        #expect(customer.contains("Attendees: Nila Venn, Oda Lund"))
+        #expect(customer.contains("- [ ] Nila Venn: Send the follow-up summary"))
+        #expect(customer.contains("- Keep the pilot plan unchanged (Oda Lund)"))
         #expect(!customer.contains("{{"))
         #expect(customer == MeetingTemplateSkeleton.preview(skeleton: skeleton, fixture: MeetingTemplateSkeleton.fixtureCustomerCall))
 
         #expect(MeetingTemplateSkeleton.fixtures.count == 2)
-        #expect(MeetingTemplateSkeleton.fixtures.allSatisfy { $0.title.hasPrefix("Fixture ") })
+        // Guards words from the workshop in the operator's preview.
+        for fixture in MeetingTemplateSkeleton.fixtures {
+            let shown = [fixture.title, fixture.summary, fixture.actionItems, fixture.decisions] + fixture.attendees
+            #expect(!shown.contains { $0.localizedCaseInsensitiveContains("fixture") })
+        }
         #expect(MeetingTemplateSkeleton.fixtureCustomerCall.date == nil)
 
         let promptOnly = MeetingTemplateSnapshot(id: "custom-1", name: "Prompt Only", kind: .custom, prompt: "Just a prompt.")
@@ -182,7 +186,7 @@ struct MeetingTemplatePlaceholderTests {
             prompt: "Prompt.",
             skeleton: "# {{title}}\n{{summary}}"
         )
-        #expect(MeetingTemplateSkeleton.preview(template: structured, fixture: MeetingTemplateSkeleton.fixturePlanningSession).hasPrefix("# Fixture Planning Session"))
+        #expect(MeetingTemplateSkeleton.preview(template: structured, fixture: MeetingTemplateSkeleton.fixturePlanningSession).hasPrefix("# Planning session"))
     }
 
     @Test("Instruction tail shows the rendered skeleton block for a fixture")
@@ -194,7 +198,7 @@ struct MeetingTemplatePlaceholderTests {
         )
         #expect(tail.contains("Follow this note template exactly:\n\nPrompt."))
         #expect(tail.contains(MeetingTemplateSkeleton.skeletonInstruction))
-        #expect(tail.contains("Output skeleton:\n# Fixture Planning Session\n{{summary}}"))
+        #expect(tail.contains("Output skeleton:\n# Planning session\n{{summary}}"))
         #expect(!tail.contains("{{title}}"))
         #expect(!tail.hasPrefix("\n"))
         #expect(!tail.hasSuffix("\n"))

@@ -68,6 +68,21 @@ public struct ModelDownloadManifest: Sendable {
         guard sizes.count == files.count else { return nil }
         return sizes.reduce(0, +)
     }
+
+    /// The bytes still to fetch into `directory`, or nil when a size is unknown.
+    /// A finished file and the bytes of a paused one already have their space.
+    public func remainingByteCount(in directory: URL) -> Int64? {
+        guard totalExpectedByteCount != nil else { return nil }
+        func size(_ url: URL) -> Int64 {
+            ((try? FileManager.default.attributesOfItem(atPath: url.path)[.size]) as? NSNumber)?.int64Value ?? 0
+        }
+        return files.reduce(Int64(0)) { sum, file in
+            let expected = file.expectedByteCount ?? 0
+            let url = directory.appendingPathComponent(file.relativePath)
+            if size(url) == expected { return sum }
+            return sum + max(0, expected - size(url.appendingPathExtension("part")))
+        }
+    }
 }
 
 // MARK: - 5. MODEL DOWNLOAD PROGRESS
@@ -693,7 +708,7 @@ public actor ModelDownloadCoordinator {
     }
 
     private func checkDiskSpace(for manifest: ModelDownloadManifest, at directory: URL) throws {
-        guard let total = manifest.totalExpectedByteCount else { return }
+        guard let remaining = manifest.remainingByteCount(in: directory), remaining > 0 else { return }
         let fm = FileManager.default
         var volumeURL = directory
         while !fm.fileExists(atPath: volumeURL.path) {
@@ -706,7 +721,7 @@ public actor ModelDownloadCoordinator {
         guard let available = (try? fm.attributesOfFileSystem(forPath: volumeURL.path)[.systemFreeSize] as? NSNumber)?.int64Value else {
             throw ModelDownloadError.diskSpaceUnavailable(volumeURL.path)
         }
-        let (required, overflow) = total.addingReportingOverflow(512 * 1024 * 1024)
+        let (required, overflow) = remaining.addingReportingOverflow(512 * 1024 * 1024)
         guard !overflow else { throw ModelDownloadError.diskSpaceUnavailable(volumeURL.path) }
         guard available >= required else { throw ModelDownloadError.insufficientDiskSpace(required: required, available: available) }
     }

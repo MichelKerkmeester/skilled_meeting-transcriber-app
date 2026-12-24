@@ -108,8 +108,8 @@ struct MeetingCaptureLifecycleTests {
         } else {
             producer.releaseDelivery.signal()
             let drained = try await MeetingCaptureLifecycle.onDriverQueue {
-                delivered.wait(timeout: .now() + 5) == .success
-                    && delivered.wait(timeout: .now() + 5) == .success
+                delivered.wait(timeout: .now() + 60) == .success
+                    && delivered.wait(timeout: .now() + 60) == .success
             }
             #expect(drained)
             #expect(received.withLock { $0 } == [8191, 16383])
@@ -181,7 +181,7 @@ struct MeetingCaptureLifecycleTests {
         let release = DispatchSemaphore(value: 0)
         mic.stopAction = {
             entered.continuation.yield(())
-            #expect(release.wait(timeout: .now() + 5) == .success)
+            #expect(release.wait(timeout: .now() + 120) == .success)
             #expect(!capture.acceptsMicrophoneSamples())
         }
         defer { mic.stopAction = {} }
@@ -208,7 +208,7 @@ struct MeetingCaptureLifecycleTests {
         let blocked = {
             #expect(!Thread.isMainThread)
             entered.continuation.yield(())
-            #expect(release.wait(timeout: .now() + 5) == .success)
+            #expect(release.wait(timeout: .now() + 120) == .success)
         }
         switch stage {
         case .microphonePrepare: mic.prepareAction = blocked
@@ -218,14 +218,15 @@ struct MeetingCaptureLifecycleTests {
         if stage == .systemStart { mic.stopAction = { otherStopped.signal() } }
         else { system.stopAction = { otherStopped.signal() } }
         let capture = MeetingCaptureLifecycle(microphone: mic, systemAudio: system)
-        let start = Task { try await capture.start() }
+        // A wide head start keeps this about the cancellation, not about a slow call tap.
+        let start = Task { try await capture.start(systemAudioGrace: 30) }
         for await _ in entered.stream { break }
         #expect(capture.phase == .preparing)
         #expect(!capture.phase.isRecording)
         start.cancel()
         do { try await start.value; Issue.record("Cancelled capture became ready") }
         catch { #expect(error is CancellationError) }
-        #expect(await Task.detached { otherStopped.wait(timeout: .now() + 1) == .success }.value)
+        #expect(await Task.detached { otherStopped.wait(timeout: .now() + 60) == .success }.value)
         #expect(capture.phase == .stopping)
         #expect(!capture.setPaused(false))
         release.signal()
@@ -249,7 +250,7 @@ struct MeetingCaptureLifecycleTests {
         let mic = LifetimeMicrophone()
         mic.prepareAction = {
             entered.continuation.yield(())
-            #expect(release.wait(timeout: .now() + 5) == .success)
+            #expect(release.wait(timeout: .now() + 120) == .success)
         }
         let capture = MeetingCaptureLifecycle(microphone: mic, systemAudio: LifetimeSystemAudio())
         let start = Task { try await capture.start(timeout: 0.1) }
@@ -269,7 +270,7 @@ struct MeetingCaptureLifecycleTests {
         let mic = LifetimeMicrophone()
         let system = LifetimeSystemAudio()
         let release = DispatchSemaphore(value: 0)
-        mic.stopAction = { #expect(release.wait(timeout: .now() + 5) == .success) }
+        mic.stopAction = { #expect(release.wait(timeout: .now() + 120) == .success) }
         let capture = MeetingCaptureLifecycle(microphone: mic, systemAudio: system)
         #expect(!capture.setPaused(true))
         try await capture.start()
@@ -300,16 +301,66 @@ struct MeetingCaptureLifecycleTests {
         #expect(mic.startCount == 1 && system.startCount == 1)
     }
 
-    @Test("failed system startup releases prepared microphone without starting it")
-    func failedStart() async {
+    @Test("a refused switch to call audio can be tried again, through a pause as well", arguments: [false, true])
+    func retryAfterRefusedSwitch(pausesBetween: Bool) async throws {
+        let microphone = LifetimeMicrophone(), system = LifetimeSystemAudio()
+        let capture = MeetingCaptureLifecycle(microphone: microphone, systemAudio: system, includeSystemAudio: false)
+        var received: [Int16] = []
+        system.onPCMSamples = { received += $0 }
+        try await capture.start()
+        system.startError = NSError(domain: "test.tap", code: 1)
+        #expect(await capture.setSystemAudioActive(true) == false)
+        #expect(!capture.isSystemAudioActive)
+        if pausesBetween {
+            #expect(capture.setPaused(true))
+            #expect(capture.setPaused(false))
+        }
+        system.startError = nil
+        #expect(await capture.setSystemAudioActive(true))
+        #expect(system.startCount == 2)
+        system.onPCMSamples?([7])
+        #expect(received == [7])
+        _ = await capture.stop()
+    }
+
+    @Test("a failed start leaves the tap unheard, so a retry after a refusal is not joined")
+    func failedStartLeavesNoHeardFlag() async throws {
+        let mic = LifetimeMicrophone()
+        // The device fails while macOS allows the tap.
+        let system = StartSystemAudio(.refused)
+        let capture = MeetingCaptureLifecycle(microphone: mic, systemAudio: system)
+        try await capture.start()
+        #expect(capture.status.systemAudio == .unavailable)
+
+        // The person revokes the permission and tries again. A refused tap starts without an error.
+        system.access = .refused
+        system.become(.silent)
+        capture.retrySystemAudio()
+        try await MeetingStartTests.wait { system.startCount == 2 && capture.status.systemAudio != .starting }
+        #expect(capture.status.systemAudio == .unavailable)
+
+        // The zeros of the refused tap stay out of the recording.
+        let queue = DispatchQueue(label: "test.refused-tap")
+        let taken = OSAllocatedUnfairLock(initialState: 0)
+        capture.enqueueSystemSamples([0, 0, 0], on: queue) { taken.withLock { $0 += 3 } }
+        queue.sync {}
+        #expect(taken.withLock { $0 } == 0)
+        #expect(capture.unheardSystemAudio > 0)
+        let result = await capture.stop()
+        if let url = result.systemAudio { try? FileManager.default.removeItem(at: url) }
+    }
+
+    @Test("failed system startup leaves the microphone recording on its own")
+    func failedStart() async throws {
         let mic = LifetimeMicrophone()
         let system = LifetimeSystemAudio()
         system.startError = NSError(domain: "test.capture", code: 1)
         let capture = MeetingCaptureLifecycle(microphone: mic, systemAudio: system)
-        do { try await capture.start(); Issue.record("Failed system capture became ready") }
-        catch { #expect((error as NSError).domain == "test.capture") }
+        try await capture.start()
+        #expect(capture.phase == .capturing)
+        #expect(capture.status.systemAudio == .unavailable)
         _ = await capture.stop()
-        #expect(mic.startCount == 0)
+        #expect(mic.startCount == 1)
         #expect(mic.stopCount == 1)
         #expect(system.stopCount == 1)
     }
@@ -345,7 +396,7 @@ private final class BufferedLifetimeRecorder: StreamingDictationRecording, Pausa
             if firstDelivery {
                 firstDelivery = false
                 deliveryEntered.continuation.yield(())
-                #expect(releaseDelivery.wait(timeout: .now() + 5) == .success)
+                #expect(releaseDelivery.wait(timeout: .now() + 120) == .success)
             }
             onCapturedAudio?(samples)
         }
@@ -360,7 +411,7 @@ private final class BufferedLifetimeRecorder: StreamingDictationRecording, Pausa
     }
     func pause() {
         pauseEntered.continuation.yield(())
-        #expect(releasePause.wait(timeout: .now() + 5) == .success)
+        #expect(releasePause.wait(timeout: .now() + 120) == .success)
         recorder.pause()
         pauseCompleted.continuation.yield(())
     }

@@ -79,6 +79,13 @@ enum ActivityListLogic {
         return date.formatted(style)
     }
 
+    /// A Dictations row's leading time with its hour digits under one another: a single digit
+    /// hour takes a figure space, which is as wide as a digit.
+    static func alignedTime(_ time: String) -> String {
+        let digits = time.prefix { $0.isNumber }
+        return digits.count == 1 ? "\u{2007}" + time : time
+    }
+
     /// A text as one line: line breaks and runs of spaces become one space.
     static func title(_ text: String) -> String {
         text.split(whereSeparator: \.isWhitespace).joined(separator: " ")
@@ -94,6 +101,9 @@ enum ActivityListLogic {
     /// The fixed trailing width of the occurrence count column on searched Dictations rows, so a
     /// changing count ("1 match" to "12 matches") never shifts the app chips beside it.
     static let matchCountColumnWidth: CGFloat = 72
+    /// Two empty date columns that keep that column's room inside a searched row, so the count
+    /// is drawn over the lit plate and the app chips stay where they are.
+    static let matchCountRoom: [TranscriberListAccessory] = [.column(""), .column(" ")]
 
     static func row(
         for entry: TimelineEntry,
@@ -102,6 +112,8 @@ enum ActivityListLogic {
         folders: [MeetingFolder] = [],
         searchTerms: [String] = [],
         recordingIsLive: Bool = true,
+        isStarting: Bool = false,
+        isPaused: Bool = false,
         locale: Locale = .current,
         timeZone: TimeZone = .current
     ) -> ActivityRow {
@@ -109,9 +121,12 @@ enum ActivityListLogic {
         // On the Dictations list the count is drawn in the fixed trailing column instead of the
         // accessories, so no app chip or other text accessory is ever displaced or filtered.
         let count = showsKind ? TranscriberMatchCount.accessory(matchCount) : nil
-        // The feed's gray tail: the count, the time, then a length when the row has one.
-        func tail(_ length: TranscriberListAccessory? = nil) -> [TranscriberListAccessory] {
-            [count, showsKind ? .text(time) : nil, length].compactMap { $0 }
+        // The feed's gray tail: the count, then the time and length columns, so both keep one x
+        // down the list. A row without a length keeps its place empty.
+        func tail() -> [TranscriberListAccessory] {
+            var tail = [count].compactMap { $0 }
+            if showsKind { tail += [.column(time, .time), .column("", .length)] }
+            return tail
         }
         switch entry {
         case .dictation(let record):
@@ -123,9 +138,12 @@ enum ActivityListLogic {
         case .meeting(let record):
             let folder = MeetingsListLogic.folderPath(of: record, folders: folders, browsedFolderID: nil)
             return ActivityRow(id: entry.id, kind: .meeting, time: time, title: record.title,
-                               icon: MeetingsListLogic.icon(for: record),
+                               icon: MeetingsListLogic.icon(for: record, recordingIsLive: recordingIsLive, isStarting: isStarting,
+                                                            isPaused: isPaused),
                                accessories: MeetingsListLogic.accessories(for: record, folderName: folder, matchCount: matchCount,
-                                                                          recordingIsLive: recordingIsLive,
+                                                                          recordingIsLive: recordingIsLive, isStarting: isStarting,
+                                                                          isPaused: isPaused,
+                                                                          fixedColumns: true,
                                                                           locale: locale, timeZone: timeZone),
                                primary: .open("Open meeting"), text: nil, hasDetails: false)
         case .cotypist(let record):
@@ -229,6 +247,13 @@ enum ActivityListLogic {
         if let stored, order.contains(stored) { return stored }
         return order.first
     }
+
+    /// The row that wears the plate: the one a person moved to, or the first result of a search.
+    /// Nil at rest, so a page that just opened marks nothing.
+    static func chosenRow(_ stored: String?, order: [String], query: String) -> String? {
+        if let stored, order.contains(stored) { return stored }
+        return query.trimmingCharacters(in: .whitespaces).isEmpty ? nil : order.first
+    }
 }
 
 // MARK: - 4. ACTIONS
@@ -303,9 +328,17 @@ enum PasteDestinationLogic {
         return "Paste into \(name)"
     }
 
+    #if DEBUG
+    /// The name a fixture picture shows, so the app in front of the drawing Mac never lands in it.
+    @MainActor static var fixtureDestinationName: String?
+    #endif
+
     /// The app that was in front before this window, when another app is available.
     @MainActor
     static func currentDestinationName(ownBundleID: String? = Bundle.main.bundleIdentifier) -> String? {
+        #if DEBUG
+        if let fixtureDestinationName { return fixtureDestinationName }
+        #endif
         guard let app = NSWorkspace.shared.frontmostApplication else { return nil }
         if let ownBundleID, app.bundleIdentifier == ownBundleID { return nil }
         let name = app.localizedName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
@@ -341,8 +374,7 @@ enum ActivityActionLogic {
                                             shortcut: ActivityShortcuts.paste, isEnabled: !(row.text ?? "").isEmpty))
         }
         if row.hasDetails {
-            let noun = row.kind == .quill ? "conversation" : "details"
-            items.append(ActivityActionItem(id: .details, title: isExpanded ? "Hide \(noun)" : "Show \(noun)",
+            items.append(ActivityActionItem(id: .details, title: detailsTitle(row, isExpanded: isExpanded),
                                             symbol: isExpanded ? "chevron.up" : "chevron.down",
                                             shortcut: ActivityShortcuts.details))
         }
@@ -353,6 +385,18 @@ enum ActivityActionLogic {
             items.append(delete)
         }
         return items
+    }
+
+    /// What Command-Y does to a row, named alike by the bar and the Actions panel.
+    static func detailsTitle(_ row: ActivityRow, isExpanded: Bool) -> String {
+        let noun = row.kind == .quill ? "conversation" : "details"
+        return isExpanded ? "Hide \(noun)" : "Show \(noun)"
+    }
+
+    /// The bar's offer to read the selected row in full, or nil for a row with nothing to open.
+    static func detailsHint(for row: ActivityRow?, expanded: Set<String>) -> String? {
+        guard let row, row.hasDetails else { return nil }
+        return detailsTitle(row, isExpanded: expanded.contains(row.id))
     }
 
     private static func deleteItem(for entry: TimelineEntry) -> ActivityActionItem? {
@@ -372,13 +416,13 @@ enum ActivityActionLogic {
     static func deleteConfirmation(for entry: TimelineEntry) -> (title: String, button: String, message: String) {
         switch entry {
         case .dictation:
-            return ("Delete Dictation", "Delete", "Are you sure you want to delete this dictation? This cannot be undone.")
+            return ("Delete dictation", "Delete", "Are you sure you want to delete this dictation? This cannot be undone.")
         case .cotypist:
             return ("Remove from activity", "Remove", "The accepted Cotypist suggestions of this run leave the activity feed.")
         case .quill:
-            return ("Delete Quill Conversation", "Delete", "Every question and answer of this conversation will be deleted.")
-        case .meeting:
-            return ("Delete Meeting", "Delete", "")
+            return ("Delete Quill conversation", "Delete", "Every question and answer of this conversation will be deleted.")
+        case .meeting(let record):
+            return (MeetingDeleteCopy.title, MeetingDeleteCopy.button, MeetingDeleteCopy.message(meetingTitle: record.title))
         }
     }
 }
@@ -497,8 +541,7 @@ extension ActivityNotice {
             return AnyView(TranscriberNotice(
                 style: .info,
                 presentation: .bar,
-                title: "Tip:",
-                message: "format words per app",
+                message: "Format words per app",
                 actionTitle: "Set up",
                 action: { controller.openDictationFormattingSettings() },
                 dismissHelp: "Skip app formatting",
@@ -516,7 +559,7 @@ extension ActivityNotice {
                 presentation: .bar,
                 message: "iCloud sync failed",
                 symbol: "cloudSlash",
-                actionTitle: appState.isICloudSyncInProgress ? "Retrying…" : "Retry",
+                actionTitle: appState.isICloudSyncInProgress ? "Retrying…" : "Try again",
                 actionIsEnabled: !appState.isICloudSyncInProgress,
                 action: { controller.performICloudSync() }
             ))
@@ -524,18 +567,23 @@ extension ActivityNotice {
     }
 }
 
+/// The Dismiss of a notice. It stays at actual size with its notice on a zoom exempt surface.
 struct ActivityNoticeCloseButton: View {
+    /// The smallest hit target a control may take, at actual size.
+    static let minimumSide: CGFloat = 24
     let help: String
     let action: () -> Void
+    @Environment(\.transcriberZoomExempt) private var exempt
+    private var m: TranscriberMetrics { exempt ? .fixed : .live }
 
     var body: some View {
         Button(action: action) {
-            TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
+            TranscriberIcon(.x, size: m.glyphSmall)
                 .foregroundStyle(TranscriberTheme.textTertiary)
-                .frame(width: rem(22), height: rem(22))
+                .frame(width: m.rem(Self.minimumSide), height: m.rem(Self.minimumSide))
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.transcriber(.quiet))
+        .buttonStyle(.transcriber(.quiet, shape: .rounded(m.cornerMedium)))
         .help(help)
         .accessibilityLabel(help)
     }

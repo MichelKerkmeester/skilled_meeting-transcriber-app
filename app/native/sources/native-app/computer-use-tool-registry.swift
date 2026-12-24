@@ -111,7 +111,7 @@ enum ComputerUseToolRegistry {
             "clicks": .integer("1 for single click, 2 for double click."),
             "button": .string("left or right."),
             "label": .string("Human target label for trace and safety."),
-        ], risk: "confirmation for risky labels"),
+        ], risk: "confirmation when the label or the control itself is risky"),
         definition(.clickPoint, "Click a screenshot coordinate when no AX target exists. Requires screenshot_id plus x/y from the latest state.", required: ["screenshot_id", "x", "y"], properties: [
             "screenshot_id": .string("Current screenshot id."),
             "x": .number("Screenshot pixel x coordinate."),
@@ -119,13 +119,13 @@ enum ComputerUseToolRegistry {
             "clicks": .integer("1 for single click, 2 for double click."),
             "button": .string("left or right."),
             "label": .string("Human target label for trace and safety."),
-        ], risk: "confirmation for risky labels or unknown coordinate targets"),
+        ], risk: "confirmation when the label or the control itself is risky, and for unknown coordinate targets"),
         definition(.performSecondaryAction, "Perform an advertised AX action other than AXPress on an element from the latest get_app_state. Use only action_name values present on that element's action_names.", required: ["action_name"], properties: [
             "element_index": .integer("Temporary element index from the latest state."),
             "element_id": .string("Temporary element id from the latest state."),
-            "action_name": .string("Advertised AX action name, for example AXShowMenu, AXConfirm, AXCancel, AXIncrement, AXDecrement, or AXScrollDownByPage."),
+            "action_name": .string("Advertised AX action name, for example AXShowMenu, AXCancel, AXIncrement, AXDecrement, or AXScrollDownByPage."),
             "label": .string("Human target label for trace and safety."),
-        ], risk: "only invokes advertised AX actions; confirmation for risky labels"),
+        ], risk: "only invokes advertised AX actions; confirmation for AXConfirm, AXDelete and a risky label, action name or control"),
         definition(.editText, "Write or rewrite text with the shared Quill writing model. You MUST supply element_id or element_index copied from the observed editable field; instruction and scope alone are not a valid call. Reads the actual observed AX text field, checks for edits during generation, then replaces only the requested scope without sending/submitting. Prefer this for composing, translating or rewriting; use literal text tools for exact supplied text. Only supports readable, writable plain-text AX fields; never falls back to blind pasting.", required: ["instruction", "scope"], properties: [
             "element_index": .integer("Editable element index from the latest state."),
             "element_id": .string("Editable element ID from the latest state."),
@@ -157,11 +157,11 @@ enum ComputerUseToolRegistry {
         definition(.pressKey, "Press one key with optional modifiers.", required: ["key"], properties: [
             "key": .string("Key name, for example enter, tab, l, escape."),
             "modifiers": .array("Optional modifiers.", item: .string("Modifier", enumValues: ComputerUseKeyModifier.allCases.map(\.rawValue))),
-        ], risk: "confirmation for Cmd-Q and Cmd-W"),
+        ], risk: "confirmation for Command with Q, W, Return or Delete"),
         definition(.hotkey, "Alias for press_key used for keyboard shortcuts.", required: ["key"], properties: [
             "key": .string("Key name."),
             "modifiers": .array("Required or optional modifiers.", item: .string("Modifier", enumValues: ComputerUseKeyModifier.allCases.map(\.rawValue))),
-        ], risk: "confirmation for Cmd-Q and Cmd-W"),
+        ], risk: "confirmation for Command with Q, W, Return or Delete"),
         definition(.scroll, "Scroll the current view or a scrollable AX element from the latest state.", required: ["direction"], properties: [
             "element_index": .integer("Optional temporary scrollable element index from the latest state."),
             "element_id": .string("Optional temporary scrollable element id from the latest state."),

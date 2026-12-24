@@ -9,11 +9,11 @@ import Testing
 
 @Suite("OnboardingFlow")
 struct OnboardingFlowTests {
-    @Test("Steps scroll above actual size and the shared access view always scrolls for four rows")
+    @Test("Steps scroll above actual size, and the access and Finish views always scroll when tall")
     func stepsScrollOnlyWhenZoomed() {
-        let accessSteps = [OnboardingFlow.permissionsStep, OnboardingFlow.meetingsStep]
-        for step in 0...6 {
-            let expectedAtActualSize = accessSteps.contains(step)
+        let tallSteps = [OnboardingFlow.permissionsStep, OnboardingFlow.meetingsStep, OnboardingFlow.finishStep]
+        for step in 0...7 {
+            let expectedAtActualSize = tallSteps.contains(step)
             #expect(OnboardingView.stepContentScrolls(zoomFactor: 1, step: step) == expectedAtActualSize,
                     "step \(step) at actual size")
             #expect(OnboardingView.stepContentScrolls(zoomFactor: 0.67, step: step) == expectedAtActualSize,
@@ -94,60 +94,61 @@ struct OnboardingFlowTests {
 
     @Test("voice notes orders the six step push-to-talk flow")
     func voiceNotesOrderedSteps() {
-        #expect(OnboardingFlow.orderedSteps(for: .voiceNotes) == [0, 1, 2, 3, 5, 6])
+        #expect(OnboardingFlow.orderedSteps(for: .voiceNotes) == [0, 1, 2, 3, 5, 7])
     }
 
     @Test("dictation orders the six step dictation-only flow")
     func dictationOrderedSteps() {
-        #expect(OnboardingFlow.orderedSteps(for: .dictation) == [0, 1, 2, 3, 5, 6])
+        #expect(OnboardingFlow.orderedSteps(for: .dictation) == [0, 1, 2, 3, 5, 7])
     }
 
-    @Test("meetings orders the five step meetings-only flow with the shared access pair")
+    @Test("meetings orders the six step meetings-only flow with Calendar before Finish")
     func meetingsOrderedSteps() {
-        #expect(OnboardingFlow.orderedSteps(for: .meetings) == [0, 1, 3, 4, 6])
+        #expect(OnboardingFlow.orderedSteps(for: .meetings) == [0, 1, 3, 4, 6, 7])
     }
 
-    @Test("dictation and meetings orders all seven steps in six views")
+    @Test("dictation and meetings orders all eight steps in seven views")
     func dictationAndMeetingsOrderedSteps() {
-        #expect(OnboardingFlow.orderedSteps(for: .dictationAndMeetings) == [0, 1, 2, 3, 4, 5, 6])
+        #expect(OnboardingFlow.orderedSteps(for: .dictationAndMeetings) == [0, 1, 2, 3, 4, 5, 6, 7])
     }
 
     @Test("multi-select unions include every required workflow step")
     func multiSelectUnionOrderedSteps() {
-        #expect(OnboardingFlow.orderedSteps(for: .voiceNotesAndMeetings) == [0, 1, 2, 3, 4, 5, 6])
-        #expect(OnboardingFlow.orderedSteps(for: .voiceNotesAndDictation) == [0, 1, 2, 3, 5, 6])
-        #expect(OnboardingFlow.orderedSteps(for: .everything) == [0, 1, 2, 3, 4, 5, 6])
+        #expect(OnboardingFlow.orderedSteps(for: .voiceNotesAndMeetings) == [0, 1, 2, 3, 4, 5, 6, 7])
+        #expect(OnboardingFlow.orderedSteps(for: .voiceNotesAndDictation) == [0, 1, 2, 3, 5, 7])
+        #expect(OnboardingFlow.orderedSteps(for: .everything) == [0, 1, 2, 3, 4, 5, 6, 7])
     }
 
-    @Test("seven steps map to six views and the shared access view covers both rows")
-    func sevenStepsInSixViews() {
-        let kinds = Set((0...6).map { OnboardingFlow.view(for: $0) })
-        #expect(kinds.count == 6)
+    @Test("eight steps map to seven views and the shared access view covers both rows")
+    func eightStepsInSevenViews() {
+        let kinds = Set((0...7).map { OnboardingFlow.view(for: $0) })
+        #expect(kinds.count == 7)
+        #expect(OnboardingFlow.view(for: OnboardingFlow.calendarStep) == .calendar)
         #expect(OnboardingFlow.view(for: OnboardingFlow.permissionsStep) == .access)
         #expect(OnboardingFlow.view(for: OnboardingFlow.meetingsStep) == .access)
         #expect(OnboardingFlow.view(for: OnboardingFlow.dictationTestStep) == .tryIt)
         #expect(OnboardingFlow.view(for: OnboardingFlow.finishStep) == .finish)
     }
 
-    @Test("the shared Permissions and Meetings view counts as 4–5 of 7")
+    @Test("the shared Permissions and Meetings view counts as 4–5 of 8")
     func sharedViewCount() {
         let model = OnboardingFlow.setupStepsModel(for: .dictationAndMeetings, currentStep: OnboardingFlow.permissionsStep)
-        #expect(model.countLabel == "4–5 of 7")
+        #expect(model.countLabel == "4–5 of 8")
         #expect(model.status(for: .permissions) == .current)
         #expect(model.status(for: .meetings) == .current)
         #expect(model.status(for: .shortcut) == .completed)
         #expect(model.status(for: .dictationTest) == .upcoming)
         let meetingsStepModel = OnboardingFlow.setupStepsModel(for: .dictationAndMeetings, currentStep: OnboardingFlow.meetingsStep)
-        #expect(meetingsStepModel.countLabel == "4–5 of 7")
+        #expect(meetingsStepModel.countLabel == "4–5 of 8")
         #expect(meetingsStepModel.status(for: .permissions) == .current)
         #expect(meetingsStepModel.status(for: .meetings) == .current)
     }
 
-    @Test("meetings-only steps count 3–4 of 5 on the shared view")
+    @Test("meetings-only steps count 3–4 of 6 on the shared view")
     func meetingsOnlySharedCount() {
         let model = OnboardingFlow.setupStepsModel(for: .meetings, currentStep: OnboardingFlow.permissionsStep)
-        #expect(model.activeSteps == [.welcome, .model, .permissions, .meetings, .finish])
-        #expect(model.countLabel == "3–4 of 5")
+        #expect(model.activeSteps == [.welcome, .model, .permissions, .meetings, .calendar, .finish])
+        #expect(model.countLabel == "3–4 of 6")
         #expect(model.status(for: .permissions) == .current)
         #expect(model.status(for: .meetings) == .current)
     }
@@ -163,7 +164,9 @@ struct OnboardingFlowTests {
     func normalizedStepKeepsValidAndClampsAfterFinalStep() {
         #expect(OnboardingFlow.normalizedStep(3, for: .meetings) == 3)
         #expect(OnboardingFlow.normalizedStep(4, for: .meetings) == 4)
-        #expect(OnboardingFlow.normalizedStep(99, for: .dictation) == 6)
+        #expect(OnboardingFlow.normalizedStep(99, for: .dictation) == 7)
+        #expect(OnboardingFlow.normalizedStep(6, for: .meetings) == OnboardingFlow.calendarStep)
+        #expect(OnboardingFlow.normalizedStep(6, for: .dictation) == OnboardingFlow.finishStep)
         #expect(OnboardingFlow.normalizedStep(5, for: .voiceNotes) == 5)
     }
 
@@ -171,7 +174,7 @@ struct OnboardingFlowTests {
     func advanceAndBackAcrossSharedView() {
         #expect(OnboardingFlow.nextStep(after: OnboardingFlow.permissionsStep, for: .dictationAndMeetings) == OnboardingFlow.dictationTestStep)
         #expect(OnboardingFlow.nextStep(after: OnboardingFlow.meetingsStep, for: .dictationAndMeetings) == OnboardingFlow.dictationTestStep)
-        #expect(OnboardingFlow.nextStep(after: OnboardingFlow.permissionsStep, for: .meetings) == OnboardingFlow.finishStep)
+        #expect(OnboardingFlow.nextStep(after: OnboardingFlow.permissionsStep, for: .meetings) == OnboardingFlow.calendarStep)
         #expect(OnboardingFlow.previousStep(before: OnboardingFlow.dictationTestStep, for: .dictationAndMeetings) == OnboardingFlow.meetingsStep)
     }
 
@@ -181,15 +184,17 @@ struct OnboardingFlowTests {
         #expect(OnboardingFlow.previousStep(before: OnboardingFlow.permissionsStep, for: .dictationAndMeetings) == OnboardingFlow.Step.hotkey.rawValue)
         #expect(OnboardingFlow.previousStep(before: OnboardingFlow.meetingsStep, for: .meetings) == OnboardingFlow.Step.model.rawValue)
         #expect(OnboardingFlow.previousStep(before: OnboardingFlow.permissionsStep, for: .meetings) == OnboardingFlow.Step.model.rawValue)
-        #expect(OnboardingFlow.previousStep(before: OnboardingFlow.finishStep, for: .meetings) == OnboardingFlow.meetingsStep)
-        #expect(OnboardingFlow.previousStep(before: OnboardingFlow.finishStep, for: .dictationAndMeetings) == OnboardingFlow.dictationTestStep)
+        #expect(OnboardingFlow.previousStep(before: OnboardingFlow.finishStep, for: .meetings) == OnboardingFlow.calendarStep)
+        #expect(OnboardingFlow.previousStep(before: OnboardingFlow.calendarStep, for: .meetings) == OnboardingFlow.meetingsStep)
+        #expect(OnboardingFlow.previousStep(before: OnboardingFlow.finishStep, for: .dictationAndMeetings) == OnboardingFlow.calendarStep)
+        #expect(OnboardingFlow.previousStep(before: OnboardingFlow.finishStep, for: .dictation) == OnboardingFlow.dictationTestStep)
         #expect(OnboardingFlow.previousStep(before: OnboardingFlow.Step.welcome.rawValue, for: .dictationAndMeetings) == nil)
     }
 
     @Test("Set up later continues to the next active step or Finish without ending setup")
     func setUpLaterDestination() {
         #expect(OnboardingFlow.setUpLaterDestination(from: OnboardingFlow.permissionsStep, for: .dictationAndMeetings) == OnboardingFlow.dictationTestStep)
-        #expect(OnboardingFlow.setUpLaterDestination(from: OnboardingFlow.meetingsStep, for: .meetings) == OnboardingFlow.finishStep)
+        #expect(OnboardingFlow.setUpLaterDestination(from: OnboardingFlow.meetingsStep, for: .meetings) == OnboardingFlow.calendarStep)
         #expect(OnboardingFlow.setUpLaterDestination(from: OnboardingFlow.permissionsStep, for: .dictation) == OnboardingFlow.dictationTestStep)
     }
 

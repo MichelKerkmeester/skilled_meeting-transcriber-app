@@ -32,6 +32,29 @@ enum LiveTranscriptCopyContent {
 }
 
 // MARK: - 3. LIVE TRANSCRIPT BUBBLE
+/// Where the running meeting stands, so a bubble shows its place in the recording in the clock form
+/// every transcript uses. Without it a bubble keeps the stamp its line was stored with.
+struct LiveTranscriptTimeline: Equatable {
+    let meetingStart: Date
+    var pauses = MeetingPauses()
+    var recorded: MeetingRecordedTime? = nil
+
+    func time(ofStamp stamp: String?) -> String? {
+        TranscriptPlayback.timeLabel(stamp, offset: stamp.flatMap {
+            TranscriptPlayback.relativeOffset($0) ?? TranscriptPlayback.offset(
+                lineTime: $0, meetingStart: meetingStart, pauses: pauses,
+                recordingDuration: .infinity, calendar: .current)
+        })
+    }
+
+    /// The recorded time so far, which the words still being written stand at.
+    func runningTime(at date: Date) -> String {
+        let seconds = recorded?.seconds(at: date)
+            ?? pauses.recordedSeconds(forClock: date.timeIntervalSince(meetingStart), from: meetingStart)
+        return ContextRailModel.clockLabel(seconds: seconds, padMinutes: true)
+    }
+}
+
 /// The item menu of one transcript bubble: headed by who spoke and when, which is what tells two
 /// bubbles apart, and registered under a key that never carries the spoken words.
 @MainActor
@@ -64,21 +87,28 @@ struct LiveTranscriptBubble: View {
     private var m: TranscriberMetrics { exempt ? .fixed : .live }
 
     var body: some View {
-        HStack(alignment: .bottom, spacing: m.rem(6)) {
+        HStack(alignment: .bottom, spacing: m.spacing6) {
             if isUser { Spacer(minLength: TranscriptBubbleStyle.gutter(m)) }
             if isUser { copyButton }
-            VStack(alignment: .leading, spacing: m.rem(2)) {
+            VStack(alignment: .leading, spacing: m.spacing2) {
                 if let speaker {
-                    Text((provisionalName.map { "\($0) (provisional)" } ?? speaker) + (timestamp.map { "  \($0)" } ?? ""))
-                        .font(m.font(size: 11, weight: .medium))
-                        .foregroundStyle(TranscriberTheme.textTertiary)
-                        .help(provisionalName == nil ? "" : "Live guess. The saved transcript is named after the meeting ends.")
+                    HStack(spacing: m.spacing4) {
+                        Text((provisionalName.map(LiveTranscriptRows.guessTitle) ?? speaker) + (timestamp.map { "  \($0)" } ?? ""))
+                            .font(m.metadata())
+                            .monospacedDigit()
+                            .foregroundStyle(TranscriberTheme.textTertiary)
+                            .help(provisionalName == nil ? "" : LiveTranscriptRows.guessHelp)
+                        if isPartial {
+                            TranscriberIcon(.waveform, size: m.glyphSmall)
+                                .foregroundStyle(TranscriberTheme.destructiveText)
+                                .accessibilityHidden(true)
+                        }
+                    }
                 }
-                ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
-                    Text(line)
-                        .font(m.font(size: 13))
-                        .italic(isPartial)
-                        .foregroundStyle(isPartial ? TranscriberTheme.textSecondary : TranscriberTheme.textPrimary)
+                ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
+                    words(line, isLast: index == lines.count - 1)
+                        .font(m.callout())
+                        .foregroundStyle(TranscriberTheme.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -102,6 +132,16 @@ struct LiveTranscriptBubble: View {
         }
         .frame(maxWidth: .infinity, alignment: isUser ? .trailing : .leading)
         .onHover { isHovered = $0 }
+    }
+
+    /// The words, with the dots of a line still being spoken behind the last one, as the live page
+    /// draws it. A no-break space keeps the dots from wrapping alone.
+    private func words(_ line: String, isLast: Bool) -> Text {
+        guard isPartial, isLast else { return Text(line) }
+        let dots = Text("\u{2022}\u{2022}\u{2022}")
+            .fontWeight(.semibold)
+            .foregroundStyle(TranscriberTheme.destructiveText)
+        return Text("\(Text(line))\u{00A0}\(dots)")
     }
 
     private var copyButton: some View {
@@ -156,6 +196,55 @@ final class LiveTranscriptPresentationModel {
     }
 }
 
+// MARK: - 4b. LIVE PAGE ROWS
+/// The turns of the live page with their place in the recording and the stored lines they came
+/// from. Read once per change of the text, because the page draws again for every word in flight.
+@MainActor
+enum LiveTranscriptRows {
+    struct Rows {
+        var turns: [TranscriptChatMessage] = []
+        var lines: [Int: TranscriptChatMessage] = [:]
+        var offsets: [Int: TimeInterval] = [:]
+    }
+
+    /// Who a live turn names: the assigned person, else the first guess, else the stored label.
+    struct Speaker: Equatable {
+        let name: String
+        let isGuess: Bool
+        var title: String { isGuess ? LiveTranscriptRows.guessTitle(name) : name }
+    }
+
+    nonisolated static let guessHelp = "Live guess. The saved transcript is named after the meeting ends."
+    nonisolated static func guessTitle(_ name: String) -> String { "\(name) (provisional)" }
+
+    private static var memo: (transcript: String, start: Date?, pauses: MeetingPauses, rows: Rows)?
+
+    static func rows(from transcript: String, meetingStart: Date?, pauses: MeetingPauses = MeetingPauses()) -> Rows {
+        if let memo, memo.transcript == transcript, memo.start == meetingStart, memo.pauses == pauses { return memo.rows }
+        let turns = TranscriptTurns.turns(from: transcript)
+        let rows = Rows(
+            turns: turns,
+            lines: Dictionary(TranscriptChatMessage.messages(from: transcript).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }),
+            offsets: TranscriptPlayback.offsets(in: turns, meetingStart: meetingStart, pauses: pauses)
+        )
+        memo = (transcript, meetingStart, pauses, rows)
+        return rows
+    }
+
+    /// A guess belongs to a stored line, and one line can hold several turns, so the line is looked
+    /// up and not the turn's own words.
+    static func speaker(of turn: TranscriptChatMessage, in rows: Rows, names: MeetingSpeakerNamesModel?,
+                        guesses: LiveProvisionalSpeakerNames = .shared) -> Speaker {
+        guard let label = turn.speaker else { return Speaker(name: MeetingSpeakerChip.unknownSpeaker, isGuess: false) }
+        if let name = names?.displayName(for: label), name != label { return Speaker(name: name, isGuess: false) }
+        if let line = rows.lines[turn.sourceLine ?? turn.id], let guess = guesses.name(for: line),
+           label.localizedCaseInsensitiveCompare("Others") == .orderedSame {
+            return Speaker(name: guess, isGuess: true)
+        }
+        return Speaker(name: label, isGuess: false)
+    }
+}
+
 // MARK: - 5. LIVE TRANSCRIPT FEED VIEW
 struct LiveTranscriptFeedView: View {
     static let bottomAnchorID = "liveTranscriptBottom"
@@ -168,6 +257,9 @@ struct LiveTranscriptFeedView: View {
     var bottomPadding: CGFloat
     var onOpen: (() -> Void)? = nil
     var newestFirst = false
+    var timeline: LiveTranscriptTimeline? = nil
+    /// Nothing is being written while the meeting is paused, so no line shows the dots or the wave.
+    var isPaused = false
     @Environment(\.transcriberZoomExempt) private var exempt
     /// Actual size in the floating transcript panel; the main window zoom in the meeting view.
     private var m: TranscriberMetrics { exempt ? .fixed : .live }
@@ -181,7 +273,7 @@ struct LiveTranscriptFeedView: View {
     }
 
     var body: some View {
-        LazyVStack(alignment: .leading, spacing: m.rem(6)) {
+        LazyVStack(alignment: .leading, spacing: m.spacing6) {
             if messages.isEmpty && trimmedPartialYou.isEmpty && trimmedPartialOthers.isEmpty {
                 Text("Waiting for speech…")
                     .font(m.body())
@@ -193,7 +285,7 @@ struct LiveTranscriptFeedView: View {
                 ForEach(newestFirst ? Array(messages.reversed()) : messages) { message in
                     LiveTranscriptBubble(
                         speaker: message.speaker,
-                        timestamp: message.timestamp,
+                        timestamp: timeline.map { $0.time(ofStamp: message.timestamp) } ?? message.timestamp,
                         lines: [message.text],
                         isUser: message.isUser,
                         isPartial: false,
@@ -215,12 +307,23 @@ struct LiveTranscriptFeedView: View {
     @ViewBuilder
     private var partials: some View {
         if !trimmedPartialOthers.isEmpty {
-            LiveTranscriptBubble(speaker: "Others", timestamp: nil,
-                lines: [trimmedPartialOthers], isUser: false, isPartial: true, itemKey: "partial-others", onOpen: onOpen)
+            partial(speaker: "Others", text: trimmedPartialOthers, isUser: false, key: "partial-others")
         }
         if !trimmedPartialYou.isEmpty {
-            LiveTranscriptBubble(speaker: "You", timestamp: nil,
-                lines: [trimmedPartialYou], isUser: true, isPartial: true, itemKey: "partial-you", onOpen: onOpen)
+            partial(speaker: "You", text: trimmedPartialYou, isUser: true, key: "partial-you")
+        }
+    }
+
+    @ViewBuilder
+    private func partial(speaker: String, text: String, isUser: Bool, key: String) -> some View {
+        if let timeline, !isPaused {
+            TimelineView(.periodic(from: .now, by: 1)) { context in
+                LiveTranscriptBubble(speaker: speaker, timestamp: timeline.runningTime(at: context.date),
+                    lines: [text], isUser: isUser, isPartial: true, itemKey: key, onOpen: onOpen)
+            }
+        } else {
+            LiveTranscriptBubble(speaker: speaker, timestamp: nil,
+                lines: [text], isUser: isUser, isPartial: !isPaused, itemKey: key, onOpen: onOpen)
         }
     }
 
@@ -233,6 +336,10 @@ struct LiveTranscriptView: View {
     /// outside the durable transcript until their chunk is committed.
     var partialYou: String = ""
     var partialOthers: String = ""
+    /// Two points over a regular control, the size this floating button has always had.
+    private static let copyButtonHeight: CGFloat = 30
+    /// The room above the newest line, which the floating Copy button stands in.
+    private static let copyButtonClearance: CGFloat = 44
     @State var presentation = LiveTranscriptPresentationModel()
     @State private var didCopy = false
     @State private var follow = LiveTranscriptFollowState()
@@ -267,7 +374,7 @@ struct LiveTranscriptView: View {
                             partialYou: presentation.partialYou,
                             partialOthers: presentation.partialOthers,
                             horizontalPadding: m.spacing16,
-                            topPadding: m.rem(44),
+                            topPadding: m.rem(Self.copyButtonClearance),
                             bottomPadding: m.spacing8,
                             newestFirst: true
                         )
@@ -297,10 +404,10 @@ struct LiveTranscriptView: View {
                             refreshPresentation()
                             proxy.scrollTo(topID, anchor: .top)
                         } label: {
-                            Label { Text("New messages") } icon: { TranscriberIcon(.arrowUp, size: TranscriberTheme.glyphMedium) }
+                            Label { Text("New messages") } icon: { TranscriberIcon(.arrowUp, size: m.glyphMedium) }
                                 .font(m.callout())
                                 .padding(.horizontal, m.spacing12)
-                                .frame(minHeight: m.rem(28))
+                                .frame(minHeight: m.controlHeight)
                         }
                         .buttonStyle(.transcriber(.secondary))
                         .padding(.top, m.spacing8)
@@ -309,14 +416,14 @@ struct LiveTranscriptView: View {
             }
 
             Button(action: copyTranscript) {
-                HStack(spacing: m.rem(6)) {
-                    TranscriberIcon((didCopy) ? .check : .copy, size: TranscriberTheme.glyphSmall)
+                HStack(spacing: m.spacing6) {
+                    TranscriberIcon((didCopy) ? .check : .copy, size: m.glyphSmall)
                     Text(didCopy ? "Copied" : "Copy")
-                        .font(m.font(size: 12, weight: .semibold))
+                        .font(m.captionSemibold())
                 }
                 .foregroundStyle(didCopy ? TranscriberTheme.successText : TranscriberTheme.textPrimary)
                 .padding(.horizontal, m.spacing12)
-                .frame(height: m.rem(30))
+                .frame(height: m.rem(Self.copyButtonHeight))
                 .background(TranscriberTheme.surfacePrimary)
                 .clipShape(RoundedRectangle(cornerRadius: m.cornerSmall))
                 .overlay {
@@ -442,12 +549,12 @@ final class LiveProvisionalSpeakerNames {
 
     /// Keys each segment the way the live views parse its line, so a name finds its row whichever of
     /// the two arrives first.
-    func record(segments: [SpeechSegment], meetingStart: Date, customWords: [CustomWord], name: String) {
+    func record(segments: [SpeechSegment], meetingStart: Date, pauses: [MeetingPause] = [], customWords: [CustomWord], name: String) {
         let calendar = Calendar(identifier: .gregorian)
         for segment in segments {
             let text = segment.text.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !text.isEmpty else { continue }
-            let components = calendar.dateComponents([.hour, .minute, .second], from: meetingStart.addingTimeInterval(segment.start))
+            let components = calendar.dateComponents([.hour, .minute, .second], from: pauses.clockDate(recorded: segment.start, from: meetingStart))
             let timestamp = String(format: "%02d:%02d:%02d", components.hour ?? 0, components.minute ?? 0, components.second ?? 0)
             let line = MeetingVocabulary.liveLine(timestampLabel: timestamp, speaker: "Others", text: text, customWords: customWords)
             for message in TranscriptChatMessage.messages(from: line) {

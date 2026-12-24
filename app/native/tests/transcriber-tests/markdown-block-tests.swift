@@ -116,4 +116,35 @@ final class MarkdownBlockTests: XCTestCase {
         XCTAssertEqual(shared.reduce(0, +), 260, accuracy: 0.001)
         XCTAssertEqual((shared[2] - 60) / (shared[3] - 40), 120 / 30, accuracy: 0.001)
     }
+
+    func testColumnOfLongTextKeepsItsFloorFromTheRoomTheShortColumnsCanSpare() {
+        // The fourth column's header is wider than its word, and keeping it whole starves the third.
+        func widths(_ offered: CGFloat, floor: CGFloat) -> [CGFloat] {
+            TranscriberMarkdownTableLayout.columnWidths(natural: [100, 56, 192, 84], longestWords: [87, 56, 70, 40],
+                                                       headers: [48, 56, 58, 78], minColumnWidth: 40,
+                                                       offered: offered, longColumnFloor: floor)
+        }
+        XCTAssertLessThan(widths(294, floor: 0)[2], 80)
+        let kept = widths(294, floor: 90)
+        XCTAssertEqual(kept[2], 90, accuracy: 0.001)
+        XCTAssertLessThan(kept[3], 78)
+        XCTAssertEqual(kept.reduce(0, +), 294, accuracy: 0.001)
+        // Where the words leave less than the floor, the long column takes all they can spare and
+        // the table still does not scroll.
+        let tight = widths(270, floor: 90)
+        XCTAssertEqual(tight[0], 87, accuracy: 0.001)
+        XCTAssertEqual(tight[2], 87, accuracy: 0.001)
+        XCTAssertEqual(tight[3], 40, accuracy: 0.001)
+        XCTAssertEqual(tight.reduce(0, +), 270, accuracy: 0.001)
+    }
+
+    func testTableLayoutKeepsItsFloorsUnlessANaturalWidthIsAsked() {
+        // The default keeps every existing host on the floor widths, and only a host that
+        // scrolls a wide table sideways opts into the natural columns.
+        let plain = TranscriberMarkdownTableLayout(columns: 2, maxColumnWidth: 260, minColumnWidth: 72)
+        XCTAssertFalse(plain.prefersNaturalWidth)
+        let scrolling = TranscriberMarkdownTableLayout(columns: 2, maxColumnWidth: 260, minColumnWidth: 72,
+                                                       prefersNaturalWidth: true)
+        XCTAssertTrue(scrolling.prefersNaturalWidth)
+    }
 }

@@ -65,7 +65,7 @@ struct RotatingSyncIcon: View {
     private func updateRotation(animated: Bool) {
         guard isAnimating, !reduceMotion else {
             if animated && !reduceMotion {
-                withAnimation(.easeOut(duration: 0.15)) { rotationDegrees = 0 }
+                withAnimation(TranscriberMotion.reveal) { rotationDegrees = 0 }
             } else {
                 var transaction = Transaction(animation: nil)
                 transaction.disablesAnimations = true

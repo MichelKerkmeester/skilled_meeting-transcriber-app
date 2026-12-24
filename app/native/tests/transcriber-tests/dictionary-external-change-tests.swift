@@ -144,6 +144,17 @@ struct DictionaryExternalChangeTests {
         ])
     }
 
+    @Test("a write to the library and a name change by the command line reach an inactive app as well")
+    func libraryNoticesAreImmediate() {
+        let poster = RecordingPoster()
+        TranscriberNotifications.postDataDidChange(through: poster)
+        SpeakerNameChanges.postAcrossProcesses(through: poster)
+        #expect(poster.posts == [
+            RecordingPoster.Post(name: TranscriberNotifications.dataDidChange, object: nil, deliverImmediately: true),
+            RecordingPoster.Post(name: SpeakerNameChanges.crossProcessDidChange, object: nil, deliverImmediately: true),
+        ])
+    }
+
     @Test("the live write environment posts through the poster seam")
     func liveWriteEnvironmentPostsThroughThePosterSeam() {
         let poster = RecordingPoster()

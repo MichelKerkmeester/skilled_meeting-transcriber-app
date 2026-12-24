@@ -31,7 +31,8 @@ No test puts a window or panel on the real screen. `HeadlessPresentationTestSupp
 | `activity-list-layout-tests.swift` | The activity feed and the Dictations list: rows and their accessories, the panel actions per kind, the keys against the menus, the stats line, the bar notice and its saved dismissal, and the paste target. |
 | `accessibility-permission-guide-tests.swift` | Guide layout, drop policy, copy and retry policy for the accessibility permission guide. |
 | `app-scoped-dictation-recorder-tests.swift` | App-scoped dictation recording with a fake streaming recorder and buffer counter. |
-| `appearance-effects-tests.swift` | Sound playback and menu bar icon rendering. |
+| `appearance-effects-tests.swift` | The sounds asked for through `SoundOutput`, and menu bar icon rendering. |
+| `support-folder-guard-tests.swift` | The test host stays away from the real library, settings, clipboard, Keychain, login items and speakers. |
 | `apple-speech-analyzer-backend-tests.swift` | Apple Speech analyzer backend, preparation order and request counters. |
 | `audio-ducking-controller-tests.swift` | Audio ducking with a fake device client for mute and volume calls. |
 | `audio-file-import-controller-tests.swift` | Audio file import controller behavior. |
@@ -54,11 +55,13 @@ No test puts a window or panel on the real screen. `HeadlessPresentationTestSupp
 | `buffered-transcription-continuity-tests.swift` | Buffered transcription continuity across invalid windows and PCM inputs. |
 | `buffered-transcription-session-tests.swift` | Buffered session windows, previews, cancellation and recovery oracles. |
 | `calendar-event-query-tests.swift` | Calendar event queries. |
+| `calendar-meetings-tests.swift` | Which calendar meetings are shown and acted on, with named faults and random sequences. |
 | `calendar-monitor-lifecycle-tests.swift` | Calendar monitor lifecycle. |
 | `calendar-permission-state-tests.swift` | Calendar permission state. |
 | `camera-activity-monitor-tests.swift` | Camera activity monitoring with a fake observer. |
 | `chat-attachment-tests.swift` | Chat attachments and reply probes. |
 | `chat-pdf-processing-tests.swift` | Chat PDF processing and document loop probes. |
+| `chat-search-state-shots.swift` | Reference pictures of the states of chat and global search, joined by `state-shot-catalog.swift`. |
 | `chatgpt-auth-tests.swift` | ChatGPT authentication. |
 | `chatgpt-codex-transport-tests.swift` | ChatGPT Responses transport. |
 | `claude-code-summarizer-tests.swift` | Claude Code summarization. |
@@ -66,6 +69,7 @@ No test puts a window or panel on the real screen. `HeadlessPresentationTestSupp
 | `cleanup-formatting-tests.swift` | Cleanup output keeps lists, paragraphs and layout while filtering cues. |
 | `cleanup-mlx-evaluation-tests.swift` | MLX cleanup evaluation, Bodhan decoder smoke and Gemma MTP evaluation. |
 | `cleanup-model-update-tests.swift` | Cleanup model updates. |
+| `computer-use-action-risk-tests.swift` | The stop before a risky computer use action. |
 | `computer-use-executor-tests.swift` | Computer use execution. |
 | `computer-use-local-planner-benchmark-tests.swift` | Local computer use planner benchmarks. |
 | `computer-use-local-planner-tests.swift` | Local computer use planner. |
@@ -116,7 +120,14 @@ No test puts a window or panel on the real screen. `HeadlessPresentationTestSupp
 | `fallback-streaming-dictation-recorder-tests.swift` | Fallback streaming dictation capture with a fake recorder. |
 | `feature-tour-tests.swift` | Feature discovery, tour scrolling, version comparison and frame tracking. |
 | `filler-word-filter-tests.swift` | Filler word filtering. |
+| `floating-state-shots.swift` | Reference pictures of the states of the floating surfaces, joined by `state-shot-catalog.swift`. |
 | `fluid-audio-model-load-tests.swift` | FluidAudio model loading. |
+| `insights-state-shots.swift` | Reference pictures of the states of Insights, joined by `state-shot-catalog.swift`. |
+| `library-state-shots.swift` | Reference pictures of the states of People and the dictionary, joined by `state-shot-catalog.swift`. |
+| `meeting-page-state-shots.swift` | Reference pictures of the states of the meeting page, joined by `state-shot-catalog.swift`. |
+| `meetings-state-shots.swift` | Reference pictures of the states of the Meetings browser, joined by `state-shot-catalog.swift`. |
+| `models-state-shots.swift` | Reference pictures of the states of Models, joined by `state-shot-catalog.swift`. |
+| `notes-state-shots.swift` | Reference pictures of the states of the notes editor, joined by `state-shot-catalog.swift`. |
 | `query-plan-tests.swift` | Folder meeting list query plan and chronological index. |
 | `gemma-audio-end-to-end-tests.swift` | Gemma audio end to end. |
 | `gemma-meeting-chat-tests.swift` | Gemma meeting chat with a native probe. |
@@ -140,6 +151,7 @@ No test puts a window or panel on the real screen. `HeadlessPresentationTestSupp
 | `llm-generation-limit-tests.swift` | LLM generation limits. |
 | `local-chat-tool-tests.swift` | Local chat tools with a tool fixture. |
 | `local-storage-usage-tests.swift` | Storage category scans and byte accounting. |
+| `log-content-tests.swift` | Log lines that must not hold titles, page addresses or the answer of a service. |
 | `med-asr-integration-tests.swift` | MedASR integration with FluidAudio samples. |
 | `med-asr-tests.swift` | MedASR preparation, license and signaling. |
 | `media-playback-controller-tests.swift` | Media playback control with a fake client. |
@@ -173,6 +185,7 @@ No test puts a window or panel on the real screen. `HeadlessPresentationTestSupp
 | `meeting-mic-health-tracker-tests.swift` | Microphone health tracking. |
 | `meeting-mic-recovery-coordinator-tests.swift` | Microphone recovery coordination and recent meeting identity. |
 | `meeting-microphone-delivery-tests.swift` | Microphone delivery contracts with producers, queues and AEC. |
+| `meeting-mode-switch-clock-tests.swift` | Chunk times, ledger and recording around mode switches and pauses. |
 | `meeting-neural-aec-tests.swift` | Neural AEC with a passthrough processor. |
 | `meeting-notes-inline-markdown-tests.swift` | Inline Markdown in meeting notes. |
 | `meeting-notes-markdown-block-tests.swift` | The shared Markdown block parser of the notes and Chat answers: every block, its edge cases, quotes that hold other blocks, blocks a loose list item holds and their rhythm, the blank lines a loose item drops off the page edge, a list's number column, empty items, a table row with no pipe, table column widths, the widest drawn word as a column's floor, a four column table that fits the list pane, the six heading steps, the Chat link and tag policy that spares code and the source lines of each block. |
@@ -193,6 +206,8 @@ No test puts a window or panel on the real screen. `HeadlessPresentationTestSupp
 | `meeting-templates-default-fallback-tests.swift` | Default meeting template fallback. |
 | `meeting-termination-policy-tests.swift` | Meeting termination policy. |
 | `meeting-title-layout-tests.swift` | Meeting title layout. |
+| `meeting-page-probe.swift` | Test helper: a hosted meeting page that is pressed, typed in and read through accessibility. |
+| `meeting-page-state-shots.swift` | The pictures of the states of a meeting page and its recording. |
 | `meeting-transcript-health-monitor-tests.swift` | Transcript health monitoring. |
 | `meeting-transcription-selection-observation-tests.swift` | Transcription selection observation. |
 | `meeting-video-audio-tests.swift` | Video capture spans, mixing and AEC feedback timing. |
@@ -215,11 +230,15 @@ No test puts a window or panel on the real screen. `HeadlessPresentationTestSupp
 | `dark-only-appearance-tests.swift` | Dark-only appearance decoding, the absent theme setting and the role map. |
 | `neutral-accent-tests.swift` | The removed accent presets: old configs load and save without the key, no accent setting, and the neutral accent roles. |
 | `history-skill-tests.swift` | History skill behavior. |
+| `settings-state-shots.swift` | Reference pictures of the states of Settings, joined by `state-shot-catalog.swift`. |
+| `setup-sheet-state-shots.swift` | Reference pictures of the states of the first setup and the sheets, joined by `state-shot-catalog.swift`. |
+| `state-shot-catalog.swift` | Joins the state pictures of every area for `screenshot-reference-render-tests.swift`. |
 | `task-runner-tests.swift` | Shared task execution, chat dependency migration and source deletion. |
+| `templates-state-shots.swift` | Reference pictures of the states of Templates, joined by `state-shot-catalog.swift`. |
 | `typography-tests.swift` | Typography tokens. |
 | `nemotron-streaming-tests.swift` | Streaming dictation control and Nemotron WAV loading with recorder and transcriber fakes. |
 | `notch-indicator-tests.swift` | Notch indicator geometry, notices and pointer behavior. |
-| `onboarding-flow-tests.swift` | Onboarding seven steps in six views, resume steps, model gating and completion tabs. |
+| `onboarding-flow-tests.swift` | Onboarding eight steps in seven views, resume steps, model gating and completion tabs. |
 | `onboarding-progress-tests.swift` | Onboarding progress schema five, step migration, meeting choice and the permission gate. |
 | `onboarding-redesign-tests.swift` | Onboarding pure view state: welcome cards, model compare and download formatting, shortcut preview, permission rows, practice phases, finish quick reference and window metrics. |
 | `parakeet-model-preparation-tests.swift` | Parakeet model preparation. |
@@ -257,8 +276,10 @@ No test puts a window or panel on the real screen. `HeadlessPresentationTestSupp
 | `transcription-runtime-tests.swift` | Speech segments, inference gating, coordination, language and artifact filtering. |
 | `upcoming-meetings-window-tests.swift` | Upcoming meetings window. |
 | `update-failure-guidance-tests.swift` | Update failure guidance, action routing and sidebar hit areas. |
+| `wav-recording-file-tests.swift` | Live recordings on a full disk: the samples kept, the one report and the capture that goes on. |
 | `whisper-preview-presentation-tests.swift` | Whisper preview presentation. |
 | `whisper-preview-segment-seeker-tests.swift` | Whisper preview segment seeking. |
+| `widgets-state-shots.swift` | Reference pictures of the Widgets page and its options, joined by `state-shot-catalog.swift`. |
 | `window-appearance-tests.swift` | Window appearance, sidebar order, layouts and settings editor identity. |
 
 ---

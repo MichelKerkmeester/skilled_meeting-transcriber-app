@@ -139,6 +139,27 @@ struct PushToTalkEnablementPolicyTests {
         }
     }
 
+    @Test("the permission sentence names only the missing grants")
+    func messageNamesOnlyTheMissingGrants() {
+        let profile = PushToTalkEnablementPolicy.PermissionProfile.paste
+        let missingOne = OnboardingPermissionSnapshot(
+            microphone: true,
+            accessibility: false,
+            inputMonitoring: true,
+            systemAudio: false,
+            screenRecording: false
+        )
+        #expect(profile.missingPermissionsMessage(for: missingOne) == "Grant Accessibility to use Push to Talk.")
+        #expect(profile.missingPermissionsMessage(for: nil)
+                == "Grant Microphone, Accessibility and Input Monitoring to use Push to Talk.")
+        #expect(PushToTalkEnablementPolicy.PermissionProfile.voiceNote.missingPermissionsMessage(for: nil)
+                == "Grant Microphone and Input Monitoring to use Push to Talk.")
+        #expect(PushToTalkEnablementPolicy.PermissionProfile.isMissingPermissionsMessage(
+            profile.missingPermissionsMessage(for: missingOne)
+        ))
+        #expect(!PushToTalkEnablementPolicy.PermissionProfile.isMissingPermissionsMessage("Push to Talk is turned off."))
+    }
+
     @Test("permission reconciliation stops after pending enablement clears")
     func reconciliationOnlyRunsWhileEnablementIsPending() {
         #expect(PushToTalkEnablementPolicy.shouldReconcilePendingEnable(

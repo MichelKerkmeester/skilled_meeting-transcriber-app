@@ -142,7 +142,7 @@ final class SpeakerSamplePlayer {
                 player.prepareToPlay()
                 player.currentTime = range.lowerBound
                 // A refused start leaves no sound, so the row must not keep its stop control.
-                if requests.current == request, !player.play() {
+                if requests.current == request, !SoundOutput.play(player) {
                     return PreparedSpeakerSample(playback: .couldNotStart, player: nil)
                 }
                 // A stop that landed while play() ran could not reach the player, so it is silenced here

@@ -157,8 +157,15 @@ struct MeetingChatContextBudget {
                 var compressionConfig = config
                 compressionConfig.chatInstructions = ""
                 compressionConfig.chatCreativity = nil
-                let output = try await generator.generate(.init(system: instructions, user: user, config: compressionConfig,
-                    maxOutputTokens: summaryOutputTokens, sessionID: sessionID, outputTokenLimit: maximumOutputTokens))
+                let output: String
+                do {
+                    output = try await generator.generate(.init(system: instructions, user: user, config: compressionConfig,
+                        maxOutputTokens: summaryOutputTokens, sessionID: sessionID, outputTokenLimit: maximumOutputTokens))
+                } catch MeetingTextGenerationError.lengthLimit {
+                    // A cut summary is an oversized one: ask once more, for a shorter text.
+                    if attempt == 1 { throw SummaryError.outputTooLarge }
+                    continue
+                }
                 try Task.checkCancellation()
                 try await validateContext()
                 try Task.checkCancellation()

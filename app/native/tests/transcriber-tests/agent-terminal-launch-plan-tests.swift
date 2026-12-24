@@ -47,6 +47,20 @@ struct AgentTerminalLaunchPlanTests {
         #expect(plan.environment["HOME"] == "/home/operator")
     }
 
+    @Test("The app's own command line tool is named by its full path, whatever a profile does to PATH")
+    func namesTheOwnTool() throws {
+        let folder = try makeFolder()
+        defer { remove(folder) }
+
+        let plan = try AgentTerminalLaunchPlan.make(
+            config: config(folder: folder.path),
+            environment: ["PATH": "/usr/bin", "TRANSCRIBER_CLI": "/usr/local/bin/transcriber-cli"],
+            appExecutableFolder: appFolder)
+        #expect(plan.childEnvironment.contains("TRANSCRIBER_CLI=\(appFolder)/transcriber-cli"))
+        // The variable is of use only when the prepared guide tells an agent about it.
+        #expect(AgentTerminalFolderPreparer.agentsGuide.contains("\"$TRANSCRIBER_CLI\""))
+    }
+
     @Test("A missing or unusable SHELL falls back to zsh and a missing PATH to the system folders")
     func fallbacks() throws {
         let folder = try makeFolder()
@@ -120,7 +134,8 @@ struct AgentTerminalLaunchPlanTests {
         var everyValue = plan.arguments + [plan.executable, plan.workingDirectory]
         everyValue += plan.environment.map { "\($0.key)=\($0.value)" }
         #expect(everyValue.allSatisfy { !$0.contains("Heron") && !$0.contains("Alex") })
-        #expect(plan.environment.filter { $0.key != "PATH" } == base.filter { $0.key != "PATH" })
+        let ownKeys = ["PATH", "TRANSCRIBER_CLI"]
+        #expect(plan.environment.filter { !ownKeys.contains($0.key) } == base.filter { !ownKeys.contains($0.key) })
     }
 
     @Test("The child environment names the terminal, keeps the rest and defaults LANG to UTF-8")

@@ -32,7 +32,6 @@ public struct TranscriberHistorySource: Codable, Sendable, Equatable {
 public final class TranscriberHistoryReader {
     private let databaseURL: URL
     private var db: OpaquePointer?
-    private let transient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
     public init(databaseURL: URL) throws {
         self.databaseURL = databaseURL
         guard sqlite3_open_v2(databaseURL.path, &db, SQLITE_OPEN_READONLY | SQLITE_OPEN_FULLMUTEX, nil) == SQLITE_OK else {
@@ -49,7 +48,7 @@ public final class TranscriberHistoryReader {
         guard sqlite3_prepare_v2(db, sql, -1, &s, nil) == SQLITE_OK else { throw Self.failure }
         return s
     }
-    private func bind(_ value: String, _ s: OpaquePointer?, _ index: Int32) { sqlite3_bind_text(s, index, value, -1, transient) }
+    private func bind(_ value: String, _ s: OpaquePointer?, _ index: Int32) { SQLiteText.bind(value, at: index, in: s) }
     private func exists(_ name: String) throws -> Bool {
         let s = try prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?")
         defer { sqlite3_finalize(s) }; bind(name, s, 1)

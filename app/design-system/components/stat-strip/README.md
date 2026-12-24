@@ -1,22 +1,22 @@
 #### Stat strip
 
-One raised card of totals: four equal cells with a label, a large tabular value and a caption, or one inline row that names a span and lists its figures. Tier 1, a single component. Follows Untitled UI's metric cards for the label, value and caption rhythm and its inline summary row.
+One raised card of totals: four equal cells, or a span name above its figures in the same columns. Tier 1, a single component. Follows [Untitled UI's metric cards](https://www.untitledui.com/react/components/metric-card) for the label, value, caption and trend rhythm.
 
-**Anatomy.** Slots: the items, each with an optional leading glyph, a label, a value and a caption, and for the inline layout a title with an optional leading glyph. The card draws `backgroundRaised` with a `surfaceBorder` hairline at `cornerMedium`, and a `listBorder` divider between cells.
+**Anatomy.** Slots: the items with an optional leading glyph, label, value, caption and trend, plus a title and glyph for the inline layout. A trend draws a `TranscriberSparkline` at the trailing edge in its item's `trendColor` and takes the place of the glyph. The strip shows glyphs in every cell or in none, so a cell without a trend stands bare beside cells that draw one. The card uses `backgroundRaised` with a `surfaceBorder` hairline at `cornerLarge` and a `listBorder` divider between cells.
 
-**Variants and sizes.** Axes: `size` with `regular` (136 point card, 32 point values) and `compact` (112 point card, 24 point values for the narrow layout), and `layout` with `cells` (equal cells across the width) and `inline` (one row of figures under a span name). Values use semibold weight and tabular digits.
+**Variants and sizes.** Axes: `size` (`regular`, `compact`) and `layout` (`cells`, `inline`). Both sizes draw a 116 point card with one 20 point inset, `title1` values, `calloutMedium` labels and `captionMedium` captions, and `compact` arranges them for a narrow page. Compact cells with trends take two rows of two, so a narrow window keeps every line. All trends in a strip share one width, `sparklineWidth` or `sparklineWidthNarrow`, the widest the tightest cell has room for, and a strip too narrow for either drops them together before a label is cut, then takes fewer columns, down to one. Every cell keeps the card inset on both sides. The inline layout puts its title on a line of its own and the figures in equal columns, four at `regular` and two at `compact`, so they share the text lines of a cells strip above. Where a figure and its words do not fit a column side by side, the two columns stay and the figure stands over its words. The strip reports the columns it chose through `TranscriberStatStripColumnsKey`, so a loading state can draw its shapes in the same columns over a hidden strip.
 
-**States.** Rest only. Values roll with `contentTransition(.numericText())` when the period changes. The strip never takes hover, selected or disabled. A page that needs an action beside a total places a button outside it.
+**States.** Rest, and a trend's hover with its tooltip, which opens below the line so the cell's label stays readable and stays inside the card. Values roll with `contentTransition(.numericText())` when the period changes.
 
-**Keyboard and accessibility.** Static content. Each cell is one accessibility element that reads its label, value and caption in order, and the inline layout combines the row. Nothing depends on colour alone because every value carries its label and caption.
+**Keyboard and accessibility.** Static content. Each cell reads its label, value and caption in order and the inline card combines.
 
 **Usage.**
 
-- Use it for the period totals and the lifetime All time row on Insights.
+- Use it for the period totals and the lifetime All time card on Insights.
 - Use `TranscriberCard` for a free-form panel and `TranscriberListRow` for a ranked breakdown.
-- Pass formatted values and captions from the page's logic rather than formatting inside the strip.
+- Pass formatted values, captions and trend points from the page's logic rather than formatting inside the strip.
 
-Swift: `TranscriberStatStrip(items:size:layout:title:titleSymbol:accessibilityLabel:)` in `design-system/molecules/stat-strip.swift`.
+Swift: `TranscriberStatStrip(items:size:layout:title:titleSymbol:accessibilityLabel:restingTrend:)` in `stat-strip.swift`.
 
 ---
 

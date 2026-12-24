@@ -7,6 +7,9 @@ import SwiftUI
 /// A passage within a source group. The caller supplies the original citation
 /// number, readable metadata, a preview, and the action that opens the source.
 public struct TranscriberSourcePassage: View {
+    /// The arrow that says a passage opens, in unzoomed points.
+    private static let openGlyph: CGFloat = 12
+
     private let number: Int
     private let metadata: String
     private let preview: String
@@ -22,22 +25,24 @@ public struct TranscriberSourcePassage: View {
 
     public var body: some View {
         Button(action: action) {
-            HStack(alignment: .top, spacing: theme.metric(10)) {
+            HStack(alignment: .top, spacing: theme.spacing10) {
                 Text("\(number)").font(theme.codeFont(11))
-                    .frame(minWidth: 22, minHeight: 22)
-                    .background(theme.surface, in: RoundedRectangle(cornerRadius: theme.metric(5)))
-                    .overlay(RoundedRectangle(cornerRadius: theme.metric(5)).stroke(theme.border, lineWidth: 1))
-                VStack(alignment: .leading, spacing: theme.metric(4)) {
-                    Text(metadata).font(theme.font(size: 11, weight: .medium)).foregroundStyle(theme.muted)
-                    Text(preview).font(theme.font(size: 12)).lineLimit(3)
+                    .frame(minWidth: theme.compactControlHeight, minHeight: theme.compactControlHeight)
+                    .background(theme.surface, in: RoundedRectangle(cornerRadius: theme.cornerTiny))
+                    .overlay(RoundedRectangle(cornerRadius: theme.cornerTiny).stroke(theme.border, lineWidth: 1))
+                VStack(alignment: .leading, spacing: theme.spacing4) {
+                    Text(metadata).font(theme.metadata(.medium)).foregroundStyle(theme.muted)
+                    Text(preview).font(theme.caption()).lineLimit(3)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                TranscriberPhosphorIcon(.arrowUpRight, size: 12).foregroundStyle(theme.muted).accessibilityHidden(true)
+                TranscriberPhosphorIcon(.arrowUpRight, size: theme.metric(Self.openGlyph)).foregroundStyle(theme.muted).accessibilityHidden(true)
             }
-            .padding(.vertical, theme.metric(8))
+            .padding(theme.spacing8)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        // The hover plate reaches past the text, so the numbers stay on the line of the group.
+        .buttonStyle(.transcriber(.quiet, compresses: false))
+        .padding(.horizontal, -theme.spacing8)
         .accessibilityElement(children: .combine)
         .accessibilityHint("Open source passage")
     }

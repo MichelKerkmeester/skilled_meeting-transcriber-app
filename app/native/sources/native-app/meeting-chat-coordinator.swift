@@ -113,7 +113,7 @@ actor MeetingChatWorker {
         try store.turns(sessionID: sessionID).contains { $0.state == .completed && $0.originalAnswer != nil }
     }
     func saveDraft(turnID: UUID, text: String) throws { try store.saveDraft(turnID: turnID, text: text) }
-    func warmIndex() throws { try retrieval.prepareIndex() }
+    func prepareNextMeeting() throws -> Bool { try retrieval.prepareNextMeeting() }
     func choices() throws -> [MeetingChatSourceChoice] { try store.sourceChoices() }
     func source(_ id: Int64) throws -> MeetingChatSourceSnapshot? { try store.sourceSnapshots(scope: .init(selection: .meetings([id]))).first }
     func rollingSummary(for turn: MeetingChatTurn) throws -> MeetingChatRollingSummary? {
@@ -343,6 +343,9 @@ final class MeetingChatCoordinator {
     /// read for an earlier selection can never revert later navigation.
     @ObservationIgnored private var historyGeneration = 0
     @ObservationIgnored private var historyLoad: Task<Void, Never>?
+    @ObservationIgnored private(set) var searchPreparation: Task<Void, Never>?
+    /// Answers whether a recording runs or starts. Search is not prepared then.
+    @ObservationIgnored var isRecording: @MainActor () -> Bool = { false }
     @ObservationIgnored private var activitySessionID: UUID?
     private var selectionVersion = UUID()
     private(set) var sessions: [MeetingChatSession] = []
@@ -429,9 +432,21 @@ final class MeetingChatCoordinator {
     var composerDraft: String {
         get { composerDrafts[selectedSessionID] ?? "" }
         set {
+            // The composer also stands on pages that open no chat, so the first letter counts as opening.
+            if !newValue.isEmpty, composerDrafts[selectedSessionID]?.isEmpty != false { prepareSearch() }
             composerDrafts[selectedSessionID] = newValue; composerEditVersion = UUID()
             if selectedSessionID == nil, !newValue.isEmpty { draftScopeWasChosen = true }
         }
+    }
+    private var composerQuotes: [UUID?: MeetingChatQuote] = [:]
+    /// The words the open chat's next question is about. Each chat keeps its own, as it keeps its
+    /// own draft.
+    var composerQuote: MeetingChatQuote? { composerQuotes[selectedSessionID] }
+    /// Puts a quote beside the draft, in place of the one before, or removes it with nil. A new
+    /// chat nobody chose a scope for asks in the quoted meeting.
+    func setComposerQuote(_ quote: MeetingChatQuote?) {
+        if let quote, !draftScopeWasChosen { prepareMeetingDraft(id: quote.meetingID) }
+        composerQuotes[selectedSessionID] = quote
     }
     /// Text drafts in other conversations are still in memory. Existing-chat
     /// file references are already persisted; only untitled attachments are transient.
@@ -458,6 +473,21 @@ final class MeetingChatCoordinator {
         return scope
     }
     var scope: MeetingChatScope { sessions.first { $0.id == selectedSessionID }?.scope ?? draftScope }
+
+    /// Indexes waiting meetings while the chat is open, so the first question does not wait for all of
+    /// them. The worker takes other chat work between two meetings. A recording, private mode or an
+    /// error ends it, and the next opening or the question itself goes on from there.
+    func prepareSearch() {
+        guard searchPreparation == nil, mayPrepareSearch else { return }
+        let worker = worker
+        searchPreparation = Task(priority: .utility) { [weak self] in
+            while (try? await worker.prepareNextMeeting()) == true {
+                guard !Task.isCancelled, let self, self.mayPrepareSearch else { break }
+            }
+            self?.searchPreparation = nil
+        }
+    }
+    private var mayPrepareSearch: Bool { !isRecording() && !ContentPrivacy.shared.isEnabled }
 
     /// Return to the index without discarding per-conversation drafts or stopping a response.
     func showIndex() {
@@ -497,6 +527,7 @@ final class MeetingChatCoordinator {
         draftHadExplicitScope = scope != nil
         draftScopeWasChosen = scope != nil
         fileDrafts[nil] = []
+        composerQuotes[nil] = nil
         composerDraft = ""
         untitledComposerUndoIdentity = UUID()
         errorMessage = nil
@@ -582,6 +613,7 @@ final class MeetingChatCoordinator {
         hasChatHistory = snapshot.hasChatHistory
         let sessionIDs = Set(sessions.map(\.id))
         composerDrafts = composerDrafts.filter { $0.key == nil || sessionIDs.contains($0.key!) }
+        composerQuotes = composerQuotes.filter { $0.key == nil || sessionIDs.contains($0.key!) }
         // Navigation that moved on without a read keeps its own (already reset) turns.
         guard selectedSessionID == requested else { return }
         historyReadFailed = false
@@ -694,6 +726,7 @@ final class MeetingChatCoordinator {
                 if selectionVersion == version {
                     composerDrafts[session.id] = composerDrafts[nil]
                     composerDrafts[nil] = nil
+                    composerQuotes[session.id] = composerQuotes.removeValue(forKey: nil)
                     if let files = fileDrafts.removeValue(forKey: nil) {
                         fileDrafts[session.id] = files
                         try await worker.setFiles(sessionID: session.id, files: files)
@@ -734,9 +767,9 @@ final class MeetingChatCoordinator {
         cancelTitle(sessionID: id)
         do { try await worker.updateSession(id: id, title: title); await refreshHistory() } catch { errorMessage = error.localizedDescription }
     }
-    private static let historyReadError = "Could not load meeting chat history."
-    private static let previousAnswersReadError = "Could not read this chat’s previous answers. Please retry. Your question is still in the composer."
-    private static let emptyScopeMessage = "Attach a meeting or choose All saved meetings before sending. Your question is still in the composer."
+    static let historyReadError = "Could not load meeting chat history."
+    static let previousAnswersReadError = "Could not read this chat’s previous answers. Try again. Your question is still in the composer."
+    static let emptyScopeMessage = "Attach a meeting or choose All saved meetings before sending. Your question is still in the composer."
     func send(question: String, config: AppConfig, isDraft: Bool = false, contextWindowTokens: Int? = nil) async {
         guard !isBusy, !isUpdatingChat, !isPreparingFiles else { return }
         let files = composerFiles
@@ -744,6 +777,13 @@ final class MeetingChatCoordinator {
         let question = entered.isEmpty && !files.isEmpty ? "Describe the attached files." : entered
         guard !question.isEmpty else { return }
         guard question.count <= 2_000 else { errorMessage = MeetingChatError.questionTooLong.localizedDescription; return }
+        // A quote goes with the question: the sent and saved words name what it is about. The draft
+        // is still compared with the typed question alone.
+        var asked = question
+        if let quote = composerQuote {
+            guard let quoted = quote.question(about: question) else { errorMessage = MeetingChatError.questionTooLong.localizedDescription; return }
+            asked = quoted
+        }
         let invocation = TranscriberSkillInvocation(draft: question, catalog: TranscriberHistoryTask.catalog(custom: config.customMeetingTemplates))
         let requestScope = scope
         let composerScope = scope
@@ -765,7 +805,7 @@ final class MeetingChatCoordinator {
         let requestID = UUID()
         activeRequestID = requestID; phase = "Saving question"
         reasoningSummaries = []; activityTurnID = nil
-        let draftKey = selectedSessionID; let submittedDraft = composerDraft
+        let draftKey = selectedSessionID; let submittedDraft = composerDraft; let submittedQuote = composerQuote
         if !files.isEmpty { submittedFileDraft = (requestID, draftKey) }
         activeSessionID = draftKey
         defer {
@@ -795,7 +835,7 @@ final class MeetingChatCoordinator {
                 let worker = worker
                 let budget = MeetingChatContextBudget(config: config, contextWindowTokens: contextWindowTokens)
                 let generator = generator
-                let task = Task { try await worker.prepareFiles(files, config: config, question: question,
+                let task = Task { try await worker.prepareFiles(files, config: config, question: asked,
                     budget: budget, sessionID: draftKey, generator: generator, progress: { [weak self] message in
                         await MainActor.run {
                             guard let self, self.activeRequestID == requestID else { return }
@@ -833,7 +873,7 @@ final class MeetingChatCoordinator {
             try await worker.setFiles(sessionID: id, files: files)
             // Stop preserves the submitted turn as stopped; a privacy transition discards it.
             guard savingGeneration == privacyGeneration, !Task.isCancelled else { return }
-            let turn = try await worker.beginTurn(sessionID: id, question: question, scope: requestScope, config: requestConfig, attemptID: requestID, files: files, skillTitle: invocation?.skill.title, recentScope: recentScope)
+            let turn = try await worker.beginTurn(sessionID: id, question: asked, scope: requestScope, config: requestConfig, attemptID: requestID, files: files, skillTitle: invocation?.skill.title, recentScope: recentScope)
             guard activeRequestID == requestID, !Task.isCancelled else {
                 try? await worker.setTurnState(id: turn.id, state: .stopped, attemptID: requestID)
                 await refreshHistory(); return
@@ -846,6 +886,8 @@ final class MeetingChatCoordinator {
             // An accepted send is an undo boundary even if the user started a new draft while saving.
             composerUndoIdentities[id] = UUID()
             if composerDrafts[submittedDraftKey] == submittedDraft, submittedDraft.trimmingCharacters(in: .whitespacesAndNewlines) == question { composerDrafts[submittedDraftKey] = nil }
+            // A quote picked while the question was being saved belongs to the next one.
+            if composerQuotes[submittedDraftKey] == submittedQuote { composerQuotes[submittedDraftKey] = nil }
             fileDrafts[id] = []
             // Launch takes request ownership before the history read yields.
             errorMessage = nil; launch(turn, config: requestConfig, isDraft: isDraft, contextWindowTokens: contextWindowTokens, preparedAttachments: prepared)
@@ -873,6 +915,7 @@ final class MeetingChatCoordinator {
         guard selectedSessionID == sessionID, composerDrafts[sessionID] == nil else { return }
         composerDrafts[sessionID] = composerDrafts[nil]
         composerDrafts[nil] = nil
+        composerQuotes[sessionID] = composerQuotes.removeValue(forKey: nil)
         if let files = fileDrafts.removeValue(forKey: nil) { fileDrafts[sessionID] = files }
         transferUntitledComposerUndoIdentity(to: sessionID)
         if submittedFileDraft?.requestID == activeRequestID { submittedFileDraft?.sessionID = sessionID }
@@ -1124,6 +1167,9 @@ final class MeetingChatCoordinator {
             default: return "ChatGPT could not complete this request (HTTP \(status)). Please retry or check AI Settings."
             }
         }
+        if case ChatGPTResponsesError.connectionLost(let cause) = error, cause.code == .timedOut { return failureMessage(cause) }
+        // The other cases mean a reply that stopped early. Provider details stay out of the chat.
+        if error is ChatGPTResponsesError { return MeetingNativeToolTransportError.incompleteResponse.localizedDescription }
         if let network = error as? URLError {
             if network.code == .timedOut { return "The meeting AI connection timed out. Please retry." }
             return "Could not connect to meeting AI. Check your internet connection and retry."
@@ -1140,7 +1186,7 @@ final class MeetingChatCoordinator {
         filePreparation = nil
         for task in tasks.values { task.cancel() }
         for task in titleTasks.values { task.cancel() }
-        initialization?.cancel(); historyLoad?.cancel()
+        initialization?.cancel(); historyLoad?.cancel(); searchPreparation?.cancel()
         tasks.removeAll(); titleTasks.removeAll()
         sessions = []; turns = []; turnsSessionID = nil
     }
@@ -1172,7 +1218,7 @@ final class MeetingChatCoordinator {
             reasoningSummaries = []; activityTurnID = nil
         }
         if activeSessionID == id { stop() }
-        do { try await worker.deleteChat(id: id); composerDrafts[id] = nil; fileDrafts[id] = nil; composerUndoIdentities[id] = nil; await refreshHistory() } catch { errorMessage = error.localizedDescription }
+        do { try await worker.deleteChat(id: id); composerDrafts[id] = nil; composerQuotes[id] = nil; fileDrafts[id] = nil; composerUndoIdentities[id] = nil; await refreshHistory() } catch { errorMessage = error.localizedDescription }
     }
     func saveDraft(turnID: UUID, text: String) async {
         do { try await worker.saveDraft(turnID: turnID, text: text); await refreshHistory() } catch { errorMessage = error.localizedDescription }

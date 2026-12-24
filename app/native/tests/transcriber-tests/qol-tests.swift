@@ -180,7 +180,7 @@ struct FloatingIndicatorVisibilityTests {
         let reloaded = try JSONDecoder().decode(AppConfig.self, from: data)
         #expect(reloaded.activePostProcessorId == PostProcessorOption.finetunedV4.id)
         #expect(PostProcessorOption.runtimeOption(
-            id: reloaded.activePostProcessorId,
+            id: reloaded.activePostProcessorId, for: .parakeetMultilingual,
             downloadedIDs: [PostProcessorOption.legacyV2.id],
             hasDevOverride: false
         ) == nil)
@@ -523,6 +523,48 @@ struct FloatingMeetingTranscriptTests {
         controller.hide()
     }
 
+    @Test("Only the panel's own model menu keeps it drawn while the pointer is outside")
+    @MainActor
+    func ownModelMenuExemption() throws {
+        let container = NSView(frame: NSRect(x: 0, y: 0, width: 400, height: 400))
+        let controller = FloatingMeetingTranscriptPanelController(
+            onHoverChanged: { _ in }, onOpenNotes: {}, onDismiss: {}, onTogglePause: {})
+        controller.show(in: container, frame: NSRect(x: 20, y: 20, width: 360, height: 320))
+        defer {
+            controller.close()
+            TranscriberMenuPanelHost.shared.close(notify: false)
+        }
+        let outside = NSPoint(x: -10_000, y: -10_000)
+        #expect(!controller.containsMouseLocation(at: outside))
+        let request = TranscriberMenuPanelRequest(title: "Models", sections: [], variant: .list)
+        TranscriberMenuPanelHost.shared.present(request, anchor: .pointer(CGPoint(x: 160, y: 160)))
+        // A menu the panel did not open itself does not exempt it.
+        #expect(!controller.containsMouseLocation(at: outside))
+        // The panel's own trigger presented this request.
+        controller.modelMenuRequestID = request.id
+        #expect(controller.containsMouseLocation(at: outside))
+        // The exemption lapses once the menu is gone, however it closed.
+        TranscriberMenuPanelHost.shared.close(notify: false)
+        #expect(!controller.containsMouseLocation(at: outside))
+    }
+
+    @Test("the running meeting's timeline reads a stored stamp in the clock form and holds still in a pause")
+    func timelineReadsClockForm() throws {
+        let calendar = Calendar.current
+        let start = try #require(calendar.date(bySettingHour: 10, minute: 0, second: 0, of: Date()))
+        // One pause after two recorded minutes holds the wall clock still for one minute.
+        let pauses = MeetingPauses(sessions: [
+            MeetingPausedSession(start: start, pauses: [MeetingPause(at: 120, seconds: 60)])
+        ])
+        let timeline = LiveTranscriptTimeline(meetingStart: start, pauses: pauses, recorded: nil)
+
+        #expect(timeline.time(ofStamp: "10:01:00") == "01:00")
+        #expect(timeline.time(ofStamp: "10:03:00") == "02:00")
+        #expect(timeline.time(ofStamp: "10:04:30") == "03:30")
+        #expect(timeline.runningTime(at: start.addingTimeInterval(150)) == "02:00")
+        #expect(timeline.runningTime(at: start.addingTimeInterval(210)) == "02:30")
+    }
+
     @Test("shown overlay retains its hosting view and routes dismissal")
     @MainActor
     func shownOverlayRoutesDismissal() {
@@ -663,6 +705,7 @@ struct FloatingIndicatorPointerInteractionTests {
         var config = AppConfig()
         config.indicatorAnchor = .bottomLeading
         config.indicatorHoverStyle = .classic
+        config.showFloatingIndicator = true
         store.save(config)
         var pointer = NSPoint(x: -100_000, y: -100_000)
         let indicator = FloatingIndicatorController(configStore: store, pointerLocation: { pointer })
@@ -700,6 +743,7 @@ struct FloatingIndicatorPointerInteractionTests {
         var config = AppConfig()
         config.indicatorAnchor = .bottomLeading
         config.indicatorHoverStyle = .classic
+        config.showFloatingIndicator = true
         store.save(config)
         var pointer = NSPoint(x: -100_000, y: -100_000)
         let indicator = FloatingIndicatorController(configStore: store, pointerLocation: { pointer })
@@ -744,6 +788,7 @@ struct FloatingIndicatorPointerInteractionTests {
         let store = makeTestConfigStore(supportDirectory: directory)
         var config = AppConfig()
         config.indicatorAnchor = .bottomLeading
+        config.showFloatingIndicator = true
         store.save(config)
         var pointer = NSPoint(x: -100_000, y: -100_000)
         let indicator = FloatingIndicatorController(configStore: store, pointerLocation: { pointer })
@@ -783,6 +828,7 @@ struct FloatingIndicatorPointerInteractionTests {
         var config = AppConfig()
         config.indicatorAnchor = .bottomLeading
         config.indicatorHoverStyle = .classic
+        config.showFloatingIndicator = true
         config.dictationHotkey.label = "Fn"
         store.save(config)
         var pointer = NSPoint(x: -100_000, y: -100_000)
@@ -845,6 +891,7 @@ struct FloatingIndicatorPointerInteractionTests {
         var config = AppConfig()
         config.indicatorAnchor = .bottomLeading
         config.indicatorHoverStyle = .shortcutPill
+        config.showFloatingIndicator = true
         store.save(config)
         var pointer = NSPoint(x: -100_000, y: -100_000)
         let indicator = FloatingIndicatorController(configStore: store, pointerLocation: { pointer })
@@ -883,6 +930,7 @@ struct FloatingIndicatorPointerInteractionTests {
         let store = makeTestConfigStore(supportDirectory: directory)
         var config = AppConfig()
         config.indicatorAnchor = .bottomLeading
+        config.showFloatingIndicator = true
         store.save(config)
         var pointer = NSPoint(x: -100_000, y: -100_000)
         let indicator = FloatingIndicatorController(configStore: store, pointerLocation: { pointer })
@@ -918,6 +966,7 @@ struct FloatingIndicatorPointerInteractionTests {
         var config = AppConfig()
         config.indicatorAnchor = .bottomLeading
         config.indicatorHoverStyle = style
+        config.showFloatingIndicator = true
         store.save(config)
         var pointer = NSPoint(x: -100_000, y: -100_000)
         var reads = 0
@@ -1175,6 +1224,80 @@ struct FloatingIndicatorPointerInteractionTests {
         try await Task.sleep(for: .milliseconds(250))
         #expect(transcript.superview == nil)
         #expect(window.frame.size == NSSize(width: 76, height: 22))
+    }
+
+    @MainActor
+    @Test("an unrelated menu does not hold the meeting transcript open")
+    func meetingTranscriptUnrelatedMenu() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let store = makeTestConfigStore(supportDirectory: directory)
+        var config = AppConfig()
+        config.indicatorAnchor = .custom
+        config.indicatorOrigin = CGPointCodable(x: 600, y: 400)
+        config.showMeetingTranscriptOnIndicatorHover = true
+        store.save(config)
+        var pointer = NSPoint(x: -100_000, y: -100_000)
+        let indicator = FloatingIndicatorController(configStore: store, pointerLocation: { pointer })
+        defer {
+            indicator.close()
+            TranscriberMenuPanelHost.shared.close(notify: false)
+            try? FileManager.default.removeItem(at: directory)
+        }
+        indicator.powerProvider = { -24 }
+        indicator.setMeetingRecording(true, config: config)
+        try await Task.sleep(for: .milliseconds(350))
+        indicator.setHovered(true)
+        let pill = try #require(NSApp.windows.flatMap { $0.contentView?.subviews ?? [] }
+            .compactMap { $0 as? HoverIndicatorView }.first { $0.owner === indicator })
+        let root = try #require(pill.superview)
+        let transcript = try #require(root.subviews.first { $0 !== pill })
+        // A menu opened anywhere else in the app must not keep the transcript drawn.
+        let request = TranscriberMenuPanelRequest(title: "Unrelated", sections: [], variant: .list)
+        TranscriberMenuPanelHost.shared.present(request, anchor: .pointer(CGPoint(x: 160, y: 160)))
+        pointer = NSPoint(x: -100_000, y: -100_000)
+        indicator.scheduleHoverExit()
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(transcript.superview == nil)
+    }
+
+    @MainActor
+    @Test("a hide held back by the transcript's own menu is asked again when that menu closes")
+    func meetingTranscriptOwnMenuRecheck() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let store = makeTestConfigStore(supportDirectory: directory)
+        var config = AppConfig()
+        config.indicatorAnchor = .custom
+        config.indicatorOrigin = CGPointCodable(x: 600, y: 400)
+        config.showMeetingTranscriptOnIndicatorHover = true
+        store.save(config)
+        var pointer = NSPoint(x: -100_000, y: -100_000)
+        let indicator = FloatingIndicatorController(configStore: store, pointerLocation: { pointer })
+        defer {
+            indicator.close()
+            TranscriberMenuPanelHost.shared.close(notify: false)
+            try? FileManager.default.removeItem(at: directory)
+        }
+        indicator.powerProvider = { -24 }
+        indicator.setMeetingRecording(true, config: config)
+        try await Task.sleep(for: .milliseconds(350))
+        indicator.setHovered(true)
+        let pill = try #require(NSApp.windows.flatMap { $0.contentView?.subviews ?? [] }
+            .compactMap { $0 as? HoverIndicatorView }.first { $0.owner === indicator })
+        let root = try #require(pill.superview)
+        let transcript = try #require(root.subviews.first { $0 !== pill })
+        // The panel's own model menu, marked the way its own trigger marks it.
+        let request = TranscriberMenuPanelRequest(title: "Models", sections: [], variant: .list)
+        TranscriberMenuPanelHost.shared.present(request, anchor: .pointer(CGPoint(x: 160, y: 160)))
+        indicator.meetingTranscriptMenuRequestID = request.id
+        pointer = NSPoint(x: -100_000, y: -100_000)
+        indicator.scheduleHoverExit()
+        try await Task.sleep(for: .milliseconds(300))
+        // The open own menu still holds the transcript while the pointer is outside its frame.
+        #expect(transcript.superview != nil)
+        // A close that skips the request's callback still re-asks the held-back hide.
+        TranscriberMenuPanelHost.shared.close(notify: false)
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(transcript.superview == nil)
     }
 
     @MainActor

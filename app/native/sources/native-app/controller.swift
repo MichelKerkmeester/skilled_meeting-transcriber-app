@@ -166,6 +166,14 @@ enum DictationStartAdmissionPolicy {
     }
 }
 
+/// What the indicator answers when a dictation key has to wait for a meeting.
+enum DictationWaitCopy {
+    static let makingRoom = "Making room for dictation"
+    static let stopping = "Dictation waits for the recording"
+    static let transcript = "Dictation waits for the transcript"
+    static let ready = "Ready to record"
+}
+
 enum MeetingProcessingAdmissionPolicy {
     static func blocksDictation(
         stages: [MeetingProcessingStage], captureShutdownInProgress: Bool = false
@@ -269,10 +277,32 @@ struct PendingMeetingCompletionNotification {
     let title: String
 }
 
-private struct CalendarParticipantReconciliationSnapshot: Sendable {
-    let occurrence: CalendarOccurrenceReference
-    let startDate: Date
-    let participants: [MeetingParticipantDraft]
+/// Finds the recordings and the page of one calendar event, whichever copy they were made from.
+private struct StoredCalendarMeetingLookup: Sendable {
+    let event: UnifiedCalendarEvent
+    private let names: Set<String>
+    private let allNames: Set<String>
+    private let now: Date
+    private let eventIDs: Set<String>
+    private let seriesIDs: Set<String>
+
+    init(event: UnifiedCalendarEvent, decision: CalendarMeetings.Decision, copies: [CalendarAnswers.Copy], now: Date) {
+        let names = decision.names(of: event)
+        (self.event, self.names, self.now) = (event, names, now)
+        allNames = decision.allNames
+        // The name of a meeting in a series on the Mac is not the ID it is stored under.
+        let known = copies.filter { names.contains($0.key) }.map(\.event) + [event]
+        eventIDs = names.union(known.flatMap { [$0.id, $0.resolvedCalendarOccurrence.eventID] })
+        // Nor does that ID have to stay the same.
+        seriesIDs = Set(known.filter { $0.source == .eventKit }.compactMap(\.resolvedCalendarOccurrence.seriesID))
+    }
+
+    /// The newest first.
+    func meetings(in store: DictationStore) -> [MeetingRecord] {
+        ((try? store.meetingsByCalendarEventIDs(eventIDs, seriesIDs: seriesIDs)) ?? []).filter {
+            CalendarMeetings.isStored($0, for: event, knownAs: names, among: allNames, at: now)
+        }
+    }
 }
 
 private enum CalendarAttendeePersistenceMode: Sendable, Equatable {
@@ -302,7 +332,7 @@ enum MeetingRetranscriptionError: Error, LocalizedError {
         case .emptyTranscript:
             return "Re-transcription finished, but no speech was detected in the saved recording."
         case .editedDuringPass:
-            return "The meeting was edited while the full pass ran, so your version was kept."
+            return "You edited this meeting before its final transcript was ready, so your version was kept."
         case .failedToSave(let underlying):
             return "The re-transcribed meeting could not be saved. \(underlying.localizedDescription)"
         }
@@ -428,9 +458,12 @@ public final class TranscriberController: NSObject {
     private static let pendingScreenContextRequestedAtKey = "settings.pendingScreenContextRequestedAt"
     private static let screenContextGrantIntentTimeout: TimeInterval = 15 * 60
     private let runtime: RuntimePaths
-    private let configStore: ConfigStore
-    private let dictationStore: DictationStore
+    let configStore: ConfigStore
+    let dictationStore: DictationStore
+    private let libraryFreshness = LibraryFreshness()
     private let downloadedBackendOptions: () -> [BackendOption]
+    /// Whether a model is on this Mac, by the list the controller was given, so a test can say so too.
+    func hasDownloaded(_ option: BackendOption) -> Bool { downloadedBackendOptions().contains(option) }
     private let modelOSVersion: OperatingSystemVersion
     func resetChatForPrivacyTransition() {
         dictationCorrectionMonitor.cancel()
@@ -449,6 +482,10 @@ public final class TranscriberController: NSObject {
         get {
             if let existing = storedMeetingChatCoordinator { return existing }
             let coordinator = MeetingChatCoordinator(databaseURL: dictationStore.resolvedDatabaseURL)
+            coordinator.isRecording = { [weak self] in
+                guard let self else { return false }
+                return self.isMeetingRecording() || self.isStartingMeetingRecording
+            }
             storedMeetingChatCoordinator = coordinator
             return coordinator
         }
@@ -463,16 +500,29 @@ public final class TranscriberController: NSObject {
             return self.dictationState != .idle || self.isMeetingRecording() || self.isStartingMeetingRecording
                 || self.interactiveAudioSessionOwnership.hasActiveOwner
         },
+        idleModelsReleased: { [weak self] in
+            self?.idleModelsReleasedNotice = true
+        },
         nativeGemmaReadinessInvalidated: { [weak self] in
             self?.nativeRecordingGate.invalidate()
             self?.indicator.hideLoading()
+        },
+        gemmaNamedByGesture: { [weak self] in
+            guard let self else { return false }
+            return self.nativePreparationPlan().namesGemma || self.nativePreparationPlan(forQuill: true).namesGemma
+        },
+        gemmaIdleReleased: { [weak self] in
+            guard let self, self.nativeRecordingGate.forgetGemmaPlans() else { return }
+            self.indicator.hideLoading()
         }
     )
     private var hotkeyMonitor: HotkeyMonitor
     private let computerUseHotkeyMonitor = HotkeyMonitor()
     private let quilHotkeyMonitor = HotkeyMonitor()
     private let meetingRecordingHotkeyMonitor = HotkeyMonitor()
-    private var isCapturingShortcut = false
+    private(set) var isCapturingShortcut = false
+    /// Ends the running shortcut recording, set by the recorder that owns it.
+    private var shortcutCaptureCancel: (() -> Void)?
     private let computerUseRecorder = RouteAwareDictationRecorder()
     private let quilRecorder = RouteAwareDictationRecorder()
     private let dictationRecorder = RouteAwareDictationRecorder()
@@ -532,8 +582,17 @@ public final class TranscriberController: NSObject {
     private let indicator: FloatingIndicatorController
     private let calendarMonitor = CalendarMonitor()
     private let calendarEventQuery = CalendarEventQuery()
+    /// What the Mac and each account last said, and what was already done with their meetings.
+    /// `CalendarMeetings` decides from these what is shown and what may be acted on.
+    var calendarAnswers = CalendarAnswers()
+    private(set) var calendarKeys = CalendarMeetingKeys()
+    /// The meetings of a series on the Mac that stored ones were compared with, by `CalendarAnswers.key`.
+    private var followedSeriesKeys: Set<String> = []
+    /// The coming meetings whose pages have the people of every calendar, by `CalendarAnswers.key`.
+    private var meetingsWithAllPeople: Set<String> = []
     /// EventKit in the app; the screenshot harness sets invented calendars.
     var calendarReader = CalendarReader.eventKit
+    var openCalendarPrivacy: () -> Void = { CalendarIntegration.openPrivacy() }
     private let meetingMonitor = MeetingMonitor()
     private let meetingNotification = MeetingNotificationController()
     private let meetingSourceWindowLocator = MeetingSourceWindowLocator()
@@ -543,12 +602,8 @@ public final class TranscriberController: NSObject {
     private var calendarCheckTimer: Timer?
     private var calendarMonitoringStarted = false
     private var meetingStartingNowTimers = [String: Timer]()
-    private var notifiedUpcomingEventIDs = Set<String>()
-    private(set) var autoRecordedCalendarEventIDs = Set<String>()
     private var meetingNowTimer: Timer?
-    private var meetingNowDismissedKeys = Set<String>()
-    private var meetingNowSnoozedUntil = [String: Date]()
-    private var meetingNowRevealedKeys = Set<String>()
+    private var meetingNowPanel: MeetingDisplayPanel?
     private var meetingFeatureMonitorsAllowed = false
     private var meetingDetectionMonitorStarted = false
     private let pushToTalkEnablementIntentStore = PushToTalkEnablementIntentStore()
@@ -594,6 +649,7 @@ public final class TranscriberController: NSObject {
     private(set) var meetingCapture: (id: Int64, session: MeetingSession)?
     /// Modes picked on upcoming events, held until their recording starts.
     private(set) var meetingCaptureModeChoices = MeetingCaptureModeChoices()
+    let meetingModels = MeetingModelMemory()
     /// The live switch between the click and the engine's answer.
     private var meetingCaptureModeSwitch = MeetingCaptureModeSwitchState()
     /// Bumped by each refusal, so only the newest notice clears itself.
@@ -615,6 +671,9 @@ public final class TranscriberController: NSObject {
     private var liveMeetingTranscriptGeneration: UUID?
     private var lastRecordingTemplateSelection: (meetingID: Int64, template: MeetingTemplateSnapshot)?
     private var activeMeetingAudioWarning: ActiveMeetingAudioWarning?
+    /// What else is wrong with the running capture, and the last microphone line beside it.
+    private var meetingCaptureNotices = MeetingCaptureNotices()
+    private var meetingMicWarningMessage: String?
     private var liveMeetingTitleCache: [Int64: String] = [:]
     private var liveManualNotesCache: [Int64: String] = [:]
     private var liveManualNotesLastPersistedAt: [Int64: Date] = [:]
@@ -624,10 +683,22 @@ public final class TranscriberController: NSObject {
         Int64: (generation: UUID, task: Task<Bool, Never>)
     ] = [:]
     private let liveManualNotesPersistInterval: TimeInterval = 0.75
+    /// How the page saves an edit of finished notes that still waits for its short delay, by meeting.
+    /// Everything that reads or replaces those notes runs this first.
+    private var waitingNotesSaves: [Int64: () -> Void] = [:]
+    /// The same for an edit of the transcript.
+    private var waitingTranscriptSaves: [Int64: () -> Void] = [:]
+    /// Edits the store could not take, by meeting. They are tried again whenever a waiting save runs.
+    private var refusedNotesEdits: [Int64: (notes: String, replacing: String?)] = [:]
+    private var refusedTranscriptEdits: [Int64: TranscriptEdit] = [:]
+    /// Splits and undos of a split that run now. Their meetings change underneath, so none is resumed.
+    private var runningSplitCount = 0
     private var staleLiveMeetingRecoveryFailures = Set<Int64>()
     private var dictationState: DictationState = .idle
     private var dictationBackendPreparation = DictationBackendPreparationState()
     private let nativeRecordingGate = GemmaRecordingPreparationGate()
+    /// Set by the idle release of the speech models, read when a dictation key goes down.
+    private var idleModelsReleasedNotice = false
     private var cleanupAvailabilityIDs: Set<String> = []
     private var cleanupDownloadNoticeIDs: Set<String> = []
     private var cleanupSwapRecoveryTask: Task<Void, Never>?
@@ -668,9 +739,9 @@ public final class TranscriberController: NSObject {
         nativeRecordingGate.invalidate()
     }
 
-    private func cachedCleanupOption() -> PostProcessorOption? {
+    func cachedCleanupOption() -> PostProcessorOption? {
         guard selectedPostProcessorBackend == .local else { return nil }
-        return PostProcessorOption.runtimeOption(id: config.activePostProcessorId,
+        return PostProcessorOption.runtimeOption(id: config.activePostProcessorId, for: selectedBackend,
             downloadedIDs: cleanupAvailabilityIDs,
             hasDevOverride: Qwen3PostProcessorConfig.devOverrideURL() != nil)
     }
@@ -727,9 +798,12 @@ public final class TranscriberController: NSObject {
     private let quilInstructionPreview = QuilInstructionPreview()
     private var quilTask: Task<Void, Never>?
     private var quilTaskID: UUID?
-    private var quillConversation = QuillAssistantConversation()
+    private(set) var quillConversation = QuillAssistantConversation()
     private var quillCapturedTarget = false
     private var quillQuestionRecognition: QuillQuestionRecognition?
+    /// The question that can still be sending. A preview outlives its turn, so this follows the
+    /// recognition itself and not the turn.
+    private weak var hostedQuillQuestion: QuillQuestionRecognition?
     private var quillAnswerRequestID: UUID?
     private var quillHistoryWriteTask: Task<Void, Never>?
     private var dictationAnalytics: AnalyticsAttempt?
@@ -754,6 +828,8 @@ public final class TranscriberController: NSObject {
     private var _streamingDictationController: Any?
     private var isNemotron35Streaming = false
     private var nemotron35StreamingSessionID: UUID?
+    /// The live dictation whose recording went to the recordings to recover, because its text is not complete.
+    private var interruptedNemotronSessionID: UUID?
     private var previousStreamText = ""
     private var openWindowCount = 0
     private var capturedDictationContext: DictationContext?
@@ -762,12 +838,27 @@ public final class TranscriberController: NSObject {
     private var buffersStreamingDictation = false
     #if DEBUG
     var dictationOutputTestHooks: DictationOutputTestHooks?
+    /// Stands in for ordering the veil onto the screen, which no test may do.
+    var presentMeetingNowPanelForTesting: (() -> Bool)?
+    /// Stands in for an open alert or sheet, which would block a test run.
+    var meetingNowDialogForTesting: (() -> Bool)?
+    /// Stands in for the dashboard window, at a place no test may move a real window to.
+    var meetingNowDashboardForTesting: NSWindow?
     #endif
+    /// The app a paste would land in, asked for its name each time a paste action is drawn.
+    var pasteDestinationName: @MainActor () -> String? = { PasteDestinationLogic.currentDestinationName() }
+    /// When the last keys sent to the app in front have arrived.
+    private var deliverySettlesAt: Date?
     var settingsAvailabilityScan: @Sendable (String) -> SettingsModelAvailability = { SettingsModelAvailability.scan(claudeCodePath: $0) }
+    /// The look at the model folders' modification dates, injected so a test can move a folder
+    /// without touching the real model caches.
+    var settingsAvailabilityFolderLook: @Sendable () -> [URL: Date] = { ModelAvailabilityFolders.modificationDates() }
     private var settingsAvailabilityTask: Task<Void, Never>?
     private var settingsAvailabilityGeneration = UUID()
     private var settingsAvailabilityPath: String?
     private var settingsAvailabilityNeedsRefresh = false
+    /// The folder dates the last scan that stood recorded, so a return can ask whether anything moved.
+    private var settingsAvailabilityRecordedFolderDates: [URL: Date]?
     private var dataDidChangeObserver: NSObjectProtocol?
     private var speakerNameChangeRelay: SpeakerNameChangeRelay?
     private var dictionaryExternalChangeRelay: DictionaryExternalChangeRelay?
@@ -778,6 +869,8 @@ public final class TranscriberController: NSObject {
         meetingCapture?.session.capturePhase == .preparing || importSessionID != nil
     }
     private var meetingStartStatus: String?
+    /// Asks for the failed start again as it was, or with the microphone only when true.
+    private var retryFailedMeetingStart: ((Bool) -> Void)?
     private var isShowingCalendarNotification = false
     private var presentedMeetingCandidate: MeetingCandidate?
     private var autoRecordAttemptedSuppressionID: String?
@@ -785,10 +878,13 @@ public final class TranscriberController: NSObject {
     private var activeMeetingCalendarEndDate: Date?
     private var latestMeetingActivityCandidate: MeetingCandidate?
     private var latestMeetingActivityCandidateObservedAt: Date?
+    /// The recording that runs, or the last one started by hand, and the calendar meeting it counts for.
+    private var recordedCall: RecordedCall?
     private var pendingCalendarAutoRecordCheck: String?
     private struct PendingCalendarRecordingSwitch {
         let owner: ObjectIdentifier
         let eventID: String
+        var title = ""
         let startDate: Date
         let requestedAt: Date
         let joinMeeting: Bool
@@ -826,13 +922,13 @@ public final class TranscriberController: NSObject {
     private var backgroundMeetingProcessingCount = 0
     private var activeMeetingResummaryCount = 0
     private var meetingRetranscriptionTasks: [Int64: Task<Void, Never>] = [:]
-    private var automaticFullPassMeetingIDs: Set<Int64> = []
-    private var isShuttingDown = false
+    var automaticFullPassMeetingIDs: Set<Int64> = []
+    private(set) var isShuttingDown = false
     private var modelFileMutationTokens: Set<UUID> = []
     private var meetingProcessingStages: [UUID: MeetingProcessingStage] = [:]
     private var pendingMeetingCompletionNotification: PendingMeetingCompletionNotification?
-    private var contributionMilestonePromptDismissedThisLaunch = false
-    private var contributionMilestonePromptSeenIDsThisLaunch: Set<String> = []
+    private var achievementCelebrationShownThisLaunch = false
+    private var achievementCelebrationSeenIDsThisLaunch: Set<String> = []
     // Operation identity rejects a cancelled start's late UI work, including
     // when the same persisted meeting is resumed. It is not a capture phase.
     private var meetingStartAttempt: (id: Int64, owner: ObjectIdentifier, task: Task<Void, Never>)?
@@ -948,6 +1044,7 @@ public final class TranscriberController: NSObject {
         self.indicator = indicator ?? FloatingIndicatorController(configStore: configStore)
         ComputerUseCursorOverlay.shared.attachIndicator(self.indicator)
         super.init()
+        appState.meetingLevel.power = { [weak self] in self?.activeMeetingSession?.currentPower() ?? -160 }
         dictationAudioSessionManager.onEvent = { [weak self] event in
             Task { @MainActor [weak self] in
                 self?.handleDictationAudioSessionEvent(event)
@@ -988,6 +1085,8 @@ public final class TranscriberController: NSObject {
         refreshMeetingHookProblem()
         RetiredFeatureCleanup.run(supportDirectory: configStore.supportDirectory(),
                                   databaseURL: dictationStore.resolvedDatabaseURL)
+        RetiredFeatureCleanup.removeRetiredModel(in: RetiredFeatureCleanup.modelsRoot)
+        RetiredFeatureCleanup.removeBoard(in: configStore.supportDirectory())
         installPageHistoryMonitor()
         Task { await medASRTerms.refresh() }
         TranscriberController.current = self
@@ -1001,8 +1100,11 @@ public final class TranscriberController: NSObject {
             CotypistService.shared.start()
         }
         do {
-            try dictationStore.migrateIfNeeded()
-            try dictationStore.markRunningComputerUseTracesInterrupted()
+            try LaunchProfiling.measure("database") {
+                try dictationStore.migrateIfNeeded()
+                MainThreadReads.shared.keep(dictationStore.resolvedDatabaseURL)
+                try dictationStore.markRunningComputerUseTracesInterrupted()
+            }
             DictationWordAnalytics.shared.start(
                 databaseURL: dictationStore.resolvedDatabaseURL,
                 stateURL: dictationStore.resolvedDatabaseURL.deletingLastPathComponent()
@@ -1013,25 +1115,32 @@ public final class TranscriberController: NSObject {
         } catch {
             fputs("[transcriber-native] startup error: \(ContentPrivacy.shared.logDescription(error))\n", stderr)
         }
+        loadSupersededEdits()
         // Start recovery/cleanup even when no meeting detail is opened this run.
         if FileManager.default.fileExists(atPath: AppIdentity.supportDirectoryURL.appendingPathComponent("meeting-recordings/videos").path) {
             _ = meetingScreenRecording
         }
-        recoverRetainedMeetingRecordings()
-        recoverStaleLiveMeetings()
-        normalizeMeetingTranscriptionSelectionForAvailability()
-        SoundController.prewarmLifecycleSounds()
+        // Recovery ends here, before any shortcut or button that starts a recording exists.
+        LaunchProfiling.measure("recovery") {
+            recoverRetainedMeetingRecordings()
+            MeetingFinalPassAudio.removeAll()
+            recoverStaleLiveMeetings()
+        }
+        LaunchProfiling.measure("models") { _ = normalizeMeetingTranscriptionSelectionForAvailability() }
+        LaunchProfiling.measure("sounds") { SoundController.prewarmLifecycleSounds() }
 
         // Clean up phantom aggregate devices left by a previous crash
-        CoreAudioSystemRecorder.cleanupStaleDevices()
+        LaunchProfiling.measure("audio devices") { CoreAudioSystemRecorder.cleanupStaleDevices() }
 
-        syncLaunchAtLoginConfigWithSystem()
+        LaunchProfiling.measure("login item") { syncLaunchAtLoginConfigWithSystem() }
         reconcilePendingDictionaryCorrectionAccessibilityEnable()
 
         // Clean up leftover audio temp files from previous sessions, including the chunk
         // folders a crash or a discard can leave behind.
-        Self.cleanupMeetingTemporaryAudio()
-        cleanupHistoricalMeetingWaveformCacheFilesIfNeeded()
+        LaunchProfiling.measure("leftover files") {
+            Self.cleanupMeetingTemporaryAudio()
+            cleanupHistoricalMeetingWaveformCacheFilesIfNeeded()
+        }
 
         hotkeyMonitor.onArm = { [weak self] in self?.handleArm() }
         hotkeyMonitor.onPrepare = { [weak self] in self?.handlePrepare() }
@@ -1091,7 +1200,7 @@ public final class TranscriberController: NSObject {
         let pushToTalkPermissionProfile = PushToTalkEnablementPolicy.PermissionProfile.resolved(
             for: config.resolvedOnboardingUseCase
         )
-        let pushToTalkPermissionSnapshot = currentOnboardingPermissionSnapshot()
+        let pushToTalkPermissionSnapshot = LaunchProfiling.measure("permissions") { currentOnboardingPermissionSnapshot() }
         if PushToTalkEnablementPolicy.shouldStartDictationHotkeyMonitor(
             hasCompletedOnboarding: config.hasCompletedOnboarding,
             hasRequiredPermissions: pushToTalkPermissionProfile.hasRequiredPermissions(
@@ -1108,12 +1217,24 @@ public final class TranscriberController: NSObject {
         if canRunMainApp {
             startMeetingRecordingHotkeyMonitorIfNeeded()
         }
-        syncDictationRecorderWarmup(intent: .idlePrewarm(.startup))
+        LaunchProfiling.measure("recorder") { syncDictationRecorderWarmup(intent: .idlePrewarm(.startup)) }
         indicator.onStopMeeting = { [weak self] in self?.requestStopMeetingRecording() }
         indicator.onDiscardMeeting = { [weak self] in self?.discardMeetingWithConfirmation() }
         indicator.onToggleMeetingPause = { [weak self] in self?.toggleMeetingRecordingPause() }
+        indicator.recordedTime = { [weak self] in self?.appState.meetingRecordedTime }
         indicator.onSetMeetingCaptureMode = { [weak self] in self?.setActiveMeetingCaptureMode($0) }
         indicator.onRetryMeetingCaptureMode = { [weak self] in self?.retryActiveMeetingCaptureMode() }
+        indicator.setMeetingModels { [weak self] in
+            guard let self, let menu = self.activeMeetingModelMenu, let active = self.appState.meetingModels.active else { return nil }
+            return FloatingMeetingModels(menu: menu, note: self.appState.recordingNote(for: active.meetingID))
+        }
+        // The panel reads this while it draws, so a pause or a resume shows at once. The session
+        // carries its own pauses, and the recorded time stands still while the meeting is paused.
+        indicator.setMeetingTimeline { [weak self] in
+            guard let self, let session = self.activeMeetingSession, let start = session.startTime else { return nil }
+            let pauses = MeetingPauses(sessions: [MeetingPausedSession(start: start, pauses: session.pauses)])
+            return LiveTranscriptTimeline(meetingStart: start, pauses: pauses, recorded: self.appState.meetingRecordedTime)
+        }
         indicator.onOpenMeetingNotes = { [weak self] in self?.openActiveMeetingNotes() }
         indicator.onOpenHome = { [weak self] in
             guard let self else { return }
@@ -1165,9 +1286,8 @@ public final class TranscriberController: NSObject {
         ) { [weak self] _ in
             Task { @MainActor [weak self] in
                 guard let self else { return }
-                self.historyWindowController?.reload()
                 self.refreshMobileHistoryEvidence()
-                self.syncAppState()
+                self.refreshLibrary()
             }
         }
         speakerNameChangeRelay?.stop()
@@ -1179,9 +1299,11 @@ public final class TranscriberController: NSObject {
         refreshSettingsModelAvailability()
         checkCleanupModelUpdates()
 
-        statusBarController = StatusBarController(controller: self, runtime: runtime)
-        preferencesWindowController = PreferencesWindowController(controller: self)
-        historyWindowController = RecentHistoryWindowController(store: dictationStore, controller: self)
+        LaunchProfiling.measure("status item") {
+            statusBarController = StatusBarController(controller: self, runtime: runtime)
+            preferencesWindowController = PreferencesWindowController(controller: self)
+            historyWindowController = RecentHistoryWindowController(store: dictationStore, controller: self)
+        }
         let latestFeatureTour = latestFeatureTour()
         let automaticFeatureTour = featureTourStore.automaticTour(
             currentVersion: AppIdentity.marketingVersion,
@@ -1189,7 +1311,7 @@ public final class TranscriberController: NSObject {
             canPresent: canRunMainApp,
             tour: latestFeatureTour
         )
-        refreshUI()
+        LaunchProfiling.measure("library") { refreshUI() }
         if config.iCloudSyncEnabled {
             if TranscriberICloudSyncEngine.hasRequiredEntitlement {
                 enableICloudPersistentSync()
@@ -1223,7 +1345,8 @@ public final class TranscriberController: NSObject {
                 callEndCountdownSeconds: self.config.callEndCountdownSeconds,
                 callEndSilenceThresholdSeconds: self.config.callEndSilenceThresholdSeconds,
                 callEndMergeFloorSeconds: self.config.callEndMergeFloorSeconds,
-                callEndSplitThresholdSeconds: self.config.callEndSplitThresholdSeconds
+                callEndSplitThresholdSeconds: self.config.callEndSplitThresholdSeconds,
+                meetingAutoStopEnabled: self.config.meetingAutoStopEnabled
             )
         }
         meetingMonitor.selfAudioActivityActiveProvider = { [weak self] in
@@ -1245,8 +1368,9 @@ public final class TranscriberController: NSObject {
         meetingMonitor.onActivityCandidateChanged = { [weak self] candidate in
             self?.handleMeetingActivityCandidate(candidate)
         }
-        meetingMonitor.onCallEndDecided = { [weak self] decision, rule, signals in
-            self?.handleCallEndDecision(decision, rule: rule, signals: signals)
+        wireMeetingMonitorCallEndHandlers()
+        meetingMonitor.onRestChanged = { [weak self] end in
+            self?.recordedCall?.detectionRests(until: end, at: Date())
         }
         meetingMonitor.onNextCallCandidate = { [weak self] candidate, gap in
             self?.handleNextCallCandidate(candidate, gap: gap)
@@ -1265,11 +1389,11 @@ public final class TranscriberController: NSObject {
         // meeting detection is turned off for meeting use cases. Also keep it
         // running for existing users who enabled meeting feature settings before
         // onboarding use cases existed.
-        syncCalendarMonitor()
+        LaunchProfiling.measure("calendar") { syncCalendarMonitor() }
 
         // Defer permission-triggering monitors until after onboarding
         if canRunMainApp && shouldRunMeetingFeatureMonitors {
-            startMeetingFeatureMonitors(includeMaraudersMap: true)
+            LaunchProfiling.measure("meeting monitors") { startMeetingFeatureMonitors(includeMaraudersMap: true) }
         }
 
         if canRunMainApp {
@@ -1319,8 +1443,10 @@ public final class TranscriberController: NSObject {
                 showOnboarding()
             }
         } else if config.openDashboardOnLaunch {
-            openHistoryWindow()
+            LaunchProfiling.measure("window") { openHistoryWindow() }
         }
+
+        presentSetAsideConfigIfNeeded()
 
         if canRunMainApp {
             PostInstallChecker.check()
@@ -1330,6 +1456,37 @@ public final class TranscriberController: NSObject {
                           self.offerFeatureTour(automaticFeatureTour) else { return }
                     self.featureTourStore.markOffered(automaticFeatureTour)
                 }
+            }
+        }
+    }
+
+    /// Says that the settings file could not be read in full and where its copy is, instead of showing
+    /// setup or a shorter list without an explanation.
+    private func presentSetAsideConfigIfNeeded() {
+        do {
+            try configStore.setAsideUnreadableFile()
+        } catch {
+            fputs("[config-store] could not set the unreadable config aside: \(ContentPrivacy.shared.logDescription(error))\n", stderr)
+        }
+        guard let kept = configStore.setAsideConfig else { return }
+        fputs("[config-store] config.json could not be read in full, copy kept\n", stderr)
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            let alert = NSAlert()
+            alert.alertStyle = .warning
+            alert.messageText = kept.title
+            alert.informativeText = kept.message
+            alert.addButton(withTitle: "OK")
+            alert.addButton(withTitle: "Show in Finder")
+            let respond: (NSApplication.ModalResponse) -> Void = { response in
+                if response == .alertSecondButtonReturn { NSWorkspace.shared.activateFileViewerSelecting([kept.url]) }
+            }
+            if self.config.hasCompletedOnboarding {
+                self.presentAlert(alert, fallbackLogContext: "unreadable settings", completion: respond)
+            } else {
+                // A sheet would open the dashboard behind setup, so the message stands on its own here.
+                NSApp.activate(ignoringOtherApps: true)
+                respond(alert.runModal())
             }
         }
     }
@@ -1347,6 +1504,7 @@ public final class TranscriberController: NSObject {
         let retranscriptionTasks = Array(meetingRetranscriptionTasks.values)
         retranscriptionTasks.forEach { $0.cancel() }
         for task in retranscriptionTasks { await task.value }
+        MeetingFinalPassAudio.removeAll()
     }
 
     func shutdown(
@@ -1356,6 +1514,11 @@ public final class TranscriberController: NSObject {
         }
     ) async {
         isShuttingDown = true
+        // First, so the deadline cannot cut it off. The last writer then closes the library alone.
+        MainThreadReads.shared.stop()
+        // Before anything that can wait: the deadline or the exit may come before a delayed write does.
+        flushAllTypedNotes()
+        offerRefusedEdits()
         _ = dictationBackendPreparation.begin(isHosted: true)
         // AppDelegate's deadline must cover the entire discard, including video
         // finalization and database/file cleanup, not just the work after it.
@@ -1363,9 +1526,12 @@ public final class TranscriberController: NSObject {
         if let discardScreenRecording {
             await discardScreenRecording()
         } else {
-            await meetingScreenRecording.stopRecording(discard: true)
+            // The meeting comes back at the next launch, and its clip with it.
+            await meetingScreenRecording.stopRecording(
+                discard: meetingStartMeetingID != nil && meetingCapture?.session.isRecording != true)
         }
-        discardMeetingStateForTermination()
+        shutdownStep = "meeting recording"
+        await endMeetingForTermination()
         await cancelMeetingRetranscriptionsForShutdown()
         systemPermissionGuideController.dismiss()
         if let dataDidChangeObserver {
@@ -1419,20 +1585,17 @@ public final class TranscriberController: NSObject {
             _ = await task.value
         }
         calendarEventQuery.invalidate()
+        calendarAnswers.retireQuestions()
         calendarMonitor.stop()
         calendarCheckTimer?.invalidate()
         calendarCheckTimer = nil
         meetingNowTimer?.invalidate()
         meetingNowTimer = nil
-        appState.meetingNowOverlay = nil
-        meetingNowDismissedKeys.removeAll()
-        meetingNowSnoozedUntil.removeAll()
-        meetingNowRevealedKeys.removeAll()
+        hideMeetingDisplay()
+        calendarKeys = CalendarMeetingKeys()
         calendarMonitoringStarted = false
         meetingStartingNowTimers.values.forEach { $0.invalidate() }
         meetingStartingNowTimers.removeAll()
-        notifiedUpcomingEventIDs.removeAll()
-        autoRecordedCalendarEventIDs.removeAll()
         meetingFeatureMonitorsAllowed = false
         removeMeetingSystemStopObservers()
         disarmMeetingAutoStop()
@@ -1441,10 +1604,6 @@ public final class TranscriberController: NSObject {
         dismissPresentedMeetingDetection()
         meetingNotification.close()
         dictationCorrectionMonitor.cancel()
-        if let capture = meetingCapture {
-            capture.session.discard()
-            resolveLiveMeetingAfterStopFailure(id: capture.id)
-        }
         activeMeetingAudioWarning = nil
         endMeetingActivity()
         activeDictationAudioSessionID = nil
@@ -1497,7 +1656,21 @@ public final class TranscriberController: NSObject {
         if let row = appState.meetingRows.first(where: { $0.id == id }) {
             return row
         }
-        return try? dictationStore.meeting(id: id)
+        guard let record = try? dictationStore.meeting(id: id) else { return nil }
+        // A page may be drawing this one, and the loaded rows will never tell it of a change.
+        libraryFreshness.didReadSeparately(record)
+        return record
+    }
+
+    /// The meeting for a page to draw. One outside the loaded rows is read from the store once and
+    /// stays until a refresh finds it changed. Anything that writes reads `meeting(id:)`.
+    func meetingToDraw(id: Int64) -> MeetingRecord? {
+        libraryFreshness.separateRead(id: id) ?? meeting(id: id)
+    }
+
+    /// The meeting as the store holds it now, for a check right before a write.
+    func storedMeeting(id: Int64) -> MeetingRecord? {
+        try? dictationStore.meeting(id: id)
     }
 
     private(set) var historyStatsTask: Task<Void, Never>?
@@ -1519,31 +1692,45 @@ public final class TranscriberController: NSObject {
                     let all = try? store.dictationStats()
                     let filtered = from == nil && to == nil && origin == .all && app == nil
                         ? all : try? store.dictationStats(fromDate: from, toDate: to, origin: origin, targetApplication: app)
-                    return (all, filtered, try? store.meetingStats())
+                    let calendar = Calendar.current
+                    let days = WidgetData.weekDays(of: Date(), calendar: calendar)
+                    let end = days.last.flatMap { calendar.date(byAdding: .day, value: 1, to: $0) }
+                    let counts = end.flatMap { try? store.dictationCounts(between: days + [$0]) }
+                    return (all, filtered, try? store.meetingStats(), try? store.achievementTotals(), counts)
                 }.value
                 guard !isShuttingDown else { return }
                 // Collapse refreshes during a read into one scan of the newest filters.
                 guard revision == historyStatsRevision else { continue }
-                if let all = result.0 { appState.dictationStats = all }
-                if let filtered = result.1 { appState.filteredDictationStats = filtered }
-                if let meetings = result.2 { appState.meetingStats = meetings }
-                if let all = result.0, let meetings = result.2 {
-                    refreshContributionMilestonePrompt(totalWords: all.totalWords, totalMeetings: meetings.totalMeetings)
+                if WidgetData.shared.dictationDays != result.4 { WidgetData.shared.dictationDays = result.4 }
+                if let all = result.0, appState.dictationStats != all { appState.dictationStats = all }
+                if let filtered = result.1, appState.filteredDictationStats != filtered {
+                    appState.filteredDictationStats = filtered
+                }
+                if let meetings = result.2, appState.meetingStats != meetings { appState.meetingStats = meetings }
+                if let all = result.0, let meetings = result.2, var totals = result.3 {
+                    totals[.words] = all.totalWords
+                    totals[.meetings] = meetings.totalMeetings
+                    totals[.streak] = all.longestStreakDays
+                    totals[.terms] = config.customWords.count
+                    refreshAchievements(totals)
                 }
                 return
             }
         }
     }
 
+    /// Opens the Widgets page on one of its boards, as the editor in Settings asks for it.
+    func openWidgetsPage(_ screen: WidgetScreen) {
+        appState.widgetsPageScreen = screen
+        appState.selectedTab = .widgets
+    }
+
     func openInsights(section: InsightsSection) {
-        if appState.selectedTab == .meetings || appState.selectedTab == .dictations {
-            appState.insightsReturnTab = appState.selectedTab
-        }
         appState.insightsInitialSection = section
         appState.selectedTab = .insights
     }
 
-    /// Opens the Models tab of the Settings window on a category.
+    /// Opens the Models section of the Settings page on a category.
     func showModels(category: ModelsCategory) {
         openSettings(.models(category))
     }
@@ -1716,7 +1903,10 @@ public final class TranscriberController: NSObject {
     }
 
     func closeInsights() {
-        appState.selectedTab = appState.insightsReturnTab
+        // Leaving Insights for the page before it is a step back, so Forward returns here. The sidebar
+        // opens Insights without naming a page to return to, so the history is asked first.
+        if !appState.pageVisits.back.isEmpty { stepPage(forward: false) }
+        if appState.selectedTab == .insights, !appState.isPageCovered { appState.selectedTab = appState.insightsReturnTab }
     }
 
     /// Set only by the screenshot harness, which injects a fixed aggregate snapshot so a render
@@ -1800,7 +1990,8 @@ public final class TranscriberController: NSObject {
         }
     }
 
-    /// Observation publishes assignments even when their values have not changed.
+    /// Pages also read settings through the controller, which announces nothing, so a changed
+    /// setting lets the library pages draw again too.
     func publishConfig() {
         let credentialError = configStore.credentialStorageError ?? authCredentialError
         if appState.credentialStorageError != credentialError {
@@ -1809,6 +2000,7 @@ public final class TranscriberController: NSObject {
         guard appState.config != config else { return }
         let pathChanged = appState.config.claudeCodeExecutablePath != config.claudeCodeExecutablePath
         appState.config = config
+        appState.announceLibraryRows()
         if pathChanged { refreshSettingsModelAvailability() }
     }
 
@@ -1828,10 +2020,18 @@ public final class TranscriberController: NSObject {
         let generation = UUID()
         settingsAvailabilityGeneration = generation
         let scan = settingsAvailabilityScan
+        let folderLook = settingsAvailabilityFolderLook
+        appState.settingsAvailabilityScanInFlight = true
         settingsAvailabilityTask = Task { [weak self] in
-            let snapshot = await Task.detached(priority: .utility) {
-                scan(path)
+            // The folder dates are sampled before the scan, so a change during the scan still
+            // shows on the next return instead of hiding behind the dates this scan recorded.
+            let (folderDates, snapshot) = await Task.detached(priority: .utility) {
+                (folderLook(), scan(path))
             }.value
+            // Every exit below ends this scan. A rescan it asks for marks itself in flight again.
+            if let self, self.settingsAvailabilityGeneration == generation {
+                self.appState.settingsAvailabilityScanInFlight = false
+            }
             guard !Task.isCancelled, let self, !self.isShuttingDown,
                   self.settingsAvailabilityGeneration == generation else { return }
             self.settingsAvailabilityTask = nil
@@ -1845,6 +2045,8 @@ public final class TranscriberController: NSObject {
                 self.refreshSettingsModelAvailability(force: true)
                 return
             }
+            // The result stands, so its folder dates are the ones a return compares against.
+            self.settingsAvailabilityRecordedFolderDates = folderDates
             if self.appState.settingsModelAvailability != snapshot {
                 self.appState.settingsModelAvailability = snapshot
             }
@@ -1860,7 +2062,47 @@ public final class TranscriberController: NSObject {
         }
     }
 
+    /// On a return to the app, checks the model files again only when the Settings page shows
+    /// its Models section or a model folder moved since the last scan. The folder look is one
+    /// stat per folder and runs off the main thread. Models and the Settings panes ask for a
+    /// fresh scan when they open, so a model moved from outside is seen there even when this
+    /// look finds nothing.
+    func recheckSettingsModelAvailabilityOnReturn() {
+        guard !isShuttingDown else { return }
+        if isSettingsModelsShowing {
+            refreshSettingsModelAvailability(force: true)
+            return
+        }
+        let recorded = settingsAvailabilityRecordedFolderDates
+        let look = settingsAvailabilityFolderLook
+        Task.detached(priority: .utility) {
+            let now = look()
+            guard ModelAvailabilityFolders.changed(since: recorded, now: now) else { return }
+            await MainActor.run { [weak self] in
+                guard let self else { return }
+                // A scan may have landed since the look and already carries the change.
+                guard ModelAvailabilityFolders.changed(since: self.settingsAvailabilityRecordedFolderDates, now: now) else { return }
+                self.refreshSettingsModelAvailability(force: true)
+            }
+        }
+    }
+
+    /// Whole refreshes since the start, so a test can hold an action to one.
+    private(set) var libraryRefreshCount = 0
+
+    /// The one refresh after a change. A window's reload is itself a refresh, so no caller runs both.
+    func refreshLibrary() {
+        if let historyWindowController {
+            historyWindowController.reload()
+        } else {
+            syncAppState()
+        }
+    }
+
+    /// Reads the library again for every page. Equal rows are not announced, so a refresh that
+    /// finds nothing new draws nothing. `libraryFreshness` covers what a page takes from elsewhere.
     func syncAppState() {
+        libraryRefreshCount += 1
         refreshICloudBridgeDeviceState()
         if hasStarted && !hasCheckedMobileHistory { refreshMobileHistoryEvidence() }
         appState.clearUnavailableDeviceOriginFilters()
@@ -1903,8 +2145,9 @@ public final class TranscriberController: NSObject {
         appState.meetingCountsByFolder = counts.byFolder
         appState.directMeetingCountsByFolder = counts.directByFolder
         if let selectedMeetingID = appState.selectedMeetingID {
+            // Straight from the store: this read draws no page, so it must not count as one.
             appState.selectedMeetingRecord = appState.meetingRows.first(where: { $0.id == selectedMeetingID })
-                ?? meeting(id: selectedMeetingID)
+                ?? (try? dictationStore.meeting(id: selectedMeetingID))
         } else {
             appState.selectedMeetingRecord = nil
         }
@@ -1916,6 +2159,31 @@ public final class TranscriberController: NSObject {
         // Sort folders into a depth-first tree order so children appear beneath parents.
         appState.folders = Self.treeOrderedFolders(allFolders, order: order)
         refreshHistoryStats()
+        publishSettingsState()
+        appState.isMeetingRecording = isMeetingRecording()
+        appState.isMeetingRecordingPaused = isMeetingRecordingPaused()
+        let recordedTime = activeMeetingSession?.recordedTime
+        if appState.meetingRecordedTime != recordedTime { appState.meetingRecordedTime = recordedTime }
+        appState.isMeetingStarting = isStartingMeetingRecording
+        appState.isMeetingCaptureEnding = isStoppingMeetingRecording
+        appState.meetingStartStatus = meetingStartStatus
+        if var failure = appState.meetingStartFailure {
+            let canRetry = meetingCapture == nil
+            if failure.canRetry != canRetry {
+                failure.canRetry = canRetry
+                appState.meetingStartFailure = failure
+            }
+        }
+        appState.activeMeetingAudioWarning = activeMeetingAudioWarning
+        indicator.setMeetingRecordingPaused(appState.isMeetingRecordingPaused, config: config)
+        dropVanishedVisits()
+        announceUnchangedRowsIfNeeded()
+    }
+
+    /// Everything the pages show of the settings. It reads no library, so a saved setting can call
+    /// it alone: rows, counts, folders and people come from the library only. The folder order is
+    /// the one setting that sorts a list, and the caller that changes it refreshes the library.
+    func publishSettingsState() {
         appState.selectedBackend = selectedBackend
         appState.dictationProvider = selectedDictationProvider
         appState.selectedMeetingTranscriptionBackend = selectedMeetingTranscriptionBackend
@@ -1923,26 +2191,55 @@ public final class TranscriberController: NSObject {
         appState.selectedPostProcessorBackend = selectedPostProcessorBackend
         appState.activePostProcessor = PostProcessorOption.resolve(id: config.activePostProcessorId)
         publishConfig()
-        appState.isMeetingRecording = isMeetingRecording()
-        appState.isMeetingRecordingPaused = isMeetingRecordingPaused()
-        appState.isMeetingStarting = isStartingMeetingRecording
-        appState.meetingStartStatus = meetingStartStatus
-        appState.activeMeetingAudioWarning = activeMeetingAudioWarning
-        indicator.setMeetingRecordingPaused(appState.isMeetingRecordingPaused, config: config)
         appState.isChatGPTAuthenticated = chatGPTAuth.isAuthenticated
         refreshICloudBridgeStateForConfig()
         // Keep appState in sync with persisted hidden event IDs
         let persisted = Set(config.hiddenCalendarEventIDs)
         if appState.hiddenCalendarEventIDs != persisted {
+            // An ID taken out of the settings shows its meeting again.
+            if !persisted.isSuperset(of: appState.hiddenCalendarEventIDs) { calendarKeys.forgetHidden() }
             appState.hiddenCalendarEventIDs = persisted
         }
+    }
+
+    /// Pages draw again with equal rows when something beside the rows changed.
+    private func announceUnchangedRowsIfNeeded() {
+        let surroundingsChanged = libraryFreshness.surroundingsChanged(to: librarySurroundings())
+        let separateReadsChanged = libraryFreshness.separateReadsChanged(
+            loaded: appState.meetingRows, place: appState.folderBrowserLocation
+        ) { try? dictationStore.meeting(id: $0) }
+        if surroundingsChanged || separateReadsChanged { appState.announceLibraryRows() }
+    }
+
+    private func librarySurroundings() -> LibrarySurroundings {
+        let calendarDay = LibrarySurroundings.calendarDay()
+        let recordingPath = appState.selectedMeeting?.savedRecordingPath
+        return LibrarySurroundings(
+            day: calendarDay.day,
+            timeZone: calendarDay.timeZone,
+            locale: calendarDay.locale,
+            openRecordingPath: recordingPath,
+            openRecordingExists: recordingPath.map { FileManager.default.fileExists(atPath: $0) } ?? false,
+            retranscribingMeetings: Set(meetingRetranscriptionTasks.keys),
+            liveMeetingID: activeMeetingID,
+            liveMeetingStart: activeMeetingStartedAt,
+            stuckLiveMeetings: staleLiveMeetingRecoveryFailures,
+            isProcessingInBackground: backgroundMeetingProcessingCount > 0,
+            isImporting: importTask != nil,
+            isDictating: isInteractiveAudioActivityInProgress,
+            canSummarize: canUseSummaryProvider(selectedMeetingSummaryBackend)
+        )
     }
 
     func recoverStaleLiveMeetings() {
         guard !isMeetingRecording(),
               !isStartingMeetingRecording else { return }
         let meetings: [MeetingRecord]
+        let restoredCount: Int
         do {
+            try dictationStore.settleDeletedLiveMeetings()
+            // Before the loop below, which takes every row left in processing for an unfinished recording.
+            restoredCount = try dictationStore.restoreFinishedMeetings()
             meetings = try dictationStore.staleLiveMeetings()
         } catch {
             fputs("[transcriber-native] failed to load stale live meetings: \(ContentPrivacy.shared.logDescription(error))\n", stderr)
@@ -1958,13 +2255,15 @@ public final class TranscriberController: NSObject {
                     try updateMeetingStatusAndScheduleSyncThrowing(id: meeting.id, status: .failed)
                 }
                 staleLiveMeetingRecoveryFailures.remove(meeting.id)
+                matchMeetingLengthToRecording(id: meeting.id)
             } catch {
                 staleLiveMeetingRecoveryFailures.insert(meeting.id)
                 fputs("[transcriber-native] failed to recover stale meeting \(meeting.id): \(ContentPrivacy.shared.logDescription(error))\n", stderr)
             }
         }
 
-        if !meetings.isEmpty {
+        if restoredCount > 0 { scheduleICloudSyncAfterLocalChange() }
+        if restoredCount > 0 || !meetings.isEmpty {
             syncAppState()
         }
     }
@@ -2058,7 +2357,7 @@ public final class TranscriberController: NSObject {
         }
 
         selectedMeetingTranscriptionBackend = resolved
-        activeMeetingSession?.updateBackend(resolved)
+        updateActiveMeetingBackend(resolved)
         var configChanged = false
         if config.meetingTranscriptionBackend != resolved.backend ||
             config.meetingTranscriptionModel != resolved.model {
@@ -2107,19 +2406,24 @@ public final class TranscriberController: NSObject {
         let previousQuilHotkeyTriggerThresholdMS = config.quilHotkeyTriggerThresholdMS
         let previousComputerUseHotkeyTriggerThresholdMS = config.computerUseHotkeyTriggerThresholdMS
         let previousMeetingRecordingHotkeyTriggerThresholdMS = config.meetingRecordingHotkeyTriggerThresholdMS
+        let previousCustomWordCount = config.customWords.count
         let previousEnableDictionaryCorrectionPrompts = config.enableDictionaryCorrectionPrompts
         let previousEnableLiveStreamingPartials = config.enableLiveStreamingPartials
         let previousShowMeetingNowOverlay = config.showMeetingNowOverlay
         let previousMeetingNowLeadTime = config.meetingNowLeadTime
         let previousMeetingHook = (config.meetingHookEnabled, config.meetingHookPath)
         mutate(&config)
+        // One look at the model folders serves the whole save.
+        let downloadedOptions = downloadedBackendOptions()
         BackendOption.normalizeRestoredSelections(
             in: &config,
-            downloadedOptions: downloadedBackendOptions(),
+            downloadedOptions: downloadedOptions,
             currentOSVersion: modelOSVersion
         )
-        if previousEnableLiveStreamingPartials, !config.enableLiveStreamingPartials {
-            activeMeetingSession?.stopStreamingPartials()
+        if previousEnableLiveStreamingPartials, !config.enableLiveStreamingPartials, meetingModels.during.liveID == nil,
+           meetingModels.stored?.liveID == nil {
+            activeMeetingSession?.setLiveModel(.off, mistral: nil)
+            appState.meetingModels.active?.live = .off
             clearLiveMeetingPartialTails()
         }
         if previousEnableDictionaryCorrectionPrompts, !config.enableDictionaryCorrectionPrompts {
@@ -2160,7 +2464,7 @@ public final class TranscriberController: NSObject {
         selectedMeetingTranscriptionBackend = Self.availableMeetingTranscriptionBackend(
             config: config,
             dictationBackend: selectedBackend,
-            downloadedOptions: downloadedBackendOptions(),
+            downloadedOptions: downloadedOptions,
             currentOSVersion: modelOSVersion
         ) ?? Self.fallbackMeetingTranscriptionBackend(
             configured: configuredMeetingTranscriptionBackend,
@@ -2206,6 +2510,8 @@ public final class TranscriberController: NSObject {
             hotkeyTriggerThresholdChanged: hotkeyTriggerThresholdChanged,
             iCloudDisableCompletionStatus: iCloudDisableCompletionStatus
         )
+        // The dictionary's size is one of the achievement figures.
+        if previousCustomWordCount != config.customWords.count { refreshHistoryStats() }
         if previousMeetingInputDeviceUID != config.meetingInputDeviceUID {
             dictationAudioRoutingController.selectedMeetingInputDeviceUID = config.meetingInputDeviceUID
             applyMeetingInputDevice(dictationAudioRoutingController.preferredInputDeviceIDForMeeting())
@@ -2250,16 +2556,11 @@ public final class TranscriberController: NSObject {
             configureHotkeyMonitorTiming()
         }
         dictationAudioRoutingController.selectedInputDeviceUID = config.dictationInputDeviceUID
-        historyWindowController?.updateBackendLabel()
+        // Turning sync on or off also changes which device filters exist, and those pick the rows.
+        if wasICloudSyncEnabled != config.iCloudSyncEnabled { refreshLibrary() } else { publishSettingsState() }
         applyAppThemeAppearance()
         refreshIndicatorVisibility()
-        appState.selectedBackend = selectedBackend
-        appState.dictationProvider = selectedDictationProvider
-        appState.selectedMeetingTranscriptionBackend = selectedMeetingTranscriptionBackend
-        appState.selectedMeetingSummaryBackend = selectedMeetingSummaryBackend
-        appState.selectedPostProcessorBackend = selectedPostProcessorBackend
-        publishConfig()
-        appState.isChatGPTAuthenticated = chatGPTAuth.isAuthenticated
+        indicator.setMeetingRecordingPaused(isMeetingRecordingPaused(), config: config)
         syncCalendarMonitor()
         syncMeetingDetectionMonitor()
         updateMeetingNotificationVisibility()
@@ -2311,120 +2612,67 @@ public final class TranscriberController: NSObject {
             && liveMeetingTranscriptGeneration == generation
     }
 
-    private func refreshContributionMilestonePrompt(totalWords: Int, totalMeetings: Int) {
-        let resolvedNextWordMilestone = ContributionMilestonePolicy.resolvedNextMilestone(
-            storedNextMilestone: config.contributionPromptNextWordCount,
-            total: totalWords,
-            intervalKind: .dictationWords,
-            githubStarClicked: config.contributionGitHubStarClicked,
-            buyMeCoffeeClicked: config.contributionBuyMeCoffeeClicked,
-            tweetClicked: config.contributionTweetClicked,
-            linkedInClicked: config.contributionLinkedInClicked
-        )
-        let resolvedNextMeetingMilestone = ContributionMilestonePolicy.resolvedNextMilestone(
-            storedNextMilestone: config.contributionPromptNextMeetingCount,
-            total: totalMeetings,
-            intervalKind: .meetings,
-            githubStarClicked: config.contributionGitHubStarClicked,
-            buyMeCoffeeClicked: config.contributionBuyMeCoffeeClicked
-        )
-
-        if config.contributionPromptNextWordCount != resolvedNextWordMilestone ||
-            config.contributionPromptNextMeetingCount != resolvedNextMeetingMilestone {
-            config.contributionPromptNextWordCount = resolvedNextWordMilestone
-            config.contributionPromptNextMeetingCount = resolvedNextMeetingMilestone
+    /// Records newly reached achievement tiers and offers at most one celebration per launch.
+    /// The first scan of a library seeds every tier it already reached silently, and a later
+    /// scan that crosses several tiers celebrates only the highest one, so a user never sees a
+    /// burst of modals. Once the celebration is dismissed, further unlocks this launch are
+    /// recorded quietly and wait in Insights. The app often runs with no window open, so the
+    /// celebration stays pending in the saved ledger until it is answered.
+    private func refreshAchievements(_ totals: [AchievementTrack: Int]) {
+        var ledger = config.achievementLedger
+        let update = ledger.update(totals, now: Date())
+        // The launch's one celebration is answered, so a later unlock waits in Insights instead.
+        if achievementCelebrationShownThisLaunch, appState.achievementCelebration == nil { ledger.celebrated() }
+        // A render keeps its fixture's badges, so a picture never depends on the day it is taken.
+        if insightsRenderSnapshot == nil, appState.achievements != update.badges { appState.achievements = update.badges }
+        if ledger != config.achievementLedger {
+            config.achievementLedger = ledger
             configStore.save(config)
+            publishConfig()
         }
-
-        publishConfig()
-        appState.contributionMilestonePrompt = ContributionMilestonePolicy.prompt(
-            kind: .dictationWords,
-            total: totalWords,
-            nextMilestone: resolvedNextWordMilestone,
-            githubStarClicked: config.contributionGitHubStarClicked,
-            buyMeCoffeeClicked: config.contributionBuyMeCoffeeClicked,
-            tweetClicked: config.contributionTweetClicked,
-            linkedInClicked: config.contributionLinkedInClicked,
-            dismissedThisLaunch: contributionMilestonePromptDismissedThisLaunch
-        ) ?? ContributionMilestonePolicy.prompt(
-            kind: .meetings,
-            total: totalMeetings,
-            nextMilestone: resolvedNextMeetingMilestone,
-            githubStarClicked: config.contributionGitHubStarClicked,
-            buyMeCoffeeClicked: config.contributionBuyMeCoffeeClicked,
-            dismissedThisLaunch: contributionMilestonePromptDismissedThisLaunch
-        )
+        guard !achievementCelebrationShownThisLaunch, let badge = update.celebration else { return }
+        achievementCelebrationShownThisLaunch = true
+        appState.achievementCelebration = badge
     }
 
-    func recordContributionMilestonePromptSeen() {
-        guard let prompt = appState.contributionMilestonePrompt,
-              contributionMilestonePromptSeenIDsThisLaunch.insert(prompt.id).inserted else { return }
-        TranscriberTelemetry.signal("contribution_prompt_seen", parameters: [
-            "kind": prompt.kind.rawValue,
-            "count": "\(prompt.count)",
+    func recordAchievementCelebrationSeen() {
+        guard let badge = appState.achievementCelebration,
+              achievementCelebrationSeenIDsThisLaunch.insert(badge.id).inserted else { return }
+        TranscriberTelemetry.signal("achievement_celebration_seen", parameters: [
+            "track": badge.track.rawValue,
+            "tier": "\(badge.unlockedTiers)",
             "github_star_clicked": "\(config.contributionGitHubStarClicked)",
             "buy_me_coffee_clicked": "\(config.contributionBuyMeCoffeeClicked)",
-            "tweet_clicked": "\(config.contributionTweetClicked)",
-            "linkedin_clicked": "\(config.contributionLinkedInClicked)",
         ])
     }
 
-    func dismissContributionMilestonePrompt() {
-        guard let prompt = appState.contributionMilestonePrompt else { return }
-        contributionMilestonePromptDismissedThisLaunch = true
-        appState.contributionMilestonePrompt = nil
-        let nextMilestone = ContributionMilestonePolicy.nextMilestone(
-            after: prompt.kind == .dictationWords ? appState.dictationStats.totalWords : appState.meetingStats.totalMeetings,
-            kind: prompt.kind
-        )
-        switch prompt.kind {
-        case .dictationWords:
-            config.contributionPromptNextWordCount = nextMilestone
-        case .meetings:
-            config.contributionPromptNextMeetingCount = nextMilestone
-        }
-        configStore.save(config)
-        publishConfig()
+    /// The user answered the celebration, so it never shows again.
+    func dismissAchievementCelebration() {
+        guard appState.achievementCelebration != nil else { return }
+        appState.achievementCelebration = nil
+        updateConfig { $0.achievementLedger.celebrated() }
     }
 
-    func openContributionMilestoneAction(_ action: ContributionMilestoneAction) {
-        guard let prompt = appState.contributionMilestonePrompt else { return }
-        if action == .tweetAboutTranscriber || action == .postOnLinkedIn {
-            openContributionSocialAction(action, wordCount: prompt.count)
-        } else if let supportURL = action.supportURL {
-            NSWorkspace.shared.open(supportURL)
-        }
-        // CTA clicks intentionally dismiss for this launch; any remaining CTA can reappear next launch.
-        contributionMilestonePromptDismissedThisLaunch = true
-        TranscriberTelemetry.signal("contribution_prompt_action_clicked", parameters: [
-            "action": action.rawValue,
-            "kind": prompt.kind.rawValue,
-            "count": "\(prompt.count)",
-        ])
+    /// Opens Insights on the achievement the celebration showed, with its detail card open.
+    func openAchievementInInsights(_ badge: Achievement) {
+        dismissAchievementCelebration()
+        openInsights(section: .achievements)
+        appState.achievementDetail = appState.achievements.first { $0.track == badge.track } ?? badge
+    }
 
+    /// The star and coffee asks on the celebration and the detail card. A click is remembered,
+    /// so the card stops asking for what the user already gave.
+    func openAchievementSupport(_ action: ContributionMilestoneAction) {
+        guard let url = action.supportURL else { return }
+        NSWorkspace.shared.open(url)
+        TranscriberTelemetry.signal("achievement_support_clicked", parameters: ["action": action.rawValue])
         updateConfig { config in
             switch action {
-            case .githubStar:
-                config.contributionGitHubStarClicked = true
-            case .buyMeCoffee:
-                config.contributionBuyMeCoffeeClicked = true
-            case .tweetAboutTranscriber:
-                config.contributionTweetClicked = true
-            case .postOnLinkedIn:
-                config.contributionLinkedInClicked = true
-            }
-            if config.contributionGitHubStarClicked && config.contributionBuyMeCoffeeClicked {
-                config.contributionPromptNextMeetingCount = nil
-            }
-            if config.contributionGitHubStarClicked && config.contributionBuyMeCoffeeClicked &&
-                config.contributionTweetClicked && config.contributionLinkedInClicked {
-                config.contributionPromptNextWordCount = nil
+            case .githubStar: config.contributionGitHubStarClicked = true
+            case .buyMeCoffee: config.contributionBuyMeCoffeeClicked = true
+            case .tweetAboutTranscriber, .postOnLinkedIn: break
             }
         }
-        refreshContributionMilestonePrompt(
-            totalWords: appState.dictationStats.totalWords,
-            totalMeetings: appState.meetingStats.totalMeetings
-        )
     }
 
     func openContributionSidebarShare(_ action: ContributionMilestoneAction) {
@@ -2441,15 +2689,7 @@ public final class TranscriberController: NSObject {
             case .githubStar, .buyMeCoffee:
                 break
             }
-            if config.contributionGitHubStarClicked && config.contributionBuyMeCoffeeClicked &&
-                config.contributionTweetClicked && config.contributionLinkedInClicked {
-                config.contributionPromptNextWordCount = nil
-            }
         }
-        refreshContributionMilestonePrompt(
-            totalWords: appState.dictationStats.totalWords,
-            totalMeetings: appState.meetingStats.totalMeetings
-        )
         TranscriberTelemetry.signal("contribution_sidebar_share_clicked", parameters: [
             "action": action.rawValue,
             "count": "\(wordCount)",
@@ -2780,7 +3020,7 @@ public final class TranscriberController: NSObject {
                 self?.refreshInteractionPermissionSnapshot()
                 self?.offerPermissionRestartAfterSettings()
                 self?.refreshChatGPTAuthenticationStatus()
-                self?.refreshSettingsModelAvailability(force: true)
+                self?.recheckSettingsModelAvailabilityOnReturn()
                 self?.checkMeetingNowOverlay()
                 self?.scheduleICloudSync(
                     intent: .incoming,
@@ -3370,10 +3610,10 @@ public final class TranscriberController: NSObject {
             $0.upcomingMeetingsHourCount = window.hourCount
         }
         Task {
-            let refreshed = await refreshUpcomingCalendarEvents()
-            guard refreshed else { return }
-            checkUpcomingCalendarNotifications()
-            meetingMonitor.refreshState(trigger: .calendarChanged)
+            await refreshUpcomingCalendarEvents {
+                checkUpcomingCalendarNotifications()
+                meetingMonitor.refreshState(trigger: .calendarChanged)
+            }
         }
     }
 
@@ -3582,7 +3822,7 @@ public final class TranscriberController: NSObject {
             return
         }
         let replacesGemmaCleanup = !selectedPostProcessorBackend.isCompatible(with: option)
-        let hasLocalCleanupModel = PostProcessorOption.runtimeOption(id: config.activePostProcessorId) != nil
+        let hasLocalCleanupModel = PostProcessorOption.runtimeOption(id: config.activePostProcessorId, for: option) != nil
         updateConfig {
             $0.sttBackend = option.backend
             $0.sttModel = option.model
@@ -3652,6 +3892,15 @@ public final class TranscriberController: NSObject {
         prepareSelectedLocalDictationBackend()
     }
 
+    /// Loads the local dictation model after the provider went back to this Mac. Speech that is
+    /// being recorded or written keeps its own way to finish, so the model waits for it.
+    func prepareLocalDictationWhenIdle() {
+        guard dictationState == .idle else { return meetingModels.localDictationWaits = true }
+        meetingModels.localDictationWaits = false
+        guard !selectedDictationProvider.isHosted else { return }
+        prepareSelectedLocalDictationBackend()
+    }
+
     private func prepareSelectedLocalDictationBackend() {
         let preparation = beginDictationBackendPreparation()
         let option = selectedBackend
@@ -3703,7 +3952,9 @@ public final class TranscriberController: NSObject {
     }
 
     var hostedDictationModelVisibility: HostedDictationModelVisibility {
-        HostedDictationModelVisibility.resolve(openAIAPIKey: resolvedOpenAIAPIKey())
+        HostedDictationModelVisibility.resolve(
+            openAIAPIKey: resolvedOpenAIAPIKey(), mistralAPIKey: appState.privateMode ? "" : config.mistralAPIKey
+        )
     }
 
     @discardableResult
@@ -3801,7 +4052,7 @@ public final class TranscriberController: NSObject {
             selectedMeetingTranscriptionBackend = option
             appState.selectedMeetingTranscriptionBackend = option
             publishConfig()
-            activeMeetingSession?.updateBackend(option)
+            updateActiveMeetingBackend(option)
             applyConfigRuntimeSideEffects(
                 wasICloudSyncEnabled: wasICloudSyncEnabled,
                 hotkeyTriggerThresholdChanged: false
@@ -3812,7 +4063,7 @@ public final class TranscriberController: NSObject {
             $0.meetingTranscriptionBackend = option.backend
             $0.meetingTranscriptionModel = option.model
         }
-        activeMeetingSession?.updateBackend(option)
+        updateActiveMeetingBackend(option)
         Task { [weak self] in
             guard let self else { return }
             await self.transcriptionCoordinator.preload(
@@ -3886,7 +4137,7 @@ public final class TranscriberController: NSObject {
 
     private func runtimePostProcessorOption() -> PostProcessorOption? {
         guard selectedPostProcessorBackend == .local else { return nil }
-        return PostProcessorOption.runtimeOption(id: config.activePostProcessorId)
+        return PostProcessorOption.runtimeOption(id: config.activePostProcessorId, for: selectedBackend)
     }
 
     private func canRunTranscriptCleanup(option: PostProcessorOption?) -> Bool {
@@ -4214,7 +4465,8 @@ public final class TranscriberController: NSObject {
 
     @discardableResult
     func createCustomMeetingTemplate(name: String, prompt: String, icon: String, skeleton: String? = nil,
-                                     summary: String? = nil, origin: CustomMeetingTemplate.Origin? = nil) -> String? {
+                                     summary: String? = nil, origin: CustomMeetingTemplate.Origin? = nil,
+                                     makeDefault: Bool? = nil) -> String? {
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedPrompt = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
         let normalizedSkeleton = normalizedTemplateSkeleton(skeleton)
@@ -4229,7 +4481,10 @@ public final class TranscriberController: NSObject {
             summary: summary,
             origin: origin
         )
-        let saved = updateConfig { $0.customMeetingTemplates.append(template) }
+        let saved = updateConfig {
+            $0.customMeetingTemplates.append(template)
+            if makeDefault == true { $0.defaultMeetingTemplateID = template.id }
+        }
         return saved ? template.id : nil
     }
 
@@ -4256,7 +4511,8 @@ public final class TranscriberController: NSObject {
     }
 
     @discardableResult
-    func updateCustomMeetingTemplate(id: String, name: String, prompt: String, icon: String, skeleton: String?) -> Bool {
+    func updateCustomMeetingTemplate(id: String, name: String, prompt: String, icon: String, skeleton: String?,
+                                     makeDefault: Bool? = nil) -> Bool {
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedPrompt = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
         let normalizedSkeleton = normalizedTemplateSkeleton(skeleton)
@@ -4269,6 +4525,10 @@ public final class TranscriberController: NSObject {
             $0.customMeetingTemplates[index].prompt = trimmedPrompt
             $0.customMeetingTemplates[index].icon = MeetingTemplates.normalizedCustomIcon(named: icon)
             $0.customMeetingTemplates[index].skeleton = normalizedSkeleton
+            if makeDefault == true { $0.defaultMeetingTemplateID = id }
+            if makeDefault == false, $0.defaultMeetingTemplateID == id {
+                $0.defaultMeetingTemplateID = MeetingTemplates.autoID
+            }
         }
     }
 
@@ -4381,46 +4641,169 @@ public final class TranscriberController: NSObject {
         appState.availableEventKitCalendars = calendars
     }
 
+    /// Reads the Mac's calendars, shows them with the account events known so far, and asks the
+    /// accounts. Neither the Mac's own meetings nor another account's wait for a server, so one that
+    /// stalls cannot hold back their prompts or their recording. `onPublish` runs after every answer.
+    /// Returns false when the Mac's answer was overtaken or its settings changed meanwhile.
     @discardableResult
-    func refreshUpcomingCalendarEvents() async -> Bool {
+    func refreshUpcomingCalendarEvents(onPublish: () async -> Void = {}) async -> Bool {
         let refreshNow = Date()
-        let refreshStartOfDay = Calendar.current.startOfDay(for: refreshNow)
         let disabledIDs = Set(config.disabledCalendarIDs)
         let window = config.upcomingMeetingsWindow
-        let dayCount = window.dayCount
         let reader = calendarReader
-        let hourCount = window.hourCount
-        guard let result = await calendarEventQuery.load({
-            reader.upcomingEvents(dayCount, hourCount, disabledIDs, refreshNow)
-        }), !Task.isCancelled, calendarEventQuery.isCurrent(result) else { return false }
-        let ekEvents = result.events
-        let observedEventIDs = Set(ekEvents.map(\.id))
-        let currentDisabledIDs = Set(config.disabledCalendarIDs)
-        let currentWindow = config.upcomingMeetingsWindow
-        let currentStartOfDay = Calendar.current.startOfDay(for: Date())
-        guard window == currentWindow,
-              disabledIDs == currentDisabledIDs,
-              refreshStartOfDay == currentStartOfDay else {
-            return false
+        func isStillAsked() -> Bool {
+            window == config.upcomingMeetingsWindow
+                && disabledIDs == Set(config.disabledCalendarIDs)
+                && Calendar.current.isDate(refreshNow, inSameDayAs: Date())
         }
+        // Read as far as the widest window, so the Today band can name the next meeting of the
+        // coming days. Only the chosen window reaches reminders and the other surfaces.
+        let dayCount = UpcomingMeetingsWindow.maxDayCount
+        let macEnd = UpcomingMeetingsWindow.endDate(from: refreshNow, dayCount: dayCount) ?? refreshNow
+        // Google is read to the end of the day, Microsoft for full days from now.
+        func accountEnd(_ account: CalendarAccount) -> Date {
+            account.provider == .microsoft ? calendarAccountRange(now: refreshNow, dayCount: dayCount).end : macEnd
+        }
+        let accounts = calendarAccountStore.load().filter(\.isEnabled)
+        calendarAnswers.keep(accounts.map(\.id))
+        let macQuestion = calendarAnswers.ask(CalendarAnswers.macID, at: refreshNow, upTo: macEnd)
+        let answers = calendarAnswers
+        guard let result = await calendarEventQuery.load({
+            let events = reader.upcomingEvents(dayCount, nil, disabledIDs, refreshNow)
+            // One that left the window may have moved, which the other calendars may not know yet.
+            let missing = answers.missing(from: .init(events: events), of: CalendarAnswers.macID, at: refreshNow, upTo: macEnd)
+                .filter { !($0.calendarID.map(disabledIDs.contains) ?? false) }
+            let starts = Dictionary(missing.map { (CalendarAnswers.key($0), $0.startDate) }, uniquingKeysWith: { first, _ in first })
+            return events + reader.currentEvents(missing, refreshNow).filter { event in
+                starts[CalendarAnswers.key(event)].map { $0 != event.startDate } ?? false
+            }
+        }), !Task.isCancelled, calendarEventQuery.isCurrent(result), isStillAsked(),
+            calendarAnswers.settle(macQuestion, CalendarAccountFetchResult(events: result.events)) else { return false }
+        let askedAt = Date()
+        let questions = Dictionary(uniqueKeysWithValues: accounts.map {
+            ($0.id, calendarAnswers.ask($0.id, at: askedAt, upTo: accountEnd($0)))
+        })
+        let arrivals = askCalendarAccounts(accounts, now: refreshNow, dayCount: dayCount, disabledIDs: disabledIDs, end: accountEnd)
+        publishCalendarAccess()
+        publishUpcomingCalendarEvents()
+        await onPublish()
+        await followMovedSeries()
+        await reconcileNewlyAnsweredMeetings()
 
-        appState.upcomingCalendarEvents = ekEvents
+        for await arrival in arrivals {
+            guard !Task.isCancelled, isStillAsked() else { break }
+            switch arrival {
+            case .answer(let id, let result):
+                guard let question = questions[id], calendarAnswers.settle(question, result) else { continue }
+            case .failure(let id, let error):
+                guard let question = questions[id] else { continue }
+                calendarAnswers.fail(question, error)
+            }
+            publishCalendarAccess()
+            publishUpcomingCalendarEvents()
+            await onPublish()
+            await reconcileNewlyAnsweredMeetings()
+        }
+        return true
+    }
+
+    /// Runs the one decision on what the calendars said, and keeps the keys it carried over.
+    private func decideCalendarMeetings(at now: Date) -> CalendarMeetings.Decision {
+        calendarKeys.hidden = appState.hiddenCalendarEventIDs
+        if let recording = recordedCall, recording.endedAt == nil { keepMeetingOn(of: recording, at: now) }
+        let decision = CalendarMeetings.decide(
+            calendarAnswers, at: now, keys: calendarKeys,
+            shownIDs: Set((appState.upcomingCalendarEvents + appState.laterCalendarEvents).map(\.id)),
+            accountsUntil: calendarAccountRange(now: now, dayCount: UpcomingMeetingsWindow.maxDayCount).end,
+            disabledCalendarIDs: Set(config.disabledCalendarIDs)
+        )
+        calendarKeys = decision.keys
+        if decision.keys.hidden != appState.hiddenCalendarEventIDs {
+            let sources = Dictionary(calendarAnswers.copies.map { ($0.event.id, $0.event.source.rawValue) },
+                                     uniquingKeysWith: { first, _ in first })
+            let added = decision.keys.hidden.subtracting(appState.hiddenCalendarEventIDs)
+            appState.hiddenCalendarEventIDs = decision.keys.hidden
+            updateConfig {
+                $0.hiddenCalendarEventIDs = decision.keys.hidden.sorted()
+                for id in added { $0.hiddenCalendarEventSourceHints[id] = sources[id] }
+            }
+        }
+        return decision
+    }
+
+    /// Notes what was done with a meeting, for every copy of it at once.
+    func rememberCalendarMeeting(_ event: UnifiedCalendarEvent, in mark: WritableKeyPath<CalendarMeetingKeys.Meeting, Bool>) {
+        calendarKeys.insert(event, in: mark)
+        _ = decideCalendarMeetings(at: Date())
+    }
+
+    /// The upcoming events that prompts and automatic recording may act on by themselves. What the
+    /// person clicks acts on the list they see instead.
+    func calendarEventsToActOn(now: Date = Date()) -> [UnifiedCalendarEvent] {
+        decideCalendarMeetings(at: now).toActOn.filter(isInUpcomingWindow(at: now))
+    }
+
+    /// Whether an event lies in the window the person chose. The calendars are read further, for the
+    /// Today band alone. Each source ends where `UpcomingMeetingsWindow.end` says.
+    private func isInUpcomingWindow(at now: Date) -> (UnifiedCalendarEvent) -> Bool {
+        let window = config.upcomingMeetingsWindow
+        func holds(_ event: UnifiedCalendarEvent) -> Bool {
+            event.startDate < UpcomingMeetingsWindow.end(for: event.source, from: now, dayCount: window.dayCount, hourCount: window.hourCount)
+        }
+        let copies = calendarAnswers.copies
+        return { event in
+            if holds(event) { return true }
+            // The list can show the Mac's copy of a meeting that an account has in its own window.
+            return event.source == .eventKit && copies.contains {
+                $0.event.source != .eventKit && !$0.isAway && holds($0.event)
+                    && CalendarMeetings.isSameStart($0.event.startDate, event.startDate)
+                    && $0.event.title.lowercased() == event.title.lowercased()
+            }
+        }
+    }
+
+    /// What the calendars could be read of. An account counts while its last answer had no error.
+    private func publishCalendarAccess() {
+        let failed = Set(calendarAnswers.sources.filter { !$0.errors.isEmpty }.map(\.id))
+        let access = CalendarAccessSnapshot(
+            status: calendarReader.accessStatus(),
+            accountReadable: calendarAccountStore.load().contains {
+                $0.isEnabled && $0.provider != .apple && !failed.contains($0.id)
+            })
+        if appState.calendarAccess != access { appState.calendarAccess = access }
+    }
+
+    /// Shows the newest answer of the Mac and of the accounts together.
+    private func publishUpcomingCalendarEvents(now: Date = Date()) {
+        let decision = decideCalendarMeetings(at: now), list = decision.list
+        meetingCaptureModeChoices.follow(decision.entries)
+        // The moved series first: it leaves nothing at the old time that could come back after a reset.
+        followMovedModelChoices(at: now)
+        moveMeetingModelChoices(with: list, known: decision.entries)
+        let modes = meetingCaptureModeChoices.modes
+        if appState.eventCaptureModes != modes { appState.eventCaptureModes = modes }
+        let isInWindow = isInUpcomingWindow(at: now)
+        let upcoming = list.filter(isInWindow), later = list.filter { !isInWindow($0) }
+        // Every answer publishes, and most repeat what is shown.
+        if appState.upcomingCalendarEvents != upcoming { appState.upcomingCalendarEvents = upcoming }
+        if appState.laterCalendarEvents != later { appState.laterCalendarEvents = later }
+        if appState.calendarMeetingNames != decision.entries { appState.calendarMeetingNames = decision.entries }
 
         // Prune hidden IDs only when the widest supported window still cannot see the event.
         let sourceHints = config.hiddenCalendarEventSourceHints
         let canConfirmMissingEventKitEvents = calendarMonitor.canConfirmMissingEvents
-        let canPruneHiddenEvents = disabledIDs.isEmpty
+        let canPruneHiddenEvents = config.disabledCalendarIDs.isEmpty
         let staleIDs = UpcomingMeetingsWindow.staleHiddenEventIDs(
             hiddenIDs: appState.hiddenCalendarEventIDs,
-            visibleEventIDs: observedEventIDs,
-            dayCount: dayCount,
+            visibleEventIDs: Set(calendarAnswers.copies.map(\.event.id)),
+            dayCount: config.upcomingMeetingsWindow.dayCount,
             canConfirmMissingEvents: canPruneHiddenEvents,
             canConfirmMissingEventID: { eventID in
                 guard canPruneHiddenEvents else { return false }
                 switch sourceHints[eventID].flatMap(UnifiedCalendarEvent.CalendarSource.init(rawValue:)) {
                 case .some(.eventKit):
                     return canConfirmMissingEventKitEvents
-                case .some(.googleCalendar):
+                case .some(.googleCalendar), .some(.microsoftCalendar):
                     // Preserve historical Google-only hidden IDs while direct integration is unavailable.
                     return false
                 case .none:
@@ -4439,42 +4822,97 @@ public final class TranscriberController: NSObject {
         }
 
         statusBarController?.updateMenuBarTitle()
-        return true
     }
 
-    /// Reconciles only EventKit-backed meetings that have not started. This is
-    /// called from EKEventStoreChangedNotification so participant freshness remains event-driven.
-    func reconcilePendingEventKitCalendarAttendees(
+    /// Reads the calendars again after the person changed something, and lets the overlay and the
+    /// prompts follow each answer.
+    func refreshCalendarEventsAndPrompts() async {
+        await refreshUpcomingCalendarEvents { checkPromptsWhileMonitoring() }
+    }
+
+    private func checkPromptsWhileMonitoring() {
+        guard calendarMonitoringStarted else { return }
+        checkUpcomingCalendarNotifications()
+        meetingMonitor.refreshState(trigger: .calendarChanged)
+    }
+
+    /// The coming meetings that every calendar has answered about.
+    private func fullyAnswered(_ events: [UnifiedCalendarEvent], at now: Date) -> Set<String> {
+        Set(events.filter { $0.startDate > now && calendarAnswers.haveAllAnswered(about: $0) }.map(CalendarAnswers.key))
+    }
+
+    /// Lets the pages follow once the last calendar has answered about a meeting. Until then people were
+    /// only added, and that answer may come from any read, such as the one after a failed sign-in.
+    private func reconcileNewlyAnsweredMeetings(now: Date = Date()) async {
+        let events = appState.upcomingCalendarEvents, answered = fullyAnswered(events, at: now)
+        let new = answered.subtracting(meetingsWithAllPeople)
+        meetingsWithAllPeople = answered
+        await reconcilePendingCalendarAttendees(events: events.filter { new.contains(CalendarAnswers.key($0)) }, now: now)
+    }
+
+    /// Stores the meetings of a series that moved on the Mac under the key each one has now, so its page
+    /// and its recordings stay known when the app starts again and after the old time is over.
+    private func followMovedSeries(now: Date = Date()) async {
+        let series = calendarAnswers.macSeries, keys = Set(series.map(\.key))
+        // A move gives a meeting another key, so only a new one asks for a look.
+        let isKnown = keys.isSubset(of: followedSeriesKeys)
+        followedSeriesKeys = keys
+        guard !isKnown else { return }
+        let seriesIDs = Set(series.compactMap(\.event.resolvedCalendarOccurrence.seriesID))
+        let answers = calendarAnswers, remembered = calendarKeys, databaseURL = dictationStore.resolvedDatabaseURL
+        let didStore = await Task.detached(priority: .utility) { () -> Bool? in
+            let store = DictationStore(databaseURL: databaseURL)
+            do {
+                let stored = try store.meetingsByCalendarEventIDs([], seriesIDs: seriesIDs)
+                let moved = CalendarMeetings.movedOccurrences(of: stored, in: answers, keys: remembered, at: now)
+                var didStore = false
+                for meeting in stored {
+                    guard let old = meeting.calendarOccurrence, let new = moved[meeting.id] else { continue }
+                    if try store.updateMeetingCalendarOccurrence(id: meeting.id, from: old, to: new) { didStore = true }
+                }
+                return didStore
+            } catch {
+                return nil
+            }
+        }.value
+        // The next read tries again.
+        if didStore == nil { followedSeriesKeys = [] }
+        if didStore ?? true { syncAppState() }
+    }
+
+    /// Reconciles only meetings that have not started. This is called from
+    /// EKEventStoreChangedNotification so participant freshness remains event-driven, and once more
+    /// when every calendar has answered. Only then does it take people away.
+    func reconcilePendingCalendarAttendees(
         events: [UnifiedCalendarEvent],
         now: Date = Date()
     ) async {
-        let snapshots = events.compactMap { event -> CalendarParticipantReconciliationSnapshot? in
-            guard event.source == .eventKit, event.startDate > now else { return nil }
-            return CalendarParticipantReconciliationSnapshot(
-                occurrence: event.resolvedCalendarOccurrence,
-                startDate: event.startDate,
-                participants: event.attendees.map(\.participantDraft)
-            )
+        let pending = events.filter { $0.startDate > now }
+        guard !pending.isEmpty else { return }
+        let decision = decideCalendarMeetings(at: now)
+        let answered = fullyAnswered(pending, at: now)
+        meetingsWithAllPeople.formUnion(answered)
+        let lookups = pending.map {
+            (StoredCalendarMeetingLookup(event: $0, decision: decision, copies: calendarAnswers.copies, now: now),
+             answered.contains(CalendarAnswers.key($0)) ? CalendarAttendeePersistenceMode.reconcile : .attach)
         }
-        guard !snapshots.isEmpty else { return }
 
         let databaseURL = dictationStore.resolvedDatabaseURL
         let matches = await Task.detached(priority: .utility) {
             let store = DictationStore(databaseURL: databaseURL)
-            return snapshots.compactMap { snapshot -> (Int64, [MeetingParticipantDraft])? in
-                guard snapshot.startDate > now,
-                      let meeting = try? store.meetingByCalendarOccurrence(snapshot.occurrence),
-                      meeting.status != .recording,
-                      meeting.status != .processing else {
-                    return nil
-                }
-                return (meeting.id, snapshot.participants)
+            return lookups.flatMap { lookup, mode -> [(Int64, [MeetingParticipantDraft], CalendarAttendeePersistenceMode)] in
+                // The newest one of each calendar's copy.
+                var seen = Set<String?>()
+                return lookup.meetings(in: store).filter {
+                    seen.insert($0.calendarOccurrence?.identityKey ?? $0.calendarEventID).inserted
+                        && $0.status != .recording && $0.status != .processing
+                }.map { ($0.id, lookup.event.attendees.map(\.participantDraft), mode) }
             }
         }.value
 
         let activeMeetingIDs = Set([activeMeetingID, meetingStartMeetingID].compactMap { $0 })
-        for (meetingID, participants) in matches where !activeMeetingIDs.contains(meetingID) {
-            persistCalendarParticipants(participants, meetingID: meetingID, mode: .reconcile)
+        for (meetingID, participants, mode) in matches where !activeMeetingIDs.contains(meetingID) {
+            persistCalendarParticipants(participants, meetingID: meetingID, mode: mode)
         }
     }
 
@@ -4486,13 +4924,13 @@ public final class TranscriberController: NSObject {
             guard let self else { return }
             Task { @MainActor in
                 await self.refreshAvailableEventKitCalendars()
-                let refreshed = await self.refreshUpcomingCalendarEvents()
-                guard refreshed else { return }
-                await self.reconcilePendingEventKitCalendarAttendees(
-                    events: self.appState.upcomingCalendarEvents
-                )
-                self.checkUpcomingCalendarNotifications()
-                self.meetingMonitor.refreshState(trigger: .calendarChanged)
+                await self.refreshUpcomingCalendarEvents {
+                    await self.reconcilePendingCalendarAttendees(
+                        events: self.appState.upcomingCalendarEvents
+                    )
+                    self.checkUpcomingCalendarNotifications()
+                    self.meetingMonitor.refreshState(trigger: .calendarChanged)
+                }
             }
         }
 
@@ -4503,10 +4941,10 @@ public final class TranscriberController: NSObject {
             Task { @MainActor in
                 self.calendarMonitor.start()
                 await self.refreshAvailableEventKitCalendars()
-                let refreshed = await self.refreshUpcomingCalendarEvents()
-                guard refreshed else { return }
-                self.checkUpcomingCalendarNotifications()
-                self.meetingMonitor.refreshState(trigger: .calendarChanged)
+                await self.refreshUpcomingCalendarEvents {
+                    self.checkUpcomingCalendarNotifications()
+                    self.meetingMonitor.refreshState(trigger: .calendarChanged)
+                }
             }
         }
 
@@ -4514,13 +4952,13 @@ public final class TranscriberController: NSObject {
         // running are reflected without waiting for another EventKit change.
         Task { @MainActor in
             await self.refreshAvailableEventKitCalendars()
-            let refreshed = await self.refreshUpcomingCalendarEvents()
-            guard refreshed else { return }
-            await self.reconcilePendingEventKitCalendarAttendees(
-                events: self.appState.upcomingCalendarEvents
-            )
-            self.checkUpcomingCalendarNotifications()
-            self.meetingMonitor.refreshState(trigger: .calendarChanged)
+            await self.refreshUpcomingCalendarEvents {
+                await self.reconcilePendingCalendarAttendees(
+                    events: self.appState.upcomingCalendarEvents
+                )
+                self.checkUpcomingCalendarNotifications()
+                self.meetingMonitor.refreshState(trigger: .calendarChanged)
+            }
         }
     }
 
@@ -4528,7 +4966,20 @@ public final class TranscriberController: NSObject {
     func calendarAccessDidChange() async {
         syncCalendarMonitor()
         await refreshAvailableEventKitCalendars()
-        await refreshUpcomingCalendarEvents()
+        await refreshCalendarEventsAndPrompts()
+    }
+
+    /// The button of the calendar row: asks while macOS still asks, and otherwise opens the
+    /// Calendars page of Privacy & Security.
+    func grantCalendarAccess() async {
+        let reader = calendarReader
+        let permission = CalendarPermissionState(readStatus: reader.accessStatus, requestFullAccess: reader.requestAccess)
+        guard permission.canRequest else {
+            openCalendarPrivacy()
+            return
+        }
+        await permission.requestAccess()
+        await calendarAccessDidChange()
     }
 
     private func syncCalendarMonitor() {
@@ -4543,6 +4994,7 @@ public final class TranscriberController: NSObject {
             }
         } else if !shouldRun && calendarMonitoringStarted {
             calendarEventQuery.invalidate()
+            calendarAnswers.retireQuestions()
             calendarMonitor.stop()
             calendarCheckTimer?.invalidate()
             calendarCheckTimer = nil
@@ -4550,8 +5002,11 @@ public final class TranscriberController: NSObject {
         }
     }
 
-    private func currentOrNearbyCachedCalendarEvent() -> CalendarEventContext? {
-        selectCurrentOrNearbyCachedCalendarEvent(from: appState.visibleUpcomingCalendarEvents)
+    func currentOrNearbyCachedCalendarEvent() -> CalendarEventContext? {
+        // An event no calendar vouches for any more must not turn a used microphone into a meeting.
+        selectCurrentOrNearbyCachedCalendarEvent(from: calendarEventsToActOn().filter {
+            !config.calendarMeetingLinksOnly || $0.meetingURL != nil
+        })
     }
 
     private func startMeetingFeatureMonitors(includeMaraudersMap: Bool) {
@@ -4597,23 +5052,115 @@ public final class TranscriberController: NSObject {
     }
     // A running recording owns the calendar surface, so late events are marked without a prompt.
     func markLateAutoRecordEventsHandled(now: Date) {
-        autoRecordedCalendarEventIDs.formUnion(
-            ScheduledMeetingNotificationPolicy.lateAutoRecordEvents(
-                from: appState.upcomingCalendarEvents, now: now, hiddenEventIDs: appState.hiddenCalendarEventIDs
-            ).map { notificationKey(id: $0.id, startDate: $0.startDate) }
-        )
+        for event in ScheduledMeetingNotificationPolicy.lateAutoRecordEvents(
+            from: calendarEventsToActOn(now: now), now: now, hiddenEventIDs: appState.hiddenCalendarEventIDs
+        ) { calendarKeys.insert(event, in: \.handled) }
+        _ = decideCalendarMeetings(at: now)
+    }
+
+    /// Finds the meeting that a recording counts for. A meeting that has a recording never gets another
+    /// one by itself, whoever started or stopped it, and no question to switch to it. A recording
+    /// without an occurrence is of the call that is on. `detected` is the call it was started for.
+    private func prepareRecordedCall(
+        _ occurrence: CalendarOccurrenceReference?, title: String, call: MeetingCandidate?, detected: MeetingCandidate? = nil
+    ) {
+        let now = Date(), vouched = calendarEventsToActOn(now: now), seen = detected ?? call
+        let meeting: UnifiedCalendarEvent?
+        if let occurrence {
+            meeting = calendarAnswers.copies.first { $0.event.resolvedCalendarOccurrence == occurrence }?.event
+                ?? UnifiedCalendarEvent(id: occurrence.eventID, title: title, startDate: occurrence.originalStartTime,
+                                        endDate: occurrence.originalStartTime, isAllDay: false, source: .eventKit)
+        } else {
+            meeting = seen.flatMap {
+                ScheduledMeetingNotificationPolicy.recordedMeeting(of: $0, vouched: vouched, keys: calendarKeys, now: now)
+            }
+        }
+        recordedCall = RecordedCall(startedAt: now, call: seen, isDetected: detected != nil, meeting: meeting,
+                                    vouched: vouched, keys: calendarKeys)
+    }
+
+    /// Whether a call may be the one of a meeting that is on or whose call still goes on.
+    private func isCall(_ call: MeetingCandidate, of occurrence: CalendarOccurrenceReference?) -> Bool {
+        let now = Date()
+        guard let occurrence, let event = decideCalendarMeetings(at: now).listed(CalendarAnswers.key(occurrence)),
+              event.startDate <= now else { return false }
+        return MeetingCalendarAssociation.relation(of: call, to: event.meetingURL) != .other
+    }
+
+    /// Marks the meeting of a recording once the capture runs. It runs again with each look at the
+    /// calendar, since a call that was joined early reaches the start of its meeting later.
+    func countRecordedCall(now: Date = Date()) {
+        guard let recording = recordedCall else { return }
+        if !recording.hasCaptured {
+            meetingMonitor.endDiscardRest()
+            if recording.isDetected, let call = recording.call { meetingMonitor.markRecordingStarted(call) }
+        }
+        let vouched = calendarEventsToActOn(now: now), room = recordingRoom
+        if let event = recordedCall?.count(room: room, vouched: vouched, at: now) { markCalendarMeetingRecorded(event) }
+    }
+
+    /// The room of the call that is being recorded, if it names one.
+    private var recordingRoom: String? {
+        activeMeetingAutoStop.isArmed ? activeMeetingAutoStop.source?.normalizedURL : recordedCall?.call?.url
+    }
+
+    private func markCalendarMeetingRecorded(_ event: UnifiedCalendarEvent) {
+        calendarKeys.insert(event, in: \.handled)
+        rememberCalendarMeeting(event, in: \.recorded)
+    }
+
+    /// Detection rests while a recording that was started by hand runs. A call that turns up right after
+    /// it was most likely recorded, so it asks instead of starting another recording by itself. Its
+    /// meeting has its recording, and stays on as long as the call does.
+    private func noteCallAfterRecording(_ call: MeetingCandidate) {
+        let now = Date()
+        guard let recording = recordedCall, recording.asks(about: call, at: now) else { return }
+        autoRecordAttemptedSuppressionID = call.suppressionID
+        let vouched = calendarEventsToActOn(now: now)
+        if let event = recordedCall?.count(callAfterwards: call, vouched: vouched) { markCalendarMeetingRecorded(event) }
+        if let recording = recordedCall { keepMeetingOn(of: recording, at: now) }
+    }
+
+    /// Keeps the meeting of a recording by hand on past its end, also one that was recorded before.
+    private func keepMeetingOn(of recording: RecordedCall, at now: Date) {
+        if let event = recording.meetingByHand { calendarKeys.keepOn(event, at: now) }
+        if let done = recording.doneMeetingByHand { calendarKeys.keepOn(done, at: now) }
+    }
+
+    /// Detection knows the call it followed, so only a recording by hand says anything afterwards.
+    private func endRecordedCall() {
+        let now = Date()
+        guard let recording = recordedCall, !recording.isFollowed else {
+            recordedCall = nil
+            return
+        }
+        keepMeetingOn(of: recording, at: now)
+        recordedCall?.end(at: now)
     }
 
     // MARK: - Meeting now overlay
 
-    private func meetingNowPolicyCandidate(now: Date) -> MeetingNowCandidate? {
+    /// What the overlay may show. The one on screen stays while its meeting is listed, so an account
+    /// that goes quiet does not take it away.
+    private func meetingNowEvents(now: Date) -> [UnifiedCalendarEvent] {
+        let events = calendarEventsToActOn(now: now)
+        guard let current = appState.meetingNowOverlay?.occurrenceKey else { return events }
+        func isCurrent(_ event: UnifiedCalendarEvent) -> Bool {
+            MeetingNowLogic.occurrenceKey(id: event.id, startDate: event.startDate) == current
+        }
+        guard !events.contains(where: isCurrent),
+              let shown = appState.upcomingCalendarEvents.first(where: isCurrent) else { return events }
+        return (events + [shown]).sorted { $0.startDate < $1.startDate }
+    }
+
+    private func meetingNowPolicyCandidate(now: Date, events: [UnifiedCalendarEvent]? = nil) -> MeetingNowCandidate? {
         MeetingNowLogic.candidate(
-            events: appState.upcomingCalendarEvents,
+            events: events ?? meetingNowEvents(now: now),
             now: now,
             leadTime: config.meetingNowLeadTime.seconds,
             hiddenEventIDs: appState.hiddenCalendarEventIDs,
-            dismissedKeys: meetingNowDismissedKeys,
-            snoozedUntil: meetingNowSnoozedUntil,
+            dismissedKeys: calendarKeys.dismissed,
+            snoozedUntil: calendarKeys.snoozed,
             isRecording: isMeetingRecording(),
             isStarting: isStartingMeetingRecording,
             meetingLinksOnly: config.calendarMeetingLinksOnly,
@@ -4627,8 +5174,8 @@ public final class TranscriberController: NSObject {
             now: now,
             leadTime: config.meetingNowLeadTime.seconds,
             hiddenEventIDs: appState.hiddenCalendarEventIDs,
-            dismissedKeys: meetingNowDismissedKeys,
-            snoozedUntil: meetingNowSnoozedUntil,
+            dismissedKeys: calendarKeys.dismissed,
+            snoozedUntil: calendarKeys.snoozed,
             isRecording: isMeetingRecording(),
             isStarting: isStartingMeetingRecording,
             meetingLinksOnly: config.calendarMeetingLinksOnly,
@@ -4637,8 +5184,49 @@ public final class TranscriberController: NSObject {
         )
     }
 
-    private var meetingNowPresentationBlockedBySheet: Bool {
-        historyWindowController?.presentationWindow?.attachedSheet != nil
+    private var meetingNowDashboard: NSWindow? {
+        #if DEBUG
+        if let meetingNowDashboardForTesting { return meetingNowDashboardForTesting }
+        #endif
+        return historyWindowController?.presentationWindow
+    }
+
+    /// An app alert already owns the input, and a panel over it would take the screen without
+    /// receiving a click. So does a sheet, on the display the veil covers.
+    private var meetingNowPresentationBlockedByDialog: Bool {
+        #if DEBUG
+        if let meetingNowDialogForTesting { return meetingNowDialogForTesting() }
+        #endif
+        if NSApplication.shared.modalWindow != nil { return true }
+        guard let dashboard = meetingNowDashboard, dashboard.attachedSheet != nil,
+              let display = meetingNowPanel?.frame ?? MeetingDisplayPanel.activeDisplay?.frame else { return false }
+        return MeetingDisplayPanel.covers(dashboard.frame, veil: display)
+    }
+
+    /// Nothing reports the end of an alert or a sheet, so a veil that waits for one looks again
+    /// at this pace.
+    private static let meetingNowDialogRecheck: TimeInterval = 0.5
+
+    /// Dictation, Quill and Computer Use deliver to the app in front through system key events,
+    /// which go to whichever window holds the keyboard. The veil holds it, so it waits until
+    /// that work ends and its last keys have arrived.
+    private var isDeliveringToFrontApp: Bool {
+        dictationState != .idle || isNemotron35Streaming || quilTask != nil || computerUseCommandTask != nil
+            || (deliverySettlesAt.map { Date() < $0 } ?? false)
+    }
+
+    /// Keeps the veil away for `duration` and checks again once it passed.
+    private func holdMeetingNowForDelivery(for duration: TimeInterval = PasteController.clipboardRestoreDelay) {
+        let settles = Date().addingTimeInterval(duration)
+        if let deliverySettlesAt, deliverySettlesAt >= settles { return }
+        deliverySettlesAt = settles
+        if appState.meetingNowOverlay != nil { hideMeetingDisplay() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + duration + 0.05) { [weak self] in
+            guard let self, self.deliverySettlesAt == settles else { return }
+            self.deliverySettlesAt = nil
+            // Work that is still running holds the veil itself and checks again when it ends.
+            if !self.isDeliveringToFrontApp { self.checkMeetingNowOverlay() }
+        }
     }
 
     /// Evaluates the overlay policy against the current calendar snapshot and reschedules the
@@ -4646,66 +5234,74 @@ public final class TranscriberController: NSObject {
     func checkMeetingNowOverlay(now: Date = Date()) {
         meetingNowTimer?.invalidate()
         meetingNowTimer = nil
-        let liveKeys = Set(appState.upcomingCalendarEvents.map {
-            MeetingNowLogic.occurrenceKey(id: $0.id, startDate: $0.startDate)
-        })
-        meetingNowDismissedKeys.formIntersection(liveKeys)
-        meetingNowRevealedKeys.formIntersection(liveKeys)
-        meetingNowSnoozedUntil = meetingNowSnoozedUntil.filter { liveKeys.contains($0.key) && $0.value > now }
-
         let candidate = meetingNowPolicyCandidate(now: now)
         let canPresent = config.showMeetingNowOverlay
             && config.hasCompletedOnboarding
             && !isShuttingDown
             && !isMeetingRecording()
             && !isStartingMeetingRecording
-            && !meetingNowPresentationBlockedBySheet
+            && !meetingNowPresentationBlockedByDialog
+            && !isDeliveringToFrontApp
         let presented = canPresent && candidate.map { presentMeetingNowOverlay($0) } == true
         if !presented, appState.meetingNowOverlay != nil {
-            appState.meetingNowOverlay = nil
+            hideMeetingDisplay()
         }
-        scheduleMeetingNowTimer(now: now)
+        scheduleMeetingNowTimer(now: now, awaitsDialog: candidate != nil && meetingNowPresentationBlockedByDialog)
     }
 
-    /// Shows the overlay for a candidate and brings the dashboard forward once per occurrence.
-    /// Returns false when the window or onboarding cannot take it, so the panel stays the fallback.
+    private func updateMeetingNowDashboardCoverage() {
+        guard let veil = meetingNowPanel else { return }
+        let covers = MeetingDisplayPanel.covers(meetingNowDashboard?.frame, veil: veil.frame)
+        if appState.meetingNowCoversDashboard != covers { appState.meetingNowCoversDashboard = covers }
+    }
+
+    private func hideMeetingDisplay() {
+        meetingNowPanel?.orderOut(nil)
+        meetingNowPanel?.contentView = nil
+        meetingNowPanel = nil
+        appState.meetingNowOverlay = nil
+    }
+
+    /// Keep a running occurrence on its display even if the pointer moves.
     @discardableResult
     func presentMeetingNowOverlay(_ candidate: MeetingNowCandidate) -> Bool {
-        let key = candidate.occurrenceKey
         guard config.hasCompletedOnboarding, !isShuttingDown,
-              !meetingNowPresentationBlockedBySheet else { return false }
-        if meetingNowRevealedKeys.contains(key) {
-            if appState.meetingNowOverlay != candidate {
-                appState.meetingNowOverlay = candidate
-            }
-            return true
+              !meetingNowPresentationBlockedByDialog,
+              let screen = MeetingDisplayPanel.activeDisplay else { return false }
+        let changed = appState.meetingNowOverlay?.occurrenceKey != candidate.occurrenceKey
+        if appState.meetingNowOverlay != candidate { appState.meetingNowOverlay = candidate }
+        if meetingNowPanel == nil {
+            let veil = MeetingDisplayPanel(screen: screen, appState: appState, controller: self)
+            veil.onAlert = { [weak self] in self?.checkMeetingNowOverlay() }
+            veil.onKeyboardCheck = { [weak self] in self?.updateMeetingNowDashboardCoverage() }
+            meetingNowPanel = veil
         }
-        guard ensureOnboardingBeforeDashboard() else { return false }
-        guard let historyWindowController else { return false }
-        if appState.globalSearchPresented {
-            appState.globalSearchPresented = false
-        }
-        historyWindowController.show()
-        guard historyWindowController.presentationWindow != nil else { return false }
-        meetingNowRevealedKeys.insert(key)
-        appState.meetingNowOverlay = candidate
-        return true
+        let appears = changed || meetingNowPanel?.isVisible != true
+        if appears { meetingNowPanel?.setFrame(screen.frame, display: true) }
+        updateMeetingNowDashboardCoverage()
+        // Search on a dashboard the veil leaves in sight stays open.
+        if appState.meetingNowCoversDashboard { appState.globalSearchPresented = false }
+        #if DEBUG
+        if let presentMeetingNowPanelForTesting { return presentMeetingNowPanelForTesting() }
+        #endif
+        if appears { meetingNowPanel?.makeKeyAndOrderFront(nil) }
+        return meetingNowPanel?.isVisible == true
     }
 
     func dismissMeetingNowOverlay() {
         if let current = appState.meetingNowOverlay {
-            meetingNowDismissedKeys.insert(current.occurrenceKey)
+            rememberCalendarMeeting(current.event, in: \.dismissed)
         }
         if appState.meetingNowOverlay != nil {
-            appState.meetingNowOverlay = nil
+            hideMeetingDisplay()
         }
         checkMeetingNowOverlay()
     }
 
     func snoozeMeetingNowOverlay() {
         guard let current = appState.meetingNowOverlay else { return }
-        meetingNowSnoozedUntil[current.occurrenceKey] = Date().addingTimeInterval(MeetingNowLogic.snoozeDuration)
-        appState.meetingNowOverlay = nil
+        calendarKeys.snooze(current.event, until: Date().addingTimeInterval(MeetingNowLogic.snoozeDuration))
+        hideMeetingDisplay()
         checkMeetingNowOverlay()
     }
 
@@ -4713,8 +5309,8 @@ public final class TranscriberController: NSObject {
     /// never reach here, so they cannot stop an established recording.
     func meetingNowOverlayDidAct(_ action: MeetingJoinDefaultAction) {
         guard let current = appState.meetingNowOverlay else { return }
-        meetingNowDismissedKeys.insert(current.occurrenceKey)
-        appState.meetingNowOverlay = nil
+        rememberCalendarMeeting(current.event, in: \.dismissed)
+        hideMeetingDisplay()
         let event = appState.upcomingCalendarEvents.first {
             MeetingNowLogic.occurrenceKey(id: $0.id, startDate: $0.startDate) == current.occurrenceKey
         } ?? current.event
@@ -4737,7 +5333,7 @@ public final class TranscriberController: NSObject {
             }
         case .joinOnly:
             if let url = event.meetingURL {
-                joinOnly(meetingURL: url, endDate: event.endDate)
+                joinOnly(meetingURL: url, endDate: event.endDate, calendarOccurrence: event.resolvedCalendarOccurrence)
             }
         case .recordOnly:
             recordOnly(
@@ -4750,21 +5346,24 @@ public final class TranscriberController: NSObject {
         checkMeetingNowOverlay()
     }
 
-    private func scheduleMeetingNowTimer(now: Date) {
+    private func scheduleMeetingNowTimer(now: Date, awaitsDialog: Bool) {
         meetingNowTimer?.invalidate()
         meetingNowTimer = nil
         guard config.showMeetingNowOverlay, config.hasCompletedOnboarding, !isShuttingDown,
-              !isMeetingRecording(), !isStartingMeetingRecording,
-              let next = MeetingNowLogic.nextBoundary(
-                events: appState.upcomingCalendarEvents,
-                now: now,
-                leadTime: config.meetingNowLeadTime.seconds,
-                hiddenEventIDs: appState.hiddenCalendarEventIDs,
-                dismissedKeys: meetingNowDismissedKeys,
-                snoozedUntil: meetingNowSnoozedUntil,
-                meetingLinksOnly: config.calendarMeetingLinksOnly,
-                autoRecordMeetings: config.autoRecordMeetings
-              ) else { return }
+              !isMeetingRecording(), !isStartingMeetingRecording else { return }
+        let boundary = MeetingNowLogic.nextBoundary(
+            events: appState.upcomingCalendarEvents,
+            now: now,
+            leadTime: config.meetingNowLeadTime.seconds,
+            hiddenEventIDs: appState.hiddenCalendarEventIDs,
+            dismissedKeys: calendarKeys.dismissed,
+            snoozedUntil: calendarKeys.snoozed,
+            meetingLinksOnly: config.calendarMeetingLinksOnly,
+            autoRecordMeetings: config.autoRecordMeetings
+        )
+        let recheck = awaitsDialog ? now.addingTimeInterval(Self.meetingNowDialogRecheck) : nil
+        // A due meeting that no calendar vouches for any more is looked at again with the next answer.
+        guard let next = [boundary, recheck].compactMap({ $0 }).min() else { return }
         let timer = Timer(timeInterval: max(0.05, next.timeIntervalSince(now)), repeats: false) { [weak self] _ in
             DispatchQueue.main.async {
                 self?.meetingNowTimer?.invalidate()
@@ -4783,13 +5382,14 @@ public final class TranscriberController: NSObject {
         checkMeetingNowOverlay()
         if appState.meetingNowOverlay != nil { return true }
         let key = MeetingNowLogic.occurrenceKey(id: event.id, startDate: event.startDate)
-        if meetingNowDismissedKeys.contains(key) { return true }
-        return (meetingNowSnoozedUntil[key] ?? .distantPast) > now
+        if calendarKeys.dismissed.contains(key) { return true }
+        return (calendarKeys.snoozed[key] ?? .distantPast) > now
     }
 
     private func checkUpcomingCalendarNotifications() {
         checkMeetingNowOverlay()
         if isMeetingRecording() {
+            countRecordedCall()
             notifyScheduledMeetingDuringRecordingIfNeeded()
             scheduleRecordingConflictNotification()
             markLateAutoRecordEventsHandled(now: Date())
@@ -4800,29 +5400,17 @@ public final class TranscriberController: NSObject {
         let now = Date()
         let leadTime = config.scheduledMeetingNotificationLeadTime.seconds
 
-        // Prune stale entries (events that started more than 1 hour ago)
-        let cutoff = now.addingTimeInterval(-3600)
-        notifiedUpcomingEventIDs = notifiedUpcomingEventIDs.filter { key in
-            guard let tsString = key.split(separator: "|").last,
-                  let ts = TimeInterval(tsString) else { return false }
-            return Date(timeIntervalSince1970: ts) > cutoff
-        }
-        autoRecordedCalendarEventIDs = autoRecordedCalendarEventIDs.filter { key in
-            guard let tsString = key.split(separator: "|").last,
-                  let ts = TimeInterval(tsString) else { return false }
-            return Date(timeIntervalSince1970: ts) > cutoff
-        }
-
         if config.autoRecordMeetings {
             let autoRecordCandidates = ScheduledMeetingNotificationPolicy.autoRecordCandidates(
-                from: appState.upcomingCalendarEvents,
+                from: calendarEventsToActOn(now: now),
                 now: now,
                 hiddenEventIDs: appState.hiddenCalendarEventIDs,
                 gracePeriod: ScheduledMeetingNotificationPolicy.autoRecordGracePeriod
             )
             for event in autoRecordCandidates {
                 let key = notificationKey(id: event.id, startDate: event.startDate)
-                guard !autoRecordedCalendarEventIDs.contains(key) else { continue }
+                guard !calendarKeys.contains(event, in: \.handled),
+                      !calendarKeys.contains(event, in: \.recorded) else { continue }
                 guard pendingCalendarAutoRecordCheck == nil else { return }
                 pendingCalendarAutoRecordCheck = key
                 Task { [weak self] in
@@ -4834,18 +5422,20 @@ public final class TranscriberController: NSObject {
                     guard self.config.autoRecordMeetings,
                           !self.isMeetingRecording(), !self.isStartingMeetingRecording,
                           let currentEvent = ScheduledMeetingNotificationPolicy.startingNowCandidate(
-                            from: self.appState.upcomingCalendarEvents, eventID: event.id,
+                            from: self.calendarEventsToActOn(), eventID: event.id, title: event.title,
                             startDate: event.startDate, hiddenEventIDs: self.appState.hiddenCalendarEventIDs
                           ), ScheduledMeetingNotificationPolicy.shouldShowStartTimePrompt(
                             for: currentEvent, now: Date(), hiddenEventIDs: self.appState.hiddenCalendarEventIDs,
                             gracePeriod: ScheduledMeetingNotificationPolicy.autoRecordGracePeriod
-                          ), !self.autoRecordedCalendarEventIDs.contains(key) else { return }
+                          ), !self.calendarKeys.contains(currentEvent, in: \.handled),
+                          !self.calendarKeys.contains(currentEvent, in: \.recorded) else { return }
                     let activeCandidate = self.recentMeetingActivityCandidate()
                     var decision = ScheduledMeetingNotificationPolicy.autoRecordDecision(
                         isRecording: self.isMeetingRecording() || self.isStartingMeetingRecording,
                         hasDetectedCall: activeCandidate != nil,
                         detectedCallMatchesEvent: activeCandidate.map {
                             MeetingCalendarAssociation.matches(candidate: $0, meetingURL: currentEvent.meetingURL)
+                                && self.detectedCallMatch($0) != .doneMeeting
                         } ?? false,
                         hasCallAssertion: hasCallAssertion
                     )
@@ -4854,8 +5444,8 @@ public final class TranscriberController: NSObject {
                         if let activeCandidate, self.autoRecordAttemptedSuppressionID != activeCandidate.suppressionID {
                             self.autoRecordAttemptedSuppressionID = activeCandidate.suppressionID
                             fputs("[transcriber-native] meeting_auto_record_calendar_call platform=\(activeCandidate.platform.rawValue)\n", stderr)
-                            if self.startRecordingFromDetectedMeeting(activeCandidate) {
-                                self.autoRecordedCalendarEventIDs.insert(key)
+                            if self.startRecordingFromDetectedMeeting(activeCandidate, event: currentEvent) {
+                                self.rememberCalendarMeeting(currentEvent, in: \.handled)
                                 self.showPendingMeetingCompletionNotificationIfPossible()
                                 return
                             }
@@ -4870,14 +5460,15 @@ public final class TranscriberController: NSObject {
                         self.isShowingCalendarNotification = true
                         let didShow = self.meetingNotification.show(
                             promptID: "calendar-auto-record-confirm:\(key)",
-                            title: activeCandidate != nil || hasCallAssertion == true ? "Meeting already active" : "Confirm transcription",
-                            subtitle: currentEvent.title,
-                            actionLabel: "Start Transcribing",
+                            title: currentEvent.title,
+                            subtitle: TranscriberCallNoticeLogic.timeLabel(start: currentEvent.startDate, end: currentEvent.endDate),
+                            state: TranscriberCallNoticeLogic.startState(start: currentEvent.startDate, now: Date()),
+                            actionLabel: "Start transcribing",
                             meetingURL: currentEvent.meetingURL,
                             defaultAction: self.config.meetingJoinDefaultAction,
                             onStartRecording: { [weak self] in
                                 guard let self,
-                                      let event = self.currentCalendarConfirmationEvent(id: currentEvent.id, startDate: currentEvent.startDate) else { return }
+                                      let event = self.currentCalendarConfirmationEvent(currentEvent) else { return }
                                 self.isShowingCalendarNotification = false
                                 let candidate = self.recentMeetingActivityCandidate()
                                 let selection = MeetingAutoStopPolicy.calendarConfirmationSource(
@@ -4897,7 +5488,7 @@ public final class TranscriberController: NSObject {
                             },
                             onJoinAndRecord: { [weak self] in
                                 guard let self,
-                                      let event = self.currentCalendarConfirmationEvent(id: currentEvent.id, startDate: currentEvent.startDate),
+                                      let event = self.currentCalendarConfirmationEvent(currentEvent),
                                       let url = event.meetingURL else { return }
                                 self.isShowingCalendarNotification = false
                                 self.joinAndRecord(title: event.title, meetingURL: url, endDate: event.endDate,
@@ -4911,17 +5502,17 @@ public final class TranscriberController: NSObject {
                                 self?.showPendingMeetingCompletionNotificationIfPossible()
                             },
                             captureMode: self.captureMode(
-                                forEventID: currentEvent.resolvedCalendarOccurrence.eventID,
+                                forEventID: MeetingCaptureModeControl.choiceKey(for: currentEvent),
                                 hasMeetingLink: currentEvent.meetingURL != nil
                             ),
                             onCaptureModeChange: { [weak self] mode in
-                                self?.setCaptureMode(mode, forEventID: currentEvent.resolvedCalendarOccurrence.eventID)
+                                self?.setCaptureMode(mode, forEventID: MeetingCaptureModeControl.choiceKey(for: currentEvent))
                             }
                         )
-                        if didShow { self.autoRecordedCalendarEventIDs.insert(key) }
+                        if didShow { self.rememberCalendarMeeting(currentEvent, in: \.handled) }
                         else { self.isShowingCalendarNotification = false }
                     case .startRecording:
-                        self.autoRecordedCalendarEventIDs.insert(key)
+                        self.rememberCalendarMeeting(currentEvent, in: \.handled)
                         _ = self.startMeetingRecording(
                             title: currentEvent.title,
                             calendarOccurrence: currentEvent.resolvedCalendarOccurrence,
@@ -4939,16 +5530,15 @@ public final class TranscriberController: NSObject {
         guard config.showScheduledMeetingNotifications || config.showMeetingNowOverlay else { return }
 
         let notificationCandidates = ScheduledMeetingNotificationPolicy.upcomingCandidates(
-            from: appState.upcomingCalendarEvents,
+            from: calendarEventsToActOn(now: now),
             now: now,
             hiddenEventIDs: appState.hiddenCalendarEventIDs,
             leadTime: leadTime
         )
         for event in notificationCandidates {
-            let key = notificationKey(id: event.id, startDate: event.startDate)
-            guard !notifiedUpcomingEventIDs.contains(key) else { continue }
+            guard !calendarKeys.contains(event, in: \.notified) else { continue }
 
-            notifiedUpcomingEventIDs.insert(key)
+            rememberCalendarMeeting(event, in: \.notified)
 
             let upcomingEvent = UpcomingMeetingEvent(
                 id: event.id,
@@ -4965,37 +5555,7 @@ public final class TranscriberController: NSObject {
             let delay = event.startDate.timeIntervalSinceNow
             // Only if there's enough gap after the first notification auto-dismisses
             if leadTime > 0, delay > 15 {
-                let eventID = event.id
-                let startDate = event.startDate
-                meetingStartingNowTimers[key]?.invalidate()
-                meetingStartingNowTimers[key] = Timer.scheduledTimer(withTimeInterval: delay, repeats: false) { [weak self] _ in
-                    DispatchQueue.main.async { [weak self] in
-                        guard let self else { return }
-                        self.meetingStartingNowTimers.removeValue(forKey: key)
-                        if self.isMeetingRecording() {
-                            self.notifyScheduledMeetingDuringRecordingIfNeeded()
-                            return
-                        }
-                        guard let event = ScheduledMeetingNotificationPolicy.startingNowCandidate(
-                                from: self.appState.upcomingCalendarEvents,
-                                eventID: eventID,
-                                startDate: startDate,
-                                hiddenEventIDs: self.appState.hiddenCalendarEventIDs
-                              ) else { return }
-                        let overlayOwnsOccurrence = self.meetingNowOverlayOwnsOccurrence(event, now: Date())
-                        if overlayOwnsOccurrence,
-                           self.meetingNowOverlayKeepsStartingNowQuiet(event, now: Date()) {
-                            return
-                        }
-                        self.showMeetingStartingNowNotification(
-                            title: event.title,
-                            calendarOccurrence: event.resolvedCalendarOccurrence,
-                            meetingURL: event.meetingURL,
-                            endDate: event.endDate,
-                            overlayOwnsOccurrence: overlayOwnsOccurrence
-                        )
-                    }
-                }
+                scheduleStartingNow(eventID: event.id, title: event.title, startDate: event.startDate, delay: delay)
             }
 
             // Show one notification at a time
@@ -5003,10 +5563,61 @@ public final class TranscriberController: NSObject {
         }
     }
 
-    private func currentCalendarConfirmationEvent(id: String, startDate: Date) -> UnifiedCalendarEvent? {
+    private func scheduleStartingNow(eventID: String, title: String, startDate: Date, delay: TimeInterval) {
+        let key = notificationKey(id: eventID, startDate: startDate)
+        meetingStartingNowTimers[key]?.invalidate()
+        meetingStartingNowTimers[key] = Timer.scheduledTimer(withTimeInterval: delay, repeats: false) { [weak self] _ in
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
+                self.meetingStartingNowTimers.removeValue(forKey: key)
+                if self.isMeetingRecording() {
+                    self.notifyScheduledMeetingDuringRecordingIfNeeded()
+                    return
+                }
+                self.announceStartingNow(eventID: eventID, title: title, startDate: startDate)
+            }
+        }
+    }
+
+    /// Says a meeting starts now. While no calendar vouches for it, for example just after the Mac
+    /// wakes, it looks again shortly, for as long as a late start may still be acted on.
+    private func announceStartingNow(eventID: String, title: String, startDate: Date) {
+        let now = Date()
+        func find(in events: [UnifiedCalendarEvent]) -> UnifiedCalendarEvent? {
+            ScheduledMeetingNotificationPolicy.startingNowCandidate(
+                from: events, eventID: eventID, title: title, startDate: startDate,
+                hiddenEventIDs: appState.hiddenCalendarEventIDs
+            )
+        }
+        guard let event = find(in: calendarEventsToActOn(now: now)) else {
+            if let listed = find(in: appState.upcomingCalendarEvents), listed.endDate > now,
+               now < startDate.addingTimeInterval(ScheduledMeetingNotificationPolicy.autoRecordGracePeriod) {
+                scheduleStartingNow(eventID: eventID, title: title, startDate: startDate, delay: 5)
+            }
+            return
+        }
+        // Moved by a few minutes since the timer was set.
+        if event.startDate.timeIntervalSince(now) > 1 {
+            scheduleStartingNow(eventID: event.id, title: event.title, startDate: event.startDate,
+                                delay: event.startDate.timeIntervalSince(now))
+            return
+        }
+        let overlayOwnsOccurrence = meetingNowOverlayOwnsOccurrence(event, now: now)
+        if overlayOwnsOccurrence, meetingNowOverlayKeepsStartingNowQuiet(event, now: now) { return }
+        showMeetingStartingNowNotification(
+            title: event.title,
+            startDate: event.startDate,
+            calendarOccurrence: event.resolvedCalendarOccurrence,
+            meetingURL: event.meetingURL,
+            endDate: event.endDate,
+            overlayOwnsOccurrence: overlayOwnsOccurrence
+        )
+    }
+
+    private func currentCalendarConfirmationEvent(_ asked: UnifiedCalendarEvent) -> UnifiedCalendarEvent? {
         guard !isShuttingDown, !isMeetingRecording(), !isStartingMeetingRecording,
               let event = ScheduledMeetingNotificationPolicy.startingNowCandidate(
-                from: appState.upcomingCalendarEvents, eventID: id, startDate: startDate,
+                from: appState.upcomingCalendarEvents, eventID: asked.id, title: asked.title, startDate: asked.startDate,
                 hiddenEventIDs: appState.hiddenCalendarEventIDs
               ), event.endDate > Date() else { return nil }
         return event
@@ -5015,7 +5626,7 @@ public final class TranscriberController: NSObject {
     private func scheduleRecordingConflictNotification() {
         guard config.autoRecordMeetings || config.showScheduledMeetingNotifications else { return }
         let now = Date()
-        guard let event = appState.upcomingCalendarEvents
+        guard let event = calendarEventsToActOn(now: now)
             .filter({ ScheduledMeetingNotificationPolicy.shouldShowUpcomingPrompt(
                 for: $0, now: now, windowEnd: now.addingTimeInterval(65),
                 hiddenEventIDs: appState.hiddenCalendarEventIDs
@@ -5027,7 +5638,9 @@ public final class TranscriberController: NSObject {
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 self.meetingStartingNowTimers.removeValue(forKey: key)
-                if self.isMeetingRecording() { self.notifyScheduledMeetingDuringRecordingIfNeeded() }
+                guard self.isMeetingRecording() else { return }
+                self.countRecordedCall()
+                self.notifyScheduledMeetingDuringRecordingIfNeeded()
             }
         }
     }
@@ -5040,22 +5653,24 @@ public final class TranscriberController: NSObject {
               !isStoppingMeetingRecording,
               !meetingNotification.isVisible else { return }
         let events = ScheduledMeetingNotificationPolicy.autoRecordCandidates(
-            from: appState.upcomingCalendarEvents, now: Date(), hiddenEventIDs: appState.hiddenCalendarEventIDs
+            from: calendarEventsToActOn(), now: Date(), hiddenEventIDs: appState.hiddenCalendarEventIDs
         )
         for event in events {
             let key = notificationKey(id: event.id, startDate: event.startDate)
-            guard !autoRecordedCalendarEventIDs.contains(key) else { continue }
+            guard !calendarKeys.contains(event, in: \.handled) else { continue }
             let scheduledRoom = event.meetingURL.flatMap { MeetingAutoStopSource(meetingURL: $0)?.normalizedURL }
             guard ScheduledMeetingNotificationPolicy.shouldNotifyAboutRecordingConflict(
-                recordingRoom: activeMeetingAutoStop.source?.normalizedURL, scheduledRoom: scheduledRoom
+                recordingRoom: recordingRoom,
+                scheduledRoom: scheduledRoom
             ) else {
-                autoRecordedCalendarEventIDs.insert(key)
+                rememberCalendarMeeting(event, in: \.handled)
                 continue
             }
             let didShow = meetingNotification.show(
                 promptID: "calendar-recording-conflict:\(key)",
-                title: "Switch recording?",
-                subtitle: event.title,
+                title: event.title,
+                subtitle: "switch recording?",
+                state: TranscriberCallNoticeLogic.startState(start: event.startDate, now: Date()),
                 meetingURL: event.meetingURL,
                 defaultAction: config.meetingJoinDefaultAction,
                 actionLabels: [.recordOnly: "Stop & Transcribe", .joinAndRecord: "Stop, Join, Record"],
@@ -5066,7 +5681,7 @@ public final class TranscriberController: NSObject {
                     self?.requestCalendarRecordingSwitch(event: event, recordingID: recordingID, joinMeeting: true)
                 }
             )
-            if didShow { autoRecordedCalendarEventIDs.insert(key) }
+            if didShow { rememberCalendarMeeting(event, in: \.handled) }
             return
         }
     }
@@ -5077,12 +5692,12 @@ public final class TranscriberController: NSObject {
               session.isRecording, !isStoppingMeetingRecording,
               pendingCalendarRecordingSwitch == nil,
               let currentEvent = ScheduledMeetingNotificationPolicy.startingNowCandidate(
-                from: appState.upcomingCalendarEvents, eventID: event.id,
+                from: appState.upcomingCalendarEvents, eventID: event.id, title: event.title,
                 startDate: event.startDate, hiddenEventIDs: appState.hiddenCalendarEventIDs
               ), currentEvent.endDate > Date(),
               !joinMeeting || currentEvent.meetingURL != nil else { return }
         pendingCalendarRecordingSwitch = PendingCalendarRecordingSwitch(
-            owner: ObjectIdentifier(session), eventID: event.id, startDate: event.startDate,
+            owner: ObjectIdentifier(session), eventID: event.id, title: event.title, startDate: event.startDate,
             requestedAt: Date(), joinMeeting: joinMeeting
         )
         stopMeetingRecording(preservingCalendarSwitch: true)
@@ -5100,12 +5715,15 @@ public final class TranscriberController: NSObject {
                   ),
                   Date().timeIntervalSince(request.requestedAt) <= 30,
                   let candidate = request.candidate else { return }
+            // The person ruled a hidden meeting out, so its call asks like any other.
+            let now = Date()
+            guard detectedCallMatch(candidate) != .doneMeeting || !calendarKeys.isHiddenCall(candidate, at: now) else { return }
             _ = startRecordingFromDetectedMeeting(candidate)
             return
         }
         guard Date().timeIntervalSince(request.requestedAt) <= 30,
               let event = ScheduledMeetingNotificationPolicy.startingNowCandidate(
-                from: appState.upcomingCalendarEvents, eventID: request.eventID,
+                from: appState.upcomingCalendarEvents, eventID: request.eventID, title: request.title,
                 startDate: request.startDate, hiddenEventIDs: appState.hiddenCalendarEventIDs
               ), event.endDate > Date(), !request.joinMeeting || event.meetingURL != nil else {
             presentErrorAlert(title: "Couldn't Switch Recordings", message: "The previous recording stopped, but the scheduled meeting is no longer available. Start the next recording manually if needed.")
@@ -5125,6 +5743,7 @@ public final class TranscriberController: NSObject {
     /// Show a "Meeting starting now" notification — independent of Marauder's Map.
     private func showMeetingStartingNowNotification(
         title: String,
+        startDate: Date,
         calendarOccurrence: CalendarOccurrenceReference?,
         meetingURL: URL?,
         endDate: Date?,
@@ -5136,10 +5755,11 @@ public final class TranscriberController: NSObject {
               !isStartingMeetingRecording else { return }
         isShowingCalendarNotification = true
 
-        let captureEventID = calendarOccurrence?.eventID
+        let captureEventID = calendarOccurrence.map { CalendarAnswers.key($0) }
         meetingNotification.show(
-            title: "Meeting starting now",
-            subtitle: title,
+            title: title,
+            subtitle: TranscriberCallNoticeLogic.timeLabel(start: startDate, end: endDate),
+            state: TranscriberCallNoticeLogic.startState(start: startDate, now: Date()),
             meetingURL: meetingURL,
             dismissAfter: 30,
             defaultAction: config.meetingJoinDefaultAction,
@@ -5168,7 +5788,7 @@ public final class TranscriberController: NSObject {
             onJoinOnly: meetingURL != nil ? { [weak self] in
                 guard let self else { return }
                 self.isShowingCalendarNotification = false
-                self.joinOnly(meetingURL: meetingURL!, endDate: endDate)
+                self.joinOnly(meetingURL: meetingURL!, endDate: endDate, calendarOccurrence: calendarOccurrence)
             } : nil,
             onDismiss: { [weak self] in
                 guard let self else { return }
@@ -5644,7 +6264,8 @@ public final class TranscriberController: NSObject {
             }
             return hasRequiredPermissions
                 ? resolution.result
-                : .updated(notice: ShortcutFeatureEnablementPolicy.missingPermissionsMessage)
+                : .updated(notice: ShortcutFeatureEnablementPolicy.missingPermissionsMessage(for: permissions)
+                ?? ShortcutFeatureEnablementPolicy.missingPermissionsMessage)
         }
         updateConfig { $0.enableComputerUseHotkey = false }
         configureComputerUseHotkeyMonitor()
@@ -5754,7 +6375,8 @@ public final class TranscriberController: NSObject {
             )
         }
         return enabled && !hasRequiredPermissions
-            ? .updated(notice: ShortcutFeatureEnablementPolicy.missingPermissionsMessage)
+            ? .updated(notice: ShortcutFeatureEnablementPolicy.missingPermissionsMessage(for: permissions)
+                ?? ShortcutFeatureEnablementPolicy.missingPermissionsMessage)
             : validationResult
     }
 
@@ -6057,7 +6679,8 @@ public final class TranscriberController: NSObject {
     }
 
     /// Recorder owns a temporary pause, never changes feature enablement/config.
-    func beginShortcutCapture() -> Bool {
+    /// `onCancel` lets another control end the recording when it needs the keyboard.
+    func beginShortcutCapture(onCancel: @escaping () -> Void = {}) -> Bool {
         let monitors = [hotkeyMonitor, computerUseHotkeyMonitor, quilHotkeyMonitor, meetingRecordingHotkeyMonitor]
         guard !isCapturingShortcut, dictationState == .idle,
               !isMeetingRecording(), !isStartingMeetingRecording, !isMeetingAudioProcessing,
@@ -6065,6 +6688,7 @@ public final class TranscriberController: NSObject {
               interactiveAudioSessionOwnership.canStart(.dictation),
               monitors.allSatisfy({ !$0.hasPendingOrActiveSession }) else { return false }
         isCapturingShortcut = true
+        shortcutCaptureCancel = onCancel
         monitors.forEach { $0.suspendForShortcutCapture() }
         return true
     }
@@ -6072,8 +6696,15 @@ public final class TranscriberController: NSObject {
     func endShortcutCapture() {
         guard isCapturingShortcut else { return }
         isCapturingShortcut = false
+        shortcutCaptureCancel = nil
         [hotkeyMonitor, computerUseHotkeyMonitor, quilHotkeyMonitor, meetingRecordingHotkeyMonitor]
             .forEach { $0.resumeAfterShortcutCapture() }
+    }
+
+    /// Ends a running shortcut recording. The recorder takes every key press, so a search or a panel
+    /// that asks for the keyboard ends the recording first.
+    func cancelShortcutCapture() {
+        shortcutCaptureCancel?()
     }
 
     private static func hotkey(for chord: PasteKeyChord) -> HotkeyConfig {
@@ -6522,7 +7153,8 @@ public final class TranscriberController: NSObject {
               !ShortcutFeatureEnablementPolicy.hasRequiredPermissions(
                   permissions
               ) else { return nil }
-        return ShortcutFeatureEnablementPolicy.missingPermissionsMessage
+        return ShortcutFeatureEnablementPolicy.missingPermissionsMessage(for: permissions)
+                ?? ShortcutFeatureEnablementPolicy.missingPermissionsMessage
     }
 
     func beginInteractionPermissionMonitoring(clientID: UUID) {
@@ -6553,6 +7185,7 @@ public final class TranscriberController: NSObject {
     }
 
     private func applyInteractionPermissionSnapshot(_ snapshot: InteractionPermissionSnapshot) {
+        // The first reading of the launch, so a grant made on another page still asks for a restart.
         guard appState.interactionPermissionSnapshot != snapshot else { return }
         appState.interactionPermissionSnapshot = snapshot
 
@@ -6647,11 +7280,15 @@ public final class TranscriberController: NSObject {
         ])
     }
 
-    private func ensureRecordingAccess(pastesText: Bool) -> Bool {
+    /// `asksForMicrophone` lets a start go on when nobody was asked about the microphone yet,
+    /// because that start puts the question itself.
+    private func ensureRecordingAccess(pastesText: Bool, asksForMicrophone: Bool = false) -> Bool {
         guard let missing = FeaturePermission.missingForRecording(
             currentOnboardingPermissionSnapshot(), pastesText: pastesText,
             isDictationTest: isDictationTestMode
         ) else { return true }
+        if asksForMicrophone, missing == .microphone,
+           AVCaptureDevice.authorizationStatus(for: .audio) == .notDetermined { return true }
         let alert = NSAlert()
         alert.messageText = "Allow \(missing.rawValue) to record"
         alert.informativeText = "Grant access, then try recording again. You can keep using the rest of \(AppIdentity.displayName) without it."
@@ -6680,12 +7317,19 @@ public final class TranscriberController: NSObject {
         syncAppState()
     }
 
+    /// Opens the list of all meetings, also when an activity feed lies over it. Back from a meeting
+    /// returns to the feed it was opened from, so `showMeetingsHome` leaves the feed alone.
+    func showMeetingsList() {
+        appState.meetingsActivity = .meetings
+        showMeetingsHome()
+    }
+
     /// Moves the folder browser to a place, keeping the place left behind for Back. Unfiled has no
     /// folder id, so the sidebar's selected folder clears there while the browser stays at Unfiled.
     /// A sidebar folder click opens the browser on the Meetings page from wherever the person was.
     func openFolderBrowser(_ location: MeetingsFolderLocation) {
         appState.meetingChatDocumentTarget = nil
-        appState.selectedTab = .meetings
+        if !isSteppingPageHistory { appState.selectedTab = .meetings }
         appState.meetingsNavigationState = .browser
         appState.selectedMeetingID = nil
         appState.selectedMeetingRecord = nil
@@ -6694,41 +7338,69 @@ public final class TranscriberController: NSObject {
         syncAppState()
     }
 
-    func folderBrowserBack() {
-        guard appState.folderBrowserHistory.canGoBack else { return }
-        appState.folderBrowserHistory.goBack()
-        appState.selectedFolderID = appState.folderBrowserHistory.location.folderID
-        syncAppState()
-    }
+    /// True while stepPage walks the page history, so the navigation calls it makes leave the
+    /// selected tab at the stepped-to visit instead of pulling it back to Meetings.
+    private var isSteppingPageHistory = false
 
-    func folderBrowserForward() {
-        guard appState.folderBrowserHistory.canGoForward else { return }
-        appState.folderBrowserHistory.goForward()
-        appState.selectedFolderID = appState.folderBrowserHistory.location.folderID
-        syncAppState()
-    }
-
-    /// Returns from an open meeting document to where it was opened from, the same as the page's
-    /// header Back button: Chat when it came from a chat source, the search results
-    /// when it was opened from search, and the Meetings browser otherwise.
-    func backFromMeetingDocument() {
-        if appState.meetingChatDocumentTarget != nil {
+    /// The one way back and forward: the arrows, Command-[ and Command-], the mouse buttons and the
+    /// swipe all come through here. Back from a chat source returns to the chat, and a meeting page
+    /// with nothing before it goes to its list.
+    func stepPage(forward: Bool) {
+        guard !appState.isPageCovered else { return }
+        dropVanishedVisits()
+        if !forward, appState.showsMeetingDocument, appState.meetingChatDocumentTarget != nil {
             returnToMeetingChat()
             return
         }
-        if appState.isSearchActive, case .document = appState.meetingsNavigationState {
-            appState.meetingsNavigationState = .browser
-            appState.selectedMeetingID = nil
-            appState.selectedMeetingRecord = nil
-            syncAppState()
-            return
+        let list = appState.showsMeetingDocument
+            ? DashboardVisit(tab: appState.selectedTab, location: appState.folderBrowserLocation, page: .browser) : nil
+        let leavesFeed = appState.selectedTab == .meetings && !appState.showsMeetingDocument && appState.meetingsActivity.showsFeed
+        guard let visit = appState.pageVisits.step(forward: forward, start: list) else { return }
+        // A visit does not name the activity feed, which lies over every list of the Meetings page.
+        if leavesFeed, visit.tab == .meetings, visit.page == .browser { appState.meetingsActivity = .meetings }
+        isSteppingPageHistory = true
+        defer { isSteppingPageHistory = false }
+        // Every part of the page visit takes the stepped-to value before the navigation calls
+        // run, and those calls leave the tab alone while a step is under way. A render at any
+        // point mid-step still reads the visit being stepped to, so the visit recorder stays a
+        // no-op and back and forward move the history exactly once.
+        let insightsReturnTab = appState.insightsReturnTab
+        appState.selectedTab = visit.tab
+        // Stepping back to Insights does not open it again, so its way back stays as it was.
+        appState.insightsReturnTab = insightsReturnTab
+        appState.folderBrowserHistory.location = visit.location
+        appState.selectedFolderID = visit.location.folderID
+        switch visit.page {
+        case .browser: openFolderBrowser(visit.location)
+        case .document(let id): showMeetingDocument(id: id)
         }
-        showMeetingsHome(folderID: appState.selectedFolderID)
+    }
+
+    /// Takes deleted meetings, discarded recordings and deleted folders out of the page history. The
+    /// lists can leave a meeting out for other reasons, so only the store says that one is gone, and a
+    /// read that fails keeps the visit.
+    private func dropVanishedVisits() {
+        let visits = appState.pageVisits.all
+        let listed = Set(appState.folderBrowserMeetings.map(\.id))
+        let goneMeetings = Set(visits.compactMap { visit -> Int64? in
+            guard case .document(let id) = visit.page, !listed.contains(id) else { return nil }
+            return id
+        }).filter { id in
+            do { return try dictationStore.meeting(id: id) == nil } catch { return false }
+        }
+        let visited = Set(visits.compactMap(\.location.folderID))
+        var goneFolders = visited.subtracting(appState.folders.map(\.id))
+        if !goneFolders.isEmpty {
+            guard let folders = try? dictationStore.listFolders() else { return }
+            goneFolders.subtract(folders.map(\.id))
+        }
+        guard !goneMeetings.isEmpty || !goneFolders.isEmpty else { return }
+        appState.pageVisits.keep { $0.surviving(goneMeetings: goneMeetings, goneFolders: goneFolders) }
     }
 
     func showMeetingDocument(id: Int64) {
         appState.meetingChatDocumentTarget = nil
-        appState.selectedTab = .meetings
+        if !isSteppingPageHistory { appState.selectedTab = .meetings }
         appState.selectedMeetingID = id
         appState.selectedMeetingRecord = meeting(id: id)
         appState.meetingsNavigationState = .document(id)
@@ -6854,6 +7526,11 @@ public final class TranscriberController: NSObject {
     /// True while the Settings page shows one of the five Settings panes.
     var isSettingsPaneShowing: Bool { isSettingsPageShowing && appState.selectedSettingsTab.pane != nil }
 
+    /// True while the Settings page shows its Models section, the surface that lists every model.
+    var isSettingsModelsShowing: Bool {
+        SettingsTab.opens(appState.selectedTab) && appState.selectedSettingsTab == .models
+    }
+
     /// The one route into the Settings page. With a destination it selects that section, pane or
     /// Models category and scrolls to `anchor`. Without one it opens on the last section. `source`
     /// names the surface that asked, such as Chat, for the page's crumb.
@@ -6897,25 +7574,29 @@ public final class TranscriberController: NSObject {
         presentHistoryWindow()
     }
 
-    /// Steps the Settings page back to the previous section in its history. Does nothing at the
+    /// Steps the Settings page back to the previous section in its history. False at the
     /// start of the history.
-    func settingsPageBack() {
-        guard appState.settingsPageBack() else { return }
+    @discardableResult
+    func settingsPageBack() -> Bool {
+        guard appState.settingsPageBack() else { return false }
         SettingsWindowStore().lastTab = appState.selectedSettingsTab
+        return true
     }
 
-    /// Steps the Settings page forward to the next section in its history. Does nothing at the
+    /// Steps the Settings page forward to the next section in its history. False at the
     /// end of the history.
-    func settingsPageForward() {
-        guard appState.settingsPageForward() else { return }
+    @discardableResult
+    func settingsPageForward() -> Bool {
+        guard appState.settingsPageForward() else { return false }
         SettingsWindowStore().lastTab = appState.selectedSettingsTab
+        return true
     }
 
     // MARK: - PAGE HISTORY NAVIGATION
     private var pageHistoryMonitor: Any?
 
-    /// One app-level monitor for the mouse back and forward buttons and the trackpad swipe
-    /// gesture. It routes the event to the active page so no page installs a duplicate monitor.
+    /// One app-level monitor for the mouse back and forward buttons and the swipe gesture. It
+    /// routes the event to the active page so no page installs a duplicate monitor.
     func installPageHistoryMonitor() {
         guard pageHistoryMonitor == nil else { return }
         pageHistoryMonitor = NSEvent.addLocalMonitorForEvents(matching: [.otherMouseDown, .swipe]) { [weak self] event in
@@ -6927,57 +7608,181 @@ public final class TranscriberController: NSObject {
     }
 
     private func handlePageHistoryEvent(_ event: NSEvent) -> Bool {
-        let direction: PageHistoryDirection?
-        switch event.type {
-        case .otherMouseDown:
-            direction = PageHistoryEvent.direction(buttonNumber: event.buttonNumber)
-        case .swipe:
-            direction = PageHistoryEvent.direction(swipeDeltaX: event.deltaX)
-        default:
-            direction = nil
-        }
-        guard let direction else { return false }
-        guard event.window === historyWindowController?.presentationWindow else { return false }
+        guard let source = PageHistoryEvent.source(of: event),
+              let direction = PageHistoryEvent.direction(of: source) else { return false }
+        return routePageHistory(direction, from: event.window ?? Self.windowForUnaddressedPress(),
+                                mainWindow: historyWindowController?.presentationWindow)
+    }
+
+    /// A press a driver makes up can name no window. The one under the pointer answers, else the
+    /// one with the keyboard.
+    private static func windowForUnaddressedPress() -> NSWindow? {
+        let number = NSWindow.windowNumber(at: NSEvent.mouseLocation, belowWindowWithWindowNumber: 0)
+        return NSApplication.shared.window(withWindowNumber: number) ?? NSApplication.shared.keyWindow
+    }
+
+    /// Answers one press on `window`. True when the press was used here. The panels that hang
+    /// from the main window count as it, and a sheet does not.
+    @discardableResult
+    func routePageHistory(_ direction: PageHistoryDirection, from window: NSWindow?, mainWindow: NSWindow?) -> Bool {
+        guard let mainWindow else { return false }
         let focus = PageHistoryFocus(
-            hasTextInput: Self.hasTextInputFocus(event.window?.firstResponder),
-            hasSheet: event.window?.attachedSheet != nil,
+            hasSheet: mainWindow.attachedSheet != nil || NSApplication.shared.modalWindow != nil || appState.isPageCovered,
             hasMenu: TranscriberMenuPanelHost.shared.isOpen
                 || TranscriberCustomPanelHost.shared.isOpen
                 || TranscriberDatePanelHost.shared.isOpen
                 || TranscriberContextMenuCoordinator.isAnyOpen
         )
-        guard !PageHistoryRouter.blocks(focus) else { return false }
-        let page = PageHistoryPage.resolve(selectedTab: appState.selectedTab,
-                                          navigation: appState.meetingsNavigationState)
-        if let action = PageHistoryRouter.action(direction: direction, page: page, focus: focus) {
-            performPageHistoryAction(action)
+        switch PageHistoryRouter.outcome(direction: direction,
+                                         page: PageHistoryPage.resolve(selectedTab: appState.selectedTab),
+                                         focus: focus, isOverMainWindow: Self.findRoot(of: window) === mainWindow) {
+        case .pass:
+            return false
+        case .closeMenu:
+            closeMenusForPageHistory()
+        case .step(let action):
+            performPageHistoryAction(action, keepingEditIn: mainWindow)
         }
         return true
     }
 
-    private static func hasTextInputFocus(_ responder: NSResponder?) -> Bool {
-        responder is NSTextView || responder is NSTextField
+    private func closeMenusForPageHistory() {
+        TranscriberMenuPanelHost.shared.close(notify: true)
+        TranscriberCustomPanelHost.shared.close(notify: true)
+        TranscriberDatePanelHost.shared.close(keepingTyped: true)
+        TranscriberContextMenuCoordinator.closeAll()
     }
 
-    private func performPageHistoryAction(_ action: PageHistoryAction) {
-        switch action {
-        case .folderBack: folderBrowserBack()
-        case .folderForward: folderBrowserForward()
-        case .meetingBack: backFromMeetingDocument()
-        case .settingsBack: settingsPageBack()
-        case .settingsForward: settingsPageForward()
-        }
-    }
-
-    @objc func focusSearchField() {
-        if appState.selectedTab == .settings, NSApp.keyWindow === historyWindowController?.presentationWindow {
-            appState.settingsSearchFocusRequest &+= 1
+    /// A field with the cursor gives it up first, which is when it keeps its text, and the page
+    /// steps once that has been heard. A field that is still there afterwards, such as the
+    /// search of the page, takes the cursor back.
+    private func performPageHistoryAction(_ action: PageHistoryAction, keepingEditIn window: NSWindow) {
+        guard let field = Self.editedView(of: window.firstResponder) else {
+            performPageHistoryAction(action)
             return
         }
-        guard ensureOnboardingBeforeDashboard() else { return }
-        presentHistoryWindow()
-        DispatchQueue.main.async { [weak self] in
-            self?.appState.globalSearchPresented = true
+        // A field that refuses its value keeps the cursor, and the page stays with it.
+        guard window.makeFirstResponder(nil) else { return }
+        DispatchQueue.main.async { [weak self, weak window, weak field] in
+            self?.performPageHistoryAction(action)
+            guard let window, let field else { return }
+            DispatchQueue.main.async { TranscriberController.returnCursor(to: field, in: window) }
+        }
+    }
+
+    /// The view a person types into: the field behind a shared field editor, or the text view.
+    private static func editedView(of responder: NSResponder?) -> NSView? {
+        if let editor = responder as? NSTextView {
+            return editor.isFieldEditor ? (editor.delegate as? NSView) ?? editor : editor
+        }
+        return responder as? NSTextField
+    }
+
+    private static func returnCursor(to field: NSView, in window: NSWindow) {
+        window.contentView?.layoutSubtreeIfNeeded()
+        // Something else took the keyboard, such as the search of the page stepped to.
+        guard field.window === window, window.firstResponder === window,
+              window.makeFirstResponder(field) else { return }
+        // Taking the cursor selects the whole text, and the next letter would replace it.
+        if let text = field as? NSTextField, let editor = text.currentEditor() {
+            editor.selectedRange = NSRange(location: (text.stringValue as NSString).length, length: 0)
+        }
+    }
+
+    func performPageHistoryAction(_ action: PageHistoryAction) {
+        switch action {
+        case .pageBack: stepPage(forward: false)
+        case .pageForward: stepPage(forward: true)
+        // The sections of Settings come first, then the page before or after Settings.
+        case .settingsBack: if !settingsPageBack() { stepPage(forward: false) }
+        case .settingsForward: if !settingsPageForward() { stepPage(forward: true) }
+        }
+    }
+
+    /// Whether Find goes to the settings search: on the Settings page, unless a panel that takes
+    /// the keyboard covers it. A Meeting now overlay on another display leaves the page in use.
+    var findsInSettings: Bool {
+        SidebarShortcuts.findsInSettings(on: appState.selectedTab)
+            && !appState.globalSearchPresented && !appState.dashboardIsBehindMeetingNow
+    }
+
+    /// Who answers Find: the main window, the chat window or nobody.
+    enum FindOwner: Equatable { case dashboard, chat, nobody }
+
+    /// The owner of Find while `window` has the keyboard. A popover or menu panel speaks for the
+    /// window it hangs from. A sheet covers its window's search, and the terminal and every other
+    /// titled window have no search, so there Find rests instead of pulling the main window forward.
+    func findOwner(of window: NSWindow?) -> FindOwner {
+        let dashboard = historyWindowController?.presentationWindow
+        let root = Self.findRoot(of: window)
+        if let root, root !== dashboard {
+            guard root.sheetParent == nil, root.attachedSheet == nil else { return .nobody }
+            if let chatWindowController, root === chatWindowController.presentationWindow {
+                return chatWindowController.model.mode == .chat ? .chat : .nobody
+            }
+            if root.styleMask.contains(.titled) { return .nobody }
+        }
+        return dashboard?.attachedSheet == nil ? .dashboard : .nobody
+    }
+
+    private static func findRoot(of window: NSWindow?) -> NSWindow? {
+        var root = window
+        while let current = root, current.sheetParent == nil, let parent = current.parent { root = parent }
+        return root
+    }
+
+    /// Runs Find for the window that has the keyboard, for the key and the Edit menu alike.
+    /// `everywhere` asks for the global search on every page. Returns false when nobody answers, so
+    /// the key stays with its window.
+    @discardableResult
+    func find(from window: NSWindow?, everywhere: Bool = false) -> Bool {
+        switch findOwner(of: window) {
+        case .nobody:
+            return false
+        case .chat:
+            // The chat window reads the shifted key itself.
+            guard !everywhere, let chatWindowController else { return false }
+            takeKeyboardBack(to: chatWindowController.presentationWindow, from: window)
+            chatWindowController.model.findRequest &+= 1
+        case .dashboard:
+            guard let dashboard = historyWindowController?.presentationWindow,
+                  Self.findRoot(of: window) === dashboard else {
+                guard ensureOnboardingBeforeDashboard() else { return true }
+                presentHistoryWindow()
+                DispatchQueue.main.async { [weak self] in
+                    self?.appState.globalSearchPresented = true
+                }
+                return true
+            }
+            takeKeyboardBack(to: dashboard, from: window)
+            findInDashboard(everywhere: everywhere)
+        }
+        return true
+    }
+
+    /// A menu panel or popover holds the keyboard itself, so its window takes it back before a
+    /// search field there asks for the caret.
+    private func takeKeyboardBack(to owner: NSWindow?, from window: NSWindow?) {
+        guard let owner, owner !== window, owner.isVisible else { return }
+        owner.makeKey()
+    }
+
+    private func findInDashboard(everywhere: Bool) {
+        // A meeting with nothing to find leaves the shortcut on global search, so the key
+        // always opens a search field somewhere.
+        var meetingOpen = false
+        if appState.selectedTab == .meetings, !appState.globalSearchPresented,
+           case .document(let id) = appState.meetingsNavigationState,
+           let meeting = meeting(id: id) {
+            meetingOpen = TranscriptFind.offersFind(status: meeting.status, transcript: meeting.rawTranscript)
+        }
+        switch TranscriptFind.commandFTarget(meetingOpen: meetingOpen, settingsOpen: findsInSettings, shift: everywhere) {
+        case .settingsSearch:
+            appState.settingsSearchFocusRequest &+= 1
+        case .transcriptFind:
+            appState.transcriptFindRequest += 1
+        case .globalSearch:
+            appState.globalSearchPresented = true
         }
     }
 
@@ -7178,6 +7983,9 @@ public final class TranscriberController: NSObject {
             completion(.failure(MeetingSummaryError.notConfigured(backend: provider.label)))
             return
         }
+        // The summary is made from the notes and the transcript as they are now, the last keys included.
+        flushWaitingNotesSave(id: meeting.id)
+        let meeting = storedMeeting(id: meeting.id) ?? meeting
         runMeetingResummary(operation: { [self] in
             let plan = MeetingResummarizationPolicy.plan(for: meeting)
             let participantNames = await summaryParticipantNames(meetingID: meeting.id)
@@ -7209,6 +8017,10 @@ public final class TranscriberController: NSObject {
                 original: plan.persistedTitle, generated: generatedTitle,
                 hasPendingRename: liveMeetingTitleCache[meeting.id] != nil
             )
+            // The page stays editable while the summary is written. Its last edit goes to the store
+            // first, and the copy for Restore is what the store holds at this moment.
+            flushWaitingNotesSave(id: meeting.id)
+            keepReplacedNotes(id: meeting.id, by: notes)
             do {
                 try dictationStore.updateMeetingSummary(
                     id: meeting.id,
@@ -7225,8 +8037,7 @@ public final class TranscriberController: NSObject {
                 throw MeetingSummaryPersistenceError.failedToSaveSummary(underlying: error)
             }
             scheduleICloudSyncAfterLocalChange()
-            syncAppState()
-            historyWindowController?.reload()
+            refreshLibrary()
         }, completion: completion)
     }
 
@@ -7256,35 +8067,24 @@ public final class TranscriberController: NSObject {
         meetingRetranscriptionTasks[id]?.cancel()
     }
 
-    /// Runs a full pass over a meeting that just finished recording when the
-    /// setting asks for one. The guard keeps an edit made during the pass.
-    func startAutomaticFullPassIfEnabled(meetingID: Int64?, awaitingRetentionDecision: Bool) {
-        guard let id = meetingID,
-              let meeting = self.meeting(id: id),
-              MeetingFullPassPolicy.shouldStart(
-                  enabled: config.autoRetranscribeAfterMeeting,
-                  savedRecordingPath: meeting.savedRecordingPath,
-                  awaitingRetentionDecision: awaitingRetentionDecision,
-                  status: meeting.status
-              ),
-              canRetranscribeMeeting(meeting),
-              selectedMeetingTranscriptionBackend.supportsMeetingTranscription,
-              selectedMeetingTranscriptionBackend.isDownloaded else {
-            fputs("[transcriber-native] automatic full pass skipped for meeting \(meetingID.map { String($0) } ?? "none")\n", stderr)
-            return
+    /// An automatic pass gives its models up for a dictation and runs again once nothing else needs
+    /// them. Its task stays registered until it has let go, so dictation keeps waiting until then.
+    /// A hosted pass goes on, because sending the same audio again costs money.
+    private func makeRoomForDictation() -> Bool {
+        let running = automaticFullPassMeetingIDs.filter {
+            meetingRetranscriptionTasks[$0] != nil && !meetingModels.hostedRuns.contains($0)
         }
-        automaticFullPassMeetingIDs.insert(id)
-        retranscribe(
-            meeting: meeting,
-            editGuard: MeetingFullPassGuard(transcript: meeting.rawTranscript, formattedNotes: meeting.formattedNotes)
-        ) { [weak self] _ in
-            self?.automaticFullPassMeetingIDs.remove(id)
+        for id in running {
+            keepFinalPassForLater(meetingID: id, evenIfOptional: true)
+            cancelMeetingRetranscription(id: id)
         }
+        return !running.isEmpty
     }
 
     /// Cancels every automatic full pass and stops counting it as running.
     func releaseAutomaticFullPasses() {
         for id in automaticFullPassMeetingIDs {
+            keepFinalPassForLater(meetingID: id)
             cancelMeetingRetranscription(id: id)
             meetingRetranscriptionTasks[id] = nil
         }
@@ -7298,15 +8098,31 @@ public final class TranscriberController: NSObject {
             && (meeting.status == .completed || meeting.status == .failed)
     }
 
+    /// The start of the recording of a meeting that was never resumed. The recording of a resumed one
+    /// can hold any of its sessions, so nil.
+    private func onlySessionStart(of meeting: MeetingRecord, prior: String?) -> Date? {
+        guard prior == nil, TranscriptTimeBase.sessions(of: meeting.rawTranscript).count == 1,
+              (try? dictationStore.sessionRecordings(meetingID: meeting.id))?.isEmpty == true else { return nil }
+        return MeetingBrowserLogic.parseDate(meeting.startTime)
+    }
+
+    /// Reads the recording the row names, or `recordingURL` for another session of a resumed meeting.
+    /// `storedRecordingPath` is the recording the library knows when `recordingURL` is a private copy of it.
     func retranscribe(
         meeting: MeetingRecord,
         backend requestedBackend: BackendOption? = nil,
         editGuard: MeetingFullPassGuard? = nil,
+        model requestedModel: MeetingFinalModel? = nil,
+        recordingURL keptRecordingURL: URL? = nil,
+        storedRecordingPath: String? = nil,
+        priorTranscript: String? = nil,
+        priorPauses: MeetingPauses = MeetingPauses(),
         completion: @escaping (Result<Void, Error>) -> Void = { _ in }
     ) {
         // Register synchronously: a second click cannot race task startup.
         flushCachedMeetingTitle(id: meeting.id)
         flushCachedMeetingManualNotes(id: meeting.id, sync: false)
+        flushWaitingNotesSave(id: meeting.id)
         guard let meeting = self.meeting(id: meeting.id) else {
             completion(.failure(MeetingRetranscriptionError.recordingUnavailable))
             return
@@ -7316,7 +8132,7 @@ public final class TranscriberController: NSObject {
             return
         }
         let snapshot = config
-        let selectedBackend = requestedBackend ?? selectedMeetingTranscriptionBackend
+        let selectedModel = requestedModel ?? .local(requestedBackend ?? selectedMeetingTranscriptionBackend)
         appState.meetingRetranscriptions[meeting.id] = MeetingRetranscriptionProgress()
         let processingID = UUID()
         backgroundMeetingProcessingCount += 1
@@ -7331,41 +8147,62 @@ public final class TranscriberController: NSObject {
             defer {
                 ProcessInfo.processInfo.endActivity(activity)
                 self.meetingRetranscriptionTasks[meeting.id] = nil
+                self.meetingModels.hostedRuns.remove(meeting.id)
                 self.backgroundMeetingProcessingCount -= 1
                 self.removeMeetingProcessing(processingID: processingID)
                 self.reconcileFinishedMeetingPresentation()
-                self.syncAppState()
-                self.historyWindowController?.reload()
+                self.refreshLibrary()
                 if !self.isShuttingDown { self.showPendingMeetingCompletionNotificationIfPossible() }
             }
             do {
                 try Task.checkCancellation()
-                guard let savedRecordingPath = meeting.savedRecordingPath,
+                guard let savedRecordingPath = keptRecordingURL?.path ?? meeting.savedRecordingPath,
                       !savedRecordingPath.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
                     throw MeetingRetranscriptionError.recordingUnavailable
                 }
                 let recordingURL = URL(fileURLWithPath: savedRecordingPath)
+                // The place in the transcript is stored for the saved recording, never for its private copy.
+                let placedRecordingPath = storedRecordingPath ?? savedRecordingPath
                 guard FileManager.default.fileExists(atPath: recordingURL.path) else {
                     throw MeetingRetranscriptionError.recordingUnavailable
                 }
-                let backend = selectedBackend
-                guard backend.supportsMeetingTranscription, backend.isDownloaded else {
-                    throw MeetingRetranscriptionError.noDownloadedTranscriptionModel
+                let diarizesMicrophone = MeetingMicDiarizationResolution.resolve(
+                    storedToggle: snapshot.diarizeMicrophoneAudio,
+                    captureMode: meeting.captureMode ?? .call
+                ).diarizeMicrophone
+                let hosted = try self.hostedTranscriber(for: selectedModel, recording: recordingURL, snapshot: snapshot,
+                                                        diarizeMicrophone: diarizesMicrophone)
+                if hosted != nil { self.meetingModels.hostedRuns.insert(meeting.id) }
+                let backend: BackendOption
+                switch selectedModel {
+                case .local(let option):
+                    guard option.supportsMeetingTranscription, option.isDownloaded else {
+                        throw MeetingRetranscriptionError.noDownloadedTranscriptionModel
+                    }
+                    backend = option
+                // Never used for text here. The local model stays what it was.
+                case .mistral: backend = self.selectedMeetingTranscriptionBackend
                 }
 
-                try self.updateMeetingStatusAndScheduleSyncThrowing(id: meeting.id, status: .processing)
-                didSetProcessing = true
-                self.syncAppState()
-                self.historyWindowController?.reload()
+                // A pass that runs by itself leaves the finished meeting readable: the status row on
+                // its page shows the progress. A pass the person asked for keeps its progress page.
+                if editGuard == nil {
+                    try self.updateMeetingStatusAndScheduleSyncThrowing(id: meeting.id, status: .processing)
+                    didSetProcessing = true
+                }
+                self.refreshLibrary()
 
-                try await self.transcriptionCoordinator.preloadRequired(
-                    backend: backend,
-                    enablePostProcessor: false,
-                    includeMeetingHelpers: false,
-                    meetingHelperTrigger: .retranscription,
-                    appleSpeechLanguage: snapshot.resolvedAppleSpeechLanguage
-                )
-                await self.transcriptionCoordinator.preloadMeetingVAD()
+                let embedVoice = self.meetingModels.voicePrintMaker(coordinator: self.transcriptionCoordinator)
+                if hosted == nil {
+                    try await self.transcriptionCoordinator.preloadRequired(
+                        backend: backend,
+                        enablePostProcessor: false,
+                        includeMeetingHelpers: false,
+                        meetingHelperTrigger: .retranscription,
+                        appleSpeechLanguage: snapshot.resolvedAppleSpeechLanguage
+                    )
+                    await self.transcriptionCoordinator.preloadMeetingVAD()
+                }
                 await self.transcriptionCoordinator.setNemotron35PromptId(snapshot.resolvedNemotron35Language.promptId)
                 await self.transcriptionCoordinator.setMeetingVocabularyTerms(MeetingVocabulary.hintTerms(from: snapshot.customWords))
                 try Task.checkCancellation()
@@ -7373,13 +8210,23 @@ public final class TranscriberController: NSObject {
                 let coordinator = self.transcriptionCoordinator
                 var rawTranscript: String
                 var warning: String?
-                let speakerRoutes: [SpeakerRoutePrints]
+                var speakerRoutes: [SpeakerRoutePrints]
                 if StereoRecordingFullPass.channelCount(of: recordingURL) >= 2 {
                     // Each channel keeps its own side, so the pass reads local
                     // and remote speech separately instead of one mixed track.
                     let outcome = try await StereoRecordingFullPass.run(
                         transcribe: { channel in
-                            try await coordinator.transcribeRecordedAudio(
+                            if let hosted {
+                                return try await hosted.transcribe(channel: channel) { [weak self] fraction, message in
+                                    let scaled = channel == StereoRecordingFullPass.microphoneChannel
+                                        ? fraction / 2 : 0.5 + fraction / 2
+                                    await MainActor.run {
+                                        self?.appState.meetingRetranscriptions[meeting.id]?.fraction = scaled
+                                        self?.appState.meetingRetranscriptions[meeting.id]?.message = message
+                                    }
+                                }
+                            }
+                            return try await coordinator.transcribeRecordedAudio(
                                 at: recordingURL,
                                 backend: backend,
                                 channel: channel,
@@ -7406,6 +8253,7 @@ public final class TranscriberController: NSObject {
                             )
                         },
                         diarize: { channel in
+                            if let hosted { return try await hosted.speakers(channel: channel, embed: embedVoice) }
                             await coordinator.preloadDiarizer(trigger: .retranscription)
                             return try await coordinator.diarizeRecordedAudioWithPrints(
                                 at: recordingURL,
@@ -7418,10 +8266,7 @@ public final class TranscriberController: NSObject {
                                 }
                             )
                         },
-                        diarizeMicrophone: MeetingMicDiarizationResolution.resolve(
-                            storedToggle: snapshot.diarizeMicrophoneAudio,
-                            captureMode: meeting.captureMode ?? .call
-                        ).diarizeMicrophone,
+                        diarizeMicrophone: diarizesMicrophone,
                         bleedFilter: snapshot.microphoneBleedFilterConfiguration,
                         meetingStart: AudioFileImportController.importedTranscriptTimelineStart()
                     )
@@ -7432,7 +8277,14 @@ public final class TranscriberController: NSObject {
                     warning = outcome.warning
                     speakerRoutes = outcome.routes
                 } else {
-                    let transcription = try await coordinator.transcribeRecordedAudio(
+                    let transcription = if let hosted {
+                        try await hosted.transcribe(channel: nil) { [weak self] fraction, message in
+                            await MainActor.run {
+                                self?.appState.meetingRetranscriptions[meeting.id]?.fraction = fraction
+                                self?.appState.meetingRetranscriptions[meeting.id]?.message = message
+                            }
+                        }
+                    } else { try await coordinator.transcribeRecordedAudio(
                         at: recordingURL,
                         backend: backend,
                         cohereLanguage: snapshot.resolvedCohereLanguage,
@@ -7449,7 +8301,7 @@ public final class TranscriberController: NSObject {
                                 self?.appState.meetingRetranscriptions[meeting.id]?.message = "Re-transcribing · \(Int(fraction * 100))%"
                             }
                         }
-                    )
+                    ) }
                     try Task.checkCancellation()
                     rawTranscript = transcription.text.trimmingCharacters(in: .whitespacesAndNewlines)
                     guard !rawTranscript.isEmpty else {
@@ -7460,6 +8312,7 @@ public final class TranscriberController: NSObject {
                     self.appState.meetingRetranscriptions[meeting.id]?.fraction = 0
                     self.appState.meetingRetranscriptions[meeting.id]?.message = "Loading speaker identification…"
                     let diarization = try await RecordedTranscriptDiarization.applyCapturingPrints(to: transcription) { [weak self] in
+                        if let hosted { return try await hosted.speakers(channel: nil, embed: embedVoice) }
                         await coordinator.preloadDiarizer(trigger: .retranscription)
                         return try await coordinator.diarizeRecordedAudioWithPrints(
                             at: recordingURL,
@@ -7476,10 +8329,58 @@ public final class TranscriberController: NSObject {
                     warning = diarization.outcome.warning
                     speakerRoutes = diarization.routePrints.map { [$0] } ?? []
                 }
+                // Everything was sent and answered, so there is nothing left to stop.
+                self.meetingModels.hostedRuns.remove(meeting.id)
                 self.appState.meetingRetranscriptions[meeting.id]?.warning = warning
-                let speakerNaming = SpeakerRetranscriptionNaming.prepare(meetingID: meeting.id, transcript: rawTranscript, routes: speakerRoutes, config: snapshot, store: self.dictationStore)
+                // The pass counts from 00:00:00. The page, Split, the notes and an export read times on
+                // the clock, so the lines get those, with the pauses of this session. A resumed meeting
+                // keeps the times of the pass, because its player counts from the recording it shows.
+                var recordedPauses: MeetingPausedSession?
+                if let start = self.onlySessionStart(of: meeting, prior: priorTranscript), meeting.source != .audioImport {
+                    recordedPauses = meeting.pauses.session(startingAt: start)
+                    rawTranscript = TranscriptTimeBase.onClock(rawTranscript, from: start, pauses: recordedPauses?.pauses ?? [])
+                }
+                // The recording of a resumed meeting holds one session, so the others keep their text, names and pauses.
+                let placedSession: Int
+                let keptLabels: Set<String>
+                var keptPauses = priorPauses
+                if let priorTranscript {
+                    // The recording covers only the resumed session, so its text joins the earlier one.
+                    rawTranscript = SpeakerResumeLabels.join(prior: priorTranscript, new: rawTranscript, routes: &speakerRoutes)
+                    placedSession = max(0, RecordedSession.count(in: rawTranscript) - 1)
+                    keptLabels = SpeakerIdentityCapture.transcriptLabels(in: priorTranscript)
+                } else {
+                    let remembersVoices = snapshot.speakerVoiceMemoryEnabled
+                    let placed = SpeakerResumeLabels.replacingSession(
+                        in: meeting.rawTranscript, with: rawTranscript,
+                        recorded: try self.dictationStore.recordedSession(
+                            meetingID: meeting.id, path: placedRecordingPath, transcript: meeting.rawTranscript),
+                        prints: remembersVoices ? (try? self.dictationStore.speakerVoiceprints(meetingID: meeting.id)) ?? [] : [],
+                        limits: remembersVoices ? SpeakerIdentityCapture.thresholds(from: snapshot) : nil,
+                        routes: &speakerRoutes
+                    )
+                    rawTranscript = placed.transcript
+                    placedSession = placed.session
+                    keptLabels = placed.keptLabels
+                    if let notice = placed.notice {
+                        self.appState.meetingRetranscriptions[meeting.id]?.warning = [warning, notice].compactMap { $0 }.joined(separator: " ")
+                    }
+                    let sessionCount = RecordedSession.count(in: rawTranscript)
+                    if sessionCount > 1 {
+                        keptPauses = SpeakerResumeLabels.keptPauses(
+                            meeting.pauses, replacing: placed.session, of: sessionCount,
+                            meetingStart: MeetingBrowserLogic.parseDate(meeting.startTime)
+                        )
+                    }
+                }
+                if let recordedPauses { keptPauses = keptPauses.adding(recordedPauses) }
+                let speakerNaming = SpeakerRetranscriptionNaming.prepare(meetingID: meeting.id, transcript: rawTranscript, routes: speakerRoutes, keptLabels: keptLabels, config: snapshot, store: self.dictationStore)
 
-                let templateSnapshot = self.meetingTemplateSnapshot(for: meeting)
+                // The page stays open to the person while an automatic pass runs, so the summary uses
+                // the title, template and own notes as they are now, not as they were at the start.
+                // Another process may have changed them, so they come from the library itself.
+                let current = (try? self.dictationStore.meeting(id: meeting.id)) ?? meeting
+                let templateSnapshot = self.meetingTemplateSnapshot(for: current)
                 let participantNames = await self.summaryParticipantNames(meetingID: meeting.id)
                 let formattedNotes: String
                 var summaryFailureWarning: String?
@@ -7489,11 +8390,11 @@ public final class TranscriberController: NSObject {
                 do {
                     formattedNotes = try await MeetingSummaryClient.summarize(
                         transcript: speakerNaming.summaryTranscript,
-                        meetingTitle: meeting.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Meeting" : meeting.title,
+                        meetingTitle: current.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Meeting" : current.title,
                         config: snapshot,
                         template: templateSnapshot,
-                        existingNotes: self.notesContextForResummary(meeting),
-                        manualNotesToRetain: meeting.manualNotes,
+                        existingNotes: self.notesContextForResummary(current),
+                        manualNotesToRetain: current.manualNotes,
                         participantNames: participantNames,
                         meetingStartDate: MeetingBrowserLogic.parseDate(meeting.startTime)
                     )
@@ -7501,22 +8402,26 @@ public final class TranscriberController: NSObject {
                     try Task.checkCancellation()
                     fputs("[transcriber-native] re-transcription summary generation failed: \(MeetingSummaryLog.category(for: error))\n", stderr)
                     formattedNotes = MeetingSummaryClient.notesAfterFailedRegeneration(
-                        existingNotes: meeting.formattedNotes,
-                        previousTranscript: meeting.rawTranscript,
+                        existingNotes: Self.notesToKeep(of: current),
+                        previousTranscript: current.rawTranscript,
                         transcript: rawTranscript,
-                        meetingTitle: meeting.title,
+                        meetingTitle: current.title,
                         error: error,
-                        manualNotes: meeting.manualNotes
+                        manualNotes: current.manualNotes
                     )
                     summaryFailureWarning = "Summary could not be regenerated. The new transcript was saved separately from any retained note edits. \(error.localizedDescription)"
                 }
 
                 do {
                     try Task.checkCancellation()
-                    if let editGuard, let current = self.meeting(id: meeting.id),
+                    self.flushWaitingNotesSave(id: meeting.id)
+                    // My notes stay open while this runs, and the finished page opens on the stored ones.
+                    self.flushCachedMeetingManualNotes(id: meeting.id, sync: false)
+                    if let editGuard, let current = try self.dictationStore.meeting(id: meeting.id),
                        !editGuard.allowsReplacing(transcript: current.rawTranscript, formattedNotes: current.formattedNotes) {
                         throw MeetingRetranscriptionError.editedDuringPass
                     }
+                    self.keepReplacedNotes(id: meeting.id, by: formattedNotes, onlyEdited: editGuard != nil)
                     try self.dictationStore.updateMeetingTranscriptAndSummary(
                         id: meeting.id,
                         rawTranscript: rawTranscript,
@@ -7525,13 +8430,23 @@ public final class TranscriberController: NSObject {
                         selectedTemplateName: templateSnapshot.name,
                         selectedTemplateKind: templateSnapshot.kind,
                         selectedTemplatePrompt: templateSnapshot.prompt,
-                        selectedTemplateSkeleton: templateSnapshot.skeleton
+                        selectedTemplateSkeleton: templateSnapshot.skeleton,
+                        pauses: keptPauses,
+                        replacing: editGuard.map { (transcript: $0.transcript, formattedNotes: $0.formattedNotes) },
+                        recording: (path: placedRecordingPath, session: placedSession)
                     )
+                    self.recordTranscriptModel(meetingID: meeting.id, model: selectedModel.id)
+                    if hosted != nil { await MistralFinishedChannels.shared.forget(recording: recordingURL) }
+                    self.matchMeetingLengthToRecording(id: meeting.id)
                 } catch {
                     if error is CancellationError { throw error }
+                    if case MeetingRetranscriptionError.editedDuringPass = error { throw error }
+                    if case DictationStoreError.staleTranscript = error { throw MeetingRetranscriptionError.editedDuringPass }
                     throw MeetingRetranscriptionError.failedToSave(underlying: error)
                 }
-                SpeakerRetranscriptionNaming.refreshAndApply(meetingID: meeting.id, transcript: rawTranscript, routes: speakerRoutes, config: snapshot, store: self.dictationStore)
+                SpeakerRetranscriptionNaming.refreshAndApply(meetingID: meeting.id, transcript: rawTranscript, routes: speakerRoutes, keptLabels: keptLabels, config: snapshot, store: self.dictationStore)
+                // The first export ran on the text this pass replaced, so the file follows the meeting.
+                if editGuard != nil { self.exportStoredMeetingIfConfigured(id: meeting.id) }
 
                 if let summaryFailureWarning {
                     let previousWarning = self.appState.meetingRetranscriptions[meeting.id]?.warning
@@ -7541,8 +8456,7 @@ public final class TranscriberController: NSObject {
                 }
 
                 self.scheduleICloudSyncAfterLocalChange()
-                self.syncAppState()
-                self.historyWindowController?.reload()
+                self.refreshLibrary()
                 self.appState.meetingRetranscriptions[meeting.id]?.phase = .completed
                 self.appState.meetingRetranscriptions[meeting.id]?.message = "Re-transcription complete"
                 self.appState.meetingRetranscriptions[meeting.id]?.preview = ""
@@ -7555,11 +8469,12 @@ public final class TranscriberController: NSObject {
                 if let restoredStatus = Self.retranscriptionFailureStatus(originalStatus: meeting.status, didSetProcessing: didSetProcessing, error: error) {
                     self.updateMeetingStatusAndScheduleSync(id: meeting.id, status: restoredStatus)
                 }
+                let stoppedSending = Task.isCancelled && self.meetingModels.hostedRuns.contains(meeting.id) && !self.mistralPermission.isReady
                 self.appState.meetingRetranscriptions[meeting.id]?.phase = Task.isCancelled ? .cancelled : .failed
-                self.appState.meetingRetranscriptions[meeting.id]?.message = Task.isCancelled ? "Re-transcription cancelled" : error.localizedDescription
+                self.appState.meetingRetranscriptions[meeting.id]?.message = stoppedSending ? MeetingModelCopy.hostedPassStopped
+                    : Task.isCancelled ? "Re-transcription cancelled" : error.localizedDescription
                 self.appState.meetingRetranscriptions[meeting.id]?.preview = ""
-                self.syncAppState()
-                self.historyWindowController?.reload()
+                self.refreshLibrary()
                 completion(.failure(error))
             }
         }
@@ -7567,6 +8482,7 @@ public final class TranscriberController: NSObject {
 
     func repairMeetingTranscript(meeting: MeetingRecord) {
         guard canRetranscribeMeeting(meeting) else { return }
+        flushWaitingNotesSave(id: meeting.id)
         let snapshot = config
         let supportDirectory = configStore.supportDirectory()
         var progress = MeetingRetranscriptionProgress()
@@ -7580,8 +8496,7 @@ public final class TranscriberController: NSObject {
             defer {
                 self.meetingRetranscriptionTasks[meeting.id] = nil
                 self.backgroundMeetingProcessingCount -= 1
-                self.syncAppState()
-                self.historyWindowController?.reload()
+                self.refreshLibrary()
             }
             await Task.yield()
             do {
@@ -7739,14 +8654,20 @@ public final class TranscriberController: NSObject {
         for occurrence: CalendarOccurrenceReference?,
         meetingID: Int64
     ) {
-        guard let occurrence, occurrence.provider == .eventKit else { return }
+        guard let occurrence else { return }
 
-        if let cached = appState.upcomingCalendarEvents.first(where: {
-            $0.source == .eventKit && $0.resolvedCalendarOccurrence.identityKey == occurrence.identityKey
-        }) {
-            persistCalendarAttendees(cached.attendees, meetingID: meetingID)
+        // The listed event has the people of every copy. One that is over has left the list.
+        let key = CalendarAnswers.key(occurrence)
+        if let listed = decideCalendarMeetings(at: Date()).listed(key) {
+            persistCalendarAttendees(listed.attendees, meetingID: meetingID)
             return
         }
+        let names = calendarKeys.names(of: key), copies = calendarAnswers.copies.filter { names.contains($0.key) }
+        if copies.contains(where: { $0.key == key }) {
+            persistCalendarAttendees(CalendarAnswers.people(of: copies), meetingID: meetingID)
+            return
+        }
+        guard occurrence.provider == .eventKit else { return }
 
         Task { [weak self] in
             let attendees = await Task.detached(priority: .utility) {
@@ -7823,6 +8744,27 @@ public final class TranscriberController: NSObject {
         Self.notesContextForResummary(meeting)
     }
 
+    /// Keeps the AI notes the store holds now for Restore previous notes, right before new ones replace them.
+    /// Notes that stay as they are leave the earlier copies alone. The automatic pass offers no copy of a
+    /// summary nobody edited, but a resumed recording can have kept edited notes for it to replace.
+    func keepReplacedNotes(id: Int64, by newNotes: String, onlyEdited: Bool = false) {
+        guard let replaced = storedMeeting(id: id)?.formattedNotes, replaced != newNotes else { return }
+        keepReplacedNotes(id: id, replaced: replaced, by: newNotes, onlyEdited: onlyEdited)
+    }
+
+    private func keepReplacedNotes(id: Int64, replaced: String, by newNotes: String, onlyEdited: Bool = false) {
+        if !onlyEdited || !appState.regenerateUndo.isUntouched(meetingID: id, notes: replaced) {
+            appState.regenerateUndo.capture(meetingID: id, notes: replaced)
+        }
+        appState.regenerateUndo.noteGenerated(meetingID: id, notes: newNotes)
+    }
+
+    /// The notes that stay when a new summary fails. A transcript that only stands in for a missing
+    /// summary is not kept, because it would stand there as notes beside the new transcript.
+    static func notesToKeep(of meeting: MeetingRecord) -> String {
+        meeting.notesState == .structuredNotes ? meeting.formattedNotes : ""
+    }
+
     static func notesContextForResummary(_ meeting: MeetingRecord) -> String? {
         guard meeting.notesState == .structuredNotes else { return nil }
         let trimmed = stripManualNotesSection(from: meeting.formattedNotes)
@@ -7863,20 +8805,173 @@ public final class TranscriberController: NSObject {
         liveMeetingTitleCache[id] = title
     }
 
-    func updateMeetingNotes(id: Int64, notes: String) {
-        try? dictationStore.updateMeetingNotes(id: id, formattedNotes: notes)
-        scheduleICloudSyncAfterLocalChange()
-        syncAppState()
+    /// Saved notes change one meeting: its row, its open page, its Activity entry and the figures.
+    /// No list, count, folder or person depends on them, so only that meeting is read back. A
+    /// failed save shows what the library really holds, the same way.
+    private func refreshMeetingAfterNotesSave(id: Int64) {
+        guard let saved = try? dictationStore.meeting(id: id) else {
+            // Gone or unreadable, so more than this meeting may have changed.
+            syncAppState()
+            return
+        }
+        // A chat that cites this meeting checks its source again.
+        storedMeetingChatCoordinator?.refreshForSourceChanges()
+        if let index = appState.meetingRows.firstIndex(where: { $0.id == id }), appState.meetingRows[index] != saved {
+            appState.meetingRows[index] = saved
+        }
+        if appState.selectedMeetingID == id, appState.selectedMeetingRecord != saved {
+            appState.selectedMeetingRecord = saved
+        }
+        if let index = appState.timelineRows.firstIndex(where: { $0.id == TimelineEntry.meeting(saved).id }) {
+            appState.timelineRows[index] = .meeting(saved)
+        } else {
+            // An Activity search also covers entries behind the first page.
+            appState.timelineHistoryRevision &+= 1
+        }
+        announceUnchangedRowsIfNeeded()
+        refreshHistoryStats()
     }
 
-    func updateMeetingTranscript(id: Int64, transcript: String) {
+    /// The title a page has to show for a record. One whose write failed is newer than any record.
+    func typedMeetingTitle(for meeting: MeetingRecord) -> String {
+        liveMeetingTitleCache[meeting.id] ?? meeting.title
+    }
+
+    /// Writes AI notes. `replacing` is the text the edit began from, so an edit that waited never writes
+    /// over a newer summary. Notes the store cannot take now are kept and tried again.
+    @discardableResult
+    func updateMeetingNotes(id: Int64, notes: String, replacing earlier: String? = nil) -> MeetingEditSave {
+        defer { refreshMeetingAfterNotesSave(id: id) }
         do {
-            try dictationStore.updateMeetingTranscript(id: id, rawTranscript: transcript)
+            try dictationStore.updateMeetingNotes(id: id, formattedNotes: notes, expected: earlier)
+            refusedNotesEdits[id] = nil
             scheduleICloudSyncAfterLocalChange()
+            return .saved
+        } catch DictationStoreError.staleNotes {
+            refusedNotesEdits[id] = nil
+            offerSupersededEdit(meetingID: id, kind: .notes, text: notes)
+            return .superseded
+        } catch DictationStoreError.meetingNotFound {
+            refusedNotesEdits[id] = nil
+            offerSupersededEdit(meetingID: id, kind: .notes, text: notes)
+            return .superseded
+        } catch {
+            refusedNotesEdits[id] = (notes: notes, replacing: earlier)
+            fputs("[transcriber-native] failed to update meeting notes \(id): \(ContentPrivacy.shared.logDescription(error))\n", stderr)
+            return .refused
+        }
+    }
+
+    /// AI notes of this meeting that the store has not taken yet, with the text their edit began from.
+    func refusedNotesEdit(id: Int64) -> (notes: String, replacing: String?)? { refusedNotesEdits[id] }
+
+    /// False when the store refused the write, for example while the meeting records again, or when the
+    /// transcript is no longer the one named in `replacing`.
+    @discardableResult
+    func updateMeetingTranscript(id: Int64, transcript: String, replacing earlier: String? = nil) -> Bool {
+        defer { syncAppState() }
+        do {
+            try dictationStore.updateMeetingTranscript(id: id, rawTranscript: transcript, expected: earlier)
+            scheduleICloudSyncAfterLocalChange()
+            return true
         } catch {
             fputs("[transcriber-native] failed to update meeting transcript \(id): \(ContentPrivacy.shared.logDescription(error))\n", stderr)
+            return false
         }
-        syncAppState()
+    }
+
+    /// Opens an edit on the stored transcript, or goes on with one the store has not taken yet.
+    func beginTranscriptEdit(of meeting: MeetingRecord) -> TranscriptEdit {
+        flushWaitingTranscriptSave(id: meeting.id)
+        return refusedTranscriptEdits[meeting.id]
+            ?? TranscriptEdit(meetingID: meeting.id, stored: storedMeeting(id: meeting.id)?.rawTranscript ?? meeting.rawTranscript)
+    }
+
+    /// Writes what was typed when the stored transcript is still the one this edit began from or last
+    /// saved. A resume, a new transcription or another window can have changed it, and that text stays.
+    @discardableResult
+    func saveTranscriptEdit(_ edit: TranscriptEdit) -> MeetingEditSave {
+        let id = edit.meetingID
+        let typed = DictationStore.withoutNullCharacters(edit.typed)
+        refusedTranscriptEdits[id] = nil
+        guard typed != edit.stored else { return .saved }
+        defer { syncAppState() }
+        do {
+            try dictationStore.updateMeetingTranscript(id: id, rawTranscript: typed, expected: edit.stored)
+            edit.stored = typed
+            scheduleICloudSyncAfterLocalChange()
+            return .saved
+        } catch DictationStoreError.staleTranscript {
+            edit.isSuperseded = true
+            offerSupersededEdit(meetingID: id, kind: .transcript, text: edit.typed)
+            return .superseded
+        } catch DictationStoreError.meetingNotFound {
+            edit.isSuperseded = true
+            offerSupersededEdit(meetingID: id, kind: .transcript, text: edit.typed)
+            return .superseded
+        } catch {
+            refusedTranscriptEdits[id] = edit
+            fputs("[transcriber-native] failed to save a transcript edit of \(id): \(ContentPrivacy.shared.logDescription(error))\n", stderr)
+            return .refused
+        }
+    }
+
+    /// Ends an edit because its meeting records again. Text that is not stored by now can no longer be
+    /// written over the transcript, so it is offered to the person who typed it.
+    func closeTranscriptEdit(_ edit: TranscriptEdit) {
+        waitingTranscriptSaves[edit.meetingID] = nil
+        guard saveTranscriptEdit(edit) == .refused else { return }
+        refusedTranscriptEdits[edit.meetingID] = nil
+        offerSupersededEdit(meetingID: edit.meetingID, kind: .transcript, text: edit.typed)
+    }
+
+    private func offerSupersededEdit(meetingID: Int64, kind: SupersededMeetingEdit.Kind, text: String) {
+        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        appState.supersededMeetingEdits.append(SupersededMeetingEdit(meetingID: meetingID, kind: kind, text: text))
+        storeSupersededEdits()
+    }
+
+    /// Takes offers away that were answered, or whose meeting was deleted.
+    func removeSupersededEdits(where isDone: (SupersededMeetingEdit) -> Bool) {
+        guard appState.supersededMeetingEdits.contains(where: isDone) else { return }
+        appState.supersededMeetingEdits.removeAll(where: isDone)
+        storeSupersededEdits()
+    }
+
+    /// Offers again what nobody answered before the app ended.
+    func loadSupersededEdits() {
+        do {
+            let stored = try SupersededMeetingEditFile(databaseURL: dictationStore.resolvedDatabaseURL).read()
+            let known = Set(appState.supersededMeetingEdits.map(\.id))
+            appState.supersededMeetingEdits.insert(contentsOf: stored.filter { !known.contains($0.id) }, at: 0)
+        } catch {
+            fputs("[transcriber-native] failed to read unsaved edits: \(ContentPrivacy.shared.logDescription(error))\n", stderr)
+        }
+    }
+
+    private func storeSupersededEdits() {
+        do {
+            try SupersededMeetingEditFile(databaseURL: dictationStore.resolvedDatabaseURL).write(appState.supersededMeetingEdits)
+        } catch {
+            fputs("[transcriber-native] failed to store unsaved edits: \(ContentPrivacy.shared.logDescription(error))\n", stderr)
+        }
+    }
+
+    /// The app ends, so nothing tries these edits again. The next start offers them.
+    private func offerRefusedEdits() {
+        for (id, edit) in refusedNotesEdits { offerSupersededEdit(meetingID: id, kind: .notes, text: edit.notes) }
+        for (id, edit) in refusedTranscriptEdits { offerSupersededEdit(meetingID: id, kind: .transcript, text: edit.typed) }
+        refusedNotesEdits = [:]
+        refusedTranscriptEdits = [:]
+    }
+
+    /// Stores every edit of a meeting that still waits. False when the store did not take one of them,
+    /// and nothing may record into the meeting then.
+    func settleEditsBeforeResume(id: Int64) -> Bool {
+        flushCachedMeetingTitle(id: id)
+        flushWaitingNotesSave(id: id)
+        flushCachedMeetingManualNotes(id: id, sync: false)
+        return refusedNotesEdits[id] == nil && refusedTranscriptEdits[id] == nil
     }
 
     func updateMeetingManualNotes(id: Int64, notes: String) {
@@ -7890,7 +8985,7 @@ public final class TranscriberController: NSObject {
         } catch {
             fputs("[transcriber-native] failed to update manual notes for \(id): \(ContentPrivacy.shared.logDescription(error))\n", stderr)
         }
-        syncAppState()
+        refreshMeetingAfterNotesSave(id: id)
     }
 
     func cacheMeetingManualNotes(id: Int64, notes: String) {
@@ -7903,6 +8998,43 @@ public final class TranscriberController: NSObject {
         liveManualNotesPersistWorkItems[id] = nil
         guard let notes = liveManualNotesCache[id] else { return }
         persistCachedMeetingManualNotes(id: id, notes: notes, sync: sync)
+    }
+
+    /// Remembers how to save an edit of finished notes until that save ran.
+    func setWaitingNotesSave(id: Int64, _ save: (() -> Void)?) {
+        waitingNotesSaves[id] = save
+    }
+
+    func setWaitingTranscriptSave(id: Int64, _ save: (() -> Void)?) {
+        waitingTranscriptSaves[id] = save
+    }
+
+    func flushWaitingTranscriptSave(id: Int64) {
+        if let save = waitingTranscriptSaves.removeValue(forKey: id) {
+            save()
+        } else if let edit = refusedTranscriptEdits[id] {
+            saveTranscriptEdit(edit)
+        }
+    }
+
+    /// Stores the edits of a finished page that still wait, in its notes and in its transcript.
+    func flushWaitingNotesSave(id: Int64) {
+        waitingNotesSaves.removeValue(forKey: id)?()
+        // A page that still tries has put its save back. Otherwise nobody else holds the kept edit: the
+        // save that waited can be one of My notes, or of a page that shows something else by now.
+        if waitingNotesSaves[id] == nil, let edit = refusedNotesEdits[id] {
+            updateMeetingNotes(id: id, notes: edit.notes, replacing: edit.replacing)
+        }
+        flushWaitingTranscriptSave(id: id)
+    }
+
+    /// Writes everything that was typed in any notes, transcript or title and not stored yet.
+    private func flushAllTypedNotes() {
+        let waiting = Set(waitingNotesSaves.keys).union(waitingTranscriptSaves.keys)
+            .union(refusedNotesEdits.keys).union(refusedTranscriptEdits.keys)
+        for id in waiting { flushWaitingNotesSave(id: id) }
+        for id in Array(liveMeetingTitleCache.keys) { flushCachedMeetingTitle(id: id) }
+        for id in Array(liveManualNotesCache.keys) { flushCachedMeetingManualNotes(id: id, sync: false) }
     }
 
     func hasPersistedMeetingManualNotes(id: Int64, notes: String) -> Bool {
@@ -7930,6 +9062,8 @@ public final class TranscriberController: NSObject {
     }
 
     private func shouldPersistCachedMeetingManualNotesImmediately(id: Int64, notes: String) -> Bool {
+        // The app can be gone before a delayed write runs.
+        if isShuttingDown { return true }
         if liveManualNotesLastPersistedValue[id] == nil { return true }
         if notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return true }
         let lastPersistedAt = liveManualNotesLastPersistedAt[id] ?? .distantPast
@@ -7958,6 +9092,32 @@ public final class TranscriberController: NSObject {
     private func markMeetingManualNotesPersisted(id: Int64, notes: String) {
         liveManualNotesLastPersistedAt[id] = Date()
         liveManualNotesLastPersistedValue[id] = notes
+        // Live notes are saved without a full refresh. A page that opens later reads these rows, and
+        // one that still held older notes would save them over the new ones with the next key. Only the
+        // notes change, because the live page adds the running transcript to the one in its row.
+        if let index = appState.meetingRows.firstIndex(where: { $0.id == id }), appState.meetingRows[index].manualNotes != notes {
+            appState.meetingRows[index] = appState.meetingRows[index].replacingManualNotes(notes)
+        }
+        if let record = appState.selectedMeetingRecord, record.id == id, record.manualNotes != notes {
+            appState.selectedMeetingRecord = record.replacingManualNotes(notes)
+        }
+    }
+
+    /// The manual notes a page has to show for a record. Text that still waits for its write, or whose
+    /// write failed, is newer than any record.
+    func typedManualNotes(for meeting: MeetingRecord) -> String {
+        guard let typed = liveManualNotesCache[meeting.id], liveManualNotesLastPersistedValue[meeting.id] != typed else {
+            return meeting.manualNotes
+        }
+        return typed
+    }
+
+    /// Writes the notes that still wait and forgets them only when the store took them. A write that
+    /// failed keeps the text, so the page still shows it and the end of the app tries again.
+    private func settleCachedMeetingManualNotes(id: Int64) {
+        flushCachedMeetingManualNotes(id: id, sync: false)
+        guard liveManualNotesCache[id] == liveManualNotesLastPersistedValue[id] else { return }
+        clearCachedMeetingManualNotes(id: id)
     }
 
     private func clearCachedMeetingManualNotes(id: Int64) {
@@ -8054,9 +9214,40 @@ public final class TranscriberController: NSObject {
         syncAppState()
     }
 
-    func reorderFolders(ids: [Int64]) {
-        updateConfig { $0.folderOrder = ids }
+    func reorderFolders(ids: [Int64], moved: Int64, undoing: Bool = false) {
+        let folders = appState.folders
+        let previous = folders.map(\.id)
+        guard previous != ids, previous.count == ids.count, Set(previous) == Set(ids),
+              let folder = folders.first(where: { $0.id == moved }) else { return }
+        let oldOrder = config.folderOrder
+        let saved = updateConfig { $0.folderOrder = ids }
+        if !saved { config.folderOrder = oldOrder }
         syncAppState()
+        let siblings = appState.folders.filter { $0.parentID == folder.parentID }
+        let position = (siblings.firstIndex { $0.id == moved } ?? 0) + 1
+        if saved && undoing {
+            appState.filingNotice = nil
+            return
+        }
+        let answer: () -> Void = { [weak self] in
+            guard let self, appState.folders.map(\.id) == (saved ? ids : previous) else { return }
+            reorderFolders(ids: saved ? previous : ids, moved: moved, undoing: saved || undoing)
+        }
+        appState.filingNotice = FilingNotice(
+            title: saved ? "Moved \(folder.name)" : "Couldn't move \(folder.name)",
+            message: saved ? "\(folder.name) is now \(position) of \(siblings.count) at its level."
+                : "The folder order is unchanged.",
+            failed: !saved, perform: answer
+        )
+        if saved { registerFilingUndo("Move Folder", answer) }
+    }
+
+    /// Puts a filing step in the window's undo history, so Command-Z still answers it after its
+    /// notice is gone. Each step checks the library first, so a stale entry does nothing.
+    private func registerFilingUndo(_ name: String, _ undo: @escaping () -> Void) {
+        guard let manager = NSApp?.mainWindow?.undoManager, !manager.isUndoing else { return }
+        manager.registerUndo(withTarget: self) { _ in undo() }
+        manager.setActionName(name)
     }
 
     @discardableResult
@@ -8072,9 +9263,15 @@ public final class TranscriberController: NSObject {
     }
 
     func createFolderAndMoveMeeting(name: String, meetingID: Int64) {
-        guard let folderID = try? dictationStore.createFolder(name: name) else { return }
-        try? dictationStore.moveMeeting(id: meetingID, toFolder: folderID)
-        syncAppState()
+        guard let folderID = try? dictationStore.createFolder(name: name) else {
+            appState.filingNotice = FilingNotice(
+                title: "Couldn't create \(name)", message: "The meeting is still where it was.", failed: true
+            ) { [weak self] in
+                self?.createFolderAndMoveMeeting(name: name, meetingID: meetingID)
+            }
+            return
+        }
+        moveMeeting(id: meetingID, toFolder: folderID)
     }
 
     func deleteFolder(id: Int64) {
@@ -8099,10 +9296,12 @@ public final class TranscriberController: NSObject {
 
     func hideCalendarEvent(_ event: UnifiedCalendarEvent) {
         appState.hiddenCalendarEventIDs.insert(event.id)
+        calendarKeys.hide(event)
         updateConfig {
             $0.hiddenCalendarEventIDs = self.appState.hiddenCalendarEventIDs.sorted()
             $0.hiddenCalendarEventSourceHints[event.id] = event.source.rawValue
         }
+        _ = decideCalendarMeetings(at: Date())
         statusBarController?.refresh()
     }
 
@@ -8110,7 +9309,10 @@ public final class TranscriberController: NSObject {
         let occurrence = event.resolvedCalendarOccurrence
         // Calendar placeholders are idempotent per occurrence. Recordings are
         // intentionally not: users may record the same occurrence more than once.
-        if let existing = try? dictationStore.meetingByCalendarOccurrence(occurrence) {
+        let now = Date()
+        if let existing = StoredCalendarMeetingLookup(
+            event: event, decision: decideCalendarMeetings(at: now), copies: calendarAnswers.copies, now: now
+        ).meetings(in: dictationStore).first {
             if let folderID {
                 try? dictationStore.moveMeeting(id: existing.id, toFolder: folderID)
             }
@@ -8137,15 +9339,53 @@ public final class TranscriberController: NSObject {
             }
             scheduleICloudSyncAfterLocalChange()
             syncAppState()
-            fputs("[transcriber-native] created meeting from calendar event: \(event.title) (folder=\(folderID.map(String.init) ?? "none"))\n", stderr)
+            fputs("[transcriber-native] created meeting \(meetingID) from calendar event (folder=\(folderID.map(String.init) ?? "none"))\n", stderr)
         } catch {
             fputs("[transcriber-native] failed to create meeting from calendar event: \(ContentPrivacy.shared.logDescription(error))\n", stderr)
         }
     }
 
-    func moveMeeting(id: Int64, toFolder folderID: Int64?) {
-        try? dictationStore.moveMeeting(id: id, toFolder: folderID)
-        syncAppState()
+    func moveMeeting(id: Int64, toFolder folderID: Int64?, undoing: Bool = false) {
+        guard let row = try? dictationStore.meeting(id: id), row.folderID != folderID else { return }
+        let source = row.folderID
+        do {
+            let folders = try dictationStore.listFolders()
+            if let folderID, !folders.contains(where: { $0.id == folderID }) {
+                syncAppState()
+                let sections = TranscriberFolderSections.sections(
+                    idPrefix: "retry", folders: appState.folders, selected: source, omittingCurrent: true
+                ) { [weak self] destination, _ in
+                    self?.moveMeeting(id: id, toFolder: destination)
+                }
+                let request = TranscriberMenuPanelRequest(title: "Move to folder", sections: sections,
+                                                          variant: .listWithField, placeholder: "Search folders…",
+                                                          emptyMessage: "No matching folders")
+                TranscriberMenuPanelHost.shared.present(request, anchor: .pointer(NSEvent.mouseLocation))
+                return
+            }
+            try dictationStore.moveMeeting(id: id, toFolder: folderID)
+            syncAppState()
+            guard !undoing else {
+                appState.filingNotice = nil
+                return
+            }
+            let name = folders.first { $0.id == folderID }?.name ?? "Unfiled"
+            let message = folderID == nil ? "\(row.title) is now unfiled." : "\(row.title) is now in \(name)."
+            let undo: () -> Void = { [weak self] in
+                guard let self, let current = try? dictationStore.meeting(id: id), current.folderID == folderID else { return }
+                moveMeeting(id: id, toFolder: source, undoing: true)
+            }
+            appState.filingNotice = FilingNotice(movedMeetingID: id, title: "Moved to \(name)", message: message,
+                                                 failed: false, perform: undo)
+            registerFilingUndo("Move Meeting", undo)
+        } catch {
+            syncAppState()
+            let sourceName = source.flatMap { id in appState.folders.first { $0.id == id }?.name }
+            let message = sourceName.map { "The meeting is still in \($0)." } ?? "The meeting is still unfiled."
+            appState.filingNotice = FilingNotice(title: "Couldn't move \(row.title)", message: message, failed: true) { [weak self] in
+                self?.moveMeeting(id: id, toFolder: folderID, undoing: undoing)
+            }
+        }
     }
 
     func loadMoreDictations() {
@@ -8293,11 +9533,12 @@ public final class TranscriberController: NSObject {
         guard canDeleteMeeting(meeting) else { return }
 
         do {
-            // Delete the retained file first so a failed file removal does not orphan
+            // Delete the retained files first so a failed file removal does not orphan
             // user-visible recording data after the meeting row disappears.
-            if let savedRecordingPath = meeting.savedRecordingPath,
-               try shouldDeleteSavedMeetingRecording(at: savedRecordingPath, excluding: id) {
-                try deleteSavedMeetingRecording(at: savedRecordingPath)
+            let recordings = try dictationStore.sessionRecordings(meetingID: id) + [meeting.savedRecordingPath].compactMap { $0 }
+            for path in recordings {
+                guard try shouldDeleteSavedMeetingRecording(at: path, excluding: id) else { continue }
+                try deleteSavedMeetingRecording(at: path)
             }
             try dictationStore.deleteMeeting(id: id)
             if appState.hasMobileOriginHistory { refreshMobileHistoryEvidence() }
@@ -8323,11 +9564,33 @@ public final class TranscriberController: NSObject {
         }
         clearCachedMeetingManualNotes(id: id)
         clearCachedMeetingTitle(id: id)
+        waitingNotesSaves[id] = nil
+        waitingTranscriptSaves[id] = nil
+        refusedNotesEdits[id] = nil
+        refusedTranscriptEdits[id] = nil
+        removeSupersededEdits { $0.meetingID == id }
+        appState.regenerateUndo.clear(meetingID: id)
         staleLiveMeetingRecoveryFailures.remove(id)
 
-        historyWindowController?.reload()
         statusBarController?.refresh()
-        syncAppState()
+        refreshLibrary()
+
+        do {
+            try removePrivateFilesOfDeletedMeetings(id: id)
+        } catch {
+            presentErrorAlert(title: "Some meeting files are left",
+                              message: "The meeting is deleted, but a copy of its transcript or audio could not be removed from the app's data folder. \(error.localizedDescription)")
+        }
+    }
+
+    /// Removes the copies of deleted meetings that no row names: the transcripts kept before a repair,
+    /// and the undo record, backup and original of a split with no meeting left. Nil means all meetings.
+    func removePrivateFilesOfDeletedMeetings(id: Int64?) throws {
+        dropFinalPasses(ofDeletedMeeting: id)
+        let transcripts = Result { try MeetingTranscriptRepair.removeBackups(meetingID: id, supportDirectory: configStore.supportDirectory()) }
+        let splits = Result { try MeetingSplitService(store: dictationStore).removeUndoRecordsWithoutMeetings() }
+        try transcripts.get()
+        try splits.get()
     }
 
     @discardableResult
@@ -8358,8 +9621,7 @@ public final class TranscriberController: NSObject {
                 if self.appState.hasMobileOriginHistory { self.refreshMobileHistoryEvidence() }
                 self.scheduleICloudSyncAfterLocalChange()
                 self.statusBarController?.refresh()
-                self.historyWindowController?.reload()
-                self.syncAppState()
+                self.refreshLibrary()
             } catch {
                 await self.refreshFailedDictations()
                 if !Task.isCancelled {
@@ -8393,6 +9655,17 @@ public final class TranscriberController: NSObject {
         return meeting(id: activeMeetingID)
     }
 
+    /// Clears the rows first and the files after that, so a library that cannot be written keeps every
+    /// recording. Throws when nothing was cleared, and returns the first file error when files are left.
+    func eraseMeetingHistory() throws -> Error? {
+        try dictationStore.clearMeetings()
+        try? clearSavedMeetingWaveformCache()
+        var firstError: Error?
+        do { try clearSavedMeetingRecordingsDirectory() } catch { firstError = error }
+        do { try removePrivateFilesOfDeletedMeetings(id: nil) } catch { firstError = firstError ?? error }
+        return firstError
+    }
+
     func clearMeetingHistory() {
         guard !isMeetingRecording(), !isStartingMeetingRecording, backgroundMeetingProcessingCount == 0 else {
             presentErrorAlert(
@@ -8402,28 +9675,35 @@ public final class TranscriberController: NSObject {
             return
         }
 
+        let leftFiles: Error?
         do {
-            try? clearSavedMeetingWaveformCache()
-            try clearSavedMeetingRecordingsDirectory()
+            leftFiles = try eraseMeetingHistory()
         } catch {
             presentErrorAlert(
                 title: "Couldn't Clear Meeting History",
-                message: "Saved meeting audio files could not be deleted, so meeting history was left in place. \(error.localizedDescription)"
+                message: "Nothing was deleted. Your meetings and their recordings are still there. \(error.localizedDescription)"
             )
             return
         }
-
-        try? dictationStore.clearMeetings()
+        if let leftFiles {
+            presentErrorAlert(title: "Some meeting files are left",
+                              message: "Meeting history is cleared, but a recording or a copy of a transcript could not be removed from the app's data folder. Clear meeting history once more to try again. \(leftFiles.localizedDescription)")
+        }
         if appState.hasMobileOriginHistory { refreshMobileHistoryEvidence() }
         scheduleICloudSyncAfterLocalChange()
         clearAllCachedMeetingManualNotes()
         clearAllCachedMeetingTitles()
+        waitingNotesSaves = [:]
+        waitingTranscriptSaves = [:]
+        refusedNotesEdits = [:]
+        refusedTranscriptEdits = [:]
+        removeSupersededEdits { _ in true }
+        appState.regenerateUndo.clear()
         appState.selectedMeetingID = nil
         appState.selectedMeetingRecord = nil
         appState.meetingsNavigationState = .browser
         statusBarController?.refresh()
-        historyWindowController?.reload()
-        syncAppState()
+        refreshLibrary()
     }
 
     public func isMeetingRecording() -> Bool {
@@ -8462,10 +9742,10 @@ public final class TranscriberController: NSObject {
             informativeText = "Quitting now will cancel the meeting recording before it has been saved."
         case .recording:
             messageText = "Meeting recording in progress"
-            informativeText = "Quitting now will stop the meeting recording and the current transcript may be lost. Stop the recording first if you want \(AppIdentity.displayName) to save notes."
+            informativeText = Self.quitWhileRecordingText(keepsAudio: config.meetingRecordingSavePolicy != .never)
         case .processing:
             messageText = "Meeting transcription in progress"
-            informativeText = "Quitting now will interrupt transcription and the meeting notes may not be saved."
+            informativeText = "Quitting now interrupts the transcription. The live transcript comes back the next time you open \(AppIdentity.displayName), without the final transcript and the generated notes."
         }
 
         guard !isPresentingMeetingTerminationConfirmation else {
@@ -8497,12 +9777,24 @@ public final class TranscriberController: NSObject {
         return false
     }
 
-    private func discardMeetingStateForTermination() {
-        meetingCapture?.session.discard()
+    nonisolated static func quitWhileRecordingText(keepsAudio: Bool) -> String {
+        let kept = keepsAudio
+            ? "The live transcript and the audio recorded so far come back the next time you open \(AppIdentity.displayName)."
+            : "The live transcript comes back the next time you open \(AppIdentity.displayName). The audio does not, because Save meeting recordings is set to Never."
+        return "Quitting now ends the recording. \(kept) Stop the recording first if you want \(AppIdentity.displayName) to write notes."
+    }
 
+    /// A meeting that records or still processes keeps its row, its live text and its audio as a crash
+    /// would leave them, and the next launch recovers all three. Only a meeting that never began is dropped.
+    func endMeetingForTermination() async {
         clearLiveMeetingTranscript()
         disarmMeetingAutoStop()
-        if let meetingStartMeetingID {
+        if let capture = meetingCapture, capture.session.isRecording {
+            flushCachedMeetingTitle(id: capture.id)
+            flushCachedMeetingManualNotes(id: capture.id, sync: false)
+            await capture.session.endKeepingRecording()
+        } else if let meetingStartMeetingID {
+            meetingCapture?.session.discard()
             resolveLiveMeetingAfterStartFailure(id: meetingStartMeetingID)
         }
         meetingStartAttempt?.task.cancel()
@@ -8536,7 +9828,7 @@ public final class TranscriberController: NSObject {
         guard let session = activeMeetingSession, let id = activeMeetingID, !session.isPaused else { return }
         guard let window = alertPresentationWindow(showHistoryIfNeeded: true) else {
             meetingScreenRecording.messageMeetingID = id
-            meetingScreenRecording.message = "Open the meeting window, then try Record Screen again."
+            meetingScreenRecording.message = "Open the meeting window, then try Record screen again."
             return
         }
         meetingScreenRecording.flushRecordingAudio = { [weak session] in session?.flushScreenRecordingAudio() }
@@ -8631,7 +9923,8 @@ public final class TranscriberController: NSObject {
         hasMeetingLink: Bool? = nil,
         captureMode: MeetingCaptureMode? = nil,
         dashboardWindowPresentation: DashboardWindowPresentation = .restored,
-        folderID: Int64? = nil
+        folderID: Int64? = nil,
+        call: MeetingCandidate? = nil
     ) -> Bool {
         guard ensureOnboardingBeforeDashboard() else { return false }
         if isMeetingRecording() {
@@ -8654,7 +9947,8 @@ public final class TranscriberController: NSObject {
             startOrigin: startOrigin,
             hasMeetingLink: hasMeetingLink,
             captureMode: captureMode,
-            inheritedFolderID: folderID
+            inheritedFolderID: folderID,
+            call: call
         )
         guard didStart else { return false }
         if presentation.presentsHistoryWindow {
@@ -8679,7 +9973,9 @@ public final class TranscriberController: NSObject {
         captureMode: MeetingCaptureMode? = nil,
         followUpToID: Int64? = nil,
         inheritedFolderID: Int64? = nil,
-        previousMeetingNotes: String? = nil
+        previousMeetingNotes: String? = nil,
+        continuing keptMeetingID: Int64? = nil,
+        call: MeetingCandidate? = nil
     ) -> Bool {
         // A live meeting needs the model the automatic pass holds, so it never
         // starts behind one. The pass guard keeps the earlier transcript. A
@@ -8688,8 +9984,8 @@ public final class TranscriberController: NSObject {
         releaseAutomaticFullPasses()
         guard ensureNoMeetingRetranscription() else { return false }
         guard !isMeetingRecording(), !isStartingMeetingRecording else { return false }
-        guard ensureRecordingAccess(pastesText: false) else { return false }
-        guard let meetingBackend = normalizeMeetingTranscriptionSelectionForAvailability() else {
+        guard ensureRecordingAccess(pastesText: false, asksForMicrophone: true) else { return false }
+        guard let defaultMeetingBackend = normalizeMeetingTranscriptionSelectionForAvailability() else {
             presentErrorAlert(
                 title: "Meeting failed to start",
                 message: "Download a transcription model before recording a meeting."
@@ -8698,34 +9994,48 @@ public final class TranscriberController: NSObject {
         }
         let templateSnapshot = defaultMeetingTemplate()
         let resolvedCalendarEventID = calendarOccurrence?.eventID ?? calendarEventID
+        let models = beginMeetingModels(occurrence: calendarOccurrence, eventID: resolvedCalendarEventID)
+        let meetingBackend = recordingBackend(for: models, standard: defaultMeetingBackend)
         // The event's own choice, else the configured default against the meeting
         // link, else the mode a manual recording has always used.
+        let captureModeKey = listedCalendarKey(calendarOccurrence.map { CalendarAnswers.key($0) } ?? calendarEventID)
         let resolvedCaptureMode = captureMode ?? meetingCaptureModeChoices.resolved(
-            forEventID: resolvedCalendarEventID,
+            forEventID: captureModeKey,
             hasMeetingLink: hasMeetingLink ?? (autoStopSource != nil),
             fallback: config.meetingCaptureModeDefault
         )
         let meetingID: Int64
         do {
-            meetingID = try dictationStore.createLiveMeeting(
-                title: title,
-                calendarEventID: resolvedCalendarEventID,
-                startTime: Date(),
-                selectedTemplateID: templateSnapshot.id,
-                selectedTemplateName: templateSnapshot.name,
-                selectedTemplateKind: templateSnapshot.kind,
-                selectedTemplatePrompt: templateSnapshot.prompt,
-                selectedTemplateSkeleton: templateSnapshot.skeleton,
-                folderID: inheritedFolderID,
-                followUpToID: followUpToID,
-                calendarOccurrence: calendarOccurrence,
-                captureMode: resolvedCaptureMode
-            )
-            persistCalendarAttendees(for: calendarOccurrence, meetingID: meetingID)
+            if let keptMeetingID {
+                // The failed start kept this meeting for its notes, so the notes keep their meeting.
+                // It starts now, so the card and the day line do not count from the failed start.
+                try dictationStore.restartLiveMeeting(id: keptMeetingID, startTime: Date(), captureMode: resolvedCaptureMode)
+                meetingID = keptMeetingID
+            } else {
+                meetingID = try dictationStore.createLiveMeeting(
+                    title: title,
+                    calendarEventID: resolvedCalendarEventID,
+                    startTime: Date(),
+                    selectedTemplateID: templateSnapshot.id,
+                    selectedTemplateName: templateSnapshot.name,
+                    selectedTemplateKind: templateSnapshot.kind,
+                    selectedTemplatePrompt: templateSnapshot.prompt,
+                    selectedTemplateSkeleton: templateSnapshot.skeleton,
+                    folderID: inheritedFolderID,
+                    followUpToID: followUpToID,
+                    calendarOccurrence: calendarOccurrence,
+                    captureMode: resolvedCaptureMode
+                )
+                persistCalendarAttendees(for: calendarOccurrence, meetingID: meetingID)
+            }
+            prepareRecordedCall(calendarOccurrence, title: title, call: recentMeetingActivityCandidate(), detected: call)
             installMeetingCapture(id: meetingID, title: title, calendarEventID: resolvedCalendarEventID,
                 backend: meetingBackend, templateSnapshot: templateSnapshot, captureMode: resolvedCaptureMode)
-            _ = meetingCaptureModeChoices.consume(forEventID: resolvedCalendarEventID)
+            if let session = meetingCapture?.session {
+                applyMeetingModels(models, to: session, meetingID: meetingID, backend: meetingBackend)
+            }
             activeMeetingAudioWarning = nil
+            dismissMeetingStartFailure()
             syncAppState()
             if openDocument {
                 showMeetingDocument(id: meetingID)
@@ -8738,7 +10048,7 @@ public final class TranscriberController: NSObject {
                 backend: meetingBackend,
                 error: error
             )
-            presentErrorAlert(title: "Meeting failed to start", message: error.localizedDescription)
+            presentErrorAlert(title: "Meeting failed to start", message: MeetingStartCopy.storeFailure(error))
             return false
         }
         armMeetingAutoStop(
@@ -8755,6 +10065,7 @@ public final class TranscriberController: NSObject {
         syncDictationRecorderWarmup(intent: .idlePrewarm(.meetingStateChanged))
 
         updateMeetingStartStatus("Meeting transcription will start shortly.")
+        indicator.meetingStartupPending = true
         indicator.setState(.preparing, config: config)
         beginMeetingActivity(reason: "Recording and transcribing a meeting")
         meetingMonitor.suppressWhileActive()
@@ -8773,6 +10084,8 @@ public final class TranscriberController: NSObject {
                     endDate: endDate,
                     previousMeetingNotes: previousMeetingNotes
                 )
+                self.commitMeetingModels(meetingID: meetingID)
+                _ = self.meetingCaptureModeChoices.consume(forEventID: self.listedCalendarKey(captureModeKey))
             } catch is CancellationError {
                 if self.meetingStartAttempt?.owner == attemptOwner {
                     self.meetingCapture?.session.discard()
@@ -8808,12 +10121,30 @@ public final class TranscriberController: NSObject {
                     self.endMeetingActivity()
                     self.syncDictationRecorderWarmup(intent: .idlePrewarm(.meetingStateChanged))
 
-                    self.presentMeetingStartFailureAlert(error: error)
+                    self.presentMeetingStartFailure(error, meetingID: meetingID) { [weak self] microphoneOnly in
+                        guard let self else { return }
+                        self.startMeetingRecording(
+                            title: title, calendarEventID: calendarEventID, calendarOccurrence: calendarOccurrence,
+                            openDocument: true, endDate: endDate, autoStopSource: autoStopSource,
+                            startOrigin: startOrigin, hasMeetingLink: hasMeetingLink,
+                            captureMode: microphoneOnly ? .inPerson : resolvedCaptureMode,
+                            followUpToID: followUpToID, inheritedFolderID: inheritedFolderID,
+                            previousMeetingNotes: previousMeetingNotes,
+                            continuing: self.meeting(id: meetingID)?.status == .failed ? meetingID : nil,
+                            call: call
+                        )
+                    }
                 }
             }
             self.finishMeetingStartAttempt(meetingID: meetingID, owner: attemptOwner)
         }
         return true
+    }
+
+    /// Start meeting as the sidebar button and Command-N run it from any page.
+    func startMeetingFromCurrentPage() {
+        startQuickNoteMeeting(folderID: SidebarCaptureLogic.folderForNewMeeting(
+            tab: appState.selectedTab, selectedFolderID: appState.selectedFolderID))
     }
 
     func startQuickNoteMeeting(folderID: Int64? = nil) {
@@ -8869,23 +10200,38 @@ public final class TranscriberController: NSObject {
     /// (vs. `startMeetingRecording`, which creates a new row). Mirrors the start
     /// scaffolding but skips `createLiveMeeting` and reuses the existing meeting id.
     /// Named distinctly from `MeetingSession.resume()` (the in-session un-pause).
-    func resumeFinishedMeeting(meetingID: Int64) {
+    func resumeFinishedMeeting(meetingID: Int64, captureMode: MeetingCaptureMode? = nil) {
         guard !isMeetingRecording(), !isStartingMeetingRecording else { return }
-        guard let meeting = meeting(id: meetingID), canResumeFinishedMeeting(meeting) else { return }
-        guard let meetingBackend = normalizeMeetingTranscriptionSelectionForAvailability() else {
+        guard runningSplitCount == 0 else {
+            explainResumeRefusal("A recording is being split. Try again when that is done.")
+            return
+        }
+        // What a discarded resume puts back, and what the joined summary is made from, holds the last keys.
+        // Every way into a resume passes here, and the open page closes its editor once the meeting records.
+        let editsAreStored = settleEditsBeforeResume(id: meetingID)
+        guard let meeting = storedMeeting(id: meetingID), canResumeFinishedMeeting(meeting) else { return }
+        guard editsAreStored else {
+            explainResumeRefusal("Your last edit of this meeting could not be saved yet, so nothing was recorded. The edit is kept. Try again in a moment.")
+            return
+        }
+        guard ensureRecordingAccess(pastesText: false, asksForMicrophone: true) else { return }
+        guard let defaultMeetingBackend = normalizeMeetingTranscriptionSelectionForAvailability() else {
             presentErrorAlert(
                 title: "Resume failed",
                 message: "Download a transcription model before recording."
             )
             return
         }
+        let models = beginMeetingModels(occurrence: meeting.calendarOccurrence, eventID: meeting.calendarEventID,
+                                        resuming: meetingID)
+        let meetingBackend = recordingBackend(for: models, standard: defaultMeetingBackend)
 
         let priorTranscript: String
         do {
             priorTranscript = try dictationStore.prepareMeetingForResume(id: meetingID)
         } catch {
             fputs("[transcriber-native] failed to prepare meeting resume \(meetingID): \(ContentPrivacy.shared.logDescription(error))\n", stderr)
-            presentErrorAlert(title: "Resume failed", message: error.localizedDescription)
+            presentErrorAlert(title: "Resume failed", message: MeetingStartCopy.storeFailure(error))
             return
         }
         pendingResumePriorTranscript[meetingID] = priorTranscript
@@ -8896,8 +10242,16 @@ public final class TranscriberController: NSObject {
         // REUSE the existing row — do NOT call createLiveMeeting.
         installMeetingCapture(id: meetingID, title: meeting.title, calendarEventID: meeting.calendarEventID,
             backend: meetingBackend, templateSnapshot: meetingTemplateSnapshot(for: meeting),
-            captureMode: meeting.captureMode ?? .call)
+            captureMode: captureMode ?? meeting.captureMode ?? .call)
+        if let session = meetingCapture?.session {
+            applyMeetingModels(models, to: session, meetingID: meetingID, backend: meetingBackend)
+        }
+        // The row may be of an older meeting, so a call that is on must fit it to count for it.
+        let call = recentMeetingActivityCandidate()
+        let isOwnCall = call.map { isCall($0, of: meeting.calendarOccurrence) } ?? true
+        prepareRecordedCall(isOwnCall ? meeting.calendarOccurrence : nil, title: meeting.title, call: call)
         activeMeetingAudioWarning = nil
+        dismissMeetingStartFailure()
         syncAppState()
 
         armMeetingAutoStop(
@@ -8912,6 +10266,7 @@ public final class TranscriberController: NSObject {
         syncDictationRecorderWarmup(intent: .idlePrewarm(.meetingStateChanged))
 
         updateMeetingStartStatus("Resuming meeting recording…")
+        indicator.meetingStartupPending = true
         indicator.setState(.preparing, config: config)
         beginMeetingActivity(reason: "Recording and transcribing a meeting")
         meetingMonitor.suppressWhileActive()
@@ -8930,6 +10285,7 @@ public final class TranscriberController: NSObject {
                     endDate: nil,
                     previousMeetingNotes: previousMeetingNotes
                 )
+                self.commitMeetingModels(meetingID: meetingID)
             } catch is CancellationError {
                 if self.meetingStartAttempt?.owner == attemptOwner {
                     self.meetingCapture?.session.discard()
@@ -8958,7 +10314,9 @@ public final class TranscriberController: NSObject {
                     self.setState(.idle)
                     self.endMeetingActivity()
                     self.syncDictationRecorderWarmup(intent: .idlePrewarm(.meetingStateChanged))
-                    self.presentMeetingStartFailureAlert(error: error)
+                    self.presentMeetingStartFailure(error, meetingID: meetingID) { [weak self] microphoneOnly in
+                        self?.resumeFinishedMeeting(meetingID: meetingID, captureMode: microphoneOnly ? .inPerson : captureMode)
+                    }
                 }
             }
             self.finishMeetingStartAttempt(meetingID: meetingID, owner: attemptOwner)
@@ -9069,9 +10427,8 @@ public final class TranscriberController: NSObject {
                 self.endMeetingActivity()
                 self.statusBarController?.setStatus("Idle")
                 self.statusBarController?.refresh()
-                self.syncAppState()
                 analytics.finish(.success)
-                self.historyWindowController?.reload()
+                self.refreshLibrary()
                 self.showMeetingDocument(id: result.meetingID)
             }
         } catch is CancellationError {
@@ -9129,7 +10486,8 @@ public final class TranscriberController: NSObject {
         selectedTemplateKind: MeetingTemplateKind?,
         selectedTemplatePrompt: String?,
         selectedTemplateSkeleton: String? = nil,
-        folderID: Int64? = nil
+        folderID: Int64? = nil,
+        speakerRoutes: [SpeakerRoutePrints] = []
     ) throws -> Int64 {
         let meetingID = try dictationStore.insertMeeting(
             title: title,
@@ -9149,6 +10507,8 @@ public final class TranscriberController: NSObject {
             source: .audioImport,
             folderID: folderID
         )
+        // The hook and the export below read the names, so they are stored first.
+        captureSpeakerIdentity(meetingID: meetingID, transcript: rawTranscript, routes: speakerRoutes)
         scheduleICloudSyncAfterLocalChange()
         adoptMovedSkillPaths()
         meetingHookDispatcher.dispatchCompletedMeetingHook(
@@ -9157,6 +10517,7 @@ public final class TranscriberController: NSObject {
             details: MeetingHookDetails(title: title, startedAt: startTime, durationSeconds: endTime.timeIntervalSince(startTime), source: MeetingSource.audioImport.rawValue),
             config: config
         )
+        exportStoredMeetingIfConfigured(id: meetingID)
         return meetingID
     }
 
@@ -9231,7 +10592,8 @@ public final class TranscriberController: NSObject {
         let session = MeetingSession(title: title, calendarEventID: calendarEventID,
             backend: backend, runtime: runtime, config: config, templateSnapshot: templateSnapshot,
             transcriptionCoordinator: transcriptionCoordinator, meetingMicRecorder: microphone,
-            captureMode: captureMode)
+            captureMode: captureMode, isPermissionQuestionOpen: { MeetingPermissionQuestion.isOpen() })
+        session.recoverableRecording = recoverableMeetingRecording(id: id, title: title)
         let owner = ObjectIdentifier(session)
         session.onCaptureQuiesced = { [weak self] in
             Task { @MainActor [weak self] in self?.completeMeetingCaptureShutdown(owner: owner) }
@@ -9248,8 +10610,30 @@ public final class TranscriberController: NSObject {
                         : "The audio device is not responding. \(AppIdentity.displayName) is saving the audio already captured. New recording is paused until the device finishes stopping.")
             }
         }
+        session.onCaptureNotice = { [weak self] notice in
+            Task { @MainActor [weak self] in
+                guard let self, let capture = self.meetingCapture,
+                      ObjectIdentifier(capture.session) == owner, !self.isStoppingMeetingRecording else { return }
+                self.meetingCaptureNotices.raise(notice)
+                self.publishActiveMeetingAudioWarning(meetingID: id)
+            }
+        }
+        session.onCaptureNoticeEnded = { [weak self] notice in
+            Task { @MainActor [weak self] in
+                guard let self, let capture = self.meetingCapture,
+                      ObjectIdentifier(capture.session) == owner else { return }
+                self.meetingCaptureNotices.clear(notice)
+                self.publishActiveMeetingAudioWarning(meetingID: id)
+            }
+        }
+        meetingCaptureNotices = MeetingCaptureNotices()
+        meetingMicWarningMessage = nil
+        session.onCaptureStatusChanged = { [weak self] status in
+            Task { @MainActor [weak self] in self?.noteMeetingCaptureStatus(status, owner: owner) }
+        }
         attachStopSummaryHooks(to: session, meetingID: id)
         meetingCapture = (id, session)
+        appState.meetingCaptureStatus = MeetingCaptureStatus()
         installMeetingSystemStopObservers(owner: owner)
     }
 
@@ -9369,6 +10753,12 @@ public final class TranscriberController: NSObject {
         statusBarController?.setStatus("Meeting transcription will start shortly.")
         statusBarController?.refresh()
         try Task.checkCancellation()
+        let startStatus = meetingStartStatus
+        guard await MeetingPermissionQuestion.answerMicrophone(onAsk: {
+            updateMeetingStartStatus(MeetingStartCopy.microphoneQuestion)
+        }) else { throw MeetingStartError.microphoneRefused }
+        try checkMeetingStartStillCurrent(owner)
+        updateMeetingStartStatus(startStatus)
         await transcriptionCoordinator.setMeetingVocabularyTerms(MeetingVocabulary.hintTerms(from: config.customWords))
         try await transcriptionCoordinator.preloadRequired(
             backend: backend,
@@ -9413,11 +10803,12 @@ public final class TranscriberController: NSObject {
                             generation: transcriptGeneration
                         ) else { return }
                         let liveTranscriptStart = meetingSession?.startTime ?? Date()
+                        let pauses = meetingSession?.pauses ?? []
                         let liveTranscriptCalendar = Calendar(identifier: .gregorian)
                         let entries = segments.compactMap { segment -> LiveTranscriptCheckpointEntry? in
                             let text = segment.text.trimmingCharacters(in: .whitespacesAndNewlines)
                             guard !text.isEmpty else { return nil }
-                            let timestampDate = liveTranscriptStart.addingTimeInterval(segment.start)
+                            let timestampDate = pauses.clockDate(recorded: segment.start, from: liveTranscriptStart)
                             let components = liveTranscriptCalendar.dateComponents([.hour, .minute, .second], from: timestampDate)
                             let timestamp = String(
                                 format: "%02d:%02d:%02d",
@@ -9460,9 +10851,23 @@ public final class TranscriberController: NSObject {
                         LiveProvisionalSpeakerNames.shared.record(
                             segments: segments,
                             meetingStart: meetingSession?.startTime ?? Date(),
+                            pauses: meetingSession?.pauses ?? [],
                             customWords: self.config.customWords,
                             name: name
                         )
+                    }
+                }
+                meetingSession.onPauseRecorded = { [weak self] session in
+                    Task { @MainActor [weak self] in
+                        guard let self, self.isCurrentLiveMeetingTranscriptSession(
+                            ownerID: meetingID,
+                            generation: transcriptGeneration
+                        ) else { return }
+                        do {
+                            try self.dictationStore.addMeetingPauses(id: meetingID, session: session)
+                        } catch {
+                            fputs("[transcriber-native] failed to store the pauses of meeting \(meetingID): \(ContentPrivacy.shared.logDescription(error))\n", stderr)
+                        }
                     }
                 }
                 let liveSpeakerDatabaseURL = dictationStore.resolvedDatabaseURL
@@ -9618,8 +11023,16 @@ public final class TranscriberController: NSObject {
                 try Task.checkCancellation()
                 try checkMeetingStartStillCurrent(owner)
                 guard meetingSession.capturePhase.isRecording else { throw CancellationError() }
+                if let audioStart = meetingSession.startTime {
+                    do {
+                        try dictationStore.updateLiveMeetingStart(id: meetingID, startTime: audioStart)
+                    } catch {
+                        fputs("[transcriber-native] failed to store when the audio of meeting \(meetingID) began: \(ContentPrivacy.shared.logDescription(error))\n", stderr)
+                    }
+                }
                 checkMeetingClamshellMicrophone(owner: owner)
                 activeMeetingAutoStop.markRecordingStarted(now: Date())
+                countRecordedCall()
                 syncMeetingAssertionAutoStop()
                 if activeMeetingSignalLossResponse == .transcriptInactivity {
                     noteMeetingTranscriptActivity()
@@ -9662,7 +11075,7 @@ public final class TranscriberController: NSObject {
         presentation: MeetingStartPresentation = .foregroundNotes,
         requiresExactRoomMatch: Bool = false
     ) {
-        NSWorkspace.shared.open(meetingURL)
+        openMeetingLink(meetingURL, calendarOccurrence: calendarOccurrence)
         let selection = requiresExactRoomMatch
             ? MeetingAutoStopPolicy.calendarConfirmationSource(candidate: nil, meetingURL: meetingURL, action: .joinScheduled)
             : (source: MeetingAutoStopSource(meetingURL: meetingURL), origin: MeetingRecordingStartOrigin.joinAndRecord)
@@ -9704,8 +11117,10 @@ public final class TranscriberController: NSObject {
     /// What a meeting for this event records in now: the event's own choice,
     /// else the configured default resolved against its meeting link.
     func captureMode(forEventID eventID: String?, hasMeetingLink: Bool) -> MeetingCaptureMode {
-        meetingCaptureModeChoices.resolved(
-            forEventID: eventID,
+        // Finding the key can move a choice to the copy that is listed now, so it comes before the read.
+        let key = listedCalendarKey(eventID)
+        return meetingCaptureModeChoices.resolved(
+            forEventID: key,
             hasMeetingLink: hasMeetingLink,
             fallback: config.meetingCaptureModeDefault
         )
@@ -9714,9 +11129,19 @@ public final class TranscriberController: NSObject {
     /// Remembers a mode for one upcoming event, until its recording starts.
     /// Passing nil drops the choice and falls back to the configured default.
     func setCaptureMode(_ mode: MeetingCaptureMode?, forEventID eventID: String?) {
-        guard let eventID else { return }
-        meetingCaptureModeChoices.set(mode, forEventID: eventID)
+        guard let key = listedCalendarKey(eventID) else { return }
+        meetingCaptureModeChoices.set(mode, forEventID: key)
         syncAppState()
+    }
+
+    /// The key of the copy that a meeting is listed as now, where its capture mode and its models are. A
+    /// prompt may still name the copy that was shown when it opened.
+    func listedCalendarKey(_ eventID: String?) -> String? {
+        guard let eventID else { return nil }
+        let decision = decideCalendarMeetings(at: Date())
+        meetingCaptureModeChoices.follow(decision.entries)
+        moveMeetingModelChoices(with: decision.list, known: decision.entries)
+        return decision.listed(eventID).map { CalendarAnswers.key($0) } ?? eventID
     }
 
     /// Switches the live meeting between the call and the room. Audio already
@@ -9770,7 +11195,10 @@ public final class TranscriberController: NSObject {
     /// A finished meeting drops any switch state with it.
     func publishMeetingCaptureMode() {
         let active = meetingCapture?.session.captureMode
-        if active == nil { meetingCaptureModeSwitch = MeetingCaptureModeSwitchState() }
+        if active == nil {
+            meetingCaptureModeSwitch = MeetingCaptureModeSwitchState()
+            if appState.meetingModels.active != nil { appState.meetingModels.active = nil }
+        }
         appState.activeMeetingCaptureMode = active
         appState.activeMeetingCaptureID = active == nil ? nil : meetingCapture?.id
         appState.meetingCaptureModeSwitch = meetingCaptureModeSwitch
@@ -9806,11 +11234,18 @@ public final class TranscriberController: NSObject {
 
     /// Open meeting URL and suppress detection for the event duration.
     /// Single entry point for "Join only" from both the notification panel and the Today band.
-    func joinOnly(meetingURL: URL, endDate: Date?) {
+    func joinOnly(meetingURL: URL, endDate: Date?, calendarOccurrence: CalendarOccurrenceReference? = nil) {
         let remaining = endDate.map { max($0.timeIntervalSinceNow, 120) } ?? 120
         meetingMonitor.suppress(for: remaining)
         meetingMonitor.refreshState()
-        NSWorkspace.shared.open(meetingURL)
+        openMeetingLink(meetingURL, calendarOccurrence: calendarOccurrence)
+    }
+
+    /// Opens the call under the account its calendar event belongs to. Every way to join comes
+    /// through here with the bare link, so the room is still recognised by that link.
+    private func openMeetingLink(_ meetingURL: URL, calendarOccurrence: CalendarOccurrenceReference?) {
+        let event = MeetingJoinLink.event(for: meetingURL, occurrence: calendarOccurrence, in: appState.upcomingCalendarEvents)
+        NSWorkspace.shared.open(event?.joinLink() ?? meetingURL)
     }
 
     enum MeetingDiscardResolution: Equatable {
@@ -9833,33 +11268,45 @@ public final class TranscriberController: NSObject {
         guard let session = activeMeetingSession, session.isRecording,
               !isPresentingDiscardWarning, !isPresentingStopRecordingWarning else { return }
         NSApp.activate(ignoringOtherApps: true)
-        let hasManualNotes = activeMeetingID.map { id in
-            !manualNotesForLiveMeeting(id: id).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        } ?? false
         // The sheet was opened on this live session. A call-end or other stop may have
         // moved the capture from recording to processing before the person confirms, so a
         // confirmed discard must follow the meeting into its in-flight stop instead of
         // silently dropping the answer.
         let meetingID = activeMeetingID
-        let sheet = MeetingDiscardSheet(kind: .live, meetingTitle: activeMeetingDisplayTitle(), hasWrittenNotes: hasManualNotes)
+        let sheet = MeetingDiscardSheet(kind: .live, meetingTitle: activeMeetingDisplayTitle(), hasWrittenNotes: liveMeetingHasWrittenNotes())
         presentDiscardSheet(sheet) { [weak self, weak session] answer, keepWrittenNotes in
             guard let self, let session else { return }
-            let isCurrentCapture = self.meetingCapture?.session === session
-            switch Self.liveDiscardAction(for: answer, keepWrittenNotes: keepWrittenNotes,
-                                          isRecording: session.isRecording) {
-            case .ignore:
-                return
-            case .stop:
-                guard isCurrentCapture else { return }
-                self.stopMeetingRecording()
-            case .discardLive(let resolution):
-                guard isCurrentCapture else { return }
-                self.discardMeetingRecording(resolution: resolution)
-            case .discardProcessing(let keepWrittenNotes):
-                guard let meetingID else { return }
-                self.requestProcessingDiscard(id: meetingID, keepWrittenNotes: keepWrittenNotes)
-            }
+            self.applyLiveDiscard(answer, keepWrittenNotes: keepWrittenNotes, session: session, meetingID: meetingID)
         }
+    }
+
+    /// Carries out the answer to a question asked while `session` recorded. A capture that moved
+    /// on to processing meanwhile is discarded there, and another recording is never touched.
+    private func applyLiveDiscard(_ answer: MeetingDiscardAnswer, keepWrittenNotes: Bool?,
+                                  session: MeetingSession, meetingID: Int64?) {
+        let isCurrentCapture = meetingCapture?.session === session
+        switch Self.liveDiscardAction(for: answer, keepWrittenNotes: keepWrittenNotes,
+                                      isRecording: session.isRecording) {
+        case .ignore:
+            return
+        case .stop:
+            guard isCurrentCapture else { return }
+            stopMeetingRecording()
+        case .discardLive(let resolution):
+            guard isCurrentCapture else { return }
+            discardMeetingRecording(resolution: resolution)
+        case .discardProcessing(let keepWrittenNotes):
+            guard let meetingID else { return }
+            requestProcessingDiscard(id: meetingID, keepWrittenNotes: keepWrittenNotes)
+        }
+    }
+
+    private func meetingHasWrittenNotes(id: Int64) -> Bool {
+        !manualNotesForLiveMeeting(id: id).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    private func liveMeetingHasWrittenNotes() -> Bool {
+        activeMeetingID.map { meetingHasWrittenNotes(id: $0) } ?? false
     }
 
     /// How a live discard sheet answer applies after the capture may have started processing.
@@ -10012,7 +11459,7 @@ public final class TranscriberController: NSObject {
 
         guard attempt < 20 else {
             NSLog("Unable to present %@ confirmation: no anchor window became available", logContext)
-            NSSound.beep()
+            SoundOutput.beep()
             onUnavailable()
             return
         }
@@ -10052,8 +11499,9 @@ public final class TranscriberController: NSObject {
     private func discardMeetingRecording(resolution: MeetingDiscardResolution = .discardRecording) {
         if let id = meetingCapture?.id { meetingAnalytics.removeValue(forKey: id)?.finish(.discarded) }
         guard let capture = meetingCapture, capture.session.capturePhase.isRecording else { return }
+        countRecordedCall()
         let meetingID = capture.id
-        discardQuietPeriod = Self.detectionQuietAfterDiscard(calendarEnd: calendarEndDate(ofMeeting: meetingID), now: Date())
+        discardQuietPeriod = detectionQuietAfterDiscard(ofMeeting: meetingID)
         meetingStartAttempt?.task.cancel()
         meetingStartAttempt = nil
         meetingRecordingHotkeyMonitor.cancelToggleMode()
@@ -10079,9 +11527,15 @@ public final class TranscriberController: NSObject {
 
     private var discardQuietPeriod: TimeInterval = 120
 
-    private func calendarEndDate(ofMeeting id: Int64) -> Date? {
-        guard let eventID = meeting(id: id)?.calendarEventID else { return nil }
-        return appState.visibleUpcomingCalendarEvents.first { $0.id == eventID }?.endDate
+    /// The meeting's own event ends the rest. All meetings of a series on the Mac share an ID, and one
+    /// that is over has left the list, so the ID alone would find the next one and rest until its end.
+    func detectionQuietAfterDiscard(ofMeeting id: Int64, now: Date = Date()) -> TimeInterval {
+        let stored = meeting(id: id)
+        let event = (stored?.calendarOccurrence.map { CalendarAnswers.key($0) } ?? stored?.calendarEventID)
+            .flatMap { decideCalendarMeetings(at: now).listed($0) }
+        // One that is about to start may have been joined early. One that was moved to later has not.
+        let end = event.flatMap { CalendarMeetings.callEnd(of: $0, at: now, lead: 300) }
+        return Self.detectionQuietAfterDiscard(calendarEnd: end, now: now)
     }
 
     private func finishDiscardMeetingRecording() {
@@ -10138,20 +11592,21 @@ public final class TranscriberController: NSObject {
 
     private func keepManualNotesAfterDiscard(id: Int64) {
         flushCachedMeetingTitle(id: id)
-        flushCachedMeetingManualNotes(id: id, sync: false)
+        settleCachedMeetingManualNotes(id: id)
         updateMeetingStatusAndScheduleSync(id: id, status: .noteOnly)
-        clearCachedMeetingManualNotes(id: id)
-        clearCachedMeetingTitle(id: id)
     }
 
     /// If `id` is a resume in flight, restore it to its prior `.completed` state
     /// instead of deleting/failing it — the meeting pre-existed and must not be lost.
     /// Returns true when it handled the meeting.
     @discardableResult
-    private func restoreResumedMeetingIfNeeded(id: Int64) -> Bool {
+    private func restoreResumedMeetingIfNeeded(id: Int64, keepingSessionRecording: Bool = true) -> Bool {
         let hadPendingResume = pendingResumePriorTranscript[id] != nil
+        // The meeting is finished again after this, and its page reads My notes from the store.
+        if hadPendingResume { flushCachedMeetingManualNotes(id: id, sync: false) }
         do {
-            let restored = try dictationStore.restoreResumedMeetingIfNeeded(id: id)
+            let restored = try dictationStore.restoreResumedMeetingIfNeeded(
+                id: id, keepingSessionRecording: keepingSessionRecording)
             guard restored || hadPendingResume else { return false }
             if restored {
                 scheduleICloudSyncAfterLocalChange()
@@ -10164,6 +11619,8 @@ public final class TranscriberController: NSObject {
             updateMeetingStatusAndScheduleSync(id: id, status: .completed)
         }
         pendingResumePriorTranscript[id] = nil
+        // Nothing of the resumed part was kept, so neither is a notice about its summary.
+        appState.meetingRetranscriptions[id] = nil
         if activeMeetingAudioWarning?.meetingID == id {
             activeMeetingAudioWarning = nil
         }
@@ -10173,6 +11630,7 @@ public final class TranscriberController: NSObject {
 
     private func resolveLiveMeetingAfterStartFailure(id: Int64) {
         meetingAnalytics.removeValue(forKey: id)?.finish(.failed, fields: [.stage: .capture])
+        if recordedCall?.hasCaptured == false { recordedCall = nil }
         if restoreResumedMeetingIfNeeded(id: id) { return }
         let manualNotes = manualNotesForLiveMeeting(id: id)
         if manualNotes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -10186,10 +11644,8 @@ public final class TranscriberController: NSObject {
             }
         } else {
             flushCachedMeetingTitle(id: id)
-            flushCachedMeetingManualNotes(id: id, sync: false)
+            settleCachedMeetingManualNotes(id: id)
             updateMeetingStatusAndScheduleSync(id: id, status: .failed)
-            clearCachedMeetingManualNotes(id: id)
-            clearCachedMeetingTitle(id: id)
         }
         if activeMeetingAudioWarning?.meetingID == id {
             activeMeetingAudioWarning = nil
@@ -10197,11 +11653,82 @@ public final class TranscriberController: NSObject {
         syncAppState()
     }
 
-    func resolveLiveMeetingAfterStopFailure(id: Int64, retainedRecordingPath: String? = nil) {
-        if restoreResumedMeetingIfNeeded(id: id) { return }
+    /// Lists a recording with a meeting whose row names another one, so it can be found and deleted there.
+    private func listSessionRecording(id: Int64, path: String?) {
+        guard let path, !path.isEmpty else { return }
+        do {
+            try dictationStore.addSessionRecording(meetingID: id, path: path)
+        } catch {
+            fputs("[transcriber-native] failed to list a recording of resumed meeting \(id): \(ContentPrivacy.shared.logDescription(error))\n", stderr)
+        }
+    }
+
+    /// Whether a WAV file is there with more than its header. A size that cannot be read counts as sound.
+    private static func holdsSound(_ recording: URL) -> Bool {
+        guard FileManager.default.fileExists(atPath: recording.path) else { return false }
+        guard let size = try? FileManager.default.attributesOfItem(atPath: recording.path)[.size] as? Int else { return true }
+        return size > WavWriter.header(dataSize: 0).count + 1
+    }
+
+    /// Saves the live text of a meeting whose stop failed, as the next launch would.
+    /// - Returns: False when there is no live text and the caller decides about the meeting.
+    private func recoverLiveTextAfterStopFailure(id: Int64, retainedRecordingPath: String?, waitingRecording: URL?) -> Bool {
+        do {
+            guard try dictationStore.liveTranscriptCheckpointText(meetingID: id) != nil else { return false }
+            flushCachedMeetingTitle(id: id)
+            flushCachedMeetingManualNotes(id: id, sync: false)
+            if let retainedRecordingPath { attachEarlyMeetingRecording(id: id, path: retainedRecordingPath) }
+            try dictationStore.recoverLiveMeetingFromTranscriptCheckpoints(
+                id: id, waitingRecordingPath: retainedRecordingPath ?? waitingRecording?.path)
+            if let retainedRecordingPath, let meeting = try dictationStore.meeting(id: id),
+               meeting.savedRecordingPath != retainedRecordingPath {
+                if meeting.savedRecordingPath == nil {
+                    attachEarlyMeetingRecording(id: id, path: retainedRecordingPath)
+                } else {
+                    listSessionRecording(id: id, path: retainedRecordingPath)
+                }
+            }
+            scheduleICloudSyncAfterLocalChange()
+        } catch {
+            // The row stays in processing with its live text, and the next launch reads it again.
+            staleLiveMeetingRecoveryFailures.insert(id)
+            fputs("[transcriber-native] failed to recover meeting \(id) after its stop failed: \(ContentPrivacy.shared.logDescription(error))\n", stderr)
+        }
+        pendingResumePriorTranscript[id] = nil
+        // A store that refuses writes leaves the typed notes and title here, for the page and the next try.
+        settleCachedMeetingManualNotes(id: id)
+        flushCachedMeetingTitle(id: id)
+        if activeMeetingAudioWarning?.meetingID == id {
+            activeMeetingAudioWarning = nil
+        }
+        syncAppState()
+        return true
+    }
+
+    /// `waitingRecording` is the file this stop could not save. The next launch attaches it.
+    func resolveLiveMeetingAfterStopFailure(id: Int64, retainedRecordingPath: String? = nil, waitingRecording: URL? = nil) {
+        let waitingRecording = waitingRecording.flatMap {
+            retainedRecordingPath == nil && Self.holdsSound($0) ? $0 : nil
+        }
+        if recoverLiveTextAfterStopFailure(
+            id: id, retainedRecordingPath: retainedRecordingPath, waitingRecording: waitingRecording) { return }
+        if restoreResumedMeetingIfNeeded(id: id) {
+            // The row names the earlier recording again, so the audio of this stop is listed beside it.
+            listSessionRecording(id: id, path: retainedRecordingPath)
+            if let waitingRecording {
+                do {
+                    try dictationStore.noteRecordingWithoutText(meetingID: id, path: waitingRecording.path)
+                } catch {
+                    fputs("[transcriber-native] failed to note a waiting recording of resumed meeting \(id): \(ContentPrivacy.shared.logDescription(error))\n", stderr)
+                }
+            }
+            return
+        }
         if let retainedRecordingPath { attachEarlyMeetingRecording(id: id, path: retainedRecordingPath) }
         let manualNotes = manualNotesForLiveMeeting(id: id)
+        // The next launch deletes a waiting recording together with a deleted meeting, so the draft stays for it.
         let hasRetainedAudio = meeting(id: id)?.savedRecordingPath?.isEmpty == false || retainedRecordingPath?.isEmpty == false
+            || waitingRecording != nil
         if manualNotes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !hasRetainedAudio && !meetingScreenRecording.hasMedia(meetingID: id) {
             deleteMeetingDraftAndScheduleSync(id: id)
             clearCachedMeetingManualNotes(id: id)
@@ -10213,10 +11740,8 @@ public final class TranscriberController: NSObject {
             }
         } else {
             flushCachedMeetingTitle(id: id)
-            flushCachedMeetingManualNotes(id: id, sync: false)
+            settleCachedMeetingManualNotes(id: id)
             updateMeetingStatusAndScheduleSync(id: id, status: .failed)
-            clearCachedMeetingManualNotes(id: id)
-            clearCachedMeetingTitle(id: id)
         }
         if activeMeetingAudioWarning?.meetingID == id {
             activeMeetingAudioWarning = nil
@@ -10232,6 +11757,8 @@ public final class TranscriberController: NSObject {
             return true
         } catch {
             fputs("[transcriber-native] failed to delete meeting draft \(id): \(ContentPrivacy.shared.logDescription(error))\n", stderr)
+            // Nothing records into it any more, so it must not say that it does.
+            updateMeetingStatusAndScheduleSync(id: id, status: .failed)
             return false
         }
     }
@@ -10240,10 +11767,17 @@ public final class TranscriberController: NSObject {
     /// recovery reference and waveform, the screen clips, then the row, or the written notes
     /// kept as a note-only meeting when the person asked. A resumed meeting is restored first
     /// so discarding a resume never deletes the meeting it continued.
-    private func resolveProcessingMeetingAfterDiscard(id: Int64, earlyRecordingPath: String?, screenSessionID: UUID) {
+    func resolveProcessingMeetingAfterDiscard(id: Int64, earlyRecordingPath: String?, screenSessionID: UUID) {
+        if let message = settleProcessingMeetingDiscard(id: id, earlyRecordingPath: earlyRecordingPath, screenSessionID: screenSessionID) {
+            presentErrorAlert(title: "Meeting Recording", message: message)
+        }
+    }
+
+    /// Returns what the person has to know when the discarded recording could not be deleted.
+    func settleProcessingMeetingDiscard(id: Int64, earlyRecordingPath: String?, screenSessionID: UUID) -> String? {
         let keepNotes = processingDiscardKeepsNotes.removeValue(forKey: id) ?? false
         Task { await meetingScreenRecording.discardSession(screenSessionID) }
-        let restored = restoreResumedMeetingIfNeeded(id: id)
+        let restored = restoreResumedMeetingIfNeeded(id: id, keepingSessionRecording: false)
         var undeletedPath: String?
         if let path = earlyRecordingPath, !path.isEmpty, !(restored && meeting(id: id)?.savedRecordingPath == path) {
             do {
@@ -10258,22 +11792,31 @@ public final class TranscriberController: NSObject {
             if activeMeetingAudioWarning?.meetingID == id { activeMeetingAudioWarning = nil }
             syncAppState()
         }
-        if restored { return }
+        if restored {
+            guard let undeletedPath else { return nil }
+            // The row names the earlier recording again, so this file is listed beside it. Otherwise
+            // no row would name it and Delete meeting would leave it behind.
+            do {
+                try dictationStore.addSessionRecording(meetingID: id, path: undeletedPath)
+                return "Processing was stopped, but the recording at \(undeletedPath) could not be deleted. It stays listed with this meeting, and Delete meeting tries again to remove it."
+            } catch {
+                fputs("[transcriber-native] failed to list the undeleted recording of a discarded resume \(id): \(ContentPrivacy.shared.logDescription(error))\n", stderr)
+                return "Processing was stopped, but the recording at \(undeletedPath) could not be deleted. It could not be listed with this meeting either, so remove that file in Finder."
+            }
+        }
         if let undeletedPath {
             // Keep the row with its recording path so nothing is orphaned.
-            flushCachedMeetingManualNotes(id: id, sync: false)
+            flushCachedMeetingTitle(id: id)
+            settleCachedMeetingManualNotes(id: id)
             updateMeetingStatusAndScheduleSync(id: id, status: .failed)
-            clearCachedMeetingManualNotes(id: id)
-            clearCachedMeetingTitle(id: id)
-            presentErrorAlert(title: "Meeting Recording",
-                              message: "Processing was stopped, but the recording at \(undeletedPath) could not be deleted. The meeting stays in Meetings so you can delete it there.")
-            return
+            return "Processing was stopped, but the recording at \(undeletedPath) could not be deleted. The meeting stays in Meetings so you can delete it there."
         }
         if keepNotes {
             keepManualNotesAfterDiscard(id: id)
         } else {
             deleteManualNotesDraftAfterDiscard(id: id)
         }
+        return nil
     }
 
     private func updateMeetingStatusAndScheduleSync(id: Int64, status: MeetingStatus) {
@@ -10345,7 +11888,12 @@ public final class TranscriberController: NSObject {
     }
 
     private func updateActiveMeetingAudioWarning(meetingID: Int64, health: MeetingMicHealthSnapshot) {
-        let nextWarning = health.warningMessage.map {
+        meetingMicWarningMessage = health.warningMessage
+        publishActiveMeetingAudioWarning(meetingID: meetingID)
+    }
+
+    private func publishActiveMeetingAudioWarning(meetingID: Int64) {
+        let nextWarning = meetingCaptureNotices.message(microphone: meetingMicWarningMessage).map {
             ActiveMeetingAudioWarning(meetingID: meetingID, message: $0)
         }
         guard activeMeetingAudioWarning != nextWarning else { return }
@@ -10376,6 +11924,7 @@ public final class TranscriberController: NSObject {
         if !preservingCalendarSwitch { pendingCalendarRecordingSwitch = nil }
         meetingRecordingHotkeyMonitor.cancelToggleMode()
         guard let sessionToStop = activeMeetingSession else { return }
+        countRecordedCall()
         meetingStartAttempt?.task.cancel()
         meetingStartAttempt = nil
 
@@ -10389,6 +11938,7 @@ public final class TranscriberController: NSObject {
         // Only this capture session's explicit screen recording grants retention.
         let hasScreenRecording = meetingScreenRecording.hasRecording(in: sessionToStop.screenRecordingSessionID)
         let retentionPolicy = config.meetingRecordingSavePolicy
+        var finalPass = endMeetingModels(meetingID: liveMeetingID, session: sessionToStop)
         if let liveMeetingID {
             flushCachedMeetingManualNotes(id: liveMeetingID, sync: false)
             flushCachedMeetingTitle(id: liveMeetingID)
@@ -10447,6 +11997,7 @@ public final class TranscriberController: NSObject {
             var failedLiveMeetingID: Int64?
             var earlyRecordingSave: PreparedMeetingRecordingSave?
             var deferredRetentionDecision = false
+            var savedSessionRecording = false
             let recoveryMeeting = liveMeetingID.flatMap { self.meeting(id: $0) }
             do {
                 sessionToStop.flushScreenRecordingAudio()
@@ -10456,6 +12007,7 @@ public final class TranscriberController: NSObject {
                     self.finishCalendarRecordingSwitch(owner: ObjectIdentifier(sessionToStop))
                 }
                 let stopped = try await sessionToStop.stop(template: selectedTemplate) { url, error in
+                    finalPass.recordingIsIncomplete = error != nil
                     let title = liveMeetingID.flatMap { self.liveMeetingTitle(id: $0) } ?? "Meeting"
                     deferredRetentionDecision = forSystemSuspension && retentionPolicy == .prompt
                         && !hasScreenRecording && url != nil && error == nil
@@ -10467,7 +12019,15 @@ public final class TranscriberController: NSObject {
                         prompt: { await self.promptToSaveMeetingRecording(for: title) }
                     )
                     guard shouldSave else {
-                        if let url { try? FileManager.default.removeItem(at: url) }
+                        if let url {
+                            if finalPass.isRequired {
+                                finalPass.temporaryRecording = MeetingFinalPassAudio.keep(url)
+                                // The private copy has no place in a recovery after a crash.
+                                try? FileManager.default.removeItem(at: MeetingRecordingRecoveryReference.url(for: url))
+                            } else {
+                                MeetingRecordingRecoveryReference.discard(url)
+                            }
+                        }
                         earlyRecordingSave = PreparedMeetingRecordingSave(path: nil, error: nil)
                         return
                     }
@@ -10525,6 +12085,8 @@ public final class TranscriberController: NSObject {
                     )
                 }
                 completedMeetingID = persistenceResult.meetingID
+                savedSessionRecording = preparedRecordingSave.path?.isEmpty == false
+                self.recordTranscriptModels(meetingID: completedMeetingID, session: sessionToStop)
                 if deferredRetentionDecision, let path = preparedRecordingSave.path {
                     self.scheduleDeferredMeetingRecordingDecision(id: persistenceResult.meetingID, path: path, title: result.title)
                 }
@@ -10584,18 +12146,18 @@ public final class TranscriberController: NSObject {
                     self.resolveProcessingMeetingAfterDiscard(id: liveMeetingID, earlyRecordingPath: earlyRecordingSave?.path,
                                                               screenSessionID: sessionToStop.screenRecordingSessionID)
                 } else if let failedLiveMeetingID {
-                    self.resolveLiveMeetingAfterStopFailure(id: failedLiveMeetingID, retainedRecordingPath: earlyRecordingSave?.path)
+                    self.resolveLiveMeetingAfterStopFailure(id: failedLiveMeetingID, retainedRecordingPath: earlyRecordingSave?.path,
+                                                            waitingRecording: sessionToStop.recoverableRecording?.url)
                 } else if let liveMeetingID {
                     // Resume merged + persisted successfully — drop the prior-transcript marker.
                     self.pendingResumePriorTranscript[liveMeetingID] = nil
                 }
                 self.reconcileFinishedMeetingPresentation()
                 self.endMeetingActivity()
-                self.historyWindowController?.reload()
-                self.syncAppState()
+                self.refreshLibrary()
                 self.clearLiveMeetingTranscript(ownerID: liveMeetingID)
                 if let meetingResult {
-                    self.cleanupTemporaryMeetingAudioFiles(for: meetingResult)
+                    self.cleanupTemporaryMeetingAudioFiles(for: meetingResult, saved: discardedDuringProcessing ? nil : earlyRecordingSave)
                 }
 
                 // A discarded stop skips the success tail: no completion notice and no full pass.
@@ -10606,10 +12168,11 @@ public final class TranscriberController: NSObject {
                     )
                 }
                 if failedLiveMeetingID == nil && !discardedDuringProcessing {
-                    self.startAutomaticFullPassIfEnabled(
-                        meetingID: completedMeetingID,
-                        awaitingRetentionDecision: deferredRetentionDecision
-                    )
+                    finalPass.hasSavedRecording = savedSessionRecording
+                    self.startFinalPass(finalPass, meetingID: completedMeetingID,
+                                        awaitingRetentionDecision: deferredRetentionDecision)
+                } else if let recording = finalPass.temporaryRecording {
+                    try? FileManager.default.removeItem(at: recording)
                 }
                 self.updateMeetingNotificationVisibility()
             }
@@ -10623,6 +12186,10 @@ public final class TranscriberController: NSObject {
         guard meetingCapture?.session === session else { return }
         removeMeetingSystemStopObservers()
         session.beginStoppingCapture()
+        // The rest window opens when the recording ends, not only when the capture quiesces, which
+        // runs later and on another queue. A call that turns up in between must ask instead of
+        // starting a recording by itself, and its meeting must keep the recording it had.
+        endRecordedCall()
         meetingMonitor.suppressWhileActive()
         meetingMonitor.refreshState()
     }
@@ -10631,6 +12198,8 @@ public final class TranscriberController: NSObject {
         guard let capture = meetingCapture, ObjectIdentifier(capture.session) == owner else { return }
         removeMeetingSystemStopObservers()
         meetingCapture = nil
+        appState.meetingCaptureStatus = MeetingCaptureStatus()
+        endRecordedCall()
         meetingMonitor.resumeAfterCooldown()
         meetingMonitor.refreshState()
         syncDictationRecorderWarmup(intent: .idlePrewarm(.meetingStateChanged))
@@ -10657,6 +12226,39 @@ public final class TranscriberController: NSObject {
         }
     }
 
+    /// The recordings of a finished meeting that are on disk, oldest first. A resumed meeting has one
+    /// for each session that saved its audio.
+    func recordingParts(of meeting: MeetingRecord) -> [MeetingRecordingPart] {
+        let sessions = (try? dictationStore.sessionRecordings(meetingID: meeting.id)) ?? []
+        return MeetingRecordingPart.parts(paths: sessions + [meeting.savedRecordingPath].compactMap { $0 })
+    }
+
+    /// The first recording of a resumed meeting that is on disk and has no text in the transcript: a
+    /// part in which the live model wrote nothing, or one whose processing was cut off.
+    func untranscribedRecording(of meeting: MeetingRecord) -> String? {
+        guard meeting.status == .completed, RecordedSession.count(in: meeting.rawTranscript) > 0 else { return nil }
+        return try? dictationStore.untranscribedRecordings(meetingID: meeting.id)
+            .first { FileManager.default.fileExists(atPath: $0) }
+    }
+
+    /// A recovered meeting has the length of its live text. Its recording can go on after the last line,
+    /// and Split and playing from a line need the whole length.
+    private func matchMeetingLengthToRecording(id: Int64) {
+        do {
+            if try MeetingRecordingLength.settle(meetingID: id, in: dictationStore) { scheduleICloudSyncAfterLocalChange() }
+        } catch {
+            fputs("[transcriber-native] failed to read the length of a recording: \(ContentPrivacy.shared.logDescription(error))\n", stderr)
+        }
+    }
+
+    /// Whether the recording of a meeting holds its whole transcript, the rule Split recording asks for.
+    /// A meeting without a recording, or a store that cannot be read, counts as whole, so the action
+    /// itself names what is wrong.
+    func recordingHoldsTranscript(of meeting: MeetingRecord) -> Bool {
+        guard meeting.savedRecordingPath?.isEmpty == false, !meeting.rawTranscript.isEmpty else { return true }
+        return (try? dictationStore.recordingHoldsTranscript(of: meeting)) ?? true
+    }
+
     func revealMeetingRecordingInFinder(path: String) {
         let url = URL(fileURLWithPath: path)
         guard FileManager.default.fileExists(atPath: url.path) else {
@@ -10680,16 +12282,18 @@ public final class TranscriberController: NSObject {
 
         if let existingMeetingID {
             let persistedTitle = completedLiveMeetingTitle(for: result, existingMeetingID: existingMeetingID)
-            let durationOverride = pendingResumePriorTranscript[existingMeetingID] == nil
-                ? nil
-                : result.durationSeconds
+            // The person can type on while the recording is processed, up to this write.
+            settleCachedMeetingManualNotes(id: existingMeetingID)
+            // A resumed recording writes a new summary over AI notes that may have been edited.
+            let replacedNotes = storedMeeting(id: existingMeetingID)?.formattedNotes
             try dictationStore.completeLiveMeeting(
                 id: existingMeetingID,
                 title: persistedTitle,
                 calendarEventID: result.calendarEventID,
                 startTime: result.startTime,
                 endTime: result.endTime,
-                durationSeconds: durationOverride,
+                // The recorded length. Start and end also hold the pauses.
+                durationSeconds: result.durationSeconds,
                 rawTranscript: result.rawTranscript,
                 formattedNotes: result.formattedNotes,
                 micAudioPath: nil,
@@ -10705,10 +12309,14 @@ public final class TranscriberController: NSObject {
                 // overwrite the ledger the first session wrote.
                 captureModeSegments: pendingResumePriorTranscript[existingMeetingID] == nil
                     ? result.captureModeSegmentsJSON
-                    : nil
+                    : nil,
+                pausedSession: result.pausedSession,
+                waitingRecordingPath: recordingSaveError == nil ? nil : result.retainedRecordingURL?.path
             )
             meetingID = existingMeetingID
-            clearCachedMeetingManualNotes(id: existingMeetingID)
+            if let replacedNotes, !result.formattedNotes.isEmpty, replacedNotes != result.formattedNotes {
+                keepReplacedNotes(id: existingMeetingID, replaced: replacedNotes, by: result.formattedNotes)
+            }
             clearCachedMeetingTitle(id: existingMeetingID)
         } else {
             meetingID = try dictationStore.insertMeeting(
@@ -10727,8 +12335,10 @@ public final class TranscriberController: NSObject {
                 selectedTemplatePrompt: result.templateSnapshot.prompt,
                 selectedTemplateSkeleton: result.templateSnapshot.skeleton,
                 visualContext: result.visualContext,
-                captureMode: result.captureMode
+                captureMode: result.captureMode,
+                pauses: MeetingPauses(sessions: [result.pausedSession].compactMap { $0 })
             )
+            appState.regenerateUndo.noteGenerated(meetingID: meetingID, notes: result.formattedNotes)
         }
         captureSpeakerIdentity(meetingID: meetingID, transcript: result.rawTranscript, routes: result.speakerRoutePrints)
         scheduleICloudSyncAfterLocalChange()
@@ -10825,24 +12435,23 @@ public final class TranscriberController: NSObject {
             details: MeetingHookDetails(title: persisted?.title ?? result.title, startedAt: result.startTime, durationSeconds: result.durationSeconds, source: (persisted?.source ?? .meeting).rawValue),
             config: config
         )
-        if config.autoExportMarkdownEnabled {
-            do {
-                if let record = try dictationStore.meeting(id: persistenceResult.meetingID) {
-                    meetingMarkdownAutoExporter.exportIfConfigured(meeting: record, config: config, speakerNames: speakerDisplayNames(meetingID: record.id))
-                } else {
-                    meetingMarkdownAutoExporter.recordMeetingLookupFailure(
-                        meetingID: persistenceResult.meetingID,
-                        error: nil
-                    )
-                }
-            } catch {
-                meetingMarkdownAutoExporter.recordMeetingLookupFailure(
-                    meetingID: persistenceResult.meetingID,
-                    error: error
-                )
-            }
-        }
+        exportStoredMeetingIfConfigured(id: persistenceResult.meetingID)
         return persistenceResult
+    }
+
+    /// Hands the text the library holds now to the automatic export. The exporter replaces the earlier
+    /// file of the same meeting while nobody changed that file.
+    private func exportStoredMeetingIfConfigured(id: Int64) {
+        guard config.autoExportMarkdownEnabled else { return }
+        do {
+            if let record = try dictationStore.meeting(id: id) {
+                meetingMarkdownAutoExporter.exportIfConfigured(meeting: record, config: config, speakerNames: speakerDisplayNames(meetingID: id))
+            } else {
+                meetingMarkdownAutoExporter.recordMeetingLookupFailure(meetingID: id, error: nil)
+            }
+        } catch {
+            meetingMarkdownAutoExporter.recordMeetingLookupFailure(meetingID: id, error: error)
+        }
     }
 
     /// What a stop needs for its summary: the speaker names, and whether the resume join writes the summary instead.
@@ -10911,7 +12520,7 @@ public final class TranscriberController: NSObject {
                 meetingTitle: result.title,
                 config: config,
                 template: result.templateSnapshot,
-                existingNotes: nil,
+                existingNotes: originalMeeting.flatMap { Self.notesContextForResummary($0) },
                 manualNotesToRetain: manualNotes,
                 participantNames: participantNames,
                 visualContext: mergedVisualContext,
@@ -10919,12 +12528,23 @@ public final class TranscriberController: NSObject {
             )
         } catch {
             fputs("[transcriber-native] resume summary regeneration failed: \(MeetingSummaryLog.category(for: error))\n", stderr)
-            regeneratedNotes = MeetingSummaryClient.summaryFailureNotes(
+            let keptNotes = originalMeeting.map { Self.notesToKeep(of: $0) } ?? ""
+            regeneratedNotes = MeetingSummaryClient.notesAfterFailedRegeneration(
+                existingNotes: keptNotes,
+                previousTranscript: prior,
                 transcript: combined,
                 meetingTitle: result.title,
                 error: error,
                 manualNotes: manualNotes
             )
+            if !keptNotes.isEmpty {
+                // The notes say nothing about the failure, so the page names it above them.
+                appState.meetingRetranscriptions[meetingID] = MeetingRetranscriptionProgress(
+                    phase: .completed,
+                    message: "New recording added",
+                    warning: "Summary could not be regenerated, so the earlier notes were kept. \(error.localizedDescription)"
+                )
+            }
         }
         return result.overriding(
             startTime: originalStart,
@@ -10992,7 +12612,7 @@ public final class TranscriberController: NSObject {
         case .none:
             return PreparedMeetingRecordingSave(path: nil, error: nil)
         case .discard(let tempURL):
-            try? FileManager.default.removeItem(at: tempURL)
+            MeetingRecordingRecoveryReference.discard(tempURL)
             return PreparedMeetingRecordingSave(path: nil, error: nil)
         case .failed(let error):
             return PreparedMeetingRecordingSave(path: nil, error: error)
@@ -11072,54 +12692,181 @@ public final class TranscriberController: NSObject {
         ).write(beside: URL(fileURLWithPath: path))
     }
 
-    private func scheduleDeferredMeetingRecordingDecision(id: Int64, path: String, title: String) {
-        Task { @MainActor [weak self] in
-            guard let self, self.meeting(id: id)?.savedRecordingPath == path else { return }
-            let keep = await self.promptToSaveMeetingRecording(for: title)
-            guard let current = self.meeting(id: id), current.savedRecordingPath == path else { return }
-            let reference = MeetingRecordingRecoveryReference.url(for: URL(fileURLWithPath: path))
-            do {
-                if !keep {
-                    // A resumed or re-transcribing meeting can still be using this
-                    // audio. Leave the decision recoverable rather than delete it.
-                    guard self.canDeleteMeeting(current) else { return }
-                    let deleteFile = try self.shouldDeleteSavedMeetingRecording(at: path, excluding: id)
-                    // If interrupted before deletion, the recovery reference restores
-                    // the file and its unanswered decision on the next launch.
-                    try self.dictationStore.updateMeetingSavedRecordingPath(id: id, path: nil)
-                    do {
-                        if deleteFile { try self.deleteSavedMeetingRecording(at: path) }
-                    } catch {
-                        try? self.dictationStore.updateMeetingSavedRecordingPath(id: id, path: path)
-                        throw error
-                    }
-                    self.syncAppState()
-                }
-                if FileManager.default.fileExists(atPath: reference.path) {
-                    try FileManager.default.removeItem(at: reference)
-                }
-            } catch {
-                self.presentErrorAlert(title: "Couldn't Update Meeting Audio", message: error.localizedDescription)
-            }
+    func scheduleDeferredMeetingRecordingDecision(id: Int64, path: String, title: String, interrupted: Bool = false) {
+        // The reference dates from before the save, which gave the row the start of the capture. A resume
+        // that is still being processed names this audio nowhere, so then only the start time matches.
+        // When this write fails, the earlier reference still counts wherever the library names the audio.
+        if let meeting = try? dictationStore.meeting(id: id) {
+            try? preserveMeetingRecordingReference(meeting: meeting, path: path, pendingRetentionDecision: true)
         }
+        Task { @MainActor [weak self] in
+            guard let self, let isNamed = try? self.storedRecordingPath(id: id, path: path) != nil else { return }
+            // There is nothing to ask about a file that no row names, so only its reference goes.
+            var keep = true
+            if isNamed { keep = await self.askAboutMeetingRecording(title, interrupted) }
+            await self.settleMeetingRecordingDecision(id: id, path: path, keep: keep)
+        }
+    }
+
+    /// The path under which the row of a meeting or its list of other sessions names this recording.
+    private func storedRecordingPath(id: Int64, path: String) throws -> String? {
+        let recording = URL(fileURLWithPath: path).resolvingSymlinksInPath()
+        let current = try dictationStore.meeting(id: id)?.savedRecordingPath
+        let stored = try [current].compactMap { $0 } + dictationStore.sessionRecordings(meetingID: id)
+        return stored.first { URL(fileURLWithPath: $0).resolvingSymlinksInPath() == recording }
+    }
+
+    /// Carries out the answer to "Keep meeting audio?". A running pass or a resumed recording can still
+    /// hold the audio, so a refusal waits for it instead of getting lost. When the app quits before that,
+    /// the recovery reference is still there and `recoverRetainedMeetingRecordings` asks again.
+    func settleMeetingRecordingDecision(id: Int64, path: String, keep: Bool) async {
+        let reference = MeetingRecordingRecoveryReference.url(for: URL(fileURLWithPath: path))
+        do {
+            if !keep {
+                while let current = try dictationStore.meeting(id: id),
+                      try !removeRefusedMeetingRecording(of: current, at: path) {
+                    try await Task.sleep(for: .seconds(3))
+                    if isShuttingDown { return }
+                }
+            }
+            if FileManager.default.fileExists(atPath: reference.path) {
+                try FileManager.default.removeItem(at: reference)
+            }
+        } catch {
+            presentErrorAlert(title: "Couldn't Update Meeting Audio", message: error.localizedDescription)
+        }
+    }
+
+    /// Removes the audio of a session the person did not want to keep. False means it is still in use.
+    func removeRefusedMeetingRecording(of meeting: MeetingRecord, at path: String) throws -> Bool {
+        // A resumed or re-transcribing meeting can still be using this
+        // audio. The caller tries again rather than delete it now.
+        guard canDeleteMeeting(meeting) else { return false }
+        let deleteFile = try shouldDeleteSavedMeetingRecording(at: path, excluding: meeting.id)
+        guard meeting.savedRecordingPath == path else {
+            // The meeting was resumed since, so the row names a newer recording and only the list of
+            // sessions names this one. A file that is not listed belongs to something else by now.
+            guard try dictationStore.sessionRecordings(meetingID: meeting.id).contains(path) else { return true }
+            // The file goes first, so one that cannot be deleted stays listed for Delete meeting.
+            if deleteFile { try deleteSavedMeetingRecording(at: path) }
+            try dictationStore.removeSessionRecording(meetingID: meeting.id, path: path)
+            appState.sessionRecordingsRevision += 1
+            syncAppState()
+            return true
+        }
+        // If interrupted before deletion, the recovery reference restores
+        // the file and its unanswered decision on the next launch.
+        try dictationStore.updateMeetingSavedRecordingPath(id: meeting.id, path: nil)
+        // An open pass settles before the row can name the recording of an earlier session.
+        releaseFinalPass(from: path, meetingID: meeting.id)
+        do {
+            if deleteFile { try deleteSavedMeetingRecording(at: path) }
+        } catch {
+            try? dictationStore.updateMeetingSavedRecordingPath(id: meeting.id, path: path)
+            throw error
+        }
+        // The refusal was about this session only, so an earlier one stays playable.
+        try dictationStore.promoteSessionRecording(meetingID: meeting.id)
+        syncAppState()
+        return true
+    }
+
+    /// The file a recording grows in from its first second, with the reference the next launch reads.
+    func recoverableMeetingRecording(id: Int64, title: String) -> RecoverableMeetingRecording? {
+        guard let meeting = meeting(id: id) else { return nil }
+        return RecoverableMeetingRecording(
+            url: MeetingRecordingWriter.unusedRecordingURL(
+                named: MeetingRecordingWriter.fileNamePrefix(for: Date(), title: title),
+                fileExtension: MeetingRecordingFileFormat.wav.fileExtension,
+                supportDirectory: configStore.supportDirectory()
+            ),
+            reference: MeetingRecordingRecoveryReference(
+                meetingID: id, startTime: meeting.startTime,
+                databasePath: dictationStore.resolvedDatabaseURL.standardizedFileURL.path,
+                isInterrupted: true
+            )
+        )
+    }
+
+    private func isAttached(_ recording: URL, to meeting: MeetingRecord) -> Bool {
+        savedRecordingURL(from: meeting.savedRecordingPath)?.resolvingSymlinksInPath() == recording.resolvingSymlinksInPath()
+    }
+
+    /// A crash between a finished copy and the end of its original leaves both. The original is
+    /// complete for certain, so the copy goes unless the meeting already plays it.
+    private func settleConvertedMeetingRecordings(in directory: URL, files: [URL]) {
+        for referenceURL in files where referenceURL.lastPathComponent.hasSuffix(MeetingRecordingRecoveryReference.suffix) {
+            let recording = URL(fileURLWithPath: String(referenceURL.path.dropLast(MeetingRecordingRecoveryReference.suffix.count)))
+            guard let reference = MeetingRecordingRecoveryReference.read(beside: recording),
+                  reference.databasePath == dictationStore.resolvedDatabaseURL.standardizedFileURL.path,
+                  let original = reference.convertedFrom.map({ directory.appendingPathComponent($0) }),
+                  FileManager.default.fileExists(atPath: original.path),
+                  FileManager.default.fileExists(atPath: recording.path),
+                  let meeting = try? dictationStore.meeting(id: reference.meetingID) else { continue }
+            MeetingRecordingRecoveryReference.discard(isAttached(recording, to: meeting) ? original : recording)
+        }
+    }
+
+    /// Makes a half written recording playable. False when there is nothing to attach now: it
+    /// holds no sound and goes, or it cannot be repaired and stays with its reference.
+    private func repairInterruptedMeetingRecording(at recording: URL) throws -> Bool {
+        if try WavWriter.repairIncrementalWAV(at: recording) != nil { return true }
+        let size = try FileManager.default.attributesOfItem(atPath: recording.path)[.size] as? Int ?? 0
+        if size <= WavWriter.header(dataSize: 0).count + 1 {
+            MeetingRecordingRecoveryReference.discard(recording)
+        } else {
+            fputs("[transcriber-native] an interrupted recording could not be repaired and stays on disk\n", stderr)
+        }
+        return false
     }
 
     /// Replay only local retained-audio references. Failed reads/writes leave the
     /// reference intact for the next launch. Remove only obsolete references for
     /// this database, never recordings or references owned by another database.
+    ///
+    /// A recording that a crash interrupted is repaired first. Always attaches it. Any other
+    /// setting asks, also Never, because the recording began under a setting that may keep it.
+    /// The interrupted part of a resumed meeting stays a file of its own, as after a normal stop,
+    /// because a second pass takes a recording for one session. It goes only with its meeting.
     func recoverRetainedMeetingRecordings() {
         let directory = configStore.supportDirectory().appendingPathComponent("meeting-recordings", isDirectory: true)
-        guard let files = try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil) else { return }
+        guard let found = try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil) else { return }
+        settleConvertedMeetingRecordings(in: directory, files: found)
+        let files = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
         for referenceURL in files where referenceURL.lastPathComponent.hasSuffix(MeetingRecordingRecoveryReference.suffix) {
             do {
                 let reference = try JSONDecoder().decode(MeetingRecordingRecoveryReference.self, from: Data(contentsOf: referenceURL))
                 guard reference.databasePath == dictationStore.resolvedDatabaseURL.standardizedFileURL.path else { continue }
-                guard let meeting = try dictationStore.meeting(id: reference.meetingID),
-                      meeting.startTime == reference.startTime else {
+                // Spelled like the path the recording was given, because the store keeps its session under
+                // that path and a listing of the folder can spell a linked folder in another way.
+                let recording = directory.appendingPathComponent(
+                    String(referenceURL.lastPathComponent.dropLast(MeetingRecordingRecoveryReference.suffix.count)))
+                // The path as the library spells it, when the row or the list of sessions names this audio.
+                let storedPath = try storedRecordingPath(id: reference.meetingID, path: recording.path)
+                let recordingPath = storedPath ?? recording.path
+                let isInterrupted = reference.isInterrupted == true
+                // Audio no row names yet. It is out of reach once its reference is gone.
+                let isUnattached = isInterrupted || reference.convertedFrom != nil
+                guard let meeting = try dictationStore.meeting(id: reference.meetingID) else {
+                    if !isUnattached {
+                        try FileManager.default.removeItem(at: referenceURL)
+                    } else if try dictationStore.isMeetingDeleted(id: reference.meetingID) {
+                        // A meeting split off from the deleted one plays the same file.
+                        if try shouldDeleteSavedMeetingRecording(at: recordingPath, excluding: reference.meetingID) {
+                            MeetingRecordingRecoveryReference.discard(recording)
+                        } else {
+                            try FileManager.default.removeItem(at: referenceURL)
+                        }
+                    }
+                    continue
+                }
+                // A finished stop writes the start time again, so it tells nothing about audio that
+                // still waits for its meeting or for an answer.
+                guard storedPath != nil || meeting.startTime == reference.startTime || isUnattached
+                        || reference.pendingRetentionDecision == true else {
                     try FileManager.default.removeItem(at: referenceURL)
                     continue
                 }
-                let recordingPath = String(referenceURL.path.dropLast(MeetingRecordingRecoveryReference.suffix.count))
                 // Unlike fileExists, a throwing lookup distinguishes missing audio
                 // from permission/I/O failures that must remain recoverable.
                 do {
@@ -11128,31 +12875,36 @@ public final class TranscriberController: NSObject {
                     try FileManager.default.removeItem(at: referenceURL)
                     continue
                 }
-                // Only a reachable newer recording supersedes verified recovery
-                // audio. Unknown I/O failures keep the reference for another launch.
-                if let existingPath = meeting.savedRecordingPath, !existingPath.isEmpty,
-                   URL(fileURLWithPath: existingPath).resolvingSymlinksInPath() != URL(fileURLWithPath: recordingPath).resolvingSymlinksInPath() {
-                    do {
-                        let existingURL = URL(fileURLWithPath: existingPath).resolvingSymlinksInPath()
-                        let attributes = try FileManager.default.attributesOfItem(atPath: existingURL.path)
-                        guard attributes[.type] as? FileAttributeType == .typeRegular else { continue }
-                    } catch let error as CocoaError where error.code == .fileNoSuchFile || error.code == .fileReadNoSuchFile {
-                        // Replace the missing path below, removing the reference
-                        // only after that database write succeeds.
-                        try dictationStore.updateMeetingSavedRecordingPath(id: meeting.id, path: recordingPath)
-                        if reference.pendingRetentionDecision == true {
-                            scheduleDeferredMeetingRecordingDecision(id: meeting.id, path: recordingPath, title: meeting.title)
-                        } else {
-                            try FileManager.default.removeItem(at: referenceURL)
-                        }
-                        continue
-                    }
-                    try FileManager.default.removeItem(at: referenceURL)
-                    continue
+                if isInterrupted {
+                    guard try repairInterruptedMeetingRecording(at: recording) else { continue }
                 }
-                try dictationStore.updateMeetingSavedRecordingPath(id: meeting.id, path: recordingPath)
-                if reference.pendingRetentionDecision == true {
-                    scheduleDeferredMeetingRecordingDecision(id: meeting.id, path: recordingPath, title: meeting.title)
+                if isAttached(recording, to: meeting) {
+                    try dictationStore.updateMeetingSavedRecordingPath(id: meeting.id, path: recordingPath)
+                } else {
+                    // Unknown I/O failures keep the reference for another launch.
+                    var rowIsFree = true
+                    if let saved = savedRecordingURL(from: meeting.savedRecordingPath) {
+                        do {
+                            let attributes = try FileManager.default.attributesOfItem(atPath: saved.resolvingSymlinksInPath().path)
+                            guard attributes[.type] as? FileAttributeType == .typeRegular else { continue }
+                            rowIsFree = false
+                        } catch let error as CocoaError where error.code == .fileNoSuchFile || error.code == .fileReadNoSuchFile {}
+                    }
+                    if storedPath == nil {
+                        try dictationStore.attachFoundRecording(meetingID: meeting.id, path: recordingPath, rowIsFree: rowIsFree)
+                    } else if rowIsFree {
+                        // The file of the row is gone and this audio is listed, so the row takes it. A
+                        // refusal would put the deleted file back when the list still named it.
+                        try dictationStore.updateMeetingSavedRecordingPath(id: meeting.id, path: recordingPath)
+                        try dictationStore.removeSessionRecording(meetingID: meeting.id, path: recordingPath)
+                    }
+                }
+                // A meeting that is still open gets its length when its live text is recovered.
+                matchMeetingLengthToRecording(id: meeting.id)
+                if isInterrupted ? config.meetingRecordingSavePolicy != .always : reference.pendingRetentionDecision == true {
+                    // Playable and attached now, so only the question is left for a later launch, which this
+                    // call writes down before it asks.
+                    scheduleDeferredMeetingRecordingDecision(id: meeting.id, path: recordingPath, title: meeting.title, interrupted: isInterrupted)
                 } else {
                     try FileManager.default.removeItem(at: referenceURL)
                 }
@@ -11199,9 +12951,12 @@ public final class TranscriberController: NSObject {
         endModelFileMutation(token)
     }
 
-    private func cleanupTemporaryMeetingAudioFiles(for result: MeetingSessionResult) {
-        if let retainedRecordingURL = result.retainedRecordingURL {
-            try? FileManager.default.removeItem(at: retainedRecordingURL)
+    /// A recording that could not be saved stays for the next launch, and one that was saved
+    /// where it grew is the meeting's own file now.
+    private func cleanupTemporaryMeetingAudioFiles(for result: MeetingSessionResult, saved: PreparedMeetingRecordingSave?) {
+        if let retainedRecordingURL = result.retainedRecordingURL, saved?.error == nil,
+           saved?.path != retainedRecordingURL.path {
+            MeetingRecordingRecoveryReference.discard(retainedRecordingURL)
         }
         if let systemRecordingURL = result.systemRecordingURL {
             try? FileManager.default.removeItem(at: systemRecordingURL)
@@ -11220,6 +12975,9 @@ public final class TranscriberController: NSObject {
             (MeetingSession.streamingMicDirectoryName, "leftover raw meeting microphone recordings"),
             (MeetingSession.audioQueueMicDirectoryName, "leftover raw meeting microphone queue files"),
             (MeetingSession.appScopedFallbackMicDirectoryName, "leftover raw meeting microphone fallback files"),
+            (MistralWorkDirectory.appName, "leftover copies of recordings sent to Mistral"),
+            (AudioFileImportController.temporaryDirectoryName, "leftover copies of imported audio files"),
+            (AudioFileImportController.earlierTemporaryDirectoryName, "leftover copies of imported audio files"),
         ]
     }
 
@@ -11268,13 +13026,14 @@ public final class TranscriberController: NSObject {
 
     @discardableResult
     private func cleanupOrphanedMeetingWaveformCacheFiles() -> Bool {
-        let meetings: [MeetingRecord]
+        let recordings: [String?]
         do {
-            meetings = try dictationStore.recentMeetings(limit: nil)
+            recordings = try dictationStore.recentMeetings(limit: nil).map(\.savedRecordingPath)
+                + dictationStore.allSessionRecordings().map { Optional($0.path) }
         } catch {
             return false
         }
-        let recordingURLs = meetings.compactMap { savedRecordingURL(from: $0.savedRecordingPath) }
+        let recordingURLs = recordings.compactMap { savedRecordingURL(from: $0) }
         let result = RecordingWaveformCacheFiles.sweepOrphanedCachedWaveforms(
             retainedRecordingURLs: recordingURLs,
             supportDirectory: configStore.supportDirectory()
@@ -11334,10 +13093,11 @@ public final class TranscriberController: NSObject {
     private func shouldDeleteSavedMeetingRecording(at path: String, excluding meetingID: Int64) throws -> Bool {
         guard let url = savedRecordingURL(from: path) else { return false }
         let targetPath = url.standardizedFileURL.path
-        let meetings = try dictationStore.recentMeetings(limit: nil)
-        return !meetings.contains { meeting in
-            guard meeting.id != meetingID,
-                  let otherURL = savedRecordingURL(from: meeting.savedRecordingPath) else {
+        let meetings = try dictationStore.recentMeetings(limit: nil).map { (meetingID: $0.id, path: $0.savedRecordingPath) }
+        let sessions = try dictationStore.allSessionRecordings().map { (meetingID: $0.meetingID, path: Optional($0.path)) }
+        return !(meetings + sessions).contains { recording in
+            guard recording.meetingID != meetingID,
+                  let otherURL = savedRecordingURL(from: recording.path) else {
                 return false
             }
             return otherURL.standardizedFileURL.path == targetPath
@@ -11362,12 +13122,24 @@ public final class TranscriberController: NSObject {
         )
     }
 
+    /// Says why a meeting was not resumed, before anything of it changed.
+    lazy var explainResumeRefusal: @MainActor (String) -> Void = { [weak self] message in
+        self?.presentErrorAlert(title: "Resume failed", message: message)
+    }
+
+    /// Asks whether recovered audio is kept. True as the second value for an interrupted recording.
+    lazy var askAboutMeetingRecording: @MainActor (String, Bool) async -> Bool = { [weak self] title, interrupted in
+        await self?.promptToSaveMeetingRecording(for: title, interrupted: interrupted) ?? true
+    }
+
     @MainActor
-    private func promptToSaveMeetingRecording(for title: String) async -> Bool {
+    private func promptToSaveMeetingRecording(for title: String, interrupted: Bool = false) async -> Bool {
         NSApp.activate(ignoringOtherApps: true)
         let alert = NSAlert()
         alert.messageText = "Keep meeting audio?"
-        alert.informativeText = "Save an audio file for \"\(title)\" for playback and re-transcription. Your notes and transcript are saved either way."
+        alert.informativeText = interrupted
+            ? "The recording of \"\(title)\" was interrupted and its audio was recovered. Keep it for playback and re-transcription. Your notes and the live transcript are saved either way."
+            : "Save an audio file for \"\(title)\" for playback and re-transcription. Your notes and transcript are saved either way."
         alert.alertStyle = .informational
         alert.addButton(withTitle: "Keep Audio")
         alert.addButton(withTitle: "Don't Keep Audio")
@@ -11428,7 +13200,7 @@ public final class TranscriberController: NSObject {
             ), stderr)
             statusBarController?.setStatus(alert.messageText)
             statusBarController?.refresh()
-            NSSound.beep()
+            SoundOutput.beep()
             return false
         }
 
@@ -11440,19 +13212,49 @@ public final class TranscriberController: NSObject {
         return true
     }
 
-    private func presentMeetingStartFailureAlert(error: Error) {
-        let isSystemAudioError = error is CoreAudioSystemRecorder.RecorderError
-        let alert = NSAlert()
-        alert.alertStyle = .warning
-        alert.messageText = isSystemAudioError ? "System audio capture failed" : "Meeting failed to start"
-        alert.informativeText = error.localizedDescription
-        alert.addButton(withTitle: "OK")
-        if isSystemAudioError { alert.addButton(withTitle: "Open permissions") }
-        presentAlert(alert, fallbackLogContext: "meeting start failure") { response in
-            if isSystemAudioError, response == .alertSecondButtonReturn {
-                self.showPermissionsSettings()
-            }
+    /// Shows a failed start on the page the person lands on, with the ways to go on beside it: the
+    /// meeting when it was kept for its notes or its earlier recording, else the Meetings page.
+    private func presentMeetingStartFailure(_ error: Error, meetingID: Int64, retry: @escaping (Bool) -> Void) {
+        let isKept = meeting(id: meetingID) != nil
+        retryFailedMeetingStart = retry
+        appState.meetingStartFailure = MeetingStartFailure(meetingID: isKept ? meetingID : nil,
+                                                           cause: MeetingStartCopy.cause(of: error),
+                                                           nextStep: MeetingStartCopy.nextStep(of: error),
+                                                           needsMicrophonePermission: error as? MeetingStartError == .microphoneRefused,
+                                                           canRetry: meetingCapture == nil)
+        if isKept {
+            showMeetingDocument(id: meetingID)
+        } else {
+            // An open page of another meeting does not show this failure, so it makes way.
+            appState.meetingChatDocumentTarget = nil
+            appState.meetingsNavigationState = .browser
+            appState.selectedMeetingID = nil
+            appState.selectedMeetingRecord = nil
         }
+        presentHistoryWindow(tab: .meetings)
+    }
+
+    func retryMeetingStart(microphoneOnly: Bool = false) {
+        guard appState.meetingStartFailure?.canRetry == true, let retry = retryFailedMeetingStart else { return }
+        retry(microphoneOnly)
+    }
+
+    func dismissMeetingStartFailure() {
+        retryFailedMeetingStart = nil
+        appState.meetingStartFailure = nil
+    }
+
+    /// Asks for the call side again while the microphone keeps recording.
+    func retryMeetingSystemAudio() {
+        meetingCapture?.session.retrySystemAudio()
+    }
+
+    private func noteMeetingCaptureStatus(_ status: MeetingCaptureStatus, owner: ObjectIdentifier) {
+        guard let capture = meetingCapture, ObjectIdentifier(capture.session) == owner,
+              !capture.session.capturePhase.isEnding else { return }
+        appState.meetingCaptureStatus = status
+        guard capture.session.capturePhase == .preparing else { return }
+        updateMeetingStartStatus(MeetingStartCopy.startMessage(status))
     }
 
     private func presentErrorAlert(title: String, message: String, aboveExistingSheet: Bool = false) {
@@ -11475,6 +13277,7 @@ public final class TranscriberController: NSObject {
     /// With no other app in front the text stays on the clipboard instead.
     func pasteToFrontApp(_ text: String) {
         guard !text.isEmpty else { return }
+        holdMeetingNowForDelivery(for: Double(FrontAppPastePolicy.maxPolls) * 0.05 + PasteController.clipboardRestoreDelay)
         NSApp.hide(nil)
         let ownBundleID = Bundle.main.bundleIdentifier
         let shortcut = config.pasteShortcut
@@ -11500,6 +13303,8 @@ public final class TranscriberController: NSObject {
     }
 
     func noteWindowClosed() {
+        // The window keeps its page, so an editor left open would hold back a waiting pass until quit.
+        meetingModels.editedTranscriptID = nil
         openWindowCount = max(0, openWindowCount - 1)
         if openWindowCount == 0 {
             NSApplication.shared.setActivationPolicy(.accessory)
@@ -11515,8 +13320,15 @@ public final class TranscriberController: NSObject {
         }
         pendingPreparingIndicatorWorkItem?.cancel()
         pendingPreparingIndicatorWorkItem = nil
+        let endsDelivery = dictationState != .idle && state == .idle
         dictationState = state
         appState.dictationState = state
+        if endsDelivery {
+            holdMeetingNowForDelivery()
+        } else if state != .idle, appState.meetingNowOverlay != nil {
+            // The veil steps aside, so the app in front has the keyboard before the text comes.
+            hideMeetingDisplay()
+        }
         let status: String
         switch state {
         case .idle: status = "Idle"
@@ -11536,11 +13348,65 @@ public final class TranscriberController: NSObject {
         } else {
             indicator.setDictationState(state, config: config)
         }
+        if state == .idle, meetingModels.localDictationWaits { prepareLocalDictationWhenIdle() }
     }
 
     private var isInteractiveAudioActivityInProgress: Bool {
         dictationState != .idle || dictationStartedAt != nil || computerUseCommandStartedAt != nil
             || quilStartedAt != nil || quilTask != nil || isNemotron35Streaming
+    }
+
+    private enum WaitingDictationKey { case held, released }
+    /// A dictation key that waits for an automatic pass to let go of the models.
+    private var waitingDictationKey: WaitingDictationKey?
+
+    /// Answers a dictation key that a meeting's audio keeps waiting. An automatic pass makes room,
+    /// and for every other stage the indicator says what the wait is for.
+    private func dictationWaitsForMeeting(held: Bool) -> Bool {
+        guard isMeetingAudioProcessing, dictationState == .idle else { return false }
+        let makesRoom = makeRoomForDictation()
+        waitingDictationKey = makesRoom ? (held ? .held : .released) : nil
+        let message = makesRoom ? DictationWaitCopy.makingRoom
+            : isStoppingMeetingRecording ? DictationWaitCopy.stopping : DictationWaitCopy.transcript
+        if indicator.isMeetingRecording {
+            // The pill belongs to the running meeting and never shows the stage of an earlier one.
+            // A notice on it does show, and takes itself away.
+            if !isDictationTestMode { indicator.showWarning(message, duration: 3) }
+            return true
+        }
+        setMeetingProcessingStatus(message)
+        if !makesRoom {
+            // The pill goes back to what it showed. It keeps "making room" until that is done.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
+                guard let self, self.waitingDictationKey == nil, !self.indicator.isMeetingRecording,
+                      !self.isInteractiveAudioActivityInProgress else { return }
+                if self.meetingCapture?.session.capturePhase == .preparing {
+                    if !self.isDictationTestMode { self.indicator.setState(.preparing, config: self.config) }
+                } else if let stage = self.meetingProcessingStages.values.first(where: { !$0.allowsDictation }) {
+                    self.presentMeetingProcessingStage(stage)
+                } else {
+                    self.reconcileFinishedMeetingPresentation()
+                }
+            }
+        }
+        return true
+    }
+
+    /// Starts the dictation of a key that is still held, and otherwise says that the next press works.
+    private func answerWaitingDictation() {
+        guard waitingDictationKey != nil else { return }
+        // The pass tidies up in this turn and its last step puts the indicator back.
+        DispatchQueue.main.async { [weak self] in
+            guard let self, let key = self.waitingDictationKey, !self.isMeetingAudioProcessing else { return }
+            self.waitingDictationKey = nil
+            switch key {
+            case .held: self.handleStart()
+            case .released:
+                // The person needs a moment for the next press, so the pass may not take the models back.
+                self.meetingModels.waitingPassesRestUntil = Date().addingTimeInterval(20)
+                self.indicator.showSuccess(DictationWaitCopy.ready)
+            }
+        }
     }
 
     private var isMeetingAudioProcessing: Bool {
@@ -11716,7 +13582,9 @@ public final class TranscriberController: NSObject {
 
     private func updateMeetingStartStatus(_ status: String?) {
         meetingStartStatus = status
+        if status == nil { indicator.meetingStartupPending = false }
         appState.isMeetingStarting = isStartingMeetingRecording
+        appState.isMeetingCaptureEnding = isStoppingMeetingRecording
         appState.meetingStartStatus = status
     }
 
@@ -11813,8 +13681,8 @@ public final class TranscriberController: NSObject {
         response: MeetingSignalLossResponse = .warnOnly
     ) {
         activeMeetingAutoStop.arm(source: source)
+        recordedCall?.source = source
         cancelCallEndCountdown()
-        callEndDeferredUntil = nil
         activeCallEndRule = source.map {
             MeetingCallEndPolicy.rule(
                 for: $0,
@@ -11861,7 +13729,6 @@ public final class TranscriberController: NSObject {
         meetingAutoStopMeetingID = nil
         meetingAssertionTarget = nil
         cancelCallEndCountdown()
-        callEndDeferredUntil = nil
         activeCallEndRule = nil
         meetingInactivityReminder?.invalidate()
         meetingInactivityReminder = nil
@@ -11874,6 +13741,12 @@ public final class TranscriberController: NSObject {
     }
 
     private func handleMeetingActivityCandidate(_ candidate: MeetingCandidate?) {
+        if let candidate, !calendarKeys.done.isEmpty {
+            let now = Date()
+            let vouched = calendarEventsToActOn(now: now)
+            calendarKeys.noteCall(candidate, vouched: vouched, at: now)
+        }
+        if let candidate { noteCallAfterRecording(candidate) }
         if !activeMeetingAutoStop.isArmed,
            !isMeetingRecording(),
            !isStartingMeetingRecording {
@@ -11890,6 +13763,7 @@ public final class TranscriberController: NSObject {
            isStartingMeetingRecording,
            !isStoppingMeetingRecording {
             activeMeetingAutoStop.observeBeforeRecordingStarted(candidate: candidate)
+            recordedCall?.source = activeMeetingAutoStop.source
             return
         }
 
@@ -11913,11 +13787,13 @@ public final class TranscriberController: NSObject {
             meetingSignalLossPromptState.markSourceRecovered()
             dismissMeetingSignalLossPromptIfVisible(for: activeMeetingID)
         }
-        if activeMeetingAutoStop.observe(
+        let isSourceGone = activeMeetingAutoStop.observe(
             candidate: candidate,
             now: now,
             gracePeriod: meetingAutoStopGracePeriod
-        ) {
+        )
+        recordedCall?.source = activeMeetingAutoStop.source
+        if isSourceGone {
             if meetingAutoStopObserver?.hasObservedAssertion != true,
                !MeetingCallEndPolicy.hasEndRule(for: activeMeetingAutoStop.source) {
                 presentMeetingSignalLossPromptIfNeeded()
@@ -11928,14 +13804,24 @@ public final class TranscriberController: NSObject {
 
     func setMeetingAutoStopEnabled(_ enabled: Bool) {
         updateConfig { $0.meetingAutoStopEnabled = enabled }
-        syncMeetingAssertionAutoStop()
+        if enabled {
+            syncMeetingAssertionAutoStop()
+            meetingMonitor.rejudgeCallEnd()
+            #if DEBUG
+            testingCallEndRejudgeCount += 1
+            #endif
+        } else {
+            cancelCallEndCountdown()
+            meetingNotification.closeEndCountdown()
+            syncMeetingAssertionAutoStop()
+        }
     }
 
     private func syncMeetingAssertionAutoStop() {
         guard config.meetingAutoStopEnabled,
               let meetingID = activeMeetingID,
               activeMeetingSession?.isRecording == true,
-              let target = activeMeetingAutoStop.source?.assertionTarget else {
+              let target = activeMeetingAutoStop.source?.assertionOnlyTarget else {
             meetingAutoStopObserver?.stop()
             meetingAutoStopObserver = nil
             meetingAutoStopMeetingID = nil
@@ -11944,7 +13830,13 @@ public final class TranscriberController: NSObject {
         }
         guard meetingAutoStopMeetingID != meetingID || meetingAssertionTarget != target else { return }
         meetingAutoStopObserver?.stop()
-        let observer = MeetingAutoStopObserver()
+        // A microphone that still runs proves the call, so a lost assertion beside it says nothing.
+        let monitor = meetingMonitor
+        let observer = MeetingAutoStopObserver(readAssertion: { target in
+            if await monitor.isSourceInputRunning() { return nil }
+            return await MeetingAutoStopObserver.systemAssertion(target)
+        })
+        assertionEndWasAsked = false
         meetingAutoStopObserver = observer
         meetingAutoStopMeetingID = meetingID
         meetingAssertionTarget = target
@@ -11954,16 +13846,27 @@ public final class TranscriberController: NSObject {
                 && self.meetingAutoStopMeetingID == meetingID
                 && self.activeMeetingID == meetingID
                 && self.config.meetingAutoStopEnabled
-                && self.activeMeetingAutoStop.source?.assertionTarget == target
+                && self.activeMeetingAutoStop.source?.assertionOnlyTarget == target
                 && self.activeMeetingSession?.isRecording == true
                 && self.activeMeetingSession?.isPaused == false
                 && !self.isStoppingMeetingRecording
         }
         observer.start(target: target, isEligible: isEligible, onStop: { [weak self] in
             guard let self, isEligible() else { return false }
-            self.stopMeetingRecording()
-            return true
+            self.noteAssertionLoss()
+            // The observer keeps watching, so a call that is joined again can still end later.
+            return false
         })
+    }
+
+    /// The app of the call alone lost its assertion for the whole grace. That is one signal and no
+    /// proof, so it gives the quiet notice and never ends a recording. It asks once until the call is
+    /// alive again, also when the monitor already gave the notice for the same loss.
+    private func noteAssertionLoss() {
+        guard !assertionEndWasAsked, callEndCountdownTask == nil else { return }
+        assertionEndWasAsked = true
+        fputs("[transcriber-native] meeting_call_end action=warn_only signal=assertion_clear\n", stderr)
+        presentCallEndStillRecordingNotice()
     }
 
     private func meetingSignalLossPromptID(for meetingID: Int64?) -> String {
@@ -12032,11 +13935,19 @@ public final class TranscriberController: NSObject {
         guard meetingNotification.currentPromptID != promptID || !meetingNotification.isVisible else { return }
 
         meetingSignalLossPromptState.markPromptPresented()
+        // The inactivity notice asks a question, so it names both answers. Keep recording is Close
+        // in words.
+        let asksWhetherItGoesOn = activeMeetingSignalLossResponse == .transcriptInactivity
+        let keepsRecording: () -> Void = { [weak self] in
+            guard let self, self.activeMeetingID == meetingID else { return }
+            self.meetingSignalLossPromptState.markDismissedByUser()
+        }
         let didShow = meetingNotification.show(
             promptID: promptID,
-            title: activeMeetingSignalLossResponse == .transcriptInactivity
+            title: asksWhetherItGoesOn
                 ? TranscriberCallNoticeLogic.transcriptInactivityTitle : TranscriberCallNoticeLogic.signalLostTitle,
-            subtitle: TranscriberCallNoticeLogic.signalLostMessage,
+            subtitle: asksWhetherItGoesOn
+                ? TranscriberCallNoticeLogic.transcriptInactivityMessage : TranscriberCallNoticeLogic.signalLostMessage,
             actionLabel: TranscriberCallNoticeLogic.stopRecordingLabel,
             platform: MeetingPlatform.callEndSource(activeMeetingAutoStop.source),
             dismissAfter: MeetingSignalLossPromptState.notificationDuration,
@@ -12046,15 +13957,14 @@ public final class TranscriberController: NSObject {
                 guard let self, self.activeMeetingID == meetingID else { return }
                 self.stopMeetingRecording()
             },
-            onDismiss: { [weak self] in
-                guard let self, self.activeMeetingID == meetingID else { return }
-                self.meetingSignalLossPromptState.markDismissedByUser()
-            },
+            onDismiss: keepsRecording,
             onAutoDismiss: { [weak self] in
                 guard let self else { return }
                 guard self.activeMeetingID == meetingID else { return }
                 self.meetingSignalLossPromptState.markAutoDismissed()
             },
+            secondaryActionLabel: asksWhetherItGoesOn ? TranscriberCallNoticeLogic.keepRecordingLabel : nil,
+            onSecondaryAction: asksWhetherItGoesOn ? keepsRecording : nil,
             noticeKind: .advisory
         )
         if !didShow { meetingSignalLossPromptState.markAutoDismissed() }
@@ -12067,8 +13977,15 @@ public final class TranscriberController: NSObject {
     /// automatic attempt, so a failed start shows the prompt instead of retrying
     /// on every detector refresh.
     private func autoRecordDetectedMeetingIfEnabled(_ candidate: MeetingCandidate) -> Bool {
+        let match = detectedCallMatch(candidate)
+        let event: UnifiedCalendarEvent?
+        switch match {
+        case .doneMeeting: return false
+        case .event(let found): event = found
+        case .noEvent: event = nil
+        }
         let autoRecordsPlatform = config.autoRecordDetectedMeetingPlatforms.contains(candidate.platform.rawValue)
-        let matchesCalendarEvent = config.autoRecordMeetings && matchingCalendarEvent(for: candidate) != nil
+        let matchesCalendarEvent = config.autoRecordMeetings && event != nil
         guard ScheduledMeetingNotificationPolicy.shouldAutoRecordDetectedCall(
             autoRecordsCalendarMeetings: config.autoRecordMeetings,
             autoRecordsPlatform: autoRecordsPlatform,
@@ -12080,25 +13997,36 @@ public final class TranscriberController: NSObject {
         autoRecordAttemptedSuppressionID = candidate.suppressionID
         let reason = autoRecordsPlatform ? "platform" : "calendar"
         fputs("[transcriber-native] meeting_auto_record_detected platform=\(candidate.platform.rawValue) reason=\(reason)\n", stderr)
-        guard startRecordingFromDetectedMeeting(candidate) else { return false }
+        guard startRecordingFromDetectedMeeting(candidate, event: event) else { return false }
         showPendingMeetingCompletionNotificationIfPossible()
         return true
     }
 
-    private func startRecordingFromDetectedMeeting(_ candidate: MeetingCandidate) -> Bool {
-        let calendarEvent = matchingCalendarEvent(for: candidate)
+    /// Decides on the calendars' newest answers whose call this is.
+    private func detectedCallMatch(_ call: MeetingCandidate) -> ScheduledMeetingNotificationPolicy.DetectedCallMatch {
+        let now = Date()
+        let vouched = calendarEventsToActOn(now: now)
+        calendarKeys.noteCall(call, vouched: vouched, at: now)
+        return ScheduledMeetingNotificationPolicy.detectedCallMatch(call, vouched: vouched, keys: calendarKeys, now: now)
+    }
+
+    /// `event` is the meeting an automatic start was decided for. A click takes the one in the list.
+    private func startRecordingFromDetectedMeeting(_ candidate: MeetingCandidate, event: UnifiedCalendarEvent? = nil) -> Bool {
+        let calendarEvent = event.map {
+            CalendarEventContext(id: $0.id, title: $0.title, calendarOccurrence: $0.resolvedCalendarOccurrence, meetingURL: $0.meetingURL)
+        } ?? matchingCalendarEvent(for: candidate)
         let recordingTitle = calendarEvent?.title ?? (candidate.platform == .unknown ? candidate.appName : candidate.platform.displayName)
         guard startMeetingRecordingFromEntryPoint(
             title: recordingTitle,
             calendarOccurrence: calendarEvent?.calendarOccurrence,
             autoStopSource: MeetingAutoStopSource(candidate: candidate),
             presentation: .backgroundPill,
-            startOrigin: .detectedPrompt
+            startOrigin: .detectedPrompt,
+            call: candidate
         ) else {
             meetingMonitor.refreshState()
             return false
         }
-        meetingMonitor.markRecordingStarted(candidate)
         return true
     }
 
@@ -12117,10 +14045,20 @@ public final class TranscriberController: NSObject {
         let title = matchingEvent?.title ?? (candidate.platform == .unknown ? candidate.appName : candidate.platform.displayName)
         presentedMeetingCandidate = candidate
         let preferredScreen = meetingSourceWindowLocator.screen(for: candidate)
+        let scheduled = matchingEvent.flatMap { match in
+            appState.visibleUpcomingCalendarEvents.first {
+                $0.id == match.id && $0.resolvedCalendarOccurrence == match.calendarOccurrence
+            }
+        }
+        let detectedLine = scheduled.map { TranscriberCallNoticeLogic.timeLabel(start: $0.startDate, end: $0.endDate) }
+            ?? "meeting detected"
+        let detectedState = scheduled.map { TranscriberCallNoticeLogic.startState(start: $0.startDate, now: Date()) }
+            ?? TranscriberCallNoticeLogic.detectedState
         let didShow = meetingNotification.show(
             promptID: candidate.id,
-            title: "Meeting detected",
-            subtitle: title,
+            title: title,
+            subtitle: detectedLine,
+            state: detectedState,
             preferredScreen: preferredScreen,
             platform: MeetingPlatform(candidate.platform),
             onStartRecording: { [weak self] in
@@ -12175,6 +14113,7 @@ public final class TranscriberController: NSObject {
 
         if wasBlockingDictation, !isMeetingAudioProcessing {
             syncDictationRecorderWarmup(intent: .idlePrewarm(.meetingStateChanged))
+            answerWaitingDictation()
         }
         guard updatePresentation else { return }
         let presentationStage = meetingProcessingStages.values.first(where: { !$0.allowsDictation }) ?? stage
@@ -12187,6 +14126,7 @@ public final class TranscriberController: NSObject {
         meetingProcessingStages[processingID] = nil
         if wasBlockingDictation, !isMeetingAudioProcessing {
             syncDictationRecorderWarmup(intent: .idlePrewarm(.meetingStateChanged))
+            answerWaitingDictation()
         }
     }
 
@@ -12284,8 +14224,9 @@ public final class TranscriberController: NSObject {
         quillQuestionRecognition?.cancel()
         quilAudioSessionManager.onAudioBuffer = nil
         if let hosted = makeSelectedHostedDictationSession() {
-            let recognition = QuillQuestionRecognition(hostedSession: hosted)
+            let recognition = QuillQuestionRecognition(hostedSession: hosted, transcribeFile: localQuillQuestionWriter())
             quillQuestionRecognition = recognition
+            hostedQuillQuestion = recognition
             quilAudioSessionManager.onAudioBuffer = { [weak recognition] samples in recognition?.append(samples) }
             return
         }
@@ -12305,9 +14246,26 @@ public final class TranscriberController: NSObject {
         }
     }
 
+    /// Writes a recorded question with a model on this Mac, for a hosted one that had to stop or failed.
+    private func localQuillQuestionWriter() -> @Sendable (URL) async throws -> String {
+        let downloaded = downloadedBackendOptions()
+        let backend = downloaded.contains(selectedBackend) ? selectedBackend
+            : BackendOption.resolveHostedDictationFallback(selected: selectedBackend, available: downloaded) ?? selectedBackend
+        let coordinator = transcriptionCoordinator
+        let snapshot = config
+        let directAudio = quillUsesDirectAudio
+        return { url in
+            try await coordinator.makeQuillQuestionRecognition(
+                backend: backend, config: snapshot, directAudio: directAudio, onUpdate: { _ in }, onFailure: { _ in }
+            ).finish(recordedURL: url)
+        }
+    }
+
     private func captureQuilTargetIfNeeded() {
         if !quillCapturedTarget {
             quillCapturedTarget = true
+            // Reading a browser selection copies it with system keys, which must reach that app.
+            holdMeetingNowForDelivery()
             do {
                 let snapshot = try QuilSelectionSnapshot.capture()
                 quilSelectionSnapshot = snapshot
@@ -12711,11 +14669,7 @@ public final class TranscriberController: NSObject {
             )
             scheduleICloudSyncAfterLocalChange()
             statusBarController?.refresh()
-            if let historyWindowController {
-                historyWindowController.reload()
-            } else {
-                syncAppState()
-            }
+            refreshLibrary()
             return true
         } catch {
             fputs("[quil] failed to persist transformation: \(ContentPrivacy.shared.logDescription(error))\n", stderr)
@@ -12750,14 +14704,27 @@ public final class TranscriberController: NSObject {
         clearQuilSession(preservePreview: true)
         quillAnswerRequestID = taskID
         indicator.showQuillAnswer(response, question: question, config: config, onDismiss: { [weak self] in
-            self?.quillAnswerRequestID = nil
-            self?.quilInstructionPreview.stop()
-            self?.quillConversation.reset()
+            self?.endQuillConversation()
+        }, onNewConversation: { [weak self] in
+            self?.startNewQuillConversation()
         }, onFollowUp: { [weak self] in
             ProductAnalytics.event(.quill, .result_action, fields: [.action: .follow_up])
             self?.quilHotkeyMonitor.startToggleMode()
         })
         resumeAfterQuil()
+    }
+
+    /// Closing the answer forgets the conversation and starts nothing.
+    func endQuillConversation() {
+        quillAnswerRequestID = nil
+        quilInstructionPreview.stop()
+        quillConversation.reset()
+    }
+
+    /// New conversation forgets the last one first, then listens as Follow up does.
+    func startNewQuillConversation() {
+        endQuillConversation()
+        quilHotkeyMonitor.startToggleMode()
     }
 
     @MainActor
@@ -13198,8 +15165,7 @@ public final class TranscriberController: NSObject {
                 fputs("[cua] trace persistence failed: \(ContentPrivacy.shared.logDescription(error))\n", stderr)
             }
             self.statusBarController?.refresh()
-            self.historyWindowController?.reload()
-            self.syncAppState()
+            self.refreshLibrary()
         }
         activeComputerUseTrace = runTrace
         runTrace.record(ComputerUseTraceEvent(kind: "routing", title: "Understanding command",
@@ -13613,11 +15579,13 @@ public final class TranscriberController: NSObject {
         if let message = HostedDictationActivationPolicy.blockingMessage(
             provider: selectedDictationProvider,
             openAIAPIKey: resolvedOpenAIAPIKey(),
+            mistralAPIKey: config.mistralAPIKey,
+            isPrivateMode: appState.privateMode,
             requiresTranscript: !(forQuill && quillUsesDirectAudio)
         ) {
             return blockHostedDictationStart(
                 status: message,
-                warning: "OpenAI not configured",
+                warning: "\(selectedDictationProvider.label) not configured",
                 forQuill: forQuill
             )
         }
@@ -13625,6 +15593,13 @@ public final class TranscriberController: NSObject {
         // only requires its answer model; local and cloud previews are best-effort.
         if selectedDictationProvider.isHosted || (forQuill && quillUsesDirectAudio) {
             return ensureNativeModelsReady(forQuill: forQuill)
+        }
+        if dictationBackendReadiness.allowsDictation, idleModelsReleasedNotice {
+            // A dictation key went down after an idle release: start loading at once, so
+            // the pause is as short as possible. The microphone arms either way, and every
+            // load path also loads on its own, so this only shortens the wait.
+            idleModelsReleasedNotice = false
+            beginDictationKeyDownPreload()
         }
         guard !dictationBackendReadiness.allowsDictation else { return ensureNativeModelsReady(forQuill: forQuill) }
         guard let message = dictationBackendReadiness.blockingMessage(
@@ -13642,6 +15617,22 @@ public final class TranscriberController: NSObject {
             break
         }
         return false
+    }
+
+    /// Starts loading the selected local models when a dictation key goes down after an
+    /// idle release, so the first dictation of a pause waits as little as possible.
+    /// Runs only after a release, so an ordinary key down adds no work.
+    private func beginDictationKeyDownPreload() {
+        let backend = selectedBackend
+        let appleSpeechLanguage = config.resolvedAppleSpeechLanguage
+        Task { [weak self] in
+            await self?.transcriptionCoordinator.preload(
+                backend: backend,
+                enablePostProcessor: false,
+                includeMeetingHelpers: false,
+                appleSpeechLanguage: appleSpeechLanguage
+            )
+        }
     }
 
     private func blockHostedDictationStart(status: String, warning: String, forQuill: Bool = false) -> Bool {
@@ -13924,6 +15915,8 @@ public final class TranscriberController: NSObject {
             if let startupError = error as? DictationMicrophoneStartupError {
                 presentMicrophoneStartupFailure(startupError)
             }
+        case .interrupted(_, let take):
+            keepInterruptedTake(take)
         case .latency(let event, _):
             fputs("[cua-audio] \(event)\n", stderr)
         }
@@ -13974,8 +15967,32 @@ public final class TranscriberController: NSObject {
             if let startupError = error as? DictationMicrophoneStartupError {
                 presentMicrophoneStartupFailure(startupError)
             }
+        case .interrupted(_, let take):
+            keepInterruptedTake(take)
         case .latency(let event, _):
             fputs("[quil-audio] \(event)\n", stderr)
+        }
+    }
+
+    /// The microphone failed in the middle of a take: what was said goes to the recordings to
+    /// recover, for a dictation as well as for Quill and Computer Use.
+    /// `quietly` leaves out the alert when text is about to be pasted, because it would take the focus.
+    private func keepInterruptedTake(_ take: DictationInterruptedTake, quietly: Bool = false) {
+        guard !isDictationTestMode, !isClearingDictationHistory else {
+            try? FileManager.default.removeItem(at: take.wavURL)
+            return
+        }
+        let store = dictationRecoveryStore
+        let modelName = selectedBackend.label
+        Task { @MainActor [weak self] in
+            do {
+                guard let record = try await Task.detached(operation: { try store.save(take, modelName: modelName) }).value else { return }
+                guard let self else { return }
+                await self.refreshFailedDictations()
+                if !quietly { self.presentFailedDictation(record) }
+            } catch {
+                self?.presentUnsavedDictationRecovery(take.wavURL, partialTranscript: take.partialTranscript)
+            }
         }
     }
 
@@ -14072,6 +16089,8 @@ public final class TranscriberController: NSObject {
             if let startupError = error as? DictationMicrophoneStartupError {
                 presentMicrophoneStartupFailure(startupError)
             }
+        case .interrupted(_, let take):
+            keepInterruptedTake(take)
         case .latency(let event, let date):
             markDictationLatency(event, at: date)
         }
@@ -14282,6 +16301,10 @@ public final class TranscriberController: NSObject {
                 apiKey: resolvedOpenAIAPIKey(),
                 model: config.openaiDictationModel
             ))
+        case .mistral:
+            // Without a usable connection the recording goes to the local model as usual.
+            guard mistralPermission.isReady, let configuration = config.mistralRealtimeConfiguration else { return nil }
+            return MistralHostedDictationSession(configuration: configuration)
         }
     }
 
@@ -14289,6 +16312,14 @@ public final class TranscriberController: NSObject {
         dictationAudioSessionManager.onAudioBuffer = nil
         defer { hostedDictationSession = nil }
         return hostedDictationSession
+    }
+
+    /// Ends a dictation or a Quill question that is being sent to Mistral. The recording stays, so
+    /// a model on this Mac writes it when the person stops, or right away when they already did.
+    func stopMistralSpeech() {
+        hostedQuillQuestion?.stopSendingToMistral()
+        if hostedDictationSession is MistralHostedDictationSession { detachHostedDictation()?.cancel() }
+        (finalizingHostedDictationSession?.session as? MistralHostedDictationSession)?.cancelForLocalFallback()
     }
 
     private func cancelHostedDictation() {
@@ -14466,12 +16497,42 @@ public final class TranscriberController: NSObject {
     var testingPreparationPlan: GemmaPreparationPlan?
     var testingPrepareModels: (() async throws -> Bool)?
     var testingIndicator: FloatingIndicatorController { indicator }
+    var testingQuillHotkey: HotkeyMonitor { quilHotkeyMonitor }
+    var testingMeetingNotification: MeetingNotificationController { meetingNotification }
+    var testingMeetingMonitor: MeetingMonitor { meetingMonitor }
+    var testingCallEndRecordingActive = false
+    var testingOnCallEndStop: (() -> Void)?
+    var testingCallEndRejudgeCount = 0
+    func testingWireMeetingMonitorCallEndHandlers() {
+        wireMeetingMonitorCallEndHandlers()
+    }
+    func testingHandleCallEndDecision(
+        _ decision: MeetingCallEndDecision,
+        rule: MeetingEndRule,
+        signals: MeetingEndSignals = .unavailable
+    ) {
+        handleCallEndDecision(decision, rule: rule, signals: signals)
+    }
+    func testingCompleteCallEndCountdown() {
+        guard let reason = activeCallEndReason else { return }
+        finishCallEndCountdown(generation: callEndCountdownGeneration, reason: reason)
+    }
+    func testingAssertionLoss() {
+        noteAssertionLoss()
+    }
+    func testingAppendQuillTurn(instruction: String, response: String) {
+        quillConversation.append(instruction: instruction, response: response)
+    }
     var testingMeetingExclusionCount: Int { meetingDictationExclusions.count }
     func testingCacheMeetingCandidate(_ candidate: MeetingCandidate) {
         latestMeetingActivityCandidate = candidate
         latestMeetingActivityCandidateObservedAt = Date()
     }
     func testingRecentMeetingCandidate() -> MeetingCandidate? { recentMeetingActivityCandidate() }
+    func testingMeetingActivity(_ candidate: MeetingCandidate) { handleMeetingActivityCandidate(candidate) }
+    func testingAutoRecord(_ candidate: MeetingCandidate) -> Bool { autoRecordDetectedMeetingIfEnabled(candidate) }
+    var testingHasMeetingCapture: Bool { meetingCapture != nil }
+    var testingDetectionRest: Date? { meetingMonitor.restsUntil }
     func testingWaitForModels() async { await nativeRecordingGate.waitForPreparation() }
     var testingBeforeNemotronStart: (() async throws -> Void)?
     func testingInstallDictationCapture(_ manager: DictationAudioSessionManager, meeting: MeetingSession?,
@@ -14511,12 +16572,22 @@ public final class TranscriberController: NSObject {
         }
     }
 
+    /// The end of a start that failed, without a device or a model.
+    func testingFailMeetingStart(id: Int64, error: Error, retry: @escaping (Bool) -> Void = { _ in }) {
+        resolveLiveMeetingAfterStartFailure(id: id)
+        presentMeetingStartFailure(error, meetingID: id, retry: retry)
+    }
+
     func testingRequestProcessingDiscard(id: Int64, keepWrittenNotes: Bool = false) {
         requestProcessingDiscard(id: id, keepWrittenNotes: keepWrittenNotes)
     }
 
     func setDictationAudioSessionForTesting(_ id: UUID?) {
         activeDictationAudioSessionID = id
+    }
+
+    func setDictationStateForTesting(_ state: DictationState) {
+        setState(state)
     }
 
     func receiveDictationAudioEventForTesting(_ event: DictationAudioSessionEvent) {
@@ -14529,6 +16600,16 @@ public final class TranscriberController: NSObject {
         preferencesWindowController = preferences ? PreferencesWindowController(controller: self) : nil
         return historyWindowController
     }
+
+    /// The chat window, built and never shown.
+    func installChatWindowForTesting(defaults: UserDefaults) -> ChatWindowController {
+        let chat = ChatWindowController(controller: self, defaults: defaults)
+        chat.loadWindow()
+        chatWindowController = chat
+        return chat
+    }
+
+    func installHostedQuillQuestionForTesting(_ recognition: QuillQuestionRecognition) { hostedQuillQuestion = recognition }
 
     func installHostedDictationSessionsForTesting(
         recording: (any HostedDictationSession)? = nil,
@@ -14567,12 +16648,12 @@ public final class TranscriberController: NSObject {
         }
     }
 
-    func finishStandardFormattingForTesting(_ text: String) {
+    func finishStandardFormattingForTesting(_ text: String, cleanupWasCut: Bool = false) {
         completeDictationPaste(text: text, duration: 1, appContext: "", startedAt: Date(),
             formattingRules: config.dictationAppFormattingRules, backend: "synthetic",
             bodhanMeasurement: nil,
             transcriptionModel: DictationModelIdentity(backend: "synthetic", model: "test", name: "Test"),
-            latencyTrace: nil)
+            latencyTrace: nil, cleanupWasCut: cleanupWasCut)
     }
     #endif
 
@@ -14605,6 +16686,7 @@ public final class TranscriberController: NSObject {
 
     private func handleStart() {
         if shouldRejectDictationForComputerUseActivity() { return }
+        if dictationWaitsForMeeting(held: true) { return }
         guard canBeginDictationInteraction else { return }
         guard ensureRecordingAccess(pastesText: defaultDictationOutputMode == .paste) else { return }
         guard ensureDictationBackendReady() else { return }
@@ -14641,6 +16723,7 @@ public final class TranscriberController: NSObject {
     ) {
         let exclusion = meetingDictationExclusions[sessionID]
         Task {
+            await transcriptionCoordinator.beginNemotronStreamingSession(sessionID)
             let transcriber: Nemotron35StreamingTranscriber
             do {
                 #if DEBUG
@@ -14649,6 +16732,7 @@ public final class TranscriberController: NSObject {
                 await transcriptionCoordinator.setNemotron35PromptId(config.resolvedNemotron35Language.promptId)
                 transcriber = try await transcriptionCoordinator.getLoadedNemotron35Transcriber()
             } catch {
+                await transcriptionCoordinator.endNemotronStreamingSession(sessionID)
                 await MainActor.run {
                     self.handleNemotronStreamingRuntimeFailure(error: error, sessionID: sessionID)
                 }
@@ -14660,13 +16744,15 @@ public final class TranscriberController: NSObject {
                 StreamingDictationController(
                     transcriber: transcriber,
                     preferredInputDeviceID: preferredID,
-                    chunkSamples: chunkSamples
+                    chunkSamples: chunkSamples,
+                    privacy: self.dictationPrivacy
                 )
             }
 
             await MainActor.run {
                 guard self.isNemotron35Streaming, self.nemotron35StreamingSessionID == sessionID else {
                     fputs("[transcriber-native] Nemotron session cancelled before transcriber ready\n", stderr)
+                    self.endNemotronStreamingModelUse(sessionID)
                     return
                 }
                 let currentPreferredInputDeviceID =
@@ -14676,6 +16762,14 @@ public final class TranscriberController: NSObject {
                     guard let self else { return }
                     DispatchQueue.main.async {
                         self.receiveNemotronStreamingPartial(fullText, sessionID: sessionID)
+                    }
+                }
+                controller.onInterruptedTake = { [weak self] take in
+                    DispatchQueue.main.async {
+                        guard let self else { return }
+                        self.interruptedNemotronSessionID = sessionID
+                        // Runs before the failure below or the stop completion, which paste the text a rule held back.
+                        self.keepInterruptedTake(take, quietly: self.buffersStreamingDictation && take.partialTranscript != nil)
                     }
                 }
                 controller.onFailure = { [weak self] error in
@@ -14690,6 +16784,10 @@ public final class TranscriberController: NSObject {
                     self.handleNemotronStreamingStartFailure()
                     return
                 }
+                // The cue says speak now, so it waits until the microphone runs. The model can still be
+                // loading before this point, and nothing is recorded then.
+                self.markDictationLatency("sound_start_requested:nemotron-toggle")
+                SoundController.playDictationStart(enabled: self.shouldPlayDictationLifecycleSounds && !self.isDictationTestMode)
                 self.activateDictationRecordingIndicator()
                 self.indicator.powerProvider = { [weak controller] in
                     controller?.currentPower() ?? -160
@@ -14697,6 +16795,13 @@ public final class TranscriberController: NSObject {
                 fputs("[transcriber-native] Nemotron streaming controller started\n", stderr)
             }
         }
+    }
+
+    /// Ends the model use a Nemotron streaming session held, on every way out. The runtime
+    /// keeps the pairing exact when a stop overtakes a start that is still loading.
+    private func endNemotronStreamingModelUse(_ sessionID: UUID?) {
+        guard let sessionID else { return }
+        Task { await transcriptionCoordinator.endNemotronStreamingSession(sessionID) }
     }
 
     @MainActor
@@ -14713,6 +16818,7 @@ public final class TranscriberController: NSObject {
         }
         isNemotron35Streaming = false
         _streamingDictationController = nil
+        endNemotronStreamingModelUse(nemotron35StreamingSessionID)
         nemotron35StreamingSessionID = nil
         previousStreamText = ""
         dictationStartedAt = nil
@@ -14758,6 +16864,7 @@ public final class TranscriberController: NSObject {
         }
         isNemotron35Streaming = false
         _streamingDictationController = nil
+        endNemotronStreamingModelUse(nemotron35StreamingSessionID)
         nemotron35StreamingSessionID = nil
         previousStreamText = ""
         dictationStartedAt = nil
@@ -14773,6 +16880,10 @@ public final class TranscriberController: NSObject {
     }
 
     private func handleCancel() {
+        if waitingDictationKey == .held {
+            waitingDictationKey = .released
+            return
+        }
         if nativeRecordingGate.pendingKey != nil, dictationState == .idle,
            !dictationAudioSessionManager.hasActiveSession, dictationStartedAt == nil,
            dictationTranscriptionTask == nil {
@@ -14798,6 +16909,7 @@ public final class TranscriberController: NSObject {
             }
             endMeetingDictationExclusion(sessionID: nemotron35StreamingSessionID)
             _streamingDictationController = nil
+            endNemotronStreamingModelUse(nemotron35StreamingSessionID)
             nemotron35StreamingSessionID = nil
             previousStreamText = ""
         }
@@ -14820,6 +16932,7 @@ public final class TranscriberController: NSObject {
     @discardableResult
     private func handleToggleStart(outputMode: DictationOutputMode? = nil) -> Bool {
         if shouldRejectDictationForComputerUseActivity() { return false }
+        if dictationWaitsForMeeting(held: false) { return false }
         guard canBeginDictationInteraction else { return false }
         guard ensureRecordingAccess(pastesText: (outputMode ?? defaultDictationOutputMode) == .paste) else { return false }
         guard ensureDictationBackendReady() else { return false }
@@ -14848,8 +16961,6 @@ public final class TranscriberController: NSObject {
                 dictationStartedAt = Date()
                 dictationCaptureSessionID = sessionID
                 if let exclusion { meetingDictationExclusions[sessionID] = exclusion }
-                markDictationLatency("sound_start_requested:nemotron-toggle")
-                SoundController.playDictationStart(enabled: shouldPlayDictationLifecycleSounds && !isDictationTestMode)
                 activeDictationAudioSessionID = nil
                 dictationAudioSessionManager.beginExternalSession(
                     source: "nemotron-toggle",
@@ -14900,7 +17011,7 @@ public final class TranscriberController: NSObject {
               ensureOnboardingBeforeDashboard(),
               !isInteractiveAudioActivityInProgress,
               !dictationAudioSessionManager.hasActiveSession,
-              canBeginDictationInteraction,
+              canBeginDictationInteraction || isMeetingAudioProcessing,
               !isStartingMeetingRecording else { return false }
         return handleToggleStart()
     }
@@ -14942,6 +17053,11 @@ public final class TranscriberController: NSObject {
     }
 
     private func handleStop() {
+        // The key came up before the models were free, so there is no recording to stop.
+        if waitingDictationKey == .held {
+            waitingDictationKey = .released
+            return
+        }
         if let id = activeDictationAudioSessionID, dictationAudioSessionManager.isStartupPending(id) {
             hotkeyMonitor.cancelToggleMode()
             indicator.setToggleDictation(false, config: config)
@@ -14975,10 +17091,12 @@ public final class TranscriberController: NSObject {
                 setState(.transcribing)
                 controller.stop { [weak self] finalText in
                     DispatchQueue.main.async {
-                        self?.finishNemotronStreamingStop(
+                        guard let self else { return }
+                        self.finishNemotronStreamingStop(
                             finalText: finalText,
                             startedAt: startedAt,
-                            sessionID: sessionID
+                            sessionID: sessionID,
+                            recoveredAfterFailure: sessionID != nil && self.interruptedNemotronSessionID == sessionID
                         )
                     }
                 }
@@ -15028,6 +17146,7 @@ public final class TranscriberController: NSObject {
             }
             endMeetingDictationExclusion(sessionID: nemotron35StreamingSessionID)
             _streamingDictationController = nil
+            endNemotronStreamingModelUse(nemotron35StreamingSessionID)
             nemotron35StreamingSessionID = nil
             previousStreamText = ""
             indicator.setToggleDictation(false, config: config)
@@ -15066,6 +17185,7 @@ public final class TranscriberController: NSObject {
             && !buffersStreamingDictation && !previousStreamText.isEmpty
         isNemotron35Streaming = false
         _streamingDictationController = nil
+        endNemotronStreamingModelUse(nemotron35StreamingSessionID)
         nemotron35StreamingSessionID = nil
         previousStreamText = ""
         let duration = max(Date().timeIntervalSince(startedAt), 0)
@@ -15101,7 +17221,7 @@ public final class TranscriberController: NSObject {
         }
 
         if cleaned.isEmpty {
-            dictationAnalytics?.finish(.discarded, fields: [.saved: .no, .delivery: .none])
+            dictationAnalytics?.finish(recoveredAfterFailure ? .failed : .discarded, fields: [.saved: .no, .delivery: .none])
             dictationAnalytics = nil
         } else {
             let backend = BackendOption.nemotron35Multilingual
@@ -15119,7 +17239,7 @@ public final class TranscriberController: NSObject {
         setState(.idle)
         resumeMeetingDetectionAfterDictation()
         fputs("[transcriber-native] Nemotron streaming done (\(String(format: "%.1f", duration))s)\n", stderr)
-        if hadStreamingInsertion { indicator.showDictationCompletion() }
+        if hadStreamingInsertion, !recoveredAfterFailure { indicator.showDictationCompletion() }
         finishDictationLatencyTrace("nemotron_stop")
         syncDictationRecorderWarmup(intent: .idlePrewarm(.backendRecovery))
     }
@@ -15137,7 +17257,8 @@ public final class TranscriberController: NSObject {
         bodhanMeasurement: BodhanWBCSMeasurement?,
         transcriptionModel: DictationModelIdentity,
         latencyTrace: DictationLatencyTraceToken?,
-        recoveredAfterFailure: Bool = false
+        recoveredAfterFailure: Bool = false,
+        cleanupWasCut: Bool = false
     ) {
         let analytics = dictationAnalytics
         let privacy = ContentPrivacy.session ?? dictationPrivacy
@@ -15203,8 +17324,10 @@ public final class TranscriberController: NSObject {
                     warning = ContentPrivacy.shared.permits(privacy)
                         ? "Dictation wasn't pasted. Find it in History."
                         : "Dictation wasn't pasted. Privacy mode kept it out of History."
+                } else if recoveredAfterFailure {
+                    warning = "Streaming stopped early. Partial dictation recovered."
                 } else {
-                    warning = recoveredAfterFailure ? "Streaming stopped early. Partial dictation recovered." : nil
+                    warning = cleanupWasCut ? TranscriptCleanupError.cutReplyNotice : nil
                 }
                 if let warning {
                     #if DEBUG
@@ -15285,12 +17408,7 @@ public final class TranscriberController: NSObject {
         )
         if savedID != nil { scheduleICloudSyncAfterLocalChange() }
         statusBarController?.refresh()
-        if let historyWindowController {
-            // reload() already calls syncAppState(); do not repeat the full query set.
-            historyWindowController.reload()
-        } else {
-            syncAppState()
-        }
+        refreshLibrary()
         if finishAnalytics, let analytics = dictationAnalytics {
             analytics.finish(savedID != nil ? .success : .partial,
                 fields: [.saved: savedID != nil ? .yes : .no, .delivery: outputMode == .paste ? .unknown : .none],
@@ -15407,6 +17525,7 @@ public final class TranscriberController: NSObject {
                 let completionBackend: String
                 let completionModel: DictationModelIdentity
                 let bodhanMeasurement: BodhanWBCSMeasurement?
+                let cleanupWasCut: Bool
                 if let hostedSession {
                     do {
                         // Hosted transcription models already produce normalized
@@ -15417,6 +17536,7 @@ public final class TranscriberController: NSObject {
                             model: result.model ?? "", name: result.model ?? "Not recorded", endpoint: result.endpoint)
                         completionBackend = result.backend
                         bodhanMeasurement = nil
+                        cleanupWasCut = false
                     } catch {
                         guard HostedDictationFallbackPolicy.shouldFallback(
                             after: error,
@@ -15454,6 +17574,7 @@ public final class TranscriberController: NSObject {
                             model: fallbackBackend.model, name: fallbackBackend.label)
                         completionBackend = fallbackBackend.backend
                         bodhanMeasurement = result.bodhanMeasurement
+                        cleanupWasCut = result.cleanupWasCut
                     }
                 } else {
                     let ppOption = self.runtimePostProcessorOption()
@@ -15498,6 +17619,7 @@ public final class TranscriberController: NSObject {
                         model: transcriptionBackend.model, name: transcriptionBackend.label)
                     completionBackend = transcriptionBackend.backend
                     bodhanMeasurement = result.bodhanMeasurement
+                    cleanupWasCut = result.cleanupWasCut
                 }
                 // Drop result if test was cancelled (user navigated away)
                 try Task.checkCancellation()
@@ -15585,6 +17707,7 @@ public final class TranscriberController: NSObject {
                             model: .catalog(provider: completionModel.backend, model: completionModel.model))
                         if delivered {
                             self.indicator.showDictationCompletion()
+                            if cleanupWasCut { self.indicator.showWarning(TranscriptCleanupError.cutReplyNotice, icon: "!", duration: 4) }
                         } else if saved && ContentPrivacy.shared.permits(ContentPrivacy.session) {
                             self.indicator.showWarning("Live insertion stopped; dictation saved in history", icon: "!", duration: 4)
                         } else {
@@ -15604,7 +17727,7 @@ public final class TranscriberController: NSObject {
                             appContext: storageContext, startedAt: startedAt,
                             formattingRules: formattingRules, backend: completionBackend,
                             bodhanMeasurement: bodhanMeasurement, transcriptionModel: completionModel,
-                            latencyTrace: completionLatencyTrace)
+                            latencyTrace: completionLatencyTrace, cleanupWasCut: cleanupWasCut)
                     } else {
                         self.releaseStandardDictationState()
                         self.markDictationLatency("user_visible_completion", trace: completionLatencyTrace)
@@ -15619,6 +17742,7 @@ public final class TranscriberController: NSObject {
                             bodhanMeasurement: bodhanMeasurement,
                             transcriptionModel: completionModel
                         )
+                        if cleanupWasCut { self.indicator.showWarning(TranscriptCleanupError.cutReplyNotice, icon: "!", duration: 4) }
                         self.finishDictationLatencyTrace(
                             "bookkeeping_completed",
                             trace: completionLatencyTrace
@@ -15823,7 +17947,8 @@ public final class TranscriberController: NSObject {
         dictationRecoveryTask = Task { [weak self] in
             defer { analytics.finish(Task.isCancelled ? .cancelled : .failed) }
             guard let self else { return }
-            var recoveredText: String?
+            var recovered: RecoveredDictation?
+            var cleanupWasCut = false
             defer {
                 self.appState.recoveringDictationID = nil
                 self.appState.activeAudioImportCount -= 1
@@ -15850,29 +17975,30 @@ public final class TranscriberController: NSObject {
                         enablePostProcessor: self.canRunTranscriptCleanup(option: ppOption),
                         customWords: self.serializedCustomWords(), appContext: nil
                     )
+                    cleanupWasCut = result.cleanupWasCut
                     return result.text
                 }, persist: { text in
-                    recoveredText = try await DictationRecoveryRetry.persistHistory(
+                    let savedText = try await DictationRecoveryRetry.persistHistory(
                         record: record, text: text, databaseURL: self.dictationStore.resolvedDatabaseURL,
                         model: DictationModelIdentity(backend: backend.backend,
                             model: backend.model, name: backend.label)
                     )
+                    recovered = RecoveredDictation(savedText: savedText, attemptedText: text,
+                                                   cleanupWasCut: cleanupWasCut)
                     self.scheduleICloudSyncAfterLocalChange()
                     self.statusBarController?.refresh()
                     self.syncAppState()
                 })
                 analytics.finish(.success, fields: [.saved: .yes])
                 await self.refreshFailedDictations()
-                if let text = recoveredText, !Task.isCancelled {
-                    self.presentRecoveredDictation(text)
+                if let recovered, !Task.isCancelled {
+                    self.presentRecoveredDictation(recovered)
                 }
             } catch is CancellationError {
                 // The source stays available; no new recovery copy is made.
             } catch {
                 self.presentErrorAlert(title: "Recovery needs attention",
-                                      message: recoveredText == nil
-                                        ? "The recording is still available. \(error.localizedDescription)"
-                                        : "Your transcript was saved to Dictations, but the recording could not be removed. Discard it when you no longer need it. \(error.localizedDescription)")
+                                      message: "\(recovered?.savedWithRecordingLeftMessage ?? "The recording is still available.") \(error.localizedDescription)")
             }
         }
     }
@@ -15912,14 +18038,14 @@ public final class TranscriberController: NSObject {
         }
     }
 
-    private func presentRecoveredDictation(_ text: String) {
+    private func presentRecoveredDictation(_ recovered: RecoveredDictation) {
         let alert = NSAlert()
         alert.messageText = "Your dictation was recovered."
-        alert.informativeText = "The transcript is saved in Dictations."
+        alert.informativeText = recovered.savedMessage
         alert.addButton(withTitle: "Done")
         alert.addButton(withTitle: "Copy transcript")
         presentAlert(alert, fallbackLogContext: "recovered dictation") { [weak self] response in
-            if response == .alertSecondButtonReturn { self?.copyToClipboard(text) }
+            if response == .alertSecondButtonReturn { self?.copyToClipboard(recovered.text) }
         }
     }
 
@@ -15997,7 +18123,7 @@ public final class TranscriberController: NSObject {
                 guard let self else { return nil }
                 let now = Date()
                 let hidden = self.appState.hiddenCalendarEventIDs
-                guard let event = (self.appState.upcomingCalendarEvents
+                guard let event = (self.calendarEventsToActOn(now: now)
                     .filter {
                         ScheduledMeetingNotificationPolicy.isJoinableMeeting($0, hiddenEventIDs: hidden)
                             && $0.startDate > now
@@ -16022,25 +18148,8 @@ public final class TranscriberController: NSObject {
                     timer.invalidate()
                     self.meetingStartingNowTimers.removeValue(forKey: key)
                 }
-                guard let event = ScheduledMeetingNotificationPolicy.startingNowCandidate(
-                    from: self.appState.upcomingCalendarEvents,
-                    eventID: info.id,
-                    startDate: info.startDate,
-                    hiddenEventIDs: self.appState.hiddenCalendarEventIDs
-                ) else { return }
-                let overlayOwnsOccurrence = self.meetingNowOverlayOwnsOccurrence(event, now: Date())
-                if overlayOwnsOccurrence,
-                   self.meetingNowOverlayKeepsStartingNowQuiet(event, now: Date()) {
-                    return
-                }
                 // Reuse the same notification method as the timer path
-                self.showMeetingStartingNowNotification(
-                    title: event.title,
-                    calendarOccurrence: event.resolvedCalendarOccurrence,
-                    meetingURL: event.meetingURL,
-                    endDate: event.endDate,
-                    overlayOwnsOccurrence: overlayOwnsOccurrence
-                )
+                self.announceStartingNow(eventID: info.id, title: info.title, startDate: info.startDate)
             }
         )
     }
@@ -16084,8 +18193,8 @@ public final class TranscriberController: NSObject {
             }
             // A dismissed or snoozed occurrence stays quiet. A due occurrence whose window cannot
             // present falls through to the panel, which stays the fallback prompt.
-            if meetingNowDismissedKeys.contains(key)
-                || (meetingNowSnoozedUntil[key] ?? .distantPast) > now {
+            if calendarKeys.dismissed.contains(key)
+                || (calendarKeys.snoozed[key] ?? .distantPast) > now {
                 return
             }
         }
@@ -16098,21 +18207,11 @@ public final class TranscriberController: NSObject {
         }
         isShowingCalendarNotification = true
 
-        let minutesUntil = Int(ceil(event.startDate.timeIntervalSinceNow / 60))
-        let timeLabel: String
-        if minutesUntil > 0 {
-            timeLabel = "starts in \(minutesUntil) min"
-        } else if minutesUntil == 0 {
-            timeLabel = "starting now"
-        } else {
-            timeLabel = "started \(abs(minutesUntil)) min ago"
-        }
-
         let title = event.title
-        let notificationTitle = minutesUntil <= 0 ? "Meeting starting now" : "Upcoming meeting"
         meetingNotification.show(
-            title: notificationTitle,
-            subtitle: "\(title) · \(timeLabel)",
+            title: title,
+            subtitle: TranscriberCallNoticeLogic.timeLabel(start: event.startDate, end: calendarEndDate),
+            state: TranscriberCallNoticeLogic.startState(start: event.startDate, now: now),
             meetingURL: meetingURL,
             defaultAction: config.meetingJoinDefaultAction,
             onStartRecording: { [weak self] in
@@ -16140,7 +18239,7 @@ public final class TranscriberController: NSObject {
             onJoinOnly: meetingURL != nil ? { [weak self] in
                 guard let self else { return }
                 self.isShowingCalendarNotification = false
-                self.joinOnly(meetingURL: meetingURL!, endDate: calendarEndDate)
+                self.joinOnly(meetingURL: meetingURL!, endDate: calendarEndDate, calendarOccurrence: calendarOccurrence)
             } : nil,
             onDismiss: { [weak self] in
                 guard let self else { return }
@@ -16208,19 +18307,20 @@ public final class TranscriberController: NSObject {
         guard let session = activeMeetingSession, session.isRecording,
               !isPresentingDiscardWarning, !isPresentingStopRecordingWarning else { return }
         NSApp.activate(ignoringOtherApps: true)
-        let warning = StopRecordingWarning(meetingTitle: activeMeetingDisplayTitle())
+        let warning = StopRecordingWarning(meetingTitle: activeMeetingDisplayTitle(), hasWrittenNotes: liveMeetingHasWrittenNotes())
+        let meetingID = activeMeetingID
         let alert = Self.stopRecordingAlert(for: warning)
         isPresentingStopRecordingWarning = true
         presentConfirmationAlert(alert, logContext: "stop recording", onUnavailable: { [weak self] in
             self?.isPresentingStopRecordingWarning = false
         }) { [weak self] alert, window in
-            self?.beginStopRecordingAlert(alert, for: window, session: session)
+            self?.beginStopRecordingAlert(alert, for: window, session: session, meetingID: meetingID)
         }
     }
 
     static func stopRecordingAlert(for warning: StopRecordingWarning) -> NSAlert {
         TranscriberRecordingConfirmation.make(
-            header: .init(title: StopRecordingWarning.title, message: warning.message), actions: .stop
+            header: .init(title: StopRecordingWarning.title, message: warning.message), actions: .stop(warning)
         )
     }
 
@@ -16232,7 +18332,7 @@ public final class TranscriberController: NSObject {
         }
     }
 
-    private func beginStopRecordingAlert(_ alert: NSAlert, for window: NSWindow, session: MeetingSession) {
+    private func beginStopRecordingAlert(_ alert: NSAlert, for window: NSWindow, session: MeetingSession, meetingID: Int64?) {
         let escapeMonitor = Self.installSheetEscapeMonitor(for: alert, on: window)
         alert.beginSheetModal(for: window) { [weak self] response in
             if let escapeMonitor { NSEvent.removeMonitor(escapeMonitor) }
@@ -16240,16 +18340,16 @@ public final class TranscriberController: NSObject {
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 self.isPresentingStopRecordingWarning = false
-                guard self.activeMeetingSession === session else { return }
                 StopRecordingWarningPresenter(
-                    stopMeetingRecording: { self.stopMeetingRecording() },
-                    // The Stop sheet has ended; the discard sheet opens on the next turn so the
-                    // two never stack.
+                    stopMeetingRecording: {
+                        guard self.activeMeetingSession === session else { return }
+                        self.stopMeetingRecording()
+                    },
+                    // The notes are read again here, since they can be typed until the answer.
                     discardMeetingRecording: {
-                        DispatchQueue.main.async { [weak self] in
-                            guard let self, self.activeMeetingSession === session else { return }
-                            self.discardMeetingWithConfirmation()
-                        }
+                        let hasNotes = meetingID.map { self.meetingHasWrittenNotes(id: $0) } ?? false
+                        self.applyLiveDiscard(.discard, keepWrittenNotes: hasNotes ? true : nil,
+                                              session: session, meetingID: meetingID)
                     }
                 ).respond(answer)
             }
@@ -16261,8 +18361,10 @@ public final class TranscriberController: NSObject {
     var isChatWindowShowing: Bool { chatWindowController?.isShowing == true }
 
     /// Opens the one separate chat window, or brings it forward, without changing the page
-    /// behind it so the library stays reachable.
-    func showMeetingChatWindow(mode: ChatPageMode = .chat, sidebar: Bool? = nil) {
+    /// behind it so the library stays reachable. A quote stands beside the open chat's draft. Without
+    /// one the draft and its quote stay as they were.
+    func showMeetingChatWindow(mode: ChatPageMode = .chat, sidebar: Bool? = nil, quote: MeetingChatQuote? = nil) {
+        if let quote { meetingChatCoordinator.setComposerQuote(quote) }
         _ = NSApplication.shared
         if chatWindowController == nil {
             chatWindowController = ChatWindowController(controller: self)
@@ -16287,46 +18389,113 @@ public final class TranscriberController: NSObject {
     private var activeCallEndRule: MeetingEndRule?
     private var callEndCountdownTask: Task<Void, Never>?
     private var callEndCountdownGeneration = UUID()
-    private var callEndDeferredUntil: Date?
+    private var activeCallEndReason: MeetingEndReason?
     private var pendingCallEndUndoMeetingID: Int64?
+    private var assertionEndWasAsked = false
 
-    private func handleCallEndDecision(
+    private func wireMeetingMonitorCallEndHandlers() {
+        meetingMonitor.onCallEndDecided = { [weak self] decision, rule, signals in
+            self?.handleCallEndDecision(decision, rule: rule, signals: signals)
+        }
+        meetingMonitor.onCallEndAlive = { [weak self] in
+            self?.handleCallEndAlive()
+        }
+    }
+
+    private var hasCallEndRecording: Bool {
+        if activeMeetingSession?.isRecording == true { return true }
+        #if DEBUG
+        return testingCallEndRecordingActive
+        #else
+        return false
+        #endif
+    }
+
+    func handleCallEndDecision(
         _ decision: MeetingCallEndDecision,
         rule: MeetingEndRule,
         signals: MeetingEndSignals
     ) {
-        guard config.meetingAutoStopEnabled,
-              activeMeetingSession?.isRecording == true,
-              !isStoppingMeetingRecording else { return }
-        if let until = callEndDeferredUntil {
-            if Date() < until {
-                if case .ended(let reason) = decision, reason.signal == .silence {
-                    meetingMonitor.keepRecordingAfterCallEnd(countdownSeconds: 1)
-                }
-                return
+        guard hasCallEndRecording, !isStoppingMeetingRecording else { return }
+        switch decision {
+        case .ended(let reason):
+            let action = MeetingCallEndPolicy.action(
+                decision: decision,
+                rule: rule,
+                autoStopEnabled: config.meetingAutoStopEnabled
+            )
+            switch action {
+            case .stopNow:
+                fputs("[transcriber-native] meeting_call_end action=stop_now \(reason.logLine)\n", stderr)
+                stopMeetingRecordingForCallEnd(reason: reason)
+            case .countdown:
+                fputs("[transcriber-native] meeting_call_end action=countdown \(reason.logLine)\n", stderr)
+                beginCallEndCountdown(reason: reason)
+            case .warnOnly:
+                fputs("[transcriber-native] meeting_call_end action=warn_only \(reason.logLine)\n", stderr)
+                presentCallEndStillRecordingNotice()
+            case .none:
+                break
             }
-            callEndDeferredUntil = nil
-        }
-        let action = MeetingCallEndPolicy.action(decision: decision, rule: rule, autoStopEnabled: true)
-        guard case .ended(let reason) = decision else { return }
-        switch action {
-        case .stopNow:
-            fputs("[transcriber-native] meeting_call_end action=stop_now \(reason.logLine)\n", stderr)
-            stopMeetingRecordingForCallEnd(reason: reason)
-        case .countdown:
-            fputs("[transcriber-native] meeting_call_end action=countdown \(reason.logLine)\n", stderr)
-            beginCallEndCountdown(reason: reason)
-        case .warnOnly, .none:
+        case .likely(let reason):
+            if callEndCountdownTask != nil {
+                // Silence counts down on its own evidence, so its notice stays in place.
+                guard activeCallEndReason?.signal != .silence else { return }
+                cancelCallEndCountdown()
+                meetingNotification.closeEndCountdown()
+            }
+            if reason.signal == .assertionClear { assertionEndWasAsked = true }
+            fputs("[transcriber-native] meeting_call_end action=warn_only \(reason.logLine)\n", stderr)
+            presentCallEndStillRecordingNotice()
+        case .alive, .unknown:
             break
         }
     }
 
-    private func stopMeetingRecordingForCallEnd(reason: MeetingEndReason) {
-        guard activeMeetingSession?.isRecording == true, !isStoppingMeetingRecording else { return }
+    /// The call was seen alive again while a countdown or notice was showing:
+    /// the countdown cancels and its notice goes.
+    func handleCallEndAlive() {
+        assertionEndWasAsked = false
+        if callEndCountdownTask != nil {
+            cancelCallEndCountdown()
+            meetingNotification.closeEndCountdown()
+        }
+        meetingNotification.closeCallEndAdvisory()
+    }
+
+    /// With auto-stop off or with an unconfirmed end, one quiet notice shows
+    /// and the recording keeps running until Stop recording is clicked.
+    private func presentCallEndStillRecordingNotice() {
+        let didShow = meetingNotification.show(
+            promptID: MeetingNotificationController.callEndAdvisoryPromptID,
+            title: TranscriberCallNoticeLogic.callEndedWhileRecordingTitle,
+            subtitle: TranscriberCallNoticeLogic.callEndedWhileRecordingMessage,
+            state: TranscriberCallNoticeLogic.recordingOnState,
+            actionLabel: TranscriberCallNoticeLogic.stopRecordingLabel,
+            platform: MeetingPlatform.callEndSource(activeMeetingAutoStop.source),
+            dismissAfter: TranscriberCallNoticeLogic.callEndedWhileRecordingDuration,
+            onStartRecording: { [weak self] in
+                self?.stopMeetingRecording()
+            },
+            noticeKind: .advisory
+        )
+        _ = didShow
+    }
+
+    private func stopMeetingRecordingForCallEnd(reason: MeetingEndReason? = nil) {
+        guard hasCallEndRecording, !isStoppingMeetingRecording else { return }
         let platform = MeetingPlatform.callEndSource(activeMeetingAutoStop.source)
         let meetingID = activeMeetingID
         pendingCallEndUndoMeetingID = meetingID
+        #if DEBUG
+        if let testingOnCallEndStop {
+            testingOnCallEndStop()
+        } else {
+            stopMeetingRecording()
+        }
+        #else
         stopMeetingRecording()
+        #endif
         meetingNotification.showPostStopUndo(
             platform: platform
         ) { [weak self] in
@@ -16340,6 +18509,7 @@ public final class TranscriberController: NSObject {
         let seconds = max(1, config.callEndCountdownSeconds)
         let generation = UUID()
         callEndCountdownGeneration = generation
+        activeCallEndReason = reason
         let platform = MeetingPlatform.callEndSource(activeMeetingAutoStop.source)
         let didShow = meetingNotification.showEndCountdown(
             totalSeconds: seconds,
@@ -16374,11 +18544,10 @@ public final class TranscriberController: NSObject {
         guard callEndCountdownGeneration == generation else { return }
         cancelCallEndCountdown()
         if meetingNotification.currentPromptID == MeetingNotificationController.endCountdownPromptID {
-            meetingNotification.close()
+            meetingNotification.closeEndCountdown()
         }
         let seconds = max(1, config.callEndCountdownSeconds)
         let now = Date()
-        callEndDeferredUntil = now.addingTimeInterval(TimeInterval(seconds))
         activeMeetingAutoStop.extendGrace(by: TimeInterval(seconds), now: now)
         meetingMonitor.keepRecordingAfterCallEnd(countdownSeconds: seconds)
         fputs("[transcriber-native] meeting_call_end action=keep_recording\n", stderr)
@@ -16395,25 +18564,65 @@ public final class TranscriberController: NSObject {
     private func finishCallEndCountdown(generation: UUID, reason: MeetingEndReason) {
         guard callEndCountdownGeneration == generation else { return }
         cancelCallEndCountdown()
-        callEndDeferredUntil = nil
+        guard config.meetingAutoStopEnabled else {
+            meetingNotification.closeEndCountdown()
+            return
+        }
         fputs("[transcriber-native] meeting_call_end action=countdown_stop \(reason.logLine)\n", stderr)
-        stopMeetingRecording()
+        stopMeetingRecordingForCallEnd(reason: reason)
     }
 
     private func cancelCallEndCountdown() {
         callEndCountdownTask?.cancel()
         callEndCountdownTask = nil
+        activeCallEndReason = nil
         callEndCountdownGeneration = UUID()
     }
 
+    /// Undo records again at once. The first result of the stopped part takes much longer than the notice
+    /// lives, so the meeting is reopened only when it is ready and the rest of the call otherwise goes into
+    /// a linked follow-up in the same folder.
     private func undoCallEndStop(meetingID: Int64?) {
         guard let meetingID else { return }
         pendingCallEndUndoMeetingID = nil
+        let deadline = Date().addingTimeInterval(MeetingCallEndUndoPolicy.captureReleaseLimit)
         Task { @MainActor [weak self] in
-            try? await Task.sleep(nanoseconds: 500_000_000)
-            guard let self, let meeting = self.meeting(id: meetingID),
-                  self.canResumeFinishedMeeting(meeting) else { return }
-            self.resumeFinishedMeeting(meetingID: meetingID)
+            while true {
+                guard let self, !self.isShuttingDown else { return }
+                let stopped = self.meeting(id: meetingID)
+                switch MeetingCallEndUndoPolicy.action(
+                    isStopping: self.isStoppingMeetingRecording,
+                    isRecordingOrStarting: self.activeMeetingSession?.isRecording == true || self.isStartingMeetingRecording,
+                    canResume: stopped.map { self.canResumeFinishedMeeting($0) } ?? false,
+                    limitReached: Date() >= deadline
+                ) {
+                case .wait:
+                    try? await Task.sleep(nanoseconds: 100_000_000)
+                    continue
+                case .keepCurrentRecording:
+                    fputs("[transcriber-native] meeting_call_end undo=already_recording\n", stderr)
+                case .resume:
+                    fputs("[transcriber-native] meeting_call_end undo=resume\n", stderr)
+                    self.resumeFinishedMeeting(meetingID: meetingID)
+                case .startFollowUp:
+                    // Every refusal of the start shows its own message.
+                    let started = self.startMeetingRecording(
+                        title: stopped.map { MeetingFollowUpPolicy.followUpTitle(from: $0.title) } ?? "Meeting",
+                        openDocument: self.appState.selectedMeetingID == meetingID,
+                        captureMode: stopped?.captureMode,
+                        followUpToID: stopped?.id,
+                        inheritedFolderID: stopped?.folderID
+                    )
+                    fputs("[transcriber-native] meeting_call_end undo=follow_up started=\(started)\n", stderr)
+                case .fail:
+                    fputs("[transcriber-native] meeting_call_end undo=failed reason=capture_not_released\n", stderr)
+                    self.presentErrorAlert(
+                        title: "Nothing is recording",
+                        message: "The audio device is still closing, so Undo could not start a new recording. Start a meeting recording by hand to keep the rest of the call."
+                    )
+                }
+                return
+            }
         }
     }
 
@@ -16450,17 +18659,28 @@ public final class TranscriberController: NSObject {
         stopMeetingRecording(preservingCalendarSwitch: true)
     }
 
+    enum MeetingSplitPreview {
+        case plan(MeetingSplitPlan)
+        /// The meeting is the first part of an earlier split, and the person chose to undo that one.
+        case undoEarlierSplit
+    }
+
     /// Dry run first, off the main actor, so the confirmation sheet shows the real cuts and segment count.
-    func previewMeetingSplit(id: Int64) async -> MeetingSplitPlan? {
+    /// A meeting that was split before gets no new cuts, because only the earlier split could be applied.
+    func previewMeetingSplit(id: Int64) async -> MeetingSplitPreview? {
         let databaseURL = dictationStore.resolvedDatabaseURL
         do {
             let result = try await Task.detached(priority: .userInitiated) {
                 let service = MeetingSplitService(store: DictationStore(databaseURL: databaseURL))
+                if let cuts = try service.savedCuts(meetingID: id) { throw MeetingSplitError.alreadySplit(cuts) }
                 let request = MeetingSplitRequest(detectSilence: true, minSilence: 90, apply: false, force: false)
                 return try service.run(meetingID: id, request: request)
             }.value
-            return result.plan
+            return .plan(result.plan)
         } catch let error as MeetingSplitError {
+            if case .alreadySplit = error {
+                return await confirmSplitUndo(reason: error.errorDescription ?? "") ? .undoEarlierSplit : nil
+            }
             presentErrorAlert(title: "Split recording", message: error.errorDescriptionWithFix)
             return nil
         } catch {
@@ -16469,8 +18689,41 @@ public final class TranscriberController: NSObject {
         }
     }
 
+    /// A pass over the recording reads the file that a split cuts, so a split waits for it.
+    private func isTranscriptBeingRewritten(id: Int64) -> Bool {
+        guard meetingRetranscriptionTasks[id] != nil else { return false }
+        presentErrorAlert(title: "Split recording",
+                          message: "The transcript of this meeting is still being improved. Split it when that is done.")
+        return true
+    }
+
+    /// Undo is offered for a few seconds after a split. This question is the way to it later.
+    private func confirmSplitUndo(reason: String) async -> Bool {
+        let alert = NSAlert()
+        alert.messageText = "Undo the earlier split?"
+        alert.informativeText = """
+        \(reason) To choose other cuts, undo that split first. The whole meeting comes back and its later parts \
+        are removed. Their notes and summaries move to the end of it, and their speaker names and people move \
+        along. A name from a part that was transcribed again is listed as not matched. The titles of the later \
+        parts, and changes made to a transcript since the split, are lost.
+        """
+        alert.alertStyle = .informational
+        alert.addButton(withTitle: "Keep the parts")
+        alert.addButton(withTitle: "Undo split")
+        return await withCheckedContinuation { continuation in
+            let isShown = presentAlert(alert, fallbackLogContext: "split undo") { response in
+                continuation.resume(returning: response == .alertSecondButtonReturn)
+            }
+            if !isShown { continuation.resume(returning: false) }
+        }
+    }
+
     /// Applies the cuts the confirmation sheet previewed, off the main actor.
     func applyMeetingSplit(id: Int64, cuts: [TimeInterval]) async -> MeetingSplitResult? {
+        guard !isTranscriptBeingRewritten(id: id) else { return nil }
+        runningSplitCount += 1
+        defer { runningSplitCount -= 1 }
+        flushAllTypedNotes()
         let databaseURL = dictationStore.resolvedDatabaseURL
         do {
             let result = try await Task.detached(priority: .userInitiated) {
@@ -16491,6 +18744,11 @@ public final class TranscriberController: NSObject {
 
     /// Reverts an applied split from its undo record, off the main actor.
     func undoMeetingSplit(id: Int64) async -> Bool {
+        guard !isTranscriptBeingRewritten(id: id) else { return false }
+        runningSplitCount += 1
+        defer { runningSplitCount -= 1 }
+        // The undo reads what is stored in every part, so the last keys of each go first.
+        flushAllTypedNotes()
         let databaseURL = dictationStore.resolvedDatabaseURL
         do {
             let undone = try await Task.detached(priority: .userInitiated) {
@@ -16512,6 +18770,307 @@ public final class TranscriberController: NSObject {
     /// floating indicator uses. Reads the private session manager without exposing it.
     func onboardingDictationTestPowerLevel() -> Float {
         dictationAudioSessionManager.currentPower()
+    }
+
+    var calendarAccountStore = CalendarAccountStore.shared
+    var calendarWriteConsentStore = CalendarWriteConsentStore.shared
+    var microsoftCalendarConfiguredProvider: () -> Bool = { MicrosoftCalendarAuthSettings.load().isConfigured }
+    var microsoftCalendarClientIDProvider: () -> String = { MicrosoftCalendarAuthSettings.load().clientID }
+    var calendarHTTPTransport: CalendarHTTPTransport = CalendarHTTP.urlSession
+    /// Tests and previews inject their own account fetcher; nil uses the provider clients.
+    var calendarAccountFetcher: CalendarAccountLoop.AccountFetcher?
+    /// The same for reading one event by its ID.
+    var calendarEventLookup: (@MainActor (CalendarAccount, UnifiedCalendarEvent) async throws -> UnifiedCalendarEvent?)?
+}
+
+extension TranscriberController {
+    var calendarAccountCalendars: [CalendarAccountCalendar] { calendarAnswers.calendars }
+    var calendarAccountFetchErrors: [String] { calendarAnswers.errors }
+
+    func refreshCalendarAccounts() {
+        let accounts = calendarAccountStore.load()
+        appState.calendarAccounts = accounts
+        appState.calendarAccountWriteConsent = Dictionary(
+            accounts.map { ($0.id, calendarWriteConsentStore.isConsented($0.id)) },
+            uniquingKeysWith: { first, _ in first }
+        )
+        appState.microsoftCalendarConfigured = microsoftCalendarConfiguredProvider()
+        appState.microsoftCalendarClientID = microsoftCalendarClientIDProvider()
+    }
+
+    func setMicrosoftCalendarClientID(_ clientID: String) {
+        UserDefaults.standard.set(clientID.trimmingCharacters(in: .whitespacesAndNewlines),
+                                  forKey: MicrosoftCalendarAuthSettings.clientIDKey)
+        refreshCalendarAccounts()
+    }
+
+    func setCalendarAccountEnabled(_ accountID: String, _ isEnabled: Bool) {
+        var accounts = calendarAccountStore.load()
+        guard let index = accounts.firstIndex(where: { $0.id == accountID }) else { return }
+        accounts[index].isEnabled = isEnabled
+        calendarAccountStore.save(accounts)
+        refreshCalendarAccounts()
+        // An account that is switched off takes its meetings along before anything is read again.
+        calendarAnswers.keep(accounts.filter(\.isEnabled).map(\.id))
+        publishUpcomingCalendarEvents()
+        checkPromptsWhileMonitoring()
+        refreshCalendarEventsSoon()
+    }
+
+    /// Shows a saved, answered or deleted event at once and then reads the calendars again, so the
+    /// next edit never starts from what the event was before.
+    func calendarEventChanged(_ change: CalendarEventChange) {
+        calendarAnswers.apply(change, at: Date())
+        publishUpcomingCalendarEvents()
+        checkPromptsWhileMonitoring()
+        refreshCalendarEventsSoon()
+    }
+
+    private func refreshCalendarEventsSoon() {
+        Task { await refreshCalendarEventsAndPrompts() }
+    }
+
+    func setCalendarAccountWriteConsent(_ accountID: String, _ granted: Bool) {
+        calendarWriteConsentStore.setConsent(granted, for: accountID)
+        refreshCalendarAccounts()
+    }
+
+    @discardableResult
+    func addCalendarAccount(_ account: CalendarAccount) -> Bool {
+        guard calendarAccountStore.add(account) else { return false }
+        refreshCalendarAccounts()
+        return true
+    }
+
+    func connectGoogleCalendarAccount() async {
+        let auth = GoogleCalendarAuthManager.shared
+        guard auth.isAvailable else {
+            presentErrorAlert(title: "Connect Google account", message: GoogleCalendarAuthError.notAvailable.localizedDescription)
+            return
+        }
+        do {
+            try await auth.signIn(editing: false)
+            let client = GoogleCalendarClient()
+            let list = try? await client.fetchCalendarList()
+            let primary = list?.first(where: \.isPrimary) ?? list?.first
+            let email = [primary?.summary, primary?.id].compactMap { $0 }.first { $0.contains("@") } ?? "Google account"
+            let account = CalendarAccount(email: email, provider: .google)
+            addCalendarAccount(account)
+            await refreshCalendarAccountCalendars(for: account)
+            await refreshCalendarEventsAndPrompts()
+        } catch {
+            presentErrorAlert(title: "Connect Google account", message: error.localizedDescription)
+        }
+    }
+
+    func connectMicrosoftCalendarAccount() async {
+        let auth = MicrosoftCalendarAuth.shared
+        guard auth.isConfigured else {
+            presentErrorAlert(title: "Connect Microsoft account", message: MicrosoftCalendarAuthError.notConfigured.localizedDescription)
+            return
+        }
+        do {
+            let tokens = try await auth.signIn(edit: false)
+            guard let email = try await auth.accountEmail(token: tokens.accessToken), !email.isEmpty else {
+                throw MicrosoftCalendarAuthError.server("Microsoft did not return an account address.")
+            }
+            let account = CalendarAccount(email: email, provider: .microsoft)
+            try auth.saveTokens(tokens, for: account.id)
+            addCalendarAccount(account)
+            await refreshCalendarAccountCalendars(for: account)
+            await refreshCalendarEventsAndPrompts()
+        } catch {
+            presentErrorAlert(title: "Connect Microsoft account", message: error.localizedDescription)
+        }
+    }
+
+    private func calendarAccountRange(now: Date, dayCount: Int) -> DateInterval {
+        DateInterval(start: now, end: now.addingTimeInterval(Double(max(1, dayCount)) * 86_400))
+    }
+
+    private func askCalendarAccounts(
+        _ accounts: [CalendarAccount], now: Date, dayCount: Int, disabledIDs: Set<String>,
+        end: @escaping (CalendarAccount) -> Date
+    ) -> AsyncStream<CalendarAccountLoop.Arrival> {
+        let range = calendarAccountRange(now: now, dayCount: dayCount)
+        let loop = CalendarAccountLoop(accounts: accounts) { [weak self] account, fetchRange, isEnabled in
+            guard let self else { return CalendarAccountFetchResult() }
+            var result: CalendarAccountFetchResult
+            if let fetcher = self.calendarAccountFetcher {
+                result = try await fetcher(account, fetchRange, isEnabled)
+                guard self.calendarEventLookup != nil else { return result }
+            } else {
+                result = try await self.fetchCalendarAccountEvents(account: account, range: fetchRange, isEnabled: isEnabled)
+            }
+            // A meeting that moved out of the range is only missing from the answer.
+            let calendars = Dictionary(result.calendars.filter(isEnabled).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            let missing = self.calendarAnswers.missing(from: result, of: account.id, at: now, upTo: end(account))
+                .filter { $0.calendarID.map { calendars[$0] != nil } ?? false }
+            let client = self.calendarEditingClient(for: account) as? any CalendarEventLookupClient
+            let lookup = self.calendarEventLookup
+            await result.follow(missing) { event in
+                if let lookup { return try await lookup(account, event) }
+                guard let client, let calendar = event.calendarID.flatMap({ calendars[$0] }) else { return nil }
+                return try await client.current(event, calendar: calendar, account: account)
+            }
+            return result
+        }
+        return loop.answers(range: range) { !disabledIDs.contains($0.id) }
+    }
+
+    private func refreshCalendarAccountCalendars(for account: CalendarAccount) async {
+        let now = Date()
+        let range = DateInterval(start: now, end: now.addingTimeInterval(86_400))
+        guard let result = try? await fetchCalendarAccountEvents(account: account, range: range, isEnabled: { _ in true }) else {
+            return
+        }
+        calendarAnswers.setCalendars(result.calendars, for: account.id)
+    }
+
+    private func fetchCalendarAccountEvents(
+        account: CalendarAccount,
+        range: DateInterval,
+        isEnabled: (CalendarAccountCalendar) -> Bool
+    ) async throws -> CalendarAccountFetchResult {
+        appState.calendarProviderRequests += 1
+        defer { appState.calendarProviderRequests -= 1 }
+        switch account.provider {
+        case .apple:
+            return CalendarAccountFetchResult()
+        case .google:
+            let client = GoogleCalendarClient()
+            let summaries = try await client.fetchCalendarList()
+            let calendars = summaries.map { summary in
+                CalendarAccountCalendar(
+                    id: summary.id,
+                    accountID: account.id,
+                    name: summary.summary,
+                    isPrimary: summary.isPrimary,
+                    colorHex: summary.colorHex,
+                    accessRole: summary.accessRole,
+                    onlineMeetingProvider: nil
+                )
+            }
+            let disabled = Set(calendars.filter { !isEnabled($0) }.map(\.id))
+            let dayCount = max(1, Int((range.duration / 86_400).rounded(.up)))
+            let fetched = try await client.fetchUpcomingEvents(from: summaries,
+                                                               daysAhead: dayCount,
+                                                               disabledCalendarIDs: disabled,
+                                                               now: range.start)
+            let byID = Dictionary(calendars.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            let events = fetched.events.map { event -> UnifiedCalendarEvent in
+                var copy = event
+                copy.accountID = account.id
+                if let calendarID = event.calendarID, let calendar = byID[calendarID] {
+                    copy.calendarName = calendar.name
+                    copy.calendarColorHex = calendar.colorHex
+                }
+                return copy
+            }
+            return CalendarAccountFetchResult(
+                calendars: calendars,
+                events: events,
+                errors: fetched.unreadCalendarIDs.isEmpty ? [] : ["Some Google calendars could not be refreshed."],
+                unreadCalendarIDs: fetched.unreadCalendarIDs
+            )
+        case .microsoft:
+            let client = MicrosoftCalendarClient(
+                transport: calendarHTTPTransport,
+                tokenProvider: { [weak self] account, forceRefresh in
+                    try await MicrosoftCalendarAuth.shared.accessToken(
+                        for: account,
+                        editing: self?.calendarWriteConsentStore.isConsented(account.id) ?? false,
+                        forceRefresh: forceRefresh
+                    )
+                },
+                isWriteConsented: { [weak self] account in
+                    self?.calendarWriteConsentStore.isConsented(account.id) ?? false
+                }
+            )
+            return try await client.fetch(account, range: range, isEnabled: isEnabled)
+        }
+    }
+
+    func calendarEditingClient(for account: CalendarAccount) -> (any CalendarEventEditingClient)? {
+        let isWriteConsented: (CalendarAccount) -> Bool = { [weak self] account in
+            self?.calendarWriteConsentStore.isConsented(account.id) ?? false
+        }
+        switch account.provider {
+        case .google:
+            return GoogleCalendarWriteClient(
+                transport: calendarHTTPTransport,
+                tokenProvider: { _, _ in
+                    try await GoogleCalendarAuthManager.shared.validAccessToken()
+                },
+                isWriteConsented: isWriteConsented
+            )
+        case .microsoft:
+            return MicrosoftCalendarClient(
+                transport: calendarHTTPTransport,
+                tokenProvider: { [weak self] account, forceRefresh in
+                    try await MicrosoftCalendarAuth.shared.accessToken(
+                        for: account,
+                        editing: self?.calendarWriteConsentStore.isConsented(account.id) ?? false,
+                        forceRefresh: forceRefresh
+                    )
+                },
+                isWriteConsented: isWriteConsented
+            )
+        case .apple:
+            return nil
+        }
+    }
+
+    func calendarRoutingEditingClient() -> CalendarRoutingEditingClient {
+        CalendarRoutingEditingClient { [weak self] account in
+            self?.calendarEditingClient(for: account)
+        }
+    }
+
+    func calendarAccountCalendars(for accountID: String) -> [CalendarAccountCalendar] {
+        calendarAccountCalendars.filter { $0.accountID == accountID }
+    }
+
+    func calendarWriteTargets() -> [CalendarEventWriteTarget] {
+        let accounts = calendarAccountStore.load().filter { $0.isEnabled && calendarWriteConsentStore.isConsented($0.id) }
+        var targets: [CalendarEventWriteTarget] = []
+        for account in accounts {
+            for calendar in calendarAccountCalendars(for: account.id) where calendar.canWrite {
+                targets.append(CalendarEventWriteTarget(account: account, calendar: calendar))
+            }
+        }
+        return targets
+    }
+
+    func makeCalendarEventEditorModel(for event: UnifiedCalendarEvent) -> CalendarEventEditorModel? {
+        guard let accountID = event.accountID,
+              let account = calendarAccountStore.load().first(where: { $0.id == accountID }),
+              let client = calendarEditingClient(for: account) else { return nil }
+        let model = CalendarEventEditorModel(
+            event: event,
+            calendar: calendarForEvent(event, account: account),
+            account: account,
+            client: client,
+            isWriteConsented: calendarWriteConsentStore.isConsented(account.id)
+        )
+        model.onChange = { [weak self] in self?.calendarEventChanged($0) }
+        return model
+    }
+
+    private func calendarForEvent(_ event: UnifiedCalendarEvent, account: CalendarAccount) -> CalendarAccountCalendar {
+        if let calendarID = event.calendarID,
+           let cached = calendarAccountCalendars.first(where: { $0.accountID == account.id && $0.id == calendarID }) {
+            return cached
+        }
+        return CalendarAccountCalendar(
+            id: event.calendarID ?? "primary",
+            accountID: account.id,
+            name: event.calendarName ?? "Calendar",
+            isPrimary: false,
+            colorHex: event.calendarColorHex,
+            accessRole: "writer",
+            onlineMeetingProvider: nil
+        )
     }
 }
 

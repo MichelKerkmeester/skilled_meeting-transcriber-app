@@ -186,18 +186,20 @@ struct ClaudeCodeSignInButton: View {
             HStack(spacing: ClaudeLogoShapeMetrics.labelSpacing) {
                 ClaudeLogoShape()
                     .fill(ClaudeLogoShape.color)
-                    .frame(width: rem(compact ? 14 : 17), height: rem(compact ? 14 : 17))
+                    .frame(width: ClaudeLogoShapeMetrics.markSide(compact: compact),
+                           height: ClaudeLogoShapeMetrics.markSide(compact: compact))
                 Text("Sign in with Claude Code")
-                    .font(TranscriberTheme.font(size: compact ? 11 : 13, weight: .medium))
+                    .font(compact ? TranscriberTheme.metadata() : TranscriberTheme.calloutMedium())
                     .foregroundStyle(TranscriberTheme.textPrimary)
             }
-            .padding(.horizontal, rem(compact ? 12 : 16))
-            .padding(.vertical, rem(compact ? 5 : 8))
-            .background(ClaudeLogoShape.color.opacity(0.13))
+            .padding(.horizontal, compact ? TranscriberTheme.spacing12 : TranscriberTheme.spacing16)
+            .padding(.vertical, compact ? TranscriberTheme.spacing5 : TranscriberTheme.spacing8)
+            // The mark alone carries the brand hue; the button keeps the neutral status surface.
+            .background(TranscriberStatusTone.neutral.fill)
             .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
             .overlay {
                 RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
-                    .strokeBorder(ClaudeLogoShape.color.opacity(0.35), lineWidth: 1)
+                    .strokeBorder(TranscriberStatusTone.neutral.border, lineWidth: 1)
             }
         }
         .buttonStyle(.plain)
@@ -209,4 +211,8 @@ struct ClaudeCodeSignInButton: View {
 /// a length.
 private enum ClaudeLogoShapeMetrics {
     static var labelSpacing: CGFloat { rem(7) }
+    /// The mark's side beside a compact and a regular label, in unzoomed points.
+    private static let compactMarkSide: CGFloat = 14
+    private static let regularMarkSide: CGFloat = 17
+    static func markSide(compact: Bool) -> CGFloat { rem(compact ? compactMarkSide : regularMarkSide) }
 }

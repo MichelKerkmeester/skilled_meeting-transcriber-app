@@ -15,7 +15,7 @@ enum MeetingLiveCaptionModelStore {
     static let repo = Repo.parakeetEou320
     static let modelID = ModelSourceTable.parakeetRealtimeEOU320
     static let sizeLabel = "~430 MB"
-    static let label = "Parakeet Live Captions"
+    static let label = "Parakeet Live"
 
     static func cacheRoot(fileManager: FileManager = .default) -> URL {
         fileManager.homeDirectoryForCurrentUser
@@ -69,9 +69,14 @@ enum MeetingLiveCaptionModelStore {
         backend: MeetingLiveCaptionBackend,
         nemotronPromptId: Int32,
         appleSpeechLanguage: String,
-        bufferedSessionFactory: BufferedMeetingPartialEngine.SessionFactory? = nil
+        bufferedSessionFactory: BufferedMeetingPartialEngine.SessionFactory? = nil,
+        mistral: MistralRealtimeConfiguration? = nil,
+        mistralTransport: any MistralRealtimeTransport = MistralWebSocketTransport()
     ) async throws -> (mic: MeetingStreamingPartialEngine, system: MeetingStreamingPartialEngine) {
         switch backend {
+        case .mistralRealtime:
+            guard let mistral else { throw MistralTranscriptionError.missingKey }
+            return try await MistralMeetingPartialEngine.makePair(configuration: mistral, transport: mistralTransport)
         case .selectedModelBuffered:
             guard let bufferedSessionFactory else {
                 throw NSError(domain: "MeetingLiveCaptions", code: 3,
@@ -143,6 +148,9 @@ enum MeetingLiveCaptionModelStore {
 enum MeetingStreamingPartialDeliveryMode: Sendable {
     case inline
     case asynchronous
+    /// One stream runs across speech boundaries and pauses, and its text arrives whenever the
+    /// engine has some, not only while audio is being handed over.
+    case continuous
 }
 
 // MARK: - 4. MEETING STREAMING PARTIAL ENGINE
@@ -153,6 +161,8 @@ protocol MeetingStreamingPartialEngine: AnyObject, Sendable {
     func setPartialHandler(_ handler: @escaping @Sendable (String) -> Void) async
     func setFailureHandler(_ handler: @escaping @Sendable (Error) -> Void) async
     func process(samples: [Float]) async throws
+    /// Starts over after a pause or a break in the source. Audio and text from before it are gone,
+    /// so none of it can reach the text that follows.
     func restart(
         partialHandler: @escaping @Sendable (String) -> Void,
         failureHandler: @escaping @Sendable (Error) -> Void
@@ -601,6 +611,15 @@ private actor ParakeetEOUMeetingPartialEngine: MeetingStreamingPartialEngine {
         _ = try await manager.process(audioBuffer: buffer)
     }
 
+    func restart(
+        partialHandler: @escaping @Sendable (String) -> Void,
+        failureHandler _: @escaping @Sendable (Error) -> Void
+    ) async throws {
+        // The manager keeps look-ahead audio, which belongs to what came before the restart.
+        await manager.reset()
+        await manager.setPartialCallback(partialHandler)
+    }
+
     func shutdown() async {
         await manager.cleanup()
         fputs("[meeting-partials] \(label) Parakeet EOU session stopped\n", stderr)
@@ -608,14 +627,20 @@ private actor ParakeetEOUMeetingPartialEngine: MeetingStreamingPartialEngine {
 }
 
 // MARK: - 10. NEMOTRON35 MEETING PARTIAL ENGINE
+/// The model reads whole chunks of 2.24 seconds, so the engine always holds the newest audio back.
+/// Each segment is therefore closed at its own end and the next one starts empty. Otherwise the
+/// held words would be written a second time, in a segment that the recording did not give them to.
 @available(macOS 15, *)
-private actor Nemotron35MeetingPartialEngine: MeetingStreamingPartialEngine {
+actor Nemotron35MeetingPartialEngine: MeetingStreamingPartialEngine {
+    nonisolated let partialDeliveryMode = MeetingStreamingPartialDeliveryMode.asynchronous
     private let transcriber: Nemotron35StreamingTranscriber
     private let label: String
     private var streamState: Nemotron35StreamingTranscriber.StreamState?
     private var sampleBuffer: [Float] = []
     private var transcript = ""
     private var partialHandler: (@Sendable (String) -> Void)?
+    /// Counts restarts, so a chunk that was being read during one adds nothing to the next segment.
+    private var generation: UInt64 = 0
 
     init(transcriber: Nemotron35StreamingTranscriber, label: String) {
         self.transcriber = transcriber
@@ -633,46 +658,65 @@ private actor Nemotron35MeetingPartialEngine: MeetingStreamingPartialEngine {
     func process(samples: [Float]) async throws {
         guard !samples.isEmpty else { return }
         sampleBuffer.append(contentsOf: samples)
-        let chunkSize = transcriber.chunkSamples
-        while sampleBuffer.count >= chunkSize {
-            let chunk = Array(sampleBuffer.prefix(chunkSize))
-            sampleBuffer.removeFirst(chunkSize)
-            guard var state = streamState else {
-                throw Nemotron35StreamingTranscriber.TranscriberError.notLoaded
-            }
-            let text = try await transcriber.transcribeChunk(samples: chunk, state: &state)
-            streamState = state
-            guard !text.isEmpty else { continue }
-            transcript += text
-            partialHandler?(transcript)
+        while sampleBuffer.count >= transcriber.chunkSamples {
+            guard try await readChunk() else { return }
         }
+    }
+
+    func restart(
+        partialHandler: @escaping @Sendable (String) -> Void,
+        failureHandler _: @escaping @Sendable (Error) -> Void
+    ) async throws {
+        clear()
+        let restarted = generation
+        self.partialHandler = partialHandler
+        let state = try await transcriber.makeStreamState()
+        guard generation == restarted else { throw CancellationError() }
+        streamState = state
     }
 
     func finish() async throws {
         guard !sampleBuffer.isEmpty else { return }
-        let chunkSize = transcriber.chunkSamples
-        sampleBuffer.append(contentsOf: repeatElement(0, count: max(chunkSize - sampleBuffer.count, 0)))
-        if sampleBuffer.count >= chunkSize {
-            let chunk = Array(sampleBuffer.prefix(chunkSize))
-            sampleBuffer.removeFirst(chunkSize)
-            guard var state = streamState else {
-                throw Nemotron35StreamingTranscriber.TranscriberError.notLoaded
-            }
-            let text = try await transcriber.transcribeChunk(samples: chunk, state: &state)
-            streamState = state
-            if !text.isEmpty {
-                transcript += text
-                partialHandler?(transcript)
-            }
-        }
+        sampleBuffer.append(contentsOf: repeatElement(0, count: max(transcriber.chunkSamples - sampleBuffer.count, 0)))
+        _ = try await readChunk()
+    }
+
+    /// Without any text there is nothing to save, and the recorded audio decides.
+    func finalizedText() async -> String? {
+        let text = TranscriptionEngineArtifactsFilter.applyToPartialText(transcript)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        return text.isEmpty ? nil : text
     }
 
     func shutdown() async {
+        clear()
+        partialHandler = nil
+        fputs("[meeting-partials] \(label) Nemotron 3.5 session stopped\n", stderr)
+    }
+
+    /// Reads the oldest chunk. Answers false when a restart made its text stale.
+    private func readChunk() async throws -> Bool {
+        let chunk = Array(sampleBuffer.prefix(transcriber.chunkSamples))
+        sampleBuffer.removeFirst(chunk.count)
+        guard var state = streamState else {
+            throw Nemotron35StreamingTranscriber.TranscriberError.notLoaded
+        }
+        let started = generation
+        let text = try await transcriber.transcribeChunk(samples: chunk, state: &state)
+        guard generation == started else { return false }
+        streamState = state
+        if !text.isEmpty {
+            transcript += text
+            partialHandler?(transcript)
+        }
+        return true
+    }
+
+    private func clear() {
+        generation &+= 1
         sampleBuffer.removeAll()
         transcript = ""
         streamState = nil
-        partialHandler = nil
-        fputs("[meeting-partials] \(label) Nemotron 3.5 session stopped\n", stderr)
     }
 }
 
@@ -717,6 +761,8 @@ final class MeetingStreamingPartialSession: @unchecked Sendable {
     /// Called with the current provisional tail text on a background thread.
     /// An empty string clears the tail.
     var onPartialUpdate: ((String) -> Void)?
+    /// Called once when the engine fails and the session stops producing text.
+    var onFailure: ((Error) -> Void)?
 
     /// Feed the EOU manager at its 320 ms shift cadence. The manager retains the
     /// larger look-ahead window required by its cache-aware encoder.
@@ -730,6 +776,9 @@ final class MeetingStreamingPartialSession: @unchecked Sendable {
 
     private let engine: MeetingStreamingPartialEngine
     private let label: String
+    /// The live model behind this session. A chunk asks the session it was cut from, because the
+    /// meeting's own pick can already name a model that has not loaded yet.
+    let backend: MeetingLiveCaptionBackend?
     private let finalizationTimeoutNanoseconds: UInt64
     private let changes = MeetingStreamingSignal()
 
@@ -766,19 +815,36 @@ final class MeetingStreamingPartialSession: @unchecked Sendable {
         var activeInferenceRevision: UInt64?
         var resumeRevision: UInt64?
         var hasCompleteSegmentStart = true
+        /// Whether audio arrived since the last boundary. A pause cuts the segment first, so what
+        /// follows it is whole. A source that restarts in the middle of one leaves a gap.
+        var openSegmentHasAudio = false
     }
     private let state = OSAllocatedUnfairLock(initialState: State())
 
     init(
         engine: MeetingStreamingPartialEngine,
         label: String,
+        backend: MeetingLiveCaptionBackend? = nil,
         startsAtSegmentBoundary: Bool = true,
         finalizationTimeoutNanoseconds: UInt64 = MeetingStreamingPartialSession.finishDrainTimeoutNanoseconds
     ) {
+        self.backend = backend
         self.engine = engine
         self.label = label
         self.finalizationTimeoutNanoseconds = finalizationTimeoutNanoseconds
-        state.withLock { $0.hasCompleteSegmentStart = startsAtSegmentBoundary }
+        state.withLock {
+            $0.hasCompleteSegmentStart = startsAtSegmentBoundary
+            $0.openSegmentHasAudio = !startsAtSegmentBoundary
+        }
+    }
+
+    /// Tells a session that joined during a recording that nothing was recorded in the open
+    /// segment yet, so it hears that one from its first word.
+    func joinAtSegmentBoundary() {
+        state.withLock { s in
+            s.hasCompleteSegmentStart = true
+            s.openSegmentHasAudio = false
+        }
     }
 
     func connect() async {
@@ -798,6 +864,7 @@ final class MeetingStreamingPartialSession: @unchecked Sendable {
         var lostAudio = false
         let shouldStartDrain = state.withLock { s -> Bool in
             guard !s.isStopped, !s.didFail, !s.isSuspended || s.isRestarting else { return false }
+            s.openSegmentHasAudio = true
             s.sampleBuffer.append(contentsOf: samples)
             while s.sampleBuffer.count >= Self.feedSamples {
                 s.chunkQueue.append(.audio(Array(s.sampleBuffer.prefix(Self.feedSamples))))
@@ -810,7 +877,9 @@ final class MeetingStreamingPartialSession: @unchecked Sendable {
                     lostAudio = true
                     return false
                 }
-                s.chunkQueue.removeFirst(s.chunkQueue.count - Self.maxQueuedChunks)
+                // A waiting restart stays in front. Only the oldest audio goes.
+                let oldest = if case .restart = s.chunkQueue[0] { 1 } else { 0 }
+                s.chunkQueue.removeSubrange(oldest..<(oldest + s.chunkQueue.count - queueLimit))
             }
             guard !s.isSuspended, !s.chunkQueue.isEmpty, !s.isDraining else { return false }
             s.isDraining = true
@@ -834,6 +903,7 @@ final class MeetingStreamingPartialSession: @unchecked Sendable {
             let shouldDrain = state.withLock { s -> Bool in
                 guard !s.isStopped, !s.didFail else { return false }
                 s.pendingSegments.append(PendingSegment(id: id, prefixLength: 0))
+                s.openSegmentHasAudio = false
                 if !s.sampleBuffer.isEmpty {
                     s.chunkQueue.append(.audio(s.sampleBuffer))
                     s.sampleBuffer.removeAll(keepingCapacity: true)
@@ -857,14 +927,16 @@ final class MeetingStreamingPartialSession: @unchecked Sendable {
         }
         state.withLock { s in
             s.pendingSegments.append(PendingSegment(id: id, prefixLength: s.engineText.count))
+            s.hasCompleteSegmentStart = true
+            s.openSegmentHasAudio = false
         }
     }
 
     /// Wait only for this chunk's native finalization; never persist a volatile
     /// preview. Timeout, source discontinuity, or dropped audio selects fallback.
     func finalizedSegmentText(id: UUID) async -> String? {
-        guard engine.canSupplyFinalTranscript else { return nil }
-        guard engine.partialDeliveryMode == .asynchronous else { return pendingSegmentText(id: id) }
+        // Only an engine that closes each segment knows its last words.
+        guard engine.canSupplyFinalTranscript, engine.partialDeliveryMode == .asynchronous else { return nil }
         let completed = await changes.wait(timeoutNanoseconds: finalizationTimeoutNanoseconds) {
             self.state.withLock { s in
                 s.isStopped || s.didFail || s.pendingSegments.first(where: { $0.id == id })?.isFinalized != false
@@ -883,7 +955,7 @@ final class MeetingStreamingPartialSession: @unchecked Sendable {
             guard !s.isStopped, !s.didFail,
                   let segmentIndex = s.pendingSegments.firstIndex(where: { $0.id == id }) else { return nil }
             let segment = s.pendingSegments[segmentIndex]
-            if engine.partialDeliveryMode == .asynchronous { return segment.finalizedText }
+            if engine.partialDeliveryMode == .asynchronous { return segment.finalizedText ?? segment.frozenText }
             if let frozenText = segment.frozenText {
                 return frozenText
             }
@@ -903,14 +975,13 @@ final class MeetingStreamingPartialSession: @unchecked Sendable {
 
     func commitSegment(id: UUID) {
         let publication: (tail: String, revision: UInt64)? = state.withLock { s in
-            let canCommitWhileRestarting = engine.partialDeliveryMode == .asynchronous
-                && s.isSuspended && s.isRestarting
+            let canCommitWhileRestarting = s.isSuspended && s.isRestarting
             guard !s.isStopped, (!s.isSuspended || canCommitWhileRestarting), !s.didFail else { return nil }
             guard let segmentIndex = s.pendingSegments.firstIndex(where: { $0.id == id }) else { return nil }
             s.pendingSegments[segmentIndex].isCommitted = true
             var didAdvance = false
             while let first = s.pendingSegments.first, first.isCommitted {
-                if engine.partialDeliveryMode == .inline {
+                if engine.partialDeliveryMode != .asynchronous {
                     s.committedPrefixLength = max(
                         s.committedPrefixLength,
                         min(first.prefixLength, s.engineText.count)
@@ -928,9 +999,9 @@ final class MeetingStreamingPartialSession: @unchecked Sendable {
     }
 
     /// Pause uses the existing VAD/chunk boundary as the durable commit point.
-    /// Buffered audio is dropped and the current engine prefix is hidden.
-    /// Resume restarts engines that deliver results asynchronously before new
-    /// audio is accepted, while cache-aware inline engines remain warm.
+    /// Buffered audio is dropped and the text so far is hidden. Resume restarts the
+    /// engine before new audio is read, because it can hold audio and text from before
+    /// the pause. A continuous stream runs on and hides its late text itself.
     func suspend() {
         defer { changes.notify() }
         state.withLock { s in
@@ -940,15 +1011,20 @@ final class MeetingStreamingPartialSession: @unchecked Sendable {
             s.resumeRevision = nil
             s.sampleBuffer.removeAll(keepingCapacity: true)
             s.chunkQueue.removeAll(keepingCapacity: true)
-            s.committedPrefixLength = s.engineText.count
+            if engine.partialDeliveryMode == .continuous {
+                s.committedPrefixLength = s.engineText.count
+            } else {
+                s.engineText = ""
+                s.committedPrefixLength = 0
+            }
             s.pendingSegments.removeAll(keepingCapacity: true)
-            s.hasCompleteSegmentStart = false
+            s.hasCompleteSegmentStart = !s.openSegmentHasAudio
         }
         publishImmediately("")
     }
 
     func resume() {
-        if engine.partialDeliveryMode == .inline {
+        if engine.partialDeliveryMode == .continuous {
             state.withLock { s in
                 guard !s.isStopped, !s.didFail, s.isSuspended else { return }
                 s.isSuspended = false
@@ -1019,9 +1095,9 @@ final class MeetingStreamingPartialSession: @unchecked Sendable {
         return state.withLock { s in
             guard !s.isStopped, !s.didFail, s.lifecycleRevision == finishRevision else { return nil }
             guard engine.canSupplyFinalTranscript else { return nil }
-            if engine.partialDeliveryMode == .asynchronous {
-                return s.hasCompleteSegmentStart ? finalized : nil
-            }
+            // Recorded audio fills a last segment this session only heard in part.
+            guard s.hasCompleteSegmentStart else { return nil }
+            if engine.partialDeliveryMode == .asynchronous { return finalized }
             let text = visibleTail(for: s).trimmingCharacters(in: .whitespacesAndNewlines)
             return text.isEmpty ? nil : text
         }
@@ -1191,9 +1267,11 @@ final class MeetingStreamingPartialSession: @unchecked Sendable {
     }
 
     private func receiveEngineFailure(_ error: Error, expectedRevision: UInt64) {
+        // A continuous stream keeps its first handler through a pause, and can fail during one.
+        let isContinuous = engine.partialDeliveryMode == .continuous
         let isCurrent = state.withLock { s in
-            !s.isStopped && !s.didFail && (!s.isSuspended || s.isRestarting)
-                && expectedRevision == s.lifecycleRevision
+            !s.isStopped && !s.didFail
+                && (isContinuous || ((!s.isSuspended || s.isRestarting) && expectedRevision == s.lifecycleRevision))
         }
         if isCurrent {
             goDormant(error: error)
@@ -1203,10 +1281,20 @@ final class MeetingStreamingPartialSession: @unchecked Sendable {
     private func receiveEnginePartial(_ text: String, expectedRevision: UInt64) {
         let filteredText = TranscriptionEngineArtifactsFilter.applyToPartialText(text)
         let tail: String? = state.withLock { s in
-            guard !s.isStopped, !s.isSuspended, !s.didFail,
-                  (engine.partialDeliveryMode == .asynchronous
-                    ? expectedRevision == s.lifecycleRevision
-                    : s.activeInferenceRevision == s.lifecycleRevision) else { return nil }
+            guard !s.isStopped, !s.didFail else { return nil }
+            if engine.partialDeliveryMode == .continuous {
+                guard !s.isSuspended else {
+                    // Late text for audio before the pause belongs to what the pause hid.
+                    s.engineText = filteredText
+                    s.committedPrefixLength = filteredText.count
+                    return nil
+                }
+            } else {
+                guard !s.isSuspended,
+                      engine.partialDeliveryMode == .asynchronous
+                        ? expectedRevision == s.lifecycleRevision
+                        : s.activeInferenceRevision == s.lifecycleRevision else { return nil }
+            }
             if filteredText.count < s.committedPrefixLength {
                 s.committedPrefixLength = 0
                 s.pendingSegments.removeAll()
@@ -1221,8 +1309,9 @@ final class MeetingStreamingPartialSession: @unchecked Sendable {
 
     private func goDormant(error: Error) {
         defer { changes.notify() }
-        state.withLock { s in
-            s.didFail = true
+        let isFirstFailure = state.withLock { s -> Bool in
+            defer { s.didFail = true }
+            let isFirst = !s.didFail && !s.isStopped
             s.lifecycleRevision &+= 1
             s.isDraining = false
             s.sampleBuffer.removeAll()
@@ -1233,10 +1322,12 @@ final class MeetingStreamingPartialSession: @unchecked Sendable {
             s.activeInferenceRevision = nil
             s.resumeRevision = nil
             s.isRestarting = false
+            return isFirst
         }
-        fputs("[meeting-partials] \(label) session dormant after error: \(error)\n", stderr)
+        fputs("[meeting-partials] \(label) session dormant after error: \(ContentPrivacy.shared.logDescription(error))\n", stderr)
         publishImmediately("")
         Task { await engine.shutdown() }
+        if isFirstFailure { onFailure?(error) }
     }
 
     /// Core ML may produce partials faster than SwiftUI can lay out a long live

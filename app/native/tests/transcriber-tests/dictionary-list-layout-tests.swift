@@ -22,7 +22,7 @@ extension DictionaryBrowserTests {
             #expect(!shortcut.isOwned(by: menu), "\(shortcut.label) belongs to a menu item")
         }
         #expect(Set(DictionaryShortcuts.listShortcuts).count == DictionaryShortcuts.listShortcuts.count)
-        #expect(DictionaryShortcuts.add.label == "⌘N")
+        #expect(DictionaryShortcuts.add.label == "⇧⌘N")
         #expect(DictionaryShortcuts.select.label == "⇧⌘↵")
         #expect(DictionaryShortcuts.delete.label == "⌃X")
         #expect(DictionaryShortcuts.exportFile.label == "⌘E")
@@ -69,9 +69,11 @@ extension DictionaryBrowserTests {
         #expect(DictionaryListLogic.scopeLabel(sorted, tagCounts: tags) == "All words")
         sorted.tag = .tag("Clients")
         #expect(DictionaryListLogic.scopeLabel(sorted, tagCounts: tags) == "Clients")
-        #expect(DictionaryListLogic.searchPlaceholder(total: 6) == "Search 6 words…")
-        #expect(DictionaryListLogic.searchPlaceholder(total: 0) == "Search words…")
+        #expect(DictionaryListLogic.searchPlaceholder == "Search words…")
         #expect(DictionaryListLogic.headerCount(visible: 3, total: 35) == "3 of 35")
+        #expect(DictionaryListLogic.fittingPlaceholder("Search words…", room: 1_000) == "Search words…")
+        #expect(DictionaryListLogic.fittingPlaceholder("Search words…", room: 60 * TranscriberTheme.zoom.factor) == "Search")
+        #expect(DictionaryListLogic.fittingPlaceholder("Search words…", room: 10) == "")
     }
 
     @Test("A search tints the same text in a word and its replacement that the filter matched")
@@ -115,8 +117,8 @@ extension DictionaryBrowserTests {
                                             hasMarked: false, hasQuery: false, hasRows: true) == .ignore)
         #expect(DictionaryListLogic.outcome(for: .activate, cellFocused: false, hasMarked: false, hasQuery: false, hasRows: true) == .edit)
         #expect(DictionaryListLogic.outcome(for: .activate, cellFocused: false, hasMarked: false, hasQuery: false, hasRows: false) == .ignore)
-        // Return with words marked opens their actions instead of editing one and dropping the marks.
-        #expect(DictionaryListLogic.outcome(for: .activate, cellFocused: false, hasMarked: true, hasQuery: false, hasRows: true) == .toggleActions)
+        // Return with words marked opens Set match instead of editing one and dropping the marks.
+        #expect(DictionaryListLogic.outcome(for: .activate, cellFocused: false, hasMarked: true, hasQuery: false, hasRows: true) == .openMatch)
         #expect(DictionaryListLogic.outcome(for: .escape, cellFocused: false, hasMarked: true, hasQuery: true, hasRows: true) == .clearMarked)
         #expect(DictionaryListLogic.outcome(for: .escape, cellFocused: false, hasMarked: false, hasQuery: true, hasRows: true) == .clearQuery)
         #expect(DictionaryListLogic.outcome(for: .shortcut(DictionaryShortcuts.actions), cellFocused: false,
@@ -197,6 +199,27 @@ extension DictionaryBrowserTests {
         #expect(DictionaryActionIDs.addTagPage(tags: []) == [DictionaryActionIDs.newTag])
     }
 
+    @Test("The tags panel has one glyph column: the ticks, with the plus of Add tag under them")
+    @MainActor
+    func tagsPanelOneGlyphColumn() throws {
+        let word = CustomWord(word: "fenkaru", replacement: nil, tags: ["Product"])
+        let sections = DictionaryListLogic.tagsPanelSections(for: word, allTags: ["Clients", "Product"], id: "tags",
+                                                             onToggle: { _ in }, onAdd: {})
+        let rows = TranscriberActionPanelLogic.flattened(sections)
+        let shows = TranscriberActionPanelLogic.showsMarkColumn(sections)
+        #expect(shows)
+        #expect(rows.map(\.symbol) == ["", "", "plus"])
+        let add = try #require(rows.last)
+        #expect(TranscriberActionPanelLogic.drawsSymbolInMarkColumn(add, showsMarkColumn: shows))
+        // With no tag to tick there is no column, and Add tag keeps its plus as an icon.
+        let bare = DictionaryListLogic.tagsPanelSections(for: CustomWord(word: "fenkaru", replacement: nil, tags: []),
+                                                         allTags: [], id: "tags", onToggle: { _ in }, onAdd: {})
+        let alone = TranscriberActionPanelLogic.showsMarkColumn(bare)
+        #expect(!alone)
+        #expect(!TranscriberActionPanelLogic.drawsSymbolInMarkColumn(add, showsMarkColumn: alone))
+        #expect(add.symbol == "plus")
+    }
+
     @Test("An unchanged copy commits nothing, so the list drops it as Escape would")
     func unchangedCopyCommitsNothing() {
         let copy = CustomWord(id: Self.id(3), word: "quillet", replacement: "Quillet", addedAt: Self.base, tags: ["Product"])
@@ -221,5 +244,132 @@ extension DictionaryBrowserTests {
                                             anchor: Self.id(1), order: order).marked.isEmpty)
         #expect(DictionaryListLogic.clicked(Self.id(2), command: true, shift: false, marked: marks,
                                             anchor: Self.id(1), order: order).marked == [Self.id(1), Self.id(3)])
+    }
+
+    @Test("A click in the box of a list with nothing marked marks that word alone")
+    func firstMarkNeedsNoModifier() {
+        // The rows draw their box at rest, so the row reads a click there as the box's.
+        #expect(DictionaryListLogic.clickHitsMark(x: 12, showsMarks: true, inset: 10, boxWidth: 22, spacing: 10))
+        #expect(!DictionaryListLogic.clickHitsMark(x: 60, showsMarks: true, inset: 10, boxWidth: 22, spacing: 10))
+    }
+
+    @Test("A new or renamed word may not repeat a stored one, whatever its capitals")
+    func duplicatesAreFoundWithoutCase() {
+        let words = [CustomWord(id: Self.id(1), word: "Silparth", replacement: nil),
+                     CustomWord(id: Self.id(2), word: "fenkaru", replacement: nil)]
+        // Adding: fails when a spelling that differs only in capitals or spaces is stored twice.
+        #expect(DictionaryListLogic.duplicate(of: " silparth ", in: words)?.id == Self.id(1))
+        #expect(DictionaryListLogic.duplicate(of: "Silparthe", in: words) == nil)
+        #expect(DictionaryListLogic.duplicate(of: "  ", in: words) == nil)
+        // Renaming: onto another word is refused, and a word may keep its own name.
+        #expect(DictionaryListLogic.duplicate(of: "FENKARU", in: words, excluding: Self.id(1))?.id == Self.id(2))
+        #expect(DictionaryListLogic.duplicate(of: "SILPARTH", in: words, excluding: Self.id(1)) == nil)
+        #expect(DictionaryListLogic.duplicateMessage(for: "Silparth")
+                == "Silparth already exists. Enter a different spelling or open the existing word.")
+    }
+
+    @Test("Tags set on the new word row are stored with it, and an edit keeps a word's tags")
+    func draftTagsAreStored() throws {
+        let added = try #require(DictionaryEditDraft(word: "Zorvane", tags: ["Team"]).committed(original: nil, now: Self.base))
+        #expect(added.tags == ["Team"])
+        let renamed = try #require(DictionaryTable.applying("Zorvan", to: .word, of: added))
+        #expect(renamed.tags == ["Team"])
+    }
+
+    @Test("A narrow Dictionary gives up the meter and then the band before Same as heard is cut")
+    @MainActor
+    func narrowMatchColumnGivesWay() {
+        let words = [CustomWord(id: Self.id(1), word: "Zorvane", replacement: nil)]
+        let need = DictionaryTable.replacementNeed(scale: 1)
+        let wide = DictionaryTable.layout(for: words, tableWidth: 900, scale: 1)
+        #expect((wide.width(.threshold) ?? 0) >= DictionaryTable.matchWidth)
+        // The table beside the compact rail of a 620 point window, and narrower.
+        for width in [CGFloat(360), 320, 290] {
+            let narrow = DictionaryTable.layout(for: words, tableWidth: width, scale: 1)
+            let match = narrow.width(.threshold) ?? 0
+            // Fails when the meter stays while "Same as heard" is cut.
+            #expect((narrow.width(.replacement) ?? 0) >= need || match < DictionaryTable.bandMatchWidth, "\(width)")
+        }
+        // The name stands over the words, past the arrow that leads them.
+        let replacement = DictionaryTable.columns.first { $0.key == .replacement }
+        #expect(replacement?.headerInset == DictionaryTable.arrowGutter)
+    }
+
+    @Test("A replacement longer than Same as heard is whole while a column can still give way or lend")
+    @MainActor
+    func longerReplacementIsNotCut() {
+        let words = [
+            CustomWord(id: Self.id(1), word: "Fixture word 36", replacement: "Fixture Word 36"),
+            CustomWord(id: Self.id(2), word: "featherstone winterbourne collaborative",
+                       replacement: "Featherstone-Winterbourne Collaborative of Lower Marlow",
+                       tags: ["Product", "Clients"]),
+            CustomWord(id: Self.id(3), word: "Zorvane", replacement: nil),
+        ]
+        let short = TranscriberTableMeasurement.preferredWidth(
+            header: DictionarySortKey.replacement.title, values: [words[0].replacement ?? ""],
+            cellSize: TranscriberListMetrics.titleSize, extra: DictionaryTable.arrowGutter)
+        for width in [CGFloat(900), 620, 578, 508] {
+            let layout = DictionaryTable.layout(for: words, tableWidth: width, scale: 1)
+            #expect((layout.width(.replacement) ?? 0) >= short.rounded(.down), "\(width)")
+        }
+        // The long word lends its surplus, so the wide table gives up no whole column for this.
+        let wide = DictionaryTable.layout(for: words, tableWidth: 620, scale: 1)
+        #expect(wide.shows(.tags))
+    }
+
+    @Test("A Match column at its floor keeps its meter and band word at every zoom step")
+    func matchFloorSurvivesRounding() {
+        for scale in [0.67, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2] as [CGFloat] {
+            for form in [DictionaryTable.MatchForm.meter, .band] {
+                let columns = DictionaryTable.columns.map { column in
+                    var column = column
+                    if column.key == .threshold { column.minWidth = form.minWidth }
+                    return column
+                }
+                // Nothing is measured, so a wide table gives Match exactly its floor, rounded down.
+                let width = TranscriberInlineTableLayout.layout(columns, tableWidth: 2000, scale: scale)
+                    .width(.threshold)
+                // Fails at 67, 80, 90 and 110 percent when the width meets the unrounded floor.
+                #expect(DictionaryTable.fits(form, columnWidth: width, scale: scale), "\(form) at \(scale)")
+            }
+        }
+        // A column a point under the floor still gives the band word up.
+        #expect(!DictionaryTable.fits(.band, columnWidth: 104, scale: 1.1))
+    }
+
+    @Test("At the operator's window no value is cut: the match gives way first and the tags count when a pair has no room")
+    @MainActor
+    func operatorWindowKeepsValuesWhole() {
+        let words = SampleLibrary.dictionaryWords
+        let measured = DictionaryTable.measuredWidths(for: words)
+        // The table at 150 percent in the operator's two windows, in points at 100 percent.
+        for width in [CGFloat(578), 508] {
+            let layout = DictionaryTable.layout(for: words, tableWidth: width, scale: 1)
+            #expect(layout.shows(.tags), "\(width)")
+            #expect((layout.width(.replacement) ?? 0) >= min(measured[.replacement] ?? 0, DictionaryTable.replacementNeed(scale: 1)).rounded(.down), "\(width)")
+            #expect((layout.width(.word) ?? 0) >= min(measured[.word] ?? 0, DictionaryTable.wordRoom).rounded(.down), "\(width)")
+            for word in words where !word.tags.isEmpty {
+                let room = layout.width(.tags) ?? 0
+                // Fails when chips are drawn in a column that cuts them.
+                switch DictionaryListLogic.tagCell(tags: word.tags, columnWidth: room) {
+                case .chips(let tags): #expect(DictionaryTable.chipsWidth(tags) <= room, "\(word.word) at \(width)")
+                case .countButton:
+                    #expect(DictionaryTable.countButtonWidth(word.tags.count).rounded(.down) <= room, "\(word.word) at \(width)")
+                }
+            }
+        }
+    }
+
+    @Test("Nothing found names the search, and one button brings back every word")
+    func nothingFoundWords() {
+        var query = DictionaryQuery()
+        query.search = "moonlit"
+        #expect(DictionaryListLogic.nothingFound(query: query, total: 6)
+            == .init(title: "No words match “moonlit”", detail: "Clear the search to see all six words.", action: "Clear search"))
+        query.threshold = .strict
+        #expect(DictionaryListLogic.nothingFound(query: query, total: 60).action == "Show all words")
+        query.search = "  "
+        #expect(DictionaryListLogic.nothingFound(query: query, total: 1)
+            == .init(title: "No words match the filters", detail: "Clear the filters to see the one word.", action: "Clear filters"))
     }
 }

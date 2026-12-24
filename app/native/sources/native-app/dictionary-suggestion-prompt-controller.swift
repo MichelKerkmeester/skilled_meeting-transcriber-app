@@ -5,6 +5,7 @@
 // MARK: - 1. IMPORTS
 import AppKit
 import QuartzCore
+import SwiftUI
 
 // MARK: - 2. DICTIONARY SUGGESTION PROMPT CONTROLLER
 @MainActor
@@ -44,12 +45,24 @@ final class DictionarySuggestionPromptController: NSObject {
     ) {
         dismiss(notify: false)
 
-        let cardWidth: CGFloat = 356
-        let cardHeight: CGFloat = 96
         let closeButtonSize = NotificationDismissButton.size
         let cardX = closeButtonSize / 2 + 1
         let topGutter: CGFloat = closeButtonSize / 2 + 1
-        let size = NSSize(width: cardWidth + cardX, height: cardHeight + topGutter)
+        let hosting = DictionarySuggestionHostingView(rootView: DictionarySuggestionCard(
+            observed: suggestion.observed,
+            replacement: suggestion.replacement,
+            onAdd: { [weak self] in
+                self?.dismiss(notify: false)
+                onAdd()
+            },
+            onIgnore: { [weak self] in
+                self?.dismiss(notify: false)
+                onIgnore()
+            }
+        ))
+        let fitted = hosting.fittingSize
+        let cardSize = NSSize(width: ceil(fitted.width), height: ceil(fitted.height))
+        let size = NSSize(width: cardSize.width + cardX, height: cardSize.height + topGutter)
         let frame = Self.frame(for: size, anchorFrame: anchorFrame)
         let panel = DictionarySuggestionPanel(
             contentRect: frame,
@@ -70,28 +83,17 @@ final class DictionarySuggestionPromptController: NSObject {
         contentView.onMouseExited = { [weak self] in self?.resumeDismissCountdown() }
         contentView.wantsLayer = true
 
-        let cardView = DictionarySuggestionPromptView(
-            frame: NSRect(origin: .zero, size: size),
-            cardFrame: NSRect(x: cardX, y: 0, width: cardWidth, height: cardHeight),
-            suggestion: suggestion,
-            onProgressLayerReady: { [weak self] layer in
-                self?.progressLayer = layer
-            },
-            onAdd: { [weak self] in
-                self?.dismiss(notify: false)
-                onAdd()
-            },
-            onIgnore: { [weak self] in
-                self?.dismiss(notify: false)
-                onIgnore()
-            }
-        )
-        contentView.addSubview(cardView)
+        hosting.frame = NSRect(origin: NSPoint(x: cardX, y: 0), size: cardSize)
+        contentView.addSubview(hosting)
+
+        let strip = DictionarySuggestionCountdownStrip(frame: hosting.frame)
+        progressLayer = strip.progressLayer
+        contentView.addSubview(strip)
 
         let dismissButton = NotificationDismissButton.make(target: self, action: #selector(handleDismiss))
         dismissButton.frame = NSRect(
             x: cardX - closeButtonSize / 2,
-            y: cardHeight + topGutter - closeButtonSize,
+            y: cardSize.height + topGutter - closeButtonSize,
             width: closeButtonSize,
             height: closeButtonSize
         )
@@ -291,134 +293,115 @@ private final class DictionarySuggestionHoverView: NSView {
     }
 }
 
-// MARK: - 5. DICTIONARY SUGGESTION PROMPT VIEW
-@MainActor
-private final class DictionarySuggestionPromptView: NSView {
-    private let cardFrame: NSRect
-    private let suggestion: DictionarySuggestion
-    private let onProgressLayerReady: (CALayer) -> Void
-    private let onAdd: () -> Void
-    private let onIgnore: () -> Void
+// MARK: - 5. DICTIONARY SUGGESTION HOSTING VIEW
+/// The panel never takes the keyboard, so its buttons answer the first click.
+private final class DictionarySuggestionHostingView: NSHostingView<DictionarySuggestionCard> {
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+}
 
-    init(
-        frame: NSRect,
-        cardFrame: NSRect,
-        suggestion: DictionarySuggestion,
-        onProgressLayerReady: @escaping (CALayer) -> Void,
-        onAdd: @escaping () -> Void,
-        onIgnore: @escaping () -> Void
-    ) {
-        self.cardFrame = cardFrame
-        self.suggestion = suggestion
-        self.onProgressLayerReady = onProgressLayerReady
-        self.onAdd = onAdd
-        self.onIgnore = onIgnore
+// MARK: - 6. COUNTDOWN STRIP
+/// The strip along the card's bottom edge, clipped to the card's corner. It takes no click.
+@MainActor
+private final class DictionarySuggestionCountdownStrip: NSView {
+    let progressLayer = CALayer()
+
+    override init(frame: NSRect) {
         super.init(frame: frame)
         wantsLayer = true
-        setup()
+        layer?.cornerRadius = TranscriberCallNoticeMetrics.cornerRadius
+        layer?.masksToBounds = true
+        let track = CALayer()
+        track.frame = CGRect(x: 0, y: 0, width: frame.width, height: TranscriberCallNoticeMetrics.stripHeight)
+        track.backgroundColor = TranscriberTheme.appKitWhite.withAlphaComponent(CGFloat(TranscriberTheme.opacitySubtle)).cgColor
+        layer?.addSublayer(track)
+        progressLayer.frame = track.bounds
+        progressLayer.backgroundColor = TranscriberTheme.suggestionProgressBar.cgColor
+        progressLayer.anchorPoint = CGPoint(x: 0, y: 0.5)
+        progressLayer.position = CGPoint(x: 0, y: track.bounds.midY)
+        track.addSublayer(progressLayer)
     }
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
 
-    private func setup() {
-        let cardView = NSView(frame: cardFrame)
-        cardView.wantsLayer = true
-        cardView.layer?.cornerRadius = 10
-        cardView.layer?.masksToBounds = true
-        cardView.layer?.backgroundColor = TranscriberTheme.nsHex(TranscriberTheme.backgroundRaisedHex).withAlphaComponent(0.97).cgColor
-        cardView.layer?.borderWidth = 1
-        cardView.layer?.borderColor = TranscriberTheme.appKitWhite.withAlphaComponent(CGFloat(TranscriberTheme.opacitySubtle)).cgColor
-        addSubview(cardView)
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+}
 
-        let countdownTrack = CALayer()
-        countdownTrack.frame = CGRect(x: 0, y: 0, width: cardFrame.width, height: 5)
-        countdownTrack.backgroundColor = TranscriberTheme.appKitWhite.withAlphaComponent(CGFloat(TranscriberTheme.opacitySubtle)).cgColor
-        cardView.layer?.addSublayer(countdownTrack)
+// MARK: - 7. DICTIONARY SUGGESTION CARD
+/// The card of the word suggestion, with the corner, inset, fill, edge, type and buttons of a
+/// call notice. It floats outside the window, so it keeps actual size at every zoom.
+struct DictionarySuggestionCard: View {
+    static let width: CGFloat = 356
+    static let title = "Add correction?"
 
-        let progressBar = CALayer()
-        progressBar.frame = countdownTrack.bounds
-        progressBar.backgroundColor = TranscriberTheme.suggestionProgressBar.cgColor
-        progressBar.anchorPoint = CGPoint(x: 0, y: 0.5)
-        progressBar.position = CGPoint(x: 0, y: countdownTrack.bounds.midY)
-        countdownTrack.addSublayer(progressBar)
-        onProgressLayerReady(progressBar)
+    let observed: String
+    let replacement: String
+    var onAdd: () -> Void = {}
+    var onIgnore: () -> Void = {}
 
-        let iconSize: CGFloat = 24
-        let iconView = NSImageView()
-        iconView.image = TranscriberGlyphImage.image(.bookBookmark, size: 18, accessibilityDescription: "Dictionary")
-        iconView.contentTintColor = TranscriberTheme.appKitWhite.withAlphaComponent(0.86)
-        iconView.imageScaling = .scaleProportionallyUpOrDown
-        iconView.frame = NSRect(x: 14, y: cardFrame.height - 42, width: iconSize, height: iconSize)
-        cardView.addSubview(iconView)
-
-        let textX: CGFloat = 50
-        let buttonWidth: CGFloat = 76
-        let buttonGap: CGFloat = 8
-        let buttonY: CGFloat = 13
-        let buttonHeight: CGFloat = 28
-        let ignoreX = cardFrame.width - 14 - buttonWidth
-        let addX = ignoreX - buttonGap - buttonWidth
-        let textWidth = cardFrame.width - textX - 14
-
-        let title = label("Add correction?", font: AppFonts.font(size: 13, weight: .semibold), color: .white)
-        title.frame = NSRect(x: textX, y: 66, width: textWidth, height: 18)
-        cardView.addSubview(title)
-
-        let detail = label(
-            "\"\(suggestion.observed)\" -> \"\(suggestion.replacement)\"",
-            font: AppFonts.font(size: 13),
-            color: TranscriberTheme.appKitWhite.withAlphaComponent(0.72),
-            lineBreakMode: .byTruncatingMiddle
-        )
-        detail.toolTip = "\"\(suggestion.observed)\" -> \"\(suggestion.replacement)\""
-        detail.frame = NSRect(x: textX, y: 43, width: textWidth, height: 18)
-        cardView.addSubview(detail)
-
-        let add = button(title: "Add", action: #selector(addTapped), isPrimary: true)
-        add.frame = NSRect(x: addX, y: buttonY, width: buttonWidth, height: buttonHeight)
-        cardView.addSubview(add)
-
-        let ignore = button(title: "Ignore", action: #selector(ignoreTapped), isPrimary: false)
-        ignore.frame = NSRect(x: ignoreX, y: buttonY, width: buttonWidth, height: buttonHeight)
-        cardView.addSubview(ignore)
+    var body: some View {
+        VStack(alignment: .leading, spacing: TranscriberTheme.fixed.spacing12) {
+            HStack(alignment: .top, spacing: TranscriberTheme.fixed.spacing8) {
+                TranscriberIcon(.bookBookmark, size: TranscriberCallNoticeMetrics.iconSize)
+                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: TranscriberTheme.fixed.spacing2) {
+                    Text(Self.title)
+                        .font(TranscriberTheme.fixed.font(size: TranscriberCallNoticeMetrics.titleSize, weight: .semibold))
+                        .foregroundStyle(TranscriberTheme.textPrimary)
+                        .accessibilityAddTraits(.isHeader)
+                    words
+                }
+                Spacer(minLength: 0)
+            }
+            HStack(spacing: TranscriberTheme.fixed.spacing8) {
+                Spacer(minLength: 0)
+                action("Add", kind: .primary, perform: onAdd)
+                action("Ignore", kind: .secondary, perform: onIgnore)
+            }
+        }
+        .padding(.horizontal, TranscriberCallNoticeMetrics.sideInset)
+        .padding(.vertical, TranscriberCallNoticeMetrics.verticalInset)
+        .frame(width: Self.width, alignment: .leading)
+        .background(TranscriberTheme.backgroundRaised,
+                    in: RoundedRectangle(cornerRadius: TranscriberCallNoticeMetrics.cornerRadius))
+        .overlay {
+            RoundedRectangle(cornerRadius: TranscriberCallNoticeMetrics.cornerRadius)
+                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1)
+                .allowsHitTesting(false)
+        }
+        .preferredColorScheme(.dark)
+        .environment(\.transcriberZoomExempt, true)
     }
 
-    private func label(
-        _ text: String,
-        font: NSFont,
-        color: NSColor,
-        lineBreakMode: NSLineBreakMode = .byTruncatingTail
-    ) -> NSTextField {
-        let label = NSTextField(labelWithString: text)
-        label.font = font
-        label.textColor = color
-        label.lineBreakMode = lineBreakMode
-        return label
+    /// The old and the new word on one line. A long word ends in dots and the buttons stay put.
+    private var words: some View {
+        HStack(spacing: TranscriberTheme.fixed.spacing6) {
+            Text(observed)
+                .lineLimit(1)
+                .truncationMode(.tail)
+            TranscriberIcon(.arrowRight, size: TranscriberTheme.fixed.glyphSmall)
+                .accessibilityHidden(true)
+            Text(replacement)
+                .lineLimit(1)
+                .truncationMode(.tail)
+        }
+        .font(TranscriberTheme.fixed.font(size: TranscriberCallNoticeMetrics.messageSize))
+        .foregroundStyle(TranscriberTheme.textSecondary)
+        .help("\(observed) → \(replacement)")
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(observed) to \(replacement)")
     }
 
-    private func button(title: String, action: Selector, isPrimary: Bool) -> NSButton {
-        let button = NSButton(title: title, target: self, action: action)
-        button.font = AppFonts.font(size: 12, weight: .medium)
-        button.wantsLayer = true
-        // The card is always dark, so the primary action takes the app's default accent
-        // fill with a dark label, the way the primary buttons in the dashboard look.
-        button.layer?.backgroundColor = isPrimary
-            ? TranscriberTheme.nsHex(TranscriberTheme.defaultAccentHex).cgColor
-            : TranscriberTheme.appKitWhite.withAlphaComponent(0.12).cgColor
-        button.layer?.cornerRadius = 6
-        button.isBordered = false
-        button.focusRingType = .none
-        button.contentTintColor = isPrimary ? TranscriberTheme.nsHex(TranscriberTheme.darkInkHex) : TranscriberTheme.appKitWhite
-        return button
-    }
-
-    @objc private func addTapped() {
-        onAdd()
-    }
-
-    @objc private func ignoreTapped() {
-        onIgnore()
+    private func action(_ title: String, kind: TranscriberButtonStyle.Kind, perform: @escaping () -> Void) -> some View {
+        Button(action: perform) {
+            Text(title)
+                .font(TranscriberTheme.fixed.captionMedium())
+                .frame(minWidth: TranscriberCallNoticeMetrics.actionMinWidth,
+                       minHeight: TranscriberCallNoticeMetrics.actionHeight)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.transcriber(kind, size: .regular, shape: .rounded(TranscriberTheme.fixed.cornerSmall)))
     }
 }

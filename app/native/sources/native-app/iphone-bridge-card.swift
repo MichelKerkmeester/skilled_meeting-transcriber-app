@@ -197,8 +197,28 @@ enum IPhoneBridgeWaitingLogic {
     }
 
     static func statusText(elapsed: Int) -> String {
-        if isExpired(elapsed: elapsed) { return "Setup expired. Retry to connect your device." }
+        if isExpired(elapsed: elapsed) { return "Setup expired. Try again to connect your device." }
         return "Waiting for iPhone or iPad… \(remainingSeconds(elapsed: elapsed))s"
+    }
+}
+
+/// What the pairing sheet says about the link and how it covers a code that no longer pairs.
+enum IPhoneBridgeSheetLogic {
+    static let copyTitle = "Copy setup link"
+    static let copiedTitle = "Copied"
+    static let copiedAnnouncement = "Setup link copied"
+    static let linkHeading = "No camera?"
+    static let copiedDuration: Duration = .seconds(2)
+    static let expiredCoverOpacity: Double = 0.9
+
+    static func coversCode(isWaitingForDevice: Bool, elapsed: Int) -> Bool {
+        isWaitingForDevice && IPhoneBridgeWaitingLogic.isExpired(elapsed: elapsed)
+    }
+
+    /// The line under the copy button. An expired code leaves one way on, so the line names it
+    /// instead of a second step with the dead link.
+    static func linkHint(isExpired: Bool) -> String {
+        isExpired ? "Try again to get a new code." : "Open the copied link on your iPhone or iPad to finish setup."
     }
 }
 
@@ -272,8 +292,8 @@ struct IPhoneBridgeCard: View {
                 .lineLimit(1)
                 .truncationMode(.tail)
                 .help(bridgeSubtitle)
-            Button(buttonTitle, action: primaryAction)
-                .buttonStyle(.transcriber(.quiet))
+            Button(action: primaryAction) { TranscriberButtonLabel(buttonTitle, size: .compact) }
+                .buttonStyle(.transcriber(.quiet, size: .compact, extendsHitArea: true))
                 .font(TranscriberTheme.captionSemibold())
                 .fixedSize()
                 .disabled(actionDisabled)
@@ -293,7 +313,7 @@ struct IPhoneBridgeCard: View {
                 size: TranscriberTheme.glyphLarge
             )
             .foregroundStyle(bridgeIconColor)
-            .frame(width: rem(28))
+            .frame(width: IPhoneBridgeMetrics.leadingColumn)
 
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
                 Text(bridgeTitle)
@@ -319,7 +339,7 @@ struct IPhoneBridgeCard: View {
                 .font(TranscriberTheme.captionSemibold())
                 .foregroundStyle(TranscriberTheme.accentText)
                 .padding(.horizontal, TranscriberTheme.spacing12)
-                .frame(height: rem(28))
+                .frame(height: TranscriberTheme.controlHeight)
                 .background(TranscriberTheme.accentSubtle)
                 .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
             }
@@ -332,7 +352,7 @@ struct IPhoneBridgeCard: View {
             } label: {
                 TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                    .frame(width: rem(28), height: rem(28))
+                    .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
             }
             .buttonStyle(.transcriber(.quiet))
             .help("Hide iOS companion prompt")
@@ -570,7 +590,10 @@ struct IPhoneBridgeQRCodeSheet: View {
     var onRetry: (() -> Void)? = nil
     @Environment(\.dismiss) private var dismiss
     @State private var didCopySetupLink: Bool
-    @State private var elapsedSeconds = 0
+    /// Each click restarts the two seconds, so an earlier click cannot clear a later one.
+    @State private var copyCount = 0
+    @State private var elapsedSeconds: Int
+    private let initialElapsedSeconds: Int
     /// Bumped on Retry, where the discovery state can stay `.waiting`, so the countdown task's
     /// identity changes even when `isWaitingForDevice` does not.
     @State private var retryCount = 0
@@ -580,11 +603,14 @@ struct IPhoneBridgeQRCodeSheet: View {
         let retryCount: Int
     }
 
-    init(deepLinkURL: URL, isWaitingForDevice: Bool, onRetry: (() -> Void)? = nil, initialCopied: Bool = false) {
+    init(deepLinkURL: URL, isWaitingForDevice: Bool, onRetry: (() -> Void)? = nil, initialCopied: Bool = false,
+         initialElapsedSeconds: Int = 0) {
         self.deepLinkURL = deepLinkURL
         self.isWaitingForDevice = isWaitingForDevice
         self.onRetry = onRetry
+        self.initialElapsedSeconds = initialElapsedSeconds
         _didCopySetupLink = State(initialValue: initialCopied)
+        _elapsedSeconds = State(initialValue: initialElapsedSeconds)
     }
 
     var body: some View {
@@ -592,11 +618,11 @@ struct IPhoneBridgeQRCodeSheet: View {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
                     Text("Connect iPhone or iPad")
-                        .font(TranscriberTheme.title3())
+                        .font(TranscriberTheme.title2())
                         .foregroundStyle(TranscriberTheme.textPrimary)
                     Text("Scan the code with the iPhone or iPad camera. This window closes when your device connects.")
-                        .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .font(TranscriberTheme.callout())
+                        .foregroundStyle(TranscriberTheme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
@@ -604,12 +630,8 @@ struct IPhoneBridgeQRCodeSheet: View {
 
                 Button { dismiss() } label: {
                     TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
-                        .foregroundStyle(TranscriberTheme.textTertiary)
-                        .frame(width: rem(28), height: rem(28))
-                        .background(TranscriberTheme.surfacePrimary)
-                        .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.transcriberIcon(tone: .secondary))
                 .help("Close")
                 .accessibilityLabel("Close")
                 .keyboardShortcut(.cancelAction)
@@ -617,9 +639,13 @@ struct IPhoneBridgeQRCodeSheet: View {
 
             HStack(alignment: .center, spacing: TranscriberTheme.spacing16) {
                 QRCodeImage(payload: deepLinkURL.absoluteString)
-                    .frame(width: rem(148), height: rem(148))
+                    .frame(width: IPhoneBridgeMetrics.codeSide, height: IPhoneBridgeMetrics.codeSide)
                     .padding(TranscriberTheme.spacing8)
                     .background(.white)
+                    .accessibilityHidden(codeIsExpired)
+                    .overlay {
+                        if codeIsExpired { expiredCover }
+                    }
                     .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
 
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
@@ -637,66 +663,41 @@ struct IPhoneBridgeQRCodeSheet: View {
                     HStack(spacing: TranscriberTheme.spacing8) {
                         if !IPhoneBridgeWaitingLogic.isExpired(elapsed: elapsedSeconds) {
                             ProgressView()
-                                .controlSize(TranscriberTheme.controlSize(.small))
+                                .transcriberSpinner()
                         }
                         Text(IPhoneBridgeWaitingLogic.statusText(elapsed: elapsedSeconds))
                             .font(TranscriberTheme.caption())
                             .foregroundStyle(TranscriberTheme.textSecondary)
                             .monospacedDigit()
-                        if didCopySetupLink {
-                            Label { Text("Copied") } icon: {
-                                TranscriberIcon(.check, size: TranscriberTheme.glyphSmall, weight: .state)
-                            }
-                            .font(TranscriberTheme.caption())
-                            .foregroundStyle(TranscriberTheme.textSecondary)
-                            .accessibilityLabel("Setup link copied")
-                        }
-                    }
-                    if IPhoneBridgeWaitingLogic.isExpired(elapsed: elapsedSeconds) {
-                        Button {
-                            elapsedSeconds = 0
-                            retryCount += 1
-                            onRetry?()
-                        } label: {
-                            Text("Retry")
-                                .font(TranscriberTheme.captionMedium())
-                                .padding(.horizontal, TranscriberTheme.spacing12)
-                                .frame(minHeight: rem(28))
-                        }
-                        .buttonStyle(.transcriber(.secondary))
                     }
                 }
             }
 
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-                HStack(spacing: TranscriberTheme.spacing8) {
-                    Button {
-                        NSPasteboard.general.clearContents()
-                        NSPasteboard.general.setString(deepLinkURL.absoluteString, forType: .string)
-                        didCopySetupLink = true
-                        Task { @MainActor in
-                            try? await Task.sleep(for: .milliseconds(1500))
-                            didCopySetupLink = false
-                        }
-                    } label: {
-                        Text(didCopySetupLink ? "Copied!" : "Copy setup link")
-                            .font(TranscriberTheme.captionSemibold())
-                            .padding(.horizontal, TranscriberTheme.spacing12)
-                            .frame(minHeight: rem(28))
-                    }
-                    .buttonStyle(.transcriber(.secondary))
-                }
-                Text("Open the copied link on your iPhone or iPad to finish setup.")
-                    .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textTertiary)
+                Text(IPhoneBridgeSheetLogic.linkHeading)
+                    .font(TranscriberTheme.captionSemibold())
+                    .foregroundStyle(TranscriberTheme.textPrimary)
+                    .accessibilityAddTraits(.isHeader)
+                // The link is the same as the covered code, so it waits for the new try as well.
+                copyButton
+                    .disabled(codeIsExpired)
+                Text(IPhoneBridgeSheetLogic.linkHint(isExpired: codeIsExpired))
+                    .font(TranscriberTheme.callout())
+                    .foregroundStyle(TranscriberTheme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(TranscriberTheme.spacing20)
-        .frame(width: rem(430))
+        .frame(width: IPhoneBridgeMetrics.sheetWidth)
         .background(TranscriberTheme.backgroundBase)
+        .task(id: copyCount) {
+            guard copyCount > 0 else { return }
+            try? await Task.sleep(for: IPhoneBridgeSheetLogic.copiedDuration)
+            guard !Task.isCancelled else { return }
+            didCopySetupLink = false
+        }
         .task(id: CountdownKey(isWaitingForDevice: isWaitingForDevice, retryCount: retryCount)) {
-            elapsedSeconds = 0
+            elapsedSeconds = retryCount == 0 ? initialElapsedSeconds : 0
             guard isWaitingForDevice, onRetry != nil else { return }
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(1))
@@ -708,6 +709,46 @@ struct IPhoneBridgeQRCodeSheet: View {
                 }
             }
         }
+    }
+
+    private var codeIsExpired: Bool {
+        IPhoneBridgeSheetLogic.coversCode(isWaitingForDevice: isWaitingForDevice, elapsed: elapsedSeconds)
+    }
+
+    /// An expired code must not look scannable, so it is covered and offers the way on.
+    private var expiredCover: some View {
+        ZStack {
+            TranscriberTheme.backgroundRaised.opacity(IPhoneBridgeSheetLogic.expiredCoverOpacity)
+            Button {
+                elapsedSeconds = 0
+                retryCount += 1
+                onRetry?()
+            } label: {
+                TranscriberSheetActionLabel("Try again")
+            }
+            .buttonStyle(.transcriber(.primary))
+            .keyboardShortcut(.defaultAction)
+        }
+    }
+
+    /// The button keeps the width of its longer title, so it does not jump when it says Copied.
+    private var copyButton: some View {
+        Button {
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(deepLinkURL.absoluteString, forType: .string)
+            didCopySetupLink = true
+            copyCount += 1
+            AccessibilityNotification.Announcement(IPhoneBridgeSheetLogic.copiedAnnouncement).post()
+        } label: {
+            ZStack {
+                TranscriberSheetActionLabel(IPhoneBridgeSheetLogic.copyTitle)
+                    .opacity(didCopySetupLink ? 0 : 1)
+                TranscriberSheetActionLabel(IPhoneBridgeSheetLogic.copiedTitle, symbol: .check)
+                    .opacity(didCopySetupLink ? 1 : 0)
+            }
+        }
+        .buttonStyle(.transcriber(.secondary))
+        .accessibilityLabel(didCopySetupLink ? IPhoneBridgeSheetLogic.copiedAnnouncement : IPhoneBridgeSheetLogic.copyTitle)
     }
 }
 
@@ -750,4 +791,11 @@ private struct QRCodeImage: View {
         image.addRepresentation(representation)
         return image
     }
+}
+
+// MARK: - BRIDGE METRICS
+private enum IPhoneBridgeMetrics {
+    static var leadingColumn: CGFloat { rem(28) }
+    static var codeSide: CGFloat { rem(148) }
+    static var sheetWidth: CGFloat { rem(430) }
 }

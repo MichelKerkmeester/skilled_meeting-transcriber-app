@@ -46,6 +46,10 @@ struct ChatAnswerMarkdownTests {
         #expect(response.contains("result[run.range].foregroundColor = theme.accent"))
         #expect(response.contains("result[run.range].font = theme.codeFont(14)"))
         #expect(response.contains("private func taskMark(checked: Bool)"))
+        // Guards an open task drawn as the same ring a nested bullet has.
+        #expect(response.contains("RoundedRectangle(cornerRadius: theme.cornerTask)"))
+        #expect(response.contains("TranscriberTheme.borderStrong"))
+        #expect(!response.contains("Circle()"))
         #expect(response.contains(".accessibilityLabel(checked ? \"Done\" : \"Not done\")"))
         #expect(response.contains(".accessibilityAddTraits(.isStaticText)"))
         #expect(!response.contains("TranscriberPhosphorIcon(checked ? .checkSquare : .square"))
@@ -54,6 +58,29 @@ struct ChatAnswerMarkdownTests {
         #expect(view.contains("TranscriberSearchHighlightLogic.highlighted"))
         #expect(view.contains("attributed[run.range].font = TranscriberTheme.inlineCode()"))
         #expect(!view.contains(".system(size: 14, design: .monospaced)"))
+    }
+
+    /// Guards task text starting further right than bulleted text once the window is zoomed.
+    @Test("the list's columns scale once with the zoom and hold the task box")
+    func listColumnsFollowTheZoom() throws {
+        for factor in [1, 1.5, 2] as [CGFloat] {
+            let columns = TranscriberMarkdownListColumns { $0 * factor }
+            #expect(columns.marker == 14 * factor)
+            #expect(columns.textColumn(depth: 1) == (16 + 14 + 8) * factor)
+            #expect(11 * factor <= columns.marker)
+        }
+        let response = try ChatMarkdownTestSources.source("design-system/organisms/markdown-response.swift")
+        // The bullet, the number, the task box and the held blocks take the same column.
+        #expect(response.components(separatedBy: "minWidth: listColumns.marker").count == 4)
+        #expect(response.contains("minWidth: columns.marker, spacing: columns.spacing"))
+    }
+
+    /// Guards a numbered item whose text starts a point or two right of the bulleted one above it.
+    @Test("one digit numbers keep the mark column and longer lists widen it together")
+    func numbersKeepTheMarkColumn() {
+        #expect(TranscriberMarkdownNumberMark.keepsMarkColumn(widest: "1."))
+        #expect(TranscriberMarkdownNumberMark.keepsMarkColumn(widest: "9."))
+        #expect(!TranscriberMarkdownNumberMark.keepsMarkColumn(widest: "10."))
     }
 
     @Test("parent headings get extra space before any smaller heading and all six levels stay distinct")
@@ -81,6 +108,28 @@ struct ChatAnswerMarkdownTests {
         #expect(response.contains("frame(height: theme.blankHeight)"))
     }
 
+    @Test("a short column keeps its header whole where the pane holds it, and the long column takes the rest")
+    func headersStayWhole() {
+        // Area, Owner, a Status of long text and Crash rate, whose header is wider than its words.
+        let natural: [CGFloat] = [111, 58, 260, 83]
+        let words: [CGFloat] = [88, 58, 70, 52]
+        let headers: [CGFloat] = [48, 58, 58, 83]
+        func widths(_ offered: CGFloat?) -> [CGFloat] {
+            TranscriberMarkdownTableLayout.columnWidths(natural: natural, longestWords: words, headers: headers,
+                                                        minColumnWidth: 40, offered: offered)
+        }
+        let roomy = widths(330)
+        #expect(roomy[1] == 58 && roomy[3] == 83)
+        #expect(roomy[2] > roomy[0])
+        #expect(abs(roomy.reduce(0, +) - 330) < 0.001)
+        // Without room for the header it wraps, and the table still stays inside the pane.
+        let tight = widths(294)
+        #expect(tight[3] < 83)
+        #expect(zip(tight, words).allSatisfy { $0 >= $1 })
+        #expect(abs(tight.reduce(0, +) - 294) < 0.001)
+        #expect(widths(nil) == words)
+    }
+
     @Test("long commands and wide tables wrap or scroll at the actual 420 point pane width")
     func markdownWrapsAt420() throws {
         let natural: [CGFloat] = [260, 260, 260, 260]
@@ -99,7 +148,8 @@ struct ChatAnswerMarkdownTests {
         #expect(layout.contains("public struct TranscriberMarkdownTableLayout"))
         let response = try ChatMarkdownTestSources.source("design-system/organisms/markdown-response.swift")
         #expect(response.contains("fillsWidth: true"))
-        #expect(response.contains("maxColumnWidth: theme.metric(260)"))
+        #expect(response.contains("maximumColumnWidth: CGFloat = 260"))
+        #expect(response.contains("maxColumnWidth: theme.metric(Self.maximumColumnWidth)"))
         #expect(response.contains(".textSelection(.enabled)"))
     }
 
@@ -108,7 +158,11 @@ struct ChatAnswerMarkdownTests {
         let view = try ChatMarkdownTestSources.source("meeting-chat-view.swift")
         #expect(view.contains("MeetingChatCopyButton(text: MeetingChatExporter.clipboardText(turn: turn))"))
         #expect(view.contains("private struct HoverMessageActions"))
-        #expect(view.contains(".focused($focused)"))
+        // Each action takes the focus itself, and the row shows them once one holds it.
+        #expect(view.contains(".focused(focus, equals: .copy)"))
+        #expect(view.contains("focusedAction != nil"))
+        // Guards a newest answer that ends in an empty gap until the pointer finds Copy and Export.
+        #expect(view.contains("isPinned: isNewest && !turn.state.isPending"))
         #expect(view.contains("NSPasteboard.general.clearContents()"))
         #expect(view.contains("spacing: TranscriberTheme.spacing12"))
         #expect(!view.contains("selectionAware"))

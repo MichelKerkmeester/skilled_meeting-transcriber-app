@@ -36,6 +36,101 @@ struct BrowserMeetingActivityCollectorTests {
         )
     }
 
+    @Test("a background meeting tab keeps the room present and unreadable tabs stay unknown")
+    func backgroundTabRoomPresence() {
+        let normalized = MeetingURLNormalizer.normalize("https://meet.google.com/aaa-bbbb-ccc")!
+        let app = chrome(isActive: true)
+        var tabs: [String?]? = ["https://example.com", normalized.url]
+        let collector = BrowserMeetingActivityCollector(roomTabsProbeProvider: { _ in tabs })
+        #expect(collector.openRoomPresence(
+            normalizedURL: normalized.url,
+            browserBundleID: app.bundleID,
+            runningApps: [app]
+        ) == true)
+
+        tabs = ["https://example.com"]
+        #expect(collector.openRoomPresence(
+            normalizedURL: normalized.url,
+            browserBundleID: app.bundleID,
+            runningApps: [app]
+        ) == false)
+
+        tabs = ["https://example.com", nil]
+        #expect(collector.openRoomPresence(
+            normalizedURL: normalized.url,
+            browserBundleID: app.bundleID,
+            runningApps: [app]
+        ) == nil)
+
+        tabs = nil
+        #expect(collector.openRoomPresence(
+            normalizedURL: normalized.url,
+            browserBundleID: app.bundleID,
+            runningApps: [app]
+        ) == nil)
+    }
+
+    private final class TabNode {
+        let role: String?
+        let tabs: [TabNode]?
+        let children: [TabNode]?
+        init(_ role: String?, tabs: [TabNode]? = nil, children: [TabNode]? = nil) {
+            self.role = role
+            self.tabs = tabs
+            self.children = children
+        }
+    }
+
+    private func walk(_ window: TabNode, isExpired: () -> Bool = { false }) -> [TabNode]? {
+        BrowserTabGroupWalk.tabs(in: window, role: { $0.role }, tabs: { $0.tabs },
+                                 children: { $0.children }, isExpired: isExpired)
+    }
+
+    @Test("every tab group of a window is read and one unreadable group leaves the room unknown")
+    func tabWalkReadsEveryGroup() {
+        let first = TabNode("AXTab")
+        let meeting = TabNode("AXTab")
+        let readable = TabNode("AXTabGroup", tabs: [first])
+        let nested = TabNode("AXGroup", children: [TabNode("AXTabGroup", children: [meeting])])
+        let all = walk(TabNode("AXWindow", children: [readable, nested]))
+        #expect(all?.count == 2)
+        #expect(all?.contains { $0 === meeting } == true)
+        #expect(walk(TabNode("AXWindow", children: [readable, TabNode("AXTabGroup")])) == nil)
+        #expect(walk(TabNode("AXWindow", children: [TabNode("AXGroup")])) == nil)
+        #expect(walk(TabNode("AXWindow", children: [readable]), isExpired: { true }) == nil)
+    }
+
+    @Test("a failed read beside a readable tab group leaves the room unknown")
+    func tabWalkFailedReadIsUnknown() {
+        let readable = TabNode("AXTabGroup", tabs: [TabNode("AXTab")])
+        // A button without children is no failed read.
+        #expect(walk(TabNode("AXWindow", children: [readable, TabNode("AXButton", children: [])]))?.count == 1)
+        #expect(walk(TabNode("AXWindow", children: [readable, TabNode("AXGroup")])) == nil)
+        #expect(walk(TabNode("AXWindow", children: [readable, TabNode(nil, children: [])])) == nil)
+        #expect(walk(TabNode("AXWindow", children: [readable, TabNode("AXTabGroup", children: [])])) == nil)
+        let nested = TabNode("AXGroup", children: [TabNode("AXTabGroup")])
+        #expect(walk(TabNode("AXWindow", children: [readable, nested])) == nil)
+        #expect(walk(TabNode("AXWindow")) == nil)
+        // The time runs out during the last read.
+        var checks = 0
+        #expect(walk(TabNode("AXWindow", children: [readable]), isExpired: { checks += 1; return checks > 2 }) == nil)
+        #expect(checks == 3)
+    }
+
+    @Test("a front non-meeting document without a tab strip is unknown, not gone")
+    func frontDocumentOnlyRoomPresenceIsUnknown() {
+        let normalized = MeetingURLNormalizer.normalize("https://meet.google.com/aaa-bbbb-ccc")!
+        let app = chrome(isActive: true)
+        let collector = BrowserMeetingActivityCollector(
+            documentURLProbeProvider: { _ in .nonMeetingDocument(isFocused: true) }
+        )
+        #expect(collector.openRoomPresence(
+            normalizedURL: normalized.url,
+            browserBundleID: app.bundleID,
+            runningApps: [app]
+        ) == nil)
+    }
+
     @Test("automation failure does not invent a meeting and recovers on a later lookup")
     func automationFailureThenRecovery() async {
         var result: BrowserActiveTabProbeResult = .failed(-1743)

@@ -4,6 +4,43 @@
 // SPDX-License-Identifier: Apache-2.0
 import AppKit
 import AudioToolbox
+import AVFoundation
+import TranscriberCore
+
+/// The one place the app hands a sound to macOS. Only the packaged app is heard. A test or render
+/// host runs every step up to here and stays silent, whatever the test forgot to switch off.
+enum SoundOutput {
+    /// Notes the sounds asked for while it is bound, so a test can check them.
+    final class Recorder: @unchecked Sendable {
+        private let lock = NSLock()
+        private var names: [String] = []
+        var requests: [String] { lock.withLock { names } }
+        fileprivate func note(_ name: String) { lock.withLock { names.append(name) } }
+    }
+
+    @TaskLocal static var recorder: Recorder?
+
+    /// Notes the request and says whether it may be heard.
+    static func admits(_ name: String) -> Bool {
+        recorder?.note(name)
+        return TranscriberPaths.isPackagedProcess
+    }
+
+    /// True when the sound started, or would have in the packaged app.
+    static func play(_ sound: NSSound, named name: String) -> Bool {
+        admits(name) ? sound.play() : true
+    }
+
+    /// A recording still runs in a silent host, because its position drives the player's controls.
+    static func play(_ player: AVAudioPlayer) -> Bool {
+        if !admits("recording") { player.volume = 0 }
+        return player.play()
+    }
+
+    static func beep() {
+        if admits("beep") { NSSound.beep() }
+    }
+}
 
 /// Plays subtle sounds for dictation and Quill lifecycle events.
 /// Sounds are skipped when `soundEnabled` is false.
@@ -97,7 +134,7 @@ enum SoundController {
             sound?.delegate = delegate
             soundDelegate = delegate
         }
-        sound?.play()
+        if let sound { _ = SoundOutput.play(sound, named: id) }
         currentClipSound = sound
     }
 
@@ -181,6 +218,7 @@ private enum SystemSoundPlayer {
     }
 
     static func play(named name: String) {
+        guard SoundOutput.admits(name) else { return }
         queue.async {
             registerCleanupIfNeeded()
             guard let soundID = loadSystemSoundID(named: name) else { return }
@@ -189,6 +227,7 @@ private enum SystemSoundPlayer {
     }
 
     static func playBundled(named name: String, url: URL) {
+        guard SoundOutput.admits(name) else { return }
         queue.async {
             registerCleanupIfNeeded()
             guard let soundID = loadSoundID(at: url, cacheKey: "bundled:\(name)") else { return }

@@ -118,6 +118,26 @@ enum CohereTranscribeUtils {
         }
         return text
     }
+
+    /// The ranges of the chunks one transcription cuts the samples into, with the same borders
+    /// the scheduling has always used. The manager slices one range at a time, so a long
+    /// recording never holds a second copy of every chunk at once.
+    static func chunkRanges(sampleCount: Int, maxSamples: Int, overlapSamples: Int) -> [Range<Int>] {
+        guard maxSamples > 0, overlapSamples >= 0, overlapSamples < maxSamples else { return [] }
+        if sampleCount <= maxSamples {
+            return [0..<max(sampleCount, 0)]
+        }
+        let stride = maxSamples - overlapSamples
+        var ranges: [Range<Int>] = []
+        var start = 0
+        while start < sampleCount {
+            let end = min(start + maxSamples, sampleCount)
+            ranges.append(start..<end)
+            start += stride
+            if end == sampleCount { break }
+        }
+        return ranges
+    }
 }
 
 // MARK: - 2. CONFIGURATION
@@ -249,10 +269,12 @@ private enum CohereTranscribeConfig {
     static let requiredModelPackages = [dynamicEncoderPackage, prefillPackage, decodePackage]
     static let requiredRelativeFiles = [tokenizerFile, melFilterFile, melWindowFile]
 
-    // File sizes from the current Hugging Face `main` snapshot. Keeping these
-    // in the manifest makes the disk-space check and overall progress useful
-    // before the first response arrives. Update them when the repository
-    // artifact revision changes.
+    // The commit every download takes its files from. The sizes and digests
+    // below belong to it, so the three change together.
+    static let revision = "822654e5254a46d0a0423524b50277fd835f9d23"
+
+    // Keeping the sizes in the manifest makes the disk-space check and overall
+    // progress useful before the first response arrives.
     static let expectedByteCounts: [String: Int64] = [
         "cohere_encoder_dynamic.mlpackage/Manifest.json": 617,
         "cohere_encoder_dynamic.mlpackage/Data/com.apple.CoreML/model.mlmodel": 1_452_501,
@@ -266,6 +288,21 @@ private enum CohereTranscribeConfig {
         tokenizerFile: 492_827,
         melFilterFile: 131_584,
         melWindowFile: 1_600,
+    ]
+
+    static let sha256Digests: [String: String] = [
+        "cohere_encoder_dynamic.mlpackage/Manifest.json": "13b80a1a59d86815507daefd42168b3a408906d9b1f36f3d49cfd3059d0f7641",
+        "cohere_encoder_dynamic.mlpackage/Data/com.apple.CoreML/model.mlmodel": "eae130a505f5dd10c39af81a9727c580a5743a3549d3a31067fb936c8cf8e3ca",
+        "cohere_encoder_dynamic.mlpackage/Data/com.apple.CoreML/weights/weight.bin": "9bb0759f872ece6fb995117f730d534aa85dd1ca1d3a15d373838c9b99770d7d",
+        "cohere_decoder_prefill_int8.mlpackage/Manifest.json": "9db6e589f3d4e35e7f6b93ff47180f8ac12b9227aae16f4ebd9edb861fc4e66c",
+        "cohere_decoder_prefill_int8.mlpackage/Data/com.apple.CoreML/model.mlmodel": "4d5708f5d9474c817dee14d8e9fe1cc3f036c1a66af121c44e1db3d21d443242",
+        "cohere_decoder_prefill_int8.mlpackage/Data/com.apple.CoreML/weights/weight.bin": "f1cdacc80f2cd8ff54792ed9c17d97a1009ccfc3dc8dde60dce0ba72d780bca4",
+        "cohere_decoder_decode_int8.mlpackage/Manifest.json": "76b1f59ff935f56513e9fad8066eed8745013a2e3dde101ec75d33335ea28f7e",
+        "cohere_decoder_decode_int8.mlpackage/Data/com.apple.CoreML/model.mlmodel": "61b8e80a70db0248705b105c9a55da0c329db63ad22043c0ee3b9d2b35040570",
+        "cohere_decoder_decode_int8.mlpackage/Data/com.apple.CoreML/weights/weight.bin": "a0bd615b5e83f6ad8d38116294e7bbb7daebec348c4e78111564bc53c0315867",
+        tokenizerFile: "6d21e6a83b2d0d3e1241a7817e4bef8eb63bcb7cfe4a2675af9a35ff3bbf0e14",
+        melFilterFile: "bce5ec5f194a5913f6508cee5a85512e7bad2352db8fc28f5c6ff75af8b09137",
+        melWindowFile: "378123c18692bacb91d2c4a12eb7ce4d16bc4fe64f85761c4c5be8e4c31230a6",
     ]
 
     static var defaultCacheDirectory: URL {
@@ -752,7 +789,7 @@ enum CohereTranscribeModelStore {
     }
 
     private static func remoteURL(for relativePath: String) -> URL {
-        var url = URL(string: "https://huggingface.co/\(CohereTranscribeConfig.repoId)/resolve/main")!
+        var url = URL(string: "https://huggingface.co/\(CohereTranscribeConfig.repoId)/resolve/\(CohereTranscribeConfig.revision)")!
         for component in relativePath.split(separator: "/") {
             url.appendPathComponent(String(component), isDirectory: false)
         }
@@ -761,21 +798,40 @@ enum CohereTranscribeModelStore {
         return components.url!
     }
 
+    /// Every file a complete download holds.
+    static var downloadPaths: [String] {
+        CohereTranscribeConfig.requiredModelPackages.flatMap { packageName in
+            [
+                "\(packageName)/Manifest.json",
+                "\(packageName)/Data/com.apple.CoreML/model.mlmodel",
+                "\(packageName)/Data/com.apple.CoreML/weights/weight.bin",
+            ]
+        } + CohereTranscribeConfig.requiredRelativeFiles
+    }
+
+    static func manifest(for relativePaths: [String]) -> ModelDownloadManifest {
+        ModelDownloadManifest(
+            id: CohereTranscribeConfig.repoId,
+            version: CohereTranscribeConfig.revision,
+            files: relativePaths.map { relativePath in
+                ModelDownloadFile(
+                    relativePath: relativePath,
+                    remoteURL: remoteURL(for: relativePath),
+                    expectedByteCount: CohereTranscribeConfig.expectedByteCounts[relativePath],
+                    sha256: CohereTranscribeConfig.sha256Digests[relativePath]
+                )
+            },
+            maximumConcurrency: 2
+        )
+    }
+
     private static func downloadMissingFiles(
         to directory: URL,
         progress: ((Double, String?) -> Void)?,
         progressSnapshot: ModelDownloadProgressHandler?
     ) async throws {
         let fm = FileManager.default
-        let modelPackageFiles = CohereTranscribeConfig.requiredModelPackages.flatMap { packageName in
-            [
-                "\(packageName)/Manifest.json",
-                "\(packageName)/Data/com.apple.CoreML/model.mlmodel",
-                "\(packageName)/Data/com.apple.CoreML/weights/weight.bin",
-            ]
-        }
-        let required = modelPackageFiles + CohereTranscribeConfig.requiredRelativeFiles
-        let missing = required.filter { relativePath in
+        let missing = downloadPaths.filter { relativePath in
             if let packageName = CohereTranscribeConfig.requiredModelPackages.first(where: { relativePath.hasPrefix("\($0)/") }) {
                 let compiledURL = directory.appendingPathComponent(
                     packageName.replacingOccurrences(of: ".mlpackage", with: ".mlmodelc"),
@@ -793,20 +849,7 @@ enum CohereTranscribeModelStore {
             return
         }
 
-        let files = missing.map { relativePath in
-            ModelDownloadFile(
-                relativePath: relativePath,
-                remoteURL: remoteURL(for: relativePath),
-                expectedByteCount: CohereTranscribeConfig.expectedByteCounts[relativePath]
-            )
-        }
-        let manifest = ModelDownloadManifest(
-            id: CohereTranscribeConfig.repoId,
-            version: "main",
-            files: files,
-            maximumConcurrency: 2
-        )
-        try await ModelDownloadCoordinator.shared.download(manifest, to: directory) { snapshot in
+        try await ModelDownloadCoordinator.shared.download(manifest(for: missing), to: directory) { snapshot in
             let fraction = snapshot.fractionCompleted ?? 0
             let current = snapshot.currentFile ?? "model files"
             let speed = ModelDownloadDisplayFormatting.rate(snapshot.bytesPerSecond)
@@ -920,16 +963,25 @@ private final class CohereTranscribeManager {
         var profile = CohereProfilingSummary(audioDurationS: duration)
 
         let scheduleStart = CFAbsoluteTimeGetCurrent()
-        let chunks = scheduleChunks(samples: audioSamples)
+        let chunkRanges = CohereTranscribeUtils.chunkRanges(
+            sampleCount: audioSamples.count,
+            maxSamples: CohereTranscribeConfig.maxAudioSamples,
+            overlapSamples: CohereTranscribeConfig.chunkOverlapSamples
+        )
         profile.chunkScheduleMs = (CFAbsoluteTimeGetCurrent() - scheduleStart) * 1000
-        profile.chunkCount = chunks.count
+        profile.chunkCount = chunkRanges.count
 
         var transcripts: [String] = []
         var aggregate = CohereTimingBreakdown()
         var generatedTokenCount = 0
         var totalMelMs: Double = 0
 
-        for chunkSamples in chunks {
+        for chunkRange in chunkRanges {
+            // One chunk of copies at a time. A single chunk shares the input buffer, so a short
+            // recording keeps the one copy it has always had.
+            let chunkSamples = chunkRange.lowerBound == 0 && chunkRange.upperBound == audioSamples.count
+                ? audioSamples
+                : Array(audioSamples[chunkRange])
             let melStart = CFAbsoluteTimeGetCurrent()
             let (chunkMel, realFrameCount) = models.melExtractor.compute(audio: chunkSamples)
             totalMelMs += (CFAbsoluteTimeGetCurrent() - melStart) * 1000
@@ -1118,26 +1170,6 @@ private final class CohereTranscribeManager {
         let transcript = CohereTranscribeUtils.cleanTranscript(rawTranscript)
         return (transcript, generatedIds.count, timing)
     }
-
-    private func scheduleChunks(samples: [Float]) -> [[Float]] {
-        let maxSamples = CohereTranscribeConfig.maxAudioSamples
-        if samples.count <= maxSamples {
-            return [samples]
-        }
-
-        let overlap = CohereTranscribeConfig.chunkOverlapSamples
-        let stride = maxSamples - overlap
-        var chunks: [[Float]] = []
-        var start = 0
-        while start < samples.count {
-            let end = min(start + maxSamples, samples.count)
-            chunks.append(Array(samples[start..<end]))
-            start += stride
-            if end == samples.count { break }
-        }
-        return chunks
-    }
-
 
     private func argmaxLocal(logits: [Float]) -> Int {
         guard !logits.isEmpty else { return 0 }

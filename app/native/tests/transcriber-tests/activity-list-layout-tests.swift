@@ -58,11 +58,18 @@ struct ActivityRowTests {
         let row = ActivityFixture.row(ActivityFixture.dictation(text: "Send the\nreview   notes"))
         #expect(row.time == "9:53")
         #expect(row.title == "Send the review notes")
-        #expect(row.accessories == [.tag("Slack", .neutral), .text("9:53")])
+        #expect(row.accessories == [.tag("Slack", .neutral), .column("9:53", .time), .column("", .length)])
         #expect(row.icon == .symbol("mic"))
         #expect(row.primary == .copy("Copy"))
         #expect(row.text == "Send the\nreview   notes")
         #expect(row.hasDetails)
+    }
+
+    @Test("A single digit hour takes a figure space, so the hours of two rows stand under one another")
+    func alignedTimes() {
+        #expect(ActivityListLogic.alignedTime("9:53") == "\u{2007}9:53")
+        #expect(ActivityListLogic.alignedTime("10:53") == "10:53")
+        #expect(ActivityListLogic.alignedTime("9:53 AM") == "\u{2007}9:53 AM")
     }
 
     @Test("The Dictations list names only the kinds that are not plain dictations")
@@ -77,11 +84,11 @@ struct ActivityRowTests {
     @Test("In the activity feed the glyph names a dictation's kind, so no kind tag joins the app tag")
     func feedGlyphNamesKind() {
         let voiceNote = ActivityFixture.row(ActivityFixture.dictation(source: "voice_note", app: nil))
-        #expect(voiceNote.accessories == [.text("9:53")])
+        #expect(voiceNote.accessories == [.column("9:53", .time), .column("", .length)])
         // The plain waveform is a finished meeting's glyph, so a voice note never borrows it.
         #expect(voiceNote.icon == .symbol("recordingtape"))
         let rewrite = ActivityFixture.row(ActivityFixture.dictation(source: "quil"))
-        #expect(rewrite.accessories == [.tag("Slack", .neutral), .text("9:53")])
+        #expect(rewrite.accessories == [.tag("Slack", .neutral), .column("9:53", .time), .column("", .length)])
         #expect(rewrite.icon == .symbol("quote.bubble"))
     }
 
@@ -90,7 +97,7 @@ struct ActivityRowTests {
         #expect(!ActivityFixture.row(ActivityFixture.meeting()).hasDetails)
         let run = ActivityFixture.row(ActivityFixture.dictation(source: "cua", trace: ActivityFixture.trace))
         #expect(run.hasDetails)
-        #expect(run.accessories == [.text("Done"), .tag("Slack", .neutral), .text("9:53")])
+        #expect(run.accessories == [.text("Done"), .tag("Slack", .neutral), .column("9:53", .time), .column("", .length)])
         #expect(run.icon == .symbol("cursorarrow.click"))
     }
 
@@ -99,11 +106,11 @@ struct ActivityRowTests {
         let row = ActivityFixture.row(ActivityFixture.meeting(status: .processing))
         #expect(row.primary == .open("Open meeting"))
         #expect(row.text == nil)
-        #expect(row.accessories == [.tag("Processing", .warning), .text("9:53"), .text("25m")])
-        #expect(row.icon == .symbol("hourglass"))
+        #expect(row.accessories == [.tag("Processing", .warning), .column("9:53", .time), .column("25m", .length)])
+        #expect(row.icon == .status("hourglass", .warning))
         let live = ActivityFixture.row(ActivityFixture.meeting(status: .recording, minutes: 0))
-        #expect(live.accessories == [.tag("Recording", .destructive), .text("9:53")])
-        #expect(live.icon == .symbol("record.circle"))
+        #expect(live.accessories == [.tag("Recording", .destructive), .column("9:53", .time), .column("", .length)])
+        #expect(live.icon == .status("record.circle", .destructive))
     }
 
     @Test("A meeting in the feed looks exactly like the same meeting on the meetings face, folder and count included")
@@ -113,18 +120,31 @@ struct ActivityRowTests {
                                    rawTranscript: "", formattedNotes: "", wordCount: 0, folderID: 4, status: .completed)
         let row = ActivityListLogic.row(for: .meeting(record), matchCount: 3, folders: [folder],
                                         locale: ActivityFixture.gb, timeZone: ActivityFixture.utc)
-        #expect(row.icon == MeetingsListLogic.icon(for: record))
+        #expect(row.icon == MeetingsListLogic.icon(for: record, recordingIsLive: true))
         #expect(row.icon == .symbol("waveform"))
         #expect(row.accessories == MeetingsListLogic.accessories(for: record, folderName: "Client projects", matchCount: 3,
+                                                                 fixedColumns: true,
                                                                  locale: ActivityFixture.gb, timeZone: ActivityFixture.utc))
-        #expect(row.accessories == [.folder("Client projects"), .text("3 matches"), .text("9:53"), .text("25m")])
+        #expect(row.accessories == [.folder("Client projects"), .column("3 matches", .matchCount), .column("9:53", .time), .column("25m", .length)])
+    }
+
+    @Test("The question before a meeting is deleted names it, on every surface that asks")
+    @MainActor func meetingDeleteQuestion() throws {
+        #expect(MeetingDeleteCopy.message(meetingTitle: "Budget review").contains("delete \u{201C}Budget review\u{201D}?"))
+        #expect(MeetingDeleteCopy.message(meetingTitle: " ").contains("this untitled meeting"))
+        #expect(ActivityActionLogic.deleteConfirmation(for: ActivityFixture.meeting()).message.contains("\u{201C}Budget review\u{201D}"))
+        for file in ["meetings-view", "meeting-detail-view", "meeting-list-item-view"] {
+            let source = try MeetingsAreaDesignTests.source("app/native/sources/native-app/\(file).swift")
+            #expect(source.contains("MeetingDeleteCopy.message(meetingTitle:"), "\(file)")
+            #expect(!source.contains("want to delete this meeting"), "\(file)")
+        }
     }
 
     @Test("A Cotypist run is titled by its last sentence and copies every sentence")
     func cotypistRow() {
         let one = ActivityFixture.row(ActivityFixture.cotypist())
         #expect(one.title == "See you tomorrow 0")
-        #expect(one.accessories == [.text("Mail"), .text("9:53")])
+        #expect(one.accessories == [.text("Mail"), .column("9:53", .time), .column("", .length)])
         let three = ActivityFixture.row(ActivityFixture.cotypist(sentences: 3))
         #expect(three.title == "See you tomorrow 2")
         #expect(three.text == "See you tomorrow 0\nSee you tomorrow 1\nSee you tomorrow 2")
@@ -147,6 +167,10 @@ struct ActivityRowTests {
         #expect(ActivityListLogic.effectiveSelection("dictation:2", order: order) == "dictation:2")
         #expect(ActivityListLogic.effectiveSelection("dictation:9", order: order) == "dictation:3")
         #expect(ActivityListLogic.effectiveSelection(nil, order: []) == nil)
+        // At rest no row wears the plate, a row the person moved to and the first result of a search do.
+        #expect(ActivityListLogic.chosenRow(nil, order: order, query: " ") == nil)
+        #expect(ActivityListLogic.chosenRow("dictation:2", order: order, query: "") == "dictation:2")
+        #expect(ActivityListLogic.chosenRow(nil, order: order, query: "plan") == order.first)
     }
 }
 
@@ -187,6 +211,12 @@ struct ActivityActionTests {
         let items = ActivityActionLogic.items(for: ActivityFixture.row(ActivityFixture.meeting()), entry: ActivityFixture.meeting())
         #expect(items.map(\.id) == [.open])
         #expect(items[0].shortcut == .returnKey)
+    }
+
+    @Test("A delete alert reads in sentence case, like the action that opens it")
+    func deleteAlertTitles() {
+        let entry = ActivityFixture.dictation()
+        #expect(ActivityActionLogic.deleteConfirmation(for: entry).title == "Delete dictation")
     }
 
     @Test("A Cotypist run is removed from the activity feed behind a confirmation")
@@ -341,16 +371,69 @@ extension ActivityRowTests {
         // The Dictations list draws the count in its fixed trailing column, never in the
         // accessories, so the app chip stays exactly where it is and no text matches the count.
         #expect(row.accessories == [.tag("Slack", .neutral)])
-        #expect(!row.accessories.contains(.text("4 matches")))
+        #expect(!row.accessories.contains(.column("4 matches", .matchCount)))
         let feed = ActivityListLogic.row(for: entry, showsKind: true, matchCount: 4, searchTerms: terms,
                                          locale: ActivityFixture.gb, timeZone: ActivityFixture.utc)
         #expect(feed.fixedMatchCount == nil)
-        #expect(feed.accessories.contains(.text("4 matches")))
+        #expect(feed.accessories.contains(.column("4 matches", .matchCount)))
         let count = TranscriberSearchHighlightLogic.occurrenceCount(in: text, terms: terms)
         #expect(count == 4)
         let attributed = TranscriberSearchHighlightLogic.attributed(text, terms: terms)
         let tintedRuns = attributed.runs.filter { $0.backgroundColor == TranscriberTheme.searchHighlight }
         #expect(tintedRuns.count == count)
+    }
+
+    @Test("A synced dictation carries its iOS badge and leading glyph, and open detail text starts 76 u in and clears the app column")
+    @MainActor
+    func syncedRowMarksAndOpenDetailInsets() async throws {
+        let synced = ActivityFixture.row(ActivityFixture.dictation(source: "ios", app: "Notes"))
+        #expect(synced.icon == .symbol("mic"))
+        #expect(synced.accessories == [.tag("Notes", .neutral), .tag("iOS", .accent),
+                                       .column("9:53", .time), .column("", .length)])
+        #expect(SyncOriginDisplay.badgeLabel(forDictationSource: "ios") == "iOS")
+        let run = ActivityFixture.row(ActivityFixture.dictation(source: "cua", app: "Mail"))
+        #expect(run.icon == .symbol("cursorarrow.click"))
+        #expect(run.accessories == [.tag("Mail", .neutral), .column("9:53", .time), .column("", .length)])
+
+        let factor = TranscriberTheme.zoom.factor
+        #expect(ActivityRowView.detailsLeadingInset(hasIcon: false) == rem(76))
+        #expect(ActivityRowView.detailsTrailingInset(hasIcon: false) == rem(140))
+        #expect(ActivityRowView.detailsLeadingInset(hasIcon: true) == rem(TranscriberListMetrics.rowInset + 15) + TranscriberTheme.spacing10)
+
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("activity-detail-\(UUID())")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let database = DictationStore(databaseURL: directory.appendingPathComponent("test.db"))
+        try database.migrateIfNeeded()
+        let configStore = makeTestConfigStore(supportDirectory: directory)
+        configStore.save(AppConfig())
+        let controller = TranscriberController(runtime: .init(repoRoot: directory, menuIcon: nil, appIcon: nil, bundlePath: nil),
+                                               dictationStore: database, configStore: configStore)
+        let entry = ActivityFixture.dictation(text: "Send the harbour notes to the design channel.", app: "Notes")
+        let row = ActivityListLogic.row(for: entry, showsKind: false, locale: ActivityFixture.gb, timeZone: ActivityFixture.utc)
+        let view = ActivityRowView(row: row, entry: entry, isSelected: false, isExpanded: true, controller: controller,
+                                   onSelect: {}, onActivate: {})
+        let probe = RenderedViewProbe(view, width: 700 * factor, height: 240 * factor)
+        defer { probe.close() }
+        await probe.settle()
+        let text = try #require(probe.nodes.first { ($0.label ?? $0.value ?? "").contains("harbour") })
+        let window = probe.window.frame
+        #expect(abs((text.frame.minX - window.minX) - 76 * factor) <= 2, "detail starts at \(text.frame.minX - window.minX)")
+        #expect(text.frame.maxX <= window.maxX - 140 * factor + 2, "detail ends at \(text.frame.maxX - window.maxX)")
+    }
+
+    @Test("The notice close button keeps a 24 point target and the Dictations bar counts the whole filtered library")
+    func noticeCloseTargetAndDictationsBarTotal() throws {
+        #expect(ActivityNoticeCloseButton.minimumSide == 24)
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+        let view = try String(contentsOf: root.appendingPathComponent("native/sources/native-app/dictations-view.swift"), encoding: .utf8)
+        #expect(view.contains("total: appState.filteredDictationStats.totalSessions"))
+        #expect(!view.contains("total: appState.dictationRows.count"))
+        let layout = try String(contentsOf: root.appendingPathComponent("native/sources/native-app/activity-list-layout.swift"), encoding: .utf8)
+        #expect(layout.contains("m.rem(Self.minimumSide)"))
+        #expect(!layout.contains("m.rem(22)"))
     }
 
     @Test("A changing match count sits in one fixed column and never shifts the app chips")
@@ -362,12 +445,25 @@ extension ActivityRowTests {
                                          locale: ActivityFixture.gb, timeZone: ActivityFixture.utc)
         #expect(one.accessories == many.accessories)
         #expect(one.accessories == [.tag("Slack", .neutral)])
-        #expect(!one.accessories.contains(.text("1 match")))
-        #expect(!many.accessories.contains(.text("12 matches")))
+        #expect(!one.accessories.contains(.column("1 match", .matchCount)))
+        #expect(!many.accessories.contains(.column("12 matches", .matchCount)))
         #expect(one.fixedMatchCount == 1 && many.fixedMatchCount == 12)
         #expect(TranscriberMatchCount.label(1) == "1 match")
         #expect(TranscriberMatchCount.label(12) == "12 matches")
         #expect(ActivityListLogic.matchCountColumnWidth > 0)
+        // Fails when the room kept inside the row stops being two distinct empty columns, which
+        // would let the count be drawn over the app chips.
+        #expect(ActivityListLogic.matchCountRoom == [.column(""), .column(" ")])
+        #expect(Set(ActivityListLogic.matchCountRoom).count == 2)
+    }
+
+    @Test("The bar offers the selected dictation's full text and names whether it is shown")
+    func detailsHintFollowsTheFold() {
+        let entry = ActivityFixture.dictation(text: "Send the review notes")
+        let row = ActivityListLogic.row(for: entry, showsKind: false, locale: ActivityFixture.gb, timeZone: ActivityFixture.utc)
+        #expect(ActivityActionLogic.detailsHint(for: row, expanded: []) == "Show details")
+        #expect(ActivityActionLogic.detailsHint(for: row, expanded: [row.id]) == "Hide details")
+        #expect(ActivityActionLogic.detailsHint(for: nil, expanded: []) == nil)
     }
 }
 
@@ -445,5 +541,17 @@ extension ActivityHeaderTests {
         #expect(ActivityNotice.formattingInvited(config))
         config.dictationFormattingSetupDismissed = true
         #expect(!ActivityNotice.formattingInvited(config))
+    }
+}
+
+@Suite("Recovery block in a short pane")
+struct FailedDictationsLayoutTests {
+    @Test("The recordings leave the list its day heading and one whole row")
+    func leavesTheListARow() {
+        let cap = FailedDictationsLayout.scrollCap(preferred: 300, freeHeight: 507, around: 150, factor: 1.5)
+        #expect(abs(cap - 258) < 0.001)
+        #expect(FailedDictationsLayout.scrollCap(preferred: 200, freeHeight: 700, around: 90, factor: 1) == 200)
+        #expect(FailedDictationsLayout.scrollCap(preferred: 300, freeHeight: 200, around: 150, factor: 1.5) == 42)
+        #expect(FailedDictationsLayout.scrollCap(preferred: 300, freeHeight: 0, around: 150, factor: 1.5) == 300)
     }
 }

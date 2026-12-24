@@ -9,10 +9,120 @@ import SwiftUI
 import TranscriberCore
 import os
 
+extension PerformanceCounters.Name {
+    /// The display path resolved a transcript's speaker labels for notes that stood in for one.
+    static let notesTranscriptResolve = PerformanceCounters.Name(rawValue: "notesTranscriptResolve")
+}
+
 // MARK: - 2. MEETING DOCUMENT MODE
-enum MeetingDocumentMode: Hashable {
+enum MeetingDocumentMode: Hashable, CaseIterable {
     case notes
     case transcript
+}
+
+/// The tabs and actions over a finished meeting's document. The row takes one form for both tabs,
+/// so switching never moves the document and the tabs keep their keyboard focus: one line, one line
+/// without the tab key caps, one line without the action glyphs, or the actions under the tabs. No
+/// form shortens a word.
+struct MeetingDocumentTabsRow: View {
+    @Binding var selection: MeetingDocumentMode
+    let columnWidth: CGFloat
+    var isTabsDisabled = false
+    /// A page with very little height closes the gaps beside the tabs before its row takes a
+    /// second line.
+    var isTight = false
+    /// The actions of a tab. Every tab's set is asked for, because the widest one picks the form.
+    let actions: (MeetingDocumentMode) -> [TranscriberPageAction]
+
+    var body: some View {
+        let allActions = Dictionary(uniqueKeysWithValues: MeetingDocumentMode.allCases.map { ($0, actions($0)) })
+        let wordsOnly = allActions.mapValues { list in
+            list.map { action in
+                var plain = action
+                plain.symbol = nil
+                return plain
+            }
+        }
+        return ViewThatFits(in: .horizontal) {
+            oneLine(showsKeyCaps: true, allActions: allActions)
+            oneLine(showsKeyCaps: false, allActions: allActions)
+            oneLine(showsKeyCaps: false, allActions: wordsOnly)
+            // The shared block keeps the rule under the tab line and gives wrapped actions the line below it.
+            TranscriberUnderlineTabsBlock(
+                options: MeetingDocumentMode.allCases, selection: $selection,
+                accessibilityLabel: "Notes or transcript",
+                title: { $0 == .notes ? "Notes" : "Transcript" },
+                shortcut: { $0 == .notes ? MeetingDetailShortcuts.notes : MeetingDetailShortcuts.transcript },
+                isTabsDisabled: isTabsDisabled
+            ) { isUnderTabs in
+                actionSlot(alignment: isUnderTabs ? .leading : .trailing, allActions: allActions)
+            }
+        }
+        // A short page offers the row less height than two lines of actions need.
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(width: columnWidth, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: .center)
+    }
+
+    private func oneLine(showsKeyCaps: Bool, allActions: [MeetingDocumentMode: [TranscriberPageAction]]) -> some View {
+        let gap = isTight ? TranscriberTheme.spacing8 : TranscriberTheme.spacing12
+        return HStack(alignment: .center, spacing: gap) {
+            tabs(showsKeyCaps: showsKeyCaps)
+            Spacer(minLength: isTight ? 0 : TranscriberTheme.spacing8)
+            actionSlot(alignment: .trailing, allActions: allActions)
+        }
+        .frame(height: rem(MeetingPageMetrics.tabRowHeight))
+        .background(alignment: .bottom) { rule }
+    }
+
+    /// Behind the tabs, so the selected tab's underline stays on top of the rule.
+    private var rule: some View {
+        Rectangle()
+            .fill(TranscriberTheme.listHairline)
+            .frame(width: columnWidth, height: TranscriberTheme.hairline)
+            .accessibilityHidden(true)
+    }
+
+    private func tabs(showsKeyCaps: Bool) -> some View {
+        TranscriberUnderlineTabs(
+            options: MeetingDocumentMode.allCases,
+            selection: $selection,
+            accessibilityLabel: "Notes or transcript",
+            title: { $0 == .notes ? "Notes" : "Transcript" },
+            shortcut: { $0 == .notes ? MeetingDetailShortcuts.notes : MeetingDetailShortcuts.transcript },
+            showsKeyCaps: showsKeyCaps
+        )
+        .disabled(isTabsDisabled)
+        .fixedSize(horizontal: true, vertical: false)
+        .layoutPriority(1)
+    }
+
+    /// The selected tab's actions, as wide as the widest set of any tab.
+    private func actionSlot(alignment: Alignment,
+                            allActions: [MeetingDocumentMode: [TranscriberPageAction]]) -> some View {
+        ZStack(alignment: alignment) {
+            ForEach(MeetingDocumentMode.allCases.filter { $0 != selection }, id: \.self) { mode in
+                actionRow(allActions[mode] ?? []).hidden()
+            }
+            actionRow(allActions[selection] ?? [])
+        }
+    }
+
+    /// One line of actions, or two in a column that cannot hold them, so none leaves the window.
+    private func actionRow(_ all: [TranscriberPageAction]) -> some View {
+        let firstLine = (all.count + 1) / 2
+        return ViewThatFits(in: .horizontal) {
+            TranscriberPageActions(actions: all, wordInset: 0)
+                .fixedSize(horizontal: true, vertical: false)
+            VStack(alignment: .leading, spacing: 0) {
+                TranscriberPageActions(actions: Array(all.prefix(firstLine)),
+                                       rowHeight: MeetingPageMetrics.tabRowHeight, wordInset: 0)
+                TranscriberPageActions(actions: Array(all.dropFirst(firstLine)),
+                                       rowHeight: MeetingPageMetrics.tabRowHeight, wordInset: 0)
+            }
+            .fixedSize(horizontal: true, vertical: false)
+        }
+    }
 }
 
 // MARK: - 3. MEETING NOTES SOURCE
@@ -32,11 +142,6 @@ private enum ManualNotesSaveStatus {
         case .saving: return "Saving..."
         }
     }
-}
-
-// MARK: - 6. MEETING HEADER LAYOUT
-enum MeetingHeaderLayout {
-    static var contextControlHeight: CGFloat { rem(28) }
 }
 
 // MARK: - 7. COMPACT MEETING FORMATTING POLICY
@@ -74,27 +179,67 @@ struct ResponsiveHorizontalLayout<Wide: View, Compact: View>: View {
 
 // MARK: - REGENERATE UNDO
 
-/// Keeps the notes a regenerate is about to replace so they can be put back.
+/// Keeps the notes that a new summary is about to replace, so they can be put back.
 struct MeetingRegenerateUndo: Equatable {
-    private(set) var meetingID: Int64?
-    private(set) var previousNotes: String?
+    private struct Copy: Equatable {
+        let notes: String
+        /// Whether a summary wrote these notes and nobody edited them.
+        let isUntouched: Bool
+    }
 
-    /// Keeps the notes a regenerate is about to replace. Blank notes are not kept: there is nothing to restore.
+    /// The copies of each meeting, the one that comes back next at the end.
+    private var copies: [Int64: [Copy]] = [:]
+    /// What the last summary wrote for each meeting.
+    private var generated: [Int64: String] = [:]
+
+    /// Remembers what a summary wrote, to tell it from notes a person edited.
+    mutating func noteGenerated(meetingID: Int64, notes: String) { generated[meetingID] = notes }
+
+    func isUntouched(meetingID: Int64, notes: String) -> Bool { generated[meetingID] == notes }
+
+    /// Keeps the notes a new summary is about to replace, for each meeting apart. Every edited version
+    /// stays. A summary nobody touched is kept only while there is no edited one, or two summaries in a
+    /// row would push the edited notes out. Blank notes are not kept: there is nothing to restore.
     mutating func capture(meetingID: Int64, notes: String) {
-        guard !notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
-        self.meetingID = meetingID
-        previousNotes = notes
+        guard Self.holdsText(notes) else { return }
+        let copy = Copy(notes: notes, isUntouched: isUntouched(meetingID: meetingID, notes: notes))
+        let edited = copies[meetingID, default: []].filter { !$0.isUntouched && $0.notes != notes }
+        if copy.isUntouched {
+            copies[meetingID] = edited.isEmpty ? [copy] : edited
+        } else {
+            copies[meetingID] = edited + [copy]
+        }
     }
 
     /// The notes to restore for this meeting, or nil when there is nothing to restore here.
     func restorableNotes(for meetingID: Int64, currentNotes: String) -> String? {
-        guard self.meetingID == meetingID, let previousNotes, previousNotes != currentNotes else { return nil }
-        return previousNotes
+        copies[meetingID]?.last { $0.notes != currentNotes }?.notes
+    }
+
+    /// Takes the notes that come back and puts the current ones at the far end, so the same action
+    /// walks through all copies and returns to where it began.
+    mutating func restore(meetingID: Int64, currentNotes: String) -> String? {
+        guard let previous = restorableNotes(for: meetingID, currentNotes: currentNotes) else { return nil }
+        var others = copies[meetingID, default: []].filter { $0.notes != previous && $0.notes != currentNotes }
+        if Self.holdsText(currentNotes) {
+            others.insert(Copy(notes: currentNotes, isUntouched: isUntouched(meetingID: meetingID, notes: currentNotes)), at: 0)
+        }
+        copies[meetingID] = others
+        return previous
+    }
+
+    mutating func clear(meetingID: Int64) {
+        copies[meetingID] = nil
+        generated[meetingID] = nil
     }
 
     mutating func clear() {
-        meetingID = nil
-        previousNotes = nil
+        copies = [:]
+        generated = [:]
+    }
+
+    private static func holdsText(_ notes: String) -> Bool {
+        !notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 }
 
@@ -111,15 +256,18 @@ struct MeetingSearchTarget: Equatable {
     /// The place in the meeting the reader lands on. Notes are searched before the
     /// transcript because a summary is what the reader reads first. When the whole
     /// phrase is gone, the longest word of three or more letters is enough to land
-    /// on: the phrase is usually a fragment the notes were rewritten from.
-    static func locate(query: String, notes: String, transcript: String) -> MeetingSearchLocation {
+    /// on: the phrase is usually a fragment the notes were rewritten from. `myNotes` are
+    /// the person's own notes beside a summary, searched last because they are not in view.
+    static func locate(query: String, notes: String, transcript: String, myNotes: String = "") -> MeetingSearchLocation {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return .none }
         if let range = matchRange(of: trimmed, in: notes) { return .notes(range) }
         if matchRange(of: trimmed, in: transcript) != nil { return .transcript(trimmed) }
+        if let range = matchRange(of: trimmed, in: myNotes) { return .myNotes(range) }
         for word in searchableWords(in: trimmed) {
             if let range = matchRange(of: word, in: notes) { return .notes(range) }
             if matchRange(of: word, in: transcript) != nil { return .transcript(word) }
+            if let range = matchRange(of: word, in: myNotes) { return .myNotes(range) }
         }
         return .none
     }
@@ -146,6 +294,7 @@ struct MeetingSearchTarget: Equatable {
 
 enum MeetingSearchLocation: Equatable {
     case notes(NSRange)
+    case myNotes(NSRange)
     case transcript(String)
     case none
 }
@@ -154,6 +303,27 @@ enum MeetingSearchLocation: Equatable {
 private struct SplitRecordingPreview: Identifiable {
     let id = UUID()
     let plan: MeetingSplitPlan
+}
+
+/// One typed change of a note, bound to the meeting and the note it was typed in.
+struct MeetingNotesEdit: Equatable {
+    let meetingID: Int64
+    let text: String
+    let source: MeetingNotesSource
+    /// The AI notes this change began from. They are the only ones it may write over.
+    var replacing: String? = nil
+
+    /// The controller keeps typed notes itself until they are stored, so those always count as saved.
+    @MainActor @discardableResult
+    func save(with controller: TranscriberController) -> MeetingEditSave {
+        switch source {
+        case .manual:
+            controller.updateMeetingManualNotes(id: meetingID, notes: text)
+            return .saved
+        case .summary:
+            return controller.updateMeetingNotes(id: meetingID, notes: text, replacing: replacing)
+        }
+    }
 }
 
 struct MeetingDetailView: View {
@@ -180,11 +350,17 @@ struct MeetingDetailView: View {
     var extraActions: [TranscriberAction] = []
     /// Filters the Meetings browser to one of the header people and returns to the list.
     var onFilterPerson: ((MeetingParticipantDraft) -> Void)? = nil
+    /// Opens a place of the path in the browser around the page, which drops its old selection.
+    var onOpenPlace: ((MeetingsFolderLocation) -> Void)? = nil
     @Environment(\.usesCompactQuickNotes) private var usesCompactQuickNotes
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.meetingsListOpenPanel) private var openPanelOnAppear
     @Environment(\.meetingsListOpenPanelQuery) private var openPanelQuery
+    @Environment(\.meetingsListOpenPanelPage) private var openPanelPageID
     @State private var panel = TranscriberActionPanelState()
+    @State private var pathFocused = false
+    /// The recording bar's frame in the window, read while a recording holds Stop in sight.
+    @State private var recordingBarFrame: CGRect?
     @State private var toast: String?
     @State private var toastActionLabel: String?
     @State private var toastAction: (() -> Void)?
@@ -193,34 +369,71 @@ struct MeetingDetailView: View {
     @State private var isSplitting = false
     @State private var renameText = ""
     @State private var showRename = false
-    @State private var peopleOpenRequest = 0
+    @State private var showsPeopleSheet = false
     @State private var panelNewFolder = false
     @State private var panelNewFolderName = ""
     @State private var peopleNames: [String] = []
     @State private var speakerNameChanges = 0
     @State private var showsMyNotes = false
+    /// Whether the own notes of an import, which stand above its summary, are unfolded.
+    @State private var showsImportedNotes = false
+    /// Whether the notes editor stays for this visit, also when its notes are empty. Add notes opens it,
+    /// and an edit keeps it, so a deletion by mistake can be undone and the next key has a place to go.
+    @State private var addingNotes = false
+    /// Whether the summary was edited on this page. One that was emptied then shows as empty, and the
+    /// transcript that stands in for a missing summary does not take its place in the editor.
+    @State private var summaryEdited = false
+    /// The My notes editor on screen, which takes Mark this moment as an edit of its own.
+    @State private var manualNotesEditor = NotesEditorHandle()
+    /// The AI notes editor on screen, so Undo and Redo in the page bar reach it as well.
+    @State private var summaryEditor = NotesEditorHandle()
+    /// The notes editor Undo and Redo work on, nil while the page shows none.
+    @State private var historySession: NotesBlockEditorSession?
+    @State private var notesHistory: NotesHistoryState?
     /// The page width in points, read from the page container for the wide and narrow rules.
     @State private var pageContentWidth: CGFloat = 0
+    /// The page height in points, so a short window gives a live meeting's rows less room.
+    @State private var pageContentHeight: CGFloat = 0
+    /// The height under the action bar, and where a finished page's document starts in it.
+    @State private var pageViewportHeight: CGFloat = 0
+    @State private var documentTop: CGFloat = 0
+    @State private var transcriptEditorTextHeight: CGFloat = 0
     /// The live notes and transcript layout chosen in the recording path bar.
     @State private var recordingLayout: RecordingLayoutMode = .sideBySide
+    /// The pane picked on a narrow page. It leaves the wide choice above as it was.
+    @State private var narrowPane: RecordingLayoutMode?
     /// The words a notes search landed on, drawn through the shared highlight on the notes text.
     @State private var notesSearchTerms: [String] = []
     /// The source time a decision, chapter or note time link asked the transcript to reveal.
     @State private var transcriptSeekRequest: TranscriptSeekRequest?
     @State private var transcriptSeekSerial = 0
+    /// The playing turn or the current match, which Add to notes above the transcript quotes.
+    @State private var quoteTurn: TranscriptQuoteTurn?
+    /// The meeting whose transcript was opened. A page that only shows its notes never builds the
+    /// transcript, and an opened one stays built, so its place is kept.
+    @State private var transcriptBuiltFor: Int64?
     /// The People, Chapters and In folder sections of the finished meeting rail.
     @State private var contextRail = ContextRailModel()
+    /// The meeting the rail was read for. Until it is the shown one, the rail keeps its room empty.
+    @State private var contextRailMeetingID: Int64?
+    /// The follow-up thread of the shown meeting.
+    @State private var meetingLinks = MeetingLinks()
+    /// True once the people of the shown meeting were read, so Add people never flashes first.
+    @State private var peopleLoaded = false
     @Environment(\.meetingPlayerRenderPreview) private var playerRenderPreview
     @Environment(\.meetingRecordingElapsedText) private var recordingElapsedText
     @Environment(\.meetingPageRenderDocumentMode) private var renderDocumentMode
+    @Environment(\.meetingPageRenderShowsMyNotes) private var renderShowsMyNotes
+    @Environment(\.meetingRecordingRenderPane) private var renderRecordingPane
     @Environment(\.meetingNotesEditorRender) private var notesEditorRender
+    @Environment(\.meetingManualNotesEditorRender) private var manualNotesEditorRender
     private var isInProgress: Bool { meeting?.status == .recording || meeting?.status == .processing }
     @State private var isSummarizing = false
     private var isRetranscribing: Bool {
         guard let id = meeting?.id else { return false }
         return appState.meetingRetranscriptions[id]?.isRunning == true
     }
-    @State private var isEditingTranscript = false
+    private var isEditingTranscript: Bool { transcriptEdit != nil }
     @State private var editableTitle: String
     @State private var editableNotes: String
     @State private var editableTranscript: String
@@ -228,10 +441,10 @@ struct MeetingDetailView: View {
     @State private var loadedMeetingID: Int64?
     @State private var manualNotesSaveStatus: ManualNotesSaveStatus = .saved
     @State private var notesSaveStatus: NotesSavedStatus = .saved
-    @State private var notesSavePending = false
+    /// The edit that waits for its save, with the note it belongs to.
+    @State private var pendingNotesEdit: MeetingNotesEdit?
     @State private var notesSaveReadbackTask: DispatchWorkItem?
     @State private var pendingTemplateID: String
-    @State private var regenerateUndo = MeetingRegenerateUndo()
     @State private var documentMode: MeetingDocumentMode
     // The line global search landed on, and the words the transcript find bar keeps
     // showing after that landing. Both belong to one visit, not to the meeting.
@@ -242,19 +455,32 @@ struct MeetingDetailView: View {
     // sits in the header above it. It is held, not observed: the player and the rows observe
     // it, so the clock ticks never re-evaluate this whole view.
     @State private var playback = MeetingPlaybackModel()
+    /// The recordings of the open meeting, one for each session, and the one the player shows.
+    @State private var recordingParts: (meetingID: Int64, parts: [MeetingRecordingPart])?
+    @State private var chosenRecordingPart: String?
+    /// The recording the player could not read, so its times stop offering to play.
+    @State private var unreadableRecordingPath: String?
     @State private var titleSaveTask: DispatchWorkItem?
     @State private var notesSaveTask: DispatchWorkItem?
     @State private var transcriptSaveTask: DispatchWorkItem?
     @State private var manualNotesSaveStatusTask: DispatchWorkItem?
     @State private var summaryErrorMessage: String?
     @State private var retranscriptionErrorMessage: String?
-    @State private var pendingRetranscriptionBackend: BackendOption?
+    @State private var untranscribedRecording: String?
+    /// True once the store says that the recording holds only a part of the transcript.
+    @State private var recordingHoldsOnlyAPart = false
+    @State private var pendingRetranscriptionModel: MeetingFinalModel?
+    @State private var retranscriptionWarning: String?
     @State private var showDeleteConfirmation = false
     @State private var transcriptResummaryPromptMeetingID: Int64?
-    @State private var transcriptEditOriginalTranscript: String?
+    /// The open transcript edit, with the stored text it may replace.
+    @State private var transcriptEdit: TranscriptEdit?
     @State private var transcriptEditHadStructuredNotes = false
     @State private var showFolderPopover = false
     @State private var showNewFolderPrompt = false
+    /// A picker choice waiting for the name of the new person it creates.
+    @State private var pendingSpeakerPick: TranscriptSpeakerPick?
+    @State private var newSpeakerName = ""
     @State private var newFolderName = ""
     @State private var speakerNames: MeetingSpeakerNamesModel?
     @State private var droppedSpeakerNames: MeetingDroppedSpeakerNamesModel?
@@ -267,7 +493,9 @@ struct MeetingDetailView: View {
         backLabel: String = "Back to Meetings",
         chrome: MeetingsListChrome? = nil,
         extraActions: [TranscriberAction] = [],
-        onFilterPerson: ((MeetingParticipantDraft) -> Void)? = nil
+        onFilterPerson: ((MeetingParticipantDraft) -> Void)? = nil,
+        onOpenPlace: ((MeetingsFolderLocation) -> Void)? = nil,
+        initialPageSize: CGSize = .zero
     ) {
         self.meeting = meeting
         self.controller = controller
@@ -277,12 +505,20 @@ struct MeetingDetailView: View {
         self.chrome = chrome
         self.extraActions = extraActions
         self.onFilterPerson = onFilterPerson
+        self.onOpenPlace = onOpenPlace
+        _pageContentWidth = State(initialValue: initialPageSize.width)
+        _pageContentHeight = State(initialValue: initialPageSize.height)
         let sourceTarget = appState.meetingChatDocumentTarget
         let initialTemplateID = meeting.map { controller.meetingTemplateSnapshot(for: $0).id } ?? controller.defaultMeetingTemplate().id
-        _editableTitle = State(initialValue: meeting?.title ?? "")
-        _editableNotes = State(initialValue: meeting.map { Self.notesContent(for: $0, citation: sourceTarget?.citation) } ?? "")
+        _editableTitle = State(initialValue: meeting.map { controller.typedMeetingTitle(for: $0) } ?? "")
+        // A chat source of the typed notes opens those notes, so the passage it names is in view.
+        let opensOwnNotes = meeting.map { Self.opensOwnNotes(for: $0, source: sourceTarget?.citation) } ?? false
+        let opensMyNotes = opensOwnNotes && meeting?.source == .meeting
+        _showsMyNotes = State(initialValue: opensMyNotes)
+        _showsImportedNotes = State(initialValue: opensOwnNotes && meeting?.source == .granolaImport)
+        _editableNotes = State(initialValue: meeting.map { Self.notesContent(for: $0, showsMyNotes: opensMyNotes) } ?? "")
         _editableTranscript = State(initialValue: meeting?.rawTranscript ?? "")
-        _editableManualNotes = State(initialValue: meeting?.manualNotes ?? "")
+        _editableManualNotes = State(initialValue: meeting.map { controller.typedManualNotes(for: $0) } ?? "")
         _loadedMeetingID = State(initialValue: meeting?.id)
         _pendingTemplateID = State(initialValue: initialTemplateID)
         if let sourceTarget, let meeting, sourceTarget.citation.meetingID == meeting.id {
@@ -297,9 +533,22 @@ struct MeetingDetailView: View {
             // Command F reaches a running recording as well, but only a finished meeting
             // has a transcript to search, so the others keep their current document.
             .onChange(of: appState.transcriptFindRequest) { _, _ in focusTranscriptFind() }
-            // A refused capture mode switch is named in the bar, where the page's notices go.
+            .onChange(of: meeting?.rawTranscript) { _, _ in
+                if let meeting { leaveOutdatedTranscriptEdit(meetingID: meeting.id) }
+            }
+            // The text of an open editor is out of date then, and the window offers what was typed in it.
+            .onChange(of: appState.supersededMeetingEdits) { _, _ in
+                guard transcriptEdit?.isSuperseded == true, let meeting else { return }
+                endTranscriptEditing()
+                syncLocalState(with: controller.storedMeeting(id: meeting.id) ?? meeting)
+            }
+            .onChange(of: appState.meetingChatDocumentTarget?.citation) { _, _ in
+                if let meeting { applyChatSource(for: meeting) }
+            }
+            // The recording on this page draws its refused mode in its bar or under it, so the page
+            // bar keeps its name. A refusal of a recording elsewhere is named there.
             .onChange(of: appState.meetingCaptureModeSwitch.notice, initial: true) { _, notice in
-                if let notice { showToast(notice) }
+                if let notice, meeting.flatMap({ refusedMode(for: $0) }) == nil { showToast(notice) }
             }
     }
 
@@ -310,53 +559,74 @@ struct MeetingDetailView: View {
                     VStack(alignment: .leading, spacing: 0) {
                         meetingPageContent(meeting)
                     }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    // A part that cannot shrink any further overflows alone and never widens the page.
+                    .frame(minWidth: 0, maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     .background(TranscriberTheme.backgroundBase)
-                    .onGeometryChange(for: CGFloat.self) { geometry in
-                        geometry.size.width
-                    } action: { width in
-                        pageContentWidth = width
+                    .onGeometryChange(for: CGSize.self) { geometry in
+                        geometry.size
+                    } action: { size in
+                        if abs(pageContentWidth - size.width) > 0.5 { pageContentWidth = size.width }
+                        if abs(pageContentHeight - size.height) > 0.5 { pageContentHeight = size.height }
                     },
                     meeting: meeting), meeting: meeting)
-                .task(id: "\(meeting.id)-\(speakerNameChanges)-\(appState.folders.count)-\(meeting.formattedNotes.count)") {
+                .task(id: "\(meeting.id)-\(speakerNameChanges)-\(appState.folders.count)-\(meeting.formattedNotes.count)-\(showsMyNotes)") {
                     await loadContextRail(for: meeting)
                 }
                 .onAppear {
                     if let renderDocumentMode { documentMode = renderDocumentMode }
+                    if renderShowsMyNotes { showsMyNotes = true }
+                    if let renderRecordingPane { narrowPane = renderRecordingPane }
+                    retryRefusedNotes(for: meeting)
                 }
-                .onChange(of: meeting.id) { previousID, _ in
-                    if previousID != meeting.id, let old = controller.meeting(id: previousID) {
-                        flushPendingNotesSave(for: old, meetingID: previousID)
-                    }
+                .onChange(of: meeting.id) { _, _ in
+                    leaveNotesSave()
                     searchHighlight = nil
                     searchFindQuery = nil
                     syncLocalState(with: meeting)
                 }
-                .onChange(of: meeting.status) { _, _ in
+                .onChange(of: meeting.status) { _, status in
+                    if status == .completed { keepWritingInMyNotes(meeting) }
+                    // What Undo would put back belongs to the meeting as it was before this recording.
+                    if status == .recording || status == .processing {
+                        if toastActionLabel == "Undo" { withdrawToast() }
+                        closeEditors(for: meeting)
+                    }
                     syncLocalState(with: meeting)
                 }
                 .onChange(of: meeting.manualNotes) { _, _ in
                     syncManualNotesState(with: meeting)
                 }
+                .onChange(of: appState.meetingRetranscriptions[meeting.id]?.phase) { _, phase in
+                    if phase == .completed { showFinishedPass(meetingID: meeting.id) }
+                }
                 .onChange(of: showsMyNotes) { _, _ in
-                    flushPendingNotesSave(for: meeting)
-                    editableNotes = Self.notesContent(for: meeting, citation: nil, showsMyNotes: showsMyNotes)
+                    flushPendingNotesSave()
+                    editableNotes = shownNotes(for: controller.meeting(id: meeting.id) ?? meeting)
                     notesSaveStatus = .saved
-                    notesSavePending = false
                 }
                 .onChange(of: documentMode) { previous, current in
                     if previous == .notes, current != .notes {
-                        flushPendingNotesSave(for: meeting)
+                        flushPendingNotesSave()
+                        // An empty My notes has nothing to come back to, so Notes opens the summary.
+                        if showsMyNotes, !editableNotes.contains(where: { !$0.isWhitespace }) {
+                            showsMyNotes = false
+                            addingNotes = false
+                        }
                     }
                 }
                 .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
-                    flushPendingNotesSave(for: meeting)
+                    flushPendingNotesSave()
                 }
                 .onReceive(NotificationCenter.default.publisher(for: NSApplication.didResignActiveNotification)) { _ in
-                    flushPendingNotesSave(for: meeting)
+                    flushPendingNotesSave()
                 }
                 .onDisappear {
-                    flushPendingNotesSave(for: meeting)
+                    leaveNotesSave()
+                    controller.meetingModels.transcriptEditorClosed(meetingID: meeting.id)
+                }
+                .task(id: "\(meeting.id)-\(meeting.status.rawValue)-\(meeting.savedRecordingPath ?? "")-\(meeting.rawTranscript.utf8.count)-\(appState.sessionRecordingsRevision)") {
+                    untranscribedRecording = controller.untranscribedRecording(of: meeting)
+                    recordingHoldsOnlyAPart = !controller.recordingHoldsTranscript(of: meeting)
                 }
                 .task(id: MeetingSpeakerNamesModel.LoadKey(meetingID: meeting.id, transcript: meeting.rawTranscript)) {
                     // Switching meetings cancels this task, and a read that finishes late must not overwrite the new meeting's names.
@@ -413,22 +683,17 @@ struct MeetingDetailView: View {
             Text(summaryErrorMessage ?? "The updated meeting notes could not be saved.")
         }
         .confirmationDialog("Re-transcribe saved recording?", isPresented: Binding(
-            get: { pendingRetranscriptionBackend != nil },
-            set: { if !$0 { pendingRetranscriptionBackend = nil } }
+            get: { pendingRetranscriptionModel != nil },
+            set: { if !$0 { pendingRetranscriptionModel = nil } }
         ), titleVisibility: .visible) {
             Button("Re-transcribe") {
-                if let model = pendingRetranscriptionBackend, let meeting {
-                    controller.retranscribe(meeting: controller.meeting(id: meeting.id) ?? meeting, backend: model) { result in
-                        if case .failure(let error) = result, appState.meetingRetranscriptions[meeting.id] == nil {
-                            retranscriptionErrorMessage = error.localizedDescription
-                        }
-                    }
-                }
-                pendingRetranscriptionBackend = nil
+                if let model = pendingRetranscriptionModel, let meeting { startRetranscription(of: meeting, model: model) }
+                pendingRetranscriptionModel = nil
             }
-            Button("Cancel", role: .cancel) { pendingRetranscriptionBackend = nil }
+            Button("Cancel", role: .cancel) { pendingRetranscriptionModel = nil }
         } message: {
-            Text("Replaces the transcript and regenerates notes from the saved audio. Written notes are retained. A resumed meeting's recording may cover only its latest session; audio that was not saved cannot be recovered. Processing continues while you navigate elsewhere, but not after quitting \(AppIdentity.displayName).")
+            Text((retranscriptionWarning.map { $0 + " " } ?? "")
+                + (pendingRetranscriptionModel.map { MeetingModelCopy.rerunIntro($0) + " " } ?? "") + "Replaces the transcript and regenerates notes from the saved audio. Written notes are retained. In a resumed meeting only the text of the session in this recording is replaced, or added when it has none yet. Audio that was not saved cannot be recovered. Processing continues while you navigate elsewhere, but not after quitting \(AppIdentity.displayName).")
         }
         .alert("Couldn't Re-transcribe Meeting", isPresented: retranscriptionErrorBinding) {
             Button("OK", role: .cancel) {
@@ -458,22 +723,19 @@ struct MeetingDetailView: View {
                 Text("Your transcript edits were saved. Configure \(appState.selectedMeetingSummaryBackend.label) to regenerate notes. Existing notes are kept.")
             }
         }
-        .alert("Delete Meeting", isPresented: $showDeleteConfirmation) {
-            Button("Delete", role: .destructive) {
-                if let meeting {
-                    controller.deleteMeeting(id: meeting.id)
-                }
-            }
+        .alert(MeetingDeleteCopy.title, isPresented: $showDeleteConfirmation, presenting: meeting) { meeting in
+            Button(MeetingDeleteCopy.button, role: .destructive) { controller.deleteMeeting(id: meeting.id) }
             Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("Are you sure you want to delete this meeting? Saved notes, transcript, and any retained recording will be removed.")
+        } message: { meeting in
+            Text(MeetingDeleteCopy.message(meetingTitle: meeting.title))
         }
     }
 
     private var metadataDivider: some View {
-        Text("·")
-            .font(TranscriberTheme.callout())
-            .foregroundStyle(TranscriberTheme.textTertiary)
+        Rectangle()
+            .fill(TranscriberTheme.surfaceBorder)
+            .frame(width: TranscriberTheme.hairline, height: rem(MeetingPageMetrics.metadataRuleHeight))
+            .accessibilityHidden(true)
     }
 
     // The content width, at actual size, that still leaves both recording panes room to read.
@@ -515,11 +777,19 @@ struct MeetingDetailView: View {
         let shownNames = speakerNames?.meetingID == meeting.id ? speakerNames : nil
         let location = MeetingSearchTarget.locate(
             query: target.query,
-            notes: Self.notesDisplayContent(for: meeting, citation: citationTarget(for: meeting)?.citation, speakerNames: shownNames?.names ?? [:], showsMyNotes: showsMyNotes),
-            transcript: meeting.rawTranscript
+            notes: Self.notesDisplayContent(for: meeting, speakerNames: shownNames?.names ?? [:]),
+            transcript: meeting.rawTranscript,
+            myNotes: Self.ownNotesBesideSummary(of: meeting)
         )
         switch location {
+        case .myNotes(let range):
+            searchHighlight = range
+            notesSearchTerms = TranscriberSearchHighlightLogic.terms(in: target.query)
+            searchFindQuery = nil
+            showOwnNotes(of: meeting)
+            documentMode = .notes
         case .notes(let range):
+            showsMyNotes = false
             searchHighlight = range
             notesSearchTerms = TranscriberSearchHighlightLogic.terms(in: target.query)
             searchFindQuery = nil
@@ -535,6 +805,29 @@ struct MeetingDetailView: View {
             searchFindQuery = nil
         }
         appState.meetingSearchTarget = nil
+    }
+
+    /// A chat source clicked while its meeting is already open moves the page to it, as opening the page does.
+    private func applyChatSource(for meeting: MeetingRecord) {
+        guard let target = citationTarget(for: meeting) else { return }
+        showsMyNotes = false
+        if Self.opensOwnNotes(for: meeting, source: target.citation) { showOwnNotes(of: meeting) }
+        documentMode = target.showsTranscript ? .transcript : .notes
+    }
+
+    /// Brings the person's own notes into view: behind the switch, or in the section of an import.
+    private func showOwnNotes(of meeting: MeetingRecord) {
+        showsMyNotes = meeting.source == .meeting
+        showsImportedNotes = meeting.source == .granolaImport
+    }
+
+    /// A finished meeting opens on its AI notes. Someone who is still writing in My notes at that moment stays
+    /// there, or the rest of the sentence would go nowhere. The switch above the notes leads to the AI notes.
+    private func keepWritingInMyNotes(_ meeting: MeetingRecord) {
+        guard manualNotesEditor.isWriting, meeting.source == .meeting else { return manualNotesEditor.forgetKeyboard() }
+        showsMyNotes = true
+        addingNotes = true
+        documentMode = .notes
     }
 
     private func citationTarget(for meeting: MeetingRecord) -> MeetingChatDocumentTarget? {
@@ -555,6 +848,12 @@ struct MeetingDetailView: View {
         MeetingPageStatusPolicy.manualNotesEditable(status: meeting.status)
     }
 
+    /// Whether another meeting records while this page still says recording, after a status that
+    /// could not be written. The page then offers nothing that would steer the other meeting.
+    private func recordsAnotherMeeting(_ meeting: MeetingRecord) -> Bool {
+        MeetingsRecordingOwnership.recordsAnother(than: meeting.id, recordingID: appState.recordingMeetingID)
+    }
+
     private func isPreparingThisMeeting(_ meeting: MeetingRecord) -> Bool {
         meeting.status == .recording
             && appState.isMeetingStarting
@@ -563,15 +862,12 @@ struct MeetingDetailView: View {
 
     private func beginSummary(for meeting: MeetingRecord, summaryConfig: AppConfig? = nil) {
         guard !isSummarizing else { return }
-        regenerateUndo.capture(meetingID: meeting.id, notes: meeting.formattedNotes)
         isSummarizing = true
         let completion: (Result<Void, Error>) -> Void = { [meeting] result in
             isSummarizing = false
             switch result {
             case .success:
-                if let updated = controller.meeting(id: meeting.id) {
-                    syncLocalState(with: updated)
-                }
+                refreshLocalState(meetingID: meeting.id)
             case .failure(let error):
                 syncPendingTemplateSelectionIfNeeded(
                     for: controller.meeting(id: meeting.id) ?? meeting
@@ -594,66 +890,185 @@ struct MeetingDetailView: View {
         ) {
             toggleEditing(for: meeting)
         }
-        .disabled(isRetranscribing && !isEditingTranscript)
+        .disabled((isRetranscribing || isSplitting) && !isEditingTranscript)
     }
 
     private func toggleEditing(for meeting: MeetingRecord) {
-        if isEditingTranscript {
-            guard !isRetranscribing else { return }
+        if let edit = transcriptEdit {
             transcriptSaveTask?.cancel()
             transcriptSaveTask = nil
+            controller.setWaitingTranscriptSave(id: meeting.id, nil)
+            edit.typed = editableTranscript
             let shouldPromptForResummary = Self.shouldPromptForTranscriptResummary(
                 hadStructuredNotes: transcriptEditHadStructuredNotes,
-                originalTranscript: transcriptEditOriginalTranscript,
+                originalTranscript: edit.original,
                 editedTranscript: editableTranscript
             )
-            controller.updateMeetingTranscript(id: meeting.id, transcript: editableTranscript)
-            isEditingTranscript = false
-            transcriptEditOriginalTranscript = nil
-            transcriptEditHadStructuredNotes = false
-            if shouldPromptForResummary {
+            let outcome = controller.saveTranscriptEdit(edit)
+            guard outcome != .refused else {
+                showToast("The transcript could not be saved now. Your edit stays open.")
+                return
+            }
+            endTranscriptEditing()
+            refreshLocalState(meetingID: meeting.id)
+            if outcome == .saved, shouldPromptForResummary {
                 transcriptResummaryPromptMeetingID = meeting.id
             }
-        } else if documentMode == .transcript {
-            editableTranscript = meeting.rawTranscript
-            transcriptEditOriginalTranscript = meeting.rawTranscript
-            transcriptEditHadStructuredNotes = meeting.notesState == .structuredNotes
-            isEditingTranscript = true
+        } else if documentMode == .transcript, !isRetranscribing, !isSplitting {
+            // An Undo offered before would change the transcript under an open editor.
+            if toastActionLabel == "Undo" { withdrawToast() }
+            // The stored text, because an edit of an older row could not be saved.
+            let edit = controller.beginTranscriptEdit(of: meeting)
+            editableTranscript = edit.typed
+            transcriptEdit = edit
+            transcriptEditHadStructuredNotes = (controller.storedMeeting(id: meeting.id) ?? meeting).notesState == .structuredNotes
+            controller.meetingModels.editedTranscriptID = meeting.id
         }
     }
 
+    private func endTranscriptEditing() {
+        transcriptSaveTask?.cancel()
+        transcriptSaveTask = nil
+        if let edit = transcriptEdit { controller.meetingModels.transcriptEditorClosed(meetingID: edit.meetingID) }
+        transcriptEdit = nil
+        transcriptEditHadStructuredNotes = false
+    }
+
+    /// Closes what was opened on the finished meeting once it records or processes again. An editor or a
+    /// split plan left open would come back after the stop and put the older text over the newer one.
+    private func closeEditors(for meeting: MeetingRecord) {
+        let reason = Self.closedEditorReason(for: meeting.status)
+        if let edit = transcriptEdit, edit.meetingID == meeting.id {
+            edit.typed = editableTranscript
+            endTranscriptEditing()
+            controller.closeTranscriptEdit(edit)
+            showToast("Transcript editor closed because \(reason)")
+        }
+        if splitPreview != nil {
+            splitPreview = nil
+            showToast("Split closed because \(reason)")
+        }
+        transcriptResummaryPromptMeetingID = nil
+    }
+
+    static func closedEditorReason(for status: MeetingStatus) -> String {
+        status == .recording ? "this meeting records again" : "this meeting is being processed"
+    }
+
+    /// Compares the open editor with a transcript that something else wrote, as an undone split, a new
+    /// transcription or a sync does. An untouched editor takes the new text. A correction holds the whole
+    /// text from before, so it is not saved over the change. The edit ends and the window offers its text.
+    private func leaveOutdatedTranscriptEdit(meetingID: Int64) {
+        // Read from the store, because a loaded row can be older than the text it stands for.
+        guard loadedMeetingID == meetingID, let edit = transcriptEdit, edit.meetingID == meetingID,
+              let current = controller.storedMeeting(id: meetingID), current.rawTranscript != edit.stored else { return }
+        edit.typed = editableTranscript
+        if edit.follow(current.rawTranscript) {
+            transcriptEditHadStructuredNotes = current.notesState == .structuredNotes
+            editableTranscript = current.rawTranscript
+            return
+        }
+        guard current.status != .recording, current.status != .processing else { return }
+        controller.setWaitingTranscriptSave(id: meetingID, nil)
+        guard controller.saveTranscriptEdit(edit) == .superseded else { return }
+        endTranscriptEditing()
+        editableTranscript = current.rawTranscript
+    }
+
+    /// A second pass over the recording: its progress while it runs, and how it ended.
     @ViewBuilder
     private func retranscriptionStatus(for meeting: MeetingRecord) -> some View {
-        if appState.meetingRetranscriptions[meeting.id] != nil {
+        if let job = appState.meetingRetranscriptions[meeting.id] {
+            let notice = MeetingRetranscriptionNotice(job)
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-                HStack {
-                    if let job = appState.meetingRetranscriptions[meeting.id] {
-                        if job.isRunning { ProgressView().controlSize(TranscriberTheme.controlSize(.small)) }
-                        Text(job.message).font(TranscriberTheme.font(.callout))
-                        Spacer()
-                        if job.isRunning {
-                            Button("Cancel") { controller.cancelMeetingRetranscription(id: meeting.id) }
-                        } else {
-                            Button("Dismiss") { appState.meetingRetranscriptions[meeting.id] = nil }
-                        }
-                    }
-                }
-                if let job = appState.meetingRetranscriptions[meeting.id], job.isRunning {
-                    if job.phase == .transcribing || job.phase == .diarizing { ProgressView(value: job.fraction) }
+                if job.isRunning {
+                    TranscriberNotice(style: .progress, presentation: .progressBanner, title: notice.title,
+                                      message: notice.message, statusRows: notice.rows, actionTitle: "Cancel",
+                                      action: { controller.cancelMeetingRetranscription(id: meeting.id) },
+                                      help: "Stop the new transcription and keep the present transcript")
                     if !job.preview.isEmpty {
-                        Text(job.preview).font(TranscriberTheme.font(.callout)).lineLimit(3).foregroundStyle(TranscriberTheme.textSecondary)
+                        Text(job.preview)
+                            .font(TranscriberTheme.callout())
+                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .lineLimit(3)
+                    }
+                } else {
+                    // A second try would write over the text that is being corrected, so it waits for Done.
+                    let canRetry = notice.style == .failure && !isEditingTranscript
+                        && appState.meetingModels.retryModelIDs[meeting.id] != nil
+                    let dismiss = { controller.dismissFinalPass(meetingID: meeting.id) }
+                    if canRetry {
+                        TranscriberNotice(style: notice.style, title: notice.title, message: notice.message,
+                                          actionTitle: "Try again",
+                                          action: { controller.retryFinalPass(meetingID: meeting.id) },
+                                          secondaryActionTitle: "Dismiss", secondaryAction: dismiss)
+                    } else {
+                        TranscriberNotice(style: notice.style, title: notice.title, message: notice.message,
+                                          actionTitle: "Dismiss", action: dismiss)
                     }
                 }
-                if let warning = appState.meetingRetranscriptions[meeting.id]?.warning {
-                    Label { Text(warning) } icon: { TranscriberIcon(.warning, size: TranscriberTheme.glyphMedium) }
-                        .font(TranscriberTheme.font(.callout))
-                        .foregroundStyle(TranscriberTheme.destructiveText)
+                if let warning = job.warning {
+                    TranscriberNotice(style: .warning, message: warning)
                         .accessibilityIdentifier("meeting.retranscription.diarizationWarning")
                 }
             }
-            .padding(.horizontal, usesCompactQuickNotes ? rem(24) : rem(40))
-            .padding(.bottom, TranscriberTheme.spacing12)
+            .padding(.vertical, TranscriberTheme.spacing12)
+            .accessibilityElement(children: .contain)
             .accessibilityIdentifier("meeting.retranscription.status")
+        }
+    }
+
+    /// A failed meeting whose sound was saved offers its one way back, with the recording to hear
+    /// under it. A new attempt or a refused start says more, so the words step aside for either.
+    @ViewBuilder
+    private func recordingRecovery(for meeting: MeetingRecord, columnWidth: CGFloat) -> some View {
+        if Self.showsRecordingRecoveryAction(for: meeting), let path = savedRecordingPath(for: meeting) {
+            VStack(spacing: 0) {
+                if appState.meetingRetranscriptions[meeting.id] == nil,
+                   appState.meetingStartFailure?.meetingID != meeting.id {
+                    TranscriberNotice(style: .failure, title: "Transcription failed",
+                                      message: "The recording is saved. Transcribe it again to get the transcript and notes.",
+                                      actionTitle: "Re-transcribe",
+                                      actionIsEnabled: controller.canRetranscribeMeeting(meeting),
+                                      action: { openPanelPage(.retranscribe, title: "Re-transcribe", meeting: meeting) },
+                                      help: "Choose a model for the saved recording")
+                        .accessibilityIdentifier("meeting.recording.recovery")
+                }
+                MeetingPlayerCard(recordingPath: path, playback: playback, isShort: pageIsShort)
+                    .padding(.top, playerTopMargin)
+                    .padding(.bottom, playerBottomMargin)
+            }
+            .frame(width: columnWidth)
+        }
+    }
+
+    private func startRetranscription(of meeting: MeetingRecord, model: MeetingFinalModel? = nil, recordingURL: URL? = nil) {
+        controller.retranscribe(
+            meeting: controller.meeting(id: meeting.id) ?? meeting, model: model, recordingURL: recordingURL
+        ) { result in
+            if case .failure(let error) = result, appState.meetingRetranscriptions[meeting.id] == nil {
+                retranscriptionErrorMessage = error.localizedDescription
+            }
+        }
+    }
+
+    /// Tells that a resumed part was recorded and is not in the transcript, which nothing else on the
+    /// page shows. The button adds its text as a session of its own.
+    @ViewBuilder
+    private func untranscribedPartNotice(for meeting: MeetingRecord) -> some View {
+        if let path = untranscribedRecording, meeting.status == .completed,
+           appState.meetingRetranscriptions[meeting.id]?.isRunning != true {
+            TranscriberNotice(
+                style: .warning,
+                title: "A resumed part has no text yet",
+                message: "Its audio was kept.",
+                actionTitle: "Transcribe this part",
+                actionIsEnabled: controller.canRetranscribeMeeting(meeting) && !isEditingTranscript,
+                action: { startRetranscription(of: meeting, recordingURL: URL(fileURLWithPath: path)) }
+            )
+            .padding(.vertical, TranscriberTheme.spacing12)
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("meeting.untranscribedPart")
         }
     }
 
@@ -678,35 +1093,63 @@ struct MeetingDetailView: View {
         }
     }
 
-    /// The one row above the document that stays: the AI notes and My notes switch when the
-    /// meeting has both, and Done while an edit is open. Copy, the template and Regenerate live
-    /// in the bar and the action panel.
+    /// The row above the transcript while it is edited, with Done.
+    private func editToolbar(for meeting: MeetingRecord) -> some View {
+        HStack(spacing: TranscriberTheme.spacing6) {
+            Spacer(minLength: 0)
+            editButton(for: meeting)
+            TranscriberShortcutHint(shortcut: MeetingDetailShortcuts.edit)
+        }
+        .frame(maxWidth: TranscriberTheme.pageMaxWidth)
+    }
+
+    /// The row above the notes: the choice between the summary and the person's own notes, and the
+    /// chapters of a summary while no right column lists them.
     @ViewBuilder
-    private func contentToolbar(for meeting: MeetingRecord) -> some View {
-        let offersSource = documentMode == .notes && Self.offersMyNotesSwitch(for: meeting)
-        let isEditing = isEditingTranscript
-        if offersSource || isEditing {
-            HStack(spacing: TranscriberTheme.spacing8) {
-                if offersSource {
-                    TranscriberSegmentedControl(
-                        options: [false, true],
-                        selection: $showsMyNotes,
-                        accessibilityLabel: "Notes shown",
-                        selectedKind: .tinted,
-                        size: .compact,
-                        title: { $0 ? "My notes" : "AI notes" }
-                    )
-                    .accessibilityIdentifier("meeting.notes.sourceSwitch")
-                }
-                Spacer()
-                if isEditing {
-                    HStack(spacing: rem(TranscriberTheme.spacing6)) {
-                        editButton(for: meeting)
-                        TranscriberShortcutHint(shortcut: MeetingDetailShortcuts.edit)
-                    }
-                }
+    private func notesHeaderRow(for meeting: MeetingRecord, chapters: [ContextRailModel.Chapter]) -> some View {
+        if Self.showsNotesSwitch(for: meeting, showsMyNotes: showsMyNotes, summaryEdited: summaryEdited) || !chapters.isEmpty {
+            HStack(spacing: TranscriberTheme.spacing12) {
+                notesSourceSwitch(for: meeting, sharesRow: !chapters.isEmpty)
+                if !chapters.isEmpty { chaptersChip(chapters, meeting: meeting) }
             }
-            .frame(maxWidth: TranscriberTheme.pageMaxWidth, alignment: .leading)
+        }
+    }
+
+    private func chaptersChip(_ chapters: [ContextRailModel.Chapter], meeting: MeetingRecord) -> some View {
+        let title = "Chapters · \(chapters.count)"
+        let plays = recordingCanPlay(meeting)
+        let actions = chapters.map { chapter in
+            TranscriberAction(id: "chapter-\(chapter.id)",
+                              title: "\(chapter.timeLabel)  \(chapter.title)",
+                              symbol: plays ? "play.fill" : "text.alignleft") {
+                seekToSourceTime(chapter.timeLabel, meeting: meeting)
+            }
+        }
+        return TranscriberMenuTrigger(itemID: "meeting.chapters.\(meeting.id)", title: title,
+                                      sections: [TranscriberActionSection(id: "chapters", actions: actions)],
+                                      help: plays ? "Play from a chapter" : "Go to a chapter", variant: .list) {
+            TranscriberScopeChipLabel(title: title)
+                .monospacedDigit()
+                .transcriberScopeChip()
+        }
+        .fixedSize()
+        .accessibilityIdentifier("meeting.notes.chapters")
+    }
+
+    /// Segments stand 30 high alone in their row and 28 beside another control.
+    @ViewBuilder
+    private func notesSourceSwitch(for meeting: MeetingRecord, sharesRow: Bool) -> some View {
+        if Self.showsNotesSwitch(for: meeting, showsMyNotes: showsMyNotes, summaryEdited: summaryEdited) {
+            TranscriberSegmentedControl(
+                options: [false, true],
+                selection: $showsMyNotes,
+                accessibilityLabel: "Notes shown",
+                selectedKind: .tinted,
+                size: sharesRow ? .control(.regular) : .regular,
+                title: { $0 ? "My notes" : "AI notes" }
+            )
+            .fixedSize()
+            .accessibilityIdentifier("meeting.notes.sourceSwitch")
         }
     }
 
@@ -722,14 +1165,14 @@ struct MeetingDetailView: View {
             }
             .fixedSize(horizontal: true, vertical: false)
             .padding(.horizontal, TranscriberTheme.spacing8)
-            .frame(minHeight: rem(28))
+            .frame(minHeight: TranscriberTheme.controlHeight)
         }
         .buttonStyle(.transcriber(.secondary))
     }
 
     private func folderPillSections(for meeting: MeetingRecord) -> [TranscriberActionSection] {
         TranscriberFolderSections.sections(idPrefix: "meeting-pill", folders: appState.folders,
-                                      selected: meeting.folderID, onPick: { folderID, _ in
+                                      selected: meeting.folderID, omittingCurrent: true, onPick: { folderID, _ in
             controller.moveMeeting(id: meeting.id, toFolder: folderID)
         }, onNewFolder: {
             newFolderName = ""
@@ -754,19 +1197,74 @@ struct MeetingDetailView: View {
         hasPendingTemplateChange(for: meeting) ? "Apply Template" : "Re-summarize"
     }
 
-    private func activeCopyText(for meeting: MeetingRecord) -> String {
+    /// The unsaved text Copy has to take in place of the stored one, or nil when both agree.
+    private func activeCopyEdit(for meeting: MeetingRecord) -> String? {
+        if showsManualNotesEditor(for: meeting) { return editableManualNotes }
         switch documentMode {
         case .notes:
-            return Self.copyContent(for: meeting, content: .notes,
-                                    editedText: notesSavePending || editableNotes != Self.notesContent(for: meeting, citation: nil, showsMyNotes: showsMyNotes) ? editableNotes : nil,
-                                    citation: citationTarget(for: meeting)?.citation,
-                                    speakerNames: controller.speakerDisplayNames(meetingID: meeting.id),
-                                    showsMyNotes: showsMyNotes)
+            return Self.copiesShownNotes(isSaving: notesSaveStatus == .saving, summaryEdited: summaryEdited,
+                                         hasRefusedEdit: controller.refusedNotesEdit(id: meeting.id) != nil)
+                ? notesInEditor(for: meeting) : nil
         case .transcript:
-            return Self.copyContent(for: meeting, content: .transcript,
-                                    editedText: isEditingTranscript ? editableTranscript : nil,
-                                    speakerNames: controller.speakerDisplayNames(meetingID: meeting.id))
+            return isEditingTranscript ? editableTranscript : nil
         }
+    }
+
+    /// Whether Copy takes the notes as the page shows them and not as they are stored. An edit the store
+    /// refused stays on the page, also after the label went back to Saved.
+    static func copiesShownNotes(isSaving: Bool, summaryEdited: Bool, hasRefusedEdit: Bool) -> Bool {
+        isSaving || summaryEdited || hasRefusedEdit
+    }
+
+    /// True while a recording shows its transcript and no notes, which the bar's title, Copy and the
+    /// panel follow.
+    private func showsOnlyLiveTranscript(_ meeting: MeetingRecord) -> Bool {
+        meeting.status == .recording && shownRecordingLayout == .transcriptOnly
+    }
+
+    private func activeCopyText(for meeting: MeetingRecord) -> String {
+        if showsOnlyLiveTranscript(meeting) {
+            return LiveTranscriptCopyContent.text(
+                transcript: MeetingResumePolicy.combinedResumeTranscript(prior: meeting.rawTranscript, new: appState.liveMeetingTranscript),
+                partialYou: appState.liveMeetingPartialYou, partialOthers: appState.liveMeetingPartialOthers)
+        }
+        if meeting.status == .recording || meeting.status == .processing { return editableManualNotes }
+        return Self.copyContent(for: meeting, content: showsManualNotesEditor(for: meeting) ? .notes : documentMode,
+                                editedText: activeCopyEdit(for: meeting),
+                                speakerNames: controller.speakerDisplayNames(meetingID: meeting.id),
+                                showsMyNotes: showsMyNotes)
+    }
+
+    /// Whether Copy has any words to take, which the bar, the panel row and the key all ask.
+    /// A live transcript answers at the press: asked here, every spoken word would draw the page again.
+    private func canCopy(_ meeting: MeetingRecord) -> Bool {
+        if showsOnlyLiveTranscript(meeting) { return true }
+        return Self.hasCopyContent(for: meeting, content: showsManualNotesEditor(for: meeting) ? .notes : documentMode,
+                                   editedText: activeCopyEdit(for: meeting), showsMyNotes: showsMyNotes)
+    }
+
+    /// True when the text Copy takes has a word in it. The metadata header and a title standing in
+    /// for missing notes are not words of the meeting.
+    static func hasCopyContent(
+        for meeting: MeetingRecord,
+        content: MeetingDocumentMode,
+        editedText: String? = nil,
+        citation: MeetingChatCitation? = nil,
+        showsMyNotes: Bool = false
+    ) -> Bool {
+        let text: String
+        if let editedText {
+            text = editedText == "# \(meeting.title)" ? "" : editedText
+        } else if content == .transcript {
+            text = meeting.rawTranscript
+        } else if usesManualNotes(for: meeting, citation: citation, showsMyNotes: showsMyNotes) {
+            text = meeting.manualNotes
+        } else if meeting.source == .granolaImport || meeting.notesState == .structuredNotes {
+            text = meeting.formattedNotes
+        } else {
+            text = meeting.rawTranscript
+        }
+        return text.contains { !$0.isWhitespace }
     }
 
     /// Composes exactly the body selected by Copy, including unsaved edits.
@@ -818,6 +1316,42 @@ struct MeetingDetailView: View {
         notesContent(for: meeting, citation: citation, transcript: meeting.rawTranscript, showsMyNotes: showsMyNotes)
     }
 
+    /// What the notes editor of a finished meeting holds. It keeps the notes it was opened for until the
+    /// person switches, so notes that were emptied stay empty and never turn into the other notes.
+    static func editorNotes(for meeting: MeetingRecord, showsMyNotes: Bool, summaryEdited: Bool) -> String {
+        if keepsSummary(for: meeting, showsMyNotes: showsMyNotes, summaryEdited: summaryEdited) { return meeting.formattedNotes }
+        return notesContent(for: meeting, showsMyNotes: showsMyNotes)
+    }
+
+    /// Where an edit in that editor is saved. It is always the notes the editor shows.
+    static func editorSource(for meeting: MeetingRecord, showsMyNotes: Bool, summaryEdited: Bool) -> MeetingNotesSource {
+        keepsSummary(for: meeting, showsMyNotes: showsMyNotes, summaryEdited: summaryEdited)
+            ? .summary : notesSource(for: meeting, showsMyNotes: showsMyNotes)
+    }
+
+    /// An import whose summary was emptied counts as one without a summary everywhere else, and its own
+    /// notes would take the place of the summary under the caret.
+    private static func keepsSummary(for meeting: MeetingRecord, showsMyNotes: Bool, summaryEdited: Bool) -> Bool {
+        summaryEdited && !showsMyNotes && meeting.status != .noteOnly
+    }
+
+    private func shownNotes(for meeting: MeetingRecord) -> String {
+        // An edit the store has not taken yet is newer than any record.
+        if let refused = controller.refusedNotesEdit(id: meeting.id),
+           Self.editorSource(for: meeting, showsMyNotes: showsMyNotes, summaryEdited: summaryEdited) == .summary {
+            return refused.notes
+        }
+        // My notes typed a moment ago can still wait for their write, or have a write behind them that failed.
+        let current = meeting.replacingManualNotes(controller.typedManualNotes(for: meeting))
+        return Self.editorNotes(for: current, showsMyNotes: showsMyNotes, summaryEdited: summaryEdited)
+    }
+
+    /// The notes the editor holds now. An edit whose save waits or failed is newer than the stored notes,
+    /// and otherwise the stored notes are, because a summary or a sync can have changed them.
+    private func notesInEditor(for meeting: MeetingRecord) -> String {
+        notesSaveStatus == .saving ? editableNotes : shownNotes(for: meeting)
+    }
+
     /// The Notes pane and Copy show applied names in the raw transcript fallback. The editor keeps the stored text,
     /// so a saved edit never writes a name into storage.
     static func notesDisplayContent(
@@ -826,12 +1360,18 @@ struct MeetingDetailView: View {
         speakerNames: [String: String],
         showsMyNotes: Bool = false
     ) -> String {
-        notesContent(
-            for: meeting,
-            citation: citation,
-            transcript: SpeakerNameLayer.resolve(transcript: meeting.rawTranscript, names: speakerNames),
-            showsMyNotes: showsMyNotes
-        )
+        if usesManualNotes(for: meeting, citation: citation, showsMyNotes: showsMyNotes) {
+            return meeting.manualNotes
+        }
+        if meeting.source == .granolaImport { return meeting.formattedNotes }
+        if meeting.notesState != .structuredNotes {
+            PerformanceCounters.count(.notesTranscriptResolve, scope: "meeting-\(meeting.id)")
+            let transcript = speakerNames.isEmpty
+                ? meeting.rawTranscript
+                : SpeakerNameLayer.resolve(transcript: meeting.rawTranscript, names: speakerNames)
+            return "# \(meeting.title)\n\n## Raw Transcript\n\n\(transcript)"
+        }
+        return meeting.formattedNotes
     }
 
     private static func notesContent(
@@ -850,18 +1390,18 @@ struct MeetingDetailView: View {
         return meeting.formattedNotes
     }
 
+    /// `replacing` is the text an edit of the AI notes began from.
+    @discardableResult
     static func saveNotes(
         for meeting: MeetingRecord,
         notes: String,
         citation: MeetingChatCitation? = nil,
         source: MeetingNotesSource? = nil,
+        replacing earlier: String? = nil,
         controller: TranscriberController
-    ) {
-        if (source ?? notesSource(for: meeting, citation: citation)) == .manual {
-            controller.updateMeetingManualNotes(id: meeting.id, notes: notes)
-        } else {
-            controller.updateMeetingNotes(id: meeting.id, notes: notes)
-        }
+    ) -> MeetingEditSave {
+        MeetingNotesEdit(meetingID: meeting.id, text: notes, source: source ?? notesSource(for: meeting, citation: citation),
+                         replacing: earlier).save(with: controller)
     }
 
     /// Capture this on entering the editor; autosave can change the fallback predicate.
@@ -873,21 +1413,42 @@ struct MeetingDetailView: View {
         usesManualNotes(for: meeting, citation: citation, showsMyNotes: showsMyNotes) ? .manual : .summary
     }
 
-    /// A completed meeting keeps two readings of its notes: what the operator typed while it
-    /// ran and the summary written from it, so the view can offer the choice between them.
-    static func offersMyNotesSwitch(for meeting: MeetingRecord) -> Bool {
-        meeting.status == .completed
-            && meeting.source == .meeting
-            && !meeting.manualNotes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            && !meeting.formattedNotes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    /// Whether the switch between the AI notes and My notes stands above the notes. A finished meeting
+    /// opens on its summary, or on the transcript when it has none, so notes the person typed are in
+    /// reach through the switch alone. It also stays when the notes in view were just emptied.
+    static func showsNotesSwitch(for meeting: MeetingRecord, showsMyNotes: Bool, summaryEdited: Bool) -> Bool {
+        guard meeting.status == .completed, meeting.source == .meeting else { return false }
+        if !meeting.manualNotes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return true }
+        return showsMyNotes && (summaryEdited || !meeting.formattedNotes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
     }
 
+    /// The note a quoted line goes to: the open one, or the person's own when the summary is still
+    /// only the transcript in its place, which a save would otherwise store as a summary.
+    static func quoteSource(for meeting: MeetingRecord, showsMyNotes: Bool) -> MeetingNotesSource {
+        let shown = notesSource(for: meeting, showsMyNotes: showsMyNotes)
+        guard shown == .summary, meeting.source != .granolaImport, meeting.notesState != .structuredNotes else { return shown }
+        return .manual
+    }
+
+    /// The person's own notes of a page that opens on its summary, empty when they are in view already.
+    static func ownNotesBesideSummary(of meeting: MeetingRecord) -> String {
+        guard meeting.status == .completed, meeting.source == .meeting || meeting.source == .granolaImport,
+              !usesManualNotes(for: meeting, citation: nil) else { return "" }
+        return meeting.manualNotes
+    }
+
+    /// Whether a page that a chat source opened starts on the person's own notes, because the source stands in them.
+    static func opensOwnNotes(for meeting: MeetingRecord, source: MeetingChatCitation?) -> Bool {
+        source?.meetingID == meeting.id && source?.kind == .manualNotes && !ownNotesBesideSummary(of: meeting).isEmpty
+    }
+
+    /// My notes stay the source once they are chosen, also while they are empty.
     private static func usesManualNotes(
         for meeting: MeetingRecord,
         citation: MeetingChatCitation?,
         showsMyNotes: Bool = false
     ) -> Bool {
-        if showsMyNotes, offersMyNotesSwitch(for: meeting) { return true }
+        if showsMyNotes, meeting.status == .completed, meeting.source == .meeting { return true }
         return meeting.status == .noteOnly || meeting.usesImportedManualNotes
             || (citation?.meetingID == meeting.id && citation?.kind == .manualNotes)
     }
@@ -950,27 +1511,81 @@ struct MeetingDetailView: View {
 
     /// Every note edit marks the local draft as saving at once, persists it through the
     /// existing local save path with a short debounce, and returns to saved only after the
-    /// local store reads the same text back.
-    private func notesDidChange(_ markdown: String, for meeting: MeetingRecord) {
-        editableNotes = markdown
-        notesSavePending = true
+    /// local store reads the same text back. The edit keeps the note it was typed in, because the
+    /// switch between AI notes and My notes can change what the page shows before the save runs.
+    private func notesDidChange(_ markdown: String, for meeting: MeetingRecord, inMyNotes: Bool) {
+        // The editor keeps this call from the moment it appeared. An import can have got its first summary
+        // since then, and that is what the editor shows now. A new status draws another page, so until
+        // that happens the editor still holds the notes it was opened with.
+        let present = controller.meeting(id: meeting.id)
+        let current = present.flatMap { $0.status == meeting.status ? $0 : nil } ?? meeting
+        let keepsEmptied = summaryEdited && meeting.id == loadedMeetingID
+        let source = Self.editorSource(for: current, showsMyNotes: inMyNotes, summaryEdited: keepsEmptied)
+        if let pending = pendingNotesEdit, pending.meetingID != meeting.id || pending.source != source {
+            flushPendingNotesSave()
+        }
+        if meeting.id == loadedMeetingID, inMyNotes == showsMyNotes {
+            editableNotes = markdown
+            addingNotes = true
+        }
+        pendingNotesEdit = MeetingNotesEdit(meetingID: meeting.id, text: markdown, source: source,
+                                            replacing: summaryBase(of: current, source: source))
         notesSaveStatus = .saving
         notesSaveTask?.cancel()
-        let item = DispatchWorkItem { [meeting] in
-            commitNotesSave(for: meeting)
-        }
+        let item = DispatchWorkItem { commitNotesSave() }
         notesSaveTask = item
+        controller.setWaitingNotesSave(id: meeting.id) { flushPendingNotesSave() }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.45, execute: item)
     }
 
-    private func commitNotesSave(for meeting: MeetingRecord, meetingID: Int64? = nil) {
-        let targetID = meetingID ?? meeting.id
-        guard notesSavePending, loadedMeetingID == targetID else { return }
-        let notes = editableNotes
-        let source = Self.notesSource(for: meeting, citation: nil, showsMyNotes: showsMyNotes)
-        Self.saveNotes(for: meeting, notes: notes, citation: nil, source: source, controller: controller)
-        notesSavePending = false
-        scheduleNotesReadback(meetingID: targetID, notes: notes, source: source)
+    /// The stored AI notes a change began from. A change that goes on, or one the store refused before,
+    /// keeps its first base, because none of its text is stored yet.
+    private func summaryBase(of meeting: MeetingRecord, source: MeetingNotesSource) -> String? {
+        guard source == .summary else { return nil }
+        if let pending = pendingNotesEdit, pending.meetingID == meeting.id, pending.source == source { return pending.replacing }
+        return controller.refusedNotesEdit(id: meeting.id)?.replacing ?? meeting.formattedNotes
+    }
+
+    /// Writes the waiting edit to the meeting and the note it was typed in, whatever is shown now.
+    private func commitNotesSave() {
+        guard let edit = pendingNotesEdit else { return }
+        pendingNotesEdit = nil
+        controller.setWaitingNotesSave(id: edit.meetingID, nil)
+        let outcome = edit.save(with: controller)
+        guard outcome != .refused else {
+            // The edit waits until the store takes it, and the label stays on Saving until then.
+            pendingNotesEdit = edit
+            controller.setWaitingNotesSave(id: edit.meetingID) { flushPendingNotesSave() }
+            return
+        }
+        guard outcome == .saved else {
+            // Newer notes stay, and the window offers what was typed here.
+            if loadedMeetingID == edit.meetingID, let current = controller.meeting(id: edit.meetingID) {
+                editableNotes = shownNotes(for: current)
+                notesSaveStatus = .saved
+            }
+            return
+        }
+        // Only a write that went through may stand in for what the editor was opened with.
+        if edit.source == .summary, loadedMeetingID == edit.meetingID,
+           controller.meeting(id: edit.meetingID)?.formattedNotes == edit.text { summaryEdited = true }
+        scheduleNotesReadback(meetingID: edit.meetingID, notes: edit.text, source: edit.source)
+    }
+
+    /// Writes the waiting edit before the page shows something else. The controller keeps notes the store
+    /// refused, because this page cannot save them any more.
+    private func leaveNotesSave() {
+        flushPendingNotesSave()
+        guard let edit = pendingNotesEdit else { return }
+        controller.setWaitingNotesSave(id: edit.meetingID, nil)
+        pendingNotesEdit = nil
+    }
+
+    /// Tries notes again that an earlier page could not store, and says so while they still wait.
+    private func retryRefusedNotes(for meeting: MeetingRecord) {
+        guard pendingNotesEdit == nil, controller.refusedNotesEdit(id: meeting.id) != nil else { return }
+        controller.flushWaitingNotesSave(id: meeting.id)
+        if controller.refusedNotesEdit(id: meeting.id) != nil { notesSaveStatus = .saving }
     }
 
     private func scheduleNotesReadback(meetingID: Int64, notes: String, source: MeetingNotesSource) {
@@ -987,19 +1602,23 @@ struct MeetingDetailView: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.25, execute: item)
     }
 
-    private func flushPendingNotesSave(for meeting: MeetingRecord, meetingID: Int64? = nil) {
-        let targetID = meetingID ?? meeting.id
+    private func flushPendingNotesSave() {
         notesSaveTask?.cancel()
         notesSaveTask = nil
-        guard notesSavePending, loadedMeetingID == targetID else { return }
-        commitNotesSave(for: meeting, meetingID: targetID)
+        commitNotesSave()
     }
 
     private func debounceSaveTranscript(meetingID: Int64) {
         transcriptSaveTask?.cancel()
-        let transcript = editableTranscript
+        transcriptSaveTask = nil
+        controller.setWaitingTranscriptSave(id: meetingID, nil)
+        guard let edit = transcriptEdit, edit.meetingID == meetingID else { return }
+        edit.typed = editableTranscript
+        // The text a finished pass put into the editor, or a correction that was taken back.
+        guard edit.needsSave else { return }
         let c = controller
-        let item = DispatchWorkItem { c.updateMeetingTranscript(id: meetingID, transcript: transcript) }
+        let item = DispatchWorkItem { c.flushWaitingTranscriptSave(id: meetingID) }
+        c.setWaitingTranscriptSave(id: meetingID) { c.saveTranscriptEdit(edit) }
         transcriptSaveTask = item
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0, execute: item)
     }
@@ -1068,19 +1687,25 @@ struct MeetingDetailView: View {
     private func resummarizeAfterTranscriptEdit() {
         guard let meetingID = transcriptResummaryPromptMeetingID else { return }
         transcriptResummaryPromptMeetingID = nil
+        controller.flushWaitingNotesSave(id: meetingID)
         guard let updatedMeeting = controller.meeting(id: meetingID) else { return }
         isSummarizing = true
         controller.resummarize(meeting: updatedMeeting) { [meetingID] result in
             isSummarizing = false
             switch result {
             case .success:
-                if let refreshed = controller.meeting(id: meetingID) {
-                    syncLocalState(with: refreshed)
-                }
+                refreshLocalState(meetingID: meetingID)
             case .failure(let error):
                 summaryErrorMessage = error.localizedDescription
             }
         }
+    }
+
+    /// Takes a change the page asked for itself. The person can have opened another meeting by then,
+    /// whose notes must stay the ones this page edits and saves.
+    private func refreshLocalState(meetingID: Int64) {
+        guard loadedMeetingID == meetingID, let updated = controller.meeting(id: meetingID) else { return }
+        syncLocalState(with: updated)
     }
 
     private func resolvedPendingTemplateDefinition(for meeting: MeetingRecord) -> MeetingTemplateDefinition {
@@ -1121,45 +1746,68 @@ struct MeetingDetailView: View {
         let previousMeetingID = loadedMeetingID
         let meetingChanged = previousMeetingID != meeting?.id
         loadedMeetingID = meeting?.id
-        editableTitle = meeting?.title ?? ""
+        editableTitle = meeting.map { controller.typedMeetingTitle(for: $0) } ?? ""
         if meetingChanged {
-            notesSavePending = false
-            notesSaveStatus = .saved
-            notesSaveTask?.cancel()
-            notesSaveTask = nil
+            leaveNotesSave()
+            // Each visit opens on the summary, or on the notes a chat source stands in, so the text
+            // below is read for that side.
+            showsMyNotes = false
+            showsImportedNotes = false
+            if let meeting, Self.opensOwnNotes(for: meeting, source: appState.meetingChatDocumentTarget?.citation) { showOwnNotes(of: meeting) }
+            summaryEdited = false
         }
-        if meetingChanged || !notesSavePending {
-            editableNotes = meeting.map { Self.notesContent(for: $0, citation: nil, showsMyNotes: showsMyNotes) } ?? ""
+        if pendingNotesEdit == nil {
+            editableNotes = meeting.map { shownNotes(for: $0) } ?? ""
+            notesSaveStatus = .saved
         }
         if meetingChanged || !isEditingTranscript {
             editableTranscript = meeting?.rawTranscript ?? ""
         }
         if meetingChanged {
-            regenerateUndo.clear()
-            editableManualNotes = meeting?.manualNotes ?? ""
+            editableManualNotes = meeting.map { controller.typedManualNotes(for: $0) } ?? ""
             manualNotesSaveStatus = .saved
             transcriptResummaryPromptMeetingID = nil
-            transcriptEditOriginalTranscript = nil
+            transcriptEdit = nil
+            transcriptSaveTask = nil
+            if let previousMeetingID { controller.meetingModels.transcriptEditorClosed(meetingID: previousMeetingID) }
             transcriptEditHadStructuredNotes = false
         } else {
             syncManualNotesState(with: meeting)
         }
         pendingTemplateID = meeting.map { controller.meetingTemplateSnapshot(for: $0).id } ?? controller.defaultMeetingTemplate().id
         if meetingChanged {
-            showsMyNotes = false
+            addingNotes = false
+            manualNotesEditor.forgetNewMark()
             notesSearchTerms = []
             transcriptSeekRequest = nil
+            transcriptFindFocus = 0
+            quoteTurn = nil
             recordingLayout = .sideBySide
+            peopleNames = []
+            peopleLoaded = false
+            meetingLinks = MeetingLinks()
             documentMode = meeting.map(Self.defaultDocumentMode(for:)) ?? .notes
-            isEditingTranscript = false
             showFolderPopover = false
             showNewFolderPrompt = false
             newFolderName = ""
         }
     }
 
+    /// An automatic pass writes a new transcript and new notes while the page stays open and its
+    /// status stays completed, so the drafts take the new text here. What the person is typing
+    /// stays theirs.
+    private func showFinishedPass(meetingID: Int64) {
+        guard loadedMeetingID == meetingID, let current = controller.meeting(id: meetingID) else { return }
+        if pendingNotesEdit == nil { editableNotes = shownNotes(for: current) }
+        if isEditingTranscript {
+            guard transcriptEdit?.follow(current.rawTranscript) == true else { return }
+            transcriptEditHadStructuredNotes = current.notesState == .structuredNotes
+        }
+        editableTranscript = current.rawTranscript
+    }
+
     private func syncManualNotesState(with meeting: MeetingRecord?) {
-        let persistedManualNotes = meeting?.manualNotes ?? ""
+        let persistedManualNotes = meeting.map { controller.typedManualNotes(for: $0) } ?? ""
         if manualNotesSaveStatus == .saving, editableManualNotes != persistedManualNotes {
             return
         }
@@ -1185,14 +1833,9 @@ extension MeetingDetailView {
         return MeetingCaptureModeControl.summary(mode: meeting.captureMode, segments: meeting.captureModeSegments)
     }
 
-    /// The page's keyboard, its action panel and the bar it publishes to the dashboard.
+    /// The page's keyboard, its action panel's requests and the bar it publishes to the dashboard.
     func pageKeyboard<Content: View>(_ content: Content, meeting: MeetingRecord) -> some View {
         content
-            .overlay(alignment: .bottomTrailing) {
-                if panel.isOpen {
-                    actionPanelOverlay(for: meeting)
-                }
-            }
             .transcriberKeyMonitor(isActive: chrome != nil || onBack != nil,
                               editorShortcuts: MeetingDetailKeyLogic.editorShortcuts(isLive: meeting.status == .recording)) { command, focus in
                 handlePageKey(command, focus: focus, meeting: meeting)
@@ -1211,6 +1854,7 @@ extension MeetingDetailView {
                 case .actions:
                     panel.open()
                     if let openPanelQuery { panel.query = openPanelQuery }
+                    if let openPanelPageID { openPanelPage(openPanelPageID, title: "Re-transcribe", meeting: meeting) }
                 case .chat: chrome?.toggleChatPanel()
                 case .none: break
                 }
@@ -1231,7 +1875,6 @@ extension MeetingDetailView {
                     let name = panelNewFolderName.trimmingCharacters(in: .whitespacesAndNewlines)
                     guard !name.isEmpty else { return }
                     controller.createFolderAndMoveMeeting(name: name, meetingID: meeting.id)
-                    showToast("Moved to \(name)")
                 }
                 Button("Cancel", role: .cancel) {}
             } message: {
@@ -1254,6 +1897,7 @@ extension MeetingDetailView {
         let memory = controller.meetingScreenRecording
         let retranscribable = meeting.savedRecordingPath?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
             && meeting.status != .recording && meeting.status != .noteOnly
+        let neighbours = neighbours(of: meeting)
         return MeetingDetailChromeState(
             status: meeting.status,
             documentMode: documentMode,
@@ -1267,9 +1911,9 @@ extension MeetingDetailView {
                 && !meeting.rawTranscript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                 && controller.canRetranscribeMeeting(meeting),
             hasFolders: !appState.folders.isEmpty,
-            hasRestorableNotes: regenerateUndo.restorableNotes(for: meeting.id, currentNotes: meeting.formattedNotes) != nil,
+            hasRestorableNotes: appState.regenerateUndo.restorableNotes(for: meeting.id, currentNotes: meeting.formattedNotes) != nil,
             hasPendingTemplate: hasPendingTemplateChange(for: meeting),
-            isCapturing: appState.isMeetingRecording,
+            isCapturing: appState.isMeetingRecording && !recordsAnotherMeeting(meeting),
             isPaused: appState.isMeetingRecordingPaused,
             isPreparing: isPreparingThisMeeting(meeting),
             captureMode: liveCaptureMode(for: meeting)?.mode,
@@ -1280,8 +1924,15 @@ extension MeetingDetailView {
             isSummarizing: isSummarizing,
             isRetranscribing: isRetranscribing,
             isSplitting: isSplitting,
+            holdsSeveralSessions: recordingHoldsOnlyAPart,
             isEditing: isEditingTranscript,
-            canDiscardProcessing: meeting.status == .processing && appState.discardableStopMeetingIDs.contains(meeting.id)
+            canDiscardProcessing: meeting.status == .processing && appState.discardableStopMeetingIDs.contains(meeting.id),
+            canCopy: canCopy(meeting),
+            showsOnlyLiveTranscript: showsOnlyLiveTranscript(meeting),
+            canUndoNotes: notesHistory?.canUndo,
+            canRedoNotes: notesHistory?.canRedo ?? false,
+            hasPreviousMeeting: neighbours.previous != nil,
+            hasNextMeeting: neighbours.next != nil
         )
     }
 
@@ -1317,6 +1968,7 @@ extension MeetingDetailView {
                     isEnabled: item.isEnabled,
                     shortcutIsMenuOwned: item.shortcutIsMenuOwned,
                     children: item.opensPage ? actionPage(item.id, meeting: meeting) : nil,
+                    subtitle: item.subtitle,
                     perform: { perform(item.id, meeting: meeting) }
                 )
             })
@@ -1337,31 +1989,36 @@ extension MeetingDetailView {
             flushTitleSave(meetingID: meeting.id)
             controller.requestStopMeetingRecording()
         case .markMoment:
-            insertRecordingMark(meeting: meeting)
+            markMoment(meeting)
         case .recordScreen: controller.startMeetingScreenRecording()
         case .discardRecording: controller.discardMeetingWithConfirmation()
         case .discardProcessing: controller.discardProcessingMeetingWithConfirmation(id: meeting.id)
         case .playPause: playback.toggle()
         case .regenerate: beginSummary(for: meeting)
         case .applyRestore:
-            if let previous = regenerateUndo.restorableNotes(for: meeting.id, currentNotes: meeting.formattedNotes) {
-                controller.updateMeetingNotes(id: meeting.id, notes: previous)
-                if let updated = controller.meeting(id: meeting.id) { syncLocalState(with: updated) }
-                regenerateUndo.clear()
-                showToast("Put back the notes from before the last Regenerate")
+            flushPendingNotesSave()
+            let current = controller.meeting(id: meeting.id)?.formattedNotes ?? meeting.formattedNotes
+            if let previous = appState.regenerateUndo.restore(meetingID: meeting.id, currentNotes: current) {
+                controller.updateMeetingNotes(id: meeting.id, notes: previous, replacing: current)
+                refreshLocalState(meetingID: meeting.id)
+                showToast("Put back the earlier AI notes")
             }
         case .edit: toggleEditing(for: meeting)
+        case .undoNotes: historySession?.controller.undo()
+        case .redoNotes: historySession?.controller.redo()
         case .rename:
             renameText = editableTitle
             showRename = true
-        case .people: peopleOpenRequest &+= 1
+        case .people: showsPeopleSheet = true
         case .showRecording:
-            if let path = meeting.savedRecordingPath { controller.revealMeetingRecordingInFinder(path: path) }
+            if let path = shownRecordingPath(for: meeting) ?? meeting.savedRecordingPath { controller.revealMeetingRecordingInFinder(path: path) }
         case .repairTranscript:
             controller.repairMeetingTranscript(meeting: meeting)
         case .splitRecording:
             beginSplitRecording(meeting: meeting)
         case .delete: showDeleteConfirmation = true
+        case .previousMeeting: stepMeeting(from: meeting, by: -1)
+        case .nextMeeting: stepMeeting(from: meeting, by: 1)
         case .export, .regenerateWith, .template, .retranscribe, .move:
             break
         }
@@ -1380,27 +2037,15 @@ extension MeetingDetailView {
     }
 
     private func exportPage(_ meeting: MeetingRecord) -> [TranscriberActionSection] {
-        let current: MeetingExportContent = documentMode == .transcript ? .transcript : .notes
-        let choices = MeetingExporter.exportChoices(currentContent: current)
-        let currentRows = choices.filter { $0.content == current }.map { choice in
-            TranscriberAction(id: "export-\(choice.content.rawValue)-\(choice.format.rawValue)", title: choice.title,
-                         symbol: choice.format == .pdf ? "doc.richtext" : "doc.text") {
-                MeetingExporter.export(meeting: meeting, content: choice.content, format: choice.format,
-                    notesOverride: Self.notesExportOverride(for: meeting, citation: citationTarget(for: meeting)?.citation, showsMyNotes: showsMyNotes),
-                    speakerNames: controller.speakerDisplayNames(meetingID: meeting.id))
-            }
+        MeetingExporter.exportSections(currentContent: documentMode == .transcript ? .transcript : .notes) { choice in
+            // The file holds the last word typed, not the last one saved.
+            flushPendingNotesSave()
+            let saved = controller.meeting(id: meeting.id) ?? meeting
+            let notes = Self.notesExportOverride(for: saved, showsMyNotes: showsMyNotes)
+            MeetingExporter.export(meeting: saved, content: choice.content, format: choice.format,
+                                   notesOverride: choice.content == .fullMeeting ? nil : notes,
+                                   speakerNames: controller.speakerDisplayNames(meetingID: saved.id))
         }
-        let fullRows = choices.filter { $0.content == .fullMeeting }.map { choice in
-            TranscriberAction(id: "export-full-\(choice.format.rawValue)", title: choice.title,
-                         symbol: choice.format == .pdf ? "doc.richtext" : "doc.text") {
-                MeetingExporter.export(meeting: meeting, content: .fullMeeting, format: choice.format,
-                    speakerNames: controller.speakerDisplayNames(meetingID: meeting.id))
-            }
-        }
-        return [
-            TranscriberActionSection(id: "export-current", title: current == .transcript ? "Transcript" : "Notes", actions: currentRows),
-            TranscriberActionSection(id: "export-full", title: "Full meeting", actions: fullRows),
-        ]
     }
 
     private func regeneratePage(_ meeting: MeetingRecord) -> [TranscriberActionSection] {
@@ -1417,9 +2062,11 @@ extension MeetingDetailView {
         }
         let providers = MeetingSummaryBackendOption.all.filter { controller.canUseSummaryProvider($0) }.map { provider in
             var models = provider.summaryModels(config: appState.config).map { model in
-                TranscriberAction(id: "summary-\(provider.backend)-\(model.id)", title: model.label, symbol: "cpu") {
+                var action = TranscriberAction(id: "summary-\(provider.backend)-\(model.id)", title: model.label, symbol: "cpu") {
                     beginSummary(for: meeting, summaryConfig: provider.summaryConfiguration(from: appState.config, model: model.id))
                 }
+                action.subtitle = ModelMaker.of(summaryModel: model.id, provider: provider)
+                return action
             }
             return TranscriberAction(id: "summary-provider-\(provider.backend)", title: provider.label, symbol: "server.rack",
                                 isEnabled: !models.isEmpty,
@@ -1461,51 +2108,86 @@ extension MeetingDetailView {
     }
 
     private func retranscribePage(_ meeting: MeetingRecord) -> [TranscriberActionSection] {
-        let models = BackendOption.downloadedMeetingTranscription
-        guard !models.isEmpty else {
-            return [TranscriberActionSection(id: "retranscribe-none", actions: [
-                TranscriberAction(id: "retranscribe-download", title: "Download a meeting model in Settings", symbol: "arrow.down.circle",
-                             isEnabled: false),
-            ])]
+        controller.retranscribeModelMenu(for: meeting).finalSections(prefix: "retranscribe", isRerun: true) {
+            retranscriptionWarning = controller.retranscriptionWarning(for: meeting)
+            pendingRetranscriptionModel = $0
         }
-        return [TranscriberActionSection(id: "retranscribe-models", actions: models.map { model in
-            TranscriberAction(id: "retranscribe-\(model.model)", title: model.label, symbol: "waveform") {
-                pendingRetranscriptionBackend = model
-            }
-        })]
     }
 
     private func folderPage(_ meeting: MeetingRecord) -> [TranscriberActionSection] {
-        var folders = [
-            TranscriberAction(id: "folder-none", title: "Unfiled", symbol: "tray", isChosen: meeting.folderID == nil) {
-                controller.moveMeeting(id: meeting.id, toFolder: nil)
-                showToast("Moved to Unfiled")
-            },
-        ]
-        for folder in appState.folders {
-            let path = MeetingsListLogic.folderPath(folder.id, folders: appState.folders) ?? folder.name
-            folders.append(TranscriberAction(id: "folder-\(folder.id)", title: path,
-                                        symbol: "folder", isChosen: meeting.folderID == folder.id) {
-                controller.moveMeeting(id: meeting.id, toFolder: folder.id)
-                showToast("Moved to \(folder.name)")
-            })
+        TranscriberFolderSections.sections(idPrefix: "detail", folders: appState.folders,
+                                            selected: meeting.folderID, omittingCurrent: true) { folderID, _ in
+            controller.moveMeeting(id: meeting.id, toFolder: folderID)
+        } onNewFolder: {
+            panelNewFolderName = ""
+            panelNewFolder = true
         }
-        return [
-            TranscriberActionSection(id: "folders", actions: folders),
-            TranscriberActionSection(id: "folder-create", actions: [
-                TranscriberAction(id: "folder-new", title: "New folder…", symbol: "folder.badge.plus") {
-                    panelNewFolderName = ""
-                    panelNewFolder = true
-                },
-            ]),
-        ]
+    }
+
+    // MARK: - NEIGHBOURS
+
+    /// The rows above and below the meeting, read once for both. The list order a page was opened
+    /// from names both when it still holds the meeting, so the whole library is sorted only for a
+    /// page opened from search, Chat or a link.
+    private func neighbours(of meeting: MeetingRecord) -> (previous: Int64?, next: Int64?) {
+        guard meeting.status != .recording else { return (nil, nil) }
+        let listed = chrome?.meetingOrder ?? []
+        let order: [Int64]
+        if listed.contains(meeting.id) {
+            let known = Set(appState.folderBrowserMeetings.map(\.id))
+            order = listed.filter { $0 == meeting.id || known.contains($0) }
+        } else {
+            order = appState.folderBrowserMeetings
+                .sorted { ($0.startTime, $0.id) > ($1.startTime, $1.id) }
+                .map(\.id)
+        }
+        return (MeetingPageOrder.neighbour(of: meeting.id, in: order, step: -1),
+                MeetingPageOrder.neighbour(of: meeting.id, in: order, step: 1))
+    }
+
+    private func neighbour(of meeting: MeetingRecord, step: Int) -> Int64? {
+        let found = neighbours(of: meeting)
+        return step < 0 ? found.previous : found.next
+    }
+
+    /// Opens the row above or below as a normal visit, so Back returns here. Text that is still
+    /// waiting for its save is written before the page changes.
+    private func stepMeeting(from meeting: MeetingRecord, by step: Int) {
+        guard let id = neighbour(of: meeting, step: step) else { return }
+        flushPendingNotesSave()
+        controller.showMeetingDocument(id: id)
+    }
+
+    @ViewBuilder
+    private func neighbourButtons(_ meeting: MeetingRecord) -> some View {
+        let neighbours = neighbours(of: meeting)
+        let previous = neighbours.previous
+        let next = neighbours.next
+        if previous != nil || next != nil {
+            neighbourButton(.caretUp, "Previous meeting", MeetingDetailShortcuts.previousMeeting,
+                            isEnabled: previous != nil && !isEditingTranscript) { stepMeeting(from: meeting, by: -1) }
+            neighbourButton(.caretDown, "Next meeting", MeetingDetailShortcuts.nextMeeting,
+                            isEnabled: next != nil && !isEditingTranscript) { stepMeeting(from: meeting, by: 1) }
+        }
+    }
+
+    private func neighbourButton(_ icon: TranscriberPhosphorName, _ title: String, _ shortcut: TranscriberShortcut,
+                                 isEnabled: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            TranscriberIcon(icon, size: TranscriberTheme.glyphMedium)
+        }
+        .buttonStyle(.transcriberIcon(disabledPlate: false))
+        .disabled(!isEnabled)
+        .help("\(title) (\(shortcut.label))")
+        .accessibilityLabel(title)
     }
 
     // MARK: - PANEL AND KEYS
 
     private func actionPanelOverlay(for meeting: MeetingRecord) -> some View {
         let root = actionSections(for: meeting)
-        return ZStack(alignment: .bottomTrailing) {
+        let search = panel.pages.last?.sections.first?.pageSearch
+        return ZStack(alignment: TranscriberActionBarPlacement.header.panelAlignment) {
             Color.clear
                 .contentShape(Rectangle())
                 .onTapGesture { panel.close() }
@@ -1515,11 +2197,14 @@ extension MeetingDetailView {
                 sections: panel.visibleSections(root: root),
                 selectedID: panel.selectedID(root: root),
                 query: $panel.query,
+                pagePlaceholder: search?.placeholder ?? "Search…",
+                pageQueryLabel: search?.label,
+                emptyMessage: search?.emptyMessage ?? TranscriberActionPanelEmpty.defaultMessage,
                 onRun: { run($0) }
             )
-            .padding(.trailing, TranscriberTheme.spacing8)
-            .padding(.bottom, TranscriberTheme.spacing6)
+            .transcriberActionPanelInset()
         }
+        .environment(\.transcriberActionPanelKeptClear, meeting.status == .recording ? recordingBarFrame : nil)
     }
 
     private func togglePanel() {
@@ -1536,15 +2221,23 @@ extension MeetingDetailView {
         action.perform()
     }
 
-    /// Return copies what the page shows, with a toast in the bar to say so.
+    /// Copies what the page shows, with a toast in the bar to say so. A page without words leaves
+    /// the pasteboard as it was.
     func runPrimary(for meeting: MeetingRecord) {
+        guard canCopy(meeting) else { return }
         let primary = MeetingDetailPrimaryAction.resolve(chromeState(for: meeting))
-        controller.copyToClipboard(activeCopyText(for: meeting))
+        let text = activeCopyText(for: meeting)
+        guard text.contains(where: { !$0.isWhitespace }) else {
+            showToast("Nothing to copy yet")
+            return
+        }
+        controller.copyToClipboard(text)
         showToast(primary.copiedToast)
     }
 
     private func handlePageKey(_ command: TranscriberListCommand, focus: TranscriberKeyRouting.Focus, meeting: MeetingRecord) -> Bool {
         if TranscriberContextMenuCoordinator.isAnyOpen { return false }
+        if pathFocused, !panel.isOpen, FolderBrowserLogic.pathKeeps(command) { return false }
         let root = actionSections(for: meeting)
         if panel.isOpen {
             switch command {
@@ -1580,8 +2273,6 @@ extension MeetingDetailView {
             togglePanel()
         case .itemMenu:
             return TranscriberSecondaryClickRegistry.shared.trigger(itemID: "meeting-page-\(meeting.id)")
-        case .runPrimary:
-            runPrimary(for: meeting)
         case .action(let shortcut):
             guard let action = TranscriberActionPanelLogic.action(for: shortcut, in: root) else { return false }
             run(action)
@@ -1625,23 +2316,30 @@ extension MeetingDetailView {
 
     private func runToastAction() {
         let action = toastAction
+        withdrawToast()
+        action?()
+    }
+
+    private func withdrawToast() {
         toastAction = nil
         toastActionLabel = nil
         toast = nil
         toastGeneration &+= 1
-        action?()
     }
 
     /// Dry runs the split off the main actor and shows the confirmation sheet with its plan.
     private func beginSplitRecording(meeting: MeetingRecord) {
-        guard !isSplitting else { return }
+        guard !isSplitting, !isEditingTranscript else { return }
         let meetingID = meeting.id
         isSplitting = true
         Task { @MainActor in
-            let plan = await controller.previewMeetingSplit(id: meetingID)
+            let preview = await controller.previewMeetingSplit(id: meetingID)
             isSplitting = false
-            guard let plan else { return }
-            splitPreview = SplitRecordingPreview(plan: plan)
+            switch preview {
+            case .plan(let plan): splitPreview = SplitRecordingPreview(plan: plan)
+            case .undoEarlierSplit: await undoSplitRecording(meetingID: meetingID)
+            case nil: break
+            }
         }
     }
 
@@ -1651,8 +2349,13 @@ extension MeetingDetailView {
         let result = await controller.applyMeetingSplit(id: meetingID, cuts: cuts)
         isSplitting = false
         guard let result else { return false }
-        if let updated = controller.meeting(id: meetingID) { syncLocalState(with: updated) }
+        refreshLocalState(meetingID: meetingID)
         splitPreview = nil
+        guard result.changed else {
+            // The same split was saved elsewhere meanwhile. An Undo here would remove work this click did not make.
+            showToast(result.summaryMessage)
+            return true
+        }
         showToast(result.summaryMessage, actionLabel: "Undo", duration: 8) {
             Task { @MainActor in await undoSplitRecording(meetingID: meetingID) }
         }
@@ -1660,9 +2363,12 @@ extension MeetingDetailView {
     }
 
     private func undoSplitRecording(meetingID: Int64) async {
+        guard !isSplitting else { return }
+        isSplitting = true
         let undone = await controller.undoMeetingSplit(id: meetingID)
+        isSplitting = false
         guard undone else { return }
-        if let updated = controller.meeting(id: meetingID) { syncLocalState(with: updated) }
+        refreshLocalState(meetingID: meetingID)
         showToast("Split undone")
     }
 
@@ -1676,6 +2382,7 @@ extension MeetingDetailView {
         }
         guard !Task.isCancelled, meeting?.id == meetingID else { return }
         peopleNames = found.map(\.displayName)
+        peopleLoaded = true
     }
 }
 
@@ -1686,41 +2393,147 @@ extension MeetingDetailView {
         pageContentWidth > 0 && MeetingPageLayout.isNarrow(width: pageContentWidth)
     }
 
+    private var pageIsShort: Bool {
+        pageContentHeight > 0
+            && MeetingPageLayout.isShort(height: pageContentHeight, factor: TranscriberTheme.zoom.factor)
+    }
+
+    /// So little height, as at 200 percent, that a finished page tightens past its short form.
+    private var pageIsTight: Bool {
+        pageContentHeight > 0
+            && MeetingPageLayout.isTight(height: pageContentHeight, factor: TranscriberTheme.zoom.factor)
+    }
+
+    /// The width the parts under the path row lay out in.
+    private var pageBlockWidth: CGFloat {
+        MeetingPageLayout.blockWidth(page: pageContentWidth, factor: TranscriberTheme.zoom.factor)
+    }
+
+    private static let pageSpace = "meeting.page.content"
+
+    /// A finished page too low for its document scrolls as a whole, and every part of the document
+    /// then takes its whole height. The views stay the same ones on both sides of that point.
+    private var pageScrollsAsWhole: Bool {
+        guard let meeting, !showsManualNotesEditor(for: meeting) else { return false }
+        return MeetingPageLayout.pageScrolls(viewport: pageViewportHeight, documentTop: documentTop,
+                                             factor: TranscriberTheme.zoom.factor)
+    }
+
+    private var playerTopMargin: CGFloat {
+        if pageIsTight { return rem(MeetingPageMetrics.playerCardTightTopMargin) }
+        return rem(pageIsShort ? MeetingPageMetrics.playerCardShortTopMargin : MeetingPageMetrics.playerCardTopMargin)
+    }
+
+    private var playerBottomMargin: CGFloat {
+        if pageIsTight { return rem(MeetingPageMetrics.playerCardTightBottomMargin) }
+        return rem(pageIsShort ? MeetingPageMetrics.playerCardShortBottomMargin : MeetingPageMetrics.playerCardBottomMargin)
+    }
+
+    /// From the progress card, the player or the title to a notes pane of its own.
+    private var notesPaneTopMargin: CGFloat {
+        rem(pageIsShort ? MeetingPageMetrics.notesShortTopGap : MeetingPageMetrics.processingNotesTopMargin)
+    }
+
+    /// The unzoomed room above the first line of notes.
+    private var notesTopGap: CGFloat {
+        if pageIsTight && meeting?.status == .completed { return MeetingPageMetrics.notesTightTopGap }
+        return pageIsShort ? MeetingPageMetrics.notesShortTopGap : NotesEditorMetrics.documentTopGap
+    }
+
     @ViewBuilder
     func meetingPageContent(_ meeting: MeetingRecord) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            pagePathBar(meeting)
-            pageHeader(meeting)
-                .transcriberItemContextMenu(
-                    itemID: "meeting-page-\(meeting.id)",
-                    title: meeting.title,
-                    sections: pageActionSections(for: meeting)
-                )
-            retranscriptionStatus(for: meeting)
-            citationBanner(meeting)
-            pageBody(meeting)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             pageActionBar(meeting)
+                .transcriberWindowDragArea()
+                .dashboardReachesTopEdge()
+            GeometryReader { viewport in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        pagePathBar(meeting)
+                        // One block, so the header, the bar, the notices and the panes or the document with
+                        // its right column share their edges.
+                        VStack(alignment: .leading, spacing: 0) {
+                            pageHeader(meeting)
+                                .transcriberItemContextMenu(
+                                    itemID: "meeting-page-\(meeting.id)",
+                                    title: meeting.title,
+                                    lazySections: { pageActionSections(for: meeting) }
+                                )
+                            retranscriptionStatus(for: meeting)
+                                .modifier(DocumentColumn(leading: documentInset(for: meeting), width: documentColumn(for: meeting)))
+                            untranscribedPartNotice(for: meeting)
+                                .modifier(DocumentColumn(leading: documentInset(for: meeting), width: documentColumn(for: meeting)))
+                            citationBanner(meeting)
+                                .modifier(DocumentColumn(leading: documentInset(for: meeting), width: documentColumn(for: meeting)))
+                            if let failure = appState.meetingStartFailure, failure.meetingID == meeting.id {
+                                // The notice brings the side margin of the Meetings page, which the column replaces here.
+                                MeetingStartFailureNotice(failure: failure, controller: controller)
+                                    .padding(.horizontal, -TranscriberTheme.spacing16)
+                                    .modifier(DocumentColumn(leading: documentInset(for: meeting), width: documentColumn(for: meeting)))
+                            }
+                            pageBody(meeting)
+                                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                        }
+                        .frame(minWidth: 0, maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                        .transcriberPinnedPageColumn(maxWidth: TranscriberPageGrid.wideColumn, gutter: 0)
+                        // This page scrolls with a bar that floats, so the room the column leaves for a bar
+                        // that is always visible goes back to the page.
+                        .padding(.trailing, -TranscriberScrollBarRoom.shared.width)
+                    }
+                    // Exactly the window's height, so the document scrolls inside, until the page
+                    // scrolls as a whole and every part takes the height it asks for.
+                    // The width is the one the scroll view offers, never a fixed one: with scroll bars set
+                    // to always show, a fixed width and the bar together stand wider than the window.
+                    .frame(height: pageScrollsAsWhole ? nil : viewport.size.height, alignment: .topLeading)
+                    .frame(minWidth: 0, maxWidth: .infinity, minHeight: viewport.size.height, alignment: .topLeading)
+                    .coordinateSpace(name: Self.pageSpace)
+                    .background(MeetingPageWheelPass())
+                    .background(TranscriberOverlayScroller())
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .onChange(of: viewport.size.height, initial: true) { _, height in pageViewportHeight = height }
+            }
+            // From the bar's lower edge over the path row, so the panel drops from the Actions
+            // button that opens it, as it does on every other page.
+            .overlay(alignment: TranscriberActionBarPlacement.header.panelAlignment) {
+                if panel.isOpen { actionPanelOverlay(for: meeting) }
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background {
+            if let historySession {
+                NotesHistoryReader(session: historySession) { notesHistory = $0 }
+                    .id(ObjectIdentifier(historySession))
+            }
+        }
+        .alert("New person", isPresented: Binding(get: { pendingSpeakerPick != nil },
+                                                  set: { if !$0 { pendingSpeakerPick = nil } })) {
+            TextField("Name", text: $newSpeakerName)
+            Button("Add") {
+                let name = newSpeakerName.trimmingCharacters(in: .whitespacesAndNewlines)
+                if let pick = pendingSpeakerPick, !name.isEmpty {
+                    applySpeakerPick(pick, meeting: meeting, newName: name)
+                }
+                pendingSpeakerPick = nil
+            }
+            Button("Cancel", role: .cancel) { pendingSpeakerPick = nil }
+        } message: {
+            Text(pendingSpeakerPick?.newPersonMessage ?? "")
+        }
     }
 
     // MARK: - Path bar
 
     private func pagePathBar(_ meeting: MeetingRecord) -> some View {
-        var crumbs: [FolderBrowserCrumb] = [
-            FolderBrowserCrumb(kind: .root, title: "Meetings", symbol: "person.wave.2", isLocation: true, hasMenu: false),
-        ]
-        if let folderID = meeting.folderID,
-           let path = MeetingsListLogic.folderPath(folderID, folders: appState.folders) {
-            crumbs.append(FolderBrowserCrumb(kind: .folder(folderID), title: path, symbol: "folder",
-                                             isLocation: true, hasMenu: false))
-        }
-        crumbs.append(FolderBrowserCrumb(kind: .meeting(meeting.id), title: meeting.title, symbol: "waveform",
-                                         isLocation: false, hasMenu: false))
-        let history = FolderBrowserHistory(location: .all, back: onBack == nil ? [] : [.all], forward: [])
-        return TranscriberPathBar(crumbs: crumbs, meta: "", history: history,
-                             onBack: { onBack?() }, onForward: {},
+        let crumbs = FolderBrowserLogic.documentCrumbs(meetingID: meeting.id, title: meeting.title,
+                                                       folderID: meeting.folderID, folders: appState.folders)
+        return TranscriberPathBar(crumbs: crumbs, meta: "", visits: appState.pageVisits, canGoBack: appState.canStepBack,
+                             onFocusChange: { pathFocused = $0 },
+                             onOpen: { place in
+                                 if let onOpenPlace { onOpenPlace(place) } else { controller.openFolderBrowser(place) }
+                             },
+                             onBack: { controller.stepPage(forward: false) },
+                             onForward: { controller.stepPage(forward: true) },
                              menuSections: { _ in [] }) {
             pathBarControls(meeting)
         }
@@ -1729,78 +2542,210 @@ extension MeetingDetailView {
     private func pathBarControls(_ meeting: MeetingRecord) -> some View {
         HStack(spacing: TranscriberTheme.spacing4) {
             if meeting.status == .recording {
+                let factor = TranscriberTheme.zoom.factor
+                let narrow = MeetingPageLayout.recordingFallsBackToSinglePane(width: pageContentWidth, factor: factor)
                 TranscriberSegmentedControl(
-                    options: RecordingLayoutMode.allCases,
-                    selection: $recordingLayout,
+                    options: RecordingLayoutMode.choices(width: pageContentWidth, factor: factor),
+                    selection: Binding(
+                        get: { shownRecordingLayout },
+                        set: { picked in
+                            if narrow {
+                                narrowPane = picked
+                            } else {
+                                narrowPane = nil
+                                recordingLayout = picked
+                            }
+                        }
+                    ),
                     accessibilityLabel: "Recording layout",
                     selectedKind: .tinted,
                     size: .compact,
-                    title: { _ in "" },
-                    symbol: { $0.symbol },
-                    accessibilityTitle: { $0.title }
+                    title: { narrow ? $0.paneTitle : "" },
+                    symbol: { narrow ? nil : $0.symbol },
+                    accessibilityTitle: { narrow ? $0.paneTitle : $0.title }
                 )
                 .fixedSize()
+            } else {
+                neighbourButtons(meeting)
             }
-            Button { togglePanel() } label: {
-                TranscriberIcon(.dotsThree, size: TranscriberTheme.glyphMedium)
-                    .frame(width: rem(MeetingPageMetrics.transcriptFindButtonSize), height: rem(MeetingPageMetrics.transcriptFindButtonSize))
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.transcriber(.quiet))
-            .help("Actions (\(MeetingsBottomEdge.actionsShortcut.label))")
-            .accessibilityLabel("Actions")
-            .accessibilityIdentifier("meeting.actions.button")
         }
     }
 
     // MARK: - Header
 
     private func pageHeader(_ meeting: MeetingRecord) -> some View {
-        let padding = MeetingPageLayout.headerHorizontalPadding(width: pageContentWidth, factor: TranscriberTheme.zoom.factor)
+        let factor = TranscriberTheme.zoom.factor
         let people = headerPeople(for: meeting)
-        return VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
-            HStack(alignment: .center, spacing: TranscriberTheme.spacing12) {
+        let relatedOnLine = contextRailRoom(for: meeting) > 0 ? nil : loadedContextRail(for: meeting)
+        let short = pageIsShort
+        let tight = pageIsTight && meeting.status == .completed
+        let wraps = MeetingPageLayout.headerLineWraps(width: pageContentWidth, factor: factor)
+        let relatedInMeta = MeetingPageLayout.relatedJoinsDateLine(
+            isTight: tight, isLow: short && wraps && meeting.status == .completed,
+            hasThread: !meetingLinks.isEmpty(isLive: false, relatedCount: 0),
+            relatedCount: relatedOnLine?.relatedCount ?? 0)
+        return VStack(alignment: .leading, spacing: 0) {
+            MeetingHeaderBlock(gap: TranscriberTheme.spacing12, collapsesPeople: pageIsNarrow,
+                               peopleOnDateLine: wraps,
+                               dateLineSeparator: 2 * rem(MeetingPageMetrics.metadataGap) + TranscriberTheme.hairline) {
                 MarqueeTitleTextField(
                     text: $editableTitle,
                     titleSize: MeetingPageMetrics.titleSize,
                     titleWeight: .medium,
                     titleTracking: MeetingPageMetrics.titleTracking,
+                    verticalPadding: MeetingPageMetrics.titleVerticalPadding,
                     onSubmit: { controller.updateMeetingTitle(id: meeting.id, title: editableTitle) },
                     onTextChange: { debounceSaveTitle(meetingID: meeting.id) }
                 )
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .layoutPriority(1)
-                HeaderPeopleControl(links: personLinks(for: meeting), meetingID: meeting.id, people: people)
+                headerMetaLine(meeting, related: relatedInMeta ? relatedOnLine : nil)
+                // Always one view, because the block places its parts by their order.
+                ZStack { headerPeopleControl(meeting, people: people) }
+                // Measures the whole title, which the people make room for before it is cut.
+                Text(editableTitle.isEmpty ? "Meeting Title" : editableTitle)
+                    .font(TranscriberTheme.font(size: MeetingPageMetrics.titleSize, weight: .medium))
+                    .tracking(MeetingPageMetrics.titleTracking)
+                    .lineLimit(1)
                     .fixedSize()
+                    .hidden()
+                    .accessibilityHidden(true)
+                // Measures the date and the length, which the people stand beside in a narrow head.
+                HStack(spacing: rem(MeetingPageMetrics.metadataGap)) { headerMetaTimes(meeting) }
+                    .fixedSize()
+                    .hidden()
+                    .accessibilityHidden(true)
             }
-            HStack(spacing: rem(MeetingPageMetrics.metadataGap)) {
-                headerMetaItem(symbol: "calendar", text: MeetingHeaderText.dateAndTime(startTime: meeting.startTime))
-                if meeting.status != .recording, meeting.source != .granolaImport,
-                   let duration = MeetingHeaderText.duration(seconds: meeting.durationSeconds) {
-                    metadataDivider
-                    headerMetaItem(symbol: "clock", text: duration)
-                }
-                headerFolderChip(meeting)
-                if let captureMode = captureModeText(meeting) {
-                    Text(captureMode)
-                        .font(TranscriberTheme.captionMedium())
-                        .foregroundStyle(TranscriberTheme.textTertiary)
-                        .lineLimit(1)
-                }
+            if !relatedInMeta, !meetingLinks.isEmpty(isLive: meeting.status == .recording,
+                                                     relatedCount: relatedOnLine?.relatedCount ?? 0) {
+                MeetingLinksLine(links: meetingLinks, related: relatedOnLine,
+                                 isLive: meeting.status == .recording,
+                                 onOpen: { controller.showMeetingDocument(id: $0) },
+                                 onOpenRelated: { id in
+                                     Task { await controller.showRelatedMeeting(id: id, from: meeting.id) }
+                                 })
+                    .padding(.top, TranscriberTheme.spacing4)
             }
-            .lineLimit(1)
         }
-        .padding(.horizontal, padding)
-        .padding(.vertical, rem(MeetingPageMetrics.headerVerticalPadding))
-        .frame(minHeight: rem(MeetingPageMetrics.headerHeight), alignment: .center)
+        .padding(.leading, documentInset(for: meeting))
+        .padding(.trailing, MeetingPageLayout.headerHorizontalPadding(width: pageBlockWidth, factor: factor))
+        // The title field keeps its own room above and below the glyphs, so the padding gives it back.
+        .padding(.top, rem(MeetingPageMetrics.headerTopPadding - MeetingPageMetrics.titleVerticalPadding))
+        .padding(.bottom, rem(tight ? MeetingPageMetrics.headerTightBottomPadding
+                              : short ? MeetingPageMetrics.headerTopPadding : MeetingPageMetrics.headerBottomPadding))
+        .frame(minHeight: short ? nil : rem(MeetingPageMetrics.headerHeight), alignment: .top)
         .transcriberWindowDragArea()
-        .dashboardReachesTopEdge()
         .overlay(alignment: .bottom) {
             Rectangle()
                 .fill(TranscriberTheme.listHairline)
                 .frame(height: TranscriberTheme.hairline)
                 .accessibilityHidden(true)
         }
+    }
+
+    /// The date, the length, the folder and the model on one line, or the folder and the model on a
+    /// second line when the one line does not fit the room offered, so nothing is cut while a line is
+    /// free. The date and the length are never cut: only on the second line does a long model name
+    /// give way, then the name of the folder. A narrow window always takes the two lines.
+    @ViewBuilder
+    private func headerMetaLine(_ meeting: MeetingRecord, related: ContextRailModel?) -> some View {
+        if MeetingPageLayout.headerLineWraps(width: pageContentWidth, factor: TranscriberTheme.zoom.factor) {
+            headerMetaTwoLines(meeting, related: related)
+        } else {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: rem(MeetingPageMetrics.metadataGap)) {
+                    headerMetaTimes(meeting)
+                    metadataDivider
+                    headerMetaPlace(meeting, related: related)
+                }
+                .lineLimit(1)
+                headerMetaTwoLines(meeting, related: related)
+            }
+        }
+    }
+
+    private func headerMetaTwoLines(_ meeting: MeetingRecord, related: ContextRailModel?) -> some View {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
+            HStack(spacing: rem(MeetingPageMetrics.metadataGap)) { headerMetaTimes(meeting) }
+            HStack(spacing: rem(MeetingPageMetrics.metadataGap)) { headerMetaPlace(meeting, related: related) }
+        }
+        .lineLimit(1)
+    }
+
+    @ViewBuilder
+    private func headerMetaTimes(_ meeting: MeetingRecord) -> some View {
+        headerMetaItem(symbol: "calendar", text: MeetingHeaderText.dateAndTime(startTime: meeting.startTime))
+            .fixedSize()
+        if meeting.status != .recording, meeting.source != .granolaImport,
+           let duration = MeetingHeaderText.duration(seconds: meeting.durationSeconds) {
+            metadataDivider
+            headerMetaItem(symbol: "clock", text: duration)
+                .fixedSize()
+        }
+    }
+
+    @ViewBuilder
+    private func headerMetaPlace(_ meeting: MeetingRecord, related: ContextRailModel?) -> some View {
+        headerFolderChip(meeting)
+        if meeting.status == .recording, let models = activeModelControl(for: meeting) {
+            // Here at every width, where a finished meeting names its model, so it never changes place.
+            models.layoutPriority(-1)
+        }
+        if meeting.status != .recording, let madeBy = MeetingFinalModel.madeByText(storedIDs: meeting.transcriptionModel) {
+            headerMetaItem(symbol: "waveform", text: madeBy)
+                .help("Transcribed with \(madeBy)")
+                .layoutPriority(-1)
+        }
+        if let captureMode = captureModeText(meeting) {
+            Text(captureMode)
+                .font(TranscriberTheme.font(size: MeetingPageMetrics.metadataSize))
+                .foregroundStyle(TranscriberTheme.textSecondary)
+                .help(captureMode)
+                .layoutPriority(-2)
+        }
+        if let related {
+            MeetingLinksLine(links: MeetingLinks(), related: related,
+                             onOpen: { controller.showMeetingDocument(id: $0) },
+                             onOpenRelated: { id in
+                                 Task { await controller.showRelatedMeeting(id: id, from: meeting.id) }
+                             })
+                .fixedSize()
+        }
+    }
+
+    /// The faces and the count, or Add people while nobody was added.
+    private func headerPeopleControl(_ meeting: MeetingRecord, people: [MeetingParticipantDraft]) -> some View {
+        Group {
+            if !people.isEmpty {
+                HeaderPeopleControl(links: personLinks(for: meeting), meetingID: meeting.id, people: people,
+                                    onEditPeople: { showsPeopleSheet = true })
+            } else if peopleLoaded {
+                Button { showsPeopleSheet = true } label: { TranscriberButtonLabel(MeetingPeopleSheet.addTitle) }
+                    .buttonStyle(.transcriber(.quiet))
+                    .help("\(MeetingPeopleSheet.addTitle) (\(MeetingDetailShortcuts.people.label))")
+                    .fixedSize()
+            }
+        }
+        .featureTourTarget(.meetingPeople)
+        .sheet(isPresented: $showsPeopleSheet) {
+            MeetingPeopleSheet(meetingID: meeting.id, controller: controller)
+        }
+        // The list asks for the people of the meeting it just opened.
+        .onChange(of: chrome?.peopleRequest, initial: true) { _, request in
+            guard request == meeting.id else { return }
+            chrome?.peopleRequest = nil
+            showsPeopleSheet = true
+        }
+    }
+
+    /// The room the right column takes now, or keeps while its content is still being read.
+    private func contextRailRoom(for meeting: MeetingRecord) -> CGFloat {
+        MeetingPageLayout.contextRailWidth(width: pageBlockWidth, status: meeting.status,
+                                           isKnownEmpty: loadedContextRail(for: meeting)?.isEmpty == true,
+                                           factor: TranscriberTheme.zoom.factor)
+    }
+
+    private func loadedContextRail(for meeting: MeetingRecord) -> ContextRailModel? {
+        contextRailMeetingID == meeting.id ? contextRail : nil
     }
 
     private func headerMetaItem(symbol: String, text: String) -> some View {
@@ -1821,13 +2766,13 @@ extension MeetingDetailView {
             title: current == nil ? "Add to folder" : "Change folder",
             sections: folderPillSections(for: meeting),
             keepsSectionTitles: true,
-            help: current == nil ? "Add to folder" : "Change folder",
-            variant: .list
+            placeholder: "Search folders…",
+            emptyMessage: "No matching folders",
+            help: current.map { "Change folder, now \($0.name)" } ?? "Add to folder"
         ) {
             HStack(spacing: TranscriberTheme.spacing4) {
                 TranscriberIcon(current == nil ? .folderSimplePlus : .folderSimple,
-                           size: rem(MeetingPageMetrics.metadataIconSize),
-                           weight: current == nil ? .line : .state)
+                           size: rem(MeetingPageMetrics.metadataIconSize))
                 Text(current?.name ?? "Add to folder")
                     .font(TranscriberTheme.font(size: MeetingPageMetrics.folderChipFontSize, weight: .medium))
                     .lineLimit(1)
@@ -1838,7 +2783,8 @@ extension MeetingDetailView {
             .frame(height: rem(MeetingPageMetrics.folderChipHeight))
             .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
         }
-        .fixedSize()
+        // Its width stays free, so a long folder name shortens and pushes nothing off the line.
+        .fixedSize(horizontal: false, vertical: true)
         .alert("New Folder", isPresented: $showNewFolderPrompt) {
             TextField("Folder name", text: $newFolderName)
             Button("Create") {
@@ -1911,7 +2857,8 @@ extension MeetingDetailView {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(TranscriberTheme.spacing16)
-            .background(TranscriberTheme.surfaceSelected)
+            .background(TranscriberTheme.surfaceSelected, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
+            .padding(.top, TranscriberTheme.spacing12)
         }
     }
 
@@ -1919,6 +2866,7 @@ extension MeetingDetailView {
 
     @ViewBuilder
     private func pageBody(_ meeting: MeetingRecord) -> some View {
+        let _ = manualNotesEditor.prepare(for: meeting.id, status: meeting.status)
         if meeting.status == .recording {
             recordingPage(meeting)
         } else if meeting.status == .processing {
@@ -1932,33 +2880,133 @@ extension MeetingDetailView {
 
     // MARK: - Finished page
 
+    /// A finished page whose times point into a recording that is not there.
+    private func recordingIsMissing(_ meeting: MeetingRecord) -> Bool {
+        meeting.status == .completed && !isInProgress && shownRecordingPath(for: meeting) == nil
+            && MeetingSourceTimes.drawn(in: showsMyNotes ? meeting.manualNotes : meeting.formattedNotes)
+    }
+
+    /// The one answer the decision, chapter and action item times follow: a recording that is gone
+    /// or that the player could not read plays nothing.
+    private func recordingCanPlay(_ meeting: MeetingRecord) -> Bool {
+        guard !recordingIsMissing(meeting) else { return false }
+        return unreadableRecordingPath == nil || unreadableRecordingPath != shownRecordingPath(for: meeting)
+    }
+
     private func finishedPage(_ meeting: MeetingRecord) -> some View {
         let factor = TranscriberTheme.zoom.factor
-        let railVisible = MeetingPageLayout.contextRailVisible(width: pageContentWidth, status: meeting.status, factor: factor)
-        let railWidth = railVisible ? MeetingPageMetrics.contextRailWidth * factor : 0
-        let available = max(pageContentWidth - railWidth, 0)
-        let column = MeetingPageLayout.contentColumnWidth(available: available, factor: factor)
+        let railWidth = contextRailRoom(for: meeting)
+        let column = MeetingPageLayout.finishedColumnWidth(pageWidth: pageBlockWidth, railWidth: railWidth, factor: factor)
+        // Beside the right column the document gives up the column gap in place of a second gutter.
+        let trailing = max(pageBlockWidth - railWidth, 0)
+            - MeetingPageLayout.documentRoom(width: pageBlockWidth, railWidth: railWidth, factor: factor)
+        let path = shownRecordingPath(for: meeting)
+        let isMissing = recordingIsMissing(meeting)
         return HStack(alignment: .top, spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
-                if let path = savedRecordingPath(for: meeting), !isInProgress {
-                    MeetingPlayerCard(recordingPath: path, playback: playback)
+                if !isInProgress, path != nil || isMissing {
+                    VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+                        recordingPartPicker(meeting, shownPath: path ?? "")
+                        MeetingPlayerCard(recordingPath: path ?? "", playback: playback, isShort: pageIsShort,
+                                          isTight: pageIsTight, isMissing: isMissing,
+                                          onRead: { readPath, isReadable in
+                                              if !isReadable {
+                                                  unreadableRecordingPath = readPath
+                                              } else if unreadableRecordingPath == readPath {
+                                                  unreadableRecordingPath = nil
+                                              }
+                                          })
+                    }
                         .frame(width: column)
                         .frame(maxWidth: .infinity, alignment: .center)
-                        .padding(.top, rem(MeetingPageMetrics.playerCardTopMargin))
-                        .padding(.bottom, rem(MeetingPageMetrics.playerCardBottomMargin))
+                        .padding(.top, playerTopMargin)
+                        .padding(.bottom, playerBottomMargin)
                 }
+                screenVideo(for: meeting, columnWidth: column)
                 documentTabsRow(meeting, columnWidth: column)
-                documentBody(meeting, columnWidth: column)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                VStack(spacing: 0) {
+                    documentBody(meeting, columnWidth: column)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                }
+                .frame(minHeight: pageScrollsAsWhole ? rem(MeetingPageMetrics.documentFloorHeight) : nil,
+                       alignment: .top)
+                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(Self.pageSpace)).minY } action: { top in
+                    if abs(documentTop - top) > 0.5 { documentTop = top }
+                }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            if railVisible {
-                contextRailView(meeting)
-                    .frame(width: rem(MeetingPageMetrics.contextRailWidth))
-                    .frame(maxHeight: .infinity, alignment: .top)
+            .padding(.trailing, trailing)
+            // The menus of the notes reach over the right column, which would else draw on them
+            // and take their clicks.
+            .zIndex(1)
+            if railWidth > 0 {
+                Group {
+                    if let model = loadedContextRail(for: meeting) {
+                        contextRailView(meeting, model: model)
+                    } else {
+                        Color.clear
+                    }
+                }
+                .frame(width: railWidth)
+                .frame(maxHeight: .infinity, alignment: .top)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .task(id: "\(meeting.id)|\(meeting.status.rawValue)|\(meeting.savedRecordingPath ?? "")|\(appState.sessionRecordingsRevision)") {
+            if chosenRecordingPart != nil, recordingParts?.meetingID != meeting.id { chosenRecordingPart = nil }
+            // One recording needs no choice, so the usual meeting page draws only once.
+            let parts = controller.recordingParts(of: meeting)
+            if parts.count > 1 { recordingParts = (meetingID: meeting.id, parts: parts) } else if recordingParts != nil { recordingParts = nil }
+        }
+    }
+
+    private func sessionParts(of meeting: MeetingRecord) -> [MeetingRecordingPart] {
+        recordingParts?.meetingID == meeting.id ? recordingParts?.parts ?? [] : []
+    }
+
+    /// The recording the player shows: the part the person chose, or the one the meeting names.
+    private func shownRecordingPath(for meeting: MeetingRecord) -> String? {
+        let chosen = sessionParts(of: meeting).first { $0.path == chosenRecordingPart }?.path
+        return isInProgress ? nil : chosen ?? savedRecordingPath(for: meeting)
+    }
+
+    /// Lets a person reach the audio of each session. A meeting with one recording shows nothing here.
+    @ViewBuilder
+    private func recordingPartPicker(_ meeting: MeetingRecord, shownPath: String) -> some View {
+        let parts = sessionParts(of: meeting)
+        if parts.count > 1 {
+            TranscriberPopUpButton(
+                itemID: "meeting.recording.part",
+                label: "Recording part",
+                choices: parts.enumerated().map { index, part in
+                    TranscriberAction(
+                        id: part.id,
+                        title: "Part \(index + 1) · \(part.savedAt.formatted(date: .abbreviated, time: .shortened))",
+                        symbol: "waveform"
+                    )
+                },
+                selectedIndex: parts.firstIndex { $0.path == shownPath },
+                width: MeetingPageMetrics.recordingPartWidth
+            ) { index in
+                guard parts.indices.contains(index) else { return }
+                chosenRecordingPart = parts[index].path
+            }
+        }
+    }
+
+    /// The screen recording under the audio player, or alone for a meeting without sound.
+    @ViewBuilder
+    private func screenVideo(for meeting: MeetingRecord, columnWidth: CGFloat) -> some View {
+        let clips = MeetingScreenMedia.clips(of: meeting.id, in: controller.meetingScreenRecording.items)
+        if !clips.isEmpty {
+            MeetingScreenVideoCard(clips: clips, mediaURL: { controller.meetingScreenRecording.mediaURL($0) },
+                                   playback: playback)
+                .id(meeting.id)
+                .frame(width: columnWidth)
+                .frame(maxWidth: .infinity, alignment: .center)
+                .padding(.top, savedRecordingPath(for: meeting) == nil && !recordingIsMissing(meeting) ? playerTopMargin : 0)
+                .padding(.bottom, playerBottomMargin)
+        }
     }
 
     private func savedRecordingPath(for meeting: MeetingRecord) -> String? {
@@ -1970,8 +3018,14 @@ extension MeetingDetailView {
     }
 
     @ViewBuilder
-    private func contextRailView(_ meeting: MeetingRecord) -> some View {
-        let model = contextRail
+    private func contextRailView(_ meeting: MeetingRecord, model: ContextRailModel) -> some View {
+        let links = personLinks(for: meeting)
+        let personLink: (ContextRailModel.Person) -> TranscriberPersonLink? = { person in
+            links.first { $0.person.displayName == person.name }
+        }
+        let pickSpeaker: (ContextRailModel.Person) -> [TranscriberActionSection] = { person in
+            railSpeakerSections(person, meeting: meeting)
+        }
         let seek: (ContextRailModel.Chapter) -> Void = { chapter in
             seekToSourceTime(chapter.timeLabel, meeting: meeting)
         }
@@ -1979,99 +3033,124 @@ extension MeetingDetailView {
             Task { await controller.showRelatedMeeting(id: related.meetingID, from: meeting.id) }
         }
         let openFolder: (() -> Void)? = meeting.folderID.map { folderID in
-            { controller.showMeetingsHome(folderID: folderID) }
+            {
+                // An activity feed lies over the list, so the folder would not show.
+                appState.meetingsActivity = .meetings
+                controller.showMeetingsHome(folderID: folderID)
+            }
         }
-        if let previewTime = playerRenderPreview?.currentTime {
+        if !recordingCanPlay(meeting) {
+            // Nothing plays, so a chapter only leads to its place in the transcript.
+            TranscriberContextRail(
+                model: model,
+                playsChapters: false,
+                onSeekChapter: seek,
+                onOpenRelated: openRelated,
+                onOpenFolder: openFolder,
+                personLink: personLink,
+                speakerSections: pickSpeaker
+            )
+        } else if let previewTime = playerRenderPreview?.currentTime {
             TranscriberContextRail(
                 model: model,
                 activeChapterID: ContextRailModel.activeChapterID(in: model.chapters, at: previewTime),
                 onSeekChapter: seek,
                 onOpenRelated: openRelated,
-                onOpenFolder: openFolder
+                onOpenFolder: openFolder,
+                personLink: personLink,
+                speakerSections: pickSpeaker
             )
         } else if transcriptPlayback(for: meeting) != nil {
             ObservedContextRail(model: model, playback: playback, onSeekChapter: seek,
-                                onOpenRelated: openRelated, onOpenFolder: openFolder)
+                                onOpenRelated: openRelated, onOpenFolder: openFolder,
+                                personLink: personLink, speakerSections: pickSpeaker)
         } else {
             TranscriberContextRail(
                 model: model,
                 activeChapterID: ContextRailModel.activeChapterID(in: model.chapters, at: playback.currentTime),
                 onSeekChapter: seek,
                 onOpenRelated: openRelated,
-                onOpenFolder: openFolder
+                onOpenFolder: openFolder,
+                personLink: personLink,
+                speakerSections: pickSpeaker
             )
         }
     }
 
     private func documentTabsRow(_ meeting: MeetingRecord, columnWidth: CGFloat) -> some View {
-        let compact = pageIsNarrow || columnWidth <= NotesEditorMetrics.narrowContentWidth * TranscriberTheme.zoom.factor
-        return HStack(alignment: .center, spacing: TranscriberTheme.spacing12) {
-            TranscriberUnderlineTabs(
-                options: [MeetingDocumentMode.notes, .transcript],
-                selection: $documentMode,
-                accessibilityLabel: "Notes or transcript",
-                title: { $0 == .notes ? "Notes" : "Transcript" },
-                shortcut: { $0 == .notes ? MeetingDetailShortcuts.notes : MeetingDetailShortcuts.transcript }
-            )
-            .disabled(isEditingTranscript)
-            .fixedSize(horizontal: true, vertical: false)
-            .layoutPriority(1)
-            .accessibilityIdentifier("meeting.documentTabs")
-            Spacer(minLength: rem(TranscriberTheme.spacing8))
-            TranscriberPageActions(actions: pageActionItems(for: meeting, compact: compact))
-                .fixedSize(horizontal: true, vertical: false)
-        }
-        .frame(width: columnWidth)
-        .frame(height: rem(MeetingPageMetrics.tabRowHeight))
-        .frame(maxWidth: .infinity, alignment: .center)
+        MeetingDocumentTabsRow(
+            selection: $documentMode,
+            columnWidth: columnWidth,
+            isTabsDisabled: isEditingTranscript,
+            isTight: pageIsTight,
+            actions: { pageActionItems(for: meeting, mode: $0) }
+        )
     }
 
-    /// The always-visible actions beside the meeting tabs. They stay on screen in both tabs:
-    /// the notes set covers the document, the transcript set adds the excerpt to notes.
-    private func pageActionItems(for meeting: MeetingRecord, compact: Bool) -> [TranscriberPageAction] {
-        switch documentMode {
-        case .notes:
-            let regenerateTitle = hasPendingTemplateChange(for: meeting)
-                ? "Apply template"
-                : (compact ? "Regenerate" : "Regenerate summary")
-            return [
-                TranscriberPageAction(id: "template", title: "Template", symbol: "rectangle.split.3x1",
-                                 showsChevron: true, help: "Choose a meeting template") {
-                    openPanelPage(.template, title: "Template", meeting: meeting)
-                },
-                TranscriberPageAction(id: "regenerate", title: regenerateTitle, symbol: "arrow.clockwise",
-                                 isEnabled: !isSummarizing && !isRetranscribing, help: regenerateTitle) {
-                    beginSummary(for: meeting)
-                },
-                TranscriberPageAction(id: "copy", title: "Copy", symbol: "doc.on.doc", help: "Copy notes") {
-                    runPrimary(for: meeting)
-                },
-                TranscriberPageAction(id: "export", title: "Export", symbol: "square.and.arrow.up", help: "Export the meeting") {
-                    openPanelPage(.export, title: "Export", meeting: meeting)
-                },
-                TranscriberPageAction(id: "ask", title: "Ask", symbol: "bubble.left.and.bubble.right",
-                                 emphasis: .tinted, help: "Ask about this meeting") {
-                    controller.showMeetingChatWindow()
-                },
-            ]
-        case .transcript:
-            return [
-                TranscriberPageAction(id: "add-to-notes", title: "Add to notes", symbol: "plus",
-                                 isEnabled: !meeting.rawTranscript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-                                 help: "Insert a transcript excerpt into the notes") {
-                    addTranscriptExcerptToNotes(meeting: meeting)
-                },
-                TranscriberPageAction(id: "copy", title: "Copy", symbol: "doc.on.doc", help: "Copy transcript") {
-                    runPrimary(for: meeting)
-                },
-                TranscriberPageAction(id: "export", title: "Export", symbol: "square.and.arrow.up", help: "Export the meeting") {
-                    openPanelPage(.export, title: "Export", meeting: meeting)
-                },
-                TranscriberPageAction(id: "ask", title: "Ask", symbol: "bubble.left.and.bubble.right",
-                                 emphasis: .tinted, help: "Ask about this meeting") {
-                    controller.showMeetingChatWindow()
-                },
-            ]
+    /// The always-visible actions beside the meeting tabs. `MeetingTabAction` owns which ones each
+    /// tab shows.
+    private func pageActionItems(for meeting: MeetingRecord,
+                                 mode: MeetingDocumentMode) -> [TranscriberPageAction] {
+        let hasTemplateChange = hasPendingTemplateChange(for: meeting)
+        let offersAddNotes = self.offersAddNotes(for: meeting)
+        return MeetingTabAction.actions(for: mode, offersAddNotes: offersAddNotes).map { action in
+            let title = action.title(hasTemplateChange: hasTemplateChange)
+            var isEnabled = true
+            var help = title
+            switch action {
+            case .template: help = "Choose a meeting template"
+            case .regenerate:
+                // The same gate as the row in the Actions panel, so the two never disagree.
+                let isBusy = isSummarizing || isRetranscribing || isSplitting || isEditingTranscript
+                isEnabled = !isBusy && hasApiKey
+                if !isBusy && !hasApiKey {
+                    help = "Set up \(appState.selectedMeetingSummaryBackend.label) in Settings to regenerate the summary"
+                }
+            case .addNotes: break
+            case .addToNotes:
+                isEnabled = quoteTurn != nil
+                help = quoteTurn == nil ? "Play or find a line first" : "Add this line to the notes"
+            case .export: help = "Export the meeting"
+            }
+            return TranscriberPageAction(id: action.rawValue, title: title, symbol: action.symbol,
+                                         showsChevron: action == .template, isEnabled: isEnabled, help: help) {
+                runTabAction(action, meeting: meeting)
+            }
+        }
+    }
+
+    private func runTabAction(_ action: MeetingTabAction, meeting: MeetingRecord) {
+        switch action {
+        case .template: openPanelPage(.template, title: "Template", meeting: meeting)
+        case .regenerate: beginSummary(for: meeting)
+        case .addNotes: startOwnNotes()
+        case .addToNotes:
+            if let quoteTurn { addToNotes(quoteTurn, meeting: meeting) }
+        case .export: openPanelPage(.export, title: "Export", meeting: meeting)
+        }
+    }
+
+    /// A finished meeting with a summary and no notes of the person's own offers them beside the tabs.
+    private func offersAddNotes(for meeting: MeetingRecord) -> Bool {
+        func isBlank(_ text: String) -> Bool { !text.contains { !$0.isWhitespace } }
+        return meeting.source == .meeting && !showsMyNotes && isBlank(meeting.manualNotes) && !isBlank(meeting.formattedNotes)
+    }
+
+    private func startOwnNotes() {
+        flushPendingNotesSave()
+        showsMyNotes = true
+        editableNotes = ""
+        addingNotes = true
+    }
+
+    /// Undo and Redo follow the notes editor on screen. It hands itself over while it appears, so the
+    /// page asks for it after that pass.
+    private func followNotesEditor() {
+        DispatchQueue.main.async {
+            let session = manualNotesEditor.session ?? summaryEditor.session
+            guard historySession !== session else { return }
+            historySession = session
+            if session == nil { notesHistory = nil }
         }
     }
 
@@ -2082,25 +3161,33 @@ extension MeetingDetailView {
         panel.openPage(title: title, sections: sections)
     }
 
-    private func addTranscriptExcerptToNotes(meeting: MeetingRecord) {
-        let turns = TranscriptTurns.turns(from: meeting.rawTranscript)
-        guard let turn = turns.first(where: { !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) else { return }
-        let seconds = Int(TranscriptPlayback.relativeOffset(turn.timestamp ?? "") ?? 0)
-        let label = turn.timestamp ?? NotesTimestampLink.format(seconds: seconds)
-        let excerpt = turn.text.replacingOccurrences(of: "\n", with: " ").trimmingCharacters(in: .whitespacesAndNewlines)
-        let quote = MeetingActionBarPattern.transcriptQuoteBlock(excerpt: excerpt, timestamp: label, seconds: seconds)
-        var notes = editableNotes.trimmingCharacters(in: .newlines)
-        if !notes.isEmpty { notes += "\n\n" }
-        notes += quote + "\n"
-        notesDidChange(notes, for: meeting)
-        documentMode = .notes
+    /// Quotes one turn at the end of the notes and stays on the transcript. The open note takes it,
+    /// and a meeting without a summary keeps it in the person's own notes.
+    private func addToNotes(_ turn: TranscriptQuoteTurn, meeting: MeetingRecord) {
+        // The quote goes below the stored text, so the last keys are stored first.
+        flushPendingNotesSave()
+        let current = controller.meeting(id: meeting.id) ?? meeting
+        let source = Self.quoteSource(for: current, showsMyNotes: showsMyNotes)
+        // An edit the store has not taken yet is newer than the stored notes, and the quote goes below it.
+        let refused = source == .summary ? controller.refusedNotesEdit(id: meeting.id) : nil
+        let written = source == .manual ? controller.typedManualNotes(for: current) : refused?.notes ?? current.formattedNotes
+        let notes = MeetingTranscriptExcerpt.appending(turn, to: written)
+        pendingNotesEdit = MeetingNotesEdit(meetingID: meeting.id, text: notes, source: source,
+                                            replacing: source == .summary ? refused?.replacing ?? current.formattedNotes : nil)
+        flushPendingNotesSave()
+        if source == Self.editorSource(for: current, showsMyNotes: showsMyNotes, summaryEdited: summaryEdited) {
+            editableNotes = notes
+        } else {
+            showsMyNotes = true
+        }
+        showToast("Added to notes", actionLabel: "Show") { documentMode = .notes }
     }
 
     @ViewBuilder
     private func documentBody(_ meeting: MeetingRecord, columnWidth: CGFloat) -> some View {
         if isEditingTranscript {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
-                contentToolbar(for: meeting)
+                editToolbar(for: meeting)
                 TextEditor(text: $editableTranscript)
                     .font(TranscriberTheme.reading())
                     .foregroundStyle(TranscriberTheme.textPrimary)
@@ -2108,11 +3195,14 @@ extension MeetingDetailView {
                     .padding(.vertical, TranscriberTheme.spacing16)
                     .background(TranscriberTheme.backgroundBase)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    .frame(minHeight: pageScrollsAsWhole ? transcriptEditorTextHeight : nil)
+                    .background(alignment: .top) {
+                        if pageScrollsAsWhole { transcriptEditorMeasure }
+                    }
                     .onChange(of: editableTranscript) { _, _ in
                         debounceSaveTranscript(meetingID: meeting.id)
                     }
             }
-            .padding(.horizontal, rem(MeetingPageMetrics.notesContentPadding))
             .frame(width: columnWidth, alignment: .leading)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         } else {
@@ -2120,118 +3210,317 @@ extension MeetingDetailView {
         }
     }
 
+    /// The editor names no height of its own, so on a page that scrolls the same words are
+    /// measured behind it.
+    private var transcriptEditorMeasure: some View {
+        Text(editableTranscript)
+            .font(TranscriberTheme.reading())
+            .padding(.horizontal, TranscriberTheme.spacing4)
+            .padding(.vertical, TranscriberTheme.spacing24)
+            .fixedSize(horizontal: false, vertical: true)
+            .hidden()
+            .accessibilityHidden(true)
+            .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { transcriptEditorTextHeight = $0 }
+    }
+
     @ViewBuilder
     private func documentReader(_ meeting: MeetingRecord, columnWidth: CGFloat) -> some View {
         let sourceTarget = citationTarget(for: meeting)
         let shownNames = speakerNames?.meetingID == meeting.id ? speakerNames : nil
-        if meeting.source == .granolaImport, !meeting.manualNotes.isEmpty, !meeting.usesImportedManualNotes {
-            DisclosureGroup("Original manual notes from Granola") {
+        let editorSource = Self.editorSource(for: meeting, showsMyNotes: showsMyNotes, summaryEdited: summaryEdited)
+        if meeting.source == .granolaImport, !meeting.manualNotes.isEmpty, editorSource == .summary {
+            DisclosureGroup("Original manual notes from Granola", isExpanded: $showsImportedNotes) {
                 MeetingNotesView(markdown: meeting.manualNotes)
-                    .frame(height: rem(200))
+                    .frame(height: pageScrollsAsWhole ? nil : rem(MeetingPageMetrics.importedNotesHeight))
             }
-            .padding(.horizontal, rem(MeetingPageMetrics.notesColumnInset))
+            .disclosureGroupStyle(TranscriberDisclosureStyle())
+            .frame(width: columnWidth, alignment: .leading)
         }
-        if meeting.source == .granolaImport, documentMode == .notes, meeting.formattedNotes.isEmpty {
+        if meeting.source == .granolaImport, documentMode == .notes, meeting.formattedNotes.isEmpty, !summaryEdited {
             Text("No summary was included in this export.")
                 .foregroundStyle(TranscriberTheme.textSecondary)
+                .frame(width: columnWidth, alignment: .leading)
         }
         if meeting.source == .granolaImport, documentMode == .transcript, meeting.rawTranscript.isEmpty {
             Text("No transcript was included in this export.")
                 .foregroundStyle(TranscriberTheme.textSecondary)
+                .frame(width: columnWidth, alignment: .leading)
         }
         let displayMarkdown = Self.notesDisplayContent(
             for: meeting, citation: sourceTarget?.citation,
             speakerNames: shownNames?.names ?? [:], showsMyNotes: showsMyNotes
         )
-        let storedMarkdown = Self.notesContent(for: meeting, citation: nil, showsMyNotes: showsMyNotes)
+        // The editor hands its last words over while the switch already points at the other note,
+        // so it carries the side it was built for.
+        let inMyNotes = showsMyNotes
+        let storedMarkdown = shownNotes(for: meeting)
+        // The chapter lines of a summary are not prose: the right column lists them, or one menu
+        // above the notes while the page has no column. Notes a person typed show every line.
+        let hidesChapters = editorSource == .summary
+        let menuChapters = hidesChapters && contextRailRoom(for: meeting) == 0
+            ? loadedContextRail(for: meeting)?.chapters ?? [] : []
         let _ = notesPaneProbe?(displayMarkdown)
         let _ = transcriptNamesProbe?(meeting.id, shownNames?.meetingID)
         let notesCompact = pageIsNarrow || columnWidth <= NotesEditorMetrics.narrowContentWidth * TranscriberTheme.zoom.factor
         let people = headerPeople(for: meeting).map(\.displayName)
         let referenceDate = MeetingBrowserLogic.parseDate(meeting.startTime) ?? Date()
-        let playhead = Int(playerRenderPreview?.currentTime ?? playback.currentTime)
         // NotesBlockEditor owns TranscriberNotesToolbar and the single TextKit 2 notes view, so this pane supplies autosave and seek callbacks.
-        let notesPane = ZStack(alignment: .topLeading) {
+        let emptySummary = meeting.formattedNotes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        let emptyManual = meeting.manualNotes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        let hasSwitch = Self.showsNotesSwitch(for: meeting, showsMyNotes: showsMyNotes, summaryEdited: summaryEdited)
+        let hasHeaderRow = hasSwitch || !menuChapters.isEmpty
+        // A chapters or switch row costs the first heading its height, so a narrow page closes its gaps.
+        let rowGap = pageIsNarrow ? rem(MeetingPageMetrics.notesHeaderRowGap) : TranscriberTheme.spacing8
+        let notesPane = VStack(alignment: .leading, spacing: hasHeaderRow ? rowGap : TranscriberTheme.spacing8) {
+            notesHeaderRow(for: meeting, chapters: menuChapters)
+            if emptySummary && emptyManual && !addingNotes && notesEditorRender == nil {
+                let add: () -> Void = {
+                    showsMyNotes = meeting.source == .meeting
+                    editableNotes = ""
+                    addingNotes = true
+                }
+                // The placed block brings a scroll view of its own, so a page that scrolls takes
+                // the block as it is.
+                if pageScrollsAsWhole {
+                    emptyNotesState(add: add)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, TranscriberTheme.spacing16)
+                } else {
+                    emptyNotes(add: add)
+                }
+            } else {
             NotesBlockEditor(
                 markdown: storedMarkdown,
                 columnWidth: columnWidth,
+                hidesChapterLines: hidesChapters,
+                handle: showsMyNotes ? manualNotesEditor : summaryEditor,
                 people: people,
                 referenceDate: referenceDate,
-                playheadSeconds: playhead,
+                playheadSeconds: { [preview = playerRenderPreview, playback = playback] in
+                    Int(preview?.currentTime ?? playback.currentTime)
+                },
                 searchTerms: notesSearchTerms,
-                savedStatus: notesSaveStatus,
+                savedStatus: notesSaveStatus, topGap: notesTopGap,
+                leadingRoom: MeetingPageLayout.handleRoom(inset: documentInset(for: meeting), factor: TranscriberTheme.zoom.factor),
                 isCompact: notesCompact,
-                renderState: notesEditorRender, config: appState.config,
-                onMarkdownChange: { notes in notesDidChange(notes, for: meeting) },
-                onSeek: { seconds in seekToNotesSource(seconds, meeting: meeting) },
-                onAskBlock: { _ in controller.showMeetingChatWindow() },
+                playsTimes: recordingCanPlay(meeting),
+                renderState: notesEditorRender, scrollsWithPage: pageScrollsAsWhole, config: appState.config,
+                onMarkdownChange: { notes in notesDidChange(notes, for: meeting, inMyNotes: inMyNotes) },
+                onSeek: { seconds in seekToNotesSource(seconds, meeting: controller.meeting(id: meeting.id) ?? meeting) },
+                onAskBlock: { quote in askAbout(quote, meeting: meeting) },
                 onRequestMeetingChat: { controller.showMeetingChatWindow() },
-                onOpenChat: { controller.showMeetingChatWindow() }
+                onOpenChat: { controller.showMeetingChatWindow() },
+                onMessage: { message in showToast(message) }
             )
             .id("\(meeting.id)-\(showsMyNotes ? "my" : "ai")")
+            .onAppear { followNotesEditor() }
+            .onDisappear { followNotesEditor() }
+            }
         }
-        .padding(.top, rem(TranscriberTheme.spacing8))
-        .frame(width: columnWidth)
+        // On a short page the first line follows the tabs directly, unless a row stands between.
+        .padding(.top, hasHeaderRow ? rowGap : pageIsShort ? 0 : TranscriberTheme.spacing8)
+        .frame(width: columnWidth, alignment: .leading)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .opacity(documentMode == .notes ? 1 : 0)
         .allowsHitTesting(documentMode == .notes)
         .accessibilityHidden(documentMode != .notes)
+        // The pane out of sight adds no length to a page that scrolls.
+        .frame(height: pageScrollsAsWhole && documentMode != .notes ? 0 : nil, alignment: .top)
 
         ZStack(alignment: .topLeading) {
             if documentMode == .notes || notesEditorRender != nil {
                 notesPane
             }
-            MeetingTranscriptView(
-                transcript: meeting.rawTranscript,
-                citationRange: sourceTarget.flatMap { $0.showsTranscript ? $0.locate(in: meeting.rawTranscript) : nil },
-                speakerNames: shownNames,
-                presetFindQuery: searchFindQuery,
-                findFocusRequest: transcriptFindFocus,
-                playback: transcriptPlayback(for: meeting),
-                meetingStart: MeetingBrowserLogic.parseDate(meeting.startTime),
-                seekRequest: transcriptSeekRequest,
-                wrapsFindControls: pageIsNarrow
-            )
-            .opacity(documentMode == .transcript ? 1 : 0)
-            .allowsHitTesting(documentMode == .transcript)
-            .accessibilityHidden(documentMode != .transcript)
+            if documentMode == .transcript || transcriptBuiltFor == meeting.id {
+                transcriptPane(meeting, names: shownNames)
+                    .onAppear { transcriptBuiltFor = meeting.id }
+                    .opacity(documentMode == .transcript ? 1 : 0)
+                    .allowsHitTesting(documentMode == .transcript)
+                    .accessibilityHidden(documentMode != .transcript)
+                    .frame(height: pageScrollsAsWhole && documentMode != .transcript ? 0 : nil, alignment: .top)
+            }
         }
         .frame(width: columnWidth)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
-    private func seekToNotesSource(_ seconds: Int, meeting: MeetingRecord) {
-        if let playback = transcriptPlayback(for: meeting) {
-            if documentMode != .transcript { documentMode = .transcript }
-            playback.seek(toTime: TimeInterval(seconds))
-            transcriptSeekSerial += 1
-            transcriptSeekRequest = TranscriptSeekRequest(serial: transcriptSeekSerial, seconds: TimeInterval(seconds))
-        } else {
-            seekToSourceTime(ContextRailModel.clockLabel(seconds: TimeInterval(seconds)), meeting: meeting)
+    /// Opens the meeting's chat with the words the person asked about above the question.
+    private func askAbout(_ quote: NotesAskQuote, meeting: MeetingRecord) {
+        controller.showMeetingChatWindow(quote: MeetingChatQuote(meetingID: meeting.id, text: quote.text, time: quote.time))
+    }
+
+    private func transcriptPane(_ meeting: MeetingRecord, names: MeetingSpeakerNamesModel?) -> some View {
+        PerformanceCounters.count(.transcriptBuild)
+        let sourceTarget = citationTarget(for: meeting)
+        return VStack(alignment: .leading, spacing: 0) {
+            transcriptNames(names, meeting: meeting)
+            MeetingTranscriptView(
+                transcript: meeting.rawTranscript,
+                citationRange: sourceTarget.flatMap { $0.showsTranscript ? $0.locate(in: meeting.rawTranscript) : nil },
+                speakerNames: names,
+                presetFindQuery: searchFindQuery,
+                findFocusRequest: transcriptFindFocus,
+                playback: transcriptPlayback(for: meeting),
+                meetingStart: MeetingBrowserLogic.parseDate(meeting.startTime),
+                pauses: meeting.pauses,
+                recordedLength: meeting.durationSeconds,
+                isImported: meeting.source == .audioImport,
+                scrollsWithPage: pageScrollsAsWhole,
+                seekRequest: transcriptSeekRequest,
+                speakerSections: { message in speakerSections(for: message, meeting: meeting, allowsLine: true) },
+                onQuoteTurn: { quoteTurn = $0 },
+                onAddToNotes: { addToNotes($0, meeting: meeting) }
+            )
         }
     }
 
+    /// The names that still need an answer, above the lines they belong to: first the ones a new
+    /// transcription lost, then the suggested ones. They scroll on their own past a third of the page.
+    @ViewBuilder
+    private func transcriptNames(_ names: MeetingSpeakerNamesModel?, meeting: MeetingRecord) -> some View {
+        if let names {
+            let dropped = droppedSpeakerNames?.meetingID == meeting.id ? droppedSpeakerNames : nil
+            let hasDropped = dropped.map { !$0.entries.isEmpty || $0.errorMessage != nil } ?? false
+            if hasDropped || !names.suggestions.isEmpty || names.errorMessage != nil {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        if let dropped { MeetingDroppedSpeakerNamesList(model: dropped, speakerNames: names) }
+                        MeetingSpeakerSuggestionChips(model: names)
+                    }
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                // On a page that scrolls they stand whole, so no second list takes the wheel.
+                .frame(maxHeight: pageScrollsAsWhole ? nil
+                    : max(pageContentHeight / 3, rem(MeetingPageMetrics.namesMinimumHeight)))
+                .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private func seekToNotesSource(_ seconds: Int, meeting: MeetingRecord) {
+        // A time link holds the place in the recording already, never a time on the clock.
+        seek(toPlace: TimeInterval(seconds), meeting: meeting)
+    }
+
     private func seekToSourceTime(_ time: String, meeting: MeetingRecord) {
-        guard let seconds = ContextRailModel.clockSeconds(time) else { return }
+        guard let seconds = ContextRailModel.clockSeconds(time).map({ TranscriptPlayback.place(ofSourceTime: $0, in: meeting) }) else { return }
+        seek(toPlace: seconds, meeting: meeting)
+    }
+
+    private func seek(toPlace seconds: TimeInterval, meeting: MeetingRecord) {
+        if documentMode != .transcript { documentMode = .transcript }
         transcriptSeekSerial += 1
         transcriptSeekRequest = TranscriptSeekRequest(serial: transcriptSeekSerial, seconds: seconds)
-        if documentMode != .transcript { documentMode = .transcript }
         if let playback = transcriptPlayback(for: meeting) {
             playback.seek(toTime: seconds)
         }
     }
 
+    // MARK: - Transcript speaker picker
+
+    /// The people picker of one transcript row. A live row names whole speakers only, because the
+    /// live text is still being written and a one-line split would rewrite it underneath.
+    private func speakerSections(for message: TranscriptChatMessage, meeting: MeetingRecord,
+                                 allowsLine: Bool) -> [TranscriberActionSection] {
+        guard let label = message.speaker, let model = speakerNames, model.meetingID == meeting.id else { return [] }
+        return TranscriptSpeakerPicker.sections(
+            label: label,
+            sourceLine: allowsLine ? (message.sourceLine ?? message.id) : nil,
+            people: model.people,
+            currentPersonID: model.assignedPersonID(for: label),
+            perform: { pick in
+                if case .newPerson = pick.target {
+                    newSpeakerName = ""
+                    pendingSpeakerPick = pick
+                } else {
+                    applySpeakerPick(pick, meeting: meeting)
+                }
+            }
+        )
+    }
+
+    /// The picker of an unnamed voice in the rail, which names every line of that speaker.
+    private func railSpeakerSections(_ person: ContextRailModel.Person, meeting: MeetingRecord) -> [TranscriberActionSection] {
+        speakerSections(for: TranscriptChatMessage(id: 0, timestamp: nil, speaker: person.label ?? person.name, text: ""),
+                        meeting: meeting, allowsLine: false)
+    }
+
+    /// Applies a picker choice, then offers Undo. A whole-speaker pick goes through the speaker
+    /// names model, so the filter, avatars, copies and People all read the new name. The toast says
+    /// what the store answered, so a name that was not saved never reads as saved.
+    private func applySpeakerPick(_ pick: TranscriptSpeakerPick, meeting: MeetingRecord, newName: String? = nil) {
+        guard let model = speakerNames, model.meetingID == meeting.id else { return }
+        // The stored text, which can be newer than the one this row was drawn from.
+        let storedTranscript: () -> String? = {
+            controller.flushWaitingTranscriptSave(id: meeting.id)
+            return controller.storedMeeting(id: meeting.id)?.rawTranscript
+        }
+        let writer = TranscriptSpeakerPickWriter(model: model, transcript: storedTranscript() ?? meeting.rawTranscript,
+                                                 storedTranscript: storedTranscript) { transcript in
+            // The writer made this text from the stored one a moment ago, and only that one gives way.
+            controller.updateMeetingTranscript(id: meeting.id, transcript: transcript,
+                                               replacing: controller.storedMeeting(id: meeting.id)?.rawTranscript)
+        }
+        Task { @MainActor in
+            do throws(TranscriptSpeakerPickWriter.Failure) {
+                let saved = try await writer.save(pick, newName: newName)
+                showToast(saved.message, actionLabel: "Undo", duration: 8) {
+                    Task { @MainActor in
+                        if await !writer.undo(saved) {
+                            showToast(TranscriptSpeakerPickWriter.undoFailure(status: controller.meeting(id: meeting.id)?.status))
+                        }
+                    }
+                }
+            } catch {
+                showToast(error.message)
+            }
+        }
+    }
+
     // MARK: - Recording page
 
+    private var shownRecordingLayout: RecordingLayoutMode {
+        let factor = TranscriberTheme.zoom.factor
+        if MeetingPageLayout.recordingFallsBackToSinglePane(width: pageContentWidth, factor: factor),
+           let narrowPane {
+            return narrowPane
+        }
+        return RecordingLayoutMode.effective(recordingLayout, width: pageContentWidth, factor: factor)
+    }
+
     private func recordingPage(_ meeting: MeetingRecord) -> some View {
-        let effective = RecordingLayoutMode.effective(recordingLayout, width: pageContentWidth,
-                                                      factor: TranscriberTheme.zoom.factor)
+        let effective = shownRecordingLayout
         return VStack(spacing: 0) {
-            recordingBar(meeting)
+            if isPreparingThisMeeting(meeting) {
+                TranscriberStartingBar(message: appState.meetingStartStatus ?? MeetingStartCopy.startingMessage,
+                                       isShort: pageIsShort) {
+                    controller.cancelMeetingPreparation()
+                }
+            } else {
+                // The bar comes first and the notices take their own room below it, so neither can
+                // cover Stop. The person's own side is the more urgent one and stands on top.
+                // Centred, so a window too narrow for the bar cuts its side room first and the
+                // rest of the page keeps the window's width.
+                recordingBar(meeting)
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { recordingBarFrame = $0 }
+                    .frame(minWidth: 0, maxWidth: .infinity)
+                captureRefusal(for: meeting)
+                ActiveMeetingModelStrip(meetingID: meeting.id, controller: controller, appState: appState,
+                                        showsControl: false)
+                MeetingAudioWarningNotice(appState: appState, meetingID: meeting.id)
+                if appState.activeMeetingCaptureID == meeting.id {
+                    MeetingSystemAudioNotice(status: appState.meetingCaptureStatus,
+                                             isPaused: appState.isMeetingRecordingPaused, controller: controller,
+                                             microphoneIsHeard: appState.activeMeetingAudioWarning?.meetingID != meeting.id)
+                }
+                MeetingScreenRecordingRow(meetingID: meeting.id, controller: controller, appState: appState)
+            }
             HStack(alignment: .top, spacing: 0) {
                 if effective == .notesOnly || effective == .sideBySide {
                     recordingNotesPane(meeting)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                        // The menus of the notes reach over the transcript beside them.
+                        .zIndex(1)
                 }
                 if effective == .sideBySide {
                     Rectangle()
@@ -2242,111 +3531,244 @@ extension MeetingDetailView {
                 }
                 if effective == .transcriptOnly || effective == .sideBySide {
                     LiveRecordingTranscriptPane(appState: appState, transcriptPrefix: meeting.rawTranscript,
-                                                speakerNames: speakerNames)
+                                                meetingStart: MeetingBrowserLogic.parseDate(meeting.startTime),
+                                                pauses: meeting.pauses,
+                                                isPaused: appState.isMeetingRecordingPaused,
+                                                isOnlyPane: effective == .transcriptOnly,
+                                                isNarrow: pageIsNarrow,
+                                                speakerNames: speakerNames,
+                                                speakerSections: { message in
+                                                    speakerSections(for: message, meeting: meeting, allowsLine: false)
+                                                })
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        // The bar and the notices under it stand on the title's margin.
+        .environment(\.transcriberPageWidth, pageBlockWidth)
     }
 
     @ViewBuilder
     private func recordingBar(_ meeting: MeetingRecord) -> some View {
-        let paused = appState.isMeetingRecordingPaused
-        let captureMode = recordingCaptureModeLabel(for: meeting)
-        let togglePause = { controller.toggleMeetingRecordingPause() }
-        let stop = {
-            flushTitleSave(meetingID: meeting.id)
-            controller.requestStopMeetingRecording()
-        }
-        if let elapsed = recordingElapsedText {
-            TranscriberRecordingBar(elapsed: elapsed, isPaused: paused, captureMode: captureMode,
-                               isEnabled: true, onTogglePause: togglePause, onStop: stop)
-        } else if let startedAt = controller.activeMeetingStartedAt {
+        if recordsAnotherMeeting(meeting) {
+            // Pause, Stop and Mark would reach the other meeting, and the clock is that meeting's too.
+            TranscriberRecordingBar(elapsed: "00:00", isEnabled: false, isShort: pageIsShort, onTogglePause: {}, onStop: {})
+        } else if let elapsed = recordingElapsedText {
+            recordingBar(meeting, elapsed: elapsed)
+        } else if let recorded = appState.meetingRecordedTime {
             TimelineView(.periodic(from: .now, by: 1)) { context in
-                TranscriberRecordingBar(elapsed: Self.elapsedClock(from: startedAt, to: context.date),
-                                   isPaused: paused, captureMode: captureMode,
-                                   isEnabled: true, onTogglePause: togglePause, onStop: stop)
+                recordingBar(meeting, elapsed: recorded.clock(at: context.date))
             }
         } else {
-            TranscriberRecordingBar(elapsed: "00:00", isPaused: paused, captureMode: captureMode,
-                               isEnabled: true, onTogglePause: togglePause, onStop: stop)
+            recordingBar(meeting, elapsed: "00:00")
         }
     }
 
-    private func recordingCaptureModeLabel(for meeting: MeetingRecord) -> String {
-        guard let mode = liveCaptureMode(for: meeting)?.mode else { return "" }
-        return mode == .call ? "Mic + system audio" : "Mic only"
+    private func recordingBar(_ meeting: MeetingRecord, elapsed: String) -> some View {
+        let capture = liveCaptureMode(for: meeting)
+        let refused = isRoomyRecordingBar ? refusedMode(for: meeting) : nil
+        return TranscriberRecordingBar(
+            elapsed: elapsed, isPaused: appState.isMeetingRecordingPaused,
+            captureMode: capture?.mode.map { MeetingCaptureModeControl.segmentTitle(for: $0) } ?? "",
+            captureSymbol: capture?.mode.map { MeetingCaptureModeControl.symbol(for: $0) } ?? "mic",
+            captureSections: capture.map { captureModeSections($0) } ?? [],
+            refusal: refused.map { mode in
+                TranscriberRecordingBar.Refusal(mode: MeetingCaptureModeControl.segmentTitle(for: mode),
+                                                onRetry: { controller.retryActiveMeetingCaptureMode() })
+            },
+            meter: appState.meetingLevel,
+            isShort: pageIsShort,
+            onMark: { markMoment(meeting) },
+            onTogglePause: { controller.toggleMeetingRecordingPause() },
+            onStop: {
+                flushTitleSave(meetingID: meeting.id)
+                controller.requestStopMeetingRecording()
+            }
+        )
+    }
+
+    private var isRoomyRecordingBar: Bool {
+        pageContentWidth >= rem(MeetingPageMetrics.recordingBarRoomyWidth)
+    }
+
+    /// The mode the running meeting could not take, while the refusal still stands.
+    private func refusedMode(for meeting: MeetingRecord) -> MeetingCaptureMode? {
+        guard let capture = liveCaptureMode(for: meeting), capture.canRetry else { return nil }
+        return capture.retryMode
+    }
+
+    /// The two modes, each with what it records.
+    private func captureModeSections(_ capture: MeetingCaptureModePresentation) -> [TranscriberActionSection] {
+        [TranscriberActionSection(id: "capture-mode", title: TranscriberRecordingBarLogic.captureModeTitle,
+                                  actions: MeetingCaptureModeControl.order.map { mode in
+            TranscriberAction(id: "capture-mode-\(mode.rawValue)", title: MeetingCaptureModeControl.segmentTitle(for: mode),
+                              symbol: MeetingCaptureModeControl.symbol(for: mode),
+                              isEnabled: !capture.isSwitching,
+                              subtitle: MeetingCaptureModeControl.sourceExplanation(for: mode),
+                              mark: capture.mode == mode ? .on : .off) {
+                if capture.mode != mode { controller.setActiveMeetingCaptureMode(mode) }
+            }
+        }, kind: .radio)]
+    }
+
+    /// The models of the running meeting, for the date line under the title.
+    private func activeModelControl(for meeting: MeetingRecord) -> AnyView? {
+        guard appState.meetingModels.active?.meetingID == meeting.id, let menu = controller.activeMeetingModelMenu else { return nil }
+        return AnyView(MeetingModelControl(itemID: "meeting.models.live", final: menu.final, live: menu.live,
+                                           sections: menu.sections, size: .fitting))
+    }
+
+    /// Under the bar on a page where the bar has no room for the words of a refused mode.
+    @ViewBuilder
+    private func captureRefusal(for meeting: MeetingRecord) -> some View {
+        if !isRoomyRecordingBar, let mode = refusedMode(for: meeting) {
+            TranscriberNotice(style: .warning,
+                              message: TranscriberRecordingBarLogic.refusalText(MeetingCaptureModeControl.segmentTitle(for: mode)),
+                              actionTitle: TranscriberRecordingBarLogic.retryTitle,
+                              action: { controller.retryActiveMeetingCaptureMode() })
+                .transcriberPageGutter()
+                .padding(.vertical, TranscriberTheme.spacing8)
+        }
+    }
+
+    /// Adds the time to the notes. Where only the transcript is in view the page says so.
+    private func markMoment(_ meeting: MeetingRecord) {
+        insertRecordingMark(meeting: meeting)
+        if shownRecordingLayout == .transcriptOnly { showToast("Marked in your notes") }
     }
 
     private func recordingNotesPane(_ meeting: MeetingRecord) -> some View {
         let editable = canEditManualNotes(for: meeting)
         return VStack(alignment: .leading, spacing: 0) {
-            TranscriberPaneHeader(
-                title: "My notes",
-                leading: {
-                    TranscriberIcon(.fileText, size: TranscriberTheme.glyphMedium)
-                        .foregroundStyle(TranscriberTheme.textSecondary)
-                },
-                accessory: { EmptyView() }
-            )
-            .padding(.horizontal, rem(MeetingPageMetrics.paneHeaderHorizontalPadding))
-            .frame(height: rem(MeetingPageMetrics.paneHeaderHeight))
-            .overlay(alignment: .bottom) { paneHairline }
-            manualNotesBlockEditor(meeting, editable: editable)
+            // The switch in the path row names the one pane of a narrow page.
+            if !pageIsNarrow {
+                notesPaneHeader("My notes", inset: MeetingPageMetrics.paneHeaderHorizontalPadding)
+            }
+            manualNotesBlockEditor(meeting, editable: editable, fillsPane: false)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .overlay(alignment: .bottomLeading) { manualNotesSavingLabel }
         }
         .background(TranscriberTheme.backgroundBase)
     }
 
-    /// The always-editable block editor for the live and processing My notes pane.
-    private func manualNotesBlockEditor(_ meeting: MeetingRecord, editable: Bool) -> some View {
+    /// The one header line of a notes pane, across the whole pane like the live transcript's.
+    private func notesPaneHeader(_ title: String, inset: CGFloat) -> some View {
+        TranscriberPaneHeader(
+            title: title,
+            fixedHeight: pageIsNarrow ? MeetingPageMetrics.paneHeaderNarrowHeight : MeetingPageMetrics.paneHeaderHeight,
+            horizontalInset: inset,
+            showsBottomHairline: true,
+            leading: {
+                TranscriberIcon(.fileText, size: TranscriberTheme.glyphMedium)
+                    .foregroundStyle(TranscriberTheme.textSecondary)
+            },
+            accessory: { EmptyView() }
+        )
+    }
+
+    /// The empty notes block: no editor frame and no toolbar until the person asks to write. It
+    /// stands where every empty part of a page does, at every size.
+    private func emptyNotes(add: @escaping () -> Void) -> some View {
+        emptyNotesState(add: add)
+            .transcriberEmptyPlacement()
+    }
+
+    private static let emptyNotesTitle = "No notes for this meeting"
+    private static let emptyNotesDetail = "Add your own notes and they are saved with this meeting."
+
+    private func emptyNotesState(add: @escaping () -> Void) -> some View {
+        TranscriberEmptyState(symbol: "doc.text", title: Self.emptyNotesTitle, detail: Self.emptyNotesDetail) {
+            addNotesButton(add)
+        }
+    }
+
+    private func addNotesButton(_ add: @escaping () -> Void) -> some View {
+        Button(action: add) {
+            HStack(spacing: TranscriberTheme.spacing4) {
+                TranscriberIcon(.plus, size: TranscriberTheme.glyphSmall)
+                Text("Add notes")
+                    .font(TranscriberTheme.callout())
+                    .lineLimit(1)
+            }
+            .padding(.horizontal, TranscriberTheme.spacing12)
+        }
+        .buttonStyle(.transcriber(.secondary, size: .regular))
+        .accessibilityIdentifier("meeting.notes.add")
+    }
+
+    /// The always-editable block editor for the live and processing My notes pane, or the block
+    /// that starts the notes while there are none.
+    @ViewBuilder
+    private func manualNotesBlockEditor(_ meeting: MeetingRecord, editable: Bool, fillsPane: Bool,
+                                        leadingMargin: CGFloat? = nil) -> some View {
+        if manualNotesAreEmpty {
+            emptyNotes { addingNotes = true }
+                .disabled(!editable)
+                .padding(.horizontal, fillsPane ? 0 : MeetingPageLayout.recordingTextInset(
+                    width: pageBlockWidth, factor: TranscriberTheme.zoom.factor))
+        } else {
+            manualEditor(meeting, editable: editable, fillsPane: fillsPane, leadingMargin: leadingMargin)
+        }
+    }
+
+    /// In the pane of a recording the text starts under the page title. A pane that already is the
+    /// text column is filled, and the block handle hangs in the margin beside it.
+    private func manualEditor(_ meeting: MeetingRecord, editable: Bool, fillsPane: Bool,
+                              leadingMargin: CGFloat?) -> some View {
         GeometryReader { proxy in
-            let column = min(max(proxy.size.width - 2 * rem(MeetingPageMetrics.paneHeaderHorizontalPadding), 0),
-                             rem(NotesEditorMetrics.toolbarWidth))
+            let factor = TranscriberTheme.zoom.factor
+            let inset = fillsPane ? 0 : MeetingPageLayout.recordingTextInset(width: pageBlockWidth, factor: factor)
+            let column = MeetingPageLayout.paneNotesColumnWidth(pane: proxy.size.width, inset: inset, factor: factor)
+            // A pane that is the text column itself is centred unless its caller says where it
+            // stands, so half of what is left stands beside it.
+            let handleMargin = leadingMargin ?? max((pageBlockWidth - proxy.size.width) / 2, 0)
             NotesBlockEditor(
                 markdown: editableManualNotes,
                 columnWidth: column,
+                hidesChapterLines: false,
+                handle: manualNotesEditor,
                 people: headerPeople(for: meeting).map(\.displayName),
                 referenceDate: MeetingBrowserLogic.parseDate(meeting.startTime) ?? Date(),
-                playheadSeconds: recordingPlayheadSeconds(),
+                playheadSeconds: { recordingPlayheadSeconds() },
                 searchTerms: [],
                 savedStatus: manualNotesSaveStatus == .saved ? .saved : .saving,
-                isCompact: column <= NotesEditorMetrics.narrowContentWidth * TranscriberTheme.zoom.factor, config: appState.config,
+                topGap: notesTopGap,
+                leadingRoom: MeetingPageLayout.handleRoom(inset: fillsPane ? handleMargin : inset, factor: factor),
+                isCompact: column <= NotesEditorMetrics.narrowContentWidth * factor,
+                renderState: manualNotesEditorRender, config: appState.config,
                 onMarkdownChange: { notes in
                     guard editable else { return }
                     editableManualNotes = notes
+                    addingNotes = true
                     saveManualNotes(meetingID: meeting.id, notes: notes)
                 },
                 onSeek: { _ in },
-                onAskBlock: { _ in controller.showMeetingChatWindow() },
-                onRequestMeetingChat: { controller.showMeetingChatWindow() }
+                onAskBlock: { quote in askAbout(quote, meeting: meeting) },
+                onRequestMeetingChat: { controller.showMeetingChatWindow() },
+                onMessage: { message in showToast(message) }
             )
             .frame(width: column)
-            .frame(maxWidth: .infinity, alignment: .center)
+            .onAppear { followNotesEditor() }
+            .onDisappear { followNotesEditor() }
+            .padding(.leading, inset)
         }
         .accessibilityHint("Add a notes line with the current time (Command-Shift-M)")
     }
 
     private func recordingPlayheadSeconds() -> Int {
-        guard let startedAt = controller.activeMeetingStartedAt else { return 0 }
-        return max(Int(Date().timeIntervalSince(startedAt)), 0)
+        // Without the pauses, so a time in the notes is the place in the recording.
+        appState.meetingRecordedTime.map { Int($0.seconds(at: Date())) } ?? 0
     }
 
     private func insertRecordingMark(meeting: MeetingRecord) {
         let prefix = MeetingMark.prefix(for: Date(), timeZone: .current)
-        editableManualNotes = MeetingMark.insertion(prefix: prefix, textBeforeCursor: editableManualNotes)
-        saveManualNotes(meetingID: meeting.id, notes: editableManualNotes)
+        guard let notes = manualNotesEditor.addMark(prefix, to: editableManualNotes) else { return }
+        editableManualNotes = notes
+        saveManualNotes(meetingID: meeting.id, notes: notes)
     }
 
-    private var paneHairline: some View {
-        Rectangle()
-            .fill(TranscriberTheme.listHairline)
-            .frame(height: TranscriberTheme.hairline)
-            .allowsHitTesting(false)
-    }
 
     @ViewBuilder
     private var manualNotesSavingLabel: some View {
@@ -2379,65 +3801,137 @@ extension MeetingDetailView {
 
     private func processingPage(_ meeting: MeetingRecord) -> some View {
         let factor = TranscriberTheme.zoom.factor
-        let padding = MeetingPageLayout.headerHorizontalPadding(width: pageContentWidth, factor: factor)
-        let available = max(pageContentWidth - padding * 2, 0)
+        let padding = MeetingPageLayout.headerHorizontalPadding(width: pageBlockWidth, factor: factor)
+        let available = max(pageBlockWidth - padding * 2, 0)
         let bannerWidth = MeetingPageLayout.processingBannerWidth(available: available, factor: factor)
-        let notesWidth = MeetingPageLayout.processingNotesWidth(available: available, factor: factor)
+        let notesWidth = MeetingPageLayout.documentColumnWidth(available: pageBlockWidth, factor: factor)
         let rows = processingRows(for: meeting)
-        return VStack(spacing: 0) {
-            TranscriberNotice(
-                style: .progress,
-                presentation: .progressBanner,
-                title: MeetingProcessingBannerModel.title,
-                message: MeetingProcessingBannerModel.detail,
-                detail: MeetingProcessingBannerModel.detail,
-                statusRows: rows,
-                actionTitle: ProgressStatusRow.backToMeetingsTitle,
-                action: {
-                    if let onBack { onBack() } else { controller.showMeetingsHome(folderID: appState.selectedFolderID) }
-                },
-                help: "Return to Meetings while processing continues"
-            )
-            .frame(width: bannerWidth)
-            .padding(.top, rem(MeetingPageMetrics.processingBannerTopMargin))
-            .frame(maxWidth: .infinity, alignment: .center)
-            editableNotesPane(meeting, title: "My notes", maxWidth: notesWidth)
-                .padding(.top, rem(MeetingPageMetrics.processingNotesTopMargin))
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        let banner = TranscriberNotice(
+            style: .progress,
+            presentation: .progressBanner,
+            title: MeetingProcessingBannerModel.title,
+            message: MeetingProcessingBannerModel.detail,
+            detail: MeetingProcessingBannerModel.detail,
+            statusRows: rows,
+            actionTitle: ProgressStatusRow.backToMeetingsTitle,
+            action: {
+                if let onBack { onBack() } else { controller.showMeetingsHome(folderID: appState.selectedFolderID) }
+            },
+            help: "Return to Meetings while processing continues"
+        )
+        .frame(width: bannerWidth)
+        .padding(.top, rem(MeetingPageMetrics.processingBannerTopMargin))
+        .frame(maxWidth: .infinity, alignment: .center)
+        return Group {
+            if manualNotesAreEmpty {
+                // A window too low for the empty block under the card takes its quiet inline form,
+                // and only one too low for that scrolls the whole page. So the sentence is never
+                // cut and the button never lies past the edge without a sign.
+                ViewThatFits(in: .vertical) {
+                    VStack(spacing: 0) {
+                        banner
+                        ZStack {
+                            // The placed block takes any height, so this copy says what it needs.
+                            startNotesBlock(meeting).hidden().accessibilityHidden(true)
+                            startNotesBlock(meeting).transcriberEmptyPlacement()
+                        }
+                        .frame(width: notesWidth)
+                        .padding(.top, notesPaneTopMargin)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                    }
+                    VStack(spacing: TranscriberTheme.spacing16) {
+                        banner
+                        inlineStartNotesBlock(meeting)
+                            .frame(width: bannerWidth)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.bottom, TranscriberTheme.spacing16)
+                    .frame(maxHeight: .infinity, alignment: .top)
+                    ScrollView {
+                        VStack(spacing: TranscriberTheme.spacing16) {
+                            banner
+                            startNotesBlock(meeting)
+                                .frame(width: notesWidth)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.bottom, TranscriberTheme.spacing16)
+                    }
+                    .scrollBounceBehavior(.basedOnSize)
+                }
+            } else {
+                VStack(spacing: 0) {
+                    banner
+                    // Written text shares the card's left line, which the title follows too. The
+                    // handle hangs in the margin that line leaves, not in half of what the narrower
+                    // pane leaves.
+                    framedNotesPane(meeting, title: "My notes", maxWidth: notesWidth,
+                                    leadingMargin: documentInset(for: meeting))
+                        .frame(width: bannerWidth, alignment: .leading)
+                        .padding(.top, notesPaneTopMargin)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                }
+            }
         }
-        .padding(.horizontal, padding)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+
+    /// The empty block of the person's own notes, before it takes a place on a page.
+    private func startNotesBlock(_ meeting: MeetingRecord) -> some View {
+        emptyNotesState { addingNotes = true }
+            .disabled(!canEditManualNotes(for: meeting))
+    }
+
+    /// The same words and button on fewer lines. The inline empty state draws no detail line, so
+    /// the sentence stands under it.
+    private func inlineStartNotesBlock(_ meeting: MeetingRecord) -> some View {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+            TranscriberEmptyState(symbol: "doc.text", title: Self.emptyNotesTitle,
+                                  showsGlyph: false, layout: .inline) {
+                addNotesButton { addingNotes = true }
+            }
+            Text(Self.emptyNotesDetail)
+                .font(TranscriberTheme.caption())
+                .foregroundStyle(TranscriberTheme.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .disabled(!canEditManualNotes(for: meeting))
     }
 
     private func manualNotesPage(_ meeting: MeetingRecord) -> some View {
         let factor = TranscriberTheme.zoom.factor
-        let padding = MeetingPageLayout.headerHorizontalPadding(width: pageContentWidth, factor: factor)
-        let available = max(pageContentWidth - padding * 2, 0)
-        let width = MeetingPageLayout.processingNotesWidth(available: available, factor: factor)
+        let width = MeetingPageLayout.documentColumnWidth(available: pageBlockWidth, factor: factor)
         return VStack(spacing: 0) {
+            recordingRecovery(for: meeting, columnWidth: width)
+            if meeting.status == .failed { screenVideo(for: meeting, columnWidth: width) }
             editableNotesPane(meeting, title: "My notes", maxWidth: width)
-                .padding(.top, rem(MeetingPageMetrics.processingNotesTopMargin))
+                .padding(.top, notesPaneTopMargin)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
-        .padding(.horizontal, padding)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
+    @ViewBuilder
     private func editableNotesPane(_ meeting: MeetingRecord, title: String, maxWidth: CGFloat) -> some View {
+        if manualNotesAreEmpty {
+            // Empty notes draw no pane header, frame or toolbar, only the row that offers to start them.
+            manualNotesBlockEditor(meeting, editable: canEditManualNotes(for: meeting), fillsPane: true)
+                .frame(width: maxWidth, alignment: .leading)
+        } else {
+            framedNotesPane(meeting, title: title, maxWidth: maxWidth)
+        }
+    }
+
+    private var manualNotesAreEmpty: Bool {
+        editableManualNotes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !addingNotes
+    }
+
+    /// `leadingMargin` is the room left of a pane that does not stand centred on the page.
+    private func framedNotesPane(_ meeting: MeetingRecord, title: String, maxWidth: CGFloat,
+                                 leadingMargin: CGFloat? = nil) -> some View {
         let editable = canEditManualNotes(for: meeting)
         return VStack(alignment: .leading, spacing: 0) {
-            TranscriberPaneHeader(
-                title: title,
-                leading: {
-                    TranscriberIcon(.fileText, size: TranscriberTheme.glyphMedium)
-                        .foregroundStyle(TranscriberTheme.textSecondary)
-                },
-                accessory: { EmptyView() }
-            )
-            .padding(.horizontal, rem(MeetingPageMetrics.paneHeaderHorizontalPadding))
-            .frame(height: rem(MeetingPageMetrics.paneHeaderHeight))
-            .overlay(alignment: .bottom) { paneHairline }
-            manualNotesBlockEditor(meeting, editable: editable)
+            notesPaneHeader(title, inset: 0)
+            manualNotesBlockEditor(meeting, editable: editable, fillsPane: true, leadingMargin: leadingMargin)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .overlay(alignment: .bottomLeading) { manualNotesSavingLabel }
         }
@@ -2447,64 +3941,44 @@ extension MeetingDetailView {
 
     // MARK: - Action bar
 
-    @ViewBuilder
+    /// The first row of the page in every state, with one key for Copy. It names the page by its
+    /// glyph and title, as the bar of every page does, and the saved status follows the name.
     private func pageActionBar(_ meeting: MeetingRecord) -> some View {
         let bar = barContent(for: meeting)
-        if meeting.status == .completed {
-            if documentMode == .transcript {
-                TranscriberActionBar(
-                    title: "Transcript",
-                    toast: bar.toast,
-                    toastActionLabel: bar.toastActionLabel,
-                    onToastAction: { runToastAction() },
-                    hintLabel: "Copy transcript",
-                    hintShortcut: MeetingDetailShortcuts.copy,
-                    onHint: { runPrimary(for: meeting) },
-                    hintInk: TranscriberTheme.textPrimary,
-                    onAsk: { controller.showMeetingChatWindow() },
-                    onActions: { togglePanel() },
-                    placement: .footer,
-                    barHeight: NotesEditorMetrics.actionFooterHeight
-                )
-            } else {
-                TranscriberActionBar(
-                    title: "Notes",
-                    detail: nil,
-                    toast: bar.toast,
-                    toastActionLabel: bar.toastActionLabel,
-                    onToastAction: { runToastAction() },
-                    hintLabel: "Copy notes",
-                    hintShortcut: MeetingDetailShortcuts.copy,
-                    onHint: { runPrimary(for: meeting) },
-                    savedStatus: notesSaveStatus == .saved ? "Saved on this Mac" : "Saving",
-                    savedStatusShowsCheck: notesSaveStatus == .saved,
-                    hintInk: TranscriberTheme.textPrimary,
-                    onAsk: { controller.showMeetingChatWindow() },
-                    onActions: { togglePanel() },
-                    placement: .footer,
-                    barHeight: NotesEditorMetrics.actionFooterHeight
-                )
-            }
-        } else {
-            TranscriberActionBar(
-                title: bar.title,
-                detail: bar.detail,
-                toast: bar.toast,
-                toastActionLabel: bar.toastActionLabel,
-                onToastAction: { runToastAction() },
-                primaryLabel: bar.primaryLabel,
-                onPrimary: { runPrimary(for: meeting) },
-                onAsk: { controller.showMeetingChatWindow() },
-                onActions: { togglePanel() },
-                placement: .footer,
-                barHeight: NotesEditorMetrics.actionFooterHeight
-            )
-        }
+        let hasTabs = MeetingDocumentTabsPolicy.showsTabs(status: meeting.status)
+        let saved = notesSaveStatus == .saved
+        // A tight bar gives up the resting status before the name. A save that waits still says so.
+        let showsStatus = hasTabs && documentMode == .notes
+            && (!saved || MeetingPageLayout.showsSavedStatus(width: pageContentWidth, factor: TranscriberTheme.zoom.factor))
+        return TranscriberActionBar(
+            title: bar.title,
+            detail: bar.detail,
+            titleSymbol: .waveform,
+            toast: bar.toast,
+            toastActionLabel: bar.toastActionLabel,
+            onToastAction: { runToastAction() },
+            savedStatus: showsStatus ? (saved ? "Saved on this Mac" : "Saving") : nil,
+            savedStatusShowsCheck: saved,
+            history: notesHistory.map { steps in
+                TranscriberActionBarHistory(canUndo: steps.canUndo, canRedo: steps.canRedo,
+                                            onUndo: { historySession?.controller.undo() },
+                                            onRedo: { historySession?.controller.redo() })
+            },
+            primaryLabel: bar.primaryLabel,
+            onPrimary: { runPrimary(for: meeting) },
+            primaryEnabled: canCopy(meeting),
+            primaryShortcut: MeetingDetailShortcuts.copy,
+            onAsk: { controller.showMeetingChatWindow() },
+            onActions: { togglePanel() },
+            placement: .header,
+            barHeight: TranscriberActionBar.height
+        )
     }
 
     // MARK: - Context rail data
 
     private func loadContextRail(for meeting: MeetingRecord) async {
+        meetingLinks = controller.meetingThreadContext(for: meeting.id).map(MeetingLinks.init) ?? MeetingLinks()
         let names = controller.speakerDisplayNames(meetingID: meeting.id)
         let prints: [SpeakerVoiceprint]
         do {
@@ -2514,63 +3988,228 @@ extension MeetingDetailView {
             prints = []
         }
         let shownNames = speakerNames?.meetingID == meeting.id ? speakerNames : nil
+        var labelsByName: [String: String] = [:]
         let durations: [(name: String, seconds: TimeInterval)] = prints.map { print in
             let resolved = names[print.speakerLabel] ?? shownNames?.displayName(for: print.speakerLabel) ?? print.speakerLabel
+            if labelsByName[resolved] == nil { labelsByName[resolved] = print.speakerLabel }
             return (name: resolved, seconds: print.speechSeconds)
         }
         var model = ContextRailModel()
-        model.people = ContextRailModel.people(from: durations)
+        model.people = ContextRailModel.people(from: durations).map { person in
+            var labelled = person
+            labelled.label = labelsByName[person.name]
+            return labelled
+        }
+        if !model.hasTalkTime {
+            let labels = TranscriptFind.speakers(in: TranscriptTurns.cachedTurns(from: meeting.rawTranscript))
+            model.people = ContextRailModel.people(fromSpeakers: labels, names: shownNames?.names ?? names)
+        }
         let notes = Self.notesDisplayContent(
             for: meeting, citation: nil,
             speakerNames: shownNames?.names ?? names, showsMyNotes: showsMyNotes
         )
-        model.chapters = ContextRailModel.chapters(fromNotes: notes)
+        model.chapters = ContextRailModel.chapters(fromNotes: notes).map { chapter in
+            var chapter = chapter
+            chapter.place = TranscriptPlayback.place(ofSourceTime: chapter.seconds, in: meeting)
+            return chapter
+        }
+        let folder: [ContextRailModel.Sibling]
         if let folderID = meeting.folderID {
             model.folderTitle = appState.folders.first { $0.id == folderID }?.name
-            let siblings = appState.folderBrowserMeetings
+            folder = appState.folderBrowserMeetings
                 .filter { $0.folderID == folderID && $0.id != meeting.id }
                 .sorted { $0.startTime > $1.startTime }
-            model.related = ContextRailModel.relatedRows(from: siblings.map {
-                (meetingID: $0.id, title: $0.title, startTime: $0.startTime, durationSeconds: $0.durationSeconds)
-            })
+                .map { (meetingID: $0.id, title: $0.title, startTime: $0.startTime, durationSeconds: $0.durationSeconds) }
         } else {
-            model.relatedFallback = true
-            let related: [RelatedMeeting]
-            do {
-                related = try await controller.relatedMeetings(meetingID: meeting.id, limit: 2)
-            } catch {
-                Self.logger.error("related_meetings_failed meeting=\(meeting.id, privacy: .public) error=\(String(describing: error), privacy: .private)")
-                related = []
-            }
-            model.related = ContextRailModel.relatedRows(from: related.map { entry in
-                let row = appState.folderBrowserMeetings.first { $0.id == entry.meetingID }
-                return (meetingID: entry.meetingID, title: entry.title, startTime: entry.startTime,
-                        durationSeconds: row?.durationSeconds ?? 0)
-            })
+            folder = []
         }
+        let sharing: [RelatedMeeting]
+        do {
+            sharing = try await controller.relatedMeetings(meetingID: meeting.id, limit: MeetingPageMetrics.relatedReadLimit)
+        } catch {
+            Self.logger.error("related_meetings_failed meeting=\(meeting.id, privacy: .public) error=\(String(describing: error), privacy: .private)")
+            sharing = []
+        }
+        let lengths = Dictionary(appState.folderBrowserMeetings.map { ($0.id, $0.durationSeconds) }, uniquingKeysWith: { first, _ in first })
+        let related = ContextRailModel.relatedRows(
+            shared: sharing.map { entry in
+                (meetingID: entry.meetingID, title: entry.title, startTime: entry.startTime,
+                 durationSeconds: lengths[entry.meetingID] ?? 0)
+            },
+            folder: folder, openMeetingID: meeting.id
+        )
+        model.shared = related.shared
+        model.related = related.folder
         guard !Task.isCancelled, meeting.id == self.meeting?.id else { return }
         contextRail = model
+        contextRailMeetingID = meeting.id
     }
 
-    private static func elapsedClock(from start: Date, to end: Date) -> String {
-        let total = max(Int(end.timeIntervalSince(start)), 0)
-        let hours = total / 3600
-        let minutes = (total % 3600) / 60
-        let seconds = total % 60
-        if hours > 0 {
-            return String(format: "%d:%02d:%02d", hours, minutes, seconds)
-        }
-        return String(format: "%02d:%02d", minutes, seconds)
+    /// Where the text column of this page starts, which the title and every notice share.
+    private func documentInset(for meeting: MeetingRecord) -> CGFloat {
+        MeetingPageLayout.titleLeadingInset(status: meeting.status, width: pageBlockWidth,
+                                            railWidth: contextRailRoom(for: meeting), factor: TranscriberTheme.zoom.factor)
+    }
+
+    /// The width a notice may take from that edge: as wide as the text under it.
+    private func documentColumn(for meeting: MeetingRecord) -> CGFloat {
+        let width = MeetingPageLayout.documentRoom(
+            width: pageBlockWidth, railWidth: meeting.status == .completed ? contextRailRoom(for: meeting) : 0,
+            factor: TranscriberTheme.zoom.factor)
+        return max(width - 2 * documentInset(for: meeting), 0)
     }
 }
 
 // MARK: - 11c. MEETING PAGE PARTS
 
+/// Places a notice on the meeting's text column, which starts where the title does.
+private struct DocumentColumn: ViewModifier {
+    let leading: CGFloat
+    let width: CGFloat
+
+    func body(content: Content) -> some View {
+        content
+            .frame(width: width, alignment: .leading)
+            .padding(.leading, leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// The title over the date line with the people at the right end, centred on both lines. A date line
+/// too long for the room beside the people takes its second line there, and only one whose two lines
+/// still do not fit takes the whole width, with the people on the title. The people give up their
+/// faces before the title is cut. A head so narrow that its date line wraps stands the people at the
+/// end of the date and the length, which is the middle of its lines, and the title takes the whole
+/// width. One set of views in every form, so the title keeps the keyboard while the page changes.
+private struct MeetingHeaderBlock: Layout {
+    let gap: CGFloat
+    /// Only a narrow page folds the people for the sake of the title.
+    let collapsesPeople: Bool
+    /// True where the date line wraps, so the date and the length leave room at their end.
+    let peopleOnDateLine: Bool
+    /// What stands between the times and the folder while they share one line: the rule and its gaps.
+    let dateLineSeparator: CGFloat
+
+    struct Plan {
+        var title = CGSize.zero
+        var meta = CGSize.zero
+        var people = CGSize.zero
+        var titleWidth: CGFloat = 0
+        var metaWidth: CGFloat = 0
+        var peopleMiddle: CGFloat = 0
+        var peopleProposal = ProposedViewSize.unspecified
+    }
+
+    struct Cache {
+        var width: CGFloat?
+        var plan: Plan?
+    }
+
+    func makeCache(subviews: Subviews) -> Cache { Cache() }
+
+    func updateCache(_ cache: inout Cache, subviews: Subviews) {
+        cache = Cache()
+    }
+
+    private func measure(width: CGFloat, _ subviews: Subviews) -> Plan? {
+        guard subviews.count == 5 else { return nil }
+        if peopleOnDateLine, let plan = dateLinePlan(width: width, subviews) { return plan }
+        var plan = Plan()
+        if collapsesPeople {
+            let wholeTitle = subviews[3].sizeThatFits(.unspecified).width
+            plan.peopleProposal = ProposedViewSize(width: max(width - wholeTitle - gap, 0), height: nil)
+        }
+        plan.people = subviews[2].sizeThatFits(plan.peopleProposal)
+        plan.titleWidth = max(width - plan.people.width - (plan.people.width > 0 ? gap : 0), 0)
+        plan.title = subviews[0].sizeThatFits(ProposedViewSize(width: plan.titleWidth, height: nil))
+        let sharesRow = twoLineWidth(subviews) <= plan.titleWidth + 0.5
+        plan.metaWidth = sharesRow ? plan.titleWidth : width
+        plan.meta = subviews[1].sizeThatFits(ProposedViewSize(width: plan.metaWidth, height: nil))
+        plan.peopleMiddle = (sharesRow ? plan.title.height + plan.meta.height : plan.title.height) / 2
+        return plan
+    }
+
+    /// The width of the date line's two line form with nothing shortened. Asked for no width, a line
+    /// that may wrap answers with its one line form, so the two lines are taken apart from it.
+    private func twoLineWidth(_ subviews: Subviews) -> CGFloat {
+        let whole = subviews[1].sizeThatFits(.unspecified).width
+        guard !peopleOnDateLine else { return whole }
+        let times = subviews[4].sizeThatFits(.unspecified).width
+        return max(times, whole - times - dateLineSeparator)
+    }
+
+    /// Nil when even the folded people find no room beside the date and the length, as at twice the
+    /// zoom in the smallest window. They then stay on the title line.
+    private func dateLinePlan(width: CGFloat, _ subviews: Subviews) -> Plan? {
+        let times = subviews[4].sizeThatFits(.unspecified)
+        let room = max(width - times.width - gap, 0)
+        var plan = Plan()
+        plan.peopleProposal = ProposedViewSize(width: room, height: nil)
+        plan.people = subviews[2].sizeThatFits(plan.peopleProposal)
+        guard plan.people.width <= room else { return nil }
+        plan.titleWidth = width
+        plan.metaWidth = width
+        plan.title = subviews[0].sizeThatFits(ProposedViewSize(width: width, height: nil))
+        plan.meta = subviews[1].sizeThatFits(ProposedViewSize(width: width, height: nil))
+        plan.peopleMiddle = plan.title.height + times.height / 2
+        return plan
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) -> CGSize {
+        let width = proposal.replacingUnspecifiedDimensions().width
+        guard width.isFinite, let plan = measure(width: width, subviews) else { return .zero }
+        cache.width = width
+        cache.plan = plan
+        return CGSize(width: width, height: max(plan.title.height + plan.meta.height, plan.people.height))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) {
+        let plan: Plan
+        if let cached = cache.plan, let cachedWidth = cache.width, abs(cachedWidth - bounds.width) <= 0.5 {
+            plan = cached
+        } else if let measured = measure(width: bounds.width, subviews) {
+            plan = measured
+        } else {
+            return
+        }
+        subviews[0].place(at: CGPoint(x: bounds.minX, y: bounds.minY), anchor: .topLeading,
+                          proposal: ProposedViewSize(width: plan.titleWidth, height: nil))
+        subviews[1].place(at: CGPoint(x: bounds.minX, y: bounds.minY + plan.title.height), anchor: .topLeading,
+                          proposal: ProposedViewSize(width: plan.metaWidth, height: nil))
+        subviews[2].place(at: CGPoint(x: bounds.maxX, y: bounds.minY + plan.peopleMiddle), anchor: .trailing,
+                          proposal: plan.peopleProposal)
+        // Hidden, they are only measured.
+        subviews[3].place(at: bounds.origin, anchor: .topLeading, proposal: .zero)
+        subviews[4].place(at: bounds.origin, anchor: .topLeading, proposal: .zero)
+    }
+}
+
+/// What the notes on screen can take back and bring again.
+private struct NotesHistoryState: Equatable {
+    var canUndo: Bool
+    var canRedo: Bool
+}
+
+/// Reads the steps of one editor. It is a view of its own, so a typed letter does not draw the page again.
+private struct NotesHistoryReader: View {
+    @ObservedObject var session: NotesBlockEditorSession
+    let report: (NotesHistoryState) -> Void
+
+    var body: some View {
+        Color.clear
+            .onChange(of: NotesHistoryState(canUndo: session.undoAvailable, canRedo: session.redoAvailable),
+                      initial: true) { _, steps in report(steps) }
+            .accessibilityHidden(true)
+    }
+}
+
 private struct HeaderPeopleControl: View {
     let links: [TranscriberPersonLink]
     let meetingID: Int64
     let people: [MeetingParticipantDraft]
+    let onEditPeople: () -> Void
     @Environment(\.meetingPersonCardRender) private var renderCard
+    @Environment(\.meetingPageRenderRingsPeople) private var ringsCount
     @State private var anchor = TranscriberMenuAnchorModel()
     @State private var presented = false
 
@@ -2578,30 +4217,22 @@ private struct HeaderPeopleControl: View {
         MeetingHeaderText.peopleCount(max(people.count, links.count))
     }
 
+    /// The faces and the count. In less room one face stands for them with the rest as a plus, and
+    /// with no room for a face the count stands alone, whose list still names everyone.
     var body: some View {
-        HStack(spacing: TranscriberTheme.spacing6) {
-            if !links.isEmpty {
-                TranscriberAvatarStack(links: links, meetingID: meetingID)
+        ViewThatFits(in: .horizontal) {
+            line {
+                TranscriberAvatarStack(links: links, meetingID: meetingID,
+                                       faces: TranscriberBrowserMetrics.avatarLimit)
             }
-            if !people.isEmpty {
-                Button { presentFirst() } label: {
-                    HStack(spacing: TranscriberTheme.spacing4) {
-                        Text(countText)
-                            .font(TranscriberTheme.font(size: MeetingPageMetrics.headerCountSize))
-                            .foregroundStyle(TranscriberTheme.textSecondary)
-                        TranscriberIcon(.caretDown, size: rem(MeetingPageMetrics.metadataIconSize))
-                            .foregroundStyle(TranscriberTheme.textTertiary)
-                    }
-                    .frame(minHeight: TranscriberTheme.controlHeight)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.transcriber(.quiet))
-                .background(TranscriberMenuAnchorReader(model: anchor, triggerItemID: "meeting-people-\(meetingID)",
-                                                  onOpen: presentFirst))
-                .help("People in this meeting")
-                .accessibilityLabel("\(countText), opens the person card")
+            // Never a plus on its own, which would read as a second count with nobody behind it.
+            line {
+                TranscriberAvatarStack(links: links, meetingID: meetingID, faces: 1)
             }
+            countButton
         }
+        .background(TranscriberMenuAnchorReader(model: anchor, triggerItemID: "meeting-people-\(meetingID)",
+                                                onOpen: presentPeople))
         .onChange(of: presented) { _, open in
             if !open { TranscriberMenuPanelHost.shared.close(notify: false) }
         }
@@ -2627,9 +4258,63 @@ private struct HeaderPeopleControl: View {
         }
     }
 
-    private func presentFirst() {
-        guard let link = links.first, let window = anchor.window else { return }
-        present(link: link, in: window)
+    private func line<Faces: View>(@ViewBuilder faces: () -> Faces) -> some View {
+        HStack(spacing: TranscriberTheme.spacing6) {
+            if !links.isEmpty { faces() }
+            countButton
+        }
+        .fixedSize()
+    }
+
+    @ViewBuilder
+    private var countButton: some View {
+        if !people.isEmpty {
+            Button { presentPeople() } label: {
+                HStack(spacing: TranscriberTheme.spacing4) {
+                    Text(countText)
+                        .font(TranscriberTheme.font(size: MeetingPageMetrics.headerCountSize))
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                    TranscriberIcon(.caretDown, size: rem(MeetingPageMetrics.metadataIconSize))
+                        .foregroundStyle(TranscriberTheme.textTertiary)
+                }
+                .frame(minHeight: TranscriberTheme.controlHeight)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.transcriber(.quiet))
+            .transcriberPictureState(ringsCount ? .focused : nil)
+            .help("People in this meeting")
+            .accessibilityLabel("\(countText), opens the list")
+            .fixedSize()
+        }
+    }
+
+    /// One row per person, whose page holds the same card and commands as the face, and the editor last.
+    private var peopleSections: [TranscriberActionSection] {
+        [
+            TranscriberActionSection(id: "people", title: countText, actions: links.map { link in
+                TranscriberAction(id: "person-\(link.person.participantIdentifier)", title: link.person.displayName,
+                                  symbol: "person.crop.circle", avatarName: link.person.displayName) {
+                    // The panel closes before the card takes its place on the same anchor.
+                    DispatchQueue.main.async {
+                        guard let window = anchor.window else { return }
+                        present(link: link, in: window)
+                    }
+                }
+            }),
+            TranscriberActionSection(id: "people-edit", actions: [
+                TranscriberAction(id: "people-edit", title: MeetingPeopleSheet.editTitle, symbol: "person.2",
+                                  shortcut: MeetingDetailShortcuts.people, perform: onEditPeople),
+            ]),
+        ]
+    }
+
+    private func presentPeople() {
+        guard let window = anchor.window else { return }
+        presented = true
+        let request = TranscriberMenuPanelRequest(title: countText, sections: peopleSections, variant: .list,
+                                                  width: MeetingPageMetrics.personCardWidth,
+                                                  onClose: { presented = false })
+        TranscriberMenuPanelHost.shared.present(request, anchor: .list(trigger: anchor.screenFrame), parent: window)
     }
 
     private func present(link: TranscriberPersonLink, in window: NSWindow) {
@@ -2643,26 +4328,30 @@ private struct HeaderPeopleControl: View {
 
 private struct MeetingPlayerCard: View {
     let recordingPath: String
-    @ObservedObject var playback: MeetingPlaybackModel
-    @Environment(\.meetingPlayerRenderPreview) private var preview: MeetingPlayerRenderPreview?
+    let playback: MeetingPlaybackModel
+    /// The lower card of a short page.
+    var isShort = false
+    /// The lowest card, of a page with very little height.
+    var isTight = false
+    var isMissing = false
+    /// Told after each read of a file whether it can be played.
+    var onRead: (String, Bool) -> Void = { _, _ in }
+
+    private var height: CGFloat {
+        if isTight { return MeetingPageMetrics.playerCardTightHeight }
+        return isShort ? MeetingPageMetrics.playerCardShortHeight : MeetingPageMetrics.playerCardHeight
+    }
 
     var body: some View {
-        let isPlaying = preview?.isPlaying ?? playback.isPlaying
-        let isEnabled = preview != nil || playback.isLoaded
         TranscriberCard(style: .inset, inset: 0) {
-            HStack(spacing: TranscriberTheme.spacing12) {
-                TranscriberPlayerControls(
-                    isPlaying: isPlaying,
-                    isEnabled: isEnabled,
-                    onTogglePlayback: { playback.toggle() },
-                    onSkipBack: { playback.skip(by: -15) },
-                    onSkipForward: { playback.skip(by: 15) }
-                )
-                MeetingRecordingPlayerView(recordingPath: recordingPath, playback: playback,
-                                           showsChrome: false, showsControls: false)
-            }
-            .padding(.horizontal, rem(MeetingPageMetrics.playerCardPadding))
-            .frame(height: rem(MeetingPageMetrics.playerCardHeight))
+            MeetingRecordingPlayerView(recordingPath: recordingPath, playback: playback, showsChrome: false,
+                                       keepsOneRow: true, isMissing: isMissing,
+                                       waveHeight: isTight ? MeetingPageMetrics.playerTightWaveHeight
+                                                           : MeetingPageMetrics.playerWaveHeight,
+                                       onRead: onRead)
+                .padding(.horizontal, rem(MeetingPageMetrics.playerCardPadding))
+                .frame(minHeight: rem(height))
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 }
@@ -2673,6 +4362,8 @@ private struct ObservedContextRail: View {
     let onSeekChapter: (ContextRailModel.Chapter) -> Void
     let onOpenRelated: (ContextRailModel.Related) -> Void
     let onOpenFolder: (() -> Void)?
+    let personLink: (ContextRailModel.Person) -> TranscriberPersonLink?
+    let speakerSections: (ContextRailModel.Person) -> [TranscriberActionSection]
 
     var body: some View {
         TranscriberContextRail(
@@ -2680,90 +4371,10 @@ private struct ObservedContextRail: View {
             activeChapterID: ContextRailModel.activeChapterID(in: model.chapters, at: playback.currentTime),
             onSeekChapter: onSeekChapter,
             onOpenRelated: onOpenRelated,
-            onOpenFolder: onOpenFolder
+            onOpenFolder: onOpenFolder,
+            personLink: personLink,
+            speakerSections: speakerSections
         )
-    }
-}
-
-private struct LiveRecordingTranscriptPane: View {
-    let appState: AppState
-    let transcriptPrefix: String
-    let speakerNames: MeetingSpeakerNamesModel?
-
-    private var combinedTranscript: String {
-        MeetingResumePolicy.combinedResumeTranscript(prior: transcriptPrefix, new: appState.liveMeetingTranscript)
-    }
-
-    var body: some View {
-        let turns = TranscriptTurns.turns(from: combinedTranscript)
-        let partialOthers = appState.liveMeetingPartialOthers.trimmingCharacters(in: .whitespacesAndNewlines)
-        let partialYou = appState.liveMeetingPartialYou.trimmingCharacters(in: .whitespacesAndNewlines)
-        VStack(alignment: .leading, spacing: 0) {
-            TranscriberPaneHeader(
-                title: "Live transcript",
-                leading: {
-                    TranscriberIcon(.waveform, size: TranscriberTheme.glyphMedium)
-                        .foregroundStyle(TranscriberTheme.textSecondary)
-                },
-                accessory: {
-                    HStack(spacing: TranscriberTheme.spacing8) {
-                        Circle()
-                            .fill(TranscriberTheme.recording)
-                            .frame(width: rem(MeetingPageMetrics.recordingDotSize),
-                                   height: rem(MeetingPageMetrics.recordingDotSize))
-                            .accessibilityHidden(true)
-                        Text("Live")
-                            .font(TranscriberTheme.font(size: MeetingPageMetrics.railLabelSize, weight: .semibold))
-                            .foregroundStyle(TranscriberTheme.destructiveText)
-                        Rectangle()
-                            .fill(TranscriberTheme.surfaceBorder)
-                            .frame(width: TranscriberTheme.hairline, height: rem(MeetingPageMetrics.liveDividerHeight))
-                            .accessibilityHidden(true)
-                        Text("Following live")
-                            .font(TranscriberTheme.font(size: MeetingPageMetrics.railLabelSize, weight: .medium))
-                            .foregroundStyle(TranscriberTheme.textSecondary)
-                    }
-                }
-            )
-            .padding(.horizontal, rem(MeetingPageMetrics.paneHeaderHorizontalPadding))
-            .frame(height: rem(MeetingPageMetrics.paneHeaderHeight))
-            .overlay(alignment: .bottom) {
-                Rectangle()
-                    .fill(TranscriberTheme.listHairline)
-                    .frame(height: TranscriberTheme.hairline)
-                    .allowsHitTesting(false)
-            }
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: rem(TranscriberTheme.spacing16)) {
-                    ForEach(Array(turns.enumerated()), id: \.element.id) { _, turn in
-                        TranscriberTranscriptTurn(
-                            time: turn.timestamp,
-                            speaker: resolvedSpeaker(turn.speaker),
-                            text: turn.text,
-                            avatarName: resolvedSpeaker(turn.speaker),
-                            layout: .live
-                        )
-                    }
-                    if !partialOthers.isEmpty {
-                        TranscriberTranscriptTurn(time: nil, speaker: "Others", text: partialOthers,
-                                             layout: .live, isPartial: true)
-                    }
-                    if !partialYou.isEmpty {
-                        TranscriberTranscriptTurn(time: nil, speaker: "You", text: partialYou,
-                                             layout: .live, isPartial: true)
-                    }
-                }
-                .padding(.horizontal, rem(MeetingPageMetrics.paneHeaderHorizontalPadding))
-                .padding(.vertical, rem(TranscriberTheme.spacing16))
-            }
-        }
-        .background(TranscriberTheme.backgroundBase)
-    }
-
-    private func resolvedSpeaker(_ label: String?) -> String {
-        guard let label else { return MeetingSpeakerChip.unknownSpeaker }
-        if let name = speakerNames?.displayName(for: label), name != label { return name }
-        return label
     }
 }
 
@@ -2774,6 +4385,8 @@ struct MarqueeTitleTextField: View {
     var titleSize: CGFloat = 30
     var titleWeight: Font.Weight = .bold
     var titleTracking: CGFloat = 0
+    /// Unzoomed room above and below the line, so the clipped field never cuts a descender.
+    var verticalPadding: CGFloat = 4
     let onSubmit: () -> Void
     let onTextChange: () -> Void
 
@@ -2807,7 +4420,7 @@ struct MarqueeTitleTextField: View {
             .onChange(of: isTitleFocused) { _, _ in
                 restartMarqueeIfNeeded()
             }
-            .padding(.vertical, TranscriberTheme.spacing4)
+            .padding(.vertical, rem(verticalPadding))
             .frame(maxWidth: .infinity, alignment: .leading)
             .overlay(alignment: .leading) {
                 Text(text.isEmpty ? "Meeting Title" : text)
@@ -2871,7 +4484,8 @@ struct MarqueeTitleTextField: View {
 
     /// Reduce Motion keeps the truncated, editable title instead of scrolling it.
     private var shouldShowMarquee: Bool {
-        !reduceMotion && containerWidth > 0 && isHovering && !isTitleFocused && overflowDistance > rem(24)
+        !reduceMotion && containerWidth > 0 && isHovering && !isTitleFocused
+            && overflowDistance > rem(MeetingPageMetrics.marqueeThreshold)
     }
 
     private func restartMarqueeIfNeeded() {
@@ -2879,7 +4493,7 @@ struct MarqueeTitleTextField: View {
             if marqueeOffset != 0 {
                 let runID = UUID()
                 marqueeRunID = runID
-                withAnimation(TranscriberMotion.animation(.easeOut(duration: 0.18), reduceMotion: reduceMotion)) {
+                withAnimation(TranscriberMotion.animation(TranscriberMotion.reveal, reduceMotion: reduceMotion)) {
                     marqueeOffset = 0
                 }
             }
@@ -2890,7 +4504,7 @@ struct MarqueeTitleTextField: View {
         marqueeRunID = runID
 
         marqueeOffset = 0
-        let distance = overflowDistance + rem(28)
+        let distance = overflowDistance + rem(MeetingPageMetrics.marqueeRunOut)
         // 42 is a scroll speed in points per second, not a length; the 3 to 12 second clamp bounds it at any zoom.
         let duration = min(max(Double(distance) / 42.0, 3.0), 12.0)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
@@ -2917,768 +4531,5 @@ private struct TitleContentWidthPreferenceKey: PreferenceKey {
 
     static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
         value = max(value, nextValue())
-    }
-}
-
-// MARK: - 16. TRANSCRIPT CHAT MESSAGE
-struct TranscriptChatMessage: Identifiable, Equatable {
-    let id: Int
-    let timestamp: String?
-    let speaker: String?
-    let text: String
-    /// The ordinal of the stored line this message was read from, when one line can give
-    /// several turns; nil when the message is the line itself.
-    var sourceLine: Int? = nil
-
-    var isUser: Bool {
-        speaker?.localizedCaseInsensitiveCompare("You") == .orderedSame
-    }
-
-    static func messages(from transcript: String, startingAt firstID: Int = 0) -> [TranscriptChatMessage] {
-        let normalized = transcript.replacingOccurrences(of: "\r\n", with: "\n")
-        let rawLines = normalized
-            .split(separator: "\n", omittingEmptySubsequences: false)
-            .map(String.init)
-
-        var messages: [TranscriptChatMessage] = []
-        for rawLine in rawLines {
-            let line = rawLine.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !line.isEmpty else { continue }
-            let parsed = parseLine(line, id: firstID + messages.count)
-            messages.append(parsed)
-        }
-
-        return messages
-    }
-
-    private static func parseLine(_ line: String, id: Int) -> TranscriptChatMessage {
-        if line.hasPrefix("["),
-           let timestampEnd = line.firstIndex(of: "]") {
-            let timestamp = String(line[line.index(after: line.startIndex)..<timestampEnd])
-            let remainderStart = line.index(after: timestampEnd)
-            let remainder = line[remainderStart...]
-                .trimmingCharacters(in: .whitespacesAndNewlines)
-            let speakerText = splitSpeakerAndText(remainder)
-            return TranscriptChatMessage(
-                id: id,
-                timestamp: timestamp.isEmpty ? nil : timestamp,
-                speaker: speakerText.speaker,
-                text: speakerText.text
-            )
-        }
-
-        let speakerText = splitSpeakerAndText(line)
-        return TranscriptChatMessage(
-            id: id,
-            timestamp: nil,
-            speaker: speakerText.speaker,
-            text: speakerText.text
-        )
-    }
-
-    private static func splitSpeakerAndText(_ text: String) -> (speaker: String?, text: String) {
-        guard let separator = text.firstIndex(of: ":") else {
-            return (nil, text)
-        }
-
-        let candidate = text[..<separator].trimmingCharacters(in: .whitespacesAndNewlines)
-        guard isLikelySpeakerLabel(candidate) else {
-            return (nil, text)
-        }
-
-        let bodyStart = text.index(after: separator)
-        let body = text[bodyStart...].trimmingCharacters(in: .whitespacesAndNewlines)
-        return (candidate, body.isEmpty ? text : body)
-    }
-
-    static func isLikelySpeakerLabel(_ label: String) -> Bool {
-        guard !label.isEmpty, label.count <= 32 else { return false }
-        if label.localizedCaseInsensitiveCompare("You") == .orderedSame { return true }
-        if label.localizedCaseInsensitiveCompare("Others") == .orderedSame { return true }
-        if label.localizedCaseInsensitiveCompare("Multiple speakers") == .orderedSame { return true }
-        if label.localizedCaseInsensitiveCompare("Unknown speaker") == .orderedSame { return true }
-        if label.range(of: #"^Speaker\s+\d+$"#, options: [.regularExpression, .caseInsensitive]) != nil {
-            return true
-        }
-        // In-room speakers from microphone diarization; unnumbered when not attributable.
-        if label.range(of: #"^Local speaker(\s+\d+)?$"#, options: [.regularExpression, .caseInsensitive]) != nil {
-            return true
-        }
-        return false
-    }
-}
-
-extension TranscriptChatMessage {
-    /// The first line of a transcript always opens a turn, and after that a turn
-    /// opens only when the speaker changes, so a run of lines from one speaker
-    /// carries a single header instead of repeating it line by line.
-    static func startsSpeakerTurn(at index: Int, in messages: [TranscriptChatMessage]) -> Bool {
-        guard index > 0, index < messages.count else { return index == 0 }
-        return messages[index].speaker != messages[index - 1].speaker
-    }
-}
-
-// MARK: - TRANSCRIPT FIND
-/// The counting, filtering and stepping rules behind the find bar, kept free of
-/// view state so they can be checked without a rendered transcript.
-enum TranscriptFind {
-    /// Where Command F should send the reader when a meeting may or may not be open.
-    enum CommandFTarget: Equatable {
-        case transcriptFind
-        case globalSearch
-    }
-
-    /// Whether an open meeting has a find field that can answer Command F.
-    static func offersFind(status: MeetingStatus, transcript: String) -> Bool {
-        // A meeting being processed shows a waiting state where the find field would be.
-        status != .recording && status != .processing && !transcript.isEmpty
-    }
-
-    static func commandFTarget(meetingOpen: Bool, shift: Bool) -> CommandFTarget {
-        // Shift makes the shortcut mean the window-wide search no matter where the reader is.
-        if shift { return .globalSearch }
-        return meetingOpen ? .transcriptFind : .globalSearch
-    }
-
-    static func visibleMessages(_ messages: [TranscriptChatMessage], speaker: String?) -> [TranscriptChatMessage] {
-        guard let speaker else { return messages }
-        return messages.filter { $0.speaker == speaker }
-    }
-
-    /// Speakers are listed in the order they first talk, so the menu mirrors the transcript.
-    static func speakers(in messages: [TranscriptChatMessage]) -> [String] {
-        var seen = Set<String>()
-        var ordered: [String] = []
-        for message in messages {
-            guard let speaker = message.speaker, seen.insert(speaker).inserted else { continue }
-            ordered.append(speaker)
-        }
-        return ordered
-    }
-
-    static func matchIDs(in messages: [TranscriptChatMessage], query: String, speaker: String?) -> [Int] {
-        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return [] }
-        return messages
-            .filter { message in
-                guard speaker == nil || message.speaker == speaker else { return false }
-                return message.text.range(of: trimmed, options: [.caseInsensitive, .diacriticInsensitive]) != nil
-            }
-            .map(\.id)
-    }
-
-    /// One step through the matches in either direction, wrapping at both ends.
-    /// A reader who has not stepped yet starts at the first match going forward and
-    /// at the last one going backward, which is what the arrow beside the counter promises.
-    static func step(from index: Int?, count: Int, forward: Bool) -> Int? {
-        guard count > 0 else { return nil }
-        guard let index else { return forward ? 0 : count - 1 }
-        let next = forward ? index + 1 : index - 1
-        if next < 0 { return count - 1 }
-        if next >= count { return 0 }
-        return next
-    }
-
-    static func counterLabel(index: Int?, count: Int) -> String {
-        guard count > 0 else { return "No matches" }
-        return "\((index ?? 0) + 1) of \(count)"
-    }
-}
-
-// MARK: - 18. MEETING TRANSCRIPT VIEW
-
-/// Places a transcript line inside the saved recording. A line stamped `mm:ss` is already a
-/// meeting-relative offset. A line stamped with a clock time such as `HH:mm:ss` sits at the
-/// distance between two clocks on the meeting's day.
-enum TranscriptPlayback {
-    /// Seconds into the recording for a transcript time, or nil when it cannot be placed.
-    static func offset(
-        lineTime: String,
-        meetingStart: Date,
-        recordingDuration: TimeInterval,
-        calendar: Calendar
-    ) -> TimeInterval? {
-        guard let lineSecond = secondOfDay(lineTime) else { return nil }
-        let start = calendar.dateComponents([.hour, .minute, .second], from: meetingStart)
-        let startSecond = (start.hour ?? 0) * 3600 + (start.minute ?? 0) * 60 + (start.second ?? 0)
-        var delta = TimeInterval(lineSecond - startSecond)
-        // A line stamped earlier in the day belongs to the previous evening, which only a
-        // meeting that ran across midnight can produce.
-        if delta < 0 { delta += 86_400 }
-        guard delta >= 0, delta <= recordingDuration else { return nil }
-        return delta
-    }
-
-    /// Seconds for a meeting-relative `mm:ss` timestamp such as `08:24`, or nil when the text
-    /// is not one. A clock time with hours keeps the clock arithmetic instead.
-    static func relativeOffset(_ text: String) -> TimeInterval? {
-        let parts = text.trimmingCharacters(in: .whitespaces).split(separator: ":", omittingEmptySubsequences: false)
-        guard parts.count == 2 else { return nil }
-        var values: [Int] = []
-        for part in parts {
-            guard part.count <= 2, part.allSatisfy(\.isNumber), let value = Int(part) else { return nil }
-            values.append(value)
-        }
-        guard values[1] < 60 else { return nil }
-        return TimeInterval(values[0] * 60 + values[1])
-    }
-
-    /// The message id being spoken at a playback time: the last line whose offset is at or before it.
-    static func activeLineID(at time: TimeInterval, lines: [(id: Int, offset: TimeInterval)]) -> Int? {
-        lines.last { $0.offset <= time }?.id
-    }
-
-    /// Seconds since midnight for an `HH:mm:ss` clock time, or nil when the text is not one.
-    private static func secondOfDay(_ text: String) -> Int? {
-        let parts = text.split(separator: ":", omittingEmptySubsequences: false)
-        guard parts.count == 3 else { return nil }
-        var values: [Int] = []
-        for part in parts {
-            // Only bare digits are a clock field, which keeps a sign or a stray unit out.
-            guard part.count <= 2, part.allSatisfy(\.isNumber), let value = Int(part) else { return nil }
-            values.append(value)
-        }
-        guard values[0] < 24, values[1] < 60, values[2] < 60 else { return nil }
-        return values[0] * 3600 + values[1] * 60 + values[2]
-    }
-}
-
-private struct MeetingTranscriptView: View {
-    let transcript: String
-    var citationRange: NSRange? = nil
-    var speakerNames: MeetingSpeakerNamesModel?
-    // The words a search opened the meeting with, shown in the find bar so the reader
-    // can step through the rest of the matches.
-    var presetFindQuery: String?
-    var findFocusRequest: Int = 0
-    /// The recording's transport, shared with the player in the header above, and where the
-    /// meeting started, which turns a clock line into a place in that recording.
-    var playback: MeetingPlaybackModel? = nil
-    var meetingStart: Date? = nil
-    /// A source time a decision, chapter or note time link asked the transcript to reveal.
-    var seekRequest: TranscriptSeekRequest? = nil
-    /// The narrow page wraps the find controls onto a second row so nothing clips.
-    var wrapsFindControls = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.meetingPlayerRenderPreview) private var playerPreview
-    @Environment(\.meetingTranscriptRenderFind) private var renderFind
-    @State private var messages: [TranscriptChatMessage]
-    @State private var lineOffsets: [Int: TimeInterval] = [:]
-    @State private var findQuery = ""
-    @State private var findSpeaker: String?
-    @State private var findIndex: Int?
-    @State private var pendingRenderFindIndex: Int?
-    @State private var following = TranscriptFollowingState()
-    @State private var activeTurnID: Int?
-    @State private var programmaticScrollUntil: Date = .distantPast
-    @FocusState private var findFocused: Bool
-
-    init(
-        transcript: String,
-        citationRange: NSRange? = nil,
-        speakerNames: MeetingSpeakerNamesModel? = nil,
-        presetFindQuery: String? = nil,
-        findFocusRequest: Int = 0,
-        playback: MeetingPlaybackModel? = nil,
-        meetingStart: Date? = nil,
-        seekRequest: TranscriptSeekRequest? = nil,
-        wrapsFindControls: Bool = false
-    ) {
-        self.transcript = transcript
-        self.citationRange = citationRange
-        self.speakerNames = speakerNames
-        self.presetFindQuery = presetFindQuery
-        self.findFocusRequest = findFocusRequest
-        self.playback = playback
-        self.meetingStart = meetingStart
-        self.seekRequest = seekRequest
-        self.wrapsFindControls = wrapsFindControls
-        let parsed = TranscriptTurns.cachedTurns(from: transcript)
-        _messages = State(initialValue: parsed)
-        _lineOffsets = State(initialValue: Self.lineOffsets(in: parsed, meetingStart: meetingStart))
-    }
-
-    var body: some View {
-        ScrollViewReader { proxy in
-            VStack(alignment: .leading, spacing: 0) {
-                if !messages.isEmpty {
-                    findBar(proxy: proxy)
-                }
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 0) {
-                        if messages.isEmpty {
-                            Text("No transcript available")
-                                .font(TranscriberTheme.body())
-                                .foregroundStyle(TranscriberTheme.textTertiary)
-                                .frame(maxWidth: TranscriberTheme.readingWidth, alignment: .leading)
-                                .padding(TranscriberTheme.spacing24)
-                        } else {
-                            let shownMessages = TranscriptFind.visibleMessages(messages, speaker: findSpeaker)
-                            let cited = citedMessageID
-                            let active = effectiveActiveTurnID
-                            ForEach(shownMessages) { message in
-                                transcriptTurn(message, cited: cited, active: active)
-                                    .id(message.id)
-                            }
-                        }
-                    }
-                    .padding(.vertical, rem(TranscriberTheme.spacing8))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .background(TranscriptScrollObserver { _ in
-                    handleScrollOffset()
-                })
-                .overlay(alignment: .topLeading) {
-                    if let playback, playerPreview == nil {
-                        TranscriptPlaybackObserver(playback: playback, lines: playbackLines) { id, playing in
-                            handleActiveTurn(id, playing: playing, proxy: proxy)
-                        }
-                        .frame(width: 0, height: 0)
-                    }
-                }
-                .onAppear {
-                    if let id = citedMessageID {
-                        markProgrammaticScroll()
-                        proxy.scrollTo(id, anchor: .center)
-                    }
-                    if let renderFind, findQuery.isEmpty {
-                        pendingRenderFindIndex = renderFind.matchIndex
-                        findQuery = renderFind.query
-                    } else {
-                        applyPresetFindQuery(proxy: proxy)
-                    }
-                }
-                .onChange(of: citationRange) { _, _ in
-                    if let id = citedMessageID {
-                        markProgrammaticScroll()
-                        proxy.scrollTo(id, anchor: .center)
-                    }
-                }
-                .onChange(of: presetFindQuery) { _, _ in applyPresetFindQuery(proxy: proxy) }
-                .onChange(of: transcript) { _, newTranscript in
-                    let parsed = TranscriptTurns.cachedTurns(from: newTranscript)
-                    messages = parsed
-                    lineOffsets = Self.lineOffsets(in: parsed, meetingStart: meetingStart)
-                }
-                .onChange(of: meetingStart) { _, newStart in
-                    lineOffsets = Self.lineOffsets(in: messages, meetingStart: newStart)
-                }
-                .onChange(of: seekRequest?.serial) { _, _ in
-                    applySeekRequest(proxy: proxy)
-                }
-            }
-            .onChange(of: findFocusRequest) { _, _ in findFocused = true }
-            // A new query or a narrower speaker list renumbers the matches, so the old
-            // position no longer names the same line. A render-only preset supplies the step
-            // that belongs to its own query as the query lands.
-            .onChange(of: findQuery) { _, _ in
-                if let pending = pendingRenderFindIndex {
-                    findIndex = pending
-                    pendingRenderFindIndex = nil
-                } else {
-                    findIndex = nil
-                }
-            }
-            .onChange(of: findSpeaker) { _, _ in findIndex = nil }
-        }
-    }
-
-    // MARK: - Turns
-
-    private var highlightTerms: [String] {
-        TranscriberSearchHighlightLogic.terms(in: findQuery)
-    }
-
-    @ViewBuilder
-    private func transcriptTurn(_ message: TranscriptChatMessage, cited: Int?, active: Int?) -> some View {
-        let speakerTitle = MeetingSpeakerChip.title(label: message.speaker, model: speakerNames)
-        let offset = lineOffsets[message.id]
-        let timeAction: (() -> Void)? = {
-            guard let playback, let offset else { return nil }
-            if playerPreview == nil, playback.duration > 0, offset > playback.duration { return nil }
-            return {
-                markProgrammaticScroll()
-                playback.seek(toTime: offset)
-                if !playback.isPlaying { playback.toggle() }
-            }
-        }()
-        let timeControl = message.timestamp.map { time in
-            AnyView(
-                TranscriberTimeLink(time: time, verb: .play, isActive: message.id == active,
-                               showsGlyph: timeAction != nil, action: timeAction)
-            )
-        }
-        let turn = TranscriberTranscriptTurn(
-            time: message.timestamp,
-            speaker: speakerTitle,
-            text: message.text,
-            avatarName: speakerTitle,
-            layout: .gutter,
-            highlightTerms: highlightTerms,
-            isActive: message.id == active,
-            isCited: message.id == cited,
-            timeVerb: .play,
-            timeAction: timeAction,
-            timeLink: timeControl
-        )
-        let title = message.timestamp.map { "\(speakerTitle) \($0)" } ?? speakerTitle
-        return turn.transcriberItemContextMenu(
-            itemID: "transcript-bubble-\(message.id)",
-            title: title,
-            sections: [TranscriberActionSection(id: "bubble", title: title, actions: [
-                TranscriberAction(id: "copy", title: "Copy", symbol: "doc.on.doc") {
-                    let trimmed = message.text.trimmingCharacters(in: .whitespacesAndNewlines)
-                    guard !trimmed.isEmpty else { return }
-                    NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString(trimmed, forType: .string)
-                },
-            ])]
-        )
-    }
-
-    private var effectiveActiveTurnID: Int? {
-        guard let preview = playerPreview else { return activeTurnID }
-        guard preview.isPlaying else { return nil }
-        return TranscriptPlayback.activeLineID(at: preview.currentTime, lines: playbackLines)
-    }
-
-    private var playbackLines: [(id: Int, offset: TimeInterval)] {
-        messages.compactMap { message in lineOffsets[message.id].map { (id: message.id, offset: $0) } }
-    }
-
-    // MARK: - Find bar
-
-    @ViewBuilder
-    private func findBar(proxy: ScrollViewProxy) -> some View {
-        if wrapsFindControls {
-            VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-                HStack(spacing: TranscriberTheme.spacing8) {
-                    findField(proxy: proxy)
-                    findCounter
-                    findStepButtons(proxy: proxy)
-                }
-                HStack(spacing: TranscriberTheme.spacing8) {
-                    speakerFilter
-                    Spacer(minLength: 0)
-                    followingIndicator(proxy: proxy)
-                }
-            }
-            .padding(.horizontal, rem(MeetingPageMetrics.transcriptRowPadding))
-            .padding(.vertical, TranscriberTheme.spacing8)
-            .frame(maxWidth: .infinity, alignment: .leading)
-        } else {
-            HStack(spacing: TranscriberTheme.spacing8) {
-                findField(proxy: proxy)
-                findCounter
-                findStepButtons(proxy: proxy)
-                speakerFilter
-                Spacer(minLength: 0)
-                followingIndicator(proxy: proxy)
-            }
-            .padding(.horizontal, rem(MeetingPageMetrics.transcriptRowPadding))
-            .frame(minHeight: rem(MeetingPageMetrics.transcriptFindBarHeight))
-        }
-    }
-
-    private func findField(proxy: ScrollViewProxy) -> some View {
-        TranscriberSearchField(
-            "Find in transcript",
-            text: $findQuery,
-            isFocused: $findFocused,
-            accessibilityLabel: "Find in transcript",
-            accessibilityIdentifier: "meeting.transcript.find",
-            onSubmit: { step(forward: true, proxy: proxy) }
-        )
-        .padding(.horizontal, TranscriberTheme.spacing8)
-        .frame(width: rem(MeetingPageMetrics.transcriptSearchFieldWidth),
-               height: rem(MeetingPageMetrics.transcriptSearchFieldHeight))
-        .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
-        .overlay {
-            RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
-                .allowsHitTesting(false)
-        }
-    }
-
-    @ViewBuilder
-    private var findCounter: some View {
-        if !findQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            Text(TranscriberMatchCount.findPosition(findIndex, count: matchIDs.count))
-                .font(TranscriberTheme.font(size: MeetingPageMetrics.transcriptFindCounterSize, weight: .medium))
-                .monospacedDigit()
-                .foregroundStyle(TranscriberTheme.textSecondary)
-                .lineLimit(1)
-                .fixedSize()
-        }
-    }
-
-    private func findStepButtons(proxy: ScrollViewProxy) -> some View {
-        HStack(spacing: TranscriberTheme.spacing4) {
-            Button {
-                step(forward: false, proxy: proxy)
-            } label: {
-                TranscriberIcon(.caretUp, size: TranscriberTheme.glyphMedium)
-                    .frame(width: rem(MeetingPageMetrics.transcriptFindButtonSize),
-                           height: rem(MeetingPageMetrics.transcriptFindButtonSize))
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.transcriber(.quiet))
-            .help("Previous match")
-            .accessibilityLabel("Previous match")
-            .disabled(matchIDs.isEmpty)
-
-            Button {
-                step(forward: true, proxy: proxy)
-            } label: {
-                TranscriberIcon(.caretDown, size: TranscriberTheme.glyphMedium)
-                    .frame(width: rem(MeetingPageMetrics.transcriptFindButtonSize),
-                           height: rem(MeetingPageMetrics.transcriptFindButtonSize))
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.transcriber(.quiet))
-            .help("Next match")
-            .accessibilityLabel("Next match")
-            .disabled(matchIDs.isEmpty)
-        }
-    }
-
-    private var speakerFilter: some View {
-        TranscriberMenuTrigger(
-            itemID: "transcript.find.speaker",
-            title: "Speaker",
-            sections: [TranscriberActionSection(id: "find-speaker", actions:
-                [TranscriberAction(id: "speaker-all", title: "All speakers", symbol: "person.2",
-                              mark: findSpeaker == nil ? .on : .off) { findSpeaker = nil }]
-                + TranscriptFind.speakers(in: messages).map { speaker in
-                    TranscriberAction(id: "speaker-\(speaker)",
-                                 title: speakerNames?.displayName(for: speaker) ?? speaker,
-                                 symbol: "person", mark: findSpeaker == speaker ? .on : .off) {
-                        findSpeaker = speaker
-                    }
-                }, kind: .radio)],
-            keepsSectionTitles: true,
-            variant: .list
-        ) {
-            HStack(spacing: TranscriberTheme.spacing4) {
-                Text(findSpeaker.map { speakerNames?.displayName(for: $0) ?? $0 } ?? "All speakers")
-                    .font(TranscriberTheme.font(size: MeetingPageMetrics.transcriptFindCounterSize, weight: .medium))
-                    .foregroundStyle(TranscriberTheme.textSecondary)
-                TranscriberIcon(.caretDown, size: rem(MeetingPageMetrics.metadataIconSize))
-                    .foregroundStyle(TranscriberTheme.textTertiary)
-            }
-            .padding(.horizontal, TranscriberTheme.spacing8)
-            .frame(height: TranscriberTheme.controlHeight)
-            .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
-        }
-        .fixedSize()
-    }
-
-    @ViewBuilder
-    private func followingIndicator(proxy: ScrollViewProxy) -> some View {
-        if playback != nil {
-            if following.isSuspended {
-                Button {
-                    following.resume()
-                    if let id = activeTurnID { scroll(to: id, proxy: proxy, force: true) }
-                } label: {
-                    HStack(spacing: TranscriberTheme.spacing4) {
-                        TranscriberIcon(.waveform, size: TranscriberTheme.glyphSmall)
-                        Text(TranscriptFollowingState.resumeLabel)
-                            .font(TranscriberTheme.font(size: MeetingPageMetrics.transcriptFindCounterSize, weight: .medium))
-                    }
-                    .foregroundStyle(TranscriberTheme.accentText)
-                    .frame(minHeight: TranscriberTheme.controlHeight)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.transcriber(.quiet))
-                .help("Resume following the transcript")
-                .accessibilityLabel(TranscriptFollowingState.resumeLabel)
-            } else {
-                HStack(spacing: TranscriberTheme.spacing4) {
-                    TranscriberIcon(.waveform, size: TranscriberTheme.glyphSmall)
-                    Text(TranscriptFollowingState.followingLabel)
-                        .font(TranscriberTheme.font(size: MeetingPageMetrics.transcriptFindCounterSize, weight: .medium))
-                }
-                .foregroundStyle(TranscriberTheme.textSecondary)
-                .lineLimit(1)
-                .fixedSize()
-                .accessibilityElement(children: .combine)
-            }
-        }
-    }
-
-    // MARK: - Matching, stepping and following
-
-    private var matchIDs: [Int] {
-        TranscriptFind.matchIDs(in: messages, query: findQuery, speaker: findSpeaker)
-    }
-
-    /// Offsets are read once per transcript, because parsing a clock time for every line on
-    /// every render would run at the playback clock's own rate.
-    private static func lineOffsets(in messages: [TranscriptChatMessage], meetingStart: Date?) -> [Int: TimeInterval] {
-        var offsets: [Int: TimeInterval] = [:]
-        offsets.reserveCapacity(messages.count)
-        for message in messages {
-            guard let timestamp = message.timestamp else { continue }
-            if let relative = TranscriptPlayback.relativeOffset(timestamp) {
-                offsets[message.id] = relative
-                continue
-            }
-            guard let meetingStart,
-                  let offset = TranscriptPlayback.offset(
-                      lineTime: timestamp,
-                      meetingStart: meetingStart,
-                      recordingDuration: .infinity,
-                      calendar: .current
-                  ) else { continue }
-            offsets[message.id] = offset
-        }
-        return offsets
-    }
-
-    private func step(forward: Bool, proxy: ScrollViewProxy) {
-        let ids = matchIDs
-        guard let next = TranscriptFind.step(from: findIndex, count: ids.count, forward: forward) else {
-            findIndex = nil
-            return
-        }
-        findIndex = next
-        scroll(to: ids[next], proxy: proxy, force: true)
-    }
-
-    private func scroll(to id: Int, proxy: ScrollViewProxy, force: Bool = false) {
-        guard force || following.isFollowing else { return }
-        markProgrammaticScroll()
-        if TranscriptFollowingState.scrollMode(reduceMotion: reduceMotion) == .animated {
-            withAnimation(.easeOut(duration: 0.2)) {
-                proxy.scrollTo(id, anchor: .center)
-            }
-        } else {
-            proxy.scrollTo(id, anchor: .center)
-        }
-    }
-
-    private func markProgrammaticScroll() {
-        programmaticScrollUntil = Date().addingTimeInterval(0.35)
-    }
-
-    private func handleScrollOffset() {
-        guard Date() >= programmaticScrollUntil else { return }
-        guard playback?.isPlaying == true else { return }
-        if following.isFollowing { following.manualScroll() }
-    }
-
-    private func handleActiveTurn(_ id: Int?, playing: Bool, proxy: ScrollViewProxy) {
-        guard activeTurnID != id else { return }
-        activeTurnID = id
-        guard following.followsActiveTurn(isPlaying: playing), let id else { return }
-        scroll(to: id, proxy: proxy)
-    }
-
-    /// A preset query lands on its first match instead of leaving the reader at the top,
-    /// and a cleared preset takes its words out of the bar so the next meeting starts empty.
-    private func applyPresetFindQuery(proxy: ScrollViewProxy) {
-        guard let presetFindQuery else {
-            findQuery = ""
-            findIndex = nil
-            return
-        }
-        findQuery = presetFindQuery
-        step(forward: true, proxy: proxy)
-    }
-
-    private func applySeekRequest(proxy: ScrollViewProxy) {
-        guard let request = seekRequest else { return }
-        let lines = playbackLines
-        let target = lines.last { $0.offset <= request.seconds }?.id ?? lines.first?.id
-        if let target {
-            scroll(to: target, proxy: proxy, force: true)
-        }
-    }
-
-    /// A citation names a stored line, and the first turn read from that line carries it.
-    private var citedMessageID: Int? {
-        guard let range = citationRange,
-              let line = MeetingChatDocumentTarget.transcriptMessageID(in: transcript, range: range)
-        else { return nil }
-        return TranscriptTurns.turnID(forLine: line, in: messages)
-    }
-}
-
-// MARK: - 19. TRANSCRIPT PLAYBACK AND SCROLL OBSERVERS
-
-/// Reports the active turn whenever the playback clock or play state changes, so the page's
-/// scroll view keeps only the active row id and never rebuilds the list on every tick.
-private struct TranscriptPlaybackObserver: View {
-    @ObservedObject var playback: MeetingPlaybackModel
-    let lines: [(id: Int, offset: TimeInterval)]
-    let onChange: (Int?, Bool) -> Void
-
-    var body: some View {
-        Color.clear
-            .onAppear { report() }
-            .onChange(of: playback.currentTime) { _, _ in report() }
-            .onChange(of: playback.isPlaying) { _, _ in report() }
-    }
-
-    private func report() {
-        let active = playback.isPlaying ? TranscriptPlayback.activeLineID(at: playback.currentTime, lines: lines) : nil
-        onChange(active, playback.isPlaying)
-    }
-}
-
-/// Observes the actual clip view of the transcript scroll view, which reports manual scrolling
-/// where a SwiftUI geometry preference does not.
-private struct TranscriptScrollObserver: NSViewRepresentable {
-    var onOffsetChanged: (CGFloat) -> Void
-
-    func makeNSView(context: Context) -> ObserverView { ObserverView() }
-
-    func updateNSView(_ view: ObserverView, context: Context) {
-        view.onOffsetChanged = onOffsetChanged
-        view.attach()
-    }
-
-    final class ObserverView: NSView {
-        var onOffsetChanged: ((CGFloat) -> Void)?
-        private weak var clip: NSClipView?
-        private var observation: NSObjectProtocol?
-
-        override func viewDidMoveToWindow() {
-            super.viewDidMoveToWindow()
-            attach()
-        }
-
-        override func viewDidMoveToSuperview() {
-            super.viewDidMoveToSuperview()
-            attach()
-        }
-
-        func attach() {
-            let next = window == nil ? nil : enclosingScrollView?.contentView
-            guard next !== clip else { return }
-            if let observation { NotificationCenter.default.removeObserver(observation) }
-            observation = nil
-            clip = next
-            guard let next else { return }
-            next.postsBoundsChangedNotifications = true
-            observation = NotificationCenter.default.addObserver(
-                forName: NSView.boundsDidChangeNotification, object: next, queue: .main
-            ) { [weak self] _ in
-                MainActor.assumeIsolated { self?.report() }
-            }
-            report()
-        }
-
-        private func report() {
-            DispatchQueue.main.async { [weak self] in
-                guard let self, let clip = self.clip else { return }
-                self.onOffsetChanged?(-clip.bounds.minY)
-            }
-        }
-
-        deinit {
-            if let observation { NotificationCenter.default.removeObserver(observation) }
-        }
     }
 }

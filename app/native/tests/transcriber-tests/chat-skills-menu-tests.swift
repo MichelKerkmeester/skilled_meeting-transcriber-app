@@ -124,11 +124,11 @@ struct ChatSkillsSlashTests {
 
     @Test("Escape closes the / list even when nothing matches, and other keys stay with the editor")
     func emptyListKeys() {
-        #expect(MeetingChatComposerKeys.handlesSkillList(.escape, hasMatches: false))
-        #expect(MeetingChatComposerKeys.handlesSkillList(.escape, hasMatches: true))
+        #expect(MeetingChatComposerKeys.handlesSuggestionList(.escape, hasMatches: false))
+        #expect(MeetingChatComposerKeys.handlesSuggestionList(.escape, hasMatches: true))
         for key in [MeetingChatComposerKeys.Key.up, .down, .choose, .send, .tab] {
-            #expect(!MeetingChatComposerKeys.handlesSkillList(key, hasMatches: false))
-            #expect(MeetingChatComposerKeys.handlesSkillList(key, hasMatches: true))
+            #expect(!MeetingChatComposerKeys.handlesSuggestionList(key, hasMatches: false))
+            #expect(MeetingChatComposerKeys.handlesSuggestionList(key, hasMatches: true))
         }
     }
 
@@ -293,9 +293,9 @@ struct ChatSkillsPanelTests {
 
     @Test("the slash list suppresses Send, inserts a choice for review and keeps the literal draft on Escape")
     func slashSuppressesSendAndKeepsDraftOnEscape() {
-        #expect(MeetingChatComposerKeys.handlesSkillList(.escape, hasMatches: false))
-        #expect(MeetingChatComposerKeys.handlesSkillList(.escape, hasMatches: true))
-        #expect(MeetingChatComposerKeys.handlesSkillList(.choose, hasMatches: true))
+        #expect(MeetingChatComposerKeys.handlesSuggestionList(.escape, hasMatches: false))
+        #expect(MeetingChatComposerKeys.handlesSuggestionList(.escape, hasMatches: true))
+        #expect(MeetingChatComposerKeys.handlesSuggestionList(.choose, hasMatches: true))
         let draft = "/sum"
         let query = TranscriberSkillQuery.find(in: draft, selection: NSRange(location: (draft as NSString).length, length: 0))
         #expect(query?.query == "sum")
@@ -306,10 +306,15 @@ struct ChatSkillsPanelTests {
         #expect(ChatSkillsMenu.slashKeep(query?.query ?? "") == "Keep /sum")
         #expect(ChatSkillsMenu.slashKeep(hir?.query ?? "") == "Keep /hir")
         let view = try? ChatSkillsTestSources.source("meeting-chat-view.swift")
-        #expect(view?.contains("showsSend: skillQuery == nil") == true)
+        #expect(view?.contains("showsSend: !suggestionsOwnSend,") == true)
+        // An "@" or "/" that matches nothing is ordinary text: Send stays and Return is not held.
+        #expect(view?.contains("if let skillQuery, !slashMatches(skillQuery).isEmpty { return true }") == true)
+        #expect(view?.contains("return !mentionMatches.isEmpty") == true)
+        #expect(view?.contains("if let mention, MeetingChatComposerKeys.handlesSuggestionList(key, hasMatches: !mentionMatches.isEmpty) {") == true)
+        #expect(view?.contains("if let mention, !mentionMatches.isEmpty {") == true)
         #expect(view?.contains("case .escape: dismissedSkill = query") == true)
         #expect(view?.contains("Review before sending") == false || view?.contains("ChatSkillsMenu.slashReview") == true)
-        #expect(view?.contains("Text(ChatSkillsMenu.slashKeep(query.query))") == true)
+        #expect(view?.contains("keep: ChatSkillsMenu.slashKeep(query.query)") == true)
         let chrome = try? ChatSkillsTestSources.source("chat-popover-chrome.swift")
         #expect(chrome?.contains("let showsSend: Bool") == true)
         #expect(chrome?.contains("if !showsSend {") == true)
@@ -391,11 +396,26 @@ struct ChatSkillsPanelTests {
         let view = try ChatSkillsTestSources.source("meeting-chat-view.swift")
         #expect(view.contains("restoreFocusAfterSkillsManager"))
         #expect(view.contains(".sheet(isPresented: $showSkillsManager, onDismiss: restoreFocusAfterSkillsManager)"))
-        #expect(view.contains("skillsTriggerFocused = true"))
+        // The button takes the keyboard only with Keyboard navigation on. Without it the request would
+        // select the first text field of the page. The composer always takes it back.
+        #expect(view.contains("case .menu: skillsTriggerFocused = NSApp.isFullKeyboardAccessEnabled"))
+        #expect(view.contains("case .composer: focusComposer()"))
         #expect(ChatSkillsManagerKeys.action(for: .shortcut(TranscriberShortcut(" "))) == .toggleShown)
     }
 
-    @Test("the sparkle opens the app's Menu panel, not a native menu, and the new files add no raw colour")
+    /// Guards a Skills button that wears the model's own glyph, about 250 points from the model name.
+    @Test("Skills has its own glyph, and the sparkle stays the hosted model's")
+    func skillsGlyphIsNotTheModelGlyph() throws {
+        let chrome = try ChatSkillsTestSources.source("chat-popover-chrome.swift")
+        #expect(chrome.contains("TranscriberIcon(.book, size: TranscriberTheme.glyphMedium)"))
+        #expect(!chrome.contains(".sparkle"))
+        let view = try ChatSkillsTestSources.source("meeting-chat-view.swift")
+        #expect(view.contains("title: \"Skills…\", symbol: \"text.book.closed\""))
+        #expect(view.contains("suggestionHeader(icon: .book"))
+        #expect(TranscriberGlyphTranslation.descriptor(for: "text.book.closed")?.name == .book)
+    }
+
+    @Test("Skills opens the app's Menu panel, not a native menu, and the new files add no raw colour")
     func customMenuOnly() throws {
         let view = try ChatSkillsTestSources.source("meeting-chat-view.swift")
         let start = try #require(view.range(of: "private func skillsMenuButton"))

@@ -89,13 +89,12 @@ enum SettingsGeneralCopy {
 
     static let syncLabel = "Sync text with iPhone or iPad"
 
-    static let clearDictationsScope = "Clears every saved dictation and failed dictation recording on this Mac. Settings and dictionary words survive."
-    static let clearMeetingsScope = "Clears every saved meeting, note, transcript and retained recording on this Mac. Calendars, dictionary words and settings survive."
-    static let clearDictationsConfirmation = "This permanently removes your dictation history and failed dictation recordings. Settings and dictionary words survive. This cannot be undone."
-    static let clearMeetingsConfirmation = "This permanently removes your meeting history, notes, transcripts and retained recordings. Calendars, dictionary words and settings survive. This cannot be undone."
-    static var restartExplanation: String {
-        "Already enabled access in System Settings? Restart \(AppIdentity.displayName) to apply permission changes. Restart is separate from the microphone prompt."
-    }
+    static let clearDictationsScope = "Deletes every saved dictation and failed recording on this Mac. Settings and dictionary words stay."
+    static let clearMeetingsScope = "Deletes every saved meeting, note, transcript and retained recording on this Mac. Calendars, dictionary words and settings stay."
+    static let clearDictationsConfirmation = "This permanently removes every saved dictation and failed recording. Settings and dictionary words stay. This cannot be undone."
+    static let clearMeetingsConfirmation = "This permanently removes your meeting history, notes, transcripts and retained recordings. Calendars, dictionary words and settings stay. This cannot be undone."
+    static let restartExplanation = "Changed access in System Settings? Restart to apply changes."
+    static let clearMeetingsWhileRecording = "Stop the current meeting recording before clearing meeting history."
 }
 
 /// The Meeting summaries disclosure: the provider named with the data that may leave this Mac and
@@ -114,8 +113,7 @@ enum SettingsMeetingsCopy {
     static let configuredStatus = "Configured"
     static let configuredMeansStoredKeyOnly = "Configured means an API key is stored on this Mac."
     static let providerSectionLabel = "Meeting summaries"
-    static let contextRowTitle = "Meeting context"
-    static let contextRowDescription = "Include nearby app text and text read from the screen."
+    static let contextRowTitle = "App context"
 
     static func mutedAppsTitle(count: Int) -> String {
         count == 0 ? mutedAppsTitle : "\(mutedAppsTitle) (\(count))"
@@ -137,6 +135,14 @@ enum SettingsMeetingsCopy {
     }
 
     /// The heading a Jump to section pick scrolls to, in page order.
+    /// The section picked last carries the mark.
+    @MainActor static func sectionActions(current: String?) -> TranscriberActionSection {
+        TranscriberActionSection(id: "meetings-sections", title: "Sections", actions: jumpSections.map { section in
+            TranscriberAction(id: section, title: section, symbol: "text.alignleft",
+                              mark: section == current ? .on : .none)
+        })
+    }
+
     static let jumpSections = ["Transcription", "Meeting context", "Meeting summaries", "Meeting notes", "Recording", "Auto export", "Meeting notifications", "Calendars", "Advanced"]
 
     /// Keyboard movement inside the Meetings jump panel, clamped at both ends.
@@ -183,10 +189,15 @@ enum SettingsAppearanceCopy {
 
 /// The Experimental page's readiness grouping and prerequisites.
 enum SettingsExperimentalCopy {
-    static let readinessTitle = "Backend readiness"
     static let alternativeSetupTitle = "Alternative setup"
     static let quillPrerequisite = "Download the Quill writing model in Models to use Quill."
     static let cotypistPrerequisite = "Cotypist is available only when its input method is installed."
+
+    /// What the planner needs before it can run, under its provider row.
+    static func plannerReadiness(isLocal: Bool, localModelReady: Bool, isSignedIn: Bool) -> String {
+        if isLocal { return localModelReady ? "Ready" : "Needs a local model" }
+        return isSignedIn ? "Ready" : "Sign in to ChatGPT to use the planner"
+    }
 
     static func prerequisiteReason(feature: String, isAvailable: Bool) -> String? {
         guard !isAvailable else { return nil }

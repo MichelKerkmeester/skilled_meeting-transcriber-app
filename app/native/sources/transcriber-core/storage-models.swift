@@ -83,6 +83,8 @@ public struct SyncTextRecord: Identifiable, Codable, Sendable, Equatable {
     /// without importing CloudKit; platform sync clients encode and decode them.
     public var cloudSystemFields: Data?
     public var followUpToRecordName: String?
+    /// The pauses of a meeting in their stored form. They place its lines in the recording.
+    public var meetingPauses: String?
 
     public init(
         id: String,
@@ -105,7 +107,8 @@ public struct SyncTextRecord: Identifiable, Codable, Sendable, Equatable {
         isDeleted: Bool = false,
         cloudChangeTag: String? = nil,
         cloudSystemFields: Data? = nil,
-        followUpToRecordName: String? = nil
+        followUpToRecordName: String? = nil,
+        meetingPauses: String? = nil
     ) {
         self.id = id
         self.kind = kind
@@ -128,6 +131,7 @@ public struct SyncTextRecord: Identifiable, Codable, Sendable, Equatable {
         self.cloudChangeTag = cloudChangeTag
         self.cloudSystemFields = cloudSystemFields
         self.followUpToRecordName = followUpToRecordName
+        self.meetingPauses = meetingPauses
     }
 }
 
@@ -173,7 +177,7 @@ public struct DictationTargetApplication: Identifiable, Hashable, Sendable {
 }
 
 // MARK: - 12. DICTATION RECORD
-public struct DictationRecord: Identifiable, Codable, Sendable {
+public struct DictationRecord: Identifiable, Codable, Equatable, Sendable {
     public let id: Int64
     public let timestamp: String
     public let durationSeconds: Double
@@ -317,7 +321,7 @@ public struct QuillHistoryTurn: Identifiable, Codable, Equatable, Sendable {
 }
 
 // MARK: - 17. QUILL CONVERSATION RECORD
-public struct QuillConversationRecord: Identifiable, Sendable {
+public struct QuillConversationRecord: Identifiable, Equatable, Sendable {
     public let id: Int64
     public let sessionID: UUID
     public let timestamp: String
@@ -327,7 +331,7 @@ public struct QuillConversationRecord: Identifiable, Sendable {
 }
 
 // MARK: - 18. TIMELINE ENTRY
-public enum TimelineEntry: Identifiable, Sendable {
+public enum TimelineEntry: Identifiable, Equatable, Sendable {
     case dictation(DictationRecord)
     case meeting(MeetingRecord)
     case cotypist(CotypistSessionRecord)
@@ -436,6 +440,7 @@ public struct CalendarOccurrenceReference: Codable, Equatable, Sendable {
     public enum Provider: String, Codable, Sendable {
         case eventKit
         case googleCalendar
+        case microsoftCalendar
     }
 
     public let provider: Provider
@@ -470,13 +475,30 @@ public struct CalendarOccurrenceReference: Codable, Equatable, Sendable {
         return "v1|single|\(provider.rawValue)|\(calendarComponent)|\(Self.component(eventID))"
     }
 
+    /// Reads the identity key of a recurring occurrence back, and nothing else. The key leaves out the
+    /// provider's event ID, so the series ID stands in for it.
+    public init?(recurringIdentityKey key: String) {
+        let parts = key.split(separator: "|", omittingEmptySubsequences: false).map(String.init)
+        guard parts.count == 6, parts[0] == "v1", parts[1] == "recurring", let provider = Provider(rawValue: parts[2]),
+              let calendarID = Self.value(ofComponent: parts[3]), let seriesID = Self.value(ofComponent: parts[4]),
+              let milliseconds = Int64(parts[5]) else { return nil }
+        self.init(provider: provider, calendarID: calendarID.isEmpty ? nil : calendarID, eventID: seriesID, seriesID: seriesID,
+                  originalStartTime: Date(timeIntervalSince1970: Double(milliseconds) / 1_000))
+    }
+
     private static func component(_ value: String) -> String {
         Data(value.utf8).base64EncodedString()
+    }
+
+    private static func value(ofComponent component: String) -> String? {
+        Data(base64Encoded: component).flatMap { String(data: $0, encoding: .utf8) }
     }
 }
 
 // MARK: - 22. MEETING RECORD
-public struct MeetingRecord: Identifiable, Codable, Sendable {
+/// The compiler writes the comparison, so a new field can never be left out of it. The app state
+/// skips a write of an equal value, and a forgotten field would leave an old page on screen.
+public struct MeetingRecord: Identifiable, Codable, Equatable, Sendable {
     public let id: Int64
     public let title: String
     public let startTime: String
@@ -491,7 +513,7 @@ public struct MeetingRecord: Identifiable, Codable, Sendable {
     public let systemAudioPath: String?
     public let savedRecordingPath: String?
     public let status: MeetingStatus
-    public let manualNotes: String
+    public private(set) var manualNotes: String
     public let selectedTemplateID: String?
     public let selectedTemplateName: String?
     public let selectedTemplateKind: MeetingTemplateKind?
@@ -513,6 +535,12 @@ public struct MeetingRecord: Identifiable, Codable, Sendable {
     /// Every stretch of the recording in a single mode, in meeting-clock order.
     /// Empty when the meeting never switched.
     public let captureModeSegments: [MeetingCaptureModeSegment]
+    /// The model that made the transcript, as `backend:model`, with several joined by commas.
+    /// Nil on meetings from before this was recorded and on imported transcripts.
+    public let transcriptionModel: String?
+    /// The pauses the transcript lines count. Empty when the meeting had none, when it was recorded
+    /// before they were stored, and for the session of a resumed meeting that a pass wrote.
+    public let pauses: MeetingPauses
 
     public init(
         id: Int64,
@@ -540,7 +568,9 @@ public struct MeetingRecord: Identifiable, Codable, Sendable {
         followUpToRecordName: String? = nil,
         visualContext: String? = nil,
         captureMode: MeetingCaptureMode? = nil,
-        captureModeSegments: [MeetingCaptureModeSegment] = []
+        captureModeSegments: [MeetingCaptureModeSegment] = [],
+        transcriptionModel: String? = nil,
+        pauses: MeetingPauses = MeetingPauses()
     ) {
         self.id = id
         self.title = title
@@ -568,6 +598,8 @@ public struct MeetingRecord: Identifiable, Codable, Sendable {
         self.visualContext = visualContext
         self.captureMode = captureMode
         self.captureModeSegments = captureModeSegments
+        self.transcriptionModel = transcriptionModel
+        self.pauses = pauses
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -597,6 +629,8 @@ public struct MeetingRecord: Identifiable, Codable, Sendable {
         case visualContext
         case captureMode
         case captureModeSegments
+        case transcriptionModel
+        case pauses
     }
 
     public init(from decoder: Decoder) throws {
@@ -627,8 +661,17 @@ public struct MeetingRecord: Identifiable, Codable, Sendable {
             followUpToRecordName: try c.decodeIfPresent(String.self, forKey: .followUpToRecordName),
             visualContext: try c.decodeIfPresent(String.self, forKey: .visualContext),
             captureMode: try c.decodeIfPresent(MeetingCaptureMode.self, forKey: .captureMode),
-            captureModeSegments: (try? c.decode([MeetingCaptureModeSegment].self, forKey: .captureModeSegments)) ?? []
+            captureModeSegments: (try? c.decode([MeetingCaptureModeSegment].self, forKey: .captureModeSegments)) ?? [],
+            transcriptionModel: try c.decodeIfPresent(String.self, forKey: .transcriptionModel),
+            pauses: (try? c.decode(MeetingPauses.self, forKey: .pauses)) ?? MeetingPauses()
         )
+    }
+
+    /// The same record with other manual notes, for a row read before those notes were typed.
+    public func replacingManualNotes(_ notes: String) -> MeetingRecord {
+        var record = self
+        record.manualNotes = notes
+        return record
     }
 
     /// A summary-less import edits, copies and exports its original manual notes.
@@ -637,14 +680,128 @@ public struct MeetingRecord: Identifiable, Codable, Sendable {
             && formattedNotes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
-    public var notesState: MeetingNotesState {
-        let trimmed = formattedNotes.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return .missing }
-        let normalized = trimmed.lowercased()
-        if normalized == "## raw transcript" || normalized.hasPrefix("## raw transcript\n") {
-            return .rawTranscriptFallback
+    /// How the notes begin that a recovery writes in place of a summary, below the transcript heading.
+    private static let recoveredNotesOpening = "Recovered from live transcript checkpoints"
+
+    private static func recoveryOpening(afterResume: Bool) -> String {
+        "\(recoveredNotesOpening) after \(afterResume ? "a resumed" : "the") meeting did not finalize normally. "
+            + "This fallback may be incomplete and may not include final diarization or reconciliation."
+    }
+
+    /// What a recovery writes in place of a summary.
+    static func recoveredNotes(transcript: String, afterResume: Bool) -> String {
+        "## Raw Transcript\n\n\(recoveryOpening(afterResume: afterResume))\n\n\(transcript)"
+    }
+
+    /// The notes of a recovery for a transcript that changed, nil when the notes are not its untouched copy.
+    /// Each write of a transcript takes the copy along, so a copy that differs was edited by a person.
+    public static func recoveredNotes(_ notes: String, of transcript: String, following changed: String) -> String? {
+        guard let body = transcriptBody(of: notes), let opening = textLines(body).first, isRecoveredNotesOpening(opening),
+              holdsTranscriptAlone(body, rawTranscript: transcript) else { return nil }
+        return recoveredNotes(transcript: changed, afterResume: opening.contains(" after a resumed meeting "))
+    }
+
+    /// Whether the app alone wrote these notes in place of a summary, for one of the given transcripts. An
+    /// edit of a person counts wherever it stands, also in a line with a time and a speaker.
+    public static func isUntouchedStandIn(_ notes: String, manualNotes: String, transcripts: [String]) -> Bool {
+        transcripts.contains { transcript in
+            guard notes.hasPrefix(failedSummaryHeading) else {
+                return notesState(formattedNotes: notes, rawTranscript: transcript) == .rawTranscriptFallback
+            }
+            let copy = "\n\n## Raw Transcript\n\n" + transcript
+            return notes.hasSuffix(copy)
+                && quotableNotes(formattedNotes: String(notes.dropLast(copy.count)), manualNotes: manualNotes, rawTranscript: "").isEmpty
         }
-        return .structuredNotes
+    }
+
+    /// The transcript stands in for a missing summary only as the app wrote it. A person can edit that
+    /// text too, and with the heading still on top their notes are notes.
+    public var notesState: MeetingNotesState {
+        Self.notesState(formattedNotes: formattedNotes, rawTranscript: rawTranscript)
+    }
+
+    /// The heading of the text the app writes when a summary fails.
+    static let failedSummaryHeading = "## Summary failed"
+
+    /// The AI notes a chat can quote. Of a text that stands in for a summary these are the lines a person
+    /// typed in it. The transcript and the own notes are sources themselves, and their copy in that text
+    /// can still hold what was corrected since.
+    static func quotableNotes(formattedNotes: String, manualNotes: String, rawTranscript: String) -> String {
+        let isFailure = formattedNotes.hasPrefix(failedSummaryHeading)
+        guard isFailure || transcriptBody(of: formattedNotes) != nil else { return formattedNotes }
+        let written = Set(textLines(manualNotes))
+        let transcript = Set(textLines(rawTranscript))
+        // The reason is a line in the words of the provider, so it is known by its place alone.
+        var awaitsReason = false
+        var typed: [String] = []
+        for (index, text) in formattedNotes.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline).enumerated() {
+            let line = text.trimmingCharacters(in: .whitespaces)
+            guard !line.isEmpty else { continue }
+            let isReason = awaitsReason
+            awaitsReason = isFailure && line.hasSuffix("could not generate structured meeting notes.")
+            let isFromApp = isReason || awaitsReason || written.contains(line) || standInHeadings.contains(line.lowercased())
+                || line.hasPrefix(failedSummaryHeading) || (isFailure && index == 2 && line.hasPrefix("Meeting: "))
+                || isTranscriptLine(line, in: transcript)
+            if !isFromApp { typed.append(line) }
+        }
+        return typed.joined(separator: "\n")
+    }
+
+    /// The headings the app puts into a text that stands in for a summary, and the line between two older notes.
+    private static let standInHeadings: Set<String> = [
+        "### written notes", "### earlier written-note text (preserved; may be outdated)", "---", "## raw transcript",
+    ]
+
+    /// The same rule for a reader that holds the two texts and no record.
+    static func notesState(formattedNotes: String, rawTranscript: String) -> MeetingNotesState {
+        guard !formattedNotes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return .missing }
+        guard let body = transcriptBody(of: formattedNotes) else { return .structuredNotes }
+        return holdsTranscriptAlone(body, rawTranscript: rawTranscript) ? .rawTranscriptFallback : .structuredNotes
+    }
+
+    /// What stands under the transcript heading of notes that begin with it, nil for any other notes.
+    private static func transcriptBody(of notes: String) -> Substring? {
+        let trimmed = notes.trimmingCharacters(in: .whitespacesAndNewlines)
+        let heading = "## raw transcript"
+        guard trimmed.prefix(heading.count).lowercased() == heading else { return nil }
+        let body = trimmed.dropFirst(heading.count)
+        return body.first?.isNewline ?? true ? body : nil
+    }
+
+    /// Whether the app alone wrote what stands under the transcript heading. That is the whole present
+    /// transcript, with or without the opening of a recovery. A line a person corrected still has its time and
+    /// speaker, and a line taken out leaves no trace, so anything else is a person's notes. The page would show
+    /// the transcript in their place.
+    private static func holdsTranscriptAlone(_ body: Substring, rawTranscript: String) -> Bool {
+        let lines = textLines(body)
+        let transcript = textLines(rawTranscript)
+        if lines == transcript { return true }
+        // A recovered resume of an earlier version wrote its section below the first one, which held the part before it.
+        let sections = lines.split(omittingEmptySubsequences: false) { $0.lowercased() == "## raw transcript" }
+            .map { isRecoveredNotesOpening($0.first) ? $0.dropFirst() : $0 }
+        guard let last = sections.last else { return false }
+        // The opening alone holds no text of a person.
+        if sections.count == 1, last.isEmpty { return isRecoveredNotesOpening(lines.first) }
+        return last.elementsEqual(transcript) && sections.dropLast().allSatisfy { section in
+            transcript.starts(with: section) && (section.count == transcript.count || transcript[section.count] == "— Resumed —")
+        }
+    }
+
+    /// Whether the line is the opening of a recovery and nothing was typed behind it.
+    private static func isRecoveredNotesOpening(_ line: String?) -> Bool {
+        guard let line, line.hasPrefix(recoveredNotesOpening + " after ") else { return false }
+        return [false, true].contains { recoveryOpening(afterResume: $0).hasPrefix(line) }
+    }
+
+    private static func textLines(_ text: some StringProtocol) -> [String] {
+        text.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+    }
+
+    /// Whether the app wrote this line with a copy of the transcript. The copy can be older than the
+    /// transcript, so a line with a time and a speaker counts.
+    private static func isTranscriptLine(_ line: String, in transcript: Set<String>) -> Bool {
+        transcript.contains(line) || line == "— Resumed —" || line.hasPrefix(recoveredNotesOpening + " after ")
+            || line.range(of: #"^\[\d{1,2}:\d{2}(:\d{2})?\] [^:]+: "#, options: .regularExpression) != nil
     }
 
     public var appliedTemplateID: String {
@@ -776,7 +933,7 @@ public struct MeetingParticipantSuggestion: Identifiable, Codable, Sendable, Equ
 }
 
 // MARK: - 29. MEETING FOLDER
-public struct MeetingFolder: Identifiable, Codable, Sendable {
+public struct MeetingFolder: Identifiable, Codable, Equatable, Sendable {
     public let id: Int64
     public var name: String
     public let parentID: Int64?
@@ -791,7 +948,7 @@ public struct MeetingFolder: Identifiable, Codable, Sendable {
 }
 
 // MARK: - 30. DICTATION STATS
-public struct DictationStats: Codable, Sendable {
+public struct DictationStats: Codable, Equatable, Sendable {
     public let totalWords: Int
     public let totalSessions: Int
     public let averageWordsPerSession: Double
@@ -810,7 +967,7 @@ public struct DictationStats: Codable, Sendable {
 }
 
 // MARK: - 31. MEETING STATS
-public struct MeetingStats: Codable, Sendable {
+public struct MeetingStats: Codable, Equatable, Sendable {
     public let totalWords: Int
     public let totalMeetings: Int
     public let averageWPM: Double
@@ -824,6 +981,7 @@ public struct MeetingStats: Codable, Sendable {
 
 // MARK: - 32. INSIGHTS RANGE
 public enum InsightsRange: String, CaseIterable, Codable, Sendable {
+    case sevenDays
     case thirtyDays
     case ninetyDays
     case twelveMonths
@@ -832,6 +990,8 @@ public enum InsightsRange: String, CaseIterable, Codable, Sendable {
     public func startDate(now: Date, calendar: Calendar = .current) -> Date? {
         let today = calendar.startOfDay(for: now)
         switch self {
+        case .sevenDays:
+            return calendar.date(byAdding: .day, value: -6, to: today)
         case .thirtyDays:
             return calendar.date(byAdding: .day, value: -29, to: today)
         case .ninetyDays:
@@ -874,13 +1034,28 @@ public struct InsightsDailyActivity: Codable, Sendable, Equatable, Identifiable 
     public let words: Int
     public let meetings: Int
     public let meetingWords: Int
+    /// Words per minute over the day's timed dictations, zero on a day without one.
+    public let averageWPM: Double
     public var dictationWords: Int { words - meetingWords }
 
-    public init(date: Date, words: Int, meetings: Int, meetingWords: Int = 0) {
+    public init(date: Date, words: Int, meetings: Int, meetingWords: Int = 0, averageWPM: Double = 0) {
         self.date = date
         self.words = words
         self.meetings = meetings
         self.meetingWords = meetingWords
+        self.averageWPM = averageWPM
+    }
+
+    private enum CodingKeys: String, CodingKey { case date, words, meetings, meetingWords, averageWPM }
+
+    /// A day written before the pace existed still reads, with no pace.
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        date = try container.decode(Date.self, forKey: .date)
+        words = try container.decode(Int.self, forKey: .words)
+        meetings = try container.decode(Int.self, forKey: .meetings)
+        meetingWords = try container.decode(Int.self, forKey: .meetingWords)
+        averageWPM = try container.decodeIfPresent(Double.self, forKey: .averageWPM) ?? 0
     }
 }
 

@@ -71,17 +71,20 @@ final class MeetingHookRunner: MeetingHookDispatching {
     private let fileManager: FileManager
     private let logQueue = DispatchQueue(label: "com.skilled.transcriber.native.meeting-hook-log")
     private let dateProvider: () -> Date
+    private let systemLog: (String) -> Void
     /// Called after each run with the problem to show, or nil after a run that went well.
     @MainActor var onFinish: ((String?) -> Void)?
 
     init(
         supportDirectory: URL = AppIdentity.supportDirectoryURL,
         fileManager: FileManager = .default,
-        dateProvider: @escaping () -> Date = Date.init
+        dateProvider: @escaping () -> Date = Date.init,
+        systemLog: ((String) -> Void)? = nil
     ) {
         self.supportDirectory = supportDirectory
         self.fileManager = fileManager
         self.dateProvider = dateProvider
+        self.systemLog = systemLog ?? { line in MeetingHookRunner.logger.log("\(line, privacy: .public)") }
     }
 
     var logURL: URL {
@@ -109,21 +112,21 @@ final class MeetingHookRunner: MeetingHookDispatching {
     }
 
     /// Why the hook cannot start, in words for the person, or nil when it can.
-    static func problem(enabled: Bool, storedPath: String, fileManager: FileManager = .default) -> (message: String, log: String)? {
+    static func problem(enabled: Bool, storedPath: String, fileManager: FileManager = .default) -> (message: String, log: String, path: String?)? {
         guard enabled else { return nil }
         let stored = storedPath.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !stored.isEmpty else {
-            return ("No script is chosen.", "skipped: hook enabled but no executable path configured")
+            return ("No script is chosen.", "skipped: hook enabled but no executable path configured", nil)
         }
         guard NSString(string: stored).isAbsolutePath else {
-            return ("The path of the script is not complete.", "skipped: hook path must be absolute path=\(stored)")
+            return ("The path of the script is not complete.", "skipped: hook path must be absolute", stored)
         }
         let path = MovedSkillPaths.hookScript(stored, fileManager: fileManager)
         guard fileManager.fileExists(atPath: path) else {
-            return ("The script is no longer at \(path).", "launch failed: executable does not exist path=\(path)")
+            return ("The script is no longer at \(path).", "launch failed: executable does not exist", path)
         }
         guard fileManager.isExecutableFile(atPath: path) else {
-            return ("The script at \(path) may not be run as a program.", "launch failed: executable is not runnable path=\(path)")
+            return ("The script at \(path) may not be run as a program.", "launch failed: executable is not runnable", path)
         }
         return nil
     }
@@ -134,7 +137,7 @@ final class MeetingHookRunner: MeetingHookDispatching {
         guard config.meetingHookEnabled else { return nil }
 
         if let problem = Self.problem(enabled: true, storedPath: config.meetingHookPath, fileManager: fileManager) {
-            writeLog(problem.log)
+            writeLog(problem.log, path: problem.path)
             return problem.message
         }
         let trimmedPath = MovedSkillPaths.hookScript(config.meetingHookPath.trimmingCharacters(in: .whitespacesAndNewlines), fileManager: fileManager)
@@ -143,7 +146,7 @@ final class MeetingHookRunner: MeetingHookDispatching {
         do {
             payloadData = try JSONEncoder().encode(event)
         } catch {
-            writeLog("encoding failed: id=\(event.id) error=\(error.localizedDescription)")
+            writeLog("encoding failed: id=\(event.id)", detail: "error=\(error.localizedDescription)")
             return "The meeting could not be handed to the script."
         }
 
@@ -178,12 +181,12 @@ final class MeetingHookRunner: MeetingHookDispatching {
             try process.run()
         } catch {
             standardErrorPipe.fileHandleForReading.readabilityHandler = nil
-            writeLog("launch failed: id=\(event.id) path=\(trimmedPath) error=\(error.localizedDescription)")
+            writeLog("launch failed: id=\(event.id)", path: trimmedPath, detail: "error=\(error.localizedDescription)")
             return "The script could not be started: \(error.localizedDescription)"
         }
 
         let timeoutSeconds = max(config.meetingHookTimeoutSeconds, 1)
-        writeLog("started: id=\(event.id) path=\(trimmedPath) timeout=\(timeoutSeconds)s")
+        writeLog("started: id=\(event.id)", path: trimmedPath, outcome: "timeout=\(timeoutSeconds)s")
 
         let writeHandle = inputPipe.fileHandleForWriting
         // Write stdin off the caller at user-initiated priority so the payload and pipe close are
@@ -195,14 +198,14 @@ final class MeetingHookRunner: MeetingHookDispatching {
             do {
                 try writeHandle.write(contentsOf: payloadData)
             } catch {
-                self.writeLog("stdin write failed: id=\(event.id) path=\(trimmedPath) error=\(error.localizedDescription)")
+                self.writeLog("stdin write failed: id=\(event.id)", path: trimmedPath, detail: "error=\(error.localizedDescription)")
             }
             self.closeInputPipe(inputPipe, event: event, path: trimmedPath)
         }
 
         if terminationSemaphore.wait(timeout: .now() + .seconds(timeoutSeconds)) == .timedOut {
             terminate(process: process, semaphore: terminationSemaphore)
-            writeLog("timed out: id=\(event.id) path=\(trimmedPath) timeout=\(timeoutSeconds)s\(standardErrorSuffix(from: standardErrorBuffer))")
+            writeLog("timed out: id=\(event.id)", path: trimmedPath, outcome: "timeout=\(timeoutSeconds)s", detail: standardErrorExcerpt(from: standardErrorBuffer))
             drainStandardError(from: standardErrorPipe, drained: standardErrorDrained)
             return "The script did not finish within \(timeoutSeconds) seconds and was stopped."
         }
@@ -214,15 +217,15 @@ final class MeetingHookRunner: MeetingHookDispatching {
         switch reason {
         case .exit:
             if status == 0 {
-                writeLog("completed: id=\(event.id) path=\(trimmedPath) exit=0")
+                writeLog("completed: id=\(event.id)", path: trimmedPath, outcome: "exit=0")
                 return nil
             } else {
-                writeLog("failed: id=\(event.id) path=\(trimmedPath) exit=\(status)\(standardErrorSuffix(from: standardErrorBuffer))")
+                writeLog("failed: id=\(event.id)", path: trimmedPath, outcome: "exit=\(status)", detail: standardErrorExcerpt(from: standardErrorBuffer))
             }
         case .uncaughtSignal:
-            writeLog("failed: id=\(event.id) path=\(trimmedPath) signal=\(status)\(standardErrorSuffix(from: standardErrorBuffer))")
+            writeLog("failed: id=\(event.id)", path: trimmedPath, outcome: "signal=\(status)", detail: standardErrorExcerpt(from: standardErrorBuffer))
         @unknown default:
-            writeLog("failed: id=\(event.id) path=\(trimmedPath) exit=\(status)\(standardErrorSuffix(from: standardErrorBuffer))")
+            writeLog("failed: id=\(event.id)", path: trimmedPath, outcome: "exit=\(status)", detail: standardErrorExcerpt(from: standardErrorBuffer))
         }
         return "The script stopped with an error."
     }
@@ -257,7 +260,7 @@ final class MeetingHookRunner: MeetingHookDispatching {
         do {
             try inputPipe.fileHandleForWriting.close()
         } catch {
-            writeLog("stdin close failed: id=\(event.id) path=\(path) error=\(error.localizedDescription)")
+            writeLog("stdin close failed: id=\(event.id)", path: path, detail: "error=\(error.localizedDescription)")
         }
     }
 
@@ -269,18 +272,18 @@ final class MeetingHookRunner: MeetingHookDispatching {
         do {
             try pipe.fileHandleForReading.close()
         } catch {
-            writeLog("stderr capture failed: error=\(error.localizedDescription)")
+            writeLog("stderr capture failed:", detail: "error=\(error.localizedDescription)")
         }
     }
 
-    private func standardErrorSuffix(from buffer: BoundedOutputBuffer) -> String {
+    private func standardErrorExcerpt(from buffer: BoundedOutputBuffer) -> String {
         guard let value = buffer.stringValue() else { return "" }
         let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return "" }
         let singleLine = trimmed
             .replacingOccurrences(of: "\r", with: "\\r")
             .replacingOccurrences(of: "\n", with: "\\n")
-        return " stderr=\(singleLine)"
+        return "stderr=\(singleLine)"
     }
 
     private func rotateLogIfNeeded() {
@@ -306,9 +309,16 @@ final class MeetingHookRunner: MeetingHookDispatching {
         }
     }
 
-    private func writeLog(_ message: String) {
-        let line = "[\(Self.iso8601Formatter.string(from: dateProvider()))] \(message)\n"
-        Self.logger.log("\(line, privacy: .public)")
+    /// Writes one line to `meeting-hook.log` and its harmless part to the system log. The path
+    /// holds the account name and the detail can hold what a script printed about a meeting, so
+    /// those two stay in the file.
+    private func writeLog(_ state: String, path: String? = nil, outcome: String = "", detail: String = "") {
+        func entry(_ parts: [String]) -> String {
+            let text = parts.filter { !$0.isEmpty }.joined(separator: " ")
+            return "[\(Self.iso8601Formatter.string(from: dateProvider()))] \(text)"
+        }
+        systemLog(entry([state, outcome]))
+        let line = entry([state, path.map { "path=\($0)" } ?? "", outcome, detail]) + "\n"
 
         logQueue.sync {
             do {

@@ -44,17 +44,27 @@ enum AgentTerminalFolderPreparer {
     private static let libraryFolders = [AppIdentity.supportDirectoryName, LegacyIdentityTable.supportDirectoryName]
         .map { "~/Library/Application Support/\($0)" }
 
-    static let agentsGuide = """
-    # \(AppIdentity.displayName) agent folder
+    static let agentsGuide = guide(readingRule: """
+        Ask the \(AppIdentity.displayName) library for what a task needs through `"$\(AgentTerminalLaunchPlan.commandLineToolVariable)"`, the full path of the `transcriber-cli` in this app, and read only that. Where that variable is empty, use `transcriber-cli`.
+        """)
 
-    This folder is where the \(AppIdentity.displayName) app starts claude, opencode and pi.
+    /// The guide this app wrote before it named its tool by the full path, word for word.
+    static let guideWithoutToolPath = guide(readingRule:
+        "Ask the \(AppIdentity.displayName) library for what a task needs through `transcriber-cli`, and read only that.")
 
-    - The \(AppIdentity.displayName) skill is linked into `.claude/skills/`, `.opencode/skills/` and `.pi/skills/` as `\(skillName)`.
-    - Do not read, list or open `meeting-notes/`, `local-settings.json` or `config.json` under that skill or in the folder that holds it.
-    - \(libraryRule(libraryFolders))
-    - Ask the \(AppIdentity.displayName) library for what a task needs through `transcriber-cli`, and read only that.
+    private static func guide(readingRule: String) -> String {
+        """
+        # \(AppIdentity.displayName) agent folder
 
-    """
+        This folder is where the \(AppIdentity.displayName) app starts claude, opencode and pi.
+
+        - The \(AppIdentity.displayName) skill is linked into `.claude/skills/`, `.opencode/skills/` and `.pi/skills/` as `\(skillName)`.
+        - Do not read, list or open `meeting-notes/`, `local-settings.json` or `config.json` under that skill or in the folder that holds it.
+        - \(libraryRule(libraryFolders))
+        - \(readingRule)
+
+        """
+    }
 
     /// The guide an earlier build wrote, word for word. A file that still equals it holds nothing of
     /// the person's, so it may be replaced.
@@ -98,7 +108,7 @@ enum AgentTerminalFolderPreparer {
     private static func completeGuide(_ url: URL, _ fileManager: FileManager) throws -> Bool {
         guard exists(url, fileManager), !isLink(url, fileManager) else { return false }
         let text = try String(contentsOf: url, encoding: .utf8)
-        if text == earlierAgentsGuide {
+        if text == earlierAgentsGuide || text == guideWithoutToolPath {
             try Data(agentsGuide.utf8).write(to: url, options: .atomic)
             return true
         }

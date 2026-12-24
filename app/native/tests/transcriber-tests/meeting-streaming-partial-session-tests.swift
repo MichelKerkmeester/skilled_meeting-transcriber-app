@@ -293,11 +293,46 @@ struct MeetingStreamingPartialSessionTests {
         session.markSegmentBoundary(id: second)
         #expect(await session.finalizedSegmentText(id: second) == "complete sentence")
         #expect(await waitUntil { engine.restartCalls == 2 })
+        // The source breaks in the middle of a segment, so its first part is only on disk.
+        session.enqueue(samples(chunkCount: 1))
+        #expect(await waitUntil { engine.processCalls == 1 })
         session.resetAfterSourceRestart()
         #expect(await waitUntil { engine.restartCalls == 3 })
         let recovered = UUID()
         session.markSegmentBoundary(id: recovered)
         #expect(await session.finalizedSegmentText(id: recovered) == nil)
+        #expect(await waitUntil { engine.restartCalls == 4 })
+
+        // A pause cuts the segment first, so the next one is heard from its first word.
+        session.suspend()
+        session.resume()
+        #expect(await waitUntil { engine.restartCalls == 5 })
+        let afterPause = UUID()
+        session.markSegmentBoundary(id: afterPause)
+        #expect(await session.finalizedSegmentText(id: afterPause) == "complete sentence")
+    }
+
+    @Test("a session that joins before the open segment has audio hears all of it")
+    func joinAtSegmentStart() async {
+        var clock = MeetingChunkTimingTracker()
+        #expect(!clock.isAtChunkStart, "nothing records yet")
+        clock.start()
+        #expect(clock.isAtChunkStart)
+        clock.append(sampleCount: 512)
+        #expect(!clock.isAtChunkStart)
+        _ = clock.rotate()
+        #expect(clock.isAtChunkStart)
+
+        let engine = ManualAsynchronousPartialEngine(finalText: "complete sentence")
+        let session = MeetingStreamingPartialSession(engine: engine, label: "You", startsAtSegmentBoundary: false)
+        defer { session.stop() }
+        await session.connect()
+        session.joinAtSegmentBoundary()
+        session.suspend()
+        session.resume()
+        let first = UUID()
+        session.markSegmentBoundary(id: first)
+        #expect(await session.finalizedSegmentText(id: first) == "complete sentence")
     }
 
     @Test("native audio overflow selects recording rather than silently dropping speech")
@@ -679,7 +714,7 @@ struct MeetingStreamingPartialSessionTests {
 
     @Test("pause hides prior text and resume publishes only new speech")
     func suspendAndResume() async throws {
-        let engine = ScriptedPartialEngine(script: ["one", "one two"])
+        let engine = ScriptedPartialEngine(script: ["one", "two"])
         let session = MeetingStreamingPartialSession(engine: engine, label: "You")
         let collector = PartialCollector()
         session.onPartialUpdate = { collector.record($0) }
@@ -696,7 +731,28 @@ struct MeetingStreamingPartialSessionTests {
 
         session.resume()
         session.enqueue(samples(chunkCount: 1))
-        #expect(await waitUntil { collector.latest == " two" })
+        #expect(await waitUntil { collector.latest == "two" })
+        #expect(engine.restartCalls == 1, "the engine forgets the audio and text it still held")
+    }
+
+    @Test("a waiting restart survives a full queue")
+    func restartSurvivesBackpressure() async throws {
+        let engine = BlockingPartialEngine(text: "after")
+        let session = MeetingStreamingPartialSession(engine: engine, label: "You")
+        defer { session.stop() }
+        let collector = PartialCollector()
+        session.onPartialUpdate = { collector.record($0) }
+        await session.connect()
+
+        session.enqueue(samples(chunkCount: 1))
+        #expect(await waitUntil { engine.isWaiting })
+        session.suspend()
+        session.resume()
+        session.enqueue(samples(chunkCount: MeetingStreamingPartialSession.maxQueuedChunks * 3))
+        engine.release()
+        #expect(await waitUntil { engine.isWaiting })
+        engine.release()
+        #expect(await waitUntil { collector.latest == "after" })
     }
 
     @Test("a chunk retiring after pause cannot restore its stale tail")
@@ -829,6 +885,7 @@ private final class ScriptedPartialEngine: MeetingStreamingPartialEngine, @unche
         var processCalls = 0
         var finishCalls = 0
         var shutdownCalls = 0
+        var restartCalls = 0
     }
     private let state: OSAllocatedUnfairLock<State>
 
@@ -838,6 +895,14 @@ private final class ScriptedPartialEngine: MeetingStreamingPartialEngine, @unche
 
     var processCalls: Int { state.withLock { $0.processCalls } }
     var finishCalls: Int { state.withLock { $0.finishCalls } }
+    var restartCalls: Int { state.withLock { $0.restartCalls } }
+
+    func restart(
+        partialHandler: @escaping @Sendable (String) -> Void,
+        failureHandler: @escaping @Sendable (Error) -> Void
+    ) async throws {
+        state.withLock { $0.restartCalls += 1; $0.handler = partialHandler }
+    }
 
     func setPartialHandler(_ handler: @escaping @Sendable (String) -> Void) async {
         state.withLock { $0.handler = handler }

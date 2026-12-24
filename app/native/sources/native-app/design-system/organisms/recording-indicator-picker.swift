@@ -5,7 +5,10 @@
 // Three full-width radio rows under one shared header row. The approved board aligns every
 // style's At rest and Recording previews in columns so Classic and Minimal can be compared
 // directly, including where they match while recording. The row models, component metrics,
-// selectable row and dark preview fields live here with the picker they implement.
+// selectable row and dark preview fields live here with the picker they implement. The picker is
+// content of the Settings page, so it follows the window zoom like the rows around it: metrics
+// are plain points and go through `rem`. Where the columns do not fit, each row stacks its
+// previews under its name.
 import SwiftUI
 
 enum RecordingIndicatorStyleLogic {
@@ -64,8 +67,6 @@ enum RecordingIndicatorStyleMetrics {
     static let previewSpacing: CGFloat = 12
     static let labelColumnWidth: CGFloat = 160
     static let selectedBorderWidth: CGFloat = 2
-    static let focusRingWidth: CGFloat = 2
-    static let focusRingOffset: CGFloat = 2
     static let rowTitleFontSize: CGFloat = 14
     static let rowDetailFontSize: CGFloat = 12
     static let capsuleWidth: CGFloat = 52
@@ -77,52 +78,68 @@ enum RecordingIndicatorStyleMetrics {
     static let barWidth: CGFloat = 3
     static let barSpacing: CGFloat = 3
     static let barHeights: [CGFloat] = [6, 11, 15, 11, 6]
-    static let notchHeight: CGFloat = 22
-    static let notchListeningWidth: CGFloat = 58
-    static let notchBarsWidth: CGFloat = 44
-    static let notchGlyphWidth: CGFloat = 26
-    static let notchClearWidth: CGFloat = 128
-    static let listeningFontSize: CGFloat = 9
+    /// The Mac's menu bar strip and the camera housing in it, both flush with the top edge.
+    static let menuBarHeight: CGFloat = 22
+    static let housingSize = CGSize(width: 64, height: 19)
+    /// The bar that hangs directly below the housing while recording.
+    static let notchBarSize = CGSize(width: 136, height: 30)
+    static let notchRadius: CGFloat = 6
+    static let listeningFontSize: CGFloat = 11
 }
 
 struct RecordingIndicatorStylePicker: View {
     let selection: RecordingIndicatorStyle
     var accent: Color = TranscriberTheme.accent
+    /// False where the page already carries the same heading over the picker.
+    var showsTitle = true
     let onSelect: (RecordingIndicatorStyle) -> Void
 
     var body: some View {
+        ViewThatFits(in: .horizontal) {
+            layout(stacked: false)
+            layout(stacked: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func layout(stacked: Bool) -> some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
-            Text(RecordingIndicatorStyleLogic.title)
-                .font(TranscriberTheme.title3())
-                .foregroundStyle(TranscriberTheme.textPrimary)
-                .accessibilityAddTraits(.isHeader)
-            headerRow
+            if showsTitle {
+                Text(RecordingIndicatorStyleLogic.title)
+                    .font(TranscriberTheme.title3())
+                    .foregroundStyle(TranscriberTheme.textPrimary)
+                    .accessibilityAddTraits(.isHeader)
+            }
+            headerRow(stacked: stacked)
             VStack(spacing: TranscriberTheme.spacing12) {
                 ForEach(RecordingIndicatorStyleLogic.rows, id: \.style) { row in
-                    RecordingIndicatorStyleRow(row: row, selection: selection, accent: accent, onSelect: onSelect)
+                    RecordingIndicatorStyleRow(row: row, selection: selection, accent: accent,
+                                               stacked: stacked, onSelect: onSelect)
                 }
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .environment(\.transcriberZoomExempt, true)
     }
 
     /// The one shared header row: Style, At rest and Recording. The state labels appear here
-    /// and never inside every preview.
-    private var headerRow: some View {
+    /// and never inside every preview. It keeps the rows' own inset, so each label stands over
+    /// its preview.
+    private func headerRow(stacked: Bool) -> some View {
         HStack(spacing: TranscriberTheme.spacing16) {
-            Text(RecordingIndicatorStyleLogic.headers[0])
-                .frame(width: RecordingIndicatorStyleMetrics.labelColumnWidth, alignment: .leading)
-            HStack(spacing: RecordingIndicatorStyleMetrics.previewSpacing) {
+            if !stacked {
+                Text(RecordingIndicatorStyleLogic.headers[0])
+                    .frame(width: rem(RecordingIndicatorStyleMetrics.labelColumnWidth), alignment: .leading)
+            }
+            HStack(spacing: rem(RecordingIndicatorStyleMetrics.previewSpacing)) {
                 Text(RecordingIndicatorStyleLogic.headers[1])
-                    .frame(width: RecordingIndicatorStyleMetrics.previewFieldSize.width)
+                    .frame(maxWidth: rem(RecordingIndicatorStyleMetrics.previewFieldSize.width))
                 Text(RecordingIndicatorStyleLogic.headers[2])
-                    .frame(width: RecordingIndicatorStyleMetrics.previewFieldSize.width)
+                    .frame(maxWidth: rem(RecordingIndicatorStyleMetrics.previewFieldSize.width))
             }
             Spacer(minLength: 0)
         }
         .font(TranscriberTheme.caption())
         .foregroundStyle(TranscriberTheme.textSecondary)
+        .padding(.horizontal, TranscriberTheme.spacing16)
         .accessibilityHidden(true)
     }
 }
@@ -136,71 +153,97 @@ struct RecordingIndicatorStyleRow: View {
     let row: RecordingIndicatorStyleLogic.Row
     let selection: RecordingIndicatorStyle
     var accent: Color = TranscriberTheme.accent
+    /// Puts the previews under the name, for a page too narrow for the columns.
+    var stacked = false
     let onSelect: (RecordingIndicatorStyle) -> Void
     @FocusState private var isFocused: Bool
+    @State private var isHovered = false
 
     private var isSelected: Bool { selection == row.style }
+
+    private var shape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: rem(RecordingIndicatorStyleMetrics.rowRadius))
+    }
 
     var body: some View {
         Button {
             onSelect(row.style)
         } label: {
-            HStack(alignment: .center, spacing: TranscriberTheme.spacing16) {
-                HStack(alignment: .top, spacing: TranscriberTheme.spacing12) {
-                    TranscriberIcon(isSelected ? .radioButton : .circle, size: TranscriberTheme.glyphMedium,
-                               weight: isSelected ? .state : .line)
-                        .foregroundStyle(isSelected ? TranscriberTheme.accentText : TranscriberTheme.textSecondary)
-                        .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
-                        Text(row.title)
-                            .font(TranscriberTheme.font(size: RecordingIndicatorStyleMetrics.rowTitleFontSize, weight: .semibold))
-                            .foregroundStyle(TranscriberTheme.textPrimary)
-                        Text(row.detail)
-                            .font(TranscriberTheme.font(size: RecordingIndicatorStyleMetrics.rowDetailFontSize))
-                            .foregroundStyle(TranscriberTheme.textSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Spacer(minLength: TranscriberTheme.spacing8)
+            columns
+                .padding(.horizontal, TranscriberTheme.spacing16)
+                .padding(.vertical, stacked ? TranscriberTheme.spacing16 : 0)
+                .frame(maxWidth: .infinity, minHeight: rem(RecordingIndicatorStyleMetrics.rowHeight), alignment: .leading)
+                .background(TranscriberTheme.surfacePrimary, in: shape)
+                .overlay {
+                    shape.fill(TranscriberTheme.textPrimary.opacity(isHovered ? TranscriberTheme.stateOverlayHover : 0))
+                        .allowsHitTesting(false)
                 }
-                .frame(width: RecordingIndicatorStyleMetrics.labelColumnWidth, alignment: .leading)
-                HStack(spacing: RecordingIndicatorStyleMetrics.previewSpacing) {
-                    RecordingIndicatorPreview(style: row.style, preview: row.atRest, accent: accent)
-                        .frame(width: RecordingIndicatorStyleMetrics.previewFieldSize.width,
-                               height: RecordingIndicatorStyleMetrics.previewFieldSize.height)
-                    RecordingIndicatorPreview(style: row.style, preview: row.recording, accent: accent)
-                        .frame(width: RecordingIndicatorStyleMetrics.previewFieldSize.width,
-                               height: RecordingIndicatorStyleMetrics.previewFieldSize.height)
+                .overlay {
+                    shape
+                        .strokeBorder(isSelected ? TranscriberTheme.defaultAccent : TranscriberTheme.surfaceBorder,
+                                      lineWidth: isSelected ? rem(RecordingIndicatorStyleMetrics.selectedBorderWidth) : 1)
+                        .allowsHitTesting(false)
                 }
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-            }
-            .padding(.horizontal, TranscriberTheme.spacing16)
-            .frame(maxWidth: .infinity, minHeight: RecordingIndicatorStyleMetrics.rowHeight, alignment: .leading)
-            .background(TranscriberTheme.surfacePrimary)
-            .clipShape(RoundedRectangle(cornerRadius: RecordingIndicatorStyleMetrics.rowRadius))
-            .overlay {
-                RoundedRectangle(cornerRadius: RecordingIndicatorStyleMetrics.rowRadius)
-                    .strokeBorder(isSelected ? TranscriberTheme.defaultAccent : TranscriberTheme.surfaceBorder,
-                                  lineWidth: isSelected ? RecordingIndicatorStyleMetrics.selectedBorderWidth : 1)
-                    .allowsHitTesting(false)
-            }
-            .overlay {
-                RoundedRectangle(cornerRadius: RecordingIndicatorStyleMetrics.rowRadius)
-                    .strokeBorder(TranscriberTheme.accentText, lineWidth: RecordingIndicatorStyleMetrics.focusRingWidth)
-                    .padding(-RecordingIndicatorStyleMetrics.focusRingOffset)
-                    .opacity(isFocused ? 1 : 0)
-                    .allowsHitTesting(false)
-            }
-            .contentShape(RoundedRectangle(cornerRadius: RecordingIndicatorStyleMetrics.rowRadius))
+                .transcriberFocusRing(shape, isFocused: isFocused)
+                .contentShape(shape)
         }
         .featureTourTarget(row.style == .notch ? .recordingIndicatorStyle : nil)
         .buttonStyle(.plain)
         .focused($isFocused)
+        .onHover { isHovered = $0 }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(row.title)
         .accessibilityValue(isSelected ? "Selected" : "Not selected")
         .accessibilityHint(row.detail)
         .accessibilityAddTraits(isSelected ? [.isSelected] : [])
+    }
+}
+
+private extension RecordingIndicatorStyleRow {
+    @ViewBuilder var columns: some View {
+        if stacked {
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
+                name
+                previews
+            }
+        } else {
+            HStack(alignment: .center, spacing: TranscriberTheme.spacing16) {
+                name.frame(width: rem(RecordingIndicatorStyleMetrics.labelColumnWidth), alignment: .leading)
+                previews
+            }
+        }
+    }
+
+    var name: some View {
+        HStack(alignment: .top, spacing: TranscriberTheme.spacing12) {
+            TranscriberIcon(isSelected ? .radioButton : .circle, size: TranscriberTheme.glyphMedium,
+                            weight: isSelected ? .state : .line)
+                .foregroundStyle(isSelected ? TranscriberTheme.accentText : TranscriberTheme.textSecondary)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
+                Text(row.title)
+                    .font(TranscriberTheme.font(size: RecordingIndicatorStyleMetrics.rowTitleFontSize, weight: .semibold))
+                    .foregroundStyle(TranscriberTheme.textPrimary)
+                Text(row.detail)
+                    .font(TranscriberTheme.font(size: RecordingIndicatorStyleMetrics.rowDetailFontSize))
+                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+    }
+
+    var previews: some View {
+        HStack(spacing: rem(RecordingIndicatorStyleMetrics.previewSpacing)) {
+            ForEach([row.atRest, row.recording], id: \.self) { preview in
+                RecordingIndicatorPreview(style: row.style, preview: preview, accent: accent)
+                    // At most the board's width. A narrow window shares what there is.
+                    .frame(maxWidth: rem(RecordingIndicatorStyleMetrics.previewFieldSize.width))
+                    .frame(height: rem(RecordingIndicatorStyleMetrics.previewFieldSize.height))
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 
@@ -228,70 +271,92 @@ struct RecordingIndicatorPreview: View {
     @ViewBuilder private var content: some View {
         switch preview {
         case .capsuleAtRest:
-            HStack(spacing: TranscriberTheme.spacing6) {
-                bars(TranscriberTheme.textPrimary)
-            }
-            .frame(width: RecordingIndicatorStyleMetrics.capsuleWidth,
-                   height: RecordingIndicatorStyleMetrics.capsuleHeight)
-            .background(TranscriberTheme.backgroundRaised, in: Capsule())
-            .overlay { Capsule().strokeBorder(TranscriberTheme.borderStrong, lineWidth: 1) }
+            bars(TranscriberTheme.textPrimary)
+                .modifier(PreviewPill(width: RecordingIndicatorStyleMetrics.capsuleWidth,
+                                      height: RecordingIndicatorStyleMetrics.capsuleHeight))
         case .capsuleRecording:
-            recordingCapsule(width: RecordingIndicatorStyleMetrics.recordingCapsuleWidth)
+            recordingCapsule
         case .barAtRest:
-            Capsule()
+            RoundedRectangle(cornerRadius: rem(RecordingIndicatorStyleMetrics.quietBarHeight / 2))
                 .fill(TranscriberTheme.textPrimary.opacity(TranscriberTheme.opacityStrong))
-                .frame(width: RecordingIndicatorStyleMetrics.quietBarWidth,
-                       height: RecordingIndicatorStyleMetrics.quietBarHeight)
+                .frame(width: rem(RecordingIndicatorStyleMetrics.quietBarWidth),
+                       height: rem(RecordingIndicatorStyleMetrics.quietBarHeight))
         case .notchAtRest, .notchRecording:
-            VStack(spacing: 0) {
-                notchHousing(active: preview == .notchRecording)
-                Spacer(minLength: 0)
-            }
-            .padding(.top, TranscriberTheme.spacing12)
+            notch(active: preview == .notchRecording)
         }
     }
 
-    private func recordingCapsule(width: CGFloat) -> some View {
+    private var recordingCapsule: some View {
         HStack(spacing: TranscriberTheme.spacing8) {
-            TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
+            TranscriberStoredIcon(symbol: MeetingDiscardCopy.symbol, size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(TranscriberTheme.textPrimary)
             bars(TranscriberTheme.recording)
             TranscriberIcon(.stop, size: TranscriberTheme.glyphSmall, weight: .state)
                 .foregroundStyle(TranscriberTheme.textPrimary)
         }
-        .frame(width: width, height: RecordingIndicatorStyleMetrics.recordingCapsuleHeight)
-        .background(TranscriberTheme.backgroundRaised, in: Capsule())
-        .overlay { Capsule().strokeBorder(TranscriberTheme.borderStrong, lineWidth: 1) }
+        .modifier(PreviewPill(width: RecordingIndicatorStyleMetrics.recordingCapsuleWidth,
+                              height: RecordingIndicatorStyleMetrics.recordingCapsuleHeight))
     }
 
-    private func notchHousing(active: Bool) -> some View {
-        HStack(spacing: 0) {
+    /// The top of a Mac display: the menu bar strip with the camera housing in it, both flush
+    /// with the edge. Recording adds the listening bar directly below the housing and changes
+    /// nothing else, so the two fields explain the style by their one difference.
+    private func notch(active: Bool) -> some View {
+        VStack(spacing: 0) {
+            hardware(radius: active ? 0 : RecordingIndicatorStyleMetrics.notchRadius)
+                .frame(width: rem(RecordingIndicatorStyleMetrics.housingSize.width),
+                       height: rem(RecordingIndicatorStyleMetrics.housingSize.height))
             if active {
-                Text("Listening")
-                    .font(TranscriberTheme.font(size: RecordingIndicatorStyleMetrics.listeningFontSize, weight: .medium))
-                    .foregroundStyle(TranscriberTheme.textPrimary)
-                    .frame(width: RecordingIndicatorStyleMetrics.notchListeningWidth, alignment: .trailing)
-                bars(TranscriberTheme.recording)
-                    .frame(width: RecordingIndicatorStyleMetrics.notchBarsWidth)
-                TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.textPrimary)
-                    .frame(width: RecordingIndicatorStyleMetrics.notchGlyphWidth)
-            } else {
-                Color.clear.frame(width: RecordingIndicatorStyleMetrics.notchClearWidth)
+                HStack(spacing: TranscriberTheme.spacing8) {
+                    Text("Listening")
+                        .font(TranscriberTheme.font(size: RecordingIndicatorStyleMetrics.listeningFontSize, weight: .medium))
+                    bars(TranscriberTheme.textPrimary)
+                    // Listening is a dictation, which the notch cancels with a plain cross. The
+                    // trash glyph is for a recording.
+                    TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
+                }
+                .foregroundStyle(TranscriberTheme.textPrimary)
+                .frame(width: rem(RecordingIndicatorStyleMetrics.notchBarSize.width),
+                       height: rem(RecordingIndicatorStyleMetrics.notchBarSize.height))
+                .background(hardware(radius: RecordingIndicatorStyleMetrics.notchRadius))
             }
+            Spacer(minLength: 0)
         }
-        .frame(height: RecordingIndicatorStyleMetrics.notchHeight)
-        .background(TranscriberTheme.backgroundDeep, in: UnevenRoundedRectangle(bottomLeadingRadius: TranscriberTheme.cornerSmall,
-                                                                          bottomTrailingRadius: TranscriberTheme.cornerSmall))
+        .frame(maxWidth: .infinity)
+        .background(alignment: .top) {
+            Rectangle()
+                .fill(TranscriberTheme.textPrimary.opacity(TranscriberTheme.opacitySubtle))
+                .frame(height: rem(RecordingIndicatorStyleMetrics.menuBarHeight))
+        }
+    }
+
+    private func hardware(radius: CGFloat) -> some View {
+        UnevenRoundedRectangle(bottomLeadingRadius: rem(radius), bottomTrailingRadius: rem(radius))
+            .fill(TranscriberTheme.hardwareBlack)
     }
 
     private func bars(_ color: Color) -> some View {
-        HStack(spacing: RecordingIndicatorStyleMetrics.barSpacing) {
+        HStack(spacing: rem(RecordingIndicatorStyleMetrics.barSpacing)) {
             ForEach(0..<RecordingIndicatorStyleMetrics.barHeights.count, id: \.self) { index in
-                Capsule().fill(color)
-                    .frame(width: RecordingIndicatorStyleMetrics.barWidth,
-                           height: RecordingIndicatorStyleMetrics.barHeights[index])
+                RoundedRectangle(cornerRadius: rem(RecordingIndicatorStyleMetrics.barWidth / 2)).fill(color)
+                    .frame(width: rem(RecordingIndicatorStyleMetrics.barWidth),
+                           height: rem(RecordingIndicatorStyleMetrics.barHeights[index]))
             }
         }
+    }
+}
+
+/// The raised pill of the floating styles. Its radius is half its height, so fill and edge share
+/// one continuous outline.
+private struct PreviewPill: ViewModifier {
+    let width: CGFloat
+    let height: CGFloat
+
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: rem(height / 2))
+        content
+            .frame(width: rem(width), height: rem(height))
+            .background(TranscriberTheme.backgroundRaised, in: shape)
+            .overlay { shape.strokeBorder(TranscriberTheme.borderStrong, lineWidth: 1) }
     }
 }

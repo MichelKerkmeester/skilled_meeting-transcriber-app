@@ -5,9 +5,10 @@
 import SwiftUI
 
 /// The one list of every feature sharing a downloaded model file. One row names the feature with
-/// its glyph, and its state reads in words beside it: an active feature takes the success badge,
-/// a downloaded or absent one stays quiet text. The list lives in the Models inspector so a model
-/// file that serves several features names all of them before anyone switches or removes it.
+/// its glyph, and its state reads in plain words beside it, as a Models row says it: an active
+/// feature takes the dot and the success ink, a downloaded or absent one stays quiet. The list
+/// lives in the Models inspector so a model file that serves several features names all of them
+/// before anyone switches or removes it.
 struct TranscriberModelUseList: View {
     enum UseState: String, Equatable {
         case active
@@ -90,7 +91,16 @@ struct TranscriberModelUseList: View {
     private func stateMark(_ use: Use) -> some View {
         switch use.state {
         case .active:
-            TranscriberBadge(text: use.stateLabel, tone: .success)
+            HStack(spacing: TranscriberTheme.spacing4) {
+                Circle()
+                    .fill(TranscriberTheme.success)
+                    .frame(width: rem(ModelUseListMetrics.statusDot), height: rem(ModelUseListMetrics.statusDot))
+                    .accessibilityHidden(true)
+                Text(use.stateLabel)
+                    .font(TranscriberTheme.caption())
+                    .foregroundStyle(TranscriberTheme.successText)
+                    .lineLimit(1)
+            }
         case .downloaded:
             Text(use.stateLabel)
                 .font(TranscriberTheme.caption())
@@ -103,4 +113,9 @@ struct TranscriberModelUseList: View {
                 .lineLimit(1)
         }
     }
+}
+
+/// Unzoomed lengths of the use list. The dot matches the one of a Models row.
+private enum ModelUseListMetrics {
+    static let statusDot: CGFloat = 6
 }

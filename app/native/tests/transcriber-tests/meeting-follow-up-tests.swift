@@ -48,7 +48,7 @@ struct MeetingFollowUpPolicyTests {
 
     @Test("carried context skips raw-transcript fallback notes")
     func carriedContextSkipsRawTranscriptFallback() {
-        let predecessor = makeMeeting(notes: "## Raw transcript\n\nhello world hello world")
+        let predecessor = makeMeeting(notes: "## Raw transcript\n\nhello")
         #expect(MeetingFollowUpPolicy.carriedContext(from: predecessor) == nil)
     }
 

@@ -3,7 +3,11 @@
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
 // MARK: - 1. IMPORTS
+import AVFoundation
 import AppKit
+import ApplicationServices
+import Contacts
+import EventKit
 import SwiftUI
 import TranscriberCore
 
@@ -17,6 +21,8 @@ public enum IdentityLaunch {
         let title: String
         let message: String
         let buttons: [String]
+        /// Permissions the notice lists, each with its own button.
+        var access: [ForgottenAccess] = []
     }
 
     nonisolated private static var isInstalledApp: Bool {
@@ -35,7 +41,7 @@ public enum IdentityLaunch {
         case .ready:
             return nil
         case .migrated(let summary):
-            var parts = ["Your earlier library stays where it was. macOS sees \(name) as a new app, so grant these again when it asks: \(IdentityBootstrap.accessToGrantAgain.joined(separator: ", "))."]
+            var parts = ["Your earlier library stays where it was. macOS sees \(name) as a new app and has forgotten the permissions below. Grant the ones you use again, here or later in System Settings."]
             if !summary.failedModels.isEmpty {
                 parts.append("These downloads could not be copied: \(summary.failedModels.joined(separator: ", ")). \(name) tries again at its next launches, or you can download them again in Settings.")
             }
@@ -45,7 +51,8 @@ public enum IdentityLaunch {
             if !summary.setAside.isEmpty {
                 parts.append("What was still in the current folder is now in \(name) Backups in Application Support, in \(summary.setAside.count == 1 ? "the folder" : "these folders"): \(summary.setAside.joined(separator: ", ")).")
             }
-            return Notice(title: "Your library is in its new place", message: parts.joined(separator: "\n\n"), buttons: ["Continue"])
+            return Notice(title: "Your library is in its new place", message: parts.joined(separator: "\n\n"), buttons: ["Continue"],
+                          access: IdentityBootstrap.accessToGrantAgain.compactMap(ForgottenAccess.init(rawValue:)))
         case .conflict:
             return Notice(title: "\(name) found two libraries",
                           message: "An earlier version left a library, and the current folder already holds another one. They are never merged, and nothing was changed. Quit to look at both folders in Application Support, or keep using the current library. The earlier one stays where it is.",
@@ -143,8 +150,15 @@ public enum IdentityLaunch {
         alert.messageText = notice.title
         alert.informativeText = notice.message
         for button in notice.buttons { alert.addButton(withTitle: button) }
+        if !notice.access.isEmpty { alert.accessoryView = accessoryView(notice.access) }
         application.activate(ignoringOtherApps: true)
         return alert.runModal().rawValue - NSApplication.ModalResponse.alertFirstButtonReturn.rawValue
+    }
+
+    static func accessoryView(_ access: [ForgottenAccess]) -> NSView {
+        let view = NSHostingView(rootView: ForgottenAccessList(access: access))
+        view.frame = NSRect(origin: .zero, size: view.fittingSize)
+        return view
     }
 
     /// Runs the copy off the main thread and keeps a small window alive meanwhile.
@@ -154,6 +168,7 @@ public enum IdentityLaunch {
         window.styleMask = [.titled]
         window.title = AppIdentity.displayName
         window.isReleasedWhenClosed = false
+        window.appearance = NSAppearance(named: .darkAqua)
         window.center()
         window.makeKeyAndOrderFront(nil)
         application.activate(ignoringOtherApps: true)
@@ -179,20 +194,147 @@ struct IdentityLaunchView: View {
     var copiesLibrary = true
 
     var body: some View {
-        VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
-            HStack(spacing: TranscriberTheme.spacing12) {
-                ProgressView().controlSize(.small)
-                Text(copiesLibrary ? "Moving in your library" : "Moving in your downloads").font(TranscriberTheme.headline()).foregroundStyle(TranscriberTheme.textPrimary)
-            }
-            Text(copiesLibrary
+        LaunchProgressView(
+            headline: copiesLibrary ? "Moving in your library" : "Moving in your downloads",
+            message: copiesLibrary
                 ? "Your meetings, dictations and settings are copied to their new place once. The originals stay where they are."
                 : "Downloaded models that could not be copied before are tried again. Your library is already in place.")
-                .font(TranscriberTheme.body()).foregroundStyle(TranscriberTheme.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+// MARK: - 4. LAUNCH PROGRESS VIEW
+/// The one face of the windows a launch shows while it copies: the app's spinner, a headline and
+/// an optional line, on the ground and with the sides of a sheet.
+struct LaunchProgressView: View {
+    static let width: CGFloat = 380
+
+    let headline: String
+    var message: String? = nil
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
+            HStack(spacing: TranscriberTheme.spacing12) {
+                ProgressView()
+                    .transcriberSpinner()
+                    .accessibilityHidden(true)
+                Text(headline)
+                    .font(TranscriberTheme.headline())
+                    .foregroundStyle(TranscriberTheme.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let message {
+                Text(message)
+                    .font(TranscriberTheme.body())
+                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .padding(TranscriberTheme.spacing24)
-        .frame(width: 380, alignment: .leading)
+        .frame(width: rem(Self.width), alignment: .leading)
         .background(TranscriberTheme.backgroundBase)
         .environment(\.colorScheme, .dark)
     }
+}
+
+// MARK: - 4. FORGOTTEN ACCESS
+/// One permission macOS tied to the earlier identity. The raw values are the names of
+/// `IdentityBootstrap.accessToGrantAgain`.
+enum ForgottenAccess: String, CaseIterable, Identifiable {
+    case microphone = "Microphone"
+    case accessibility = "Accessibility"
+    case screenRecording = "Screen Recording"
+    case calendars = "Calendars"
+    case contacts = "Contacts"
+    case automation = "Automation"
+    case loginItem = "opening at login"
+    case inputSource = "the typing input source"
+    case shortcuts = "Shortcuts"
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .loginItem: "Open at login"
+        case .inputSource: "Typing input source"
+        default: rawValue
+        }
+    }
+
+    /// The page of System Settings, or the app, where the person gives this back.
+    var destination: URL {
+        let privacy = "x-apple.systempreferences:com.apple.preference.security?"
+        let address = switch self {
+        case .microphone: privacy + "Privacy_Microphone"
+        case .accessibility: privacy + "Privacy_Accessibility"
+        case .screenRecording: privacy + "Privacy_ScreenCapture"
+        case .calendars: privacy + "Privacy_Calendars"
+        case .contacts: privacy + "Privacy_Contacts"
+        case .automation: privacy + "Privacy_Automation"
+        case .loginItem: "x-apple.systempreferences:com.apple.LoginItems-Settings.extension"
+        case .inputSource: "x-apple.systempreferences:com.apple.Keyboard-Settings.extension"
+        case .shortcuts: "shortcuts://"
+        }
+        return URL(string: address)!
+    }
+
+    /// True while macOS still shows its own question for this one.
+    static func stillAsks(_ access: ForgottenAccess) -> Bool {
+        switch access {
+        case .microphone: AVCaptureDevice.authorizationStatus(for: .audio) == .notDetermined
+        case .calendars: EKEventStore.authorizationStatus(for: .event) == .notDetermined
+        case .contacts: CNContactStore.authorizationStatus(for: .contacts) == .notDetermined
+        case .accessibility: !AXIsProcessTrusted()
+        case .screenRecording: !CGPreflightScreenCaptureAccess()
+        case .automation, .loginItem, .inputSource, .shortcuts: false
+        }
+    }
+
+    static func ask(_ access: ForgottenAccess) {
+        switch access {
+        case .microphone: AVCaptureDevice.requestAccess(for: .audio) { _ in }
+        case .calendars: EKEventStore().requestFullAccessToEvents { _, _ in }
+        case .contacts: CNContactStore().requestAccess(for: .contacts) { _, _ in }
+        case .accessibility:
+            _ = AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeUnretainedValue(): true] as CFDictionary)
+        case .screenRecording: _ = CGRequestScreenCaptureAccess()
+        case .automation, .loginItem, .inputSource, .shortcuts: break
+        }
+    }
+
+    /// What the button does: asks while macOS still asks, and otherwise opens the place.
+    func grant(stillAsks: (ForgottenAccess) -> Bool = ForgottenAccess.stillAsks,
+               ask: (ForgottenAccess) -> Void = ForgottenAccess.ask,
+               open: (URL) -> Void = { NSWorkspace.shared.open($0) }) {
+        if stillAsks(self) { ask(self) } else { open(destination) }
+    }
+}
+
+/// The rows of the library notice: a permission and the button that gives it back.
+struct ForgottenAccessList: View {
+    let access: [ForgottenAccess]
+
+    var body: some View {
+        VStack(spacing: TranscriberTheme.spacing6) {
+            ForEach(access) { item in
+                HStack(spacing: TranscriberTheme.spacing8) {
+                    Text(item.label)
+                        .font(TranscriberTheme.callout())
+                        .foregroundStyle(TranscriberTheme.textPrimary)
+                    Spacer(minLength: TranscriberTheme.spacing8)
+                    let verb = item == .shortcuts ? "Open" : "Grant"
+                    Button { item.grant() } label: { TranscriberButtonLabel(verb) }
+                        .buttonStyle(.transcriber(.secondary, size: .compact))
+                        .accessibilityLabel("\(verb) \(item.label)")
+                }
+            }
+        }
+        .padding(TranscriberTheme.spacing12)
+        .frame(width: ForgottenAccessMetrics.listWidth)
+        .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
+    }
+}
+
+// MARK: - ACCESS LIST METRICS
+private enum ForgottenAccessMetrics {
+    static var listWidth: CGFloat { rem(280) }
 }

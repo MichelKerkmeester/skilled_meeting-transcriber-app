@@ -56,6 +56,25 @@ struct ICloudLinkedDevicePresentation: Equatable {
     }
 }
 
+/// The lines under the sync row's label: the status, then the last sync and the missing device.
+/// Each takes a line of its own, so a row with more to say grows and its button moves to the top.
+/// A failed sync draws its status as a warning of its own and passes no status here.
+enum ICloudSyncRowCopy {
+    /// The states a sync that could not go on ends in. Each waits for the person.
+    static func isFailure(_ state: ICloudBridgeState) -> Bool {
+        switch state {
+        case .needsICloud, .needsReconnection, .needsAccountReplacement, .error: true
+        case .notConfigured, .checkingICloud, .syncing, .active: false
+        }
+    }
+
+    static func description(status: String?, lastSynced: String?, unlinkedDevice: String?) -> String {
+        [status, lastSynced.map { "Last synced: \($0)" }, unlinkedDevice]
+            .compactMap { $0 }
+            .joined(separator: "\n")
+    }
+}
+
 private struct ICloudLinkedDeviceRow: View {
     let device: ICloudLinkedDevicePresentation
 
@@ -63,7 +82,7 @@ private struct ICloudLinkedDeviceRow: View {
         HStack(spacing: TranscriberTheme.spacing8) {
             TranscriberStoredIcon(symbol: device.systemImage, size: TranscriberTheme.glyphLarge)
                 .foregroundStyle(TranscriberTheme.accentText)
-                .frame(width: rem(30), height: rem(30))
+                .frame(width: SettingsViewMetrics.linkedDeviceTile, height: SettingsViewMetrics.linkedDeviceTile)
                 .background(TranscriberTheme.accentSubtle)
                 .clipShape(Circle())
 
@@ -83,53 +102,62 @@ private struct ICloudLinkedDeviceRow: View {
         }
         .padding(.horizontal, TranscriberTheme.spacing8)
         .padding(.vertical, TranscriberTheme.spacing6)
-        .background(TranscriberTheme.success.opacity(0.08))
+        .background(TranscriberStatusTone.success.fill)
         .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
         .overlay {
             RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
-                .strokeBorder(TranscriberTheme.success.opacity(0.18), lineWidth: 1)
+                .strokeBorder(TranscriberStatusTone.success.border, lineWidth: 1)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(device.platformLabel) \(device.name), linked")
     }
 }
 
+/// The heading of a Settings section, one role and one line height on every section, About too.
+struct SettingsPaneTitle: View {
+    static let height: CGFloat = 32
+
+    let title: String
+
+    var body: some View {
+        Text(title)
+            .font(TranscriberTheme.title2())
+            .foregroundStyle(TranscriberTheme.textPrimary)
+            .accessibilityAddTraits(.isHeader)
+            .frame(minHeight: rem(Self.height), alignment: .leading)
+    }
+}
+
+/// Hands a Jump to section panel the room from its top to the end of the surface behind it, so a
+/// list too long for that room rests on whole rows over More below instead of leaving the window.
+struct SettingsJumpPanelFit<Panel: View>: View {
+    /// The named coordinate space the panel has to end in, or nil for the scroll view around it.
+    private let surface: String?
+    private let panel: (_ maximumHeight: CGFloat?) -> Panel
+    /// How far under the panel's top the surface ends, in drawn points.
+    @State private var below: CGFloat? = nil
+
+    init(surface: String? = nil, @ViewBuilder panel: @escaping (_ maximumHeight: CGFloat?) -> Panel) {
+        self.surface = surface
+        self.panel = panel
+    }
+
+    var body: some View {
+        let room = below.map { SettingsPageMetrics.jumpPanelRoom(below: $0, factor: TranscriberTheme.zoom.factor) }
+        panel(room)
+            // Drawn anew once the room is known, so a cut list opens with its selected row in view.
+            .id(room == nil)
+            .onGeometryChange(for: CGFloat?.self) { [surface] proxy in
+                proxy.bounds(of: surface.map { NamedCoordinateSpace.named($0) } ?? .scrollView)?.maxY
+            } action: { below = $0 }
+    }
+}
+
 struct SettingsView: View {
     private enum Metrics {
         static let jumpPanelWidth: CGFloat = 260
-        static let jumpPanelOffset: CGFloat = 30
-    }
-
-    private enum PendingDataDestruction {
-        case dictations
-        case meetings
-
-        var title: String {
-            switch self {
-            case .dictations:
-                return "Clear dictation history?"
-            case .meetings:
-                return "Clear meeting history?"
-            }
-        }
-
-        var message: String {
-            switch self {
-            case .dictations:
-                return SettingsGeneralCopy.clearDictationsConfirmation
-            case .meetings:
-                return SettingsGeneralCopy.clearMeetingsConfirmation
-            }
-        }
-
-        var confirmLabel: String {
-            switch self {
-            case .dictations:
-                return "Clear Dictations"
-            case .meetings:
-                return "Clear Meetings"
-            }
-        }
+        /// Clears the title row's top inset and its 32 point height, so the panel opens under the trigger.
+        static let jumpPanelOffset: CGFloat = 52
     }
 
     let appState: AppState
@@ -154,9 +182,22 @@ struct SettingsView: View {
     @State private var isWaitingForClaudeCodeSignIn = false
     @State private var isShowingClaudeCodeAdvanced = false
     @State private var isShowingSummaryOutputAdvanced = false
-    @State private var pendingDataDestruction: PendingDataDestruction?
+    @State private var ownCalendarForms = CalendarEventForms()
+    @Environment(\.settingsCalendarRenderState) private var calendarRender
     @State private var isShowingMeetingsJump = false
+    @Environment(\.settingsMeetingsJumpRender) private var meetingsJumpRender
+    @Environment(\.settingsKeyOwner) private var keyOwner
+    @Environment(\.settingsFormRenderLoading) private var renderLoading
+    @Environment(\.widgetsEditorRenderState) private var widgetsEditorRender
+
+    /// Before the first model availability scan lands, rows would show guessed availability, so
+    /// the form shows its loading placeholder under the section title instead.
+    private var isLoadingForm: Bool {
+        renderLoading || appState.awaitsFirstAvailabilityScan
+    }
     @State private var meetingsJumpIndex = 0
+    /// The section the jump panel last moved to, checked in the panel so the current place reads.
+    @State private var meetingsJumpCurrent: String?
     @FocusState private var meetingsJumpTriggerFocused: Bool
     @State private var isShowingDictionaryAccessibilityPrompt = false
     @State private var isPreviewingClip = false
@@ -204,6 +245,10 @@ struct SettingsView: View {
     }
 
     // Uniform width for menus and fields; switches use `settingsCompactRow`.
+    @Environment(\.transcriberPageWidth) private var pageWidth
+    @Environment(\.settingsTrailingRoom) private var trailingRoom
+    /// The width the form is centred in, which places the Widgets editor.
+    @State private var formAreaWidth: CGFloat = 0
     private let controlWidth = SettingsLayout.controlWidth
     // Model/provider rows use the same default as every other settings control.
     private var meetingControlWidth: CGFloat { controlWidth }
@@ -233,15 +278,6 @@ struct SettingsView: View {
         downloadedBackendOptions.filter(\.supportsMeetingTranscription)
     }
 
-    private var selectedMeetingLiveCaptionLabel: String {
-        let selected = appState.config.resolvedMeetingLiveCaptionBackend
-        guard appState.config.enableLiveStreamingPartials,
-              downloadedMeetingLiveCaptionBackends.contains(selected) else {
-            return "Off"
-        }
-        return selected.settingsLabel
-    }
-
     private var usesUnifiedMeetingTranscript: Bool {
         appState.config.enableLiveStreamingPartials
             && appState.config.resolvedMeetingLiveCaptionBackend.producesFinalTranscript
@@ -250,6 +286,7 @@ struct SettingsView: View {
 
     private var meetingLiveTranscriptDescription: String {
         let selected = appState.config.resolvedMeetingLiveCaptionBackend
+        if appState.config.enableLiveStreamingPartials, selected == .mistralRealtime { return MeetingModelCopy.hostedLiveEffect }
         guard appState.config.enableLiveStreamingPartials,
               downloadedMeetingLiveCaptionBackends.contains(selected) else {
             return "Shows completed transcript segments only."
@@ -415,13 +452,6 @@ struct SettingsView: View {
     var body: some View {
         // Geometry, hover and permission updates reuse the same catalog.
         settingsContent.environment(\.transcriberSettingDefinitions, presentationCatalog.definitions(for: controller))
-            .safeAreaInset(edge: .top) {
-                if let issue = appState.credentialStorageError {
-                    Text(issue).font(TranscriberTheme.caption()).foregroundStyle(TranscriberTheme.warningText)
-                        .padding(TranscriberTheme.spacing12).frame(maxWidth: .infinity, alignment: .leading)
-                        .background(TranscriberTheme.backgroundRaised)
-                }
-            }
     }
 
     private var settingsContent: some View {
@@ -434,7 +464,16 @@ struct SettingsView: View {
         ScrollViewReader { scrollProxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    paneContent
+                    // Meetings draws its own title beside its Jump to section trigger.
+                    if selectedPane != .meetings || isLoadingForm {
+                        paneTitle(SettingsTab(selectedPane).title)
+                            .settingsFormColumn()
+                    }
+                    if isLoadingForm {
+                        SettingsFormSkeleton()
+                    } else {
+                        paneContent
+                    }
                 }
                 .background {
                     // One page-level breakpoint; individual rows do not measure themselves.
@@ -451,9 +490,25 @@ struct SettingsView: View {
                     }
                 }
                 .environment(\.settingsStacksControls, stacksSettingsControls)
-                .padding(.horizontal, rem(SettingsFormMetrics.formHorizontalInset))
+                // The Settings page draws each group's rows in one card, in a centred column
+                // that stops growing on wide windows so rows stay a readable length.
+                .environment(\.settingsGroupStyle, .formCard)
+                .disclosureGroupStyle(TranscriberDisclosureStyle(metric: { rem($0) }))
+                .frame(maxWidth: SettingsPageMetrics.formWidth)
+                .padding(.horizontal, TranscriberFluidLength.pageGutter.points(width: pageWidth))
                 .padding(.top, rem(SettingsFormMetrics.formTopInset))
                 .padding(.bottom, TranscriberTheme.spacing32)
+                .frame(maxWidth: .infinity)
+                .background {
+                    GeometryReader { proxy in
+                        Color.clear
+                            .onAppear { formAreaWidth = proxy.size.width }
+                            .onChange(of: proxy.size.width) { _, width in formAreaWidth = width }
+                    }
+                }
+                // The scroll view runs to the window's edge. The form stays by the side list and
+                // only the Widgets editor reaches into this margin.
+                .padding(.trailing, trailingRoom)
             }
             .background(TranscriberTheme.backgroundBase)
             .onAppear {
@@ -545,30 +600,6 @@ struct SettingsView: View {
                 if backend == .claudeCode {
                     Task { await refreshClaudeCodeAuthStatus() }
                 }
-            }
-            .alert(
-                pendingDataDestruction?.title ?? "Confirm Destructive Action",
-                isPresented: Binding(
-                    get: { pendingDataDestruction != nil },
-                    set: { if !$0 { pendingDataDestruction = nil } }
-                )
-            ) {
-                Button("Cancel", role: .cancel) {
-                    pendingDataDestruction = nil
-                }
-                Button(pendingDataDestruction?.confirmLabel ?? "Delete", role: .destructive) {
-                    switch pendingDataDestruction {
-                    case .dictations:
-                        controller.clearDictationHistory()
-                    case .meetings:
-                        controller.clearMeetingHistory()
-                    case nil:
-                        break
-                    }
-                    pendingDataDestruction = nil
-                }
-            } message: {
-                Text(pendingDataDestruction?.message ?? "")
             }
             .alert(
                 "Enable Accessibility?",
@@ -667,10 +698,7 @@ struct SettingsView: View {
     }
 
     private var dictationOCRContextDescription: String {
-        if !appState.config.enableScreenContext {
-            return "Turn on App context first."
-        }
-        if !screenRecordingGranted {
+        if appState.config.enableScreenContext, !screenRecordingGranted {
             return "Grant Screen Recording to add frontmost-window OCR text."
         }
         return "Adds frontmost-window OCR text. Cloud cleanup may send this text to the selected provider."
@@ -683,7 +711,10 @@ struct SettingsView: View {
     }
 
     private var dictationOCRContextRow: some View {
-        settingsCompactRow("Screen OCR context", description: dictationOCRContextDescription) {
+        // With App context off, the definition's one reason stands under the label. With it on,
+        // the missing Screen Recording grant has its Grant button instead.
+        settingsCompactRow("Screen OCR context", description: dictationOCRContextDescription,
+                           availability: appState.config.enableScreenContext ? nil : settingAvailability("ocr_context")) {
             dictationOCRContextControl()
         }
     }
@@ -708,7 +739,7 @@ struct SettingsView: View {
 
     private var generalSettingsPane: some View {
         VStack(alignment: .leading, spacing: 0) {
-            settingsSection("General") {
+            settingsSection("Startup") {
                 settingsCompactRow("Launch at login") {
                     settingsControl("launch_at_login")
                 }
@@ -730,20 +761,17 @@ struct SettingsView: View {
             }
 
             settingsSection("Data") {
-                HStack(spacing: TranscriberTheme.spacing12) {
-                    compactActionButton("Clear dictation history", role: .destructive) {
-                        pendingDataDestruction = .dictations
-                    }
-                    .help(SettingsGeneralCopy.clearDictationsScope)
-                    compactActionButton("Clear meeting history", role: .destructive) {
-                        pendingDataDestruction = .meetings
-                    }
-                    .disabled(controller.isMeetingRecording())
-                    .help(controller.isMeetingRecording()
-                        ? "Stop the current meeting recording before clearing meeting history."
-                        : SettingsGeneralCopy.clearMeetingsScope)
+                settingsCompactRow("Dictation history", description: SettingsGeneralCopy.clearDictationsScope) {
+                    SettingsClearHistoryButton(history: .dictations, controller: controller)
                 }
-                .frame(minHeight: rem(SettingsFormMetrics.rowHeight))
+                SettingsDivider()
+                settingsCompactRow(
+                    "Meeting history", description: SettingsGeneralCopy.clearMeetingsScope,
+                    availability: SettingsHistory.meetings.blockedReason(controller)
+                        .map { TranscriberSettingAvailability(reason: $0) }
+                ) {
+                    SettingsClearHistoryButton(history: .meetings, controller: controller)
+                }
             }
         }
     }
@@ -754,7 +782,7 @@ struct SettingsView: View {
                 .foregroundStyle(TranscriberTheme.destructiveText)
             SettingsNote("Requires approval in System Settings")
             Spacer(minLength: TranscriberTheme.spacing12)
-            accentActionButton("Open", systemImage: "arrow.up.forward.square") {
+            formButton("Open") {
                 controller.openLaunchAtLoginSettings()
             }
             .help("Open Login Items in System Settings")
@@ -765,89 +793,97 @@ struct SettingsView: View {
     private var syncSettingsPane: some View {
         VStack(alignment: .leading, spacing: 0) {
             settingsSection("iCloud sync") {
-                if stacksSettingsControls {
-                    VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
-                        syncStatusDetails
-                        syncFlowControls
-                            .frame(maxWidth: controlWidth)
-                    }
-                } else {
-                    // One form row: the label and its status on the left, the next step's button at
-                    // its own width on the right, centred on the row.
-                    HStack(alignment: .center, spacing: SettingsLayout.columnSpacing) {
-                        syncStatusDetails
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        syncFlowControls
-                            .fixedSize()
-                    }
-                    .padding(.vertical, SettingsFormMetrics.rowVerticalPadding)
+                // The shared form row, so the card follows its content and the stacked form keeps
+                // the card's padding. The control takes a width only when stacked, because a row
+                // without one never stacks and the button keeps its own width beside the label.
+                SettingsRow(label: "Sync with iPhone or iPad",
+                            description: syncHasFailed ? nil : syncRowLines(status: syncStatusText),
+                            controlWidth: stacksSettingsControls ? controlWidth : nil) {
+                    syncFlowControls
+                }
+                if syncHasFailed {
+                    syncFailureNote
+                }
+                if let linkedDevice = syncLinkedDevice {
+                    ICloudLinkedDeviceRow(device: linkedDevice)
+                        .padding(.bottom, TranscriberTheme.spacing12)
                 }
             }
         }
     }
 
-    private var syncStatusDetails: some View {
-        VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
-            Text("Sync with iPhone or iPad")
-                .font(TranscriberTheme.body())
-                .foregroundStyle(TranscriberTheme.textPrimary)
-            SettingsNote(syncStatusText)
-            if let lastSyncedText = syncLastSyncedText {
-                SettingsNote("Last synced: \(lastSyncedText)")
+    private var syncHasFailed: Bool {
+        ICloudSyncRowCopy.isFailure(displayedICloudBridgeState)
+    }
+
+    private func syncRowLines(status: String?) -> String {
+        ICloudSyncRowCopy.description(
+            status: status, lastSynced: syncLastSyncedText,
+            unlinkedDevice: syncLinkedDevice == nil ? syncUnlinkedDeviceText : nil)
+    }
+
+    /// Stands under the row like the approval prompt of Launch at login. The last sync and the
+    /// missing device follow in helper ink, so only the failure reads as a warning.
+    private var syncFailureNote: some View {
+        let details = syncRowLines(status: nil)
+        return VStack(alignment: .leading, spacing: rem(SettingsFormMetrics.descriptionSpacing)) {
+            HStack(spacing: TranscriberTheme.spacing8) {
+                TranscriberIcon(.warningCircle, size: TranscriberTheme.glyphSmall, weight: .state)
+                    .foregroundStyle(TranscriberTheme.warningText)
+                    .accessibilityHidden(true)
+                SettingsNote(syncStatusText, tone: .warning)
             }
-            if let linkedDevice = syncLinkedDevice {
-                ICloudLinkedDeviceRow(device: linkedDevice)
-                    .padding(.top, TranscriberTheme.spacing4)
-            } else if let unlinkedDeviceText = syncUnlinkedDeviceText {
-                SettingsNote(unlinkedDeviceText)
+            if !details.isEmpty {
+                SettingsNote(details)
             }
         }
+        .padding(.bottom, TranscriberTheme.spacing12)
     }
 
     @ViewBuilder
     private var syncFlowControls: some View {
-        VStack(spacing: TranscriberTheme.spacing8) {
+        VStack(alignment: stacksSettingsControls ? .leading : .trailing, spacing: TranscriberTheme.spacing8) {
             switch syncFlowAction {
             case .setUp:
-                actionButton("Set up sync", systemImage: "icloud") {
+                formButton("Set up sync") {
                     showSyncSetupQRCode(source: "macos_settings_setup")
                     controller.enableIPhoneBridgeSync()
                 }
             case .continueSetup:
-                actionButton("Continue setup", systemImage: "qrcode") {
+                formButton("Continue setup") {
                     showSyncSetupQRCode(source: "macos_settings_continue")
                     controller.enableIPhoneBridgeSync()
                 }
             case .connectDevice:
-                actionButton("Connect device", systemImage: "qrcode") {
+                formButton("Connect device") {
                     showSyncSetupQRCode(source: "macos_settings")
                 }
             case .waitingForDevice:
-                actionButton("Checking…", systemImage: "arrow.triangle.2.circlepath") {}
+                formButton("Checking…") {}
                     .disabled(true)
             case .syncNow:
-                actionButton("Sync now", systemImage: "arrow.triangle.2.circlepath") {
+                formButton("Sync now") {
                     controller.performICloudSync()
                 }
             case .reconnect:
-                actionButton("Reconnect", systemImage: "arrow.triangle.2.circlepath") {
+                formButton("Reconnect") {
                     isShowingICloudSyncReconnectConfirmation = true
                 }
             case .reset:
-                actionButton("Reset sync", systemImage: "arrow.counterclockwise.icloud") {
+                formButton("Reset sync") {
                     isShowingICloudSyncResetConfirmation = true
                 }
             case .retry:
-                actionButton("Try again", systemImage: "arrow.triangle.2.circlepath") {
+                formButton("Try again") {
                     controller.enableIPhoneBridgeSync()
                 }
             case .working:
-                actionButton("Working…", systemImage: "arrow.triangle.2.circlepath") {}
+                formButton("Working…") {}
                     .disabled(true)
             }
 
             if shouldOfferICloudSyncReset {
-                actionButton("Reset sync", systemImage: "arrow.counterclockwise.icloud") {
+                formButton("Reset sync") {
                     isShowingICloudSyncResetConfirmation = true
                 }
             }
@@ -880,6 +916,8 @@ struct SettingsView: View {
     }
 
     private var syncStatusText: String {
+        // An explicit status line wins over the bridge state.
+        if let status = appState.iCloudSyncStatus, !status.isEmpty { return status }
         switch displayedICloudBridgeState {
         case .checkingICloud:
             return "Checking iCloud…"
@@ -953,13 +991,27 @@ struct SettingsView: View {
             && (syncFlowAction == .syncNow || syncFlowAction == .connectDevice)
     }
 
+    /// A pending question about sending audio says so on the row that raised it.
+    private func consentWaitingDescription(for settingID: String, fallback: String?) -> String? {
+        if appState.meetingModels.consentSettingID == settingID { return MistralSettingsCopy.consentWaiting }
+        return fallback
+    }
+
+    private var providerRowDescription: String? {
+        consentWaitingDescription(for: "dictation_provider",
+                                  fallback: appState.dictationProvider == .mistral ? MistralSettingsCopy.dictationEffect : nil)
+    }
+
     private var dictationModelSettingsSection: some View {
         settingsSection("Speech recognition") {
-            settingsRow("Provider", controlWidth: meetingControlWidth) {
+            settingsRow("Provider", description: providerRowDescription,
+                        descriptionTone: providerRowDescription == MistralSettingsCopy.consentWaiting ? .warning : .helper,
+                        controlWidth: meetingControlWidth) {
                 settingsControl("dictation_provider")
             }
             .id(FeatureTourTarget.dictationProviderSetting.rawValue)
             .featureTourTarget(.dictationProviderSetting)
+            MistralConsentRow(settingID: "dictation_provider", controller: controller, appState: appState)
             SettingsDivider()
             if appState.dictationProvider == .openAI {
                 openAIDictationSettingsRows
@@ -977,7 +1029,10 @@ struct SettingsView: View {
                         Text("No compatible model installed")
                             .font(TranscriberTheme.callout())
                             .foregroundStyle(TranscriberTheme.textSecondary)
-                        TranscriberSettingControl.AvailabilitySlots(reason: SettingsDictationCopy.lockedModelRoute)
+                        TranscriberSettingControl.AvailabilitySlots(
+                            reason: SettingsDictationCopy.lockedModelRoute,
+                            recoveryTitle: MistralSettingsCopy.downloadTitle,
+                            recovery: { controller.showModels(category: .dictation) })
                     }
                 }
             }
@@ -986,10 +1041,11 @@ struct SettingsView: View {
                 SettingsDivider()
                 settingsCompactRow(
                     "Watch text appear during hands-free mode",
-                    description: "Preview as you speak; apply enabled cleanup when you stop.",
+                    description: "Preview as you speak. Cleanup runs when you stop.",
+                    availability: settingAvailability("buffered_live_dictation"),
                     newFeature: .liveDictation
                 ) {
-                    settingsControl("buffered_live_dictation")
+                    settingsControl("buffered_live_dictation", showsUnavailableReason: false)
                 }
                 .id(FeatureTourTarget.liveDictation.rawValue)
                 .featureTourTarget(.liveDictation)
@@ -1024,24 +1080,25 @@ struct SettingsView: View {
                 : "Used automatically if \(appState.dictationProvider.label) transcription fails.")
         }
         if !disabledDictationBackendLabels.isEmpty {
-            notes.append("Gemma 4 dictation is unavailable while Gemma 4 is the cleanup backend.")
+            notes.append("Gemma 4 dictation is unavailable while Gemma 4 cleans up your text.")
         }
         return notes.isEmpty ? nil : notes.joined(separator: " ")
     }
 
     @ViewBuilder
     private var openAIDictationSettingsRows: some View {
-        settingsRow("API Key", controlWidth: meetingControlWidth) {
+        settingsRow("API key", controlWidth: meetingControlWidth) {
             PastableSecureField(
                 text: appState.config.openAIAPIKey,
-                placeholder: "sk-...",
+                placeholder: "sk…",
                 commitsOnEndEditing: true,
                 onChange: { val in
                     openAITestState = .idle
                     controller.setOpenAIDictationAPIKey(val)
-                }
+                },
+                drawsBezel: false
             )
-            .frame(height: rem(22))
+            .settingsFieldChrome()
         }
         if controller.hostedDictationModelVisibility.shows(.openAI) {
             SettingsDivider()
@@ -1069,7 +1126,7 @@ struct SettingsView: View {
         case .idle:
             HStack {
                 Spacer()
-                compactActionButton("Test connection") {
+                formButton("Test connection") {
                     testOpenAIConnection()
                 }
             }
@@ -1077,7 +1134,7 @@ struct SettingsView: View {
             HStack(spacing: TranscriberTheme.spacing8) {
                 Spacer()
                 ProgressView()
-                    .controlSize(TranscriberTheme.controlSize(.small))
+                    .transcriberSpinner()
                 Text("Testing…")
                     .font(TranscriberTheme.captionMedium())
                     .foregroundStyle(TranscriberTheme.textSecondary)
@@ -1087,11 +1144,11 @@ struct SettingsView: View {
                 Spacer()
                 Circle()
                     .fill(TranscriberTheme.success)
-                    .frame(width: rem(6), height: rem(6))
+                    .frame(width: SettingsViewMetrics.statusDot, height: SettingsViewMetrics.statusDot)
                 Text("Connected")
                     .font(TranscriberTheme.captionMedium())
                     .foregroundStyle(TranscriberTheme.successText)
-                compactActionButton("Test again") {
+                formButton("Test again") {
                     testOpenAIConnection()
                 }
             }
@@ -1102,7 +1159,7 @@ struct SettingsView: View {
                 Text("Failed")
                     .font(TranscriberTheme.captionMedium())
                     .foregroundStyle(TranscriberTheme.destructiveText)
-                compactActionButton("Retry") {
+                formButton("Try again") {
                     testOpenAIConnection()
                 }
             }
@@ -1129,88 +1186,25 @@ struct SettingsView: View {
                 controlWidth: meetingControlWidth
             ) {
                 settingsControl("meeting_microphone")
-                .frame(height: rem(24))
+                .frame(height: TranscriberTheme.controlHeight)
             }
             SettingsDivider()
-            settingsCompactRow(
-                "Show transcript on hover",
-                description: "Over the recording pill or notch."
-            ) {
-                settingsControl("meeting_hover_transcript")
-            }
-            SettingsDivider()
-            settingsRow(
-                "Live transcript model",
-                description: meetingLiveTranscriptDescription,
-                controlWidth: meetingControlWidth
-            ) {
-                if !downloadedMeetingLiveCaptionBackends.isEmpty {
-                    settingsControl("live_transcript")
-                } else {
-                    Text("Download from Models")
-                        .font(TranscriberTheme.captionMedium())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
-                }
-            }
-            .id(FeatureTourTarget.liveCaptionsSetting.rawValue)
-            .featureTourTarget(.liveCaptionsSetting)
-            SettingsDivider()
-            settingsCompactRow(
-                "Identify in-room speakers",
-                description: "Speaker playback may cause duplicate labels; headphones help."
-            ) {
-                settingsControl("diarize_microphone")
-            }
-            SettingsDivider()
-            settingsCompactRow(
-                "Filter speaker bleed from mic lines",
-                description: "Drops microphone sentences whose words repeat the call audio in the same moment."
-            ) {
-                settingsControl("microphone_bleed_filter")
-            }
-            SettingsDivider()
-            settingsRow(
-                "Mic bleed overlap threshold",
-                description: "\(SettingsMeetingsCopy.bleedThresholdPercent(appState.config.microphoneBleedFilterThreshold)) · \(SettingsMeetingsCopy.bleedThresholdExplanation)",
-                controlWidth: meetingControlWidth
-            ) {
-                settingsControl("microphone_bleed_filter_threshold")
-            }
-            SettingsDivider()
-            settingsCompactRow(
-                "Remember voices",
-                description: "Keeps one voice sample per speaker on this Mac to recognize people later."
-            ) {
-                settingsControl("speaker_voice_memory")
-            }
-            SettingsDivider()
-            settingsCompactRow(
-                "Name speakers automatically",
-                description: "Applies a name only when a voice clearly matches a known person."
-            ) {
-                settingsControl("speaker_auto_naming")
-            }
-            SettingsDivider()
-            settingsCompactRow(
-                "Show live speaker names",
-                description: "Shows a provisional name while the meeting runs."
-            ) {
-                settingsControl("speaker_live_names")
-            }
-            SettingsDivider()
-            settingsRow("Final transcript", controlWidth: meetingControlWidth) {
-                if usesUnifiedMeetingTranscript {
+            let finalTranscriptDescription = consentWaitingDescription(
+                for: "meeting_model",
+                fallback: appState.config.meetingFinalHostedModel.isEmpty ? nil : MeetingModelCopy.hostedFinalEffect)
+            settingsRow("Final transcript",
+                        description: finalTranscriptDescription,
+                        descriptionTone: finalTranscriptDescription == MistralSettingsCopy.consentWaiting ? .warning : .helper,
+                        controlWidth: meetingControlWidth) {
+                if usesUnifiedMeetingTranscript, appState.config.meetingFinalHostedModel.isEmpty {
                     Text("\(appState.config.resolvedMeetingLiveCaptionBackend.label) (same model)")
-                        .font(TranscriberTheme.callout())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
-                } else if meetingBackendOptions.isEmpty {
-                    Text("No downloaded models")
                         .font(TranscriberTheme.callout())
                         .foregroundStyle(TranscriberTheme.textSecondary)
                 } else {
                     settingsControl("meeting_model")
                 }
             }
+            MistralConsentRow(settingID: "meeting_model", controller: controller, appState: appState)
             if usesUnifiedMeetingTranscript {
                 SettingsDivider()
                 settingsRow("Language", controlWidth: meetingControlWidth) {
@@ -1237,6 +1231,72 @@ struct SettingsView: View {
                 SettingsDivider()
                 settingsRow("Whisper language", controlWidth: meetingControlWidth) {
                     whisperLanguageMenu(model: appState.selectedMeetingTranscriptionBackend.model)
+                }
+            }
+            SettingsDivider()
+            let liveTranscriptRowDescription = consentWaitingDescription(for: "live_transcript",
+                                                                          fallback: meetingLiveTranscriptDescription)
+            settingsRow(
+                "Live transcript model",
+                description: liveTranscriptRowDescription,
+                descriptionTone: liveTranscriptRowDescription == MistralSettingsCopy.consentWaiting ? .warning : .helper,
+                controlWidth: meetingControlWidth
+            ) {
+                settingsControl("live_transcript")
+            }
+            .id(FeatureTourTarget.liveCaptionsSetting.rawValue)
+            .featureTourTarget(.liveCaptionsSetting)
+            MistralConsentRow(settingID: "live_transcript", controller: controller, appState: appState)
+            SettingsDivider()
+            settingsCompactRow(
+                "Show transcript on hover",
+                description: "Over the recording pill or notch."
+            ) {
+                settingsControl("meeting_hover_transcript")
+            }
+            SettingsDivider()
+            settingsCompactRow(
+                "Identify in-room speakers",
+                description: "Playback through speakers can repeat labels. Headphones help."
+            ) {
+                settingsControl("diarize_microphone")
+            }
+            SettingsDivider()
+            settingsCompactRow(
+                "Remember voices",
+                description: "Keeps one voice sample per speaker on this Mac to recognize people later."
+            ) {
+                settingsControl("speaker_voice_memory")
+            }
+            SettingsDivider()
+            settingsCompactRow(
+                "Name speakers automatically",
+                description: "Applies a name only when a voice clearly matches a known person."
+            ) {
+                settingsControl("speaker_auto_naming")
+            }
+            SettingsDivider()
+            settingsCompactRow(
+                "Show live speaker names",
+                description: "Shows a provisional name while the meeting runs."
+            ) {
+                settingsControl("speaker_live_names")
+            }
+            SettingsDivider()
+            settingsCompactRow(
+                "Filter speaker bleed from microphone lines",
+                description: "Drops microphone sentences whose words repeat the call audio in the same moment."
+            ) {
+                settingsControl("microphone_bleed_filter")
+            }
+            if appState.config.microphoneBleedFilterEnabled {
+                SettingsDivider()
+                settingsRow(
+                    "Microphone bleed overlap threshold",
+                    description: SettingsMeetingsCopy.bleedThresholdExplanation,
+                    controlWidth: meetingControlWidth
+                ) {
+                    settingsControl("microphone_bleed_filter_threshold")
                 }
             }
         }
@@ -1274,12 +1334,12 @@ struct SettingsView: View {
                         controlWidth: meetingControlWidth
                     ) {
                         if onDeviceCleanupModels.isEmpty {
-                            compactActionButton("View cleanup models", systemImage: "arrow.right") {
+                            formButton("View cleanup models") {
                                 controller.showModels(category: .postProcessing)
                             }
                         } else {
                             settingsControl("cleanup_on_device_model")
-                            .frame(height: rem(24))
+                            .frame(height: TranscriberTheme.controlHeight)
                         }
                     }
                 } else {
@@ -1311,12 +1371,12 @@ struct SettingsView: View {
                     SettingsDivider()
                     settingsRow("Writing model", controlWidth: meetingControlWidth) {
                         if quilLocalModels.isEmpty {
-                            compactActionButton("View local models", systemImage: "arrow.right") {
+                            formButton("View local models") {
                                 controller.showModels(category: .quill)
                             }
                         } else {
                             settingsControl("quill_local_model")
-                            .frame(height: rem(24))
+                            .frame(height: TranscriberTheme.controlHeight)
                         }
                     }
                 } else {
@@ -1337,31 +1397,35 @@ struct SettingsView: View {
             }
         } else if backend == .hosted(.openAI) {
             SettingsDivider()
-            settingsRow("API Key", controlWidth: meetingControlWidth) {
+            settingsRow("API key", controlWidth: meetingControlWidth) {
                 PastableSecureField(
                     text: appState.config.openAIAPIKey,
-                    placeholder: "sk-...",
+                    placeholder: "sk…",
                     commitsOnEndEditing: true,
-                    onChange: { value in controller.updateConfig { $0.openAIAPIKey = value } }
-                ).frame(height: rem(22))
+                    onChange: { value in controller.updateConfig { $0.openAIAPIKey = value } },
+                    drawsBezel: false
+                ).settingsFieldChrome()
             }
         } else if backend == .hosted(.anthropic) {
             SettingsDivider()
-            settingsRow("API Key", controlWidth: meetingControlWidth) {
+            settingsRow("API key", controlWidth: meetingControlWidth) {
                 PastableSecureField(
                     text: appState.config.anthropicAPIKey,
-                    placeholder: "sk-ant-api...",
+                    placeholder: "sk-ant-api…",
                     commitsOnEndEditing: true,
-                    onChange: { value in controller.updateConfig { $0.anthropicAPIKey = value } }
-                ).frame(height: rem(22))
+                    onChange: { value in controller.updateConfig { $0.anthropicAPIKey = value } },
+                    drawsBezel: false
+                ).settingsFieldChrome()
             }
             SettingsDivider()
             settingsRow("Workspace ID", description: anthropicWorkspaceIDDescription, controlWidth: meetingControlWidth) {
                 PastableTextField(
                     text: appState.config.anthropicWorkspaceID,
                     placeholder: "Optional workspace ID",
-                    onChange: { value in controller.updateConfig { $0.anthropicWorkspaceID = value } }
-                ).frame(height: rem(22))
+                    commitsOnEndEditing: true,
+                    onChange: { value in controller.updateConfig { $0.anthropicWorkspaceID = value } },
+                    drawsBezel: false
+                ).settingsFieldChrome()
             }
         } else if backend == .hosted(.ollama) {
             SettingsDivider()
@@ -1369,8 +1433,10 @@ struct SettingsView: View {
                 PastableTextField(
                     text: appState.config.ollamaURL,
                     placeholder: "http://localhost:11434",
-                    onChange: { value in controller.updateConfig { $0.ollamaURL = value } }
-                ).frame(height: rem(22))
+                    commitsOnEndEditing: true,
+                    onChange: { value in controller.updateConfig { $0.ollamaURL = value } },
+                    drawsBezel: false
+                ).settingsFieldChrome()
             }
         } else if backend == .hosted(.lmStudio) {
             SettingsDivider()
@@ -1378,10 +1444,13 @@ struct SettingsView: View {
                 PastableTextField(
                     text: appState.config.lmStudioURL,
                     placeholder: "http://localhost:1234",
-                    onChange: { value in controller.updateConfig { $0.lmStudioURL = value } }
-                ).frame(height: rem(22))
+                    commitsOnEndEditing: true,
+                    onChange: { value in controller.updateConfig { $0.lmStudioURL = value } },
+                    drawsBezel: false
+                ).settingsFieldChrome()
             }
         } else if backend == .hosted(.customLLM) {
+            SettingsDivider()
             customLLMSettingsRows(model: appState.config.quilModel) { value in
                 controller.updateConfig { $0.quilModel = value }
             }
@@ -1424,7 +1493,7 @@ struct SettingsView: View {
     private func indicLanguageMenu(model: String) -> some View {
         return TranscriberSettingControl(controller: controller, id: "bodhan_language",
             allowedChoiceIDs: Set(BodhanLanguage.choices(for: model).map(\.rawValue)))
-        .frame(height: rem(24))
+        .frame(height: TranscriberTheme.controlHeight)
     }
 
     @ViewBuilder
@@ -1448,14 +1517,18 @@ struct SettingsView: View {
             }
         case .some(.openAI):
             SettingsDivider()
-            settingsRow("API Key", controlWidth: meetingControlWidth) {
-                PastableSecureField(
-                    text: appState.config.openAIAPIKey,
-                    placeholder: "sk-...",
-                    commitsOnEndEditing: true,
-                    onChange: { val in controller.updateConfig { $0.openAIAPIKey = val } }
-                )
-                .frame(height: rem(22))
+            settingsRow("API key", controlWidth: meetingControlWidth) {
+                VStack(alignment: .trailing, spacing: TranscriberTheme.spacing4) {
+                    PastableSecureField(
+                        text: appState.config.openAIAPIKey,
+                        placeholder: "sk…",
+                        commitsOnEndEditing: true,
+                        onChange: { val in controller.updateConfig { $0.openAIAPIKey = val } },
+                        drawsBezel: false
+                    )
+                    .settingsFieldChrome()
+                    keyStatusRow(key: appState.config.openAIAPIKey)
+                }
             }
             SettingsDivider()
             settingsRow("Cleanup model", controlWidth: meetingControlWidth) {
@@ -1468,17 +1541,20 @@ struct SettingsView: View {
                     settingsControl("cleanup_thinking")
                 }
             }
-            keyStatusRow(key: appState.config.openAIAPIKey)
         case .some(.anthropic):
             SettingsDivider()
-            settingsRow("API Key", controlWidth: meetingControlWidth) {
-                PastableSecureField(
-                    text: appState.config.anthropicAPIKey,
-                    placeholder: "sk-ant-api...",
-                    commitsOnEndEditing: true,
-                    onChange: { val in controller.updateConfig { $0.anthropicAPIKey = val } }
-                )
-                .frame(height: rem(22))
+            settingsRow("API key", controlWidth: meetingControlWidth) {
+                VStack(alignment: .trailing, spacing: TranscriberTheme.spacing4) {
+                    PastableSecureField(
+                        text: appState.config.anthropicAPIKey,
+                        placeholder: "sk-ant-api…",
+                        commitsOnEndEditing: true,
+                        onChange: { val in controller.updateConfig { $0.anthropicAPIKey = val } },
+                        drawsBezel: false
+                    )
+                    .settingsFieldChrome()
+                    keyStatusRow(key: MeetingSummaryClient.resolvedAnthropicAPIKey(config: appState.config))
+                }
             }
             SettingsDivider()
             settingsRow("Cleanup model", controlWidth: meetingControlWidth) {
@@ -1496,20 +1572,23 @@ struct SettingsView: View {
                 PastableTextField(
                     text: appState.config.anthropicWorkspaceID,
                     placeholder: "Optional workspace ID",
-                    onChange: { val in controller.updateConfig { $0.anthropicWorkspaceID = val } }
+                    commitsOnEndEditing: true,
+                    onChange: { val in controller.updateConfig { $0.anthropicWorkspaceID = val } },
+                    drawsBezel: false
                 )
-                .frame(height: rem(22))
+                .settingsFieldChrome()
             }
-            keyStatusRow(key: MeetingSummaryClient.resolvedAnthropicAPIKey(config: appState.config))
         case .some(.ollama):
             SettingsDivider()
             settingsRow("Ollama URL", controlWidth: meetingControlWidth) {
                 PastableTextField(
                     text: appState.config.ollamaURL,
                     placeholder: "http://localhost:11434",
-                    onChange: { val in controller.updateConfig { $0.ollamaURL = val } }
+                    commitsOnEndEditing: true,
+                    onChange: { val in controller.updateConfig { $0.ollamaURL = val } },
+                    drawsBezel: false
                 )
-                .frame(height: rem(22))
+                .settingsFieldChrome()
             }
             SettingsDivider()
             settingsRow("Cleanup model", controlWidth: meetingControlWidth) {
@@ -1524,9 +1603,11 @@ struct SettingsView: View {
                 PastableTextField(
                     text: appState.config.lmStudioURL,
                     placeholder: "http://localhost:1234",
-                    onChange: { val in controller.updateConfig { $0.lmStudioURL = val } }
+                    commitsOnEndEditing: true,
+                    onChange: { val in controller.updateConfig { $0.lmStudioURL = val } },
+                    drawsBezel: false
                 )
-                .frame(height: rem(22))
+                .settingsFieldChrome()
             }
             SettingsDivider()
             settingsRow("Cleanup model", controlWidth: meetingControlWidth) {
@@ -1536,6 +1617,7 @@ struct SettingsView: View {
                 ) { controller.updatePostProcessorModel($0, for: backend) }
             }
         case .some(.customLLM):
+            SettingsDivider()
             customLLMSettingsRows(model: appState.config.postProcessorCustomLLMModel) {
                 controller.updatePostProcessorModel($0, for: backend)
             }
@@ -1548,7 +1630,7 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
             settingsRow("Cleanup preset", controlWidth: meetingControlWidth) {
                 settingsControl("cleanup_preset")
-                .frame(height: rem(24))
+                .frame(height: TranscriberTheme.controlHeight)
             }
 
             Text(appState.config.postProcessorSystemPrompt)
@@ -1566,7 +1648,7 @@ struct SettingsView: View {
 
             HStack {
                 Spacer()
-                compactActionButton("Manage Presets…", systemImage: "slider.horizontal.3") {
+                formButton("Manage presets…") {
                     isCleanupPromptManagerPresented = true
                 }
             }
@@ -1592,13 +1674,15 @@ struct SettingsView: View {
             let disclosure = SettingsMeetingsCopy.summaryDisclosure(
                 provider: appState.selectedMeetingSummaryBackend.label,
                 screenContextOn: appState.config.enableScreenContext)
-            TranscriberNotice(style: .warning, title: disclosure.title, message: disclosure.message)
-                .accessibilityIdentifier("settings.meetings.disclosure")
+            SettingsCardBlock(inset: SettingsFormMetrics.cardBlockCompactInset) {
+                TranscriberNotice(style: .warning, title: disclosure.title, message: disclosure.message)
+                    .accessibilityIdentifier("settings.meetings.disclosure")
+            }
             SettingsDivider()
             settingsRow(
-                "Summary backend",
-                // Ollama, LM Studio and custom endpoints can be on another machine; don't imply local.
-                description: "Summaries may send transcripts, notes, screen context, and participant names to the selected backend.",
+                // The notice above is the one data warning. Ollama, LM Studio and custom endpoints
+                // can be on another machine, so it never says the text stays on this Mac.
+                "Summary provider",
                 controlWidth: meetingControlWidth
             ) {
                 VStack(alignment: .trailing, spacing: TranscriberTheme.spacing4) {
@@ -1607,9 +1691,11 @@ struct SettingsView: View {
                         .featureTourTarget(.meetingSummaryProvider)
                     if !appState.settingsModelAvailability.claudeCodeAvailable,
                        appState.selectedMeetingSummaryBackend != .claudeCode {
-                        Button("Locate existing Claude Code…") { pickExistingClaudeCodeExecutable() }
-                            .font(TranscriberTheme.caption())
-                            .buttonStyle(.link)
+                        Button { pickExistingClaudeCodeExecutable() } label: {
+                            TranscriberButtonLabel("Locate existing Claude Code…")
+                        }
+                            .buttonStyle(.transcriber(.secondary, size: .regular))
+                            .fixedSize()
                             .alert("Couldn't Use Claude Code", isPresented: $isShowingInvalidClaudeCodeExecutableAlert) {
                                 Button("OK", role: .cancel) {}
                             } message: {
@@ -1656,14 +1742,18 @@ struct SettingsView: View {
                     }
                 }
             } else if appState.selectedMeetingSummaryBackend == .openAI {
-                settingsRow("API Key", controlWidth: meetingControlWidth) {
-                    PastableSecureField(
-                        text: appState.config.openAIAPIKey,
-                        placeholder: "sk-...",
-                        commitsOnEndEditing: true,
-                        onChange: { val in controller.updateConfig { $0.openAIAPIKey = val } }
-                    )
-                    .frame(height: rem(22))
+                settingsRow("API key", controlWidth: meetingControlWidth) {
+                    VStack(alignment: .trailing, spacing: TranscriberTheme.spacing4) {
+                        PastableSecureField(
+                            text: appState.config.openAIAPIKey,
+                            placeholder: "sk…",
+                            commitsOnEndEditing: true,
+                            onChange: { val in controller.updateConfig { $0.openAIAPIKey = val } },
+                            drawsBezel: false
+                        )
+                        .settingsFieldChrome()
+                        keyStatusRow(key: appState.config.openAIAPIKey)
+                    }
                 }
                 SettingsDivider()
                 settingsRow("Model", controlWidth: meetingControlWidth) {
@@ -1678,16 +1768,19 @@ struct SettingsView: View {
                         settingsControl("summary_thinking")
                     }
                 }
-                keyStatusRow(key: appState.config.openAIAPIKey)
             } else if appState.selectedMeetingSummaryBackend == .anthropic {
-                settingsRow("API Key", description: "Use an Anthropic API key from the Claude Console.", controlWidth: meetingControlWidth) {
-                    PastableSecureField(
-                        text: appState.config.anthropicAPIKey,
-                        placeholder: "sk-ant-api...",
-                        commitsOnEndEditing: true,
-                        onChange: { val in controller.updateConfig { $0.anthropicAPIKey = val } }
-                    )
-                    .frame(height: rem(22))
+                settingsRow("API key", description: "Use an Anthropic API key from the Claude Console.", controlWidth: meetingControlWidth) {
+                    VStack(alignment: .trailing, spacing: TranscriberTheme.spacing4) {
+                        PastableSecureField(
+                            text: appState.config.anthropicAPIKey,
+                            placeholder: "sk-ant-api…",
+                            commitsOnEndEditing: true,
+                            onChange: { val in controller.updateConfig { $0.anthropicAPIKey = val } },
+                            drawsBezel: false
+                        )
+                        .settingsFieldChrome()
+                        keyStatusRow(key: MeetingSummaryClient.resolvedAnthropicAPIKey(config: appState.config))
+                    }
                 }
                 SettingsDivider()
                 settingsRow("Model", controlWidth: meetingControlWidth) {
@@ -1705,11 +1798,12 @@ struct SettingsView: View {
                     PastableTextField(
                         text: appState.config.anthropicWorkspaceID,
                         placeholder: "Optional workspace ID",
-                        onChange: { val in controller.updateConfig { $0.anthropicWorkspaceID = val } }
+                        commitsOnEndEditing: true,
+                        onChange: { val in controller.updateConfig { $0.anthropicWorkspaceID = val } },
+                        drawsBezel: false
                     )
-                    .frame(height: rem(22))
+                    .settingsFieldChrome()
                 }
-                keyStatusRow(key: MeetingSummaryClient.resolvedAnthropicAPIKey(config: appState.config))
             } else if appState.selectedMeetingSummaryBackend == .gemmaMLX {
                 settingsRow("Model", description: "Runs entirely on this Mac. Uses downloaded Gemma 4 models and supports meeting and document text.", controlWidth: meetingControlWidth) {
                     settingsControl("summary_gemma_model")
@@ -1723,15 +1817,18 @@ struct SettingsView: View {
                     claudeCodeModelControl()
                 }
                 SettingsDivider()
+                SettingsCardBlock(inset: SettingsFormMetrics.cardBlockCompactInset) {
                 DisclosureGroup(isExpanded: $isShowingClaudeCodeAdvanced) {
                     VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
                         settingsRow("Custom executable path", description: "Override the detected Claude Code CLI", controlWidth: meetingControlWidth) {
                             PastableTextField(
                                 text: appState.config.claudeCodeExecutablePath,
                                 placeholder: "Optional path",
-                                onChange: { val in controller.updateConfig { $0.claudeCodeExecutablePath = val } }
+                                commitsOnEndEditing: true,
+                                onChange: { val in controller.updateConfig { $0.claudeCodeExecutablePath = val } },
+                                drawsBezel: false
                             )
-                            .frame(height: rem(22))
+                            .settingsFieldChrome()
                         }
                         settingsRow("Custom model ID", controlWidth: meetingControlWidth) {
                             settingsModelTextField(
@@ -1742,18 +1839,20 @@ struct SettingsView: View {
                     }
                     .padding(.top, TranscriberTheme.spacing12)
                 } label: {
-                    Text("Advanced")
-                        .font(TranscriberTheme.captionMedium())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                    disclosureTitle("Advanced", font: TranscriberTheme.captionMedium())
+                }
+                .disclosureGroupStyle(settingsDisclosureStyle(ink: TranscriberTheme.textSecondary))
                 }
             } else if appState.selectedMeetingSummaryBackend == .ollama {
                 settingsRow("Ollama URL", controlWidth: meetingControlWidth) {
                     PastableTextField(
                         text: appState.config.ollamaURL,
                         placeholder: "http://localhost:11434",
-                        onChange: { val in controller.updateConfig { $0.ollamaURL = val } }
+                        commitsOnEndEditing: true,
+                        onChange: { val in controller.updateConfig { $0.ollamaURL = val } },
+                        drawsBezel: false
                     )
-                    .frame(height: rem(22))
+                    .settingsFieldChrome()
                 }
                 SettingsDivider()
                 settingsRow("Model", controlWidth: meetingControlWidth) {
@@ -1767,9 +1866,11 @@ struct SettingsView: View {
                     PastableTextField(
                         text: appState.config.lmStudioURL,
                         placeholder: "http://localhost:1234",
-                        onChange: { val in controller.updateConfig { $0.lmStudioURL = val } }
+                        commitsOnEndEditing: true,
+                        onChange: { val in controller.updateConfig { $0.lmStudioURL = val } },
+                        drawsBezel: false
                     )
-                    .frame(height: rem(22))
+                    .settingsFieldChrome()
                 }
                 SettingsDivider()
                 settingsRow("Model", controlWidth: meetingControlWidth) {
@@ -1785,6 +1886,7 @@ struct SettingsView: View {
             }
             if ![MeetingSummaryBackendOption.chatGPT, .claudeCode].contains(appState.selectedMeetingSummaryBackend) {
                 SettingsDivider()
+                SettingsCardBlock(inset: SettingsFormMetrics.cardBlockCompactInset) {
                 DisclosureGroup(isExpanded: $isShowingSummaryOutputAdvanced) {
                     settingsRow(
                         "Output token limit",
@@ -1795,9 +1897,9 @@ struct SettingsView: View {
                     }
                     .padding(.top, TranscriberTheme.spacing8)
                 } label: {
-                    Text("Advanced")
-                        .font(TranscriberTheme.captionMedium())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                    disclosureTitle("Advanced", font: TranscriberTheme.captionMedium())
+                }
+                .disclosureGroupStyle(settingsDisclosureStyle(ink: TranscriberTheme.textSecondary))
                 }
             }
         }
@@ -1805,8 +1907,7 @@ struct SettingsView: View {
 
     @ViewBuilder
     private func customLLMSettingsRows(model: String, onModelChange: @escaping (String) -> Void) -> some View {
-        SettingsDivider()
-        settingsRow("API Format", controlWidth: meetingControlWidth) {
+        settingsRow("API format", controlWidth: meetingControlWidth) {
             settingsControl("custom_llm_format")
         }
         SettingsDivider()
@@ -1816,28 +1917,31 @@ struct SettingsView: View {
                 placeholder: appState.config.customLLMFormat == CustomLLMFormat.anthropic.rawValue
                     ? "https://api.anthropic.com"
                     : "http://localhost:8080/v1",
-                onChange: { val in controller.updateConfig { $0.customLLMURL = val } }
+                commitsOnEndEditing: true,
+                onChange: { val in controller.updateConfig { $0.customLLMURL = val } },
+                drawsBezel: false
             )
-            .frame(height: rem(22))
+            .settingsFieldChrome()
         }
         settingsDetails("HTTPS setup") {
             SettingsNote("Use HTTPS with a certificate trusted by your Mac. Enable TLS on the server or use a reverse proxy such as Caddy. Localhost means a server running on this Mac.")
         }
         SettingsDivider()
-        settingsRow("API Key", controlWidth: meetingControlWidth) {
+        settingsRow("API key", controlWidth: meetingControlWidth) {
             PastableSecureField(
                 text: appState.config.customLLMAPIKey,
                 placeholder: appState.config.customLLMFormat == CustomLLMFormat.anthropic.rawValue
                     ? "Required for Anthropic API"
                     : "Optional for local servers",
                 commitsOnEndEditing: true,
-                onChange: { val in controller.updateConfig { $0.customLLMAPIKey = val } }
+                onChange: { val in controller.updateConfig { $0.customLLMAPIKey = val } },
+                drawsBezel: false
             )
-            .frame(height: rem(22))
+            .settingsFieldChrome()
         }
         SettingsDivider()
         settingsRow(
-            "API Key Command",
+            "API key command",
             description: "Runs shell code with your permissions before each request. Failures use the saved API key.",
             controlWidth: meetingControlWidth
         ) {
@@ -1845,12 +1949,13 @@ struct SettingsView: View {
                 text: appState.config.customLLMAPIKeyCommand,
                 placeholder: "e.g. /opt/homebrew/bin/vault print token",
                 commitsOnEndEditing: true,
-                onChange: { val in controller.updateConfig { $0.customLLMAPIKeyCommand = val } }
+                onChange: { val in controller.updateConfig { $0.customLLMAPIKeyCommand = val } },
+                drawsBezel: false
             )
-            .frame(height: rem(22))
+            .settingsFieldChrome()
         }
         settingsDetails("API key command setup") {
-            SettingsNote("Use an absolute executable path. Commands run via /bin/sh; non-empty output replaces the saved API key.")
+            SettingsNote("Use an absolute executable path. Commands run through /bin/sh. Any output replaces the saved API key.")
         }
         SettingsDivider()
         settingsRow(
@@ -1864,34 +1969,41 @@ struct SettingsView: View {
                         PastableTextField(
                             text: header.name,
                             placeholder: "Header name",
-                            onChange: { updateCustomLLMHeader(id: header.id, name: $0) }
+                            commitsOnEndEditing: true,
+                            onChange: { updateCustomLLMHeader(id: header.id, name: $0) },
+                            drawsBezel: false
                         )
-                        .frame(width: rem(116), height: rem(22))
+                        .settingsFieldChrome()
+                        .frame(maxWidth: .infinity)
                         PastableTextField(
                             text: header.value,
                             placeholder: "Value",
-                            onChange: { updateCustomLLMHeader(id: header.id, value: $0) }
+                            commitsOnEndEditing: true,
+                            onChange: { updateCustomLLMHeader(id: header.id, value: $0) },
+                            drawsBezel: false
                         )
-                        .frame(width: rem(116), height: rem(22))
+                        .settingsFieldChrome()
+                        .frame(maxWidth: .infinity)
                         Button {
                             removeCustomLLMHeader(id: header.id)
                         } label: {
                             TranscriberIcon(.trash, size: TranscriberTheme.glyphSmall)
                                 .foregroundStyle(TranscriberTheme.textSecondary)
-                                .frame(width: rem(20), height: rem(22))
+                                .frame(width: SettingsViewMetrics.removeGlyphWidth,
+                                       height: TranscriberTheme.compactControlHeight)
                         }
                         .buttonStyle(.transcriber(.quiet))
                         .help("Remove header")
                     }
                 }
-                compactActionButton("Add Header", systemImage: "plus") {
+                formButton("Add header") {
                     controller.updateConfig {
                         $0.customLLMHeaders.append(CustomLLMRequestHeader())
                     }
                 }
                 .help("Stored in the owner-only config file and never logged. App-managed HTTP headers cannot be overridden.")
                 .disabled(appState.config.customLLMHeaders.count >= CustomLLMRequestHeaders.maximumCount)
-                .frame(maxWidth: .infinity, alignment: .center)
+                .frame(maxWidth: .infinity, alignment: .trailing)
             }
             .padding(.vertical, SettingsViewMetrics.headerListVerticalInset)
         }
@@ -1936,6 +2048,7 @@ struct SettingsView: View {
     private var dictationSettingsPane: some View {
         VStack(alignment: .leading, spacing: 0) {
             dictationModelSettingsSection
+            MistralConnectionSettings(controller: controller, appState: appState)
 
             settingsSection("Transcription") {
                 settingsRow(
@@ -1943,7 +2056,7 @@ struct SettingsView: View {
                     description: "Automatic uses system input, or Mac mic with AirPods."
                 ) {
                     settingsControl("dictation_microphone")
-                    .frame(height: rem(24))
+                    .frame(height: TranscriberTheme.controlHeight)
                 }
                 SettingsDivider()
                 settingsCompactRow(
@@ -1956,8 +2069,11 @@ struct SettingsView: View {
 
             dictationCleanupSettingsSection
 
-            settingsSection("App formatting", newFeature: .appFormatting) {
-                DictationFormattingSettingsView(appState: appState, controller: controller)
+            VStack(alignment: .leading, spacing: 0) {
+                settingsSection("App formatting", newFeature: .appFormatting) {
+                    DictationFormattingSettingsView(appState: appState, controller: controller)
+                }
+                DictationFormattingFootnote(rules: appState.config.dictationAppFormattingRules)
             }
             .id(FeatureTourTarget.appFormatting.rawValue)
             .featureTourTarget(.appFormatting)
@@ -1995,7 +2111,7 @@ struct SettingsView: View {
                 settingsControl("cotypist_enabled")
             }
             if cotypist.state == .addingInputSource {
-                compactActionButton("Show setup guide", systemImage: "keyboard") {
+                formButton("Show setup guide") {
                     cotypist.showGuide()
                 }
                 .padding(.bottom, TranscriberTheme.spacing12)
@@ -2073,22 +2189,22 @@ struct SettingsView: View {
                     .foregroundStyle(TranscriberTheme.textPrimary)
                 switch cotypist.modelState {
                 case .downloading(let fraction):
-                    ProgressView(value: fraction).tint(TranscriberTheme.accent)
+                    TranscriberProgressBar(fraction: fraction, label: "Download")
                     SettingsNote("Downloading… \(Int(fraction * 100))% of \(model.sizeLabel)")
                 case .failed(let message):
                     SettingsNote("Download failed: \(message)", tone: .error)
                 case .unavailable:
                     SettingsNote("Coming soon. Choose another model in Models.")
                 default:
-                    SettingsNote("\(model.sizeLabel). Runs on this Mac; downloaded when you turn Cotypist on.")
+                    SettingsNote("\(model.sizeLabel). Runs on this Mac. Downloads when you turn Cotypist on.")
                 }
             }
             Spacer(minLength: 0)
             switch cotypist.modelState {
             case .missing, .failed:
-                compactActionButton("Download", systemImage: "arrow.down.circle") { cotypist.downloadModelIfNeeded() }
+                formButton("Download") { cotypist.downloadModelIfNeeded() }
             default:
-                compactActionButton("Models", systemImage: "square.stack.3d.up") { controller.showModels(category: .cotypist) }
+                formButton("Models") { controller.showModels(category: .cotypist) }
             }
         }
         .padding(TranscriberTheme.spacing12)
@@ -2103,7 +2219,7 @@ struct SettingsView: View {
                 Text(appState.config.cotypistModel.label)
                     .font(TranscriberTheme.callout())
                     .foregroundStyle(TranscriberTheme.textSecondary)
-                compactActionButton("Change", systemImage: "square.stack.3d.up") { controller.showModels(category: .cotypist) }
+                formButton("Change") { controller.showModels(category: .cotypist) }
             }
         }
     }
@@ -2128,7 +2244,7 @@ struct SettingsView: View {
                         .font(TranscriberTheme.metadata())
                         .foregroundStyle(TranscriberTheme.textPrimary)
                         .padding(.horizontal, TranscriberTheme.spacing6)
-                        .frame(minWidth: rem(20), minHeight: rem(20))
+                        .frame(minWidth: SettingsViewMetrics.keycapSide, minHeight: SettingsViewMetrics.keycapSide)
                         .background(TranscriberTheme.surfacePrimary)
                         .clipShape(RoundedRectangle(cornerRadius: SettingsViewMetrics.keycapCorner))
                         .overlay(RoundedRectangle(cornerRadius: SettingsViewMetrics.keycapCorner).strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1))
@@ -2160,7 +2276,7 @@ struct SettingsView: View {
             if quiet.isEmpty {
                 cotypistQuietAppsEmptyState
             } else {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: rem(168)), spacing: TranscriberTheme.spacing8)],
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: SettingsViewMetrics.quietAppColumn), spacing: TranscriberTheme.spacing8)],
                           alignment: .leading, spacing: TranscriberTheme.spacing8) {
                     ForEach(quiet, id: \.self) { bundleID in
                         cotypistQuietAppChip(bundleID)
@@ -2207,17 +2323,17 @@ struct SettingsView: View {
     private func cotypistQuietAppChip(_ bundleID: String) -> some View {
         let name = CotypistQuietApps.name(of: bundleID)
         return HStack(spacing: TranscriberTheme.spacing8) {
-            cotypistAppIcon(bundleID, size: rem(20))
+            cotypistAppIcon(bundleID, size: TranscriberTheme.glyphLarge)
             Text(name)
                 .font(TranscriberTheme.callout())
                 .foregroundStyle(TranscriberTheme.textPrimary)
                 .lineLimit(1)
-            Spacer(minLength: rem(4))
+            Spacer(minLength: TranscriberTheme.spacing4)
             Button {
                 controller.setSettingFromUI(CotypistQuietApps.settingID(bundleID), value: "off")
             } label: {
                 TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
-                    .frame(width: rem(28), height: rem(28))
+                    .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
             }
             .buttonStyle(.transcriber(.secondary, shape: .circle))
             .help("Turn Cotypist back on in \(name)")
@@ -2225,7 +2341,7 @@ struct SettingsView: View {
         }
         .padding(.leading, SettingsViewMetrics.quietAppChipLeadingInset)
         .padding(.trailing, TranscriberTheme.spacing8)
-        .frame(height: rem(36))
+        .frame(height: TranscriberTheme.largeControlHeight)
         .background(TranscriberTheme.surfacePrimary)
         .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
         .overlay(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall).strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1))
@@ -2237,13 +2353,13 @@ struct SettingsView: View {
             controller.setSettingFromUI(CotypistQuietApps.settingID(bundleID), value: "on")
         } label: {
             HStack(spacing: SettingsViewMetrics.recommendedAppButtonSpacing) {
-                cotypistAppIcon(bundleID, size: rem(14))
+                cotypistAppIcon(bundleID, size: TranscriberTheme.glyphSmall)
                 Text(name).lineLimit(1)
                 TranscriberIcon(.plus, size: TranscriberTheme.glyphSmall)
             }
             .font(TranscriberTheme.captionMedium())
             .padding(.horizontal, TranscriberTheme.spacing8)
-            .frame(minHeight: rem(28))
+            .frame(minHeight: TranscriberTheme.controlHeight)
             .contentShape(Rectangle())
         }
         .buttonStyle(.transcriber(.secondary))
@@ -2278,7 +2394,7 @@ struct SettingsView: View {
             }
             .font(TranscriberTheme.captionMedium())
             .padding(.horizontal, SettingsViewMetrics.addAppTriggerHorizontalInset)
-            .frame(minHeight: rem(28))
+            .frame(minHeight: TranscriberTheme.controlHeight)
         }
         .fixedSize()
     }
@@ -2328,7 +2444,12 @@ struct SettingsView: View {
                 SettingsDivider()
                 let plannerModel = ComputerUsePlannerClient.plannerModel(for: appState.config)
                 let isLocalPlanner = ComputerUseLocalPlanner.isLocal(plannerModel)
-                settingsRow("Planner backend", description: "\(SettingsExperimentalCopy.readinessTitle): whether the selected planner backend can run on this Mac right now.", controlWidth: meetingControlWidth) {
+                settingsRow("Planner provider",
+                            description: SettingsExperimentalCopy.plannerReadiness(
+                                isLocal: isLocalPlanner,
+                                localModelReady: appState.settingsModelAvailability.localPlannerIDs.contains(plannerModel),
+                                isSignedIn: appState.isChatGPTAuthenticated),
+                            controlWidth: meetingControlWidth) {
                     settingsControl("cua_backend")
                 }
                 SettingsDivider()
@@ -2344,13 +2465,17 @@ struct SettingsView: View {
                         ? "Planning runs on this Mac. No ChatGPT sign-in is needed."
                         : (!appState.settingsModelAvailability.localPlannerIDs.isEmpty
                             ? nil
-                            : "Download Gemma in Models to enable the On-device backend."),
+                            : "Download Gemma in Models to plan on this Mac."),
                     controlWidth: meetingControlWidth
                 ) {
-                    TranscriberSettingControl(controller: controller, id: "cua_model",
-                        allowedChoiceIDs: isLocalPlanner
+                    // The stored model stays listed when it is not downloaded, so the menu names
+                    // it. The identifier is left to the hover help and VoiceOver.
+                    settingsControl("cua_model",
+                        allowedChoiceIDs: (isLocalPlanner
                             ? appState.settingsModelAvailability.localPlannerIDs
                             : Set(SummaryModelPreset.computerUsePlannerModels.map(\.id)))
+                            .union([plannerModel]))
+                        .help(plannerModel)
                 }
                 if !isLocalPlanner, !ReasoningEffortPolicy.selectableEfforts(for: plannerModel).isEmpty {
                     SettingsDivider()
@@ -2384,6 +2509,8 @@ struct SettingsView: View {
     private var meetingsSettingsPane: some View {
         VStack(alignment: .leading, spacing: 0) {
             meetingsJumpHeader
+                // The open jump panel hangs over the cards below, so it draws above them.
+                .zIndex(1)
             meetingTranscriptionSettingsSection
 
             settingsSection("Meeting context") {
@@ -2399,7 +2526,7 @@ struct SettingsView: View {
                 SettingsDivider()
                 settingsRow(
                     "Summary retries",
-                    description: "Retries transient AI failures before saving failed notes.",
+                    description: "Tries again when the provider fails to answer.",
                     controlWidth: meetingControlWidth
                 ) {
                     integerInput(
@@ -2420,7 +2547,7 @@ struct SettingsView: View {
                 }
                 SettingsDivider()
                 settingsRow("Templates", controlWidth: meetingControlWidth) {
-                    actionButton("Manage templates…") {
+                    formButton("Manage templates…") {
                         controller.showMeetingTemplatesManager()
                     }
                 }
@@ -2521,7 +2648,7 @@ struct SettingsView: View {
 
                 SettingsDivider()
 
-                settingsCompactRow("Meeting overlay", description: "Covers the app window when a calendar meeting is about to start.") {
+                settingsCompactRow("Meeting overlay", description: "Covers the whole screen when a calendar meeting is about to start.") {
                     settingsControl("meeting_now_overlay")
                 }
 
@@ -2550,25 +2677,38 @@ struct SettingsView: View {
 
                 if appState.config.showMeetingDetectionNotification {
                     SettingsDivider()
-                    mutedMeetingDetectionAppsControl
+                    SettingsCardBlock(inset: SettingsFormMetrics.cardBlockCompactInset) {
+                        mutedMeetingDetectionAppsControl
+                    }
                 }
 
             }
 
             settingsSection("Calendars") {
-                settingsCompactRow(
-                    "Calendar access",
-                    description: calendarPermission.granted
-                        ? nil
-                        : (calendarPermission.canRequest
-                            ? "Show meetings from calendars on your Mac."
-                            : "Allow full Calendar access in System Settings.")
-                ) {
-                    calendarPermissionControl
+                HStack(spacing: TranscriberTheme.spacing8) {
+                    Text(controller.calendarWriteTargets().isEmpty
+                         ? CalendarAccountsPresentation.addEventNeedsEditing
+                         : "Choose which calendars supply upcoming meetings.")
+                        .font(TranscriberTheme.caption())
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                    Spacer(minLength: TranscriberTheme.spacing8)
+                    if !calendarForms.isOpen {
+                        CalendarNewEventButton(
+                            isWriteConsented: !controller.calendarWriteTargets().isEmpty,
+                            day: { Date() },
+                            targets: { controller.calendarWriteTargets() },
+                            client: { controller.calendarRoutingEditingClient() },
+                            onOpen: { model in
+                                model.onChange = { controller.calendarEventChanged($0) }
+                                calendarForms.open(model)
+                            }
+                        )
+                    }
                 }
-                if let errorMessage = calendarPermission.errorMessage {
-                    SettingsNote(errorMessage, tone: .error)
-                        .padding(.bottom, TranscriberTheme.spacing4)
+                .frame(minHeight: CalendarCardMetrics.setupRowHeight)
+                SettingsDivider()
+                settingsCompactRow("Calendar reminder on Meetings", description: "Says under Today when no calendar can be read.") {
+                    settingsControl("calendar_access_row")
                 }
                 SettingsDivider()
                 settingsRow(
@@ -2582,9 +2722,18 @@ struct SettingsView: View {
                 settingsCompactRow("Only show events with a meeting link") {
                     settingsControl("calendar_meeting_links_only")
                 }
-                SettingsDivider()
-                calendarSourcesControl
             }
+
+            // The accounts and calendar cards stand under the group, not inside it, so each
+            // has one outline.
+            Group {
+                if calendarForms.isOpen {
+                    CalendarEventFormCard(forms: calendarForms)
+                } else {
+                    calendarSourcesControl
+                }
+            }
+            .padding(.top, TranscriberTheme.spacing16)
 
             settingsSection("Advanced") {
                 settingsCompactRow(
@@ -2612,10 +2761,19 @@ struct SettingsView: View {
                     meetingHookTimeoutControl
                 }
             }
-            .padding(.top, TranscriberTheme.spacing8)
         }
         .onAppear {
-            refreshMeetingCalendarSourcesIfNeeded()
+            refreshMeetingCalendarSourcesIfNeeded(); controller.refreshCalendarAccounts()
+            if let section = calendarRender?.jumpSection,
+               let index = SettingsMeetingsCopy.jumpSections.firstIndex(of: section) {
+                // The fixture reopens the panel on the section an earlier jump picked, as a person
+                // does after scrolling back to the top. The panel hangs from the page header, so
+                // the page keeps its top: a scroll anchor here would carry the open panel out of
+                // the window.
+                meetingsJumpIndex = index
+                meetingsJumpCurrent = section
+                isShowingMeetingsJump = true
+            }
         }
     }
 
@@ -2623,47 +2781,76 @@ struct SettingsView: View {
     /// panel of section headings. Picking a section scrolls to its heading, and Escape closes
     /// the panel and restores the trigger.
     private var meetingsJumpHeader: some View {
-        HStack(alignment: .center, spacing: TranscriberTheme.spacing12) {
-            Text(SettingsMeetingsCopy.providerSectionLabel)
-                .font(TranscriberTheme.paneTitle())
-                .foregroundStyle(TranscriberTheme.textPrimary)
-            Spacer(minLength: TranscriberTheme.spacing8)
-            Button(SettingsMeetingsCopy.jumpTitle) {
-                meetingsJumpIndex = 0
-                isShowingMeetingsJump.toggle()
-            }
-            .buttonStyle(.transcriber(.secondary))
-            .disabled(SettingsMeetingsCopy.jumpSections.isEmpty)
-            .focused($meetingsJumpTriggerFocused)
-            .help("Move the page to a section heading")
-            .accessibilityIdentifier("settings.meetings.jump")
+        let title = SettingsPaneTitle(title: SettingsTab.meetings.title)
+        let jumpButton = Button {
+            meetingsJumpIndex = meetingsJumpCurrent.flatMap(SettingsMeetingsCopy.jumpSections.firstIndex(of:)) ?? 0
+            isShowingMeetingsJump.toggle()
+        } label: {
+            // A choice of where to go, so it wears the header chip like every other one.
+            Text(SettingsMeetingsCopy.jumpTitle)
+                .font(TranscriberTheme.captionMedium())
+                .transcriberPanelChip()
+                .environment(\.transcriberTriggerIsOpen, isShowingMeetingsJump)
         }
-        .padding(.bottom, TranscriberTheme.spacing8)
+        .transcriberTriggerPress()
+        .fixedSize()
+        .disabled(SettingsMeetingsCopy.jumpSections.isEmpty)
+        .focused($meetingsJumpTriggerFocused)
+        .help("Move the page to a section heading")
+        .accessibilityIdentifier("settings.meetings.jump")
+        // A column too narrow for both wraps the button to its own line instead of cutting it.
+        return ViewThatFits(in: .horizontal) {
+            HStack(alignment: .center, spacing: TranscriberTheme.spacing12) {
+                title
+                Spacer(minLength: TranscriberTheme.spacing8)
+                jumpButton
+            }
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+                title
+                jumpButton
+            }
+        }
+        .onAppear {
+            guard let meetingsJumpRender else { return }
+            meetingsJumpCurrent = meetingsJumpRender
+            meetingsJumpIndex = SettingsMeetingsCopy.jumpSections.firstIndex(of: meetingsJumpRender) ?? 0
+            isShowingMeetingsJump = true
+        }
+        .frame(minHeight: rem(SettingsPaneTitle.height))
+        .padding(.top, TranscriberTheme.spacing16)
         .overlay(alignment: .topTrailing) {
             if isShowingMeetingsJump {
-                TranscriberActionPanel(
-                    sections: [TranscriberActionSection(id: "meetings-sections", title: "Sections",
-                                                   actions: SettingsMeetingsCopy.jumpSections.map { section in
-                        TranscriberAction(id: section, title: section, symbol: "text.alignleft")
-                    })],
-                    selectedID: meetingsJumpSelectedID,
-                    query: .constant(""),
-                    showsFilterField: false,
-                    onHover: { id in
-                        if let index = SettingsMeetingsCopy.jumpSections.firstIndex(of: id) {
-                            meetingsJumpIndex = index
+                SettingsJumpPanelFit { maximumHeight in
+                    TranscriberActionPanel(
+                        sections: [SettingsMeetingsCopy.sectionActions(current: meetingsJumpCurrent)],
+                        selectedID: meetingsJumpSelectedID,
+                        query: .constant(""),
+                        width: Metrics.jumpPanelWidth,
+                        showsFilterField: false,
+                        maximumHeight: maximumHeight,
+                        onHover: { id in
+                            if let index = SettingsMeetingsCopy.jumpSections.firstIndex(of: id) {
+                                meetingsJumpIndex = index
+                            }
+                        },
+                        onRun: { action in
+                            runMeetingsJumpSection(action.id)
                         }
-                    },
-                    onRun: { action in
-                        runMeetingsJumpSection(action.id)
-                    }
-                )
+                    )
+                }
                 .onExitCommand { closeMeetingsJump(restoreFocus: true) }
-                .frame(width: rem(Metrics.jumpPanelWidth))
                 .offset(y: rem(Metrics.jumpPanelOffset))
             }
         }
-        .transcriberKeyMonitor(isActive: isShowingMeetingsJump) { command, _ in
+        .onChange(of: keyOwner) { _, owner in
+            // The page's Actions panel and its search never open over this panel.
+            if owner != .section { isShowingMeetingsJump = false }
+        }
+        .onChange(of: appState.settingsSearchFocusRequest) { _, _ in
+            // Find moves the keyboard to the search, so this panel stops taking the arrows.
+            isShowingMeetingsJump = false
+        }
+        .transcriberKeyMonitor(isActive: isShowingMeetingsJump && keyOwner == .section) { command, _ in
             handleMeetingsJumpKey(command)
         }
     }
@@ -2697,13 +2884,17 @@ struct SettingsView: View {
 
     private func runMeetingsJumpSection(_ id: String) {
         isShowingMeetingsJump = false
-        guard SettingsMeetingsCopy.jumpSections.contains(id) else { return }
+        guard let index = SettingsMeetingsCopy.jumpSections.firstIndex(of: id) else { return }
+        meetingsJumpIndex = index
+        meetingsJumpCurrent = id
         appState.settingsSearchAnchor = SettingsMeetingsCopy.jumpAnchor(forSection: id)
     }
 
     private func closeMeetingsJump(restoreFocus: Bool) {
         isShowingMeetingsJump = false
-        if restoreFocus {
+        // Without Keyboard navigation a button takes no focus, and SwiftUI would select the first
+        // text field of the page instead.
+        if restoreFocus, NSApp.isFullKeyboardAccessEnabled {
             meetingsJumpTriggerFocused = true
         }
     }
@@ -2714,62 +2905,84 @@ struct SettingsView: View {
             : "Used in notifications and on Today's upcoming meetings. Joining in another browser? Choose Transcribe only."
     }
 
-    private var calendarPermissionControl: some View {
-        permissionStatusControl(
-            granted: calendarPermission.granted,
-            actionTitle: calendarPermission.canRequest ? "Grant" : "Open Settings",
-            isBusy: calendarPermission.requesting,
-            action: requestCalendarPermission
-        )
-    }
-
     private var appearanceSettingsPane: some View {
         VStack(alignment: .leading, spacing: 0) {
-            settingsSection("Recording indicator") {
-                RecordingIndicatorStylePicker(selection: appState.config.recordingIndicatorStyle,
-                    accent: Color(nsColor: RecordingIndicatorPalette.accent)) { style in
-                    controller.setSettingFromUI("indicator_style", value: style.rawValue)
-                }
-                .id(FeatureTourTarget.recordingIndicatorStyle.rawValue)
-                .padding(.bottom, TranscriberTheme.spacing8)
-                if appState.config.recordingIndicatorStyle == .notch {
-                    SettingsNote("Shows during recording and processing. Click the logo or status to open the app. On external displays, it appears at the top center.")
-                } else {
-                    settingsCompactRow(
-                        "Keep visible when idle",
-                        description: "When off, appears only during recording and processing."
-                    ) {
-                        settingsControl("show_floating_indicator")
+            VStack(alignment: .leading, spacing: 0) {
+                settingsSection("Menu bar and sounds") {
+                    settingsRow("Menu bar icon") {
+                        menuBarIconPicker
                     }
                     SettingsDivider()
-                    settingsRow("Position") {
-                        settingsControl("indicator_position")
+                    settingsCompactRow("Show hotkey in menu bar") {
+                        settingsControl("show_hotkey_menu")
                     }
                     SettingsDivider()
-                    settingsCompactRow("Show keyboard shortcut on hover",
-                                       availability: settingAvailability("show_hotkey_hover")) {
-                        settingsControl("show_hotkey_hover", showsUnavailableReason: false)
+                    settingsCompactRow("Play sound effects") {
+                        settingsControl("sound")
+                    }
+                    SettingsDivider()
+                    settingsCompactRow("Show next meeting in menu bar") {
+                        settingsControl("show_next_meeting")
                     }
                 }
-            }
 
-            settingsSection("Appearance") {
-                settingsRow("Menu bar icon") {
-                    menuBarIconPicker
+                settingsSection("Recording indicator") {
+                    SettingsCardBlock {
+                        RecordingIndicatorStylePicker(selection: appState.config.recordingIndicatorStyle,
+                            accent: Color(nsColor: RecordingIndicatorPalette.accent), showsTitle: false) { style in
+                            controller.setSettingFromUI("indicator_style", value: style.rawValue)
+                        }
+                        .id(FeatureTourTarget.recordingIndicatorStyle.rawValue)
+                        if appState.config.recordingIndicatorStyle == .notch {
+                            SettingsNote("Shows during recording and processing. Click the logo or status to open the app. On external displays, it appears at the top center.")
+                                .padding(.top, TranscriberTheme.spacing8)
+                        }
+                    }
+                    if appState.config.recordingIndicatorStyle != .notch {
+                        SettingsDivider()
+                        settingsCompactRow(
+                            "Keep visible when idle",
+                            description: "When off, appears only during recording and processing."
+                        ) {
+                            settingsControl("show_floating_indicator")
+                        }
+                        SettingsDivider()
+                        settingsRow("Position") {
+                            settingsControl("indicator_position")
+                        }
+                        SettingsDivider()
+                        settingsCompactRow("Show keyboard shortcut on hover",
+                                           availability: settingAvailability("show_hotkey_hover")) {
+                            settingsControl("show_hotkey_hover", showsUnavailableReason: false)
+                        }
+                    }
                 }
-                SettingsDivider()
-                settingsCompactRow("Show hotkey in menu bar") {
-                    settingsControl("show_hotkey_menu")
-                }
-                SettingsDivider()
-                settingsCompactRow("Play sound effects") {
-                    settingsControl("sound")
-                }
-                SettingsDivider()
-                settingsCompactRow("Show next meeting in menu bar") {
-                    settingsControl("show_next_meeting")
+
+                settingsSection("Themes") {
+                    SettingsCardBlock { AppearanceThemesView() }
                 }
             }
+            .settingsFormColumn()
+
+            // The editor carries its own heading and surfaces, so it stands without a card and
+            // keeps the anchor that Edit widgets scrolls to.
+            WidgetSettingsSection(
+                events: appState.upcomingCalendarEvents,
+                calendarAllowed: CalendarAccountsPresentation.suppliesMeetings(
+                    macAccess: calendarPermission.granted, accounts: appState.calendarAccounts),
+                onReviewCalendar: requestCalendarPermission,
+                screen: appState.widgetsPageScreen,
+                revealInspector: { appState.settingsSearchAnchor = "widget-inspector" },
+                onOpenPage: controller.openWidgetsPage,
+                renderState: widgetsEditorRender
+            )
+            .padding(.top, rem(SettingsFormMetrics.headinglessTopSpacing))
+            .id(SettingsSearchIndex.anchor("Widgets"))
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("Widgets")
+            // The editor alone grows past the form's column.
+            .padding(.leading, -widgetsOverhang.leading)
+            .padding(.trailing, -widgetsOverhang.trailing)
 
             if appState.config.maraudersMapUnlocked {
                 settingsSection("Marauder\u{2019}s Map") {
@@ -2785,14 +2998,21 @@ struct SettingsView: View {
                         }
                     }
                 }
+                .settingsFormColumn()
             }
         }
     }
 
-    /// A wrapping grid of the menu bar icon options, so the strip never cuts an option at the
-    /// right edge. Every option keeps its own focus ring, help and accessible name.
+    private var widgetsOverhang: (leading: CGFloat, trailing: CGFloat) {
+        SettingsPageMetrics.widgetsOverhang(
+            area: formAreaWidth, room: trailingRoom,
+            gutter: TranscriberFluidLength.pageGutter.points(width: pageWidth), factor: TranscriberTheme.zoom.factor)
+    }
+
+    /// The menu bar icon options in even rows, so no option stands alone on a ragged line. Every option keeps its own focus ring, help and accessible name.
     private var menuBarIconPicker: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: rem(26)), spacing: TranscriberTheme.spacing4)],
+        LazyVGrid(columns: Array(repeating: GridItem(.fixed(TranscriberTheme.controlHeight), spacing: TranscriberTheme.spacing4),
+                                 count: SettingsAppearanceCopy.iconGridColumns),
                   alignment: .leading, spacing: TranscriberTheme.spacing4) {
             ForEach(MenuBarIconRenderer.options, id: \.id) { option in
                 let isSelected = appState.config.menuBarIcon == option.id
@@ -2805,13 +3025,13 @@ struct SettingsView: View {
                             Image(nsImage: img)
                                 .resizable()
                                 .scaledToFit()
-                                .frame(width: rem(14), height: rem(14))
+                                .frame(width: TranscriberTheme.glyphSmall, height: TranscriberTheme.glyphSmall)
                         } else {
                             TranscriberStoredIcon(symbol: option.id, size: TranscriberTheme.glyphSmall)
                         }
                     }
                     .foregroundStyle(isSelected ? TranscriberTheme.accentText : TranscriberTheme.textSecondary)
-                    .frame(width: rem(26), height: rem(26))
+                    .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
                     .overlay(
                         RoundedRectangle(cornerRadius: SettingsViewMetrics.menuBarIconCorner)
                             .strokeBorder(
@@ -2826,6 +3046,7 @@ struct SettingsView: View {
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
+        .fixedSize(horizontal: true, vertical: false)
         .accessibilityIdentifier("settings.appearance.iconGrid")
     }
 
@@ -2841,7 +3062,7 @@ struct SettingsView: View {
             case .signedOut, .unknown:
                 if isWaitingForClaudeCodeSignIn {
                     HStack(spacing: TranscriberTheme.spacing6) {
-                        ProgressView().controlSize(TranscriberTheme.controlSize(.small))
+                        ProgressView().transcriberSpinner()
                         Text("Finish sign-in in Terminal or your browser")
                     }
                     .foregroundStyle(TranscriberTheme.textSecondary)
@@ -2851,7 +3072,7 @@ struct SettingsView: View {
                 TranscriberTextButton("Check again", color: TranscriberTheme.textPrimary) { Task { await refreshClaudeCodeAuthStatus() } }
             case nil:
                 HStack(spacing: TranscriberTheme.spacing6) {
-                    ProgressView().controlSize(TranscriberTheme.controlSize(.small))
+                    ProgressView().transcriberSpinner()
                     Text("Checking Claude Code…")
                 }
                 .foregroundStyle(TranscriberTheme.textSecondary)
@@ -2909,23 +3130,23 @@ struct SettingsView: View {
                 Label { Text("Signed in") } icon: { TranscriberIcon(.checkCircle, size: TranscriberTheme.glyphMedium, weight: .state) }
                     .font(TranscriberTheme.captionMedium())
                     .foregroundStyle(TranscriberTheme.successText)
-                Spacer(minLength: rem(8))
-                TranscriberTextButton("Sign Out") { controller.signOutChatGPT() }
-                    .padding(.trailing, rem(-6))
+                Spacer(minLength: TranscriberTheme.spacing8)
+                TranscriberTextButton("Sign out") { controller.signOutChatGPT() }
+                    .padding(.trailing, rem(-8))
                     .help("Sign out of ChatGPT")
             }
-            .frame(minHeight: rem(28))
+            .frame(minHeight: TranscriberTheme.controlHeight)
         } else if isSigningInChatGPT {
             HStack(spacing: TranscriberTheme.spacing6) {
                 ProgressView()
-                    .controlSize(TranscriberTheme.controlSize(.small))
-                Text("Signing in...")
+                    .transcriberSpinner()
+                Text("Signing in…")
                     .font(TranscriberTheme.captionMedium())
                     .foregroundStyle(TranscriberTheme.textSecondary)
             }
             // Occupies the sign-in button's frame so the row does not jump.
             .frame(maxWidth: .infinity)
-            .frame(height: rem(26))
+            .frame(height: rem(TranscriberControlSize.regular.height))
         } else {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
                 Button {
@@ -2940,16 +3161,15 @@ struct SettingsView: View {
                     HStack(spacing: SettingsViewMetrics.signInButtonSpacing) {
                         OpenAILogoShape()
                             .fill(.foreground)
-                            .frame(width: rem(10), height: rem(10))
+                            .frame(width: TranscriberTheme.glyphMicro, height: TranscriberTheme.glyphMicro)
                         Text("Sign in with ChatGPT")
                             .font(TranscriberTheme.captionMedium())
                             .lineLimit(1)
                     }
-                    .frame(maxWidth: .infinity)
                     .padding(.horizontal, SettingsViewMetrics.buttonHorizontalInset)
-                    .frame(height: rem(26))
                 }
-                .buttonStyle(.transcriber(.primary))
+                .buttonStyle(.transcriber(.primary, size: .regular))
+                .fixedSize()
 
                 if let chatGPTSignInError {
                     SettingsNote(chatGPTSignInError, tone: .error)
@@ -2961,7 +3181,7 @@ struct SettingsView: View {
     private var maraudersMapControl: some View {
         HStack(spacing: TranscriberTheme.spacing8) {
             settingsControl("marauders_audio")
-            Button("Custom…") { pickCustomAudioFile() }
+            formButton("Custom…") { pickCustomAudioFile() }
             Button {
                 if isPreviewingClip {
                     SoundController.stopMaraudersMapClip()
@@ -2978,7 +3198,7 @@ struct SettingsView: View {
             } label: {
                 TranscriberIcon((isPreviewingClip) ? .stop : .play, size: TranscriberTheme.glyphSmall, weight: .state)
                     .foregroundColor(TranscriberTheme.textSecondary)
-                    .frame(width: rem(28), height: rem(28))
+                    .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
             }
             .buttonStyle(.transcriber(.quiet))
             .help(isPreviewingClip ? "Stop preview" : "Preview sound")
@@ -3109,6 +3329,26 @@ struct SettingsView: View {
     // MARK: - 3. PERMISSIONS
 
     private var permissionsSection: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            permissionsCard
+            // Always there: a grant changed in System Settings can read as unchanged until the
+            // app restarts.
+            permissionRestartLine
+        }
+        .id("settings.permissions")
+    }
+
+    private var permissionRestartLine: some View {
+        HStack(spacing: TranscriberTheme.spacing12) {
+            SettingsNote(SettingsGeneralCopy.restartExplanation)
+            formButton("Restart app…") { controller.confirmPermissionRestart() }
+                .fixedSize()
+        }
+        .padding(.horizontal, rem(SettingsFormMetrics.cardHeadingInset))
+        .padding(.top, TranscriberTheme.spacing8)
+    }
+
+    private var permissionsCard: some View {
         settingsSection("Permissions") {
             permissionStatusRow(
                 "Microphone",
@@ -3144,6 +3384,10 @@ struct SettingsView: View {
                     granted: systemAudioGranted,
                     action: {
                         guard !isCheckingSystemAudioPermission else { return }
+                        if CoreAudioSystemRecorder.isRefused {
+                            CoreAudioSystemRecorder.openSystemAudioSettings()
+                            return
+                        }
                         isCheckingSystemAudioPermission = true
                         Task { @MainActor in
                             defer { isCheckingSystemAudioPermission = false }
@@ -3161,20 +3405,13 @@ struct SettingsView: View {
                 action: requestCalendarPermission,
                 pane: "Privacy_Calendars",
                 isBusy: calendarPermission.requesting,
-                actionTitle: calendarPermission.canRequest ? "Grant" : "Open Settings"
+                actionTitle: calendarPermission.canRequest ? "Grant" : "Open System Settings"
             )
             if let errorMessage = calendarPermission.errorMessage {
                 SettingsNote(errorMessage, tone: .error)
                     .padding(.bottom, TranscriberTheme.spacing4)
             }
-            SettingsDivider()
-            SettingsRow(label: "", description: SettingsGeneralCopy.restartExplanation) {
-                compactActionButton("Restart \(AppIdentity.displayName)…") {
-                    controller.confirmPermissionRestart()
-                }
-            }
         }
-        .id("settings.permissions")
     }
 
     @ViewBuilder
@@ -3186,25 +3423,21 @@ struct SettingsView: View {
         isBusy: Bool = false,
         actionTitle: String = "Grant"
     ) -> some View {
-        // The status sits flush right as in the form; the System Settings link shows to its
-        // left while the pointer is on the row, and stays available to VoiceOver throughout.
-        SettingsHoverRow { isHovering in
-            settingsCompactRow(name, description: SettingsGeneralCopy.permissionExplanations.first { $0.permission == name }?.usedBy) {
-                HStack(spacing: TranscriberTheme.spacing8) {
-                    Button {
-                        openPrivacyPane(pane)
-                    } label: {
-                        TranscriberIcon(.arrowSquareOut, size: TranscriberTheme.glyphSmall)
-                            .foregroundStyle(TranscriberTheme.textSecondary)
-                            .frame(width: rem(28), height: rem(28))
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.transcriber(.quiet))
-                    .opacity(isHovering ? 1 : 0)
-                    .help("Open in System Settings")
-                    .accessibilityLabel("Open \(name) in System Settings")
-                    permissionStatusControl(granted: granted, actionTitle: actionTitle, isBusy: isBusy, action: action)
+        // The status sits flush right as in the form, with the System Settings link always beside it.
+        settingsCompactRow(name, description: SettingsGeneralCopy.permissionExplanations.first { $0.permission == name }?.usedBy) {
+            HStack(spacing: TranscriberTheme.spacing8) {
+                Button {
+                    openPrivacyPane(pane)
+                } label: {
+                    TranscriberIcon(.arrowSquareOut, size: TranscriberTheme.glyphSmall)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
+                        .contentShape(Rectangle())
                 }
+                .buttonStyle(.transcriber(.quiet))
+                .help("Open in System Settings")
+                .accessibilityLabel("Open \(name) in System Settings")
+                permissionStatusControl(granted: granted, actionTitle: actionTitle, isBusy: isBusy, action: action)
             }
         }
     }
@@ -3217,37 +3450,7 @@ struct SettingsView: View {
         isBusy: Bool,
         action: @escaping () -> Void
     ) -> some View {
-        if granted {
-            HStack(spacing: TranscriberTheme.spacing6) {
-                Circle().fill(TranscriberTheme.successText).frame(width: rem(8), height: rem(8))
-                Text("Granted").font(TranscriberTheme.caption())
-            }
-            .foregroundStyle(TranscriberTheme.successText)
-            .accessibilityElement(children: .combine)
-        } else {
-            accentActionButton(isBusy ? "Checking…" : actionTitle, action: action)
-                .disabled(isBusy)
-        }
-    }
-
-    private func accentActionButton(
-        _ title: String,
-        systemImage: String? = nil,
-        action: @escaping () -> Void
-    ) -> some View {
-        Button(action: action) {
-            HStack(spacing: TranscriberTheme.spacing6) {
-                if let systemImage {
-                    TranscriberStoredIcon(symbol: systemImage, size: TranscriberTheme.glyphSmall)
-                }
-                Text(title)
-                    .lineLimit(1)
-            }
-            .font(TranscriberTheme.captionMedium())
-            .padding(.horizontal, SettingsViewMetrics.buttonHorizontalInset)
-            .frame(height: rem(26))
-        }
-        .buttonStyle(.transcriber(.tinted))
+        SettingsPermissionStatus(granted: granted, actionTitle: actionTitle, isBusy: isBusy, action: action)
     }
 
     private func openPrivacyPane(_ pane: String) {
@@ -3280,7 +3483,7 @@ struct SettingsView: View {
         if accessibilityGranted {
             settingsControl("app_context")
         } else {
-            accentActionButton("Grant") {
+            formButton("Grant") {
                 handleScreenContextToggle(true)
             }
         }
@@ -3289,12 +3492,12 @@ struct SettingsView: View {
     @ViewBuilder
     private func dictationOCRContextControl() -> some View {
         if !appState.config.enableScreenContext {
-            settingsControl("ocr_context")
+            settingsControl("ocr_context", showsUnavailableReason: false)
                 .disabled(true)
         } else if screenRecordingGranted {
-            settingsControl("ocr_context")
+            settingsControl("ocr_context", showsUnavailableReason: false)
         } else {
-            accentActionButton("Grant") {
+            formButton("Grant") {
                 FeaturePermission.screenRecording.request()
                 refreshPermissionStatuses(for: .permissionRequested)
             }
@@ -3369,25 +3572,33 @@ struct SettingsView: View {
 
     // MARK: - 4. LAYOUT PRIMITIVES
 
+    /// The open section's name over its groups, the same name the section navigation shows.
+    private func paneTitle(_ title: String) -> some View {
+        SettingsPaneTitle(title: title)
+            .padding(.top, TranscriberTheme.spacing16)
+    }
+
     private func settingsSection(
         _ title: String,
         icon: NSImage? = nil,
         newFeature: NewFeature? = nil,
+        showsHeading: Bool = true,
         @ViewBuilder content: () -> some View
     ) -> some View {
         SettingsGroup(title: title, icon: icon, newFeature: newFeature,
-                      anchor: SettingsSearchIndex.anchor(title), content: content)
+                      anchor: SettingsSearchIndex.anchor(title), showsHeading: showsHeading, content: content)
     }
 
     /// Menus, fields and compound controls: a bounded trailing column that stacks in narrow windows.
     private func settingsRow(
         _ label: String,
         description: String? = nil,
+        descriptionTone: SettingsNote.Tone = .helper,
         availability: TranscriberSettingAvailability? = nil,
         controlWidth rowControlWidth: CGFloat? = nil,
         @ViewBuilder control: () -> some View
     ) -> some View {
-        SettingsRow(label: label, description: description, availability: availability,
+        SettingsRow(label: label, description: description, descriptionTone: descriptionTone, availability: availability,
                     controlWidth: rowControlWidth ?? controlWidth, control: control)
     }
 
@@ -3426,40 +3637,49 @@ struct SettingsView: View {
             content()
                 .padding(.top, TranscriberTheme.spacing4)
         } label: {
-            Text(title)
-                .font(TranscriberTheme.captionMedium())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+            disclosureTitle(title, font: TranscriberTheme.captionMedium())
         }
+        .disclosureGroupStyle(settingsDisclosureStyle(ink: TranscriberTheme.textSecondary))
         .padding(.bottom, TranscriberTheme.spacing8)
+    }
+
+    /// The trigger of a fold on this page. It takes the row's width, so the caret stands at the
+    /// right edge, and leaves its ink to the style, which brightens it under the pointer.
+    private func disclosureTitle(_ title: String, font: Font) -> some View {
+        HStack {
+            Text(title)
+                .font(font)
+            Spacer(minLength: 0)
+        }
+    }
+
+    private func settingsDisclosureStyle(ink: Color) -> TranscriberDisclosureStyle {
+        TranscriberDisclosureStyle(metric: { rem($0) }, labelInk: ink)
     }
 
     // MARK: - 5. CONTROLS
 
-    private func settingsControl(_ id: String, showsUnavailableReason: Bool = true) -> some View {
-        TranscriberSettingControl(controller: controller, id: id, showsUnavailableReason: showsUnavailableReason)
-    }
-
+    /// A menu draws its status line here, so the word and its button end on the control's right
+    /// edge. A switch and a slider place their own.
     @ViewBuilder
-    private func compactActionButton(
-        _ title: String,
-        systemImage: String? = nil,
-        role: ButtonRole? = nil,
-        action: @escaping () -> Void
-    ) -> some View {
-        let isDestructive = role == .destructive
-        Button(action: action) {
-            HStack(spacing: TranscriberTheme.spacing6) {
-                if let systemImage {
-                    TranscriberStoredIcon(symbol: systemImage, size: TranscriberTheme.glyphSmall)
+    private func settingsControl(_ id: String, showsUnavailableReason: Bool = true,
+                                 allowedChoiceIDs: Set<String>? = nil) -> some View {
+        let setting = presentationCatalog.definitions(for: controller).first { $0.id == id }
+        if showsUnavailableReason, let setting, setting.presentation != .discreteSlider,
+           Set(setting.choices.map(\.id)) != ["on", "off"] {
+            // A grant changes what is available without changing the saved config.
+            let _ = appState.interactionPermissionSnapshot
+            VStack(alignment: .trailing, spacing: TranscriberTheme.spacing6) {
+                TranscriberSettingControl(controller: controller, id: id, allowedChoiceIDs: allowedChoiceIDs,
+                                          showsUnavailableReason: false)
+                if let availability = settingAvailability(id) {
+                    TranscriberSettingControl.AvailabilitySlots(availability: availability)
                 }
-                Text(title)
-                    .lineLimit(1)
             }
-            .font(TranscriberTheme.captionMedium())
-            .padding(.horizontal, SettingsViewMetrics.buttonHorizontalInset)
-            .frame(height: rem(26))
+        } else {
+            TranscriberSettingControl(controller: controller, id: id, allowedChoiceIDs: allowedChoiceIDs,
+                                      showsUnavailableReason: showsUnavailableReason)
         }
-        .buttonStyle(.transcriber(isDestructive ? .destructive : .secondary))
     }
 
     private var mutedMeetingDetectionAppsControl: some View {
@@ -3480,15 +3700,14 @@ struct SettingsView: View {
             }
             .padding(.top, TranscriberTheme.spacing8)
         } label: {
-            Text(SettingsMeetingsCopy.mutedAppsTitle(count: muted.count))
-                .font(TranscriberTheme.body())
-                .foregroundStyle(TranscriberTheme.textPrimary)
+            disclosureTitle(SettingsMeetingsCopy.mutedAppsTitle(count: muted.count), font: TranscriberTheme.body())
         }
+        .disclosureGroupStyle(settingsDisclosureStyle(ink: TranscriberTheme.textPrimary))
         .padding(.leading, TranscriberTheme.spacing16)
         .overlay(alignment: .leading) {
             Rectangle()
                 .fill(TranscriberTheme.surfaceBorder)
-                .frame(width: rem(2))
+                .frame(width: SettingsViewMetrics.disclosureRule)
         }
         .accessibilityIdentifier("settings.meetings.mutedApps")
     }
@@ -3500,10 +3719,10 @@ struct SettingsView: View {
             HStack(spacing: TranscriberTheme.spacing8) {
                 TranscriberIcon((isMuted) ? .checkSquare : .square, size: TranscriberTheme.glyphMedium, weight: (isMuted) ? .state : .line)
                     .foregroundStyle(isMuted ? TranscriberTheme.accentText : TranscriberTheme.textTertiary)
-                    .frame(width: rem(16))
+                    .frame(width: SettingsViewMetrics.mutedCheckColumn)
                 TranscriberStoredIcon(symbol: app.icon, size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                    .frame(width: rem(14))
+                    .frame(width: SettingsViewMetrics.mutedIconColumn)
                 Text(app.name)
                     .font(TranscriberTheme.callout())
                     .foregroundStyle(TranscriberTheme.textSecondary)
@@ -3511,7 +3730,7 @@ struct SettingsView: View {
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, TranscriberTheme.spacing8)
-            .frame(height: rem(28))
+            .frame(height: TranscriberTheme.controlHeight)
             .overlay {
                 if isMuted {
                     RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
@@ -3570,70 +3789,68 @@ struct SettingsView: View {
         return groups
     }
 
+    private var calendarForms: CalendarEventForms { calendarRender?.forms ?? ownCalendarForms }
+
     private var calendarSourcesControl: some View {
         let sourceGroups = calendarSourceGroups
         return VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
-            if calendarPermission.granted {
+            calendarAccountsControl
+            // macOS access and the provider accounts above are separate permissions, so a
+            // denied Mac block never hides or disables the account controls.
+            CalendarMacCard(granted: calendarRender?.macAccess ?? calendarPermission.granted,
+                            canRequest: calendarRender == nil && calendarPermission.canRequest,
+                            isRequesting: calendarPermission.requesting, errorMessage: calendarPermission.errorMessage,
+                            onReview: requestCalendarPermission) {
                 if sourceGroups.isEmpty {
                     SettingsNote(calendarSourcesRefresh.isLoading ? "Loading calendars…" : "No calendars on this Mac.")
                 } else {
-                    SettingsNote("Choose calendars to show meetings from.")
                     ForEach(sourceGroups) { group in
+                        CalendarCardRule()
                         calendarSourceGroupView(group)
                     }
                 }
             }
-            HStack {
-                Button("Manage accounts…", action: CalendarIntegration.openAccounts)
-                    .buttonStyle(.link)
-                    .help("Add or remove accounts in macOS Internet Accounts. Changes also affect other apps on this Mac.")
-                Spacer()
-                Button("Open Calendar…", action: CalendarIntegration.openCalendar)
-                    .buttonStyle(.link)
-                    .help("Manage local calendars and subscriptions in Apple Calendar.")
+            CalendarAccountEvents(events: calendarAccountEvents) { event, editing in
+                calendarForms.open(controller.makeCalendarEventEditorModel(for: event), editing: editing)
             }
         }
-        .padding(.top, TranscriberTheme.spacing8)
     }
 
-    @ViewBuilder
+    /// Upcoming events that a connected account can open, not the ones read from macOS.
+    private var calendarAccountEvents: [UnifiedCalendarEvent] {
+        let ids = Set(appState.calendarAccounts.map(\.id))
+        return appState.visibleUpcomingCalendarEvents.filter { $0.accountID.map(ids.contains) ?? false }
+    }
+
+    /// One macOS source on one line with its calendars beside it, or below it when they are many.
     private func calendarSourceGroupView(_ group: CalendarSourceGroup) -> some View {
-        VStack(alignment: .leading, spacing: SettingsViewMetrics.calendarSourceGroupSpacing) {
-            HStack(spacing: SettingsViewMetrics.calendarSourceHeaderSpacing) {
-                Image(nsImage: CalendarIntegration.calendarIcon)
-                    .resizable()
-                    .frame(width: rem(32), height: rem(32))
-                    .accessibilityHidden(true)
-
-                VStack(alignment: .leading, spacing: SettingsViewMetrics.calendarSourceTitleSpacing) {
-                    Text(group.title)
-                        .font(TranscriberTheme.captionSemibold())
-                        .foregroundStyle(TranscriberTheme.textPrimary)
-                        .lineLimit(1)
-
-                    Text("\(group.subtitle) • \(group.items.count) \(group.items.count == 1 ? "calendar" : "calendars")")
-                        .font(TranscriberTheme.metadata())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
-                        .lineLimit(1)
-                }
-
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: TranscriberTheme.spacing16) {
+                calendarSourceTitle(group).fixedSize()
                 Spacer(minLength: 0)
+                ForEach(group.items) { item in calendarCheck(item).fixedSize() }
             }
-
-            LazyVGrid(columns: [
-                GridItem(.flexible(), spacing: TranscriberTheme.spacing8),
-                GridItem(.flexible(), spacing: TranscriberTheme.spacing8),
-            ], alignment: .leading, spacing: TranscriberTheme.spacing8) {
-                ForEach(group.items) { item in
-                    calendarToggleButton(item)
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
+                calendarSourceTitle(group)
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: SettingsViewMetrics.calendarColumn), alignment: .leading)],
+                          alignment: .leading, spacing: TranscriberTheme.spacing4) {
+                    ForEach(group.items) { item in calendarCheck(item) }
                 }
             }
         }
-        .padding(TranscriberTheme.spacing16)
-        .background(TranscriberTheme.surfacePrimary)
-        .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
-        .overlay(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
-            .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1))
+    }
+
+    private func calendarSourceTitle(_ group: CalendarSourceGroup) -> some View {
+        VStack(alignment: .leading, spacing: SettingsViewMetrics.calendarSourceTitleSpacing) {
+            Text(group.title)
+                .font(TranscriberTheme.captionSemibold())
+                .foregroundStyle(TranscriberTheme.textPrimary)
+                .lineLimit(1)
+            Text(group.subtitle)
+                .font(TranscriberTheme.metadata())
+                .foregroundStyle(TranscriberTheme.textSecondary)
+                .lineLimit(1)
+        }
     }
 
     private func calendarSourceSubtitle(for sourceTitle: String) -> String {
@@ -3650,27 +3867,11 @@ struct SettingsView: View {
         return "Calendar account in macOS"
     }
 
-    private func calendarToggleButton(_ item: CalendarToggleItem) -> some View {
-        Button {
+    private func calendarCheck(_ item: CalendarToggleItem) -> some View {
+        CalendarCheck(title: item.title, isOn: item.isEnabled,
+                      dot: item.colorHex.map { TranscriberTheme.calendarColor(hexString: $0) } ?? TranscriberTheme.textTertiary) {
             updateDisabledCalendar(item.id, isDisabled: item.isEnabled)
-        } label: {
-            HStack(spacing: TranscriberTheme.spacing8) {
-                TranscriberIcon((item.isEnabled) ? .checkSquare : .square, size: TranscriberTheme.glyphMedium, weight: (item.isEnabled) ? .state : .line)
-                    .foregroundStyle(item.isEnabled ? TranscriberTheme.accentText : TranscriberTheme.textTertiary)
-                    .frame(width: rem(16))
-                Circle()
-                    .fill(item.colorHex.map { TranscriberTheme.calendarColor(hexString: $0) } ?? TranscriberTheme.textTertiary)
-                    .frame(width: rem(8), height: rem(8))
-                Text(item.title)
-                    .font(TranscriberTheme.callout())
-                    .foregroundStyle(item.isEnabled ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
-                    .lineLimit(1)
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, TranscriberTheme.spacing8)
-            .frame(minHeight: rem(28))
         }
-        .buttonStyle(.transcriber(.secondary))
         .accessibilityLabel(item.title)
         .accessibilityValue(item.isEnabled ? "Included" : "Hidden")
     }
@@ -3719,7 +3920,7 @@ struct SettingsView: View {
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, SettingsViewMetrics.pathFieldHorizontalInset)
-            .frame(height: rem(28))
+            .frame(height: TranscriberTheme.controlHeight)
             .background(TranscriberTheme.surfacePrimary)
             .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
             .overlay(
@@ -3733,7 +3934,7 @@ struct SettingsView: View {
                     controller.updateConfig { $0.autoExportMarkdownFolderPath = "" }
                 } label: {
                     TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
-                        .frame(width: rem(28), height: rem(28))
+                        .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
                 }
                 .buttonStyle(.transcriber(.secondary))
                 .accessibilityLabel("Clear destination folder")
@@ -3744,7 +3945,7 @@ struct SettingsView: View {
                 pickAutoExportFolder()
             } label: {
                 TranscriberIcon(.folderSimplePlus, size: TranscriberTheme.glyphSmall)
-                    .frame(width: rem(28), height: rem(28))
+                    .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
             }
             .buttonStyle(.transcriber(.secondary))
             .accessibilityLabel("Choose destination folder")
@@ -3775,7 +3976,7 @@ struct SettingsView: View {
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, SettingsViewMetrics.pathFieldHorizontalInset)
-            .frame(height: rem(28))
+            .frame(height: TranscriberTheme.controlHeight)
             .background(TranscriberTheme.surfacePrimary)
             .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
             .overlay(
@@ -3790,7 +3991,7 @@ struct SettingsView: View {
                     controller.updateConfig { $0.meetingHookPath = "" }
                 } label: {
                     TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
-                        .frame(width: rem(28), height: rem(28))
+                        .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
                 }
                 .buttonStyle(.transcriber(.secondary))
                 .help("Clear hook script")
@@ -3800,7 +4001,7 @@ struct SettingsView: View {
                 pickMeetingHookFile()
             } label: {
                 TranscriberIcon(.folderSimple, size: TranscriberTheme.glyphSmall)
-                    .frame(width: rem(28), height: rem(28))
+                    .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
             }
             .buttonStyle(.transcriber(.secondary))
             .help("Choose hook script")
@@ -3842,18 +4043,37 @@ struct SettingsView: View {
                 .transcriberField(nil, value: clampedValue.formatted(.number), isFocused: focusedIntegerLabel == label,
                              trailingAligned: true, font: TranscriberTheme.body().monospacedDigit(), accessibilityLabel: label)
                 .multilineTextAlignment(.trailing)
-                .frame(width: rem(72))
+                .frame(width: SettingsViewMetrics.integerFieldWidth)
 
             Text(unit(clampedValue))
                 .font(TranscriberTheme.callout())
                 .foregroundStyle(TranscriberTheme.textSecondary)
-                .frame(width: rem(58), alignment: .leading)
+                .frame(width: SettingsViewMetrics.integerUnitWidth, alignment: .leading)
 
-            Stepper(label, value: clampedBinding, in: range, step: step)
-                .labelsHidden()
-                .fixedSize()
+            // The native stepper keeps its size at every zoom, so two buttons of the design
+            // system step the value and repeat while held.
+            HStack(spacing: TranscriberTheme.spacing4) {
+                stepButton(.minusCircle, label: "Decrease \(label)", enabled: clampedValue > range.lowerBound) {
+                    clampedBinding.wrappedValue = clampedValue - step
+                }
+                stepButton(.plusCircle, label: "Increase \(label)", enabled: clampedValue < range.upperBound) {
+                    clampedBinding.wrappedValue = clampedValue + step
+                }
+            }
+            .buttonRepeatBehavior(.enabled)
         }
         .frame(maxWidth: .infinity, alignment: .trailing)
+    }
+
+    private func stepButton(_ glyph: TranscriberPhosphorName, label: String, enabled: Bool,
+                            action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            TranscriberIcon(glyph, size: TranscriberTheme.glyphMedium)
+        }
+        .buttonStyle(.transcriberIcon(size: .regular, tone: .secondary))
+        .disabled(!enabled)
+        .accessibilityLabel(label)
+        .help(label)
     }
 
     @ViewBuilder
@@ -3877,47 +4097,21 @@ struct SettingsView: View {
             Spacer()
             Circle()
                 .fill(key.isEmpty ? TranscriberTheme.textTertiary : TranscriberTheme.success)
-                .frame(width: rem(6), height: rem(6))
+                .frame(width: SettingsViewMetrics.statusDot, height: SettingsViewMetrics.statusDot)
             Text(key.isEmpty ? "No API key configured" : "Key configured")
                 .font(TranscriberTheme.captionMedium())
                 .foregroundStyle(key.isEmpty ? TranscriberTheme.textSecondary : TranscriberTheme.successText)
         }
-        .frame(minHeight: rem(20))
+        .frame(minHeight: SettingsViewMetrics.keyStatusHeight)
     }
 
-    @ViewBuilder
-    private func actionButton(
-        _ title: String,
-        systemImage: String? = nil,
-        role: ButtonRole? = nil,
-        action: @escaping () -> Void
-    ) -> some View {
-        let isDestructive = role == .destructive
-        Button(action: action) {
-            // The form's button: 12 point text on a 26 point plate, its symbol left out so the
-            // row reads as label and one plain button.
-            Text(title)
-                .lineLimit(1)
-                .font(TranscriberTheme.captionMedium())
-                .frame(maxWidth: .infinity)
-                .padding(.horizontal, SettingsViewMetrics.buttonHorizontalInset)
-                .frame(height: rem(26))
-        }
-        .buttonStyle(.transcriber(isDestructive ? .destructive : .secondary))
+    /// The one button of the form: 28 points high, 12 point medium, at its own width.
+    private func formButton(_ title: String, role: ButtonRole? = nil, action: @escaping () -> Void) -> some View {
+        Button(action: action) { TranscriberButtonLabel(title) }
+            .buttonStyle(.transcriber(role == .destructive ? .destructive : .secondary, size: .regular))
+            .fixedSize()
     }
 
-}
-
-/// A settings row that knows whether the pointer is on it, for controls shown only on hover.
-private struct SettingsHoverRow<Content: View>: View {
-    @ViewBuilder let content: (Bool) -> Content
-    @State private var isHovering = false
-
-    var body: some View {
-        content(isHovering)
-            .contentShape(Rectangle())
-            .onHover { isHovering = $0 }
-    }
 }
 
 // MARK: - 7. PASTABLE SECURE FIELD (NSViewRepresentable)
@@ -3945,34 +4139,69 @@ class EditableNSSecureTextField: NSSecureTextField {
     }
 }
 
+/// Lets a button beside a field end its edit, which a click on a button does not do by itself.
+final class SecureFieldHandle {
+    fileprivate weak var field: NSTextField?
+
+    @MainActor func endEditing() {
+        guard let field, field.currentEditor() != nil else { return }
+        field.window?.makeFirstResponder(nil)
+    }
+}
+
+private extension NSTextField {
+    /// The hint in the resting ink of the design system. The system's own placeholder ink reads as
+    /// typed text on the dark field.
+    func setPlaceholder(_ text: String) {
+        var attributes: [NSAttributedString.Key: Any] = [.foregroundColor: NSColor(TranscriberTheme.textPlaceholder)]
+        if let font { attributes[.font] = font }
+        placeholderAttributedString = NSAttributedString(string: text, attributes: attributes)
+    }
+}
+
 /// A text field that supports Cmd+V paste and masks the value when not focused.
 struct PastableSecureField: NSViewRepresentable {
     let text: String
     let placeholder: String
     var commitsOnEndEditing = false
     let onChange: (String) -> Void
+    /// False where the host draws the field's box, so the two never stack.
+    var drawsBezel = true
+    /// Hears every keystroke of a field that commits later, so a button beside it can be live.
+    var onDraft: ((String) -> Void)? = nil
+    /// What Return does while the field holds text. Without it Return ends the edit.
+    var onSubmit: (() -> Void)? = nil
+    var handle: SecureFieldHandle? = nil
     // A stored property, read when the parent builds this value, so Observation tracks the zoom there.
     var zoom: CGFloat = TranscriberTheme.zoom.factor
 
     func makeNSView(context: Context) -> EditableNSSecureTextField {
         let field = EditableNSSecureTextField()
-        field.placeholderString = placeholder
-        field.font = AppFonts.font(size: 13 * zoom)
+        field.font = AppFonts.font(size: TranscriberTheme.textSize(13, factor: zoom))
+        field.setPlaceholder(placeholder)
         context.coordinator.appliedZoom = zoom
-        field.isBordered = true
-        field.isBezeled = true
-        field.bezelStyle = .roundedBezel
+        field.isBordered = drawsBezel
+        field.isBezeled = drawsBezel
+        field.drawsBackground = drawsBezel
+        if drawsBezel { field.bezelStyle = .roundedBezel }
         field.delegate = context.coordinator
         field.stringValue = text
+        context.coordinator.onDraft = onDraft
+        context.coordinator.onSubmit = onSubmit
+        handle?.field = field
         return field
     }
 
     func updateNSView(_ nsView: EditableNSSecureTextField, context: Context) {
         if context.coordinator.appliedZoom != zoom {
-            nsView.font = AppFonts.font(size: 13 * zoom)
+            nsView.font = AppFonts.font(size: TranscriberTheme.textSize(13, factor: zoom))
+            nsView.setPlaceholder(placeholder)
             context.coordinator.appliedZoom = zoom
         }
         context.coordinator.onChange = onChange
+        context.coordinator.onDraft = onDraft
+        context.coordinator.onSubmit = onSubmit
+        handle?.field = nsView
         context.coordinator.synchronize(nsView, text: text)
     }
 
@@ -4001,9 +4230,10 @@ struct SettingsModelTextField: View {
             onBeginEditing: onBeginEditing,
             commitsOnEndEditing: true,
             showsFullValueOnHover: true,
-            onChange: { onChange($0.trimmingCharacters(in: .whitespacesAndNewlines)) }
+            onChange: { onChange($0.trimmingCharacters(in: .whitespacesAndNewlines)) },
+            drawsBezel: false
         )
-        .frame(minHeight: rem(26))
+        .settingsFieldChrome()
     }
 }
 
@@ -4015,6 +4245,8 @@ struct PastableTextField: NSViewRepresentable {
     let commitsOnEndEditing: Bool
     let showsFullValueOnHover: Bool
     let onChange: (String) -> Void
+    /// False where the host draws the field's box, so the two never stack.
+    let drawsBezel: Bool
     // A stored property, read when the parent builds this value, so Observation tracks the zoom there.
     var zoom: CGFloat = TranscriberTheme.zoom.factor
 
@@ -4024,8 +4256,10 @@ struct PastableTextField: NSViewRepresentable {
         onBeginEditing: (() -> Void)? = nil,
         commitsOnEndEditing: Bool = false,
         showsFullValueOnHover: Bool = false,
-        onChange: @escaping (String) -> Void
+        onChange: @escaping (String) -> Void,
+        drawsBezel: Bool = true
     ) {
+        self.drawsBezel = drawsBezel
         self.text = text
         self.placeholder = placeholder
         self.onBeginEditing = onBeginEditing
@@ -4036,12 +4270,13 @@ struct PastableTextField: NSViewRepresentable {
 
     func makeNSView(context: Context) -> EditableNSTextField {
         let field = EditableNSTextField()
-        field.placeholderString = placeholder
-        field.font = AppFonts.font(size: 13 * zoom)
+        field.font = AppFonts.font(size: TranscriberTheme.textSize(13, factor: zoom))
+        field.setPlaceholder(placeholder)
         context.coordinator.appliedZoom = zoom
-        field.isBordered = true
-        field.isBezeled = true
-        field.bezelStyle = .roundedBezel
+        field.isBordered = drawsBezel
+        field.isBezeled = drawsBezel
+        field.drawsBackground = drawsBezel
+        if drawsBezel { field.bezelStyle = .roundedBezel }
         field.delegate = context.coordinator
         field.stringValue = text
         if commitsOnEndEditing {
@@ -4054,7 +4289,8 @@ struct PastableTextField: NSViewRepresentable {
 
     func updateNSView(_ nsView: EditableNSTextField, context: Context) {
         if context.coordinator.appliedZoom != zoom {
-            nsView.font = AppFonts.font(size: 13 * zoom)
+            nsView.font = AppFonts.font(size: TranscriberTheme.textSize(13, factor: zoom))
+            nsView.setPlaceholder(placeholder)
             context.coordinator.appliedZoom = zoom
         }
         context.coordinator.onBeginEditing = onBeginEditing
@@ -4077,6 +4313,8 @@ struct PastableTextField: NSViewRepresentable {
     class Coordinator: NSObject, NSTextFieldDelegate {
         var onBeginEditing: (() -> Void)?
         var onChange: (String) -> Void
+        var onDraft: ((String) -> Void)?
+        var onSubmit: (() -> Void)?
         /// The zoom factor the field's font was last sized for; restyle only when it changes.
         var appliedZoom: CGFloat = 1
         private let commitsOnEndEditing: Bool
@@ -4107,6 +4345,11 @@ struct PastableTextField: NSViewRepresentable {
                         self, selector: #selector(windowWillClose(_:)),
                         name: NSWindow.willCloseNotification, object: window
                     )
+                    // A quit closes no window first, so a pasted key is saved on the way out.
+                    NotificationCenter.default.addObserver(
+                        self, selector: #selector(windowWillClose(_:)),
+                        name: NSApplication.willTerminateNotification, object: nil
+                    )
                 }
             }
             onBeginEditing?()
@@ -4117,9 +4360,17 @@ struct PastableTextField: NSViewRepresentable {
             if commitsOnEndEditing {
                 draftText = field.stringValue
                 if showsFullValueOnHover { field.toolTip = field.stringValue.isEmpty ? nil : field.stringValue }
+                onDraft?(field.stringValue)
                 return
             }
             onChange(field.stringValue)
+        }
+
+        func control(_ control: NSControl, textView: NSTextView, doCommandBy commandSelector: Selector) -> Bool {
+            guard commandSelector == #selector(NSResponder.insertNewline(_:)), let onSubmit,
+                  !textView.string.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
+            onSubmit()
+            return true
         }
 
         func controlTextDidEndEditing(_ obj: Notification) {
@@ -4136,6 +4387,7 @@ struct PastableTextField: NSViewRepresentable {
             guard isEditing else { return }
             isEditing = false
             NotificationCenter.default.removeObserver(self, name: NSWindow.willCloseNotification, object: nil)
+            NotificationCenter.default.removeObserver(self, name: NSApplication.willTerminateNotification, object: nil)
             editingField = nil
             let value = draftText ?? field.stringValue
             let changed = value != editingStartText
@@ -4199,8 +4451,38 @@ private enum SettingsViewMetrics {
     static var signedInRowSpacing: CGFloat { rem(10) }
     static var buttonHorizontalInset: CGFloat { rem(10) }
     static var mutedAppsSectionSpacing: CGFloat { rem(10) }
-    static var calendarSourceGroupSpacing: CGFloat { rem(10) }
-    static var calendarSourceHeaderSpacing: CGFloat { rem(10) }
     static var calendarSourceTitleSpacing: CGFloat { rem(2) }
     static var pathFieldHorizontalInset: CGFloat { rem(10) }
+    static var linkedDeviceTile: CGFloat { rem(30) }
+    static var statusDot: CGFloat { rem(6) }
+    static var keycapSide: CGFloat { rem(20) }
+    static var removeGlyphWidth: CGFloat { rem(20) }
+    static var quietAppColumn: CGFloat { rem(168) }
+    static var disclosureRule: CGFloat { rem(2) }
+    static var mutedCheckColumn: CGFloat { rem(16) }
+    static var mutedIconColumn: CGFloat { rem(14) }
+    static var calendarColumn: CGFloat { rem(160) }
+    static var integerFieldWidth: CGFloat { rem(72) }
+    static var integerUnitWidth: CGFloat { rem(58) }
+    static var keyStatusHeight: CGFloat { rem(20) }
+}
+
+private extension SettingsView {
+    @ViewBuilder
+    var calendarAccountsControl: some View {
+        CalendarAccountsControl(
+            accounts: appState.calendarAccounts,
+            consent: appState.calendarAccountWriteConsent,
+            microsoftConfigured: appState.microsoftCalendarConfigured,
+            microsoftClientID: appState.microsoftCalendarClientID,
+            onSetEnabled: { account, enabled in controller.setCalendarAccountEnabled(account.id, enabled) },
+            onSetWriteConsent: { account, granted in controller.setCalendarAccountWriteConsent(account.id, granted) },
+            onSetMicrosoftClientID: { controller.setMicrosoftCalendarClientID($0) },
+            onConnectGoogle: { Task { await controller.connectGoogleCalendarAccount() } },
+            onConnectMicrosoft: { Task { await controller.connectMicrosoftCalendarAccount() } },
+            refreshing: appState.calendarProviderRequests > 0,
+            setupExpanded: calendarRender?.setupExpanded ?? false,
+            pendingConsent: calendarRender?.pendingConsent
+        )
+    }
 }

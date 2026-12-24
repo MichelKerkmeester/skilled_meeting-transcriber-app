@@ -51,7 +51,7 @@ struct MeetingCaptureModeControlTests {
         #expect(presentation.trailingDetail == "Microphone only")
         #expect(presentation.canRetry)
         #expect(presentation.retryMode == .call)
-        #expect(MeetingCaptureModeControl.retryTitle == "Retry")
+        #expect(MeetingCaptureModeControl.retryTitle == "Try again")
         state.clearNotice()
         #expect(state.notice == nil)
     }
@@ -107,6 +107,9 @@ struct MeetingCaptureModeControlTests {
     func copy() {
         #expect(MeetingCaptureModeControl.symbol(for: .call) == "person.2.wave.2")
         #expect(MeetingCaptureModeControl.symbol(for: .inPerson) == "person.2")
+        #expect(MeetingCaptureModeSwitchMetrics.iconCompactSegment.width == 26)
+        #expect(MeetingCaptureModeSwitchMetrics.iconCompactSegment.height == 22)
+        #expect(MeetingCaptureModeSwitchMetrics.minimumHitHeight == 24)
         #expect(MeetingCaptureMode.call.toggled == .inPerson)
         #expect(MeetingCaptureMode.inPerson.toggled == .call)
         #expect(MeetingCaptureModeControl.switchTitle(from: .call) == "Switch to In person")
@@ -161,13 +164,13 @@ struct MeetingCaptureModeControlTests {
             isGranolaImport: false, people: ["Avery Quinn"], captureMode: "In person",
             locale: Locale(identifier: "en_GB"), timeZone: TimeZone(identifier: "UTC")!
         )
-        #expect(line.hasSuffix("· 25 min · In person · Avery Quinn"))
+        #expect(line.hasSuffix("· 25m · In person · Avery Quinn"))
         let without = MeetingDetailHeaderLogic.metaLine(
             startTime: "2025-10-09T09:53:00Z", durationSeconds: 1_500, showsDuration: true,
             isGranolaImport: false, people: [], captureMode: nil,
             locale: Locale(identifier: "en_GB"), timeZone: TimeZone(identifier: "UTC")!
         )
-        #expect(without.hasSuffix("· 25 min"))
+        #expect(without.hasSuffix("· 25m"))
     }
 
     // MARK: Keys and actions

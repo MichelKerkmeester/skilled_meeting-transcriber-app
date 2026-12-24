@@ -9,6 +9,7 @@
 import AppKit
 import Combine
 import SwiftUI
+import TranscriberCore
 
 extension NSAttributedString.Key {
     static let notesBlockID = NSAttributedString.Key("com.skilled.notes.blockID")
@@ -35,18 +36,97 @@ enum MeetingMark {
     }
 
     /// The text to insert so the mark starts its own line: a newline first unless the cursor
-    /// is at the start of the text or right after a newline.
+    /// is at the start of the text or right after a newline. This is the mark alone, never the notes.
     static func insertion(prefix: String, textBeforeCursor: String) -> String {
         guard let lastCharacter = textBeforeCursor.last else { return prefix }
-        return lastCharacter == "\n" ? prefix : "\n" + prefix
+        return lastCharacter.isNewline ? prefix : "\n" + prefix
     }
 }
 
-enum NotesBlockPresentation: Equatable, Sendable {
-    /// The spike and parser view, drawing each block's Markdown source with markers visible.
-    case source
-    /// The real editor view: inline delimiters hidden, block markers drawn as overlays.
-    case rendered
+/// How the page around the editor reaches the notes on screen. It holds no editor while none is shown.
+@MainActor
+final class NotesEditorHandle {
+    weak var session: NotesBlockEditorSession?
+    /// Whether a mark was made with no editor on screen. The one that then appears takes the keyboard
+    /// behind the mark, as an editor on screen does.
+    private(set) var hasNewMark = false
+    /// The editor that held the keyboard when the meeting went on to another status, and its notes then.
+    private var leaving: (session: NotesBlockEditorSession, notes: String, isInUse: Bool)?
+    private var page: (meetingID: Int64, status: MeetingStatus)?
+
+    /// Called while the page is built. A stop, the end of the processing and a resume each draw another page,
+    /// whose own editor takes the place of the one on screen. That one still holds the keyboard here, so the
+    /// next one can go on with its text, its caret and the keyboard.
+    func prepare(for meetingID: Int64, status: MeetingStatus) {
+        let former = page
+        page = (meetingID, status)
+        guard let former else { return }
+        if former.meetingID != meetingID {
+            leaving = nil
+        } else if former.status != status, let session, let window = session.controller.textView.window,
+                  window.firstResponder === session.controller.textView {
+            leaving = (session, session.controller.markdown, window.isKeyWindow)
+        }
+    }
+
+    /// Whether the person was writing in these notes when their editor left, in the window they work in.
+    var isWriting: Bool { leaving?.isInUse == true }
+
+    /// Whether the next editor gets the keyboard, for a new mark or from the editor that left. It has to
+    /// open in the order of the note then, because by owner the note stands out of sight.
+    var bringsKeyboard: Bool { hasNewMark || leaving != nil }
+
+    func forgetKeyboard() { leaving = nil }
+
+    /// Puts a mark on its own line below the notes. An editor on screen takes it as an edit of its own
+    /// and saves it as one. Without an editor the whole notes with the mark come back, to be saved.
+    func addMark(_ prefix: String, to notes: String) -> String? {
+        guard let session else {
+            hasNewMark = true
+            return notes + MeetingMark.insertion(prefix: prefix, textBeforeCursor: notes)
+        }
+        session.addMark(prefix)
+        return nil
+    }
+
+    /// Takes an editor that comes on screen.
+    func show(_ session: NotesBlockEditorSession) {
+        self.session = session
+        let former = leaving
+        let atEnd = hasNewMark
+        leaving = nil
+        hasNewMark = false
+        guard former != nil || atEnd else { return }
+        // The text view stands in its window only after this pass.
+        DispatchQueue.main.async {
+            // The order may have changed since. Keys must never reach text nobody can see.
+            session.showTasks(byOwner: false)
+            if let former { session.goOn(from: former.session, notes: former.notes) }
+            if atEnd { session.controller.takeKeyboardAtEnd() }
+        }
+    }
+
+    /// Forgets a mark no editor came for, when the page goes to other notes.
+    func forgetNewMark() { hasNewMark = false }
+}
+
+extension NotesBlockTypeTarget {
+    init(_ type: NotesToolbarBlockType) {
+        switch type {
+        case .text: self = .text
+        case .heading1: self = .heading1
+        case .heading2: self = .heading2
+        case .heading3: self = .heading3
+        case .bulletedList: self = .bulletedList
+        case .numberedList: self = .numberedList
+        case .todo: self = .todo
+        case .quote: self = .quote
+        case .callout: self = .callout
+        case .codeBlock: self = .codeBlock
+        case .toggle: self = .toggle
+        case .divider: self = .divider
+        }
+    }
 }
 
 enum NotesSavedStatus: Equatable, Sendable {
@@ -85,6 +165,29 @@ struct NotesEditorRenderState: Equatable {
     var dragTargetBlockIndex: Int? = nil
     var dragAssignName: String? = nil
     var savedStatusLabel: String? = nil
+    /// The card while the model writes, and after it failed with this reason.
+    var suggestionWaits = false
+    var suggestionFailure: String? = nil
+    var ownerMenuIndex: Int? = nil
+    var dueMenuIndex: Int? = nil
+    /// Opens the link field over the selected words with this address in it.
+    var linkURL: String? = nil
+    /// Opens More formatting under the bar of the selected words.
+    var overflowOpen = false
+    /// The task whose words are typed in its row by owner.
+    var groupedEditIndex: Int? = nil
+    var scrollsToEnd = false
+    /// A block that is scrolled to the top when it stands below the fold, for a picture of its state.
+    var revealsBlockIndex: Int? = nil
+    /// Opens the due menu with Remove date marked, so the menu scrolls to it.
+    var dueMenuMarksRemoval = false
+    /// The blocks whose tick, chips and row controls draw as under the pointer or with the keyboard,
+    /// which a picture cannot do by itself.
+    var forcedControlIndices: Set<Int> = []
+    var forcedControlState: TranscriberPictureState? = nil
+    /// The drawn wide table scrolled sideways by this many unzoomed points, for a picture.
+    var tableScrollIndex: Int? = nil
+    var tableScrollOffset: CGFloat = 0
 }
 
 // MARK: - 2. TEXT VIEW
@@ -92,10 +195,149 @@ struct NotesEditorRenderState: Equatable {
 @MainActor
 final class NotesEditorTextView: NSTextView {
     var onLayout: (() -> Void)?
+    /// Where pasted text comes from and block links go. Tests use a board of their own, so a run
+    /// never touches what someone copied.
+    var clipboard = NSPasteboard.general
+
+    var onUndo: (() -> Void)?
+    var onRedo: (() -> Void)?
+    var canUndo: () -> Bool = { false }
+    var canRedo: () -> Bool = { false }
+    /// Runs a mark whose keys were pressed, as the bar does.
+    var onMark: ((NotesToolbarMark) -> Void)?
+
+    // A text view that records no steps of its own reports no undo manager, and the Edit menu
+    // asks the focused view for one. The view answers the menu itself with the editor's steps.
+    @objc func undo(_ sender: Any?) { onUndo?() }
+    @objc func redo(_ sender: Any?) { onRedo?() }
+
+    override func validateUserInterfaceItem(_ item: any NSValidatedUserInterfaceItem) -> Bool {
+        switch item.action {
+        case #selector(undo(_:)): return canUndo()
+        case #selector(redo(_:)): return canRedo()
+        default: return super.validateUserInterfaceItem(item)
+        }
+    }
+
+    override func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+        switch menuItem.action {
+        case #selector(undo(_:)), #selector(redo(_:)): return validateUserInterfaceItem(menuItem)
+        default: return super.validateMenuItem(menuItem)
+        }
+    }
+
+    /// Whether the selection holds source that is only drawn. Its text attributes keep it out of
+    /// sight, so a rich copy would carry invisible words, and the copy is plain Markdown then.
+    var copiesPlainText: () -> Bool = { false }
+
+    override var writablePasteboardTypes: [NSPasteboard.PasteboardType] {
+        copiesPlainText() ? [.string] : super.writablePasteboardTypes
+    }
+
+    /// What a copy of a selection holds where the stored text differs from the one on screen. Only a
+    /// template layout sets it.
+    var copiedSource: ((NSRange) -> String?)?
+    /// What a cut of a selection removes where the stored text differs from the one on screen. Only
+    /// a template layout sets it. It answers true when it removed the stored range itself, and the
+    /// rendered deletion must not run on top of it.
+    var cutSource: ((NSRange) -> Bool)?
+    /// Scrolls the page around a template layout after the caret. Only a template layout sets it.
+    var followsInPage: ((NSRange) -> Void)?
+
+    override func copy(_ sender: Any?) {
+        guard let source = copiedSource?(selectedRange()) else { return super.copy(sender) }
+        clipboard.clearContents()
+        clipboard.setString(source, forType: .string)
+    }
+
+    override func cut(_ sender: Any?) {
+        guard copiedSource != nil else { return super.cut(sender) }
+        guard isEditable, selectedRange().length > 0 else { return }
+        let range = selectedRange()
+        copy(sender)
+        if cutSource?(range) == true { return }
+        delete(sender)
+    }
+
+    override func scrollRangeToVisible(_ range: NSRange) {
+        super.scrollRangeToVisible(range)
+        if window?.firstResponder === self { followsInPage?(range) }
+    }
+
+    /// Takes a sideways wheel delta over a drawn block, in the visible space the block frames are
+    /// measured in, and says whether the point stood over a drawn table.
+    var onSidewaysScroll: ((NSPoint, CGFloat) -> Bool)?
+
+    /// The place of a wheel event in the visible space the block frames are measured in: the
+    /// view's own point, shifted up by the part of the page scrolled past the top edge.
+    func visiblePoint(for locationInWindow: NSPoint) -> NSPoint {
+        let location = convert(locationInWindow, from: nil)
+        return NSPoint(x: location.x, y: location.y - scrolledPast)
+    }
+
+    /// How far the text is scrolled inside its own scroll view. The visible rectangle would also
+    /// count what a page around the editor hides, which moves no line in it.
+    var scrolledPast: CGFloat {
+        max(enclosingScrollView?.contentView.bounds.minY ?? 0, 0)
+    }
+
+    /// A wide drawn table takes the sideways part of the wheel over its rows. The event still
+    /// goes to super, so the vertical part scrolls the page as it does over every other block,
+    /// and the text, the caret and the selection never move.
+    override func scrollWheel(with event: NSEvent) {
+        if event.scrollingDeltaX != 0 {
+            let deltaX = NotesEditorTableScrollLogic.points(deltaX: event.scrollingDeltaX,
+                                                            hasPreciseScrollingDeltas: event.hasPreciseScrollingDeltas,
+                                                            lineHeight: rem(NotesEditorMetrics.bodyLineHeight))
+            _ = onSidewaysScroll?(visiblePoint(for: event.locationInWindow), deltaX)
+        }
+        super.scrollWheel(with: event)
+    }
 
     override func layout() {
         super.layout()
         onLayout?()
+    }
+
+    /// Hears when the notes take or give up the keyboard, for the handle beside the caret.
+    var onKeyboardChange: ((Bool) -> Void)?
+
+    override func becomeFirstResponder() -> Bool {
+        let takes = super.becomeFirstResponder()
+        if takes { onKeyboardChange?(true) }
+        return takes
+    }
+
+    override func resignFirstResponder() -> Bool {
+        let gives = super.resignFirstResponder()
+        if gives { onKeyboardChange?(false) }
+        return gives
+    }
+
+    /// Runs a key the block menu shows on the block with the caret, and says whether it did.
+    var onBlockKey: ((NotesBlockKey) -> Bool)?
+
+    /// The keys the bar names for its marks work on selected text, as the bar does, and the keys of
+    /// the block menu work on the block with the caret.
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        guard window?.firstResponder === self else { return super.performKeyEquivalent(with: event) }
+        if selectedRange().length > 0, let onMark, let mark = NotesToolbarMark(keysOf: event) {
+            onMark(mark)
+            return true
+        }
+        if let key = NotesBlockKey(keysOf: event), onBlockKey?(key) == true { return true }
+        return super.performKeyEquivalent(with: event)
+    }
+
+    /// Text dragged in or sent by a service comes as plain text too, for the same reason as a paste.
+    override var readablePasteboardTypes: [NSPasteboard.PasteboardType] { [.string] }
+
+    override func insertText(_ string: Any, replacementRange: NSRange) {
+        if let styled = string as? NSAttributedString {
+            super.insertText(styled.string, replacementRange: replacementRange)
+        } else {
+            super.insertText(string, replacementRange: replacementRange)
+        }
     }
 
     /// Pastes as plain text so inserted characters inherit the block typing attributes and keep
@@ -109,12 +351,18 @@ final class NotesEditorTextView: NSTextView {
     }
 
     private func insertPastedText() {
-        guard let text = NSPasteboard.general.string(forType: .string), !text.isEmpty else { return }
-        insertText(text, replacementRange: selectedRange())
+        guard isEditable, let text = clipboard.string(forType: .string), !text.isEmpty else { return }
+        insertText(NotesBlockPage.normalizedLineEndings(text), replacementRange: selectedRange())
     }
 }
 
 // MARK: - 3. SINGLE TEXTKIT 2 CONTROLLER
+
+/// The baseline of a block's first text line and the middle of its capitals, in the editor's view.
+struct NotesBlockFirstLine: Equatable {
+    let baseline: CGFloat
+    let middle: CGFloat
+}
 
 @MainActor
 final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
@@ -123,14 +371,23 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
     let textContainer: NSTextContainer
     let textView: NotesEditorTextView
     let scrollView: NSScrollView
-    let presentation: NotesBlockPresentation
-    private(set) var document: NotesBlockDocument
+    /// The notes, the text they show and the place of each block in it. Every edit and command goes
+    /// through this value, and this class only draws it and keeps its former states for undo.
+    private(set) var page: NotesBlockPage
+    var document: NotesBlockDocument { page.document }
+    private var presentation: NotesBlockPresentation { page.presentation }
 
     var onMarkdownChange: ((String) -> Void)?
     var onSelectionChange: ((NSRange) -> Void)?
-    var onGeometryChange: (([UUID: CGRect]) -> Void)?
+    /// Hands over the frames already measured, because a page that settles before its owner starts
+    /// listening measures the same frames again and would never report them.
+    var onGeometryChange: (([UUID: CGRect]) -> Void)? {
+        didSet { if !blockFrames.isEmpty { onGeometryChange?(blockFrames) } }
+    }
     var onUndoAvailabilityChange: (() -> Void)?
     var onSlashRequested: ((UUID) -> Void)?
+    /// Takes a key command such as Return before the text does, and says whether it did.
+    var onKeyCommand: ((Selector) -> Bool)?
     var reduceMotion: Bool = false
     var searchTerms: [String] = [] {
         didSet { if searchTerms != oldValue { applyStylesPreservingSelection() } }
@@ -141,10 +398,59 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
     private(set) var publicationCount = 0
     private(set) var lastPublishedMarkdown: String?
     private(set) var isRestyleDeferred = false
-    private(set) var blockDisplayRanges: [UUID: NSRange] = [:]
     private(set) var blockFrames: [UUID: CGRect] = [:]
+    /// Where the first text line of each block sits. The block frame also holds the line and
+    /// paragraph spacing, unevenly, so a marker placed by the frame drifts off its text.
+    private(set) var blockFirstLines: [UUID: NotesBlockFirstLine] = [:]
+    /// For a block whose words take exactly two lines, the height halfway between the middles of
+    /// their capitals.
+    private var blockPairMiddles: [UUID: CGFloat] = [:]
+    /// The lines of text of each block, without the room around them. Rules, chips and cards stand
+    /// on these, because the frame of the last block leaves out the room below it.
+    private(set) var blockTextBoxes: [UUID: CGRect] = [:]
+    /// How the drawn page is laid out: the room around each block and the place of the task chips.
+    private var rooms: [UUID: NotesEditorLayout.Room] = [:]
+    private(set) var chipPlacement = NotesEditorLayout.ChipPlacement.trailing
+    /// Whether any task of the note has a time, so the chips of all of them keep a column for it.
+    private(set) var tasksHaveTime = false
+    private(set) var taskHeadingID: UUID?
+    /// Whether the switch, count and meter of that heading stand on a line under it.
+    private(set) var taskHeadingAccessoryBelow = false
+    /// The block with the row that adds an action item under it.
+    private(set) var addRowBlockID: UUID?
+    private var styledScale = TranscriberTheme.zoom.factor
+    /// Blocks shown as drawn Markdown over their source, and the height each one takes.
+    private(set) var drawnBlockIDs: Set<UUID> = []
+    private var reportedDrawnBlockIDs: Set<UUID> = []
+    private var drawnHeights: [UUID: CGFloat] = [:]
+    /// The source block the caret stands in, which shows its source while it does.
+    private var enteredBlockID: UUID?
+    /// Whether anyone put the caret on this page yet. A page that just opened has it at the start,
+    /// which says nothing, and its first block stays drawn.
+    private(set) var caretIsPlaced = false
+    private var restyleIsScheduled = false
+    /// True for the editor of a template layout, which has placeholder chips and none of the meeting tools.
+    var isLayoutDocument = false
+    /// True while the page around the notes scrolls as a whole. The editor is then as high as its
+    /// text, scrolls nothing of its own and has the page follow the caret.
+    var scrollsWithPage = false {
+        didSet { if scrollsWithPage != oldValue { followScrollsWithPage() } }
+    }
+    /// Draws the chips of a template layout over the text.
+    var chipView: NSView?
+    /// Room kept free under one block for the suggestion card.
+    private(set) var cardRoom: CardRoom?
+    /// A block that comes into view with its card, once the card was measured.
+    private var blockToReveal: UUID?
 
-    private let fallbackUndoManager: UndoManager = {
+    struct CardRoom: Equatable {
+        let blockID: UUID
+        let height: CGFloat
+    }
+
+    /// The history of these notes alone. The window's own history also holds the moves of meetings
+    /// and folders, and Undo in the notes would take one of those back without a word.
+    let notesUndoManager: UndoManager = {
         let manager = UndoManager()
         manager.groupsByEvent = false
         return manager
@@ -152,12 +458,24 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
     private var internalChange = false
     private var pendingPublication = false
 
+    /// What the text view is about to do to its text, read before it does it. A drag inside the
+    /// page and a selection of columns change several places in one go. Each change is written in
+    /// places of the text the changes before it left.
+    private struct PendingEdit {
+        let selection: NSRange
+        var changes: [NotesTextChange]
+        let isComposition: Bool
+    }
+
+    private var pendingEdit: PendingEdit?
+
+    private var typingRun: NotesTypingRun?
+
     init(document: NotesBlockDocument, width: CGFloat = 720,
-         presentation: NotesBlockPresentation = .source,
+         presentation: NotesBlockPresentation = .source, hidesChapterLines: Bool = true,
          onMarkdownChange: ((String) -> Void)? = nil) {
         _ = NSApplication.shared
-        self.document = document
-        self.presentation = presentation
+        page = NotesBlockPage(document: document, presentation: presentation, hidesChapterLines: hidesChapterLines)
         self.onMarkdownChange = onMarkdownChange
 
         contentStorage = NSTextContentStorage()
@@ -171,7 +489,7 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
         textLayoutManager.textContainer = textContainer
 
         textView = NotesEditorTextView(frame: NSRect(x: 0, y: 0, width: width, height: 400), textContainer: textContainer)
-        scrollView = NSScrollView(frame: NSRect(x: 0, y: 0, width: width, height: 400))
+        scrollView = NotesEditorScrollView(frame: NSRect(x: 0, y: 0, width: width, height: 400))
 
         super.init()
 
@@ -182,13 +500,16 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
         textView.importsGraphics = false
         textView.usesFontPanel = false
         textView.usesRuler = false
-        textView.allowsUndo = true
+        // The text view replays character ranges on undo, and those stop matching once the page
+        // redraws. The controller records whole documents instead, so typing, pastes and block
+        // edits share one undo stack that always restores what was on screen.
+        textView.allowsUndo = false
         textView.drawsBackground = false
         textView.backgroundColor = NSColor(TranscriberTheme.backgroundBase)
         textView.textColor = NSColor(TranscriberTheme.textPrimary)
         textView.insertionPointColor = NSColor(TranscriberTheme.textPrimary)
         textView.selectedTextAttributes = [
-            .backgroundColor: NSColor(TranscriberTheme.surfaceSelected),
+            .backgroundColor: NSColor(TranscriberTheme.textSelection),
             .foregroundColor: NSColor(TranscriberTheme.textPrimary),
         ]
         textView.isAutomaticQuoteSubstitutionEnabled = false
@@ -202,6 +523,17 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
         textView.isHorizontallyResizable = false
         textView.autoresizingMask = [.width]
         textView.setAccessibilityLabel("Meeting notes")
+        textView.onUndo = { [weak self] in self?.undo() }
+        textView.onRedo = { [weak self] in self?.redo() }
+        textView.canUndo = { [weak self] in self?.canUndo ?? false }
+        textView.canRedo = { [weak self] in self?.canRedo ?? false }
+        textView.copiesPlainText = { [weak self] in
+            guard let self else { return false }
+            let selection = textView.selectedRange()
+            return drawnBlockIDs.contains { id in
+                self.page.blockRanges[id].map { NSIntersectionRange($0, selection).length > 0 } ?? false
+            }
+        }
         textView.onLayout = { [weak self] in
             self?.measureBlockFrames()
         }
@@ -213,13 +545,15 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
         scrollView.drawsBackground = false
         scrollView.borderType = .noBorder
         scrollView.documentView = textView
+        scrollView.automaticallyAdjustsContentInsets = false
 
         lastPublishedMarkdown = document.serialized()
-        loadDisplay(document, selection: nil)
+        drawPage(selection: NSRange(location: 0, length: 0))
     }
 
     func setWidth(_ width: CGFloat) {
-        guard abs(textContainer.size.width - width) > 0.5 || abs(textView.frame.width - width) > 0.5 else { return }
+        guard abs(textContainer.size.width - width) > 0.5 || abs(textView.frame.width - width) > 0.5
+            || styledScale != scale else { return }
         textContainer.size = NSSize(width: width, height: 1_000_000)
         textView.frame.size.width = width
         textView.minSize = NSSize(width: width, height: 0)
@@ -230,28 +564,13 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
     // MARK: Display and styling
 
     private var scale: CGFloat { TranscriberTheme.zoom.factor }
+    private func textSize(_ points: CGFloat) -> CGFloat { TranscriberTheme.textSize(points, factor: scale) }
     private var baseColor: NSColor { NSColor(TranscriberTheme.textPrimary) }
+    private var readingColor: NSColor { NSColor(TranscriberTheme.textReading) }
+    private var rowColor: NSColor { NSColor(TranscriberTheme.textRow) }
     private var secondaryColor: NSColor { NSColor(TranscriberTheme.textSecondary) }
     private var tertiaryColor: NSColor { NSColor(TranscriberTheme.textTertiary) }
     private var accentColor: NSColor { NSColor(TranscriberTheme.accentText) }
-
-    private func displayText(for block: NotesBlock) -> String {
-        switch presentation {
-        case .source:
-            return block.displayText
-        case .rendered:
-            return block.renderedText
-        }
-    }
-
-    private func visibleBlocks(in document: NotesBlockDocument) -> [NotesBlock] {
-        switch presentation {
-        case .source:
-            return document.blocks
-        case .rendered:
-            return document.blocks.filter { !$0.isChapterMarker }
-        }
-    }
 
     private func fontPointSize(for block: NotesBlock) -> CGFloat {
         switch presentation {
@@ -283,33 +602,40 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
             style.lineSpacing = 3
         case .rendered:
             style.lineSpacing = rem(NotesEditorMetrics.bodyLineSpacing)
+            // Rows take the whole column. Running text ends earlier, where a line is still easy to read.
+            let proseTail = -NotesEditorLayout.proseTail(columnWidth: textContainer.size.width)
+            let room = rooms[block.id] ?? NotesEditorLayout.Room()
+            style.paragraphSpacingBefore = room.before
+            style.paragraphSpacing = room.after
             switch block.kind {
-            case .heading:
-                style.paragraphSpacing = rem(NotesEditorMetrics.headingGapAfter)
-            case .paragraph:
-                style.paragraphSpacing = rem(NotesEditorMetrics.blockGap)
             case .numberedList:
-                style.paragraphSpacing = rem(TranscriberTheme.spacing6)
                 style.headIndent = rem(NotesEditorMetrics.decisionIndexWidth + NotesEditorMetrics.decisionTimeGap)
-                style.firstLineHeadIndent = style.headIndent
+                style.tailIndent = block.chipTime.map { -(NotesEditorLayout.timeChipWidth($0.display) + TranscriberTheme.spacing12) } ?? 0
             case .task:
-                style.paragraphSpacing = rem(TranscriberTheme.spacing6)
                 style.headIndent = rem(NotesEditorMetrics.taskTextInset)
-                style.firstLineHeadIndent = style.headIndent
-            case .bulletedList:
-                style.paragraphSpacing = rem(TranscriberTheme.spacing4)
+                if chipPlacement == .trailing {
+                    style.tailIndent = -(NotesEditorLayout.taskChipsWidth(time: block.task?.timestamp?.display, reservesTime: tasksHaveTime)
+                        + TranscriberTheme.spacing12)
+                }
+            case .bulletedList, .toggle:
                 style.headIndent = rem(NotesEditorMetrics.taskTextInset)
-                style.firstLineHeadIndent = style.headIndent
+                style.tailIndent = proseTail
             case .quote, .callout:
-                style.paragraphSpacing = rem(NotesEditorMetrics.blockGap)
-                style.headIndent = rem(TranscriberTheme.spacing12)
-                style.firstLineHeadIndent = style.headIndent
-            case .codeBlock, .toggle:
-                style.paragraphSpacing = rem(NotesEditorMetrics.blockGap)
-            case .divider:
-                style.paragraphSpacing = rem(NotesEditorMetrics.blockGap)
-            case .opaque:
-                style.paragraphSpacing = rem(TranscriberTheme.spacing8)
+                style.headIndent = TranscriberTheme.spacing12
+                style.tailIndent = proseTail
+            case .heading:
+                if block.id == taskHeadingID, !taskHeadingAccessoryBelow {
+                    style.tailIndent = -(NotesEditorLayout.taskHeadingAccessoryWidth(
+                        progress: document.taskProgress().label) + TranscriberTheme.spacing4)
+                }
+            case .paragraph, .codeBlock:
+                style.tailIndent = proseTail
+            case .divider, .opaque:
+                break
+            }
+            style.firstLineHeadIndent = style.headIndent
+            if NotesEditorLayout.isRow(block.kind) {
+                style.minimumLineHeight = NotesEditorLayout.lineHeight(of: AppFonts.font(size: textSize(fontPointSize(for: block))))
             }
         }
         return style
@@ -317,7 +643,7 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
 
     private func baseAttributes() -> [NSAttributedString.Key: Any] {
         [
-            .font: AppFonts.font(size: NotesEditorMetrics.bodySize * scale),
+            .font: AppFonts.font(size: textSize(NotesEditorMetrics.bodySize)),
             .foregroundColor: baseColor,
             .paragraphStyle: NSMutableParagraphStyle(),
         ]
@@ -325,7 +651,7 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
 
     private func blockAttributes(for block: NotesBlock) -> [NSAttributedString.Key: Any] {
         let style = paragraphStyle(for: block)
-        let size = fontPointSize(for: block) * scale
+        let size = textSize(fontPointSize(for: block))
         var font = AppFonts.font(size: size)
         var ink = baseColor
         switch block.kind {
@@ -337,7 +663,6 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
             } else {
                 font = AppFonts.font(size: size, italic: true)
                 ink = secondaryColor
-                style.headIndent = rem(TranscriberTheme.spacing12)
             }
         case .codeBlock:
             font = NSFont.monospacedSystemFont(ofSize: size, weight: .regular)
@@ -347,13 +672,15 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
         case .task:
             if (block.task?.isChecked ?? false) {
                 ink = secondaryColor
+            } else if presentation == .rendered {
+                ink = rowColor
             }
         case .numberedList:
-            ink = baseColor
+            if presentation == .rendered { ink = rowColor }
+        case .paragraph, .bulletedList, .toggle:
+            if presentation == .rendered { ink = readingColor }
         case .opaque:
             ink = secondaryColor
-        default:
-            break
         }
         var attributes: [NSAttributedString.Key: Any] = [
             .font: font,
@@ -364,7 +691,13 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
             .notesBlockAccessibility: block.accessibilityLabel,
         ]
         if block.kind == .divider, presentation == .rendered {
-            attributes[.notesBlockKind] = block.kind.identifier
+            // The raw marker stays in the text so copies keep it, drawn invisible under the rule.
+            attributes[.foregroundColor] = tertiaryColor.withAlphaComponent(0)
+        }
+        if block.kind == .task, block.task?.isChecked == true, presentation == .rendered {
+            // Only drawn. The model reads its marks from its own runs, never from this attribute.
+            attributes[.strikethroughStyle] = NSUnderlineStyle.single.rawValue
+            attributes[.strikethroughColor] = secondaryColor
         }
         return attributes
     }
@@ -375,33 +708,240 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
         blockAttributes(for: block)
     }
 
-    private func buildAttributedString(from document: NotesBlockDocument) -> (NSAttributedString, [UUID: NSRange]) {
-        let blocks = visibleBlocks(in: document)
-        let pieces = blocks.map { displayText(for: $0) }
-        let combined = pieces.joined(separator: "\n")
-        let result = NSMutableAttributedString(string: combined)
-        if !combined.isEmpty {
-            result.addAttribute(.foregroundColor, value: baseColor,
-                                range: NSRange(location: 0, length: (combined as NSString).length))
-            result.addAttribute(.font, value: AppFonts.font(size: NotesEditorMetrics.bodySize * scale),
-                                range: NSRange(location: 0, length: (combined as NSString).length))
-        }
-        var ranges: [UUID: NSRange] = [:]
-        var offset = 0
+    private func attributedPage() -> NSAttributedString {
+        let blocks = page.visibleBlocks
+        if presentation == .rendered { planLayout(of: blocks) }
+        let result = NSMutableAttributedString(string: page.shownText)
+        let whole = NSRange(location: 0, length: result.length)
+        result.addAttribute(.foregroundColor, value: baseColor, range: whole)
+        result.addAttribute(.font, value: AppFonts.font(size: textSize(NotesEditorMetrics.bodySize)), range: whole)
         for (index, block) in blocks.enumerated() {
-            let length = (displayText(for: block) as NSString).length
-            let range = NSRange(location: offset, length: length)
-            ranges[block.id] = range
-            if length > 0 {
-                result.addAttributes(blockAttributes(for: block), range: range)
-                applyInlineSpans(on: result, block: block, blockRange: range)
-                applyRenderedDecorations(on: result, block: block, blockRange: range, blockIndex: index)
-                applySearchHighlights(on: result, block: block, blockRange: range)
+            guard let range = page.blockRanges[block.id] else { continue }
+            guard range.length > 0 else {
+                if presentation == .rendered, index < blocks.count - 1 {
+                    // An empty block has only its line break to carry its room.
+                    let attributes = blockAttributes(for: block)
+                    result.addAttributes([.font: attributes[.font] as Any, .paragraphStyle: attributes[.paragraphStyle] as Any],
+                                         range: NSRange(location: range.location, length: 1))
+                }
+                continue
             }
-            offset += length
-            if index < blocks.count - 1 { offset += 1 }
+            result.addAttributes(blockAttributes(for: block), range: range)
+            applyInlineSpans(on: result, block: block, blockRange: range)
+            applyRenderedDecorations(on: result, block: block, blockRange: range, blockIndex: index)
+            applySearchHighlights(on: result, block: block, blockRange: range)
+            applyRoom(on: result, block: block, blockRange: range)
+            if isLayoutDocument, !drawnBlockIDs.contains(block.id) { TemplateLayoutText.style(result, block: range) }
         }
-        return (result, ranges)
+        return result
+    }
+
+    /// Works out everything the paragraph styles below read, from the blocks about to be drawn.
+    private func planLayout(of blocks: [NotesBlock]) {
+        rooms = [:]
+        var previous: NotesBlockKind?
+        for block in blocks {
+            let font = AppFonts.font(size: textSize(fontPointSize(for: block)))
+            rooms[block.id] = NotesEditorLayout.plannedRoom(for: block, after: previous, font: font)
+            previous = block.kind
+        }
+        tasksHaveTime = blocks.contains { $0.kind == .task && $0.task?.timestamp != nil }
+        chipPlacement = NotesEditorLayout.chipPlacement(
+            columnWidth: textContainer.size.width,
+            times: blocks.filter { $0.kind == .task }.map { $0.task?.timestamp?.display })
+        if chipPlacement == .below {
+            for block in blocks where block.kind == .task { rooms[block.id]?.after += NotesEditorLayout.chipLineHeight() }
+        }
+        taskHeadingID = isLayoutDocument ? nil : NotesEditorLayout.taskHeadingID(in: blocks)
+        addRowBlockID = isLayoutDocument ? nil : NotesEditorLayout.addRowBlockID(in: blocks)
+        taskHeadingAccessoryBelow = taskHeadingID != nil && NotesEditorLayout.taskHeadingAccessoryStandsBelow(
+            columnWidth: textContainer.size.width, progress: document.taskProgress().label)
+        if taskHeadingAccessoryBelow, let taskHeadingID { rooms[taskHeadingID]?.after += NotesEditorLayout.chipLineHeight() }
+        if let addRowBlockID { rooms[addRowBlockID]?.after += addRowHeight }
+        drawnBlockIDs = Set(blocks.filter { block in
+            NotesEditorLayout.isDrawn(block) && block.id != enteredBlockID
+                && (searchTerms.isEmpty || TranscriberSearchHighlightLogic.ranges(in: page.displayText(for: block), terms: searchTerms).isEmpty)
+        }.map(\.id))
+        styledScale = scale
+    }
+
+    /// Gives the room of a block to its first and last line alone, so a block of several lines
+    /// stays one piece, and adds the room of the suggestion card under its last line.
+    private func applyRoom(on attributed: NSMutableAttributedString, block: NotesBlock, blockRange: NSRange) {
+        guard presentation == .rendered else { return }
+        let card = cardRoom.map { $0.blockID == block.id ? $0.height : 0 } ?? 0
+        let text = attributed.mutableString
+        let isDrawn = drawnBlockIDs.contains(block.id)
+        let isSeveral = text.range(of: "\n", options: [], range: blockRange).location != NSNotFound
+        guard card > 0 || isDrawn || isSeveral else { return }
+        let room = rooms[block.id] ?? NotesEditorLayout.Room()
+        let lineCount = isSeveral ? text.substring(with: blockRange).components(separatedBy: "\n").count : 1
+        var location = blockRange.location
+        for line in 0..<lineCount {
+            let rest = NSRange(location: location, length: NSMaxRange(blockRange) - location)
+            let found = text.range(of: "\n", options: [], range: rest)
+            let end = found.location == NSNotFound ? NSMaxRange(blockRange) : NSMaxRange(found)
+            let style = paragraphStyle(for: block)
+            if line > 0 { style.paragraphSpacingBefore = 0 }
+            style.paragraphSpacing = line == lineCount - 1 ? room.after + card : 0
+            if isDrawn {
+                // The source keeps its place in the text and takes exactly the height of what is
+                // drawn over it: one line each, too small to read, also inside a selection.
+                let height = drawnHeights[block.id] ?? NotesEditorLayout.drawnHeightEstimate(lineCount: lineCount)
+                style.lineSpacing = 0
+                style.lineBreakMode = .byClipping
+                style.minimumLineHeight = max(height / CGFloat(lineCount), 0.5)
+                style.maximumLineHeight = style.minimumLineHeight
+                if line == 0 { style.paragraphSpacingBefore += rem(NotesEditorMetrics.bodyLineSpacing) }
+            }
+            if end > location {
+                attributed.addAttribute(.paragraphStyle, value: style, range: NSRange(location: location, length: end - location))
+            }
+            location = end
+        }
+        if isDrawn {
+            attributed.addAttributes([.font: NSFont.systemFont(ofSize: 0.1), .foregroundColor: NSColor(Color.clear)], range: blockRange)
+            attributed.removeAttribute(.link, range: blockRange)
+        }
+    }
+
+    /// The text system leaves out the room below the last line of the page, and a card or a line of
+    /// chips can stand there. The page then scrolls that much further.
+    private func fitRoomBelowLastBlock() {
+        guard presentation == .rendered else { return }
+        // A layout and an editor on a page that scrolls are as high as their text, so they keep no
+        // room to scroll into.
+        let below = isLayoutDocument || scrollsWithPage ? 0 : roomBelowLastBlock
+        if scrollView.contentInsets.bottom != below { scrollView.contentInsets.bottom = below }
+    }
+
+    /// Keeps `height` free under a block, or gives the room back.
+    func setCardRoom(_ room: CardRoom?) {
+        guard room != cardRoom else { return }
+        cardRoom = room
+        applyStylesPreservingSelection()
+        // Under the last block no text moves, but the row that stands below the card does.
+        onGeometryChange?(blockFrames)
+        guard let room, room.blockID == blockToReveal else { return }
+        blockToReveal = nil
+        // The height arrives during a layout pass, and the page cannot be laid out again inside it.
+        DispatchQueue.main.async { [weak self] in self?.scrollToTop(of: room.blockID) }
+    }
+
+    /// Brings a block and the card that opens below it into view. The page is only long enough for
+    /// the card once its height is known, so it scrolls again then.
+    func revealWithCard(_ blockID: UUID) {
+        blockToReveal = blockID
+        scrollToTop(of: blockID)
+    }
+
+    private func followScrollsWithPage() {
+        guard !isLayoutDocument else { return }
+        scrollView.hasVerticalScroller = !scrollsWithPage
+        // The editor takes its height a layout pass after a key, so the page follows a turn later.
+        textView.followsInPage = scrollsWithPage ? { [weak self] range in
+            DispatchQueue.main.async { self?.revealInPage(range) }
+        } : nil
+        fitRoomBelowLastBlock()
+        (scrollView as? NotesEditorScrollView)?.holdsWholeText = scrollsWithPage
+        if scrollsWithPage {
+            scrollView.contentView.scroll(to: .zero)
+            scrollView.reflectScrolledClipView(scrollView.contentView)
+        } else {
+            // The text keeps the height it had as a whole page until it is asked to fit again.
+            textView.sizeToFit()
+            // The caret stays in sight where the editor scrolls for itself again.
+            DispatchQueue.main.async { [weak self] in
+                guard let self, textView.window?.firstResponder === textView, !textView.hasMarkedText() else { return }
+                textView.scrollRangeToVisible(textView.selectedRange())
+            }
+        }
+        measureBlockFrames()
+    }
+
+    /// The room a card, a line of chips or the foot takes below the last line.
+    private var roomBelowLastBlock: CGFloat {
+        let last = page.visibleBlocks.last
+        let card = cardRoom.map { $0.blockID == last?.id ? $0.height : 0 } ?? 0
+        return (last.flatMap { rooms[$0.id]?.after } ?? 0) + card + rem(NotesEditorMetrics.documentBottomGap)
+    }
+
+    /// The height of the whole note with its foot, for a page that scrolls around the editor.
+    var wholePageHeight: CGFloat { documentHeight + roomBelowLastBlock }
+
+    /// Scrolls to the foot of the page, where the last row stands free above the edge.
+    func scrollToEnd() {
+        if scrollsWithPage, let around = MeetingPageScroll.page(around: scrollView) {
+            MeetingPageScroll.scrollToEnd(around)
+            return
+        }
+        textView.layoutSubtreeIfNeeded()
+        scrollView.tile()
+        measureBlockFrames()
+        let clip = scrollView.contentView
+        let past = NSPoint(x: clip.bounds.minX, y: textView.frame.maxY + scrollView.contentInsets.bottom)
+        clip.scroll(to: clip.constrainBoundsRect(NSRect(origin: past, size: clip.bounds.size)).origin)
+        scrollView.reflectScrolledClipView(clip)
+        measureBlockFrames()
+    }
+
+    /// Scrolls a block to the top of the view, or as near to it as the page reaches.
+    private func scrollToTop(of blockID: UUID) {
+        // The text view takes the height of its text in a layout pass, and the scroll ends there.
+        textView.layoutSubtreeIfNeeded()
+        // The room a card takes below the last line is scrollable once the scroll view has tiled it.
+        scrollView.tile()
+        measureBlockFrames()
+        guard let row = rowFrame(blockID) else { return }
+        if scrollsWithPage, let around = MeetingPageScroll.page(around: scrollView) {
+            MeetingPageScroll.bring(row.offsetBy(dx: 0, dy: textView.scrolledPast), of: textView, centred: false, in: around)
+            measureBlockFrames()
+            return
+        }
+        let clip = scrollView.contentView
+        let wanted = NSRect(origin: NSPoint(x: clip.bounds.minX, y: row.minY + textView.scrolledPast), size: clip.bounds.size)
+        clip.scroll(to: clip.constrainBoundsRect(wanted).origin)
+        scrollView.reflectScrolledClipView(clip)
+        // The frames stand in the visible space, so they are measured again at the new scroll.
+        measureBlockFrames()
+    }
+
+    /// Takes the measured height of a block's drawn Markdown.
+    func setDrawnHeight(_ height: CGFloat, for blockID: UUID) {
+        guard height > 0, abs((drawnHeights[blockID] ?? 0) - height) > 0.5 else { return }
+        drawnHeights[blockID] = height
+        if drawnBlockIDs.contains(blockID) { restyleSoon() }
+    }
+
+    /// Styles the page once after the running edit or layout pass, however many blocks ask for it.
+    private func restyleSoon() {
+        guard !restyleIsScheduled else { return }
+        restyleIsScheduled = true
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            restyleIsScheduled = false
+            applyStylesPreservingSelection()
+        }
+    }
+
+    /// Shows the source of the block the caret went into and draws the one it left. The text is
+    /// styled after the running edit is done, so the edit is read in the text it was made in.
+    private func followCaret() {
+        guard presentation == .rendered else { return }
+        let entered = sourceBlockID(at: textView.selectedRange().location)
+        guard entered != enteredBlockID else { return }
+        restyleSoon()
+        guard entered != nil else { return }
+        // Drawn and written form differ in height, so the caret is brought back into view after it.
+        DispatchQueue.main.async { [weak self] in
+            guard let self, !textView.hasMarkedText() else { return }
+            textView.scrollRangeToVisible(textView.selectedRange())
+        }
+    }
+
+    /// The block at a place in the text, when it is one that shows drawn without the caret.
+    private func sourceBlockID(at location: Int) -> UUID? {
+        page.block(at: location).flatMap { NotesEditorLayout.isDrawn($0) ? $0.id : nil }
     }
 
     private func applyInlineSpans(on attributed: NSMutableAttributedString, block: NotesBlock, blockRange: NSRange) {
@@ -410,9 +950,9 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
             let anchorText = inline.anchors.map { "<a id=\"\($0.id)\"></a>" }.joined()
             attributed.addAttribute(.notesBlockAccessibility, value: "\(block.accessibilityLabel) \(anchorText)", range: blockRange)
         }
-        let baseSize = fontPointSize(for: block) * scale
+        let baseSize = textSize(fontPointSize(for: block))
         let isRendered = presentation == .rendered
-        for span in inline.spans {
+        for span in (isRendered ? block.drawnInline.derivedSpans : inline.spans) {
             let location = blockRange.location + span.contentRange.location
             let upper = location + span.contentRange.length
             guard span.contentRange.length > 0, location >= blockRange.location, upper <= NSMaxRange(blockRange) else { continue }
@@ -422,7 +962,8 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
             if isRendered, span.styles.contains(.bold) { weight = .semibold }
             var font = AppFonts.font(size: baseSize, weight: weight, italic: span.styles.contains(.italic))
             if span.styles.contains(.inlineCode) {
-                font = NSFont.monospacedSystemFont(ofSize: max(rem(12), baseSize - rem(1)), weight: .regular)
+                let smallest = textSize(NotesEditorMetrics.inlineCodeSmallestSize)
+                font = NSFont.monospacedSystemFont(ofSize: max(smallest, baseSize - rem(1)), weight: .regular)
             }
             attributed.addAttribute(.font, value: font, range: range)
             if span.styles.contains(.underline) {
@@ -463,16 +1004,13 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
         if let citationBlockID, block.id == citationBlockID {
             attributed.addAttribute(.backgroundColor, value: NSColor(TranscriberTheme.surfacePrimary), range: blockRange)
         }
-        if block.timestampLink != nil || block.task?.timestamp != nil {
-            // The time itself is drawn as a TranscriberTimeLink overlay, not as text in the paragraph.
-        }
     }
 
     private func applySearchHighlights(on attributed: NSMutableAttributedString, block: NotesBlock, blockRange: NSRange) {
         guard !searchTerms.isEmpty else { return }
-        let text = displayText(for: block)
+        let text = page.displayText(for: block)
         let ranges = TranscriberSearchHighlightLogic.ranges(in: text, terms: searchTerms)
-        let baseSize = fontPointSize(for: block) * scale
+        let baseSize = textSize(fontPointSize(for: block))
         for range in ranges {
             let nsRange = NSRange(range, in: text)
             guard nsRange.length > 0 else { continue }
@@ -485,27 +1023,24 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
         }
     }
 
-    private func loadDisplay(_ newDocument: NotesBlockDocument, selection: NSRange?) {
+    /// Draws the page into the text view and puts the selection where the page says it is.
+    private func drawPage(selection: NSRange) {
         let wasInternal = internalChange
         internalChange = true
         defer { internalChange = wasInternal }
-        document = newDocument
-        let (attributed, ranges) = buildAttributedString(from: newDocument)
-        blockDisplayRanges = ranges
-        let manager = textView.undoManager
-        manager?.disableUndoRegistration()
+        if caretIsPlaced {
+            // A key can turn the block under the caret into Markdown that is shown drawn, and a
+            // command can move the caret into one. Its words stay in sight in both cases.
+            enteredBlockID = sourceBlockID(at: page.clamped(selection).location)
+        }
         if let storage = textView.textStorage {
             storage.beginEditing()
-            storage.setAttributedString(attributed)
+            storage.setAttributedString(attributedPage())
             storage.endEditing()
         }
-        manager?.enableUndoRegistration()
-        if let selection {
-            textView.setSelectedRange(clampedSelection(selection, in: textView.string))
-        } else {
-            textView.setSelectedRange(NSRange(location: 0, length: 0))
-        }
+        textView.setSelectedRange(page.clamped(selection))
         updateTypingAttributes()
+        fitRoomBelowLastBlock()
         measureBlockFrames()
         onUndoAvailabilityChange?()
     }
@@ -513,7 +1048,15 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
     /// Loads a document from outside the editor without registering an undo step or publishing a
     /// change. Used when a meeting or notes source switches.
     func load(_ newDocument: NotesBlockDocument, selection: NSRange? = nil) {
-        loadDisplay(newDocument, selection: selection)
+        // The recorded steps hold the notes that were here before. Undoing into them would save
+        // them over the notes that just arrived.
+        forgetUndoSteps()
+        caretIsPlaced = false
+        enteredBlockID = nil
+        page = NotesBlockPage(document: newDocument, presentation: presentation, hidesChapterLines: page.hidesChapterLines)
+        // An edit back to the notes that were here before is a change to the ones that are here now.
+        lastPublishedMarkdown = document.serialized()
+        drawPage(selection: selection ?? NSRange(location: 0, length: 0))
     }
 
     func loadMarkdown(_ markdown: String, selection: NSRange? = nil) {
@@ -522,66 +1065,117 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
 
     var markdown: String { document.serialized() }
 
-    func clampedSelection(_ selection: NSRange, in string: String) -> NSRange {
-        let length = (string as NSString).length
-        let location = min(max(0, selection.location), length)
-        let rangeLength = min(max(0, selection.length), length - location)
-        return NSRange(location: location, length: rangeLength)
+    /// Shows or hides the chapter lines without a change to the notes or their undo steps.
+    func setHidesChapterLines(_ hides: Bool) {
+        guard hides != page.hidesChapterLines else { return }
+        commitComposition()
+        if !textView.string.isIdentical(to: page.shownText) { handleTextChange() }
+        drawPage(selection: page.setHidesChapterLines(hides, keeping: textView.selectedRange()))
+        typingRun = nil
+        onSelectionChange?(textView.selectedRange())
     }
 
-    private func clampedSelection(_ selection: NSRange, in document: NotesBlockDocument) -> NSRange {
-        let (attributed, _) = buildAttributedString(from: document)
-        return clampedSelection(selection, in: attributed.string)
+    /// Puts a mark on its own line below the notes, as one undo step, with the caret behind it.
+    func addMark(_ prefix: String) {
+        commitComposition()
+        if let last = page.lastBlockKeepingLines {
+            perform(.addLine(below: last, prefix))
+        } else {
+            let end = NSRange(location: textView.string.utf16.count, length: 0)
+            textView.setSelectedRange(end)
+            typingRun = nil
+            textView.insertText(MeetingMark.insertion(prefix: prefix, textBeforeCursor: textView.string), replacementRange: end)
+            typingRun = nil
+        }
+        textView.scrollRangeToVisible(textView.selectedRange())
+        takeKeyboard()
+    }
+
+    // MARK: Text from the page around
+
+    /// Puts text in place of a range as one undo step of its own, apart from the typing around it.
+    func insertOwnStep(_ text: String, replacing range: NSRange) {
+        commitComposition()
+        typingRun = nil
+        textView.insertText(text, replacementRange: range)
+        typingRun = nil
+    }
+
+    /// Puts other text in place of the whole page as one undo step, and publishes it.
+    func replaceSource(_ markdown: String) {
+        commitComposition()
+        let previous = page
+        let selection = textView.selectedRange()
+        page = NotesBlockPage(document: NotesBlockDocument.parse(markdown), presentation: presentation,
+                              hidesChapterLines: page.hidesChapterLines)
+        // The new text has other places, so the caret follows its line. Without that line it counts
+        // as not placed, and the next placeholder goes on a line of its own.
+        let kept = caretIsPlaced
+            ? TemplateLayoutText.keptPlace(selection.location, from: previous.shownText, to: page.shownText) : nil
+        caretIsPlaced = kept != nil
+        enteredBlockID = nil
+        drawPage(selection: NSRange(location: kept ?? 0, length: 0))
+        typingRun = nil
+        pendingEdit = nil
+        registerUndoTransition(target: previous, targetSelection: selection, actionName: "Edit Layout")
+        publishIfChanged()
+        onSelectionChange?(textView.selectedRange())
+    }
+
+    /// Takes the text its owner saved, which may differ by the blank lines around it. The caret and
+    /// the undo steps stay, and nothing is published.
+    func adoptSource(_ markdown: String) {
+        guard !markdown.isIdentical(to: document.serialized()) else { return }
+        var selection = textView.selectedRange()
+        let former = textView.string as NSString
+        page = NotesBlockPage(document: NotesBlockDocument.parse(markdown), presentation: presentation,
+                              hidesChapterLines: page.hidesChapterLines)
+        lastPublishedMarkdown = markdown
+        // Blank lines taken away above the text move the caret back with it.
+        let start = former.range(of: page.shownText, options: .literal).location
+        if start != NSNotFound { selection.location = max(selection.location - start, 0) }
+        // A save ends the run of typing, so Undo after it never goes back past the saved text unasked.
+        typingRun = nil
+        pendingEdit = nil
+        drawPage(selection: selection)
     }
 
     // MARK: Selection and typing
 
-    private func block(at location: Int) -> NotesBlock? {
-        let sorted = document.blocks.compactMap { block -> (NotesBlock, NSRange)? in
-            guard let range = blockDisplayRanges[block.id] else { return nil }
-            return (block, range)
-        }.sorted { $0.1.location < $1.1.location }
-        for (block, range) in sorted {
-            if location >= range.location, location <= NSMaxRange(range) {
-                return block
-            }
-        }
-        return sorted.last?.0
-    }
+    /// The blocks the text view draws, in order.
+    var visibleBlocks: [NotesBlock] { page.visibleBlocks }
 
     func blockID(at location: Int) -> UUID? {
-        block(at: location)?.id
+        page.block(at: location)?.id
     }
 
     func displayRange(for blockID: UUID) -> NSRange? {
-        blockDisplayRanges[blockID]
+        page.blockRanges[blockID]
     }
 
     func currentBlockRange() -> (block: NotesBlock, range: NSRange, selection: NSRange)? {
-        let selection = textView.selectedRange()
-        guard let block = block(at: selection.location), let range = blockDisplayRanges[block.id] else { return nil }
-        let offset = min(max(0, selection.location - range.location), range.length)
-        let length = min(max(0, selection.length), range.length - offset)
-        return (block, range, NSRange(location: offset, length: length))
+        page.selectedPart(textView.selectedRange())
     }
 
     private func updateTypingAttributes() {
         let selection = textView.selectedRange()
-        if let owner = block(at: selection.location) {
+        if let owner = page.block(at: selection.location) {
             textView.typingAttributes = typingAttributes(for: owner)
+        } else {
+            textView.typingAttributes = baseAttributes()
         }
     }
 
     func placeCaret(inBlockAt index: Int, atEnd: Bool = true) {
-        let blocks = visibleBlocks(in: document)
-        guard blocks.indices.contains(index), let range = blockDisplayRanges[blocks[index].id] else { return }
+        let blocks = visibleBlocks
+        guard blocks.indices.contains(index), let range = page.blockRanges[blocks[index].id] else { return }
         let location = atEnd ? NSMaxRange(range) : range.location
         textView.setSelectedRange(NSRange(location: location, length: 0))
         updateTypingAttributes()
     }
 
     func placeCaret(inBlock id: UUID, offset: Int? = nil) {
-        guard let range = blockDisplayRanges[id] else { return }
+        guard let range = page.blockRanges[id] else { return }
         let location = range.location + min(max(0, offset ?? range.length), range.length)
         textView.setSelectedRange(NSRange(location: location, length: 0))
         updateTypingAttributes()
@@ -589,7 +1183,7 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
     }
 
     func selectText(inBlock id: UUID, range: NSRange) {
-        guard let displayRange = blockDisplayRanges[id] else { return }
+        guard let displayRange = page.blockRanges[id] else { return }
         let clampedLocation = min(max(0, range.location), displayRange.length)
         let clampedLength = min(max(0, range.length), displayRange.length - clampedLocation)
         let absolute = NSRange(location: displayRange.location + clampedLocation, length: clampedLength)
@@ -598,21 +1192,74 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
     }
 
     func displayRange(forBlockAt index: Int) -> NSRange? {
-        let blocks = visibleBlocks(in: document)
+        let blocks = visibleBlocks
         guard blocks.indices.contains(index) else { return nil }
-        if let range = blockDisplayRanges[blocks[index].id], NSMaxRange(range) <= (textView.string as NSString).length {
-            return range
-        }
-        return currentBlockRuns().first { $0.id == blocks[index].id }?.range
+        return page.blockRanges[blocks[index].id]
     }
 
     func textViewDidChangeSelection(_ notification: Notification) {
         guard !internalChange else { return }
+        caretIsPlaced = true
         updateTypingAttributes()
+        followCaret()
+        chipView?.needsDisplay = true
         onSelectionChange?(textView.selectedRange())
     }
 
+    func textView(_ textView: NSTextView, doCommandBy commandSelector: Selector) -> Bool {
+        onKeyCommand?(commandSelector) ?? false
+    }
+
+    /// Gives the keyboard back to the notes, after a menu or a field had it.
+    func takeKeyboard() {
+        textView.window?.makeFirstResponder(textView)
+    }
+
+    /// Takes the keyboard with the caret behind the last character, to type on below notes.
+    func takeKeyboardAtEnd() {
+        textView.setSelectedRange(NSRange(location: textView.string.utf16.count, length: 0))
+        textView.scrollRangeToVisible(textView.selectedRange())
+        takeKeyboard()
+    }
+
+    /// Takes the keyboard with the caret or the selection at a place, to type on there.
+    func takeKeyboard(at selection: NSRange) {
+        textView.setSelectedRange(page.clamped(selection))
+        updateTypingAttributes()
+        textView.scrollRangeToVisible(textView.selectedRange())
+        takeKeyboard()
+        onSelectionChange?(textView.selectedRange())
+    }
+
+    /// Takes in everything the text view holds, a composition included, and tells the owner, for an editor
+    /// that left the screen.
+    func takeRemainingText() {
+        commitComposition()
+        if !textView.string.isIdentical(to: page.shownText) { handleTextChange() }
+    }
+
+    /// Whether the text view holds text the page has yet to take in, so places in the two differ.
+    var holdsNewText: Bool { textView.hasMarkedText() || !textView.string.isIdentical(to: page.shownText) }
+
     // MARK: Text change, IME and publish
+
+    func textView(_ textView: NSTextView, shouldChangeTextInRanges affectedRanges: [NSValue],
+                  replacementStrings: [String]?) -> Bool {
+        guard !internalChange, let replacementStrings else { return true }
+        // A composition rewrites its marked text many times before it commits. The first change
+        // holds the state an undo returns to.
+        if textView.hasMarkedText(), let first = pendingEdit {
+            pendingEdit = PendingEdit(selection: first.selection, changes: Array(first.changes.prefix(1)), isComposition: true)
+            return true
+        }
+        // The ranges all count in the text as it is now, so the last one goes first.
+        let changes = zip(affectedRanges.map(\.rangeValue), replacementStrings)
+            .map { NotesTextChange(range: $0, insertedText: $1) }
+            .sorted { $0.range.location > $1.range.location }
+        pendingEdit = PendingEdit(selection: pendingEdit?.selection ?? textView.selectedRange(),
+                                  changes: (pendingEdit?.changes ?? []) + changes, isComposition: false)
+        return true
+    }
 
     func textDidChange(_ notification: Notification) {
         guard !internalChange, let changed = notification.object as? NSTextView, changed === textView else { return }
@@ -627,284 +1274,41 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
             pendingPublication = true
             return
         }
-        syncDocumentFromTextStorage()
-        if isRestyleDeferred {
-            isRestyleDeferred = false
-            applyStylesPreservingSelection()
-        }
-        detectSlashInserter()
+        let previous = page
+        let edit = pendingEdit
+        pendingEdit = nil
+        let (wasRedrawn, slashBlockID) = takeEdit(edit)
+        isRestyleDeferred = false
+        if previous.document.blocks != document.blocks { recordUndo(of: edit, from: previous, wasRedrawn: wasRedrawn) }
+        if let slashBlockID { onSlashRequested?(slashBlockID) }
         publishIfChanged()
         onUndoAvailabilityChange?()
     }
 
-    private func detectSlashInserter() {
-        guard let current = currentBlockRange() else { return }
-        guard displayText(for: current.block) == "/", current.selection.location == 1,
-              current.selection.length == 0 else { return }
-        onSlashRequested?(current.block.id)
-    }
-
-    private struct BlockRun {
-        let id: UUID
-        let range: NSRange
-    }
-
-    private func currentBlockRuns() -> [BlockRun] {
-        guard let storage = textView.textStorage else { return [] }
-        var result: [BlockRun] = []
-        let full = NSRange(location: 0, length: (storage.string as NSString).length)
-        storage.enumerateAttribute(.notesBlockID, in: full, options: []) { value, range, _ in
-            guard let idString = value as? String, let id = UUID(uuidString: idString) else { return }
-            if let last = result.last, last.id == id, NSMaxRange(last.range) == range.location {
-                result[result.count - 1] = BlockRun(id: id, range: NSRange(location: last.range.location, length: NSMaxRange(range) - last.range.location))
-            } else {
-                result.append(BlockRun(id: id, range: range))
-            }
-        }
-        return result
-    }
-
-    private func syncDocumentFromTextStorage() {
-        guard let storage = textView.textStorage else { return }
-        let runs = currentBlockRuns()
-        var updated = document
-        var newRanges: [UUID: NSRange] = [:]
-        var updatedBlocks: [NotesBlock] = []
-        let nsString = storage.string as NSString
-        let runIDs = Set(runs.map(\.id))
-        var pendingVisibleIDs = updated.blocks.compactMap { blockDisplayRanges[$0.id] != nil ? $0.id : nil }
-        var cursor = 0
-
-        for block in updated.blocks {
-            guard blockDisplayRanges[block.id] != nil else {
-                updatedBlocks.append(block)
-                continue
-            }
-            pendingVisibleIDs.removeFirst()
-            let remainingIDs = Set(pendingVisibleIDs)
-            let matchingRuns = runs.filter { $0.id == block.id && NSMaxRange($0.range) <= storage.length }
-            if let first = matchingRuns.first, let last = matchingRuns.last {
-                let newDisplay = matchingRuns.map { nsString.substring(with: $0.range) }.joined()
-                newRanges[block.id] = NSRange(location: first.range.location,
-                                              length: NSMaxRange(last.range) - first.range.location)
-                cursor = NSMaxRange(last.range) + 1
-                if newDisplay == displayText(for: block) {
-                    updatedBlocks.append(block)
-                    continue
-                }
-                updatedBlocks.append(applyingDisplayText(newDisplay, to: block))
-            } else {
-                let nextRunStart = runs.filter { remainingIDs.contains($0.id) }.map(\.range.location).min()
-                let missingCount = 1 + pendingVisibleIDs.prefix { !runIDs.contains($0) }.count
-                let start = min(max(0, cursor), nsString.length)
-                let boundary = max(start, min(nextRunStart ?? nsString.length, nsString.length))
-                let separatorsToStrip = nextRunStart == nil ? max(missingCount - 1, 0) : missingCount
-                var contentEnd = boundary
-                var stripped = 0
-                while stripped < separatorsToStrip, contentEnd > start,
-                      nsString.character(at: contentEnd - 1) == 10 {
-                    contentEnd -= 1
-                    stripped += 1
-                }
-                if contentEnd > start {
-                    let newDisplay = nsString.substring(with: NSRange(location: start, length: contentEnd - start))
-                    newRanges[block.id] = NSRange(location: start, length: contentEnd - start)
-                    cursor = contentEnd + 1
-                    if newDisplay == displayText(for: block) {
-                        updatedBlocks.append(block)
-                    } else {
-                        updatedBlocks.append(applyingDisplayText(newDisplay, to: block))
-                    }
-                } else {
-                    // A block whose characters all left the text storage was cleared. It collapses
-                    // to an empty range at the cursor so later edits and overlays use current coordinates.
-                    let emptyRange = NSRange(location: start, length: 0)
-                    newRanges[block.id] = emptyRange
-                    cursor = emptyRange.location + 1
-                    if displayText(for: block).isEmpty {
-                        updatedBlocks.append(block)
-                    } else {
-                        updatedBlocks.append(applyingDisplayText("", to: block))
-                    }
-                }
-            }
-        }
-        updated = NotesBlockDocument(
-            blocks: updatedBlocks,
-            prefix: updated.prefix,
-            gaps: updated.gaps,
-            suffix: updated.suffix,
-            lineEnding: updated.lineEnding
-        )
-        document = updated
-        blockDisplayRanges = newRanges
-        if let owner = block(at: textView.selectedRange().location) {
-            textView.typingAttributes = typingAttributes(for: owner)
+    /// Hands the text on screen to the page, and draws the page again when the edit changed more
+    /// than that text or a composition put off its styling. Returns whether the page changed more,
+    /// and the line that asks for the slash menu.
+    private func takeEdit(_ edit: PendingEdit?) -> (wasRedrawn: Bool, slashBlockID: UUID?) {
+        // A layout is stored text a model follows, so its edits add no byte the text did not bring.
+        page.firstTextKeepsItsOwnEnding = isLayoutDocument
+        let taken = page.takeEdit(textView.string, changes: edit?.changes, selection: textView.selectedRange())
+        if taken.needsDrawing || isRestyleDeferred || (isLayoutDocument && needsChipRestyle) {
+            drawPage(selection: taken.selection)
         } else {
-            textView.typingAttributes = baseAttributes()
+            updateTypingAttributes()
         }
+        if taken.needsDrawing { onSelectionChange?(textView.selectedRange()) }
+        return (taken.needsDrawing, taken.slashBlockID)
     }
 
-    private func applyingDisplayText(_ newDisplay: String, to block: NotesBlock) -> NotesBlock {
-        var updated = block
-        if presentation == .rendered {
-            return applyingRenderedText(newDisplay, to: block)
-        }
-        switch block.kind {
-        case .paragraph, .heading, .bulletedList, .numberedList:
-            updated.text = newDisplay
-            let inline = NotesInlineParser.parse(newDisplay)
-            updated.inline = inline
-            if inline.containsUnmodeledSyntax {
-                // A newly typed unmodeled construct keeps the raw edited slice instead of letting
-                // the canonical inline renderer decide how its syntax should read.
-                updated.kind = .opaque(.unmodeledInline)
-                updated.source = blockPrefix(for: block.kind) + newDisplay + updated.trailingTerminator
-                updated.isDirty = false
-            } else {
-                updated.isDirty = true
-            }
-        case .task:
-            let parsed = NotesTaskMetadata.parseTaskContent(newDisplay)
-            var metadata = parsed.metadata
-            metadata.isChecked = block.task?.isChecked ?? false
-            updated.text = parsed.body
-            updated.inline = NotesInlineParser.parse(parsed.body)
-            updated.task = metadata
-            updated.isDirty = true
-        case .quote, .callout:
-            updated.text = newDisplay
-            updated.isDirty = true
-        case .codeBlock:
-            updated.code?.bodyLines = newDisplay.components(separatedBy: "\n")
-            updated.text = newDisplay
-            updated.isDirty = true
-        case .divider:
-            updated.text = newDisplay
-            updated.isDirty = true
-        case .toggle, .opaque:
-            updated.source = newDisplay + updated.trailingTerminator
-            updated.isDirty = false
-        }
-        return updated
-    }
-
-    private func applyingRenderedText(_ newDisplay: String, to block: NotesBlock) -> NotesBlock {
-        var updated = block
-        switch block.kind {
-        case .paragraph, .heading, .bulletedList, .numberedList, .quote, .callout:
-            let oldInline = block.inline ?? NotesInlineParser.parse(block.text)
-            let rebuilt = NotesInlineContent(runs: preservedRuns(from: oldInline, editingTo: newDisplay),
-                                             spans: [], anchors: oldInline.anchors, containsUnmodeledSyntax: false)
-            var content = rebuilt
-            content.spans = content.derivedSpans
-            updated.inline = NotesInlineParser.parse(content.canonicalMarkdown)
-            updated.text = updated.inline?.canonicalMarkdown ?? newDisplay
-            updated.isDirty = true
-        case .task:
-            let oldInline = block.inline ?? NotesInlineParser.parse(block.text)
-            let rebuilt = NotesInlineContent(runs: preservedRuns(from: oldInline, editingTo: newDisplay),
-                                             spans: [], anchors: oldInline.anchors, containsUnmodeledSyntax: false)
-            var content = rebuilt
-            content.spans = content.derivedSpans
-            updated.inline = NotesInlineParser.parse(content.canonicalMarkdown)
-            updated.text = updated.inline?.canonicalMarkdown ?? newDisplay
-            updated.isDirty = true
-            if var metadata = updated.task {
-                // Metadata stays in the model while the body is edited, so chips never pollute
-                // the editable line and are never parsed back out of typed prose.
-                metadata.ownerSlug = block.task?.ownerSlug
-                metadata.dueDate = block.task?.dueDate
-                metadata.timestamp = block.task?.timestamp
-                updated.task = metadata
-            }
-        case .codeBlock:
-            updated.code?.bodyLines = newDisplay.components(separatedBy: "\n")
-            updated.text = newDisplay
-            updated.isDirty = true
-        case .toggle:
-            updated.toggle?.summary = newDisplay
-            updated.text = newDisplay
-            updated.isDirty = true
-        case .divider:
-            break
-        case .opaque:
-            updated.source = newDisplay + updated.trailingTerminator
-            updated.isDirty = false
-        }
-        return updated
-    }
-
-    /// Keeps existing inline mark ranges when rendered text is edited, shifting each span by the
-    /// edit delta so marks stay on their characters and typing inside styled text keeps them.
-    private func preservedRuns(from inline: NotesInlineContent, editingTo newText: String) -> [NotesInlineRun] {
-        let ns = newText as NSString
-        let length = ns.length
-        let spans = inline.derivedSpans.filter { $0.contentRange.length > 0 }
-        guard !spans.isEmpty, length > 0 else {
-            return [NotesInlineRun(text: newText, styles: [], link: nil, color: nil)]
-        }
-        let oldText = inline.plainText as NSString
-        let oldLength = oldText.length
-        let shared = min(oldLength, length)
-        var prefix = 0
-        while prefix < shared, oldText.character(at: prefix) == ns.character(at: prefix) { prefix += 1 }
-        var suffix = 0
-        while suffix < shared - prefix,
-              oldText.character(at: oldLength - suffix - 1) == ns.character(at: length - suffix - 1) {
-            suffix += 1
-        }
-        let oldTailStart = oldLength - suffix
-        let newMiddleLength = length - suffix - prefix
-        func shifted(_ offset: Int) -> Int {
-            let clamped = min(max(0, offset), oldLength)
-            if clamped <= prefix { return clamped }
-            if clamped >= oldTailStart { return clamped + (length - oldLength) }
-            return prefix + min(clamped - prefix, newMiddleLength)
-        }
-        let mappedSpans = spans.map { span -> NotesInlineSpan in
-            var mapped = span
-            let start = shifted(span.contentRange.location)
-            let end = shifted(span.contentRange.location + span.contentRange.length)
-            mapped.contentRange = NSRange(location: start, length: max(0, end - start))
-            return mapped
-        }.filter { $0.contentRange.length > 0 }
-        var boundaries = Set<Int>([0, length])
-        for span in mappedSpans {
-            boundaries.insert(min(max(0, span.contentRange.location), length))
-            boundaries.insert(min(max(0, span.contentRange.location + span.contentRange.length), length))
-        }
-        let sorted = boundaries.sorted()
-        var runs: [NotesInlineRun] = []
-        for index in 0..<(sorted.count - 1) {
-            let start = sorted[index]
-            let end = sorted[index + 1]
-            guard end > start else { continue }
-            var styles: NotesInlineStyle = []
-            var link: String?
-            var color: String?
-            for span in mappedSpans where span.contentRange.location < end && span.contentRange.location + span.contentRange.length > start {
-                styles.formUnion(span.styles)
-                if let spanLink = span.link, link == nil { link = spanLink }
-                if let spanColor = span.color, color == nil { color = spanColor }
-            }
-            runs.append(NotesInlineRun(text: ns.substring(with: NSRange(location: start, length: end - start)),
-                                       styles: styles, link: link, color: color))
-        }
-        return runs
-    }
-
-    private func blockPrefix(for kind: NotesBlockKind) -> String {
-        switch kind {
-        case .heading(let level):
-            return String(repeating: "#", count: max(1, min(level, 3))) + " "
-        case .bulletedList:
-            return "- "
-        case .numberedList:
-            return "1. "
-        default:
-            return ""
-        }
+    /// Records a text edit, and any split, join or redraw it caused, as one step that restores the
+    /// whole page from before it. Keys that follow on from each other share the step they started.
+    private func recordUndo(of edit: PendingEdit?, from previous: NotesBlockPage, wasRedrawn: Bool) {
+        let run = NotesTypingRun.following(typingRun, changes: edit?.changes ?? [], isComposition: edit?.isComposition ?? false,
+                                           wasRedrawn: wasRedrawn, caret: textView.selectedRange().location)
+        typingRun = run.next
+        guard !run.continues else { return }
+        registerUndoTransition(target: previous, targetSelection: edit?.selection ?? textView.selectedRange(), actionName: "Typing")
     }
 
     /// Applies styling again without replacing text content. While a composition is active the
@@ -914,27 +1318,9 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
             isRestyleDeferred = true
             return
         }
-        if presentation == .rendered {
-            syncDocumentFromTextStorage()
-        }
-        let selection = textView.selectedRange()
-        let (attributed, ranges) = buildAttributedString(from: document)
-        let manager = textView.undoManager
-        let wasInternal = internalChange
-        internalChange = true
-        manager?.disableUndoRegistration()
-        if let storage = textView.textStorage {
-            storage.beginEditing()
-            storage.setAttributedString(attributed)
-            storage.endEditing()
-        }
-        manager?.enableUndoRegistration()
-        blockDisplayRanges = ranges
-        textView.setSelectedRange(clampedSelection(selection, in: textView.string))
-        internalChange = wasInternal
-        updateTypingAttributes()
-        measureBlockFrames()
-        onUndoAvailabilityChange?()
+        // Text the page has not taken in yet would be drawn over.
+        if !textView.string.isIdentical(to: page.shownText) { handleTextChange() }
+        drawPage(selection: textView.selectedRange())
     }
 
     private func publishIfChanged() {
@@ -955,87 +1341,89 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
 
     // MARK: Undo across blocks
 
-    var activeUndoManager: UndoManager {
-        textView.undoManager ?? fallbackUndoManager
+    /// Drops every step this editor recorded, for notes that are replaced or leave the page.
+    func forgetUndoSteps() {
+        notesUndoManager.removeAllActions()
+        pendingEdit = nil
+        typingRun = nil
     }
 
-    var canUndo: Bool { activeUndoManager.canUndo }
-    var canRedo: Bool { activeUndoManager.canRedo }
+    var canUndo: Bool { notesUndoManager.canUndo }
+    var canRedo: Bool { notesUndoManager.canRedo }
 
     func undo() {
-        guard activeUndoManager.canUndo else { return }
-        activeUndoManager.undo()
+        guard notesUndoManager.canUndo else { return }
+        notesUndoManager.undo()
         onUndoAvailabilityChange?()
     }
 
     func redo() {
-        guard activeUndoManager.canRedo else { return }
-        activeUndoManager.redo()
+        guard notesUndoManager.canRedo else { return }
+        notesUndoManager.redo()
         onUndoAvailabilityChange?()
     }
 
-    private struct SelectionAnchor {
-        let blockID: UUID
-        let offset: Int
-        let length: Int
+    /// Text still in composition is on the page but not in the document, so a command takes it in
+    /// before it replaces the page.
+    private func commitComposition() {
+        guard textView.hasMarkedText() else { return }
+        textView.unmarkText()
+        handleTextChange()
     }
 
-    private func selectionAnchor(in document: NotesBlockDocument) -> SelectionAnchor? {
-        guard let current = currentBlockRange() else { return nil }
-        return SelectionAnchor(blockID: current.block.id, offset: current.selection.location, length: current.selection.length)
-    }
-
-    private func mappedSelection(from anchor: SelectionAnchor, in document: NotesBlockDocument) -> NSRange? {
-        let (_, ranges) = buildAttributedString(from: document)
-        guard let range = ranges[anchor.blockID] else { return nil }
-        let offset = min(anchor.offset, range.length)
-        let length = min(anchor.length, range.length - offset)
-        return NSRange(location: range.location + offset, length: length)
-    }
-
-    /// Runs one pure document edit and registers the whole text and model replacement as one undo
-    /// group. Cross-block moves therefore undo and redo in a single step with selection restored.
-    func performBlockEdit(actionName: String, _ transform: (NotesBlockDocument) -> NotesBlockDocument) {
-        let oldDocument = document
-        let oldSelection = textView.selectedRange()
-        let anchor = presentation == .rendered ? selectionAnchor(in: oldDocument) : nil
-        let newDocument = transform(oldDocument)
-        guard newDocument.serialized() != oldDocument.serialized() else { return }
-        let newSelection: NSRange
-        if let anchor, let mapped = mappedSelection(from: anchor, in: newDocument) {
-            newSelection = mapped
-        } else {
-            newSelection = clampedSelection(oldSelection, in: newDocument)
+    /// Runs one command as one undo step and returns the block it added, if it added one. The page
+    /// changes the notes and tells where the selection goes, so every command saves and loads back
+    /// as it is shown.
+    /// `continuesStep` leaves out the undo step for a change that goes on with the one before it, as
+    /// the next letter in a row by owner does.
+    @discardableResult
+    func perform(_ command: NotesBlockCommand, continuesStep: Bool = false) -> UUID? {
+        commitComposition()
+        let previous = page
+        let selection = textView.selectedRange()
+        guard let done = page.perform(command, selection: selection) else { return nil }
+        drawPage(selection: done.selection)
+        typingRun = nil
+        pendingEdit = nil
+        if !continuesStep {
+            registerUndoTransition(target: previous, targetSelection: selection, actionName: command.actionName)
         }
-        loadDisplay(newDocument, selection: newSelection)
-        registerUndoTransition(
-            target: oldDocument,
-            targetSelection: oldSelection,
-            actionName: actionName
-        )
         publishIfChanged()
         onSelectionChange?(textView.selectedRange())
+        return done.addedID
     }
 
     private func registerUndoTransition(
-        target: NotesBlockDocument,
+        target: NotesBlockPage,
         targetSelection: NSRange,
         actionName: String
     ) {
-        let manager = activeUndoManager
+        let manager = notesUndoManager
         let grouping = !manager.isUndoing && !manager.isRedoing
         if grouping { manager.beginUndoGrouping() }
         manager.registerUndo(withTarget: self) { controller in
-            let currentDocument = controller.document
+            // A composition still open is part of what is on screen, so it joins the state to
+            // come back to.
+            if controller.textView.hasMarkedText() {
+                controller.textView.unmarkText()
+                _ = controller.takeEdit(controller.pendingEdit)
+            }
+            controller.pendingEdit = nil
+            controller.typingRun = nil
+            let current = controller.page
             let currentSelection = controller.textView.selectedRange()
-            controller.loadDisplay(target, selection: targetSelection)
+            // The rail can have come or gone since that step, and the page shows chapter lines by it.
+            var restored = target
+            let restoredSelection = restored.setHidesChapterLines(current.hidesChapterLines, keeping: targetSelection)
+            controller.page = restored
+            controller.drawPage(selection: restoredSelection)
             controller.registerUndoTransition(
-                target: currentDocument,
+                target: current,
                 targetSelection: currentSelection,
                 actionName: actionName
             )
             controller.publishIfChanged()
-            controller.onSelectionChange?(targetSelection)
+            controller.onSelectionChange?(restoredSelection)
         }
         manager.setActionName(actionName)
         if grouping { manager.endUndoGrouping() }
@@ -1044,155 +1432,76 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
 
     // MARK: Editing commands
 
-    private func selectedBlockID() -> UUID? {
-        if let current = currentBlockRange() { return current.block.id }
-        return block(at: textView.selectedRange().location)?.id
-    }
-
     func toggleMark(_ mark: NotesToolbarMark) {
-        guard let current = currentBlockRange() else { return }
-        guard let style = SelectionBubbleMark(rawValue: mark.rawValue)?.notesStyle else { return }
-        guard current.selection.length > 0 else { return }
-        let range = current.selection
-        let blockID = current.block.id
-        performBlockEdit(actionName: mark.title) { document in
-            NotesBlockInteractions.togglingMark(in: document, blockID: blockID, range: range, mark: style)
-        }
-        selectText(inBlock: blockID, range: range)
+        guard let style = SelectionBubbleMark(rawValue: mark.rawValue)?.notesStyle, !style.isEmpty else { return }
+        perform(.mark(style))
     }
 
     func wrapSelectionInLink(url: String) {
-        guard let current = currentBlockRange(), current.selection.length > 0 else { return }
-        let range = current.selection
-        let blockID = current.block.id
-        performBlockEdit(actionName: "Link") { document in
-            NotesBlockInteractions.wrappingLink(in: document, blockID: blockID, range: range, url: url)
-        }
-        selectText(inBlock: blockID, range: range)
+        perform(.link(url))
     }
 
+    /// Turns the lines the selection touches into another kind. The other lines of their block stay.
     func convertSelectedBlock(to target: NotesBlockTypeTarget) {
-        guard let blockID = selectedBlockID() else { return }
-        performBlockEdit(actionName: "Turn Into") { document in
-            NotesBlockInteractions.convertingBlock(in: document, blockID: blockID, to: target)
-        }
+        perform(.turnSelectionInto(target))
+    }
+
+    /// Turns the whole block a menu stands beside into another kind.
+    func convertBlock(blockID: UUID, to target: NotesBlockTypeTarget) {
+        perform(.turnInto(blockID, target))
     }
 
     func makeActionItemFromSelection(inheritedOwnerSlug: String? = nil) {
-        guard let current = currentBlockRange() else { return }
-        let blockID = current.block.id
-        let range = current.selection
-        performBlockEdit(actionName: "Make Action Item") { document in
-            NotesBlockInteractions.makingActionItem(in: document, blockID: blockID, range: range,
-                                                    inheritedOwnerSlug: inheritedOwnerSlug)
-        }
-        placeCaret(inBlock: blockID)
+        perform(.makeActionItem(inheritedOwnerSlug: inheritedOwnerSlug))
     }
 
     func insertTimestamp(seconds: Int, label: String? = nil) {
-        guard let blockID = selectedBlockID() else { return }
-        let display = label ?? NotesTimestampLink.format(seconds: seconds)
-        let link = "[\(display)](#t=\(seconds))"
-        performBlockEdit(actionName: "Insert Timestamp") { document in
-            guard let index = document.blockIndex(id: blockID) else { return document }
-            var updated = document
-            var block = updated.blocks[index]
-            let existing = block.inline?.canonicalMarkdown ?? block.text
-            let combined = existing.trimmingCharacters(in: .whitespaces).isEmpty ? link : existing + " " + link
-            block.text = combined
-            block.inline = NotesInlineParser.parse(combined)
-            block.isDirty = true
-            updated.blocks[index] = block
-            return updated
-        }
+        commitComposition()
+        guard let current = currentBlockRange() else { return }
+        let time = NotesTimestampLink(seconds: seconds, display: label ?? NotesTimestampLink.format(seconds: seconds))
+        perform(.insertTimestamp(current.block.id, time, caret: NSMaxRange(current.selection)))
     }
 
-    func insertSlashCommand(_ command: NotesSlashCommand, blockID: UUID, people: [String] = [],
-                            playheadSeconds: Int = 0) {
-        performBlockEdit(actionName: "Insert Block") { document in
-            NotesBlockInteractions.insertingSlashCommand(command, in: document, blockID: blockID,
-                                                         people: people, playheadSeconds: playheadSeconds)
-        }
+    /// `letters` stand behind the slash in the notes and go away with it.
+    func insertSlashCommand(_ command: NotesSlashCommand, blockID: UUID, letters: String = "", playheadSeconds: Int = 0) {
+        perform(.insertBlock(command, blockID, playheadSeconds: playheadSeconds, letters: letters))
     }
 
-    func toggleTask(blockID: UUID) {
-        performBlockEdit(actionName: "Toggle Task") { document in
-            NotesBlockInteractions.togglingTask(in: document, blockID: blockID)
-        }
-    }
+    func toggleTask(blockID: UUID) { perform(.toggleTask(blockID)) }
 
-    func setOwner(blockID: UUID, ownerSlug: String?) {
-        performBlockEdit(actionName: "Change Owner") { document in
-            NotesBlockInteractions.settingOwner(in: document, blockID: blockID, ownerSlug: ownerSlug)
-        }
-    }
+    func setOwner(blockID: UUID, ownerSlug: String?) { perform(.setOwner(blockID, ownerSlug)) }
 
-    func setDueDate(blockID: UUID, dueDate: String?) {
-        performBlockEdit(actionName: "Change Due Date") { document in
-            NotesBlockInteractions.settingDueDate(in: document, blockID: blockID, dueDate: dueDate)
-        }
-    }
+    func setDueDate(blockID: UUID, dueDate: String?) { perform(.setDueDate(blockID, dueDate)) }
 
-    func duplicateBlock(blockID: UUID) {
-        performBlockEdit(actionName: "Duplicate Block") { document in
-            NotesBlockInteractions.duplicateBlock(in: document, blockID: blockID)
-        }
-    }
+    func duplicateBlock(blockID: UUID) { perform(.duplicate(blockID)) }
 
-    func deleteBlock(blockID: UUID) {
-        performBlockEdit(actionName: "Delete Block") { document in
-            NotesBlockInteractions.deleteBlock(in: document, blockID: blockID)
-        }
-    }
+    func deleteBlock(blockID: UUID) { perform(.delete(blockID)) }
 
-    func moveBlock(blockID: UUID, to target: NotesBlockInteractions.MoveTarget) {
-        performBlockEdit(actionName: "Move Block") { document in
-            NotesBlockInteractions.moveTo(in: document, blockID: blockID, target: target)
-        }
-    }
+    func moveBlock(blockID: UUID, to target: NotesBlockInteractions.MoveTarget) { perform(.move(blockID, target)) }
 
     func crossOwnerDrop(taskID: UUID, targetOwnerSlug: String?, insertionIndex: Int) {
-        performBlockEdit(actionName: "Move Task") { document in
-            NotesBlockInteractions.crossOwnerTaskDrop(in: document, taskID: taskID,
-                                                      targetOwnerSlug: targetOwnerSlug, insertionIndex: insertionIndex)
-        }
+        perform(.dropTask(taskID, ownerSlug: targetOwnerSlug, index: insertionIndex))
     }
 
-    func setColor(blockID: UUID, color: NotesTextColor?) {
-        performBlockEdit(actionName: "Color") { document in
-            NotesBlockInteractions.settingColor(in: document, blockID: blockID, color: color)
-        }
-    }
+    func setColor(blockID: UUID, color: NotesTextColor?) { perform(.color(blockID, color)) }
 
     @discardableResult
     func copyBlockLink(blockID: UUID) -> String {
-        let result = NotesBlockInteractions.addingBlockAnchor(in: document, blockID: blockID)
-        if result.document.serialized() != document.serialized() {
-            performBlockEdit(actionName: "Copy Link to Block") { _ in result.document }
-        }
-        let link = "skilled-transcriber://notes/block/\(result.anchorID)"
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(link, forType: .string)
-        return result.anchorID
+        commitComposition()
+        let anchorID = NotesBlockInteractions.addingBlockAnchor(in: document, blockID: blockID).anchorID
+        perform(.addAnchor(blockID))
+        textView.clipboard.clearContents()
+        textView.clipboard.setString("skilled-transcriber://notes/block/\(anchorID)", forType: .string)
+        return anchorID
     }
 
     @discardableResult
     func addTask(after taskID: UUID?, ownerSlug: String?) -> UUID? {
-        var insertedID: UUID?
-        performBlockEdit(actionName: "Add Action Item") { document in
-            let result = NotesBlockInteractions.insertingTask(in: document, taskBlockID: taskID, ownerSlug: ownerSlug)
-            insertedID = result.blockID
-            return result.document
-        }
-        if let insertedID { placeCaret(inBlock: insertedID) }
-        return insertedID
+        perform(.addTask(after: taskID, ownerSlug: ownerSlug))
     }
 
-    func acceptSuggestion(blockID: UUID, range: NSRange?, replacement: String) {
-        performBlockEdit(actionName: "Accept Suggestion") { document in
-            NotesBlockInteractions.acceptingSuggestion(in: document, blockID: blockID, range: range,
-                                                       replacement: replacement)
-        }
+    func acceptSuggestion(blockID: UUID, range: NSRange?, replacement: String, original: String? = nil) {
+        perform(.acceptSuggestion(blockID, range: range, replacement: replacement, original: original))
     }
 
     func taskMetadata(blockID: UUID) -> NotesTaskMetadata? {
@@ -1202,13 +1511,13 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
     // MARK: Accessibility, geometry and layout measurement
 
     func accessibilityLabel(forBlockAt index: Int) -> String? {
-        let blocks = visibleBlocks(in: document)
+        let blocks = visibleBlocks
         guard blocks.indices.contains(index) else { return nil }
         return blocks[index].accessibilityLabel
     }
 
     func accessibilityRole(forBlockAt index: Int) -> NotesBlockAccessibilityRole? {
-        let blocks = visibleBlocks(in: document)
+        let blocks = visibleBlocks
         guard blocks.indices.contains(index) else { return nil }
         return blocks[index].accessibilityRole
     }
@@ -1218,39 +1527,204 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
         return storage.attribute(.notesBlockAccessibility, at: location, effectiveRange: nil) as? String
     }
 
+    /// The selected characters as the page shows them, across every block they reach.
+    var selectedText: String? {
+        let range = textView.selectedRange()
+        let text = textView.string as NSString
+        guard range.length > 0, NSMaxRange(range) <= text.length else { return nil }
+        let selected = text.substring(with: range)
+        return selected.isBlankText ? nil : selected
+    }
+
+    /// The place of the selected words on the page, from their first line to their last.
+    var selectionRect: CGRect? {
+        let selection = textView.selectedRange()
+        guard let window = textView.window, selection.length > 0 else { return nil }
+        func place(_ range: NSRange) -> CGRect? {
+            let rect = textView.firstRect(forCharacterRange: range, actualRange: nil)
+            guard rect.height > 0 else { return nil }
+            return textView.convert(window.convertFromScreen(rect), from: nil)
+                .offsetBy(dx: 0, dy: -textView.scrolledPast)
+        }
+        guard let first = place(selection) else { return nil }
+        guard let last = place(NSRange(location: NSMaxRange(selection) - 1, length: 1)), last.maxY > first.maxY else { return first }
+        return CGRect(x: first.minX, y: first.minY, width: first.width, height: last.maxY - first.minY)
+    }
+
+    /// The bottom of the text at the last measure, in the text view's own space.
+    private var drawnTextBottom: CGFloat = 0
+
     func measureBlockFrames() {
         guard let manager = textView.textLayoutManager else { return }
         manager.ensureLayout(for: manager.documentRange)
         let origin = textView.textContainerOrigin
         var frames: [UUID: CGRect] = [:]
+        var firstLines: [UUID: NotesBlockFirstLine] = [:]
+        var textBoxes: [UUID: CGRect] = [:]
+        var lineMiddles: [UUID: [CGFloat]] = [:]
+        var laidOut: CGFloat = 0
         let documentStart = manager.documentRange.location
         manager.enumerateTextLayoutFragments(from: documentStart, options: [.ensuresLayout]) { fragment in
+            laidOut = max(laidOut, fragment.layoutFragmentFrame.maxY)
             let start = manager.offset(from: documentStart, to: fragment.rangeInElement.location)
             let length = manager.offset(from: fragment.rangeInElement.location, to: fragment.rangeInElement.endLocation)
             let fragmentRange = NSRange(location: start, length: length)
             if let id = blockID(forCharacterRange: fragmentRange) {
                 var frame = fragment.layoutFragmentFrame
                 frame.origin.x += origin.x
-                frame.origin.y += origin.y
+                frame.origin.y += origin.y - textView.scrolledPast
+                let written = fragment.textLineFragments.filter { $0.characterRange.length > 0 }
+                for line in written.isEmpty ? Array(fragment.textLineFragments.prefix(1)) : written {
+                    let box = line.typographicBounds.offsetBy(dx: frame.minX, dy: frame.minY)
+                    textBoxes[id] = textBoxes[id]?.union(box) ?? box
+                }
+                let font = start < (textView.textStorage?.length ?? 0)
+                    ? textView.textStorage?.attribute(.font, at: start, effectiveRange: nil) as? NSFont : nil
+                let underCapitals = (font ?? AppFonts.font(size: textSize(NotesEditorMetrics.bodySize))).capHeight / 2
+                lineMiddles[id, default: []] += written.map {
+                    frame.minY + $0.typographicBounds.minY + $0.glyphOrigin.y - underCapitals
+                }
                 if let existing = frames[id] {
                     frames[id] = existing.union(frame)
                 } else {
                     frames[id] = frame
+                    if let line = fragment.textLineFragments.first {
+                        let baseline = frame.minY + line.typographicBounds.minY + line.glyphOrigin.y
+                        firstLines[id] = NotesBlockFirstLine(baseline: baseline, middle: baseline - underCapitals)
+                    }
                 }
             }
             return true
         }
-        if frames != blockFrames {
+        addEmptyLastLine(to: &frames, firstLines: &firstLines, textBoxes: &textBoxes)
+        let textBottom = max(laidOut + origin.y, (textBoxes.values.map(\.maxY).max() ?? 0) + textView.scrolledPast)
+        // Drawn and written form of a block can take the same room, and its text can move inside a
+        // frame that stays. The overlay has to follow in both cases.
+        let isMoved = frames != blockFrames || textBoxes != blockTextBoxes || drawnBlockIDs != reportedDrawnBlockIDs
+        blockFirstLines = firstLines
+        blockPairMiddles = lineMiddles.compactMapValues { $0.count == 2 ? ($0[0] + $0[1]) / 2 : nil }
+        blockTextBoxes = textBoxes
+        reportedDrawnBlockIDs = drawnBlockIDs
+        if isMoved {
             blockFrames = frames
             onGeometryChange?(frames)
         }
+        chipView?.needsDisplay = true
+        let hasNewHeight = abs(textBottom - drawnTextBottom) > 0.5
+        drawnTextBottom = textBottom
+        // Last, because a new height can move the scroll, which measures again.
+        fitHeight(to: textBottom)
+        // The text view keeps the lines it placed for its former height, so lines that moved down
+        // past that height stay unpainted until it places its lines again.
+        if hasNewHeight, presentation == .rendered { manager.textViewportLayoutController.layoutViewport() }
+    }
+
+    /// The text view draws only the lines inside its frame, and after room was added under a block,
+    /// such as for the suggestion card, it can keep its former height. The last rows then showed their
+    /// ticks and chips without words, so its smallest height is the height of the laid out text. A
+    /// template layout takes its height from the page around it and keeps no smallest one.
+    private func fitHeight(to textBottom: CGFloat) {
+        guard presentation == .rendered else { return }
+        guard !isLayoutDocument else {
+            // The page was drawn once before it was known to be a layout.
+            textView.minSize.height = 0
+            return
+        }
+        let height = ceil(textBottom)
+        guard abs(textView.minSize.height - height) > 0.5 || textView.frame.height < height - 0.5 else { return }
+        textView.minSize.height = height
+        textView.frame.size.height = max(height, scrollView.contentSize.height)
+    }
+
+    /// The text system makes no fragment for an empty line at the end of the page, so a new task there
+    /// had no tick until its first letter. Its place follows from the block above it.
+    private func addEmptyLastLine(to frames: inout [UUID: CGRect], firstLines: inout [UUID: NotesBlockFirstLine],
+                                  textBoxes: inout [UUID: CGRect]) {
+        let blocks = page.visibleBlocks
+        guard presentation == .rendered, let last = blocks.last, frames[last.id] == nil,
+              page.blockRanges[last.id]?.length == 0 else { return }
+        let font = AppFonts.font(size: textSize(fontPointSize(for: last)))
+        let room = rooms[last.id] ?? NotesEditorLayout.Room()
+        let above = blocks.dropLast().last.flatMap { block in
+            textBoxes[block.id].map { box in
+                box.maxY + (rooms[block.id]?.after ?? 0) + (cardRoom.map { $0.blockID == block.id ? $0.height : 0 } ?? 0)
+            }
+        }
+        let top = above.map { $0 + room.before + rem(NotesEditorMetrics.bodyLineSpacing) }
+            ?? textView.textContainerOrigin.y - textView.scrolledPast
+        let box = CGRect(x: paragraphStyle(for: last).headIndent, y: top, width: 0, height: NotesEditorLayout.lineHeight(of: font))
+        let baseline = top + ceil(font.ascender)
+        frames[last.id] = CGRect(x: 0, y: top - room.before, width: textContainer.size.width, height: room.before + box.height)
+        textBoxes[last.id] = box
+        firstLines[last.id] = NotesBlockFirstLine(baseline: baseline, middle: baseline - font.capHeight / 2)
+    }
+
+    /// Where the tick and the chips of a task stand: between its two lines when the words take
+    /// exactly two, else on the first line.
+    func taskControlMiddle(_ id: UUID) -> CGFloat? {
+        blockPairMiddles[id] ?? blockFirstLines[id]?.middle
+    }
+
+    /// The middle of a block's first line, for the handle. Under drawn Markdown the text itself is
+    /// squeezed, so its line says nothing about what the reader sees.
+    func firstLineMiddle(_ id: UUID) -> CGFloat? {
+        guard drawnBlockIDs.contains(id), let box = blockTextBoxes[id] else { return blockFirstLines[id]?.middle }
+        return box.minY + min(box.height, rem(NotesEditorMetrics.bodyLineHeight)) / 2
+    }
+
+    /// The bottom of a block as a reader sees it: the rule under a row, or the last line of text.
+    /// The room kept for a card and for the row that adds an action item lies below it.
+    func blockBottom(_ id: UUID) -> CGFloat? {
+        guard let box = blockTextBoxes[id], let block = document.blocks.first(where: { $0.id == id }) else { return nil }
+        guard NotesEditorLayout.isRow(block.kind) else { return box.maxY }
+        return box.maxY + (rooms[id]?.after ?? 0) - (id == addRowBlockID ? addRowHeight : 0)
+    }
+
+    /// The font of a block's own words, for a row drawn beside this page.
+    func font(for block: NotesBlock) -> NSFont { AppFonts.font(size: textSize(fontPointSize(for: block))) }
+
+    /// The words of a block as the page draws them, with their marks, links and inks.
+    func readableText(of id: UUID) -> AttributedString {
+        var result = AttributedString()
+        guard let range = page.blockRanges[id], let storage = textView.textStorage,
+              NSMaxRange(range) <= storage.length else { return result }
+        storage.enumerateAttributes(in: range) { attributes, part, _ in
+            var piece = AttributedString((storage.string as NSString).substring(with: part))
+            if let font = attributes[.font] as? NSFont { piece.swiftUI.font = Font(font as CTFont) }
+            if let ink = attributes[.foregroundColor] as? NSColor { piece.swiftUI.foregroundColor = Color(nsColor: ink) }
+            if attributes[.underlineStyle] != nil { piece.swiftUI.underlineStyle = Text.LineStyle.single }
+            if attributes[.strikethroughStyle] != nil { piece.swiftUI.strikethroughStyle = Text.LineStyle.single }
+            result += piece
+        }
+        return result
+    }
+
+    private var addRowHeight: CGFloat { rem(NotesEditorMetrics.groupAddRowHeight) }
+
+    /// The top of the row that adds an action item: under its block, and under a card that is open
+    /// there.
+    var addRowTop: CGFloat? {
+        guard let addRowBlockID, let bottom = blockBottom(addRowBlockID) else { return nil }
+        return bottom + (cardRoom.map { $0.blockID == addRowBlockID ? $0.height : 0 } ?? 0)
+    }
+
+    /// The whole row of a task or decision, for the plate behind it.
+    func rowFrame(_ id: UUID) -> CGRect? {
+        guard let box = blockTextBoxes[id], let bottom = blockBottom(id),
+              let block = document.blocks.first(where: { $0.id == id }) else { return nil }
+        let font = AppFonts.font(size: textSize(fontPointSize(for: block)))
+        let above = NotesEditorLayout.isRow(block.kind)
+            ? NotesEditorLayout.rowPadding(block.kind, font: font).above
+            : TranscriberTheme.spacing4
+        let below = NotesEditorLayout.isRow(block.kind) ? 0 : TranscriberTheme.spacing4
+        return CGRect(x: 0, y: box.minY - above, width: textContainer.size.width, height: bottom + below - box.minY + above)
     }
 
     private func blockID(forCharacterRange range: NSRange) -> UUID? {
-        for (id, displayRange) in blockDisplayRanges where displayRange.length > 0 {
+        for (id, displayRange) in page.blockRanges where displayRange.length > 0 {
             if NSIntersectionRange(displayRange, range).length > 0 { return id }
         }
-        for (id, displayRange) in blockDisplayRanges where displayRange.length == 0 {
+        for (id, displayRange) in page.blockRanges where displayRange.length == 0 {
             if range.location <= displayRange.location, displayRange.location <= NSMaxRange(range) { return id }
         }
         return nil
@@ -1275,8 +1749,14 @@ enum NotesEditorPanel: Equatable {
     case overflow
     case owner(UUID)
     case due(UUID)
-    case moveTo(UUID)
-    case color(UUID)
+
+    /// The row the menu belongs to, which stands on a plate while the menu is open.
+    var blockID: UUID? {
+        switch self {
+        case .blockMenu(let id), .owner(let id), .due(let id): return id
+        case .blockType, .overflow: return nil
+        }
+    }
 }
 
 enum NotesLinkEntryLogic {
@@ -1373,6 +1853,28 @@ enum NotesBlockDragLogic {
     }
 }
 
+/// The sideways scroll of a wide drawn table. The table keeps its readable columns and slides
+/// under a clip at the column width, so the offset is a drawing place only and never a change to
+/// the text.
+enum NotesEditorTableScrollLogic {
+    /// The furthest the table scrolls: its natural width past the column width, never below zero,
+    /// so a table that fits does not scroll at all.
+    static func maxOffset(naturalWidth: CGFloat, columnWidth: CGFloat) -> CGFloat {
+        max(0, naturalWidth - columnWidth)
+    }
+
+    /// An offset kept inside its reach, so the table never scrolls past its first or last column.
+    static func clampedOffset(_ offset: CGFloat, reach: CGFloat) -> CGFloat {
+        min(max(offset, 0), reach)
+    }
+
+    /// A wheel delta in points. A precise trackpad delta is points already; a coarse wheel delta
+    /// counts lines and takes the line height, as AppKit asks of a view that scrolls itself.
+    static func points(deltaX: CGFloat, hasPreciseScrollingDeltas: Bool, lineHeight: CGFloat) -> CGFloat {
+        hasPreciseScrollingDeltas ? deltaX : deltaX * lineHeight
+    }
+}
+
 @MainActor
 final class NotesBlockEditorSession: ObservableObject {
     @Published var document: NotesBlockDocument
@@ -1382,11 +1884,39 @@ final class NotesBlockEditorSession: ObservableObject {
     @Published var scrollOffset: CGFloat = 0
     @Published var hoveredBlockID: UUID?
     @Published var focusedBlockID: UUID?
-    @Published var panel: NotesEditorPanel?
-    @Published var panelQuery = ""
-    @Published var turnIntoOpen = false
+    /// The search field of a panel holds the keyboard, which goes back to the notes when it closes.
+    @Published var panel: NotesEditorPanel? {
+        didSet {
+            if panel != nil {
+                menu.open()
+            } else if oldValue != nil {
+                menu.close()
+                returnKeyboard()
+            }
+        }
+    }
+    /// The open page, the filter and the marked row of the menu, for every menu of the note. Whatever
+    /// closes the list closes the menu.
+    @Published var menu = TranscriberActionPanelState() {
+        didSet { if oldValue.isOpen, !menu.isOpen, panel != nil { panel = nil } }
+    }
+    static let turnIntoTitle = "Turn into"
+    /// Whether the notes hold the keyboard, so the block with the caret shows its handle.
+    @Published private(set) var holdsKeyboard = false
+    /// The action item whose words are typed in its row by owner.
+    @Published private(set) var groupedEditID: UUID?
     @Published var slashBlockID: UUID?
-    @Published var slashQuery = ""
+    /// What narrows the slash menu: the letters behind the slash, or the text of its search field.
+    @Published var slashQuery = "" {
+        didSet { slashSelectedID = TranscriberActionPanelLogic.firstEnabledID(in: slashColumns.flatMap { $0 }) }
+    }
+    @Published private(set) var slashSelectedID: String?
+    /// Whether a typed slash opened the menu. The keyboard then stays in the notes. The plus beside a
+    /// block opens the same menu with the keyboard in its search field.
+    private(set) var isSlashTyped = false
+    /// The letters behind the slash in the notes, which a choice takes away with it.
+    private(set) var slashLetters = ""
+    private var slashOpening = ""
     @Published var grouped = false
     @Published var collapsedGroups: Set<String> = []
     @Published var savedStatus: NotesSavedStatus = .saved
@@ -1394,39 +1924,53 @@ final class NotesBlockEditorSession: ObservableObject {
     @Published var redoAvailable = false
     @Published var linkEntryRequested = false
     @Published var linkURL = ""
-    @Published var dueEntryText = ""
-    @Published var toast: String?
+    /// Says something short in the page's bar, such as that a link was copied.
+    var onMessage: (String) -> Void = { _ in }
     @Published var dragPreviewBlockID: UUID?
     @Published var dragTargetBlockID: UUID?
     @Published var dragAssignName: String?
+    /// The sideways scroll of each drawn wide table, in points. The wheel over a drawn table
+    /// moves this offset, so scrolling draws the table elsewhere and never changes the text.
+    @Published private(set) var tableScrollOffsets: [UUID: CGFloat] = [:]
+    /// The natural width each drawn table reported, for the reach of its offset.
+    private var tableNaturalWidths: [UUID: CGFloat] = [:]
 
     let controller: NotesBlockEditorController
-    let suggestionModel = NotesSuggestionModel()
+    let suggestionModel: NotesSuggestionModel
     var config: AppConfig
     var people: [String] = []
     var referenceDate = Date()
-    var playheadSeconds = 0
+    /// The time now. It is asked at the press, because the page is not drawn again each second.
+    var playheadSeconds: () -> Int = { 0 }
     var onMarkdownChange: (String) -> Void = { _ in }
     var onSeek: (Int) -> Void = { _ in }
-    var onAskBlock: (UUID) -> Void = { _ in }
+    var onAskBlock: (NotesAskQuote) -> Void = { _ in }
     var onRequestMeetingChat: () -> Void = {}
     var isNarrow = false
+    /// Set when the editor edits a template layout.
+    var layout: NotesLayoutDocument?
     var reduceMotion: Bool = false {
         didSet { controller.reduceMotion = reduceMotion }
     }
     private var cancellables: Set<AnyCancellable> = []
     private var savedTask: DispatchWorkItem?
+    private var suggestionTask: Task<Void, Never>?
     private var pendingDragTarget: NotesBlockInteractions.MoveTarget?
 
-    init(markdown: String, width: CGFloat, config: AppConfig = AppConfig()) {
+    init(markdown: String, width: CGFloat, hidesChapterLines: Bool = true, config: AppConfig = AppConfig(),
+         suggestionModel: NotesSuggestionModel? = nil) {
         let parsed = NotesBlockDocument.parse(markdown)
         document = parsed
         self.config = config
-        controller = NotesBlockEditorController(document: parsed, width: width, presentation: .rendered)
+        let suggestionModel = suggestionModel ?? NotesSuggestionModel()
+        self.suggestionModel = suggestionModel
+        controller = NotesBlockEditorController(document: parsed, width: width, presentation: .rendered,
+                                                hidesChapterLines: hidesChapterLines)
         controller.onMarkdownChange = { [weak self] markdown in
             guard let self else { return }
             self.document = self.controller.document
             self.savedStatus = .saving
+            self.followSlash()
             self.onMarkdownChange(markdown)
             self.scheduleSavedAfterReadback()
         }
@@ -1434,7 +1978,7 @@ final class NotesBlockEditorSession: ObservableObject {
             guard let self else { return }
             self.selectedRange = range
             self.selectedBlockID = self.controller.blockID(at: range.location)
-            if range.length > 0 { self.slashBlockID = nil }
+            self.followSlash()
         }
         controller.onGeometryChange = { [weak self] frames in
             self?.blockFrames = frames
@@ -1445,11 +1989,28 @@ final class NotesBlockEditorSession: ObservableObject {
             self.redoAvailable = self.controller.canRedo
         }
         controller.onSlashRequested = { [weak self] blockID in
-            self?.openSlash(for: blockID)
+            self?.openSlash(for: blockID, isTyped: true)
+        }
+        controller.onKeyCommand = { [weak self] in self?.runSlashKey($0) ?? false }
+        controller.textView.onMark = { [weak self] in self?.run(.mark($0)) }
+        controller.textView.onBlockKey = { [weak self] in self?.runBlockKey($0) ?? false }
+        controller.textView.onSidewaysScroll = { [weak self] point, deltaX in
+            self?.scrollTable(at: point, deltaX: deltaX) ?? false
+        }
+        controller.textView.onKeyboardChange = { [weak self] holds in
+            // The keyboard can move while the page is being drawn, which may not publish then.
+            DispatchQueue.main.async {
+                guard let self, self.holdsKeyboard != holds else { return }
+                self.holdsKeyboard = holds
+            }
         }
         suggestionModel.$state
             .receive(on: RunLoop.main)
-            .sink { [weak self] _ in self?.objectWillChange.send() }
+            .sink { [weak self] _ in
+                guard let self else { return }
+                if suggestionModel.anchorBlockID == nil { controller.setCardRoom(nil) }
+                objectWillChange.send()
+            }
             .store(in: &cancellables)
     }
 
@@ -1470,12 +2031,124 @@ final class NotesBlockEditorSession: ObservableObject {
         savedStatus = .saved
     }
 
+    /// The natural width a drawn table reported, and the offset brought back inside the reach it
+    /// gives, once the layout pass that measured the width is over.
+    func setTableNaturalWidth(_ width: CGFloat, for blockID: UUID) {
+        guard abs((tableNaturalWidths[blockID] ?? -1) - width) > 0.5 else { return }
+        tableNaturalWidths[blockID] = width
+        let reach = NotesEditorTableScrollLogic.maxOffset(naturalWidth: width,
+                                                          columnWidth: controller.textContainer.size.width)
+        guard let offset = tableScrollOffsets[blockID], offset > reach else { return }
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            let current = self.tableScrollOffsets[blockID] ?? 0
+            let clamped = NotesEditorTableScrollLogic.clampedOffset(current, reach: reach)
+            if clamped != current { self.tableScrollOffsets[blockID] = clamped }
+        }
+    }
+
+    /// The natural width a drawn table reported, for the reach of its scroll offset.
+    func tableNaturalWidth(for blockID: UUID) -> CGFloat? {
+        tableNaturalWidths[blockID]
+    }
+
+    /// Sets the sideways offset of a drawn table, for a picture, kept inside its reach once the
+    /// natural width is known.
+    func setTableScrollOffset(_ offset: CGFloat, for blockID: UUID) {
+        let reach = tableNaturalWidths[blockID].map {
+            NotesEditorTableScrollLogic.maxOffset(naturalWidth: $0, columnWidth: controller.textContainer.size.width)
+        } ?? .infinity
+        tableScrollOffsets[blockID] = NotesEditorTableScrollLogic.clampedOffset(offset, reach: reach)
+    }
+
+    /// Moves the drawn table under the point sideways by a wheel delta in points, and says
+    /// whether the point stood over a drawn table. The point lies in the visible space the block
+    /// frames are measured in. Scrolling draws the table elsewhere and never changes the text.
+    @discardableResult
+    func scrollTable(at point: NSPoint, deltaX: CGFloat) -> Bool {
+        guard let blockID = NotesEditorLayout.blockUnderPointer(point.y, over: controller.blockFrames),
+              controller.drawnBlockIDs.contains(blockID),
+              let block = controller.document.blocks.first(where: { $0.id == blockID }),
+              block.kind == .opaque(.table),
+              let naturalWidth = tableNaturalWidths[blockID] else { return false }
+        guard deltaX != 0 else { return true }
+        let reach = NotesEditorTableScrollLogic.maxOffset(naturalWidth: naturalWidth,
+                                                          columnWidth: controller.textContainer.size.width)
+        let current = tableScrollOffsets[blockID] ?? 0
+        let moved = NotesEditorTableScrollLogic.clampedOffset(current + deltaX, reach: reach)
+        if moved != current { tableScrollOffsets[blockID] = moved }
+        return true
+    }
+
     func load(markdown: String) {
         guard markdown != controller.markdown else { return }
+        // A reload from outside, such as a live meeting reading its notes again while the transcript
+        // arrives, builds new blocks with new identities. The drag in flight is remembered by the
+        // place and the words of its blocks, so it goes on on the same lines.
+        let drag = dragPlacesForReload()
         controller.loadMarkdown(markdown)
         document = controller.document
         selectedBlockID = controller.blockID(at: controller.textView.selectedRange().location)
+        followSlash()
+        closeMenuOfMissingBlock()
+        restoreDragAfterReload(drag)
         savedStatus = .saved
+    }
+
+    /// The place and the words of the blocks a drag in flight stands on, before a reload.
+    private func dragPlacesForReload() -> (preview: (index: Int, source: String)?, target: (index: Int, source: String)?) {
+        func place(_ id: UUID?) -> (index: Int, source: String)? {
+            guard let id, let index = visibleBlocks.firstIndex(where: { $0.id == id }) else { return nil }
+            return (index, visibleBlocks[index].source)
+        }
+        return (place(dragPreviewBlockID), place(dragTargetBlockID))
+    }
+
+    /// Puts a drag back on the blocks a reload built for the same lines. A dragged line that is gone
+    /// or changed cancels the drag cleanly, so no drop line and no handle stay on a block that is
+    /// not there. The drop target is resolved again from the pointer on the next move.
+    private func restoreDragAfterReload(_ drag: (preview: (index: Int, source: String)?, target: (index: Int, source: String)?)) {
+        guard drag.preview != nil || drag.target != nil else { return }
+        func block(at place: (index: Int, source: String)?) -> UUID? {
+            guard let place, visibleBlocks.indices.contains(place.index),
+                  visibleBlocks[place.index].source == place.source else { return nil }
+            return visibleBlocks[place.index].id
+        }
+        guard let preview = block(at: drag.preview) else {
+            cancelDrag()
+            return
+        }
+        pendingDragTarget = nil
+        dragPreviewBlockID = preview
+        dragTargetBlockID = block(at: drag.target) ?? preview
+    }
+
+    /// Shows or hides the chapter lines, and closes the menu of a line that goes.
+    func setHidesChapterLines(_ hides: Bool) {
+        controller.setHidesChapterLines(hides)
+        closeMenuOfMissingBlock()
+    }
+
+    /// Notes that were read again have new blocks, and a chapter line can leave the page. A menu of a
+    /// block that is gone would have no place to draw, keep the keys, and its next choice would do nothing.
+    private func closeMenuOfMissingBlock() {
+        guard let id = slashBlockID ?? panel?.blockID, !controller.visibleBlocks.contains(where: { $0.id == id }) else { return }
+        if slashBlockID != nil { closeSlash() }
+        panel = nil
+    }
+
+    /// Goes on where another editor of the same notes left off. The document comes along, because the stored
+    /// text has no place for the empty line a person just made. Notes that were changed elsewhere stay as
+    /// they are, and only the caret comes along.
+    func goOn(from former: NotesBlockEditorSession, notes: String) {
+        former.controller.takeRemainingText()
+        let selection = former.controller.textView.selectedRange()
+        let known = [notes, former.controller.markdown].map { NotesBlockDocument.parse($0).serialized() }
+        if known.contains(NotesBlockDocument.parse(controller.markdown).serialized()) {
+            controller.load(former.controller.document, selection: selection)
+            document = controller.document
+        }
+        controller.takeKeyboard(at: selection)
     }
 
     func syncExternalMarkdown(_ markdown: String) {
@@ -1484,7 +2157,7 @@ final class NotesBlockEditorSession: ObservableObject {
     }
 
     var visibleBlocks: [NotesBlock] {
-        controller.document.blocks.filter { !$0.isChapterMarker }
+        controller.visibleBlocks
     }
 
     var selectedBlock: NotesBlock? {
@@ -1512,19 +2185,19 @@ final class NotesBlockEditorSession: ObservableObject {
         }
     }
 
+    /// The marks the bar draws as on. Over selected text these are the ones a press takes off, so a mark
+    /// on a part of it is off.
     var activeMarks: Set<NotesToolbarMark> {
-        guard let current = controller.currentBlockRange(), let inline = current.block.inline else { return [] }
-        let length = max(current.selection.length, 1)
-        var result: Set<NotesToolbarMark> = []
-        for span in inline.spans where NSIntersectionRange(span.contentRange, NSRange(location: current.selection.location, length: length)).length > 0 {
-            if span.styles.contains(.bold) { result.insert(.bold) }
-            if span.styles.contains(.italic) { result.insert(.italic) }
-            if span.styles.contains(.underline) { result.insert(.underline) }
-            if span.styles.contains(.strikethrough) { result.insert(.strikethrough) }
-            if span.styles.contains(.inlineCode) { result.insert(.inlineCode) }
-            if span.link != nil { result.insert(.link) }
-        }
-        return result
+        guard let current = controller.currentBlockRange() else { return [] }
+        let selection = controller.textView.selectedRange()
+        let touched = NSRange(location: current.selection.location, length: max(current.selection.length, 1))
+        let spans = current.block.drawnInline.derivedSpans.filter { NSIntersectionRange($0.contentRange, touched).length > 0 }
+        return Set(NotesToolbarMark.allCases.filter { mark in
+            guard let style = SelectionBubbleMark(rawValue: mark.rawValue)?.notesStyle, !style.isEmpty else {
+                return spans.contains { $0.link != nil }
+            }
+            return selection.length > 0 ? controller.page.hasMark(style, selection: selection) : spans.contains { $0.styles.contains(style) }
+        })
     }
 
     var selectionBubbleModel: SelectionBubbleModel {
@@ -1545,10 +2218,14 @@ final class NotesBlockEditorSession: ObservableObject {
         model.canRedo = controller.canRedo
         model.isCompact = compact
         model.isImproving = suggestionModel.isPending
+        model.showsMeetingActions = layout == nil
         return model
     }
 
     // MARK: Commands
+
+    /// The toolbar row the last More press came from, so the panel lists what that row hides.
+    var overflowModel: NotesToolbarModel?
 
     func run(_ command: NotesToolbarCommand) {
         switch command {
@@ -1565,27 +2242,33 @@ final class NotesBlockEditorSession: ObservableObject {
                 controller.toggleMark(mark)
             }
         case .insertBlock(let type):
-            if type == .todo {
-                controller.convertSelectedBlock(to: .todo)
-            } else {
-                controller.convertSelectedBlock(to: NotesBlockTypeTarget(toolbarType: type) ?? .text)
-            }
+            controller.convertSelectedBlock(to: NotesBlockTypeTarget(type))
         case .insertTimestamp:
-            controller.insertTimestamp(seconds: playheadSeconds)
+            controller.insertTimestamp(seconds: playheadSeconds())
         case .improve:
-            requestSkill(.blockImprove)
+            requestSkill(.improveWriting)
+        case .skill(let skill):
+            run(skill)
         case .ask:
-            if let id = selectedBlockID { onAskBlock(id) } else { onRequestMeetingChat() }
+            if let quote = askQuote() { onAskBlock(quote) } else { onRequestMeetingChat() }
         case .moreFormatting:
             linkEntryRequested = false
             panel = .overflow
         }
     }
 
+    /// Runs a writing skill, or makes action items of the selected lines.
+    func run(_ skill: SelectionBubbleSkill) {
+        if let writing = skill.writingSkill {
+            requestSkill(writing)
+        } else {
+            controller.makeActionItemFromSelection()
+        }
+    }
+
     func openBlockTypeMenu() {
         linkEntryRequested = false
         panel = .blockType
-        panelQuery = ""
     }
 
     func toggleBlockTypeMenu() {
@@ -1602,13 +2285,13 @@ final class NotesBlockEditorSession: ObservableObject {
     func commitLinkEntry() {
         guard let url = NotesLinkEntryLogic.validURL(linkURL) else { return }
         controller.wrapSelectionInLink(url: url)
-        linkEntryRequested = false
-        linkURL = ""
+        cancelLinkEntry()
     }
 
     func cancelLinkEntry() {
         linkEntryRequested = false
         linkURL = ""
+        returnKeyboard()
     }
 
     func chooseBlockType(_ target: NotesBlockTypeTarget) {
@@ -1619,8 +2302,6 @@ final class NotesBlockEditorSession: ObservableObject {
     func openBlockMenu(for blockID: UUID) {
         linkEntryRequested = false
         panel = .blockMenu(blockID)
-        panelQuery = ""
-        turnIntoOpen = false
     }
 
     func openOwnerMenu(for blockID: UUID) {
@@ -1631,61 +2312,168 @@ final class NotesBlockEditorSession: ObservableObject {
     func openDueMenu(for blockID: UUID) {
         linkEntryRequested = false
         panel = .due(blockID)
-        dueEntryText = controller.taskMetadata(blockID: blockID)?.dueDate ?? ""
     }
 
-    func openMoveToMenu(for blockID: UUID) {
-        linkEntryRequested = false
-        panel = .moveTo(blockID)
-        panelQuery = ""
+    /// The rows of a block's menu with their second pages. `insertsBelow` adds the first row a margin
+    /// without the plus needs.
+    func blockMenuSections(for blockID: UUID, insertsBelow: Bool) -> [TranscriberActionSection] {
+        let perform: (String) -> Void = { [weak self] in self?.runBlockMenuAction($0, blockID: blockID) }
+        let targets = NotesBlockInteractions.moveTargets(in: document, blockID: blockID, people: people)
+        let moves = TranscriberBlockActionMenu.moveToSection(targets: targets) { [weak self] id in
+            guard let index = Int(id.dropFirst("move-".count)), targets.indices.contains(index) else { return }
+            self?.commitDrag(blockID: blockID, target: targets[index])
+            self?.panel = nil
+        }
+        let insert = TranscriberActionSection(id: "block.insert", actions: [
+            TranscriberAction(id: Self.insertBelowID, title: "Insert below", symbol: "plus") { perform(Self.insertBelowID) },
+        ])
+        let rows = TranscriberBlockActionMenu.rootSections(moveTo: [moves], perform: perform)
+        return (insertsBelow ? [insert] : []) + (layout == nil ? rows : TemplateLayoutText.blockMenu(rows))
+    }
+
+    /// Opens a page of the block menu at once, as a press on its row does.
+    private func openBlockMenuPage(_ id: String, blockID: UUID) {
+        if panel != .blockMenu(blockID) { openBlockMenu(for: blockID) }
+        let rows = TranscriberActionPanelLogic.flattened(blockMenuSections(for: blockID, insertsBelow: false))
+        guard let row = rows.first(where: { $0.id == id }), let pages = row.children else { return }
+        menu.openPage(title: row.title, sections: pages, filtersPage: row.filtersPage)
     }
 
     func openColorMenu(for blockID: UUID) {
-        linkEntryRequested = false
-        panel = .color(blockID)
-        panelQuery = ""
+        openBlockMenuPage(TranscriberBlockActionMenu.colorID, blockID: blockID)
     }
 
-    func openSlash(for blockID: UUID) {
+    /// Escape in a menu closes it and changes nothing.
+    func closeMenus() {
+        if slashBlockID != nil { closeSlash() }
+        if linkEntryRequested { cancelLinkEntry() }
+        panel = nil
+    }
+
+    // MARK: Slash menu
+
+    func openSlash(for blockID: UUID, isTyped: Bool = false) {
         linkEntryRequested = false
-        slashBlockID = blockID
-        slashQuery = ""
         panel = nil
         controller.placeCaret(inBlock: blockID)
+        isSlashTyped = isTyped
+        slashOpening = controller.visibleBlocks.first { $0.id == blockID }.map { controller.page.displayText(for: $0) } ?? ""
+        slashLetters = ""
+        slashBlockID = blockID
+        slashQuery = ""
     }
+
+    /// Closes the menu and gives the keyboard back to the notes. A typed slash stays in them.
+    func closeSlash() {
+        slashBlockID = nil
+        slashLetters = ""
+        slashQuery = ""
+        returnKeyboard()
+    }
+
+    /// Gives the keyboard back to the notes when a menu closes. By owner the note stands out of sight
+    /// behind the items, and keys must never reach text nobody can see.
+    private func returnKeyboard() {
+        if !grouped { controller.takeKeyboard() }
+    }
+
+    /// Letters typed behind the slash narrow the menu. It closes when the caret leaves the end of its
+    /// line, when a new line starts, when the text before them changes and when no block matches, so
+    /// it is never in the way of the notes.
+    private func followSlash() {
+        guard let blockID = slashBlockID, !controller.holdsNewText else { return }
+        guard let letters = controller.page.typedText(after: slashOpening, in: blockID, selection: controller.textView.selectedRange()),
+              letters.isEmpty || isSlashTyped else {
+            slashBlockID = nil
+            return
+        }
+        guard letters != slashLetters else { return }
+        slashLetters = letters
+        slashQuery = letters
+        if letters.first?.isWhitespace == true || letters.contains(where: \.isNewline) || slashSelectedID == nil { slashBlockID = nil }
+    }
+
+    /// The rows of the menu, narrowed by what was typed.
+    var slashColumns: [[TranscriberActionSection]] {
+        if layout != nil { return TemplateLayoutText.slashColumns(query: slashQuery) }
+        return TranscriberSlashInserterModel.columns(timeLabel: NotesTimestampLink.format(seconds: playheadSeconds()), people: people, query: slashQuery)
+    }
+
+    /// The keys of the menu while the keyboard is in the notes.
+    private func runSlashKey(_ command: Selector) -> Bool {
+        guard slashBlockID != nil, isSlashTyped else { return false }
+        switch command {
+        case #selector(NSResponder.moveUp(_:)): moveSlashSelection(by: -1)
+        case #selector(NSResponder.moveDown(_:)): moveSlashSelection(by: 1)
+        case #selector(NSResponder.insertNewline(_:)): runSelectedSlashAction()
+        case #selector(NSResponder.cancelOperation(_:)): closeSlash()
+        default: return false
+        }
+        return true
+    }
+
+    /// The row under the pointer is the marked one, so the pointer and the keys share one mark.
+    func markSlashRow(_ id: String) { slashSelectedID = id }
+
+    func moveSlashSelection(by offset: Int) {
+        slashSelectedID = TranscriberActionPanelLogic.movedWrapping(slashSelectedID, in: slashColumns.flatMap { $0 }, by: offset)
+    }
+
+    func runSelectedSlashAction() {
+        let actions = TranscriberActionPanelLogic.flattened(slashColumns.flatMap { $0 })
+        if let action = actions.first(where: { $0.id == slashSelectedID }) { runSlashAction(action) }
+    }
+
+    func runSlashAction(_ action: TranscriberAction) {
+        if let blockID = slashBlockID, let placeholder = TemplateLayoutText.placeholder(forSlashID: action.id) {
+            let typed = isSlashTyped, letters = slashLetters
+            closeSlash()
+            insertSlashPlaceholder(placeholder, in: blockID, typed: typed, letters: letters)
+            return
+        }
+        guard let blockID = slashBlockID, let command = TranscriberSlashInserterModel.command(for: action.id) else { return }
+        let letters = slashLetters
+        // The new block is typed in the note itself, as a new action item by owner is.
+        let wasGrouped = grouped
+        showTasks(byOwner: false)
+        closeSlash()
+        defer { if wasGrouped { controller.textView.scrollRangeToVisible(controller.textView.selectedRange()) } }
+        controller.insertSlashCommand(command, blockID: blockID, letters: letters, playheadSeconds: playheadSeconds())
+    }
+
+    // MARK: Block menus
+
+    /// The first row of the block menu where the margin holds the grip alone.
+    static let insertBelowID = "block.insertBelow"
 
     func runBlockMenuAction(_ id: String, blockID: UUID) {
         switch id {
-        case TranscriberBlockActionMenu.turnIntoID:
-            turnIntoOpen = true
+        case Self.insertBelowID:
+            openSlash(for: blockID)
+        case TranscriberBlockActionMenu.turnIntoID, TranscriberBlockActionMenu.colorID, TranscriberBlockActionMenu.moveToID:
+            openBlockMenuPage(id, blockID: blockID)
         case TranscriberBlockActionMenu.moreTypesID:
-            turnIntoOpen = true
-        case TranscriberBlockActionMenu.colorID:
-            openColorMenu(for: blockID)
+            break
         case TranscriberBlockActionMenu.duplicateID:
             controller.duplicateBlock(blockID: blockID)
             panel = nil
-        case TranscriberBlockActionMenu.moveToID:
-            openMoveToMenu(for: blockID)
         case TranscriberBlockActionMenu.copyLinkID:
             _ = controller.copyBlockLink(blockID: blockID)
             panel = nil
-            toast = "Copied a link to this block"
+            onMessage("Copied a link to this block")
         case TranscriberBlockActionMenu.deleteID:
             controller.deleteBlock(blockID: blockID)
             panel = nil
         case TranscriberBlockActionMenu.askID:
             panel = nil
-            onAskBlock(blockID)
+            if let quote = askQuote(blockID: blockID) { onAskBlock(quote) } else { onRequestMeetingChat() }
         case TranscriberBlockActionMenu.improveID:
             panel = nil
-            requestSkill(.blockImprove, blockID: blockID)
+            requestSkill(.improveWriting, blockID: blockID)
         default:
             if let target = turnIntoTarget(forActionID: id) {
-                controller.convertSelectedBlock(to: target)
-                if let index = document.blockIndex(id: blockID) { _ = index }
+                controller.convertBlock(blockID: blockID, to: target)
                 panel = nil
-                turnIntoOpen = false
             } else if id.hasPrefix("color-"), let color = NotesTextColor(rawValue: String(id.dropFirst("color-".count))) {
                 controller.setColor(blockID: blockID, color: color)
                 panel = nil
@@ -1693,6 +2481,14 @@ final class NotesBlockEditorSession: ObservableObject {
                 panel = nil
             }
         }
+    }
+
+    /// A template layout leaves these keys to its page, where Command-D duplicates the template.
+    func runBlockKey(_ key: NotesBlockKey) -> Bool {
+        guard layout == nil, controller.textView.isEditable,
+              let blockID = controller.currentBlockRange()?.block.id else { return false }
+        runBlockMenuAction(key.actionID, blockID: blockID)
+        return true
     }
 
     func turnIntoTarget(forActionID id: String) -> NotesBlockTypeTarget? {
@@ -1713,20 +2509,6 @@ final class NotesBlockEditorSession: ObservableObject {
         }
     }
 
-    func runSlashAction(_ action: TranscriberAction) {
-        guard let blockID = slashBlockID else { return }
-        let command: NotesSlashCommand?
-        if action.id.hasPrefix("slash-owner-") {
-            command = .actionItemFor(String(action.id.dropFirst("slash-owner-".count)))
-        } else {
-            command = TranscriberSlashInserterModel.command(for: action.id)
-        }
-        guard let command else { return }
-        slashBlockID = nil
-        slashQuery = ""
-        controller.insertSlashCommand(command, blockID: blockID, people: people, playheadSeconds: playheadSeconds)
-    }
-
     func setOwner(blockID: UUID, person: String?) {
         let slug = person.map { NotesTaskMetadata.slug(for: $0) }
         controller.setOwner(blockID: blockID, ownerSlug: slug)
@@ -1739,9 +2521,12 @@ final class NotesBlockEditorSession: ObservableObject {
     }
 
     func dueDate(daysFromNow days: Int) -> String {
-        let calendar = Calendar.current
-        let date = calendar.date(byAdding: .day, value: days, to: referenceDate) ?? referenceDate
-        let components = calendar.dateComponents([.year, .month, .day], from: date)
+        Self.isoDay(Calendar.current.date(byAdding: .day, value: days, to: referenceDate) ?? referenceDate)
+    }
+
+    /// A day as the notes save it.
+    static func isoDay(_ date: Date) -> String {
+        let components = Calendar.current.dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d-%02d-%02d", components.year ?? 2025, components.month ?? 1, components.day ?? 1)
     }
 
@@ -1757,22 +2542,57 @@ final class NotesBlockEditorSession: ObservableObject {
         return names
     }
 
+    // MARK: Ask
+
+    /// What Ask is about: the selected text exactly as it stands on the page, or the text of a
+    /// block. Nil where there is nothing to quote, and Ask then opens without a quote.
+    func askQuote(blockID: UUID? = nil) -> NotesAskQuote? {
+        let id = blockID ?? selectedBlockID
+        guard let block = controller.document.blocks.first(where: { $0.id == id }) else { return nil }
+        // The menu of a block asks about the words selected in it. A selection that goes on into the
+        // next block is not what that menu stands beside.
+        let isSelectedInside = controller.displayRange(for: block.id).map { range in
+            let selection = controller.textView.selectedRange()
+            return selection.length > 0 && selection.location >= range.location && NSMaxRange(selection) <= NSMaxRange(range)
+        } ?? false
+        let text = blockID == nil || isSelectedInside ? controller.selectedText ?? block.renderedText : block.renderedText
+        guard !text.isBlankText else { return nil }
+        let time = block.kind == .task ? block.task?.timestamp : block.chipTime
+        return NotesAskQuote(text: text, time: time.map { TimeInterval($0.seconds) })
+    }
+
     // MARK: Suggestions
 
+    /// The text a writing skill works on: the selection, or all of a block's text on the page. The
+    /// menu of a block can be open while the caret stands in another one.
+    func suggestionTarget(blockID: UUID? = nil) -> (blockID: UUID, text: String, range: NSRange?)? {
+        let current = controller.currentBlockRange()
+        guard let id = blockID ?? current?.block.id,
+              let block = controller.document.blocks.first(where: { $0.id == id }), block.kind != .divider else { return nil }
+        if let current, current.block.id == id, current.selection.length > 0 {
+            return (id, (block.renderedText as NSString).substring(with: current.selection), current.selection)
+        }
+        return (id, block.renderedText, nil)
+    }
+
     func requestSkill(_ skill: NotesWritingSkill, blockID: UUID? = nil) {
-        guard let current = controller.currentBlockRange() else { return }
-        let targetBlockID = blockID ?? current.block.id
-        let plain = current.block.inline?.plainText ?? current.block.text
-        let ns = plain as NSString
-        let selection: String = current.selection.length > 0
-            ? ns.substring(with: current.selection)
-            : plain
-        let selectionRange = current.selection.length > 0 ? current.selection : nil
-        Task { @MainActor in
-            await suggestionModel.request(skill: skill, selection: selection, context: "",
-                                          blockID: targetBlockID, range: selectionRange,
+        guard let target = suggestionTarget(blockID: blockID), !target.text.isBlankText else { return }
+        // The suggestion stands under its text, which only the note in order shows. That note is
+        // still where it was last read, so it goes to the text first.
+        let wasGrouped = grouped
+        showTasks(byOwner: false)
+        if wasGrouped { controller.revealWithCard(target.blockID) }
+        suggestionTask?.cancel()
+        suggestionTask = Task { @MainActor in
+            await suggestionModel.request(skill: skill, selection: target.text, context: "",
+                                          blockID: target.blockID, range: target.range,
                                           config: config)
         }
+    }
+
+    func retrySuggestion() {
+        suggestionTask?.cancel()
+        suggestionTask = Task { @MainActor in await suggestionModel.retry() }
     }
 
     func acceptSuggestion(_ proposal: NotesSuggestionProposal) {
@@ -1781,13 +2601,17 @@ final class NotesBlockEditorSession: ObservableObject {
             return
         }
         guard let blockID = proposal.blockID else { return }
-        controller.acceptSuggestion(blockID: blockID, range: proposal.range, replacement: proposal.proposedText)
+        controller.acceptSuggestion(blockID: blockID, range: proposal.range, replacement: proposal.proposedText,
+                                    original: proposal.originalText)
         suggestionModel.discard()
         controller.onSelectionChange?(controller.textView.selectedRange())
     }
 
+    /// Closes the card. While the model still writes this stops it.
     func discardSuggestion() {
         suggestionModel.discard()
+        suggestionTask?.cancel()
+        suggestionTask = nil
     }
 
     func previewSummary(generatedNotes: String) {
@@ -1809,13 +2633,14 @@ final class NotesBlockEditorSession: ObservableObject {
         dragAssignName = assignName
     }
 
+    /// `grabY` is the middle of the grip, which stands on the first line of the dragged block.
     func updateGripDrag(blockID: UUID, translation: CGSize,
-                        orderedBlocks: [NotesBlock], frames: [UUID: CGRect]) {
+                        orderedBlocks: [NotesBlock], frames: [UUID: CGRect], grabY: CGFloat? = nil) {
         if dragPreviewBlockID != blockID { beginDrag(blockID: blockID) }
         guard let frame = frames[blockID],
               let resolution = NotesBlockDragLogic.resolve(
                 draggedBlockID: blockID,
-                pointerY: frame.minY + rem(NotesEditorMetrics.handleRowOffset) + translation.height,
+                pointerY: (grabY ?? frame.minY + rem(NotesEditorMetrics.handleRowOffset)) + translation.height,
                 orderedBlocks: orderedBlocks,
                 frames: frames,
                 document: controller.document,
@@ -1825,9 +2650,9 @@ final class NotesBlockEditorSession: ObservableObject {
     }
 
     func endGripDrag(blockID: UUID, translation: CGSize,
-                     orderedBlocks: [NotesBlock], frames: [UUID: CGRect]) {
+                     orderedBlocks: [NotesBlock], frames: [UUID: CGRect], grabY: CGFloat? = nil) {
         updateGripDrag(blockID: blockID, translation: translation,
-                       orderedBlocks: orderedBlocks, frames: frames)
+                       orderedBlocks: orderedBlocks, frames: frames, grabY: grabY)
         if let target = pendingDragTarget {
             commitDrag(blockID: blockID, target: target)
         } else {
@@ -1850,6 +2675,35 @@ final class NotesBlockEditorSession: ObservableObject {
         dragAssignName = nil
     }
 
+    /// Switches between the note in its own order and its action items by owner.
+    func showTasks(byOwner: Bool) {
+        guard grouped != byOwner else { return }
+        grouped = byOwner
+        panel = nil
+        groupedEditID = nil
+        slashBlockID = nil
+        hoveredBlockID = nil
+        linkEntryRequested = false
+        // The note stays in the window behind the grouped items, so its undo steps live on. It may
+        // not go on taking the keys of a person who no longer sees it.
+        let view = controller.textView
+        if byOwner, view.window?.firstResponder === view { view.window?.makeFirstResponder(nil) }
+    }
+
+    /// Goes from the grouped items to a place in the note itself, ready to type.
+    func editInOrder(_ blockID: UUID) {
+        showTasks(byOwner: false)
+        controller.textView.window?.makeFirstResponder(controller.textView)
+        controller.placeCaret(inBlock: blockID)
+        controller.textView.scrollRangeToVisible(controller.textView.selectedRange())
+    }
+
+    /// Puts a mark below the notes and the caret behind it, in the note where both can be seen.
+    func addMark(_ prefix: String) {
+        showTasks(byOwner: false)
+        controller.addMark(prefix)
+    }
+
     func toggleGroup(_ slug: String?) {
         let key = slug ?? "__unassigned__"
         if collapsedGroups.contains(key) { collapsedGroups.remove(key) } else { collapsedGroups.insert(key) }
@@ -1859,9 +2713,38 @@ final class NotesBlockEditorSession: ObservableObject {
         document.taskItems()
     }
 
-    func addTask(forGroup slug: String?) {
-        let blockID = document.taskItems().last { $0.ownerSlug == slug }?.blockID
-        _ = controller.addTask(after: blockID, ownerSlug: slug)
+    /// Adds an action item for one owner. By owner it opens in the group of that person, right below
+    /// `taskID` or at the end, and the view stays.
+    func addTask(forGroup slug: String?, after taskID: UUID? = nil) {
+        let blockID = taskID ?? document.taskItems().last { $0.ownerSlug == slug }?.blockID
+        guard let added = controller.addTask(after: blockID, ownerSlug: slug) else { return }
+        guard grouped else { return editInOrder(added) }
+        collapsedGroups.remove(slug ?? "__unassigned__")
+        groupedEditID = added
+    }
+
+    // MARK: Typing by owner
+
+    func editInGroup(_ taskID: UUID) {
+        guard grouped else { return editInOrder(taskID) }
+        groupedEditID = taskID
+    }
+
+    /// Ends the typing in a row, unless another row has it already.
+    func leaveGroupEdit(_ taskID: UUID) {
+        if groupedEditID == taskID { groupedEditID = nil }
+    }
+
+    /// Takes what stands in the row into the note. Everything typed in one visit is one undo step.
+    func editTask(_ taskID: UUID, to text: String, continuesStep: Bool) {
+        controller.perform(.editText(taskID, text), continuesStep: continuesStep)
+    }
+
+    /// Adds an action item at the end of the list and puts the caret in it.
+    func addTaskToList() {
+        guard let last = controller.addRowBlockID,
+              let added = controller.addTask(after: last, ownerSlug: nil) else { return }
+        editInOrder(added)
     }
 }
 
@@ -1869,76 +2752,125 @@ final class NotesBlockEditorSession: ObservableObject {
 
 struct NotesBlockEditor: View {
     let markdown: String
+    /// The width the page gives the editor, in window points. The zoom is already in it, so no
+    /// length made from it goes through `rem` again.
     let columnWidth: CGFloat
+    /// Whether the context rail beside the editor lists the chapter lines of these notes. Only then
+    /// may they stay out of the text.
+    let hidesChapterLines: Bool
+    var handle: NotesEditorHandle?
     var people: [String] = []
     var referenceDate: Date = Date()
-    var playheadSeconds: Int = 0
+    var playheadSeconds: () -> Int = { 0 }
     var searchTerms: [String] = []
     var citationBlockID: UUID? = nil
     var savedStatus: NotesSavedStatus = .saved
     var isCompact: Bool = false
+    /// Whether a time chip plays its source turn. False seeks it and draws no play glyph,
+    /// for a page whose recording is missing and has nothing to play.
+    var playsTimes = true
+    /// The unzoomed room the page keeps free at the left of this column, for the block handle.
+    var leadingRoom: CGFloat = NotesEditorMetrics.narrowInset
+    /// The unzoomed room above the first line.
+    var topGap: CGFloat = NotesEditorMetrics.documentTopGap
     var renderState: NotesEditorRenderState? = nil
+    /// Set for a template layout, which the editor then shows whole, as high as its text.
+    var layout: NotesLayoutDocument? = nil
+    /// True while the page around the editor scrolls as a whole, and the editor shows all of its text.
+    var scrollsWithPage = false
     var config: AppConfig = AppConfig()
     var onMarkdownChange: (String) -> Void = { _ in }
     var onSeek: (Int) -> Void = { _ in }
-    var onAskBlock: (UUID) -> Void = { _ in }
+    var onAskBlock: (NotesAskQuote) -> Void = { _ in }
     var onRequestMeetingChat: () -> Void = {}
     var onOpenChat: () -> Void = {}
+    /// A short word for the page's bar, such as that a link was copied.
+    var onMessage: (String) -> Void = { _ in }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @StateObject private var session: NotesBlockEditorSession
     @State private var didApplyRender = false
+    @State private var floatingBarWidth: CGFloat = 0
     @State private var groupedTaskFrames: [UUID: CGRect] = [:]
+    /// The height of the words of each task by owner, which says how many lines they take.
+    @State private var groupedTextHeights: [UUID: CGFloat] = [:]
+    @State private var groupedContentHeight: CGFloat = 0
+    @AppStorage(NotesTaskOrder.storageKey) private var groupsTasksByOwner = false
 
-    init(markdown: String, columnWidth: CGFloat, people: [String] = [], referenceDate: Date = Date(),
-         playheadSeconds: Int = 0, searchTerms: [String] = [], citationBlockID: UUID? = nil,
-         savedStatus: NotesSavedStatus = .saved, isCompact: Bool = false,
+    init(markdown: String, columnWidth: CGFloat, hidesChapterLines: Bool, handle: NotesEditorHandle? = nil,
+         people: [String] = [], referenceDate: Date = Date(),
+         playheadSeconds: @escaping () -> Int = { 0 }, searchTerms: [String] = [], citationBlockID: UUID? = nil,
+         savedStatus: NotesSavedStatus = .saved, topGap: CGFloat = NotesEditorMetrics.documentTopGap,
+         leadingRoom: CGFloat = NotesEditorMetrics.narrowInset, isCompact: Bool = false,
+         playsTimes: Bool = true,
          renderState: NotesEditorRenderState? = nil,
+         layout: NotesLayoutDocument? = nil,
+         scrollsWithPage: Bool = false,
          config: AppConfig = AppConfig(),
          onMarkdownChange: @escaping (String) -> Void = { _ in },
          onSeek: @escaping (Int) -> Void = { _ in },
-         onAskBlock: @escaping (UUID) -> Void = { _ in },
+         onAskBlock: @escaping (NotesAskQuote) -> Void = { _ in },
          onRequestMeetingChat: @escaping () -> Void = {},
-         onOpenChat: @escaping () -> Void = {}) {
+         onOpenChat: @escaping () -> Void = {},
+         onMessage: @escaping (String) -> Void = { _ in }) {
         self.markdown = markdown
         self.columnWidth = columnWidth
+        self.hidesChapterLines = hidesChapterLines
+        self.handle = handle
         self.people = people
         self.referenceDate = referenceDate
         self.playheadSeconds = playheadSeconds
         self.searchTerms = searchTerms
         self.citationBlockID = citationBlockID
         self.savedStatus = savedStatus
+        self.topGap = topGap
+        self.leadingRoom = leadingRoom
         self.isCompact = isCompact
+        self.playsTimes = playsTimes
         self.renderState = renderState
+        self.layout = layout
+        self.scrollsWithPage = scrollsWithPage
         self.config = config
         self.onMarkdownChange = onMarkdownChange
         self.onSeek = onSeek
         self.onAskBlock = onAskBlock
         self.onRequestMeetingChat = onRequestMeetingChat
         self.onOpenChat = onOpenChat
-        _session = StateObject(wrappedValue: NotesBlockEditorSession(
+        self.onMessage = onMessage
+        _session = StateObject(wrappedValue: Self.makeSession(
             markdown: markdown,
-            width: min(NotesEditorMetrics.proseWidth, columnWidth),
-            config: config))
+            width: min(rem(NotesEditorMetrics.contentWidth), columnWidth),
+            hidesChapterLines: hidesChapterLines,
+            config: config,
+            layout: layout))
     }
 
-    private var compact: Bool { isCompact || columnWidth <= NotesEditorMetrics.narrowContentWidth }
+    private static func makeSession(markdown: String, width: CGFloat, hidesChapterLines: Bool, config: AppConfig,
+                                    layout: NotesLayoutDocument?) -> NotesBlockEditorSession {
+        let session = NotesBlockEditorSession(markdown: markdown, width: width,
+                                              hidesChapterLines: hidesChapterLines, config: config)
+        if let layout { session.editAsLayout(layout) }
+        return session
+    }
+
+    private var compact: Bool { isCompact || columnWidth <= rem(NotesEditorMetrics.narrowContentWidth) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            TranscriberNotesToolbar(model: toolbarModel, onCommand: session.run)
-                .frame(width: rem(min(NotesEditorMetrics.toolbarWidth, columnWidth)))
-                .frame(maxWidth: .infinity, alignment: .center)
-            Group {
-                if session.grouped {
-                    groupedTasksArea
-                } else {
-                    editorArea
-                }
+            ZStack(alignment: .topLeading) {
+                editorArea
+                    .frame(height: layout == nil ? nil : session.controller.documentHeight)
+                    .opacity(showsGrouped ? 0 : 1)
+                    .allowsHitTesting(!showsGrouped)
+                    .accessibilityHidden(showsGrouped)
+                    .frame(minHeight: scrollsWithPage ? session.controller.wholePageHeight : nil, alignment: .top)
+                if showsGrouped { groupedTasksArea }
             }
-            .padding(.top, rem(NotesEditorMetrics.documentTopGap))
+            .frame(minHeight: scrollsWithPage && showsGrouped ? groupedContentHeight : nil, alignment: .top)
+            .padding(.top, rem(topGap))
         }
-        .frame(width: rem(columnWidth), alignment: .leading)
+        .frame(width: columnWidth, alignment: .leading)
+        .overlay(alignment: .topLeading) { menus }
         .onAppear {
             session.people = people
             session.referenceDate = referenceDate
@@ -1949,22 +2881,67 @@ struct NotesBlockEditor: View {
             session.onSeek = onSeek
             session.onAskBlock = onAskBlock
             session.onRequestMeetingChat = onRequestMeetingChat
+            session.onMessage = onMessage
             session.controller.searchTerms = searchTerms
             session.controller.citationBlockID = citationBlockID
             session.isNarrow = compact
+            session.setHidesChapterLines(hidesChapterLines)
+            // An editor that gets the keyboard is typed on in the note itself. Asked before the handle
+            // passes the keyboard on, because it forgets it then.
+            let takesKeyboard = handle?.bringsKeyboard == true
+            handle?.show(session)
+            if renderState == nil, !takesKeyboard, layout == nil {
+                session.showTasks(byOwner: NotesTaskOrder.opensByOwner(
+                    remembered: groupsTasksByOwner, hasTasks: !session.document.taskItems().isEmpty,
+                    searchTerms: searchTerms, citationBlockID: citationBlockID))
+            }
             applyRenderStateIfNeeded()
+        }
+        .onChange(of: scrollsWithPage, initial: true) { _, scrolls in
+            session.controller.scrollsWithPage = scrolls
+        }
+        .onDisappear {
+            // Text an input method is still composing belongs to the layout that is leaving.
+            if layout != nil { session.controller.takeRemainingText() }
+            if handle?.session === session { handle?.session = nil }
+        }
+        .onChange(of: hidesChapterLines) { _, newValue in
+            session.setHidesChapterLines(newValue)
+            // A pinned state counts the blocks in sight, and the page learns only after its first
+            // layout whether the rail lists the chapters.
+            if let renderState { apply(renderState) }
         }
         .onChange(of: markdown) { _, newValue in
             session.syncExternalMarkdown(newValue)
         }
+        .onChange(of: session.document.taskItems().isEmpty) { _, isEmpty in
+            // Without this a first new task would pull the note away from under the caret.
+            if isEmpty { session.showTasks(byOwner: false) }
+        }
         .onChange(of: people) { _, newValue in session.people = newValue }
-        .onChange(of: searchTerms) { _, newValue in session.controller.searchTerms = newValue }
-        .onChange(of: citationBlockID) { _, newValue in session.controller.citationBlockID = newValue }
+        .onChange(of: searchTerms) { _, newValue in
+            session.controller.searchTerms = newValue
+            // Only the note in its own order marks what was found. The kept choice stays as it is.
+            if !newValue.isEmpty { session.showTasks(byOwner: false) }
+        }
+        .onChange(of: citationBlockID) { _, newValue in
+            session.controller.citationBlockID = newValue
+            if newValue != nil { session.showTasks(byOwner: false) }
+        }
         .onChange(of: config) { _, newValue in session.config = newValue }
         .onChange(of: reduceMotion) { _, newValue in session.reduceMotion = newValue }
         .onChange(of: columnWidth) { _, _ in
             session.isNarrow = compact
         }
+    }
+
+    /// Without an action item there is nothing to group, so the note itself shows.
+    private var showsGrouped: Bool { session.grouped && !session.document.taskItems().isEmpty }
+
+    /// What the owner switch does. The choice holds for every note this person opens.
+    private func chooseTaskOrder(byOwner: Bool) {
+        session.showTasks(byOwner: byOwner)
+        if renderState == nil { groupsTasksByOwner = byOwner }
     }
 
     private var toolbarModel: NotesToolbarModel {
@@ -1978,7 +2955,11 @@ struct NotesBlockEditor: View {
     private func applyRenderStateIfNeeded() {
         guard let renderState, !didApplyRender else { return }
         didApplyRender = true
-        session.grouped = renderState.grouped
+        apply(renderState)
+    }
+
+    private func apply(_ renderState: NotesEditorRenderState) {
+        if renderState.grouped { chooseTaskOrder(byOwner: true) }
         session.collapsedGroups = renderState.collapsedGroups
         if let label = renderState.savedStatusLabel {
             session.savedStatus = label == NotesSavedStatus.saved.label ? .saved : .saving
@@ -1993,7 +2974,8 @@ struct NotesBlockEditor: View {
             } else {
                 session.controller.placeCaret(inBlock: block.id)
             }
-        } else if let index = renderState.hoveredBlockIndex, visible.indices.contains(index) {
+        }
+        if let index = renderState.hoveredBlockIndex, visible.indices.contains(index) {
             session.hoveredBlockID = visible[index].id
         }
         if let index = renderState.caretBlockIndex, visible.indices.contains(index) {
@@ -2007,7 +2989,19 @@ struct NotesBlockEditor: View {
         }
         if let index = renderState.activeBlockMenuIndex, visible.indices.contains(index) {
             session.openBlockMenu(for: visible[index].id)
-            session.turnIntoOpen = renderState.turnIntoOpen
+            if renderState.turnIntoOpen {
+                session.runBlockMenuAction(TranscriberBlockActionMenu.turnIntoID, blockID: visible[index].id)
+            }
+        }
+        if let index = renderState.ownerMenuIndex, visible.indices.contains(index) {
+            session.openOwnerMenu(for: visible[index].id)
+        }
+        if let index = renderState.dueMenuIndex, visible.indices.contains(index) {
+            session.openDueMenu(for: visible[index].id)
+            if renderState.dueMenuMarksRemoval { session.menu.selection = NotesDueMenu.removalActionID }
+        }
+        if let index = renderState.groupedEditIndex, visible.indices.contains(index) {
+            session.editInGroup(visible[index].id)
         }
         if let index = renderState.slashIndex, visible.indices.contains(index) {
             session.openSlash(for: visible[index].id)
@@ -2018,16 +3012,40 @@ struct NotesBlockEditor: View {
             session.controller.selectText(inBlock: block.id, range: range)
             session.selectedBlockID = block.id
             session.selectedRange = range
+            if let url = renderState.linkURL {
+                session.beginLinkEntry()
+                session.linkURL = url
+            }
+            if renderState.overflowOpen { session.run(.moreFormatting) }
         }
         if let title = renderState.suggestionTitle,
-           let provider = renderState.suggestionProvider,
-           let text = renderState.suggestionText {
+           let provider = renderState.suggestionProvider {
             let blockID = renderState.suggestionBlockIndex.flatMap { visible.indices.contains($0) ? visible[$0].id : nil }
-            let proposal = NotesSuggestionProposal(skillTitle: title, providerLabel: provider,
-                                                   originalText: "", proposedText: text,
-                                                   blockID: blockID, range: nil,
-                                                   isSummaryPreview: false, previousNotes: nil)
-            session.suggestionModel.setRenderProposal(proposal)
+            if renderState.suggestionWaits {
+                session.suggestionModel.setRenderState(.pending(skillTitle: title, providerLabel: provider), blockID: blockID)
+            } else if let reason = renderState.suggestionFailure {
+                session.suggestionModel.setRenderState(.failed(skillTitle: title, providerLabel: provider, message: reason), blockID: blockID)
+            } else if let text = renderState.suggestionText {
+                session.suggestionModel.setRenderProposal(NotesSuggestionProposal(
+                    skillTitle: title, providerLabel: provider, originalText: "", proposedText: text,
+                    blockID: blockID, range: nil, isSummaryPreview: false, previousNotes: nil))
+            }
+        }
+        if renderState.scrollsToEnd {
+            DispatchQueue.main.async { session.controller.scrollToEnd() }
+            // Once more when the page around has given the editor its final height.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { session.controller.scrollToEnd() }
+        }
+        if let index = renderState.revealsBlockIndex, visible.indices.contains(index) {
+            let id = visible[index].id
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                // A block that is in sight with a row under it stays where the page has it.
+                // An editor on a page that scrolls shows all of its rows, so only the page knows the fold.
+                guard let row = session.controller.rowFrame(id), session.controller.scrollsWithPage
+                    || row.maxY + rem(NotesEditorMetrics.taskRowHeight)
+                        > session.controller.scrollView.contentSize.height else { return }
+                session.controller.revealWithCard(id)
+            }
         }
         if let index = renderState.dragBlockIndex, visible.indices.contains(index) {
             session.dragPreviewBlockID = visible[index].id
@@ -2036,256 +3054,559 @@ struct NotesBlockEditor: View {
             }
             session.dragAssignName = renderState.dragAssignName
         }
+        if let index = renderState.tableScrollIndex, visible.indices.contains(index) {
+            session.setTableScrollOffset(rem(renderState.tableScrollOffset), for: visible[index].id)
+        }
     }
 
     // MARK: Editor area
 
+    /// The width of rows, rules and chips. The column starts on the left edge of the title.
+    private func textColumnWidth(_ available: CGFloat) -> CGFloat {
+        min(rem(NotesEditorMetrics.contentWidth), available)
+    }
+
+    /// The room at the left of the text for the block handle.
+    private var handleMargin: CGFloat { rem(leadingRoom) }
+
+    /// Whether the margin holds the whole handle, the same rule blockHandle draws by.
+    private var showsInsertInMargin: Bool { NotesEditorLayout.showsInsertHandle(margin: handleMargin) }
+
+    /// How far the drawn handle strip reaches left of the text.
+    private var handleStripRoom: CGFloat {
+        rem(showsInsertInMargin ? NotesEditorMetrics.handleOffset : NotesEditorMetrics.handleGripWidth)
+    }
+
     private var editorArea: some View {
         GeometryReader { proxy in
-            let proseWidth = min(rem(NotesEditorMetrics.proseWidth), proxy.size.width)
-            let inset = max((proxy.size.width - proseWidth) / 2, 0)
+            let width = textColumnWidth(proxy.size.width)
             ZStack(alignment: .topLeading) {
-                if let renderState, let selected = renderState.selectedBlockIndex,
-                   let selectedBlock = session.visibleBlocks.indices.contains(selected) ? session.visibleBlocks[selected] : nil,
-                   let frame = session.blockFrames[selectedBlock.id] {
-                    RoundedRectangle(cornerRadius: rem(NotesEditorMetrics.bubbleButtonCorner))
-                        .fill(TranscriberTheme.surfaceSelected)
-                        .frame(width: proseWidth, height: max(frame.height, rem(NotesEditorMetrics.blockRowHeight)))
-                        .offset(x: inset, y: frame.minY - rem(TranscriberTheme.spacing4))
+                if let id = session.panel?.blockID, let row = session.controller.rowFrame(id) {
+                    TranscriberSelectionPlate(isSelected: true, radius: rem(NotesEditorMetrics.bubbleButtonCorner))
+                        .frame(width: width, height: row.height)
+                        .offset(y: row.minY)
+                        .frame(width: width, height: proxy.size.height, alignment: .topLeading)
+                        .clipped()
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
                 }
-                ScrollViewReader { _ in
-                    NotesBlockEditorRepresentable(session: session, width: proseWidth)
-                        .frame(width: proseWidth)
-                        .offset(x: inset)
+                if let id = quietPlateBlockID, let row = session.controller.rowFrame(id) {
+                    TranscriberSelectionPlate(isSelected: false, isHovering: true,
+                                              radius: rem(NotesEditorMetrics.bubbleButtonCorner))
+                        .frame(width: width, height: row.height)
+                        .offset(y: row.minY)
+                        .frame(width: width, height: proxy.size.height, alignment: .topLeading)
+                        .clipped()
+                        .accessibilityHidden(true)
                 }
-                editorOverlay(proseWidth: proseWidth)
-                    .offset(x: inset)
-                panelsOverlay(proseWidth: proseWidth)
-                    .offset(x: inset)
+                NotesBlockEditorRepresentable(session: session, width: width)
+                    .frame(width: width)
+                if session.controller.textView.string.isEmpty, session.slashBlockID == nil {
+                    Text(layout?.emptyHint ?? "Write a note, or type / for a list")
+                        .font(TranscriberTheme.reading())
+                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
+                editorOverlay(width: width, height: proxy.size.height)
             }
             .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
+            // The pointer stays on its block while it goes to the handle in the margin, over the
+            // whole strip that is drawn, so it never loses the block on the way to the plus.
+            .contentShape(NotesPageOutset(leading: max(handleMargin, handleStripRoom), top: rem(topGap)))
+            .onContinuousHover { followPointer($0, over: session.blockFrames) }
         }
     }
 
-    @ViewBuilder
-    private func editorOverlay(proseWidth: CGFloat) -> some View {
+    /// Finds the block under the pointer, also while the pointer is in the margin beside it and
+    /// while it crosses the room between two blocks, where no frame holds its height.
+    private func followPointer(_ phase: HoverPhase, over frames: [UUID: CGRect]) {
+        guard renderState == nil, session.panel == nil, session.dragPreviewBlockID == nil else { return }
+        let hovered: UUID?
+        switch phase {
+        case .active(let point): hovered = NotesEditorLayout.blockUnderPointer(point.y, over: frames)
+        case .ended: hovered = nil
+        }
+        if session.hoveredBlockID != hovered { session.hoveredBlockID = hovered }
+    }
+
+    /// The block frames without the room kept below a block, so a menu opens right under its text.
+    private var blockFramesToTheReader: [UUID: CGRect] {
+        Dictionary(uniqueKeysWithValues: session.blockFrames.map { id, frame in
+            let bottom = session.controller.blockBottom(id) ?? frame.maxY
+            return (id, CGRect(x: frame.minX, y: frame.minY, width: frame.width, height: max(bottom - frame.minY, 0)))
+        })
+    }
+
+    /// The frames a drag draws on. The row that adds an action item belongs to no block, so a line
+    /// for the drop stands above it.
+    private func dragFrames(_ frames: [UUID: CGRect]) -> [UUID: CGRect] {
+        guard let id = session.controller.addRowBlockID, let frame = blockFramesToTheReader[id] else { return frames }
+        return frames.merging([id: frame]) { $1 }
+    }
+
+    /// The block that shows its handle: the one whose menu is open or that is dragged, the one under
+    /// the pointer, and else the one with the caret.
+    private var handleBlockID: UUID? {
+        if isReadOnly { return nil }
+        return session.panel?.blockID ?? session.slashBlockID ?? session.dragPreviewBlockID ?? session.hoveredBlockID ?? caretBlockID
+    }
+
+    private var isReadOnly: Bool { layout?.isReadOnly == true }
+
+    private var caretBlockID: UUID? {
+        if showsGrouped { return session.groupedEditID }
+        let isPinned = renderState?.selectedBlockIndex != nil || renderState?.caretBlockIndex != nil
+        return (session.holdsKeyboard || isPinned) && session.selectedRange.length == 0 ? session.selectedBlockID : nil
+    }
+
+    /// The row that carries the quiet plate, the one the handle stands beside. A menu draws its own
+    /// plate, and a lifted block fades its row.
+    private var quietPlateBlockID: UUID? {
+        guard !isReadOnly, session.panel == nil, session.slashBlockID == nil, session.dragPreviewBlockID == nil,
+              session.suggestionModel.anchorBlockID == nil else { return nil }
+        return session.hoveredBlockID ?? caretBlockID
+    }
+
+    /// The handle on the first line of a block. A margin too narrow for the whole strip holds the
+    /// grip alone, as the last resort.
+    private func blockHandle(_ block: NotesBlock, middle: CGFloat,
+                             blocks: [NotesBlock], frames: [UUID: CGRect]) -> some View {
+        let showsInsert = showsInsertInMargin
+        let isActive = session.panel == .blockMenu(block.id) || session.dragPreviewBlockID == block.id
+        return TranscriberBlockHandle(
+            blockName: blockAccessibilityName(block),
+            isVisible: true,
+            isActive: isActive,
+            showsInsert: showsInsert,
+            isQuiet: !isActive && session.hoveredBlockID != block.id,
+            onInsert: { session.openSlash(for: block.id) },
+            onActions: { session.openBlockMenu(for: block.id) },
+            onGripDragChanged: { translation in
+                session.updateGripDrag(blockID: block.id, translation: translation,
+                                       orderedBlocks: blocks, frames: frames, grabY: middle)
+            },
+            onGripDragEnded: { translation in
+                session.endGripDrag(blockID: block.id, translation: translation,
+                                    orderedBlocks: blocks, frames: frames, grabY: middle)
+            },
+            reduceMotion: reduceMotion
+        )
+        .offset(x: -rem(showsInsert ? NotesEditorMetrics.handleOffset : NotesEditorMetrics.handleGripWidth),
+                y: middle - rem(NotesEditorMetrics.handleControlSize / 2 + NotesEditorMetrics.handlePaddingY))
+    }
+
+    private func editorOverlay(width: CGFloat, height: CGFloat) -> some View {
         let blocks = session.visibleBlocks
         let frames = session.blockFrames
-        ZStack(alignment: .topLeading) {
-            ForEach(Array(blocks.enumerated()), id: \.element.id) { index, block in
-                if let frame = frames[block.id] {
-                    blockDecorations(block: block, index: index, frame: frame, proseWidth: proseWidth)
-                }
-            }
-            if let hovered = session.hoveredBlockID, let frame = frames[hovered],
-               let block = blocks.first(where: { $0.id == hovered }) {
-                TranscriberBlockHandle(blockName: blockAccessibilityName(block),
-                                  isVisible: true,
-                                  isActive: session.panel != nil && session.selectedBlockID == hovered,
-                                  onInsert: { session.openSlash(for: hovered) },
-                                  onActions: { session.openBlockMenu(for: hovered) },
-                                  onGripDragChanged: { translation in
-                                      session.updateGripDrag(blockID: hovered, translation: translation,
-                                                             orderedBlocks: blocks, frames: frames)
-                                  },
-                                  onGripDragEnded: { translation in
-                                      session.endGripDrag(blockID: hovered, translation: translation,
-                                                          orderedBlocks: blocks, frames: frames)
-                                  },
-                                  reduceMotion: reduceMotion)
-                    .offset(x: -rem(NotesEditorMetrics.handleOffset),
-                            y: frame.minY + rem(NotesEditorMetrics.handleRowOffset))
-            } else if let focused = session.selectedBlockID, let frame = frames[focused],
-               let block = blocks.first(where: { $0.id == focused }), renderShowsHandle {
-                TranscriberBlockHandle(blockName: blockAccessibilityName(block),
-                                  isVisible: true,
-                                  isActive: session.panel != nil,
-                                  onInsert: { session.openSlash(for: focused) },
-                                  onActions: { session.openBlockMenu(for: focused) },
-                                  onGripDragChanged: { translation in
-                                      session.updateGripDrag(blockID: focused, translation: translation,
-                                                             orderedBlocks: blocks, frames: frames)
-                                  },
-                                  onGripDragEnded: { translation in
-                                      session.endGripDrag(blockID: focused, translation: translation,
-                                                          orderedBlocks: blocks, frames: frames)
-                                  },
-                                  reduceMotion: reduceMotion)
-                    .offset(x: -rem(NotesEditorMetrics.handleOffset),
-                            y: frame.minY + rem(NotesEditorMetrics.handleRowOffset))
-            }
-            if let renderState = renderState, let bubbleIndex = renderState.selectionBubbleIndex,
-               blocks.indices.contains(bubbleIndex), let frame = frames[blocks[bubbleIndex].id] {
-                TranscriberSelectionBubble(model: session.selectionBubbleModel,
-                                      onBlockType: {},
-                                      onMark: { _ in },
-                                      onAsk: {},
-                                      onSkill: { _ in })
-                    .offset(x: -rem(TranscriberTheme.spacing8),
-                            y: max(frame.minY - rem(NotesEditorMetrics.selectionBubbleRowHeight + NotesEditorMetrics.selectionBubbleSkillsRowHeight + TranscriberTheme.spacing24), 0))
-            }
-            if let proposal = session.suggestionModel.proposal, let blockID = proposal.blockID,
-               let frame = frames[blockID] {
-                let cardY = frame.maxY + rem(TranscriberTheme.spacing8)
-                let tailTasks = trailingTaskBlocks(after: blockID, in: blocks)
-                let tailHeight = cardHeightEstimate + CGFloat(tailTasks.count) * rem(NotesEditorMetrics.taskRowHeight + TranscriberTheme.spacing4) + rem(TranscriberTheme.spacing12)
-                Rectangle()
-                    .fill(TranscriberTheme.backgroundBase)
-                    .frame(width: proseWidth, height: tailHeight)
-                    .offset(x: 0, y: cardY)
-                NotesSuggestionCard(skillTitle: proposal.skillTitle, providerLabel: proposal.providerLabel,
-                                    proposedText: proposal.proposedText,
-                                    onAccept: { session.acceptSuggestion(proposal) },
-                                    onDiscard: { session.discardSuggestion() })
-                    .offset(x: rem(NotesEditorMetrics.suggestionCardInset), y: cardY)
-                VStack(alignment: .leading, spacing: rem(TranscriberTheme.spacing4)) {
-                    ForEach(tailTasks) { taskBlock in
-                        if let metadata = taskBlock.task {
-                            TranscriberActionItemRow(
-                                text: taskBlock.renderedText,
-                                isDone: metadata.isChecked,
-                                owner: metadata.ownerSlug.map { session.displayName(for: $0) },
-                                due: TranscriberActionItemRowLogic.dueLabel(isoDate: metadata.dueDate, reference: session.referenceDate),
-                                onToggle: { session.controller.toggleTask(blockID: taskBlock.id) },
-                                showsEditableChips: true,
-                                timestampLabel: metadata.timestamp?.display,
-                                onOwner: { session.openOwnerMenu(for: taskBlock.id) },
-                                onDue: { session.openDueMenu(for: taskBlock.id) },
-                                onTimestamp: { if let seconds = metadata.timestamp?.seconds { session.onSeek(seconds) } }
-                            )
-                        }
+        let numbers = NotesEditorLayout.numbers(in: blocks)
+        return ZStack(alignment: .topLeading) {
+            ZStack(alignment: .topLeading) {
+                ForEach(blocks) { block in
+                    if let frame = frames[block.id] {
+                        blockDecorations(block: block, number: numbers[block.id], frame: frame, width: width)
+                            .transcriberPictureState(forcedControlState(of: block.id))
+                            .allowsHitTesting(!isReadOnly)
                     }
                 }
-                .padding(.leading, rem(TranscriberTheme.spacing16))
-                .frame(width: proseWidth)
-                .offset(x: 0, y: cardY + cardHeightEstimate)
+                if let shown = handleBlockID, let frame = frames[shown], let block = blocks.first(where: { $0.id == shown }) {
+                    blockHandle(block, middle: session.controller.firstLineMiddle(shown) ?? frame.midY, blocks: blocks, frames: frames)
+                }
+                if let top = session.controller.addRowTop {
+                    Button { session.addTaskToList() } label: { addTaskLabel("Add action item") }
+                        .buttonStyle(.transcriber(.quiet))
+                        .accessibilityLabel("Add action item")
+                        .accessibilityIdentifier("notes-add-task")
+                        .offset(y: top)
+                }
+                if let anchor = session.suggestionModel.anchorBlockID, let bottom = session.controller.blockBottom(anchor) {
+                    let cardWidth = NotesEditorLayout.suggestionCardWidth(columnWidth: width)
+                    suggestionCard(width: cardWidth)
+                        .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { height in
+                            session.controller.setCardRoom(NotesBlockEditorController.CardRoom(blockID: anchor, height: height + 2 * TranscriberTheme.spacing8))
+                        }
+                        .id(anchor)
+                        .offset(x: width - cardWidth, y: bottom + TranscriberTheme.spacing8)
+                }
+                if let dragID = session.dragPreviewBlockID, let block = blocks.first(where: { $0.id == dragID }) {
+                    let toTheReader = dragFrames(frames)
+                    dragLayer(block: block, number: numbers[dragID], blocks: blocks, frames: toTheReader, width: width)
+                }
             }
-            if let pending = pendingSuggestionView(proseWidth: proseWidth) {
-                pending
-            }
-            if let dragID = session.dragPreviewBlockID, let frame = frames[dragID],
-               let block = blocks.first(where: { $0.id == dragID }) {
-                dragOverlay(block: block, sourceFrame: frame, blocks: blocks, frames: frames, proseWidth: proseWidth)
-            }
-            if session.slashBlockID == nil, session.panel == nil, session.selectionBubbleModel.isVisible,
-               renderState?.selectionBubbleIndex == nil, let selected = session.selectedBlockID,
-               let frame = frames[selected] {
-                TranscriberSelectionBubble(model: session.selectionBubbleModel,
-                                      onBlockType: { session.openBlockTypeMenu() },
-                                      onMark: { mark in
-                                          if mark == .link {
-                                              session.beginLinkEntry()
-                                          } else {
-                                              session.controller.toggleMark(NotesToolbarMark(rawValue: mark.rawValue) ?? .bold)
-                                          }
-                                      },
-                                      onAsk: { session.onAskBlock(selected) },
-                                      onSkill: { skill in
-                                          if skill == .makeActionItem {
-                                              session.controller.makeActionItemFromSelection()
-                                          } else if let writing = skill.writingSkill {
-                                              session.requestSkill(writing)
-                                          }
-                                      })
-                    .offset(x: -rem(TranscriberTheme.spacing8),
-                            y: max(frame.minY - rem(NotesEditorMetrics.selectionBubbleRowHeight + NotesEditorMetrics.selectionBubbleSkillsRowHeight + TranscriberTheme.spacing24), 0))
+            .frame(width: width, height: height, alignment: .topLeading)
+            // Ticks, chips and rules leave the page where its text does, and never lie over the tabs.
+            // The leading room covers the whole handle strip, so no part of it is cut.
+            .clipShape(NotesPageOutset(leading: max(handleMargin, handleStripRoom) + TranscriberTheme.spacing4,
+                                       top: TranscriberTheme.spacing4,
+                                       trailing: TranscriberTheme.spacing24))
+            if let bar = floatingBarFrame(width: width, height: height) {
+                floatingBar(width: width)
+                    .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { floatingBarWidth = $0 }
+                    // The page column can be wider than the text. The bar takes a form that fits the text.
+                    .frame(width: width, alignment: .leading)
+                    .offset(x: bar.minX, y: bar.minY)
+                    // The bar stays in the hierarchy so the geometry change still fires, but it
+                    // draws nothing until its width is measured. With a zero width the x clamp
+                    // would sit it at the right edge of the prose column for its first frame.
+                    .opacity(floatingBarWidth > 0 ? 1 : 0)
+                    .transition(.opacity)
             }
         }
     }
 
-    private var renderShowsHandle: Bool {
-        renderState?.selectedBlockIndex != nil || renderState?.hoveredBlockIndex != nil
+    private func forcedControlState(of blockID: UUID) -> TranscriberPictureState? {
+        guard let renderState, let index = session.visibleBlocks.firstIndex(where: { $0.id == blockID }),
+              renderState.forcedControlIndices.contains(index) else { return nil }
+        return renderState.forcedControlState
     }
 
-    private var cardHeightEstimate: CGFloat { rem(NotesEditorMetrics.suggestionCardHeight) }
-
-    private func trailingTaskBlocks(after blockID: UUID, in blocks: [NotesBlock]) -> [NotesBlock] {
-        guard let index = blocks.firstIndex(where: { $0.id == blockID }) else { return [] }
-        return blocks[(index + 1)...].filter { if case .task = $0.kind { return true }; return false }
+    /// The bar with its row of writing skills where the column holds it, and else the bar of one row.
+    @ViewBuilder
+    private func floatingBar(width: CGFloat) -> some View {
+        if layout == nil, NotesEditorLayout.showsSkillRow(columnWidth: width) {
+            TranscriberSelectionBubble(
+                model: bubbleModel,
+                onBlockType: { session.openBlockTypeMenu() },
+                onMark: { mark in
+                    if let mark = NotesToolbarMark(rawValue: mark.rawValue) { session.run(.mark(mark)) }
+                },
+                onAsk: { session.run(.ask) },
+                onSkill: { session.run($0) },
+                onList: { session.run(.insertBlock($0)) },
+                onMore: {
+                    var model = toolbarModel
+                    model.listsSkillsInMore = false
+                    session.overflowModel = model
+                    session.run(.moreFormatting)
+                })
+        } else {
+            TranscriberNotesToolbar(model: toolbarModel, onMore: { session.overflowModel = $0 }, onCommand: session.run)
+        }
     }
 
-    private func pendingSuggestionView(proseWidth: CGFloat) -> AnyView? {
-        _ = proseWidth
+    private var bubbleModel: SelectionBubbleModel {
+        var model = session.selectionBubbleModel
+        model.isVisible = true
+        if let pinned = renderState?.toolbarBlockType { model.blockType = pinned }
+        return model
+    }
+
+    /// Where the floating formatting bar sits: just above the selection, or just below it when the
+    /// page's top edge leaves no room, and never past either side of the text column. Nil while
+    /// no text is selected, so a caret alone or empty notes draw no bar at all.
+    private func floatingBarFrame(width: CGFloat, height: CGFloat) -> CGRect? {
+        guard !isReadOnly, let anchor = selectionFrame, session.slashBlockID == nil,
+              !session.linkEntryRequested else { return nil }
+        switch session.panel {
+        case nil, .overflow?, .blockType?: break
+        default: return nil
+        }
+        let barHeight = layout == nil && NotesEditorLayout.showsSkillRow(columnWidth: width)
+            ? NotesEditorMetrics.selectionBubbleHeight : NotesEditorMetrics.toolbarHeight
+        let x = min(max(anchor.minX, 0), max(width - floatingBarWidth, 0))
+        // A template layout is only as high as its text and clips nothing, so its bar may reach past it.
+        let y = NotesEditorLayout.barTop(selection: anchor, topGap: topGap, height: barHeight,
+                                         pageHeight: layout == nil ? height : nil, nextRow: lineUnder(anchor))
+        return CGRect(x: x, y: y, width: floatingBarWidth, height: rem(barHeight))
+    }
+
+    private func lineUnder(_ selection: CGRect) -> CGRect? {
+        let written = session.visibleBlocks.filter { !$0.renderedText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        return NotesEditorLayout.lineUnder(selection, blocks: written.compactMap { session.blockFrames[$0.id] })
+    }
+
+    /// The selected words on the page, or their block before the text view stands in a window.
+    private var selectionFrame: CGRect? {
+        guard session.selectedRange.length > 0, let selected = session.selectedBlockID else { return nil }
+        return session.controller.selectionRect ?? session.blockFrames[selected]
+    }
+
+    /// The one suggestion card, waiting, failed or with its proposal. The page keeps its room free.
+    @ViewBuilder
+    private func suggestionCard(width: CGFloat) -> some View {
         switch session.suggestionModel.state {
+        case .proposed(let proposal):
+            NotesSuggestionCard(skillTitle: proposal.skillTitle, providerLabel: proposal.providerLabel,
+                                proposedText: proposal.proposedText, width: width,
+                                onAccept: { session.acceptSuggestion(proposal) },
+                                onDiscard: { session.discardSuggestion() })
         case .pending(let title, let provider):
-            let blockID = session.selectedBlockID
-            let frame = blockID.flatMap { session.blockFrames[$0] }
-            return AnyView(NotesSuggestionCard(skillTitle: title, providerLabel: provider, proposedText: nil,
-                                               isPending: true, onAccept: {}, onDiscard: { session.discardSuggestion() })
-                .offset(x: rem(NotesEditorMetrics.suggestionCardInset),
-                        y: (frame?.maxY ?? 0) + rem(TranscriberTheme.spacing8)))
+            NotesSuggestionCard(skillTitle: title, providerLabel: provider, isPending: true, width: width,
+                                onAccept: {}, onDiscard: { session.discardSuggestion() })
         case .failed(let title, let provider, let message):
-            let blockID = session.selectedBlockID
-            let frame = blockID.flatMap { session.blockFrames[$0] }
-            return AnyView(NotesSuggestionCard(skillTitle: title, providerLabel: provider, proposedText: nil,
-                                               errorMessage: message, onAccept: {}, onDiscard: { session.discardSuggestion() },
-                                               onRetry: { Task { @MainActor in await session.suggestionModel.retry() } })
-                .offset(x: rem(NotesEditorMetrics.suggestionCardInset),
-                        y: (frame?.maxY ?? 0) + rem(TranscriberTheme.spacing8)))
-        default:
-            return nil
+            NotesSuggestionCard(skillTitle: title, providerLabel: provider, errorMessage: message, width: width,
+                                onAccept: {}, onDiscard: { session.discardSuggestion() },
+                                onRetry: { session.retrySuggestion() })
+        case .idle:
+            EmptyView()
         }
     }
 
     @ViewBuilder
-    private func blockDecorations(block: NotesBlock, index: Int, frame: CGRect, proseWidth: CGFloat) -> some View {
+    private func blockDecorations(block: NotesBlock, number: Int?, frame: CGRect, width: CGFloat) -> some View {
+        let line = session.controller.blockFirstLines[block.id]
+        let middle = line?.middle ?? frame.midY
+        let text = session.controller.blockTextBoxes[block.id] ?? frame
         if case .task = block.kind, let metadata = block.task {
-            Button {
-                session.controller.toggleTask(blockID: block.id)
-            } label: {
-                TranscriberIcon(metadata.isChecked ? .checkSquare : .square,
-                           size: rem(NotesEditorMetrics.taskCheckboxSize),
-                           weight: metadata.isChecked ? .state : .line)
-                    .foregroundStyle(metadata.isChecked ? TranscriberTheme.successText : TranscriberTheme.textTertiary)
-                    .frame(width: rem(NotesEditorMetrics.taskCheckboxTapSize),
-                           height: rem(NotesEditorMetrics.taskCheckboxTapSize))
-                    .contentShape(Rectangle())
+            let controlMiddle = session.controller.taskControlMiddle(block.id) ?? middle
+            taskCheckbox(blockID: block.id, isChecked: metadata.isChecked, middle: controlMiddle)
+            // A task of a template has no owner or date to assign, so its empty chips stay away.
+            if layout != nil, metadata.ownerSlug == nil, metadata.dueDate == nil, metadata.timestamp == nil {
+                EmptyView()
+            } else if session.controller.chipPlacement == .trailing {
+                taskChips(block: block, metadata: metadata)
+                    .frame(width: width, alignment: .trailing)
+                    .offset(y: controlMiddle - rem(NotesEditorMetrics.chipHeight) / 2)
+            } else {
+                taskChips(block: block, metadata: metadata)
+                    .frame(width: max(width - rem(NotesEditorMetrics.taskTextInset), 0), alignment: .leading)
+                    .offset(x: rem(NotesEditorMetrics.taskTextInset), y: text.maxY + TranscriberTheme.spacing8)
             }
-            .buttonStyle(.transcriber(.quiet))
-            .help(metadata.isChecked ? "Mark as not done" : "Mark as done")
-            .accessibilityLabel(metadata.isChecked ? "Mark as not done" : "Mark as done")
-            .offset(x: 0, y: frame.minY + (frame.height - rem(NotesEditorMetrics.taskCheckboxTapSize)) / 2)
-            EditableTaskChips(ownerName: metadata.ownerSlug.map { session.displayName(for: $0) },
-                              dueLabel: TranscriberActionItemRowLogic.dueLabel(isoDate: metadata.dueDate, reference: session.referenceDate),
-                              timestamp: metadata.timestamp?.display,
-                              isDone: metadata.isChecked,
-                              onOwner: { session.openOwnerMenu(for: block.id) },
-                              onDue: { session.openDueMenu(for: block.id) },
-                              onTimestamp: { if let seconds = metadata.timestamp?.seconds { session.onSeek(seconds) } })
-                .offset(x: proseWidth - rem(282),
-                        y: frame.minY + (frame.height - rem(NotesEditorMetrics.chipHeight)) / 2)
+            rowRule(under: block, width: width)
+        } else if case .bulletedList = block.kind {
+            NotesListSign(mark: .bullet)
+                .offset(y: line.map { $0.baseline - AppFonts.font(size: TranscriberTheme.textSize(NotesEditorMetrics.bodySize)).ascender } ?? frame.minY)
+                .allowsHitTesting(false)
         } else if case .numberedList = block.kind {
-            Text(String(format: "%02d", decisionNumber(for: block, index: index)))
-                .font(TranscriberTheme.font(size: NotesEditorMetrics.decisionIndexSize, weight: .medium))
-                .monospacedDigit()
-                .foregroundStyle(TranscriberTheme.textTertiary)
-                .offset(x: 0, y: frame.minY + (frame.height - rem(16)) / 2)
-            if let timestamp = block.timestampLink {
-                TranscriberTimeLink(time: timestamp.display, verb: .play, isChip: true,
+            decisionNumber(number, middle: middle)
+            if let timestamp = block.chipTime {
+                TranscriberTimeLink(time: timestamp.display, verb: playsTimes ? .play : .seek, showsGlyph: playsTimes, isChip: true,
                                action: { session.onSeek(timestamp.seconds) })
-                    .offset(x: proseWidth - rem(66), y: frame.minY + (frame.height - rem(NotesEditorMetrics.chipHeight)) / 2)
+                    .frame(width: width, alignment: .trailing)
+                    .offset(y: middle - rem(NotesEditorMetrics.chipHeight) / 2)
             }
-            Rectangle()
-                .fill(TranscriberTheme.listHairline)
-                .frame(width: proseWidth, height: TranscriberTheme.hairline)
-                .offset(x: 0, y: frame.maxY)
-                .accessibilityHidden(true)
+            rowRule(under: block, width: width)
+        } else if case .heading = block.kind {
+            if block.id == session.controller.taskHeadingID {
+                let isBelow = session.controller.taskHeadingAccessoryBelow
+                taskHeadingAccessory(isGrouped: false)
+                    .frame(width: width, height: rem(NotesEditorMetrics.chipHeight), alignment: isBelow ? .leading : .trailing)
+                    .offset(y: isBelow ? text.maxY + TranscriberTheme.spacing8 : middle - rem(NotesEditorMetrics.chipHeight) / 2)
+            }
         } else if block.kind == .divider {
             Rectangle()
                 .fill(TranscriberTheme.listBorder)
-                .frame(width: proseWidth, height: TranscriberTheme.hairline)
-                .offset(x: 0, y: frame.midY)
+                .frame(width: width, height: TranscriberTheme.hairline)
+                .offset(x: 0, y: text.midY)
+                .allowsHitTesting(false)
                 .accessibilityHidden(true)
         } else if block.kind == .toggle {
-            TranscriberIcon(.caretRight, size: rem(NotesEditorMetrics.dueChipGlyphSize))
+            // The body always shows below the summary, so the caret points down.
+            TranscriberIcon(.caretDown, size: rem(NotesEditorMetrics.dueChipGlyphSize))
                 .foregroundStyle(TranscriberTheme.textTertiary)
-                .offset(x: 0, y: frame.minY + rem(TranscriberTheme.spacing4))
+                .offset(x: 0, y: middle - rem(NotesEditorMetrics.dueChipGlyphSize) / 2)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        } else if session.controller.drawnBlockIDs.contains(block.id) {
+            drawnBlock(block, width: width)
+                .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { height in
+                    session.controller.setDrawnHeight(height, for: block.id)
+                }
+                .frame(width: width, alignment: .topLeading)
+                .offset(y: text.minY)
+                // The source lies under it with the same height, so a click, a drag and the scroll
+                // wheel go to the line they point at, as in any other block.
+                .allowsHitTesting(false)
+                // VoiceOver reads the same words in the text of the page.
+                .accessibilityHidden(true)
         }
     }
 
-    private func decisionNumber(for block: NotesBlock, index: Int) -> Int {
-        if case .numbered(let value, _) = block.listMarker { return value }
-        return index + 1
+    /// The tick of a task, centred on `middle`. The box itself starts at the text column's left edge,
+    /// the click area reaches past it.
+    private func taskCheckbox(blockID: UUID, isChecked: Bool, middle: CGFloat) -> some View {
+        Button {
+            session.controller.toggleTask(blockID: blockID)
+        } label: {
+            NotesTickFace(isOn: isChecked)
+                .frame(width: rem(NotesEditorMetrics.taskCheckboxTapSize),
+                       height: rem(NotesEditorMetrics.taskCheckboxTapSize))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.transcriber(.quiet))
+        .help(isChecked ? "Mark as not done" : "Mark as done")
+        .accessibilityLabel(isChecked ? "Mark as not done" : "Mark as done")
+        .offset(x: -rem(NotesEditorMetrics.taskCheckboxTapSize - NotesEditorMetrics.taskCheckboxSize) / 2,
+                y: middle - rem(NotesEditorMetrics.taskCheckboxTapSize) / 2)
+    }
+
+    /// The number of a decision, in the column where the tasks have their tick.
+    private func decisionNumber(_ number: Int?, middle: CGFloat) -> some View {
+        NotesListSign(mark: .number(number ?? 1))
+            .frame(height: rem(NotesEditorMetrics.taskCheckboxSize))
+            .offset(y: middle - rem(NotesEditorMetrics.taskCheckboxSize) / 2)
+            .allowsHitTesting(false)
+    }
+
+    /// The quiet row that adds an action item, in the note's own order and under each owner. Its plus
+    /// stands in the column of the ticks, and its words on their text line.
+    private func addTaskLabel(_ title: String) -> some View {
+        HStack(spacing: 0) {
+            TranscriberIcon(.plus, size: rem(NotesEditorMetrics.taskCheckboxSize))
+                .offset(x: -rem(NotesEditorMetrics.tickGlyphInset))
+                .frame(width: rem(NotesEditorMetrics.taskTextInset), alignment: .leading)
+            Text(title)
+                .font(TranscriberTheme.font(size: NotesEditorMetrics.groupAddRowFontSize))
+        }
+        .padding(.trailing, TranscriberTheme.spacing8)
+        .foregroundStyle(TranscriberTheme.textTertiary)
+        .frame(height: rem(NotesEditorMetrics.groupAddRowHeight))
+        .contentShape(Rectangle())
+    }
+
+    /// The rule under a task or a decision, across the whole text column.
+    @ViewBuilder
+    private func rowRule(under block: NotesBlock, width: CGFloat) -> some View {
+        if let bottom = session.controller.blockBottom(block.id) {
+            Rectangle()
+                .fill(TranscriberTheme.listHairline)
+                .frame(width: width, height: TranscriberTheme.hairline)
+                .offset(x: 0, y: bottom - TranscriberTheme.hairline)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
+    }
+
+    private func taskChips(block: NotesBlock, metadata: NotesTaskMetadata) -> some View {
+        TranscriberTaskChips(owner: metadata.ownerSlug.map { session.displayName(for: $0) },
+                             due: TranscriberActionItemRowLogic.dueLabel(isoDate: metadata.dueDate, reference: session.referenceDate),
+                             timestamp: metadata.timestamp?.display,
+                             isDone: metadata.isChecked,
+                             onOwner: { session.openOwnerMenu(for: block.id) },
+                             onDue: { session.openDueMenu(for: block.id) },
+                             onTimestamp: { if let seconds = metadata.timestamp?.seconds { session.onSeek(seconds) } },
+                             reservesTime: session.controller.tasksHaveTime,
+                             playsTimes: playsTimes)
+    }
+
+    /// The switch between the note's own order and its owners, the done count and its meter, which
+    /// ends on the right edge of the column. The switch keeps its width, so nothing moves on a click.
+    private func taskHeadingAccessory(isGrouped: Bool) -> some View {
+        let progress = session.document.taskProgress()
+        return HStack(spacing: TranscriberTheme.spacing8) {
+            Button { chooseTaskOrder(byOwner: !isGrouped) } label: {
+                TranscriberButtonLabel(isGrouped ? NotesTaskOrder.inOrderTitle : NotesTaskOrder.byOwnerTitle, size: .compact)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .frame(width: NotesEditorLayout.taskOrderButtonWidth())
+                    .frame(minHeight: rem(NotesEditorMetrics.handleGripWidth))
+            }
+            .buttonStyle(.transcriber(.quiet, size: .compact))
+            .help(isGrouped ? "Show the action items in the order of the note" : "Group the action items by owner")
+            .accessibilityIdentifier("notes-task-order")
+            Text(progress.label)
+                .font(TranscriberTheme.font(size: NotesEditorMetrics.completionCountSize, weight: .medium))
+                .monospacedDigit()
+                .foregroundStyle(TranscriberTheme.textSecondary)
+                .lineLimit(1)
+            ProgressMeter(fraction: progress.fraction)
+        }
+        .fixedSize()
+    }
+
+    /// Markdown the editor does not edit in place, drawn as the rest of the app draws it.
+    private func drawnMarkdown(_ markdown: String) -> some View {
+        TranscriberMarkdownResponse(markdown, inlineContent: drawnPlaceholders)
+            .font(TranscriberTheme.reading())
+            .foregroundStyle(TranscriberTheme.textReading)
+            .chatTheme(TranscriberTheme.metrics.chatElements)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// The table a drawn table block holds, parsed from its source as the shared renderer parses it.
+    private func drawnTable(_ block: NotesBlock) -> TranscriberMarkdownTable? {
+        for located in TranscriberMarkdownLayout.cachedBlocks(block.sourceLines) {
+            if case .table(let table) = located.block { return table }
+        }
+        return nil
+    }
+
+    /// In a template layout a drawn block shows its placeholders as chips. Notes draw as they are.
+    private var drawnPlaceholders: ((String) -> AttributedString)? {
+        guard layout != nil else { return nil }
+        return { TemplateLayoutText.chipped(MeetingNotesView.inline($0)) }
+    }
+
+    /// A drawn block at its own depth. A list indented under an item draws with the rows of the
+    /// note, so a nested task has the square tick and the chips of every other task. It is only read
+    /// here, and the caret shows its source.
+    @ViewBuilder
+    private func drawnBlock(_ block: NotesBlock, width: CGFloat) -> some View {
+        if block.kind == .opaque(.table), let table = drawnTable(block) {
+            NotesDrawnTableBlock(table: table, width: width,
+                                 offset: session.tableScrollOffsets[block.id] ?? 0,
+                                 inlineContent: drawnPlaceholders,
+                                 onNaturalWidth: { session.setTableNaturalWidth($0, for: block.id) })
+                .font(TranscriberTheme.reading())
+                .foregroundStyle(TranscriberTheme.textReading)
+                .chatTheme(TranscriberTheme.metrics.chatElements)
+        } else if block.kind == .opaque(.nestedList), let items = NotesNestedList.items(in: block.sourceLines) {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+                    nestedRow(item, width: width)
+                }
+            }
+        } else {
+            let isIndented = block.source.first == " " || block.source.first == "\t"
+            drawnMarkdown(block.sourceLines)
+                .padding(.leading, isIndented ? rem(NotesEditorMetrics.taskTextInset) : 0)
+        }
+    }
+
+    @ViewBuilder
+    private func nestedRow(_ item: NotesNestedList.Item, width: CGFloat) -> some View {
+        let column = NotesListSign.column
+        let indent = CGFloat(item.depth) * column
+        let words = Text(drawnPlaceholders?(item.text) ?? MeetingNotesView.inline(item.text))
+            .lineSpacing(rem(NotesEditorMetrics.bodyLineSpacing))
+        switch item.mark {
+        case .bullet:
+            HStack(alignment: .firstTextBaseline, spacing: 0) {
+                NotesListSign(mark: .bullet)
+                words
+                    .foregroundStyle(TranscriberTheme.textReading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .font(TranscriberTheme.reading())
+            .padding(.leading, indent)
+            .padding(.vertical, rem(NotesEditorMetrics.listGap) / 2)
+        case .number, .task:
+            let task: NotesTaskMetadata? = if case .task(let metadata) = item.mark { metadata } else { nil }
+            let isDone = task?.isChecked == true
+            let chips = task.map { metadata in
+                TranscriberTaskChips(owner: metadata.ownerSlug.map { session.displayName(for: $0) },
+                                     due: TranscriberActionItemRowLogic.dueLabel(isoDate: metadata.dueDate, reference: session.referenceDate),
+                                     timestamp: metadata.timestamp?.display, isDone: metadata.isChecked,
+                                     reservesTime: session.controller.tasksHaveTime,
+                                     playsTimes: playsTimes)
+            }
+            let chipsBelow = task.map {
+                NotesEditorLayout.chipPlacement(columnWidth: width - indent, times: [$0.timestamp?.display]) == .below
+            } ?? false
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+                HStack(spacing: 0) {
+                    if case .number(let value) = item.mark {
+                        NotesListSign(mark: .number(value))
+                    } else {
+                        NotesTickFace(isOn: isDone)
+                            .frame(width: column, alignment: .leading)
+                    }
+                    words
+                        .font(TranscriberTheme.font(size: NotesEditorMetrics.taskTextSize))
+                        .strikethrough(isDone, color: TranscriberTheme.textSecondary)
+                        .foregroundStyle(isDone ? TranscriberTheme.textSecondary : TranscriberTheme.textRow)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    if let chips, !chipsBelow { chips.padding(.leading, TranscriberTheme.spacing12).layoutPriority(1) }
+                }
+                if let chips, chipsBelow { chips.padding(.leading, column) }
+            }
+            .padding(.leading, indent)
+            .padding(.vertical, TranscriberTheme.spacing6)
+            .frame(minHeight: rem(NotesEditorMetrics.taskRowHeight))
+            .overlay(alignment: .bottom) { listRule }
+        }
     }
 
     private func blockAccessibilityName(_ block: NotesBlock) -> String {
@@ -2293,436 +3614,473 @@ struct NotesBlockEditor: View {
         return text.isEmpty ? block.kind.identifier : String(text.prefix(32))
     }
 
-    private func dragOverlay(block: NotesBlock, sourceFrame: CGRect, blocks: [NotesBlock], frames: [UUID: CGRect], proseWidth: CGFloat) -> some View {
-        let preview = dragPreviewCard(block: block)
-        let targetFrame: CGRect = {
-            if let targetID = session.dragTargetBlockID, let frame = frames[targetID] { return frame }
-            return sourceFrame
-        }()
-        let targetY: CGFloat = {
-            if let targetID = session.dragTargetBlockID, let frame = frames[targetID] { return frame.maxY }
-            if session.dragPreviewBlockID != nil, let first = blocks.first, let frame = frames[first.id] { return frame.minY }
-            return targetFrame.maxY
-        }()
+    /// A block on its way to another place: its row fades, a line with a dot shows where it lands, and
+    /// the lifted card hangs tilted just under that line, inside the text column, so the whole line
+    /// stays in sight. The card is painted on top of the rows below. In order and by owner look alike.
+    private func dragLayer(block: NotesBlock, number: Int?, blocks: [NotesBlock], frames: [UUID: CGRect], width: CGFloat) -> some View {
+        let source = frames[block.id] ?? .zero
+        let target = session.dragTargetBlockID.flatMap { frames[$0]?.maxY }
+            ?? blocks.lazy.compactMap { frames[$0.id]?.minY }.first ?? source.maxY
+        let cardTop = target + rem(NotesEditorMetrics.dragPreviewDrop)
+        let inset = rem(NotesEditorMetrics.dragPreviewInset)
         return ZStack(alignment: .topLeading) {
             Rectangle()
                 .fill(TranscriberTheme.backgroundBase.opacity(1 - NotesEditorMetrics.dragSourceOpacity))
-                .frame(width: proseWidth, height: sourceFrame.height)
-                .offset(x: 0, y: sourceFrame.minY)
-            preview
-                .rotationEffect(.degrees(NotesBlockMotion.dragTilt(reduceMotion: reduceMotion)))
-                .offset(x: rem(NotesEditorMetrics.proseWidth * 0.35), y: targetFrame.maxY - rem(NotesEditorMetrics.dragPreviewPaddingY))
+                .frame(width: width, height: source.height)
+                .offset(y: source.minY)
             Rectangle()
                 .fill(TranscriberTheme.textPrimary)
-                .frame(width: proseWidth, height: rem(NotesEditorMetrics.dropIndicatorHeight))
-                .offset(x: 0, y: targetY)
+                .frame(width: width, height: rem(NotesEditorMetrics.dropIndicatorHeight))
+                .offset(y: target)
             Circle()
                 .fill(TranscriberTheme.textPrimary)
                 .frame(width: rem(NotesEditorMetrics.dropDotSize), height: rem(NotesEditorMetrics.dropDotSize))
-                .offset(x: -rem(NotesEditorMetrics.dropDotSize / 2), y: targetY - rem((NotesEditorMetrics.dropDotSize - NotesEditorMetrics.dropIndicatorHeight) / 2))
-            if let assign = session.dragAssignName {
-                HStack(spacing: rem(TranscriberTheme.spacing4)) {
-                    TranscriberStoredIcon(symbol: "arrow.turn.down.right", size: rem(NotesEditorMetrics.dueChipGlyphSize))
-                    Text("Assign to \(assign)")
-                        .font(TranscriberTheme.font(size: NotesEditorMetrics.assignPillFontSize, weight: .medium))
-                }
-                .foregroundStyle(TranscriberTheme.onAccent)
-                .padding(.horizontal, rem(NotesEditorMetrics.assignPillPaddingX))
-                .frame(height: rem(NotesEditorMetrics.assignPillHeight))
-                .background(TranscriberTheme.accent, in: RoundedRectangle(cornerRadius: rem(NotesEditorMetrics.assignPillCorner)))
-                .offset(x: rem(NotesEditorMetrics.handleOffset + TranscriberTheme.spacing8), y: targetFrame.minY)
+                .offset(x: -rem(NotesEditorMetrics.dropDotSize / 2),
+                        y: target - rem((NotesEditorMetrics.dropDotSize - NotesEditorMetrics.dropIndicatorHeight) / 2))
+            // One stack, so the label stands under the card at any height of it.
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
+                dragPreviewCard(block: block, number: number, width: NotesEditorLayout.dragCardWidth(columnWidth: width))
+                    .rotationEffect(.degrees(-NotesBlockMotion.dragTilt(reduceMotion: reduceMotion)))
+                if let name = session.dragAssignName { assignLabel(name) }
             }
+            .offset(x: inset, y: cardTop)
         }
+        .allowsHitTesting(false)
     }
 
-    private func dragPreviewCard(block: NotesBlock) -> some View {
-        HStack(spacing: rem(TranscriberTheme.spacing8)) {
-            TranscriberIcon(.square, size: rem(NotesEditorMetrics.taskCheckboxSize))
-                .foregroundStyle(TranscriberTheme.textTertiary)
+    private func assignLabel(_ name: String) -> some View {
+        HStack(spacing: TranscriberTheme.spacing4) {
+            TranscriberStoredIcon(symbol: "arrow.turn.down.right", size: rem(NotesEditorMetrics.dueChipGlyphSize))
+            Text("Assign to \(name)")
+                .font(TranscriberTheme.font(size: NotesEditorMetrics.assignPillFontSize, weight: .medium))
+                .lineLimit(1)
+        }
+        .foregroundStyle(TranscriberTheme.onAccent)
+        .padding(.horizontal, rem(NotesEditorMetrics.assignPillPaddingX))
+        .frame(height: rem(NotesEditorMetrics.assignPillHeight))
+        .background(TranscriberTheme.accent, in: RoundedRectangle(cornerRadius: rem(NotesEditorMetrics.assignPillCorner)))
+        .padding(.leading, TranscriberTheme.spacing8)
+    }
+
+    private func dragPreviewCard(block: NotesBlock, number: Int?, width: CGFloat) -> some View {
+        HStack(spacing: 0) {
+            dragSign(block, number: number)
             Text(block.renderedText)
                 .font(TranscriberTheme.font(size: NotesEditorMetrics.taskTextSize))
-                .foregroundStyle(TranscriberTheme.textPrimary)
+                .foregroundStyle(block.task?.isChecked == true ? TranscriberTheme.textSecondary : TranscriberTheme.textRow)
+                .strikethrough(block.task?.isChecked == true, color: TranscriberTheme.textSecondary)
                 .lineLimit(1)
-            Spacer(minLength: 0)
-            if let metadata = block.task {
-                let ownerName = session.dragAssignName ?? metadata.ownerSlug.map { session.displayName(for: $0) } ?? "Owner"
-                HStack(spacing: rem(TranscriberTheme.spacing4)) {
-                    TranscriberAvatar(name: ownerName, size: rem(NotesEditorMetrics.ownerAvatarSize),
-                                 fontSize: NotesEditorMetrics.ownerAvatarFontSize)
-                    Text(ownerName)
-                        .font(TranscriberTheme.font(size: NotesEditorMetrics.ownerNameSize, weight: .medium))
-                        .foregroundStyle(TranscriberTheme.textPrimary)
-                        .lineLimit(1)
-                }
-                .padding(.leading, rem(NotesEditorMetrics.ownerChipPaddingX))
-                .frame(width: rem(NotesEditorMetrics.taskOwnerChipWidth), height: rem(NotesEditorMetrics.chipHeight), alignment: .leading)
-                .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: rem(NotesEditorMetrics.ownerChipCorner)))
-                Text(TranscriberActionItemRowLogic.dueLabel(isoDate: metadata.dueDate, reference: session.referenceDate) ?? "Due")
-                    .font(TranscriberTheme.font(size: NotesEditorMetrics.dueChipFontSize, weight: .medium))
-                    .foregroundStyle(TranscriberTheme.textPrimary)
-                    .padding(.horizontal, rem(NotesEditorMetrics.ownerChipPaddingX))
-                    .frame(width: rem(NotesEditorMetrics.taskDueChipWidth), height: rem(NotesEditorMetrics.chipHeight), alignment: .leading)
-                    .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: rem(NotesEditorMetrics.dueChipCorner)))
-                if let timestamp = metadata.timestamp?.display {
-                    HStack(spacing: rem(TranscriberTheme.spacing4)) {
-                        TranscriberIcon(.play, size: rem(NotesEditorMetrics.timestampChipGlyphSize), weight: .state)
-                        Text(timestamp).font(TranscriberTheme.font(size: NotesEditorMetrics.timestampChipFontSize, weight: .medium)).monospacedDigit()
-                    }
-                    .foregroundStyle(TranscriberTheme.textSecondary)
-                    .padding(.horizontal, rem(NotesEditorMetrics.timestampChipPaddingX))
-                    .frame(height: rem(NotesEditorMetrics.chipHeight))
-                    .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: rem(NotesEditorMetrics.timestampChipCorner)))
-                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            // Where the chips stand below the words there is no room for them on the card either.
+            if let metadata = block.task, session.controller.chipPlacement == .trailing,
+               metadata.ownerSlug != nil || metadata.dueDate != nil || metadata.timestamp != nil || session.dragAssignName != nil {
+                TranscriberTaskChips(owner: session.dragAssignName ?? metadata.ownerSlug.map { session.displayName(for: $0) },
+                                     due: TranscriberActionItemRowLogic.dueLabel(isoDate: metadata.dueDate, reference: session.referenceDate),
+                                     timestamp: metadata.timestamp?.display, isDone: metadata.isChecked,
+                                     onTimestamp: {}, reservesTime: false, playsTimes: playsTimes)
+                    .padding(.leading, TranscriberTheme.spacing12)
+                    .layoutPriority(1)
             }
         }
-        .padding(.horizontal, rem(TranscriberTheme.spacing12))
-        .frame(width: rem(NotesEditorMetrics.dragPreviewWidth), height: rem(NotesEditorMetrics.taskRowHeight))
-        .padding(.vertical, rem(NotesEditorMetrics.dragPreviewPaddingY))
+        .padding(.horizontal, TranscriberTheme.spacing12)
+        .frame(width: width, height: rem(NotesEditorMetrics.taskRowHeight + NotesEditorMetrics.dragPreviewPaddingY))
         .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: rem(NotesEditorMetrics.dragPreviewCorner)))
         .overlay {
             RoundedRectangle(cornerRadius: rem(NotesEditorMetrics.dragPreviewCorner))
                 .strokeBorder(TranscriberTheme.listBorder, lineWidth: TranscriberTheme.hairline)
                 .allowsHitTesting(false)
         }
-        .shadow(color: .black.opacity(TranscriberTheme.opacityStrong), radius: rem(16), y: rem(8))
+        .transcriberElevation(.floating)
     }
 
-    // MARK: Panels
+    /// The sign a block has in the note: its own tick, its number or its bullet. Running text has none.
+    @ViewBuilder
+    private func dragSign(_ block: NotesBlock, number: Int?) -> some View {
+        switch block.kind {
+        case .task:
+            NotesTickFace(isOn: block.task?.isChecked == true)
+                .frame(width: NotesListSign.column, alignment: .leading)
+        case .numberedList:
+            NotesListSign(mark: .number(number ?? 1))
+        case .bulletedList:
+            NotesListSign(mark: .bullet)
+        default:
+            EmptyView()
+        }
+    }
+
+    // MARK: Menus
+
+    /// Every menu of the note, drawn over the whole window and not inside the note, which is often
+    /// lower than a menu. The shared panel finds the side with room, holds the keys and closes on a
+    /// click outside.
+    private var menus: some View {
+        GeometryReader { editor in
+            let surface = menuSurface(editor)
+            let width = textColumnWidth(editor.size.width)
+            menu(in: surface, width: width, height: max(editor.size.height - rem(topGap), 0))
+                .frame(width: surface.width, height: surface.height, alignment: .topLeading)
+                .offset(x: surface.minX, y: surface.minY)
+        }
+        .allowsHitTesting(session.panel != nil || session.slashBlockID != nil || session.linkEntryRequested)
+    }
+
+    /// The window around the editor, in the editor's own points. Before the editor stands in a window
+    /// it is the editor itself.
+    private func menuSurface(_ editor: GeometryProxy) -> CGRect {
+        let own = editor.frame(in: .global)
+        if let area = layout?.menuArea, !area.isEmpty { return area.offsetBy(dx: -own.minX, dy: -own.minY) }
+        guard let window = session.controller.textView.window?.contentView?.bounds.size,
+              window.width >= own.width, window.height >= own.height else { return CGRect(origin: .zero, size: editor.size) }
+        return CGRect(x: -own.minX, y: -own.minY, width: window.width, height: window.height)
+    }
 
     @ViewBuilder
-    private func panelsOverlay(proseWidth: CGFloat) -> some View {
-        let blocks = session.visibleBlocks
-        let frames = session.blockFrames
-        ZStack(alignment: .topLeading) {
-            if case .blockMenu(let blockID) = session.panel, let frame = frames[blockID] {
-                let root = TranscriberBlockActionMenu.rootSections(perform: { id in
-                    session.runBlockMenuAction(id, blockID: blockID)
-                })
+    private func menu(in surface: CGRect, width: CGFloat, height: CGFloat) -> some View {
+        // A place on the text page, as a place on the surface of the menus.
+        let placed: (CGRect) -> CGRect = { $0.offsetBy(dx: -surface.minX, dy: rem(topGap) - surface.minY) }
+        if let blockID = session.slashBlockID {
+            if let row = menuRow(blockID, height: height) {
+                slashMenu(blockID: blockID, anchor: placed(row), surfaceWidth: surface.width)
+            }
+        } else if session.linkEntryRequested, session.panel == nil {
+            let anchor = selectionFrame ?? .zero
+            linkMenu(anchor: placed(CGRect(x: min(anchor.minX, max(width - rem(NotesEditorMetrics.blockMenuWidth), 0)),
+                                           y: anchor.minY, width: anchor.width, height: anchor.height)))
+        } else {
+            switch session.panel {
+            case .blockMenu(let blockID)?:
+                if let row = menuRow(blockID, height: height) {
+                    let margin = min(handleMargin, TranscriberTheme.spacing24)
+                    // From the handle to the end of the row, so a menu beside it covers no chip.
+                    blockMenu(blockID: blockID, anchor: placed(CGRect(x: -margin, y: row.minY, width: row.width + margin, height: row.height)),
+                              room: width + margin)
+                }
+            case .owner(let blockID)?:
+                if let row = menuRow(blockID, height: height) {
+                    ownerMenu(blockID: blockID, anchor: placed(chipFrame(isDue: false, row: row, width: width)))
+                }
+            case .due(let blockID)?:
+                if let row = menuRow(blockID, height: height) {
+                    dueMenu(blockID: blockID, anchor: placed(chipFrame(isDue: true, row: row, width: width)))
+                }
+            case .overflow?:
+                overflowMenu(anchor: placed(barMenuAnchor(width: width, height: height)))
+            case .blockType?:
+                blockTypeMenu(anchor: placed(barMenuAnchor(width: width, height: height)))
+            case nil:
+                EmptyView()
+            }
+        }
+    }
+
+    /// The part of a row that is in sight, which its menu stands under or over.
+    private func menuRow(_ blockID: UUID, height: CGFloat) -> CGRect? {
+        guard let row = showsGrouped ? groupedTaskFrames[blockID] : session.controller.rowFrame(blockID) else { return nil }
+        let top = min(max(row.minY, 0), height)
+        return CGRect(x: 0, y: top, width: row.width, height: max(min(row.maxY, height) - top, 0))
+    }
+
+    /// The owner chip or the due chip of a task, over the height of its row.
+    private func chipFrame(isDue: Bool, row: CGRect, width: CGFloat) -> CGRect {
+        let controller = session.controller
+        let start = controller.chipPlacement == .trailing
+            ? width - NotesEditorLayout.taskChipsWidth(time: nil, reservesTime: controller.tasksHaveTime)
+            : rem(NotesEditorMetrics.taskTextInset)
+        let past = isDue ? rem(NotesEditorMetrics.taskOwnerChipWidth + NotesEditorMetrics.taskRowGap) : 0
+        let chip = rem(isDue ? NotesEditorMetrics.taskDueChipWidth : NotesEditorMetrics.taskOwnerChipWidth)
+        return CGRect(x: start + past, y: row.minY, width: chip, height: row.height)
+    }
+
+    /// The bar and the selected words together, so a menu of the bar covers neither. Without a
+    /// selection the menu belongs to the block with the caret.
+    private func barMenuAnchor(width: CGFloat, height: CGFloat) -> CGRect {
+        guard let bar = floatingBarFrame(width: width, height: height), let selection = selectionFrame else {
+            return session.selectedBlockID.flatMap { menuRow($0, height: height) } ?? .zero
+        }
+        let top = min(bar.minY, selection.minY)
+        return CGRect(x: bar.minX, y: top, width: bar.width, height: min(max(bar.maxY, selection.maxY), max(height, bar.maxY)) - top)
+    }
+
+    /// Runs a row of the open menu. A row with a page opens it, and any other closes the menu first.
+    private func choose(_ action: TranscriberAction, root: [TranscriberActionSection]) {
+        var state = session.menu
+        let section = state.visibleSections(root: root).first { section in section.actions.contains { $0.id == action.id } }
+        let chosen = state.choose(action, in: section)
+        session.menu = state
+        chosen?.perform()
+    }
+
+    /// Gives a key to the open menu.
+    private func answer(_ command: TranscriberListCommand, root: [TranscriberActionSection]) -> Bool {
+        var state = session.menu
+        let outcome = state.handle(command, root: root)
+        session.menu = state
+        switch outcome {
+        case .ignored: return false
+        case .used: return true
+        case .run(let action): action.perform()
+        case .alternate(let alternate): alternate.perform()
+        }
+        return true
+    }
+
+    /// The menu of a block. Turn into opens beside it where the column holds both, and in its place
+    /// elsewhere.
+    private func blockMenu(blockID: UUID, anchor: CGRect, room: CGFloat) -> some View {
+        let root = session.blockMenuSections(for: blockID, insertsBelow: !showsInsertInMargin)
+        let both = TranscriberBlockActionMenu.width + NotesEditorMetrics.bubbleGap + TranscriberBlockActionMenu.turnIntoPanelWidth
+        let holdsBoth = room >= rem(both)
+        let isBeside = holdsBoth && session.menu.pages.first?.title == NotesBlockEditorSession.turnIntoTitle
+        let state = session.menu
+        let step = TranscriberTheme.spacing24
+        let wanted = TranscriberMenuPanelLayout.estimatedHeight(sections: root, variant: .listWithField, roomCap: TranscriberPagePanelLayout.tallest)
+        let wantedBeside = TranscriberMenuPanelLayout.estimatedHeight(
+            sections: [TranscriberBlockActionMenu.turnIntoSection()], variant: .list,
+            pageTitle: NotesBlockEditorSession.turnIntoTitle, roomCap: TranscriberPagePanelLayout.tallest) + step / rem(1)
+        return TranscriberPagePanel(
+            anchor: anchor, width: isBeside ? both : TranscriberBlockActionMenu.width,
+            wantedHeight: holdsBoth ? max(wanted, wantedBeside) : wanted,
+            takesSideArrows: state.query.isEmpty, takesDelete: state.query.isEmpty && state.pages.isEmpty,
+            keepsTriggerClear: true,
+            onKey: { answer($0, root: root) }, onDismiss: { session.closeMenus() }
+        ) { maximumHeight in
+            HStack(alignment: .top, spacing: rem(NotesEditorMetrics.bubbleGap)) {
                 TranscriberActionPanel(
-                    sections: root,
-                    selectedID: nil,
-                    query: $session.panelQuery,
+                    pageTitle: isBeside ? nil : state.pageTitle,
+                    sections: isBeside ? root : state.visibleSections(root: root),
+                    selectedID: isBeside ? TranscriberBlockActionMenu.turnIntoID : state.selectedID(root: root),
+                    query: $session.menu.query,
                     placeholder: TranscriberBlockActionMenu.searchPlaceholder,
+                    pagePlaceholder: TranscriberBlockActionMenu.searchPlaceholder,
                     width: TranscriberBlockActionMenu.width,
-                    queryLabel: "Search actions",
-                    onRun: { action in session.runBlockMenuAction(action.id, blockID: blockID) }
-                )
-                .offset(x: -rem(TranscriberTheme.spacing32), y: frame.maxY + rem(TranscriberTheme.spacing4))
-                if session.turnIntoOpen {
-                    let turnSections = [TranscriberBlockActionMenu.turnIntoSection(perform: { id in
-                        session.runBlockMenuAction(id, blockID: blockID)
-                    })]
+                    queryLabel: TranscriberBlockActionMenu.searchPlaceholder,
+                    onBack: { session.menu.back() },
+                    maximumHeight: maximumHeight,
+                    onHover: { if !isBeside { session.menu.selection = $0 } },
+                    onRun: { action in
+                        // A press on the first list leaves the page beside it.
+                        if isBeside { session.menu.pages = [] }
+                        choose(action, root: root)
+                    })
+                if isBeside {
                     TranscriberActionPanel(
-                        pageTitle: "Turn into",
-                        sections: turnSections,
-                        selectedID: nil,
+                        pageTitle: state.pageTitle,
+                        sections: state.visibleSections(root: root),
+                        selectedID: state.selectedID(root: root),
                         query: .constant(""),
                         width: TranscriberBlockActionMenu.turnIntoPanelWidth,
-                        queryLabel: "Turn into",
-                        onBack: { session.turnIntoOpen = false },
-                        onRun: { action in session.runBlockMenuAction(action.id, blockID: blockID) }
-                    )
-                    .offset(x: -rem(TranscriberTheme.spacing32) + rem(TranscriberBlockActionMenu.width + NotesEditorMetrics.bubbleGap),
-                            y: frame.maxY + rem(TranscriberTheme.spacing4) + rem(TranscriberTheme.spacing24))
+                        queryLabel: NotesBlockEditorSession.turnIntoTitle,
+                        emptyMessage: "No matching types",
+                        showsFilterField: false,
+                        onBack: { session.menu.back() },
+                        maximumHeight: max(maximumHeight - step / rem(1), 0),
+                        onHover: { session.menu.selection = $0 },
+                        onRun: { choose($0, root: root) })
+                    .padding(.top, step)
                 }
             }
-            if let blockID = session.slashBlockID, let frame = frames[blockID] {
-                let columns = TranscriberSlashInserterModel.columns(
-                    timeLabel: NotesTimestampLink.format(seconds: session.playheadSeconds),
-                    people: session.people,
-                    query: session.slashQuery,
-                    perform: { id in
-                        if let command = TranscriberSlashInserterModel.command(for: id) {
-                            session.slashBlockID = nil
-                            session.controller.insertSlashCommand(command, blockID: blockID,
-                                                                  people: session.people,
-                                                                  playheadSeconds: session.playheadSeconds)
-                        }
-                    }
-                )
-                TranscriberActionPanel(
-                    sections: [],
-                    selectedID: nil,
-                    query: $session.slashQuery,
-                    placeholder: TranscriberSlashInserterModel.searchPlaceholder,
-                    width: TranscriberSlashInserterModel.width,
-                    queryLabel: "Search blocks",
-                    emptyMessage: "No matching blocks",
-                    columnSections: columns,
-                    onRun: { session.runSlashAction($0) }
-                )
-                .offset(x: 0, y: frame.maxY + rem(TranscriberTheme.spacing4))
-            }
-            if session.panel == .overflow {
-                TranscriberActionPanel(
-                    sections: session.toolbarModel(compact: true).overflowSections,
-                    selectedID: nil,
-                    query: $session.panelQuery,
-                    placeholder: "Search actions",
-                    width: rem(220),
-                    queryLabel: "Search formatting",
-                    onRun: { action in
-                        if let type = overflowType(for: action.id) {
-                            session.controller.convertSelectedBlock(to: type)
-                        }
-                        session.panel = nil
-                    }
-                )
-                .offset(x: max(proseWidth - rem(280), 0), y: rem(NotesEditorMetrics.toolbarHeight + 8))
-            }
-            if session.panel == .blockType {
-                let model = session.toolbarModel(compact: false)
-                let actions = model.blockTypeChoices.map { type in
-                    TranscriberAction(id: "block-type-\(type.rawValue)", title: type.menuTitle,
-                                 symbol: type.symbol ?? "",
-                                 badges: type.badge.map { [TranscriberActionBadge(text: $0)] } ?? [],
-                                 mark: type == model.blockType ? .on : .none)
+        }
+        .onChange(of: state.query) { _, _ in session.menu.selection = nil }
+        .id(blockID)
+    }
+
+    private func slashMenu(blockID: UUID, anchor: CGRect, surfaceWidth: CGFloat) -> some View {
+        // The menu lies over the window, not inside the note, so the window and not the text column
+        // limits its width.
+        let room = surfaceWidth / rem(1) - 2 * TranscriberPagePanelLayout.margin
+        let panelWidth = min(TranscriberSlashInserterModel.width, room)
+        let columns = NotesEditorLayout.slashColumns(session.slashColumns, panelWidth: panelWidth)
+        let wanted = columns.map { column in
+            TranscriberMenuPanelLayout.estimatedHeight(sections: column, variant: .listWithField, roomCap: TranscriberPagePanelLayout.tallest)
+        }.max() ?? 0
+        return TranscriberPagePanel(
+            anchor: anchor, width: panelWidth, wantedHeight: wanted,
+            hasField: !session.isSlashTyped, keepsTextFocus: session.isSlashTyped, keepsTriggerClear: true,
+            onKey: { command in
+                switch command {
+                case .moveUp, .shortcut(.upArrow): session.moveSlashSelection(by: -1)
+                case .moveDown, .shortcut(.downArrow): session.moveSlashSelection(by: 1)
+                case .activate, .shortcut(.returnKey): session.runSelectedSlashAction()
+                case .escape: session.closeSlash()
+                default: return false
                 }
-                TranscriberActionPanel(
-                    sections: [TranscriberActionSection(id: "block-type", title: "Block type", actions: actions)],
-                    selectedID: "block-type-\(model.blockType.rawValue)",
-                    query: $session.panelQuery,
-                    placeholder: "Search block types",
-                    width: rem(NotesEditorMetrics.blockMenuWidth),
-                    queryLabel: "Block type",
-                    onRun: { action in
-                        let raw = String(action.id.dropFirst("block-type-".count))
-                        if let type = NotesToolbarBlockType(rawValue: raw) {
-                            session.chooseBlockType(NotesBlockTypeTarget(toolbarType: type) ?? .text)
-                        }
-                    }
-                )
-                .offset(x: rem(TranscriberTheme.spacing24),
-                        y: -rem(NotesEditorMetrics.documentTopGap) + rem(TranscriberTheme.spacing4))
+                return true
+            },
+            onDismiss: { session.closeSlash() }
+        ) { maximumHeight in
+            TranscriberActionPanel(
+                sections: [],
+                selectedID: session.slashSelectedID,
+                query: $session.slashQuery,
+                placeholder: TranscriberSlashInserterModel.searchPlaceholder,
+                width: panelWidth,
+                queryLabel: "Search blocks",
+                emptyMessage: "No matching blocks",
+                focusesFilterField: !session.isSlashTyped,
+                columnSections: columns,
+                maximumHeight: maximumHeight,
+                onHover: { session.markSlashRow($0) },
+                onRun: { session.runSlashAction($0) }
+            )
+        }
+        // A menu that opens for another line starts anew, with the keyboard where it belongs.
+        .id("\(blockID) \(session.isSlashTyped)")
+    }
+
+    private func overflowMenu(anchor: CGRect) -> some View {
+        let model = session.overflowModel ?? session.toolbarModel(compact: true)
+        let sections = model.overflowSections.map { section in
+            var section = section
+            section.actions = section.actions.map { row in
+                var row = row
+                let command = model.overflowCommands.first { NotesToolbarModel.overflowID($0) == row.id }
+                row.perform = { if let command { session.run(command) } }
+                return row
             }
-            if session.linkEntryRequested, session.panel == nil {
-                let frame = session.selectedBlockID.flatMap { frames[$0] }
-                let valid = NotesLinkEntryLogic.validURL(session.linkURL) != nil
-                let sections = [TranscriberActionSection(id: "link-entry", actions: [
-                    TranscriberAction(id: "link-apply", title: "Apply link", symbol: "link", isEnabled: valid),
-                    TranscriberAction(id: "link-cancel", title: "Cancel", symbol: "xmark"),
-                ])]
-                TranscriberActionPanel(
-                    sections: sections,
-                    selectedID: valid ? "link-apply" : "link-cancel",
-                    query: .constant(""),
-                    width: rem(NotesEditorMetrics.blockMenuWidth),
-                    header: AnyView(NotesLinkEntryField(
-                        url: $session.linkURL,
-                        isValid: valid,
-                        onSubmit: { session.commitLinkEntry() },
-                        onCancel: { session.cancelLinkEntry() }
-                    )),
-                    queryLabel: "Link URL",
-                    showsFilterField: false,
-                    onRun: { action in
-                        if action.id == "link-apply" {
-                            session.commitLinkEntry()
-                        } else {
-                            session.cancelLinkEntry()
-                        }
-                    }
-                )
-                .offset(x: -rem(TranscriberTheme.spacing32),
-                        y: (frame?.maxY ?? 0) + rem(TranscriberTheme.spacing4))
+            return section
+        }
+        return TranscriberPageMenu(anchor: anchor, sections: sections, state: $session.menu,
+                                   width: NotesEditorMetrics.formattingMenuWidth, queryLabel: "Search formatting")
+    }
+
+    private func blockTypeMenu(anchor: CGRect) -> some View {
+        let model = session.toolbarModel(compact: false)
+        let actions = model.blockTypeChoices.map { type in
+            TranscriberAction(id: "block-type-\(type.rawValue)", title: type.menuTitle, symbol: type.symbol ?? "",
+                              badges: type.badge.map { [TranscriberActionBadge(text: $0)] } ?? [],
+                              mark: type == model.blockType ? .on : .none) {
+                session.chooseBlockType(NotesBlockTypeTarget(type))
             }
-            if case .owner(let blockID) = session.panel {
-                ownerMenu(blockID: blockID, frames: frames)
-            }
-            if case .due(let blockID) = session.panel {
-                dueMenu(blockID: blockID, frames: frames)
-            }
-            if case .moveTo(let blockID) = session.panel, let frame = frames[blockID] {
-                let targets = NotesBlockInteractions.moveTargets(in: session.document, blockID: blockID,
-                                                                   people: session.people)
-                let sections = [TranscriberBlockActionMenu.moveToSection(targets: targets, perform: { id in
-                    if let index = Int(id.replacingOccurrences(of: "move-", with: "")), targets.indices.contains(index) {
-                        session.commitDrag(blockID: blockID, target: targets[index])
-                    }
-                    session.panel = nil
-                })]
-                TranscriberActionPanel(
-                    pageTitle: "Move to",
-                    sections: sections,
-                    selectedID: nil,
-                    query: $session.panelQuery,
-                    width: rem(240),
-                    queryLabel: "Move to",
-                    onBack: { session.panel = nil },
-                    onRun: { action in
-                        let id = action.id
-                        if let index = Int(id.replacingOccurrences(of: "move-", with: "")), targets.indices.contains(index) {
-                            session.commitDrag(blockID: blockID, target: targets[index])
-                        }
-                        session.panel = nil
-                    }
-                )
-                .offset(x: -rem(TranscriberTheme.spacing32), y: frame.maxY + rem(TranscriberTheme.spacing4))
-            }
-            if case .color(let blockID) = session.panel, let frame = frames[blockID] {
-                let sections = [TranscriberBlockActionMenu.colorSection(perform: { id in
-                    if id.hasPrefix("color-"), let color = NotesTextColor(rawValue: String(id.dropFirst("color-".count))) {
-                        session.controller.setColor(blockID: blockID, color: color)
-                    }
-                    session.panel = nil
-                })]
-                TranscriberActionPanel(
-                    pageTitle: "Color",
-                    sections: sections,
-                    selectedID: nil,
-                    query: $session.panelQuery,
-                    width: rem(200),
-                    queryLabel: "Color",
-                    onBack: { session.panel = .blockMenu(blockID) },
-                    onRun: { action in
-                        if action.id.hasPrefix("color-"), let color = NotesTextColor(rawValue: String(action.id.dropFirst("color-".count))) {
-                            session.controller.setColor(blockID: blockID, color: color)
-                        }
-                        session.panel = nil
-                    }
-                )
-                .offset(x: -rem(TranscriberTheme.spacing32), y: frame.maxY + rem(TranscriberTheme.spacing4))
-            }
+        }
+        return TranscriberPageMenu(anchor: anchor, sections: [TranscriberActionSection(id: "block-type", title: "Block type", actions: actions, kind: .radio)],
+                                   state: $session.menu, width: NotesEditorMetrics.blockMenuWidth,
+                                   placeholder: "Search block types", queryLabel: "Block type", emptyMessage: "No matching types")
+    }
+
+    private func linkMenu(anchor: CGRect) -> some View {
+        let valid = NotesLinkEntryLogic.validURL(session.linkURL) != nil
+        let sections = [TranscriberActionSection(id: "link-entry", actions: [
+            TranscriberAction(id: "link-apply", title: "Apply link", symbol: "link", isEnabled: valid) { session.commitLinkEntry() },
+            TranscriberAction(id: "link-cancel", title: "Cancel", symbol: "xmark") { session.cancelLinkEntry() },
+        ])]
+        // Return on an address that is no address yet does nothing, so nobody loses what they typed.
+        let selected = valid ? "link-apply" : (session.linkURL.isEmpty ? "link-cancel" : nil)
+        return TranscriberPagePanel(
+            anchor: anchor, width: NotesEditorMetrics.blockMenuWidth,
+            wantedHeight: TranscriberMenuPanelLayout.estimatedHeight(sections: sections, variant: .listWithField),
+            onKey: { command in
+                switch command {
+                case .activate: TranscriberActionPanelLogic.flattened(sections).first { $0.id == selected }?.perform()
+                case .escape: session.cancelLinkEntry()
+                case .moveUp, .moveDown: break
+                default: return false
+                }
+                return true
+            },
+            onDismiss: { session.cancelLinkEntry() }
+        ) { maximumHeight in
+            TranscriberActionPanel(
+                sections: sections,
+                selectedID: selected,
+                query: .constant(""),
+                width: NotesEditorMetrics.blockMenuWidth,
+                header: AnyView(NotesLinkEntryField(
+                    url: $session.linkURL,
+                    isValid: valid,
+                    onSubmit: { session.commitLinkEntry() },
+                    onCancel: { session.cancelLinkEntry() }
+                )),
+                queryLabel: "Link URL",
+                showsFilterField: false,
+                maximumHeight: maximumHeight,
+                onRun: { $0.perform() }
+            )
         }
     }
 
-    private func ownerMenu(blockID: UUID, frames: [UUID: CGRect]) -> some View {
-        let choices: [(String?, String)] = [(nil, "Unassigned")] + session.ownerChoices.map { (NotesTaskMetadata.slug(for: $0), $0) }
-        let sections = [TranscriberActionSection(id: "owners", title: "Owner", actions: choices.enumerated().map { index, choice in
-            let metadata = session.controller.taskMetadata(blockID: blockID)
-            return TranscriberAction(id: "owner-\(index)", title: choice.1, symbol: "person",
-                                mark: metadata?.ownerSlug == choice.0 ? .on : .off) {
-                session.setOwner(blockID: blockID, person: choice.1 == "Unassigned" ? nil : choice.1)
-            }
-        })]
-        let frame = frames[blockID] ?? .zero
-        return TranscriberActionPanel(
-            sections: sections,
-            selectedID: nil,
-            query: $session.panelQuery,
-            placeholder: "Search people",
-            width: rem(220),
-            queryLabel: "Owner",
-            onRun: { action in
-                if action.id.hasPrefix("owner-"), let index = Int(action.id.replacingOccurrences(of: "owner-", with: "")),
-                   choices.indices.contains(index) {
-                    session.setOwner(blockID: blockID, person: choices[index].1 == "Unassigned" ? nil : choices[index].1)
-                }
-            }
-        )
-        .offset(x: rem(300), y: frame.maxY + rem(TranscriberTheme.spacing4))
-    }
-
-    private func dueMenu(blockID: UUID, frames: [UUID: CGRect]) -> some View {
-        let options: [(String, String)] = [
-            ("Today", session.dueDate(daysFromNow: 0)),
-            ("Tomorrow", session.dueDate(daysFromNow: 1)),
-            ("Next week", session.dueDate(daysFromNow: 7)),
-            ("Clear", ""),
-        ]
-        let sections = [TranscriberActionSection(id: "due", title: "Due date", actions: options.enumerated().map { index, option in
-            TranscriberAction(id: "due-\(index)", title: option.0, symbol: "calendar") {
-                session.setDue(blockID: blockID, isoDate: option.1.isEmpty ? nil : option.1)
-            }
-        })]
-        let frame = frames[blockID] ?? .zero
-        return TranscriberActionPanel(
-            sections: sections,
-            selectedID: nil,
-            query: $session.panelQuery,
-            placeholder: "Search dates",
-            width: rem(240),
-            header: AnyView(
-                TextField("YYYY-MM-DD", text: $session.dueEntryText)
-                    .textFieldStyle(.plain)
-                    .font(TranscriberTheme.font(size: NotesEditorMetrics.toolbarFontSize))
-                    .foregroundStyle(TranscriberTheme.textPrimary)
-                    .padding(.horizontal, rem(TranscriberTheme.spacing12))
-                    .frame(height: rem(TranscriberTheme.controlHeight))
-            ),
-            queryLabel: "Due date",
-            onRun: { action in
-                if action.id.hasPrefix("due-"), let index = Int(action.id.replacingOccurrences(of: "due-", with: "")),
-                   options.indices.contains(index) {
-                    let value = options[index].1
-                    session.setDue(blockID: blockID, isoDate: value.isEmpty ? nil : value)
-                }
-            }
-        )
-        .offset(x: rem(300), y: frame.maxY + rem(TranscriberTheme.spacing4))
-    }
-
-    private func overflowType(for id: String) -> NotesBlockTypeTarget? {
-        switch id {
-        case "overflow-numberedList": return .numberedList
-        case "overflow-quote": return .quote
-        case "overflow-callout": return .callout
-        case "overflow-divider": return .divider
-        default: return nil
+    private func ownerMenu(blockID: UUID, anchor: CGRect) -> some View {
+        let current = session.controller.taskMetadata(blockID: blockID)?.ownerSlug
+        let nobody = TranscriberAction(id: "owner-none", title: "Unassigned", symbol: "person", mark: current == nil ? .on : .none) {
+            session.setOwner(blockID: blockID, person: nil)
         }
+        let people = session.ownerChoices.enumerated().map { index, person in
+            TranscriberAction(id: "owner-\(index)", title: person, symbol: "person",
+                              mark: current == NotesTaskMetadata.slug(for: person) ? .on : .none, avatarName: person) {
+                session.setOwner(blockID: blockID, person: person)
+            }
+        }
+        return TranscriberPageMenu(anchor: anchor, sections: [TranscriberActionSection(id: "owners", title: "Owner", actions: [nobody] + people, kind: .radio)],
+                                   state: $session.menu, width: NotesEditorMetrics.ownerMenuWidth,
+                                   placeholder: "Search people", queryLabel: "Owner", emptyMessage: "No matching people")
+    }
+
+    private func dueMenu(blockID: UUID, anchor: CGRect) -> some View {
+        NotesDueMenu(anchor: anchor, dueDate: session.controller.taskMetadata(blockID: blockID)?.dueDate, reference: session.referenceDate,
+                     choices: [("Today", session.dueDate(daysFromNow: 0)), ("Tomorrow", session.dueDate(daysFromNow: 1)),
+                               ("Next week", session.dueDate(daysFromNow: 7))],
+                     state: $session.menu,
+                     onPick: { session.setDue(blockID: blockID, isoDate: $0) },
+                     onClose: { session.closeMenus() })
+            .id(blockID)
     }
 
     // MARK: Grouped tasks presentation
 
     private var groupedTasksArea: some View {
         let groups = session.document.ownerGroups(people: session.people)
-        let progress = session.document.taskProgress()
         let blocks = session.visibleBlocks
+        let rest = NotesEditorLayout.blocksAroundTasks(shown: blocks)
+        let numbers = NotesEditorLayout.numbers(in: blocks)
+        let heading = blocks.first { $0.id == session.controller.taskHeadingID }
         let orderedTaskBlocks = groups.flatMap(\.tasks).compactMap { task in
             blocks.first { $0.id == task.blockID }
         }
         return GeometryReader { proxy in
-            let proseWidth = min(rem(NotesEditorMetrics.proseWidth), proxy.size.width)
-            let inset = max((proxy.size.width - proseWidth) / 2, 0)
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    HStack(alignment: .center, spacing: rem(TranscriberTheme.spacing8)) {
-                        Text("Action items")
-                            .font(TranscriberTheme.font(size: NotesEditorMetrics.headingSize, weight: .semibold))
-                            .foregroundStyle(TranscriberTheme.textPrimary)
-                        Spacer(minLength: 0)
-                        Text(progress.label)
-                            .font(TranscriberTheme.font(size: NotesEditorMetrics.completionCountSize, weight: .medium))
-                            .foregroundStyle(TranscriberTheme.textSecondary)
-                        ProgressMeter(fraction: progress.fraction)
+            let width = textColumnWidth(proxy.size.width)
+            ScrollViewReader { scroll in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        restOfNote(rest.above, numbers: numbers, after: nil, width: width)
+                        groupedHeading(heading, after: rest.above.last?.kind, width: width)
+                            .id(Self.groupedHeadingID)
+                        ForEach(groups) { group in
+                            groupView(group, blocks: blocks, width: width)
+                        }
+                        restOfNote(rest.below, numbers: numbers, after: .task, width: width)
                     }
-                    .frame(height: rem(NotesEditorMetrics.actionHeaderHeight))
-                    ForEach(groups) { group in
-                        groupView(group, blocks: blocks)
-                    }
+                    .padding(.bottom, rem(NotesEditorMetrics.documentBottomGap))
+                    .frame(width: width)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { groupedContentHeight = $0 }
                 }
-                .padding(.top, rem(TranscriberTheme.spacing4))
-            }
-            .scrollClipDisabled()
-            .frame(width: rem(columnWidth))
-            .overlay(alignment: .topLeading) {
-                groupedRenderOverlay(groups: groups, blocks: blocks, proseWidth: proseWidth)
-                    .offset(x: inset)
-            }
-            .overlay(alignment: .topLeading) {
-                if let handleID = groupedHandleBlockID(blocks: blocks),
-                   let frame = groupedTaskFrames[handleID],
-                   let block = session.document.blocks.first(where: { $0.id == handleID }) {
-                    TranscriberBlockHandle(blockName: blockAccessibleName(block),
-                                      isVisible: true,
-                                      isActive: session.selectedBlockID == handleID,
-                                      onInsert: { session.openSlash(for: handleID) },
-                                      onActions: { session.openBlockMenu(for: handleID) },
-                                      onGripDragChanged: { translation in
-                                          session.updateGripDrag(blockID: handleID, translation: translation,
-                                                                 orderedBlocks: orderedTaskBlocks,
-                                                                 frames: groupedTaskFrames)
-                                      },
-                                      onGripDragEnded: { translation in
-                                          session.endGripDrag(blockID: handleID, translation: translation,
-                                                              orderedBlocks: orderedTaskBlocks,
-                                                              frames: groupedTaskFrames)
-                                      },
-                                      reduceMotion: reduceMotion)
-                        .offset(x: frame.minX - rem(NotesEditorMetrics.handleOffset),
-                                y: frame.minY - rem(TranscriberTheme.spacing2))
+                .onAppear { scroll.scrollTo(Self.groupedHeadingID, anchor: groupedHeadingAnchor(height: proxy.size.height)) }
+                // A picture of a drag shows the lifted card and its drop line, which at a larger zoom
+                // stand below the fold. Where the page holds everything this moves nothing.
+                .onChange(of: session.dragPreviewBlockID, initial: true) { _, id in
+                    guard renderState != nil, let id else { return }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { scroll.scrollTo(id, anchor: .top) }
                 }
             }
+            .frame(width: proxy.size.width)
+            .overlay(alignment: .topLeading) {
+                ZStack(alignment: .topLeading) {
+                    if let handleID = handleBlockID, let frame = groupedTaskFrames[handleID],
+                       let block = blocks.first(where: { $0.id == handleID }) {
+                        // On the first line of the words.
+                        blockHandle(block, middle: frame.minY + rem(NotesEditorMetrics.taskRowHeight) / 2,
+                                    blocks: orderedTaskBlocks, frames: groupedTaskFrames)
+                    }
+                    if let dragID = session.dragPreviewBlockID, let block = blocks.first(where: { $0.id == dragID }) {
+                        dragLayer(block: block, number: nil, blocks: orderedTaskBlocks, frames: groupedTaskFrames, width: width)
+                    }
+                }
+                .frame(width: width, height: proxy.size.height, alignment: .topLeading)
+                .clipShape(NotesPageOutset(leading: handleMargin + TranscriberTheme.spacing4, top: TranscriberTheme.spacing4,
+                                           trailing: TranscriberTheme.spacing24))
+            }
+            .contentShape(NotesPageOutset(leading: handleMargin))
+            .onContinuousHover { followPointer($0, over: groupedTaskFrames) }
         }
         .coordinateSpace(name: "notesGrouped")
         .onPreferenceChange(GroupedTaskFramePreference.self) { frames in
@@ -2731,42 +4089,159 @@ struct NotesBlockEditor: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    private func groupedHandleBlockID(blocks: [NotesBlock]) -> UUID? {
-        if let renderState, let hovered = renderState.hoveredBlockIndex, blocks.indices.contains(hovered) {
-            return blocks[hovered].id
-        }
-        if let renderState, let selected = renderState.selectedBlockIndex, blocks.indices.contains(selected) {
-            return blocks[selected].id
-        }
-        return session.hoveredBlockID ?? session.selectedBlockID
+    private static let groupedHeadingID = "notes.groupedHeading"
+
+    /// Keeps the heading of the action items where it stands in the note when the order changes. A
+    /// heading out of sight there comes to the top.
+    private func groupedHeadingAnchor(height: CGFloat) -> UnitPoint {
+        guard let id = session.controller.taskHeadingID, let frame = session.blockFrames[id],
+              frame.minY >= 0, frame.maxY <= height, height > frame.height else { return .top }
+        return UnitPoint(x: 0, y: frame.minY / (height - frame.height))
     }
 
-    private func blockAccessibleName(_ block: NotesBlock) -> String {
-        let text = block.renderedText.trimmingCharacters(in: .whitespacesAndNewlines)
-        return text.isEmpty ? block.kind.identifier : String(text.prefix(32))
+    /// The heading over the groups, with the type and the air it has in the note.
+    private func groupedHeading(_ block: NotesBlock?, after previous: NotesBlockKind?, width: CGFloat) -> some View {
+        let kind = block?.kind ?? .heading(level: 2)
+        let font = block.map { session.controller.font(for: $0) } ?? TranscriberTheme.nativeFont(size: NotesEditorMetrics.headingSize, weight: .semibold)
+        let room = NotesEditorLayout.room(for: kind, after: previous, font: font)
+        let title = Group {
+            if let block {
+                Text(session.controller.readableText(of: block.id))
+            } else {
+                Text(NotesEditorLayout.taskHeadingTitle)
+                    .font(TranscriberTheme.font(size: NotesEditorMetrics.headingSize, weight: .semibold))
+                    .foregroundStyle(TranscriberTheme.textPrimary)
+            }
+        }
+        .lineLimit(1)
+        // The title takes every point the controls leave. Where they would leave it too little, they
+        // go to a line under it, as they do in the note.
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 0) {
+                title.frame(minWidth: rem(NotesEditorMetrics.taskTextMinimumWidth), maxWidth: .infinity, alignment: .leading)
+                taskHeadingAccessory(isGrouped: true)
+            }
+            .frame(height: NotesEditorLayout.lineHeight(of: font))
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+                title.frame(maxWidth: .infinity, alignment: .leading)
+                taskHeadingAccessory(isGrouped: true)
+            }
+        }
+        .frame(width: width, alignment: .leading)
+        // The line spacing above belongs to a block before the heading. A heading that opens the
+        // note has none, and adding it would move the heading when the order changes.
+        .padding(.top, room.before + (previous == nil ? 0 : rem(NotesEditorMetrics.bodyLineSpacing)))
+        .padding(.bottom, room.after + TranscriberTheme.spacing12)
+    }
+
+    /// The part of the note above or below the grouped items, with the rows, numbers and rules it has
+    /// in the note. It is there to read. A click goes to that place in the note itself, so typing
+    /// never needs a mode.
+    @ViewBuilder
+    private func restOfNote(_ blocks: [NotesBlock], numbers: [UUID: Int], after first: NotesBlockKind?, width: CGFloat) -> some View {
+        ForEach(Array(blocks.enumerated()), id: \.element.id) { index, block in
+            readableBlock(block, number: numbers[block.id], after: index == 0 ? first : blocks[index - 1].kind, width: width)
+                .frame(width: width, alignment: .topLeading)
+                .contentShape(Rectangle())
+                .onTapGesture { session.editInOrder(block.id) }
+                .accessibilityAction(named: "Edit in the note") { session.editInOrder(block.id) }
+        }
     }
 
     @ViewBuilder
-    private func groupView(_ group: NotesOwnerGroup, blocks: [NotesBlock]) -> some View {
+    private func readableBlock(_ block: NotesBlock, number: Int?, after previous: NotesBlockKind?, width: CGFloat) -> some View {
+        let font = session.controller.font(for: block)
+        let room = NotesEditorLayout.room(for: block.kind, after: previous, font: font)
+        // The line spacing above belongs to a block before this one. A block that opens the note has none.
+        let above = room.before + (previous == nil ? 0 : rem(NotesEditorMetrics.bodyLineSpacing))
+        // The middle of the capitals of the first line, which numbers, chips and signs stand on.
+        let middle = above + ceil(font.ascender) - font.capHeight / 2
+        let words = Text(session.controller.readableText(of: block.id))
+            .lineSpacing(rem(NotesEditorMetrics.bodyLineSpacing))
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        let tail = NotesEditorLayout.proseTail(columnWidth: width)
+        let isDrawn = NotesEditorLayout.isDrawn(block)
+        switch block.kind {
+        case .numberedList:
+            words
+                .padding(.leading, rem(NotesEditorMetrics.taskTextInset))
+                .padding(.trailing, block.chipTime.map { NotesEditorLayout.timeChipWidth($0.display) + TranscriberTheme.spacing12 } ?? 0)
+                .padding(.top, above)
+                .padding(.bottom, room.after)
+                .overlay(alignment: .topLeading) { decisionNumber(number, middle: middle) }
+                .overlay(alignment: .topTrailing) {
+                    if let time = block.chipTime {
+                        TranscriberTimeLink(time: time.display, verb: playsTimes ? .play : .seek, showsGlyph: playsTimes, isChip: true, action: { session.onSeek(time.seconds) })
+                            .offset(y: middle - rem(NotesEditorMetrics.chipHeight) / 2)
+                    }
+                }
+                .overlay(alignment: .bottom) { listRule }
+        case .bulletedList, .toggle:
+            words
+                .padding(.leading, rem(NotesEditorMetrics.taskTextInset))
+                .padding(.trailing, tail)
+                .overlay(alignment: .topLeading) {
+                    Text("•")
+                        .font(TranscriberTheme.reading())
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .opacity(block.kind == .toggle ? 0 : 1)
+                }
+                .padding(.top, above)
+                .padding(.bottom, room.after)
+        case .divider:
+            Rectangle()
+                .fill(TranscriberTheme.listBorder)
+                .frame(height: TranscriberTheme.hairline)
+                .frame(height: NotesEditorLayout.lineHeight(of: font))
+                .padding(.top, above)
+                .padding(.bottom, room.after)
+        case .opaque where isDrawn:
+            drawnBlock(block, width: width)
+                .frame(maxWidth: .infinity, alignment: .topLeading)
+                .padding(.top, above)
+                .padding(.bottom, room.after)
+        default:
+            words
+                .padding(.leading, block.kind.isQuoted ? TranscriberTheme.spacing12 : 0)
+                .padding(.trailing, tail)
+                .padding(.top, above)
+                .padding(.bottom, room.after)
+        }
+    }
+
+    /// The rule under a row that is drawn outside the text view.
+    private var listRule: some View {
+        Rectangle()
+            .fill(TranscriberTheme.listHairline)
+            .frame(height: TranscriberTheme.hairline)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private func groupView(_ group: NotesOwnerGroup, blocks: [NotesBlock], width: CGFloat) -> some View {
         let key = group.slug ?? "__unassigned__"
         let collapsed = session.collapsedGroups.contains(key)
         VStack(alignment: .leading, spacing: 0) {
             Button {
                 session.toggleGroup(group.slug)
             } label: {
-                HStack(spacing: rem(TranscriberTheme.spacing6)) {
+                HStack(spacing: TranscriberTheme.spacing6) {
                     TranscriberIcon(collapsed ? .caretRight : .caretDown, size: rem(NotesEditorMetrics.groupHeaderChevronSize))
                         .foregroundStyle(TranscriberTheme.textTertiary)
-                    TranscriberAvatar(name: group.displayName, size: rem(NotesEditorMetrics.groupHeaderAvatarSize),
+                    TranscriberAvatar(name: group.displayName, size: NotesEditorMetrics.groupHeaderAvatarSize,
                                  fontSize: NotesEditorMetrics.groupHeaderAvatarFontSize)
                     Text(group.displayName)
                         .font(TranscriberTheme.font(size: NotesEditorMetrics.groupHeaderNameSize, weight: .medium))
                         .foregroundStyle(TranscriberTheme.textPrimary)
+                        .lineLimit(1)
                     Text("\(group.tasks.count)")
                         .font(TranscriberTheme.font(size: NotesEditorMetrics.groupHeaderCountSize))
                         .monospacedDigit()
                         .foregroundStyle(TranscriberTheme.textTertiary)
                 }
+                .padding(.trailing, TranscriberTheme.spacing8)
                 .frame(height: rem(NotesEditorMetrics.groupHeaderHeight))
                 .contentShape(Rectangle())
             }
@@ -2774,130 +4249,175 @@ struct NotesBlockEditor: View {
             .accessibilityLabel("\(group.displayName), \(group.tasks.count) items")
             if !collapsed {
                 ForEach(group.tasks) { task in
-                    groupedTaskRow(task)
+                    if let block = blocks.first(where: { $0.id == task.blockID }), let metadata = block.task {
+                        groupedTaskRow(block: block, metadata: metadata, groupSlug: group.slug, width: width)
+                            .id(block.id)
+                    }
                 }
                 Button {
                     session.addTask(forGroup: group.slug)
                 } label: {
-                    HStack(spacing: rem(TranscriberTheme.spacing6)) {
-                        TranscriberIcon(.plus, size: rem(NotesEditorMetrics.dueChipGlyphSize))
-                        Text(group.slug == nil ? "Add action item" : "Add item for \(group.displayName.split(separator: " ").first.map(String.init) ?? group.displayName)")
-                            .font(TranscriberTheme.font(size: NotesEditorMetrics.groupAddRowFontSize))
-                    }
-                    .foregroundStyle(TranscriberTheme.textTertiary)
-                    .frame(height: rem(NotesEditorMetrics.groupAddRowHeight))
-                    .contentShape(Rectangle())
+                    addTaskLabel(group.slug == nil ? "Add action item" : "Add item for \(group.displayName.split(separator: " ").first.map(String.init) ?? group.displayName)")
                 }
                 .buttonStyle(.transcriber(.quiet))
                 .accessibilityLabel(group.slug == nil ? "Add action item" : "Add item for \(group.displayName)")
             }
         }
-        .padding(.bottom, rem(TranscriberTheme.spacing6))
+        .padding(.bottom, TranscriberTheme.spacing6)
     }
 
-    private func groupedTaskRow(_ task: NotesTaskItem) -> some View {
-        let renderSelected = renderState?.selectedBlockIndex.flatMap { index in
-            session.visibleBlocks.indices.contains(index) ? session.visibleBlocks[index].id == task.blockID : false
-        } ?? false
-        let renderHovered = renderState?.hoveredBlockIndex.flatMap { index in
-            session.visibleBlocks.indices.contains(index) ? session.visibleBlocks[index].id == task.blockID : false
-        } ?? false
-        _ = renderHovered
-        return ZStack(alignment: .leading) {
-            if renderSelected || session.selectedBlockID == task.blockID {
-                TranscriberSelectionPlate(isSelected: true, radius: rem(NotesEditorMetrics.bubbleButtonCorner))
+    /// A task by owner, with the height, the text line, the chips and the rule of the same row in the
+    /// note. A click puts the caret in its words, and the view stays.
+    private func groupedTaskRow(block: NotesBlock, metadata: NotesTaskMetadata, groupSlug: String?, width: CGFloat) -> some View {
+        let padding = NotesEditorLayout.rowPadding(.task, font: session.controller.font(for: block))
+        let isBelow = session.controller.chipPlacement == .below
+        let isEditing = session.groupedEditID == block.id
+        let font = session.controller.font(for: block)
+        let middle = rem(NotesEditorMetrics.taskRowHeight) / 2
+            + NotesEditorLayout.twoLineDrop(textHeight: groupedTextHeights[block.id] ?? 0, font: font)
+        let chipsWidth = NotesEditorLayout.taskChipsWidth(time: metadata.timestamp?.display, reservesTime: session.controller.tasksHaveTime)
+        return VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+            Group {
+                if isEditing {
+                    NotesOwnerRowField(
+                        text: block.renderedText,
+                        window: { session.controller.textView.window },
+                        onEdit: { session.editTask(block.id, to: $0, continuesStep: $1) },
+                        onReturn: { session.addTask(forGroup: groupSlug, after: block.id) },
+                        onLeave: { session.leaveGroupEdit(block.id) })
+                } else {
+                    Text(block.renderedText.isEmpty ? " " : block.renderedText)
+                        .strikethrough(metadata.isChecked, color: TranscriberTheme.textSecondary)
+                }
             }
-            TranscriberActionItemRow(
-                text: task.text,
-                isDone: task.isChecked,
-                owner: task.ownerSlug.map { session.displayName(for: $0) },
-                due: TranscriberActionItemRowLogic.dueLabel(isoDate: task.dueDate, reference: session.referenceDate),
-                onToggle: { session.controller.toggleTask(blockID: task.blockID) },
-                showsEditableChips: true,
-                timestampLabel: task.timestamp?.display,
-                onOwner: { session.openOwnerMenu(for: task.blockID) },
-                onDue: { session.openDueMenu(for: task.blockID) },
-                onTimestamp: { if let seconds = task.timestamp?.seconds { session.onSeek(seconds) } }
-            )
-            .padding(.leading, rem(TranscriberTheme.spacing16))
+            .font(TranscriberTheme.font(size: NotesEditorMetrics.taskTextSize))
+            .foregroundStyle(metadata.isChecked ? TranscriberTheme.textSecondary : TranscriberTheme.textRow)
+            .lineSpacing(rem(NotesEditorMetrics.bodyLineSpacing))
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { groupedTextHeights[block.id] = $0 }
+            .padding(.trailing, isBelow ? 0 : chipsWidth + TranscriberTheme.spacing12)
+            if isBelow { taskChips(block: block, metadata: metadata) }
+        }
+        .padding(.top, padding.above)
+        .padding(.bottom, padding.below)
+        .padding(.leading, rem(NotesEditorMetrics.taskTextInset))
+        .frame(width: width, alignment: .leading)
+        .frame(minHeight: rem(NotesEditorMetrics.taskRowHeight))
+        .contentShape(Rectangle())
+        .onTapGesture { session.editInGroup(block.id) }
+        .overlay(alignment: .topLeading) {
+            taskCheckbox(blockID: block.id, isChecked: metadata.isChecked, middle: middle)
+        }
+        .overlay(alignment: .topTrailing) {
+            if !isBelow {
+                taskChips(block: block, metadata: metadata)
+                    .offset(y: middle - rem(NotesEditorMetrics.chipHeight) / 2)
+            }
+        }
+        .overlay(alignment: .bottom) { listRule }
+        .background {
+            if session.panel?.blockID == block.id {
+                TranscriberSelectionPlate(isSelected: true, radius: rem(NotesEditorMetrics.bubbleButtonCorner))
+            } else if isEditing {
+                RoundedRectangle(cornerRadius: rem(NotesEditorMetrics.bubbleButtonCorner)).fill(TranscriberTheme.backgroundHover)
+            }
         }
         .background(GeometryReader { geometry in
             Color.clear.preference(key: GroupedTaskFramePreference.self,
-                                   value: [task.blockID: geometry.frame(in: .named("notesGrouped"))])
+                                   value: [block.id: geometry.frame(in: .named("notesGrouped"))])
         })
-        .frame(height: rem(NotesEditorMetrics.taskRowHeight + TranscriberTheme.spacing4))
-        .onHover { hovering in session.hoveredBlockID = hovering ? task.blockID : nil }
-        .contentShape(Rectangle())
-        .onTapGesture { session.selectedBlockID = task.blockID }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Task, \(task.isChecked ? "checked" : "unchecked"), \(task.text)")
+        .accessibilityLabel("Task, \(metadata.isChecked ? "checked" : "unchecked"), \(block.renderedText)")
+        .accessibilityAction(named: "Edit") { session.editInGroup(block.id) }
+    }
+}
+
+private extension NotesBlockKind {
+    /// A quote and a callout start one step in.
+    var isQuoted: Bool {
+        switch self {
+        case .quote, .callout: return true
+        default: return false
+        }
+    }
+}
+
+/// The lines of a list that is indented under another item, read for drawing only. The stored
+/// text is never rewritten from them.
+enum NotesNestedList {
+    enum Mark: Equatable {
+        case bullet
+        case number(Int)
+        case task(NotesTaskMetadata)
     }
 
-    @ViewBuilder
-    private func groupedRenderOverlay(groups: [NotesOwnerGroup], blocks: [NotesBlock], proseWidth: CGFloat) -> some View {
-        let renderDragIndex = renderState?.dragBlockIndex
-        let dragBlock: NotesBlock? = {
-            if let dragIndex = renderDragIndex, blocks.indices.contains(dragIndex) {
-                return blocks.first { $0.id == blocks[dragIndex].id }
-            }
-            if let liveID = session.dragPreviewBlockID {
-                return blocks.first { $0.id == liveID }
-            }
-            return nil
-        }()
-        if let dragBlock {
-            let rowHeight = rem(NotesEditorMetrics.taskRowHeight + TranscriberTheme.spacing4)
-            let sourceFrame = groupedTaskFrames[dragBlock.id]
-            let dragY = sourceFrame?.minY ?? rem(52 + NotesEditorMetrics.groupHeaderHeight + 44)
-            let targetID: UUID? = {
-                if renderDragIndex != nil {
-                    return renderState?.dragTargetBlockIndex.flatMap { blocks.indices.contains($0) ? blocks[$0].id : nil }
+    struct Item: Equatable {
+        /// Steps in from the list above. The first indented level is 1.
+        var depth: Int
+        var mark: Mark
+        var text: String
+    }
+
+    /// Nil when a line is no list item, such as a second paragraph or a fence. Such a block is then
+    /// drawn as Markdown, so none of its words is left out.
+    static func items(in source: String) -> [Item]? {
+        let lines = source.split(whereSeparator: \.isNewline)
+            .filter { !$0.allSatisfy(\.isWhitespace) }
+        let indents = lines.map { line in
+            line.prefix { $0 == " " || $0 == "\t" }.reduce(0) { $0 + ($1 == "\t" ? 4 : 1) }
+        }
+        let levels = Set(indents).sorted()
+        var counters: [Int: Int] = [:]
+        var result: [Item] = []
+        for (line, indent) in zip(lines, indents) {
+            let depth = (levels.firstIndex(of: indent) ?? 0) + 1
+            let body = String(line.drop { $0 == " " || $0 == "\t" })
+            counters = counters.filter { $0.key <= depth }
+            // A rule of three or more marks is no list item, so the whole block draws as
+            // Markdown and the rule keeps its own line instead of reading as a bullet.
+            if isRuleLine(body) { return nil }
+            if let marker = body.range(of: #"^[-*+][ \t]+"#, options: .regularExpression) {
+                counters[depth] = nil
+                let rest = String(body[marker.upperBound...])
+                if let box = rest.range(of: #"^\[[ xX]\]([ \t]+|$)"#, options: .regularExpression) {
+                    var parsed = NotesTaskMetadata.parseTaskContent(String(rest[box.upperBound...]))
+                    parsed.metadata.isChecked = rest[box].lowercased().contains("x")
+                    result.append(Item(depth: depth, mark: .task(parsed.metadata), text: parsed.body))
+                } else {
+                    result.append(Item(depth: depth, mark: .bullet, text: rest))
                 }
-                return session.dragTargetBlockID
-            }()
-            let assignName = renderDragIndex == nil ? session.dragAssignName : renderState?.dragAssignName
-            let targetY: CGFloat = {
-                if let targetID, let frame = groupedTaskFrames[targetID] {
-                    return renderDragIndex == nil ? frame.maxY : frame.minY
-                }
-                if renderDragIndex == nil, let firstTask = groups.flatMap(\.tasks).first,
-                   let frame = groupedTaskFrames[firstTask.blockID] {
-                    return frame.minY
-                }
-                return dragY + rowHeight * 2
-            }()
-            let previewHeight = rem(NotesEditorMetrics.taskRowHeight + NotesEditorMetrics.dragPreviewPaddingY * 2)
-            ZStack(alignment: .topLeading) {
-                Rectangle()
-                    .fill(TranscriberTheme.backgroundBase.opacity(1 - NotesEditorMetrics.dragSourceOpacity))
-                    .frame(width: proseWidth, height: sourceFrame?.height ?? rowHeight)
-                    .offset(x: 0, y: dragY)
-                dragPreviewCard(block: dragBlock)
-                    .rotationEffect(.degrees(NotesBlockMotion.dragTilt(reduceMotion: reduceMotion)))
-                    .offset(x: rem(TranscriberTheme.spacing24), y: targetY - previewHeight / 2)
-                Rectangle()
-                    .fill(TranscriberTheme.textPrimary)
-                    .frame(width: proseWidth, height: rem(NotesEditorMetrics.dropIndicatorHeight))
-                    .offset(x: 0, y: targetY)
-                Circle()
-                    .fill(TranscriberTheme.textPrimary)
-                    .frame(width: rem(NotesEditorMetrics.dropDotSize), height: rem(NotesEditorMetrics.dropDotSize))
-                    .offset(x: -rem(NotesEditorMetrics.dropDotSize / 2),
-                            y: targetY - rem((NotesEditorMetrics.dropDotSize - NotesEditorMetrics.dropIndicatorHeight) / 2))
-                if let assign = assignName {
-                    HStack(spacing: rem(TranscriberTheme.spacing4)) {
-                        TranscriberStoredIcon(symbol: "arrow.turn.down.right", size: rem(NotesEditorMetrics.dueChipGlyphSize))
-                        Text("Assign to \(assign)")
-                            .font(TranscriberTheme.font(size: NotesEditorMetrics.assignPillFontSize, weight: .medium))
-                    }
-                    .foregroundStyle(TranscriberTheme.onAccent)
-                    .padding(.horizontal, rem(NotesEditorMetrics.assignPillPaddingX))
-                    .frame(height: rem(NotesEditorMetrics.assignPillHeight))
-                    .background(TranscriberTheme.accent, in: RoundedRectangle(cornerRadius: rem(NotesEditorMetrics.assignPillCorner)))
-                    .offset(x: rem(TranscriberTheme.spacing32 + TranscriberTheme.spacing8), y: targetY + previewHeight / 2 + rem(TranscriberTheme.spacing2))
-                }
+            } else if let marker = body.range(of: #"^[0-9]{1,9}[.)][ \t]+"#, options: .regularExpression) {
+                let written = Int(body[marker].prefix { $0.isNumber }) ?? 1
+                let number = counters[depth].map { $0 + 1 } ?? written
+                counters[depth] = number
+                result.append(Item(depth: depth, mark: .number(number), text: String(body[marker.upperBound...])))
+            } else {
+                return nil
             }
         }
+        return result.isEmpty ? nil : result
+    }
+
+    /// A line of three or more -, * or _ with only spaces and tabs between the marks, as the
+    /// Markdown parser reads a rule. Such a line ends a nested list instead of opening an item.
+    private static func isRuleLine(_ body: String) -> Bool {
+        guard let first = body.first, first == "-" || first == "*" || first == "_" else { return false }
+        var count = 0
+        for character in body {
+            if character == first { count += 1 } else if character != " " && character != "\t" { return false }
+        }
+        return count >= 3
+    }
+}
+
+extension NotesEditorLayout {
+    /// How far under the middle of its first line the tick and the chips of a task by owner stand:
+    /// half a line step when the words take exactly two lines, so both stand between the two.
+    static func twoLineDrop(textHeight: CGFloat, font: NSFont, metrics m: TranscriberMetrics = .live) -> CGFloat {
+        let spacing = m.rem(NotesEditorMetrics.bodyLineSpacing)
+        let step = lineHeight(of: font) + spacing
+        return ((textHeight + spacing) / step).rounded() == 2 ? step / 2 : 0
     }
 }
 
@@ -2915,7 +4435,13 @@ private struct NotesBlockEditorRepresentable: NSViewRepresentable {
         session.controller.setWidth(width)
         context.coordinator.observe(session: session)
         DispatchQueue.main.async {
-            session.controller.measureBlockFrames()
+            if session.controller.blockFrames.isEmpty { session.controller.measureBlockFrames() }
+            // A template opens on its name, so an empty layout takes no keyboard by itself.
+            if session.layout == nil,
+               session.controller.markdown.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                let view = session.controller.textView
+                view.window?.makeFirstResponder(view)
+            }
         }
         return session.controller.scrollView
     }
@@ -2923,9 +4449,15 @@ private struct NotesBlockEditorRepresentable: NSViewRepresentable {
     func updateNSView(_ nsView: NSScrollView, context: Context) {
         session.controller.setWidth(width)
         context.coordinator.observe(session: session)
+        // A layout shows all of its text, so a caret that scrolled it while it grew is put back.
+        if session.layout != nil, nsView.contentView.bounds.origin.y != 0 {
+            nsView.contentView.scroll(to: .zero)
+            nsView.reflectScrolledClipView(nsView.contentView)
+        }
     }
 
     static func dismantleNSView(_ nsView: NSScrollView, coordinator: Coordinator) {
+        coordinator.session.controller.forgetUndoSteps()
         coordinator.stopObserving()
     }
 
@@ -2946,6 +4478,7 @@ private struct NotesBlockEditorRepresentable: NSViewRepresentable {
                                                                    object: clipView, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated {
                     guard let self else { return }
+                    self.session.controller.measureBlockFrames()
                     self.session.scrollOffset = self.session.controller.scrollView.contentView.bounds.origin.y
                 }
             }
@@ -2961,6 +4494,147 @@ private struct NotesBlockEditorRepresentable: NSViewRepresentable {
 }
 
 // MARK: - 8. PRIVATE EDITOR PARTS
+
+/// The sign before a list item, in the column where a task has its tick, so the words of a bullet, a
+/// number and a task start on one line. The editor and the reading view both draw it.
+struct NotesListSign: View {
+    enum Mark: Equatable {
+        case bullet
+        case number(Int)
+    }
+
+    let mark: Mark
+
+    static func label(_ mark: Mark) -> String {
+        switch mark {
+        case .bullet: return "•"
+        case .number(let value): return String(format: "%02d", value)
+        }
+    }
+
+    /// From the left edge of a list to the first letter of its words, and the step of one level.
+    static var column: CGFloat { rem(NotesEditorMetrics.taskTextInset) }
+
+    var body: some View {
+        sign
+            .fixedSize()
+            .frame(minWidth: Self.column, alignment: .leading)
+    }
+
+    @ViewBuilder
+    private var sign: some View {
+        switch mark {
+        case .bullet:
+            Text(Self.label(mark))
+                .font(TranscriberTheme.reading())
+                .foregroundStyle(TranscriberTheme.textSecondary)
+        case .number:
+            Text(Self.label(mark))
+                .font(TranscriberTheme.font(size: NotesEditorMetrics.decisionIndexSize, weight: .medium))
+                .monospacedDigit()
+                .foregroundStyle(TranscriberTheme.textTertiary)
+        }
+    }
+}
+
+/// The tick of a task in the notes. A finished one is green with a white check, as the board draws
+/// it, and an open one is the shared square box.
+struct NotesTickFace: View {
+    let isOn: Bool
+
+    static var doneFill: Color { TranscriberTheme.success }
+
+    var body: some View {
+        if isOn {
+            RoundedRectangle(cornerRadius: TranscriberTheme.cornerTiny)
+                .fill(Self.doneFill)
+                .overlay {
+                    TranscriberIcon(.check, size: rem(NotesEditorMetrics.taskCheckGlyphSize), weight: .line)
+                        .foregroundStyle(TranscriberTheme.textPrimary)
+                }
+                .frame(width: rem(NotesEditorMetrics.taskCheckboxSize), height: rem(NotesEditorMetrics.taskCheckboxSize))
+        } else {
+            ZoomedCheckboxStyle.Face(isOn: false)
+        }
+    }
+}
+
+/// A drawn table block. A table that fits draws as it always did. A wider one keeps its readable
+/// columns and scrolls sideways under the wheel instead of squeezing them: the natural-width
+/// table slides under a clip at the column width, with the tab fade over a cut edge where more
+/// follows. The offset comes from the session, so scrolling draws the table elsewhere and never
+/// touches the text under it, and the block stays out of hit testing, so the caret, the selection
+/// and the handle keep working over it.
+private struct NotesDrawnTableBlock: View {
+    let table: TranscriberMarkdownTable
+    /// The column width the wide table is clipped to.
+    let width: CGFloat
+    let offset: CGFloat
+    let inlineContent: ((String) -> AttributedString)?
+    let onNaturalWidth: (CGFloat) -> Void
+    @State private var naturalWidth: CGFloat = 0
+    @Environment(\.chatTheme) private var theme
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            box
+                .fixedSize(horizontal: true, vertical: false)
+            box
+                .fixedSize(horizontal: true, vertical: false)
+                .offset(x: -offset)
+                .frame(width: width, alignment: .leading)
+                .clipped()
+                .overlay(alignment: .leading) {
+                    if TranscriberTabStripLogic.showsLeading(contentMinX: -offset) {
+                        NotesTableEdgeFade(isLeading: true)
+                    }
+                }
+                .overlay(alignment: .trailing) {
+                    if TranscriberTabStripLogic.showsTrailing(contentMaxX: naturalWidth - offset,
+                                                             viewportWidth: width) {
+                        NotesTableEdgeFade(isLeading: false)
+                    }
+                }
+        }
+        .padding(.vertical, TranscriberTheme.spacing4)
+    }
+
+    /// The table on its raised surface with its hairline edge, as the shared renderer draws it.
+    /// Asked with no width offered, the layout reports the natural column widths, so the first
+    /// copy fits only when the whole table fits and the second copy can scroll the rest.
+    private var box: some View {
+        TranscriberMarkdownTableContent(table, inlineContent: inlineContent, prefersNaturalWidth: true)
+            .lineSpacing(4)
+            .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { measured in
+                guard abs(measured - naturalWidth) > 0.5 else { return }
+                naturalWidth = measured
+                onNaturalWidth(measured)
+            }
+            .background(theme.surface, in: RoundedRectangle(cornerRadius: theme.metric(NotesEditorMetrics.drawnTableCorner)))
+            .clipShape(RoundedRectangle(cornerRadius: theme.metric(NotesEditorMetrics.drawnTableCorner)))
+            .overlay {
+                RoundedRectangle(cornerRadius: theme.metric(NotesEditorMetrics.drawnTableCorner))
+                    .strokeBorder(theme.border, lineWidth: 0.5)
+                    .allowsHitTesting(false)
+            }
+    }
+}
+
+/// The fade over a cut edge of a wide drawn table where more columns follow: the same fade the
+/// tab strip draws, so a cut side reads as more to come and never as a hard stop.
+private struct NotesTableEdgeFade: View {
+    let isLeading: Bool
+
+    var body: some View {
+        LinearGradient(colors: [TranscriberTheme.backgroundBase,
+                                TranscriberTheme.backgroundBase.opacity(0)],
+                       startPoint: isLeading ? .leading : .trailing,
+                       endPoint: isLeading ? .trailing : .leading)
+            .frame(width: rem(TranscriberTabStripLogic.fadeLength))
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
 
 private struct NotesLinkEntryField: View {
     @Binding var url: String
@@ -2988,72 +4662,295 @@ private struct NotesLinkEntryField: View {
     }
 }
 
+/// The page with its margins, for what may stand beside the text and for what the pointer reaches.
+private struct NotesPageOutset: Shape {
+    var leading: CGFloat = 0
+    var top: CGFloat = 0
+    var trailing: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        Path(CGRect(x: rect.minX - leading, y: rect.minY - top,
+                    width: rect.width + leading + trailing, height: rect.height + top))
+    }
+}
+
+/// The words of an action item while someone types them in its row by owner. Every letter goes to the
+/// note at once. Return starts the next item of the same person, and Escape or a click elsewhere leaves.
+private struct NotesOwnerRowField: View {
+    /// The words as the note holds them.
+    let text: String
+    let window: () -> NSWindow?
+    /// The new words, and whether they go on with the undo step of the letter before.
+    let onEdit: (String, Bool) -> Void
+    let onReturn: () -> Void
+    let onLeave: () -> Void
+    @State private var draft: String
+    @State private var continuesStep = false
+    @FocusState private var isFocused: Bool
+
+    init(text: String, window: @escaping () -> NSWindow?, onEdit: @escaping (String, Bool) -> Void,
+         onReturn: @escaping () -> Void, onLeave: @escaping () -> Void) {
+        self.text = text
+        self.window = window
+        self.onEdit = onEdit
+        self.onReturn = onReturn
+        self.onLeave = onLeave
+        _draft = State(initialValue: text)
+    }
+
+    private static func words(_ text: String) -> String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    var body: some View {
+        TextField("", text: $draft, axis: .vertical)
+            .textFieldStyle(.plain)
+            .focused($isFocused)
+            .onSubmit {
+                if Self.words(draft).isEmpty { onLeave() } else { onReturn() }
+            }
+            .onExitCommand { onLeave() }
+            .onAppear {
+                isFocused = true
+                // A field that takes the keyboard selects its words, and the next letter would replace them.
+                DispatchQueue.main.async {
+                    guard let editor = window()?.firstResponder as? NSTextView, editor.isFieldEditor else { return }
+                    editor.setSelectedRange(NSRange(location: editor.string.utf16.count, length: 0))
+                }
+            }
+            .onChange(of: draft) { _, new in
+                let line = new.replacingOccurrences(of: "\n", with: " ")
+                guard line == new else {
+                    draft = line
+                    return
+                }
+                guard new != text else { return }
+                onEdit(new, continuesStep)
+                continuesStep = true
+            }
+            .onChange(of: text) { _, new in
+                // The note can drop a space at the end that the next word still needs.
+                guard Self.words(new) != Self.words(draft) else { return }
+                draft = new
+                continuesStep = false
+            }
+            .onChange(of: isFocused) { _, focused in if !focused { onLeave() } }
+            .accessibilityLabel("Action item")
+            .accessibilityIdentifier("notes-owner-row-field")
+    }
+}
+
+/// The due date of a task: three short choices, the shared month grid with its typed date, and a row
+/// that takes the date away. Up and down go through the rows, and left and right go into the month.
+private struct NotesDueMenu: View {
+    let anchor: CGRect
+    let hasDate: Bool
+    let choices: [(title: String, isoDate: String)]
+    @Binding var state: TranscriberActionPanelState
+    let onPick: (String?) -> Void
+    let onClose: () -> Void
+    @State private var month: TranscriberDatePickerModel
+    /// Whether the arrows move the day in the month instead of the marked row.
+    @State private var picksDay = false
+    /// True while the window cuts the menu, so it can say so over Remove date.
+    @State private var hasRowsBelow = false
+    /// True while rows stand above the drawn part, so the cut at the top says so too.
+    @State private var hasRowsAbove = false
+    /// The row the pointer marked last. The keys mark any other one.
+    @State private var pointedRow: String?
+
+    init(anchor: CGRect, dueDate: String?, reference: Date, choices: [(title: String, isoDate: String)],
+         state: Binding<TranscriberActionPanelState>, onPick: @escaping (String?) -> Void, onClose: @escaping () -> Void) {
+        self.anchor = anchor
+        hasDate = dueDate != nil
+        self.choices = choices
+        _state = state
+        self.onPick = onPick
+        self.onClose = onClose
+        let calendar = TranscriberCalendarLogic.localeCalendar(.autoupdatingCurrent)
+        let day = dueDate.flatMap { TranscriberCalendarLogic.parse($0, calendar: calendar, locale: .autoupdatingCurrent) }
+        _month = State(initialValue: TranscriberDatePickerModel(selection: day ?? reference, now: { reference }))
+    }
+
+    private var shortChoices: TranscriberActionSection {
+        TranscriberActionSection(id: "due-choices", actions: choices.enumerated().map { index, choice in
+            TranscriberAction(id: "due-\(index)", title: choice.title, symbol: "calendar") { onPick(choice.isoDate) }
+        })
+    }
+
+    static let removalActionID = "due-none"
+    private static let removalBlockID = "due-removal"
+
+    private var removal: TranscriberActionSection {
+        TranscriberActionSection(id: "due-remove", actions: [
+            TranscriberAction(id: Self.removalActionID, title: "Remove date", symbol: "xmark") { onPick(nil) },
+        ])
+    }
+
+    /// Brings a marked row into view. Remove date is the last one, so its whole block goes to the
+    /// foot, and the short choices are the first ones, so the list goes back to its top: a row left
+    /// just at an edge would stay under the fade and its cue.
+    private func reveal(_ id: String, in scroll: ScrollViewProxy) {
+        if id == Self.removalActionID {
+            scroll.scrollTo(Self.removalBlockID, anchor: .bottom)
+        } else {
+            scroll.scrollTo("due-0", anchor: .top)
+        }
+    }
+
+    private var sections: [TranscriberActionSection] { hasDate ? [shortChoices, removal] : [shortChoices] }
+
+    /// A menu without a date draws no Remove date block, so it asks for that much less and still
+    /// stands whole on a page that is just too low for the longer one.
+    static func wantedHeight(hasDate: Bool) -> CGFloat {
+        let removal = TranscriberListMetrics.actionPanelRowHeight + 2 * NotesEditorMetrics.panelPadding
+            + TranscriberListMetrics.actionPanelHairline
+        return NotesEditorMetrics.dueMenuHeight - (hasDate ? 0 : removal)
+    }
+
+    var body: some View {
+        TranscriberPagePanel(
+            anchor: anchor, width: NotesEditorMetrics.dueMenuWidth, wantedHeight: Self.wantedHeight(hasDate: hasDate),
+            alignsTrailing: true, hasField: false, takesSideArrows: true,
+            onKey: answer, onDismiss: onClose
+        ) { maximumHeight in
+            let viewport = maximumHeight - (hasRowsBelow ? TranscriberListMetrics.actionPanelMoreHeight : 0)
+            VStack(spacing: 0) {
+                ScrollViewReader { scroll in
+                    ScrollView {
+                        VStack(spacing: 0) {
+                            rows(shortChoices)
+                            rule
+                            TranscriberCalendarPanelView(model: month, drawsSurface: false)
+                            if hasDate {
+                                VStack(spacing: 0) {
+                                    rule
+                                    rows(removal)
+                                }
+                                .id(Self.removalBlockID)
+                            }
+                        }
+                        .onGeometryChange(for: Bool.self) { content in
+                            guard let visible = content.bounds(of: .scrollView) else { return false }
+                            return TranscriberActionPanelLogic.hasRowsBelow(contentHeight: content.size.height,
+                                                                            visibleBottom: visible.maxY)
+                        } action: { hasRowsBelow = $0 }
+                        .onGeometryChange(for: Bool.self) { content in
+                            (content.bounds(of: .scrollView)?.minY ?? 0) > 1
+                        } action: { hasRowsAbove = $0 }
+                    }
+                    .scrollBounceBehavior(.basedOnSize)
+                    .frame(maxHeight: rem(viewport))
+                    .fixedSize(horizontal: false, vertical: true)
+                    // A row the keys mark below the edge comes into view.
+                    .onChange(of: state.selection) { _, id in
+                        // A row under the pointer is in view, and the list must not move away from it.
+                        guard let id, id != pointedRow else { return }
+                        pointedRow = nil
+                        reveal(id, in: scroll)
+                    }
+                    // A row that was marked before the menu drew, once the menu knows how high it may be.
+                    .onAppear {
+                        guard let id = state.selection else { return }
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { reveal(id, in: scroll) }
+                    }
+                }
+                // Laid over the list and not above it: a line that took room of its own would push the
+                // last row out of view the moment the list stands at its end.
+                .overlay(alignment: .top) {
+                    if hasRowsAbove {
+                        VStack(spacing: 0) {
+                            TranscriberActionPanelMore(edge: .top).background(TranscriberTheme.backgroundRaised)
+                            LinearGradient(colors: [TranscriberTheme.backgroundRaised, TranscriberTheme.backgroundRaised.opacity(0)],
+                                           startPoint: .top, endPoint: .bottom)
+                                .frame(height: rem(TranscriberListMetrics.actionPanelFadeHeight))
+                                .allowsHitTesting(false)
+                                .accessibilityHidden(true)
+                        }
+                    }
+                }
+                .overlay(alignment: .bottom) {
+                    if hasRowsBelow {
+                        LinearGradient(colors: [TranscriberTheme.backgroundRaised.opacity(0), TranscriberTheme.backgroundRaised],
+                                       startPoint: .top, endPoint: .bottom)
+                            .frame(height: rem(TranscriberListMetrics.actionPanelFadeHeight))
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
+                    }
+                }
+                if hasRowsBelow { TranscriberActionPanelMore() }
+            }
+            .frame(width: rem(NotesEditorMetrics.dueMenuWidth))
+            .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerPanel))
+            .overlay {
+                RoundedRectangle(cornerRadius: TranscriberTheme.cornerPanel)
+                    .strokeBorder(TranscriberTheme.listBorder, lineWidth: TranscriberTheme.hairline)
+                    .allowsHitTesting(false)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerPanel))
+            .transcriberElevation(.overlay)
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("Due date")
+        }
+        .onAppear { month.onSelect = { onPick(NotesBlockEditorSession.isoDay($0)) } }
+    }
+
+    private var rule: some View {
+        Rectangle()
+            .fill(TranscriberTheme.listHairline)
+            .frame(height: TranscriberTheme.hairline)
+            .accessibilityHidden(true)
+    }
+
+    private func rows(_ section: TranscriberActionSection) -> some View {
+        VStack(spacing: 0) {
+            ForEach(section.actions) { action in
+                TranscriberActionRow(action: action, isSelected: !picksDay && state.selectedID(root: sections) == action.id,
+                                     onHover: {
+                                         picksDay = false
+                                         pointedRow = action.id
+                                         state.selection = action.id
+                                     }, onRun: action.perform)
+                    .id(action.id)
+            }
+        }
+        .padding(rem(NotesEditorMetrics.panelPadding))
+    }
+
+    private var typesDate: Bool {
+        (NSApp.keyWindow?.firstResponder as? NSTextView)?.isFieldEditor == true
+    }
+
+    private func answer(_ command: TranscriberListCommand) -> Bool {
+        switch command {
+        case .escape:
+            if picksDay { picksDay = false } else { onClose() }
+        case .activate, .shortcut(TranscriberShortcut(" ")):
+            if typesDate {
+                _ = month.commitTyped()
+            } else if picksDay {
+                month.commitSelection()
+            } else {
+                TranscriberActionPanelLogic.flattened(sections).first { $0.id == state.selectedID(root: sections) }?.perform()
+            }
+        case .moveUp:
+            if picksDay { month.moveSelection(byDays: -7) } else { state.move(by: -1, root: sections) }
+        case .moveDown:
+            if picksDay { month.moveSelection(byDays: 7) } else { state.move(by: 1, root: sections) }
+        case .shortcut(.leftArrow), .shortcut(.rightArrow):
+            // In the typed date the arrows move its caret.
+            guard !typesDate else { return false }
+            picksDay = true
+            month.moveSelection(byDays: command == .shortcut(.leftArrow) ? -1 : 1)
+        case .itemMenu, .shortcut:
+            return false
+        }
+        return true
+    }
+}
+
 private struct GroupedTaskFramePreference: PreferenceKey {
     static let defaultValue: [UUID: CGRect] = [:]
     static func reduce(value: inout [UUID: CGRect], nextValue: () -> [UUID: CGRect]) {
         value.merge(nextValue(), uniquingKeysWith: { $1 })
-    }
-}
-
-private struct EditableTaskChips: View {
-    let ownerName: String?
-    let dueLabel: String?
-    let timestamp: String?
-    let isDone: Bool
-    let onOwner: () -> Void
-    let onDue: () -> Void
-    let onTimestamp: () -> Void
-
-    var body: some View {
-        HStack(spacing: rem(TranscriberTheme.spacing6)) {
-            Button(action: onOwner) {
-                HStack(spacing: rem(TranscriberTheme.spacing4)) {
-                    if let ownerName {
-                        TranscriberAvatar(name: ownerName, size: rem(NotesEditorMetrics.ownerAvatarSize),
-                                     fontSize: NotesEditorMetrics.ownerAvatarFontSize)
-                        Text(ownerName)
-                            .font(TranscriberTheme.font(size: NotesEditorMetrics.ownerNameSize, weight: .medium))
-                            .foregroundStyle(isDone ? TranscriberTheme.textSecondary : TranscriberTheme.textPrimary)
-                            .lineLimit(1)
-                            .truncationMode(.tail)
-                        TranscriberIcon(.caretDown, size: rem(NotesEditorMetrics.dueChipGlyphSize))
-                            .foregroundStyle(TranscriberTheme.textTertiary)
-                    } else {
-                        Text("Owner")
-                            .font(TranscriberTheme.font(size: NotesEditorMetrics.ownerNameSize))
-                            .foregroundStyle(TranscriberTheme.textTertiary)
-                    }
-                }
-                .padding(.leading, rem(NotesEditorMetrics.ownerChipPaddingX))
-                .padding(.trailing, rem(NotesEditorMetrics.ownerChipPaddingRight))
-                .frame(width: rem(NotesEditorMetrics.taskOwnerChipWidth), height: rem(NotesEditorMetrics.chipHeight))
-                .background(TranscriberTheme.surfacePrimary,
-                            in: RoundedRectangle(cornerRadius: rem(NotesEditorMetrics.ownerChipCorner)))
-            }
-            .buttonStyle(.transcriber(.quiet))
-            .accessibilityLabel("Owner, \(ownerName ?? "none")")
-            Button(action: onDue) {
-                HStack(spacing: rem(TranscriberTheme.spacing4)) {
-                    TranscriberIcon(.calendarBlank, size: rem(NotesEditorMetrics.dueChipGlyphSize))
-                        .foregroundStyle(TranscriberTheme.textTertiary)
-                    Text(dueLabel ?? "Due date")
-                        .font(TranscriberTheme.font(size: NotesEditorMetrics.dueChipFontSize, weight: .medium))
-                        .foregroundStyle(dueLabel == nil ? TranscriberTheme.textTertiary : TranscriberTheme.textPrimary)
-                        .lineLimit(1)
-                }
-                .padding(.horizontal, rem(NotesEditorMetrics.ownerChipPaddingX))
-                .frame(width: rem(NotesEditorMetrics.taskDueChipWidth), height: rem(NotesEditorMetrics.chipHeight),
-                       alignment: .leading)
-                .background(TranscriberTheme.surfacePrimary,
-                            in: RoundedRectangle(cornerRadius: rem(NotesEditorMetrics.dueChipCorner)))
-            }
-            .buttonStyle(.transcriber(.quiet))
-            .accessibilityLabel("Due date, \(dueLabel ?? "none")")
-            if let timestamp {
-                TranscriberTimeLink(time: timestamp, verb: .seek, isChip: true, action: onTimestamp)
-            }
-        }
-        .fixedSize()
     }
 }
 

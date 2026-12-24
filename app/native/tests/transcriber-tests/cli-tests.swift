@@ -80,6 +80,28 @@ struct TranscriberCLITests {
         }
     }
 
+    @Test("The transcribe abstract names the hosted Mistral model, as the spec summary does")
+    func transcribeAbstractNamesHostedModel() {
+        let abstract = TranscribeCommand.configuration.abstract ?? ""
+        #expect(abstract.contains("bundled local ASR models"))
+        #expect(abstract.contains("or with voxtral-small-3.1 at Mistral"))
+        let summary = TranscriberCLI.specPayload().commands.first { $0.name == "transcribe" }?.summary ?? ""
+        #expect(summary.contains("or with voxtral-small-3.1 at Mistral"))
+    }
+
+    @Test("the spec summaries name the Privacy mode refusal of the Mistral commands")
+    func specSummariesNamePrivacyModeRefusal() {
+        let commands = TranscriberCLI.specPayload().commands
+        for name in ["transcribe", "mistral-check"] {
+            let summary = commands.first { $0.name == name }?.summary ?? ""
+            #expect(summary.contains("Privacy mode"), "\(name) spec summary omits Privacy mode")
+            #expect(summary.contains(MistralAccess.privateModeReason), "\(name) spec summary omits the refusal reason")
+            #expect(summary.contains("Turn Privacy mode off in the app, or choose a local --model."), "\(name) spec summary omits the refusal fix")
+        }
+        let transcribe = commands.first { $0.name == "transcribe" }?.summary ?? ""
+        #expect(transcribe.contains("--send-audio-to-mistral does not lift"))
+    }
+
     @Test("every app transcription model has a CLI choice and matching model identity")
     func appModelCatalogParity() throws {
         let existing: [TranscribeModel: BackendOption] = [
@@ -95,8 +117,9 @@ struct TranscriberCLITests {
         let appModelIDs = Set(BackendOption.catalog(appleSpeechAvailable: true).all.map(\.model))
         let cliModelIDs = Set(existing.values.map(\.model) + native.map(\.modelID))
         #expect(cliModelIDs == appModelIDs, "App/CLI transcription catalogs have drifted")
-        // EOU is a meeting-caption helper, advertised in addition to the model cards.
-        #expect(existing.count + native.count + 1 == TranscribeModel.allCases.count)
+        // EOU is a meeting-caption helper and the hosted Mistral model has no download, so both
+        // are advertised in addition to the model cards.
+        #expect(existing.count + native.count + 2 == TranscribeModel.allCases.count)
         #expect(Set(native) == Set(NativeFileTranscriptionModel.allCases))
         for model in TranscribeModel.allCases {
             let parsed = try TranscribeCommand.parse(["recording.wav", "--model", model.rawValue])
@@ -276,6 +299,7 @@ struct TranscriberCLITests {
     @Test("real Cohere speech detector rejects silence without loading ASR weights",
           .enabled(if: ProcessInfo.processInfo.environment["TRANSCRIBER_APPLE_SPEECH_FIXTURE_DIR"] != nil))
     func cohereSilenceIntegration() async throws {
+        try requireLastingModelHome()
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("cohere-silence-\(UUID()).wav")
         defer { try? FileManager.default.removeItem(at: url) }
         try CLIWavWriter.writeWAV(samples: Array(repeating: 0, count: 16_000), to: url)
@@ -418,7 +442,7 @@ struct TranscriberCLITests {
 
     @Test("migration runs before a read so a legacy database gains new columns")
     func migrationWarningsUpgradesLegacyDatabase() throws {
-        let dir = URL(fileURLWithPath: NSTemporaryDirectory())
+        let dir = FileManager.default.temporaryDirectory
             .appendingPathComponent("transcriber-cli-migrate-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: dir) }
@@ -458,7 +482,7 @@ struct TranscriberCLITests {
     func migrationWarningsReportsFailure() {
         // A directory in place of the database file: opening it fails, so the
         // migration cannot run and must surface as a warning, not a crash.
-        let dir = URL(fileURLWithPath: NSTemporaryDirectory())
+        let dir = FileManager.default.temporaryDirectory
             .appendingPathComponent("transcriber-cli-unwritable-\(UUID().uuidString)")
         let dbURL = dir.appendingPathComponent("transcriber.db")
         try? FileManager.default.createDirectory(at: dbURL, withIntermediateDirectories: true)
@@ -471,7 +495,7 @@ struct TranscriberCLITests {
 
     @Test("a read that fails after a failed migration explains the stale schema")
     func withMigrationAttachesMigrationFailureToReadError() {
-        let dir = URL(fileURLWithPath: NSTemporaryDirectory())
+        let dir = FileManager.default.temporaryDirectory
             .appendingPathComponent("transcriber-cli-enrich-\(UUID().uuidString)")
         let dbURL = dir.appendingPathComponent("transcriber.db")
         try? FileManager.default.createDirectory(at: dbURL, withIntermediateDirectories: true)
@@ -493,7 +517,7 @@ struct TranscriberCLITests {
 
     @Test("a refusal inside a read keeps its own code and message when the migration failed")
     func withMigrationKeepsACLIError() {
-        let context = CLIContext(dbPath: NSTemporaryDirectory() + "transcriber-cli-refusal-\(UUID().uuidString).db", supportDir: nil)
+        let context = CLIContext(dbPath: FileManager.default.temporaryDirectory.appendingPathComponent("transcriber-cli-refusal-\(UUID().uuidString).db").path, supportDir: nil)
         do {
             _ = try withMigration(context, migrate: { _ in ["Schema migration failed: database is locked."] }) { () throws -> Int in
                 throw CLIError.notFound("No meeting exists with id 404.", fix: "Run `transcriber-cli meetings list` to find a valid ID.")
@@ -511,7 +535,7 @@ struct TranscriberCLITests {
 
     @Test("a store failure a reader already wrapped still names the failed migration as its fix")
     func withMigrationBlamesTheSchemaForAWrappedStoreFailure() {
-        let context = CLIContext(dbPath: NSTemporaryDirectory() + "transcriber-cli-wrapped-\(UUID().uuidString).db", supportDir: nil)
+        let context = CLIContext(dbPath: FileManager.default.temporaryDirectory.appendingPathComponent("transcriber-cli-wrapped-\(UUID().uuidString).db").path, supportDir: nil)
         let warning = "Schema migration failed: database is locked."
         for (thrown, fix) in [
             (CLIError.databaseError("no such table: synthetic"), warning),
@@ -532,7 +556,7 @@ struct TranscriberCLITests {
 
     @Test("a successful read still reports a migration warning")
     func withMigrationKeepsWarningOnSuccessfulRead() throws {
-        let dir = URL(fileURLWithPath: NSTemporaryDirectory())
+        let dir = FileManager.default.temporaryDirectory
             .appendingPathComponent("transcriber-cli-passthrough-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: dir) }
@@ -551,7 +575,7 @@ struct TranscriberCLITests {
 
     @Test("a read with no migration trouble reports no warnings")
     func withMigrationReportsNoWarningsOnCleanMigration() throws {
-        let dir = URL(fileURLWithPath: NSTemporaryDirectory())
+        let dir = FileManager.default.temporaryDirectory
             .appendingPathComponent("transcriber-cli-clean-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: dir) }
@@ -930,6 +954,86 @@ struct TranscriberCLITests {
         #expect(nilJSON["savedMeetingID"] is NSNull)
     }
 
+    /// The path was tried only after the whole transcription, and the text was then shown nowhere.
+    @Test("an output that cannot be written is refused at the start, and its text is never lost")
+    func outputPathIsCheckedFirst() throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("cli-output-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let file = directory.appendingPathComponent("notes.txt")
+        try Data("notes".utf8).write(to: file)
+
+        #expect(throws: CLIError.self) { try checkWritable(directory, option: "--output") }
+        #expect(throws: CLIError.self) { try checkWritable(file.appendingPathComponent("a.txt"), option: "--output") }
+        #expect(throws: CLIError.self) { try checkWritable(URL(fileURLWithPath: "/dev/null/a.txt"), option: "--output") }
+        try checkWritable(file, option: "--output")
+        try checkWritable(directory.appendingPathComponent("new/folder/a.txt"), option: "--output")
+        #expect(!FileManager.default.fileExists(atPath: directory.appendingPathComponent("new").path))
+
+        var shown: [String] = []
+        var rescued: [String] = []
+        func send(_ text: String, to url: URL?) throws {
+            try deliver(text, to: url, output: { shown.append($0) }, rescue: { rescued.append($0) })
+        }
+        #expect(throws: CLIError.self) { try send("an hour of text", to: directory) }
+        #expect(rescued == ["an hour of text"])
+        #expect(shown.isEmpty)
+        try send("text", to: file)
+        #expect(try String(contentsOf: file, encoding: .utf8) == "text")
+        try send("result", to: nil)
+        #expect(shown == ["result"])
+        #expect(rescued.count == 1)
+    }
+
+    @Test("a library that cannot be opened is refused before the transcription")
+    func unusableLibraryIsRefusedFirst() async throws {
+        let fixture = try TranscribeFixture()
+        defer { try? FileManager.default.removeItem(at: fixture.directory) }
+        try Data("this is no database, only a text of some length".utf8).write(to: fixture.context.databaseURL)
+        let pipeline = TranscriberAudioTranscriptionPipeline(
+            audioPreparer: FakeAudioPreparer(wavURL: fixture.wavURL, durationSeconds: 3),
+            transcriber: FailingTranscriber(),
+            summarizer: FailingSummarizer(),
+            dataChangePoster: {}
+        )
+        do {
+            _ = try await pipeline.run(request: .init(
+                sourceURL: fixture.sourceURL, model: .parakeetV3, title: nil, summarize: false, saveMeeting: true
+            ), context: fixture.context)
+            Issue.record("Expected the library to be refused")
+        } catch let error as CLIError {
+            #expect(error.errorBody.code == "database_unavailable")
+        }
+    }
+
+    /// The library was fine at the start and broken when the text was there. The error ended the run and
+    /// the text of the whole transcription with it.
+    @Test("a failed save keeps the text, warns and leaves no audio copy behind")
+    func failedSaveKeepsTranscript() async throws {
+        let fixture = try TranscribeFixture()
+        defer { try? FileManager.default.removeItem(at: fixture.directory) }
+        let databaseURL = fixture.context.databaseURL
+        var posted = false
+        let pipeline = TranscriberAudioTranscriptionPipeline(
+            audioPreparer: FakeAudioPreparer(wavURL: fixture.wavURL, durationSeconds: 3),
+            transcriber: LibraryBreakingTranscriber(text: "important transcript", databaseURL: databaseURL),
+            summarizer: FailingSummarizer(),
+            dataChangePoster: { posted = true }
+        )
+        let result = try await pipeline.run(request: .init(
+            sourceURL: fixture.sourceURL, model: .parakeetV3, title: "Failure", summarize: false, saveMeeting: true
+        ), context: fixture.context)
+        #expect(result.transcript == "important transcript")
+        #expect(result.savedMeetingID == nil)
+        #expect(result.warnings.contains { $0.contains("not in the library") })
+        #expect(!posted)
+        let copies = try FileManager.default.contentsOfDirectory(
+            atPath: fixture.directory.appendingPathComponent("meeting-recordings").path
+        )
+        #expect(copies.isEmpty)
+    }
+
     @Test("transcribe summary failure keeps transcript with warning")
     func transcribeSummaryFailureKeepsTranscript() async throws {
         let fixture = try TranscribeFixture()
@@ -985,10 +1089,42 @@ struct TranscriberCLITests {
         #expect(meeting.rawTranscript == "save this imported meeting")
         #expect(meeting.formattedNotes == "## Summary\n\n- Saved")
         #expect(meeting.source == .audioImport)
+        #expect(meeting.transcriptionModel == "cli:parakeet-v3")
         let savedRecordingPath = try #require(meeting.savedRecordingPath)
         #expect(FileManager.default.fileExists(atPath: savedRecordingPath))
         #expect(URL(fileURLWithPath: savedRecordingPath).pathExtension == fixture.sourceURL.pathExtension)
         #expect(posted == 1)
+    }
+
+    @Test("transcribe save meeting leaves no recording behind when the library refuses the meeting")
+    func transcribeSaveMeetingRemovesItsCopyOnFailure() async throws {
+        let fixture = try TranscribeFixture()
+        defer { try? FileManager.default.removeItem(at: fixture.directory) }
+        try fixture.context.store.migrateIfNeeded()
+        var db: OpaquePointer?
+        try #require(sqlite3_open(fixture.context.store.resolvedDatabaseURL.path, &db) == SQLITE_OK)
+        try #require(sqlite3_exec(db, "CREATE TRIGGER refuse_import BEFORE INSERT ON meetings BEGIN SELECT RAISE(ABORT,'injected failure'); END", nil, nil, nil) == SQLITE_OK)
+        sqlite3_close(db)
+        var posted = 0
+        let pipeline = TranscriberAudioTranscriptionPipeline(
+            audioPreparer: FakeAudioPreparer(wavURL: fixture.wavURL, durationSeconds: 5),
+            transcriber: FakeTranscriber(text: "save this imported meeting"),
+            summarizer: SuccessfulSummarizer(notes: "- Saved"),
+            dataChangePoster: { posted += 1 }
+        )
+        let result = try await pipeline.run(
+            request: TranscriberAudioTranscriptionRequest(
+                sourceURL: fixture.sourceURL, model: .parakeetV3, title: "Refused", summarize: false, saveMeeting: true
+            ),
+            context: fixture.context
+        )
+        #expect(result.transcript == "save this imported meeting")
+        #expect(result.savedMeetingID == nil)
+        #expect(result.warnings.contains { $0.contains("not in the library") })
+        let folder = fixture.directory.appendingPathComponent("meeting-recordings").path
+        #expect(try FileManager.default.contentsOfDirectory(atPath: folder).isEmpty)
+        #expect(FileManager.default.fileExists(atPath: fixture.sourceURL.path))
+        #expect(posted == 0)
     }
 
     @Test("transcribe output writes file content")
@@ -1231,7 +1367,8 @@ struct TranscriberCLITests {
         try store.migrateIfNeeded()
         let audioURL = directory.appendingPathComponent("recording.m4a")
         try Data(repeating: 1, count: 1024).write(to: audioURL)
-        let start = ISO8601DateFormatter().date(from: "2026-12-14T10:00:00Z")!
+        // Transcripts carry the local clock, so the meeting starts at ten in this Mac's zone.
+        let start = Calendar(identifier: .gregorian).date(from: DateComponents(year: 2026, month: 12, day: 14, hour: 10))!
         let meetingID = try store.insertMeeting(
             title: "Slack",
             calendarEventID: nil,
@@ -1376,6 +1513,17 @@ private struct FakeTranscriber: AudioTranscribing {
 
     func transcribe(wavURL: URL, model: TranscribeModel, progress: @escaping (String) -> Void) async throws -> HeadlessTranscription {
         progress("fake")
+        return HeadlessTranscription(text: text, durationSeconds: nil)
+    }
+}
+
+/// Puts a file that is no database in the place of the library while it transcribes.
+private struct LibraryBreakingTranscriber: AudioTranscribing {
+    let text: String
+    let databaseURL: URL
+
+    func transcribe(wavURL: URL, model: TranscribeModel, progress: @escaping (String) -> Void) async throws -> HeadlessTranscription {
+        try Data("this is no database, only a text of some length".utf8).write(to: databaseURL)
         return HeadlessTranscription(text: text, durationSeconds: nil)
     }
 }

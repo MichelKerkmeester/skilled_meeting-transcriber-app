@@ -10,25 +10,31 @@ import AppKit
 @MainActor
 struct SoundControllerTests {
 
-    @Test("playDictationStart with enabled=false does not throw")
-    func playStartDisabled() {
-        // NSSound.play() is a no-op in the test runner (no audio device required)
-        SoundController.playDictationStart(enabled: false)
+    /// The sounds the block asks for. A test host asks and stays silent, see `SoundOutput`.
+    private func requested(_ block: () -> Void) -> [String] {
+        let recorder = SoundOutput.Recorder()
+        SoundOutput.$recorder.withValue(recorder, operation: block)
+        return recorder.requests
     }
 
-    @Test("playDictationInsert with enabled=false does not throw")
-    func playInsertDisabled() {
-        SoundController.playDictationInsert(enabled: false)
+    @Test("each lifecycle sound asks for its own system or bundled sound")
+    func enabledSounds() {
+        #expect(requested { SoundController.playDictationStart(enabled: true) } == ["Tink"])
+        #expect(requested { SoundController.playDictationInsert(enabled: true) } == ["Purr"])
+        #expect(requested { SoundController.playQuillStart(enabled: true) } == ["quill-activate"])
+        #expect(requested { SoundController.playQuillRelease(enabled: true) } == ["quill-release"])
+        #expect(requested { SoundController.playModelReady(enabled: true) } == ["Glass"])
     }
 
-    @Test("playDictationStart with enabled=true does not throw")
-    func playStartEnabled() {
-        SoundController.playDictationStart(enabled: true)
-    }
-
-    @Test("playDictationInsert with enabled=true does not throw")
-    func playInsertEnabled() {
-        SoundController.playDictationInsert(enabled: true)
+    @Test("disabled sounds ask for nothing")
+    func disabledSounds() {
+        #expect(requested {
+            SoundController.playDictationStart(enabled: false)
+            SoundController.playDictationInsert(enabled: false)
+            SoundController.playQuillStart(enabled: false)
+            SoundController.playQuillRelease(enabled: false)
+            SoundController.playModelReady(enabled: false)
+        }.isEmpty)
     }
 
     @Test("Quill lifecycle sounds are distinct bundled assets")
@@ -45,12 +51,6 @@ struct SoundControllerTests {
         #expect(!activationData.isEmpty)
         #expect(!releaseData.isEmpty)
         #expect(activationData != releaseData)
-    }
-
-    @Test("disabled Quill lifecycle sounds do not play")
-    func quillLifecycleDisabled() {
-        SoundController.playQuillStart(enabled: false)
-        SoundController.playQuillRelease(enabled: false)
     }
 }
 
@@ -113,7 +113,7 @@ struct MenuBarIconRendererTests {
         let detailIndex = (title.string as NSString).range(of: "Meeting").location
         let detailFont = title.attribute(.font, at: detailIndex, effectiveRange: nil) as? NSFont
 
-        #expect(cueFont?.pointSize == 9)
+        #expect(cueFont?.pointSize == 11)
         #expect((detailFont?.pointSize ?? 0) > (cueFont?.pointSize ?? 0))
     }
 

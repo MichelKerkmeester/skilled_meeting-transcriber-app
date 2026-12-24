@@ -3,7 +3,7 @@
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
 // The keyboard list pieces of the Raycast layout, built once for every list screen: the
-// shortcut model and its key cap, the one-line row, the bottom action bar and the action panel.
+// shortcut model and its key cap, the one-line row, the action bar and the action panel.
 // MARK: - 1. IMPORTS
 import AppKit
 import SwiftUI
@@ -155,7 +155,7 @@ extension View {
     func transcriberListSearchBar(dragsWindow: Bool = true) -> some View {
         self
             .padding(.horizontal, TranscriberTheme.spacing16)
-            .frame(height: rem(48))
+            .frame(height: rem(TranscriberListComponentsMetrics.searchBarHeight))
             .frame(maxWidth: .infinity)
             .transcriberWindowDragArea(dragsWindow)
             .overlay(alignment: .bottom) {
@@ -207,6 +207,8 @@ struct TranscriberReorderableRow: View {
     var handleHelp: String? = nil
     /// Words of the manager's search to mark in the title with the shared highlight.
     var highlightTerms: [String] = []
+    /// Puts the check box at the end of the row, under a caption that stands there.
+    var checkboxTrails = false
     @State private var hovering = false
 
     var body: some View {
@@ -217,10 +219,9 @@ struct TranscriberReorderableRow: View {
                 .contentShape(Rectangle())
                 .help(handleHelp ?? "")
                 .accessibilityHidden(true)
-            Toggle(checkLabel, isOn: $isChecked)
-                .toggleStyle(.checkbox)
-                .labelsHidden()
-                .accessibilityLabel(checkLabel)
+            if !checkboxTrails {
+                labelledCheckbox
+            }
             highlightedTitle()
                 .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize))
                 // An unchecked row steps back one ink, so the box is never the only cue.
@@ -229,18 +230,29 @@ struct TranscriberReorderableRow: View {
                 .truncationMode(.tail)
                 .padding(.leading, TranscriberListComponentsMetrics.rowTitleLeadingInset)
             Spacer(minLength: 0)
-        }
-        .padding(.trailing, TranscriberTheme.spacing8)
-        .frame(maxWidth: .infinity, minHeight: rem(TranscriberListMetrics.actionPanelRowHeight), alignment: .leading)
-        .background(TranscriberSelectionPlate(isSelected: isSelected, isHovering: hovering, radius: rem(7)))
-        .overlay(alignment: .top) {
-            // The drop indicator: a line above the row the dragged one would land in front of.
-            if isDropTarget {
-                Rectangle().fill(TranscriberTheme.accentText).frame(height: rem(2)).allowsHitTesting(false)
+            if checkboxTrails {
+                labelledCheckbox
             }
+        }
+        // A trailing box stands centred under its caption.
+        .padding(.trailing, checkboxTrails ? TranscriberTheme.spacing20 : TranscriberTheme.spacing8)
+        .frame(maxWidth: .infinity, minHeight: rem(TranscriberListMetrics.actionPanelRowHeight), alignment: .leading)
+        // The list stands in a sheet, so its hover is the one of a raised surface.
+        .background(TranscriberSelectionPlate(isSelected: isSelected, isHovering: hovering,
+                                         radius: TranscriberTheme.cornerMedium, onRaisedSurface: true))
+        .overlay(alignment: .top) {
+            if isDropTarget { TranscriberDropLine() }
         }
         .contentShape(Rectangle())
         .onHover { hovering = $0 }
+    }
+
+    /// The square check box every list draws, at every zoom.
+    private var labelledCheckbox: some View {
+        Toggle(checkLabel, isOn: $isChecked)
+            .toggleStyle(ZoomedCheckboxStyle())
+            .labelsHidden()
+            .accessibilityLabel(checkLabel)
     }
 
     private func highlightedTitle() -> Text {
@@ -278,8 +290,10 @@ struct WindowDragStrip: NSViewRepresentable {
 }
 
 // MARK: - TRANSCRIBER LIST COMPONENTS METRICS
-/// Local inset for a reorderable row's title. The theme applies the window zoom when it reads a
-/// length.
+/// Local lengths of the list screen's search line and reorderable rows.
 private enum TranscriberListComponentsMetrics {
+    /// The search line at the top of a list screen. It is a bar that reaches under the titlebar,
+    /// not a row of the list, so it stands off the row heights.
+    static let searchBarHeight: CGFloat = 48
     static var rowTitleLeadingInset: CGFloat { rem(2) }
 }

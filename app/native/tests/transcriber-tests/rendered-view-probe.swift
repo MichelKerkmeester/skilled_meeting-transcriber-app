@@ -24,9 +24,40 @@ struct RenderedAccessibilityNode {
 
     var label: String? { object("accessibilityLabel") as? String }
     var value: String? { object("accessibilityValue") as? String }
+    /// The tooltip, or the hint of a control that sets one.
+    var help: String? { object("accessibilityHelp") as? String }
     var role: String? { object("accessibilityRole") as? String }
     var children: [Any] { object("accessibilityChildren") as? [Any] ?? [] }
+    /// Whether the control holds the keyboard focus.
+    var isFocused: Bool {
+        let selector = NSSelectorFromString("isAccessibilityFocused")
+        guard node.responds(to: selector) else { return false }
+        return unsafeBitCast(node.method(for: selector), to: (@convention(c) (AnyObject, Selector) -> Bool).self)(node, selector)
+    }
+
+    /// Moves the keyboard focus to the control, as an assistive app does.
+    func focus() {
+        let selector = NSSelectorFromString("setAccessibilityFocused:")
+        guard node.responds(to: selector) else { return }
+        unsafeBitCast(node.method(for: selector), to: (@convention(c) (AnyObject, Selector, Bool) -> Void).self)(node, selector, true)
+    }
     var text: [String] { [label, value].compactMap { $0 } }
+
+    /// Whether the element carries the selected trait.
+    var isSelected: Bool {
+        let selector = NSSelectorFromString("isAccessibilitySelected")
+        guard node.responds(to: selector) else { return false }
+        let method = unsafeBitCast(node.method(for: selector), to: (@convention(c) (AnyObject, Selector) -> Bool).self)
+        return method(node, selector)
+    }
+
+    /// The element's frame in screen coordinates.
+    var frame: CGRect {
+        let selector = NSSelectorFromString("accessibilityFrame")
+        guard node.responds(to: selector) else { return .null }
+        let method = unsafeBitCast(node.method(for: selector), to: (@convention(c) (AnyObject, Selector) -> CGRect).self)
+        return method(node, selector)
+    }
 
     /// Runs the control's own press action.
     func press() -> Bool {
@@ -162,4 +193,37 @@ func expectRenderedActionPanelCentersSelection() async throws {
     let rowTopInView = rowTop - after
     #expect(rowTopInView >= -1 && rowTopInView + rowHeight <= viewportHeight + 1)
     #expect(abs(rowCenter - after - viewportHeight / 2) <= rowHeight / 2 + 1)
+}
+
+/// Renders the widget editor on a refused step and checks that the warning line under the board
+/// is the one the real flow builds, naming the tile it refused to move.
+@MainActor
+func expectRenderedRefusedStepNamesTheTile() async throws {
+    let suite = "rendered-view-probe-refused-step"
+    let defaults = try #require(UserDefaults(suiteName: suite))
+    defaults.removePersistentDomain(forName: suite)
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let now = Date(timeIntervalSinceReferenceDate: 1_000_000_000)
+    let model = WidgetEditorModel.sample(defaults: defaults, now: now)
+    model.session.fit(to: WidgetEditorModel.defaultPage)
+    model.session.screen = .home
+    model.session.add(.clock)
+    model.session.selected = 0
+    // On the home screen the clock opens as the date tile, so the line must name the date.
+    let tileName = try #require(model.session.widgets.first?.tileName)
+    #expect(tileName == "Date")
+    let probe = RenderedViewProbe(
+        WidgetEditorView(session: model.session, data: model.data, reminders: model.reminders, stats: model.stats,
+                         live: false, now: now, startsMoving: true, initialRefusedStep: (columns: 2, rows: 0)),
+        width: 1100, height: 830
+    )
+    await probe.settle()
+    defer { probe.close() }
+    let refusal = probe.strings.first { string in
+        // The words only the refusal lines carry, so an agenda placeholder cannot answer first.
+        ["agenda uses columns", "board ends there", "spot overlaps"].contains(where: { string.contains($0) })
+    }
+    let line = try #require(refusal, "no refusal line rendered under the board")
+    #expect(line.contains(tileName) || line.contains(tileName.lowercased()),
+            "the refusal line does not name the tile: \(line)")
 }

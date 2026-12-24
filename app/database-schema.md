@@ -262,7 +262,24 @@ see [MedASR setup](../sk-cli--skilled-transcriber/references/app/medasr.md).
   separate durable records in `meeting_chat_sessions`; Timeline remains a query,
   not a separate table.
 - History deletion is soft at first through `deleted_at`. Old tombstones are
-  purged after the retention window so CloudKit can observe deletions.
+  purged after the retention window so CloudKit can observe deletions. A meeting
+  tombstone takes no more content: text, status, voice-print, speaker-name and
+  participant writes that finish after the deletion change nothing.
+- `migrateIfNeeded()` runs at every launch and before every database command, while
+  another process may write. A migration that replaces a trigger or an index does
+  so once, inside one transaction, and never drops a current one.
+- A second pass sets a finished meeting to `processing` until its new text is saved. At
+  launch a `recording`, `processing` or `failed` row with a transcript and neither a row
+  in `meeting_resume_snapshots` nor one in `meeting_transcript_checkpoints` goes back to
+  `completed`.
+- A split writes `meeting-split-undo-<id>.json` beside the database with the whole
+  original transcript and the speaker names and rejections of that moment, by person id
+  and without voice prints. Undo removes it and the `<name>.split-backup.<ext>` audio
+  copy it names. Once every part is deleted or meetings are cleared, the app removes both
+  and the original recording. While one part is left, all three stay. The
+  record is written before the commit, so it counts only when a row still matches it
+  by audio path or start time. While a split or its undo runs,
+  `meeting-split-<id>.lock` beside it is held with `flock`.
 - Only the text-record subset of dictations and meetings participates in iCloud
   sync. A column living on one of those tables is not automatically a synced
   field.
@@ -295,6 +312,8 @@ erDiagram
     meeting_people ||--o{ meeting_person_emails : "has sourced email addresses"
     meetings ||--o{ meeting_transcript_checkpoints : "has live checkpoints"
     meetings ||--o| meeting_resume_snapshots : "has resume safety snapshot"
+    meetings ||--o{ meeting_session_recordings : "keeps other session audio"
+    meetings ||--o{ meeting_recording_text : "places recordings in transcript"
     meetings ||--o{ meeting_video_clips : "owns local video"
     meetings ||--o{ meeting_imports : "has import provenance"
     dictations ||--o| bodhan_wbcs_measurements : "has speech measurement"
@@ -324,14 +343,19 @@ independently from soft-deleted source history.
 
 #### `dictations`
 
-One row per completed dictation, voice note, iPhone import, or computer-use
-command that becomes history.
+One row per completed dictation, voice note, iPhone import, Quill text edit
+or computer-use command that becomes history.
 
 - Primary key: `id`
 - Content: `raw_text`, `app_context`, `word_count`, `duration_seconds`
 - Timing: `timestamp`, `started_at`, `ended_at`, `created_at`
-- Origin/type: `source` (`dictation`, `cua`, or `ios` in current flows)
+- Origin/type: `source` (`dictation`, `cua`, `quil` or `ios` in current flows)
 - Local destination attribution: `target_app_name`, `target_app_bundle_id`
+- Transcription provenance: `transcription_backend`, `transcription_model`,
+  `transcription_model_name`, `transcription_endpoint` (nullable, added by the
+  `ALTER TABLE dictations ADD COLUMN` migration), the backend, model id, display
+  name and endpoint of the engine that wrote the text, which the by-model
+  statistics read
 - Sync/tombstone bookkeeping: `updated_at`, `deleted_at`, `cloud_*`,
   `last_synced_at`, `sync_dirty`
 
@@ -357,10 +381,15 @@ meeting, or iPhone meeting record.
 - Timing: `start_time`, `end_time`, `duration_seconds`, `created_at`
 - Lifecycle: `meeting_status` (`recording`, `processing`, `completed`,
   `note_only`, or `failed`)
-- Origin/type: `source` (`meeting`, `audio_import`, or `ios`)
+- Origin/type: `source` (`meeting`, `audio_import`, `granola_import` or `ios`)
 - Local files: `mic_audio_path`, `system_audio_path`, `saved_recording_path`
 - Local visual context: `visual_context` (serialized metadata; video files remain
   outside SQLite)
+- Capture mode: `capture_mode`, `capture_mode_segments` (nullable, added by the
+  `ALTER TABLE meetings ADD COLUMN` migration). `capture_mode` holds how the
+  meeting listens, `call` for a Live meeting or `in_person` for In person, and
+  `capture_mode_segments` holds the JSON segments of a recording that switched
+  mode, each with its mode and its `start` and `end` on the meeting clock
 - Calendar snapshot: `calendar_event_id`, `calendar_occurrence_key`,
   `calendar_source`, `calendar_id`, `calendar_series_id`,
   `calendar_occurrence_start`
@@ -369,6 +398,15 @@ meeting, or iPhone meeting record.
   `selected_template_kind`, `selected_template_prompt`, `selected_template_skeleton`
   (nullable, added by the `ALTER TABLE meetings ADD COLUMN` migration; older rows
   read nil and behave as prompt-only templates)
+- Transcript model: `transcription_model` (nullable, added by the same kind of
+  migration), the `backend:model` ids that wrote the transcript, joined with
+  commas when the model changed during the meeting. It stays on this Mac and
+  neither marks the row for sync nor moves `updated_at`
+- Pauses: `meeting_pauses` (nullable, added by the same kind of migration), JSON
+  with one entry per recording session that had a pause: its `start` and `end` in
+  Unix seconds and its `pauses`, each with the recorded seconds before it (`at`)
+  and its length (`seconds`). Transcript lines carry clock times, and this column
+  places them in the recording. Null means that nothing has to be taken off
 - Follow-up thread: `follow_up_to_id` locally and
   `follow_up_to_record_name` across devices
 - Sync/tombstone bookkeeping: `updated_at`, `deleted_at`, `cloud_*`,
@@ -402,7 +440,9 @@ it does not alter sync state or infer a device from unrelated imported meetings.
 | `meeting_people_merge_dropped_names` | Which dropped names a confirmed people merge moved and whether the target already had one, so undo can move them back | `(merge_id, meeting_id)`; deleted with its meeting and by clear meetings | Local-only |
 | `meeting_participant_suggestions` | Reviewable AI candidate name and quoted transcript or manual-note evidence, source fingerprint, and review state | Meeting, fingerprint and candidate name; cascades with its meeting | Local-only |
 | `meeting_transcript_checkpoints` | Incremental live transcript recovery segments | `id`; cascades with its meeting | Local-only |
-| `meeting_resume_snapshots` | Safety copy used while resuming a finished meeting | One row per `meeting_id`; cascades with its meeting | Local-only |
+| `meeting_resume_snapshots` | Safety copy used while resuming a finished meeting, the path of its recording and its pauses included | One row per `meeting_id`; cascades with its meeting | Local-only |
+| `meeting_session_recordings` | Paths of the recordings of a resumed meeting beside the one its row names | Unique `(meeting_id, path)`; emptied when the meeting is deleted | Local-only |
+| `meeting_recording_text` | The session of the transcript each recording holds, empty when the transcript has no text of it, and the session count it was written for | `(meeting_id, path)`; emptied when the meeting is deleted | Local-only |
 
 `meeting_people.id` is the canonical local identity. A person may have multiple
 email addresses and source identifiers; neither an email nor a display name is
@@ -440,9 +480,13 @@ to the rows that carry the same person, and drops the keys with no such row and
 its rejection keys. Forgetting a person's voice deletes that person's prints,
 rejections and each unlocked assignment voice matching chose, while a name the
 user confirmed or locked stays. A batch id lets one pass be removed in one step.
-These tables and their vectors are local-only; they never go to CloudKit,
-telemetry, exports, the CLI or a provider prompt, and they are written only
-through the `DictationStore` speaker APIs.
+These tables and their vectors are local-only. They never go to CloudKit,
+telemetry, exports or a provider prompt. The read-only commands
+`transcriber-cli speakers people` and `transcriber-cli speakers show`
+print data held in these tables (applied name, source, lock, suggestions
+with score, confidence and batch id, rejected people, voiceprint flags
+and voice-sample counts). All writes, whether from the app or the CLI,
+go through the `DictationStore` speaker APIs.
 
 The `source` column distinguishes `calendar` from `manual` meeting rows. Removing
 a calendar attendee sets `is_suppressed` so a later EventKit refresh does not make
@@ -590,9 +634,12 @@ ordinary question/answer turns and follow-ups that never edit another app.
   to durable history. Dismiss/New conversation rotates the in-memory session UUID
   without deleting history. Writes and their Timeline refresh run off the main
   actor, in order; shutdown drains queued writes. UI reports persistence errors.
-- No Quill history or provider metadata is added to CloudKit, Insights, general
-  search, exports, or CLI output. No recordings, selections, app context, or raw
-  provider tool payloads are stored in these tables.
+- No Quill history or provider metadata is added to CloudKit, Insights or
+  exports. Question and answer text does appear in general search (the
+  `global_search_quill_v2` projection over `quill_conversations` and
+  `quill_conversation_turns`) and in `transcriber-cli history sample/read`
+  output, without provider metadata. No recordings, selections, app context,
+  or raw provider tool payloads are stored in these tables.
 
 ### Local media and import provenance
 
@@ -734,13 +781,15 @@ For multi-row writes, prefer one connection and transaction. Run potentially
 blocking database and file work outside the SwiftUI main actor, especially in
 audio startup and meeting lifecycle paths.
 
-One removal is already recorded here. The first launch after the screen-capture
-and screen-recording features were removed runs a one-time cleanup: it
-permanently deletes their two data folders under the support directory, named
-in `changelog/v0.1.1.0.md`, and drops their feature-only tables and indexes
-from `transcriber.db`. The cleanup never moves anything to the Trash, keeps no
-backup, records that it ran and never fails the launch. A database that has not
-launched since still holds the old tables on disk, and nothing reads them.
+One removal is already recorded here. The first launch after Time Turner and
+Vidshots were removed runs a one-time cleanup: it permanently deletes their two
+data folders `visual-memory/` and `feedback-captures/` under the support
+directory and drops their feature-only tables `vidshots`, `feedback_captures`
+and `time_turner_*` with their indexes from `transcriber.db`.
+`changelog/v0.1.1.0.md` names both folders. The cleanup never moves anything to
+the Trash, keeps no backup, records that it ran and never fails the launch. A
+database that has not launched since still holds the old tables on disk, and
+nothing reads them.
 
 ---
 
@@ -862,7 +911,7 @@ This first implementation returns a bounded first page (at most 200 validated hi
 per store, at most 200 results; invalid derived candidates may require additional
 SQL batches), not a complete export. Independent BM25 corpus
 scores are not directly compared: title-match tiers, recency and stable IDs order
-the merged candidates. The dashboard sidebar and ⌘F now open a shared search panel
+the merged candidates. The dashboard sidebar and ⌘F, except on Settings, now open a shared search panel
 with typed filters, calendar-based date ranges and exact app-name/bundle filters.
 The panel displays up to 100 matches and labels that cap; a shared pagination
 cursor remains follow-up work. Existing destination-specific search tools remain

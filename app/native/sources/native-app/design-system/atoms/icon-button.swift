@@ -4,29 +4,23 @@
 // SPDX-License-Identifier: Apache-2.0
 import SwiftUI
 
+/// The least height a pointer target may have. A control drawn lower than this takes clicks above
+/// and below its face and keeps its drawn size.
+enum TranscriberHitFloor {
+    static let height: CGFloat = 24
+
+    /// The click room over and under a control of this height, in plain points.
+    static func verticalOutset(height drawn: CGFloat) -> CGFloat {
+        max(0, height - drawn) / 2
+    }
+}
+
 /// An icon-only control drawn by the shared button chrome with a square hit target. The label is
 /// the glyph alone, so the button carries its own accessibility label and help text. Sizes follow
 /// the Raycast control ladder and keep the square target a pointer and keyboard can reach.
 struct TranscriberIconButtonStyle: ButtonStyle {
-    enum Size: Equatable {
-        case compact, regular, large
-
-        var side: CGFloat {
-            switch self {
-            case .compact: return 22
-            case .regular: return 28
-            case .large: return 36
-            }
-        }
-
-        var glyph: CGFloat {
-            switch self {
-            case .compact: return TranscriberTheme.glyphSmall
-            case .regular: return TranscriberTheme.glyphMedium
-            case .large: return TranscriberTheme.glyphLarge
-            }
-        }
-    }
+    /// The size names the square and its glyph, both in plain points.
+    typealias Size = TranscriberControlSize
 
     enum Tone: Equatable {
         /// No resting chrome; hover and press add a neutral fill.
@@ -41,7 +35,10 @@ struct TranscriberIconButtonStyle: ButtonStyle {
 
     var size: Size = .regular
     var tone: Tone = .quiet
-    var shape: TranscriberControlShape = .rounded()
+    /// Nil takes the button corner of the shared chrome.
+    var shape: TranscriberControlShape? = nil
+    /// False draws a disabled button as its bare glyph, with no fill and no edge.
+    var disabledPlate = true
 
     private var kind: TranscriberButtonStyle.Kind {
         switch tone {
@@ -57,10 +54,12 @@ struct TranscriberIconButtonStyle: ButtonStyle {
             configuration: configuration,
             kind: TranscriberButtonStyle.resolvedKind(kind, role: configuration.role),
             size: nil,
-            minimumSide: size.side,
+            minimumSide: size.height,
             shape: shape,
             bordered: tone == .secondary || tone == .raised,
-            compresses: tone == .primary || tone == .raised
+            compresses: tone == .primary || tone == .raised,
+            disabledPlate: disabledPlate,
+            verticalHitOutset: TranscriberHitFloor.verticalOutset(height: size.height)
         )
     }
 }
@@ -69,9 +68,10 @@ extension ButtonStyle where Self == TranscriberIconButtonStyle {
     static func transcriberIcon(
         size: TranscriberIconButtonStyle.Size = .regular,
         tone: TranscriberIconButtonStyle.Tone = .quiet,
-        shape: TranscriberControlShape = .rounded()
+        shape: TranscriberControlShape? = nil,
+        disabledPlate: Bool = true
     ) -> TranscriberIconButtonStyle {
-        TranscriberIconButtonStyle(size: size, tone: tone, shape: shape)
+        TranscriberIconButtonStyle(size: size, tone: tone, shape: shape, disabledPlate: disabledPlate)
     }
 }
 
@@ -86,7 +86,7 @@ struct TranscriberIconLabelStyle: LabelStyle {
     func makeBody(configuration: Configuration) -> some View {
         HStack(spacing: spacing ?? TranscriberTheme.spacing6) {
             configuration.icon
-                .frame(width: size.glyph, height: size.glyph)
+                .frame(width: rem(size.glyph), height: rem(size.glyph))
             if showsTitle {
                 configuration.title
             }
@@ -108,33 +108,40 @@ extension LabelStyle where Self == TranscriberIconLabelStyle {
 /// glyph, shaded under the pointer and more while pressed, gray when there is nothing to play.
 /// It keeps its circle and shade instead of the button depth lip, because it sits over a waveform.
 struct TranscriberPlayerButtonStyle: ButtonStyle {
-    @Environment(\.isEnabled) private var isEnabled
-    @Environment(\.isFocused) private var isFocused
+    func makeBody(configuration: Configuration) -> some View {
+        TranscriberPlayerButtonChrome(configuration: configuration)
+    }
+}
+
+private struct TranscriberPlayerButtonChrome: View {
+    let configuration: ButtonStyleConfiguration
+    @Environment(\.transcriberLooksEnabled) private var isEnabled
+    @TranscriberKeyboardFocus private var showsFocus
     @Environment(\.transcriberForcedInteractionState) private var forced
     @State private var isHovering = false
 
-    private var isActive: Bool { isEnabled && forced != .disabled }
-    private var isPressed: Bool { forced == .pressed }
-    private var isHovered: Bool { isHovering || forced == .hover || forced == .focused }
+    private var interaction: TranscriberInteraction {
+        TranscriberInteraction(isHovered: isHovering, isPressed: configuration.isPressed,
+                               isFocused: showsFocus, isEnabled: isEnabled, forced: forced)
+    }
+    private var shade: Double {
+        switch interaction.state {
+        case .pressed: return TranscriberTheme.stateOverlayPressed
+        case .highlighted: return TranscriberTheme.stateOverlayHover
+        case .rest, .disabled: return 0
+        }
+    }
 
-    func makeBody(configuration: Configuration) -> some View {
+    var body: some View {
+        let isActive = interaction.looksEnabled
         configuration.label
             .foregroundStyle(isActive ? TranscriberTheme.onAccent : TranscriberTheme.textTertiary)
             .background {
                 Circle().fill(isActive ? TranscriberTheme.accent : TranscriberTheme.surfacePrimary)
-                    .overlay {
-                        if isActive {
-                            Circle().fill(TranscriberTheme.accentStateShade.opacity(configuration.isPressed || isPressed
-                                ? TranscriberTheme.accentShadePressed : (isHovered ? TranscriberTheme.accentShadeHover : 0)))
-                        }
-                    }
+                    .overlay { Circle().fill(TranscriberTheme.accentStateShade.opacity(shade)) }
             }
-            .overlay {
-                if (isFocused || forced == .focused) && isActive {
-                    Circle().strokeBorder(TranscriberTheme.accentText, lineWidth: rem(2))
-                        .allowsHitTesting(false)
-                }
-            }
+            // Outside its gap: the ring has the color of the fill, so inside the circle it vanished.
+            .transcriberFocusRing(Circle(), isFocused: showsFocus)
             .contentShape(Circle())
             .onHover { isHovering = $0 }
     }

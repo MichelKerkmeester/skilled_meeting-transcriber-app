@@ -15,7 +15,9 @@ import SwiftUI
 // MARK: - 2. APP DELEGATE
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenuDelegate {
-    private var controller: TranscriberController?
+    var controller: TranscriberController?
+    /// The window that has the keyboard. Tests name one, since a hidden window never becomes key.
+    var keyWindow: () -> NSWindow? = { NSApp.keyWindow }
     /// The process-wide zoom. Tests inject an isolated model so they never change it.
     var zoom: TranscriberZoom = TranscriberTheme.zoom
     static let zoomLevelTag = 0x5A4F
@@ -32,6 +34,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
 #endif
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // Before the controller opens the main window, so its first frame has the right scale.
+        zoom.followsWindowWidth = true
+        TranscriberFocusModality.shared.start()
         installStandardEditMenu()
 
         TranscriberTelemetry.initialize()
@@ -44,20 +49,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
             if let appIcon = runtime.appIcon, let image = NSImage(contentsOf: appIcon) {
                 NSApplication.shared.applicationIconImage = image
             }
-            let controller = TranscriberController(runtime: runtime)
+            let controller = LaunchProfiling.measure("controller") { TranscriberController(runtime: runtime) }
             controller.applyAppThemeAppearance()
             sparkleUpdateDelegate.appState = controller.appState
             if Self.hasConfiguredSparkleFeed {
-                let updaterController = SPUStandardUpdaterController(
-                    startingUpdater: true,
-                    updaterDelegate: sparkleUpdateDelegate,
-                    userDriverDelegate: sparkleUpdateDelegate
-                )
+                let updaterController = LaunchProfiling.measure("updater") {
+                    SPUStandardUpdaterController(
+                        startingUpdater: true,
+                        updaterDelegate: sparkleUpdateDelegate,
+                        userDriverDelegate: sparkleUpdateDelegate
+                    )
+                }
                 controller.updaterController = updaterController
                 self.updaterController = updaterController
             }
             self.controller = controller
-            controller.start()
+            LaunchProfiling.measure("start") { controller.start() }
+            // The first frame follows the next turn of the run loop.
+            DispatchQueue.main.async { LaunchProfiling.finish() }
             UIInspectionServer.start(controller: controller)
             if controller.appState.config.hasCompletedOnboarding,
                let destination = PermissionRestartResumeStore.shared.consume(
@@ -184,7 +193,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
 #endif
 
     @objc func focusSearch(_ sender: Any?) {
-        controller?.focusSearchField()
+        controller?.find(from: keyWindow())
     }
 
     @objc func toggleDashboardSidebar(_ sender: Any?) {
@@ -213,6 +222,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
             let presentation = controller?.keyDashboardSidebarPresentation
             menuItem.title = DashboardSidebarCommand.menuTitle(isShown: presentation?.isShown ?? true)
             return presentation?.canToggle == true
+        }
+        if menuItem.action == #selector(AppDelegate.focusSearch(_:)) {
+            return controller.map { $0.findOwner(of: keyWindow()) != .nobody } ?? true
         }
         if menuItem.action == #selector(AppDelegate.checkForUpdates(_:)) {
             return updaterController != nil

@@ -6,13 +6,14 @@ import Testing
 import AppKit
 @testable import TranscriberApp
 
-// .serialized: some tests still post keyboard events into the active session.
+// .serialized: the paste tests wait on the restore timer of the clipboard.
 @Suite("PasteController — clipboard-preserving paste and keystroke simulation", .serialized)
 @MainActor
 struct PasteControllerTests {
 
     private let clipboardPollInterval: TimeInterval = 0.05
     private let clipboardRestoreTimeout: TimeInterval = 2.0
+    private let pasteboards = TestPasteboards()
 
     // MARK: - typeText tests
 
@@ -22,16 +23,29 @@ struct PasteControllerTests {
         PasteController.typeText("")
     }
 
-    @Test("typeText does not modify the system clipboard")
+    @Test("typeText hands over marked key events in order and leaves the clipboard alone")
     func typeTextPreservesClipboard() {
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
         pasteboard.setString("clipboard-sentinel", forType: .string)
 
-        // Post a single space via CGEvent (minimal side-effect in test runner)
-        PasteController.typeText(" ")
+        // Collected, not posted: a real event would land in whatever app is in front.
+        var events: [CGEvent] = []
+        PasteController.typeText(" Aé") { events.append($0) }
 
-        // Clipboard must be unchanged — this is the whole point of typeText
+        #expect(events.map(\.type) == [.keyDown, .keyUp, .keyDown, .keyUp, .keyDown, .keyUp])
+        #expect(events.map { $0.getIntegerValueField(.keyboardEventKeycode) } == [49, 49, 0, 0, 0, 0])
+        #expect(events.prefix(4).map { $0.flags.contains(.maskShift) } == [false, false, true, true])
+        #expect(events.allSatisfy {
+            $0.getIntegerValueField(.eventSourceUserData) == TranscriberSyntheticKeyboardEvent.userDataMarker
+        })
+        for event in events.suffix(2) {
+            var length = 0
+            var units = [UniChar](repeating: 0, count: 4)
+            event.keyboardGetUnicodeString(maxStringLength: units.count, actualStringLength: &length, unicodeString: &units)
+            #expect(String(decoding: units.prefix(length), as: UTF16.self) == "é")
+        }
+        // Clipboard must be unchanged, which is the whole point of typeText
         #expect(pasteboard.string(forType: .string) == "clipboard-sentinel")
     }
 
@@ -119,6 +133,7 @@ struct PasteControllerTests {
             DispatchQueue.main.async { continuation.resume() }
         }
         #expect(dispatched)
+        _ = await waitForClipboardString(in: pasteboard, expected: nil)
     }
 
     @Test("custom shortcut reaches keyboard dispatch without changing clipboard safety")
@@ -759,31 +774,33 @@ struct PasteControllerTests {
         #expect(pasteboard.string(forType: .string) == "user-copied-after-paste")
     }
 
-    private func makePasteboard() -> NSPasteboard {
-        let name = NSPasteboard.Name("com.skilled.transcriber.tests.PasteController.\(UUID().uuidString)")
-        return NSPasteboard(name: name)
+    @Test("a test hands its pasteboards back at its end, also after it waited on one")
+    func pasteboardsAreHandedBack() async {
+        var test: PasteControllerTests? = PasteControllerTests()
+        let name: NSPasteboard.Name
+        do {
+            let pasteboard = test!.makePasteboard()
+            name = pasteboard.name
+            pasteboard.setString("left", forType: .string)
+            // Both waits, because a closure of either that keeps the suite would keep its boards too.
+            _ = await test!.waitForClipboardString(in: pasteboard, expected: "left")
+            _ = await test!.waitForClipboardItems(in: pasteboard, expectedCount: 1, expectedStrings: ["left"])
+        }
+        test = nil
+
+        let again = NSPasteboard(name: name)
+        defer { again.releaseGlobally() }
+        #expect(again.string(forType: .string) == nil)
     }
 
+    private func makePasteboard() -> NSPasteboard { pasteboards.make() }
+
     private func waitForClipboardString(in pasteboard: NSPasteboard, expected: String?) async -> String? {
-        await withCheckedContinuation { continuation in
-            let deadline = Date().addingTimeInterval(clipboardRestoreTimeout)
-            var poll: (() -> Void)?
-            poll = {
-                let current = pasteboard.string(forType: .string)
-                if current == expected || Date() >= deadline {
-                    continuation.resume(returning: current)
-                    return
-                }
-
-                DispatchQueue.main.asyncAfter(deadline: .now() + clipboardPollInterval) {
-                    poll?()
-                }
-            }
-
-            DispatchQueue.main.async {
-                poll?()
-            }
+        let deadline = Date().addingTimeInterval(clipboardRestoreTimeout)
+        while pasteboard.string(forType: .string) != expected, Date() < deadline {
+            try? await Task.sleep(for: .seconds(clipboardPollInterval))
         }
+        return pasteboard.string(forType: .string)
     }
 
     private func waitForClipboardItems(
@@ -791,26 +808,29 @@ struct PasteControllerTests {
         expectedCount: Int,
         expectedStrings: [String]
     ) async -> (Int, [String]) {
-        await withCheckedContinuation { continuation in
-            let deadline = Date().addingTimeInterval(clipboardRestoreTimeout)
-            var poll: (() -> Void)?
-            poll = {
-                let items = pasteboard.pasteboardItems ?? []
-                let count = items.count
-                let strings = items.compactMap { $0.string(forType: .string) }
-                if (count == expectedCount && strings == expectedStrings) || Date() >= deadline {
-                    continuation.resume(returning: (count, strings))
-                    return
-                }
-
-                DispatchQueue.main.asyncAfter(deadline: .now() + clipboardPollInterval) {
-                    poll?()
-                }
+        let deadline = Date().addingTimeInterval(clipboardRestoreTimeout)
+        while true {
+            let items = pasteboard.pasteboardItems ?? []
+            let strings = items.compactMap { $0.string(forType: .string) }
+            if (items.count == expectedCount && strings == expectedStrings) || Date() >= deadline {
+                return (items.count, strings)
             }
-
-            DispatchQueue.main.async {
-                poll?()
-            }
+            try? await Task.sleep(for: .seconds(clipboardPollInterval))
         }
     }
+}
+
+/// The named pasteboards of one test. The clipboard server keeps them until logout unless they are released,
+/// and every test has a suite value of its own, so they go when that value does.
+private final class TestPasteboards {
+    private var boards: [NSPasteboard] = []
+
+    func make() -> NSPasteboard {
+        let name = NSPasteboard.Name("com.skilled.transcriber.tests.PasteController.\(UUID().uuidString)")
+        let board = NSPasteboard(name: name)
+        boards.append(board)
+        return board
+    }
+
+    deinit { boards.forEach { $0.releaseGlobally() } }
 }

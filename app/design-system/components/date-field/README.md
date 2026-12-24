@@ -2,17 +2,19 @@
 
 A date entry control with its own calendar panel, month header, weekday row, day cells and a typed date entry. Tier 1, a single component backed by a tested date picker model. Follows Untitled UI's Date picker and React Aria's DateField.
 
-**Anatomy.** Slots: date text, calendar button, month header, weekday row, day cell and date entry. The panel opens under the field and uses the same Menu panel surface. `TranscriberDatePickerModel` and `TranscriberCalendarLogic` hold month math and parsing.
+**Anatomy.** Slots: date text, calendar button, month header, weekday row, day cell and date entry. The panel opens under the field and uses the same Menu panel surface. It keeps to its window where the window holds it beside the field, and takes the screen otherwise. Two date fields that share a width write their dates in one form. `TranscriberDatePickerModel` and `TranscriberCalendarLogic` hold month math and parsing.
 
-**Variants and sizes.** No variant axis. The field accepts a date range and locale rules. Typed entry validates and reports an error under the field.
+**Variants and sizes.** Two axes. `fillsWidth` is `false` (its own width) or `true` (the width of the form column). `display` sets how the closed field writes its date: `medium` by default, `weekday` such as "Thursday, 9 October 2025" wherever the field has room for the long form whole, and `shortWeekday` such as "Thu, 9 Oct 2025" only where it does not, two dates sharing a row among them. A field on screen rewrites its text when `display` changes. A field too narrow for its form writes a shorter one (`weekday`, then `shortWeekday`, then `medium`) and never cuts a date mid-word, while its chrome and what VoiceOver reads stay those of `display`. A weekday display takes the boxed chrome of the form fields beside it. A typed date is read with or without its weekday, and the day number decides. The field accepts a date range and locale rules. Typed entry validates and reports an error under the field.
 
-**States.** Rest, focused, open, hover, selected, today, outside month, invalid and disabled. The panel highlights the chosen day and the month header separates previous, next and Today.
+**States.** Rest, focused, open, hover, selected, today, outside month, invalid and disabled. The focus ring stands outside the field with the shared gap, so the coral edge of a wrong date stays visible under it. A form that already knows a date is wrong passes `marksInvalid`. The panel highlights the chosen day and the month header separates previous, next and Today.
 
-**Keyboard and accessibility.** Native text entry with date parsing. The calendar button opens the panel, arrows move days, Page Up and Down change month, Return chooses and Escape closes. VoiceOver reads the date, the weekday and the selected state. Invalid text is read with its error.
+**Keyboard and accessibility.** Native text entry with date parsing. The calendar button opens the panel, arrows move days, Page Up and Down change month, Return chooses and Escape closes. A click outside the panel keeps a readable date typed in it. VoiceOver reads the date, the weekday and the selected state. Invalid text is read with its error.
 
 **Usage.**
 
 - Use it for date range filters in the Chat scope picker and any form date.
+- Pass `fillsWidth: true` when the field shares a form column with other fields, so it takes the column's width instead of a fixed one.
+- Pass `onTyping` in a form that acts on a button. A button leaves the caret in the field, so the form reads `TranscriberTypedDate` instead of the last committed date, and refuses text that cannot be read.
 - Use `TranscriberPopUpButton` for a closed list of options.
 
 Swift: `TranscriberDateField(...)` and `TranscriberDatePickerModel` in `date-field.swift`.

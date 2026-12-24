@@ -118,7 +118,7 @@ extension MeetingChatStore {
                     try writeWork.check()
                     sqlite3_reset(insert)
                     for (index, value) in [turn.id.uuidString, source.kind, source.id, source.parent].enumerated() {
-                        guard sqlite3_bind_text(insert, Int32(index + 1), value, -1, unsafeBitCast(-1, to: sqlite3_destructor_type.self)) == SQLITE_OK else { throw MeetingChatError.invalidResponse }
+                        guard SQLiteText.bind(value, at: Int32(index + 1), in: insert) == SQLITE_OK else { throw MeetingChatError.invalidResponse }
                     }
                     guard sqlite3_step(insert) == SQLITE_DONE else { throw MeetingChatError.invalidResponse }
                 }

@@ -195,4 +195,25 @@ struct CustomWordMatcherApplyTests {
         #expect(CustomWord(word: "x", replacement: nil, matchingThreshold: 0.99).matchingThreshold == 0.95)
         #expect(CustomWord(word: "x", replacement: nil, matchingThreshold: 0.1).matchingThreshold == 0.70)
     }
+
+    /// The text was cut at spaces only, so a word at the end of a line and the first word of the next
+    /// line were one token. A match replaced both, which deleted a word and joined the lines.
+    @Test("a list keeps its lines and words, and a word at a line start is corrected")
+    func lineBreaksStayInPlace() {
+        let words = [
+            CustomWord(word: "Kubernetes", replacement: nil),
+            CustomWord(word: "onboarding", replacement: nil),
+            CustomWord(word: "open telemetry", replacement: "OpenTelemetry"),
+        ]
+        #expect(CustomWordMatcher.apply(text: "1. kubernetes\n2. budget\n3. hiring", customWords: words)
+            == "1. Kubernetes\n2. budget\n3. hiring")
+        #expect(CustomWordMatcher.apply(text: "Talk about onboarding\nThen pricing", customWords: words)
+            == "Talk about onboarding\nThen pricing")
+        #expect(CustomWordMatcher.apply(text: "budget\r\nkubernetes\tcost\n", customWords: words)
+            == "budget\r\nKubernetes\tcost\n")
+        #expect(CustomWordMatcher.apply(text: "we keep it open\ntelemetry is next", customWords: words)
+            == "we keep it open\ntelemetry is next")
+        #expect(CustomWordMatcher.apply(text: "we like open\ttelemetry  now", customWords: words)
+            == "we like OpenTelemetry  now")
+    }
 }

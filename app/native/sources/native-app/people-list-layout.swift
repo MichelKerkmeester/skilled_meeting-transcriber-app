@@ -67,6 +67,29 @@ enum PeopleListLogic {
     /// The list id of a person row, also used to select the person a merge kept.
     static func personItemID(_ personID: String) -> String { "person:\(personID)" }
 
+    /// The range of each search word in displayed text, using the same case and diacritic
+    /// insensitive match as the list filter, so the lit range is the one that found the row.
+    static func matchRanges(in text: String, query: String) -> [Range<String.Index>] {
+        let words = query.split(whereSeparator: \.isWhitespace).map(String.init)
+        var found: [Range<String.Index>] = []
+        for word in words {
+            var start = text.startIndex
+            while start < text.endIndex,
+                  let match = text.range(of: word, options: [.caseInsensitive, .diacriticInsensitive],
+                                         range: start..<text.endIndex) {
+                guard match.lowerBound < match.upperBound else { break }
+                found.append(match)
+                start = match.upperBound
+            }
+        }
+        return TranscriberSearchHighlightLogic.ranges(in: text, explicit: found)
+    }
+
+    /// The displayed text with the actual search matches lit by the shared highlight treatment.
+    static func highlighted(_ text: String, query: String) -> AttributedString {
+        TranscriberSearchHighlightLogic.attributed(text, ranges: matchRanges(in: text, query: query))
+    }
+
     /// The sections the list draws: the voices nobody named first, then the named voices, each kept
     /// to what the scope shows and to the rows whose words hold every word of the search.
     static func sections(
@@ -147,17 +170,45 @@ enum PeopleListLogic {
         }
     }
 
-    /// The editing bar's context line, shown instead of library totals while a name holds the
-    /// keyboard.
-    static func editingContext(name: String?) -> String {
-        guard let name, !name.isEmpty else { return "Editing name" }
-        return "Editing name of \(name)"
+    /// The same count while a search or a scope is on: "2 of 6 people · 1 unnamed", with the
+    /// unnamed voices the list still shows.
+    static func filteredBarDetail(shownPeople: Int, people: Int, shownUnnamed: Int) -> String {
+        let count = "\(shownPeople) of \(peopleCount(people))"
+        return shownUnnamed == 0 ? count : "\(count) · \(shownUnnamed) unnamed"
     }
 
-    /// The editing bar's context line while an email holds the keyboard.
-    static func editingEmailContext(name: String?) -> String {
-        guard let name, !name.isEmpty else { return "Editing email" }
-        return "Editing email of \(name)"
+    /// What the page says when a search or a scope leaves no row, and the button that brings
+    /// everyone back.
+    struct NothingFound: Equatable {
+        let title: String
+        let detail: String
+        let action: String
+    }
+
+    static func nothingFound(query: String, scope: PeopleScope) -> NothingFound {
+        let words = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        switch (words.isEmpty, scope) {
+        case (false, .everyone):
+            return NothingFound(title: "No people match “\(words)”", detail: "Clear the search to see everyone.",
+                                action: "Clear search")
+        case (false, _):
+            return NothingFound(title: "No people match “\(words)”",
+                                detail: "Clear the search and show everyone, named or not.", action: "Show everyone")
+        case (true, .named):
+            return NothingFound(title: "No named voices", detail: "Name a voice to see it here, or show everyone.",
+                                action: "Show everyone")
+        case (true, _):
+            return NothingFound(title: "No unnamed voices", detail: "Every voice on this Mac has a name.",
+                                action: "Show everyone")
+        }
+    }
+
+    /// The edit session's context after the page title: whose field holds the keyboard and which
+    /// one, so the header says what Save will write.
+    static func editingContext(name: String?, email: Bool) -> String {
+        let field = email ? "Email" : "Name"
+        guard let name, !name.isEmpty else { return field }
+        return "\(name) · \(field)"
     }
 
     /// What the empty state says and where its action goes: Meetings, so the reader can start
@@ -167,13 +218,54 @@ enum PeopleListLogic {
     static let emptyStateBody = "Start by recording or opening a meeting. Each meeting's speakers can be named here afterwards."
     static let emptyStateHelp = "An agent can name speakers too, with transcriber-cli speakers assign."
 
-    /// What Return does on a row, named on the action bar.
+    /// What Return does on a row, named on the action bar. A name Contacts owns cannot be typed
+    /// here, so Return goes to the address, which can.
     static func primaryLabel(for item: PeopleListItem?) -> String? {
         switch item {
-        case .person: return "Rename"
+        case .person(let person): return person.namedByContacts ? PeopleTable.editEmailTitle : "Rename"
         case .voice: return "Name voice"
         case nil: return nil
         }
+    }
+
+    /// The bar's second action: the address of a person whose name is the first one.
+    static func secondaryLabel(for item: PeopleListItem?) -> String? {
+        guard case .person(let person) = item, !person.namedByContacts else { return nil }
+        return PeopleTable.editEmailTitle
+    }
+
+    static let playSampleTitle = "Play a sample…"
+    /// The page that row opens, named as the panel names it.
+    static let playSamplePageTitle = "Play a sample"
+    static let sampleNotKeptNote = "The recording is not kept"
+    static let sampleRowPrefix = "play-sample-"
+
+    /// One row of the sample page.
+    struct SampleRow: Equatable, Identifiable {
+        let sample: PersonVoiceSample
+        let title: String
+        /// Why the row cannot play, or nil when it can.
+        let note: String?
+        let isPlaying: Bool
+        var id: String { PeopleListLogic.sampleRowPrefix + String(sample.id) }
+    }
+
+    /// Every kept sample as a row that plays it, for a person with more than one. The row table
+    /// itself plays the newest, so a single sample needs no page.
+    static func sampleRows(_ samples: [PersonVoiceSample], playingID: Int64?, locale: Locale = .current,
+                           timeZone: TimeZone = .current) -> [SampleRow] {
+        guard samples.count > 1 else { return [] }
+        return samples.map { sample in
+            let name = sampleTitle(sample, locale: locale, timeZone: timeZone)
+            let playing = playingID == sample.id
+            return SampleRow(sample: sample, title: playing ? "Stop \(name)" : name,
+                             note: sample.recordingURL == nil ? sampleNotKeptNote : nil, isPlaying: playing)
+        }
+    }
+
+    /// One stored sample as a menu names it: its meeting, the day and how long it runs.
+    static func sampleTitle(_ sample: PersonVoiceSample, locale: Locale = .current, timeZone: TimeZone = .current) -> String {
+        "\(sample.meetingTitle), \(dayMonth(sample.createdAt, locale: locale, timeZone: timeZone)) · \(sampleLength(sample))"
     }
 }
 
@@ -204,7 +296,42 @@ private struct PeopleInitialExpandedKey: EnvironmentKey {
     static let defaultValue: String? = nil
 }
 
+/// What a reference picture puts on the page in place of the stored voices.
+enum PeopleRenderContent: Equatable {
+    case loading, failed
+    case rows([PersonWithVoice], unnamed: [UnnamedVoiceRow])
+}
+
+private struct PeopleRenderContentKey: EnvironmentKey {
+    static let defaultValue: PeopleRenderContent? = nil
+}
+
+/// The row a reference picture draws under the pointer.
+private struct PeopleInitialHoverKey: EnvironmentKey {
+    static let defaultValue: String? = nil
+}
+
+/// The row a reference picture draws with the keyboard focus ring, without opening its edit.
+private struct PeopleInitialFocusKey: EnvironmentKey {
+    static let defaultValue: String? = nil
+}
+
 extension EnvironmentValues {
+    var peopleInitialFocus: String? {
+        get { self[PeopleInitialFocusKey.self] }
+        set { self[PeopleInitialFocusKey.self] = newValue }
+    }
+
+    var peopleRenderContent: PeopleRenderContent? {
+        get { self[PeopleRenderContentKey.self] }
+        set { self[PeopleRenderContentKey.self] = newValue }
+    }
+
+    var peopleInitialHover: String? {
+        get { self[PeopleInitialHoverKey.self] }
+        set { self[PeopleInitialHoverKey.self] = newValue }
+    }
+
     var peopleInitialSelection: String? {
         get { self[PeopleInitialSelectionKey.self] }
         set { self[PeopleInitialSelectionKey.self] = newValue }

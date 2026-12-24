@@ -10,6 +10,12 @@ final class ConfigStore {
     let credentialVault: any CredentialVault
     private var savedCredentials: ConfigCredentials?
     private(set) var credentialStorageError: String?
+    /// Why the last save could not put a changed key into the vault. Nil when the vault took it,
+    /// also when config.json itself could not be written.
+    private(set) var credentialFailure: String?
+    /// The copy this store made of a settings file it could not read in full, before it wrote over it.
+    private(set) var setAsideConfig: SetAsideConfig?
+    private var fileMayBeReplaced = false
     private let encoder = JSONEncoder()
     private let decoder = JSONDecoder()
     private static let removedOpenRouterKeys: Set<String> = [
@@ -28,6 +34,7 @@ final class ConfigStore {
         // A failed reload must not leave an earlier credential snapshot trusted
         // while the caller receives a sanitized configuration without those keys.
         savedCredentials = nil
+        fileMayBeReplaced = false
         let data = try? Data(contentsOf: configURL)
         var config = data.flatMap { try? decoder.decode(AppConfig.self, from: $0) } ?? AppConfig()
         deleteRemovedOpenRouterCredential()
@@ -50,7 +57,7 @@ final class ConfigStore {
             credentialStorageError = nil
         } catch {
             // Migration failure preserves the existing file and in-memory keys.
-            credentialStorageError = CredentialVaultError.unavailable.localizedDescription
+            credentialStorageError = Self.vaultReason(of: error)
         }
         return config
     }
@@ -61,23 +68,62 @@ final class ConfigStore {
         ConfigStore(supportDirectory: supportDirectory(), vault: credentialVault).load()
     }
 
+    /// False when anything was left unsaved, with the reason in `credentialStorageError`. A vault
+    /// that fails costs the keys only, so every other setting still reaches config.json.
     @discardableResult
     func save(_ config: AppConfig) -> Bool {
         ensureDirectory()
-        let persistedConfig = config
+        credentialFailure = nil
         do {
-            try storeCredentials(credentials(in: persistedConfig))
+            try storeCredentials(credentials(in: config))
         } catch {
-            credentialStorageError = "Changes could not be saved. " + CredentialVaultError.unavailable.localizedDescription
+            let reason = Self.vaultReason(of: error)
+            credentialFailure = reason
+            // A file that still holds the only copy of a key stays as it is.
+            guard !fileHoldsCredentials() else {
+                credentialStorageError = "Changes could not be saved. " + reason
+                return false
+            }
+            if writeSettings(config) {
+                credentialStorageError = "Your other settings are saved, your keys are not. " + reason
+            }
             return false
         }
+        guard writeSettings(config) else { return false }
+        credentialStorageError = nil
+        return true
+    }
+
+    private func writeSettings(_ config: AppConfig) -> Bool {
         do {
-            try writeSanitized(persistedConfig)
-            credentialStorageError = nil
+            try writeSanitized(config)
             return true
         } catch {
             credentialStorageError = "Changes could not be saved to config.json. " + error.localizedDescription
             return false
+        }
+    }
+
+    /// True while config.json holds a key that never reached the vault.
+    private func fileHoldsCredentials() -> Bool {
+        guard let data = try? Data(contentsOf: configURL),
+              let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return false }
+        return Self.credentialKeys.contains { key in
+            if let text = object[key] as? String { return !text.isEmpty }
+            return (object[key] as? [Any])?.isEmpty == false
+        }
+    }
+
+    private static func vaultReason(of error: Error) -> String {
+        if let error = error as? KeysNotReadAtStart { return error.localizedDescription }
+        return (error as? CredentialVaultError ?? .unavailable).localizedDescription
+    }
+
+    /// Keys are stored that this run never read, so writing would replace them unseen. Only a new
+    /// start reads them.
+    private struct KeysNotReadAtStart: LocalizedError {
+        var errorDescription: String? {
+            "Your saved keys were not read when the app opened. Quit the app, unlock your login keychain and open it again."
         }
     }
 
@@ -87,7 +133,7 @@ final class ConfigStore {
             // after confirming absence; an existing item requires load() to
             // hydrate the caller's config before it can be replaced or cleared.
             guard try credentialVault.read(ConfigCredentials.account) == nil else {
-                throw CredentialVaultError.unavailable
+                throw KeysNotReadAtStart()
             }
             savedCredentials = ConfigCredentials()
         }
@@ -107,6 +153,7 @@ final class ConfigStore {
         value.openAI = config.openAIAPIKey; value.anthropic = config.anthropicAPIKey
         value.custom = config.customLLMAPIKey; value.customCommand = config.customLLMAPIKeyCommand
         value.customHeaders = config.customLLMHeaders
+        value.mistral = config.mistralAPIKey
         return value
     }
 
@@ -114,14 +161,94 @@ final class ConfigStore {
         config.openAIAPIKey = value.openAI; config.anthropicAPIKey = value.anthropic
         config.customLLMAPIKey = value.custom; config.customLLMAPIKeyCommand = value.customCommand
         config.customLLMHeaders = value.customHeaders
+        config.mistralAPIKey = value.mistral
+    }
+
+    /// Keeps a copy of a settings file the app cannot read in full, so no save can lose what a person
+    /// typed in it. Throws when there is something to lose and no copy could be made, and nothing is
+    /// written then.
+    func setAsideUnreadableFile() throws {
+        guard !fileMayBeReplaced else { return }
+        var isDirectory: ObjCBool = false
+        if FileManager.default.fileExists(atPath: configURL.path, isDirectory: &isDirectory) {
+            // Only a settings file is set aside. A directory at its place stays where it is, so
+            // the save fails and names config.json instead of moving a folder aside.
+            guard !isDirectory.boolValue else { return }
+            if let data = try? Data(contentsOf: configURL) {
+                if let loss = Self.loss(in: data, decoder: decoder) {
+                    setAsideConfig = SetAsideConfig(url: try keepCopy(of: data), loss: loss)
+                }
+            } else {
+                // Not even its bytes can be read, so the file itself moves aside.
+                let copy = Self.unusedCopyURL(in: supportDirectory())
+                try FileManager.default.moveItem(at: configURL, to: copy)
+                setAsideConfig = SetAsideConfig(url: copy, loss: .wholeFile)
+            }
+        }
+        fileMayBeReplaced = true
+    }
+
+    private func keepCopy(of data: Data) throws -> URL {
+        let folder = supportDirectory()
+        let earlier = try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
+            .filter { $0.lastPathComponent.hasPrefix(SetAsideConfig.namePrefix) }
+        if let same = earlier?.first(where: { (try? Data(contentsOf: $0)) == data }) { return same }
+        let copy = Self.unusedCopyURL(in: folder)
+        try data.write(to: copy, options: .withoutOverwriting)
+        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: copy.path)
+        return copy
+    }
+
+    private static func unusedCopyURL(in folder: URL) -> URL {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd-HHmmss"
+        let name = SetAsideConfig.namePrefix + formatter.string(from: Date())
+        let url = folder.appendingPathComponent(name + ".json")
+        guard FileManager.default.fileExists(atPath: url.path) else { return url }
+        return folder.appendingPathComponent("\(name)-\(UUID().uuidString.prefix(8)).json")
+    }
+
+    /// What a save over this file would lose: everything when it does not decode, or the entries of a
+    /// list that were left out because they do not decode.
+    private static func loss(in data: Data, decoder: JSONDecoder) -> SetAsideConfig.Loss? {
+        guard let config = try? decoder.decode(AppConfig.self, from: data),
+              let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return .wholeFile }
+        let lists: [(key: AppConfig.CodingKeys, kept: Int)] = [
+            (.customWords, config.customWords.count),
+            (.customMeetingTemplates, config.customMeetingTemplates.count),
+            (.customTranscriptCleanupPrompts, config.customTranscriptCleanupPrompts.count),
+            (.dictionarySuggestions, config.dictionarySuggestions.count),
+        ]
+        let losesEntries = lists.contains { list in
+            guard let stored = object[list.key.rawValue], !(stored is NSNull) else { return false }
+            return (stored as? [Any])?.count != list.kept
+        }
+        return losesEntries ? .someEntries : nil
     }
 
     private func writeSanitized(_ config: AppConfig) throws {
+        try setAsideUnreadableFile()
         var sanitized = config
         apply(ConfigCredentials(), to: &sanitized)
         let data = try encoder.encode(sanitized)
-        try data.write(to: configURL, options: .atomic)
+        try Self.strippingCredentialKeys(from: data).write(to: configURL, options: .atomic)
         try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: configURL.path)
+    }
+
+    /// The credential keys a sanitized file does not carry. Their values live in the vault,
+    /// so the keys stay out of config.json the way the removed feature keys do.
+    private static let credentialKeys = [
+        "openai_api_key", "anthropic_api_key",
+        "custom_llm_api_key", "custom_llm_api_key_command", "custom_llm_headers",
+    ]
+
+    /// AppConfig encodes every key it declares, so the store drops the credential keys from
+    /// the encoded file here. A file that cannot be read as an object is written as it is.
+    private static func strippingCredentialKeys(from data: Data) throws -> Data {
+        guard var object = try JSONSerialization.jsonObject(with: data) as? [String: Any] else { return data }
+        for key in credentialKeys { object.removeValue(forKey: key) }
+        return try JSONSerialization.data(withJSONObject: object, options: [.prettyPrinted, .sortedKeys])
     }
 
     /// Removes the credential a removed provider left in the vault or legacy file.
@@ -165,5 +292,26 @@ final class ConfigStore {
             at: configURL.deletingLastPathComponent(),
             withIntermediateDirectories: true
         )
+    }
+}
+
+/// A settings file that could not be read in full, and where its copy is.
+struct SetAsideConfig: Equatable {
+    enum Loss: Equatable { case wholeFile, someEntries }
+
+    static let namePrefix = "config-unreadable-"
+
+    let url: URL
+    let loss: Loss
+
+    var title: String {
+        loss == .wholeFile ? "Your settings could not be read" : "Some entries in your settings could not be read"
+    }
+
+    var message: String {
+        let start = loss == .wholeFile
+            ? "\(AppIdentity.displayName) started with its default settings. Your file is kept"
+            : "\(AppIdentity.displayName) left those entries out and read the rest. The file as it was is kept"
+        return "\(start) as \(url.lastPathComponent) in the app's data folder. To go back to it, quit the app, repair the file and name it config.json again."
     }
 }

@@ -129,6 +129,12 @@ struct MeetingChatReviewTests {
         #expect(rejected.contains("selected model"))
         #expect(!rejected.contains("private server details"))
         #expect(MeetingChatCoordinator.failureMessage(ChatGPTResponsesError.backendFailed(statusCode: 429, message: "private server details")).contains("usage or rate limit"))
+        let cut = MeetingChatCoordinator.failureMessage(ChatGPTResponsesError.replyFailed(code: "server_error", message: "private server details"))
+        #expect(cut.contains("stopped before completing"))
+        #expect(!cut.contains("private server details"))
+        #expect(MeetingChatCoordinator.failureMessage(ChatGPTResponsesError.streamEnded) == cut)
+        #expect(MeetingChatCoordinator.failureMessage(ChatGPTResponsesError.connectionLost(URLError(.networkConnectionLost))) == cut)
+        #expect(MeetingChatCoordinator.failureMessage(ChatGPTResponsesError.connectionLost(URLError(.timedOut))).contains("timed out"))
         #expect(MeetingChatCoordinator.failureMessage(ChatGPTAuthError.refreshFailed("private server details")).contains("Sign in again"))
         #expect(MeetingChatCoordinator.failureMessage(URLError(.timedOut)).contains("timed out"))
     }

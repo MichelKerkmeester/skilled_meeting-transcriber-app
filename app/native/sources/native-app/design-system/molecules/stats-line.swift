@@ -14,24 +14,32 @@ import TranscriberCore
 /// The Privacy wording and announcement rules, kept pure so the unit suite can pin what the
 /// explanation warns before a toggle and what VoiceOver hears when the switch changes.
 enum TranscriberPrivacyLogic {
-    /// The 12 point explanation shown on focus and hover before Privacy is toggled and kept
-    /// under the line while it is on. It names the tool that pauses, so the warning arrives
-    /// before the toggle even while Privacy is off.
-    static let explanation = "Only meetings and their recordings are saved on this Mac. Cotypist is paused."
+    /// What Privacy keeps and pauses, shown under the line while it is on.
+    static let note = "Only meetings and their recordings are saved on this Mac. Cotypist is paused."
+
+    /// The 12 point explanation shown on keyboard focus and hover before Privacy is toggled. It
+    /// names the tool that pauses and what Privacy does not stop, so the warning arrives before
+    /// the toggle even while Privacy is off.
+    static let explanation = note + " Switching clears temporary chats. History from other devices still syncs."
+        + " Cloud providers still receive the audio and text you use them for. Only Mistral gets no audio."
 
     /// What VoiceOver hears after the Privacy switch changes.
     static func announcement(isOn: Bool) -> String {
         isOn ? "Privacy on. \(explanation)" : "Privacy off. New activity is saved again and Cotypist resumes."
+    }
+
+    /// Whether the explanation shows: under the hover pointer or while keyboard focus is on the switch.
+    static func showsExplanation(hovering: Bool, isFocused: Bool, keyboardNavigation: Bool) -> Bool {
+        hovering || (isFocused && keyboardNavigation)
     }
 }
 
 // MARK: - 3. STATS LINE METRICS
 /// The fixed lengths of the figures line and its Privacy explanation.
 enum TranscriberStatsMetrics {
-    /// The width of the explanation panel under the Privacy label.
+    /// The width of the explanation panel under the Privacy control. Its height follows the text,
+    /// so nothing may place the panel by a fixed distance to its bottom edge.
     static let explanationWidth: CGFloat = 300
-    /// How far the explanation drops below the Privacy label so it clears the control.
-    static let explanationOffset: CGFloat = 22
 }
 
 // MARK: - 4. FIGURES LINE
@@ -71,50 +79,112 @@ struct TranscriberStatsLine: View {
 }
 
 // MARK: - 5. PRIVACY CONTROL
-/// The Privacy switch of the gray figures line. The explanation anchors to the leading edge of
-/// the Privacy label, appears on focus and hover before toggling, and the change is announced.
+/// The Privacy switch of the gray figures line. The explanation hangs below the control from its
+/// trailing edge, appears on keyboard focus and hover before toggling, and the change is announced.
+/// A screen raises the figures line above the list under it, or the list covers the explanation.
 struct TranscriberPrivacyControl: View {
     let appState: AppState
     let controller: TranscriberController
+    /// False in a narrow row, which keeps the glyph and the switch.
+    var showsTitle = true
+    /// True on a line that starts at the pane's leading edge, where the explanation grows right
+    /// from the control instead of left, so it never starts outside the pane.
+    var explanationGrowsFromLeading = false
     @State private var hovering = false
     @FocusState private var focused: Bool
 
     var body: some View {
-        HStack(spacing: TranscriberTheme.spacing6) {
-            Label { Text("Privacy") } icon: { TranscriberIcon(.eyeSlash, size: TranscriberTheme.glyphMedium) }
-                .font(TranscriberTheme.captionMedium())
-                .foregroundStyle(TranscriberTheme.textSecondary)
-                .onHover { hovering = $0 }
-            Toggle("Privacy mode", isOn: Binding(get: { appState.privateMode }, set: { next in
+        TranscriberPrivacyControlChrome(
+            isOn: Binding(get: { appState.privateMode }, set: { next in
                 controller.setPrivateMode(next)
                 AccessibilityNotification.Announcement(TranscriberPrivacyLogic.announcement(isOn: next)).post()
-            }))
-            .toggleStyle(.transcriberSwitch)
-            .labelsHidden()
-            .focused($focused)
-        }
-        .controlSize(TranscriberTheme.controlSize(.small))
-        .fixedSize()
-        .overlay(alignment: .bottomLeading) {
-            if hovering || focused {
-                Text(TranscriberPrivacyLogic.explanation)
-                    .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textPrimary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(TranscriberTheme.spacing8)
-                    .frame(width: rem(TranscriberStatsMetrics.explanationWidth), alignment: .leading)
-                    .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
-                            .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
-                    }
-                    .offset(y: rem(TranscriberStatsMetrics.explanationOffset))
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
+            }),
+            hovering: hovering,
+            isFocused: focused,
+            focus: $focused,
+            onHover: { hovering = $0 },
+            showsTitle: showsTitle,
+            explanationGrowsFromLeading: explanationGrowsFromLeading
+        )
+    }
+}
+
+/// The Privacy label, switch and explanation placement. The focus state and hover input are
+/// passed in so the shared explanation rule is decided by the rendered chrome.
+struct TranscriberPrivacyControlChrome: View {
+    let isOn: Binding<Bool>
+    let hovering: Bool
+    let isFocused: Bool
+    var focus: FocusState<Bool>.Binding
+    let onHover: (Bool) -> Void
+    var showsTitle = true
+    var explanationGrowsFromLeading = false
+    @State private var focusModality = TranscriberFocusModality.shared
+    @Environment(\.transcriberForcedInteractionState) private var forced
+    @Environment(\.transcriberLooksEnabled) private var looksEnabled
+
+    private var showsExplanation: Bool {
+        if looksEnabled && (forced == .hover || forced == .focused) { return true }
+        return TranscriberPrivacyLogic.showsExplanation(
+            hovering: hovering,
+            isFocused: isFocused,
+            keyboardNavigation: focusModality.lastInput == .keyboard
+        )
+    }
+
+    var body: some View {
+        HStack(spacing: TranscriberTheme.spacing6) {
+            Group {
+                if showsTitle {
+                    Label { Text("Privacy") } icon: { TranscriberIcon(.eyeSlash, size: TranscriberTheme.glyphMedium) }
+                } else {
+                    // The switch beside it already reads "Privacy mode".
+                    TranscriberIcon(.eyeSlash, size: TranscriberTheme.glyphMedium)
+                        .contentShape(Rectangle())
+                        .accessibilityHidden(true)
+                }
             }
+            .font(TranscriberTheme.captionMedium())
+            .foregroundStyle(TranscriberTheme.textSecondary)
+            .onHover { onHover($0) }
+            Toggle("Privacy mode", isOn: isOn)
+                .toggleStyle(.transcriberCompactSwitch)
+                .labelsHidden()
+                .focused(focus)
+        }
+        .fixedSize()
+        // The control sits near the trailing edge of the page, so the panel grows to the left.
+        // A zero-size anchor at the control's bottom edge hangs the panel from its top edge,
+        // so a longer text only grows down and never covers the label or the row above.
+        // On a line that starts at the pane's leading edge the panel grows right from the
+        // control's leading edge instead, so it never starts outside the pane.
+        .overlay(alignment: explanationGrowsFromLeading ? .bottomLeading : .bottomTrailing) {
+            Color.clear
+                .frame(width: 0, height: 0)
+                .overlay(alignment: explanationGrowsFromLeading ? .topLeading : .topTrailing) {
+                    if showsExplanation {
+                        explanation.offset(y: TranscriberTheme.spacing4)
+                    }
+                }
         }
         .help(TranscriberPrivacyLogic.explanation)
         .accessibilityElement(children: .contain)
+    }
+
+    private var explanation: some View {
+        Text(TranscriberPrivacyLogic.explanation)
+            .font(TranscriberTheme.caption())
+            .foregroundStyle(TranscriberTheme.textPrimary)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(TranscriberTheme.spacing8)
+            .frame(width: rem(TranscriberStatsMetrics.explanationWidth), alignment: .leading)
+            .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
+            .overlay {
+                RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
+                    .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 
@@ -122,7 +192,7 @@ struct TranscriberPrivacyControl: View {
 /// What Privacy keeps, shown persistently under the figures line while Privacy is on.
 struct TranscriberPrivacyNote: View {
     var body: some View {
-        Text(TranscriberPrivacyLogic.explanation)
+        Text(TranscriberPrivacyLogic.note)
             .font(TranscriberTheme.caption())
             .foregroundStyle(TranscriberTheme.textSecondary)
             .fixedSize(horizontal: false, vertical: true)

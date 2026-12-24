@@ -23,6 +23,16 @@ struct AboutLicenseDocument: Identifiable, Equatable, Sendable {
     let title: String
     let summary: String
     let body: String
+    /// The body as the sheet draws it, joined once when the document is made.
+    let displayBody: String
+
+    init(id: String, title: String, summary: String, body: String) {
+        self.id = id
+        self.title = title
+        self.summary = summary
+        self.body = body
+        displayBody = AboutAcknowledgements.reflowedForDisplay(body)
+    }
 }
 
 struct AboutAcknowledgement: Identifiable, Equatable, Sendable {
@@ -65,6 +75,11 @@ struct AboutAcknowledgement: Identifiable, Equatable, Sendable {
         self.packageIdentity = packageIdentity
         self.bundledNotices = bundledNotices
     }
+
+    /// The license text the app holds in code, for the one entry with no bundled file.
+    var inlineLicense: AboutLicenseDocument? {
+        id == "app" ? AboutAcknowledgements.appLicense : nil
+    }
 }
 
 struct AboutAcknowledgementSection: Identifiable, Equatable, Sendable {
@@ -81,6 +96,7 @@ struct AboutAcknowledgementSection: Identifiable, Equatable, Sendable {
 enum AboutNoticesFocus: Hashable, Identifiable, Sendable {
     case top
     case acknowledgement(String)
+    case thirdParty
     case modelTerms
 
     var id: String { scrollID ?? "top" }
@@ -92,6 +108,8 @@ enum AboutNoticesFocus: Hashable, Identifiable, Sendable {
             return nil
         case .acknowledgement(let id):
             return Self.anchorID(forAcknowledgement: id)
+        case .thirdParty:
+            return AboutAcknowledgements.thirdPartySectionID
         case .modelTerms:
             return AboutAcknowledgements.modelTermsSectionID
         }
@@ -116,6 +134,9 @@ enum AboutAcknowledgements {
     static let thirdPartyNoticePath = "THIRD-PARTY-NOTICES"
     static let noticesTitle = "All notices"
     static let thirdPartySectionTitle = "Third-party notices"
+    static let thirdPartySectionID = "third-party"
+    static let appLicenseSectionID = "app-license"
+    static let upstreamLicenseSectionID = "upstream-license"
     static let modelTermsSectionTitle = "Model terms"
     static let modelTermsSectionID = "model-terms"
 
@@ -227,6 +248,56 @@ enum AboutAcknowledgements {
         fileName: "OFL",
         fileExtension: "txt"
     )
+    private static let upstreamMITNotice = AboutBundledNotice(
+        subdirectory: "licenses",
+        fileName: "Upstream-MIT",
+        fileExtension: "txt"
+    )
+    private static let fluidAudioQwen3Notice = AboutBundledNotice(
+        subdirectory: "licenses",
+        fileName: "FluidAudio-Qwen3-Apache-2.0",
+        fileExtension: "txt"
+    )
+    private static let aiElementsNotice = AboutBundledNotice(
+        subdirectory: "licenses",
+        fileName: "AI-Elements-NOTICE",
+        fileExtension: "txt"
+    )
+    private static let phosphorNotice = AboutBundledNotice(
+        subdirectory: "licenses",
+        fileName: "Phosphor-Icons-MIT",
+        fileExtension: "txt"
+    )
+    private static let gemmaAudioNotice = AboutBundledNotice(
+        subdirectory: "licenses",
+        fileName: "Gemma-Audio-Apache-2.0",
+        fileExtension: "txt"
+    )
+    private static let llmSwiftNotice = AboutBundledNotice(
+        subdirectory: "licenses",
+        fileName: "LLM-Swift-MIT",
+        fileExtension: "txt"
+    )
+    private static let appNoticeNotice = AboutBundledNotice(
+        subdirectory: "licenses",
+        fileName: "App-NOTICE",
+        fileExtension: "txt"
+    )
+    private static let whisperNotice = AboutBundledNotice(
+        subdirectory: "licenses",
+        fileName: "Whisper-MIT",
+        fileExtension: "txt"
+    )
+    private static let zipFoundationNotice = AboutBundledNotice(
+        subdirectory: "licenses",
+        fileName: "ZIPFoundation-MIT",
+        fileExtension: "txt"
+    )
+    private static let medasrNotice = AboutBundledNotice(
+        subdirectory: "licenses",
+        fileName: "MedASR-HAI-DEF",
+        fileExtension: "txt"
+    )
 
     static let acknowledgements: [AboutAcknowledgement] = [
         AboutAcknowledgement(
@@ -244,7 +315,8 @@ enum AboutAcknowledgements {
             summary: "The open-source macOS app this fork is based on. MIT license.",
             license: "MIT",
             copyright: "Copyright (c) 2026 Pranav Hari",
-            noticePath: "LICENSE"
+            noticePath: "LICENSE",
+            bundledNotices: [upstreamMITNotice]
         ),
         AboutAcknowledgement(
             id: "fluid-audio-qwen3-asr",
@@ -253,7 +325,8 @@ enum AboutAcknowledgements {
             summary: "Vendored CoreML Qwen3 speech recognition sources, copied from FluidAudio v0.15.1 and renamed with the TranscriberQwen3 prefix.",
             license: "Apache-2.0",
             copyright: "FluidAudio v0.15.1 (ASR/Qwen3/)",
-            noticePath: "native/sources/transcriber-core/qwen3-asr/LICENSE-Apache-2.0"
+            noticePath: "native/sources/transcriber-core/qwen3-asr/LICENSE-Apache-2.0",
+            bundledNotices: [fluidAudioQwen3Notice]
         ),
         AboutAcknowledgement(
             id: "ai-elements",
@@ -262,7 +335,8 @@ enum AboutAcknowledgements {
             summary: "AI Elements for SwiftUI, adapted from Vercel AI Elements (Copyright 2023 Vercel, Inc.) and rewritten for SwiftUI by Pranav Hari and contributors.",
             license: "Apache-2.0",
             copyright: "Copyright 2026 Pranav Hari and contributors; Copyright 2023 Vercel, Inc.",
-            noticePath: "native/sources/native-app/resources/licenses/AI-Elements-NOTICE.txt"
+            noticePath: "native/sources/native-app/resources/licenses/AI-Elements-NOTICE.txt",
+            bundledNotices: [aiElementsNotice]
         ),
         AboutAcknowledgement(
             id: "phosphor",
@@ -271,7 +345,8 @@ enum AboutAcknowledgements {
             summary: "SVG-to-SwiftUI converted icon artwork in the design system icon atoms.",
             license: "MIT",
             copyright: "Copyright (c) 2023 Phosphor Icons",
-            noticePath: "native/sources/native-app/resources/licenses/Phosphor-Icons-MIT.txt"
+            noticePath: "native/sources/native-app/resources/licenses/Phosphor-Icons-MIT.txt",
+            bundledNotices: [phosphorNotice]
         ),
         AboutAcknowledgement(
             id: "gemma-audio-port",
@@ -280,7 +355,8 @@ enum AboutAcknowledgements {
             summary: "Native Swift port of the Apache-2.0 Hugging Face Transformers Gemma4 audio reference algorithm.",
             license: "Apache-2.0",
             copyright: "Copyright 2018- The Hugging Face team; HuggingFace/Google 2026",
-            noticePath: "native/sources/gemma-audio-evaluation/LICENSE"
+            noticePath: "native/sources/gemma-audio-evaluation/LICENSE",
+            bundledNotices: [gemmaAudioNotice]
         ),
         AboutAcknowledgement(
             id: "transcriber-llm-wrapper",
@@ -289,7 +365,8 @@ enum AboutAcknowledgements {
             summary: "Local wrapper around the pinned obra/LLM.swift fork with a generation budget patch.",
             license: "MIT",
             copyright: "Copyright (c) 2023 eastriver",
-            noticePath: "native/sources/transcriber-llm/LICENSE"
+            noticePath: "native/sources/transcriber-llm/LICENSE",
+            bundledNotices: [llmSwiftNotice]
         ),
         AboutAcknowledgement(
             id: "meeting-transcriber-vocabulary",
@@ -343,7 +420,8 @@ enum AboutAcknowledgements {
             license: "Apache-2.0",
             copyright: "FluidInference",
             noticePath: "NOTICE",
-            packageIdentity: "fluidaudio"
+            packageIdentity: "fluidaudio",
+            bundledNotices: [appNoticeNotice, fluidAudioQwen3Notice]
         ),
         AboutAcknowledgement(
             id: "package-h",
@@ -362,7 +440,8 @@ enum AboutAcknowledgements {
             license: "MIT",
             copyright: "Copyright (c) 2023 eastriver; obra fork",
             noticePath: "native/sources/transcriber-llm/LICENSE",
-            packageIdentity: "llm.swift"
+            packageIdentity: "llm.swift",
+            bundledNotices: [llmSwiftNotice]
         ),
         AboutAcknowledgement(
             id: "package-mlx-audio-swift",
@@ -513,7 +592,8 @@ enum AboutAcknowledgements {
             license: "MIT",
             copyright: "Copyright (c) 2019-2026 Miguel de Icaza and listed contributors",
             noticePath: "NOTICE",
-            packageIdentity: "swiftterm"
+            packageIdentity: "swiftterm",
+            bundledNotices: [appNoticeNotice]
         ),
         AboutAcknowledgement(
             id: "package-whisperkit",
@@ -541,7 +621,8 @@ enum AboutAcknowledgements {
             license: "MIT",
             copyright: "Copyright (c) 2017-2025 Thomas Zoechling",
             noticePath: "native/sources/transcriber-core/resources/ZIPFoundation-LICENSE.txt",
-            packageIdentity: "zipfoundation"
+            packageIdentity: "zipfoundation",
+            bundledNotices: [zipFoundationNotice]
         ),
         AboutAcknowledgement(
             id: "localvqe",
@@ -566,7 +647,8 @@ enum AboutAcknowledgements {
             summary: "CoreML Parakeet speech models by FluidInference, based on NVIDIA Parakeet TDT models. Parakeet Redux by Moondream was converted by FluidInference and is used without further modification.",
             license: "CC-BY-4.0",
             copyright: "Moondream, NVIDIA and FluidInference",
-            noticePath: "NOTICE"
+            noticePath: "NOTICE",
+            bundledNotices: [appNoticeNotice]
         ),
         AboutAcknowledgement(
             id: "phonon",
@@ -585,7 +667,8 @@ enum AboutAcknowledgements {
             summary: "English medical dictation model under Google's HAI-DEF Terms of Use and Prohibited Use Policy. Terms acceptance is required in Models or the CLI; the app's Apache-2.0 license does not replace them.",
             license: "Google HAI-DEF Terms of Use and Prohibited Use Policy",
             copyright: "Google LLC",
-            noticePath: "native/sources/transcriber-core/resources/med-asr/LICENSE.txt"
+            noticePath: "native/sources/transcriber-core/resources/med-asr/LICENSE.txt",
+            bundledNotices: [medasrNotice]
         ),
         AboutAcknowledgement(
             id: "whisper",
@@ -594,7 +677,8 @@ enum AboutAcknowledgements {
             summary: "OpenAI Whisper speech models converted for Core ML and served through WhisperKit.",
             license: "MIT",
             copyright: "OpenAI; Core ML conversion by Argmax",
-            noticePath: "NOTICE"
+            noticePath: "docs/models/licences/notice-openai-whisper.txt",
+            bundledNotices: [whisperNotice]
         ),
         AboutAcknowledgement(
             id: "qwen3-asr-model",
@@ -656,9 +740,9 @@ enum AboutAcknowledgements {
             id: "cleanup-cotypist",
             group: .models,
             name: "Cleanup and Cotypist models",
-            summary: "Fine-tuned Qwen, LFM, Gemma and s1-mini models downloaded on demand for cleanup and typeahead; each model card governs its terms.",
-            license: "Qwen 3.5 Apache-2.0; LFM 1.0; Gemma 4 license; and s1-mini license",
-            copyright: "Qwen, LiquidAI, Google and superwhisper"
+            summary: "Fine-tuned Qwen, Gemma and s1-mini models downloaded on demand for cleanup and typeahead; each model card governs its terms.",
+            license: "Qwen 3.5 Apache-2.0; Gemma 4 license; and s1-mini license",
+            copyright: "Qwen, Google and superwhisper"
         ),
         AboutAcknowledgement(
             id: "inter",
@@ -710,6 +794,13 @@ enum AboutAcknowledgements {
             let entries = acknowledgements(in: group).filter { !licensesCardIDs.contains($0.id) }
             return entries.isEmpty ? nil : AboutAcknowledgementSection(group: group, entries: entries)
         }
+    }
+
+    /// The rows of the notices sheet's third-party section. The app and the code it inherits have
+    /// their own sections above, so they stand last and real third-party components open the list.
+    static func noticeSheetEntries() -> [AboutAcknowledgement] {
+        acknowledgements.filter { !licensesCardIDs.contains($0.id) }
+            + acknowledgements.filter { licensesCardIDs.contains($0.id) }
     }
 
     /// Every bundled license text keyed by its resource path, read once so the sheet never
@@ -785,20 +876,24 @@ struct AboutVersionBlock: Equatable {
     let systemImage: String
     /// Whether the block shows the menu bar fallback guidance for a failed update check.
     var showsUpdateFallback = false
+    /// Whether the icon carries the amber warning tone, for a disabled or failed check. Green
+    /// reads as success elsewhere, so only the installed state keeps it.
+    var showsWarningTone = false
 }
 
 enum AboutVersionLogic {
     static let updaterTitle = "Open updater"
 
     static func block(installedVersion: String, status: SparkleUpdateStatus) -> AboutVersionBlock {
-        let installed = "Installed on this Mac · v\(installedVersion)"
+        // No "v" before the number, so it reads as the title's version number does.
+        let installed = "Installed on this Mac · \(installedVersion)"
         switch status {
         case .available(let version):
             return AboutVersionBlock(title: "Version \(version) is available", installedLine: installed, message: nil,
                                      updaterTitle: updaterTitle, updateAvailable: true, systemImage: "arrow.down.circle")
         case .downloaded(let version):
             return AboutVersionBlock(title: "Version \(version) is ready to install", installedLine: installed,
-                                     message: updaterTitle, updaterTitle: updaterTitle, updateAvailable: true,
+                                     message: nil, updaterTitle: updaterTitle, updateAvailable: true,
                                      systemImage: "arrow.down.circle")
         case .installing(let version):
             return AboutVersionBlock(title: "Installing version \(version)", installedLine: installed,
@@ -809,7 +904,7 @@ enum AboutVersionLogic {
                                      updaterTitle: nil, updateAvailable: false, systemImage: "checkmark.circle")
         case .checking:
             return AboutVersionBlock(title: "Checking for updates", installedLine: installed,
-                                     message: "\(AppIdentity.displayName) is checking the appcast for the latest version.",
+                                     message: "Looking for the latest version.",
                                      updaterTitle: nil, updateAvailable: false,
                                      systemImage: "arrow.triangle.2.circlepath")
         case .busy(let message):
@@ -817,15 +912,18 @@ enum AboutVersionLogic {
                                      updaterTitle: updaterTitle, updateAvailable: false, systemImage: "clock.arrow.circlepath")
         case .disabled(let message):
             return AboutVersionBlock(title: "Updates are disabled", installedLine: installed, message: message,
-                                     updaterTitle: updaterTitle, updateAvailable: false, systemImage: "minus.circle.fill")
+                                     updaterTitle: updaterTitle, updateAvailable: false, systemImage: "minus.circle.fill",
+                                     showsWarningTone: true)
         case .failed(let message):
             return AboutVersionBlock(title: "Update check failed", installedLine: installed, message: message,
                                      updaterTitle: updaterTitle, updateAvailable: false,
                                      systemImage: "exclamationmark.triangle.fill",
-                                     showsUpdateFallback: true)
+                                     showsUpdateFallback: true, showsWarningTone: true)
         case .idle:
-            return AboutVersionBlock(title: "Installed on this Mac", installedLine: installed, message: nil,
-                                     updaterTitle: nil, updateAvailable: false, systemImage: "info.circle")
+            // One version and installation line, so the card never repeats the installed state.
+            return AboutVersionBlock(title: "Version \(installedVersion)", installedLine: "Installed on this Mac",
+                                     message: nil, updaterTitle: nil, updateAvailable: false,
+                                     systemImage: "checkmark.circle")
         }
     }
 }
@@ -840,15 +938,29 @@ struct AboutNoticesSection: Identifiable, Equatable {
 enum AboutNoticesLayout {
     static let jumpTitle = "Jump to section"
     static let doneTitle = "Done"
+    static let footerTitle = "Bundled notices"
     static let sections: [AboutNoticesSection] = [
-        AboutNoticesSection(id: "app-license", title: AboutAcknowledgements.appLicense.title),
-        AboutNoticesSection(id: "upstream-license", title: AboutAcknowledgements.upstreamLicense.title),
-        AboutNoticesSection(id: "third-party", title: AboutAcknowledgements.thirdPartySectionTitle),
+        AboutNoticesSection(id: AboutAcknowledgements.appLicenseSectionID, title: AboutAcknowledgements.appLicense.title),
+        AboutNoticesSection(id: AboutAcknowledgements.upstreamLicenseSectionID,
+                            title: AboutAcknowledgements.upstreamLicense.title),
+        AboutNoticesSection(id: AboutAcknowledgements.thirdPartySectionID,
+                            title: AboutAcknowledgements.thirdPartySectionTitle),
         AboutNoticesSection(id: AboutAcknowledgements.modelTermsSectionID, title: AboutAcknowledgements.modelTermsSectionTitle),
     ]
 
-    /// The section the sheet header names: the section the sheet opened at or the one chosen in
-    /// the jump menu. Manual scrolling leaves it unchanged.
+    /// The section the scroll position shows: the last one whose top has passed `lead`, or the
+    /// last section once the list is at its end, since a short section cannot reach the top.
+    /// Heights are measured from the top of the scroll view. Nil until the sections are measured.
+    static func visibleSectionID(tops: [String: CGFloat], contentBottom: CGFloat,
+                                 viewportHeight: CGFloat, lead: CGFloat) -> String? {
+        let measured = sections.map(\.id).filter { tops[$0] != nil }
+        guard let first = measured.first else { return nil }
+        if viewportHeight > 0, contentBottom > 0, contentBottom <= viewportHeight + 1 { return measured.last }
+        return measured.last { (tops[$0] ?? 0) <= lead } ?? first
+    }
+
+    /// The section the sheet header names: the section in view, or the one the sheet opened at
+    /// while nothing is measured yet.
     static func currentSection(anchor: String?) -> AboutNoticesSection {
         guard let anchor else { return sections[0] }
         if anchor == AboutAcknowledgements.modelTermsSectionID { return sections[3] }
@@ -857,10 +969,41 @@ enum AboutNoticesLayout {
     }
 
     /// The jump menu's one section of section entries, printed through the shared action panel.
-    static func jumpSections() -> [TranscriberActionSection] {
+    static func jumpSections(current: String? = nil) -> [TranscriberActionSection] {
         [TranscriberActionSection(id: "notices", title: "Sections", actions: sections.map { section in
-            TranscriberAction(id: section.id, title: section.title, symbol: "doc.text")
-        })]
+            let mark: TranscriberActionMark = current == nil ? .none : (current == section.id ? .on : .off)
+            return TranscriberAction(id: section.id, title: section.title, symbol: "doc.text",
+                              mark: mark)
+        }, kind: .radio)]
+    }
+
+    /// The size the sheet opens at, in unzoomed points, and the least height it takes.
+    static let sheetWidth: CGFloat = 620
+    static let sheetHeight: CGFloat = 520
+    static let sheetMinimumHeight: CGFloat = 360
+    /// What stays of the window around the sheet.
+    static let windowMargin: CGFloat = 48
+
+    /// The drawn size of the sheet: its own size, never more than the window less its margin, so
+    /// the footer with Done stays in sight at every zoom.
+    static func sheetSize(window: CGSize?, factor: CGFloat) -> CGSize {
+        let own = CGSize(width: sheetWidth * factor, height: sheetHeight * factor)
+        guard let window else { return own }
+        return CGSize(width: min(own.width, window.width - windowMargin),
+                      height: max(min(own.height, window.height - windowMargin), sheetMinimumHeight))
+    }
+}
+
+/// Where the notices stand in their scroll view. A plain class held in view state, so a scroll
+/// frame writes it without drawing the whole sheet again.
+final class AboutNoticesScroll {
+    var tops: [String: CGFloat] = [:]
+    var contentBottom: CGFloat = 0
+    var viewportHeight: CGFloat = 0
+
+    func visibleSectionID(lead: CGFloat) -> String? {
+        AboutNoticesLayout.visibleSectionID(tops: tops, contentBottom: contentBottom,
+                                            viewportHeight: viewportHeight, lead: lead)
     }
 }
 
@@ -868,77 +1011,161 @@ struct AboutNoticesView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let focus: AboutNoticesFocus
-    @State private var expandedNotices: Set<String>
-    @State private var noticeTexts: [String: String] = [:]
+    /// The entries whose license text is open.
+    @State private var openLicenses: Set<String>
+    @State private var noticeTexts: [String: String]
     @State private var currentSectionID: String?
-    @State private var showsJumpMenu = false
+    @State private var showsJumpMenu: Bool
+    @State private var textsLoaded = false
+    @State private var scroll = AboutNoticesScroll()
 
-    init(focus: AboutNoticesFocus = .top, expandedNotices: Set<String> = []) {
+    private static let scrollSpace = "about.notices.scroll"
+    private static let sheetSpace = "about.notices.sheet"
+
+    init(focus: AboutNoticesFocus = .top, expandedNotices: Set<String> = [], showsJumpMenu: Bool = false) {
         self.focus = focus
-        _expandedNotices = State(initialValue: expandedNotices)
+        _openLicenses = State(initialValue: Set(AboutAcknowledgements.acknowledgements.filter { entry in
+            entry.bundledNotices.contains { expandedNotices.contains($0.resourcePath) }
+        }.map(\.id)))
+        _showsJumpMenu = State(initialValue: showsJumpMenu)
+        // A sheet that opens on a license holds its text from the first draw, so the open text
+        // is there even where the view never appears, as in a drawn picture.
+        _noticeTexts = State(initialValue: expandedNotices.isEmpty ? [:] : AboutAcknowledgements.bundledNoticeTexts())
     }
 
     private var currentSection: AboutNoticesSection {
         AboutNoticesLayout.currentSection(anchor: currentSectionID ?? focus.scrollID)
     }
 
+    /// The section the sheet opens at. Its in-text heading stays out, because the pinned title
+    /// names it once.
+    private var openingSectionID: String {
+        AboutNoticesLayout.currentSection(anchor: focus.scrollID).id
+    }
+
+    /// The window the sheet hangs in. A sheet never becomes the main window itself.
+    private var sheetSize: CGSize {
+        AboutNoticesLayout.sheetSize(window: NSApp?.mainWindow?.frame.size, factor: TranscriberTheme.zoom.factor)
+    }
+
     var body: some View {
         ScrollViewReader { proxy in
-            VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
+            VStack(spacing: 0) {
                 header(proxy: proxy)
-                if showsJumpMenu {
-                    jumpPanel(proxy: proxy)
-                }
-
-                Text(AboutAcknowledgements.noticeIntro)
-                    .font(TranscriberTheme.callout())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                ScrollView {
-                    VStack(alignment: .leading, spacing: TranscriberTheme.spacing24) {
-                        noticeDocument(AboutAcknowledgements.appLicense)
-                            .id("app-license")
-                        noticeDocument(AboutAcknowledgements.upstreamLicense)
-                            .id("upstream-license")
-
-                        noticeSection(AboutAcknowledgements.thirdPartySectionTitle) {
-                            ForEach(AboutAcknowledgements.acknowledgements) { entry in
-                                acknowledgementRow(entry)
-                                    .id(AboutNoticesFocus.anchorID(forAcknowledgement: entry.id))
+                    .padding(.horizontal, TranscriberTheme.spacing24)
+                    .padding(.vertical, TranscriberTheme.spacing20)
+                    // The jump menu hangs under its button, over the text.
+                    .zIndex(1)
+                TranscriberDivider(tone: .list)
+                notices
+                    .overlay {
+                        if showsJumpMenu {
+                            // A click beside the menu closes it.
+                            Color.clear
+                                .contentShape(Rectangle())
+                                .onTapGesture { showsJumpMenu = false }
+                                .accessibilityHidden(true)
+                        }
+                    }
+                    .onAppear {
+                        if noticeTexts.isEmpty {
+                            noticeTexts = AboutAcknowledgements.bundledNoticeTexts()
+                        }
+                        textsLoaded = true
+                    }
+                    .onChange(of: textsLoaded) { _, loaded in
+                        guard loaded, let anchor = focus.scrollID else { return }
+                        currentSectionID = AboutNoticesLayout.currentSection(anchor: anchor).id
+                        // Scroll after the loaded texts have laid out, so the anchor sits at the top.
+                        // An opened license is long and lays out over several passes, so the scroll
+                        // is asked again every 0.05 s, at most five times, until it lands after layout.
+                        for attempt in 0..<5 {
+                            DispatchQueue.main.asyncAfter(deadline: .now() + Double(attempt) * 0.05) {
+                                proxy.scrollTo(anchor, anchor: .top)
                             }
                         }
-                        .id("third-party")
-
-                        noticeSection(AboutAcknowledgements.modelTermsSectionTitle) {
-                            ForEach(AboutAcknowledgements.modelTerms) { term in
-                                modelTermsRow(term)
-                            }
-                        }
-                        .id(AboutAcknowledgements.modelTermsSectionID)
                     }
-                    .padding(.bottom, TranscriberTheme.spacing24)
-                }
-                .onAppear {
-                    if noticeTexts.isEmpty {
-                        noticeTexts = AboutAcknowledgements.bundledNoticeTexts()
-                    }
-                    guard let anchor = focus.scrollID else { return }
-                    currentSectionID = AboutNoticesLayout.currentSection(anchor: anchor).id
-                    // Scroll after the loaded texts have laid out, so the anchor sits at the top.
-                    DispatchQueue.main.async {
-                        proxy.scrollTo(anchor, anchor: .top)
-                    }
+                TranscriberSheetFooter(height: 56) {
+                    Text(AboutNoticesLayout.footerTitle)
+                        .font(TranscriberTheme.caption())
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                    Spacer(minLength: TranscriberTheme.spacing12)
+                    doneButton
                 }
             }
+            .coordinateSpace(.named(Self.sheetSpace))
         }
-        .padding(TranscriberTheme.spacing24)
-        .frame(minWidth: rem(620), minHeight: rem(520))
+        .frame(minWidth: sheetSize.width, idealWidth: sheetSize.width,
+               minHeight: sheetSize.height, idealHeight: sheetSize.height)
         .background(TranscriberTheme.backgroundBase)
     }
 
-    /// The pinned header: the current section in the title, the Jump to section trigger and Done
-    /// with a comfortable target. Done stays visible while the notices scroll beneath it.
+    private var notices: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing24) {
+                // The introduction stands once, at the head of the app's own license.
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
+                    Text(AboutAcknowledgements.noticeIntro)
+                        .font(TranscriberTheme.callout())
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    // The pinned title names this section, so it has no heading of its own.
+                    noticeDocument(AboutAcknowledgements.appLicense, showsTitle: false)
+                }
+                .sectionAnchor(AboutAcknowledgements.appLicenseSectionID, space: Self.scrollSpace, moved: sectionMoved)
+
+                noticeDocument(AboutAcknowledgements.upstreamLicense)
+                    .sectionAnchor(AboutAcknowledgements.upstreamLicenseSectionID, space: Self.scrollSpace,
+                                   moved: sectionMoved)
+
+                noticeSection(AboutAcknowledgements.thirdPartySectionTitle,
+                              showsTitle: openingSectionID != AboutAcknowledgements.thirdPartySectionID) {
+                    ForEach(Array(AboutAcknowledgements.noticeSheetEntries().enumerated()), id: \.element.id) { item in
+                        VStack(spacing: 0) {
+                            if item.offset > 0 { TranscriberDivider(tone: .list) }
+                            acknowledgementRow(item.element)
+                        }
+                        .id(AboutNoticesFocus.anchorID(forAcknowledgement: item.element.id))
+                    }
+                }
+                .sectionAnchor(AboutAcknowledgements.thirdPartySectionID, space: Self.scrollSpace, moved: sectionMoved)
+
+                noticeSection(AboutAcknowledgements.modelTermsSectionTitle,
+                              showsTitle: openingSectionID != AboutAcknowledgements.modelTermsSectionID) {
+                    ForEach(Array(AboutAcknowledgements.modelTerms.enumerated()), id: \.element.id) { item in
+                        if item.offset > 0 { TranscriberDivider(tone: .list) }
+                        modelTermsRow(item.element)
+                    }
+                }
+                .sectionAnchor(AboutAcknowledgements.modelTermsSectionID, space: Self.scrollSpace, moved: sectionMoved)
+            }
+            .padding(TranscriberTheme.spacing24)
+            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(Self.scrollSpace)).maxY } action: { bottom in
+                scroll.contentBottom = bottom
+                followScroll()
+            }
+        }
+        .coordinateSpace(name: Self.scrollSpace)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+            scroll.viewportHeight = height
+            followScroll()
+        }
+    }
+
+    private func sectionMoved(_ id: String, to top: CGFloat) {
+        scroll.tops[id] = top
+        followScroll()
+    }
+
+    /// The title follows the section in view. View state changes only when that section does.
+    private func followScroll() {
+        guard let id = scroll.visibleSectionID(lead: TranscriberTheme.spacing32) else { return }
+        // Before the opening scroll the sheet already names the part it opens at.
+        if !textsLoaded { return }
+        if id != currentSectionID { currentSectionID = id }
+    }
+
+    /// The pinned header: the section in view and the Jump to section trigger.
     private func header(proxy: ScrollViewProxy) -> some View {
         HStack(alignment: .center, spacing: TranscriberTheme.spacing12) {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
@@ -949,60 +1176,76 @@ struct AboutNoticesView: View {
                     .accessibilityIdentifier("about.notices.currentSection")
             }
             Spacer(minLength: TranscriberTheme.spacing12)
-            Button(AboutNoticesLayout.jumpTitle) {
+            Button {
                 showsJumpMenu.toggle()
+            } label: {
+                TranscriberButtonLabel(AboutNoticesLayout.jumpTitle, trailing: .caretDown)
             }
-            .buttonStyle(.transcriber(.secondary))
-            .frame(minHeight: TranscriberTheme.controlHeight)
+            .buttonStyle(.transcriber(.secondary, size: .regular))
             .accessibilityIdentifier("about.notices.jump")
-            // A read-only sheet: Escape closes it, as on the other Done sheets.
-            Button(AboutNoticesLayout.doneTitle) { dismiss() }
-                .buttonStyle(.transcriber(.secondary))
-                .controlSize(TranscriberTheme.controlSize(.regular))
-                .frame(minHeight: TranscriberTheme.controlHeight)
-                .keyboardShortcut(.cancelAction)
-                .accessibilityLabel("Done")
+            .overlay(alignment: .topTrailing) {
+                if showsJumpMenu {
+                    jumpPanel(proxy: proxy)
+                        .offset(y: TranscriberTheme.controlHeight + TranscriberTheme.spacing4)
+                }
+            }
         }
+    }
+
+    /// Done sits in the sheet's footer with its key. A read-only sheet: Escape closes the jump
+    /// menu first, then the sheet, as on the other Done sheets.
+    private var doneButton: some View {
+        Button {
+            if showsJumpMenu { showsJumpMenu = false } else { dismiss() }
+        } label: {
+            HStack(spacing: TranscriberTheme.spacing6) {
+                Text(AboutNoticesLayout.doneTitle)
+                    .font(TranscriberTheme.captionMedium())
+                TranscriberShortcutHint(shortcut: .escape)
+            }
+            .padding(.horizontal, TranscriberTheme.spacing10)
+            .frame(minHeight: TranscriberTheme.controlHeight)
+        }
+        .buttonStyle(.transcriber(.secondary, size: .regular))
+        .keyboardShortcut(.cancelAction)
+        .accessibilityLabel("Done")
     }
 
     /// The jump menu drawn by the shared action panel, offering every section of the notices.
     private func jumpPanel(proxy: ScrollViewProxy) -> some View {
-        TranscriberActionPanel(sections: AboutNoticesLayout.jumpSections(),
-                          selectedID: currentSection.id,
-                          query: .constant(""),
-                          onRun: { action in
-            showsJumpMenu = false
-            guard let section = AboutNoticesLayout.sections.first(where: { $0.id == action.id }) else { return }
-            currentSectionID = section.id
-            withAnimation(TranscriberMotion.animation(TranscriberMotion.navigation, reduceMotion: reduceMotion)) {
-                proxy.scrollTo(section.id, anchor: .top)
-            }
-        })
-        .frame(maxHeight: rem(220))
+        SettingsJumpPanelFit(surface: Self.sheetSpace) { maximumHeight in
+            TranscriberActionPanel(sections: AboutNoticesLayout.jumpSections(current: currentSection.id),
+                              selectedID: currentSection.id,
+                              query: .constant(""),
+                              width: AboutAcknowledgementsMetrics.jumpPanelWidth,
+                              showsFilterField: false,
+                              maximumHeight: maximumHeight,
+                              onRun: { action in
+                showsJumpMenu = false
+                guard let section = AboutNoticesLayout.sections.first(where: { $0.id == action.id }) else { return }
+                currentSectionID = section.id
+                withAnimation(TranscriberMotion.animation(TranscriberMotion.navigation, reduceMotion: reduceMotion)) {
+                    proxy.scrollTo(section.id, anchor: .top)
+                }
+            })
+        }
+        .frame(width: rem(AboutAcknowledgementsMetrics.jumpPanelWidth))
+        .fixedSize(horizontal: false, vertical: true)
         .accessibilityIdentifier("about.notices.jumpPanel")
     }
 
-    private func expansion(of resourcePath: String) -> Binding<Bool> {
-        Binding(
-            get: { expandedNotices.contains(resourcePath) },
-            set: { isExpanded in
-                if isExpanded {
-                    expandedNotices.insert(resourcePath)
-                } else {
-                    expandedNotices.remove(resourcePath)
-                }
-            }
-        )
-    }
-
     @ViewBuilder
-    private func noticeSection(_ title: String, @ViewBuilder content: () -> some View) -> some View {
+    private func noticeSection(_ title: String, showsTitle: Bool = true, @ViewBuilder content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-            Text(title)
-                .font(TranscriberTheme.sectionHeading())
-                .foregroundStyle(TranscriberTheme.textTertiary)
-                .padding(.leading, AboutAcknowledgementsMetrics.sectionHeadingLeadingInset)
-                .accessibilityAddTraits(.isHeader)
+            // The pinned title names the section the sheet opens at, so that section draws no
+            // heading of its own inside the text.
+            if showsTitle {
+                Text(title)
+                    .font(TranscriberTheme.sectionHeading())
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .padding(.leading, AboutAcknowledgementsMetrics.sectionHeadingLeadingInset)
+                    .accessibilityAddTraits(.isHeader)
+            }
             TranscriberCard(inset: TranscriberTheme.spacing16) {
                 VStack(alignment: .leading, spacing: 0) {
                     content()
@@ -1012,19 +1255,21 @@ struct AboutNoticesView: View {
     }
 
     @ViewBuilder
-    private func noticeDocument(_ document: AboutLicenseDocument) -> some View {
+    private func noticeDocument(_ document: AboutLicenseDocument, showsTitle: Bool = true) -> some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-            Text(document.title)
-                .font(TranscriberTheme.sectionHeading())
-                .foregroundStyle(TranscriberTheme.textTertiary)
-                .padding(.leading, AboutAcknowledgementsMetrics.sectionHeadingLeadingInset)
-                .accessibilityAddTraits(.isHeader)
+            if showsTitle {
+                Text(document.title)
+                    .font(TranscriberTheme.sectionHeading())
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .padding(.leading, AboutAcknowledgementsMetrics.sectionHeadingLeadingInset)
+                    .accessibilityAddTraits(.isHeader)
+            }
             TranscriberCard(inset: TranscriberTheme.spacing16) {
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
                     Text(document.summary)
                         .font(TranscriberTheme.body())
                         .foregroundStyle(TranscriberTheme.textPrimary)
-                    Text(AboutAcknowledgements.reflowedForDisplay(document.body))
+                    Text(document.displayBody)
                         .font(TranscriberTheme.font(size: AboutAcknowledgementsMetrics.documentBodyFontSize, design: .monospaced))
                         .foregroundStyle(TranscriberTheme.textSecondary)
                         .textSelection(.enabled)
@@ -1037,42 +1282,70 @@ struct AboutNoticesView: View {
 
     @ViewBuilder
     private func acknowledgementRow(_ entry: AboutAcknowledgement) -> some View {
-        VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
-            acknowledgementDetails(entry)
-            ForEach(entry.bundledNotices, id: \.resourcePath) { bundledNotice in
-                if let text = noticeTexts[bundledNotice.resourcePath] {
-                    DisclosureGroup("Full license text: \(bundledNotice.resourcePath)", isExpanded: expansion(of: bundledNotice.resourcePath)) {
-                        Text(text)
-                            .font(TranscriberTheme.font(size: AboutAcknowledgementsMetrics.noticePathFontSize, design: .monospaced))
-                            .foregroundStyle(TranscriberTheme.textSecondary)
-                            .textSelection(.enabled)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.top, TranscriberTheme.spacing4)
+        let texts = entry.bundledNotices.filter { noticeTexts[$0.resourcePath] != nil }
+        let isOpen = openLicenses.contains(entry.id)
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+            HStack(alignment: .top, spacing: TranscriberTheme.spacing12) {
+                acknowledgementDetails(entry)
+                if !texts.isEmpty || entry.inlineLicense != nil {
+                    Button {
+                        if isOpen { openLicenses.remove(entry.id) } else { openLicenses.insert(entry.id) }
+                    } label: {
+                        TranscriberButtonLabel(isOpen ? "Hide license" : "Show license",
+                                               trailing: isOpen ? .caretUp : .caretDown)
                     }
-                    .font(TranscriberTheme.callout())
-                    .foregroundStyle(TranscriberTheme.accentText)
+                    .buttonStyle(.transcriber(.secondary, size: .regular))
+                    .fixedSize()
+                    .accessibilityLabel("Full license text of \(entry.name)")
+                    .accessibilityValue(isOpen ? "Expanded" : "Collapsed")
+                }
+            }
+            if isOpen {
+                if let noticePath = entry.noticePath {
+                    Text("Notice: \(noticePath)")
+                        .font(TranscriberTheme.font(size: AboutAcknowledgementsMetrics.noticePathFontSize, design: .monospaced))
+                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                if let license = entry.inlineLicense {
+                    Text(license.displayBody)
+                        .font(TranscriberTheme.font(size: AboutAcknowledgementsMetrics.noticePathFontSize, design: .monospaced))
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .textSelection(.enabled)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                ForEach(texts, id: \.resourcePath) { bundledNotice in
+                    VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
+                        Text(bundledNotice.resourcePath)
+                            .foregroundStyle(TranscriberTheme.textTertiary)
+                        Text(noticeTexts[bundledNotice.resourcePath] ?? "")
+                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .font(TranscriberTheme.font(size: AboutAcknowledgementsMetrics.noticePathFontSize, design: .monospaced))
+                    .textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, TranscriberTheme.spacing8)
+        .padding(.vertical, TranscriberTheme.spacing12)
     }
 
-    /// The name, license, copyright, summary and notice path read as one VoiceOver stop.
+    /// The name, license, copyright and summary read as one VoiceOver stop. The notice path
+    /// stands in the opened text, not in the row.
     @ViewBuilder
     private func acknowledgementDetails(_ entry: AboutAcknowledgement) -> some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
-            HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing8) {
-                Text(entry.name)
-                    .font(TranscriberTheme.headline())
-                    .foregroundStyle(TranscriberTheme.textPrimary)
-                Spacer(minLength: TranscriberTheme.spacing8)
-                Text(entry.license)
-                    .font(TranscriberTheme.metadata())
-                    .foregroundStyle(TranscriberTheme.textTertiary)
-                    .multilineTextAlignment(.trailing)
-            }
+            Text(entry.name)
+                .font(TranscriberTheme.headline())
+                .foregroundStyle(TranscriberTheme.textPrimary)
+            Text(entry.license)
+                .font(TranscriberTheme.caption())
+                .foregroundStyle(TranscriberTheme.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
             Text(entry.copyright)
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textTertiary)
@@ -1080,19 +1353,13 @@ struct AboutNoticesView: View {
                 .font(TranscriberTheme.callout())
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
-            if let noticePath = entry.noticePath {
-                Text("Notice: \(noticePath)")
-                    .font(TranscriberTheme.font(size: AboutAcknowledgementsMetrics.noticePathFontSize, design: .monospaced))
-                    .foregroundStyle(TranscriberTheme.textTertiary)
-                    .textSelection(.enabled)
-            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 
     /// A model's terms row: the inline terms and URL plus an Open link that leaves the app, drawn
-    /// with the external link glyph so it reads apart from the inline disclosures above it.
+    /// with the external link glyph so it reads apart from the license buttons above it.
     @ViewBuilder
     private func modelTermsRow(_ term: AboutModelTerms) -> some View {
         HStack(alignment: .top, spacing: TranscriberTheme.spacing12) {
@@ -1115,17 +1382,23 @@ struct AboutNoticesView: View {
                     NSWorkspace.shared.open(url)
                 }
             } label: {
-                HStack(spacing: TranscriberTheme.spacing4) {
-                    Text("Open")
-                    TranscriberIcon(.arrowUpRight, size: TranscriberTheme.glyphSmall)
-                }
+                TranscriberButtonLabel("Open", trailing: .arrowUpRight)
             }
-            .buttonStyle(.transcriber(.secondary))
+            .buttonStyle(.transcriber(.secondary, size: .regular))
             .help("Opens \(term.name) terms in your browser")
             .accessibilityLabel("Open \(term.name) terms in browser")
             .accessibilityHint("External link, opens in your browser")
         }
-        .padding(.vertical, TranscriberTheme.spacing8)
+        .padding(.vertical, TranscriberTheme.spacing12)
+    }
+}
+
+private extension View {
+    /// Names a section of the notices as a scroll target and reports where its top stands.
+    func sectionAnchor(_ id: String, space: String,
+                       moved: @escaping @MainActor (String, CGFloat) -> Void) -> some View {
+        self.id(id)
+            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(space)).minY } action: { moved(id, $0) }
     }
 }
 
@@ -1135,6 +1408,8 @@ struct AboutNoticesView: View {
 private enum AboutAcknowledgementsMetrics {
     static let documentBodyFontSize: CGFloat = 12
     static let noticePathFontSize: CGFloat = 11
+    /// The jump menu's width in unzoomed points, as its board draws it.
+    static let jumpPanelWidth: CGFloat = 330
 
     static var sectionHeadingLeadingInset: CGFloat { rem(2) }
 }

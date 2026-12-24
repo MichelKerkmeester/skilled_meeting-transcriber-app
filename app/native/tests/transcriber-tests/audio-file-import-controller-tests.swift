@@ -9,6 +9,35 @@ import FluidAudio
 import TranscriberCore
 @testable import TranscriberApp
 
+/// Guards a private recording that no meeting names: the copy was made first and stayed when the
+/// library refused the meeting.
+@Suite("Imported recording copy")
+struct ImportedRecordingCopyTests {
+    @Test("the copy stays with a stored meeting and goes with a refused one", arguments: [true, false])
+    func copyFollowsTheMeeting(stored: Bool) async throws {
+        struct Refused: Error {}
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("import-copy-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let source = folder.appendingPathComponent("converted.wav")
+        try Data("audio".utf8).write(to: source)
+        var path = ""
+        do {
+            let id = try await AudioFileImportController.savingRecording(of: source, title: "Fixture", in: folder) {
+                path = $0
+                guard stored else { throw Refused() }
+                return 7
+            }
+            #expect(stored && id == 7)
+        } catch is Refused {
+            #expect(!stored)
+        }
+        #expect(path.contains("/meeting-recordings/"))
+        #expect(FileManager.default.fileExists(atPath: path) == stored)
+        #expect(FileManager.default.fileExists(atPath: source.path))
+    }
+}
+
 @Suite("AudioFileImportController")
 struct AudioFileImportControllerTests {
     @Test("floating import progress shows stages rather than percentages")

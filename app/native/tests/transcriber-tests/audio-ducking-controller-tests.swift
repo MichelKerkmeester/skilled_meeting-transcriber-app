@@ -279,8 +279,12 @@ struct AudioDuckingControllerTests {
         ])
 
         controller.restoreDictationDucking()
-        Thread.sleep(forTimeInterval: 0.07)
-        controller.waitForIdle()
+        // The restore waits for a steady rate first, which takes longer on a busy Mac.
+        for _ in 0..<60 {
+            Thread.sleep(forTimeInterval: 0.05)
+            controller.waitForIdle()
+            if client.muteValues[.init(1, kAudioObjectPropertyElementMain)] == false { break }
+        }
 
         #expect(restoreCompletionCount == 0)
         #expect(client.muteValues[.init(1, kAudioObjectPropertyElementMain)] == false)

@@ -22,7 +22,7 @@ enum NotesWritingSkill: String, CaseIterable, Equatable, Sendable {
         case .improveWriting: return "Improve writing"
         case .proofread: return "Proofread"
         case .shorten: return "Shorten"
-        case .blockImprove: return "Improve"
+        case .blockImprove: return "Improve writing"
         }
     }
 
@@ -46,6 +46,9 @@ struct NotesSuggestionRequest: Equatable, Sendable {
     let context: String
 
     var system: String { "You edit meeting notes for a private on-Mac notes editor. Never add facts that are not in the text." }
+    /// Room for an answer longer than the text, in any language. A model that needs more is cut off, and
+    /// such an answer fails.
+    var maxOutputTokens: Int { min(max(900, selection.utf8.count / 2), 32_000) }
     var user: String {
         let contextLine = context.isEmpty ? "" : "\n\nSurrounding block or meeting context:\n\(context)"
         return "\(skill.instructions)\n\nText:\n\(selection)\(contextLine)"
@@ -57,22 +60,36 @@ struct NotesSuggestionRequest: Equatable, Sendable {
 enum NotesSuggestionProvider {
     static let onThisMac = "Ask · On this Mac"
 
-    /// The provider label from the existing Ask model catalog: an on-device model reads
-    /// "Ask · On this Mac", every hosted provider reads "Ask · <provider>".
+    /// The provider label from the existing Ask model catalog: a model on this Mac reads
+    /// "Ask · On this Mac", every other one, also Ollama on another computer, "Ask · <provider>".
     static func label(config: AppConfig) -> String {
         let resolved = ChatRequestOverlay.config(base: config, session: nil)
         let provider = MeetingSummaryBackendOption.resolved(resolved.meetingSummaryBackend)
-        switch provider {
-        case .gemmaMLX, .ollama, .lmStudio:
-            return onThisMac
-        default:
-            return "Ask · \(provider.label)"
+        return ChatModelCatalog.runsOnThisMac(provider, config: resolved) ? onThisMac : "Ask · \(provider.label)"
+    }
+
+    /// What the card says while the provider works. The provider stands beside it, so the words hold
+    /// for a model on this Mac and for a hosted one.
+    static let pendingText = "Writing a suggestion"
+    static let failedTitle = "No suggestion this time"
+
+    /// One plain sentence for a failure. The words of the system or of a provider never reach the card.
+    static func plainReason(for error: Error) -> String {
+        switch error {
+        case MeetingTextGenerationError.missingConnection: return "Choose a model for meeting AI in Settings first."
+        case MeetingTextGenerationError.invalidEndpoint: return "The address of the model in Settings is not right."
+        case MeetingTextGenerationError.lengthLimit: return "The text is too long for this model."
+        case MeetingTextGenerationError.stoppedEarly: return "The model stopped before the text was finished."
+        case MeetingTextGenerationError.emptyResponse: return emptyReason
+        case MeetingTextGenerationError.failed: return "The model service refused the request. Check its connection in Settings."
+        case let error as URLError where [.notConnectedToInternet, .networkConnectionLost].contains(error.code):
+            return "This Mac is offline."
+        case let error as URLError where error.code == .timedOut: return "The model took too long to answer."
+        default: return "The model could not be reached. Your text did not change."
         }
     }
 
-    static func isOnDevice(_ provider: MeetingSummaryBackendOption) -> Bool {
-        provider == .gemmaMLX || provider == .ollama || provider == .lmStudio
-    }
+    static let emptyReason = "The model gave no text back."
 }
 
 // MARK: - 3. SUGGESTION STATE AND MODEL
@@ -106,12 +123,15 @@ final class NotesSuggestionModel: ObservableObject {
     private var lastConfig: AppConfig = AppConfig()
     private var lastBlockID: UUID?
     private var lastRange: NSRange?
+    /// Counts the questions asked. An answer that comes after Stop, Discard or a newer question belongs
+    /// to an older count and stays away.
+    private var run = 0
 
     init(generator: NotesSuggestionGenerator? = nil) {
         self.generator = generator ?? { request, config in
             try await MeetingTextGenerationClient().generate(
                 MeetingTextGenerationRequest(system: request.system, user: request.user,
-                                             config: config, maxOutputTokens: 900)
+                                             config: config, maxOutputTokens: request.maxOutputTokens, needsWholeAnswer: true)
             )
         }
     }
@@ -126,6 +146,16 @@ final class NotesSuggestionModel: ObservableObject {
         return nil
     }
 
+    /// The block the card stands under in every state, also after the caret went elsewhere. A
+    /// summary preview belongs to no block.
+    var anchorBlockID: UUID? {
+        switch state {
+        case .idle: return nil
+        case .proposed(let proposal): return proposal.blockID
+        case .pending, .failed: return lastBlockID
+        }
+    }
+
     var errorMessage: String? {
         if case .failed(_, _, let message) = state { return message }
         return nil
@@ -135,56 +165,34 @@ final class NotesSuggestionModel: ObservableObject {
 
     func request(skill: NotesWritingSkill, selection: String, context: String = "",
                  blockID: UUID? = nil, range: NSRange? = nil, config: AppConfig) async {
-        let request = NotesSuggestionRequest(skill: skill, selection: selection, context: context)
-        let provider = NotesSuggestionProvider.label(config: config)
-        lastRequest = request
+        lastRequest = NotesSuggestionRequest(skill: skill, selection: selection, context: context)
         lastConfig = config
         lastBlockID = blockID
         lastRange = range
-        state = .pending(skillTitle: skill.title, providerLabel: provider)
-        do {
-            let output = try await generator(request, config)
-            let trimmed = output.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !trimmed.isEmpty else {
-                state = .failed(skillTitle: skill.title, providerLabel: provider,
-                                message: "The model returned an empty suggestion.")
-                return
-            }
-            state = .proposed(NotesSuggestionProposal(
-                skillTitle: skill.title,
-                providerLabel: provider,
-                originalText: selection,
-                proposedText: trimmed,
-                blockID: blockID,
-                range: range,
-                isSummaryPreview: false,
-                previousNotes: nil
-            ))
-        } catch is CancellationError {
-            state = .idle
-        } catch {
-            state = .failed(skillTitle: skill.title, providerLabel: provider,
-                            message: error.localizedDescription)
-        }
+        await ask()
     }
 
-    func retry() async {
+    func retry() async { await ask() }
+
+    /// Sends the last question and shows what comes back, unless someone stopped it meanwhile.
+    private func ask() async {
         guard let request = lastRequest else { return }
-        state = .idle
-        let pendingState = NotesSuggestionState.pending(skillTitle: request.skill.title,
-                                                        providerLabel: NotesSuggestionProvider.label(config: lastConfig))
-        state = pendingState
+        let title = request.skill.title
+        let provider = NotesSuggestionProvider.label(config: lastConfig)
+        run += 1
+        let own = run
+        state = .pending(skillTitle: title, providerLabel: provider)
         do {
             let output = try await generator(request, lastConfig)
+            guard own == run else { return }
             let trimmed = output.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !trimmed.isEmpty else {
-                state = .failed(skillTitle: request.skill.title, providerLabel: pendingState.providerLabelOrEmpty,
-                                message: "The model returned an empty suggestion.")
+                state = .failed(skillTitle: title, providerLabel: provider, message: NotesSuggestionProvider.emptyReason)
                 return
             }
             state = .proposed(NotesSuggestionProposal(
-                skillTitle: request.skill.title,
-                providerLabel: pendingState.providerLabelOrEmpty,
+                skillTitle: title,
+                providerLabel: provider,
                 originalText: request.selection,
                 proposedText: trimmed,
                 blockID: lastBlockID,
@@ -193,8 +201,10 @@ final class NotesSuggestionModel: ObservableObject {
                 previousNotes: nil
             ))
         } catch {
-            state = .failed(skillTitle: request.skill.title, providerLabel: pendingState.providerLabelOrEmpty,
-                            message: error.localizedDescription)
+            guard own == run else { return }
+            state = error is CancellationError
+                ? .idle
+                : .failed(skillTitle: title, providerLabel: provider, message: NotesSuggestionProvider.plainReason(for: error))
         }
     }
 
@@ -206,7 +216,9 @@ final class NotesSuggestionModel: ObservableObject {
         return proposal
     }
 
+    /// Closes the card in every state. While the model still works this is Stop.
     func discard() {
+        run += 1
         state = .idle
     }
 
@@ -214,6 +226,12 @@ final class NotesSuggestionModel: ObservableObject {
     /// Review board without calling a model.
     func setRenderProposal(_ proposal: NotesSuggestionProposal) {
         state = .proposed(proposal)
+    }
+
+    /// The waiting or the failed card under a block, for the same harness.
+    func setRenderState(_ state: NotesSuggestionState, blockID: UUID?) {
+        lastBlockID = blockID
+        self.state = state
     }
 
     // MARK: Summary preview
@@ -250,17 +268,6 @@ final class NotesSuggestionModel: ObservableObject {
     }
 }
 
-private extension NotesSuggestionState {
-    var providerLabelOrEmpty: String {
-        switch self {
-        case .pending(_, let providerLabel), .failed(_, let providerLabel, _):
-            return providerLabel
-        default:
-            return ""
-        }
-    }
-}
-
 // MARK: - 4. SUGGESTION CARD
 
 struct NotesSuggestionCard: View {
@@ -269,19 +276,21 @@ struct NotesSuggestionCard: View {
     var proposedText: String? = nil
     var isPending = false
     var errorMessage: String? = nil
+    /// The drawn width in scaled points, or the board's width when nothing narrower is asked.
+    var width: CGFloat? = nil
     let onAccept: () -> Void
     let onDiscard: () -> Void
     var onRetry: (() -> Void)? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: rem(TranscriberTheme.spacing6)) {
+            HStack(spacing: TranscriberTheme.spacing6) {
                 TranscriberIcon(.sparkle, size: rem(NotesEditorMetrics.toolbarIconSize))
                     .foregroundStyle(TranscriberTheme.textSecondary)
                 Text(skillTitle)
                     .font(TranscriberTheme.font(size: NotesEditorMetrics.suggestionTitleSize, weight: .medium))
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                Spacer(minLength: rem(TranscriberTheme.spacing8))
+                Spacer(minLength: TranscriberTheme.spacing8)
                 Text(providerLabel)
                     .font(TranscriberTheme.font(size: NotesEditorMetrics.suggestionTitleSize, weight: .medium))
                     .foregroundStyle(TranscriberTheme.textTertiary)
@@ -289,58 +298,62 @@ struct NotesSuggestionCard: View {
             }
             .frame(height: rem(NotesEditorMetrics.suggestionHeaderHeight))
 
-            if isPending {
-                HStack(spacing: rem(TranscriberTheme.spacing8)) {
-                    ProgressView()
-                        .controlSize(TranscriberTheme.controlSize(.small))
-                    Text("Thinking on this Mac…")
-                        .font(TranscriberTheme.font(size: NotesEditorMetrics.suggestionBodySize))
-                        .foregroundStyle(TranscriberTheme.textSecondary)
-                }
-                .padding(.top, rem(NotesEditorMetrics.suggestionGap))
-            } else if let errorMessage {
-                TranscriberNotice(style: .failure, presentation: .panel, title: skillTitle,
-                             message: errorMessage, actionTitle: "Retry",
-                             action: onRetry, help: "Retry the suggestion")
-                    .padding(.top, rem(NotesEditorMetrics.suggestionGap))
-            } else if let proposedText {
-                Text(proposedText)
-                    .font(TranscriberTheme.font(size: NotesEditorMetrics.suggestionBodySize))
-                    .foregroundStyle(TranscriberTheme.textPrimary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, rem(NotesEditorMetrics.suggestionGap))
-            }
-
-            if proposedText != nil && !isPending {
-                HStack(spacing: rem(TranscriberTheme.spacing8)) {
-                    Spacer(minLength: 0)
-                    Button("Discard", action: onDiscard)
-                        .buttonStyle(.transcriber(.quiet))
-                        .font(TranscriberTheme.font(size: NotesEditorMetrics.suggestionTitleSize, weight: .medium))
-                        .foregroundStyle(TranscriberTheme.textSecondary)
-                        .frame(height: rem(NotesEditorMetrics.suggestionActionHeight))
-                        .accessibilityLabel("Discard")
-                    Button(action: onAccept) {
-                        HStack(spacing: rem(TranscriberTheme.spacing4)) {
-                            TranscriberIcon(.check, size: rem(NotesEditorMetrics.dueChipGlyphSize))
-                            Text("Accept")
-                                .font(TranscriberTheme.font(size: NotesEditorMetrics.suggestionTitleSize, weight: .medium))
-                        }
-                        .foregroundStyle(TranscriberTheme.onAccent)
-                        .padding(.horizontal, rem(NotesEditorMetrics.pageActionPaddingX))
-                        .frame(height: rem(NotesEditorMetrics.suggestionActionHeight))
-                        .background(TranscriberTheme.accent,
-                                    in: RoundedRectangle(cornerRadius: rem(NotesEditorMetrics.bubbleButtonCorner)))
+            Group {
+                if isPending {
+                    HStack(spacing: TranscriberTheme.spacing8) {
+                        ProgressView()
+                            .transcriberSpinner()
+                        Text(NotesSuggestionProvider.pendingText)
+                            .font(TranscriberTheme.font(size: NotesEditorMetrics.taskTextSize))
+                            .foregroundStyle(TranscriberTheme.textSecondary)
                     }
-                    .buttonStyle(.transcriber(.quiet))
-                    .accessibilityLabel("Accept")
+                } else if let errorMessage {
+                    VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
+                        HStack(spacing: TranscriberTheme.spacing6) {
+                            TranscriberIcon(.warning, size: rem(NotesEditorMetrics.toolbarIconSize))
+                                .foregroundStyle(TranscriberTheme.destructiveText)
+                            Text(NotesSuggestionProvider.failedTitle)
+                                .font(TranscriberTheme.font(size: NotesEditorMetrics.taskTextSize, weight: .medium))
+                                .foregroundStyle(TranscriberTheme.textPrimary)
+                        }
+                        Text(errorMessage)
+                            .font(TranscriberTheme.font(size: NotesEditorMetrics.taskTextSize))
+                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .accessibilityElement(children: .combine)
+                } else if let proposedText {
+                    Text(proposedText)
+                        .font(TranscriberTheme.font(size: NotesEditorMetrics.suggestionBodySize))
+                        .foregroundStyle(TranscriberTheme.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                .padding(.top, rem(NotesEditorMetrics.suggestionGap))
             }
+            .padding(.top, rem(NotesEditorMetrics.suggestionGap))
+
+            HStack(spacing: TranscriberTheme.spacing8) {
+                Spacer(minLength: 0)
+                Button(action: onDiscard) {
+                    TranscriberButtonLabel(isPending ? "Stop" : "Discard")
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                }
+                .buttonStyle(.transcriber(.quiet, size: .regular))
+                .help(isPending ? "Stop writing this suggestion" : "Close the suggestion and keep your text")
+                if errorMessage != nil, let onRetry {
+                    Button(action: onRetry) { TranscriberButtonLabel("Try again") }
+                        .buttonStyle(.transcriber(.secondary, size: .regular))
+                        .help("Ask for the suggestion again")
+                } else if proposedText != nil, !isPending {
+                    Button(action: onAccept) { TranscriberButtonLabel("Accept", leading: .check) }
+                        .buttonStyle(.transcriber(.primary, size: .regular))
+                        .help("Put the suggestion in place of your text")
+                }
+            }
+            .padding(.top, rem(NotesEditorMetrics.suggestionGap))
         }
         .padding(.horizontal, rem(NotesEditorMetrics.suggestionPaddingX))
         .padding(.vertical, rem(NotesEditorMetrics.suggestionPaddingY))
-        .frame(width: rem(NotesEditorMetrics.suggestionCardWidth))
+        .frame(width: width ?? rem(NotesEditorMetrics.suggestionCardWidth))
         .background(TranscriberTheme.backgroundRaised,
                     in: RoundedRectangle(cornerRadius: rem(NotesEditorMetrics.suggestionCardCorner)))
         .overlay {
@@ -348,7 +361,7 @@ struct NotesSuggestionCard: View {
                 .strokeBorder(TranscriberTheme.listBorder, lineWidth: TranscriberTheme.hairline)
                 .allowsHitTesting(false)
         }
-        .shadow(color: .black.opacity(TranscriberTheme.opacityStrong), radius: rem(18), y: rem(10))
+        .transcriberElevation(.floating)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("\(skillTitle), \(providerLabel)")
     }

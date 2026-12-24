@@ -62,11 +62,10 @@ enum MeetingCaptureModeControl {
         choices[eventID] ?? fallback.resolve(hasMeetingLink: hasMeetingLink)
     }
 
-    /// The key a choice for this event is kept under: the id the controller resolves when the
-    /// recording starts, so the choice is consumed by that recording.
-    static func choiceKey(for event: UnifiedCalendarEvent) -> String {
-        event.resolvedCalendarOccurrence.eventID
-    }
+    /// The key a choice for this event is kept under: the one the controller resolves when the
+    /// recording starts, so the choice is consumed by that recording. Every meeting of a series on
+    /// the Mac has the same event id, and each its own key.
+    static func choiceKey(for event: UnifiedCalendarEvent) -> String { CalendarAnswers.key(event) }
 
     /// "Live meeting", "Live meeting, then In person" or "In person, 3 switches": the stored mode
     /// of a meeting for its header line, nil for a meeting recorded before modes existed.
@@ -84,7 +83,7 @@ enum MeetingCaptureModeControl {
         return stretches.map { "\($0.mode.label) \(clock($0.start)) to \(clock($0.end))" }.joined(separator: ", ")
     }
 
-    /// The copy of the capture mode panel: the pending message, the refusal and the Retry
+    /// The copy of the capture mode panel: the pending message, the refusal and the Try again
     /// action, and the recording source line each confirmed mode names.
     static let liveMeetingLabel = "Live meeting"
     static let inPersonLabel = "In person"
@@ -92,7 +91,10 @@ enum MeetingCaptureModeControl {
     static let inPersonExplanation = "Records your microphone only."
     static let microphoneOnlyExplanation = "Microphone only."
     static let noLinkLabel = "No meeting link"
-    static let namedSegmentHeight: CGFloat = 26
+    /// A named segment beside another control in its line, and one alone in its row, which is
+    /// a step taller as every segmented control is.
+    static let namedSegmentHeight: CGFloat = TranscriberControlSize.regular.height
+    static let namedAloneSegmentHeight: CGFloat = 30
     static let namedLabelSize: CGFloat = 12
 
     /// The visible label of a named capture segment.
@@ -118,8 +120,8 @@ enum MeetingCaptureModeControl {
 
     static let pendingMessage = "Waiting for call audio."
     static let refusalMessage = "Call audio is off."
-    static let retryTitle = "Retry"
-    static let refusalHelp = "Announce a refusal once. Keep focus on the selector and make Retry the next Tab stop."
+    static let retryTitle = "Try again"
+    static let refusalHelp = "Announce a refusal once. Keep focus on the selector and make Try again the next Tab stop."
 
     /// The source line under the confirmed mode: Live meeting records call audio plus the mic,
     /// In person records the microphone only.
@@ -142,9 +144,13 @@ enum MeetingCaptureModeControl {
 /// the live or fixed metrics at the call site.
 enum MeetingCaptureModeSwitchMetrics {
     static let inset: CGFloat = 2
-    static let iconMiniSegment = CGSize(width: 20, height: 14)
-    static let iconCompactSegment = CGSize(width: 26, height: 20)
-    static let namedSpacing: CGFloat = 5
+    /// Both icon forms stand at the dense control height, the least a segment is drawn at.
+    /// The mini form is only narrower, so a narrow card keeps room for its start time.
+    static let iconMiniSegment = CGSize(width: 20, height: TranscriberControlSize.compact.height)
+    static let iconCompactSegment = CGSize(width: 26, height: TranscriberControlSize.compact.height)
+    static let namedSpacing: CGFloat = 6
+    /// The least height of the area that takes a click, however low the segment is drawn.
+    static let minimumHitHeight: CGFloat = 24
 }
 
 struct MeetingCaptureModeSwitch: View {
@@ -156,9 +162,9 @@ struct MeetingCaptureModeSwitch: View {
     }
 
     enum Size {
-        /// 18 points tall, for a Today card's time line.
+        /// The narrow pair, for the time line of a narrow Today card.
         case mini
-        /// 24 points tall, beside the compact segmented switch of a header.
+        /// The wider pair, for a card with room and for a dense header or panel.
         case compact
     }
 
@@ -169,18 +175,22 @@ struct MeetingCaptureModeSwitch: View {
     /// flip of a hidden Live meeting segment.
     var modes: [MeetingCaptureMode] = MeetingCaptureModeControl.order
     var notice: String? = nil
+    /// False where a named switch shares its line with another control.
+    var standsAlone = true
     let onSelect: (MeetingCaptureMode) -> Void
-    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.transcriberLooksEnabled) private var isEnabled
     @Environment(\.transcriberZoomExempt) private var exempt
     private var m: TranscriberMetrics { exempt ? .fixed : .live }
 
     private var inset: CGFloat { m.rem(MeetingCaptureModeSwitchMetrics.inset) }
-    private var radius: CGFloat { size == .mini ? m.rem(4) : m.cornerSmall }
+    private var radius: CGFloat { m.cornerSmall }
+    private var namedHeight: CGFloat {
+        standsAlone ? MeetingCaptureModeControl.namedAloneSegmentHeight : MeetingCaptureModeControl.namedSegmentHeight
+    }
     private var segmentSize: CGSize {
         switch style {
         case .named:
-            return m.rem(CGSize(width: MeetingCaptureModeControl.namedSegmentWidth(for: mode),
-                                height: MeetingCaptureModeControl.namedSegmentHeight))
+            return m.rem(CGSize(width: MeetingCaptureModeControl.namedSegmentWidth(for: mode), height: namedHeight))
         case .icon:
             return m.rem(size == .mini ? MeetingCaptureModeSwitchMetrics.iconMiniSegment
                                        : MeetingCaptureModeSwitchMetrics.iconCompactSegment)
@@ -215,7 +225,8 @@ struct MeetingCaptureModeSwitch: View {
             title: MeetingCaptureModeControl.segmentTitle(for: option),
             help: MeetingCaptureModeControl.help(for: option),
             isSelected: isSelected,
-            radius: radius
+            radius: radius,
+            hitOutset: hitOutset
         ) {
             guard option != mode else { return }
             onSelect(option)
@@ -240,6 +251,17 @@ struct MeetingCaptureModeSwitch: View {
         }
     }
 
+    /// How far a segment's click area reaches over and under its drawn height, in plain points.
+    private var hitOutset: CGFloat {
+        let drawn: CGFloat
+        switch (style, size) {
+        case (.named, _): drawn = namedHeight
+        case (.icon, .mini): drawn = MeetingCaptureModeSwitchMetrics.iconMiniSegment.height
+        case (.icon, .compact): drawn = MeetingCaptureModeSwitchMetrics.iconCompactSegment.height
+        }
+        return max(0, MeetingCaptureModeSwitchMetrics.minimumHitHeight - drawn) / 2
+    }
+
     private func namedWidth(for option: MeetingCaptureMode) -> CGFloat {
         m.rem(MeetingCaptureModeControl.namedSegmentWidth(for: option))
     }
@@ -258,6 +280,8 @@ struct MeetingCaptureModeSegmentButton<Label: View>: View {
     let help: String
     let isSelected: Bool
     let radius: CGFloat
+    /// Extra click room over and under the drawn segment, in plain points.
+    var hitOutset: CGFloat = 0
     let action: () -> Void
     @ViewBuilder let label: () -> Label
 
@@ -265,7 +289,8 @@ struct MeetingCaptureModeSegmentButton<Label: View>: View {
         Button(action: action) {
             label()
         }
-        .buttonStyle(.transcriber(isSelected ? .tinted : .quiet, shape: .rounded(radius)))
+        .buttonStyle(.transcriber(isSelected ? .tinted : .quiet, shape: .rounded(radius),
+                                  usesDefaultHeight: false, verticalHitOutset: hitOutset))
         .help(help)
         .accessibilityLabel(title)
         .accessibilityAddTraits(isSelected ? .isSelected : [])

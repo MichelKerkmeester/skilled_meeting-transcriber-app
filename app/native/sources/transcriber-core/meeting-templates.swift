@@ -187,7 +187,7 @@ package enum MeetingTemplates {
     package static let builtIns: [MeetingTemplateDefinition] = [
         MeetingTemplateDefinition(
             id: "one-to-one",
-            title: "1 to 1",
+            title: "One to one",
             category: "Team",
             icon: "person.2.fill",
             kind: .builtin,
@@ -234,7 +234,7 @@ package enum MeetingTemplates {
         ),
         MeetingTemplateDefinition(
             id: "customer-discovery",
-            title: "Customer: Discovery",
+            title: "Customer discovery",
             category: "Commercial",
             icon: "person.crop.circle.badge.questionmark",
             kind: .builtin,
@@ -328,7 +328,7 @@ package enum MeetingTemplates {
         ),
         MeetingTemplateDefinition(
             id: "stand-up",
-            title: "Stand-Up",
+            title: "Stand-up",
             category: "Team",
             icon: "figure.stand",
             kind: .builtin,
@@ -369,7 +369,7 @@ package enum MeetingTemplates {
         ),
         MeetingTemplateDefinition(
             id: "weekly-team-meeting",
-            title: "Weekly Team Meeting",
+            title: "Weekly team meeting",
             category: "Team",
             icon: "calendar",
             kind: .builtin,
@@ -418,11 +418,11 @@ package enum MeetingTemplates {
 
     package static let customIconOptions: [CustomIconOption] = [
         CustomIconOption(symbolName: "square.and.pencil", label: "Notes"),
-        CustomIconOption(symbolName: "person.2.fill", label: "1 to 1"),
+        CustomIconOption(symbolName: "person.2.fill", label: "One to one"),
         CustomIconOption(symbolName: "person.crop.circle.badge.questionmark", label: "Discovery"),
         CustomIconOption(symbolName: "briefcase.fill", label: "Hiring"),
         CustomIconOption(symbolName: "calendar", label: "Weekly"),
-        CustomIconOption(symbolName: "figure.stand", label: "Stand-Up"),
+        CustomIconOption(symbolName: "figure.stand", label: "Stand-up"),
         CustomIconOption(symbolName: "person.fill.questionmark", label: "Interview"),
         CustomIconOption(symbolName: "person.fill.checkmark", label: "Review"),
         CustomIconOption(symbolName: "building.2.fill", label: "Business"),

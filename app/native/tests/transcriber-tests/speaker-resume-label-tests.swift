@@ -384,4 +384,166 @@ struct SpeakerResumeLabelTests {
 
         #expect(apart.rawTranscript == session.rawTranscript)
     }
+
+    // MARK: ONE SESSION TRANSCRIBED AGAIN
+
+    /// The old code wrote the text of the one recording over the whole transcript, so every earlier
+    /// session of the meeting was gone.
+    @Test("a new pass over the last recording keeps the text of the earlier session")
+    func secondPassKeepsEarlierSession() {
+        let earlier = "[10:00:00] Speaker 1: we go through the budget\n[10:00:05] Speaker 2: that is fine"
+        let stored = MeetingResumePolicy.combinedResumeTranscript(
+            prior: earlier, new: "[15:00:00] Speaker 3: the garden needs a new fence"
+        )
+        let session = makeSession([(id: "7", embedding: basisVector(at: 0))])
+        var routes = session.routes
+        let placed = SpeakerResumeLabels.replacingSession(in: stored, with: session.transcript, recorded: .at(1), routes: &routes)
+
+        let sessions = TranscriptTimeBase.sessions(of: placed.transcript)
+        #expect(sessions.count == 2 && sessions.first == earlier)
+        #expect(sessions.last?.contains("Speaker 3: Synthetic line 1") == true)
+        #expect(placed.keptLabels == ["Speaker 1", "Speaker 2"])
+        #expect(routes.first?.relabels == ["Speaker 1": "Speaker 3"])
+    }
+
+    @Test("a meeting recorded in one session takes the new text as it is")
+    func singleSessionIsReplaced() {
+        let session = makeSession([(id: "7", embedding: basisVector(at: 0))])
+        var routes = session.routes
+        let placed = SpeakerResumeLabels.replacingSession(in: "[10:00:00] Speaker 1: old", with: session.transcript, recorded: .at(0), routes: &routes)
+        #expect(placed.transcript == session.transcript)
+        #expect(placed.keptLabels.isEmpty && routes.first?.relabels.isEmpty == true)
+    }
+
+    @Test("a session the live model heard nothing in is added by the pass")
+    func silentSessionIsAdded() {
+        let earlier = "[10:00:00] Speaker 1: we go through the budget"
+        var routes: [SpeakerRoutePrints] = []
+        let placed = SpeakerResumeLabels.replacingSession(
+            in: earlier, with: "[00:00:01] Speaker 1: the garden needs a fence", recorded: .missing, routes: &routes
+        )
+        #expect(TranscriptTimeBase.sessions(of: placed.transcript) == [earlier, "[00:00:01] Speaker 2: the garden needs a fence"])
+        #expect(placed.session == 1)
+        // The dialog already says that a part without text is added.
+        #expect(placed.notice == nil)
+    }
+
+    @Test("text of a recording nobody knows the session of is added and the person is told", arguments: [1, 2])
+    func unknownRecordingReplacesNothing(count: Int) {
+        let sessions = ["[10:00:00] Speaker 1: we go through the budget", "[15:00:00] Speaker 2: we water the garden"].prefix(count)
+        let stored = sessions.joined(separator: MeetingResumePolicy.resumeSeparator)
+        var routes: [SpeakerRoutePrints] = []
+        let placed = SpeakerResumeLabels.replacingSession(
+            in: stored, with: "[00:00:01] Speaker 1: iets in een andere taal", recorded: .unknown, routes: &routes
+        )
+        #expect(placed.transcript.hasPrefix(stored) && placed.session == count)
+        #expect(placed.notice == MeetingResumePolicy.unknownSessionNotice)
+
+        let known = SpeakerResumeLabels.replacingSession(in: stored, with: String(sessions[0]), recorded: .unknown, routes: &routes)
+        #expect(known.session == 0 && known.notice == nil)
+    }
+
+    /// A pass rebuilds the speaker rows from the voices it hears. It does not hear the earlier session,
+    /// so without the kept labels every name there would be dropped.
+    @Test("a new pass over the last recording keeps the names of the earlier session")
+    func secondPassKeepsEarlierNames() throws {
+        let store = try makeStore()
+        let prior = try seedPriorMeeting(in: store)
+        let namesBefore = try store.speakerDisplayNames(meetingID: prior.meetingID)
+        try #require(!namesBefore.isEmpty)
+        var config = AppConfig()
+        config.speakerVoiceMemoryEnabled = true
+        let session = makeSession([(id: "9", embedding: basisVector(at: 9))])
+        let stored = MeetingResumePolicy.combinedResumeTranscript(prior: prior.transcript, new: "[15:00:00] Speaker 3: Synthetic line 1")
+
+        var routes = session.routes
+        let placed = SpeakerResumeLabels.replacingSession(in: stored, with: session.transcript, recorded: .at(1), routes: &routes)
+        SpeakerRetranscriptionNaming.refreshAndApply(
+            meetingID: prior.meetingID,
+            transcript: placed.transcript,
+            routes: routes,
+            keptLabels: placed.keptLabels,
+            config: config,
+            store: store
+        )
+        #expect(try store.speakerDisplayNames(meetingID: prior.meetingID) == namesBefore)
+        let labels = Set(try store.speakerVoiceprints(meetingID: prior.meetingID).map(\.speakerLabel))
+        #expect(labels == ["Speaker 1", "Speaker 2", "Speaker 3"])
+    }
+
+    /// The automatic pass runs after nearly every stop. It once numbered each voice of the resumed part
+    /// afresh, so one person read as two speakers and the name stayed on the first.
+    @Test("a voice of both sessions keeps its label, name and rejection in a second pass")
+    func secondPassKeepsTheSharedVoice() throws {
+        let store = try makeStore()
+        let prior = try seedPriorMeeting(in: store)
+        let namesBefore = try store.speakerDisplayNames(meetingID: prior.meetingID)
+        try #require(namesBefore["Speaker 1"] != nil)
+        let rejected = try makePerson(in: store, meetingID: prior.meetingID, identifier: "contact:person-c", name: "person-c")
+        try store.rejectSpeaker(meetingID: prior.meetingID, route: .system, label: "Speaker 2", personID: rejected)
+        let rejectionsBefore = try store.speakerRejections(meetingID: prior.meetingID)
+        try #require(rejectionsBefore["Speaker 2"] == [rejected])
+        var config = AppConfig()
+        config.speakerVoiceMemoryEnabled = true
+        config.speakerAutoNamingEnabled = false
+        // The resumed part numbers from one again and hears the second voice first, then the first, then a new one.
+        let session = makeSession([
+            (id: "4", embedding: basisVector(at: 5)), (id: "8", embedding: basisVector(at: 0)), (id: "9", embedding: basisVector(at: 9)),
+        ])
+        let stored = MeetingResumePolicy.combinedResumeTranscript(
+            prior: prior.transcript, new: "[15:00:00] Speaker 2: old words\n[15:00:05] Speaker 1: old words"
+        )
+
+        var routes = session.routes
+        let placed = SpeakerResumeLabels.replacingSession(
+            in: stored, with: session.transcript, recorded: .at(1),
+            prints: try store.speakerVoiceprints(meetingID: prior.meetingID),
+            limits: SpeakerIdentityCapture.thresholds(from: config), routes: &routes
+        )
+        #expect(routes.first?.relabels == ["Speaker 1": "Speaker 2", "Speaker 2": "Speaker 1", "Speaker 3": "Speaker 3"])
+        SpeakerRetranscriptionNaming.refreshAndApply(
+            meetingID: prior.meetingID, transcript: placed.transcript, routes: routes,
+            keptLabels: placed.keptLabels, config: config, store: store
+        )
+        #expect(try store.speakerDisplayNames(meetingID: prior.meetingID) == namesBefore)
+        #expect(try store.speakerRejections(meetingID: prior.meetingID) == rejectionsBefore)
+    }
+
+    /// Without a label of its own voice, as when two earlier labels are too close, the new label gets a
+    /// new number. The refused name must not come back there.
+    @Test("a rejection of a kept label also holds for a new label with the same voice")
+    func rejectionFollowsTheVoiceToANewLabel() throws {
+        let store = try makeStore()
+        let prior = try seedPriorMeeting(in: store)
+        let rejected = try makePerson(in: store, meetingID: prior.meetingID, identifier: "contact:person-c", name: "person-c")
+        try store.rejectSpeaker(meetingID: prior.meetingID, route: .system, label: "Speaker 2", personID: rejected)
+        var config = AppConfig()
+        config.speakerVoiceMemoryEnabled = true
+        let session = makeSession([(id: "4", embedding: basisVector(at: 5))])
+        let stored = MeetingResumePolicy.combinedResumeTranscript(prior: prior.transcript, new: "[15:00:00] Speaker 3: old words")
+
+        var routes = session.routes
+        let placed = SpeakerResumeLabels.replacingSession(in: stored, with: session.transcript, recorded: .at(1), routes: &routes)
+        SpeakerRetranscriptionNaming.refreshAndApply(
+            meetingID: prior.meetingID, transcript: placed.transcript, routes: routes,
+            keptLabels: placed.keptLabels, config: config, store: store
+        )
+        let rejections = try store.speakerRejections(meetingID: prior.meetingID)
+        #expect(rejections["Speaker 2"] == [rejected] && rejections["Speaker 3"] == [rejected])
+    }
+
+    /// Fails when a replaced session keeps its pauses, or a kept one loses them: its lines would play at the wrong place.
+    @Test("a new pass keeps the pauses of the sessions it did not read")
+    func keptSessionsKeepTheirPauses() {
+        let start = Date(timeIntervalSince1970: 1_774_100_000)
+        let first = MeetingPausedSession(start: start, end: start.addingTimeInterval(600), pauses: [MeetingPause(at: 60, seconds: 120)])
+        let second = MeetingPausedSession(start: start.addingTimeInterval(7_200), pauses: [MeetingPause(at: 30, seconds: 40)])
+        let both = MeetingPauses(sessions: [first, second]), only = MeetingPauses(sessions: [first])
+        #expect(SpeakerResumeLabels.keptPauses(both, replacing: 1, of: 2, meetingStart: start) == only)
+        #expect(SpeakerResumeLabels.keptPauses(both, replacing: 0, of: 2, meetingStart: start) == MeetingPauses(sessions: [second]))
+        #expect(SpeakerResumeLabels.keptPauses(only, replacing: 1, of: 2, meetingStart: start) == only)
+        #expect(SpeakerResumeLabels.keptPauses(only, replacing: 0, of: 2, meetingStart: start).isEmpty)
+        // Only sessions with a pause are listed, so the pauses of a middle one cannot be told apart and all stay.
+        #expect(SpeakerResumeLabels.keptPauses(both, replacing: 1, of: 3, meetingStart: start) == both)
+    }
 }

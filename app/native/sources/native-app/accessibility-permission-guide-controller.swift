@@ -588,65 +588,81 @@ enum SystemSettingsWindowLocator {
 
 // MARK: - 15. ACCESSIBILITY PERMISSION GUIDE MODEL
 @MainActor
-private final class AccessibilityPermissionGuideModel: ObservableObject {
+final class AccessibilityPermissionGuideModel: ObservableObject {
     @Published var permission: PermissionDragGuidePermission = .accessibility
     @Published var didAttemptDrop = false
     @Published var dragDirection: PermissionGuideDragDirection = .up
 }
 
+// MARK: - ACCESSIBILITY PERMISSION GUIDE METRICS
+/// Actual-size lengths of the permission guide, which stays fixed under the window zoom.
+private enum AccessibilityPermissionGuideMetrics {
+    /// The room under the instruction where the drag row's own panel lies.
+    static let dragRowRoom: CGFloat = 82
+    static let appIconSide: CGFloat = 30
+    static let captionSize: CGFloat = 12
+    static let bodySize: CGFloat = 14
+}
+
 // MARK: - 16. COMPACT ACCESSIBILITY PERMISSION GUIDE VIEW
-private struct CompactAccessibilityPermissionGuideView: View {
+struct CompactAccessibilityPermissionGuideView: View {
     let appName: String
     @ObservedObject var model: AccessibilityPermissionGuideModel
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var arrowIsDisplaced = false
 
+    init(appName: String, model: AccessibilityPermissionGuideModel) {
+        self.appName = appName
+        self.model = model
+    }
+
     var body: some View {
         Group {
             if model.didAttemptDrop {
-                HStack(spacing: 10) {
-                    TranscriberIcon(.handTap, size: TranscriberTheme.glyphLarge, weight: .state)
+                HStack(spacing: TranscriberTheme.fixed.spacing10) {
+                    TranscriberIcon(.handTap, size: TranscriberTheme.fixed.glyphLarge, weight: .state)
                         .foregroundStyle(TranscriberTheme.accent)
 
-                    VStack(alignment: .leading, spacing: 1) {
+                    VStack(alignment: .leading, spacing: TranscriberTheme.fixed.spacing2) {
                         Text(AccessibilityPermissionGuideCopy.attemptedDropTitle(appName: appName))
-                            .font(TranscriberTheme.fixed.font(size: 14, weight: .semibold))
-                            .foregroundStyle(Color.white.opacity(0.94))
+                            .font(TranscriberTheme.fixed.font(size: AccessibilityPermissionGuideMetrics.bodySize, weight: .semibold))
+                            .foregroundStyle(TranscriberTheme.textPrimary)
                         Text(AccessibilityPermissionGuideCopy.attemptedDropDetail)
                             .font(TranscriberTheme.fixed.captionMedium())
-                            .foregroundStyle(Color.white.opacity(0.62))
+                            .foregroundStyle(TranscriberTheme.textSecondary)
                     }
 
                     Spacer(minLength: 0)
                 }
-                .padding(.horizontal, 16)
+                .padding(.horizontal, TranscriberTheme.fixed.spacing16)
             } else {
                 VStack(spacing: 0) {
-                    HStack(spacing: 7) {
-                        TranscriberStoredIcon(symbol: model.dragDirection.symbolName, size: TranscriberTheme.glyphMedium)
+                    HStack(spacing: TranscriberTheme.fixed.spacing8) {
+                        TranscriberStoredIcon(symbol: model.dragDirection.symbolName, size: TranscriberTheme.fixed.glyphMedium)
                             .foregroundStyle(TranscriberTheme.accent)
                             .offset(y: arrowOffset)
 
                         Text(model.permission.instruction(direction: model.dragDirection))
-                            .font(TranscriberTheme.fixed.font(size: 12, weight: .semibold))
-                            .foregroundStyle(Color.white.opacity(0.72))
+                            .font(TranscriberTheme.fixed.font(size: AccessibilityPermissionGuideMetrics.captionSize, weight: .semibold))
+                            .foregroundStyle(TranscriberTheme.textSecondary)
                     }
 
-                    Spacer(minLength: 82)
+                    Spacer(minLength: AccessibilityPermissionGuideMetrics.dragRowRoom)
                 }
-                .padding(.horizontal, 12)
-                .padding(.top, 14)
+                .padding(.horizontal, TranscriberTheme.fixed.spacing12)
+                .padding(.top, TranscriberTheme.fixed.spacing14)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(TranscriberTheme.backgroundRaised.opacity(0.91))
-        .clipShape(RoundedRectangle(cornerRadius: model.didAttemptDrop ? 14 : 18))
+        .background(TranscriberTheme.backgroundRaised)
+        .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.fixed.cornerPanel))
         .overlay(
-            RoundedRectangle(cornerRadius: model.didAttemptDrop ? 14 : 18)
-                .stroke(Color.white.opacity(0.10), lineWidth: 1)
+            RoundedRectangle(cornerRadius: TranscriberTheme.fixed.cornerPanel)
+                .stroke(TranscriberTheme.surfaceBorder, lineWidth: 1)
         )
-        .shadow(color: .black.opacity(0.10), radius: 10, y: 4)
-        .padding(2)
+        .shadow(color: TranscriberTheme.shadow.opacity(TranscriberTheme.opacitySubtle),
+                radius: TranscriberTheme.fixed.spacing10, y: TranscriberTheme.fixed.spacing4)
+        .padding(TranscriberTheme.fixed.spacing2)
         .onAppear { startArrowAnimation() }
         .onChange(of: model.dragDirection) { _, _ in
             arrowIsDisplaced = false
@@ -654,14 +670,16 @@ private struct CompactAccessibilityPermissionGuideView: View {
         }
     }
 
+    private var isStill: Bool { reduceMotion || TranscriberMotion.setting.isReduced }
+
     private var arrowOffset: CGFloat {
-        guard !reduceMotion else { return 0 }
+        guard !isStill else { return 0 }
         let displacement: CGFloat = arrowIsDisplaced ? 4 : -1
         return model.dragDirection == .up ? -displacement : displacement
     }
 
     private func startArrowAnimation() {
-        guard !reduceMotion else { return }
+        guard !isStill else { return }
         withAnimation(.easeInOut(duration: 0.72).repeatForever(autoreverses: true)) {
             arrowIsDisplaced = true
         }
@@ -669,15 +687,15 @@ private struct CompactAccessibilityPermissionGuideView: View {
 }
 
 // MARK: - 17. ACCESSIBILITY PERMISSION DRAG ROW VIEW
-private struct AccessibilityPermissionDragRowView: View {
+struct AccessibilityPermissionDragRowView: View {
     let appName: String
     let appIcon: NSImage
 
     var body: some View {
         PermissionGuideAppRow(appName: appName, appIcon: appIcon)
-            .padding(7)
+            .padding(TranscriberTheme.fixed.spacing8)
             .overlay(
-                RoundedRectangle(cornerRadius: 16)
+                RoundedRectangle(cornerRadius: TranscriberTheme.fixed.cornerPanel)
                     .stroke(
                         TranscriberTheme.accent,
                         style: StrokeStyle(lineWidth: 2, dash: [7, 5])
@@ -693,26 +711,27 @@ struct PermissionGuideAppRow: View {
     let appIcon: NSImage
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: TranscriberTheme.fixed.spacing12) {
             Image(nsImage: appIcon)
                 .resizable()
                 .scaledToFit()
-                .frame(width: 30, height: 30)
-                .clipShape(RoundedRectangle(cornerRadius: 7))
+                .frame(width: AccessibilityPermissionGuideMetrics.appIconSide,
+                       height: AccessibilityPermissionGuideMetrics.appIconSide)
+                .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.fixed.cornerSmall))
 
             Text(appName)
-                .font(TranscriberTheme.fixed.font(size: 14, weight: .semibold))
-                .foregroundStyle(.white.opacity(0.94))
+                .font(TranscriberTheme.fixed.font(size: AccessibilityPermissionGuideMetrics.bodySize, weight: .semibold))
+                .foregroundStyle(TranscriberTheme.textPrimary)
 
             Spacer()
         }
-        .padding(.horizontal, 14)
+        .padding(.horizontal, TranscriberTheme.fixed.spacing14)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.white.opacity(0.10))
-        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .background(TranscriberTheme.surfacePrimary)
+        .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.fixed.cornerMedium))
         .overlay(
-            RoundedRectangle(cornerRadius: 10)
-                .stroke(Color.white.opacity(0.15), lineWidth: 1)
+            RoundedRectangle(cornerRadius: TranscriberTheme.fixed.cornerMedium)
+                .stroke(TranscriberTheme.surfaceBorder, lineWidth: 1)
         )
     }
 }

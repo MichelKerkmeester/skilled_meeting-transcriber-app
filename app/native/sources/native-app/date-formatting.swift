@@ -9,6 +9,8 @@ import Foundation
 /// keep every chart, summary and export on the same labels.
 enum TranscriberDateFormatting {
     static let shortMonthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    /// Sunday first, matching `Calendar.component(.weekday)`.
+    static let shortWeekdayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
 
     /// Monday is column zero and Sunday is column six, independent of the locale's first weekday.
     static func columnIndex(for date: Date, calendar: Calendar) -> Int {
@@ -27,6 +29,19 @@ enum TranscriberDateFormatting {
         return "\(parts.day ?? 1) \(monthName(parts.month)) \(parts.year ?? 0)"
     }
 
+    /// Weekday and short date, such as "Wed, 9 Dec", for a chart tooltip that names the day.
+    static func weekdayDate(_ date: Date, calendar: Calendar = .current) -> String {
+        let weekday = calendar.component(.weekday, from: date)
+        let name = shortWeekdayNames[min(max(weekday - 1, 0), 6)]
+        return "\(name), \(shortDate(date, calendar: calendar))"
+    }
+
+    /// Day and month text, naming the year when it is not the year of the reference day.
+    static func date(_ date: Date, seenFrom reference: Date, calendar: Calendar = .current) -> String {
+        calendar.component(.year, from: date) == calendar.component(.year, from: reference)
+            ? shortDate(date, calendar: calendar) : fullDate(date, calendar: calendar)
+    }
+
     /// Recorded meeting duration, such as "12h 40m recorded" or "0 min recorded".
     static func durationText(_ seconds: Double) -> String {
         let totalMinutes = Int((seconds / 60).rounded())
@@ -34,6 +49,18 @@ enum TranscriberDateFormatting {
         let minutes = totalMinutes % 60
         if hours > 0 { return "\(hours)h \(minutes)m recorded" }
         return "\(minutes) min recorded"
+    }
+
+    /// A running recording's clock, such as "21:09" or "1:02:09".
+    static func elapsedClock(from start: Date, to end: Date) -> String {
+        let total = max(Int(end.timeIntervalSince(start)), 0)
+        let hours = total / 3600
+        let minutes = (total % 3600) / 60
+        let seconds = total % 60
+        if hours > 0 {
+            return String(format: "%d:%02d:%02d", hours, minutes, seconds)
+        }
+        return String(format: "%02d:%02d", minutes, seconds)
     }
 
     /// Streak day count, such as "1 day" or "6 days".

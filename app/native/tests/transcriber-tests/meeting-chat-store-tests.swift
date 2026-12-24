@@ -347,6 +347,65 @@ struct MeetingChatStoreTests {
         #expect(try chat.sourceChoices().isEmpty)
     }
 
+    /// The page showed lines typed below the text that stands in for a summary, and the chat never read them.
+    @Test func typedLinesBelowAFallbackAreASource() throws {
+        let (meetings, chat, id) = try fixture()
+        let transcript = "[00:00:05] You: Ship on Friday."
+        let failure = "## Summary failed\n\nMeeting: Planning\n\nThe app could not generate structured meeting notes.\n\nThe request timed out."
+            + "\n\n### Written notes\n\nAgenda\n\n## Raw Transcript\n\n\(transcript)"
+        func quoted(_ notes: String) throws -> String? {
+            try meetings.updateMeetingNotes(id: id, formattedNotes: notes)
+            return try chat.sourceSnapshots(scope: .init()).first?.generatedNotes
+        }
+        try meetings.updateMeetingManualNotes(id: id, manualNotes: "Agenda")
+        for untouched in ["## Raw Transcript\n\n\(transcript)", failure] {
+            #expect(try quoted(untouched) == "")
+            #expect(try quoted(untouched + "\n\nCall the supplier") == "Call the supplier")
+        }
+        let below = failure.replacingOccurrences(of: "timed out.", with: "timed out.\nCall the supplier")
+        #expect(try quoted(below) == "Call the supplier")
+        #expect(try chat.sourceChoices().map(\.id) == [id])
+    }
+
+    /// One corrected line once made Chat quote the whole failure text, with the words as they were before.
+    @Test func correctedTextKeepsTheOldCopyOutOfTheNotes() throws {
+        let (meetings, chat, id) = try fixture()
+        let old = "[00:00:05] You: Ship on Friday with Jon.\n[00:00:09] Others: Fine."
+        let failure = "## Summary failed\n\nMeeting: Planning\n\nThe app could not generate structured meeting notes.\n\nThe request timed out."
+            + "\n\n### Written notes\n\nAgenda\nAsk Jon\n\n## Raw Transcript\n\n\(old)"
+        func quoted() throws -> String? { try chat.sourceSnapshots(scope: .init()).first?.generatedNotes }
+        for notes in [failure, "## Raw Transcript\n\n\(old)"] {
+            try meetings.updateMeetingManualNotes(id: id, manualNotes: "Agenda\nAsk Jon")
+            try meetings.updateMeetingTranscript(id: id, rawTranscript: old.replacingOccurrences(of: "Jon", with: "John"))
+            try meetings.updateMeetingNotes(id: id, formattedNotes: notes)
+            #expect(try quoted() == "")
+        }
+        // An older line of the own notes is a line a person wrote. Nothing else of the failure comes with it.
+        try meetings.updateMeetingNotes(id: id, formattedNotes: failure)
+        try meetings.updateMeetingManualNotes(id: id, manualNotes: "Agenda\nAsk John")
+        #expect(try quoted() == "Ask Jon")
+    }
+
+    /// Their text did not change with the update, so only the migration can bring them into the index.
+    @Test func typedFallbackNotesAreIndexedOnceAfterTheUpdate() throws {
+        let (meetings, _, id) = try fixture()
+        _ = try meetings.insertMeeting(title: "Plain", calendarEventID: nil, startTime: Date(), endTime: Date(),
+            rawTranscript: "Other words", formattedNotes: "Summary", micAudioPath: nil, systemAudioPath: nil)
+        try meetings.updateMeetingNotes(id: id, formattedNotes: "## Raw Transcript\n\nCall the supplier")
+        try meetings.withChatDatabase { db in
+            try MeetingChatSQL.execute("DELETE FROM meeting_chat_dirty_sources", db: db)
+            try MeetingChatSQL.execute("DELETE FROM local_migrations WHERE identifier='meeting_chat_typed_fallback_notes_v1'", db: db)
+            for _ in 0..<2 {
+                try MeetingChatSQL.migrate(db: db)
+                let marked = try MeetingChatSQL.rows("SELECT meeting_id FROM meeting_chat_dirty_sources", db: db) { sqlite3_column_int64($0, 0) }
+                #expect(marked == [id])
+            }
+            try MeetingChatSQL.execute("DELETE FROM meeting_chat_dirty_sources", db: db)
+            try MeetingChatSQL.migrate(db: db)
+            #expect(try MeetingChatSQL.rows("SELECT 1 FROM meeting_chat_dirty_sources", db: db) { _ in true }.isEmpty)
+        }
+    }
+
     @Test func historySurvivesScopeChangesWithoutReturningOldSourceExcerpts() throws {
         let (_, chat, id) = try fixture()
         let (session, first, deps) = try pending(chat, id)

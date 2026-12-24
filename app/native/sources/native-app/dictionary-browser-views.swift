@@ -13,7 +13,7 @@ enum DictionaryBrowserMetrics {
     static var selectionWidth: CGFloat { rem(22) }
     /// The gutter between Heard as and Write as: the arrow sits in it with room to spare so it
     /// never touches a focused field outline or its focus ring.
-    static var arrowGutterWidth: CGFloat { rem(22) }
+    static var arrowGutterWidth: CGFloat { rem(DictionaryTable.arrowGutter) }
 }
 
 // MARK: - 3. DICTIONARY BROWSER STATE
@@ -86,16 +86,16 @@ struct DictionarySelectionToggle: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
-            TranscriberIcon((isOn) ? .checkSquare : .square, size: TranscriberTheme.glyphMedium, weight: (isOn) ? .state : .line)
-                .foregroundStyle(isOn ? TranscriberTheme.accentText : TranscriberTheme.textTertiary)
-                .frame(width: DictionaryBrowserMetrics.selectionWidth, height: DictionaryBrowserMetrics.selectionWidth)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .help(label)
-        .accessibilityLabel(label)
-        .accessibilityValue(isOn ? "Selected" : "Not selected")
+        Toggle(isOn: Binding(get: { isOn }, set: { _ in action() })) { Text(label) }
+            .toggleStyle(ZoomedCheckboxStyle())
+            // The box starts on the page's text line, 16 points from the edge of the list.
+            .padding(.leading, TranscriberTheme.spacing2)
+            .frame(width: DictionaryBrowserMetrics.selectionWidth, height: DictionaryBrowserMetrics.selectionWidth,
+                   alignment: .leading)
+            .contentShape(Rectangle())
+            .help(label)
+            .accessibilityLabel(label)
+            .accessibilityValue(isOn ? "Selected" : "Not selected")
     }
 }
 
@@ -177,51 +177,17 @@ struct DictionaryTagEditor: View {
                         }
                     }
                 }
-                .frame(height: min(CGFloat(unusedTags.count) * rem(24), rem(168)))
+                .frame(height: min(CGFloat(unusedTags.count) * DictionaryBrowserViewsMetrics.tagRowHeight, DictionaryBrowserViewsMetrics.tagListHeight))
             }
         }
         .padding(TranscriberTheme.spacing16)
-        .frame(width: rem(240))
+        .frame(width: DictionaryBrowserViewsMetrics.tagPanelWidth)
         // The field takes the keyboard on open, so Command-T, a tag name and Return add a tag.
         .onAppear { DispatchQueue.main.async { draftFocused = true } }
     }
 }
 
-// MARK: - 7. DICTIONARY FILTER EMPTY STATE
-struct DictionaryFilterEmptyState: View {
-    let onClear: () -> Void
-
-    var body: some View {
-        VStack(spacing: TranscriberTheme.spacing16) {
-            TranscriberIcon(.funnelSimple, size: TranscriberTheme.glyphLarge)
-                .foregroundStyle(TranscriberTheme.textSecondary)
-                .frame(width: rem(40), height: rem(40))
-                .background(TranscriberTheme.surfacePrimary)
-                .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
-                .accessibilityHidden(true)
-            VStack(spacing: TranscriberTheme.spacing4) {
-                Text("No words match")
-                    .font(TranscriberTheme.headline())
-                    .foregroundStyle(TranscriberTheme.textPrimary)
-                Text("Change the search or clear the filters.")
-                    .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
-            }
-            Button(action: onClear) {
-                Text("Clear filters")
-                    .font(TranscriberTheme.captionMedium())
-                    .padding(.horizontal, TranscriberTheme.spacing12)
-                    .frame(height: rem(28))
-            }
-            .buttonStyle(.transcriber(.secondary))
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.horizontal, TranscriberTheme.spacing32)
-        .padding(.vertical, TranscriberTheme.spacing32 + TranscriberTheme.spacing16)
-    }
-}
-
-// MARK: - 8. TAG PICKER PANEL
+// MARK: - 7. TAG PICKER PANEL
 /// The tag picker on the Menu panel surface: a list with its field, the tags already on the
 /// word marked, the unused existing tags under it and Create tag “Name” as the last row.
 struct DictionaryTagPickerPanel: View {
@@ -308,93 +274,27 @@ struct DictionaryTagPickerPanel: View {
             .frame(maxHeight: rem(TranscriberListMetrics.actionPanelScrollCap))
             .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(width: rem(260))
+        .frame(width: DictionaryBrowserViewsMetrics.sheetWidth)
         .onAppear { fieldFocused = true }
     }
 }
 
-// MARK: - 8b. TAGS COUNT PANEL
-/// The keyboard-accessible tags panel opened from a word's count trigger or its Actions Tags
-/// submenu: the word's full tag names with check marks, then Add tag. It draws the shared
-/// Action panel on the Menu panel surface.
-struct DictionaryTagsPanelOverlay: View {
-    let word: CustomWord
-    let allTags: [String]
-    let onToggle: (String) -> Void
-    let onAddTag: () -> Void
-    let onDismiss: () -> Void
-    @State private var panel = TranscriberActionPanelState()
-    @FocusState private var isFocused: Bool
-
-    private var rows: [DictionaryListLogic.TagPanelRow] {
-        DictionaryListLogic.tagsPanelRows(tags: word.tags, allTags: allTags)
-    }
-
-    private var actions: [TranscriberAction] {
-        rows.map { row in
-            if row.isAdd {
-                return TranscriberAction(id: "tags-add", title: row.title, symbol: "plus", perform: onAddTag)
-            }
-            return TranscriberAction(id: "tags-\(row.title)", title: row.title, symbol: "tag",
-                                mark: row.isOn ? .on : .off) {
-                onToggle(row.title)
-            }
-        }
-    }
-
-    var body: some View {
-        let panelSections = [TranscriberActionSection(id: "tags-panel", actions: actions)]
-        let selected = panel.selectedID(root: panelSections)
-        TranscriberActionPanel(
-            sections: panel.visibleSections(root: panelSections),
-            selectedID: selected,
-            query: .constant(""),
-            header: AnyView(
-                Text(DictionaryListLogic.tagsPanelTitle(for: word))
-                    .font(TranscriberTheme.captionMedium())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
-                    .padding(.horizontal, TranscriberTheme.spacing12)
-                    .padding(.vertical, TranscriberTheme.spacing8)
-            ),
-            showsFilterField: false,
-            onRun: { action in action.perform() }
-        )
-        .focusable()
-        .focused($isFocused)
-        .onAppear {
-            panel.open()
-            panel.selection = panel.selectedID(root: panelSections)
-            isFocused = true
-        }
-        .onExitCommand(perform: onDismiss)
-        .onKeyPress(.upArrow) {
-            panel.move(by: -1, root: panelSections)
-            return .handled
-        }
-        .onKeyPress(.downArrow) {
-            panel.move(by: 1, root: panelSections)
-            return .handled
-        }
-        .onKeyPress(.return) {
-            if let action = TranscriberActionPanelLogic.flattened(panelSections).first(where: { $0.id == selected }) {
-                action.perform()
-            }
-            return .handled
-        }
-        .accessibilityLabel(DictionaryListLogic.tagsPanelTitle(for: word))
-    }
-}
-
 extension View {
-    /// Opens the tag picker on the floating Menu panel surface below the view, bound to a flag.
-    func transcriberTagPicker(isPresented: Binding<Bool>, anchor: TranscriberMenuAnchorModel, tags: [String],
+    /// Opens the tag picker on the floating Menu panel surface below the anchor, bound to a flag.
+    /// A view whose anchor another view reports, such as a word row that opens it under its Tags
+    /// cell, passes `attachesAnchor: false`, so its own frame does not take the anchor over. A bar
+    /// whose actions stand at its end passes `alignsTrailing`, so the picker opens under them.
+    func transcriberTagPicker(isPresented: Binding<Bool>, anchor: TranscriberMenuAnchorModel,
+                         attachesAnchor: Bool = true, alignsTrailing: Bool = false, tags: [String],
                          allTags: [String], onAdd: @escaping (String) -> Void,
                          onRemove: @escaping (String) -> Void) -> some View {
         self
-            .transcriberMenuAnchor(anchor)
+            .background {
+                if attachesAnchor { Color.clear.transcriberMenuAnchor(anchor) }
+            }
             .onChange(of: isPresented.wrappedValue) { _, show in
                 if show {
-                    TranscriberCustomPanelHost.shared.present(width: 260, anchor: .list(trigger: anchor.screenFrame),
+                    TranscriberCustomPanelHost.shared.present(width: 260, anchor: .list(trigger: anchor.screenFrame, alignsTrailing: alignsTrailing),
                                                          parent: anchor.window,
                                                          onDismiss: { isPresented.wrappedValue = false }) {
                         DictionaryTagPickerPanel(tags: tags, allTags: allTags, onAdd: onAdd, onRemove: onRemove)
@@ -406,10 +306,15 @@ extension View {
     }
 }
 
-// MARK: - 9. DICTIONARY BROWSER VIEW METRICS
+// MARK: - 8. DICTIONARY BROWSER VIEW METRICS
 /// Local lengths for the tag picker panel. The theme applies the window zoom when it reads a
 /// length.
 private enum DictionaryBrowserViewsMetrics {
+    /// One line of the unused tag list and the height at which the list starts to scroll.
+    static var tagRowHeight: CGFloat { rem(24) }
+    static var tagListHeight: CGFloat { rem(168) }
+    static var tagPanelWidth: CGFloat { rem(240) }
+    static var sheetWidth: CGFloat { rem(260) }
     static var tagListSpacing: CGFloat { rem(2) }
     static var pickerFieldInset: CGFloat { rem(10) }
 }

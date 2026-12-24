@@ -27,6 +27,8 @@ struct NotificationChevronMenuTests {
         #expect(ids == ["join-actions", "record-as"])
         let joinTitles: [String] = sections[0].actions.map { $0.title }
         #expect(joinTitles == ["Join only", "Record only"])
+        let joinSymbols: [String] = sections[0].actions.map { $0.symbol }
+        #expect(joinSymbols == ["video", "waveform"])
         let recordSection: TranscriberActionSection = sections[1]
         #expect(recordSection.title == "Record as")
         #expect(recordSection.kind == .radio)

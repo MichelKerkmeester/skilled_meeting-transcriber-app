@@ -16,19 +16,24 @@ extension GlobalSearchKind {
         case .command: "Commands"
         case .quill: "Quill"
         case .cotypist: "Cotypist"
-        case .chat: "Chat"
+        case .chat: "Chats"
         }
     }
-    /// The SF Symbol a one-line result row and the scope menu draw for this kind.
+    /// The SF Symbol the scope menu and the kind buttons draw for this kind.
     var listSymbol: String {
         switch self {
-        case .dictation: "waveform"
-        case .meeting: "person.2"
+        case .dictation: "mic"
+        case .meeting: "person.wave.2"
         case .command: "cursorarrow"
-        case .quill: "feather"
+        case .quill: "pencil.tip"
         case .cotypist: "text.cursor"
         case .chat: "bubble.left.and.bubble.right"
         }
+    }
+    /// The SF Symbol one result row draws. A meeting is the waveform, as in every other list, and
+    /// the speaking person stands for the Meetings page and kind alone.
+    var rowSymbol: String {
+        self == .meeting ? "waveform" : listSymbol
     }
 }
 
@@ -41,6 +46,16 @@ struct GlobalSearchRequest: Equatable {
     var period: GlobalSearchPeriod = .all
     var retry = 0
     var showsPeople = false
+    /// The request with every narrowing filter off. An opened person stays, and so does the People
+    /// scope behind them, which is the way back to the list.
+    func clearingFilters() -> GlobalSearchRequest {
+        var request = self
+        request.kind = nil
+        request.period = .all
+        request.app = ""
+        if request.person == nil { request.showsPeople = false }
+        return request
+    }
     func query(now: Date = Date(), calendar: Calendar = .current) -> GlobalSearchQuery {
         let from: Date
         switch period {
@@ -76,7 +91,21 @@ final class GlobalSearchPresentation {
     var peopleMeetingCounts: [String: Int] = [:]
     private var showingPeople = false
     var selection: String?
+    /// Counts the answers to typed queries. Each one selects its best hit, so the list also goes
+    /// back to its top, even when the selection did not move.
+    private(set) var typedAnswers = 0
     var isLoading = false
+    /// True while the listed rows answer the query before the one that is loading. A row can still
+    /// be clicked, but Return and the bar wait for the answer to what is typed now.
+    private(set) var answersEarlierQuery = false
+    /// The request the listed rows answer, or nil when none do.
+    private var listedRequest: GlobalSearchRequest?
+    /// Whether a count under the list is true: the rows answer what is typed now and no error took
+    /// their place. A live refresh of the same rows keeps it.
+    var isSettled: Bool {
+        guard error == nil else { return false }
+        return !isLoading || (!answersEarlierQuery && !(results.isEmpty && people.isEmpty))
+    }
     /// True once a non-blank search has answered. The bar reads All history until then.
     private(set) var hasCompletedSearch = false
     var hasMore = false
@@ -112,9 +141,12 @@ final class GlobalSearchPresentation {
     /// Lists the people a search finds with the number of meetings each is in.
     func refreshPeopleCounted(debounce: Bool, search: @Sendable () async throws -> [MeetingPersonSearchHit]) async {
         let token = UUID()
+        let listedPeople = showingPeople
         generation = token; showingPeople = true; error = nil; unavailableKinds = []; hasMore = false
-        if debounce { people = []; peopleMeetingCounts = [:]; selection = nil }
-        setRanked([]); isLoading = true
+        // Typing keeps the people on screen until the next answer. Coming from results, none are.
+        if debounce && !listedPeople { people = []; peopleMeetingCounts = [:]; selection = nil }
+        answersEarlierQuery = debounce && !people.isEmpty
+        setRanked([]); listedRequest = nil; isLoading = true
         defer { if generation == token { isLoading = false } }
         do {
             if debounce { try await Task.sleep(for: .milliseconds(200)) }
@@ -123,13 +155,19 @@ final class GlobalSearchPresentation {
             guard generation == token else { return }
             let found = hits.map(\.person)
             hasCompletedSearch = true
+            answersEarlierQuery = false
             people = found
             peopleMeetingCounts = Dictionary(hits.filter { $0.meetingCount > 0 }.map { ($0.person.participantIdentifier, $0.meetingCount) },
                                              uniquingKeysWith: { first, _ in first })
-            if !found.contains(where: { $0.participantIdentifier == selection }) { selection = found.first?.participantIdentifier }
+            // A typed query takes its own best match. Only a live refresh keeps the choice.
+            if debounce || !found.contains(where: { $0.participantIdentifier == selection }) {
+                selection = found.first?.participantIdentifier
+            }
+            if debounce { typedAnswers += 1 }
         } catch is CancellationError {} catch {
             guard generation == token, !Task.isCancelled else { return }
-            people = []; peopleMeetingCounts = [:]; selection = nil; self.error = "People couldn’t load. Try again."
+            people = []; peopleMeetingCounts = [:]; selection = nil; answersEarlierQuery = false
+            self.error = "People couldn’t load."
         }
     }
 
@@ -152,11 +190,18 @@ final class GlobalSearchPresentation {
         error = nil
         if request.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && request.person == nil {
             setRanked([]); selection = nil; unavailableKinds = []; isLoading = false
-            hasCompletedSearch = false
+            hasCompletedSearch = false; listedRequest = nil; answersEarlierQuery = false
             return
         }
         isLoading = true
-        if debounce { setRanked([]); selection = nil; unavailableKinds = [] }
+        if debounce {
+            // Typing keeps the rows on screen until the next answer. Another kind or person is
+            // another list, so its old rows leave at once.
+            if listedRequest.map({ $0.kind != request.kind || $0.person != request.person }) ?? true {
+                setRanked([]); selection = nil; unavailableKinds = []
+            }
+            answersEarlierQuery = !results.isEmpty
+        }
         defer { if generation == token { isLoading = false } }
         do {
             if debounce { try await Task.sleep(for: .milliseconds(200)) }
@@ -186,15 +231,20 @@ final class GlobalSearchPresentation {
                 page = filled
             }
             setRanked(page)
+            listedRequest = request; answersEarlierQuery = false
             hasCompletedSearch = true
             displayedRevision = after
             hasMore = request.person != nil && response.results.count > 100
             unavailableKinds = response.unavailableKinds
-            if !results.contains(where: { $0.id == selection }) { selection = results.first?.id }
+            // The order is ranked per query, so a row picked for the words before is not the best hit
+            // for these. Only a live refresh keeps the choice.
+            if debounce || !results.contains(where: { $0.id == selection }) { selection = results.first?.id }
+            if debounce { typedAnswers += 1 }
         } catch is CancellationError { return } catch {
             guard generation == token, !Task.isCancelled else { return }
             setRanked([]); selection = nil; unavailableKinds = []
-            self.error = "Search couldn’t load. Try again."
+            listedRequest = nil; answersEarlierQuery = false
+            self.error = "Search couldn’t load."
             return
         }
         isLoading = false
@@ -261,8 +311,21 @@ final class GlobalSearchPresentation {
                                 summarize: { try await worker.summarized($0, text: $1) })
         } catch is CancellationError {} catch {
             guard generation == token, !Task.isCancelled else { return }
-            self.error = "Search couldn’t load. Try again."
+            self.error = "Search couldn’t load."
         }
+    }
+
+    /// Draws one state for the screenshot reference. The app never calls it.
+    func draw(_ state: GlobalSearchRenderState) {
+        hasCompletedSearch = true
+        error = state.error
+        people = state.people
+        showingPeople = !state.people.isEmpty
+        peopleMeetingCounts = state.peopleMeetingCounts
+        setRanked(GlobalSearchRowLogic.groupedByKind(state.results))
+        selection = people.first?.participantIdentifier ?? results.first?.id
+        isLoading = state.isLoading
+        answersEarlierQuery = state.isLoading && !(results.isEmpty && people.isEmpty)
     }
 
     /// Keeps the search's order and shows it in the chosen sort.
@@ -318,6 +381,9 @@ struct GlobalSearchPanel: View {
     /// The screenshot reference opens the action panel as the panel appears; the app never does.
     @Environment(\.meetingsListOpenPanel) private var openPanelOnAppear
     @Environment(\.globalSearchPresetSearch) private var presetSearch
+    @Environment(\.globalSearchRenderState) private var renderState
+    /// The one kind button a picture rings, as Tab would focus it. Nil leaves focus to the app.
+    @Environment(\.globalSearchPictureFocusedStartScope) private var pictureFocusedStartScope: GlobalSearchScope?
     /// A fixed clock for the reference pictures; the live panel reads the time of day.
     @Environment(\.meetingsTodayNow) private var fixedNow
     @State private var analyticsOpenedResult = false
@@ -341,17 +407,21 @@ struct GlobalSearchPanel: View {
     /// action panel or the app filter lets go.
     @FocusState private var fieldFocused: Bool
     @FocusState private var appFilterFocused: Bool
+    /// The kind button under the empty field that holds the keyboard.
+    @FocusState private var focusedStartScope: GlobalSearchScope?
+    /// True once the running search has outlasted the shimmer's delay.
+    @State private var showsShimmer = false
     /// The app filter row shows once asked for from the action panel, or while it filters.
     @State private var showsAppFilter = false
 
     /// `initialText` is the query the panel opens with; the app opens it empty. `initialSort` is
-    /// the order a reference picture opens with.
+    /// the order and `initialScope` the kind a reference picture opens with.
     init(controller: TranscriberController, appState: AppState, initialText: String = "",
-         initialSort: GlobalSearchSort = .date, containerSize: CGSize? = nil) {
+         initialSort: GlobalSearchSort = .date, initialScope: GlobalSearchScope = .all, containerSize: CGSize? = nil) {
         self.controller = controller
         self.appState = appState
         self.containerSize = containerSize
-        _request = State(initialValue: GlobalSearchRequest(text: initialText))
+        _request = State(initialValue: initialScope.applied(to: GlobalSearchRequest(text: initialText)))
         let model = GlobalSearchPresentation()
         model.sort = initialSort
         _model = State(initialValue: model)
@@ -373,23 +443,77 @@ struct GlobalSearchPanel: View {
     /// The height that fits what the panel lists now.
     private var fittedHeight: CGFloat {
         let showsResults = preview.text == nil && model.error == nil && !showsPeopleList && !model.results.isEmpty
-        let extra: CGFloat = (showsFilterRow ? 44 : 0) + ((navigationError ?? model.availabilityMessage) == nil ? 0 : 36)
+        let extra = extraLineHeight
+        if showsEmptyBlock { return GlobalSearchPanelLayout.emptyHeight(extraLines: extra) }
+        let showsPeople = preview.text == nil && model.error == nil && showsPeopleList && !model.people.isEmpty
         return GlobalSearchPanelLayout.height(
             sections: showsResults ? GlobalSearchRowLogic.sections(model.results).count : 0,
-            rows: showsResults ? model.results.count : 0,
+            rows: showsResults ? model.results.count : (showsPeople ? model.people.count : 0),
             hasMore: showsResults && model.hasMore,
-            extraLines: extra,
-            fillsCap: preview.text != nil || model.error != nil || showsPeopleList)
+            extraLines: extra + (showsPeople ? GlobalSearchPanelLayout.peopleListTopPadding : 0),
+            fillsCap: preview.text != nil)
+    }
+
+    /// The filter row and the unavailable line over the list, in unzoomed points.
+    private var extraLineHeight: CGFloat {
+        (showsFilterRow ? GlobalSearchPanelLayout.filterRowHeight : 0)
+            + ((navigationError ?? model.availabilityMessage) == nil ? 0 : GlobalSearchPanelLayout.messageRowHeight)
+    }
+
+    /// Whether the list area holds an error, an empty list or no match instead of rows.
+    private var showsEmptyBlock: Bool {
+        guard preview.text == nil else { return false }
+        if model.error != nil { return true }
+        if showsPeopleList { return model.people.isEmpty && !model.isLoading }
+        return !showsStartChoices && model.results.isEmpty && !model.isLoading
+    }
+
+    /// The panel before a cut list sets it on a whole row.
+    private var roomHeight: CGFloat {
+        GlobalSearchPanelLayout.drawnHeight(content: contentHeight, zoom: TranscriberTheme.zoom.factor,
+                                            available: availableSize.height, inWindow: containerSize != nil)
+    }
+
+    /// How the listed rows are cut at this height, nil when they all show.
+    private var listFit: GlobalSearchListFit? {
+        guard preview.text == nil, model.error == nil else { return nil }
+        let edges = showsPeopleList
+            ? GlobalSearchPanelLayout.rowEdges(people: model.people.count)
+            : GlobalSearchPanelLayout.rowEdges(sections: GlobalSearchRowLogic.sections(model.results).map(\.results.count))
+        return GlobalSearchPanelLayout.listFit(
+            panel: roomHeight / TranscriberTheme.zoom.factor,
+            chrome: GlobalSearchPanelLayout.searchLineHeight + GlobalSearchPanelLayout.actionBarHeight + extraLineHeight,
+            edges: edges,
+            trailing: !showsPeopleList && model.hasMore ? GlobalSearchPanelLayout.showMoreHeight : 0)
+    }
+
+    private var drawnHeight: CGFloat {
+        // An open action panel sized the sheet for itself, so the list only cuts inside it.
+        guard !actions.isOpen, let fit = listFit else { return roomHeight }
+        return fit.panel * TranscriberTheme.zoom.factor
+    }
+
+    /// The one sign that a search is running, in the foot, once it takes longer than a glance.
+    private var showsWaitingSign: Bool {
+        preview.text == nil && !model.isSettled && model.isLoading && showsShimmer
+    }
+
+    private var footLine: String {
+        opening ? GlobalSearchRowLogic.openingMessage : GlobalSearchRowLogic.countLine(
+            count: showsPeopleList ? model.people.count : model.results.count,
+            showsPeopleList: showsPeopleList, hasPerson: request.person != nil, hasMore: model.hasMore,
+            hasCompleted: showsPeopleList || request.person != nil || model.hasCompletedSearch,
+            scope: GlobalSearchScope(request), isSettled: model.isSettled)
     }
 
     var body: some View {
         VStack(spacing: 0) {
             // The shared search bar of every list. The panel routes the arrows, Return and Escape
             // itself through its key monitor, and keeps Tab inside the panel.
-            TranscriberSearchBar("Search all history…", text: $request.text, isFocused: $fieldFocused,
-                            accessibilityLabel: "Search all history", accessibilityIdentifier: "globalSearch.field",
+            let scope = GlobalSearchScope(request)
+            TranscriberSearchBar(GlobalSearchRowLogic.searchPlaceholder(for: scope), text: $request.text, isFocused: $fieldFocused,
+                            accessibilityLabel: GlobalSearchRowLogic.searchPlaceholder(for: scope), accessibilityIdentifier: "globalSearch.field",
                             dragsWindow: false, onTab: tabFromField) {
-                if model.isLoading || opening { ProgressView().controlSize(TranscriberTheme.controlSize(.small)) }
                 scopeMenu
             }
             .background(GlobalSearchFocusReturn { fieldFocused = true }.accessibilityHidden(true))
@@ -404,11 +528,12 @@ struct GlobalSearchPanel: View {
                                   accessibilityLabel: "Filter by app name or bundle ID",
                                   accessibilityIdentifier: "globalSearch.appFilter",
                                   onTab: { fieldFocused = true })
-                    .frame(maxWidth: rem(220))
+                    .frame(maxWidth: GlobalSearchPanelMetrics.appFilterWidth)
                 }
                 if let person = request.person {
                     Button { backToPeople() } label: {
                         Label { Text(person.displayName) } icon: { TranscriberIcon(.caretLeft, size: TranscriberTheme.glyphMedium) }
+                            .padding(.horizontal, TranscriberTheme.spacing8)
                     }.buttonStyle(.transcriber(.quiet)).help("Back to people")
                 }
                 Spacer()
@@ -422,68 +547,88 @@ struct GlobalSearchPanel: View {
                 HStack {
                     Text(message).font(TranscriberTheme.caption()).foregroundStyle(TranscriberTheme.textSecondary)
                     Spacer()
-                    Button("Retry") { request.retry += 1 }.buttonStyle(.transcriber(.quiet))
+                    Button { request.retry += 1 } label: { TranscriberButtonLabel(GlobalSearchRowLogic.retryTitle) }
+                        .buttonStyle(.transcriber(.quiet))
                 }.padding(.horizontal, TranscriberTheme.spacing16).padding(.vertical, TranscriberTheme.spacing8)
             }
             if let text = preview.text {
                 previewView(text)
             } else if let error = model.error {
-                VStack {
-                    empty(error)
-                    Button("Retry") { request.retry += 1 }.buttonStyle(.transcriber(.quiet)).padding(.bottom, TranscriberTheme.spacing24)
-                }
+                errorView(error)
             } else if showsPeopleList {
                 if model.people.isEmpty {
-                    empty(model.isLoading ? "Searching…" : "No people found.")
+                    if model.isLoading {
+                        waitingView
+                    } else if request.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        noPeopleView
+                    } else {
+                        noMatchesView
+                    }
                 } else {
                     ScrollViewReader { proxy in
-                        ScrollView {
+                        GlobalSearchCutList(rows: listFit?.rows) {
                             LazyVStack(spacing: 0) {
                                 ForEach(model.people, id: \.participantIdentifier) { person in
                                     personRow(person).id(person.participantIdentifier)
                                 }
-                            }.padding(.horizontal, TranscriberTheme.spacing8).padding(.vertical, TranscriberTheme.spacing6)
+                            }.padding(.horizontal, TranscriberTheme.spacing6)
+                                .padding(.top, rem(GlobalSearchPanelLayout.peopleListTopPadding))
+                                .padding(.bottom, rem(GlobalSearchPanelLayout.listBottomPadding))
+                                .id(GlobalSearchPanelMetrics.listTop)
                         }.onChange(of: model.selection) { _, id in
                             if let id { proxy.scrollTo(id) }
+                        }.onChange(of: model.typedAnswers) { _, _ in
+                            proxy.scrollTo(GlobalSearchPanelMetrics.listTop, anchor: .top)
                         }
                     }
                 }
-            } else if request.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && request.person == nil {
-                empty(GlobalSearchRowLogic.preSearchMessage)
+            } else if showsStartChoices {
+                startChoices
             } else if model.results.isEmpty {
                 if model.isLoading {
-                    empty("Searching…")
+                    waitingView
                 } else if !model.unavailableKinds.isEmpty {
-                    empty("No verified matches in the available sources.")
+                    unavailableView
                 } else {
                     noMatchesView
                 }
             } else {
                 ScrollViewReader { proxy in
-                    ScrollView {
+                    GlobalSearchCutList(rows: listFit?.rows) {
                         let highlightTerms = TranscriberSearchHighlightLogic.terms(in: request.text)
+                        let isCut = GlobalSearchRowLogic.isCut(count: model.results.count, hasPerson: request.person != nil,
+                                                               hasMore: model.hasMore)
+                        let sections = GlobalSearchRowLogic.sections(model.results)
+                        let heightCuts = GlobalSearchPanelLayout.sectionsCut(
+                            sections: sections.map(\.results.count), shownRows: listFit?.rows)
                         LazyVStack(spacing: 0) {
-                            ForEach(GlobalSearchRowLogic.sections(model.results), id: \.kind) { section in
-                                TranscriberListSectionHeader(title: section.kind.searchLabel)
+                            ForEach(Array(sections.enumerated()), id: \.element.kind) { index, section in
+                                TranscriberListSectionHeader(title: GlobalSearchRowLogic.sectionTitle(
+                                    kind: section.kind, count: section.results.count,
+                                    hasMore: isCut || heightCuts[index]))
                                 ForEach(section.results) { result in resultRow(result, highlightTerms: highlightTerms).id(result.id) }
                             }
                             if model.hasMore {
-                                Button("Show more meetings") { loadMore() }
+                                Button { loadMore() } label: { TranscriberButtonLabel(model.isLoading ? GlobalSearchRowLogic.loadingMoreTitle : "Show more meetings") }
+                                    .buttonStyle(.transcriber(.secondary, size: .regular))
                                     .disabled(model.isLoading).padding(TranscriberTheme.spacing12)
                             }
                         }.padding(.horizontal, TranscriberTheme.spacing6).padding(.bottom, TranscriberTheme.spacing8)
+                            .id(GlobalSearchPanelMetrics.listTop)
                     }
                     .onChange(of: model.selection) { _, id in
                         if let id { proxy.scrollTo(id) }
                     }
+                    .onChange(of: model.typedAnswers) { _, _ in
+                        proxy.scrollTo(GlobalSearchPanelMetrics.listTop, anchor: .top)
+                    }
                 }
             }
             TranscriberActionBar(
-                title: "Search",
-                detail: GlobalSearchRowLogic.countLine(
-                    count: showsPeopleList ? model.people.count : model.results.count,
-                    showsPeopleList: showsPeopleList, hasPerson: request.person != nil, hasMore: model.hasMore,
-                    hasCompleted: showsPeopleList || request.person != nil || model.hasCompletedSearch),
+                title: showsWaitingSign ? GlobalSearchRowLogic.searchingMessage : "Search",
+                detail: showsWaitingSign ? nil : footLine,
+                titleSymbol: .magnifyingGlass,
+                shimmersTitle: showsWaitingSign,
                 primaryLabel: primaryLabel,
                 onPrimary: openSelection,
                 onActions: toggleActions,
@@ -505,13 +650,19 @@ struct GlobalSearchPanel: View {
         .onChange(of: model.isLoading) { _, loading in
             if !loading { settledHeight = fittedHeight }
         }
+        .task(id: model.isLoading) {
+            guard renderState == nil else { return }
+            showsShimmer = false
+            guard model.isLoading else { return }
+            do { try await Task.sleep(for: GlobalSearchPanelLayout.shimmerDelay) } catch { return }
+            showsShimmer = true
+        }
         .font(TranscriberTheme.body()).foregroundStyle(TranscriberTheme.textPrimary)
         .background(TranscriberTheme.backgroundBase)
         // The 80 point screen margin and the 900 point fallback screen stay fixed: they describe the
-        // display, not the content. The zoomed height is capped to the screen like the width, but
-        // never below the 100% height, so 100% keeps its exact size on every screen.
+        // display, not the content.
         .frame(width: min(rem(GlobalSearchPanelLayout.width), availableSize.width),
-               height: min(rem(contentHeight), max(contentHeight, availableSize.height)))
+               height: drawnHeight)
         .onAppear {
             analyticsConsent = ProductAnalytics.emitter.token()
             if let presetSearch { request.text = presetSearch }
@@ -525,6 +676,7 @@ struct GlobalSearchPanel: View {
         }
         .task(id: request) {
             openTask?.cancel(); opening = false; preview.clear(); navigationError = nil
+            if let renderState { draw(renderState); return }
             var partialRetryAt = Date().addingTimeInterval(30)
             var revision = try? await controller.globalSearchWorker.changeToken()
             await model.refresh(request, using: controller.globalSearchWorker, debounce: true)
@@ -557,6 +709,13 @@ struct GlobalSearchPanel: View {
         }
         return CGSize(width: (NSScreen.main?.visibleFrame.width ?? 900) - 80,
                       height: (NSScreen.main?.visibleFrame.height ?? 900) - 80)
+    }
+
+    private func draw(_ state: GlobalSearchRenderState) {
+        model.draw(state)
+        if let text = state.previewText, let source = model.results.first { preview.show(text, source: source) }
+        settledHeight = fittedHeight
+        showsShimmer = state.isLoading
     }
 
     // MARK: - Scope menu
@@ -601,10 +760,13 @@ struct GlobalSearchPanel: View {
     // MARK: - Rows
 
     private func personRow(_ person: MeetingParticipantDraft) -> some View {
-        TranscriberListRow(
+        let highlightTerms = TranscriberSearchHighlightLogic.terms(in: request.text)
+        return TranscriberListRow(
             icon: .avatar(person.displayName),
             title: person.displayName,
             subtitle: person.emailAddress,
+            titleHighlights: highlightTerms,
+            subtitleHighlights: highlightTerms,
             accessories: model.peopleMeetingCounts[person.participantIdentifier]
                 .map { [.text(GlobalSearchRowLogic.meetingCountLabel($0))] } ?? [],
             isSelected: person.participantIdentifier == model.selection,
@@ -658,6 +820,14 @@ struct GlobalSearchPanel: View {
     /// otherwise stays in the search field.
     private func tabFromField() {
         if showsFilterRow && !request.showsPeople { appFilterFocused = true }
+        else if showsStartChoices { focusedStartScope = GlobalSearchRowLogic.startScopes.first }
+    }
+
+    /// Whether the panel stands before a search: nothing typed, no person opened, no people list,
+    /// preview or error in the way.
+    private var showsStartChoices: Bool {
+        preview.text == nil && model.error == nil && !showsPeopleList && request.person == nil
+            && request.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     private var showsFilterRow: Bool {
@@ -665,7 +835,8 @@ struct GlobalSearchPanel: View {
     }
 
     private var hasSelection: Bool {
-        showsPeopleList
+        guard !model.answersEarlierQuery else { return false }
+        return showsPeopleList
             ? model.people.contains { $0.participantIdentifier == model.selection }
             : model.results.contains { $0.id == model.selection }
     }
@@ -693,27 +864,119 @@ struct GlobalSearchPanel: View {
         GlobalSearchActionLogic.hasActiveFilters(actionContext)
     }
 
-    /// A complete search with nothing left: a shorter term helps when the search is wide,
-    /// while a narrowed search offers the visible Clear filters action.
-    private var noMatchesView: some View {
-        VStack(spacing: TranscriberTheme.spacing12) {
-            Text(GlobalSearchRowLogic.noMatchMessage(hasFilters: hasActiveFilters))
+    /// Before typing: what search covers, then the kinds as buttons, so no choice hides in the
+    /// scope chip. A press sets the kind and leaves the caret in the field.
+    private var startChoices: some View {
+        let current = GlobalSearchScope(request)
+        return VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
+            Text(GlobalSearchRowLogic.preSearchMessage(for: current))
                 .font(TranscriberTheme.body())
                 .foregroundStyle(TranscriberTheme.textSecondary)
-                .multilineTextAlignment(.center)
-            if hasActiveFilters {
-                Button(GlobalSearchRowLogic.clearFiltersTitle) { clearFilters() }
-                    .buttonStyle(.transcriber(.secondary))
+            ViewThatFits(in: .horizontal) {
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+                    ForEach(GlobalSearchRowLogic.startRows, id: \.self) { row in
+                        HStack(spacing: TranscriberTheme.spacing8) {
+                            ForEach(row, id: \.self) { startButton($0, current: current) }
+                        }
+                    }
+                }
+                TranscriberWordFlowLayout(spacing: TranscriberTheme.spacing8) {
+                    ForEach(GlobalSearchRowLogic.startScopes, id: \.self) { startButton($0, current: current) }
+                }
             }
         }
-        .padding(TranscriberTheme.spacing24)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // On the text line of the search field and the rows, with equal room above and below.
+        .padding(.horizontal, TranscriberTheme.spacing16)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+    }
+
+    private func startButton(_ scope: GlobalSearchScope, current: GlobalSearchScope) -> some View {
+        let button = Button { choose(scope) } label: {
+            HStack(spacing: TranscriberTheme.spacing6) {
+                TranscriberStoredIcon(symbol: scope.symbol, size: TranscriberTheme.glyphSmall)
+                    .accessibilityHidden(true)
+                Text(scope.label).font(TranscriberTheme.captionMedium()).lineLimit(1)
+            }
+            .padding(.horizontal, rem(TranscriberControlSize.regular.sidePadding))
+        }
+        .buttonStyle(.transcriber(scope == current ? .tinted : .secondary, size: .regular))
+        .fixedSize()
+        .focused($focusedStartScope, equals: scope)
+        // Shift-Tab arrives as the back tab character, not as Tab with Shift.
+        .onKeyPress(keys: [.tab, KeyEquivalent("\u{19}")]) { press in
+            tabFromStart(scope, backwards: press.modifiers.contains(.shift))
+        }
+        .accessibilityAddTraits(scope == current ? .isSelected : [])
+        // A picture rings the one kind Tab would focus, so only the focused control carries the ring.
+        if let pictureFocusedStartScope {
+            let state: TranscriberPictureState? = scope == pictureFocusedStartScope ? .focused : nil
+            return AnyView(button.transcriberPictureState(state))
+        }
+        return AnyView(button)
+    }
+
+    private func choose(_ scope: GlobalSearchScope) {
+        request = scope.applied(to: request)
+        fieldFocused = true
+    }
+
+    /// Tab walks the kind buttons and comes back to the field at either end, so it stays in the panel.
+    private func tabFromStart(_ scope: GlobalSearchScope, backwards: Bool) -> KeyPress.Result {
+        let scopes = GlobalSearchRowLogic.startScopes
+        let next = (scopes.firstIndex(of: scope) ?? 0) + (backwards ? -1 : 1)
+        if scopes.indices.contains(next) { focusedStartScope = scopes[next] } else { fieldFocused = true }
+        return .handled
+    }
+
+    /// The first answer to a query is on its way and nothing is listed yet. The foot says so, so
+    /// nothing moves here.
+    private var waitingView: some View {
+        Color.clear
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .accessibilityHidden(true)
+    }
+
+    private func errorView(_ reason: String) -> some View {
+        emptyBlock(symbol: "exclamationmark.circle", title: GlobalSearchRowLogic.errorTitle(reason),
+                   detail: GlobalSearchRowLogic.errorDetail, button: GlobalSearchRowLogic.retryTitle) { request.retry += 1 }
+    }
+
+    /// A complete search with nothing left names the words, and a narrowed one offers to clear.
+    private var noMatchesView: some View {
+        let narrowed = hasActiveFilters
+        return emptyBlock(symbol: "magnifyingglass", title: GlobalSearchRowLogic.noMatchMessage(query: request.text),
+                          detail: narrowed ? GlobalSearchRowLogic.noMatchFilteredDetail : GlobalSearchRowLogic.noMatchDetail,
+                          button: narrowed ? GlobalSearchRowLogic.clearFiltersTitle : GlobalSearchRowLogic.clearSearchTitle) {
+            if narrowed { clearFilters() } else { request.text = "" }
+        }
+    }
+
+    private var noPeopleView: some View {
+        emptyBlock(symbol: "person.2", title: GlobalSearchRowLogic.noPeopleTitle, detail: GlobalSearchRowLogic.noPeopleDetail,
+                   button: GlobalSearchRowLogic.clearFiltersTitle) { clearFilters() }
+    }
+
+    private var unavailableView: some View {
+        emptyBlock(symbol: "magnifyingglass", title: GlobalSearchRowLogic.unavailableTitle,
+                   detail: GlobalSearchRowLogic.unavailableMessage, button: GlobalSearchRowLogic.retryTitle) { request.retry += 1 }
+    }
+
+    /// The one empty, no results and error part of the app, at its shared place and gaps.
+    private func emptyBlock(symbol: String, title: String, detail: String, button: String,
+                            action: @escaping () -> Void) -> some View {
+        TranscriberEmptyState(symbol: symbol, title: title, detail: detail) {
+            Button(action: action) { TranscriberButtonLabel(button) }
+                .buttonStyle(.transcriber(.secondary, size: .regular))
+        }
+        // The panel is as high as its shortest list, so a long query ends in dots on the title's
+        // one line and the button stays in sight. The field above still shows all of it.
+        .lineLimit(1)
+        .padding(.horizontal, TranscriberTheme.spacing24)
+        .transcriberEmptyPlacement()
     }
 
     private func clearFilters() {
-        request.kind = nil
-        request.period = .all
-        request.app = ""
+        request = request.clearingFilters()
         showsAppFilter = false
     }
 
@@ -829,7 +1092,8 @@ struct GlobalSearchPanel: View {
             return true
         case .open:
             guard routesListKey else { return false }
-            openSelection()
+            // The rows of an earlier query do not answer what is typed now.
+            if !model.answersEarlierQuery { openSelection() }
             return true
         case .escape:
             guard routesListKey else { return false }
@@ -865,12 +1129,12 @@ struct GlobalSearchPanel: View {
                 sections: actions.visibleSections(root: root),
                 selectedID: actions.selectedID(root: root),
                 query: $actions.query,
-                maximumHeight: GlobalSearchPanelLayout.actionPanelMaximumHeight(panelHeight: contentHeight),
+                maximumHeight: GlobalSearchPanelLayout.actionPanelMaximumHeight(panelHeight: drawnHeight / TranscriberTheme.zoom.factor),
                 onRun: { run($0) }
             )
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { actionPanelHeight = $0 }
             .padding(.trailing, TranscriberTheme.spacing8)
-            .padding(.bottom, rem(TranscriberActionBar.height) + rem(6))
+            .padding(.bottom, rem(TranscriberActionBar.height) + rem(GlobalSearchPanelLayout.actionPanelBottomGap))
         }
     }
 
@@ -883,22 +1147,20 @@ struct GlobalSearchPanel: View {
         Task { await model.loadMore(request, using: controller.globalSearchWorker) }
     }
 
-    private func empty(_ message: String) -> some View {
-        Text(message).font(TranscriberTheme.body()).foregroundStyle(TranscriberTheme.textSecondary)
-            .multilineTextAlignment(.center).padding(GlobalSearchPanelMetrics.emptyStateInset).frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-
     private func previewView(_ text: String) -> some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
             HStack {
-                Button("Back to results") { preview.clear() }
+                Button { preview.clear() } label: { TranscriberButtonLabel("Back to results") }
                 Spacer()
-                Button(copied ? "Copied" : "Copy text") {
+                Button {
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString(text, forType: .string)
                     copied = true
-                }.disabled(preview.error != nil)
-            }.buttonStyle(.transcriber(.quiet))
+                } label: { TranscriberButtonLabel(copied ? "Copied" : "Copy text") }
+                    .disabled(preview.error != nil)
+            }.buttonStyle(.transcriber(.quiet, size: .regular))
+            // The quiet buttons' side room hangs outside, so their words stand on the title's lines.
+            .padding(.horizontal, -rem(TranscriberControlSize.regular.sidePadding))
             if let error = preview.error {
                 Text(error).font(TranscriberTheme.caption()).foregroundStyle(TranscriberTheme.textSecondary)
             }
@@ -907,7 +1169,10 @@ struct GlobalSearchPanel: View {
                     .font(TranscriberTheme.headline())
             }
             ScrollView { Text(text).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading) }
-        }.padding(TranscriberTheme.spacing20).frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        // The text line of the panel's rows and field.
+        .padding(.horizontal, TranscriberTheme.spacing16).padding(.vertical, TranscriberTheme.spacing20)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private func close() { openTask?.cancel(); hide() }
@@ -942,7 +1207,7 @@ struct GlobalSearchPanel: View {
                 switch resolved {
                 case .available(let value): destination = value
                 case .missing: navigationError = "This item is no longer available."; return
-                case .unavailable: navigationError = "This item is temporarily unavailable. Try again."; return
+                case .unavailable: navigationError = "This item is temporarily unavailable."; return
                 }
                 analyticsOpenedResult = true
                 switch destination {
@@ -965,7 +1230,7 @@ struct GlobalSearchPanel: View {
                 }
             } catch {
                 guard !Task.isCancelled else { return }
-                navigationError = "This item couldn’t be opened. Try again."
+                navigationError = "This item couldn’t be opened."
             }
         }
     }
@@ -978,7 +1243,38 @@ private struct GlobalSearchPresetSearchKey: EnvironmentKey {
     static let defaultValue: String? = nil
 }
 
+/// One state of the panel for the screenshot reference: a search that fails or hangs, a full list,
+/// people or a text preview. The app never sets it.
+struct GlobalSearchRenderState {
+    var results: [GlobalSearchResult] = []
+    var people: [MeetingParticipantDraft] = []
+    var peopleMeetingCounts: [String: Int] = [:]
+    var error: String?
+    var isLoading = false
+    var previewText: String?
+}
+
+private struct GlobalSearchRenderStateKey: EnvironmentKey {
+    static let defaultValue: GlobalSearchRenderState? = nil
+}
+
+/// The one kind button a picture rings, as Tab would focus it walking from the field. The app
+/// never sets it. Nil leaves every control to its own focus.
+private struct GlobalSearchPictureFocusedStartScopeKey: EnvironmentKey {
+    static let defaultValue: GlobalSearchScope? = nil
+}
+
 extension EnvironmentValues {
+    var globalSearchRenderState: GlobalSearchRenderState? {
+        get { self[GlobalSearchRenderStateKey.self] }
+        set { self[GlobalSearchRenderStateKey.self] = newValue }
+    }
+
+    var globalSearchPictureFocusedStartScope: GlobalSearchScope? {
+        get { self[GlobalSearchPictureFocusedStartScopeKey.self] }
+        set { self[GlobalSearchPictureFocusedStartScopeKey.self] = newValue }
+    }
+
     var globalSearchPresetSearch: String? {
         get { self[GlobalSearchPresetSearchKey.self] }
         set { self[GlobalSearchPresetSearchKey.self] = newValue }
@@ -1010,8 +1306,7 @@ struct GlobalSearchOverlay: View {
                                     .strokeBorder(TranscriberTheme.listBorder, lineWidth: 1)
                                     .allowsHitTesting(false)
                             }
-                            .shadow(color: .black.opacity(GlobalSearchTransition.shadowOpacity),
-                                    radius: rem(GlobalSearchTransition.shadowRadius), y: rem(GlobalSearchTransition.shadowOffset))
+                            .transcriberElevation(.spotlight)
                             .padding(.top, rem(GlobalSearchTransition.topInset))
                             .accessibilityAddTraits(.isModal)
                     }
@@ -1067,8 +1362,55 @@ struct GlobalSearchFocusReturn: NSViewRepresentable {
 }
 
 // MARK: - 9. GLOBAL SEARCH PANEL METRICS
-/// The empty state inset beside the shared theme spacing roles. The theme applies the window
-/// zoom when it reads a length.
+/// Local names of the panel. The theme applies the window zoom when it reads a length.
 private enum GlobalSearchPanelMetrics {
-    static var emptyStateInset: CGFloat { rem(28) }
+    /// The scroll target above a list's first row and its section title.
+    static let listTop = "globalSearch.listTop"
+    /// The space a cut list measures its rows against.
+    static let cutListSpace = "globalSearch.cutList"
+    static var appFilterWidth: CGFloat { rem(220) }
+}
+
+// MARK: - 10. CUT LIST
+/// A list longer than its panel: whole rows at rest over the More below line, which goes once the
+/// last row is in view and leaves the rows its place, and a fade at an edge a scrolled list cuts.
+private struct GlobalSearchCutList<Content: View>: View {
+    /// The whole rows' height in unzoomed points, nil when every row shows.
+    let rows: CGFloat?
+    @ViewBuilder let content: () -> Content
+    /// The list's top and bottom against the viewport, in drawn points.
+    @State private var start: CGFloat = 0
+    @State private var end: CGFloat = .greatestFiniteMagnitude
+
+    var body: some View {
+        let showsEnd = rows.map { TranscriberActionPanelLogic.listEndIsInView(end: end / rem(1), rowsHeight: $0) } ?? true
+        let isScrolled = start < -TranscriberTheme.hairline
+        VStack(spacing: 0) {
+            ScrollView {
+                content()
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(GlobalSearchPanelMetrics.cutListSpace)) } action: {
+                        start = $0.minY
+                        end = $0.maxY
+                    }
+            }
+            .coordinateSpace(name: GlobalSearchPanelMetrics.cutListSpace)
+            .frame(maxHeight: rows.map { rem($0 + (showsEnd ? TranscriberListMetrics.actionPanelMoreHeight : 0)) } ?? .infinity)
+            .overlay(alignment: .top) {
+                if rows != nil, isScrolled { fade(from: .top, to: .bottom) }
+            }
+            .overlay(alignment: .bottom) {
+                if isScrolled, !showsEnd { fade(from: .bottom, to: .top) }
+            }
+            if !showsEnd { TranscriberActionPanelMore() }
+        }
+        .frame(maxHeight: .infinity, alignment: .top)
+    }
+
+    private func fade(from: UnitPoint, to: UnitPoint) -> some View {
+        LinearGradient(colors: [TranscriberTheme.backgroundBase, TranscriberTheme.backgroundBase.opacity(0)],
+                       startPoint: from, endPoint: to)
+            .frame(height: rem(TranscriberListMetrics.actionPanelFadeHeight))
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
 }

@@ -311,6 +311,81 @@ struct MeetingChatRetrievalTests {
         #expect(updated.passages.contains { $0.meetingID == changedID })
     }
 
+    @Test func meetingsAreIndexedOneByOneAndOtherWritesGetIn() throws {
+        let store = try database()
+        for index in 0..<3 { _ = try insert(store, text: "sunflower launch \(index)") }
+        let url = store.resolvedDatabaseURL
+        let retrieval = MeetingChatRetrieval(databaseURL: url)
+        func waiting() throws -> Int64? {
+            try store.withChatDatabase { db in
+                try MeetingChatSQL.rows("SELECT COUNT(*) FROM meeting_chat_dirty_sources", db: db) { sqlite3_column_int64($0, 0) }.first
+            }
+        }
+        #expect(try retrieval.prepareNextMeeting())
+        #expect(try waiting() == 2)
+        // A writer that does not wait at all succeeds between two meetings.
+        var other: OpaquePointer?
+        #expect(sqlite3_open(url.path, &other) == SQLITE_OK)
+        defer { sqlite3_close(other) }
+        #expect(sqlite3_exec(other, "INSERT INTO meeting_folders(name) VALUES('Planning')", nil, nil, nil) == SQLITE_OK)
+        #expect(try retrieval.prepareNextMeeting())
+        #expect(try waiting() == 1)
+
+        // The question does what is left and only that.
+        let evidence = try retrieval.retrieve(question: "sunflower", scope: .init())
+        #expect(evidence.metrics.reindexedMeetingCount == 1)
+        #expect(Set(evidence.passages.map(\.meetingID)).count == 3)
+        #expect(try !retrieval.prepareNextMeeting())
+    }
+
+    @Test func privateModePreparesNoMeetingAhead() throws {
+        let store = try database()
+        _ = try insert(store, text: "sunflower launch")
+        let retrieval = ContentPrivacy.$session.withValue(ContentPrivacy(enabled: true).capture()) {
+            MeetingChatRetrieval(databaseURL: store.resolvedDatabaseURL)
+        }
+        #expect(try !retrieval.prepareNextMeeting())
+    }
+
+    @Test @MainActor func openChatPreparesSearchExceptWhileRecording() async throws {
+        let store = try database()
+        for index in 0..<3 { _ = try insert(store, text: "sunflower launch \(index)") }
+        let coordinator = MeetingChatCoordinator(databaseURL: store.resolvedDatabaseURL,
+            generator: CoverageToolProbe(tool: #"{"tool":"search_history","kind":"meeting"}"#))
+        await coordinator.waitForIdle()
+        let retrieval = MeetingChatRetrieval(databaseURL: store.resolvedDatabaseURL)
+
+        coordinator.isRecording = { true }
+        coordinator.prepareSearch()
+        #expect(coordinator.searchPreparation == nil)
+
+        coordinator.isRecording = { false }
+        coordinator.composerDraft = "S"
+        let preparation = try #require(coordinator.searchPreparation)
+        await preparation.value
+        #expect(coordinator.searchPreparation == nil)
+        #expect(try retrieval.prepareIndex().reindexedMeetingCount == 0)
+
+        // Further letters of the same draft ask for nothing.
+        coordinator.composerDraft = "Su"
+        #expect(coordinator.searchPreparation == nil)
+    }
+
+    @Test @MainActor func recordingStopsSearchPreparationBetweenTwoMeetings() async throws {
+        let store = try database()
+        for index in 0..<3 { _ = try insert(store, text: "sunflower launch \(index)") }
+        let coordinator = MeetingChatCoordinator(databaseURL: store.resolvedDatabaseURL,
+            generator: CoverageToolProbe(tool: #"{"tool":"search_history","kind":"meeting"}"#))
+        await coordinator.waitForIdle()
+        var questions = 0
+        // Quiet when the chat opens, recording by the time the first meeting is done.
+        coordinator.isRecording = { questions += 1; return questions > 1 }
+        coordinator.prepareSearch()
+        await coordinator.searchPreparation?.value
+        let rest = try MeetingChatRetrieval(databaseURL: store.resolvedDatabaseURL).prepareIndex()
+        #expect(rest.reindexedMeetingCount == 2)
+    }
+
     @Test func boundsBroadRecapCandidateDecodingAndMarksTruncation() throws {
         let store = try database()
         _ = try insert(store, text: (0..<600).map { "[00:00:01] You: Item \($0)." }.joined(separator: "\n"))

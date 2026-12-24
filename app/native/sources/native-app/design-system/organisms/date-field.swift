@@ -118,26 +118,59 @@ enum TranscriberCalendarLogic {
     }
 
     /// The field's readable date in the person's locale.
-    static func formatField(_ date: Date, calendar: Calendar, locale: Locale) -> String {
+    static func formatField(_ date: Date, calendar: Calendar, locale: Locale,
+                            display: TranscriberDateDisplay = .medium) -> String {
         let formatter = DateFormatter()
         formatter.calendar = calendar
         formatter.locale = locale
-        formatter.dateStyle = .medium
-        formatter.timeStyle = .none
+        if let template = display.template {
+            formatter.setLocalizedDateFormatFromTemplate(template)
+        } else {
+            formatter.dateStyle = .medium
+            formatter.timeStyle = .none
+        }
         return formatter.string(from: date)
     }
 
-    /// Reads a typed date: the unambiguous yyyy-MM-dd form first, then the locale's medium and
-    /// short forms. Returns nil for anything else.
+    /// The text without a weekday at its start or end, since the day number alone decides. A
+    /// person who only changes the number need not correct the weekday beside it.
+    static func withoutWeekday(_ text: String, calendar: Calendar, locale: Locale) -> String {
+        let names = DateFormatter()
+        names.calendar = calendar
+        names.locale = locale
+        let edges = CharacterSet.whitespaces.union(CharacterSet(charactersIn: ",.()"))
+        let text = text.trimmingCharacters(in: edges)
+        // Longest first, so "Thursday" never leaves "rsday" behind.
+        let weekdays = ((names.weekdaySymbols ?? []) + (names.shortWeekdaySymbols ?? [])).sorted { $0.count > $1.count }
+        for weekday in weekdays {
+            for options in [String.CompareOptions([.anchored, .caseInsensitive]), [.anchored, .backwards, .caseInsensitive]] {
+                guard let found = text.range(of: weekday, options: options, locale: locale) else { continue }
+                // "Sunrise" starts with a short weekday and is not one.
+                let next = options.contains(.backwards) ? text[..<found.lowerBound].last : text[found.upperBound...].first
+                guard next?.isLetter != true else { continue }
+                return text.replacingCharacters(in: found, with: "").trimmingCharacters(in: edges)
+            }
+        }
+        return text
+    }
+
+    /// Reads a typed date: the unambiguous yyyy-MM-dd form first, then the locale's medium,
+    /// short and long forms, with or without a weekday. Returns nil for anything else.
     static func parse(_ text: String, calendar: Calendar, locale: Locale) -> Date? {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }
+        // As it stands first, since a month may be written like a weekday.
+        return parseDate(trimmed, calendar: calendar, locale: locale)
+            ?? parseDate(withoutWeekday(trimmed, calendar: calendar, locale: locale), calendar: calendar, locale: locale)
+    }
+
+    private static func parseDate(_ text: String, calendar: Calendar, locale: Locale) -> Date? {
         let iso = DateFormatter()
         iso.calendar = calendar
         iso.locale = Locale(identifier: "en_US_POSIX")
         iso.dateFormat = "yyyy-MM-dd"
         iso.isLenient = false
-        if let date = iso.date(from: trimmed) { return calendar.startOfDay(for: date) }
+        if let date = iso.date(from: text) { return calendar.startOfDay(for: date) }
         for style in [DateFormatter.Style.medium, .short, .long] {
             let formatter = DateFormatter()
             formatter.calendar = calendar
@@ -145,7 +178,7 @@ enum TranscriberCalendarLogic {
             formatter.dateStyle = style
             formatter.timeStyle = .none
             formatter.isLenient = false
-            if let date = formatter.date(from: trimmed) { return calendar.startOfDay(for: date) }
+            if let date = formatter.date(from: text) { return calendar.startOfDay(for: date) }
         }
         return nil
     }
@@ -157,6 +190,42 @@ enum TranscriberCalendarLogic {
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.dateFormat = "yyyy-MM-dd"
         return formatter.string(from: date)
+    }
+}
+
+/// How a closed date field writes its date. A weekday display also draws the field in the boxed
+/// chrome of the form fields beside it.
+enum TranscriberDateDisplay: Equatable, Sendable {
+    case medium
+    /// "Thursday, 9 October 2025", for a date with a row of its own.
+    case weekday
+    /// "Thu, 9 Oct 2025", where two dates share a row.
+    case shortWeekday
+
+    var template: String? {
+        switch self {
+        case .medium: return nil
+        case .weekday: return "EEEEdMMMMyyyy"
+        case .shortWeekday: return "EEEdMMMyyyy"
+        }
+    }
+
+    var isBoxed: Bool { self != .medium }
+
+    /// This way of writing the date and the shorter ones a narrow field falls back to, longest first.
+    var forms: [TranscriberDateDisplay] {
+        switch self {
+        case .weekday: return [.weekday, .shortWeekday, .medium]
+        case .shortWeekday: return [.shortWeekday, .medium]
+        case .medium: return [.medium]
+        }
+    }
+
+    /// The first form whose text fits in `room`, so a field never cuts a date mid-word. Before
+    /// anything is measured the field keeps its own form, and the shortest one is the last resort.
+    func fitting(widths: [TranscriberDateDisplay: CGFloat], room: CGFloat) -> TranscriberDateDisplay {
+        guard room > 0 else { return self }
+        return forms.first { (widths[$0] ?? 0) <= room } ?? forms.last ?? self
     }
 }
 
@@ -194,6 +263,14 @@ final class TranscriberDatePickerModel {
     var cells: [TranscriberCalendarCell] {
         TranscriberCalendarLogic.cells(for: displayedMonth, selected: selected, today: now(),
                                   calendar: calendar, range: range)
+    }
+
+    /// The cells with blank days up to six weeks. The panel's window takes its size once, as it opens,
+    /// so every month has the height of the longest and nothing moves from month to month.
+    var gridCells: [TranscriberCalendarCell] {
+        let days = cells
+        let blank = TranscriberCalendarCell(day: nil, date: nil, isEnabled: false, isSelected: false, isToday: false)
+        return days + Array(repeating: blank, count: max(0, 42 - days.count))
     }
 
     var weekdaySymbols: [String] {
@@ -249,6 +326,14 @@ final class TranscriberDatePickerModel {
         commit(selected)
     }
 
+    /// A typed day that no key has committed yet, or nil when the text says the highlighted day or
+    /// cannot be read.
+    var pendingTyped: Date? {
+        TranscriberCalendarLogic.parse(text, calendar: calendar, locale: locale)
+            .map { TranscriberCalendarLogic.clamped($0, to: range, calendar: calendar) }
+            .flatMap { calendar.isDate($0, inSameDayAs: selected) ? nil : $0 }
+    }
+
     /// Parses the typed date and commits it. Invalid text marks the field and keeps the panel open.
     func commitTyped() -> Bool {
         guard let date = TranscriberCalendarLogic.parse(text, calendar: calendar, locale: locale) else {
@@ -265,15 +350,17 @@ final class TranscriberDatePickerModel {
 /// the locale's weekday row, the day grid and a date field that accepts the ISO form.
 struct TranscriberCalendarPanelView: View {
     let model: TranscriberDatePickerModel
+    /// False inside a menu, which brings its own panel.
+    var drawsSurface = true
     @FocusState private var fieldFocused: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
             HStack(spacing: TranscriberTheme.spacing4) {
                 Button { model.changeMonth(by: -1) } label: {
-                    TranscriberIcon(.caretLeft, size: rem(12))
+                    TranscriberIcon(.caretLeft, size: TranscriberTheme.glyphSmall)
                         .foregroundStyle(TranscriberTheme.textSecondary)
-                        .frame(width: rem(24), height: rem(24))
+                        .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -284,23 +371,24 @@ struct TranscriberCalendarPanelView: View {
                     .frame(maxWidth: .infinity, alignment: .center)
                     .accessibilityAddTraits(.isHeader)
                 Button { model.changeMonth(by: 1) } label: {
-                    TranscriberIcon(.caretRight, size: rem(12))
+                    TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall)
                         .foregroundStyle(TranscriberTheme.textSecondary)
-                        .frame(width: rem(24), height: rem(24))
+                        .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Next month")
             }
-            LazyVGrid(columns: Array(repeating: GridItem(.fixed(rem(28)), spacing: TranscriberDateFieldMetrics.dayGridSpacing), count: 7), spacing: TranscriberDateFieldMetrics.dayGridSpacing) {
+            LazyVGrid(columns: Array(repeating: GridItem(.fixed(TranscriberDateFieldMetrics.dayColumnWidth), spacing: TranscriberDateFieldMetrics.dayGridSpacing), count: 7), spacing: TranscriberDateFieldMetrics.dayGridSpacing) {
                 ForEach(Array(model.weekdaySymbols.enumerated()), id: \.offset) { _, symbol in
                     Text(symbol)
                         .font(TranscriberTheme.metadata())
                         .foregroundStyle(TranscriberTheme.textTertiary)
-                        .frame(width: rem(28), height: rem(20))
+                        .frame(width: TranscriberDateFieldMetrics.dayColumnWidth,
+                               height: TranscriberDateFieldMetrics.weekdayRowHeight)
                         .accessibilityHidden(true)
                 }
-                ForEach(Array(model.cells.enumerated()), id: \.offset) { _, cell in
+                ForEach(Array(model.gridCells.enumerated()), id: \.offset) { _, cell in
                     dayCell(cell)
                 }
             }
@@ -308,7 +396,7 @@ struct TranscriberCalendarPanelView: View {
                 .textFieldStyle(.plain)
                 .font(TranscriberTheme.callout().monospacedDigit())
                 .focused($fieldFocused)
-                .transcriberField("yyyy-MM-dd", value: model.text, isFocused: fieldFocused,
+                .transcriberField("yyyy-MM-dd", value: model.text, isFocused: fieldFocused, isInvalid: model.isInvalid,
                              font: TranscriberTheme.callout(), accessibilityLabel: "Date", chrome: .boxed)
                 .onSubmit {
                     if model.commitTyped() { model.onClose() }
@@ -321,22 +409,8 @@ struct TranscriberCalendarPanelView: View {
             }
         }
         .padding(TranscriberTheme.spacing12)
-        .frame(width: rem(252))
-        .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberDateFieldMetrics.panelCorner))
-        .overlay {
-            RoundedRectangle(cornerRadius: TranscriberDateFieldMetrics.panelCorner)
-                .strokeBorder(TranscriberTheme.listBorder, lineWidth: 1)
-                .allowsHitTesting(false)
-        }
-        .overlay(alignment: .top) {
-            Rectangle()
-                .fill(TranscriberTheme.textPrimary.opacity(TranscriberListMetrics.topHighlightOpacity))
-                .frame(height: 1)
-                .padding(.top, TranscriberDateFieldMetrics.highlightInset)
-                .padding(.horizontal, TranscriberTheme.spacing12)
-                .allowsHitTesting(false)
-        }
-        .shadow(color: .black.opacity(0.8), radius: rem(25), y: rem(18))
+        .frame(width: TranscriberDateFieldMetrics.panelWidth)
+        .modifier(CalendarPanelSurface(isDrawn: drawsSurface))
     }
 
     @ViewBuilder
@@ -350,7 +424,7 @@ struct TranscriberCalendarPanelView: View {
                     .font(TranscriberTheme.captionMedium())
                     .foregroundStyle(cell.isSelected ? TranscriberTheme.onAccent
                                      : (cell.isEnabled ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary))
-                    .frame(width: rem(28), height: rem(28))
+                    .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
                     .background {
                         if cell.isSelected {
                             Circle().fill(TranscriberTheme.accent)
@@ -366,7 +440,36 @@ struct TranscriberCalendarPanelView: View {
             .accessibilityValue(cell.isSelected ? "Selected" : (cell.isToday ? "Today" : ""))
             .accessibilityAddTraits(cell.isSelected ? .isSelected : [])
         } else {
-            Color.clear.frame(width: rem(28), height: rem(28)).accessibilityHidden(true)
+            Color.clear.frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight).accessibilityHidden(true)
+        }
+    }
+}
+
+/// The fill, edge and shadow of the calendar panel, for a month that floats on its own.
+private struct CalendarPanelSurface: ViewModifier {
+    let isDrawn: Bool
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if isDrawn {
+            content
+                .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberDateFieldMetrics.panelCorner))
+                .overlay {
+                    RoundedRectangle(cornerRadius: TranscriberDateFieldMetrics.panelCorner)
+                        .strokeBorder(TranscriberTheme.listBorder, lineWidth: 1)
+                        .allowsHitTesting(false)
+                }
+                .overlay(alignment: .top) {
+                    Rectangle()
+                        .fill(TranscriberTheme.textPrimary.opacity(TranscriberListMetrics.topHighlightOpacity))
+                        .frame(height: 1)
+                        .padding(.top, TranscriberDateFieldMetrics.highlightInset)
+                        .padding(.horizontal, TranscriberTheme.spacing12)
+                        .allowsHitTesting(false)
+                }
+                .transcriberElevation(.overlay)
+        } else {
+            content
         }
     }
 }
@@ -378,12 +481,12 @@ struct TranscriberCalendarPanelView: View {
 @MainActor
 final class TranscriberDatePanelHost {
     static let shared = TranscriberDatePanelHost()
-    static let shadowMargin: CGFloat = 32
     private(set) var window: TranscriberMenuPanelWindow?
     private var model: TranscriberDatePickerModel?
     private var hostingView: NSView?
     private var parentWindow: NSWindow?
     private var parentWasKey = false
+    private var onClose: (() -> Void)?
     private var observers: [NSObjectProtocol] = []
     private var keyMonitor: Any?
     private var localMonitor: Any?
@@ -392,9 +495,23 @@ final class TranscriberDatePanelHost {
 
     var isOpen: Bool { window != nil }
 
+    /// The frame the calendar is placed in: its window where the calendar fits beside its field,
+    /// else the screen, so a calendar of fixed height never covers the field it came from.
+    static func placementBounds(for anchor: TranscriberMenuPanelAnchor, panelHeight: CGFloat, visibleFrame: CGRect,
+                                parentFrame: CGRect?, zoom: CGFloat = 1) -> CGRect {
+        guard case .list = anchor,
+              let window = TranscriberMenuPanelLayout.windowBounds(for: anchor, visibleFrame: visibleFrame,
+                                                                   parentFrame: parentFrame, zoom: zoom)
+        else { return visibleFrame }
+        let beside = TranscriberMenuPanelLayout.room(for: anchor, visibleFrame: window, parentFrame: nil, zoom: zoom)
+        return beside * zoom >= panelHeight ? window : visibleFrame
+    }
+
     func present(selection: Date, range: ClosedRange<Date>? = nil, locale: Locale = .autoupdatingCurrent,
-                 anchor: TranscriberMenuPanelAnchor, parent: NSWindow?, onSelect: @escaping (Date) -> Void) {
+                 anchor: TranscriberMenuPanelAnchor, parent: NSWindow?, onClose: (() -> Void)? = nil,
+                 onSelect: @escaping (Date) -> Void) {
         close()
+        self.onClose = onClose
         let model = TranscriberDatePickerModel(selection: selection, range: range, locale: locale)
         let host = self
         model.onSelect = onSelect
@@ -402,21 +519,25 @@ final class TranscriberDatePanelHost {
         self.model = model
         self.parentWindow = parent
         self.parentWasKey = parent?.isKeyWindow ?? false
-        let width = rem(252)
-        let root = TranscriberCalendarPanelView(model: model).padding(Self.shadowMargin)
+        let panelWidth = TranscriberDateFieldMetrics.panelWidth
+        let margin = TranscriberElevation.windowMargin(.live)
+        let root = TranscriberCalendarPanelView(model: model).padding(margin)
         let hosting = NSHostingView(rootView: root)
         hosting.layoutSubtreeIfNeeded()
         let fitted = hosting.fittingSize
-        let margin = Self.shadowMargin
-        let panelHeight = max((fitted.height.isFinite ? fitted.height : 0) - 2 * margin, rem(300))
-        let panelSize = CGSize(width: width, height: panelHeight)
+        let panelHeight = max((fitted.height.isFinite ? fitted.height : 0) - 2 * margin,
+                              TranscriberDateFieldMetrics.minimumPanelHeight)
+        let panelSize = CGSize(width: panelWidth, height: panelHeight)
         let visible = TranscriberMenuPanelLayout.visibleFrame(
             for: anchor,
             screens: NSScreen.screens.map { ($0.frame, $0.visibleFrame) },
             parentVisibleFrame: parent?.screen?.visibleFrame
         )
+        let zoom = TranscriberTheme.zoom.factor
+        let bounds = Self.placementBounds(for: anchor, panelHeight: panelHeight, visibleFrame: visible,
+                                          parentFrame: parent?.frame, zoom: zoom)
         let frame = TranscriberMenuPanelLayout.place(anchor: anchor, panelSize: panelSize,
-                                                visibleFrame: visible, zoom: TranscriberTheme.zoom.factor)
+                                                visibleFrame: bounds, zoom: zoom)
         let panelWindow = TranscriberMenuPanelWindow()
         let windowFrame = NSRect(x: frame.origin.x - margin, y: frame.origin.y - margin,
                                  width: panelSize.width + 2 * margin, height: panelSize.height + 2 * margin)
@@ -435,12 +556,12 @@ final class TranscriberDatePanelHost {
         let host = self
         localMonitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { event in
             MainActor.assumeIsolated {
-                if event.window !== panelWindow { host.close() }
+                if event.window !== panelWindow { host.close(keepingTyped: true) }
             }
             return event
         }
         globalMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { _ in
-            Task { @MainActor in host.close() }
+            Task { @MainActor in host.close(keepingTyped: true) }
         }
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
             MainActor.assumeIsolated {
@@ -465,7 +586,7 @@ final class TranscriberDatePanelHost {
                                                                 object: panelWindow, queue: .main) { [weak host] _ in
             Task { @MainActor in
                 guard let host, host.window === panelWindow, panelWindow.isVisible else { return }
-                host.close()
+                host.close(keepingTyped: true)
             }
         })
     }
@@ -497,9 +618,11 @@ final class TranscriberDatePanelHost {
         return false
     }
 
-    func close() {
+    /// A click elsewhere keeps a day typed in the panel, as leaving the field does. Escape drops it.
+    func close(keepingTyped: Bool = false) {
         guard let panelWindow = window, !isClosing else { return }
         isClosing = true
+        if keepingTyped, let model, let typed = model.pendingTyped { model.onSelect(typed) }
         defer { isClosing = false }
         if let keyMonitor { NSEvent.removeMonitor(keyMonitor) }
         if let localMonitor { NSEvent.removeMonitor(localMonitor) }
@@ -522,10 +645,31 @@ final class TranscriberDatePanelHost {
         parentWindow = nil
         parentWasKey = false
         if shouldRestore { restoreParent?.makeKey() }
+        // The field only commits typed text while its calendar is shut, so it has to hear about a
+        // calendar that was dismissed without a choice too.
+        let closed = onClose
+        onClose = nil
+        closed?()
     }
 }
 
 // MARK: - 6. DATE FIELD
+/// What a field that is still being typed in says so far. Clicking a button leaves the caret in the
+/// field, so a form that acts on a click asks for this instead of trusting the last committed date.
+enum TranscriberTypedDate: Equatable {
+    case readable(Date)
+    case unreadable
+
+    /// The typed date, or `committed` when nothing is being typed. Nil when it cannot be read.
+    static func resolved(_ typed: TranscriberTypedDate?, committed: Date) -> Date? {
+        switch typed {
+        case nil: return committed
+        case .readable(let date): return date
+        case .unreadable: return nil
+        }
+    }
+}
+
 /// The closed date field: the date in the person's locale, editable by typing yyyy-MM-dd or the
 /// locale form, with a calendar button that opens the custom calendar panel below it.
 struct TranscriberDateField: View {
@@ -534,19 +678,57 @@ struct TranscriberDateField: View {
     @Binding var selection: Date
     var range: ClosedRange<Date>? = nil
     var width: CGFloat? = nil
+    /// Takes the width of its form column instead of a fixed one.
+    var fillsWidth = false
+    var display: TranscriberDateDisplay = .medium
+    /// The dates of other fields as wide as this one, so all of them write in one form: the longest
+    /// that holds every one of these dates.
+    var alongside: [Date] = []
+    /// Draws the invalid edge for a form that already knows the date is wrong, such as an end
+    /// before its start.
+    var marksInvalid = false
     var locale: Locale = .autoupdatingCurrent
     var now: () -> Date = Date.init
+    /// Told what the text says on every keystroke, and nil once the field shows its own date again.
+    var onTyping: ((TranscriberTypedDate?) -> Void)? = nil
     @State private var text: String = ""
     @State private var isInvalid = false
     @State private var isOpen = false
     @State private var isHovering = false
     @State private var anchorModel = TranscriberMenuAnchorModel()
+    @State private var formWidths: [TranscriberDateDisplay: CGFloat] = [:]
+    @State private var textRoom: CGFloat = 0
     @FocusState private var isFocused: Bool
+    @Environment(\.transcriberLooksEnabled) private var looksEnabled
 
     private var calendar: Calendar { TranscriberCalendarLogic.localeCalendar(locale) }
 
+    /// The form of the date the field's width has room for.
+    private var shownDisplay: TranscriberDateDisplay {
+        // The text field keeps a little air beside its words.
+        display.fitting(widths: formWidths, room: textRoom - TranscriberTheme.spacing4)
+    }
+
+    private func written(_ date: Date, as form: TranscriberDateDisplay) -> String {
+        TranscriberCalendarLogic.formatField(date, calendar: calendar, locale: locale, display: form)
+    }
+
     private func displayed(_ date: Date) -> String {
-        TranscriberCalendarLogic.formatField(date, calendar: calendar, locale: locale)
+        written(date, as: shownDisplay)
+    }
+
+    private var corner: CGFloat {
+        display.isBoxed ? TranscriberTheme.cornerMedium : rem(TranscriberMenuTriggerLayout.popUpCorner)
+    }
+
+    /// The edges of the shared field in a form, and the plain one of a pop-up button elsewhere.
+    /// The closed field's plain edge is the button edge, and a disabled one wears the faint edge
+    /// of every disabled field.
+    private var edges: [(color: Color, width: CGFloat)] {
+        guard looksEnabled else { return [(TranscriberTheme.listBorder, TranscriberTheme.hairline)] }
+        let invalid = isInvalid || marksInvalid
+        guard display.isBoxed else { return [(invalid ? TranscriberTheme.destructiveText : TranscriberTheme.surfaceBorder, 1)] }
+        return TranscriberFieldStyle.edges(chrome: .boxed, isFocused: false, isInvalid: invalid)
     }
 
     private var resolvedWidth: CGFloat {
@@ -558,14 +740,35 @@ struct TranscriberDateField: View {
             TextField("", text: $text)
                 .textFieldStyle(.plain)
                 .font(TranscriberTheme.callout())
-                .foregroundStyle(TranscriberTheme.textPrimary)
+                .foregroundStyle(TranscriberFieldStyle.ink(isPlaceholder: false, looksEnabled: looksEnabled))
                 .focused($isFocused)
                 .onSubmit { commitTyped() }
                 .accessibilityLabel(label ?? "Date")
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { textRoom = $0 }
+                // Each form is measured unseen, so the choice between them needs no font arithmetic.
+                .background(alignment: .leading) {
+                    ZStack(alignment: .leading) {
+                        ForEach(display.forms, id: \.self) { form in
+                            // As wide as the widest date this form has to hold.
+                            ZStack(alignment: .leading) {
+                                ForEach(Array(([selection] + alongside).enumerated()), id: \.offset) { _, date in
+                                    Text(written(date, as: form))
+                                        .font(TranscriberTheme.callout())
+                                        .lineLimit(1)
+                                        .fixedSize()
+                                }
+                            }
+                            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { formWidths[form] = $0 }
+                        }
+                    }
+                    .hidden()
+                    .accessibilityHidden(true)
+                }
             Button(action: openCalendar) {
-                TranscriberIcon(.calendarBlank, size: rem(13))
-                    .foregroundStyle(isOpen || isFocused ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
-                    .frame(width: rem(20), height: rem(20))
+                TranscriberIcon(.calendarBlank, size: TranscriberTheme.glyphSmall)
+                    .foregroundStyle(looksEnabled && (isOpen || isFocused)
+                        ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
+                    .frame(width: TranscriberTheme.glyphLarge, height: TranscriberTheme.glyphLarge)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -573,35 +776,56 @@ struct TranscriberDateField: View {
         }
         .padding(.leading, TranscriberDateFieldMetrics.fieldLeadingInset)
         .padding(.trailing, TranscriberTheme.spacing8)
-        .frame(width: rem(resolvedWidth), height: rem(TranscriberMenuTriggerLayout.popUpHeight))
+        .frame(width: fillsWidth ? nil : rem(resolvedWidth), height: rem(TranscriberMenuTriggerLayout.popUpHeight))
+        .frame(maxWidth: fillsWidth ? .infinity : nil)
         .background {
-            RoundedRectangle(cornerRadius: rem(TranscriberMenuTriggerLayout.popUpCorner))
-                .fill(isHovering && !isFocused && !isOpen ? TranscriberTheme.backgroundHover : TranscriberTheme.surfacePrimary)
+            RoundedRectangle(cornerRadius: corner)
+                .fill(looksEnabled && isHovering && !isFocused && !isOpen
+                    ? TranscriberTheme.backgroundHover : TranscriberTheme.surfacePrimary)
         }
         .overlay {
-            RoundedRectangle(cornerRadius: rem(TranscriberMenuTriggerLayout.popUpCorner))
-                .strokeBorder(isInvalid ? TranscriberTheme.destructiveText : TranscriberTheme.listBorder, lineWidth: 1)
-                .allowsHitTesting(false)
+            ForEach(Array(edges.enumerated()), id: \.offset) { _, edge in
+                RoundedRectangle(cornerRadius: corner)
+                    .strokeBorder(edge.color, lineWidth: edge.width)
+                    .allowsHitTesting(false)
+            }
         }
         .overlay(alignment: .top) {
-            RoundedRectangle(cornerRadius: rem(TranscriberMenuTriggerLayout.popUpCorner))
-                .fill(TranscriberTheme.textPrimary.opacity(TranscriberListMetrics.topHighlightOpacity))
-                .frame(height: 1)
-                .padding(.horizontal, TranscriberDateFieldMetrics.highlightInset)
-                .allowsHitTesting(false)
+            if !display.isBoxed {
+                RoundedRectangle(cornerRadius: corner)
+                    .fill(TranscriberTheme.textPrimary.opacity(TranscriberListMetrics.topHighlightOpacity))
+                    .frame(height: 1)
+                    .padding(.horizontal, TranscriberDateFieldMetrics.highlightInset)
+                    .allowsHitTesting(false)
+            }
         }
+        // Outside the field, so the edge of a wrong date stays in sight under the ring.
+        .transcriberFocusRing(RoundedRectangle(cornerRadius: corner), isFocused: isFocused, showsForPointer: true)
         .transcriberMenuAnchor(anchorModel)
         .onHover { isHovering = $0 }
         .onAppear { text = displayed(selection) }
         .onChange(of: selection) { _, date in
             if !isFocused { text = displayed(date) }
         }
+        // A second date beside this one, or a narrower column, asks for a shorter form while the
+        // field is on screen.
+        .onChange(of: shownDisplay) { _, _ in
+            if !isFocused { text = displayed(selection) }
+        }
         .onChange(of: isFocused) { _, focused in
             if !focused && !isOpen { commitTypedIfFocused() }
         }
+        .onChange(of: text) { _, _ in
+            isInvalid = false
+            guard let onTyping else { return }
+            onTyping(text == displayed(selection) ? nil
+                : TranscriberCalendarLogic.parse(text, calendar: calendar, locale: locale)
+                    .map { .readable(TranscriberCalendarLogic.clamped($0, to: range, calendar: calendar)) } ?? .unreadable)
+        }
+        .onDisappear { onTyping?(nil) }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(label ?? "Date")
-        .accessibilityValue(displayed(selection))
+        .accessibilityValue(written(selection, as: display))
     }
 
     private func commitTyped() {
@@ -613,6 +837,7 @@ struct TranscriberDateField: View {
         selection = clamped
         text = displayed(clamped)
         isInvalid = false
+        onTyping?(nil)
     }
 
     private func commitTypedIfFocused() {
@@ -625,13 +850,16 @@ struct TranscriberDateField: View {
             text = displayed(selection)
             isInvalid = false
         }
+        onTyping?(nil)
     }
 
     private func openCalendar() {
+        // The calendar opens on the day typed beside it, not on the one before it.
+        commitTypedIfFocused()
         isOpen = true
         TranscriberDatePanelHost.shared.present(selection: selection, range: range, locale: locale,
                                            anchor: .list(trigger: anchorModel.screenFrame),
-                                           parent: anchorModel.window) { [self] date in
+                                           parent: anchorModel.window, onClose: { isOpen = false }) { [self] date in
             selection = date
             text = displayed(date)
             isOpen = false
@@ -639,14 +867,38 @@ struct TranscriberDateField: View {
     }
 }
 
-// MARK: - 7. TRANSCRIBER DATE FIELD METRICS
+// MARK: - 7. GALLERY STATES
+/// The boxed field focused and with a wrong date, for the date field's gallery.
+struct TranscriberDateFieldStateGallery: View {
+    let date: Date
+    var locale: Locale = .autoupdatingCurrent
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
+            field("focused").environment(\.transcriberForcedInteractionState, .focused)
+            field("invalid", marksInvalid: true)
+        }
+    }
+
+    private func field(_ state: String, marksInvalid: Bool = false) -> some View {
+        TranscriberDateField(itemID: "gallery-date-\(state)", label: "Start date", selection: .constant(date),
+                             width: 220, display: .weekday, marksInvalid: marksInvalid, locale: locale, now: { date })
+    }
+}
+
+// MARK: - 8. TRANSCRIBER DATE FIELD METRICS
 /// Local lengths for the calendar panel, day grid and date field. The theme applies the window
 /// zoom when it builds a font or reads a length, while the highlight inset stays one point so it
 /// matches the hairline it offsets.
 private enum TranscriberDateFieldMetrics {
     static let highlightInset: CGFloat = 1
 
-    static var dayGridSpacing: CGFloat { rem(2) }
+    static var dayGridSpacing: CGFloat { TranscriberTheme.spacing2 }
     static var panelCorner: CGFloat { rem(12) }
-    static var fieldLeadingInset: CGFloat { rem(10) }
+    static var fieldLeadingInset: CGFloat { TranscriberTheme.spacing10 }
+    static var dayColumnWidth: CGFloat { rem(28) }
+    static var weekdayRowHeight: CGFloat { rem(20) }
+    static var panelWidth: CGFloat { rem(252) }
+    /// The least height the floating calendar is placed with.
+    static var minimumPanelHeight: CGFloat { rem(300) }
 }

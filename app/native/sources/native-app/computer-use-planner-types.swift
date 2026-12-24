@@ -556,6 +556,8 @@ struct ComputerUseToolInvocation: Codable, Equatable {
         }
     }
 
+    /// What the call itself shows. The executor also reads the control on the screen, because
+    /// the label and the reason are the model's own words and both may be missing.
     var requiresConfirmation: Bool {
         switch tool {
         case .moveCursor:
@@ -565,19 +567,22 @@ struct ComputerUseToolInvocation: Codable, Equatable {
                 if trimmed(label).isEmpty { return true }
                 if screenshotID == nil { return true }
             }
-            return containsRiskyWord([label, reason].compactMap { $0 }.joined(separator: " "))
-        case .clickElement:
-            return containsRiskyWord([label, reason].compactMap { $0 }.joined(separator: " "))
-        case .performSecondaryAction, .drag:
-            return containsRiskyWord([label, reason].compactMap { $0 }.joined(separator: " "))
+            return hasRiskyLabel
+        case .clickElement, .drag:
+            return hasRiskyLabel
+        case .performSecondaryAction:
+            return hasRiskyLabel || ComputerUseActionRisk.isRiskyAccessibilityAction(trimmed(actionName))
         case .pressKey, .hotkey:
-            let mods = modifiers ?? []
-            return mods.contains(.command) && ["q", "w"].contains(canonical(key ?? ""))
+            return ComputerUseActionRisk.isRiskyKey(key ?? "", modifiers: modifiers ?? [])
         case .navigateURL, .navigateActiveBrowserTab:
             return safeHTTPURL(trimmed(url)) == nil
         default:
             return false
         }
+    }
+
+    private var hasRiskyLabel: Bool {
+        ComputerUseActionRisk.containsRiskyWord([label, reason].compactMap { $0 }.joined(separator: " "))
     }
 
     var isMutating: Bool {
@@ -693,32 +698,6 @@ struct ComputerUseToolInvocation: Codable, Equatable {
 
     private func elementIndexLabel(_ index: Int) -> String {
         "e\(index)"
-    }
-
-    private func containsRiskyWord(_ text: String) -> Bool {
-        let riskyWords = [
-            "archive",
-            "buy",
-            "cancel",
-            "checkout",
-            "confirm",
-            "delete",
-            "discard",
-            "pay",
-            "purchase",
-            "remove",
-            "send",
-            "submit",
-            "unsubscribe",
-        ]
-        let words = Set(canonical(text).split(separator: " ").map(String.init))
-        return riskyWords.contains { words.contains($0) }
-    }
-
-    private func canonical(_ value: String) -> String {
-        value.lowercased()
-            .split(whereSeparator: { !$0.isLetter && !$0.isNumber })
-            .joined(separator: " ")
     }
 }
 

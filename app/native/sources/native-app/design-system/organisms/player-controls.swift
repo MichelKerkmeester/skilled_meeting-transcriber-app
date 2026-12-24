@@ -8,6 +8,8 @@ import SwiftUI
 enum TranscriberPlayerMetrics {
     static let playSize: CGFloat = 30
     static let skipTarget: CGFloat = 28
+    static let skipGlyph: CGFloat = 20
+    static let skipLabelSize: CGFloat = 8
 }
 
 /// The transport controls of the recording player: skip back, the filled circular play or pause
@@ -22,7 +24,7 @@ struct TranscriberPlayerControls: View {
 
     var body: some View {
         HStack(spacing: TranscriberTheme.spacing4) {
-            skipButton(symbol: "gobackward.15", help: "Back 15 seconds", action: onSkipBack)
+            skipButton(icon: .arrowCounterClockwise, help: "Back 15 seconds", action: onSkipBack)
             Button(action: onTogglePlayback) {
                 TranscriberIcon(isPlaying ? .pause : .play, size: TranscriberTheme.glyphMedium, weight: .state)
                     // The play triangle sits optically centred a point to the right.
@@ -31,15 +33,22 @@ struct TranscriberPlayerControls: View {
             }
             .buttonStyle(TranscriberPlayerButtonStyle())
             .disabled(!isEnabled)
-            .help(isPlaying ? "Pause recording" : "Play recording")
+            .help(isPlaying ? "Pause recording (Space)" : "Play recording (Space)")
             .accessibilityLabel(isPlaying ? "Pause recording" : "Play recording")
-            skipButton(symbol: "goforward.15", help: "Forward 15 seconds", action: onSkipForward)
+            skipButton(icon: .arrowClockwise, help: "Forward 15 seconds", action: onSkipForward)
         }
     }
 
-    private func skipButton(symbol: String, help: String, action: @escaping () -> Void) -> some View {
+    /// The arrow alone reads as undo, so it carries the seconds it skips.
+    private func skipButton(icon: TranscriberPhosphorName, help: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            TranscriberStoredIcon(symbol: symbol, size: TranscriberTheme.glyphMedium)
+            TranscriberIcon(icon, size: rem(TranscriberPlayerMetrics.skipGlyph))
+                .overlay {
+                    Text("15")
+                        .font(TranscriberTheme.font(size: TranscriberPlayerMetrics.skipLabelSize, weight: .bold))
+                        .monospacedDigit()
+                        .accessibilityHidden(true)
+                }
                 .frame(width: rem(TranscriberPlayerMetrics.skipTarget), height: rem(TranscriberPlayerMetrics.skipTarget))
         }
         .buttonStyle(.transcriber(.quiet))

@@ -3,40 +3,7 @@
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
 // MARK: - 1. IMPORTS
-import AppKit
 import SwiftUI
-
-// MARK: - 2. TRANSCRIBER MOTION
-/// Shared motion policy: short color feedback that is removed entirely under Reduce Motion.
-enum TranscriberMotion {
-    static let feedback = Animation.easeOut(duration: 0.12)
-    static let navigation = Animation.easeInOut(duration: 0.15)
-    /// Press compression settles almost at once and releases quickly. The action never waits for it.
-    static let pressIn = Animation.easeOut(duration: 0.06)
-    static let pressRelease = Animation.easeOut(duration: 0.14)
-    /// Visual scale of a pressed control. Layout and hit regions keep their full size.
-    static let pressedScale: CGFloat = 0.98
-
-    static func animation(_ base: Animation, reduceMotion: Bool) -> Animation? {
-        reduceMotion ? nil : base
-    }
-
-    /// Pressed colors appear immediately; leaving the pressed state fades back.
-    static func stateColorAnimation(pressed: Bool, reduceMotion: Bool) -> Animation? {
-        reduceMotion || pressed ? nil : feedback
-    }
-
-    /// For actions outside a view body, where the environment value is not at hand.
-    static var prefersReducedMotion: Bool {
-        NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-    }
-
-    /// `withAnimation` that applies the change immediately under Reduce Motion.
-    @discardableResult
-    static func perform<Result>(_ base: Animation = navigation, _ body: () throws -> Result) rethrows -> Result {
-        try withAnimation(prefersReducedMotion ? nil : base, body)
-    }
-}
 
 // MARK: - 3. TRANSCRIBER CONTROL SHAPE
 /// The one shape a control uses for its fill, border and hit area.
@@ -50,7 +17,7 @@ struct TranscriberControlShape: InsettableShape {
     var form: Form
     var insetAmount: CGFloat = 0
 
-    static func rounded(_ radius: CGFloat = TranscriberTheme.cornerMedium) -> TranscriberControlShape {
+    static func rounded(_ radius: CGFloat = TranscriberTheme.cornerSmall) -> TranscriberControlShape {
         TranscriberControlShape(form: .rounded(radius))
     }
     static let capsule = TranscriberControlShape(form: .capsule)
@@ -62,10 +29,27 @@ struct TranscriberControlShape: InsettableShape {
         case .rounded(let radius):
             return RoundedRectangle(cornerRadius: max(0, radius - insetAmount)).path(in: rect)
         case .capsule:
-            return Capsule().path(in: rect)
+            return Self.pill(in: rect)
         case .circle:
             return Circle().path(in: rect)
         }
+    }
+
+    /// Two half circles joined by straight runs, drawn here so the fill, the edge and the focus
+    /// ring of a capsule follow one outline with nothing standing out at its ends.
+    private static func pill(in rect: CGRect) -> Path {
+        guard rect.width > rect.height else { return Path(ellipseIn: rect) }
+        let radius = rect.height / 2
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX + radius, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX - radius, y: rect.minY))
+        path.addArc(center: CGPoint(x: rect.maxX - radius, y: rect.midY), radius: radius,
+                    startAngle: .degrees(-90), endAngle: .degrees(90), clockwise: false)
+        path.addLine(to: CGPoint(x: rect.minX + radius, y: rect.maxY))
+        path.addArc(center: CGPoint(x: rect.minX + radius, y: rect.midY), radius: radius,
+                    startAngle: .degrees(90), endAngle: .degrees(270), clockwise: false)
+        path.closeSubpath()
+        return path
     }
 
     func inset(by amount: CGFloat) -> TranscriberControlShape {

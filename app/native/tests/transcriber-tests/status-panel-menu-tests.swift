@@ -39,9 +39,9 @@ struct StatusPanelMenuTests {
             "Recent dictations",
             "Dictation model",
             "Cleanup model",
-            "Meeting summary backend",
+            "Meeting summary provider",
             "Settings…",
-            "What's New in Skilled Transcriber",
+            "What's new in Skilled Transcriber",
             "Check for updates…",
             "Quit Skilled Transcriber",
         ])
@@ -91,6 +91,14 @@ struct StatusPanelMenuTests {
         #expect(recording == ["Start meeting recording", "Discard and stop processing…"])
         let discard = sections.filter { $0.id.hasPrefix("recording-") }.flatMap(\.actions).last
         #expect(discard?.role == .destructive)
+    }
+
+    @Test("Settings and Quit show the keys of the app menu and no other row shows one")
+    func keyCaps() {
+        let actions = StatusPanelMenu.sections(idleContent()).flatMap(\.actions)
+        #expect(actions.first { $0.id == "settings" }?.shortcut == TranscriberShortcut(",", .command))
+        #expect(actions.first { $0.id == "quit-app" }?.shortcut == TranscriberShortcut("q", .command))
+        #expect(actions.filter { $0.shortcut != nil }.count == 2)
     }
 
     @Test("Check for updates stays visible dimmed without an updater and is enabled with one")

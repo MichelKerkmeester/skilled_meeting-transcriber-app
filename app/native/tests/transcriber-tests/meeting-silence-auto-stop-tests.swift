@@ -82,7 +82,7 @@ struct MeetingSilenceAutoStopTests {
         #expect(resumedDecision == .none)
     }
 
-    @Test("keep recording cancels the pending stop")
+    @Test("keep recording cancels the pending stop and starts a fresh silence run")
     func keepRecordingCancelsStop() {
         var tracker = MeetingSilenceAutoStopTracker(threshold: 300)
         _ = tracker.tick(now: start, micQuiet: true, systemQuiet: true, isPaused: false, sourceClass: .unreliable)
@@ -96,7 +96,7 @@ struct MeetingSilenceAutoStopTests {
         #expect(due == .scheduleStop)
         tracker.keepRecording(now: start.addingTimeInterval(301), countdown: 10)
         #expect(!tracker.isStopScheduled)
-        #expect(tracker.bothQuietSince != nil)
+        #expect(tracker.bothQuietSince == nil)
         let afterKeep = tracker.tick(
             now: start.addingTimeInterval(310),
             micQuiet: true,
@@ -112,7 +112,61 @@ struct MeetingSilenceAutoStopTests {
             isPaused: false,
             sourceClass: .unreliable
         )
-        #expect(afterExtension == .scheduleStop)
+        #expect(afterExtension == .none)
+        let freshRun = tracker.tick(
+            now: start.addingTimeInterval(610),
+            micQuiet: true,
+            systemQuiet: true,
+            isPaused: false,
+            sourceClass: .unreliable
+        )
+        #expect(freshRun == .scheduleStop)
+
+        // Sound returns and a later quiet run reports once again.
+        tracker.keepRecording(now: start.addingTimeInterval(611), countdown: 10)
+        _ = tracker.tick(
+            now: start.addingTimeInterval(612),
+            micQuiet: true,
+            systemQuiet: true,
+            isPaused: false,
+            sourceClass: .unreliable
+        )
+        _ = tracker.tick(
+            now: start.addingTimeInterval(620),
+            micQuiet: false,
+            systemQuiet: true,
+            isPaused: false,
+            sourceClass: .unreliable
+        )
+        _ = tracker.tick(
+            now: start.addingTimeInterval(630),
+            micQuiet: true,
+            systemQuiet: true,
+            isPaused: false,
+            sourceClass: .unreliable
+        )
+        let freshQuiet = tracker.tick(
+            now: start.addingTimeInterval(930),
+            micQuiet: true,
+            systemQuiet: true,
+            isPaused: false,
+            sourceClass: .unreliable
+        )
+        #expect(freshQuiet == .scheduleStop)
+    }
+
+    @Test("a changed setting judges the standing quiet run again at once")
+    func rejudgeRepeatsStandingQuietRun() {
+        var tracker = MeetingSilenceAutoStopTracker()
+        func tick(_ offset: TimeInterval) -> MeetingSilenceNetDecision {
+            tracker.tick(now: start.addingTimeInterval(offset), micQuiet: true, systemQuiet: true,
+                         isPaused: false, sourceClass: .unreliable)
+        }
+        #expect(tick(0) == .none)
+        #expect(tick(600) == .scheduleStop)
+        #expect(tick(603) == .none)
+        tracker.rejudge()
+        #expect(tick(606) == .scheduleStop)
     }
 
     @Test("the silence net applies only to unreliable sources and defaults to ten minutes")

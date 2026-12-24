@@ -4,9 +4,9 @@ The month calendar panel of the date field: month header, weekday row, day grid 
 
 **Anatomy.** Slots: month header with previous and next, weekday row, day cells, typed date entry and error line. The panel floats on the Menu panel surface and is hosted by `TranscriberDatePanelHost`.
 
-**Variants and sizes.** No variant axis. `TranscriberCalendarLogic` resolves month grids and selection. One day cell size from the panel metrics.
+**Variants and sizes.** No variant axis. `TranscriberCalendarLogic` resolves month grids and selection. One day cell size from the panel metrics. Every month has room for six weeks, so the panel keeps its height from month to month.
 
-**States.** Rest, today, selected, hover, focused, outside month and disabled. The chosen day shows the selection fill, today shows the accent text and the error line shows below the entry.
+**States.** Rest, today, selected and disabled. The chosen day is a filled circle and today an outlined one, so the two stay apart without colour. All days of the month have one ink, and only days outside the allowed range are dimmed. The days of other months stay blank. The error line shows below the entry.
 
 **Keyboard and accessibility.** Grid semantics with arrows across days, Page Up and Down for months, Home and End, Return to choose and Escape to close. VoiceOver reads the full date and selection state.
 
@@ -14,6 +14,7 @@ The month calendar panel of the date field: month header, weekday row, day grid 
 
 - Use it through `TranscriberDateField` rather than mounting the panel alone.
 - The floating host is shared with the other Menu panel surfaces.
+- An event form asks every date field for the long weekday form. The field shortens it only where its width cannot hold it whole.
 
 Swift: `TranscriberCalendarPanelView(...)` in `date-field.swift`.
 

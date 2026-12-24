@@ -35,6 +35,15 @@ enum TranscriberSearchFieldLogic {
         ("", true)
     }
 
+    /// The short form of a placeholder for a field too narrow for the full words: the first word
+    /// and an ellipsis, so the narrow layout shortens at a word boundary and never cuts a word
+    /// mid-letter. A placeholder of one word keeps its own text.
+    static func shortPlaceholder(_ placeholder: String) -> String {
+        let words = placeholder.split(whereSeparator: { $0.isWhitespace })
+        guard let first = words.first, words.count > 1 else { return placeholder }
+        return String(first) + "…"
+    }
+
     /// Whether the field editor is composing text through an input method, when a key belongs to
     /// the composition and never to the list.
     @MainActor static func isComposing(in window: NSWindow?) -> Bool {
@@ -57,9 +66,10 @@ enum TranscriberMatchCount {
     }
 
     /// The accessory for `count`, or nil when the item was not counted or matched nowhere countable.
+    /// The count draws in its own fixed trailing column, so every row's excerpt truncates at one x.
     static func accessory(_ count: Int?) -> TranscriberListAccessory? {
         guard let count, count > 0 else { return nil }
-        return .text(label(count))
+        return .column(label(count), .matchCount)
     }
 
     /// The position counter of a stepped search, such as a transcript find bar: `2 of 4` for the
@@ -102,6 +112,8 @@ struct TranscriberSearchFieldKeys {
 /// keep the keyboard, such as a floating panel, takes Tab with `onTab`.
 struct TranscriberSearchField: View {
     let placeholder: String
+    /// The short form of the placeholder, drawn when the field is too narrow for the full words.
+    let shortPlaceholder: String
     @Binding var text: String
     var isFocused: FocusState<Bool>.Binding
     var accessibilityLabel: String?
@@ -109,7 +121,7 @@ struct TranscriberSearchField: View {
     var onSubmit: (() -> Void)?
     var onTab: (() -> Void)?
     /// Runs in place of letting go of the caret when Escape reaches an empty field, for a field
-    /// whose second Escape closes its window, as the Settings window's search does.
+    /// whose second Escape closes the panel or window it sits in.
     var onEmptyEscape: (() -> Void)?
     /// Picker keys the list answers, or nil for a plain field whose keys stay in the editor.
     var keys: TranscriberSearchFieldKeys?
@@ -117,6 +129,10 @@ struct TranscriberSearchField: View {
     /// The shared field's type role, carrying both its SwiftUI font and its AppKit face so the
     /// resting text and the editing field stay one point size at every zoom.
     var font: TranscriberTextFont
+    /// The height the field shares with the controls beside it.
+    var size: TranscriberControlSize
+    /// A short word before the clear button, such as "2 of 4" of a stepped search.
+    var trailingText: String?
 
     /// A plain field whose keys stay in the editor, with optional submit, tab and empty-Escape
     /// callbacks. The picker callbacks belong to the `keys` initializer instead.
@@ -130,9 +146,14 @@ struct TranscriberSearchField: View {
         onTab: (() -> Void)? = nil,
         onEmptyEscape: (() -> Void)? = nil,
         chrome: TranscriberFieldStyle.Chrome = .bare,
-        font: TranscriberTextFont = .body
+        font: TranscriberTextFont = .body,
+        size: TranscriberControlSize = .regular,
+        trailingText: String? = nil,
+        shortPlaceholder: String? = nil
     ) {
         self.placeholder = placeholder
+        self.shortPlaceholder = shortPlaceholder ?? TranscriberSearchFieldLogic.shortPlaceholder(placeholder)
+        self.trailingText = trailingText
         _text = text
         self.isFocused = isFocused
         self.accessibilityLabel = accessibilityLabel
@@ -143,6 +164,7 @@ struct TranscriberSearchField: View {
         self.keys = nil
         self.chrome = chrome
         self.font = font
+        self.size = size
     }
 
     /// A picker field whose Up, Down, Return and Escape drive `keys` instead of the editor. The
@@ -156,19 +178,24 @@ struct TranscriberSearchField: View {
         accessibilityIdentifier: String? = nil,
         keys: TranscriberSearchFieldKeys,
         chrome: TranscriberFieldStyle.Chrome = .bare,
-        font: TranscriberTextFont = .body
+        font: TranscriberTextFont = .body,
+        size: TranscriberControlSize = .regular,
+        shortPlaceholder: String? = nil
     ) {
         self.placeholder = placeholder
+        self.shortPlaceholder = shortPlaceholder ?? TranscriberSearchFieldLogic.shortPlaceholder(placeholder)
         _text = text
         self.isFocused = isFocused
         self.accessibilityLabel = accessibilityLabel
         self.accessibilityIdentifier = accessibilityIdentifier
         self.onSubmit = nil
+        self.trailingText = nil
         self.onTab = nil
         self.onEmptyEscape = nil
         self.keys = keys
         self.chrome = chrome
         self.font = font
+        self.size = size
     }
 
     @ViewBuilder
@@ -177,9 +204,14 @@ struct TranscriberSearchField: View {
             if let keys {
                 PickerFieldBridge(text: $text, isFocused: isFocused, keys: keys,
                                   font: font, zoom: TranscriberTheme.zoom.factor)
+                    // SwiftUI drops a focus request that no view is bound to.
+                    .focused(isFocused)
+                    .focusEffectDisabled()
                     .transcriberPickerField(placeholder, value: text, isFocused: isFocused.wrappedValue,
                                        leadingSymbol: "magnifyingglass", font: font.font,
-                                       accessibilityLabel: accessibilityLabel, chrome: chrome)
+                                       accessibilityLabel: accessibilityLabel, chrome: chrome,
+                                       shortPlaceholder: shortPlaceholder, size: size)
+                    .background(TranscriberCaretAtEndOnFocus(isFocused: isFocused.wrappedValue).accessibilityHidden(true))
                     .accessibilityIdentifier(accessibilityIdentifier ?? "")
             } else {
                 TextField("", text: $text)
@@ -189,7 +221,8 @@ struct TranscriberSearchField: View {
                     .accessibilityIdentifier(accessibilityIdentifier ?? "")
                     .transcriberField(placeholder, value: text, isFocused: isFocused.wrappedValue,
                                  leadingSymbol: "magnifyingglass", font: font.font,
-                                 accessibilityLabel: accessibilityLabel, chrome: chrome)
+                                 accessibilityLabel: accessibilityLabel, chrome: chrome,
+                                 shortPlaceholder: shortPlaceholder, size: size)
                     .background(TranscriberCaretAtEndOnFocus(isFocused: isFocused.wrappedValue).accessibilityHidden(true))
                     .onSubmit { onSubmit?() }
                     .onExitCommand {
@@ -204,6 +237,14 @@ struct TranscriberSearchField: View {
                         onTab()
                         return .handled
                     }
+            }
+            if let trailingText {
+                Text(trailingText)
+                    .font(TranscriberTheme.caption())
+                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .fixedSize()
             }
             if TranscriberSearchFieldLogic.showsClearButton(text: text) {
                 TranscriberSearchClearButton(action: clear)
@@ -265,7 +306,10 @@ struct PickerFieldBridge: NSViewRepresentable {
             if binding.wrappedValue != newValue { binding.wrappedValue = newValue }
         }
         let focus = isFocused
-        coordinator.onFocusChange = { focused in
+        coordinator.onFocusChange = { [weak field] focused in
+            // Another field that took the keyboard clears this state by itself. Writing false then
+            // would take the keyboard away from that field.
+            if !focused, field?.window?.firstResponder is NSText { return }
             if focus.wrappedValue != focused { focus.wrappedValue = focused }
         }
         if coordinator.appliedFont != nativeFont {
@@ -337,7 +381,7 @@ private struct TranscriberSearchClearButton: View {
         Button(action: action) {
             TranscriberIcon(.xCircle, size: TranscriberTheme.glyphMedium, weight: .state)
                 .foregroundStyle(isHovering ? TranscriberTheme.textSecondary : TranscriberTheme.listAsh)
-                .frame(width: rem(20), height: rem(20))
+                .frame(width: TranscriberTheme.glyphLarge, height: TranscriberTheme.glyphLarge)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

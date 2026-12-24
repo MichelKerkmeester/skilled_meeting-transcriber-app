@@ -15,9 +15,27 @@ struct TranscriberSettingAvailability {
     var word: String? = nil
 }
 
+/// The reasons a definition reports that the availability slots treat on their own.
+enum SettingAvailabilityReason {
+    /// A model that only has to be downloaded. Its row offers the step once, as a button.
+    static let notDownloaded = "Not downloaded"
+    static let needsDownloadedModel = "Needs a downloaded model"
+    static let appContextFirst = "Enable app context first."
+    static let cotypistNotIncluded = "Cotypist isn't included in this build."
+    /// Reasons that no grant in System Settings would lift, so no Review access stands beside them.
+    static let notGrants: Set<String> = [appContextFirst, cotypistNotIncluded]
+}
+
 /// Settings UI and CUA consume the same definition; no separate voice binding.
 /// A new finite setting needs only its definition and a control with that ID.
 struct TranscriberSettingControl: View {
+    private enum Metrics {
+        /// The widest column the availability slots of a form switch wrap in.
+        static let toggleSlotsWidth: CGFloat = 240
+        /// The column of the chosen step's name beside a slider.
+        static let stepNameWidth: CGFloat = 80
+    }
+
     let controller: TranscriberController
     let id: String
     var allowedChoiceIDs: Set<String>? = nil
@@ -25,6 +43,9 @@ struct TranscriberSettingControl: View {
     /// Whether the control draws the definition's reason and recovery action itself. A row
     /// that places those slots in its label column turns this off so the slots are never drawn twice.
     var showsUnavailableReason = true
+    /// The grants to read availability from, when the host has one reading for many controls.
+    /// Without it each gated definition asks macOS itself.
+    var permissions: OnboardingPermissionSnapshot? = nil
     @Environment(\.transcriberSettingDefinitions) private var definitions
     @Environment(\.settingsGroupStyle) private var groupStyle
     @State private var errorMessage: String?
@@ -44,38 +65,38 @@ struct TranscriberSettingControl: View {
                             Toggle("", isOn: Binding(get: { state.current == "on" }, set: { apply($0 ? "on" : "off") }))
                                 .toggleStyle(.transcriberSwitch)
                                 .labelsHidden()
-                                .modifier(FormSwitchSize(isForm: groupStyle == .form))
+                                // The plain size, 36 by 20 in every form: the switch scales with the zoom itself.
+                                .controlSize(.small)
                                 .accessibilityLabel(state.label)
                                 .disabled(state.unavailable[state.current == "on" ? "off" : "on"] != nil)
                                 .help(state.unavailable[state.current == "on" ? "off" : "on"] ?? state.label)
                         }
                         if let availability {
                             Self.AvailabilitySlots(availability: availability)
-                                .multilineTextAlignment(groupStyle == .form ? .trailing : .leading)
+                                .multilineTextAlignment(groupStyle.isForm ? .trailing : .leading)
                                 // A switch row sizes its control to fit, so in the form the slots
-                                // wrap in a bounded column and leave the label its width.
-                                .frame(width: groupStyle == .form ? rem(240) : nil,
-                                       alignment: groupStyle == .form ? .trailing : .leading)
+                                // wrap in a column bounded above and leave the label its width.
+                                .frame(maxWidth: groupStyle.isForm ? rem(Metrics.toggleSlotsWidth) : nil,
+                                       alignment: groupStyle.isForm ? .trailing : .leading)
                         }
                     }
                 } else if setting.presentation == .discreteSlider, !state.choices.isEmpty {
                     VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
                         let index = state.choices.firstIndex { $0.id == state.current } ?? 0
                         HStack(spacing: TranscriberTheme.spacing12) {
-                            Slider(value: Binding(get: { Double(index) }, set: { value in
-                                let next = min(max(Int(value.rounded()), 0), state.choices.count - 1)
-                                apply(state.choices[next].id)
-                            }), in: 0...Double(max(state.choices.count - 1, 1)), step: 1)
-                                .tint(TranscriberTheme.accent)
-                                .accessibilityLabel(state.label)
-                                .accessibilityValue(state.choices[index].label)
+                            // The app's own track: a native slider and its marks stay small when zoomed.
+                            TranscriberSteppedSlider(
+                                label: state.label,
+                                steps: state.choices.map { .init(value: $0.id, title: $0.label) },
+                                selection: Binding(get: { state.choices[index].id },
+                                                   set: { if let value = $0 { apply(value) } }),
+                                showsHeading: false)
                                 .disabled(state.choices.count < 2)
                             Text(state.choices[index].label)
                                 .font(TranscriberTheme.caption())
                                 .foregroundStyle(TranscriberTheme.textSecondary)
-                                .frame(width: rem(80), alignment: .trailing)
+                                .frame(width: rem(Metrics.stepNameWidth), alignment: .trailing)
                         }
-                        .frame(height: rem(24))
                         if let availability {
                             Self.AvailabilitySlots(availability: availability)
                         }
@@ -95,11 +116,16 @@ struct TranscriberSettingControl: View {
                             itemID: "setting-" + id, label: state.label, choices: choices,
                             selectedIndex: selectedIndex, isEnabled: !state.choices.isEmpty,
                             menuContract: setting.presentation == .languageMenu ? .language : .standard,
+                            // The pop-up stands in one column with fields, so it wears the field
+                            // edge rather than the surface edge.
+                            isFormField: true,
                             onSelect: { index in
                                 let choiceIndex = index - offset
                                 guard state.choices.indices.contains(choiceIndex) else { return }
                                 let value = state.choices[choiceIndex].id
-                                if let target = setting.shortcutCapturePreparation(value), let onShortcutCapture {
+                                if state.unavailable[value] != nil, let fix = setting.choiceHint(value)?.fix {
+                                    fix()
+                                } else if let target = setting.shortcutCapturePreparation(value), let onShortcutCapture {
                                     onShortcutCapture(target, value)
                                 } else {
                                     apply(value)
@@ -131,14 +157,23 @@ struct TranscriberSettingControl: View {
         for choice in state.choices {
             let unavailable = state.unavailable[choice.id] != nil
                 && !(onShortcutCapture != nil && setting.shortcutCapturePreparation(choice.id) != nil)
-            choices.append(TranscriberAction(id: choice.id, title: choice.label, symbol: "",
-                                        isEnabled: !unavailable))
+            let hint = setting.choiceHint(choice.id)
+            var action = TranscriberAction(id: choice.id, title: choice.label, symbol: "",
+                                           isEnabled: !unavailable || hint?.fix != nil)
+            let maker = ModelMaker.of(settingID: setting.id, choiceID: choice.id)
+            action.subtitle = ModelMaker.line(maker, hint?.detail)
+            if unavailable, let fixTitle = hint?.fixTitle {
+                action.valueText = fixTitle
+                // The step the whole row runs wears the outlined button, so it never reads as disabled.
+                action.valueIsStep = true
+            }
+            choices.append(action)
         }
         return choices
     }
 
     private func filteredSnapshot(_ setting: TranscriberSetting) -> TranscriberSetting.Snapshot {
-        let state = setting.snapshot(config: controller.appState.config, source: .manualUI)
+        let state = setting.snapshot(config: controller.appState.config, source: .manualUI, permissions: permissions)
         guard let allowedChoiceIDs else { return state }
         return .init(id: state.id, label: state.label, current: state.current,
             choices: state.choices.filter { allowedChoiceIDs.contains($0.id) }, unavailable: state.unavailable)
@@ -165,11 +200,19 @@ extension TranscriberSettingControl {
         let reason = isToggle ? (state.unavailable["on"] ?? state.unavailable["off"])
                               : state.unavailable[state.current]
         guard let reason, !reason.isEmpty else { return nil }
+        // A missing model or an unconnected provider brings its own step.
+        if !isToggle, let hint = setting.choiceHint(state.current), let fix = hint.fix, let title = hint.fixTitle,
+           reason == SettingAvailabilityReason.notDownloaded || title == MistralSettingsCopy.connectTitle {
+            return TranscriberSettingAvailability(reason: reason, recoveryTitle: title,
+                                              recoveryHelp: hint.detail ?? reason, recovery: fix)
+        }
+        // Review access shows only where a grant is what is missing.
+        let lacksGrant = setting.requestPermission != nil && !SettingAvailabilityReason.notGrants.contains(reason)
         return TranscriberSettingAvailability(
             reason: reason,
-            recoveryTitle: setting.requestPermission == nil ? nil : reviewAccessTitle,
-            recoveryHelp: setting.requestPermission == nil ? nil : reason,
-            recovery: setting.requestPermission)
+            recoveryTitle: lacksGrant ? reviewAccessTitle : nil,
+            recoveryHelp: lacksGrant ? reason : nil,
+            recovery: lacksGrant ? setting.requestPermission : nil)
     }
 
     /// The availability slots for one definition from an explicit permission snapshot, so a row
@@ -240,31 +283,46 @@ extension TranscriberSettingControl {
     }
 
     /// The inline recovery action button, such as Review access, drawn beside a reason or a
-    /// row's availability word with the shared secondary button style.
+    /// row's availability word with the shared secondary button style at the regular height of
+    /// the selects and buttons that share its card.
     struct InlineRecoveryAction: View {
         let title: String
         var help: String? = nil
         let action: () -> Void
 
         var body: some View {
-            Button(title, action: action)
-                .buttonStyle(.transcriber(.secondary))
-                .controlSize(TranscriberTheme.controlSize(.small))
+            Button(action: action) { TranscriberButtonLabel(title) }
+                .buttonStyle(.transcriber(.secondary, size: .regular))
                 .fixedSize()
                 .help(help ?? title)
         }
     }
 }
 
-/// The Raycast form draws its switches at the mini control size, near its 30 by 18 points.
-private struct FormSwitchSize: ViewModifier {
-    let isForm: Bool
+/// A permission's state at the end of its row: Granted with its mark, or the button that grants
+/// it. The General rows and a permission found by search draw the same one.
+struct SettingsPermissionStatus: View {
+    private static let dotSide: CGFloat = 8
 
-    func body(content: Content) -> some View {
-        if isForm {
-            content.controlSize(TranscriberTheme.controlSize(.mini))
+    let granted: Bool
+    var actionTitle = "Grant"
+    var isBusy = false
+    let action: () -> Void
+
+    var body: some View {
+        if granted {
+            HStack(spacing: TranscriberTheme.spacing6) {
+                Circle().fill(TranscriberTheme.successText).frame(width: rem(Self.dotSide), height: rem(Self.dotSide))
+                    .accessibilityHidden(true)
+                Text("Granted").font(TranscriberTheme.caption())
+            }
+            .foregroundStyle(TranscriberTheme.successText)
+            .accessibilityElement(children: .combine)
         } else {
-            content
+            Button(action: action) { TranscriberButtonLabel(isBusy ? "Checking…" : actionTitle) }
+                .buttonStyle(.transcriber(.secondary, size: .regular))
+                .fixedSize()
+                .disabled(isBusy)
         }
     }
 }

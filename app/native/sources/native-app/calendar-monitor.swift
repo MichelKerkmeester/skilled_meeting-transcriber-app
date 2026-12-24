@@ -8,8 +8,7 @@ import Foundation
 import TranscriberCore
 import ObjectiveC.runtime
 
-/// A local attendee snapshot sourced exclusively from EventKit. Direct Google
-/// API events retain the default empty attendee list.
+/// A local attendee snapshot of an event, from EventKit or from a connected account.
 struct CalendarAttendee: Identifiable, Equatable, Sendable {
     let id: String
     let displayName: String
@@ -43,7 +42,7 @@ struct CalendarAttendee: Identifiable, Equatable, Sendable {
         return attendees.filter { seen.insert($0.id).inserted }
     }
 
-    private static func normalizedEmail(_ candidate: String?) -> String? {
+    static func normalizedEmail(_ candidate: String?) -> String? {
         var value = candidate?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         if value.lowercased().hasPrefix("mailto:") {
             value.removeFirst("mailto:".count)
@@ -80,13 +79,21 @@ struct CalendarReader: Sendable {
     var availableCalendars: @Sendable () -> [AvailableCalendar]
     var upcomingEvents: @Sendable (_ daysAhead: Int, _ hoursAhead: Int?, _ disabledCalendarIDs: Set<String>,
                                    _ now: Date) -> [UnifiedCalendarEvent]
+    /// Where the events are now that an answer left out. One that is gone is left out here as well.
+    var currentEvents: @Sendable (_ missing: [UnifiedCalendarEvent], _ now: Date) -> [UnifiedCalendarEvent] = { _, _ in [] }
+    /// What macOS lets the app read. Reading it never prompts.
+    var accessStatus: @Sendable () -> EKAuthorizationStatus = { .notDetermined }
+    var requestAccess: @Sendable () async throws -> Bool = { false }
 
     static let eventKit = CalendarReader(
         availableCalendars: { CalendarMonitor.availableCalendars() },
         upcomingEvents: { daysAhead, hoursAhead, disabledCalendarIDs, now in
             CalendarMonitor.upcomingEvents(daysAhead: daysAhead, hoursAhead: hoursAhead,
                                            disabledCalendarIDs: disabledCalendarIDs, now: now)
-        }
+        },
+        currentEvents: { missing, now in CalendarMonitor.currentEvents(missing, now: now) },
+        accessStatus: { EKEventStore.authorizationStatus(for: .event) },
+        requestAccess: { try await EKEventStore().requestFullAccessToEvents() }
     )
 }
 
@@ -266,31 +273,54 @@ final class CalendarMonitor {
         guard let future = UpcomingMeetingsWindow.endDate(from: now, dayCount: daysAhead, hourCount: hoursAhead) else { return [] }
         let predicate = freshStore.predicateForEvents(withStart: now, end: future, calendars: nil)
         let events = freshStore.events(matching: predicate)
-        let unified: [UnifiedCalendarEvent] = events.compactMap { event in
-            guard let startDate = event.startDate, let endDate = event.endDate else { return nil }
-            guard !event.isAllDay else { return nil }
-            let eventID = event.eventIdentifier ?? UUID().uuidString
-            return UnifiedCalendarEvent(
-                id: eventID,
-                title: event.title ?? "Meeting",
-                startDate: startDate,
-                endDate: endDate,
-                isAllDay: false,
-                source: .eventKit,
-                calendarID: event.calendar?.calendarIdentifier,
-                calendarOccurrence: Self.occurrenceReference(
-                    for: event,
-                    eventID: eventID,
-                    startDate: startDate
-                ),
-                meetingURL: Self.extractMeetingURL(from: event),
-                attendees: Self.attendees(from: event)
-            )
-        }
         return UnifiedCalendarEvent
-            .filter(unified, disabledCalendarIDs: disabledCalendarIDs)
+            .filter(events.compactMap(Self.unified), disabledCalendarIDs: disabledCalendarIDs)
             .filter { $0.endDate > now && $0.startDate < future }
             .sorted { $0.startDate < $1.startDate }
+    }
+
+    private static func unified(_ event: EKEvent) -> UnifiedCalendarEvent? {
+        guard let startDate = event.startDate, let endDate = event.endDate else { return nil }
+        guard !event.isAllDay else { return nil }
+        let eventID = event.eventIdentifier ?? UUID().uuidString
+        return UnifiedCalendarEvent(
+            id: eventID,
+            title: event.title ?? "Meeting",
+            startDate: startDate,
+            endDate: endDate,
+            isAllDay: false,
+            source: .eventKit,
+            calendarID: event.calendar?.calendarIdentifier,
+            calendarOccurrence: Self.occurrenceReference(
+                for: event,
+                eventID: eventID,
+                startDate: startDate
+            ),
+            meetingURL: Self.extractMeetingURL(from: event),
+            joinAccount: MeetingJoinLink.macCalendarAccount(
+                ownGuestAddress: (event.attendees ?? []).first(where: \.isCurrentUser)?.url.absoluteString
+                    ?? event.organizer.flatMap { $0.isCurrentUser ? $0.url.absoluteString : nil },
+                calendarTitle: event.calendar?.title,
+                sourceTitle: event.calendar?.source?.title
+            ),
+            attendees: Self.attendees(from: event)
+        )
+    }
+
+    /// Finds events that left the read window. An occurrence of a series has no ID of its own, so it
+    /// is looked for in the weeks around it.
+    static func currentEvents(_ missing: [UnifiedCalendarEvent], now: Date) -> [UnifiedCalendarEvent] {
+        guard !missing.isEmpty else { return [] }
+        let store = EKEventStore()
+        let isSeries = { (event: UnifiedCalendarEvent) in event.resolvedCalendarOccurrence.seriesID != nil }
+        let single = missing.filter { !isSeries($0) }.compactMap { event in
+            store.event(withIdentifier: event.id).flatMap(Self.unified)
+        }
+        let wanted = Set(missing.filter(isSeries).map(CalendarAnswers.key))
+        guard !wanted.isEmpty else { return single }
+        let weeks: TimeInterval = 60 * 86_400
+        let nearby = store.predicateForEvents(withStart: now.addingTimeInterval(-weeks), end: now.addingTimeInterval(weeks), calendars: nil)
+        return single + store.events(matching: nearby).compactMap(Self.unified).filter { wanted.contains(CalendarAnswers.key($0)) }
     }
 
     static func occurrenceReference(

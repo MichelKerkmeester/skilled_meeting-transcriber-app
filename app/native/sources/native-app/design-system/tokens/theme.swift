@@ -21,7 +21,7 @@ struct TranscriberMetrics: Equatable {
 
     // Typography
     func font(size: CGFloat, weight: Font.Weight = .regular, design: Font.Design = .default) -> Font {
-        TranscriberTheme.unscaledFont(size: size * factor, weight: weight, design: design)
+        TranscriberTheme.unscaledFont(size: TranscriberTheme.textSize(size, factor: factor), weight: weight, design: design)
     }
     // Inter on the Raycast scale: headings whisper at 500 and let size do the work, labels sit
     // at 13 to 14, long-form text at 16, and nothing is heavier than 600.
@@ -54,14 +54,17 @@ struct TranscriberMetrics: Equatable {
     func textStyle(_ style: Font.TextStyle) -> Font {
         guard factor != 1 else { return Self.styleFont(style) }
         let base = NSFont.preferredFont(forTextStyle: style.appKitStyle)
-        return Font(base.withSize(base.pointSize * factor) as CTFont)
+        return Font(base.withSize(TranscriberTheme.textSize(base.pointSize, factor: factor)) as CTFont)
     }
 
-    /// Native controls cannot scale continuously, so they step through the control sizes.
+    /// Native controls cannot scale continuously, so they step through the control sizes. They
+    /// follow the operator's step alone: a window resize never swaps a control for another size,
+    /// and never shrinks a label under the text floor.
     func controlSize(_ base: ControlSize) -> ControlSize {
         guard factor != 1 else { return base }
+        let step = TranscriberTheme.stepFactor(for: factor)
         let ladder: [ControlSize] = [.mini, .small, .regular, .large, .extraLarge]
-        let shift = factor >= 1.75 ? 2 : factor >= 1.25 ? 1 : factor <= 0.75 ? -1 : 0
+        let shift = step >= 1.75 ? 2 : step >= 1.25 ? 1 : step <= 0.75 ? -1 : 0
         let index = ladder.firstIndex(of: base) ?? 2
         return ladder[min(max(index + shift, 0), ladder.count - 1)]
     }
@@ -97,13 +100,14 @@ struct TranscriberMetrics: Equatable {
 
     // Layout
     var pageTop: CGFloat { rem(8) }
-    var pageInset: CGFloat { rem(32) }
+    /// The one side margin of cards and forms. A meeting page and a list page keep their own.
+    var pageInset: CGFloat { rem(TranscriberPageGrid.gutter) }
     var readingWidth: CGFloat { rem(720) }
     /// The widest an editing column grows beside a list, so a long field line stays readable
     /// on a wide window while the page itself sits against the sidebar.
     var editorColumnMaxWidth: CGFloat { rem(760) }
     var pageMaxWidth: CGFloat { rem(960) }
-    var pageWideMaxWidth: CGFloat { rem(1240) }
+    var pageWideMaxWidth: CGFloat { rem(TranscriberPageGrid.wideColumn) }
     /// The onboarding setup surface lengths beyond the shared spacing, radius and glyph scales.
     var setupContentWidth: CGFloat { rem(604) }
     var setupContentTopPadding: CGFloat { rem(40) }
@@ -143,7 +147,7 @@ struct TranscriberMetrics: Equatable {
     var cornerMicro: CGFloat { rem(1) }
     var cornerTiny: CGFloat { rem(4) }
     var cornerSmall: CGFloat { rem(6) }
-    var cornerSelection: CGFloat { rem(7) }
+    var cornerSelection: CGFloat { rem(8) }
     var cornerMedium: CGFloat { rem(8) }
     var cornerPanel: CGFloat { rem(12) }
     var cornerLarge: CGFloat { rem(16) }
@@ -151,17 +155,20 @@ struct TranscriberMetrics: Equatable {
 
     // Control and glyph lengths, so a field, a switch, a pane header and an icon square name
     // their height and size instead of repeating the number.
-    var controlHeight: CGFloat { rem(28) }
-    var compactControlHeight: CGFloat { rem(22) }
+    var controlHeight: CGFloat { rem(TranscriberControlSize.regular.height) }
+    var compactControlHeight: CGFloat { rem(TranscriberControlSize.compact.height) }
+    var largeControlHeight: CGFloat { rem(TranscriberControlSize.large.height) }
     /// A one point rule. Hairlines stay one point at every zoom.
     var hairline: CGFloat { 1 }
     /// The shared keyboard focus ring: a two point `accentText` stroke outside a two point
     /// gap, so the ring clears pale primary fills and selected plates on every surface.
     var focusRingWidth: CGFloat { rem(2) }
     var focusRingGap: CGFloat { rem(2) }
-    /// Phosphor glyph frames are 1.2 times the SF point size they replace, so these four
-    /// roles carry the optical size directly: 14 for menus and rows, 16 for the sidebar and
-    /// fields, 20 for headers and sheet titles and 32 for empty states.
+    /// Phosphor glyph frames are 1.2 times the SF point size they replace, so these five
+    /// roles carry the optical size directly: 10 inside a chip or a metadata mark, 14 for menus
+    /// and rows, 16 for the sidebar and fields, 20 for headers and sheet titles and 32 for empty
+    /// states.
+    var glyphMicro: CGFloat { rem(10) }
     var glyphSmall: CGFloat { rem(14) }
     var glyphMedium: CGFloat { rem(16) }
     var glyphLarge: CGFloat { rem(20) }
@@ -249,9 +256,11 @@ struct TranscriberTextFont: Equatable {
     }
 }
 
-/// Scales a point literal by the main window zoom. Not for hairlines (0.5 and 1 point),
-/// opacities, durations, counts, weights or any other number that is not a length. Never wrap a
-/// theme token or a `TranscriberTheme.font(size:)` size: those already scale.
+/// Scales a point literal by the main window zoom, the operator's step times the fluid scale. Not
+/// for hairlines (0.5 and 1 point), opacities, durations, counts, weights or any other number that
+/// is not a length. One rule tells which length needs it: a `static let` metric is in plain points
+/// and needs `rem`, a `static var` is already scaled. Never wrap a theme token or a `TranscriberTheme.font(size:)` size, and never
+/// hand that font a size that already holds `rem`. The `doubleScale` ratchet counts both.
 func rem(_ points: CGFloat) -> CGFloat { points * TranscriberTheme.zoom.factor }
 
 private struct TranscriberZoomExemptKey: EnvironmentKey {
@@ -274,9 +283,28 @@ enum TranscriberTheme {
     /// Observable like the accent: a zoom change re-runs only the bodies that read a size, and
     /// keeps view identity, focus, drafts, sheets and scroll offsets.
     static let zoom = TranscriberZoom()
+    /// Observable for the same reason: the quiet edges read it, so they redraw when the macOS
+    /// Increase Contrast setting changes.
+    static let contrast = TranscriberContrastSetting()
+    static var increasesContrast: Bool { contrast.isIncreased }
     static var metrics: TranscriberMetrics { .live }
     /// The unzoomed scale, for surfaces that must stay at actual size.
     static let fixed = TranscriberMetrics.fixed
+
+    /// The part of `factor` that the operator's zoom step gives. Only the live factor holds a
+    /// fluid scale, so any other factor, such as the fixed one, is its own answer.
+    static func stepFactor(for factor: CGFloat) -> CGFloat {
+        factor == zoom.factor ? zoom.step.factor : factor
+    }
+
+    /// The point size on screen of text that is `points` at actual size, held at the fluid
+    /// scale's text floor. Only text under the floor asks for the step, so a fixed surface with
+    /// larger text never comes to observe the zoom.
+    static func textSize(_ points: CGFloat, factor: CGFloat = TranscriberTheme.zoom.factor) -> CGFloat {
+        let size = points * factor
+        guard size < TranscriberFluidScale.textFloor else { return size }
+        return TranscriberFluidScale.textSize(points, factor: factor, stepFactor: stepFactor(for: factor))
+    }
     // MARK: - 1. COLORS — BACKGROUNDS (LAYERED)
 
     // Raycast's ladder, tinted warm: the surfaces keep Raycast's steps but sit on a warm
@@ -317,17 +345,21 @@ enum TranscriberTheme {
     static let surfaceSelected = Color(hex: surfaceSelectedHex)
     /// Raycast's hairline border, white at this alpha: over the page it gives a warm 3D3B39 gray.
     static let surfaceBorderAlpha: CGFloat = 0.19
-    static let surfaceBorder = Color.white.opacity(surfaceBorderAlpha)
+    /// With Increase Contrast it draws as `borderStrong`.
+    static var surfaceBorder: Color { increasesContrast ? borderStrong : Color.white.opacity(surfaceBorderAlpha) }
     /// The edge of a field or checkbox, which must read at 3:1 on page and card surfaces. `surfaceBorder` is for dividers and cards.
     static let borderStrongAlpha: CGFloat = 0.36
     static let borderStrong = Color.white.opacity(borderStrongAlpha)
     /// Raycast's list hairline, one step above the chip fill: the rule under a search bar,
-    /// between columns and above the action bar of a keyboard list screen.
+    /// between columns and under the page header of a keyboard list screen.
     static let listHairlineHex = TranscriberPalette.warmListHairlineHex
-    static let listHairline = Color(hex: listHairlineHex)
-    /// Raycast's Slate: the edge of a key cap, a tag chip, a scope chip and a list card.
+    /// With Increase Contrast it draws as `surfaceBorder` does, so it steps up with that edge.
+    static var listHairline: Color { increasesContrast ? surfaceBorder : Color(hex: listHairlineHex) }
+    /// Raycast's Slate: the edge of a disabled control and the track of a part that is not a
+    /// control. An enabled edge takes `surfaceBorder`, and a field or check box `borderStrong`.
     static let listBorderHex = TranscriberPalette.slateHex
-    static let listBorder = Color(hex: listBorderHex)
+    /// With Increase Contrast it draws as `borderStrong`.
+    static var listBorder: Color { increasesContrast ? borderStrong : Color(hex: listBorderHex) }
     /// Raycast's Iron: the fill of a person's initials and of a meeting's icon square in a list.
     static let listIronHex = TranscriberPalette.ironHex
     static let listIron = Color(hex: listIronHex)
@@ -352,6 +384,16 @@ enum TranscriberTheme {
     /// dimmer than a typed value, and it keeps 4.5:1 on the field fill because a placeholder is
     /// often the only label a field shows. It adds no fourth text gray.
     static var textPlaceholder: Color { textTertiary }
+    /// Long text a person reads, such as notes and answers: a touch under primary, so a full page
+    /// of it does not glare.
+    static let textReadingHex = TranscriberPalette.joinSecondaryHex
+    static let textReading = Color(hex: textReadingHex)
+    /// The words of a dense row that stand under its title.
+    static let textRowHex = TranscriberPalette.mistHex
+    static let textRow = Color(hex: textRowHex)
+    /// The plate behind selected text. A fill, never an ink.
+    static let textSelectionHex = TranscriberPalette.ironHex
+    static let textSelection = Color(hex: textSelectionHex)
 
     // MARK: - 4. ACCENT
 
@@ -390,6 +432,9 @@ enum TranscriberTheme {
     /// by the same two amounts.
     static let stateOverlayHover: Double = 0.06
     static let stateOverlayPressed: Double = 0.11
+    /// The strength of a disabled shape that has no gray of its own, such as a switch track or a
+    /// drawn mark. Disabled text takes `textTertiary` once and never this dimming as well.
+    static let disabledGraphic: Double = 0.45
     /// The tint behind a search match in a result's text: Mist at the hover tint, so a match
     /// still stands out on a selected row's `surfaceSelected` plate, where a gray step would
     /// vanish. The match itself is drawn in `textPrimary` at medium weight by
@@ -400,6 +445,13 @@ enum TranscriberTheme {
     /// give the panel a clear edge without hiding the conversation it sits over.
     static let chatScrimOpacity: Double = 0.28
     static var chatScrim: Color { backgroundDeep.opacity(chatScrimOpacity) }
+    /// The one dimming behind a sheet or panel that covers part of a page. Global search and the
+    /// feature tour keep a stronger one of their own, because they hold the whole window.
+    static let scrimOpacity: Double = 0.30
+    static var scrim: Color { shadow.opacity(scrimOpacity) }
+    /// The white line along the top edge of a raised surface or a selected row.
+    static let topHighlightOpacity: Double = 0.07
+    static var topHighlight: Color { textPrimary.opacity(topHighlightOpacity) }
 
     // MARK: - 5. SEMANTIC
 
@@ -437,6 +489,10 @@ enum TranscriberTheme {
     static let suggestionProgress = Color(hex: suggestionProgressHex)
 
     static let darkInkHex = TranscriberPalette.voidBlackHex
+    /// The camera housing's hardware black, which the notch indicator and the recording island
+    /// continue on every display. A surface role, never an ink: no text draws on it.
+    static let hardwareBlackHex = TranscriberPalette.voidBlackHex
+    static let hardwareBlack = Color(hex: hardwareBlackHex)
     static let recordingFillHex = TranscriberPalette.coralHex
     /// Labelled stop/record buttons: coral, the one live color, with dark ink so the label reads.
     static let recordingFill = Color(hex: recordingFillHex)
@@ -458,25 +514,50 @@ enum TranscriberTheme {
     static let successText = Color(hex: successTextHex)
     static let warningTextHex = TranscriberPalette.amberHex
     static let warningText = Color(hex: warningTextHex)
-    /// The warning notice surface and edge: amber at a readable tint over the page, with a
-    /// border that names the refusal without relying on the hue alone.
-    static let warningTintRest: Double = 0.12
-    static var warningBorder: Color { warningText.opacity(opacityMedium) }
+    /// The tint and the edge of every status surface: a badge, a notice or a status note. One
+    /// strength for all of them, so the hue alone says how much a message matters.
+    /// `TranscriberStatusTone` pairs them with the hue and its ink.
+    static let statusFill: Double = 0.12
+    static let statusBorder: Double = 0.30
+    /// The amber pair by its older names.
+    static let warningTintRest: Double = statusFill
+    static var warningBorder: Color { warningText.opacity(statusBorder) }
 
     // MARK: - 5b. CHART ROLES
 
-    /// The chart roles every chart reads. They stay neutral, drawn from the app palette only,
-    /// so a chart belongs to the same Dark appearance as the rest of the window.
+    /// The chart roles every chart reads. The frame roles stay neutral so a chart belongs to
+    /// the same Dark appearance as the rest of the window, and the data roles carry distinct
+    /// hues so neighbouring bars, heat steps and slices never read as one colour.
     static let chartGrid = Color(hex: TranscriberPalette.warmListHairlineHex)
     static let chartAxisLabel = Color(hex: TranscriberPalette.ashHex)
     static let chartCrosshair = Color(hex: TranscriberPalette.textSecondaryHex)
     static let chartSeries = Color(hex: TranscriberPalette.mistHex)
-    /// The five-step sequential scale, low to high: graphite through slate, iron and ash to mist.
+    /// The empty length of a meter or a bar. Neutral, so it never reads as a heat step.
+    static let chartTrack = Color(hex: TranscriberPalette.ironHex)
+    /// The five-step heat ramp, low to high: an empty graphite step, then deep teal, mid teal,
+    /// meadow green and lime. Each step is at least 1.6 times as light as the one before, so the
+    /// steps stay apart in gray too.
     static let chartSequential1 = Color(hex: TranscriberPalette.warmGraphiteHex)
-    static let chartSequential2 = Color(hex: TranscriberPalette.slateHex)
-    static let chartSequential3 = Color(hex: TranscriberPalette.ironHex)
-    static let chartSequential4 = Color(hex: TranscriberPalette.ashHex)
-    static let chartSequential5 = Color(hex: TranscriberPalette.mistHex)
+    static let chartSequential2 = Color(hex: TranscriberPalette.deepTealHex)
+    static let chartSequential3 = Color(hex: TranscriberPalette.midTealHex)
+    static let chartSequential4 = Color(hex: TranscriberPalette.meadowHex)
+    static let chartSequential5 = Color(hex: TranscriberPalette.limeHex)
+    /// The categorical series, in the order a breakdown assigns them: blue, green, amber,
+    /// coral, violet and teal, with rose as the seventh achievement hue and smoke for the folded rest.
+    static let chartCategory1 = Color(hex: TranscriberPalette.infoBlueHex)
+    static let chartCategory2 = Color(hex: TranscriberPalette.successGreenHex)
+    static let chartCategory3 = Color(hex: TranscriberPalette.amberHex)
+    static let chartCategory4 = Color(hex: TranscriberPalette.coralHex)
+    static let chartCategory5 = Color(hex: TranscriberPalette.violetHex)
+    static let chartCategory6 = Color(hex: TranscriberPalette.tealHex)
+    static let chartCategory7 = Color(hex: TranscriberPalette.roseHex)
+    static let chartCategoryRest = Color(hex: TranscriberPalette.smokeHex)
+    static let chartCategories = [chartCategory1, chartCategory2, chartCategory3, chartCategory4, chartCategory5, chartCategory6]
+
+    /// The categorical colour for a series index, wrapping after the sixth.
+    static func chartCategory(_ index: Int) -> Color {
+        chartCategories[((index % chartCategories.count) + chartCategories.count) % chartCategories.count]
+    }
 
     /// Red-tint opacities for destructive control rest, hover and pressed states.
     static let destructiveTintRest: Double = 0.10
@@ -513,7 +594,7 @@ enum TranscriberTheme {
     /// chrome rests and edits at one point size.
     static func nativeFont(size: CGFloat, weight: Font.Weight = .regular, design: Font.Design = .default,
                            scale: CGFloat = TranscriberTheme.zoom.factor) -> NSFont {
-        let pointSize = size * scale
+        let pointSize = textSize(size, factor: scale)
         if design == .monospaced {
             return .monospacedSystemFont(ofSize: pointSize, weight: nsWeight(weight))
         }
@@ -594,7 +675,7 @@ enum TranscriberTheme {
     static func caption() -> Font { metrics.caption() }
     static func captionMedium() -> Font { metrics.captionMedium() }
     static func captionSemibold() -> Font { metrics.captionSemibold() }
-    /// Settings and Models group headings, above their cards.
+    /// List and day heads.
     static func sectionHeading() -> Font { metrics.sectionHeading() }
     /// Badges, keyboard hints and secondary metadata. Not for instructions, warnings or errors.
     static func metadata() -> Font { metrics.metadata() }
@@ -610,6 +691,8 @@ enum TranscriberTheme {
     static var controlHeight: CGFloat { metrics.controlHeight }
     /// The height of a compact control, such as the statline switch.
     static var compactControlHeight: CGFloat { metrics.compactControlHeight }
+    /// The height of a prominent control, such as the setup name field.
+    static var largeControlHeight: CGFloat { metrics.largeControlHeight }
     /// A one point rule. Hairlines do not follow the zoom.
     static var hairline: CGFloat { metrics.hairline }
     /// The shared focus ring width and gap: a two point `accentText` stroke outside a two
@@ -617,6 +700,7 @@ enum TranscriberTheme {
     static var focusRingWidth: CGFloat { metrics.focusRingWidth }
     static var focusRingGap: CGFloat { metrics.focusRingGap }
     /// Phosphor glyph sizes and weights.
+    static var glyphMicro: CGFloat { metrics.glyphMicro }
     static var glyphSmall: CGFloat { metrics.glyphSmall }
     static var glyphMedium: CGFloat { metrics.glyphMedium }
     static var glyphLarge: CGFloat { metrics.glyphLarge }
@@ -696,6 +780,12 @@ extension TranscriberTheme {
     /// `NSColor.black`, so the color space and rendered bytes stay exact.
     static var appKitBlack: NSColor { .black }
 
+    /// The white alphas of the floating indicator's marks and chrome, each named for the part
+    /// that draws it, so the controller reads a token and the rendered bytes stay exact.
+    static let floatingPausedMarkAlpha: Double = 0.72
+    static let floatingPillStrokeAlpha: Double = 0.16
+    static let floatingBarFillAlpha: Double = 0.85
+
     /// The dictionary suggestion countdown bar in the original AppKit RGB floats, so its
     /// rendered blue keeps the exact value the countdown state drew.
     static var suggestionProgressBar: NSColor {
@@ -725,7 +815,7 @@ extension TranscriberTheme {
     static func metadataRegular() -> Font { metrics.metadataRegular() }
 }
 
-// MARK: - 9. CHART MOTION
+// MARK: - 10. CHART MOTION
 /// The chart motion roles ported from the bklit reference. Every chart reads these values instead
 /// of numeric literals, and each role has a Reduce Motion branch that snaps or skips the motion.
 enum TranscriberChartMotion {
@@ -815,7 +905,7 @@ enum TranscriberChartMotion {
     }
 }
 
-// MARK: - 10. CHART COMPONENT METRICS
+// MARK: - 11. CHART COMPONENT METRICS
 /// The chart geometry every chart component reads, in unzoomed points. One fixed set of
 /// proportions keeps plots, cards and gaps aligned across every chart and window width.
 enum TranscriberChartMetrics {
@@ -837,7 +927,8 @@ enum TranscriberChartMetrics {
     static var plotTrailingMargin: CGFloat { rem(12) }
     static var plotTopMargin: CGFloat { rem(24) }
     static var axisLabelGap: CGFloat { rem(10) }
-    static var axisLabelSize: CGFloat { rem(11) }
+    /// The point size of the axis labels' `metadata` role, unscaled: a font applies the zoom itself.
+    static var axisLabelSize: CGFloat { 11 }
     static var chartCardHeight: CGFloat { rem(316) }
     static var chartCardHeightNarrow: CGFloat { rem(284) }
     static var chartCardPadding: CGFloat { rem(20) }
@@ -856,4 +947,121 @@ enum TranscriberChartMetrics {
     static var legendSwatchSize: CGFloat { rem(12) }
     static var legendSwatchRadius: CGFloat { rem(3) }
     static var legendGap: CGFloat { rem(4) }
+
+    // Bar fill, sparklines and the donut.
+    /// The opacity a bar's gradient fades to at its base, after bklit's filled bars.
+    static let barGradientFloor = 0.45
+    static var sparklineWidth: CGFloat { rem(92) }
+    static var sparklineWidthNarrow: CGFloat { rem(56) }
+    static var sparklineHeight: CGFloat { rem(34) }
+    static var sparklineLineWidth: CGFloat { rem(1.5) }
+    static let sparklineFillOpacity = 0.28
+    /// The share of the height kept free under the lowest point of a sparkline.
+    static let sparklineFloor = 0.4
+    static var sparklineDotSize: CGFloat { rem(6) }
+    static var donutSize: CGFloat { rem(168) }
+    static var donutSizeNarrow: CGFloat { rem(132) }
+    static var donutThickness: CGFloat { rem(18) }
+    /// The gap between donut slices as a fraction of the full turn.
+    static let donutSliceGap = 0.006
+    /// The hovered slice grows outward by this much.
+    static var donutHoverGrowth: CGFloat { rem(4) }
+    static var legendDotSize: CGFloat { rem(8) }
+
+    // Achievement badges.
+    static var badgeSize: CGFloat { rem(44) }
+    static var badgeSizeLarge: CGFloat { rem(72) }
+    static var badgeRingWidth: CGFloat { rem(3) }
+    static var achievementCardWidth: CGFloat { rem(380) }
+    static var achievementTileMinWidth: CGFloat { rem(220) }
+    static var tierPipSize: CGFloat { rem(8) }
+}
+
+// MARK: - 9. MOTION AND ARTWORK
+
+extension TranscriberTheme {
+    /// Motion tokens for the ported overlay artwork: pop-up timing, entrance durations, urgency
+    /// windows and spring bounce. Durations are seconds and, like opacities, never follow the
+    /// zoom. `TranscriberMotion.animation(_:reduceMotion:)` removes every one under Reduce Motion.
+    /// Chrome motion stays in `TranscriberMotion`.
+    enum MotionTokens {
+        /// Pop-up entrance duration, and the scale step when a pop-up opens.
+        static let popIn: TimeInterval = 0.2
+        static let popScale = 0.965
+
+        /// Entrance style durations and delays, with the spring bounce for the three spring styles.
+        static let riseDuration: TimeInterval = 0.7
+        static let bloomDuration: TimeInterval = 1.1
+        static let driftDuration: TimeInterval = 1.6
+        static let dropDuration: TimeInterval = 0.8
+        static let typewriterDuration: TimeInterval = 0.12
+        static let entranceDelay: TimeInterval = 0.05
+        static let driftDelay: TimeInterval = 0.1
+        static let riseBounce = 0.25
+        static let bloomBounce = 0.1
+        static let dropBounce = 0.45
+
+        /// The urgency window before a meeting, the go moment, the start sweep and the settle
+        /// time after the start.
+        static let urgencyWindow: TimeInterval = 60
+        static let goMoment: TimeInterval = 1.6
+        static let urgencySweep: TimeInterval = 1.6
+        static let settleAfterStart: TimeInterval = 8
+    }
+
+    /// Named easing curves for the ported overlay artwork, as cubic bezier control points.
+    enum EasingTokens {
+        struct Curve: Equatable {
+            let x1: Double
+            let y1: Double
+            let x2: Double
+            let y2: Double
+
+            /// The SwiftUI timing curve for this bezier at a duration in seconds.
+            func animation(duration: TimeInterval) -> Animation {
+                .timingCurve(x1, y1, x2, y2, duration: duration)
+            }
+        }
+
+        /// Standard ease-out, easing in and out, and linear, matching the curves Veil's motion
+        /// used.
+        static let standard = Curve(x1: 0, y1: 0, x2: 0.58, y2: 1)
+        static let soft = Curve(x1: 0.42, y1: 0, x2: 0.58, y2: 1)
+        static let linear = Curve(x1: 0, y1: 0, x2: 1, y2: 1)
+    }
+
+    /// Glow, glass and shader quality tokens for the ported overlay artwork. Glass and glow are
+    /// admitted only inside overlay artwork. Lists, forms, settings and every other chrome
+    /// surface keep the opaque colour roles. Shader tiers are fractions of the screen's Retina
+    /// pixels: the floor, the usual ceiling and the full-scale ceiling.
+    enum ArtworkTokens {
+        /// Tint, fill and border opacities of the glass overlay surface.
+        static let glassTintOpacity = 0.28
+        static let glassFillOpacity = 0.05
+        static let glassBorderOpacity = 0.20
+
+        /// The least the veil darkens the blurred desktop behind it.
+        static let desktopDimFloor = 0.55
+
+        /// Urgency glow at rest, the build-up boost, the radius and the radius growth.
+        static let glowRestOpacity = 0.55
+        static let glowBoost = 0.5
+        static let glowRadius = CGFloat(22)
+        static let glowRadiusGrowth = 0.4
+
+        /// Synthwave sun glow at rest and how far build-up and a flare widen it, and the
+        /// softer glow on the horizon grid lines.
+        static let sunGlowRadius = CGFloat(60)
+        static let sunGlowBuildUpGrowth = CGFloat(50)
+        static let sunGlowFlareGrowth = CGFloat(120)
+        static let gridGlowRadius = CGFloat(6)
+
+        /// Shader quality tiers and the GPU frame thresholds that move between them, in
+        /// milliseconds.
+        static let shaderScaleFloor = 0.25
+        static let shaderScaleStandard = 0.50
+        static let shaderScaleFull = 1.0
+        static let shaderSlowFrameMs = 2.2
+        static let shaderCheapFrameMs = 0.9
+    }
 }

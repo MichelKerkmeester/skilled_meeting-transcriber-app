@@ -91,27 +91,72 @@ struct GoogleCalendarTests {
         #expect(event?.source == .googleCalendar)
     }
 
-    @Test("does not import people from the unreleased direct Google integration")
-    func directGoogleEventsDoNotCarryPeople() throws {
+    @Test("imports guests, my response, organizer and write permission from the Google payload")
+    func directGoogleEventsCarryGuestFields() throws {
         let item: [String: Any] = [
             "id": "event-with-people",
             "summary": "Sprint Planning",
+            "description": "Agenda line",
+            "location": "Room 2",
+            "htmlLink": "https://calendar.google.com/event?eid=fixture",
             "start": ["dateTime": "2026-04-10T14:00:00Z"],
             "end": ["dateTime": "2026-04-10T15:00:00Z"],
             "organizer": [
                 "email": "alice@example.test",
                 "displayName": "Alice Example",
+                "self": true,
             ],
             "attendees": [
-                ["email": "alice@example.test", "displayName": "Alice Example"],
-                ["email": "bob@example.test", "displayName": "Bob Example"],
+                [
+                    "email": "alice@example.test", "displayName": "Alice Example",
+                    "responseStatus": "accepted", "self": true, "organizer": true,
+                ],
+                [
+                    "email": "bob@example.test", "displayName": "Bob Example",
+                    "responseStatus": "tentative", "optional": true,
+                ],
                 ["email": "room@example.test", "displayName": "Conference Room", "resource": true],
             ],
         ]
 
         let event = try #require(GoogleCalendarClient().parseEvent(item, calendarID: "primary"))
 
-        #expect(event.attendees.isEmpty)
+        #expect(event.attendees.count == 2)
+        #expect(event.guests.count == 2)
+        #expect(event.guests[0].email == "alice@example.test")
+        #expect(event.guests[0].isSelf)
+        #expect(event.guests[0].isOrganizer)
+        #expect(event.guests[0].response == .accepted)
+        #expect(event.guests[1].response == .tentative)
+        #expect(event.guests[1].isOptional)
+        #expect(event.myResponse == .accepted)
+        #expect(event.isOrganizer)
+        #expect(event.canModify)
+        #expect(event.location == "Room 2")
+        #expect(event.notes == "Agenda line")
+        #expect(event.htmlLink?.absoluteString == "https://calendar.google.com/event?eid=fixture")
+
+        let readOnly = try #require(GoogleCalendarClient().parseEvent(item, calendarID: "primary", canWrite: false))
+        #expect(!readOnly.canModify)
+    }
+
+    @Test("an invited guest gets my response while a missing organizer flag denies edit")
+    func googleInviteeResponseAndOrganizerDefault() throws {
+        let item: [String: Any] = [
+            "id": "invite",
+            "summary": "Review",
+            "start": ["dateTime": "2026-04-10T14:00:00Z"],
+            "end": ["dateTime": "2026-04-10T15:00:00Z"],
+            "organizer": ["email": "alice@example.test"],
+            "attendees": [
+                ["email": "bob@example.test", "responseStatus": "declined", "self": true],
+            ],
+        ]
+        let event = try #require(GoogleCalendarClient().parseEvent(item, calendarID: "primary"))
+        #expect(!event.isOrganizer)
+        #expect(!event.canModify)
+        #expect(event.myResponse == .declined)
+        #expect(!event.guests[0].isOrganizer)
     }
 
     @Test("parses all-day event from Google Calendar API response")
@@ -473,64 +518,6 @@ struct GoogleCalendarTests {
         #expect(reference.originalStartTime == event.occurrenceDate)
     }
 
-    // MARK: - Merge & dedup
-
-    @Test("merges EventKit and Google events without duplicates")
-    func mergesWithoutDuplicates() {
-        let ek = [
-            UnifiedCalendarEvent(id: "ek1", title: "Standup", startDate: date("2026-04-10T09:00:00Z"), endDate: date("2026-04-10T09:15:00Z"), isAllDay: false, source: .eventKit),
-        ]
-        let google = [
-            UnifiedCalendarEvent(id: "g1", title: "Design Review", startDate: date("2026-04-10T10:00:00Z"), endDate: date("2026-04-10T11:00:00Z"), isAllDay: false, source: .googleCalendar),
-        ]
-
-        let merged = GoogleCalendarClient.mergeEvents(eventKit: ek, google: google)
-        #expect(merged.count == 2)
-        #expect(merged[0].title == "Standup")
-        #expect(merged[1].title == "Design Review")
-    }
-
-    @Test("deduplicates events with same title and close start time")
-    func deduplicatesByTitleAndTime() {
-        let ek = [
-            UnifiedCalendarEvent(id: "ek1", title: "Sprint Planning", startDate: date("2026-04-10T14:00:00Z"), endDate: date("2026-04-10T15:00:00Z"), isAllDay: false, source: .eventKit),
-        ]
-        let google = [
-            UnifiedCalendarEvent(id: "g1", title: "Sprint Planning", startDate: date("2026-04-10T14:02:00Z"), endDate: date("2026-04-10T15:00:00Z"), isAllDay: false, source: .googleCalendar),
-        ]
-
-        let merged = GoogleCalendarClient.mergeEvents(eventKit: ek, google: google)
-        #expect(merged.count == 1)
-        #expect(merged[0].source == .eventKit)
-    }
-
-    @Test("keeps events with same title but different times")
-    func keepsSameTitleDifferentTimes() {
-        let ek = [
-            UnifiedCalendarEvent(id: "ek1", title: "Standup", startDate: date("2026-04-10T09:00:00Z"), endDate: date("2026-04-10T09:15:00Z"), isAllDay: false, source: .eventKit),
-        ]
-        let google = [
-            UnifiedCalendarEvent(id: "g1", title: "Standup", startDate: date("2026-04-11T09:00:00Z"), endDate: date("2026-04-11T09:15:00Z"), isAllDay: false, source: .googleCalendar),
-        ]
-
-        let merged = GoogleCalendarClient.mergeEvents(eventKit: ek, google: google)
-        #expect(merged.count == 2)
-    }
-
-    @Test("merged events are sorted by start date")
-    func mergedSortedByStartDate() {
-        let ek = [
-            UnifiedCalendarEvent(id: "ek1", title: "Late", startDate: date("2026-04-10T16:00:00Z"), endDate: date("2026-04-10T17:00:00Z"), isAllDay: false, source: .eventKit),
-        ]
-        let google = [
-            UnifiedCalendarEvent(id: "g1", title: "Early", startDate: date("2026-04-10T08:00:00Z"), endDate: date("2026-04-10T09:00:00Z"), isAllDay: false, source: .googleCalendar),
-        ]
-
-        let merged = GoogleCalendarClient.mergeEvents(eventKit: ek, google: google)
-        #expect(merged[0].title == "Early")
-        #expect(merged[1].title == "Late")
-    }
-
     // MARK: - Cached meeting detection event selection
 
     @Test("detected call associates only with its matching nearby calendar room")
@@ -822,7 +809,7 @@ struct GoogleCalendarTests {
             calendarOccurrence: firstOccurrence,
             attendees: [attendee, bob]
         )
-        await controller.reconcilePendingEventKitCalendarAttendees(
+        await controller.reconcilePendingCalendarAttendees(
             events: [refreshedEvent],
             now: firstStart.addingTimeInterval(-60)
         )
@@ -837,7 +824,7 @@ struct GoogleCalendarTests {
         ))
         var afterStartEvent = refreshedEvent
         afterStartEvent.attendees = [carol]
-        await controller.reconcilePendingEventKitCalendarAttendees(
+        await controller.reconcilePendingCalendarAttendees(
             events: [afterStartEvent],
             now: firstStart
         )

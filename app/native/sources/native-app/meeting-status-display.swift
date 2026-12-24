@@ -17,8 +17,13 @@ extension MeetingStatus {
         case .noteOnly:
             return "Note only"
         case .failed:
-            return "Needs attention"
+            return "Failed"
         }
+    }
+
+    /// A meeting that is still starting records nothing, whatever its row says.
+    func displayLabel(isStarting: Bool) -> String {
+        self == .recording && isStarting ? MeetingStartCopy.startingTitle : displayLabel
     }
 
     var displayColor: Color {
@@ -32,7 +37,7 @@ extension MeetingStatus {
         case .noteOnly:
             return TranscriberTheme.textTertiary
         case .failed:
-            return TranscriberTheme.transcribing
+            return TranscriberTheme.recording
         }
     }
 
@@ -48,7 +53,7 @@ extension MeetingStatus {
         case .noteOnly:
             return TranscriberTheme.textTertiary
         case .failed:
-            return TranscriberTheme.warningText
+            return TranscriberTheme.destructiveText
         }
     }
 }

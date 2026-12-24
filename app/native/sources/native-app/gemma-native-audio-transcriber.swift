@@ -61,6 +61,16 @@ actor GemmaNativeAudioTranscriber {
     static func shared(for model: Gemma4LiteRTModel) -> GemmaNativeAudioTranscriber {
         switch model { case .e2b: e2bEngine; case .e4b: e4bEngine; case .transcriberCleanupV2: cleanupEngine }
     }
+    /// True while any shared engine runs an entry that loads, holds or uses its
+    /// model. Entries outside the coordinator reach these same engines without
+    /// holding a keeper use, so the idle release asks this before it lets go of
+    /// the Gemma models and refuses while an entry runs.
+    static func anySharedEngineIsBusy() async -> Bool {
+        for model in Gemma4LiteRTModel.allCases {
+            if await shared(for: model).isBusy { return true }
+        }
+        return false
+    }
 
     struct Result: Sendable, Codable {
         let text: String
@@ -134,6 +144,11 @@ actor GemmaNativeAudioTranscriber {
     private func release() {
         if waiters.isEmpty { busy = false } else { waiters.removeFirst().resume() }
     }
+    /// True while an entry that loads, holds or uses the model runs on the engine,
+    /// including its preparation. The idle release refuses to free the model while
+    /// this reads true. An entry enqueued but not yet running reads false and loads
+    /// on demand when it starts, so a release never breaks a running entry.
+    var isBusy: Bool { busy }
     func shutdown() async {
         await acquire(); defer { release() }
         loaded = nil

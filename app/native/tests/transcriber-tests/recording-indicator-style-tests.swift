@@ -3,6 +3,7 @@
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
 import Foundation
+import HeadlessPresentationTestSupport
 import Testing
 import SwiftUI
 import AppKit
@@ -48,11 +49,12 @@ struct RecordingIndicatorStyleTests {
         let cgImage = try #require(bitmap.cgImage)
         try VNImageRequestHandler(cgImage: cgImage).perform([request])
         let recognized = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
-        let expected = ["Can you open Twitter on Google Chrome?", "Cancel"] + results.map(\.message)
+        let question = "Can you open Twitter on Google Chrome?"
+        // Each phrase carries the confusions this face can make, so a row still matches its own words.
+        let expected = [(question, 2), ("Cancel", 0)] + results.map { ($0.message, 1) }
         let recognizedText = recognized.joined(separator: " ")
             .lowercased().split { !$0.isLetter && !$0.isNumber }.joined(separator: " ")
-        // ceiling: Vision reads y as v and g as a on this small Inter face for the question phrase, at most two confusions there; revisit above render scale 3x or on a face change
-        // Only the question phrase carries the allowance, so every other phrase matches exactly.
+        // ceiling: Vision reads y as v, g as a and Latin a as Cyrillic а (U+0430) on this small Inter face. The question phrase carries at most two confusions and a result row one. Revisit above render scale 3x or on a face change.
         func containsBounded(_ haystack: String, _ needle: String, allowance: Int = 0) -> Bool {
             let hay = Array(haystack)
             let target = Array(needle)
@@ -62,7 +64,7 @@ struct RecordingIndicatorStyleTests {
                 var matched = true
                 for offset in 0..<target.count where hay[start + offset] != target[offset] {
                     let pair = String([target[offset], hay[start + offset]])
-                    if pair == "yv" || pair == "ga" {
+                    if pair == "yv" || pair == "ga" || pair == "a\u{430}" {
                         confusions += 1
                     } else {
                         matched = false
@@ -73,15 +75,13 @@ struct RecordingIndicatorStyleTests {
             }
             return false
         }
-        let question = "Can you open Twitter on Google Chrome?"
-        for text in expected {
+        for (text, allowance) in expected {
             let needle = text.lowercased().split { !$0.isLetter && !$0.isNumber }.joined(separator: " ")
-            let allowance = text == question ? 2 : 0
             #expect(containsBounded(recognizedText, needle, allowance: allowance),
                     "Missing or clipped content: \(text); rendered: \(recognized)")
         }
         let png = try #require(bitmap.representation(using: .png, properties: [:]))
-        try png.write(to: FileManager.default.temporaryDirectory.appendingPathComponent("transcriber-compact-tool-responses-\(count).png"))
+        try png.write(to: TranscriberTestHostKeptFolder().appendingPathComponent("transcriber-compact-tool-responses-\(count).png"))
     }
 
     @MainActor
@@ -99,7 +99,7 @@ struct RecordingIndicatorStyleTests {
         #expect(bitmap.pixelsWide == 880)
         #expect(bitmap.pixelsHigh == (review ? 360 : 230))
         let png = try #require(bitmap.representation(using: .png, properties: [:]))
-        try png.write(to: FileManager.default.temporaryDirectory.appendingPathComponent("transcriber-live-instruction-\(review).png"))
+        try png.write(to: TranscriberTestHostKeptFolder().appendingPathComponent("transcriber-live-instruction-\(review).png"))
     }
 
     @Test("Indicator palette draws live activity in coral")
@@ -121,7 +121,7 @@ struct RecordingIndicatorStyleTests {
         let tiff = try #require(image.tiffRepresentation)
         let bitmap = try #require(NSBitmapImageRep(data: tiff))
         let png = try #require(bitmap.representation(using: .png, properties: [:]))
-        try png.write(to: FileManager.default.temporaryDirectory.appendingPathComponent("transcriber-expanded-\(mode).png"))
+        try png.write(to: TranscriberTestHostKeptFolder().appendingPathComponent("transcriber-expanded-\(mode).png"))
         #expect(bitmap.pixelsWide == 1400)
     }
 
@@ -141,7 +141,7 @@ struct RecordingIndicatorStyleTests {
         let bitmap = try #require(NSBitmapImageRep(data: tiff))
         #expect(bitmap.pixelsWide == 1800)
         let png = try #require(bitmap.representation(using: .png, properties: [:]))
-        try png.write(to: FileManager.default.temporaryDirectory.appendingPathComponent("transcriber-indicator-settings-preview.png"))
+        try png.write(to: TranscriberTestHostKeptFolder().appendingPathComponent("transcriber-indicator-settings-preview.png"))
     }
 
     @Test("Legacy style and position combinations preserve their selection")

@@ -17,6 +17,7 @@ extension TranscriberController {
         UserDefaults.standard.set(enabled, forKey: ContentPrivacy.preferenceKey)
         resetChatForPrivacyTransition()
         appState.privateMode = enabled
+        stopHostedMeetingModelsIfUnavailable()
         CotypistService.shared.privacyChanged()
     }
 
@@ -159,12 +160,14 @@ extension TranscriberController {
                  modelLink: TranscriberSettingModelLink? = nil,
                  voiceUnavailable: @escaping (String) -> String? = { _ in nil },
                  activation: TranscriberSettingActivation? = nil,
+                 choiceHint: @escaping (String) -> TranscriberSetting.ChoiceHint? = { _ in nil },
                  unavailable: @escaping (String) -> String? = { _ in nil },
                  apply: @escaping (String) async throws -> Void) {
             var setting = TranscriberSetting(publicDiscovery: discovery, id: id, label: label, choices: choices, read: read,
                                         unavailable: unavailable, apply: apply, presentation: presentation, followUpSelections: followUpSelections, voiceRestriction: voiceRestriction, requestPermission: requestPermission, voiceUnavailable: voiceUnavailable, activation: activation)
             setting.permissionGate = permissionGate
             setting.modelLink = modelLink
+            setting.choiceHint = choiceHint
             settings.append(setting)
         }
         func toggle(_ id: String, _ label: String, _ key: WritableKeyPath<AppConfig, Bool>,
@@ -356,12 +359,13 @@ extension TranscriberController {
                       self.selectedBackend.supportsBufferedLiveTranscription else {
                     return "Select a local Parakeet, Whisper, or Bodhan model first."
                 }
-                return (availability?.contains(self.selectedBackend) ?? self.selectedBackend.isDownloaded) ? nil : "Download the selected dictation model first."
+                return (availability?.contains(self.selectedBackend) ?? self.selectedBackend.isDownloaded)
+                    ? nil : SettingAvailabilityReason.needsDownloadedModel
             })
         let localPlanners = ComputerUseLocalPlanner.models.filter { model in availability.map { $0.localPlannerIDs.contains(model.id) } ?? model.available }
         // Backend is derived from the selected model, so existing configurations
         // and direct voice model selections remain consistent without migration.
-        add("cua_backend", "Computer use planner backend",
+        add("cua_backend", "Computer use planner provider",
             [Choice(id: "chatgpt", label: "ChatGPT"), Choice(id: "local", label: "On-device")],
             read: { ComputerUseLocalPlanner.isLocal(ComputerUsePlannerClient.plannerModel(for: $0)) ? "local" : "chatgpt" },
             unavailable: { value in
@@ -379,9 +383,16 @@ extension TranscriberController {
                     self.updateConfig { $0.computerUsePlannerModel = "" }
                 }
             }
+        var plannerModelChoices = SummaryModelPreset.computerUsePlannerModels.map { Choice(id: $0.id, label: $0.label) }
+            + localPlanners.map { Choice(id: $0.id, label: $0.label) }
+        let storedPlannerModel = ComputerUsePlannerClient.plannerModel(for: config)
+        // A stored id the list does not offer still reads as a word, never as a raw id.
+        if !plannerModelChoices.contains(where: { $0.id == storedPlannerModel }) {
+            plannerModelChoices.append(Choice(id: storedPlannerModel,
+                                              label: ComputerUseLocalPlanner.label(for: storedPlannerModel)))
+        }
         add("cua_model", "Computer use planner model",
-            SummaryModelPreset.computerUsePlannerModels.map { Choice(id: $0.id, label: $0.label) }
-                + localPlanners.map { Choice(id: $0.id, label: $0.label) },
+            plannerModelChoices,
             read: { ComputerUsePlannerClient.plannerModel(for: $0) }, unavailable: { value in
                 if ComputerUseLocalPlanner.isLocal(value),
                    !(availability.map { $0.localPlannerIDs.contains(value) } ?? ComputerUseLocalPlanner.models.contains(where: { $0.id == value && $0.available })) {
@@ -406,12 +417,12 @@ extension TranscriberController {
                requestPermission: self.showPermissionsSettings,
                unavailable: { enabled in
             guard enabled else { return nil }
-            if !self.config.enableScreenContext { return "Enable app context first." }
+            if !self.config.enableScreenContext { return SettingAvailabilityReason.appContextFirst }
             return CGPreflightScreenCaptureAccess() ? nil : "Grant Screen Recording in System Settings to enable screen OCR context."
         })
         // Cotypist (experimental): its Settings section and input method exist only in builds that bundle it.
         // Builds without it refuse every Cotypist change, so nothing (a model download included) runs there.
-        let cotypistMissing: String? = (availability?.cotypistAvailable ?? CotypistSetup.isAvailable) ? nil : "Cotypist isn't included in this build."
+        let cotypistMissing: String? = (availability?.cotypistAvailable ?? CotypistSetup.isAvailable) ? nil : SettingAvailabilityReason.cotypistNotIncluded
         // On only once the Cotypist input source is selected. Turning it on before the user has added
         // the input source opens Keyboard settings with a guide, and says so instead of claiming "On".
         add("cotypist_enabled", "Cotypist typeahead suggestions", [.init(id: "on", label: "On"), .init(id: "off", label: "Off")],
@@ -466,13 +477,35 @@ extension TranscriberController {
                unavailable: { cotypistMissing ?? ($0 && !CGPreflightScreenCaptureAccess() ? "Grant Screen Recording in System Settings so Cotypist can read on-screen text." : nil) })
 
         add("dictation_provider", "Dictation provider", DictationProvider.allCases.map { .init(id: $0.rawValue, label: $0.label) },
-            read: { $0.dictationProvider }) { value in
-            if let provider = DictationProvider(rawValue: value) { self.selectDictationProvider(provider) }
+            read: { $0.dictationProvider }, voiceUnavailable: { value in
+                value == DictationProvider.mistral.rawValue && !self.config.mistralAudioConsent
+                    ? MistralSettingsCopy.voiceConsentReason : nil
+            }, choiceHint: { value in
+                value == DictationProvider.mistral.rawValue ? self.mistralChoiceHint : nil
+            }, unavailable: { value in
+                value == DictationProvider.mistral.rawValue ? self.mistralAvailability.reason : nil
+            }) { value in
+            guard let provider = DictationProvider(rawValue: value) else { return }
+            guard provider == .mistral else {
+                self.dropHostedQuestion(for: .dictation)
+                return self.selectDictationProvider(provider)
+            }
+            self.applyHostedSetting(id: "dictation_provider") { self.selectDictationProvider(.mistral) }
         }
         let backends = BackendOption.compatibleOptions()
         func backendID(_ option: BackendOption) -> String { option.backend + ":" + option.model }
+        // Missing downloads open the Dictation models, where the model is fetched.
+        func dictationDownloadHint(_ value: String) -> TranscriberSetting.ChoiceHint? {
+            guard let option = backends.first(where: { backendID($0) == value }), option.incompatibilityReason() == nil,
+                  !(availability?.contains(option) ?? option.isDownloaded) else { return nil }
+            return self.downloadChoiceHint {
+                ModelsRevealRequest.shared.ask(option.model, in: .dictation)
+                self.showModels(category: .dictation)
+            }
+        }
         add("dictation_model", "Dictation model", backends.map { .init(id: backendID($0), label: $0.label) },
-            read: { ($0.dictationProvider == DictationProvider.local.rawValue ? "" : "fallback:") + $0.sttBackend + ":" + $0.sttModel }, unavailable: { value in
+            read: { ($0.dictationProvider == DictationProvider.local.rawValue ? "" : "fallback:") + $0.sttBackend + ":" + $0.sttModel },
+            choiceHint: dictationDownloadHint, unavailable: { value in
                 guard let option = backends.first(where: { backendID($0) == value }) else {
                     return "Unknown dictation model."
                 }
@@ -480,9 +513,9 @@ extension TranscriberController {
                 if option == .medASR, !self.medASRTerms.isAccepted {
                     return "Review and accept MedASR's terms in Models first."
                 }
-                guard (availability?.contains(option) ?? option.isDownloaded) else { return "Download this dictation model from Models first." }
+                guard (availability?.contains(option) ?? option.isDownloaded) else { return SettingAvailabilityReason.notDownloaded }
                 if !TranscriptCleanupBackendOption.resolved(self.config.postProcessorBackend).isCompatible(with: option) {
-                    return "This model conflicts with the selected cleanup backend. Change cleanup first."
+                    return "This model conflicts with the selected cleanup provider. Change cleanup first."
                 }
                 return nil
             }) { value in
@@ -572,6 +605,7 @@ extension TranscriberController {
         toggle("calendar_meeting_links_only", "Only show events with a meeting link", \.calendarMeetingLinksOnly,
                apply: updateCalendarMeetingLinkFilter)
         toggle("meeting_detection", "Detected meeting notifications", \.showMeetingDetectionNotification)
+        toggle("calendar_access_row", "Calendar reminder on Meetings", \.showCalendarAccessRow)
         toggle("meeting_auto_stop", "Stop recording when a meeting ends", \.meetingAutoStopEnabled,
                apply: setMeetingAutoStopEnabled)
         add("call_end_grace_seconds", "Wait before stopping",
@@ -660,43 +694,78 @@ extension TranscriberController {
             if let window = UpcomingMeetingsWindow.fromSettingID(value) { self.updateUpcomingMeetingsWindow(window) }
         }
         add("dictation_fallback_model", "Hosted dictation fallback model", backends.filter(\.supportsHostedDictationFallback).map { .init(id: backendID($0), label: $0.label) },
-            read: { $0.sttBackend + ":" + $0.sttModel }, unavailable: { value in
+            read: { $0.sttBackend + ":" + $0.sttModel }, choiceHint: dictationDownloadHint, unavailable: { value in
                 guard let option = backends.first(where: { backendID($0) == value }) else { return "Unknown dictation model." }
                 if let reason = option.incompatibilityReason() { return reason }
                 if option == .medASR, !self.medASRTerms.isAccepted {
                     return "Review and accept MedASR's terms in Models first."
                 }
-                return (availability?.contains(option) ?? option.isDownloaded) ? nil : "Download this model first."
+                return (availability?.contains(option) ?? option.isDownloaded) ? nil : SettingAvailabilityReason.notDownloaded
             }) { value in
             if let option = backends.first(where: { backendID($0) == value }) { self.selectBackend(option) }
         }
         let meetingModels = backends.filter(\.supportsMeetingTranscription)
-        add("meeting_model", "Final meeting transcript model", meetingModels.map { .init(id: backendID($0), label: $0.label) },
-            read: { $0.meetingTranscriptionBackend + ":" + $0.meetingTranscriptionModel }, unavailable: { value in
+        add("meeting_model", "Final meeting transcript model", meetingModels.map { .init(id: backendID($0), label: $0.label) }
+                + [.init(id: MeetingFinalModel.mistralID, label: MeetingFinalModel.mistral.label)],
+            read: { $0.meetingFinalHostedModel.isEmpty ? $0.meetingTranscriptionBackend + ":" + $0.meetingTranscriptionModel : $0.meetingFinalHostedModel },
+            voiceUnavailable: { value in
+                value == MeetingFinalModel.mistralID && !self.config.mistralAudioConsent ? MistralSettingsCopy.voiceConsentReason : nil
+            }, choiceHint: { value in
+                if value == MeetingFinalModel.mistralID { return self.mistralChoiceHint }
+                guard let option = meetingModels.first(where: { backendID($0) == value }), option.incompatibilityReason() == nil,
+                      !(availability?.contains(option) ?? option.isDownloaded) else { return nil }
+                return self.downloadChoiceHint { self.downloadMeetingModel(option) }
+            }, unavailable: { value in
+                if value == MeetingFinalModel.mistralID { return self.mistralAvailability.reason }
                 if self.config.enableLiveStreamingPartials && self.config.resolvedMeetingLiveCaptionBackend.producesFinalTranscript {
                     return "The live transcript model also produces the final transcript. Change the live transcript model instead."
                 }
                 guard let option = meetingModels.first(where: { backendID($0) == value }) else { return "Unknown meeting model." }
                 if let reason = option.incompatibilityReason() { return reason }
-                return (availability?.contains(option) ?? option.isDownloaded) ? nil : "Download this meeting model from Models first."
+                return (availability?.contains(option) ?? option.isDownloaded) ? nil : SettingAvailabilityReason.notDownloaded
             }) { value in
-            if let option = meetingModels.first(where: { backendID($0) == value }) { self.selectMeetingTranscriptionBackend(option) }
+            if value == MeetingFinalModel.mistralID {
+                self.applyHostedSetting(id: "meeting_model") { self.setDefaultFinalModel(.mistral) }
+            } else if let option = meetingModels.first(where: { backendID($0) == value }) {
+                self.dropHostedQuestion(for: .final)
+                self.setDefaultFinalModel(.local(option))
+            }
         }
-        add("live_transcript", "Meeting live transcript model", [Choice(id: "off", label: "Off")] + MeetingLiveCaptionBackend.allCases.map { .init(id: $0.rawValue, label: $0.settingsLabel) },
-            read: { $0.enableLiveStreamingPartials ? $0.resolvedMeetingLiveCaptionBackend.rawValue : "off" }, unavailable: { value in
+        add("live_transcript", "Meeting live transcript model", [Choice(id: "off", label: "Off")] + MeetingLiveCaptionBackend.allCases.map { .init(id: $0.rawValue, label: MeetingLiveModel.backend($0).label) },
+            read: { $0.enableLiveStreamingPartials ? $0.resolvedMeetingLiveCaptionBackend.rawValue : "off" }, voiceUnavailable: { value in
+                value == MeetingLiveCaptionBackend.mistralRealtime.rawValue && !self.config.mistralAudioConsent
+                    ? MistralSettingsCopy.voiceConsentReason : nil
+            }, choiceHint: { value in
+                guard let backend = MeetingLiveCaptionBackend(rawValue: value) else { return nil }
+                if backend == .mistralRealtime { return self.mistralChoiceHint }
+                // The role stands under the name, where a missing download cannot push it out.
+                guard backend == .parakeetRealtimeEOU || backend == .nemotron35,
+                      !(availability?.liveCaptionIDs.contains(value) ?? backend.isDownloaded) else {
+                    return .init(detail: backend.settingsRole)
+                }
+                return self.downloadChoiceHint(role: backend.settingsRole) {
+                    if let id = ModelsRevealRequest.modelID(for: backend) {
+                        ModelsRevealRequest.shared.ask(id, in: .streaming)
+                    }
+                    self.showModels(category: .streaming)
+                }
+            }, unavailable: { value in
+                if value == MeetingLiveCaptionBackend.mistralRealtime.rawValue { return self.mistralAvailability.reason }
                 if value == MeetingLiveCaptionBackend.selectedModelBuffered.rawValue {
                     let selected = self.appState.selectedMeetingTranscriptionBackend
                     return selected.supportsBufferedLiveTranscription && (availability?.contains(selected) ?? selected.isDownloaded)
                         ? nil : "Select a downloaded Parakeet, Whisper, or Bodhan final meeting model first."
                 }
-                return value == "off" || (availability.map { $0.liveCaptionIDs.contains(value) } ?? (MeetingLiveCaptionBackend(rawValue: value)?.isDownloaded == true)) ? nil : "Download this live transcript model from Models first."
+                return value == "off" || (availability.map { $0.liveCaptionIDs.contains(value) } ?? (MeetingLiveCaptionBackend(rawValue: value)?.isDownloaded == true)) ? nil : SettingAvailabilityReason.notDownloaded
             }) { value in
-            self.updateConfig {
-                $0.enableLiveStreamingPartials = value != "off"
-                if value != "off" { $0.meetingLiveCaptionBackend = value }
+            guard let model = MeetingLiveModel(id: value) else { return }
+            guard model.isHosted else {
+                self.dropHostedQuestion(for: .live)
+                return self.setDefaultLiveModel(model)
             }
+            self.applyHostedSetting(id: "live_transcript") { self.setDefaultLiveModel(model) }
         }
-        add("summary_source", "Meeting summary backend", MeetingSummaryBackendOption.selectable(config: config, selected: appState.selectedMeetingSummaryBackend, claudeCodeAvailable: availability?.claudeCodeAvailable).map { .init(id: $0.backend, label: $0.label) },
+        add("summary_source", "Meeting summary provider", MeetingSummaryBackendOption.selectable(config: config, selected: appState.selectedMeetingSummaryBackend, claudeCodeAvailable: availability?.claudeCodeAvailable).map { .init(id: $0.backend, label: $0.label) },
             read: { $0.meetingSummaryBackend }, voiceUnavailable: { value in
                 guard value == MeetingSummaryBackendOption.gemmaMLX.backend else { return nil }
                 let ids = availability?.gemmaIDs ?? self.appState.settingsModelAvailability.gemmaIDs
@@ -711,10 +780,18 @@ extension TranscriberController {
         }
         add("summary_gemma_model", "On-device Gemma chat and summary model",
             Gemma4LiteRTModel.generalPurpose.map { Choice(id: $0.nativeChatModelID, label: $0.label) },
-            read: { $0.gemmaChatModel }, unavailable: { value in
+            read: { $0.gemmaChatModel }, choiceHint: { value in
+                let ids = availability?.gemmaIDs ?? self.appState.settingsModelAvailability.gemmaIDs
+                guard let model = Gemma4LiteRTModel.generalPurpose.first(where: { $0.nativeChatModelID == value }),
+                      !ids.contains(model.repoID) else { return nil }
+                return self.downloadChoiceHint {
+                    ModelsRevealRequest.shared.ask(model.repoID, in: .postProcessing)
+                    self.showModels(category: .postProcessing)
+                }
+            }, unavailable: { value in
                 let ids = availability?.gemmaIDs ?? self.appState.settingsModelAvailability.gemmaIDs
                 let model = Gemma4LiteRTModel.generalPurpose.first { $0.nativeChatModelID == value }
-                return model.map { ids.contains($0.repoID) } == true ? nil : "Download this Gemma model from Models first."
+                return model.map { ids.contains($0.repoID) } == true ? nil : SettingAvailabilityReason.notDownloaded
             }) { value in self.updateConfig { $0.gemmaChatModel = value } }
         presets("summary_chatgpt_model", "ChatGPT meeting summary model", SummaryModelPreset.chatGPTModels, \.chatGPTModel)
         presets("summary_openai_model", "OpenAI meeting summary model", SummaryModelPreset.openAIModels, \.openAIModel)
@@ -745,10 +822,11 @@ extension TranscriberController {
             case .gemma4(let model): return !model.isCleanupOnly && (availability.map { $0.gemmaIDs.contains(model.rawValue) } ?? Gemma4LiteRTModelStore.isAvailableLocally(model: model))
             }
         }
+        // The source row keeps its value in its own menu. The way to Models stays on the model
+        // row, so one search card never shows the same link twice.
         add("quill_source", "Quill writing model source", QuilModelSourceOption.all.map { .init(id: $0.id, label: $0.label) },
             read: { QuilModelSourceOption.resolved(for: .resolved($0.quilBackend)).id },
             followUpSelections: [QuilModelSourceOption.localModels.id: "quill_local_model"],
-            modelLink: TranscriberSettingModelLink(destinationLabel: "View local models", destination: .models(.quill)),
             unavailable: { value in
                 value == QuilModelSourceOption.localModels.id && localQuill.isEmpty ? "Download a Quill model from Models first." : nil
             }) { value in
@@ -808,7 +886,7 @@ extension TranscriberController {
             }, read: { String($0.meetingSummaryMaxOutputTokens ?? 0) }, unavailable: { value in
                 guard value != "0" else { return nil }
                 return [MeetingSummaryBackendOption.chatGPT, .claudeCode].contains(.resolved(self.config.meetingSummaryBackend))
-                    ? "ChatGPT and Claude Code manage their own output limits. Select an API backend to set a limit."
+                    ? "ChatGPT and Claude Code manage their own output limits. Select an API provider to set a limit."
                     : nil
             }) { value in
                 self.updateConfig { $0.meetingSummaryMaxOutputTokens = MeetingSummaryOutputPolicy.normalizedLimit(Int(value)) }
@@ -823,7 +901,7 @@ extension TranscriberController {
                     if value == "off" { disabled.insert(calendar.id) } else { disabled.remove(calendar.id) }
                     $0.disabledCalendarIDs = disabled.sorted()
                 }
-                await self.refreshUpcomingCalendarEvents()
+                await self.refreshCalendarEventsAndPrompts()
             }
         }
         for app in TranscriberSettings.meetingDetectionAppOptions {

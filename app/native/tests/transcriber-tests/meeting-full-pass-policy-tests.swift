@@ -27,6 +27,38 @@ struct MeetingFullPassPolicyTests {
         #expect(!guardState.allowsReplacing(transcript: "old transcript", formattedNotes: "edited notes"))
     }
 
+    // MARK: - OPEN TRANSCRIPT EDITOR
+
+    @MainActor
+    @Test("an untouched draft takes the new transcript and Done writes nothing over it")
+    func untouchedDraftFollowsPass() {
+        let edit = TranscriptEdit(meetingID: 1, stored: "live text")
+        #expect(!edit.needsSave)
+        #expect(edit.follow("final text"))
+        #expect(edit.original == "final text" && edit.typed == "final text" && !edit.needsSave)
+        #expect(!edit.follow("final text"), "nothing new")
+    }
+
+    @MainActor
+    @Test("a correction that is not saved yet stays the person's")
+    func unsavedCorrectionStays() {
+        let edit = TranscriptEdit(meetingID: 1, stored: "live text")
+        edit.typed = "corrected text"
+        #expect(!edit.follow("final text"))
+        #expect(edit.original == "live text" && edit.typed == "corrected text" && edit.needsSave)
+    }
+
+    @MainActor
+    @Test("a correction that was saved and then taken back is saved again")
+    func correctionTakenBack() {
+        let edit = TranscriptEdit(meetingID: 1, stored: "live text")
+        edit.typed = "corrected text"
+        edit.stored = "corrected text"
+        #expect(!edit.needsSave && edit.original == "live text")
+        edit.typed = "live text"
+        #expect(edit.needsSave, "the library holds the correction, not the first text")
+    }
+
     @Test("the policy starts only for a completed meeting with a saved recording")
     func policyStartsOnlyForCompletedMeetingWithRecording() {
         #expect(MeetingFullPassPolicy.shouldStart(

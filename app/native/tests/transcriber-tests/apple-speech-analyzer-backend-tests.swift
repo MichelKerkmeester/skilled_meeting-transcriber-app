@@ -340,7 +340,7 @@ struct AppleSpeechAnalyzerBackendTests {
         #expect(option.backend == "apple-speech")
         #expect(option.isSystemManaged)
         #expect(option.supportsMeetingTranscription)
-        #expect(MeetingLiveCaptionBackend(rawValue: option.backend)?.settingsLabel == "Apple Speech (live + final)")
+        #expect(MeetingLiveCaptionBackend(rawValue: option.backend)?.settingsRole == "Live and final transcript")
         #expect(MeetingLiveCaptionBackend.appleSpeech.producesFinalTranscript)
         #expect(MeetingLiveCaptionBackend.nemotron35.producesFinalTranscript)
         #expect(!MeetingLiveCaptionBackend.parakeetRealtimeEOU.producesFinalTranscript)

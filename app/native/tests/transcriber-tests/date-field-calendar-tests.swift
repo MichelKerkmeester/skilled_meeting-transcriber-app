@@ -2,7 +2,9 @@
 // MODULE: Date Field Calendar Tests
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+import AppKit
 import Foundation
+import SwiftUI
 import Testing
 @testable import TranscriberApp
 
@@ -35,6 +37,23 @@ struct DateFieldCalendarTests {
         #expect(ukCells[1].day == 1)
         #expect(usCells.count % 7 == 0)
         #expect(ukCells.count % 7 == 0)
+    }
+
+    @Test("The calendar stays inside its window only where it fits beside its field")
+    func calendarKeepsToItsWindow() {
+        let screen = CGRect(x: 0, y: 0, width: 1440, height: 900)
+        let window = CGRect(x: 100, y: 100, width: 900, height: 600)
+        let anchor = TranscriberMenuPanelAnchor.list(trigger: CGRect(x: 200, y: 360, width: 120, height: 28))
+        // The field has 312 points of window over it, the larger side, 300 of them past the gap and margin.
+        let fits = TranscriberDatePanelHost.placementBounds(for: anchor, panelHeight: 280, visibleFrame: screen,
+                                                            parentFrame: window)
+        #expect(fits == window)
+        let tooTall = TranscriberDatePanelHost.placementBounds(for: anchor, panelHeight: 320, visibleFrame: screen,
+                                                               parentFrame: window)
+        #expect(tooTall == screen)
+        let alone = TranscriberDatePanelHost.placementBounds(for: anchor, panelHeight: 280, visibleFrame: screen,
+                                                             parentFrame: nil)
+        #expect(alone == screen)
     }
 
     @Test("The month grid marks the selected day, today and days outside the allowed range")
@@ -102,5 +121,152 @@ struct DateFieldCalendarTests {
         #expect(closed == 1)
         #expect(model.weekdaySymbols.first == "Sun")
         #expect(model.title().contains("December"))
+    }
+
+    // Fails when the panel follows its month: a month of six weeks then runs out of the window that opened on five.
+    @Test("every month fills six weeks in the panel and keeps its own days")
+    func steadyGrid() {
+        let cal = calendar("en_GB")
+        for month in 1...12 {
+            let model = TranscriberDatePickerModel(selection: date(2026, month, 15, calendar: cal), locale: Locale(identifier: "en_GB"))
+            #expect(model.gridCells.count == 42)
+            #expect(model.gridCells.compactMap(\.day) == model.cells.compactMap(\.day))
+        }
+    }
+
+    @Test("A day typed in the open calendar stays pending until a click elsewhere keeps it")
+    func pendingTypedDay() {
+        let cal = calendar("en_US")
+        let model = TranscriberDatePickerModel(selection: date(2026, 12, 15, calendar: cal), locale: Locale(identifier: "en_US"))
+        #expect(model.pendingTyped == nil)
+        model.text = "2026-12-22"
+        #expect(model.pendingTyped.map { cal.component(.day, from: $0) } == 22)
+        model.text = "2026-12-"
+        #expect(model.pendingTyped == nil)
+    }
+
+    @Test("A weekday display reads its own text back, and a corrected day number wins over the weekday beside it",
+          arguments: ["en_US", "en_GB", "nl_NL", "de_DE", "fr_FR", "ja_JP"])
+    func weekdayDisplays(locale identifier: String) throws {
+        let locale = Locale(identifier: identifier)
+        let cal = calendar(identifier)
+        let start = cal.startOfDay(for: date(2025, 10, 6, calendar: cal))
+        for display in [TranscriberDateDisplay.medium, .weekday, .shortWeekday] {
+            for offset in 0..<21 {
+                let day = try #require(cal.date(byAdding: .day, value: offset, to: start))
+                let text = TranscriberCalendarLogic.formatField(day, calendar: cal, locale: locale, display: display)
+                #expect(TranscriberCalendarLogic.parse(text, calendar: cal, locale: locale) == day, "\(text)")
+            }
+        }
+    }
+
+    @Test("A date with a weekday that is not its own still reads")
+    func correctedDay() {
+        let cal = calendar("en_GB")
+        let locale = Locale(identifier: "en_GB")
+        let day = date(2025, 10, 9, calendar: cal)
+        #expect(TranscriberCalendarLogic.formatField(day, calendar: cal, locale: locale, display: .weekday).hasPrefix("Thursday"))
+        #expect(TranscriberCalendarLogic.parse("Thursday, 10 October 2025", calendar: cal, locale: locale)
+            == cal.startOfDay(for: date(2025, 10, 10, calendar: cal)))
+        #expect(TranscriberCalendarLogic.parse("Thursday", calendar: cal, locale: locale) == nil)
+        #expect(TranscriberCalendarLogic.parse("Thursdayish 9", calendar: cal, locale: locale) == nil)
+    }
+
+    @Test("A field too narrow for its date takes a shorter form instead of cutting a word")
+    func narrowFieldShortens() {
+        let widths: [TranscriberDateDisplay: CGFloat] = [.weekday: 170, .shortWeekday: 100, .medium: 70]
+        #expect(TranscriberDateDisplay.weekday.fitting(widths: widths, room: 200) == .weekday)
+        #expect(TranscriberDateDisplay.weekday.fitting(widths: widths, room: 120) == .shortWeekday)
+        #expect(TranscriberDateDisplay.weekday.fitting(widths: widths, room: 80) == .medium)
+        #expect(TranscriberDateDisplay.weekday.fitting(widths: widths, room: 40) == .medium)
+        // Nothing is measured yet, so the field keeps its own form.
+        #expect(TranscriberDateDisplay.weekday.fitting(widths: [:], room: 0) == .weekday)
+        #expect(TranscriberDateDisplay.shortWeekday.fitting(widths: widths, room: 200) == .shortWeekday)
+    }
+
+    @MainActor @Observable
+    fileprivate final class DisplayModel { var display = TranscriberDateDisplay.weekday }
+
+    private struct DisplayHost: View {
+        let model: DisplayModel
+        let day: Date
+        let locale: Locale
+        var body: some View {
+            TranscriberDateField(itemID: "date", label: "Start date", selection: .constant(day), fillsWidth: true,
+                                 display: model.display, locale: locale)
+        }
+    }
+
+    @MainActor @Observable
+    fileprivate final class WidthModel { var width: CGFloat = 320 }
+
+    private struct PairHost: View {
+        let model: WidthModel
+        let first: Date
+        let second: Date
+        let locale: Locale
+        var body: some View {
+            VStack {
+                field(first, other: second)
+                field(second, other: first)
+            }
+            .frame(width: model.width)
+        }
+
+        private func field(_ day: Date, other: Date) -> some View {
+            TranscriberDateField(itemID: "date", label: "Date", selection: .constant(day), fillsWidth: true,
+                                 display: .weekday, alongside: [other], locale: locale)
+        }
+    }
+
+    // Fails when each date picks its form alone: the shorter name kept the long form beside a short one.
+    @Test("two dates of one width write in one form at every width")
+    func pairedFieldsReadAlike() async {
+        let locale = Locale(identifier: "en_GB")
+        let dates = calendar("en_GB")
+        let model = WidthModel()
+        let probe = RenderedViewProbe(PairHost(model: model, first: date(2032, 9, 9, calendar: dates),
+                                               second: date(2032, 9, 10, calendar: dates), locale: locale),
+                                      width: 360, height: 100)
+        defer { probe.close() }
+        func texts(_ view: NSView) -> [String] {
+            if let field = view as? NSTextField, field.isEditable { return [field.stringValue] }
+            return view.subviews.flatMap(texts)
+        }
+        var long: Set<Bool> = []
+        for width in stride(from: CGFloat(320), through: 160, by: -5) {
+            model.width = width
+            await probe.settle()
+            let shown = probe.window.contentView.map(texts) ?? []
+            let isLong = Set(shown.map { $0.contains("September") })
+            #expect(shown.count == 2 && isLong.count == 1, "width \(width): \(shown)")
+            long.formUnion(isLong)
+        }
+        // The widths span both forms, so the check above met the edge between them.
+        #expect(long == [true, false])
+    }
+
+    // Fails when the text is written only as the field appears: "Add end date" then cut the long date.
+    @Test("a field on screen takes the short date when a second date joins its row, and the long one back")
+    func displayChangeRewritesTheText() async throws {
+        let locale = Locale(identifier: "en_GB")
+        let day = date(2025, 10, 9, calendar: calendar("en_GB"))
+        let model = DisplayModel()
+        let probe = RenderedViewProbe(DisplayHost(model: model, day: day, locale: locale), width: 400, height: 60)
+        defer { probe.close() }
+        await probe.settle()
+        func fieldText() -> String? {
+            func fields(_ view: NSView) -> [NSTextField] { (view as? NSTextField).map { [$0] } ?? view.subviews.flatMap(fields) }
+            return probe.window.contentView.flatMap { fields($0).first { $0.isEditable }?.stringValue }
+        }
+        let long = try #require(fieldText())
+        #expect(long.contains("October"))
+        model.display = .shortWeekday
+        await probe.settle()
+        let short = try #require(fieldText())
+        #expect(short.count < long.count && !short.contains("October"))
+        model.display = .weekday
+        await probe.settle()
+        #expect(fieldText() == long)
     }
 }

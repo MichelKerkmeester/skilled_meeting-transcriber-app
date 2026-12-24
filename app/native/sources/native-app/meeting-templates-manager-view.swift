@@ -8,6 +8,14 @@ import UniformTypeIdentifiers
 import SwiftUI
 import TranscriberCore
 
+// MARK: - 1b. MANAGER METRICS
+/// Local lengths of the manager sheet, in unzoomed points.
+private enum MeetingTemplatesManagerMetrics {
+    static let headerHeight: CGFloat = 68
+    static let promptMinHeight: CGFloat = 140
+    static let iconCellSide: CGFloat = 36
+}
+
 // MARK: - 2. SKILL EDITOR DRAFT
 struct SkillEditorDraft: Identifiable {
     let id = UUID()
@@ -134,6 +142,7 @@ struct MeetingTemplatesManagerView: View {
     @State private var templateToDelete: CustomMeetingTemplate?
     @State private var transferMessage: String?
     @FocusState private var nameFocused: Bool
+    @FocusState private var promptFocused: Bool
 
     var body: some View {
         Group {
@@ -255,7 +264,7 @@ struct MeetingTemplatesManagerView: View {
             .help(isEditingTemplateInProgress ? "Finish or cancel template editing before closing." : "Close template manager")
         }
         .padding(.horizontal, TranscriberTheme.spacing24)
-        .frame(height: rem(68))
+        .frame(height: rem(MeetingTemplatesManagerMetrics.headerHeight))
         .overlay(alignment: .bottom) {
             TranscriberDivider(tone: .list)
         }
@@ -375,7 +384,7 @@ struct MeetingTemplatesManagerView: View {
         .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
         .overlay(
             RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
-                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1)
+                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
         )
         .transcriberItemContextMenu(
             itemID: "template-\(template.id)",
@@ -441,28 +450,29 @@ struct MeetingTemplatesManagerView: View {
                 }
             }
 
-            DisclosureGroup("Icon") { customIconPicker }
-                .font(TranscriberTheme.caption())
+            DisclosureGroup("Icon") {
+                customIconPicker
+                    .padding(.top, TranscriberTheme.spacing6)
+            }
+            .disclosureGroupStyle(TranscriberDisclosureStyle(metric: { rem($0) }))
+            .font(TranscriberTheme.caption())
+            .foregroundStyle(TranscriberTheme.textSecondary)
 
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
                 Text("Prompt")
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
                 TextEditor(text: $draftTemplatePrompt)
-                    .font(TranscriberTheme.caption())
+                    .font(TranscriberTheme.body())
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .scrollContentBackground(.hidden)
-                    .frame(minHeight: rem(140))
-                    .padding(TranscriberTheme.spacing8)
-                    .background(TranscriberTheme.backgroundBase)
-                    .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
-                            .strokeBorder(
-                                showPromptValidationError ? TranscriberTheme.recording.opacity(TranscriberTheme.opacityHeavy) : TranscriberTheme.surfaceBorder,
-                                lineWidth: 1
-                            )
-                    )
+                    .lineSpacing(TranscriberTheme.spacing4)
+                    .focused($promptFocused)
+                    .frame(minHeight: rem(MeetingTemplatesManagerMetrics.promptMinHeight))
+                    .padding(TranscriberTheme.spacing12)
+                    .transcriberTextArea(isFocused: promptFocused, isInvalid: showPromptValidationError,
+                                         fill: TranscriberTheme.backgroundRaised)
+                    .accessibilityLabel("Prompt")
                     .onChange(of: draftTemplatePrompt) { _, newValue in
                         if !newValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                             showPromptValidationError = false
@@ -490,7 +500,7 @@ struct MeetingTemplatesManagerView: View {
         .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
         .overlay(
             RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1)
+                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
         )
     }
 
@@ -564,14 +574,16 @@ struct MeetingTemplatesManagerView: View {
     @ViewBuilder
     private var customIconPicker: some View {
         let columns = [
-            GridItem(.adaptive(minimum: rem(36), maximum: rem(36)), spacing: TranscriberTheme.spacing6)
+            GridItem(.adaptive(minimum: rem(MeetingTemplatesManagerMetrics.iconCellSide),
+                               maximum: rem(MeetingTemplatesManagerMetrics.iconCellSide)),
+                     spacing: TranscriberTheme.spacing6)
         ]
 
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
             HStack(spacing: TranscriberTheme.spacing8) {
                 TranscriberStoredIcon(symbol: draftTemplateIcon, size: TranscriberTheme.glyphMedium)
                     .foregroundStyle(TranscriberTheme.accentText)
-                    .frame(width: rem(24), height: rem(24))
+                    .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
                     .background(TranscriberTheme.accentSubtle)
                     .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
                 Text(selectedIconLabel)
@@ -590,26 +602,10 @@ struct MeetingTemplatesManagerView: View {
                                     ? TranscriberTheme.accentText
                                     : TranscriberTheme.textSecondary
                             )
-                            .frame(maxWidth: .infinity, minHeight: rem(28))
-                            .background(
-                                RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
-                                    .fill(
-                                        draftTemplateIcon == icon.symbolName
-                                            ? TranscriberTheme.accent.opacity(TranscriberTheme.opacitySubtle)
-                                            : TranscriberTheme.backgroundRaised
-                                    )
-                            )
-                            .overlay(
-                                RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
-                                    .strokeBorder(
-                                        draftTemplateIcon == icon.symbolName
-                                            ? TranscriberTheme.accent.opacity(TranscriberTheme.opacityMedium)
-                                            : TranscriberTheme.surfaceBorder,
-                                        lineWidth: 1
-                                    )
-                            )
+                            .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.transcriber(draftTemplateIcon == icon.symbolName ? .tinted : .raised, size: .regular,
+                                              bordered: true))
                     .help(icon.label)
                     .accessibilityLabel(icon.label)
                     .accessibilityAddTraits(draftTemplateIcon == icon.symbolName ? .isSelected : [])
@@ -677,11 +673,11 @@ struct MeetingTemplatesManagerView: View {
                 TranscriberStoredIcon(symbol: systemImage, size: TranscriberTheme.glyphSmall)
             }
             Text(title)
-                .font(TranscriberTheme.calloutMedium())
+                .font(TranscriberControlSize.regular.font())
                 .lineLimit(1)
         }
-        .padding(.horizontal, TranscriberTheme.spacing12)
-        .padding(.vertical, TranscriberTheme.spacing6)
+        .padding(.horizontal, rem(TranscriberControlSize.regular.sidePadding))
+        .frame(minHeight: rem(TranscriberControlSize.regular.height))
         // A narrow sheet must never wrap a label inside its button.
         .fixedSize()
     }

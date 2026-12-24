@@ -14,8 +14,16 @@ struct ManagedCleanupModel: Sendable {
     let modelByteCount: Int64
 
     var modelFilename: String { files[0].relativePath }
-    var sizeLabel: String { "~" + ByteCountFormatter.string(fromByteCount: modelByteCount, countStyle: .file) }
-    var downloadSizeLabel: String { "~" + ByteCountFormatter.string(fromByteCount: files.compactMap(\.expectedByteCount).reduce(0, +), countStyle: .file) }
+    var sizeLabel: String { "~" + Self.sizeText(fromByteCount: modelByteCount) }
+    var downloadSizeLabel: String { "~" + Self.sizeText(fromByteCount: files.compactMap(\.expectedByteCount).reduce(0, +)) }
+
+    /// ByteCountFormatter marks the decimals the way the region of the Mac does. The catalog
+    /// writes every size with a point, like the labels standing beside these, so the mark is
+    /// written as a point here too and a label reads the same on every Mac.
+    private static func sizeText(fromByteCount byteCount: Int64) -> String {
+        ByteCountFormatter.string(fromByteCount: byteCount, countStyle: .file)
+            .replacingOccurrences(of: ",", with: ".")
+    }
 
     init(_ repoID: String, _ revision: String, _ artifacts: [(String, Int64, String)]) {
         precondition(!artifacts.isEmpty, "A cleanup release must include its model artifact first.")
@@ -59,17 +67,29 @@ struct ManagedCleanupModel: Sendable {
         }
     }
 
-    static let gemma = Self(ModelSourceTable.gemma4CleanupLiteRT, "ce4656b3be4788e48d7b8e2b4fbfaef77c31d939", [
-        (ModelSourceTable.gemma4CleanupLiteRTFile, 2_946_098_832, "4d907d149a49c6b25c388b54e2e6b86bf34d50ba7f5bc78182ddf6350a1a7230")
-    ])
-    static let lfm = Self(ModelSourceTable.lfm25CleanupGGUF, "9f8b4e25", [
-        (ModelSourceTable.lfm25CleanupGGUFFile, 730_898_432, "da13d32708d27d29446c895314e50aa7fb700b76460057fed2ad773e9fa9c258"),
-        ("LICENSE", 10_644, "61d7e939a05911c765b7e98ffaa1ab5ca6c0174a65350766c25cb10197d19fc8")
-    ])
     static let qwen08 = Self(ModelSourceTable.qwen08CleanupV12GGUF, "0e6b7446a64b170881bfe1af4b3ba892d18ecf3a", [
         ("qwen35-0.8b-cleanup-v12-Q4_K_M.gguf", 529_296_832, "3e3eabc91542e66f672230b7361917f5fa3a1e06ace61e8157c7a34d121abf8a")
     ])
     static let qwen = Self(ModelSourceTable.qwen2BCleanupV12GGUF, "e35af097", [
         ("qwen35-2b-cleanup-v12-Q4_K_M.gguf", 1_274_396_096, "2d59d2118170e0170fa294d71eba0a701c4f26063f284f68a8bed880322c4143")
     ])
+    static let qwen35Basic = Self(ModelSourceTable.qwen35Basic, "6ab461498e2023f6e3c1baea90a8f0fe38ab64d0", [
+        ("Qwen3.5-0.8B-Q4_K_M.gguf", 532_517_120, "bd258782e35f7f458f8aced1adc053e6e92e89bc735ba3be89d38a06121dc517")
+    ])
+    static let s1Mini = Self(ModelSourceTable.s1Mini, "34add00a48a2e5d24e5a4ee5405a99620a3a240c", [
+        ("s1-mini-q4_k_m.gguf", 484_219_808, "3b41ebe2502cbd03e811d5d16b022f5ab551eda58d62597d152f89535003c634")
+    ])
+    /// The first published build. The app followed the newest build before it
+    /// pinned one, so a person can still have this file, and it keeps working.
+    static let s1MiniFirstBuild = Self(ModelSourceTable.s1Mini, "35b0de04181736dc0d8ec1c4cf4c649b952fd407", [
+        ("s1-mini-q4_k_m.gguf", 484_219_776, "459d4a5aad2a7af1ea294845ed32b369c4e6afe08d5b22757e1ade4e549a7bd9")
+    ])
+
+    /// Accepts the file when it is one of the known builds. The size picks the
+    /// build, so the file is hashed once.
+    static func validate(modelURL: URL, anyOf builds: [ManagedCleanupModel]) throws {
+        let size = (try FileManager.default.attributesOfItem(atPath: modelURL.path)[.size] as? NSNumber)?.int64Value
+        guard let build = builds.first(where: { $0.modelByteCount == size }) ?? builds.first else { return }
+        try build.validate(modelURL: modelURL)
+    }
 }

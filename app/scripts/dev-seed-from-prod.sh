@@ -13,6 +13,8 @@ set -euo pipefail
 # - Stages the current dev support dir first so unrelated dev-only files are preserved
 # - Overlays production transcriber.db / sidecars and config.json into the staged temp directory
 # - Validates the staged files
+# - Clears the paths of the recordings in the staged library, so a delete in the dev app removes no production audio
+# - Turns the post-meeting hook and the Markdown auto export off where they point at production
 # - Backs up the current dev support dir
 # - Swaps the staged directory into place
 #
@@ -39,7 +41,8 @@ Safely seed TranscriberDev from production data.
 Options:
   --prod-dir PATH   Override the production support directory.
   --dev-dir PATH    Override the dev support directory.
-  --db-only         Copy only transcriber.db, not config.json.
+  --db-only         Copy only transcriber.db, not config.json. The dev config keeps its
+                    settings, but a hook or an export folder of production is turned off.
   --dry-run         Print the planned actions without modifying files.
   --force           Continue even if Skilled Transcriber or TranscriberDev appears to be running.
   --help            Show this help text.
@@ -76,7 +79,9 @@ require_safe_support_dir() {
 }
 
 running_processes() {
-  ps ax -o pid=,comm= | awk '$2 == "Transcriber" || $2 == "TranscriberDev" { print }'
+  # ps prints the whole path, and "Skilled Transcriber.app" has a space, so only the last path part counts.
+  ps ax -o pid=,comm= | awk '{ count = split($0, part, "/"); name = part[count]; sub(/^ *[0-9]+ +/, "", name) }
+    name ~ /^Transcriber(Dev[ABC]?)?$/ { print }'
 }
 
 run_or_echo() {
@@ -115,6 +120,72 @@ import sys
 from pathlib import Path
 
 json.loads(Path(sys.argv[1]).read_text())
+PY
+}
+
+# A dev meeting would otherwise land in the operator's export folder, and the live hook would file the
+# production meeting that has the same id. A hook or folder of the dev app's own stays on.
+switch_off_live_outputs() {
+  local staged="$1"
+  local production="$2"
+  python3 - "$staged" "$production" <<'PY'
+import json
+import os
+import sys
+
+
+def place(value):
+    """Return a path setting in the form a Mac disk compares it."""
+    return os.path.realpath(os.path.expanduser(str(value or "").strip())).casefold()
+
+
+staged, production = sys.argv[1:]
+with open(staged, encoding="utf-8") as file:
+    config = json.load(file)
+try:
+    with open(production, encoding="utf-8") as file:
+        live = json.load(file)
+except (OSError, ValueError) as error:
+    print(f"Warning: the production config cannot be read, so check the hook and export of the dev app: {error}")
+    sys.exit(0)
+off = []
+for switch, setting, name in (
+    ("meeting_hook_enabled", "meeting_hook_path", "post-meeting hook"),
+    ("auto_export_markdown_enabled", "auto_export_markdown_folder_path", "Markdown auto export"),
+):
+    if config.get(switch) and place(config.get(setting)) == place(live.get(setting)):
+        config[switch] = False
+        off.append(name)
+if off:
+    # Written in place, so the file keeps its mode. It can hold keys, and nothing of it is printed.
+    with open(staged, "w", encoding="utf-8") as file:
+        json.dump(config, file, ensure_ascii=False, indent=2)
+        file.write("\n")
+    print(f"Turned off in the dev app, because it points at production: {', '.join(off)}.")
+PY
+}
+
+# The rows name the production audio by its full path, and the app deletes that file with its meeting.
+# All paths go, because no row of a seeded library has a recording of the dev app.
+forget_production_recordings() {
+  local db_path="$1"
+  python3 - "$db_path" <<'PY'
+import sqlite3
+import sys
+
+conn = sqlite3.connect(sys.argv[1])
+present = {row[1] for row in conn.execute("PRAGMA table_info(meetings)")}
+columns = [name for name in ("saved_recording_path", "mic_audio_path", "system_audio_path") if name in present]
+cleared = 0
+if columns:
+    with conn:
+        cleared = conn.execute(
+            f"UPDATE meetings SET {', '.join(f'{name} = NULL' for name in columns)} "
+            f"WHERE {' OR '.join(f'{name} IS NOT NULL' for name in columns)}"
+        ).rowcount
+conn.close()
+if cleared:
+    print(f"Left out the recordings of {cleared} meeting(s), so the dev app can never delete production audio.")
 PY
 }
 
@@ -159,7 +230,8 @@ DEV_SUPPORT_DIR="$(resolve_path "$DEV_SUPPORT_DIR")"
 
 require_safe_support_dir "Production support directory" "$PROD_SUPPORT_DIR"
 require_safe_support_dir "Dev support directory" "$DEV_SUPPORT_DIR"
-[[ "$PROD_SUPPORT_DIR" != "$DEV_SUPPORT_DIR" ]] || die "Production and dev support directories must differ."
+# A Mac disk finds one folder under several spellings, so the folders are compared and not only their names.
+[[ "$PROD_SUPPORT_DIR" != "$DEV_SUPPORT_DIR" && ! "$PROD_SUPPORT_DIR" -ef "$DEV_SUPPORT_DIR" ]] || die "Production and dev support directories must differ."
 
 # 5. STAGING
 PROD_DB="$PROD_SUPPORT_DIR/transcriber.db"
@@ -214,6 +286,8 @@ run_or_echo mkdir -p "$STAGE_DIR"
 if [[ -d "$DEV_SUPPORT_DIR" ]]; then
   run_or_echo ditto "$DEV_SUPPORT_DIR" "$STAGE_DIR"
 fi
+# The dev library's own journal would be replayed over the production pages.
+run_or_echo rm -f "$STAGE_DIR/transcriber.db" "$STAGE_DIR/transcriber.db-shm" "$STAGE_DIR/transcriber.db-wal"
 run_or_echo ditto "$PROD_DB" "$STAGE_DIR/transcriber.db"
 if [[ -f "$PROD_DB_SHM" ]]; then
   run_or_echo ditto "$PROD_DB_SHM" "$STAGE_DIR/transcriber.db-shm"
@@ -227,10 +301,18 @@ fi
 
 # 9. VALIDATION
 if [[ "$DRY_RUN" -eq 0 ]]; then
+  forget_production_recordings "$STAGE_DIR/transcriber.db"
   validate_sqlite_db "$STAGE_DIR/transcriber.db"
   if [[ -f "$STAGE_DIR/config.json" ]]; then
     validate_json_file "$STAGE_DIR/config.json"
+    # With --db-only this is the dev app's own config, which an earlier seed can have copied from production.
+    if [[ -f "$PROD_CONFIG" ]]; then
+      switch_off_live_outputs "$STAGE_DIR/config.json" "$PROD_CONFIG"
+    fi
   fi
+else
+  log "[dry-run] leave out the paths of the production recordings"
+  log "[dry-run] turn off a post-meeting hook and a Markdown auto export that point at production"
 fi
 
 # 10. SWAP

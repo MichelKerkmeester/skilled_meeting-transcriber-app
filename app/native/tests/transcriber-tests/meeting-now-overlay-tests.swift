@@ -2,8 +2,11 @@
 // MODULE: Meeting Now Overlay Tests
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+import AppKit
 import Foundation
+import SwiftUI
 import Testing
+import TranscriberCore
 @testable import TranscriberApp
 
 @Suite("MeetingNowOverlayLogic")
@@ -75,6 +78,13 @@ struct MeetingNowOverlayLogicTests {
         #expect(linkedCandidate?.primaryAction(for: .recordOnly) == .recordOnly)
     }
 
+    @Test("Transcribe only wears a meeting's waveform, so no join action shares its symbol")
+    func transcribeOnlyHasItsOwnSymbol() {
+        #expect(MeetingJoinDefaultAction.recordOnly.symbolName == "waveform")
+        #expect(MeetingJoinDefaultAction.joinAndRecord.symbolName == "video")
+        #expect(Set(MeetingJoinDefaultAction.allCases.map(\.symbolName)).count == MeetingJoinDefaultAction.allCases.count)
+    }
+
     @Test("overlap shows one candidate with the earlier ending event and the other meeting count")
     func overlapShowsOneCandidateWithOtherCount() {
         let now = Date(timeIntervalSinceReferenceDate: 1_000_000)
@@ -84,6 +94,8 @@ struct MeetingNowOverlayLogicTests {
         let candidate = MeetingNowLogic.candidate(events: [long, short], now: now, leadTime: 60)
         #expect(candidate?.event.id == "short")
         #expect(candidate?.otherMeetingCount == 1)
+        #expect(candidate?.alsoNowTitle == long.title)
+        #expect(candidate?.alsoNowStart == long.startDate)
         let shortKey = MeetingNowLogic.occurrenceKey(id: short.id, startDate: short.startDate)
         let afterDismiss = MeetingNowLogic.candidate(
             events: [long, short],
@@ -93,6 +105,7 @@ struct MeetingNowOverlayLogicTests {
         )
         #expect(afterDismiss?.event.id == "long")
         #expect(afterDismiss?.otherMeetingCount == 0)
+        #expect(afterDismiss?.alsoNowTitle == nil)
     }
 
     @Test("back-to-back events swap the candidate at the boundary")
@@ -145,7 +158,7 @@ struct MeetingNowOverlayLogicTests {
             overlayAttendee("Morgan Tate"),
         ]
         let line = try #require(MeetingNowLogic.peopleLine(attendees: attendees))
-        #expect(line == "Avery Quinn, Jordan Vale, Sam Ortega, Riley Park + 2 more")
+        #expect(line == "Avery Quinn, Jordan Vale, Sam Ortega, Riley Park +\u{00A0}2\u{00A0}more")
         #expect(!line.contains("@"))
         let emailOnly = try #require(CalendarAttendee(
             identifier: "mailto:fixture@example.invalid",
@@ -225,6 +238,560 @@ struct MeetingNowOverlayLifecycleTests {
         #expect(MeetingNowOverlayAction.allCases == [
             .dismissOverlay, .snoozeOverlay, .joinAndRecord, .joinOnly, .recordOnly,
         ])
+    }
+
+    @Test("the status line turns amber only in the last three seconds and keeps its words at zero")
+    func statusUrgencyBoundaries() {
+        let start = Date(timeIntervalSinceReferenceDate: 1_000_000)
+        #expect(MeetingNowLogic.statusUrgency(startDate: start, now: start.addingTimeInterval(-4)) == .upcoming)
+        #expect(MeetingNowLogic.statusUrgency(startDate: start, now: start.addingTimeInterval(-3)) == .finalSeconds)
+        #expect(MeetingNowLogic.statusUrgency(startDate: start, now: start.addingTimeInterval(-0.5)) == .finalSeconds)
+        #expect(MeetingNowLogic.statusUrgency(startDate: start, now: start) == .started)
+        #expect(MeetingNowLogic.statusUrgency(startDate: start, now: start.addingTimeInterval(90)) == .started)
+    }
+
+    @Test("a blocked microphone keeps Join only for a linked event and offers no recording action without a link")
+    func blockedMicrophoneKeepsJoinOnly() throws {
+        let now = Date(timeIntervalSinceReferenceDate: 1_000_000)
+        let linked = try #require(MeetingNowLogic.candidate(
+            events: [overlayEvent(id: "linked", start: now.addingTimeInterval(30))], now: now, leadTime: 60))
+        let unlinked = try #require(MeetingNowLogic.candidate(
+            events: [overlayEvent(id: "plain", start: now.addingTimeInterval(30), url: nil)], now: now, leadTime: 60))
+        #expect(MeetingNowLogic.blockedPrimaryAction(for: linked) == .joinOnly)
+        #expect(MeetingNowLogic.blockedPrimaryAction(for: unlinked) == nil)
+    }
+
+    @Test("the veil panel covers its display above the menu bar and can take the keyboard without activating the app")
+    @MainActor
+    func veilPanelConfiguration() {
+        _ = NSApplication.shared
+        let frame = CGRect(x: 0, y: 0, width: 1512, height: 982)
+        let panel = MeetingDisplayPanel(frame: frame, content: Color.clear)
+        defer { panel.contentView = nil; panel.close() }
+        #expect(panel.frame == frame)
+        #expect(panel.styleMask == [.borderless, .nonactivatingPanel])
+        // A panel of an inactive app only becomes key when it floats.
+        #expect(panel.isFloatingPanel)
+        #expect(panel.canBecomeKey)
+        #expect(!panel.canBecomeMain)
+        #expect(!panel.hidesOnDeactivate)
+        // The blur of the ground reads the desktop through the window.
+        #expect(!panel.isOpaque)
+        // Making the panel float resets its level, so the level is read from the finished panel.
+        #expect(panel.level.rawValue > NSWindow.Level.mainMenu.rawValue)
+        #expect(panel.level.rawValue < NSWindow.Level.popUpMenu.rawValue)
+        #expect(panel.collectionBehavior.contains([.canJoinAllSpaces, .fullScreenAuxiliary]))
+        // AppKit would otherwise push a window below the menu bar.
+        #expect(panel.constrainFrameRect(frame, to: NSScreen.main) == frame)
+    }
+
+    @Test("Escape dismisses the veil and every other key stops there until Tab enters the card")
+    @MainActor
+    func keysStopAtTheVeil() async throws {
+        let veil = try VeilProbe()
+        defer { veil.close() }
+        let gate = try await veil.keyGate()
+        // Typing left over from the app behind the veil, including the keys that press a button.
+        for (code, characters) in [(UInt16(0), "a"), (49, " "), (36, "\r"), (76, "\u{3}")] {
+            let key = try veil.key(code, characters)
+            #expect(!gate.admits(key))
+            NSApp.sendEvent(key)
+        }
+        await veil.settle()
+        #expect(veil.log.events.isEmpty)
+        // A key of another window is not the veil's.
+        #expect(gate.admits(try veil.key(0, "a", window: 0)))
+        NSApp.sendEvent(try veil.key(53, "\u{1B}", window: 0))
+        #expect(veil.log.events.isEmpty)
+        // Tab is the deliberate step onto the controls, so later keys reach the window.
+        #expect(gate.admits(try veil.key(48, "\t")))
+        #expect(gate.admits(try veil.key(0, "a")))
+        // Escape goes through the application, the path that runs the veil's own monitor.
+        NSApp.sendEvent(try veil.key(53, "\u{1B}"))
+        #expect(veil.log.events == ["dismiss"])
+    }
+
+    @Test("the first held key explains itself without moving a button, and Tab takes the line away")
+    @MainActor
+    func heldKeyIsExplained() async throws {
+        let veil = try VeilProbe()
+        defer { veil.close() }
+        let gate = try await veil.keyGate()
+        let before = try veil.frame("Snooze for 1 minute")
+        #expect(!veil.shows(MeetingNowLogic.keyboardHint))
+        #expect(!gate.admits(try veil.key(36, "\r")))
+        await veil.settle()
+        let hint = try veil.frame(MeetingNowLogic.keyboardHint)
+        let after = try veil.frame("Snooze for 1 minute")
+        #expect(after == before)
+        // Screen coordinates: the line stands below the card's last row.
+        #expect(hint.maxY < after.minY)
+        #expect(gate.admits(try veil.key(48, "\t")))
+        for _ in 0..<50 {
+            await veil.settle()
+            if !veil.shows(MeetingNowLogic.keyboardHint) { break }
+        }
+        #expect(!veil.shows(MeetingNowLogic.keyboardHint))
+    }
+
+    @Test("the veil takes the keyboard back after another app comes forward, but not from its own menu")
+    @MainActor
+    func veilReclaimsTheKeyboard() async throws {
+        let veil = try VeilProbe()
+        defer { veil.close() }
+        let gate = try await veil.keyGate()
+        let tab = try veil.key(48, "\t")
+        #expect(gate.admits(tab))
+        #expect(gate.admits(try veil.key(49, " ")))
+
+        func loseTheKeyboard() async {
+            veil.panel.holdsKey = false
+            veil.panel.resignKey()
+            try? await Task.sleep(for: .seconds(MeetingDisplayPanel.reclaimDelay * 2))
+        }
+        /// Other tests can hold the main thread far longer than the veil waits.
+        func waitForKeyboard(_ requests: Int) async throws {
+            for _ in 0..<100 where veil.panel.keyRequests < requests { try await Task.sleep(for: .milliseconds(50)) }
+            #expect(veil.panel.keyRequests == requests)
+        }
+        await loseTheKeyboard()
+        try await waitForKeyboard(1)
+        // Keys typed for the other app in between are leftover typing again.
+        #expect(!gate.admits(try veil.key(49, " ")))
+
+        let menu = OpenMenuWindow(contentRect: .zero, styleMask: [.borderless], backing: .buffered, defer: true)
+        menu.isReleasedWhenClosed = false
+        veil.panel.menus = [menu]
+        await loseTheKeyboard()
+        #expect(veil.panel.keyRequests == 1)
+        // The menu closed while the other app stayed in front.
+        veil.panel.menus = []
+        NSWorkspace.shared.notificationCenter.post(name: NSWorkspace.didActivateApplicationNotification,
+                                                   object: NSWorkspace.shared)
+        try await waitForKeyboard(2)
+
+        // A dismissed veil asks for nothing.
+        veil.panel.presented = false
+        await loseTheKeyboard()
+        #expect(veil.panel.keyRequests == 2)
+    }
+
+    @Test("a system password prompt and an app alert keep the keyboard over the veil")
+    @MainActor
+    func veilLeavesSystemPromptsAlone() {
+        func reclaims(alert: Bool = false, front: String? = "com.example.editor") -> Bool {
+            MeetingDisplayPanel.reclaims(isPresented: true, isKey: false, menuIsOpen: false,
+                                         alertIsRunning: alert, frontmostBundleID: front)
+        }
+        #expect(reclaims())
+        #expect(reclaims(front: nil))
+        #expect(!reclaims(alert: true))
+        #expect(!reclaims(front: "com.apple.SecurityAgent"))
+    }
+
+    #if DEBUG
+    @Test("the veil waits for a dictation at the lead boundary and comes back once its text arrived")
+    @MainActor
+    func veilWaitsForDictation() async throws {
+        let (controller, directory) = try makeVeilController()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let board = NSPasteboard(name: .init("transcriber-veil-\(UUID())"))
+        defer { board.releaseGlobally() }
+        var presented = 0
+        controller.presentMeetingNowPanelForTesting = { presented += 1; return true }
+        listMeetings([overlayEvent(id: "due", start: Date().addingTimeInterval(30))], in: controller)
+
+        // The meeting comes due while someone dictates into another app.
+        controller.setDictationStateForTesting(.recording)
+        controller.checkMeetingNowOverlay()
+        #expect(controller.appState.meetingNowOverlay == nil)
+
+        // The paste leaves without the veil, and the veil stays away until the keys arrived.
+        var overlays: [String] = []
+        func note(_ moment: String) {
+            controller.checkMeetingNowOverlay()
+            overlays.append("\(moment) \(controller.appState.meetingNowOverlay == nil ? "clear" : "veil")")
+        }
+        await withCheckedContinuation { continuation in
+            controller.dictationOutputTestHooks = .init(
+                pasteboard: board, targetApplication: { nil },
+                dispatchPaste: { _ in note("paste"); return true },
+                // Runs in the same turn as the end of the dictation, before any time passes.
+                monitorCorrections: { _ in
+                    note("\(controller.appState.dictationState.rawValue)")
+                    continuation.resume()
+                })
+            controller.finishStandardFormattingForTesting("Synthetic dictation.")
+        }
+        #expect(overlays == ["paste clear", "idle clear"])
+        for _ in 0..<100 where controller.appState.meetingNowOverlay == nil {
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        #expect(controller.appState.meetingNowOverlay?.event.id == "due")
+        #expect(presented > 0)
+
+        // A dictation that starts under the veil moves it aside at once.
+        controller.setDictationStateForTesting(.preparing)
+        #expect(controller.appState.meetingNowOverlay == nil)
+        listMeetings([], in: controller)
+    }
+
+    @Test("a veil that waited for an alert or a sheet appears soon after it closes and steps aside when one opens")
+    @MainActor
+    func veilReturnsAfterADialog() async throws {
+        let (controller, directory) = try makeVeilController()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        var dialog = true
+        controller.presentMeetingNowPanelForTesting = { true }
+        controller.meetingNowDialogForTesting = { dialog }
+        // Due now, with the next calendar boundary half a minute away.
+        listMeetings([overlayEvent(id: "due", start: Date().addingTimeInterval(30))], in: controller)
+        func waitForVeil(_ shown: Bool) async throws {
+            for _ in 0..<100 where (controller.appState.meetingNowOverlay != nil) != shown {
+                try await Task.sleep(for: .milliseconds(50))
+            }
+            #expect((controller.appState.meetingNowOverlay != nil) == shown)
+        }
+        controller.checkMeetingNowOverlay()
+        #expect(controller.appState.meetingNowOverlay == nil)
+        dialog = false
+        try await waitForVeil(true)
+        dialog = true
+        controller.checkMeetingNowOverlay()
+        #expect(controller.appState.meetingNowOverlay == nil)
+        dialog = false
+        try await waitForVeil(true)
+        listMeetings([], in: controller)
+        controller.checkMeetingNowOverlay()
+    }
+
+    @Test("a dashboard on another display keeps its search and its sheet while the veil is up, and one behind the veil gives way")
+    @MainActor
+    func dashboardOnAnotherDisplay() throws {
+        let (controller, directory) = try makeVeilController()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let display = try #require(MeetingDisplayPanel.activeDisplay).frame
+        let dashboard = SheetWindow(contentRect: .zero, styleMask: [.borderless], backing: .buffered, defer: true)
+        dashboard.isReleasedWhenClosed = false
+        controller.meetingNowDashboardForTesting = dashboard
+        controller.presentMeetingNowPanelForTesting = { true }
+        listMeetings([overlayEvent(id: "due", start: Date().addingTimeInterval(30))], in: controller)
+        defer {
+            listMeetings([], in: controller)
+            controller.checkMeetingNowOverlay()
+        }
+
+        dashboard.place = display.offsetBy(dx: display.width * 2, dy: 0)
+        controller.appState.globalSearchPresented = true
+        dashboard.openSheet = NSWindow(contentRect: .zero, styleMask: [.borderless], backing: .buffered, defer: true)
+        dashboard.openSheet?.isReleasedWhenClosed = false
+        controller.checkMeetingNowOverlay()
+        #expect(controller.appState.meetingNowOverlay != nil)
+        #expect(!controller.appState.meetingNowCoversDashboard)
+        #expect(controller.appState.globalSearchPresented)
+
+        dashboard.place = display
+        controller.checkMeetingNowOverlay()
+        #expect(controller.appState.meetingNowOverlay == nil)
+        dashboard.openSheet = nil
+        controller.checkMeetingNowOverlay()
+        #expect(controller.appState.meetingNowOverlay != nil)
+        #expect(controller.appState.meetingNowCoversDashboard)
+        #expect(!controller.appState.globalSearchPresented)
+    }
+    #endif
+
+    @Test("a window on another display keeps the keyboard until the keyboard moves under the veil")
+    @MainActor
+    func veilLeavesOtherDisplaysAlone() async throws {
+        let veil = try VeilProbe()
+        defer { veil.close() }
+        var checks = 0
+        veil.panel.onKeyboardCheck = { checks += 1 }
+        veil.panel.keyboardFrame = CGRect(x: 1600, y: 100, width: 800, height: 600)
+        veil.panel.holdsKey = false
+        veil.panel.resignKey()
+        for _ in 0..<100 where checks == 0 { try await Task.sleep(for: .milliseconds(50)) }
+        #expect(veil.panel.keyRequests == 0)
+        #expect(checks > 0)
+        // The same app moves on to a window behind the veil, which macOS does not report.
+        veil.panel.keyboardFrame = CGRect(x: 100, y: 100, width: 800, height: 600)
+        for _ in 0..<100 where veil.panel.keyRequests == 0 { try await Task.sleep(for: .milliseconds(50)) }
+        #expect(veil.panel.keyRequests == 1)
+        // The dashboard can move back under the veil, so that look is reported too.
+        #expect(checks >= 2)
+        // A window across both displays belongs to the one that shows most of it.
+        #expect(!MeetingDisplayPanel.covers(CGRect(x: 1400, y: 0, width: 800, height: 600), veil: veil.panel.frame))
+        #expect(MeetingDisplayPanel.covers(CGRect(x: 1000, y: 0, width: 800, height: 600), veil: veil.panel.frame))
+    }
+
+    @Test("the keyboard is found by its focus, then the last click, then the front app's document before its floating window")
+    func keyboardWindowRule() throws {
+        let veil = CGRect(x: 0, y: 0, width: 1512, height: 982)
+        let here = CGRect(x: 100, y: 100, width: 800, height: 600)
+        let there = CGRect(x: 1600, y: 100, width: 800, height: 600)
+        let editor: pid_t = 10, finder: pid_t = 20, search: pid_t = 30, wallpaper: pid_t = 40
+        func window(_ number: Int, _ owner: pid_t, _ level: Int, _ frame: CGRect) -> VeilScreenWindow {
+            VeilScreenWindow(number: number, owner: owner, level: level, frame: frame)
+        }
+        func isCovered(_ windows: [VeilScreenWindow], focus: VeilKeyboardFocus? = nil,
+                       click: VeilOutsideClick? = nil, front: pid_t? = 10) -> Bool {
+            MeetingDisplayPanel.covers(
+                VeilKeyboardRule.frame(focus: focus, click: click, front: front, windows: windows, veil: veil), veil: veil)
+        }
+
+        // A floating video says nothing about the document that takes the keys, whichever side it is on.
+        #expect(!isCovered([window(1, editor, 3, here), window(2, editor, 0, there)]))
+        #expect(isCovered([window(1, editor, 3, there), window(2, editor, 0, here)]))
+        // An app with only a floating window has its keys there. The veil itself is no candidate.
+        #expect(!isCovered([window(1, editor, 3, there)]))
+        #expect(isCovered([window(1, editor, MeetingDisplayPanel.veilLevel.rawValue, there)]))
+        #expect(isCovered([]))
+
+        // A search panel takes the keys while the app in front stays on its covered window.
+        let covered = [window(1, search, 8, there), window(2, editor, 0, here)]
+        #expect(!isCovered(covered, focus: VeilKeyboardFocus(window: there, appWindow: here)))
+        #expect(!isCovered(covered, focus: VeilKeyboardFocus(element: there, appWindow: here)))
+        #expect(isCovered(covered, focus: VeilKeyboardFocus(appWindow: here)))
+        #expect(isCovered([window(2, editor, 0, there)], focus: VeilKeyboardFocus(window: here)))
+        func record(_ reading: VeilClickReading) -> VeilOutsideClick? {
+            guard case .replaces(let click) = reading else { return nil }
+            return click
+        }
+        let clicked = try #require(record(VeilKeyboardRule.click(at: CGPoint(x: 1700, y: 200), on: 1, windows: covered, finder: finder)))
+        #expect(!isCovered(covered, focus: VeilKeyboardFocus(appWindow: here), click: clicked))
+        #expect(isCovered([window(2, editor, 0, here)], click: clicked), "The panel closed.")
+
+        // The desktop of the other display, with a Finder window behind the veil. A system process
+        // owns the picture, and a frame across both displays does not tell which one was clicked.
+        let bothDisplays = veil.union(CGRect(x: 1512, y: 0, width: 1512, height: 982))
+        let desktop = [window(5, editor, 0, here), window(6, finder, 0, here), window(7, finder, 0, there),
+                       window(8, wallpaper, -2_147_483_624, bothDisplays)]
+        let rename = try #require(record(VeilKeyboardRule.click(at: CGPoint(x: 1700, y: 200), on: 8, windows: desktop, finder: finder)))
+        #expect(rename.app == finder)
+        #expect(!isCovered(desktop, focus: VeilKeyboardFocus(element: bothDisplays), click: rename, front: finder))
+        #expect(isCovered(desktop, front: finder))
+        // Another Finder window came forward behind the veil, so the click no longer counts.
+        let moved = [window(9, finder, 0, here)] + desktop
+        #expect(isCovered(moved, click: rename, front: finder))
+
+        // The order of the windows already follows a click on a document. A click on the Dock drops the record too.
+        #expect(VeilKeyboardRule.click(at: .zero, on: 6, windows: desktop, finder: finder) == .replaces(nil))
+        let dock = window(4, 50, Int(CGWindowLevelForKey(.dockWindow)), there)
+        #expect(VeilKeyboardRule.click(at: .zero, on: 4, windows: [dock], finder: finder) == .replaces(nil))
+        #expect(VeilKeyboardRule.click(at: .zero, on: 99, windows: desktop, finder: finder) == .replaces(nil))
+    }
+
+    @Test("a click beside the veil counts until another app comes forward or the veil has the keyboard again")
+    @MainActor
+    func outsideClickExpires() async throws {
+        let veil = try VeilProbe()
+        defer { veil.close() }
+        veil.panel.holdsKey = false
+        veil.panel.keyboardFrame = CGRect(x: 1600, y: 100, width: 800, height: 600)
+        // The person at this Mac can switch apps while the test runs.
+        veil.panel.hearsActivations = false
+        let app = NSRunningApplication.current
+        let click = VeilOutsideClick(point: CGPoint(x: 1700, y: 200), window: 1, app: app.processIdentifier, documents: [:])
+        func look(_ step: () -> Void) async throws -> VeilOutsideClick? {
+            let count = veil.panel.clicks.count
+            step()
+            for _ in 0..<100 where veil.panel.clicks.count == count { try await Task.sleep(for: .milliseconds(50)) }
+            #expect(veil.panel.clicks.count > count)
+            return veil.panel.clicks.last ?? nil
+        }
+        func activate(_ app: NSRunningApplication?) {
+            veil.panel.hearsActivations = true
+            veil.panel.applicationActivated(Notification(
+                name: NSWorkspace.didActivateApplicationNotification,
+                userInfo: app.map { [NSWorkspace.applicationUserInfoKey: $0] }))
+            veil.panel.hearsActivations = false
+        }
+        #expect(try await look { veil.panel.noteOutsideClick(.replaces(click)) } == click)
+        // The click itself brings its own app forward.
+        #expect(try await look { activate(app) } == click)
+        #expect(try await look { activate(nil) } == nil)
+        #expect(try await look { veil.panel.noteOutsideClick(.replaces(click)) } == click)
+        #expect(try await look { veil.panel.becomeKey(); veil.panel.resignKey() } == nil)
+    }
+
+    @Test("a click in the menu bar, a menu or a notification keeps the desktop click, a click on a document drops it")
+    @MainActor
+    func passingClickKeepsTheDesktopClick() async throws {
+        let veil = try VeilProbe()
+        defer { veil.close() }
+        veil.panel.holdsKey = false
+        veil.panel.keyboardFrame = CGRect(x: 1600, y: 100, width: 800, height: 600)
+        // The person at this Mac can switch apps while the test runs.
+        veil.panel.hearsActivations = false
+        let finder: pid_t = 20
+        let frame = CGRect(x: 1600, y: 100, width: 800, height: 600)
+        let passing = [CGWindowLevelForKey(.mainMenuWindow),
+                       CGWindowLevelForKey(.statusWindow) - 2, CGWindowLevelForKey(.popUpMenuWindow)].map(Int.init)
+        let windows = [VeilScreenWindow(number: 1, owner: finder, level: -2_147_483_603, frame: frame),
+                       VeilScreenWindow(number: 2, owner: 10, level: 0, frame: frame)]
+            + passing.enumerated().map { VeilScreenWindow(number: 3 + $0.offset, owner: 50, level: $0.element, frame: frame) }
+        func click(on number: Int) async throws -> VeilOutsideClick? {
+            let count = veil.panel.clicks.count
+            veil.panel.noteOutsideClick(VeilKeyboardRule.click(
+                at: CGPoint(x: 1700, y: 200), on: number, windows: windows, finder: finder))
+            for _ in 0..<100 where veil.panel.clicks.count == count { try await Task.sleep(for: .milliseconds(50)) }
+            #expect(veil.panel.clicks.count > count)
+            return veil.panel.clicks.last ?? nil
+        }
+        let desktop = try #require(try await click(on: 1))
+        for (offset, level) in passing.enumerated() {
+            #expect(try await click(on: 3 + offset) == desktop, "level \(level)")
+        }
+        #expect(try await click(on: 2) == nil)
+    }
+
+    @Test("a click on the Dock drops the desktop click, so the veil takes the keyboard from the Finder window behind it")
+    @MainActor
+    func dockClickDropsTheDesktopClick() async throws {
+        let probe = try VeilProbe()
+        defer { probe.close() }
+        probe.panel.holdsKey = false
+        probe.panel.keyboardFrame = CGRect(x: 1600, y: 100, width: 800, height: 600)
+        // The person at this Mac can switch apps while the test runs.
+        probe.panel.hearsActivations = false
+        let finder: pid_t = 20
+        let veil = CGRect(x: 0, y: 0, width: 1512, height: 982)
+        let here = CGRect(x: 100, y: 100, width: 800, height: 600)
+        let there = CGRect(x: 1600, y: 100, width: 800, height: 600)
+        let windows = [VeilScreenWindow(number: 1, owner: finder, level: -2_147_483_603, frame: there),
+                       VeilScreenWindow(number: 2, owner: 50, level: Int(CGWindowLevelForKey(.dockWindow)), frame: there),
+                       VeilScreenWindow(number: 3, owner: finder, level: 0, frame: here)]
+        func click(on number: Int) async throws -> VeilOutsideClick? {
+            let count = probe.panel.clicks.count
+            probe.panel.noteOutsideClick(VeilKeyboardRule.click(
+                at: CGPoint(x: 1700, y: 200), on: number, windows: windows, finder: finder))
+            for _ in 0..<100 where probe.panel.clicks.count == count { try await Task.sleep(for: .milliseconds(50)) }
+            #expect(probe.panel.clicks.count > count)
+            return probe.panel.clicks.last ?? nil
+        }
+        func isCovered(_ click: VeilOutsideClick?) -> Bool {
+            MeetingDisplayPanel.covers(
+                VeilKeyboardRule.frame(focus: nil, click: click, front: finder, windows: windows, veil: veil), veil: veil)
+        }
+        let desktop = try #require(try await click(on: 1))
+        #expect(!isCovered(desktop))
+        let afterDock = try await click(on: 2)
+        #expect(afterDock == nil)
+        #expect(isCovered(afterDock))
+    }
+
+    @Test("an alert that opens over the veil moves the veil aside instead of staying behind it")
+    @MainActor
+    func veilStepsAsideForAnAlert() async throws {
+        let veil = try VeilProbe()
+        defer { veil.close() }
+        var alerts = 0
+        veil.panel.onAlert = { alerts += 1 }
+        veil.panel.alert = true
+        veil.panel.holdsKey = false
+        veil.panel.resignKey()
+        for _ in 0..<100 where alerts == 0 { try await Task.sleep(for: .milliseconds(50)) }
+        #expect(alerts == 1)
+        #expect(veil.panel.keyRequests == 0)
+    }
+
+    @Test("with no main action Snooze and Dismiss stay at the trailing edge")
+    @MainActor
+    func secondaryActionsKeepTheirPlace() throws {
+        // Without a link and without the microphone the card offers no main action.
+        func places(blocked: Bool) throws -> [CGRect] {
+            let veil = try VeilProbe(url: nil, microphoneBlocked: blocked)
+            defer { veil.close() }
+            veil.panel.contentView?.layoutSubtreeIfNeeded()
+            return [try veil.frame("Snooze for 1 minute"), try veil.frame("Dismiss")]
+        }
+        for (usual, alone) in zip(try places(blocked: false), try places(blocked: true)) {
+            #expect(abs(usual.minX - alone.minX) < 0.5, "\(alone) left the place of \(usual)")
+        }
+    }
+
+    @Test("the card keeps its size and its buttons their place from the countdown to the last minute",
+          arguments: TranscriberZoomStep.allCases, [true, false])
+    @MainActor
+    func buttonsStayPutWhileTheClockRuns(zoom: TranscriberZoomStep, linked: Bool) throws {
+        defer { TranscriberTheme.zoom.set(.percent100) }
+        TranscriberTheme.zoom.set(zoom)
+        let url = linked ? URL(string: "https://meet.example.com/abc-defg-hij") : nil
+        // Seconds from the start: a countdown, its last seconds, the first minute and later ones.
+        let places = try [-300, -42, -9, 30, 90, 1_770].map { seconds -> CGRect in
+            let veil = try VeilProbe(url: url, secondsFromStart: TimeInterval(seconds))
+            defer { veil.close() }
+            veil.panel.contentView?.layoutSubtreeIfNeeded()
+            return try veil.frame("Snooze for 1 minute")
+        }
+        #expect(places.allSatisfy { abs($0.minY - places[0].minY) < 0.5 }, "\(places.map(\.minY))")
+    }
+
+    @Test("the veil regroups its actions on a narrow display and grows with the zoom only where the card fits")
+    @MainActor
+    func compactActionsOnANarrowDisplay() throws {
+        defer { TranscriberTheme.zoom.set(.percent100) }
+        func layout(_ width: CGFloat) throws -> (join: CGRect, snooze: CGRect) {
+            let veil = try VeilProbe(size: CGSize(width: width, height: 800))
+            defer { veil.close() }
+            veil.panel.contentView?.layoutSubtreeIfNeeded()
+            return (try veil.frame("Join & transcribe"), try veil.frame("Snooze for 1 minute"))
+        }
+        let regular = try layout(1_512)
+        #expect(abs(regular.join.midY - regular.snooze.midY) < 2)
+        let compact = try layout(420)
+        // Screen coordinates: the secondary row sits below and the primary spans the card.
+        #expect(compact.snooze.maxY < compact.join.minY)
+        #expect(compact.join.width > 200)
+        TranscriberTheme.zoom.set(.percent150)
+        let grown = try layout(1_512)
+        #expect(abs(grown.join.width - 1.5 * regular.join.width) < 2)
+        #expect(abs(grown.join.height - 1.5 * regular.join.height) < 2)
+        // The grown card takes its clearance with it: 1.5 times 472 plus 2 times 36 is 780.
+        // 756 points cannot hold all of it, so the card keeps actual size there, and 780 holds it exactly.
+        #expect(!MeetingNowMetrics.growsAcross(width: 600, factor: 1.5))
+        #expect(!MeetingNowMetrics.growsAcross(width: 756, factor: 1.5))
+        #expect(MeetingNowMetrics.growsAcross(width: 780, factor: 1.5))
+        #expect(!MeetingNowMetrics.growsAcross(width: 2_000, factor: 0.8))
+        let small = try layout(600)
+        TranscriberTheme.zoom.set(.percent100)
+        let actual = try layout(600)
+        #expect(small.join == actual.join)
+        #expect(small.snooze == actual.snooze)
+    }
+
+    @Test("a no-link event keeps its whole time range at the zoomed text sizes", arguments: [
+        TranscriberZoomStep.percent100, .percent125, .percent150,
+    ])
+    @MainActor
+    func noLinkTimeRangeStaysWhole(zoom: TranscriberZoomStep) throws {
+        let veil = try VeilProbe(url: nil)
+        defer { TranscriberTheme.zoom.set(.percent100); veil.close() }
+        TranscriberTheme.zoom.set(zoom)
+        veil.panel.contentView?.layoutSubtreeIfNeeded()
+        let start = Date(timeIntervalSinceReferenceDate: 1_000_030)
+        let range = MeetingNowLogic.timeRangeLabel(startDate: start, endDate: start.addingTimeInterval(1_800))
+        let whole = NSAttributedString(string: range, attributes: [.font: TranscriberTheme.nativeFont(size: 14, scale: 1)]).size().width
+        #expect(try veil.frame(range).width >= whole - 2)
+    }
+
+    @Test("a card the display holds below its full width gives the time range a line under the countdown")
+    @MainActor
+    func narrowCardStacksTheStatus() throws {
+        let start = Date(timeIntervalSinceReferenceDate: 1_000_030)
+        let range = MeetingNowLogic.timeRangeLabel(startDate: start, endDate: start.addingTimeInterval(1_800))
+        func places(width: CGFloat) throws -> (clock: CGRect, range: CGRect) {
+            let veil = try VeilProbe(size: CGSize(width: width, height: 800))
+            defer { veil.close() }
+            veil.panel.contentView?.layoutSubtreeIfNeeded()
+            return (try veil.frame("Starts in 30 sec"), try veil.frame(range))
+        }
+        let full = try places(width: 1_512)
+        #expect(abs(full.clock.midY - full.range.midY) < 2)
+        // Screen coordinates: the range stands below the countdown.
+        let narrow = try places(width: 420)
+        #expect(narrow.range.maxY <= narrow.clock.minY + 1, "\(narrow)")
     }
 
     @Test("escape is consumed only for the window that hosts the overlay")
@@ -337,4 +904,158 @@ private func overlayEvent(
 
 private func overlayAttendee(_ name: String) -> CalendarAttendee {
     CalendarAttendee(identifier: "fixture-\(name)", displayName: name, emailAddress: nil)!
+}
+
+#if DEBUG
+/// A controller with its own store and settings, ready to raise the veil. The caller removes the
+/// folder.
+@MainActor
+private func makeVeilController() throws -> (controller: TranscriberController, directory: URL) {
+    _ = NSApplication.shared
+    _ = try #require(NSScreen.main)
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    let database = DictationStore(databaseURL: directory.appendingPathComponent("transcriber.db"))
+    try database.migrateIfNeeded()
+    let store = makeTestConfigStore(supportDirectory: directory)
+    var config = AppConfig()
+    config.hasCompletedOnboarding = true
+    config.enableDictionaryCorrectionPrompts = true
+    store.save(config)
+    let controller = TranscriberController(
+        runtime: RuntimePaths(repoRoot: directory, menuIcon: nil, appIcon: nil, bundlePath: nil),
+        dictationStore: database, configStore: store)
+    return (controller, directory)
+}
+
+/// Lists `events` as macOS Calendar's newest answer. The veil acts on that record, and the list on
+/// screen follows it.
+@MainActor
+private func listMeetings(_ events: [UnifiedCalendarEvent], in controller: TranscriberController) {
+    let now = Date()
+    let question = controller.calendarAnswers.ask(CalendarAnswers.macID, at: now, upTo: now.addingTimeInterval(3_600))
+    controller.calendarAnswers.settle(question, CalendarAccountFetchResult(events: events))
+    controller.appState.upcomingCalendarEvents = events
+}
+#endif
+
+private final class SheetWindow: NSWindow {
+    var place = CGRect.zero
+    var openSheet: NSWindow?
+    override var frame: NSRect { place }
+    override var attachedSheet: NSWindow? { openSheet }
+}
+
+private final class OpenMenuWindow: NSWindow {
+    override var isVisible: Bool { true }
+}
+
+/// The veil's own window class, which counts how often it asks for the keyboard and acts as
+/// visible without ever being ordered onto the screen.
+private final class CountingVeilPanel: MeetingDisplayPanel {
+    var presented = true
+    var holdsKey = true
+    var keyRequests = 0
+    var menus: [NSWindow] = []
+    var alert = false
+    var keyboardFrame: CGRect?
+    var clicks: [VeilOutsideClick?] = []
+    override var alertIsRunning: Bool { alert }
+    var hearsActivations = true
+    override func applicationActivated(_ notification: Notification) {
+        if hearsActivations { super.applicationActivated(notification) }
+    }
+    override func keyboardWindowFrame(after click: VeilOutsideClick?) async -> CGRect? {
+        clicks.append(click)
+        return keyboardFrame
+    }
+    override var isVisible: Bool { presented }
+    override var isKeyWindow: Bool { holdsKey }
+    override var childWindows: [NSWindow]? { menus }
+    override func makeKey() {
+        keyRequests += 1
+        holdsKey = true
+    }
+}
+
+/// The veil as the controller presents it, never ordered onto the screen, with its actions logged.
+@MainActor
+private final class VeilProbe {
+    final class Log {
+        var events: [String] = []
+    }
+
+    let log = Log()
+    let panel: CountingVeilPanel
+
+    init(size: CGSize = CGSize(width: 1512, height: 982),
+         url: URL? = URL(string: "https://meet.example.com/abc-defg-hij"),
+         secondsFromStart: TimeInterval = -30, microphoneBlocked: Bool = false) throws {
+        _ = NSApplication.shared
+        let start = Date(timeIntervalSinceReferenceDate: 1_000_030)
+        let now = start.addingTimeInterval(secondsFromStart)
+        let candidate = try #require(MeetingNowLogic.candidate(
+            events: [overlayEvent(id: "veil", start: start, url: url)], now: now, leadTime: 300))
+        let log = log
+        panel = CountingVeilPanel(
+            frame: CGRect(origin: .zero, size: size),
+            content: MeetingNowOverlay(
+                candidate: candidate, defaultAction: .joinAndRecord, captureMode: .call,
+                microphoneBlocked: microphoneBlocked,
+                onAction: { _ in log.events.append("action") },
+                onSelectCaptureMode: { _ in log.events.append("capture") },
+                onDismiss: { log.events.append("dismiss") },
+                onSnooze: { log.events.append("snooze") }
+            )
+            .environment(\.meetingNowFrozenNow, now)
+        )
+        panel.contentView?.layoutSubtreeIfNeeded()
+    }
+
+    /// The gate the veil's key monitor asks, once SwiftUI has built it in the panel, however busy
+    /// the machine is. AppKit runs key monitors in no fixed order, so a second monitor cannot tell
+    /// whether the veil kept a key. The gate's own answer can.
+    func keyGate() async throws -> MeetingNowEscapeMonitor.KeyGate {
+        func find(_ view: NSView?) -> MeetingNowEscapeMonitor.KeyGate? {
+            guard let view else { return nil }
+            return view as? MeetingNowEscapeMonitor.KeyGate ?? view.subviews.lazy.compactMap(find).first
+        }
+        for _ in 0..<200 where find(panel.contentView)?.window == nil { await settle() }
+        return try #require(find(panel.contentView))
+    }
+
+    func key(_ code: UInt16, _ characters: String, window: Int? = nil) throws -> NSEvent {
+        try #require(NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+            windowNumber: window ?? panel.windowNumber, context: nil, characters: characters,
+            charactersIgnoringModifiers: characters, isARepeat: false, keyCode: code))
+    }
+
+    private func node(_ label: String) -> RenderedAccessibilityNode? {
+        guard let view = panel.contentView else { return nil }
+        _ = renderedText(view)
+        return RenderedAccessibilityNode.all(view).first { $0.label == label || $0.value == label }
+    }
+
+    /// A failed `#require` counts as an issue even when it is caught, so absence is asked for here.
+    func shows(_ label: String) -> Bool { node(label) != nil }
+
+    func frame(_ label: String) throws -> CGRect {
+        let node = try #require(node(label))
+        return try #require(node.node.value(forKey: "accessibilityFrame") as? NSValue).rectValue
+    }
+
+    func settle() async {
+        for _ in 0..<8 {
+            panel.contentView?.layoutSubtreeIfNeeded()
+            await Task.yield()
+            try? await Task.sleep(for: .milliseconds(20))
+        }
+    }
+
+    func close() {
+        panel.presented = false
+        panel.contentView = nil
+        panel.close()
+    }
 }

@@ -5,28 +5,7 @@
 // MARK: - 1. IMPORTS
 import Foundation
 
-// MARK: - 2. NEMOTRON35 MODEL STORE ERROR
-public enum Nemotron35ModelStoreError: Error, LocalizedError {
-    case invalidURL(String)
-    case invalidResponse(String)
-    case httpError(Int, String)
-    case retriesExhausted(String, Error)
-
-    public var errorDescription: String? {
-        switch self {
-        case .invalidURL(let value):
-            return "Invalid Nemotron model URL: \(value)"
-        case .invalidResponse(let value):
-            return "Invalid Nemotron model response: \(value)"
-        case .httpError(let code, let path):
-            return "HTTP \(code) downloading Nemotron model file \(path)"
-        case .retriesExhausted(let path, let underlying):
-            return "Failed to download Nemotron model file \(path) after retries: \(underlying.localizedDescription)"
-        }
-    }
-}
-
-// MARK: - 3. NEMOTRON35 MODEL STORE
+// MARK: - 2. NEMOTRON35 MODEL STORE
 /// The shared on-disk Nemotron 3.5 model store used by the app and CLI.
 ///
 /// The app's RNNT engine and FluidAudio's multilingual manager can both load
@@ -95,41 +74,44 @@ public enum Nemotron35ModelStore {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         progress?(0.0, "Downloading Nemotron 3.5 model...")
 
-        let apiURL = "https://huggingface.co/api/models/\(repoID)/tree/main/\(variantPath)"
-        let files = try await collectFiles(
-            apiURL: apiURL,
-            remotePath: variantPath,
-            skipRelativePrefix: "decoder_joint.mlmodelc"
-        )
-        guard !files.isEmpty else {
-            throw Nemotron35ModelStoreError.invalidResponse(apiURL)
-        }
-
-        let manifest = ModelDownloadManifest(
-            id: repoID,
-            version: "main:\(variantPath)",
-            files: files,
-            maximumConcurrency: 2
-        )
+        let (revision, manifest) = try await resolveManifest()
         try await ModelDownloadCoordinator.shared.download(manifest, to: directory) { snapshot in
             progress?(snapshot.fractionCompleted ?? 0, "Downloading Nemotron 3.5 model...")
             progressSnapshot?(snapshot)
         }
 
-        if let revision = await fetchRemoteRevision() {
-            recordInstalledRevision(revision)
-        }
+        recordInstalledRevision(revision)
         progress?(1.0, "Nemotron 3.5 model ready")
         return directory
     }
 
+    /// Asks for the commit first and lists the files of that commit, so the files,
+    /// their digests and the recorded revision belong together when the repository
+    /// changes during a download.
+    public static func resolveManifest(
+        configuration: URLSessionConfiguration = .default
+    ) async throws -> (revision: String, manifest: ModelDownloadManifest) {
+        guard let revision = await fetchRemoteRevision(session: URLSession(configuration: configuration)) else {
+            // A paused download ends here too, and is not a failure.
+            try Task.checkCancellation()
+            throw HuggingFaceModelManifestError.invalidResponse(repoID)
+        }
+        let artifacts = Set(requiredFileRelativePaths.compactMap { $0.split(separator: "/").first.map(String.init) })
+        let manifest = try await HuggingFaceModelManifestResolver(configuration: configuration).resolve(
+            modelID: repoID,
+            repository: repoID,
+            revision: revision,
+            selections: [HuggingFaceModelSelection(remoteDirectory: variantPath, includedPaths: artifacts)]
+        )
+        return (revision, manifest)
+    }
+
     /// The Hugging Face commit currently backing the shared model repository.
-    /// A failed lookup is intentionally non-fatal to model downloads.
-    public static func fetchRemoteRevision() async -> String? {
+    public static func fetchRemoteRevision(session: URLSession = .shared) async -> String? {
         guard let url = URL(string: "https://huggingface.co/api/models/\(repoID)") else {
             return nil
         }
-        guard let (data, response) = try? await URLSession.shared.data(from: url),
+        guard let (data, response) = try? await session.data(from: url),
               let httpResponse = response as? HTTPURLResponse,
               (200..<300).contains(httpResponse.statusCode),
               let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
@@ -160,60 +142,5 @@ public enum Nemotron35ModelStore {
             atomically: true,
             encoding: .utf8
         )
-    }
-
-    private static func collectFiles(
-        apiURL: String,
-        remotePath: String,
-        skipRelativePrefix: String?
-    ) async throws -> [ModelDownloadFile] {
-        guard let url = URL(string: apiURL) else {
-            throw Nemotron35ModelStoreError.invalidURL(apiURL)
-        }
-
-        let (data, response) = try await URLSession.shared.data(from: url)
-        if let httpResponse = response as? HTTPURLResponse,
-           !(200..<300).contains(httpResponse.statusCode) {
-            throw Nemotron35ModelStoreError.httpError(httpResponse.statusCode, apiURL)
-        }
-
-        guard let entries = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else {
-            throw Nemotron35ModelStoreError.invalidResponse(apiURL)
-        }
-
-        var files: [ModelDownloadFile] = []
-        for entry in entries {
-            guard let path = entry["path"] as? String,
-                  let type = entry["type"] as? String,
-                  path.hasPrefix(remotePath + "/")
-            else {
-                continue
-            }
-
-            let relativePath = String(path.dropFirst(remotePath.count + 1))
-            if let skipRelativePrefix, relativePath.hasPrefix(skipRelativePrefix) {
-                continue
-            }
-
-            if type == "directory" {
-                let subAPI = "https://huggingface.co/api/models/\(repoID)/tree/main/\(path)"
-                files.append(contentsOf: try await collectFiles(
-                    apiURL: subAPI,
-                    remotePath: remotePath,
-                    skipRelativePrefix: skipRelativePrefix
-                ))
-            } else if type == "file" {
-                guard let fileURL = URL(string: "https://huggingface.co/\(repoID)/resolve/main/\(path)") else {
-                    throw Nemotron35ModelStoreError.invalidURL(path)
-                }
-                let expectedByteCount = (entry["size"] as? NSNumber)?.int64Value
-                files.append(ModelDownloadFile(
-                    relativePath: relativePath,
-                    remoteURL: fileURL,
-                    expectedByteCount: expectedByteCount
-                ))
-            }
-        }
-        return files.sorted { $0.relativePath < $1.relativePath }
     }
 }

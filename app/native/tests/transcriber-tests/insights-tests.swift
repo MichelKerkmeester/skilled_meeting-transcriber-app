@@ -7,6 +7,7 @@ import Foundation
 @testable import TranscriberCore
 @testable import TranscriberApp
 import SQLite3
+import SwiftUI
 import Testing
 
 @Suite("Local Insights", .serialized)
@@ -699,6 +700,156 @@ struct InsightsTests {
         #expect(try cacheFootprint(store).records == 1)
     }
 
+    private func analysed(_ store: DictationStore) -> Int {
+        PerformanceCounters.value(.insightsAnalysis, scope: store.resolvedDatabaseURL.path)
+    }
+
+    private func utcCalendar() -> Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        return calendar
+    }
+
+    /// Fifty meetings of one hour before `now`, all with the same three words.
+    private func addMeetings(to store: DictationStore, now: Date) throws -> [Int64] {
+        try (0..<50).map { index in
+            try store.insertMeeting(
+                title: "Meeting \(index)", calendarEventID: nil, startTime: now.addingTimeInterval(-3_600), endTime: now,
+                rawTranscript: "aurora planning budget", formattedNotes: "", micAudioPath: nil, systemAudioPath: nil)
+        }
+    }
+
+    @Test("saved figures answer before the first change is analysed, and a new title needs no analysis")
+    func savedFiguresAnswerFirst() throws {
+        let store = try makeStore()
+        let now = Date(timeIntervalSince1970: 1_784_092_800)
+        let calendar = utcCalendar()
+        let ids = try addMeetings(to: store, now: now)
+        #expect(try store.savedInsightsSnapshot(range: .allTime, now: now, calendar: calendar) == nil)
+
+        let first = try store.insightsSnapshot(range: .allTime, now: now, calendar: calendar)
+        #expect(analysed(store) == 50)
+        #expect(try store.savedInsightsSnapshot(range: .allTime, now: now, calendar: calendar)?.isCurrent == true)
+
+        for id in ids { try store.updateMeetingTitle(id: id, title: "Renamed") }
+        let saved = try #require(try store.savedInsightsSnapshot(range: .allTime, now: now, calendar: calendar))
+        #expect(!saved.isCurrent)
+        #expect(saved.snapshot == first)
+        #expect(try store.insightsSnapshot(range: .allTime, now: now, calendar: calendar) == first)
+        #expect(analysed(store) == 50)
+        #expect(try store.savedInsightsSnapshot(range: .allTime, now: now, calendar: calendar)?.isCurrent == true)
+    }
+
+    @Test("a changed transcript is analysed again and replaces its old words")
+    func changedTextIsAnalysedAgain() throws {
+        let store = try makeStore()
+        let now = Date(timeIntervalSince1970: 1_784_092_800)
+        let calendar = utcCalendar()
+        let ids = try addMeetings(to: store, now: now)
+        _ = try store.insightsSnapshot(range: .allTime, now: now, calendar: calendar)
+
+        try store.updateMeetingTranscript(id: ids[0], rawTranscript: "glacier glacier")
+        let changed = try store.insightsSnapshot(range: .allTime, now: now, calendar: calendar)
+        #expect(analysed(store) == 51)
+        #expect(changed.meetingWords.first { $0.word == "aurora" }?.count == 49)
+        #expect(changed.meetingWords.first { $0.word == "glacier" }?.count == 2)
+    }
+
+    @Test("another time zone counts every record under its new day without an analysis")
+    func timeZoneChangeKeepsTheAnalysis() throws {
+        let store = try makeStore()
+        // 2026-07-15T00:00:00Z, still the evening of the 14th in Los Angeles.
+        let now = Date(timeIntervalSince1970: 1_784_092_800)
+        var losAngeles = utcCalendar()
+        losAngeles.timeZone = TimeZone(identifier: "America/Los_Angeles")!
+        _ = try addMeetings(to: store, now: now)
+        try store.insertDictation(text: "fjord fjord", durationSeconds: 5, startedAt: now, endedAt: now.addingTimeInterval(5))
+        _ = try store.insightsSnapshot(range: .allTime, now: now, calendar: utcCalendar())
+        #expect(analysed(store) == 51)
+
+        #expect(try store.savedInsightsSnapshot(range: .allTime, now: now, calendar: losAngeles)?.isCurrent == false)
+        let moved = try store.insightsSnapshot(range: .allTime, now: now, calendar: losAngeles)
+        #expect(analysed(store) == 51)
+
+        let fresh = try makeStore()
+        _ = try addMeetings(to: fresh, now: now)
+        try fresh.insertDictation(text: "fjord fjord", durationSeconds: 5, startedAt: now, endedAt: now.addingTimeInterval(5))
+        #expect(try fresh.insightsSnapshot(range: .allTime, now: now, calendar: losAngeles) == moved)
+    }
+
+    /// Leaves the cache as the version without text hashes wrote it, then upgrades it.
+    private func returnToEarlierCache(_ store: DictationStore) throws {
+        try executeWBCTestSQL(store, """
+        ALTER TABLE insights_record_cache DROP COLUMN source_text_hash;
+        DELETE FROM insights_cache_meta WHERE key = 'complete';
+        """)
+        try store.migrateIfNeeded()
+    }
+
+    @Test("figures of an earlier version show at once and get their text marks without an analysis")
+    func earlierCacheIsTakenOver() throws {
+        let store = try makeStore()
+        let now = Date(timeIntervalSince1970: 1_784_092_800)
+        let calendar = utcCalendar()
+        let ids = try addMeetings(to: store, now: now)
+        let first = try store.insightsSnapshot(range: .allTime, now: now, calendar: calendar)
+        try returnToEarlierCache(store)
+        #expect(try store.savedInsightsSnapshot(range: .allTime, now: now, calendar: calendar)?.snapshot == first)
+        _ = try store.insightsSnapshot(range: .allTime, now: now, calendar: calendar)
+        for id in ids { try store.updateMeetingTitle(id: id, title: "Renamed") }
+        #expect(try store.insightsSnapshot(range: .allTime, now: now, calendar: calendar) == first)
+        #expect(analysed(store) == 50)
+    }
+
+    @Test("the page gets saved figures first, then the right ones with the same moment")
+    func loaderAnswersTwiceAfterAChange() async throws {
+        let store = try makeStore()
+        let now = Date(timeIntervalSince1970: 1_784_092_800)
+        let calendar = utcCalendar()
+        let loader = InsightsSnapshotLoader(databaseURL: store.resolvedDatabaseURL)
+        func answers() async throws -> [InsightsFigures] {
+            var result: [InsightsFigures] = []
+            for try await figures in loader.figures(range: .allTime, now: now, calendar: calendar) { result.append(figures) }
+            return result
+        }
+        let ids = try addMeetings(to: store, now: now)
+        // The very first run has nothing to show ahead of the analysis.
+        let first = try await answers()
+        #expect(first.map(\.isUpdating) == [false])
+        #expect(try await answers() == first)
+
+        try store.updateMeetingTranscript(id: ids[0], rawTranscript: "glacier glacier")
+        let changed = try await answers()
+        #expect(changed.map(\.isUpdating) == [true, false])
+        #expect(changed.first?.snapshot == first.first?.snapshot)
+        #expect(changed.last?.snapshot.meetingWords.contains { $0.word == "glacier" } == true)
+        #expect(Set(changed.map(\.snapshot.generatedAt)) == [now])
+    }
+
+    @Test("one visit to the page is enough to take over the figures of an earlier version")
+    func loaderTakesOverEarlierCache() async throws {
+        let store = try makeStore()
+        let now = Date(timeIntervalSince1970: 1_784_092_800)
+        let calendar = utcCalendar()
+        let loader = InsightsSnapshotLoader(databaseURL: store.resolvedDatabaseURL)
+        func answers() async throws -> [InsightsFigures] {
+            var result: [InsightsFigures] = []
+            for try await figures in loader.figures(range: .allTime, now: now, calendar: calendar) { result.append(figures) }
+            return result
+        }
+        let ids = try addMeetings(to: store, now: now)
+        let first = try store.insightsSnapshot(range: .allTime, now: now, calendar: calendar)
+        try returnToEarlierCache(store)
+
+        // Current figures are the only answer, so nothing but the loader itself can add the marks.
+        #expect(try await answers() == [InsightsFigures(snapshot: first, isUpdating: false)])
+        for id in ids { try store.updateMeetingTitle(id: id, title: "Renamed") }
+        let renamed = try await answers()
+        #expect(renamed.map(\.isUpdating) == [true, false])
+        #expect(renamed.last?.snapshot == first)
+        #expect(analysed(store) == 50)
+    }
+
     @Test("unchanged snapshots reuse the same record cache")
     func unchangedSnapshotReusesCache() throws {
         let store = try makeStore()
@@ -712,6 +863,345 @@ struct InsightsTests {
         #expect(second == first)
         #expect(after.records == before.records)
         #expect(after.blobBytes == before.blobBytes)
+    }
+
+    @MainActor
+    @Test("a failed first read offers Try again and keeps Refresh in the overview row")
+    func errorStateKeepsRefresh() async throws {
+        struct Failure: Error {}
+        let view = InsightsView(initialSection: .words, loadSnapshot: { _ in throw Failure() },
+                                loadCuriosity: { _, _ in nil }, onBack: {})
+        let probe = RenderedViewProbe(view, width: 1000, height: 700)
+        defer { probe.close() }
+        await probe.settle()
+        #expect(probe.node(containing: "Couldn't load your activity") != nil)
+        #expect(probe.node(containing: "Try again") != nil)
+        #expect(probe.node(label: "Refresh local insights") != nil)
+    }
+
+    @Test("a date from another year names its year")
+    func otherYearsAreNamed() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "UTC"))
+        let january = Date(timeIntervalSince1970: 1_768_003_200)
+        let december = Date(timeIntervalSince1970: 1_765_324_800)
+        #expect(TranscriberDateFormatting.date(december, seenFrom: january, calendar: calendar) == "10 Dec 2025")
+        #expect(TranscriberDateFormatting.date(january, seenFrom: january, calendar: calendar) == "10 Jan")
+        #expect(InsightsPageLogic.dateRangeLabel(range: .ninetyDays, now: january, activity: [], calendar: calendar)
+            .hasPrefix("13 Oct 2025 – "))
+    }
+
+    @MainActor
+    @Test("a refresh that fails keeps the figures and offers Try again")
+    func failedRefreshKeepsFigures() async {
+        struct Failure: Error {}
+        let snapshot = Self.pageSnapshot()
+        let view = InsightsView(initialSection: .words, loadSnapshot: { _ in snapshot }, loadFigures: { _ in
+            AsyncThrowingStream { answers in
+                answers.yield(InsightsFigures(snapshot: snapshot, isUpdating: true))
+                answers.finish(throwing: Failure())
+            }
+        }, loadCuriosity: { _, _ in nil }, onBack: {})
+        let probe = RenderedViewProbe(view, width: 1000, height: 900)
+        defer { probe.close() }
+        await probe.settle()
+        #expect(probe.node(containing: "Couldn't refresh") != nil)
+        #expect(probe.node(containing: "Try again") != nil)
+        #expect(probe.node(containing: "Dictations by app") != nil)
+    }
+
+    /// Invented figures for a drawn page: eight apps, eight meeting types and three models.
+    private static func pageSnapshot(cotypist: InsightsCotypistTotals? = nil, models: [InsightsUsage]? = nil) -> InsightsSnapshot {
+        let now = Date(timeIntervalSince1970: 1_797_681_600)
+        let totals = InsightsTotals(dictationWords: 900, dictationSessions: 36, meetingWords: 500, meetings: 36, averageWPM: 120)
+        let apps = (1...8).map { InsightsUsage(id: "name:app \($0)", name: "App \($0)", sessions: 9 - $0, words: 100 * (9 - $0)) }
+        let types = (1...8).map { InsightsUsage(id: "type:\($0)", name: "Type \($0)", sessions: 9 - $0, words: 50) }
+        let usedModels = models ?? [
+            InsightsUsage(id: "whisper:small", name: "Small model", sessions: 20, words: 500, backend: "whisper"),
+            InsightsUsage(id: "whisper:large", name: "Large model", sessions: 10, words: 300, backend: "whisper"),
+            InsightsUsage(id: "unknown", name: "Not recorded", sessions: 6, words: 100),
+        ]
+        return InsightsSnapshot(
+            range: .thirtyDays, generatedAt: now, lifetime: totals, selected: totals,
+            dailyActivity: [InsightsDailyActivity(date: now, words: 900, meetings: 3, meetingWords: 500)],
+            currentStreakDays: 1, longestStreakDays: 2, activeDaysInRange: 1, dictationWords: [], meetingWords: [],
+            modelUsage: usedModels, appUsage: apps, meetingTypeUsage: types, cotypist: cotypist)
+    }
+
+    @MainActor
+    private static func drawnPage(_ snapshot: InsightsSnapshot, pasteboard: NSPasteboard? = nil) async -> RenderedViewProbe<InsightsView> {
+        // Never the general pasteboard, which belongs to the person at the Mac.
+        let view = InsightsView(initialSection: .words, loadSnapshot: { _ in snapshot },
+                                loadCuriosity: { _, _ in nil }, onBack: {},
+                                pasteboard: pasteboard ?? NSPasteboard.withUniqueName())
+        // Wide and tall, so every card is drawn side by side and inside the window.
+        let probe = RenderedViewProbe(view, width: 1200, height: 2400)
+        await probe.settle(16)
+        return probe
+    }
+
+    @Test("an open breakdown lists every row and ends on the one that folds it again")
+    func openBreakdownListsEveryRow() {
+        let snapshot = Self.pageSnapshot()
+        #expect(InsightsPageLogic.appRows(snapshot).map(\.name) == ["App 1", "App 2", "App 3", "App 4", "Other apps"])
+        let open = InsightsPageLogic.appRows(snapshot, isOpen: true)
+        #expect(open.map(\.name) == (1...8).map { "App \($0)" } + ["Show fewer"])
+        #expect(open.dropLast().map(\.words) == (1...8).map { 100 * (9 - $0) })
+        #expect(InsightsPageLogic.meetingTypeRows(snapshot, isOpen: true).count == 9)
+    }
+
+    @MainActor
+    @Test("the drawn Other apps row opens all eight apps in place")
+    func otherAppsOpens() async throws {
+        let probe = await Self.drawnPage(Self.pageSnapshot())
+        defer { probe.close() }
+        #expect(probe.node(containing: "App 8") == nil)
+        let fold = try #require(probe.node(label: "Other apps"))
+        #expect(fold.press())
+        await probe.settle()
+        for index in 1...8 { #expect(probe.node(containing: "App \(index)") != nil, "App \(index)") }
+        #expect(probe.node(label: "Show fewer") != nil)
+    }
+
+    // Fails when the fold row stops answering Return, which needs a handler of its own. Space is
+    // what macOS itself presses a focused button with.
+    @MainActor
+    @Test("Return opens the folded apps and closes them again")
+    func foldRowAnswersReturn() async throws {
+        let page = InsightsKeyPage(Self.pageSnapshot())
+        defer { page.close() }
+        await page.settle()
+        #expect(!page.hasRow("App 8"))
+        try await page.press("\r", keyCode: 36, on: "Other apps")
+        #expect(page.hasRow("App 8"))
+        try await page.press("\r", keyCode: 36, on: "Show fewer")
+        #expect(!page.hasRow("App 8"))
+        #expect(page.node("Other apps") != nil)
+    }
+
+    @MainActor
+    @Test("the legend names the folded types once, and the button under it only opens them")
+    func otherTypesOpen() async throws {
+        let snapshot = Self.pageSnapshot()
+        let toggle = try #require(InsightsPageLogic.meetingTypeToggle(InsightsPageLogic.meetingTypeRows(snapshot)))
+        #expect(toggle.name == "Show all types")
+        #expect(toggle.sessions == 0)
+        let open = InsightsPageLogic.meetingTypeRows(snapshot, isOpen: true)
+        #expect(InsightsPageLogic.meetingTypeToggle(open)?.name == "Show fewer")
+
+        let probe = await Self.drawnPage(snapshot)
+        defer { probe.close() }
+        #expect(probe.node(label: "Other types") == nil)
+        #expect(probe.node(containing: "Type 8") == nil)
+        let button = try #require(probe.node(label: "Show all types"))
+        #expect(button.press())
+        await probe.settle()
+        #expect(probe.node(containing: "Type 8") != nil)
+        #expect(probe.node(label: "Show fewer") != nil)
+    }
+
+    @Test("models rank by sessions, leave out the unrecorded ones and keep their route")
+    func modelRanking() {
+        let snapshot = Self.pageSnapshot()
+        let rows = InsightsPageLogic.modelRows(snapshot)
+        #expect(rows.map(\.name) == ["Small model", "Large model"])
+        #expect(rows.map(\.percentage) == ["67%", "33%"])
+        #expect(rows.first?.route == "OpenAI · On-device · whisper")
+        #expect(InsightsPageLogic.unrecordedModelNote(snapshot)
+            == "Model not recorded for 6 earlier or synced sessions. New dictations on this Mac will appear here by model.")
+        let endpoint = "wss://api.example.com/v1/realtime"
+        let hosted = InsightsUsage(id: "openai-realtime:gpt-live-transcribe:" + endpoint, name: "Hosted", sessions: 1,
+                                   words: 1, backend: "openai-realtime", endpoint: endpoint)
+        #expect(InsightsPageLogic.modelRoute(hosted) == "OpenAI · api.example.com")
+    }
+
+    @Test("every model names the company that made it, and an unknown id names none")
+    func modelRoutesNameTheMaker() {
+        func route(_ backend: String, _ model: String, endpoint: String? = nil) -> String? {
+            let id = [backend, model, endpoint].compactMap { $0 }.joined(separator: ":")
+            return InsightsPageLogic.modelRoute(InsightsUsage(id: id, name: model, sessions: 1, words: 1,
+                                                              backend: backend, endpoint: endpoint))
+        }
+        #expect(route("whisper", "small.en") == "OpenAI · On-device · whisper")
+        #expect(route("fluidaudio", ModelSourceTable.parakeetV3) == "NVIDIA · On-device · fluidaudio")
+        #expect(route("openai-realtime", "house-model", endpoint: "wss://api.example.com/v1/realtime")
+            == "api.example.com")
+        #expect(route("custom", "house-model") == "On-device · custom")
+    }
+
+    @Test("the model column holds its longest line whole, and leaves a narrow card its meter")
+    func modelColumnHoldsItsLines() {
+        let endpoint = "wss://api.example.com/v1/realtime"
+        let usage = [
+            InsightsUsage(id: "whisper:small", name: "Whisper", sessions: 4, words: 8_400, backend: "whisper"),
+            InsightsUsage(id: "parakeet-unified:" + ModelSourceTable.parakeetUnified, name: "Parakeet",
+                          sessions: 3, words: 128_400, backend: "parakeet-unified"),
+            InsightsUsage(id: "openai-realtime:gpt-live-transcribe:" + endpoint, name: "Realtime", sessions: 2,
+                          words: 8_400, backend: "openai-realtime", endpoint: endpoint),
+        ]
+        let rows = InsightsPageLogic.modelRows(Self.pageSnapshot(models: usage))
+        let font = TranscriberTheme.nativeFont(size: InsightsPageMetrics.modelLineSize, weight: .medium)
+        let wide = InsightsPageLogic.modelColumnWidth(rows, cardContent: 1_000)
+        for row in rows {
+            let line = InsightsPageLogic.rankedSubtitle(row)
+            let width = (line as NSString).size(withAttributes: [.font: font]).width
+            #expect(width <= wide, "\(line) is \(width)")
+        }
+        let least = InsightsPageMetrics.modelLabelWidth
+        #expect(InsightsPageLogic.modelColumnWidth(rows, cardContent: least + InsightsPageMetrics.modelRowReserve) == least)
+        #expect(InsightsPageLogic.modelColumnWidth(rows, cardContent: nil) == least)
+        #expect(InsightsPageLogic.isModelTight(pageWidth: InsightsPageMetrics.modelTightBreakpoint - 1))
+        #expect(!InsightsPageLogic.isModelTight(pageWidth: InsightsPageMetrics.modelTightBreakpoint))
+        #expect(!InsightsPageLogic.isModelTight(pageWidth: nil))
+    }
+
+    @MainActor
+    @Test("the drawn page names the most used model, and never an unrecorded one")
+    func modelsAreDrawn() async {
+        let probe = await Self.drawnPage(Self.pageSnapshot())
+        defer { probe.close() }
+        #expect(probe.node(containing: "Dictations by model") != nil)
+        #expect(probe.node(containing: "Small model") != nil)
+        #expect(!probe.strings.contains { $0.hasPrefix("Not recorded") })
+    }
+
+    @MainActor
+    @Test("accepted typing suggestions show their figures, and a library without any shows none")
+    func typingSuggestionFigures() async {
+        let totals = InsightsCotypistTotals(wordsAccepted: 4200, suggestionsAccepted: 610, acceptanceRate: 0.4, rateDays: 14)
+        #expect(InsightsPageLogic.typingItems(totals, range: .thirtyDays).map(\.caption)
+            == ["Words written for you", "Suggestions accepted", "Taken, last 14 days"])
+        #expect(InsightsPageLogic.typingItems(totals, range: .sevenDays).last?.caption == "Of suggestions shown")
+        let unrated = InsightsCotypistTotals(wordsAccepted: 1, suggestionsAccepted: 1, acceptanceRate: nil, rateDays: 14)
+        #expect(InsightsPageLogic.typingItems(unrated, range: .thirtyDays).count == 2)
+
+        let drawn = await Self.drawnPage(Self.pageSnapshot(cotypist: totals))
+        #expect(drawn.node(containing: "Words written for you") != nil)
+        drawn.close()
+        let without = await Self.drawnPage(Self.pageSnapshot())
+        defer { without.close() }
+        #expect(without.node(containing: "Words written for you") == nil)
+    }
+
+    @Test("a chart peak is called a day, a week or a month after what its bar holds")
+    func busiestPeriodFollowsAggregation() throws {
+        let calendar = utcCalendar()
+        func day(_ year: Int, _ month: Int, _ day: Int) throws -> Date {
+            try #require(calendar.date(from: DateComponents(year: year, month: month, day: day)))
+        }
+        let now = try day(2026, 12, 19)
+        func footer(_ date: Date, _ aggregation: TranscriberBarChartAggregation) -> (label: String, value: String) {
+            InsightsPageLogic.busiestFooter(points: [TranscriberBarChartPoint(id: "bar-0", date: date, value: 7)],
+                                            firstDictation: nil, now: now, calendar: calendar,
+                                            aggregation: aggregation)
+        }
+
+        let daily = footer(try day(2026, 12, 9), .daily)
+        #expect(daily.label == "Busiest day")
+        #expect(daily.value == "9 Dec · 7 words")
+        let weekly = footer(try day(2026, 2, 9), .weekly)
+        #expect(weekly.label == "Busiest week")
+        #expect(weekly.value == "9 Feb – 15 Feb · 7 words")
+        // A week across the new year names the year that is not this one.
+        #expect(footer(try day(2025, 12, 29), .weekly).value == "29 Dec 2025 – 4 Jan · 7 words")
+        let monthly = footer(try day(2026, 2, 1), .monthly)
+        #expect(monthly.label == "Busiest month")
+        #expect(monthly.value == "Feb · 7 words")
+        #expect(footer(try day(2025, 2, 1), .monthly).value == "Feb 2025 · 7 words")
+    }
+
+    @MainActor
+    @Test("a stacked typing suggestions card sets its figures in two columns")
+    func stackedTypingFiguresTakeColumns() async throws {
+        let totals = InsightsCotypistTotals(wordsAccepted: 4200, suggestionsAccepted: 610, acceptanceRate: 0.4, rateDays: 14)
+        let snapshot = Self.pageSnapshot(cotypist: totals)
+        let view = InsightsView(initialSection: .words, loadSnapshot: { _ in snapshot },
+                                loadCuriosity: { _, _ in nil }, onBack: {},
+                                pasteboard: NSPasteboard.withUniqueName())
+        let probe = RenderedViewProbe(view, width: 700 * TranscriberTheme.zoom.factor,
+                                      height: 3200 * TranscriberTheme.zoom.factor)
+        defer { probe.close() }
+        await probe.settle(16)
+
+        let words = try #require(probe.node(containing: "Words written for you")).frame
+        let accepted = try #require(probe.node(containing: "Suggestions accepted")).frame
+        let rate = try #require(probe.node(containing: "Taken, last 14 days")).frame
+        #expect(accepted.minX > words.maxX, "\(accepted) is not beside \(words)")
+        #expect(abs(accepted.midY - words.midY) <= 1, "\(accepted) is not level with \(words)")
+        #expect(abs(rate.minX - words.minX) <= 1, "\(rate) leaves the first column of \(words)")
+        #expect(abs(rate.midY - words.midY) > words.height / 2, "\(rate) is not on its own row")
+    }
+
+    @MainActor
+    @Test("a pointer on an achievement tile draws its plate")
+    func hoveredAchievementTileDrawsAPlate() throws {
+        let badges = AchievementTrack.allCases.map { Achievement(track: $0, count: 0, unlockedTiers: 0, unlocked: nil) }
+        func pixels(_ state: TranscriberPictureState?) throws -> Data {
+            let gallery = AchievementGallery(badges: badges, restingTile: state.map { (track: AchievementTrack.words, state: $0) },
+                                             onSelect: { _ in })
+                .frame(width: 900 * TranscriberTheme.zoom.factor)
+            let renderer = ImageRenderer(content: gallery)
+            let image = try #require(renderer.cgImage)
+            return try #require(NSBitmapImageRep(cgImage: image).tiffRepresentation)
+        }
+
+        let resting = try pixels(nil)
+        #expect(try pixels(nil) == resting, "two renders of one gallery differ, so the comparison proves nothing")
+        #expect(try pixels(.hover) != resting)
+    }
+
+    @MainActor
+    @Test("Copy image puts the period's picture on the pasteboard, from the button and the action panel")
+    func copyImage() async throws {
+        let snapshot = Self.pageSnapshot()
+        let sections = InsightsPageLogic.actionSections(
+            range: .thirtyDays, metric: .words, snapshot: snapshot,
+            firstDictation: nil, refresh: {}, save: {}, copy: {}, ask: {}, openDictations: {},
+            setRange: { _ in }, setMetric: { _ in })
+        let action = try #require(sections.flatMap(\.actions).first { $0.id == "copy-image" })
+        #expect(action.isEnabled)
+        #expect(action.shortcut == InsightsShortcuts.copyImage)
+
+        let pasteboard = NSPasteboard.withUniqueName()
+        defer { pasteboard.releaseGlobally() }
+        let probe = await Self.drawnPage(snapshot, pasteboard: pasteboard)
+        defer { probe.close() }
+        let button = try #require(probe.node(label: "Copy image"))
+        #expect(button.press())
+        await probe.settle()
+        #expect(pasteboard.canReadObject(forClasses: [NSImage.self], options: nil))
+    }
+
+    @MainActor
+    @Test("saved figures show at once with Updating figures until the newer ones arrive")
+    func savedFiguresShowFirst() async {
+        let snapshot = Self.pageSnapshot()
+        let (stream, answers) = AsyncThrowingStream.makeStream(of: InsightsFigures.self)
+        let view = InsightsView(initialSection: .words, loadSnapshot: { _ in throw CancellationError() },
+                                loadFigures: { _ in stream }, loadCuriosity: { _, _ in nil }, onBack: {})
+        let probe = RenderedViewProbe(view, width: 1200, height: 900)
+        defer { probe.close() }
+        answers.yield(InsightsFigures(snapshot: snapshot, isUpdating: true))
+        await probe.settle()
+        #expect(probe.node(containing: "Dictations by app") != nil)
+        // The page name and glyph stay while the newer figures are on their way.
+        #expect(probe.nodes.contains { ($0.label ?? "").hasPrefix("Insights") })
+        #expect(probe.strings.contains { $0.contains("Updating figures") })
+        #expect(probe.node(label: "Refreshing local insights") != nil)
+        answers.yield(InsightsFigures(snapshot: snapshot, isUpdating: false))
+        answers.finish()
+        await probe.settle()
+        #expect(!probe.strings.contains { $0.contains("Updating figures") })
+        #expect(probe.node(label: "Refresh local insights") != nil)
+    }
+
+    @Test("Insights keeps the shared gutter and its column at every width and zoom")
+    func insightsKeepsTheGrid() {
+        let findings = PageGridSweep.findings(page: "Insights", breakpoints: [TranscriberPageGrid.twoColumnBreakpoint]) { window, factor in
+            let column = InsightsPageLogic.column(detailWidth: window, factor: factor)
+            return PageGridSweep.Layout(gutter: column.gutter, list: column.content, others: [])
+        }
+        #expect(findings.isEmpty, "\(findings.prefix(3))")
     }
 
     @MainActor
@@ -848,14 +1338,6 @@ struct InsightsTests {
         #expect(rows.last?.sessions == 11)
         #expect(rows.last?.isFolded == true)
         #expect(rows.first?.fraction ?? 0 == 74.0 / 184.0)
-    }
-
-    @Test("loading copy explains local processing without overpromising")
-    func loadingCopyExplainsPrivacy() {
-        #expect(InsightsLoadingCopy.messages.count == 4)
-        #expect(Set(InsightsLoadingCopy.messages).count == 4)
-        #expect(InsightsLoadingCopy.messages.contains { $0.contains("computed on this Mac") })
-        #expect(InsightsLoadingCopy.messages.contains { $0.contains("choose what stays local") })
     }
 
     @Test("activity heatmap weeks stay Monday to Sunday in seven padded columns")
@@ -1036,5 +1518,76 @@ struct InsightsTests {
             throw NSError(domain: "InsightsTests", code: 14)
         }
         return Int(sqlite3_column_int(statement, 0))
+    }
+}
+
+/// A window that behaves as key without ever being ordered onto the screen, so SwiftUI moves the
+/// real keyboard focus.
+private final class InsightsKeyWindow: NSWindow {
+    override var canBecomeKey: Bool { true }
+    override var isKeyWindow: Bool { true }
+    override var isVisible: Bool { true }
+}
+
+/// The Insights page in such a window, wide and tall enough to draw every card at once.
+@MainActor
+private final class InsightsKeyPage {
+    private let window: InsightsKeyWindow
+    private let host: NSHostingView<AnyView>
+
+    init(_ snapshot: InsightsSnapshot) {
+        _ = NSApplication.shared
+        let frame = NSRect(x: 0, y: 0, width: 1200, height: 2400)
+        window = InsightsKeyWindow(contentRect: frame, styleMask: [.borderless], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        // Never the general pasteboard, which belongs to the person at the Mac.
+        let page = InsightsView(initialSection: .words, loadSnapshot: { _ in snapshot },
+                                loadCuriosity: { _, _ in nil }, onBack: {},
+                                pasteboard: NSPasteboard.withUniqueName())
+        // A test process cannot turn on the Mac's keyboard navigation, so the buttons are told to
+        // take the keyboard.
+        host = NSHostingView(rootView: AnyView(page.environment(\.transcriberPanelFocusForced, true)))
+        host.sizingOptions = []
+        window.contentView = host
+    }
+
+    func node(_ label: String) -> RenderedAccessibilityNode? {
+        _ = renderedText(host)
+        return RenderedAccessibilityNode.all(host).first { $0.label == label }
+    }
+
+    /// A ranked row speaks its figures after its name, so its label only starts with the name.
+    func hasRow(_ name: String) -> Bool {
+        _ = renderedText(host)
+        return RenderedAccessibilityNode.all(host).contains { ($0.label ?? "").hasPrefix(name) }
+    }
+
+    func settle() async {
+        for _ in 0..<16 {
+            host.layoutSubtreeIfNeeded()
+            await Task.yield()
+            try? await Task.sleep(for: .milliseconds(20))
+        }
+    }
+
+    /// Moves the keyboard to the control, then presses and releases one key on it.
+    func press(_ characters: String, keyCode: UInt16, on label: String) async throws {
+        // Keys go to the first responder, which the accessibility focus alone does not move.
+        window.makeFirstResponder(host)
+        try #require(node(label), "no control \(label)").focus()
+        await settle()
+        #expect(node(label)?.isFocused == true, "\(label) did not take the keyboard")
+        for type in [NSEvent.EventType.keyDown, .keyUp] {
+            window.sendEvent(try #require(NSEvent.keyEvent(
+                with: type, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                context: nil, characters: characters, charactersIgnoringModifiers: characters, isARepeat: false,
+                keyCode: keyCode)))
+        }
+        await settle()
+    }
+
+    func close() {
+        window.contentView = nil
+        window.close()
     }
 }

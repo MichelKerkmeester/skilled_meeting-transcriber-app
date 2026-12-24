@@ -2,9 +2,9 @@
 
 Progressive disclosure for tool activity, provider summaries or sources. Tier 1, a single molecule. It does not invent reasoning or infer execution state.
 
-**Anatomy.** A `trigger` slot with an optional 13 point Phosphor icon and a 12 point medium title in muted ink, a trailing caret that rotates 180 degrees when open, and a `content` slot drawn below with 8 points of top padding.
+**Anatomy.** A `trigger` slot with an optional 14 point Phosphor icon and a 12 point medium title in muted ink, a trailing caret that rotates 180 degrees when open, and a `content` slot drawn below with 8 points of top padding. A chat disclosure's row is at least 24 points high.
 
-**Variants and sizes.** One size. `initiallyExpanded` sets the starting state and the icon is optional.
+**Variants and sizes.** Two row heights. A chat row is 24 points high when `metric` is nil. A page row is 28 points high when a page passes a metric such as `{ rem($0) }`, the regular control size height. `initiallyExpanded` sets the starting state and the icon is optional.
 
 **States.** Collapsed and expanded. The caret rotates, the content appears, and the trigger announces Expanded or Collapsed as its accessibility value.
 
@@ -15,7 +15,7 @@ Progressive disclosure for tool activity, provider summaries or sources. Tier 1,
 - Use `TranscriberDisclosure` for host-supplied progressive disclosure with no execution state of its own.
 - Use `TranscriberTool` or `TranscriberReasoning` when the disclosure carries a tool invocation or a provider summary.
 
-Swift: `TranscriberDisclosure(title:icon:initiallyExpanded:content:)` in `design-system/molecules/disclosure.swift`.
+Swift: `TranscriberDisclosure(title:icon:initiallyExpanded:metric:content:)` in `design-system/molecules/disclosure.swift`.
 
 ---
 

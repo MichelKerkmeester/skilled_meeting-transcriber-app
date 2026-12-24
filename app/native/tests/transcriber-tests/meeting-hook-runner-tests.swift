@@ -327,6 +327,48 @@ struct MeetingHookRunnerTests {
         #expect(decoded.schemaVersion == 1)
     }
 
+    @Test("the system log gets the outcome of a failed script and neither its path nor its output")
+    func systemLogHoldsNoPathAndNoOutput() async throws {
+        final class Lines: @unchecked Sendable {
+            private let lock = NSLock()
+            private var stored: [String] = []
+            func add(_ line: String) { lock.withLock { stored.append(line) } }
+            var all: [String] { lock.withLock { stored } }
+        }
+        let directory = makeTemporaryDirectory()
+        let scriptURL = try makeScript(
+            directory: directory,
+            name: "tells-too-much.sh",
+            body: """
+            #!/bin/sh
+            cat > /dev/null
+            echo "could not file Velmoor planning" >&2
+            exit 7
+            """
+        )
+        let lines = Lines()
+        let runner = MeetingHookRunner(supportDirectory: directory, systemLog: { lines.add($0) })
+        func run(_ path: String) async {
+            var config = AppConfig()
+            config.meetingHookEnabled = true
+            config.meetingHookPath = path
+            config.meetingHookTimeoutSeconds = 60
+            let settings = config
+            _ = await Task.detached { runner.executeIfConfigured(event: makeEvent(id: 405), config: settings) }.value
+        }
+        await run(scriptURL.path)
+        await run(directory.path + "/gone.sh")
+
+        #expect(lines.all.contains { $0.contains("started: id=405 timeout=60s") })
+        #expect(lines.all.contains { $0.contains("failed: id=405 exit=7") })
+        #expect(lines.all.contains { $0.hasSuffix("launch failed: executable does not exist") })
+        #expect(lines.all.allSatisfy { !$0.contains(directory.path) && !$0.contains("Velmoor") })
+        // The file next to the library keeps the whole line.
+        let log = try String(contentsOf: runner.logURL, encoding: .utf8)
+        #expect(log.contains("failed: id=405 path=\(scriptURL.path) exit=7 stderr=could not file Velmoor planning"))
+        #expect(log.contains("launch failed: executable does not exist path=\(directory.path)/gone.sh"))
+    }
+
     @Test("log omits the meeting title")
     func logOmitsMeetingTitle() async throws {
         let directory = makeTemporaryDirectory()

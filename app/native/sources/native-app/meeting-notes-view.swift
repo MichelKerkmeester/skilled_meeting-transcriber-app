@@ -22,11 +22,12 @@ struct MeetingNotesView: View {
     /// through their shared rows. Elsewhere, such as inside a bordered box, they keep an inset,
     /// the reading measure and the reading type, and center.
     var alignsToPageEdge = false
-    /// A narrow pane, such as the Meetings list detail pane, keeps the page type but pulls lists
-    /// in to a small indent so they fit its width.
+    /// A narrow pane, such as the Meetings list detail pane, keeps the page type and tightens its
+    /// tables and action rows so they fit its width.
     var compact = false
     /// The room above and below the document; nil keeps the 16 point default.
     var verticalInset: CGFloat? = nil
+    @Environment(\.transcriberPageWidth) private var pageWidth
 
     /// The reading surface of the meeting page, as opposed to a compact preview pane.
     private var usesReadingSurface: Bool { alignsToPageEdge && !compact }
@@ -37,11 +38,13 @@ struct MeetingNotesView: View {
     }
     private var strongBodyFont: Font {
         if usesReadingSurface { return TranscriberTheme.font(size: MeetingPageMetrics.bodySize, weight: .semibold) }
-        return TranscriberTheme.font(size: alignsToPageEdge ? 13 : 16, weight: .semibold)
+        return alignsToPageEdge ? TranscriberTheme.calloutSemibold()
+            : TranscriberTheme.font(size: MeetingNotesRhythm.readingSize, weight: .semibold)
     }
     /// Code keeps the system monospaced face one step under the body text.
     private var codeFont: Font {
-        TranscriberTheme.font(size: alignsToPageEdge && !usesReadingSurface ? 12 : 14, design: .monospaced)
+        TranscriberTheme.font(size: alignsToPageEdge && !usesReadingSurface
+            ? MeetingNotesRhythm.compactCodeSize : MeetingNotesRhythm.codeSize, design: .monospaced)
     }
     private var bodyInk: Color {
         if usesReadingSurface { return TranscriberTheme.textSecondary }
@@ -49,32 +52,20 @@ struct MeetingNotesView: View {
     }
     private var bodyLineSpacing: CGFloat {
         if usesReadingSurface { return rem(MeetingPageMetrics.bodyLineSpacing) }
-        return alignsToPageEdge ? rem(MeetingNotesRhythm.wrappedLineSpacing) : rem(5)
+        return rem(alignsToPageEdge ? MeetingNotesRhythm.wrappedLineSpacing : MeetingNotesRhythm.readingLineSpacing)
     }
     private var stackSpacing: CGFloat {
-        usesReadingSurface ? rem(TranscriberTheme.spacing8) : (alignsToPageEdge ? rem(MeetingNotesRhythm.stackSpacing) : TranscriberTheme.spacing4)
+        usesReadingSurface ? TranscriberTheme.spacing8 : (alignsToPageEdge ? rem(MeetingNotesRhythm.stackSpacing) : TranscriberTheme.spacing4)
     }
-    /// Where a list row's text starts: 40 points in on a page, as a document's list does.
-    private var listLeadingInset: CGFloat {
-        guard alignsToPageEdge else { return 0 }
-        return rem(compact ? MeetingNotesRhythm.compactListLeadingInset : MeetingNotesRhythm.listLeadingInset)
-    }
-    private var listMarkerSpacing: CGFloat { alignsToPageEdge ? rem(MeetingNotesRhythm.listMarkerSpacing) : TranscriberTheme.spacing8 }
-    /// Where the text of a list item at `depth` starts. A number's text starts there too.
+    /// Where the text of a list item at `depth` starts: one marker column in for each level, as in the
+    /// editor, so bullets, numbers and tasks share one text line.
     private func listTextColumn(depth: Int) -> CGFloat {
-        CGFloat(min(depth, TranscriberMarkdownLayout.maxIndentDepth)) * TranscriberTheme.spacing20 + listLeadingInset
-            + rem(MeetingNotesRhythm.markerColumnWidth) + listMarkerSpacing
+        listIndent(depth: depth) + NotesListSign.column
     }
-    /// A narrow pane drops the document margin in front of a number too, as it does for a bullet.
-    private var numberedLeadingInset: CGFloat {
-        alignsToPageEdge && !compact ? rem(MeetingNotesRhythm.numberedLeadingInset) : 0
-    }
-    private var numberedMarkerSpacing: CGFloat { compact ? listMarkerSpacing : TranscriberTheme.spacing8 }
-    /// The narrowest a number column is, sized in each layout so a number's text starts where a
-    /// bullet's text does. Off the page edge it is the bullet's own column.
-    private var numberColumnWidth: CGFloat {
-        guard alignsToPageEdge else { return rem(MeetingNotesRhythm.markerColumnWidth) }
-        return rem(compact ? MeetingNotesRhythm.compactNumberColumnWidth : MeetingNotesRhythm.numberColumnWidth)
+    /// Where the marker column of an item at `depth` starts. A deep list keeps stepping in only so far,
+    /// so a narrow pane keeps room for its text.
+    private func listIndent(depth: Int) -> CGFloat {
+        CGFloat(min(depth, TranscriberMarkdownLayout.maxIndentDepth)) * NotesListSign.column
     }
     /// The widest a table column grows before its text wraps, so one long cell cannot push the
     /// other columns out of a narrow pane.
@@ -100,16 +91,24 @@ struct MeetingNotesView: View {
                         EmptyView()
                     } else {
                         let located = document.blocks[index]
+                        let followsDecision = !usesReadingSurface && drawsDecision(at: index, document, structure)
+                            && drawsDecision(at: index - 1, document, structure)
+                        let leadsDecision = !usesReadingSurface && drawsDecision(at: index, document, structure)
+                            && drawsDecision(at: index + 1, document, structure)
                         let spacing = usesReadingSurface
                             ? MeetingNotesRhythm.readingSpacing(at: index, kinds: document.kinds)
-                            : document.spacings[index]
+                            : MeetingNotesRhythm.joiningRows(document.spacings[index], follows: followsDecision,
+                                                             leads: leadsDecision)
                         block(located, index: index, quietBlank: document.quietBlanks.contains(index),
-                              widestNumber: document.lists.numberColumns[index], structure: structure)
+                              structure: structure, document: document)
                             // A loose item that the next item follows straight after keeps a blank
                             // line's room below it, so it ends before the next item starts.
                             .padding(.bottom, !alignsToPageEdge && document.lists.heldEnds.contains(index)
                                      ? TranscriberTheme.spacing8 + stackSpacing : 0)
                             .modifier(PageRhythm(isActive: alignsToPageEdge, spacing: spacing))
+                            // The stack's own gap goes too, so a row's words stand as far below
+                            // the hairline over them as above the one under them.
+                            .padding(.top, followsDecision ? -stackSpacing : 0)
                             // The quote bar runs over the block's whole rhythm and on through the gap
                             // to a quoted block below, so a quote of several blocks reads as one bar.
                             .modifier(TranscriberMarkdownQuoteBars(
@@ -118,10 +117,7 @@ struct MeetingNotesView: View {
                                 gap: stackSpacing, color: TranscriberTheme.borderStrong))
                             // A block an item holds, such as its second paragraph or its code, starts
                             // at the item's text column, so the item reads as one piece.
-                            .modifier(HeldIndent(located: located, widestNumber: document.lists.numberColumns[index],
-                                                 textColumn: listTextColumn, numberLeading: { numberedLeading(depth: $0) },
-                                                 numberColumnWidth: numberColumnWidth, numberSpacing: numberedMarkerSpacing,
-                                                 font: bodyFont))
+                            .padding(.leading, located.listDepth.map { listTextColumn(depth: $0) } ?? 0)
                             // A citation keeps its own block tint, never a search match treatment.
                             .background(index == citedBlock ? TranscriberTheme.surfaceSelected : Color.clear)
                             .id(index)
@@ -131,7 +127,7 @@ struct MeetingNotesView: View {
             }
             .frame(maxWidth: usesReadingSurface ? rem(MeetingPageMetrics.readingMaxWidth)
                    : (alignsToPageEdge ? .infinity : TranscriberTheme.readingWidth), alignment: .leading)
-            .padding(.horizontal, alignsToPageEdge ? 0 : TranscriberTheme.spacing24)
+            .padding(.horizontal, alignsToPageEdge ? 0 : TranscriberFluidLength.pageGutter.points(width: pageWidth))
             .padding(.vertical, verticalInset.map { rem($0) } ?? TranscriberTheme.spacing16)
             .frame(maxWidth: .infinity, alignment: alignsToPageEdge ? .leading : .center)
             .textSelection(.enabled)
@@ -171,8 +167,8 @@ struct MeetingNotesView: View {
     /// - Parameter quietBlank: Whether a blank line sits beside a rule, code or a table, which
     ///   keep their own margin, so the blank adds no height and every box keeps the same gap.
     @ViewBuilder
-    private func block(_ located: TranscriberMarkdownLocatedBlock, index: Int, quietBlank: Bool, widestNumber: String?,
-                       structure: MeetingNotesStructure) -> some View {
+    private func block(_ located: TranscriberMarkdownLocatedBlock, index: Int, quietBlank: Bool,
+                       structure: MeetingNotesStructure, document: MeetingNotesDocument) -> some View {
         switch located.block {
         case .blank:
             Color.clear
@@ -193,13 +189,14 @@ struct MeetingNotesView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
         case .listItem(let item):
             if located.quoteDepth == 0, let decision = structure.decision(forLine: located.lines.lowerBound) {
-                decisionRow(decision)
+                decisionRow(decision, item: item)
             } else if located.quoteDepth == 0, let action = structure.action(forLine: located.lines.lowerBound) {
                 actionRow(action)
+                    .padding(.leading, listIndent(depth: item.depth))
             } else {
                 // A checkbox inside a quote is quoted text, so it is drawn but not ticked.
                 listItem(item, lineIndex: located.quoteDepth == 0 ? located.lines.lowerBound : nil,
-                         ink: located.quoteDepth > 0 ? TranscriberTheme.textSecondary : bodyInk, widestNumber: widestNumber)
+                         ink: located.quoteDepth > 0 ? TranscriberTheme.textSecondary : bodyInk)
             }
         case .rule:
             Rectangle()
@@ -214,19 +211,36 @@ struct MeetingNotesView: View {
         }
     }
 
-    private func decisionRow(_ decision: MeetingNotesStructure.Decision) -> some View {
+    private func drawsDecision(at index: Int, _ document: MeetingNotesDocument,
+                               _ structure: MeetingNotesStructure) -> Bool {
+        guard document.blocks.indices.contains(index) else { return false }
+        let located = document.blocks[index]
+        guard case .listItem = located.block, located.quoteDepth == 0 else { return false }
+        return structure.decision(forLine: located.lines.lowerBound) != nil
+    }
+
+    /// A decision keeps the mark its line is written with: a numbered one its number, as the editor
+    /// counts it, and a bulleted one its bullet.
+    private func decisionRow(_ decision: MeetingNotesStructure.Decision, item: TranscriberMarkdownListItem) -> some View {
         let time = decision.time
         let seek: (() -> Void)? = time.flatMap { value in
             guard let onSeekTime else { return nil }
             return { onSeekTime(value) }
         }
         return TranscriberDecisionRow(
-            index: decision.indexLabel,
+            index: NotesListSign.label(Self.listMark(item.marker)),
             text: decision.text,
             time: time,
             highlightTerms: searchTerms,
             onSeek: seek
         )
+        .padding(.leading, listIndent(depth: item.depth))
+    }
+
+    /// The sign an item is drawn with. A number is the one the parser counted on from the first.
+    static func listMark(_ marker: TranscriberMarkdownListItem.Marker) -> NotesListSign.Mark {
+        guard case .ordered(let written) = marker else { return .bullet }
+        return .number(Int(written.prefix(while: \.isNumber)) ?? 1)
     }
 
     private func actionRow(_ action: MeetingNotesStructure.ActionItem) -> some View {
@@ -238,7 +252,8 @@ struct MeetingNotesView: View {
             owner: action.owner,
             due: action.due,
             highlightTerms: searchTerms,
-            onToggle: toggle
+            onToggle: toggle,
+            layout: compact ? .stacked : .columns
         )
     }
 
@@ -299,94 +314,48 @@ struct MeetingNotesView: View {
         return TranscriberSearchHighlightLogic.highlighted(attributed, terms: searchTerms)
     }
 
-    @ViewBuilder
-    /// - Parameters:
-    ///   - ink: The text's ink: the body ink, or inside a quote the quote's ink, so every block
-    ///     of one quote reads in one ink.
-    ///   - widestNumber: The widest number of a numbered item's list, which sets its number column.
-    private func listItem(_ item: TranscriberMarkdownListItem, lineIndex: Int?, ink: Color, widestNumber: String?) -> some View {
-        // A deep list keeps stepping in only so far, so a narrow pane keeps room for its text.
-        let depth = min(item.depth, TranscriberMarkdownLayout.maxIndentDepth)
-        switch item.marker {
-        case .bullet:
-            listRow(text: item.text, depth: depth, ink: ink)
-        case .task(let checked):
-            listRow(text: item.text, depth: depth, ink: ink,
-                    systemImage: checked ? "checkmark.square" : "square",
-                    iconColor: checked ? TranscriberTheme.successText : TranscriberTheme.textTertiary,
-                    lineIndex: lineIndex, checked: checked)
-        case .ordered(let marker):
-            HStack(alignment: .firstTextBaseline, spacing: numberedMarkerSpacing) {
-                TranscriberMarkdownNumberMark(marker, widest: widestNumber, minWidth: numberColumnWidth)
-                    .font(bodyFont)
-                    .foregroundStyle(TranscriberTheme.textSecondary)
-                Text(highlightedInline(item.text))
-                    .font(bodyFont)
-                    .foregroundStyle(ink)
-                    .lineSpacing(bodyLineSpacing)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .padding(.leading, numberedLeading(depth: depth))
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-    }
-
-    /// Where the number column of a numbered item at `depth` starts.
-    private func numberedLeading(depth: Int) -> CGFloat {
-        CGFloat(min(depth, TranscriberMarkdownLayout.maxIndentDepth)) * TranscriberTheme.spacing20 + numberedLeadingInset
-    }
-
-    @ViewBuilder
-    private func listRow(
-        text: String,
-        depth: Int,
-        ink: Color,
-        systemImage: String? = nil,
-        iconColor: Color = TranscriberTheme.textTertiary,
-        lineIndex: Int? = nil,
-        checked: Bool = false
-    ) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: listMarkerSpacing) {
-            if let systemImage {
+    /// - Parameter ink: The text's ink: the body ink, or inside a quote the quote's ink, so every block
+    ///   of one quote reads in one ink.
+    private func listItem(_ item: TranscriberMarkdownListItem, lineIndex: Int?, ink: Color) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 0) {
+            if case .task(let checked) = item.marker {
+                // The box the editor draws, so a note's tick never wears a second face.
                 if let toggle = onToggleCheckbox, let lineIndex {
                     // The glyph alone is the click target, so a drag across the row text still
                     // selects text instead of ticking a box on the way past.
                     Button {
                         toggle(lineIndex)
                     } label: {
-                        TranscriberStoredIcon(symbol: systemImage, size: TranscriberTheme.glyphSmall)
-                            .foregroundStyle(iconColor)
-                            .frame(minWidth: rem(28), minHeight: rem(28))
+                        NotesTickFace(isOn: checked)
+                            .frame(minWidth: TranscriberTheme.controlHeight, minHeight: TranscriberTheme.controlHeight)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .frame(width: rem(MeetingNotesRhythm.markerColumnWidth), height: rem(MeetingNotesRhythm.markerColumnWidth))
+                    .frame(width: rem(NotesEditorMetrics.taskCheckboxSize), height: rem(NotesEditorMetrics.taskCheckboxSize))
+                    .frame(width: NotesListSign.column, alignment: .leading)
                     .help(checked ? "Mark as not done" : "Mark as done")
                     .accessibilityLabel(checked ? "Mark as not done" : "Mark as done")
                 } else {
-                    TranscriberStoredIcon(symbol: systemImage, size: TranscriberTheme.glyphSmall)
-                        .foregroundStyle(iconColor)
-                        .frame(width: rem(MeetingNotesRhythm.markerColumnWidth), alignment: .center)
+                    NotesTickFace(isOn: checked)
+                        .frame(width: NotesListSign.column, alignment: .leading)
                 }
             } else {
-                TranscriberMarkdownBulletMark(depth: depth, style: TranscriberTheme.textTertiary, dotSize: rem(4), ringSize: rem(5))
-                    .offset(y: rem(-2))
-                    .frame(width: rem(MeetingNotesRhythm.markerColumnWidth), alignment: .center)
+                NotesListSign(mark: Self.listMark(item.marker))
             }
             // An empty item keeps a line of its own, so its row is as tall as the rows beside it
             // and its marker finds the text baseline.
-            Text(highlightedInline(text.isEmpty ? "\u{00A0}" : text))
+            Text(highlightedInline(item.text.isEmpty ? "\u{00A0}" : item.text))
                 .font(bodyFont)
                 .foregroundStyle(ink)
                 .lineSpacing(bodyLineSpacing)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.leading, CGFloat(depth) * TranscriberTheme.spacing20 + listLeadingInset)
+        .padding(.leading, listIndent(depth: item.depth))
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Code as written, never inline parsed and never wrapped. A long line scrolls sideways
-    /// inside its box instead of widening the notes.
+    /// Code as written, never inline parsed. A long line scrolls sideways inside its box instead of
+    /// widening the notes. The narrow preview pane scrolls no way but down, so there it wraps.
     private func codeBlock(_ code: String) -> some View {
         TranscriberMarkdownBox(surface: TranscriberTheme.backgroundRaised, edge: TranscriberTheme.listHairline,
                       cornerRadius: TranscriberTheme.cornerMedium, fadeWidth: rem(MeetingNotesRhythm.boxFadeWidth), fillsWidth: true) {
@@ -394,9 +363,12 @@ struct MeetingNotesView: View {
                 .font(codeFont)
                 .foregroundStyle(bodyInk)
                 .lineSpacing(bodyLineSpacing)
-                .fixedSize()
+                .fixedSize(horizontal: !compact, vertical: true)
                 .padding(.horizontal, TranscriberTheme.spacing12)
                 .padding(.vertical, MeetingNotesViewMetrics.codeBlockVerticalInset)
+                // The box takes its scrolling copy when the ideal width does not fit, and the ideal
+                // width of wrapping text is still its longest line, so a wrapping block asks for none.
+                .frame(idealWidth: compact ? 0 : nil, maxWidth: compact ? .infinity : nil, alignment: .leading)
         }
     }
 
@@ -409,7 +381,8 @@ struct MeetingNotesView: View {
         return TranscriberMarkdownBox(surface: TranscriberTheme.backgroundRaised, edge: TranscriberTheme.listHairline,
                              cornerRadius: TranscriberTheme.cornerMedium, fadeWidth: rem(MeetingNotesRhythm.boxFadeWidth), fillsWidth: false) {
             TranscriberMarkdownTableLayout(columns: columns, maxColumnWidth: tableColumnMaxWidth,
-                                  minColumnWidth: Self.tableColumnMinWidth(compact: compact)) {
+                                  minColumnWidth: Self.tableColumnMinWidth(compact: compact),
+                                  longColumnFloor: compact ? rem(MeetingNotesRhythm.compactTableLongColumnFloor) : 0) {
                 ForEach(Array(cells.enumerated()), id: \.offset) { index, cell in
                     tableCell(cell.text, alignment: table.alignments[index % columns], isHeader: cell.isHeader)
                 }
@@ -435,7 +408,8 @@ struct MeetingNotesView: View {
     /// so the table layout reads the widest word as drawn as the column's floor.
     static func tableWordProbe(_ words: String, onPage: Bool, compact: Bool) -> some View {
         Text(verbatim: words)
-            .font(TranscriberTheme.font(size: onPage ? 13 : 16, weight: .semibold))
+            .font(onPage ? TranscriberTheme.calloutSemibold()
+                  : TranscriberTheme.font(size: MeetingNotesRhythm.readingSize, weight: .semibold))
             .padding(.horizontal, tableCellHorizontalPadding(compact: compact))
             .hidden()
             .accessibilityHidden(true)
@@ -469,27 +443,6 @@ struct MeetingNotesView: View {
             attributed[run.range].underlineStyle = Text.LineStyle.single
         }
         return attributed
-    }
-}
-
-/// Where a block an item holds starts: at the text column of a bulleted item, or past a hidden
-/// number column as wide as its numbered item's list draws, so it lines up with the item's text.
-private struct HeldIndent: ViewModifier {
-    let located: TranscriberMarkdownLocatedBlock
-    let widestNumber: String?
-    let textColumn: (Int) -> CGFloat
-    let numberLeading: (Int) -> CGFloat
-    let numberColumnWidth: CGFloat
-    let numberSpacing: CGFloat
-    let font: Font
-
-    func body(content: Content) -> some View {
-        if let depth = located.listDepth, let widestNumber {
-            content.modifier(TranscriberMarkdownNumberIndent(widest: widestNumber, font: font, leading: numberLeading(depth),
-                                                    minWidth: numberColumnWidth, spacing: numberSpacing))
-        } else {
-            content.padding(.leading, located.listDepth.map(textColumn) ?? 0)
-        }
     }
 }
 
@@ -734,17 +687,11 @@ enum MeetingNotesRhythm {
     static let listBlockBottom: CGFloat = 11
     /// The margin a rule, a code block or a table keeps from the text around it.
     static let boxMargin: CGFloat = 10
-    static let listLeadingInset: CGFloat = 22
-    static let listMarkerSpacing: CGFloat = 4
-    /// The column a bullet or a checkbox sits in.
-    static let markerColumnWidth: CGFloat = 14
-    static let numberedLeadingInset: CGFloat = 10
-    /// The column a number sits in, at its narrowest. A wider number pushes its text along.
-    static let numberColumnWidth: CGFloat = 22
-    /// A narrow pane's list indent: the marker column alone, with no document margin.
-    static let compactListLeadingInset: CGFloat = 2
-    /// A narrow pane's number column, sized so a number's text starts where a bullet's does.
-    static let compactNumberColumnWidth: CGFloat = 16
+    /// The reading type, and the two steps of code under it and under the body of a narrow pane.
+    static let readingSize: CGFloat = 16
+    static let codeSize: CGFloat = 14
+    static let compactCodeSize: CGFloat = 12
+    static let readingLineSpacing: CGFloat = 5
     /// A quote is a 2 point bar with its text 12 points in, as a document's blockquote.
     static let quoteBarWidth: CGFloat = 2
     static let quoteTextInset: CGFloat = 12
@@ -753,12 +700,14 @@ enum MeetingNotesRhythm {
     static let compactTableCellMaxWidth: CGFloat = 180
     static let tableCellHorizontalPadding: CGFloat = 10
     /// A narrow pane's cell padding, so four columns of short words fit its 294 point text width.
-    static let compactTableCellHorizontalPadding: CGFloat = 8
+    static let compactTableCellHorizontalPadding: CGFloat = 6
     /// The narrowest a table column gets on a page before the table scrolls instead. A column
     /// whose longest word is wider keeps that word's width.
     static let tableColumnMinWidth: CGFloat = 72
     /// A narrow pane's floor, low enough that each column's longest word sets its width.
     static let compactTableColumnMinWidth: CGFloat = 40
+    /// The least a narrow pane leaves the column of long text while a short column can give more.
+    static let compactTableLongColumnFloor: CGFloat = 90
     /// The fade at the trailing edge of a code block or table that scrolls sideways.
     static let boxFadeWidth: CGFloat = 24
 
@@ -848,6 +797,13 @@ enum MeetingNotesRhythm {
             return (previous == nil ? 0 : MeetingPageMetrics.readingBoxGap,
                     next == nil ? 0 : MeetingPageMetrics.readingBoxGap)
         }
+    }
+
+    /// The room of a row that draws its own hairline, without the side that faces another such
+    /// row, so only the row's own padding stands between its words and the line.
+    static func joiningRows(_ spacing: (top: CGFloat, bottom: CGFloat), follows: Bool,
+                            leads: Bool) -> (top: CGFloat, bottom: CGFloat) {
+        (follows ? 0 : spacing.top, leads ? 0 : spacing.bottom)
     }
 
     /// The extra room above and below the block at `index`. Blank lines take none, so the

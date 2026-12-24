@@ -27,6 +27,15 @@ struct MeetingSearchTargetTests {
             == .notes(NSRange(location: 17, length: 6)))
     }
 
+    /// The page opened on the summary with no highlight, although the search had found the word.
+    @Test("a query only in the person's own notes lands there, after the text in view")
+    func queryInOwnNotes() {
+        #expect(MeetingSearchTarget.locate(query: "supplier", notes: "Summary", transcript: "Nothing here.", myNotes: "Call the supplier")
+            == .myNotes(NSRange(location: 9, length: 8)))
+        #expect(MeetingSearchTarget.locate(query: "supplier", notes: "Supplier agreed", transcript: "", myNotes: "Call the supplier")
+            == .notes(NSRange(location: 0, length: 8)))
+    }
+
     @Test("a query only in the transcript hands the words to the find bar")
     func fullQueryInTranscript() {
         let transcript = "[10:00:00] Speaker 1: The budget is confirmed."

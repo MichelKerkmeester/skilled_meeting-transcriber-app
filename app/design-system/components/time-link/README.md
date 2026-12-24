@@ -2,11 +2,11 @@
 
 The one source-time control of the meeting page, a time pill with a play glyph that seeks a transcript turn or the saved recording. Tier 1, a single component. Follows the Untitled UI button reference named in the approved design notes, on the app's own neutral surface roles.
 
-**Anatomy.** A `time` string, a leading play glyph and a pill surface. `TranscriberTimeLinkLogic` builds the spoken label and tooltip, `Play from 08:24` or `Seek to 08:24`, so the reader hears what pressing the time does. A transcript time plays in place, while a decision, chapter or note time seeks its source turn.
+**Anatomy.** A `time` string, a leading play glyph and a pill surface. `TranscriberTimeLinkLogic` builds the spoken label and tooltip, `Play from 08:24` or `Seek from 08:24`, so the reader hears what pressing the time does. A transcript time plays in place, while a decision, chapter or note time seeks its source turn.
 
-**Variants and sizes.** One size. `verb` picks `play` or `seek` for the label. `showsGlyph` hides the glyph for a plain time. `isActive` marks the time of the turn being played. The pill takes the shared 12 point medium type, 6 by 3 point padding and the 6 point small corner.
+**Variants and sizes.** The pill has one size. `isChip` draws the compact notes chip instead: 22 points high per `NotesEditorMetrics.chipHeight`, with the small play glyph and 12 point time of the NotesEditorMetrics timestamp sizes, as the note time tokens and the action-item row use. `verb` picks `play` or `seek` for the label. `showsGlyph` hides the glyph for a plain time. `isActive` marks the time of the turn being played. The pill takes the shared 12 point medium type, 6 by 3 point padding and the 6 point small corner.
 
-**States.** Rest, hover, focused and active. A time without an action draws as plain time and keeps no focus stop. The active state lifts the text and glyph to primary ink while the rest state uses secondary ink. Focus draws the shared two point accent ring outside a two point gap.
+**States.** Rest, hover, focused and active. A time without an action draws as plain time and keeps no focus stop. The active state lifts the text and glyph to primary ink while the rest state uses secondary ink. Keyboard navigation draws the shared `transcriberFocusRing`, and a mouse click leaves none.
 
 **Keyboard and accessibility.** A Button with a spoken label that names the time and its verb. Return and Space activate it, and VoiceOver reads the label as a button. The glyph is decorative and hidden from VoiceOver.
 

@@ -20,6 +20,9 @@ struct TranscriberKeyCap: View {
     }
 
     enum Metrics {
+        /// The least box of an inline cap, so one glyph still reads as a key.
+        static let inlineMinWidth: CGFloat = 18
+        static let inlineMinHeight: CGFloat = 17
         static let chipSize: CGFloat = 12
         static let chipCornerRadius: CGFloat = 6
         static let chipVerticalPadding: CGFloat = 3
@@ -44,15 +47,22 @@ struct TranscriberKeyCap: View {
     var style: Style = .inline
     var size: Size = .inline
     var isPressed = false
+    /// A preview cap that stands for the chosen key while no key is held: an accent edge, no fill.
+    var isChosen = false
+    @Environment(\.transcriberZoomExempt) private var exempt
+    @Environment(\.transcriberLooksEnabled) private var isEnabled
+    /// Actual size on floating surfaces, the main window zoom elsewhere.
+    private var m: TranscriberMetrics { exempt ? .fixed : .live }
 
     init(glyph: String, name: String? = nil, width: CGFloat? = nil, style: Style = .inline, isPressed: Bool = false,
-         size: Size = .inline) {
+         size: Size = .inline, isChosen: Bool = false) {
         self.glyph = glyph
         self.name = name
         self.width = width
         self.style = style
         self.isPressed = isPressed
         self.size = size
+        self.isChosen = isChosen
     }
 
     var body: some View {
@@ -72,103 +82,106 @@ struct TranscriberKeyCap: View {
 
     private var promptBody: some View {
         Text(glyph)
-            .font(TranscriberTheme.callout())
-            .foregroundStyle(TranscriberTheme.textSecondary)
+            .font(m.callout())
+            .foregroundStyle(isEnabled ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
             .lineLimit(1)
-            .padding(.horizontal, TranscriberTheme.spacing10)
-            .frame(minHeight: rem(28))
+            .padding(.horizontal, m.spacing10)
+            .frame(minHeight: m.controlHeight)
             .background {
                 ZStack {
-                    RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
+                    RoundedRectangle(cornerRadius: m.cornerSmall)
                         .fill(TranscriberTheme.surfacePrimary)
-                        .padding(.top, TranscriberTheme.spacing2)
+                        .padding(.top, m.spacing2)
                 }
             }
             .overlay {
-                RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
-                    .strokeBorder(TranscriberTheme.listBorder, lineWidth: 1)
+                RoundedRectangle(cornerRadius: m.cornerSmall)
+                    .strokeBorder(isEnabled ? TranscriberTheme.surfaceBorder : TranscriberTheme.listBorder, lineWidth: 1)
             }
             .fixedSize()
     }
 
     private var inlineBody: some View {
         Text(glyph)
-            .font(TranscriberTheme.metadata())
-            .foregroundStyle(TranscriberTheme.textPrimary)
+            .font(m.metadata())
+            .foregroundStyle(isEnabled ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
             .lineLimit(1)
-            .padding(.horizontal, TranscriberTheme.spacing5)
-            .frame(minWidth: rem(18), minHeight: rem(17))
+            .padding(.horizontal, m.spacing5)
+            .frame(minWidth: m.rem(Metrics.inlineMinWidth), minHeight: m.rem(Metrics.inlineMinHeight))
             .background {
                 ZStack {
-                    RoundedRectangle(cornerRadius: TranscriberTheme.cornerTiny)
+                    RoundedRectangle(cornerRadius: m.cornerTiny)
                         .fill(TranscriberTheme.textPrimary.opacity(TranscriberControlDepth.highlightOpacity(.edge, increasedContrast: false)))
-                    RoundedRectangle(cornerRadius: TranscriberTheme.cornerTiny)
+                    RoundedRectangle(cornerRadius: m.cornerTiny)
                         .fill(TranscriberTheme.surfacePrimary)
                         .padding(.top, TranscriberControlDepth.lipHeight)
                 }
             }
             .overlay {
-                RoundedRectangle(cornerRadius: TranscriberTheme.cornerTiny)
-                    .strokeBorder(TranscriberTheme.listBorder, lineWidth: 1)
+                RoundedRectangle(cornerRadius: m.cornerTiny)
+                    .strokeBorder(isEnabled ? TranscriberTheme.surfaceBorder : TranscriberTheme.listBorder, lineWidth: 1)
             }
             .fixedSize()
     }
 
     private var chipBody: some View {
         Text(glyph)
-            .font(TranscriberTheme.font(size: Metrics.chipSize))
-            .foregroundStyle(TranscriberTheme.textPrimary)
+            .font(m.font(size: Metrics.chipSize))
+            .foregroundStyle(isEnabled ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
             .lineLimit(1)
-            .padding(.horizontal, rem(Metrics.chipHorizontalPadding))
-            .padding(.vertical, rem(Metrics.chipVerticalPadding))
-            .frame(minHeight: rem(Metrics.chipMinHeight))
+            .padding(.horizontal, m.rem(Metrics.chipHorizontalPadding))
+            .padding(.vertical, m.rem(Metrics.chipVerticalPadding))
+            .frame(minHeight: m.rem(Metrics.chipMinHeight))
             .background(
                 TranscriberTheme.surfacePrimary,
-                in: RoundedRectangle(cornerRadius: rem(Metrics.chipCornerRadius))
+                in: RoundedRectangle(cornerRadius: m.rem(Metrics.chipCornerRadius))
             )
             .overlay {
-                RoundedRectangle(cornerRadius: rem(Metrics.chipCornerRadius))
-                    .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
+                RoundedRectangle(cornerRadius: m.rem(Metrics.chipCornerRadius))
+                    .strokeBorder(isEnabled ? TranscriberTheme.surfaceBorder : TranscriberTheme.listBorder,
+                                  lineWidth: TranscriberTheme.hairline)
             }
             .fixedSize()
     }
 
     private var previewBody: some View {
-        let capWidth = rem(width ?? Metrics.previewDefaultWidth)
+        let capWidth = m.rem(width ?? Metrics.previewDefaultWidth)
         let ink = isPressed ? TranscriberTheme.onAccent : TranscriberTheme.textSecondary
         return ZStack(alignment: .top) {
-            RoundedRectangle(cornerRadius: rem(Metrics.previewCornerRadius))
-                .fill(isPressed ? TranscriberTheme.listAsh : TranscriberTheme.listBorder)
-                .frame(width: capWidth, height: rem(Metrics.previewHeight))
-                .offset(y: rem(Metrics.previewLipHeight))
+            RoundedRectangle(cornerRadius: m.rem(Metrics.previewCornerRadius))
+                .fill(isPressed ? TranscriberTheme.listAsh
+                                : isEnabled ? TranscriberTheme.surfaceBorder : TranscriberTheme.listBorder)
+                .frame(width: capWidth, height: m.rem(Metrics.previewHeight))
+                .offset(y: m.rem(Metrics.previewLipHeight))
             VStack(alignment: .trailing, spacing: 0) {
                 if !glyph.isEmpty {
                     Text(glyph)
-                        .font(TranscriberTheme.font(size: Metrics.previewGlyphSize, weight: .medium))
+                        .font(m.font(size: Metrics.previewGlyphSize, weight: .medium))
                         .foregroundStyle(ink)
-                        .frame(height: rem(Metrics.previewGlyphLineHeight))
+                        .frame(height: m.rem(Metrics.previewGlyphLineHeight))
                 }
                 if let name, !name.isEmpty {
                     Text(name)
-                        .font(TranscriberTheme.font(size: Metrics.previewNameSize, weight: .medium))
+                        .font(m.font(size: Metrics.previewNameSize, weight: .medium))
                         .foregroundStyle(ink)
-                        .frame(height: rem(Metrics.previewNameLineHeight))
+                        .frame(height: m.rem(Metrics.previewNameLineHeight))
                 }
             }
-            .padding(.top, rem(Metrics.previewTopPadding))
-            .padding(.horizontal, rem(Metrics.previewHorizontalPadding))
-            .frame(width: capWidth, height: rem(Metrics.previewHeight), alignment: .topTrailing)
+            .padding(.top, m.rem(Metrics.previewTopPadding))
+            .padding(.horizontal, m.rem(Metrics.previewHorizontalPadding))
+            .frame(width: capWidth, height: m.rem(Metrics.previewHeight), alignment: .topTrailing)
             .background(
                 isPressed ? TranscriberTheme.accent : TranscriberTheme.surfacePrimary,
-                in: RoundedRectangle(cornerRadius: rem(Metrics.previewCornerRadius))
+                in: RoundedRectangle(cornerRadius: m.rem(Metrics.previewCornerRadius))
             )
             .overlay {
-                RoundedRectangle(cornerRadius: rem(Metrics.previewCornerRadius))
-                    .strokeBorder(isPressed ? TranscriberTheme.accent : TranscriberTheme.surfaceBorder,
-                                  lineWidth: TranscriberTheme.hairline)
+                RoundedRectangle(cornerRadius: m.rem(Metrics.previewCornerRadius))
+                    .strokeBorder(isPressed || isChosen ? TranscriberTheme.accent
+                                                        : isEnabled ? TranscriberTheme.surfaceBorder : TranscriberTheme.listBorder,
+                                  lineWidth: isChosen ? 1 : TranscriberTheme.hairline)
             }
         }
-        .frame(width: capWidth, height: rem(Metrics.previewHeight), alignment: .top)
+        .frame(width: capWidth, height: m.rem(Metrics.previewHeight), alignment: .top)
         .fixedSize()
     }
 }

@@ -184,6 +184,15 @@ struct MeetingAutoStopSource: Equatable {
         return .browser(bundleID: root)
     }
 
+    /// The target the assertion-only observer may stop on. A browser assertion
+    /// is process-wide, so a browser call never starts that observer and waits
+    /// for its own corroborated end rule instead.
+    var assertionOnlyTarget: MeetingAssertionTarget? {
+        guard let target = assertionTarget else { return nil }
+        if case .browser = target { return nil }
+        return target
+    }
+
     private init(
         candidateID: String?,
         suppressionID: String?,

@@ -93,6 +93,7 @@ actor GlobalSearchWorker {
     }
 
     func searchResponse(_ query: GlobalSearchQuery) throws -> GlobalSearchResponse {
+        PerformanceCounters.countWithThread(.globalSearch, scope: databaseURL.path)
         guard !query.kinds.isEmpty, query.from < query.until,
               (!query.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || query.person != nil),
               query.text.utf8.count <= 4096 else { return .init() }

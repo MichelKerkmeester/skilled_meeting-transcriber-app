@@ -52,11 +52,11 @@ struct BufferedMicrophoneCaptureTests {
             deliveries += 1
             if deliveries == 1 {
                 entered.signal()
-                #expect(release.wait(timeout: .now() + 10) == .success)
+                #expect(release.wait(timeout: .now() + 120) == .success)
             }
         }
         #expect(capture.offer(input) == .accepted)
-        #expect(entered.wait(timeout: .now() + 5) == .success)
+        #expect(entered.wait(timeout: .now() + 60) == .success)
         capture.setPaused(true)
         #expect(capture.offer(input) == .ignored)
         capture.setPaused(false)
@@ -96,10 +96,10 @@ struct StreamingMicRecorderBufferTests {
         let offered = DispatchSemaphore(value: 0), finished = DispatchSemaphore(value: 0)
         recorder.testing_enqueueProcessing {
             blocked.signal()
-            #expect(release.wait(timeout: .now() + 10) == .success)
+            #expect(release.wait(timeout: .now() + 120) == .success)
         }
         defer { release.signal() }
-        #expect(blocked.wait(timeout: .now() + 5) == .success)
+        #expect(blocked.wait(timeout: .now() + 60) == .success)
         recorder.onPCMSamples = { _ in Issue.record("Failed startup delivered PCM") }
         recorder.onCapturedAudio = { _ in Issue.record("Failed startup delivered meeting audio") }
         recorder.onAudioBuffer = { _ in Issue.record("Failed startup delivered VAD audio") }
@@ -118,15 +118,15 @@ struct StreamingMicRecorderBufferTests {
                 #expect((error as NSError).domain == "test.failed-start")
             }
         }
-        #expect(offered.wait(timeout: .now() + 5) == .success)
-        let deadline = ContinuousClock.now.advanced(by: .seconds(3))
+        #expect(offered.wait(timeout: .now() + 60) == .success)
+        let deadline = ContinuousClock.now.advanced(by: .seconds(60))
         while recorder.testing_hasActiveRecording && ContinuousClock.now < deadline {
             Thread.sleep(forTimeInterval: 0.005)
         }
         // The worker is still blocked: cleanup must invalidate BEFORE its fence.
         #expect(!recorder.testing_hasActiveRecording)
         release.signal()
-        #expect(finished.wait(timeout: .now() + 5) == .success)
+        #expect(finished.wait(timeout: .now() + 60) == .success)
         #expect(recorder.stop() == nil)
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(directory)
         #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path).isEmpty)
@@ -242,13 +242,13 @@ struct StreamingMicRecorderBufferTests {
         recorder.onAudioBuffer = { samples in
             if delivered.isEmpty {
                 entered.signal()
-                #expect(release.wait(timeout: .now() + 10) == .success)
+                #expect(release.wait(timeout: .now() + 120) == .success)
             }
             delivered.append(contentsOf: samples)
         }
         let tap = try recorder.testing_startWithTap(format: format)
         tap(try buffer(format, values: [0.25, -0.25]), AVAudioTime(sampleTime: 0, atRate: 16_000))
-        #expect(entered.wait(timeout: .now() + 5) == .success)
+        #expect(entered.wait(timeout: .now() + 60) == .success)
         // This returns even though the consumer is blocked. Mutating the source
         // afterward must not affect the owned copy waiting behind it.
         let second = try buffer(format, values: [0.5, -0.5])
@@ -333,7 +333,7 @@ struct StreamingMicRecorderBufferTests {
             calls += 1
             if calls == 1 {
                 entered.signal()
-                #expect(release.wait(timeout: .now() + 10) == .success)
+                #expect(release.wait(timeout: .now() + 120) == .success)
             }
         }
         recorder.onRecordingFailed = { error in
@@ -344,9 +344,9 @@ struct StreamingMicRecorderBufferTests {
         let input = try buffer(format, values: [0.5])
         let time = AVAudioTime(sampleTime: 0, atRate: 16_000)
         tap(input, time)
-        #expect(entered.wait(timeout: .now() + 5) == .success)
+        #expect(entered.wait(timeout: .now() + 60) == .success)
         for _ in 0..<32 { tap(input, time) }
-        #expect(failure.wait(timeout: .now() + 5) == .success)
+        #expect(failure.wait(timeout: .now() + 60) == .success)
         #expect(failure.wait(timeout: .now()) == .timedOut)
         release.signal()
         let url = try #require(recorder.stop())

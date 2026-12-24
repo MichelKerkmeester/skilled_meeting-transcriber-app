@@ -166,6 +166,32 @@ struct MeetingChatClientTests {
         #expect(requests.last?.user.contains("QUOTED SOURCES (JSON):\n[]") == true)
     }
 
+    /// Fails when a sent question leaves its quote behind for the next one, when a refused send
+    /// takes it away, or when a quote follows the person into another chat.
+    @Test @MainActor func quoteStaysWithItsChatUntilItsQuestionIsSent() async throws {
+        let (_, coordinator, id) = try coordinatorFixture(generator: ChatPromptProbe())
+        await coordinator.createChat(scope: .init(selection: .meetings([id])))
+        let session = try #require(coordinator.selectedSessionID)
+        let quote = try #require(MeetingChatQuote(meetingID: id, text: " Launch Friday.\n", time: 61))
+        #expect(quote.text == "Launch Friday.")
+        coordinator.setComposerQuote(quote)
+        coordinator.showIndex()
+        #expect(coordinator.composerQuote == nil)
+        coordinator.selectChat(id: session)
+        #expect(coordinator.composerQuote == quote)
+
+        await coordinator.send(question: String(repeating: "a", count: 2_001), config: AppConfig())
+        #expect(coordinator.composerQuote == quote)
+        coordinator.composerDraft = "Is that date firm?"
+        await coordinator.send(question: coordinator.composerDraft, config: AppConfig()); await coordinator.waitForIdle()
+        #expect(coordinator.turns.count == 1)
+        #expect(coordinator.composerQuote == nil)
+
+        coordinator.setComposerQuote(quote)
+        coordinator.setComposerQuote(nil)
+        #expect(coordinator.composerQuote == nil)
+    }
+
     @Test @MainActor func emptyScopeDoesNotReserveBusyStateWhenWorkerStorageIsBlocked() async throws {
         let probe = ChatPromptProbe()
         let (store, coordinator, _) = try coordinatorFixture(generator: probe)
@@ -564,6 +590,23 @@ struct MeetingChatClientTests {
             try MeetingTextGenerationClient.makeRequest(.init(system: "System", user: "User", config: config), credential: "")
         }
     }
+
+    /// Accept puts an answer over the text it was made from, so half an answer cost the rest of that text.
+    @Test("A writing skill asks for a whole answer, and an answer that was cut gives the failed card without Accept")
+    @MainActor func cutAnswerGivesTheFailedCard() async throws {
+        let payload = #"{"choices":[{"finish_reason":"content_filter","message":{"content":"Half"}}]}"#
+        let client = MeetingTextGenerationClient(credentialResolver: { _ in "synthetic" }, load: { wire in
+            (Data(payload.utf8), HTTPURLResponse(url: wire.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!)
+        })
+        var config = AppConfig(); config.meetingSummaryBackend = "lmstudio"; config.lmStudioModel = "test"
+        let model = NotesSuggestionModel { request, config in
+            try await client.generate(.init(system: request.system, user: request.user, config: config, needsWholeAnswer: true))
+        }
+        await model.request(skill: .blockImprove, selection: "A whole paragraph", config: config)
+        #expect(model.proposal == nil)
+        #expect(model.errorMessage != nil)
+    }
+
     @Test func chatGPTUsesExistingStreamingContract() async throws {
         var config = AppConfig(); config.meetingSummaryBackend = "chatgpt"
         let generator = MeetingTextGenerationClient(chatGPT: { _ in "synthetic reply" })
@@ -603,6 +646,97 @@ struct MeetingChatClientTests {
             return (Data(text.utf8), HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!)
         })
         #expect(try await generator.generate(.init(system: "S", user: "U", config: config)) == "synthetic reply")
+    }
+
+    /// Chat without tools gave back the text of a cut reply as if it were the whole answer.
+    @Test(arguments: ["openai", "anthropic", "ollama", "lmstudio", "custom_openai", "custom_anthropic"])
+    @MainActor func cutRepliesAreRefusedWithTheirReason(name: String) async throws {
+        var config = AppConfig()
+        config.meetingSummaryBackend = name.hasPrefix("custom") ? "custom_llm" : name
+        config.lmStudioModel = "test"; config.customLLMModel = "test"
+        config.customLLMURL = "http://localhost:1234"
+        config.customLLMFormat = name == "custom_anthropic" ? "anthropic" : "openai"
+        func reply(_ stop: String) -> String {
+            switch name {
+            case "openai":
+                let status = stop == "finished" ? #""status":"completed""#
+                    : #""status":"incomplete","incomplete_details":{"reason":"\#(stop == "limit" ? "max_output_tokens" : "content_filter")"}"#
+                return #"{\#(status),"output":[{"type":"message","content":[{"type":"output_text","text":"First half"}]}]}"#
+            case "anthropic", "custom_anthropic":
+                let reason = ["finished": "end_turn", "limit": "max_tokens", "filter": "refusal"][stop]!
+                return #"{"stop_reason":"\#(reason)","content":[{"type":"text","text":"First half"}]}"#
+            case "ollama":
+                return #"{"done":true,"done_reason":"\#(stop == "limit" ? "length" : "stop")","message":{"content":"First half"}}"#
+            default:
+                let reason = ["finished": "stop", "limit": "length", "filter": "content_filter"][stop]!
+                return #"{"choices":[{"finish_reason":"\#(reason)","message":{"content":"First half"}}]}"#
+            }
+        }
+        func generate(_ stop: String) async throws -> String {
+            let body = reply(stop)
+            let generator = MeetingTextGenerationClient(credentialResolver: { _ in "synthetic" }, load: { request in
+                (Data(body.utf8), HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!)
+            })
+            return try await generator.generate(.init(system: "S", user: "U", config: config))
+        }
+        #expect(try await generate("finished") == "First half")
+        do {
+            _ = try await generate("limit")
+            Issue.record("A reply cut at a limit came back as a finished answer")
+        } catch MeetingTextGenerationError.lengthLimit {
+            #expect(MeetingChatCoordinator.failureMessage(MeetingTextGenerationError.lengthLimit).contains("length limit"))
+        }
+        // Ollama names no reason for a filter.
+        guard name != "ollama" else { return }
+        do {
+            _ = try await generate("filter")
+            Issue.record("A reply cut by a filter came back as a finished answer")
+        } catch MeetingTextGenerationError.stoppedEarly {
+            #expect(MeetingChatCoordinator.failureMessage(MeetingTextGenerationError.stoppedEarly).contains("content filter"))
+        }
+    }
+
+    @Test(arguments: [
+        ("openai", #"{"status":"failed","error":{"message":"private detail"},"output":[{"type":"message","content":[{"type":"output_text","text":"First half"}]}]}"#),
+        ("custom_llm", #"{"choices":[{"finish_reason":"error","error":{"message":"private detail"},"message":{"content":"First half"}}]}"#),
+    ])
+    @MainActor func aReplyTheProviderBrokeOffAsksForARetry(backend: String, body: String) async throws {
+        var config = AppConfig(); config.meetingSummaryBackend = backend
+        config.customLLMModel = "test"; config.customLLMURL = "http://localhost:1234"
+        let generator = MeetingTextGenerationClient(credentialResolver: { _ in "synthetic" }, load: { request in
+            (Data(body.utf8), HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!)
+        })
+        do {
+            _ = try await generator.generate(.init(system: "S", user: "U", config: config))
+            Issue.record("A broken reply came back as a finished answer")
+        } catch {
+            let message = MeetingChatCoordinator.failureMessage(error)
+            #expect(message.contains("incomplete response"))
+            #expect(message.contains("retry"))
+            #expect(!message.contains("private detail"))
+        }
+    }
+
+    @Test(arguments: [1, 2]) @MainActor func answerCutAtTheLimitGetsOneShorterTry(cuts: Int) async throws {
+        let generator = ChatCutReplies(cuts: cuts, reply: #"{"status":"answered","markdown":"Friday [[S1]]"}"#)
+        var progress: [String] = []
+        func run() async throws -> MeetingChatAnswer {
+            try await MeetingChatClient.run(question: "When?", evidence: evidence(), history: [], config: AppConfig(), sessionID: UUID(), generator: generator,
+                execute: { _, current in Issue.record("Unexpected tool execution"); return .init(evidence: current) }, activity: { _, _ in }, progress: { progress.append($0) }).0
+        }
+        if cuts == 1 {
+            #expect(try await run().citations.count == 1)
+        } else {
+            do {
+                _ = try await run()
+                Issue.record("Two cut answers must end in a message")
+            } catch MeetingChatHarnessError.oversizedResponse {
+                #expect(MeetingChatCoordinator.failureMessage(MeetingChatHarnessError.oversizedResponse).contains("shorter answer"))
+            }
+        }
+        #expect(progress.contains("Shortening answer"))
+        #expect(await generator.requests.count == 2)
+        #expect(await generator.requests.last?.system.contains("Regenerate a concise answer") == true)
     }
 
     @Test func providerErrorDoesNotEchoSourceContent() async throws {
@@ -736,16 +870,24 @@ private func fixtureLookup(_ request: MeetingTextGenerationRequest) throws -> St
 
 private actor ChatReplyGate: MeetingTextGenerating {
     private var started = false
+    private var finishedEarly = false
     private var continuation: CheckedContinuation<String, Never>?
+    private static let answer = #"{"status":"answered","markdown":"Friday [[S1]]"}"#
     func generate(_ request: MeetingTextGenerationRequest) async throws -> String {
         if let lookup = try fixtureLookup(request) { return lookup }
         started = true
+        // On a busy Mac the wait below can end first. Without this the reply would never come.
+        if finishedEarly { return Self.answer }
         return await withCheckedContinuation { continuation = $0 }
     }
     func waitUntilStarted() async {
         for _ in 0..<500 where !started { try? await Task.sleep(for: .milliseconds(10)) }
     }
-    func finish() { continuation?.resume(returning: #"{"status":"answered","markdown":"Friday [[S1]]"}"#); continuation = nil }
+    func finish() {
+        guard let continuation else { finishedEarly = true; return }
+        continuation.resume(returning: Self.answer)
+        self.continuation = nil
+    }
 }
 
 private actor ChatPromptProbe: MeetingTextGenerating {
@@ -771,38 +913,62 @@ private actor ChatScriptedReplies: MeetingTextGenerating {
     }
 }
 
+private actor ChatCutReplies: MeetingTextGenerating {
+    private var cuts: Int
+    private let reply: String
+    var requests: [MeetingTextGenerationRequest] = []
+    init(cuts: Int, reply: String) { self.cuts = cuts; self.reply = reply }
+    func generate(_ request: MeetingTextGenerationRequest) async throws -> String {
+        requests.append(request)
+        guard cuts == 0 else { cuts -= 1; throw MeetingTextGenerationError.lengthLimit }
+        return reply
+    }
+}
+
 private actor ChatSummaryGate: MeetingTextGenerating {
     private var started = false
+    private var finishedEarly = false
     private var continuation: CheckedContinuation<Void, Never>?
     func generate(_ request: MeetingTextGenerationRequest) async throws -> String {
         if let lookup = try fixtureLookup(request) { return lookup }
         await request.onReasoningSummary?("Provider summary")
         started = true
-        await withCheckedContinuation { continuation = $0 }
+        if !finishedEarly { await withCheckedContinuation { continuation = $0 } }
         await request.onReasoningSummary?("Late provider summary")
         return #"{"status":"answered","markdown":"Friday [[S1]]"}"#
     }
     func waitUntilStarted() async {
         for _ in 0..<500 where !started { try? await Task.sleep(for: .milliseconds(10)) }
     }
-    func finish() { continuation?.resume(); continuation = nil }
+    func finish() {
+        guard let continuation else { finishedEarly = true; return }
+        continuation.resume()
+        self.continuation = nil
+    }
 }
 
 private actor ChatTitleGate: MeetingTextGenerating {
     var titleRequest: MeetingTextGenerationRequest?
+    private var finishedEarly = false
     private var continuation: CheckedContinuation<String?, Never>?
+    private static let title = #"{"title":"Launch Timing and Decisions"}"#
     func generate(_ request: MeetingTextGenerationRequest) async throws -> String {
         if let lookup = try fixtureLookup(request) { return lookup }
         return #"{"status":"answered","markdown":"Friday [[S1]]"}"#
     }
     func generateConversationTitle(_ request: MeetingTextGenerationRequest) async throws -> String? {
         titleRequest = request
+        if finishedEarly { return Self.title }
         return await withCheckedContinuation { continuation = $0 }
     }
     func waitUntilStarted() async {
         for _ in 0..<500 where titleRequest == nil { try? await Task.sleep(for: .milliseconds(10)) }
     }
-    func finish() { continuation?.resume(returning: #"{"title":"Launch Timing and Decisions"}"#); continuation = nil }
+    func finish() {
+        guard let continuation else { finishedEarly = true; return }
+        continuation.resume(returning: Self.title)
+        self.continuation = nil
+    }
 }
 
 private actor NativeHarnessProbe: MeetingTextGenerating {

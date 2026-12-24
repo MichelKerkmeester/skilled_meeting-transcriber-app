@@ -135,7 +135,9 @@ enum TranscriberSearchHighlightLogic {
 
     /// Highlights every match in existing attributed content, keeping its links, inline markdown
     /// styles and other attributes, and applying the same foreground, weight and background.
-    static func highlighted(_ attributed: AttributedString, terms: [String],
+    /// Passing `font` also sets a medium weight font on each match, as the attributed builder
+    /// does, so the match draws medium even where the custom weight attribute cannot reach.
+    static func highlighted(_ attributed: AttributedString, terms: [String], font: Font? = nil,
                             background: Color = TranscriberTheme.searchHighlight) -> AttributedString {
         guard !terms.isEmpty else { return attributed }
         var result = attributed
@@ -143,16 +145,17 @@ enum TranscriberSearchHighlightLogic {
         for range in ranges(in: plain, terms: terms) {
             guard let lower = AttributedString.Index(range.lowerBound, within: attributed),
                   let upper = AttributedString.Index(range.upperBound, within: attributed) else { continue }
-            apply(to: &result, range: lower..<upper, background: background)
+            apply(to: &result, range: lower..<upper, background: background, font: font)
         }
         return result
     }
 
     static func highlighted(_ attributed: AttributedString, explicitRanges: [Range<AttributedString.Index>],
+                            font: Font? = nil,
                             background: Color = TranscriberTheme.searchHighlight) -> AttributedString {
         var result = attributed
         for range in explicitRanges where range.lowerBound < range.upperBound {
-            apply(to: &result, range: range, background: background)
+            apply(to: &result, range: range, background: background, font: font)
         }
         return result
     }
@@ -173,10 +176,14 @@ enum TranscriberSearchHighlightLogic {
         ranges(in: text, terms: terms).count
     }
 
-    private static func apply(to result: inout AttributedString, range: Range<AttributedString.Index>, background: Color) {
+    private static func apply(to result: inout AttributedString, range: Range<AttributedString.Index>,
+                              background: Color, font: Font?) {
         result[range].backgroundColor = background
         result[range].foregroundColor = matchInk
         result[range].transcriberSearchHighlightWeight = .medium
+        // The custom weight attribute does not reach SwiftUI's text renderer, so a passed font
+        // also sets the medium weight on the range directly, as the attributed builder does.
+        if let font { result[range].font = font.weight(matchWeight) }
     }
 
     /// Whether one joining mark alone sits between two matches, as the hyphen of "follow-up"
@@ -225,9 +232,9 @@ struct TranscriberSearchHighlight: View {
         self.attributed = TranscriberSearchHighlightLogic.attributed(text, ranges: explicitRanges, font: font, background: background)
     }
 
-    init(attributed: AttributedString, terms: [String],
+    init(attributed: AttributedString, terms: [String], font: Font? = nil,
          background: Color = TranscriberTheme.searchHighlight) {
-        self.attributed = TranscriberSearchHighlightLogic.highlighted(attributed, terms: terms, background: background)
+        self.attributed = TranscriberSearchHighlightLogic.highlighted(attributed, terms: terms, font: font, background: background)
     }
 
     var body: some View {

@@ -12,7 +12,6 @@ import SQLite3
 /// The original is only ever read as a file: SQLite opens a private clone of it, so not even a
 /// shared-memory file changes beside the original.
 enum IdentityDatabaseCopy {
-    private static let transient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
 
     static func copy(from source: URL, to destination: URL, work: URL, rewrite: IdentityRewrite,
                      whileReading: () throws -> Void = {}) throws -> [String: Int] {
@@ -229,7 +228,7 @@ enum IdentityDatabaseCopy {
         var statement: OpaquePointer?
         guard sqlite3_prepare_v2(database, sql, -1, &statement, nil) == SQLITE_OK else { throw failure(database, source) }
         defer { sqlite3_finalize(statement) }
-        for (index, argument) in arguments.enumerated() { sqlite3_bind_text(statement, Int32(index + 1), argument, -1, transient) }
+        for (index, argument) in arguments.enumerated() { SQLiteText.bind(argument, at: Int32(index + 1), in: statement) }
         guard sqlite3_step(statement) == SQLITE_DONE else { throw failure(database, source) }
     }
 

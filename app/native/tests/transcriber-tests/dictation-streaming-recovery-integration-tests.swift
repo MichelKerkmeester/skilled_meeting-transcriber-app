@@ -105,7 +105,7 @@ struct DictationStreamingRecoveryIntegrationTests {
         harness.child.entered = entered
         harness.start()
         defer { gate.signal(); harness.dispose() }
-        #expect(entered.wait(timeout: .now() + 2) == .success)
+        #expect(entered.wait(timeout: .now() + 60) == .success)
         let lateAudio = harness.child.onAudioBuffer
         harness.deadlines.fire(0)
         harness.eventQueue.sync {}

@@ -138,41 +138,51 @@ struct TranscriptTurnsTests {
 @MainActor
 @Suite("Transcript processing tabs")
 struct TranscriptProcessingTabsTests {
-    @Test("a finished and a processing meeting carry the Notes and Transcript tabs")
+    @Test("only a finished meeting carries the Notes and Transcript tabs")
     func tabsFollowStatus() {
         #expect(MeetingDocumentTabsPolicy.showsTabs(status: .completed))
-        #expect(MeetingDocumentTabsPolicy.showsTabs(status: .processing))
+        #expect(!MeetingDocumentTabsPolicy.showsTabs(status: .processing))
         #expect(!MeetingDocumentTabsPolicy.showsTabs(status: .recording))
         #expect(!MeetingDocumentTabsPolicy.showsTabs(status: .noteOnly))
         #expect(!MeetingDocumentTabsPolicy.showsTabs(status: .failed))
     }
 
-    @Test("a processing meeting's Transcript tab waits, honestly, with no progress it does not have")
-    func processingWaits() {
-        let state = TranscriptPaneState.resolve(status: .processing, retranscription: nil)
-
-        #expect(state == .pending(title: "Transcribing\u{2026}", detail: TranscriptPaneState.processingDetail, fraction: nil))
-        #expect(TranscriptPaneState.resolve(status: .completed, retranscription: nil) == .transcript)
+    @Test("the processing card reports a finished transcript as done")
+    func processingRows() {
+        let waiting = MeetingProcessingBannerModel.rows(audioSeconds: 60, transcriptExists: false, summaryState: .queued)
+        let written = MeetingProcessingBannerModel.rows(audioSeconds: 60, transcriptExists: true, summaryState: .summarizing)
+        #expect(waiting.first { $0.id == "transcription" }?.kind == .indeterminate)
+        #expect(written.first { $0.id == "transcription" }?.kind == .complete)
     }
 
-    @Test("a running re-transcription reports its own step and share")
-    func retranscriptionProgress() {
+    @Test("a second pass says how it ended, and a running one shows its share")
+    func retranscriptionNotice() {
         var job = MeetingRetranscriptionProgress()
         job.phase = .transcribing
         job.fraction = 0.42
-        job.message = "Transcribing audio."
-        let state = TranscriptPaneState.resolve(status: .processing, retranscription: job)
-
-        #expect(state == .pending(title: "Transcribing\u{2026}", detail: "Transcribing audio. 42 percent done.", fraction: 0.42))
+        let running = MeetingRetranscriptionNotice(job)
+        #expect(running.style == .progress)
+        #expect(running.rows.first?.detail == "42 percent")
+        #expect(running.rows.last?.kind == .waiting)
+        job.phase = .summarizing
+        #expect(MeetingRetranscriptionNotice(job).rows.first?.kind == .complete)
+        job.phase = .failed
+        job.message = "The model could not be loaded."
+        let failed = MeetingRetranscriptionNotice(job)
+        #expect(failed.style == .failure)
+        #expect(failed.title == "Transcription stopped")
+        #expect(failed.message == "The model could not be loaded.")
+        #expect(failed.rows.isEmpty)
+        job.phase = .cancelled
+        #expect(MeetingRetranscriptionNotice(job).style == .info)
     }
 
-    @Test("the tabs' keys and panel actions work while a meeting is processed")
+    @Test("a meeting being processed offers no document it does not have")
     func processingActions() {
         let state = MeetingDetailChromeState(status: .processing, documentMode: .transcript)
         let items = MeetingDetailActionLogic.groups(state).flatMap(\.items)
 
-        #expect(items.first { $0.id == .notes }?.shortcut == MeetingDetailShortcuts.notes)
-        #expect(items.first { $0.id == .transcript }?.isEnabled == false)
+        #expect(!items.contains { $0.id == .notes || $0.id == .transcript })
         // Nothing to copy from a transcript that does not exist yet.
         #expect(MeetingDetailPrimaryAction.resolve(state) == .copyNotes)
         #expect(!TranscriptFind.offersFind(status: .processing, transcript: "[10:00:00] Speaker 1: Hello."))
@@ -188,5 +198,103 @@ struct TranscriptProcessingTabsTests {
         #expect(!MeetingSpeakerChip.isAssignable(label: "You", hasModel: true))
         #expect(!MeetingSpeakerChip.isAssignable(label: "Alex Morgan", hasModel: true))
         #expect(!MeetingSpeakerChip.isAssignable(label: nil, hasModel: true))
+    }
+
+    @Test("a whole-speaker pick names the label, and Just this line moves one line to a fresh label")
+    func speakerPickerSections() {
+        let people = [TranscriptSpeakerPerson(personID: "p1", displayName: "Avery Stone"),
+                      TranscriptSpeakerPerson(personID: "p2", displayName: "Jordan Lee")]
+        var picks: [TranscriptSpeakerPick] = []
+        let sections = TranscriptSpeakerPicker.sections(label: "Speaker 2", sourceLine: 3, people: people,
+                                                        currentPersonID: "p2", perform: { picks.append($0) })
+        let actions = sections.flatMap(\.actions)
+        #expect(actions.map(\.title) == ["Avery Stone", "Jordan Lee", "New person…", "Just this line", "Clear name"])
+        // A person shows their initials, and a command keeps its symbol.
+        #expect(actions.map(\.avatarName) == ["Avery Stone", "Jordan Lee", nil, nil, nil])
+        #expect(actions[1].mark == .on)
+        #expect(sections.map(\.title) == ["Every line of Jordan Lee"])
+        #expect(TranscriptSpeakerPicker.sections(label: "Speaker 2", sourceLine: 3, people: people, currentPersonID: nil,
+                                                 perform: { _ in }).map(\.title) == ["Every line of Speaker 2"])
+        actions[0].perform()
+        #expect(picks.last == TranscriptSpeakerPick(label: "Speaker 2", shownName: "Jordan Lee", sourceLine: 3, scope: .speaker,
+                                                    target: .person(id: "p1", name: "Avery Stone")))
+        // The page shows no "Speaker 2" here, so the toast and the New person alert say the shown name.
+        #expect(picks.last?.savedMessage(name: "Avery Stone") == "Every line of Jordan Lee is now Avery Stone")
+        #expect(picks.last?.newPersonMessage == "Add a person to People and name every line of Jordan Lee after them.")
+        let linePage = actions.first { $0.id == "speaker-line-page" }?.children?.flatMap(\.actions) ?? []
+        #expect(linePage.map(\.title) == ["Avery Stone", "Jordan Lee", "New person…"])
+        linePage[2].perform()
+        #expect(picks.last == TranscriptSpeakerPick(label: "Speaker 2", shownName: "Jordan Lee", sourceLine: 3, scope: .line,
+                                                    target: .newPerson))
+        #expect(picks.last?.savedMessage(name: "Avery Stone") == "This line is now Avery Stone")
+        #expect(picks.last?.newPersonMessage == "Add a person to People and name this line after them.")
+    }
+
+    @Test("a reserved label refuses a whole-speaker pick and offers this line only")
+    func speakerPickerReservedLabel() {
+        let people = [TranscriptSpeakerPerson(personID: "p1", displayName: "Avery Stone")]
+        let sections = TranscriptSpeakerPicker.sections(label: "Others", sourceLine: 0, people: people,
+                                                        currentPersonID: nil, perform: { _ in })
+        #expect(!TranscriptSpeakerPicker.takesWholeSpeaker("Others"))
+        #expect(!TranscriptSpeakerPicker.takesWholeSpeaker("You"))
+        #expect(TranscriptSpeakerPicker.takesWholeSpeaker("Local speaker 2"))
+        #expect(sections.count == 1)
+        #expect(sections[0].title == TranscriptSpeakerPicker.perLineReason(label: "Others"))
+        #expect(sections[0].actions.allSatisfy { $0.id.hasPrefix("line-") })
+        #expect(TranscriptSpeakerPicker.sections(label: "Others", sourceLine: nil, people: people,
+                                                 currentPersonID: nil, perform: { _ in }).isEmpty)
+    }
+
+    @Test("the reason for a line pick is true for the label and fits the picker",
+          arguments: [("Others", "Several voices"), ("You", "Several voices"), ("Avery Stone", "Already named")])
+    func speakerPickerReason(label: String, reason: String) {
+        let sections = TranscriptSpeakerPicker.sections(label: label, sourceLine: 0, people: [],
+                                                        currentPersonID: nil, perform: { _ in })
+        let title = sections.first?.title ?? ""
+        #expect(title.hasPrefix(reason))
+        #expect(TranscriberMenuPanelLayout.listWidth(sections: sections, width: nil, triggerWidth: 0) <= TranscriberMenuPanelLayout.listWithFieldWidth)
+    }
+
+    @Test("a one-line split rewrites only that line's label and keeps the route family")
+    func speakerLineSplit() {
+        let transcript = "[10:00:00] Speaker 1: Hello.\n\n[10:00:05] Speaker 2: Hi.\n[10:00:09] Speaker 1: Agenda.\n[10:00:12] Others: Yes."
+        #expect(TranscriptSpeakerPicker.freshLabel(splitting: "Speaker 1", in: transcript) == "Speaker 3")
+        #expect(TranscriptSpeakerPicker.freshLabel(splitting: "Others", in: transcript) == "Speaker 3")
+        #expect(TranscriptSpeakerPicker.freshLabel(splitting: "You", in: transcript) == "Local speaker 1")
+        let split = TranscriptSpeakerPicker.relabel(transcript: transcript, sourceLine: 2, from: "Speaker 1", to: "Speaker 3")
+        #expect(split == "[10:00:00] Speaker 1: Hello.\n\n[10:00:05] Speaker 2: Hi.\n[10:00:09] Speaker 3: Agenda.\n[10:00:12] Others: Yes.")
+        #expect(TranscriptSpeakerPicker.relabel(transcript: transcript, sourceLine: 1, from: "Speaker 1", to: "Speaker 3") == nil)
+        let others = TranscriptSpeakerPicker.relabel(transcript: transcript, sourceLine: 3, from: "Others", to: "Speaker 3")
+        #expect(others?.hasSuffix("[10:00:12] Speaker 3: Yes.") == true)
+    }
+
+    @Test("Clear name is the last row of a named speaker, and of nothing else")
+    func speakerPickerClear() {
+        let people = [TranscriptSpeakerPerson(personID: "p1", displayName: "Avery Quinn")]
+        var picked: [TranscriptSpeakerPick] = []
+        func actions(_ label: String, person: String?) -> [TranscriberAction] {
+            TranscriptSpeakerPicker.sections(label: label, sourceLine: 2, people: people, currentPersonID: person) {
+                picked.append($0)
+            }.flatMap(\.actions)
+        }
+        let named = actions("Speaker 1", person: "p1")
+        #expect(named.last?.title == "Clear name")
+        named.last?.perform()
+        #expect(picked.map(\.target) == [.clear])
+        #expect(picked.map(\.scope) == [.speaker])
+        #expect(!actions("Speaker 1", person: nil).contains { $0.id == "speaker-clear" })
+        #expect(!actions("Others", person: "p1").contains { $0.id == "speaker-clear" })
+        // The page for one line keeps only the people to choose from.
+        let line = named.first { $0.id == "speaker-line-page" }?.children?.flatMap(\.actions) ?? []
+        #expect(!line.isEmpty && !line.contains { $0.title == "Clear name" })
+    }
+
+    /// Undo once wrote the whole transcript from before the pick back, over everything edited since.
+    @Test("undoing a one-line split keeps every other edit made since")
+    func speakerLineSplitUndo() {
+        let edited = "[10:00:00] Speaker 1: Hello there.\n\n[10:00:03] Others: New line.\r\n[10:00:09] Speaker 3: Agenda."
+        #expect(TranscriptSpeakerPicker.relabelBack(transcript: edited, from: "Speaker 3", to: "Speaker 1")
+            == "[10:00:00] Speaker 1: Hello there.\n\n[10:00:03] Others: New line.\n[10:00:09] Speaker 1: Agenda.")
+        #expect(TranscriptSpeakerPicker.relabelBack(transcript: "[10:00:00] Speaker 1: Ask Speaker 3: when?", from: "Speaker 3", to: "Speaker 1") == nil)
     }
 }

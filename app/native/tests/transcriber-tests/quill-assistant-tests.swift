@@ -82,6 +82,7 @@ struct QuillAssistantTests {
 
     @Test(.enabled(if: ProcessInfo.processInfo.environment["TRANSCRIBER_QUILL_SYNTHETIC_AUDIO"] != nil))
     func repeatedLocalQuestionTranscription() async throws {
+        try requireLastingModelHome()
         let path = try #require(ProcessInfo.processInfo.environment["TRANSCRIBER_QUILL_SYNTHETIC_AUDIO"])
         let coordinator = TranscriptionCoordinator()
         try await coordinator.preloadRequired(backend: .parakeetUnified, enablePostProcessor: false, includeMeetingHelpers: false)
@@ -243,6 +244,31 @@ struct QuillAssistantTests {
         let body = try MeetingNativeToolTransport.requestBody(wire, stream: false)
         #expect(body["text"] == nil)
         #expect(body["tool_choice"] as? String == "auto")
+    }
+
+    /// Fails when New conversation only closes the answer, when it carries the last conversation
+    /// along, or when closing the answer starts to listen.
+    @Test @MainActor func newConversationForgetsTheLastOneAndListens() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("quill-new-\(UUID())")
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = DictationStore(databaseURL: directory.appendingPathComponent("test.db")); try store.migrateIfNeeded()
+        let controller = TranscriberController(
+            runtime: RuntimePaths(repoRoot: directory, menuIcon: nil, appIcon: nil, bundlePath: nil),
+            dictationStore: store, configStore: makeTestConfigStore(supportDirectory: directory))
+        var turnsWhenListening: [Int] = []
+        controller.testingQuillHotkey.onToggleStart = { turnsWhenListening.append(controller.quillConversation.turns.count) }
+
+        controller.testingAppendQuillTurn(instruction: "Shorten this", response: "Done.")
+        let first = controller.quillConversation.id
+        controller.endQuillConversation()
+        #expect(controller.quillConversation.turns.isEmpty && controller.quillConversation.id != first)
+        #expect(turnsWhenListening.isEmpty)
+
+        controller.testingAppendQuillTurn(instruction: "Shorten this", response: "Done.")
+        controller.startNewQuillConversation()
+        #expect(turnsWhenListening == [0])
+        controller.testingQuillHotkey.cancelToggleMode()
+        controller.testingQuillHotkey.onToggleStart = nil
     }
 
     @Test func boundedPortableHistoryAndExplicitReset() throws {

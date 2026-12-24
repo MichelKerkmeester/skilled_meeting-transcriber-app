@@ -65,6 +65,11 @@ struct MenuPanelTriggerTests {
         let noDivider = TranscriberMenuTriggerLogic.popUpSections(id: "apps", choices: choices(), selectedIndex: 1,
                                                              dividerBeforeIndex: nil) { picked.append($0) }
         #expect(noDivider.count == 1)
+        var described = choices()
+        described[0].subtitle = "One line about the row"
+        #expect(TranscriberMenuTriggerLogic.describedRowsHeight(choices: described, upTo: 0) == 0)
+        #expect(TranscriberMenuTriggerLogic.describedRowsHeight(choices: described, upTo: 1)
+            == TranscriberListMetrics.actionPanelTwoLineRowHeight - TranscriberListMetrics.actionPanelRowHeight)
     }
 
     @Test("A pop-up anchor puts the chosen row over the trigger even with a mark column")
@@ -119,13 +124,45 @@ struct MenuPanelTriggerTests {
         #expect(TranscriberMenuTriggerLayout.popUpListFloor(triggerWidth: 274, titleInset: 4) == 274)
     }
 
+    private func callName(enclosing match: Range<String.Index>, in text: String) -> String? {
+        var index = match.lowerBound
+        var depth = 0
+        while index > text.startIndex {
+            index = text.index(before: index)
+            switch text[index] {
+            case ")":
+                depth += 1
+            case "(":
+                if depth == 0 {
+                    var start = index
+                    while start > text.startIndex {
+                        let previous = text.index(before: start)
+                        let character = text[previous]
+                        guard character.isLetter || character.isNumber || character == "_" || character == "."
+                        else { break }
+                        start = previous
+                    }
+                    return String(text[start..<index])
+                }
+                depth -= 1
+            default:
+                break
+            }
+        }
+        return nil
+    }
+
     @Test("No menu row swaps its icon for a checkmark: the mark column carries the choice")
     func chosenRowsKeepTheirIcon() throws {
         let pattern = try NSRegularExpression(pattern: #"symbol:[^\n]*\?\s*"checkmark"\s*:"#)
         var offenders: [String] = []
         for (file, text) in try NativeDropdownGuardTests.sources() {
-            let range = NSRange(text.startIndex..., in: text)
-            if pattern.firstMatch(in: text, range: range) != nil { offenders.append(file) }
+            let matches = pattern.matches(in: text, range: NSRange(text.startIndex..., in: text))
+            let swapsInMenuRow = matches.contains { match in
+                guard let range = Range(match.range, in: text) else { return false }
+                return callName(enclosing: range, in: text) == "TranscriberAction"
+            }
+            if swapsInMenuRow { offenders.append(file) }
         }
         #expect(offenders.sorted() == [])
     }

@@ -2,8 +2,10 @@
 // MODULE: Transcriber Selection Bubble
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
-// The floating formatting bubble above selected notes text: the block type, the inline marks,
-// Ask and the four writing skills. It keeps every control reachable by keyboard and VoiceOver.
+// The bar over selected notes text in a column with room for it: the block type, the inline marks,
+// both lists, More formatting and Ask in one row, and the four writing skills in a second one. A
+// narrower column takes `TranscriberNotesToolbar`: the first row in the same order, with Ask and its
+// word at the end, and the skills with their words at the head of its More formatting.
 import SwiftUI
 
 // MARK: - 1. MODEL
@@ -85,16 +87,23 @@ struct TranscriberSelectionBubble: View {
     let onMark: (SelectionBubbleMark) -> Void
     let onAsk: () -> Void
     let onSkill: (SelectionBubbleSkill) -> Void
+    /// Turns the selected lines into a bulleted or a numbered list.
+    var onList: (NotesToolbarBlockType) -> Void = { _ in }
+    var onMore: () -> Void = {}
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: rem(NotesEditorMetrics.bubbleGap)) {
+            HStack(spacing: rem(NotesEditorMetrics.bubbleGlyphGap)) {
                 blockTypeButton
                 bubbleDivider
                 ForEach(SelectionBubbleMark.allCases, id: \.self) { mark in
                     markButton(mark)
                 }
-                Spacer(minLength: rem(TranscriberTheme.spacing4))
+                bubbleDivider
+                listButton(.bulletedList)
+                listButton(.numberedList)
+                moreButton
+                Spacer(minLength: 0)
                 bubbleDivider
                 askButton
             }
@@ -105,11 +114,11 @@ struct TranscriberSelectionBubble: View {
                     .fill(TranscriberTheme.listHairline)
                     .frame(height: TranscriberTheme.hairline)
                     .accessibilityHidden(true)
-                HStack(spacing: rem(NotesEditorMetrics.bubbleGap)) {
-                    ForEach(model.skills, id: \.self) { skill in
+                HStack(spacing: 0) {
+                    ForEach(Array(model.skills.enumerated()), id: \.element) { index, skill in
+                        if index > 0 { Spacer(minLength: 0) }
                         skillButton(skill)
                     }
-                    Spacer(minLength: 0)
                 }
                 .padding(.horizontal, rem(NotesEditorMetrics.selectionBubblePaddingX))
                 .frame(height: rem(NotesEditorMetrics.selectionBubbleSkillsRowHeight))
@@ -124,7 +133,7 @@ struct TranscriberSelectionBubble: View {
                 .strokeBorder(TranscriberTheme.listBorder, lineWidth: TranscriberTheme.hairline)
                 .allowsHitTesting(false)
         }
-        .shadow(color: .black.opacity(TranscriberTheme.opacityStrong), radius: rem(18), y: rem(10))
+        .transcriberElevation(.floating)
         .opacity(model.isVisible ? 1 : 0)
         .allowsHitTesting(model.isVisible)
         .accessibilityElement(children: .contain)
@@ -134,19 +143,21 @@ struct TranscriberSelectionBubble: View {
     private var bubbleDivider: some View {
         Rectangle()
             .fill(TranscriberTheme.listBorder)
-            .frame(width: TranscriberTheme.hairline, height: rem(TranscriberTheme.spacing16))
+            .frame(width: TranscriberTheme.hairline, height: TranscriberTheme.spacing16)
             .accessibilityHidden(true)
     }
 
     private var blockTypeButton: some View {
         Button(action: onBlockType) {
-            HStack(spacing: rem(TranscriberTheme.spacing4)) {
+            HStack(spacing: TranscriberTheme.spacing4) {
                 Text(model.blockTypeTitle)
                     .font(TranscriberTheme.font(size: NotesEditorMetrics.toolbarFontSize, weight: .medium))
                 TranscriberIcon(.caretDown, size: rem(NotesEditorMetrics.dueChipGlyphSize))
             }
             .foregroundStyle(TranscriberTheme.textPrimary)
-            .padding(.horizontal, rem(NotesEditorMetrics.bubbleButtonPaddingX))
+            .lineLimit(1)
+            .fixedSize()
+            .padding(.horizontal, rem(NotesEditorMetrics.toolbarPaddingX))
             .frame(height: rem(NotesEditorMetrics.bubbleButtonHeight))
             .contentShape(Rectangle())
         }
@@ -157,23 +168,38 @@ struct TranscriberSelectionBubble: View {
     }
 
     private func markButton(_ mark: SelectionBubbleMark) -> some View {
-        let active = model.activeMarks.contains(mark)
-        return Button {
-            onMark(mark)
-        } label: {
-            markGlyph(mark)
-                .foregroundStyle(active ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
-                .padding(.horizontal, rem(NotesEditorMetrics.bubbleButtonPaddingX))
-                .frame(height: rem(NotesEditorMetrics.bubbleButtonHeight))
-                .background(active ? TranscriberTheme.surfaceSelected : Color.clear,
+        let shortcut = NotesToolbarMark(rawValue: mark.rawValue)?.shortcut
+        return glyphButton(id: mark.rawValue, title: mark.title, help: shortcut.map { "\(mark.title) (\($0))" },
+                           isActive: model.activeMarks.contains(mark), action: { onMark(mark) }) { markGlyph(mark) }
+    }
+
+    private func listButton(_ type: NotesToolbarBlockType) -> some View {
+        glyphButton(id: type.rawValue, title: type.menuTitle, isActive: model.blockType == type, action: { onList(type) }) {
+            TranscriberStoredIcon(symbol: type.symbol ?? "", size: rem(NotesEditorMetrics.toolbarIconSize))
+        }
+    }
+
+    private var moreButton: some View {
+        glyphButton(id: "more", title: "More formatting", isActive: false, action: onMore) {
+            TranscriberStoredIcon(symbol: "ellipsis", size: rem(NotesEditorMetrics.toolbarIconSize))
+        }
+    }
+
+    private func glyphButton<Glyph: View>(id: String, title: String, help: String? = nil, isActive: Bool,
+                                          action: @escaping () -> Void, @ViewBuilder glyph: () -> Glyph) -> some View {
+        Button(action: action) {
+            glyph()
+                .foregroundStyle(isActive ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
+                .frame(width: rem(NotesEditorMetrics.bubbleGlyphButtonWidth), height: rem(NotesEditorMetrics.bubbleButtonHeight))
+                .background(isActive ? TranscriberTheme.surfaceSelected : Color.clear,
                             in: RoundedRectangle(cornerRadius: rem(NotesEditorMetrics.bubbleButtonCorner)))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.transcriber(.quiet))
-        .help(mark.title)
-        .accessibilityLabel(mark.title)
-        .accessibilityAddTraits(active ? .isSelected : [])
-        .accessibilityIdentifier("selection-bubble-\(mark.rawValue)")
+        .help(help ?? title)
+        .accessibilityLabel(title)
+        .accessibilityAddTraits(isActive ? .isSelected : [])
+        .accessibilityIdentifier("selection-bubble-\(id)")
     }
 
     @ViewBuilder
@@ -188,7 +214,7 @@ struct TranscriberSelectionBubble: View {
         case .strikethrough:
             Text("S").font(TranscriberTheme.font(size: NotesEditorMetrics.toolbarFontSize, weight: .medium)).strikethrough()
         case .inlineCode:
-            Text("</>").font(TranscriberTheme.font(size: NotesEditorMetrics.dueChipFontSize, weight: .medium, design: .monospaced))
+            Text("</>").lineLimit(1).fixedSize().font(TranscriberTheme.font(size: NotesEditorMetrics.dueChipFontSize, weight: .medium, design: .monospaced))
         case .link:
             TranscriberIcon(.linkSimple, size: rem(NotesEditorMetrics.toolbarIconSize))
         }
@@ -196,7 +222,7 @@ struct TranscriberSelectionBubble: View {
 
     private var askButton: some View {
         Button(action: onAsk) {
-            HStack(spacing: rem(TranscriberTheme.spacing4)) {
+            HStack(spacing: TranscriberTheme.spacing4) {
                 TranscriberIcon(.chatCircleDots, size: rem(NotesEditorMetrics.toolbarIconSize))
                 Text("Ask")
                     .font(TranscriberTheme.font(size: NotesEditorMetrics.toolbarFontSize, weight: .medium))
@@ -216,7 +242,7 @@ struct TranscriberSelectionBubble: View {
         Button {
             onSkill(skill)
         } label: {
-            HStack(spacing: rem(TranscriberTheme.spacing4)) {
+            HStack(spacing: TranscriberTheme.spacing4) {
                 if skill == .improveWriting {
                     TranscriberIcon(.sparkle, size: rem(NotesEditorMetrics.dueChipGlyphSize))
                 }
@@ -224,6 +250,8 @@ struct TranscriberSelectionBubble: View {
                     TranscriberIcon(.checkSquare, size: rem(NotesEditorMetrics.dueChipGlyphSize))
                 }
                 Text(skill.title)
+                    .lineLimit(1)
+                    .fixedSize()
                     .font(TranscriberTheme.font(size: NotesEditorMetrics.suggestionTitleSize, weight: .medium))
             }
             .foregroundStyle(TranscriberTheme.textSecondary)

@@ -195,11 +195,155 @@ struct FolderSummaryTests {
         #expect(unfiled.count == 1)
         #expect(unfiled.newestMeetings.map(\.title) == ["One"])
     }
+
+    @Test("All meetings has no folder id and is still not Unfiled, so its tile keeps a solid edge")
+    func allMeetingsIsNotUnfiled() {
+        let library = FolderSummaryLogic.librarySummary(meetings: [], now: FolderFixture.now)
+        #expect(library.id == nil && !library.isUnfiled)
+        let unfiled = FolderSummaryLogic.summaries(meetings: [], folders: [], participants: [:], now: FolderFixture.now)
+            .first { $0.id == nil }
+        #expect(unfiled?.isUnfiled == true)
+    }
+}
+
+@Suite("Places column heading")
+@MainActor
+struct PlacesColumnHeadingTests {
+    @Test("The root heading counts its folders, and no heading stands where no folder follows")
+    func rootHeading() async throws {
+        let filled = try TodayBandPage([.init(title: "Done", minutesAgo: 60)], location: .library, view: .columns) {
+            _ = $0.createFolder(name: "Client projects")
+        }
+        defer { filled.close() }
+        #expect(await filled.reaches { filled.labels.contains("Folders, 1") })
+
+        let bare = try TodayBandPage([.init(title: "Done", minutesAgo: 60)], location: .library, view: .columns)
+        defer { bare.close() }
+        #expect(await bare.reaches { bare.labels.contains { $0.contains("Unfiled") } })
+        #expect(!bare.labels.contains { $0 == "Folders" || $0.hasPrefix("Folders, ") })
+    }
 }
 
 // MARK: - 3. SORTING, ENTRIES, PATH AND HISTORY
 @Suite("Folder browser")
 struct FolderBrowserTests {
+    @Test("The folder column narrows with the page, and the preview gives way before the list does")
+    func fluidPanes() {
+        let fitting = TranscriberBrowserPanes.fitting
+        // The page the board draws keeps both widths, and a grown preview keeps its own.
+        #expect(fitting(1244, 268, 344) == TranscriberBrowserPanes(places: 268, preview: 344))
+        #expect(fitting(1600, 268, 400) == TranscriberBrowserPanes(places: 268, preview: 400))
+        #expect(fitting(1000, 220, 284) == TranscriberBrowserPanes(places: 220, preview: 300))
+        // Between the narrow page and the compact form the list may give up points.
+        #expect(fitting(800, 200, 243) == TranscriberBrowserPanes(places: 200, preview: 243))
+        // On a narrow page the list keeps 400 and the preview goes, never the folder column.
+        #expect(fitting(744, 200, 224) == TranscriberBrowserPanes(places: 200, preview: 0))
+        #expect(fitting(744, 200, 0) == TranscriberBrowserPanes(places: 200, preview: 0))
+    }
+
+    @Test("Folder and document visits traverse both ways and branch")
+    func meetingVisits() {
+        var visits = DashboardVisits()
+        let folder = DashboardVisit(tab: .meetings, location: .folder(4), page: .browser)
+        let meeting = DashboardVisit(tab: .meetings, location: .folder(4), page: .document(3))
+        visits.record(folder)
+        visits.record(meeting)
+        #expect(visits.step(forward: false) == folder)
+        #expect(visits.step(forward: true) == meeting)
+        _ = visits.step(forward: false)
+        visits.record(DashboardVisit(tab: .people, location: .folder(4), page: .browser))
+        #expect(visits.forward.isEmpty)
+    }
+
+    @Test("A step back across tabs records nothing and both stacks keep only real visits")
+    func crossTabStepKeepsRealVisits() {
+        var visits = DashboardVisits()
+        let browser = DashboardVisit(tab: .meetings, location: .all, page: .browser)
+        let document = DashboardVisit(tab: .meetings, location: .all, page: .document(3))
+        let people = DashboardVisit(tab: .people, location: .all, page: .browser)
+        visits.record(browser)
+        visits.record(document)
+        visits.record(people)
+        // Stepping back from People to the meeting document moves the stacks exactly once.
+        #expect(visits.step(forward: false) == document)
+        // The view records whatever pageVisit it renders. The stepped-to visit is already the
+        // current one, so that record changes nothing and both stacks keep only real visits.
+        visits.record(document)
+        #expect(visits.back == [browser])
+        #expect(visits.forward == [people])
+        // A second step back crosses to the Meetings browser the same way.
+        #expect(visits.step(forward: false) == browser)
+        visits.record(browser)
+        #expect(visits.back.isEmpty)
+        #expect(visits.forward == [people, document])
+        // Forward walks the same real visits back in order.
+        #expect(visits.step(forward: true) == document)
+        visits.record(document)
+        #expect(visits.step(forward: true) == people)
+        visits.record(people)
+        #expect(visits.back == [browser, document])
+        #expect(visits.forward.isEmpty)
+    }
+
+    @Test("A page that is gone leaves the history, and no press lands where the person already is")
+    func vanishedVisits() {
+        let all = DashboardVisit(tab: .meetings, location: .all, page: .browser)
+        let gone = DashboardVisit(tab: .meetings, location: .all, page: .document(3))
+        let people = DashboardVisit(tab: .people, location: .folder(4), page: .document(3))
+        let folder = DashboardVisit(tab: .meetings, location: .folder(4), page: .browser)
+        let filed = DashboardVisit(tab: .meetings, location: .folder(4), page: .document(5))
+        func drop(_ visits: inout DashboardVisits) {
+            visits.keep { $0.surviving(goneMeetings: [3], goneFolders: [4]) }
+        }
+        // The open meeting is deleted: the list that follows is the visit before it, not a second one.
+        var visits = DashboardVisits()
+        for visit in [people, all, gone] { visits.record(visit) }
+        drop(&visits)
+        visits.record(all)
+        // People keeps its place without the folder and the meeting behind it.
+        #expect(visits.back == [DashboardVisit(tab: .people, location: .library, page: .browser)])
+        // A deleted meeting between two visits of one list, and a deleted folder with a meeting that stays.
+        visits = DashboardVisits()
+        for visit in [all, gone, all, folder, filed, all] { visits.record(visit) }
+        drop(&visits)
+        #expect(visits.back == [all, DashboardVisit(tab: .meetings, location: .library, page: .document(5))])
+        #expect(visits.step(forward: false) == DashboardVisit(tab: .meetings, location: .library, page: .document(5)))
+        #expect(visits.step(forward: false) == all)
+        #expect(visits.step(forward: false) == nil)
+    }
+
+    @Test("Back from a first page opens its start, and Forward returns")
+    func backWithoutAnEarlierVisit() {
+        let list = DashboardVisit(tab: .meetings, location: .all, page: .browser)
+        let meeting = DashboardVisit(tab: .meetings, location: .all, page: .document(3))
+        var visits = DashboardVisits()
+        visits.record(meeting)
+        #expect(visits.step(forward: true, start: list) == nil)
+        #expect(visits.step(forward: false, start: list) == list)
+        #expect(visits.back.isEmpty)
+        #expect(visits.step(forward: true) == meeting)
+    }
+
+    @Test("A page step sets the visit's tab before the navigation calls, which leave the tab alone")
+    func stepPageSetsTabBeforeNavigation() throws {
+        let folder = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appendingPathComponent("sources/native-app")
+        let controller = try String(contentsOf: folder.appendingPathComponent("controller.swift"), encoding: .utf8)
+        let stepStart = try #require(controller.range(of: "func stepPage(forward: Bool)"))
+        let stepEnd = try #require(controller.range(of: "\n    func ", range: stepStart.upperBound..<controller.endIndex))
+        let step = String(controller[stepStart.lowerBound..<stepEnd.lowerBound])
+        let tab = try #require(step.range(of: "appState.selectedTab = visit.tab"))
+        let navigation = try #require(step.range(of: "switch visit.page"))
+        #expect(tab.upperBound < navigation.lowerBound)
+        #expect(step.contains("isSteppingPageHistory = true"))
+        // Both navigation helpers guard their tab assignment, so a step never pulls the tab back.
+        let tabGuard = "if !isSteppingPageHistory { appState.selectedTab = .meetings }"
+        #expect(controller.components(separatedBy: tabGuard).count - 1 == 2)
+    }
+
     private static let sortFolders: [FolderSummary] = [
         FolderSummary(id: 1, name: "Beta", directCount: 2, count: 2, subfolderCount: 0,
                       newestDate: FolderFixture.date(day: 10), totalDuration: 7_200,
@@ -246,6 +390,8 @@ struct FolderBrowserTests {
         #expect(FolderBrowserLogic.listColumns.first { $0.key == .latest }?.isSortable == false)
         #expect(FolderBrowserLogic.listColumns.first { $0.key == .lastMeeting }?.sortStyle == .date)
         #expect(FolderListColumn.allCases.compactMap(\.sortKey).count == 5)
+        // The head and every value of a figure column share one trailing edge.
+        #expect(FolderBrowserLogic.listColumns.filter(\.alignsTrailing).map(\.key) == [.meetings, .recorded, .people])
     }
 
     @Test("At the root, entries are the top-level folders, pinned scopes first and no meetings")
@@ -322,6 +468,12 @@ struct FolderBrowserTests {
                                                     meetings: FolderFixture.rows)
         #expect(noDuplicate.map(\.title) == ["Meetings", "Clients"])
 
+        // A folder with no folders in it has nothing to list, so its part carries no menu.
+        let leaf = FolderBrowserLogic.crumbs(location: .folder(5), selection: nil,
+                                             folders: FolderFixture.folders, summaries: summaries,
+                                             meetings: FolderFixture.rows)
+        #expect(leaf.map(\.hasMenu) == [true, true, false])
+
         let rootMenu = FolderBrowserLogic.menuChoices(for: crumbs[0], location: .library,
                                                       folders: FolderFixture.folders, summaries: summaries)
         #expect(rootMenu.map(\.title) == ["All meetings", "Unfiled", "Dailies", "Clients", "Archive"])
@@ -350,6 +502,43 @@ struct FolderBrowserTests {
         #expect(nested.map(\.isLocation) == [true, false, false])
         #expect(nested[1].hasMenu)
         #expect(!nested[2].hasMenu)
+    }
+
+    @Test("Every part before the last one is a link, and the last one only when it is a folder still to open")
+    func partDestinations() {
+        func destinations(_ location: MeetingsFolderLocation, _ selection: FolderBrowserItem?) -> [MeetingsFolderLocation?] {
+            let crumbs = FolderBrowserLogic.crumbs(location: location, selection: selection, folders: FolderFixture.folders,
+                                                   summaries: FolderFixture.summaries(), meetings: FolderFixture.rows)
+            return crumbs.enumerated().map { $1.destination(isLast: $0 == crumbs.count - 1) }
+        }
+        #expect(destinations(.library, .all) == [nil])
+        #expect(destinations(.all, .meeting(5)) == [.library, .all, nil])
+        #expect(destinations(.all, nil) == [.library, nil])
+        #expect(destinations(.unfiled, nil) == [.library, nil])
+        #expect(destinations(.library, .unfiled) == [.library, .unfiled])
+        #expect(destinations(.library, .folder(5)) == [.library, .folder(4), .folder(5)])
+        #expect(destinations(.folder(5), .meeting(5)) == [.library, .folder(4), .folder(5), nil])
+    }
+
+    @Test("An opened meeting's path has one part for each folder above it")
+    func documentPath() {
+        let nested = FolderBrowserLogic.documentCrumbs(meetingID: 5, title: "Northwind kickoff", folderID: 5,
+                                                       folders: FolderFixture.folders)
+        #expect(nested.map(\.title) == ["Meetings", "Clients", "Northwind", "Northwind kickoff"])
+        #expect(nested.map(\.place) == [.library, .folder(4), .folder(5), nil])
+        let loose = FolderBrowserLogic.documentCrumbs(meetingID: 6, title: "Loose note", folderID: nil,
+                                                      folders: FolderFixture.folders)
+        #expect(loose.map(\.title) == ["Meetings", "Loose note"])
+    }
+
+    @Test("A focused path keeps the keys that press it and leaves the page the rest")
+    func pathKeys() {
+        for command in [TranscriberListCommand.activate, .moveDown, .moveUp, .shortcut(TranscriberShortcut(" "))] {
+            #expect(FolderBrowserLogic.pathKeeps(command))
+        }
+        #expect(!FolderBrowserLogic.pathKeeps(.escape))
+        #expect(!FolderBrowserLogic.pathKeeps(.shortcut(MeetingsBottomEdge.actionsShortcut)))
+        #expect(!FolderBrowserLogic.pathKeeps(.shortcut(FolderBrowserLogic.backShortcut)))
     }
 
     @Test("The list view walks its visible outline rows, the other views the level's own items")
@@ -598,6 +787,28 @@ struct TranscriberTileGridTests {
         #expect(move(nil, .down) == 0)
     }
 
+    @Test("Space goes to the marked stop of the Today band and letters go to the list")
+    func spaceInTheTodayBand() {
+        #expect(FolderBrowserLogic.spaceBelongsToToday(" ", selection: .todayFinishedToggle))
+        #expect(!FolderBrowserLogic.spaceBelongsToToday("a", selection: .todayFinishedToggle))
+        #expect(!FolderBrowserLogic.spaceBelongsToToday(" ", selection: nil))
+    }
+
+    @Test("A folder name that a sibling has is refused on the Meetings page as in the sidebar")
+    func renameRefusesASiblingsName() {
+        let folders = [MeetingFolder(id: 1, name: "Clients", createdAt: ""), MeetingFolder(id: 2, name: "Team", createdAt: ""),
+                       MeetingFolder(id: 3, name: "Clients", parentID: 2, createdAt: "")]
+        func warning(_ id: Int64, _ text: String) -> String? {
+            FolderBrowserLogic.renameWarning(TranscriberInlineEdit(cell: id, original: folders.first { $0.id == id }?.name ?? "", text: text),
+                                             in: folders)
+        }
+        #expect(warning(2, " clients ") == "Name already in use")
+        #expect(warning(2, "Clients 2") == nil)
+        #expect(warning(2, "Team") == nil)
+        #expect(warning(2, "  ") == nil)
+        #expect(warning(3, "Team") == nil)
+    }
+
     @Test("Type-to-select finds the next title with the typed prefix and wraps round")
     func typeSelect() {
         let titles = ["Dailies", "Clients", "Archive", "Unfiled", "Clients archive"]
@@ -610,14 +821,46 @@ struct TranscriberTileGridTests {
         #expect(TranscriberTileGridLayout.typeSelectIndex(titles: [], prefix: "a", from: nil) == nil)
     }
 
+    @Test("In Icons the arrows take All meetings and Unfiled one by one above the tiles", arguments: [3, 8])
+    func iconIndexWalksTheFullRows(folders: Int) {
+        // Two full rows, then the folders in rows of six, then two meetings in a row of their own.
+        let start = 2 + folders
+        func move(_ index: Int, _ direction: TranscriberTileGridDirection) -> Int? {
+            FolderBrowserLogic.iconIndex(index, count: start + 2, columns: 6, fullRows: 2, sectionStart: start, direction: direction)
+        }
+        #expect(move(0, .up) == 0)
+        #expect(move(0, .down) == 1)
+        #expect(move(1, .down) == 2)
+        #expect(move(1, .up) == 0)
+        for tile in 2..<(2 + min(folders, 6)) { #expect(move(tile, .up) == 1) }
+        #expect(move(2, .down) == (folders == 3 ? start : 8))
+        #expect(move(3, .right) == 4)
+        #expect(move(2, .left) == 2)
+        #expect(move(start, .up).map { $0 >= 2 && $0 < start } == true)
+        // Without folders the meetings follow the two rows at once.
+        #expect(FolderBrowserLogic.iconIndex(2, count: 4, columns: 6, fullRows: 2, sectionStart: 2, direction: .up) == 1)
+        // A page without the two rows keeps the plain grid.
+        #expect(FolderBrowserLogic.iconIndex(1, count: 4, columns: 6, fullRows: 0, sectionStart: 4, direction: .up) == 1)
+    }
+
     @Test("The grid asks for at least one column and follows the width and icon size")
     func gridColumns() {
-        let medium = FolderBrowserLogic.gridColumns(width: 900, iconSize: .medium, spacing: 8)
-        let small = FolderBrowserLogic.gridColumns(width: 900, iconSize: .small, spacing: 8)
-        let large = FolderBrowserLogic.gridColumns(width: 900, iconSize: .large, spacing: 8)
+        let medium = FolderBrowserLogic.gridFit(width: rem(900), iconSize: .medium).columns
+        let small = FolderBrowserLogic.gridFit(width: rem(900), iconSize: .small).columns
+        let large = FolderBrowserLogic.gridFit(width: rem(900), iconSize: .large).columns
         #expect(small > medium && medium > large)
         #expect(large >= 1)
-        #expect(FolderBrowserLogic.gridColumns(width: 10, iconSize: .large, spacing: 8) == 1)
+        #expect(FolderBrowserLogic.gridFit(width: rem(10), iconSize: .large).columns == 1)
+    }
+
+    @Test("Folders whose names end in numbers sort by the number")
+    func foldersSortNumerically() {
+        let folders = [FolderFixture.folder(1, "Project 10"), FolderFixture.folder(2, "Project 2"),
+                       FolderFixture.folder(3, "Project 1")]
+        let summaries = FolderSummaryLogic.summaries(meetings: [], folders: folders, participants: [:], now: FolderFixture.now)
+            .filter { !$0.isUnfiled }
+        #expect(FolderBrowserLogic.sorted(summaries, by: FolderSort(key: .name, ascending: true)).map(\.name)
+            == ["Project 1", "Project 2", "Project 10"])
     }
 }
 
@@ -667,7 +910,7 @@ struct FolderMeetingRowsStoreTests {
 struct MergedMeetingsBrowserTests {
     @Test(arguments: [1.0, 1.5])
     func responsiveView(zoom: Double) {
-        let room = (TranscriberBrowserMetrics.places + TranscriberBrowserMetrics.ancestor) * zoom
+        let room = TranscriberPageGrid.narrowBreakpoint * zoom
         #expect(FolderBrowserLogic.defaultView(width: room, zoom: zoom) == .columns)
         #expect(FolderBrowserLogic.defaultView(width: room - 1, zoom: zoom) == .list)
         #expect(FolderBrowserSettings().view == .columns)
@@ -756,5 +999,69 @@ struct MergedMeetingsBrowserTests {
         #expect(shortcut == TranscriberShortcut("p", [.control, .command]))
         #expect(Set(MeetingsBottomEdge.listShortcuts).count == MeetingsBottomEdge.listShortcuts.count)
         #expect(TranscriberKeyRouting.command(for: shortcut, focus: .singleLineField, menuOwnsShortcut: false) == .shortcut(shortcut))
+    }
+
+    @Test func folderBrowserDecodeRunsOncePerStoredText() {
+        let unique = UUID().uuidString
+        let stored = "{\"defaults\":{\"iconSize\":\"medium\",\"sort\":{\"key\":\"lastMeeting\",\"ascending\":false}},"
+            + "\"folders\":{\"\(unique)\":{\"pickedView\":\"list\",\"sort\":{\"key\":\"lastMeeting\",\"ascending\":false},\"iconSize\":\"medium\"}}}"
+        let before = PerformanceCounters.value(.folderBrowserDecode, scope: stored)
+        let first = MeetingsFolderBrowserMemory.decode(stored)
+        let second = MeetingsFolderBrowserMemory.decode(stored)
+        #expect(first == second)
+        #expect(first.folders[unique]?.pickedView == .list)
+        #expect(PerformanceCounters.value(.folderBrowserDecode, scope: stored) - before == 1)
+    }
+}
+
+// MARK: - PLACE MEMORY
+@Suite("Place memory")
+@MainActor
+struct PlaceMemoryTests {
+    private let now = Date(timeIntervalSince1970: 1_800_000_000)
+
+    private func row(_ id: Int64, title: String = "Weekly") -> FolderMeetingRow {
+        FolderMeetingRow(id: id, title: title, startTime: "2027-01-1\(id)T09:00:00Z", durationSeconds: 60, folderID: nil)
+    }
+
+    private func key(_ rows: [FolderMeetingRow], query: String = "", personID: String? = nil,
+                     filter: MeetingBrowserFilter = .all, location: MeetingsFolderLocation = .all,
+                     later: TimeInterval = 0) -> FolderBrowserLogic.PlaceMemory.Key {
+        .init(meetings: rows, people: [:], personID: personID, filter: filter, folders: [], participants: [:],
+              location: location, query: query, sort: .default, clock: .init(now: now.addingTimeInterval(later)))
+    }
+
+    private func place(_ rows: [FolderMeetingRow]) -> FolderBrowserLogic.PlaceMemory.Place {
+        .init(rows: rows, summaries: [], allSummary: FolderSummaryLogic.librarySummary(meetings: rows, now: now),
+              columns: [], meetingsByID: [:])
+    }
+
+    @Test("a resize works out the place and its day sections once")
+    func resizeKeepsThePlace() {
+        let memory = FolderBrowserLogic.PlaceMemory()
+        let rows = [row(1), row(2), row(3)]
+        for _ in 0..<96 {
+            let kept = memory.place(key(rows)) { place(rows) }
+            #expect(kept.rows == rows)
+            #expect(memory.sections(rows, weekly: false, now: now, sort: .default).flatMap(\.rows).count == 3)
+        }
+        #expect(memory.placesMade == 1)
+        #expect(memory.sectionsMade == 1)
+    }
+
+    @Test("a changed meeting, search, person, date filter, place or minute works it out again")
+    func changesAreSeen() {
+        let memory = FolderBrowserLogic.PlaceMemory()
+        let rows = [row(1), row(2)]
+        let renamed = [row(1, title: "Monthly"), row(2)]
+        let keys = [key(rows), key(renamed), key(rows, query: "we"), key(rows, personID: "p"),
+                    key(rows, filter: .lastWeek), key(rows, location: .unfiled), key(rows, later: 61)]
+        for (index, key) in keys.enumerated() {
+            _ = memory.place(key) { place(rows) }
+            #expect(memory.placesMade == index + 1)
+        }
+        _ = memory.sections(rows, weekly: false, now: now, sort: .default)
+        #expect(memory.sections(renamed, weekly: false, now: now, sort: .default).flatMap(\.rows).contains { $0.title == "Monthly" })
+        #expect(memory.sectionsMade == 2)
     }
 }

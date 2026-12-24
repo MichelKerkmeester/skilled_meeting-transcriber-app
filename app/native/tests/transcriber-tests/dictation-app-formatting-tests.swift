@@ -261,6 +261,23 @@ struct DictationAppFormattingTests {
         #expect(try database.recentDictations().first?.rawText == phrase)
     }
 
+    /// The raw words went in without a sign that the cleanup had failed.
+    @Test("A cut cleanup says that the original words were used", arguments: [true, false])
+    @MainActor
+    func cutCleanupIsReported(cut: Bool) async throws {
+        let (directory, database, _, controller, board) = try streamingFixture()
+        defer { board.releaseGlobally(); try? FileManager.default.removeItem(at: directory) }
+        var warnings: [String] = []
+        controller.dictationOutputTestHooks = .init(pasteboard: board, targetApplication: { nil },
+            warning: { warnings.append($0) })
+        await withCheckedContinuation { continuation in
+            controller.dictationOutputTestHooks?.settled = { continuation.resume() }
+            controller.finishStandardFormattingForTesting("Original words.", cleanupWasCut: cut)
+        }
+        #expect(warnings == (cut ? [TranscriptCleanupError.cutReplyNotice] : []))
+        #expect(try database.recentDictations().first?.rawText == "Original words.")
+    }
+
     @Test("Voice notes use history or an ephemeral preview without inserting text", arguments: [true, false])
     @MainActor
     func streamingVoiceNote(privateMode: Bool) throws {

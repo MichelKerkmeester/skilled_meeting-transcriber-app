@@ -376,6 +376,58 @@ struct MeetingNotesMarkdownBlockTests {
         #expect(floors.reduce(0, +) <= 330 - 2 * 18)
     }
 
+    @Test("In a 270 point pane the long Status cell takes what the short columns can spare")
+    @MainActor func compactTableFeedsTheLongColumn() throws {
+        guard case .table(let table)? = parse(MeetingNotesMarkdownFixture.table).first else {
+            Issue.record("The fixture table did not parse as a table")
+            return
+        }
+        // Widths as the hidden probe draws them, so they follow the pane's own font and padding.
+        func width(_ text: String) -> CGFloat {
+            NSHostingView(rootView: MeetingNotesView.tableWordProbe(text, onPage: true, compact: true)).fittingSize.width
+        }
+        let cap = MeetingNotesRhythm.compactTableCellMaxWidth
+            + 2 * MeetingNotesRhythm.compactTableCellHorizontalPadding
+        let words = table.probeWords.map(width)
+        let natural = table.header.indices.map { column in
+            min(cap, ([table.header] + table.rows).map { row in
+                width(row[column].filter { !"*~`".contains($0) }.replacingOccurrences(of: "<br>", with: " "))
+            }.max() ?? 0)
+        }
+        let widths = TranscriberMarkdownTableLayout.columnWidths(
+            natural: natural, longestWords: words, headers: table.header.map(width),
+            minColumnWidth: MeetingNotesView.tableColumnMinWidth(compact: true), offered: 270,
+            longColumnFloor: MeetingNotesRhythm.compactTableLongColumnFloor)
+        #expect(widths.reduce(0, +) <= 270 + 0.001, "the table fits without a sideways scroll: \(widths)")
+        let spare = 270 - words[0] - words[1] - words[3]
+        #expect(widths[2] >= min(MeetingNotesRhythm.compactTableLongColumnFloor, spare) - 0.001, "\(widths)")
+        #expect(zip(widths, words).allSatisfy { $0 >= $1 - 0.001 })
+    }
+
+    @Test("The Meetings preview pane wraps a long code line, and elsewhere the line stays as written")
+    @MainActor func previewWrapsCode() async throws {
+        let code = "let report = exporter.write(everyMeeting: true, into: folder, keeping: transcripts, and: summaries)"
+        for compact in [true, false] {
+            let notes = MeetingNotesView(markdown: "```\n\(code)\n```", alignsToPageEdge: true, compact: compact)
+            let probe = RenderedViewProbe(notes, width: 300, height: 400)
+            defer { probe.close() }
+            await probe.settle()
+            let line = try #require(probe.nodes.first { $0.value == code || $0.label == code })
+            #expect((line.frame.width <= 300) == compact, "compact \(compact): \(line.frame)")
+        }
+    }
+
+    @Test("Rows that draw their own hairlines meet without the page rhythm between them")
+    func decisionRowsMeet() {
+        let spacing: (top: CGFloat, bottom: CGFloat) = (2, 13)
+        let alone = MeetingNotesRhythm.joiningRows(spacing, follows: false, leads: false)
+        #expect(alone.top == 2 && alone.bottom == 13)
+        let after = MeetingNotesRhythm.joiningRows(spacing, follows: true, leads: false)
+        #expect(after.top == 0 && after.bottom == 13)
+        let before = MeetingNotesRhythm.joiningRows(spacing, follows: false, leads: true)
+        #expect(before.top == 2 && before.bottom == 0)
+    }
+
     @Test("A column's floor is its widest word as drawn, not its word of most letters")
     @MainActor func tableProbeTakesWidestDrawnWord() {
         func width(_ text: String) -> CGFloat {

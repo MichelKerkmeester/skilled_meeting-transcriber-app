@@ -8,7 +8,8 @@ import SQLite3
 import CryptoKit
 
 // MARK: - 2. MEETING CHAT STORE
-/// Opens the explicitly supplied app database per operation; no shared mutable connection.
+/// Opens the explicitly supplied app database per operation. Only `sourceMutationVersion`, which
+/// every refresh asks for, reads through the connection kept for the main thread.
 public struct MeetingChatStore: Sendable {
     public let databaseURL: URL
     let privacy = ContentPrivacy.session ?? ContentPrivacy.shared.capture()
@@ -16,7 +17,8 @@ public struct MeetingChatStore: Sendable {
     public init(databaseURL: URL, readOnly: Bool = false) {
         self.databaseURL = databaseURL; self.readOnly = readOnly
     }
-    private func connection<T>(_ operation: (OpaquePointer?) throws -> T) throws -> T {
+    /// `forReading` is for a read the main thread repeats on every click.
+    private func connection<T>(forReading: Bool = false, _ operation: (OpaquePointer?) throws -> T) throws -> T {
         if readOnly {
             return try DictationStore(databaseURL: databaseURL, readOnly: true).withChatDatabase(operation)
         }
@@ -26,7 +28,8 @@ public struct MeetingChatStore: Sendable {
             return try EphemeralChatDatabase.withConnection(url: databaseURL, session: privacy, operation: operation)
         }
         defer { ContentPrivacy.shared.endWrite() }
-        return try DictationStore(databaseURL: databaseURL, readOnly: readOnly).withChatDatabase(operation)
+        let store = DictationStore(databaseURL: databaseURL, readOnly: readOnly)
+        return forReading ? try store.withReadDatabase(operation) : try store.withChatDatabase(operation)
     }
     public func createSession(scope: MeetingChatScope, title: String, anchorMeetingID: Int64? = nil, expectedSourceVersion: Int64? = nil, allowsRequestedMeetingDiscovery: Bool = false) throws -> MeetingChatSession {
         let now = Date()
@@ -401,7 +404,7 @@ public struct MeetingChatStore: Sendable {
         try connection { db in try MeetingChatSQL.execute("UPDATE meeting_chat_turns SET state='interrupted',body=json_set(body,'$.state','interrupted') WHERE state IN ('finding','writing')", db: db) }
     }
     public func sourceMutationVersion() throws -> Int64 {
-        try connection { db in try MeetingChatSQL.rows("SELECT version FROM meeting_chat_source_version WHERE id=1", db: db) { sqlite3_column_int64($0, 0) }.first ?? 0 }
+        try connection(forReading: true) { db in try MeetingChatSQL.rows("SELECT version FROM meeting_chat_source_version WHERE id=1", db: db) { sqlite3_column_int64($0, 0) }.first ?? 0 }
     }
     private func scopeLabel(_ scope: MeetingChatScope, db: OpaquePointer?) throws -> String {
         var label: String
@@ -474,7 +477,8 @@ public struct MeetingChatStore: Sendable {
     }
 
     /// Picker metadata is available immediately, even while the derived FTS index is cold.
-    /// Filter source availability in SQLite without loading or hashing transcript payloads.
+    /// Filter source availability in SQLite without loading or hashing transcript payloads. Text that
+    /// stands in for a missing summary always comes with a transcript, so only the bare heading is left out.
     public func sourceChoices() throws -> [MeetingChatSourceChoice] {
         let whitespace = " \t\n\r\u{000B}\u{000C}\u{0085}\u{00A0}\u{1680}\u{2000}\u{2001}\u{2002}\u{2003}\u{2004}\u{2005}\u{2006}\u{2007}\u{2008}\u{2009}\u{200A}\u{2028}\u{2029}\u{202F}\u{205F}\u{3000}"
         return try connection { db in
@@ -484,8 +488,8 @@ public struct MeetingChatStore: Sendable {
                   length(trim(COALESCE(raw_transcript,''),?))>0 OR
                   length(trim(COALESCE(manual_notes,''),?))>0 OR
                   (length(trim(COALESCE(formatted_notes,''),?))>0
-                   AND formatted_notes NOT GLOB '## Summary failed*' AND formatted_notes NOT GLOB '## Raw Transcript*'))
-                """, [.text(whitespace), .text(whitespace), .text(whitespace)], db: db) {
+                   AND formatted_notes NOT GLOB '## Summary failed*' AND lower(trim(formatted_notes,?))<>'## raw transcript'))
+                """, [.text(whitespace), .text(whitespace), .text(whitespace), .text(whitespace)], db: db) {
                 MeetingChatSourceChoice(id: sqlite3_column_int64($0, 0), title: MeetingChatSQL.text($0, 1),
                     startDate: MeetingChatSQL.parseDate(MeetingChatSQL.text($0, 2)) ?? .distantPast,
                     folderID: sqlite3_column_type($0, 3) == SQLITE_NULL ? nil : sqlite3_column_int64($0, 3))

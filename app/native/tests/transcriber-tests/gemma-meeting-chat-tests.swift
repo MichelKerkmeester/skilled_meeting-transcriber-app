@@ -121,6 +121,7 @@ struct GemmaMeetingChatTests {
 
     @Test(.enabled(if: ProcessInfo.processInfo.environment["TRANSCRIBER_GEMMA_CHAT_VERIFY"] == "1")) @MainActor
     func liveGemmaReadsOnlyTheRequestedSyntheticOriginal() async throws {
+        try requireLastingModelHome()
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("gemma-live-document-\(UUID())")
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: root) }

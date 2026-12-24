@@ -416,6 +416,27 @@ struct SpeakerBackfillServiceTests {
         #expect(keptPrints.isEmpty == false)
     }
 
+    /// The recording of a resumed meeting holds one session, so its voices would be laid over the
+    /// lines of another and could suggest a wrong name.
+    @Test("a resumed meeting is skipped")
+    func resumedMeetingIsSkipped() async throws {
+        let store = try makeStore()
+        let path = syntheticRecordingPath(1)
+        let transcript = syntheticTranscript()
+        let meetingID = try makeMeeting(
+            in: store, transcript: "\(transcript)\n\n— Resumed —\n\n\(transcript)", recordingPath: path
+        )
+        let fake = fakeDiarization()
+        let service = makeService(store: store, diarize: { _ in fake }, fileExists: { _ in true })
+        let candidate = SpeakerBackfillCandidate(
+            meetingID: meetingID, title: "Resumed", recordingURL: URL(fileURLWithPath: path)
+        )
+
+        let report = try await service.run([candidate])
+        #expect(report.skippedMeetingIDs == [meetingID])
+        #expect(try store.speakerVoiceprints(meetingID: meetingID).isEmpty)
+    }
+
     @Test("cancellation undoes the batch")
     func cancellationUndoesTheBatch() async throws {
         let store = try makeStore()
@@ -757,6 +778,17 @@ struct SpeakerBackfillServiceTests {
         #expect(assignments.isEmpty)
     }
 
+    // Fails when text of a pass subtracts the time of day, which laid every voice beside the recording.
+    @Test("text of a pass is read from the start of the recording")
+    func passTextCountsFromZero() throws {
+        let store = try makeStore()
+        let path = syntheticRecordingPath(3)
+        let id = try makeMeeting(in: store, transcript: "[00:00:05] Speaker 1: one\n[00:00:25] Speaker 2: two", recordingPath: path)
+        let service = makeService(store: store, diarize: { _ in (segments: [], prints: [:]) })
+        let read = try service.readable(SpeakerBackfillCandidate(meetingID: id, title: "Pass", recordingURL: URL(fileURLWithPath: path)))
+        #expect(read?.lines.map { $0.start } == [5, 25])
+    }
+
     @Test("label lines are timed from the timeline start")
     func labelLinesAreTimedFromTimelineStart() throws {
         let utc = try #require(TimeZone(identifier: "UTC"))
@@ -785,5 +817,60 @@ struct SpeakerBackfillServiceTests {
 
         #expect(lines.map { $0.label } == ["Speaker 1", "Others", "Speaker 2"])
         #expect(lines.map { $0.start } == [5, 30, 86399])
+    }
+
+    /// A re-transcription counts from 00:00:00 but keeps the meeting source. The old code read those
+    /// stamps as clock times, found no voice under any label and still called the meeting reviewed.
+    @Test("a re-transcribed recording is reviewed on the time of its audio")
+    func retranscribedRecordingFindsItsSpeakers() async throws {
+        let store = try makeStore()
+        let path = syntheticRecordingPath(1)
+        let labels = ["Speaker 1", "Speaker 2", "Speaker 1", "Speaker 2"]
+        let transcript = labels.enumerated()
+            .map { String(format: "[00:%02d:%02d] %@: synthetic line", $0.offset * 20 / 60, $0.offset * 20 % 60, $0.element) }
+            .joined(separator: "\n")
+        let meetingID = try makeMeeting(in: store, transcript: transcript, recordingPath: path)
+        let personA = try teach(identifier: "contact:a", name: "Person A", embedding: basisVector(at: 0), in: store)
+        let fake = fakeDiarization()
+        let service = makeService(store: store, diarize: { _ in fake })
+        let candidate = SpeakerBackfillCandidate(meetingID: meetingID, title: "Backfill meeting", recordingURL: URL(fileURLWithPath: path))
+
+        let read = try #require(try service.readable(candidate))
+        #expect(read.lines.map(\.start) == [0, 20, 40, 60])
+        let report = try await service.run([candidate])
+        #expect(report.suggestions.map(\.personID) == [personA])
+        #expect(report.suggestions.map(\.label) == ["Speaker 1"])
+    }
+
+    /// The old code kept the clock of the source when nothing fitted, so the lines stood at the wrong
+    /// place in the audio and a voice could get the label of somebody else. A resumed meeting was
+    /// read too, although its recording holds only one of the sessions.
+    @Test("a transcript whose times do not fit the recording is skipped, and so is a resumed one")
+    func timesThatDoNotFitAreSkipped() async throws {
+        let store = try makeStore()
+        let path = syntheticRecordingPath(1)
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "HH:mm:ss"
+        func line(_ seconds: TimeInterval) -> String {
+            "[\(formatter.string(from: meetingStart.addingTimeInterval(seconds)))] Speaker 1: synthetic line"
+        }
+        let shifted = try makeMeeting(in: store, transcript: "\(line(-40))\n\(line(20))", recordingPath: path)
+        let resumed = try makeMeeting(
+            in: store, transcript: "\(line(0))\n\(line(20))\n\n— Resumed —\n\n\(line(7_200))\n\(line(7_220))", recordingPath: path
+        )
+        let fake = fakeDiarization()
+        let service = makeService(store: store, diarize: { _ in fake })
+        func candidate(_ id: Int64) -> SpeakerBackfillCandidate {
+            SpeakerBackfillCandidate(meetingID: id, title: "Backfill meeting", recordingURL: URL(fileURLWithPath: path))
+        }
+        let unread = try service.readable(candidate(shifted))
+        #expect(unread?.lines.count == nil)
+        let resumedRead = try service.readable(candidate(resumed))
+        #expect(resumedRead?.lines.count == nil)
+        let report = try await service.run([candidate(shifted), candidate(resumed)])
+        #expect(report.skippedMeetingIDs == [shifted, resumed])
+        #expect(try store.speakerVoiceprints(meetingID: shifted).isEmpty)
+        #expect(try store.speakerVoiceprints(meetingID: resumed).isEmpty)
     }
 }

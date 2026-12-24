@@ -366,6 +366,7 @@ final class ComputerUsePlannerRuntime {
                         return .init(status: .failed, message: blocked, traceEvents: traceLog.events)
                     }
                 case .needsConfirmation:
+                    onStatus("Confirm")
                     priorResults.append(outcome(
                         step: step,
                         toolCall: toolCall,
@@ -828,8 +829,15 @@ final class ComputerUsePlannerRuntime {
     ) -> String? {
         guard result.status == .failed || result.status == .unsupported else { return nil }
         let message = result.message.trimmingCharacters(in: .whitespacesAndNewlines)
+        let screenFallback = "\(message). Continue with get_app_state plus AX/screenshot tools: click_element/click_point, paste_text/type_text, press_key/hotkey, and scroll."
+        let permissionAdvice = "Do not retry browser page tools unless the user grants Chrome Apple Events JavaScript permission."
+        // These only read, so whatever went wrong, the screen can still show the same thing.
+        if [.listBrowserTabs, .pageGetText, .pageQueryDOM].contains(toolCall.tool) {
+            let needsPermission = message.localizedCaseInsensitiveContains("JavaScript permission")
+            return "\(screenFallback) \(needsPermission ? permissionAdvice : "Do not repeat the same browser page call.")"
+        }
         if browserToolCanFallBackToScreen(toolCall.tool), isBrowserAutomationPermissionFailure(message) {
-            return "\(message). Continue with get_app_state plus AX/screenshot tools: click_element/click_point, paste_text/type_text, press_key/hotkey, and scroll. Do not retry browser page tools unless the user grants Chrome Apple Events JavaScript permission."
+            return "\(screenFallback) \(permissionAdvice)"
         }
         if (toolCall.tool == .typeText || toolCall.tool == .pasteText), isTextFocusFailure(message) {
             return "\(message). Continue with get_app_state and focus an editable target using click_element or set_value before retrying text entry. Prefer paste_text for Apple Notes and native rich-text editors. Do not repeat text entry until the focused target changes."

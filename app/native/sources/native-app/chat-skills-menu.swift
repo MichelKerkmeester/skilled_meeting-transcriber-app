@@ -37,9 +37,6 @@ enum ChatSkillsMenu {
     static let slashNew = "New…"
     static let slashImport = "Import…"
     static let slashManage = "Manage…"
-    /// The "/" list's height cap: about five described rows and two group titles, so the list
-    /// never covers the conversation.
-    static let slashListMaxHeight: CGFloat = 280
     static let manageTitle = "Manage skills…"
     /// The "/" list footer's short label, beside New skill and Import.
     static let manageShortTitle = "Manage…"

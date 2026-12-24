@@ -6,6 +6,7 @@
 import AudioToolbox
 import CoreAudio
 import Foundation
+import TranscriberCore
 import os
 
 // MARK: - 2. AUDIO QUEUE INPUT RECORDER
@@ -63,6 +64,9 @@ final class AudioQueueInputRecorder: StreamingDictationRecording, StreamingDicta
 
     private let native: NativeOperations
     private let directoryName: String
+    /// True in a meeting, see `StreamingMicRecorder`: a full disk then ends this file only.
+    private let keepsCapturingWithoutFile: Bool
+    private let writeFile: WavRecordingFile.Write
     // Serializes native commands only. Neither native callbacks nor the PCM
     // processing queue acquire this lock, including during synchronous disposal.
     private let operationLock = NSRecursiveLock()
@@ -91,13 +95,18 @@ final class AudioQueueInputRecorder: StreamingDictationRecording, StreamingDicta
     private var preparedInputDeviceID: AudioObjectID?
     private var isPrepared = false
     private struct FileState {
-        var fileHandle: FileHandle?
-        var fileURL: URL?
-        var bytesWritten = 0
+        var file: WavRecordingFile?
         var latestPowerDB: Float = -160
     }
 
-    init(directoryName: String = "transcriber-native-dictation", native: NativeOperations = NativeOperations()) {
+    init(
+        directoryName: String = "transcriber-native-dictation",
+        native: NativeOperations = NativeOperations(),
+        keepsCapturingWithoutFile: Bool = false,
+        writeFile: @escaping WavRecordingFile.Write = { try $0.write(contentsOf: $1) }
+    ) {
+        self.keepsCapturingWithoutFile = keepsCapturingWithoutFile
+        self.writeFile = writeFile
         self.native = native
         self.directoryName = directoryName
     }
@@ -139,7 +148,14 @@ final class AudioQueueInputRecorder: StreamingDictationRecording, StreamingDicta
         }
 
         stateLock.withLock { $0 = FileState() }
-        let fileState = try createNewFile()
+        let fileState: FileState
+        do {
+            fileState = try createNewFile()
+        } catch {
+            guard keepsCapturingWithoutFile else { throw error }
+            fputs("[audio-queue-mic] no file for the microphone track, live capture goes on: \(error)\n", stderr)
+            fileState = FileState()
+        }
         stateLock.withLock { $0 = fileState }
         callbackState.withLock {
             $0.isPaused = false
@@ -460,10 +476,18 @@ final class AudioQueueInputRecorder: StreamingDictationRecording, StreamingDicta
         let powerDB = max(-160, min(0, rawDB))
         let pcmData = int16Samples.withUnsafeBufferPointer { Data(buffer: $0) }
 
-        stateLock.withLock { state in
-            state.fileHandle?.write(pcmData)
-            state.bytesWritten += pcmData.count
+        let writeError = stateLock.withLock { state -> Error? in
             state.latestPowerDB = powerDB
+            return state.file?.append(pcmData)
+        }
+        if let writeError {
+            guard keepsCapturingWithoutFile else {
+                // Stop taking input here. The owner decides what happens with the audio so far.
+                callbackState.withLock { $0.overloaded = true }
+                reportFailure(writeError)
+                return
+            }
+            fputs("[audio-queue-mic] stopped writing the microphone track, live capture goes on: \(writeError)\n", stderr)
         }
         onAudioBuffer?(samples)
         onCapturedAudio?(MicrophoneCaptureAudio(samples: int16Samples, startFrame: startFrame, admitted: true))
@@ -485,8 +509,7 @@ final class AudioQueueInputRecorder: StreamingDictationRecording, StreamingDicta
 
     private func discardFile() {
         let state = takeFileState()
-        state.fileHandle?.closeFile()
-        if let url = state.fileURL { try? FileManager.default.removeItem(at: url) }
+        state.file?.discard()
     }
 
     /// Caller owns operationLock, which callbacks never acquire. Publish rejection
@@ -561,28 +584,18 @@ final class AudioQueueInputRecorder: StreamingDictationRecording, StreamingDicta
     }
 
     private func createNewFile() throws -> FileState {
-        let dir = FileManager.default.temporaryDirectory
-            .appendingPathComponent(directoryName, isDirectory: true)
-        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        let url = dir.appendingPathComponent(UUID().uuidString).appendingPathExtension("wav")
-        FileManager.default.createFile(atPath: url.path, contents: nil)
-        guard let handle = FileHandle(forWritingAtPath: url.path) else {
-            throw Self.runtimeError(code: 9, message: "Could not open file for writing")
-        }
-        handle.write(WavWriter.header(dataSize: 0))
-        return FileState(fileHandle: handle, fileURL: url, bytesWritten: 0)
+        FileState(file: try WavRecordingFile(temporaryDirectory: directoryName, write: writeFile))
     }
 
     private func finalizeFile(_ state: FileState) -> URL? {
-        guard let handle = state.fileHandle, let url = state.fileURL else { return nil }
-        handle.seek(toFileOffset: 0)
-        handle.write(WavWriter.header(dataSize: UInt32(state.bytesWritten)))
-        handle.closeFile()
-
-        if state.bytesWritten == 0 {
-            try? FileManager.default.removeItem(at: url)
-            return nil
+        guard let file = state.file else { return nil }
+        let finished = file.finish()
+        // An append failure was reported when it happened. Only a failure of the final
+        // header write or close is new here. The microphone itself has already stopped, so this is
+        // no microphone failure that a meeting should answer with another one.
+        if let error = finished.error, file.failure == nil {
+            fputs("[audio-queue-mic] finishing the file failed: \(ContentPrivacy.shared.logDescription(error))\n", stderr)
         }
-        return url
+        return finished.url
     }
 }

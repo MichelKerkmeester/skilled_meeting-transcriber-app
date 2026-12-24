@@ -18,7 +18,6 @@ struct NotchInstructionPreview: View {
     @State private var mode = "Quill"
     @State private var phase = "Listening"
     @State private var expanded = true
-    @State private var showContext = false
     @State private var response: String?
     @State private var stageHeight: CGFloat = 340
 
@@ -43,7 +42,9 @@ struct NotchInstructionPreview: View {
                         .font(TranscriberTheme.fixed.caption()).foregroundStyle(TranscriberTheme.textSecondary)
                 }
                 Spacer()
-                Button("Done") { dismiss() }.keyboardShortcut(.cancelAction)
+                Button("Done") { dismiss() }
+                    .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.fixed.cornerSmall)))
+                    .keyboardShortcut(.cancelAction)
             }
             HStack(alignment: .center) {
                 // Tinted and compact: a preview option in a toolbar row beside the state trigger.
@@ -60,10 +61,10 @@ struct NotchInstructionPreview: View {
                 }
                 Spacer()
                 // The state choices open the app's TranscriberActionPanel as a radio list with the
-                // current state checked, under the visible "Preview state" trigger label.
+                // current state checked. The trigger names the state in force.
                 TranscriberMenuTrigger(
                     itemID: "notch.preview.state",
-                    title: NotchInstructionLogic.previewTriggerLabel,
+                    title: NotchInstructionLogic.previewTriggerTitle(phase),
                     sections: [TranscriberActionSection(id: "preview-states", actions: NotchInstructionLogic.stateChoices.map { state in
                         TranscriberAction(id: state, title: state, symbol: "circle",
                                      mark: state == phase ? .on : .none) {
@@ -77,11 +78,15 @@ struct NotchInstructionPreview: View {
                     kind: .secondary
                 ) {
                     HStack(spacing: TranscriberTheme.fixed.spacing8) {
-                        Text(NotchInstructionLogic.previewTriggerLabel)
-                        Spacer()
+                        Text(NotchInstructionLogic.previewTriggerTitle(phase))
+                            .font(TranscriberTheme.fixed.captionMedium())
+                            .lineLimit(1)
+                        Spacer(minLength: 0)
                         TranscriberIcon(.caretDown, size: TranscriberTheme.fixed.glyphSmall)
                     }
-                    .frame(width: 190)
+                    .padding(.horizontal, TranscriberTheme.fixed.spacing10)
+                    .frame(width: NotchInstructionMetrics.previewTriggerWidth,
+                           height: TranscriberTheme.fixed.compactControlHeight)
                 }
                 .accessibilityIdentifier("notch.preview.trigger")
             }
@@ -94,18 +99,18 @@ struct NotchInstructionPreview: View {
                     HStack(spacing: 0) {
                         Button { expanded.toggle() } label: {
                             TranscriberStoredIcon(symbol: modeIcon, size: TranscriberTheme.fixed.glyphLarge)
-                                .frame(width: 110, height: 34)
+                                .frame(width: NotchPreviewMetrics.leftWing, height: NotchPreviewMetrics.barHeight)
                         }.help(expanded ? "Collapse instruction" : "Expand instruction")
                             .accessibilityLabel(expanded ? "Collapse instruction" : "Expand instruction")
-                        Color.black.frame(width: 180, height: 34).accessibilityHidden(true)
-                        HStack(spacing: 14) {
+                        TranscriberTheme.hardwareBlack.frame(width: NotchPreviewMetrics.cameraWidth, height: NotchPreviewMetrics.barHeight).accessibilityHidden(true)
+                        HStack(spacing: TranscriberTheme.fixed.spacing14) {
                             stateIcon
                             Button { expanded.toggle() } label: {
                                 TranscriberIcon(expanded ? .caretUp : .caretDown, size: TranscriberTheme.fixed.glyphSmall)
                             }.accessibilityLabel(expanded ? "Collapse instruction" : "Expand instruction")
-                        }.frame(width: 78, height: 34)
+                        }.frame(width: NotchPreviewMetrics.rightWing, height: NotchPreviewMetrics.barHeight)
                     }
-                    .background(.black)
+                    .background(TranscriberTheme.hardwareBlack)
                     .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: expanded ? 0 : 12,
                                                       bottomTrailingRadius: expanded ? 0 : 12))
                     if expanded {
@@ -113,17 +118,17 @@ struct NotchInstructionPreview: View {
                             .transition(.opacity.combined(with: .move(edge: .top)))
                     }
                 }
-                .foregroundStyle(.white)
-                .buttonStyle(.plain)
+                .foregroundStyle(TranscriberTheme.textPrimary)
+                .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.fixed.cornerSmall)))
                 .frame(maxWidth: .infinity, alignment: .top)
                 .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: expanded)
             }
             .frame(height: stageHeight)
             .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.fixed.cornerLarge))
-            Text("The panel stays centered beneath the visible bar. Collapsing it keeps the instruction.")
+            Text(response ?? "The panel stays centered beneath the visible bar. Collapsing it keeps the instruction.")
                 .font(TranscriberTheme.fixed.caption()).foregroundStyle(TranscriberTheme.textSecondary)
         }
-        .padding(TranscriberTheme.fixed.spacing24).frame(width: 700)
+        .padding(TranscriberTheme.fixed.spacing24).frame(width: NotchPreviewMetrics.pageWidth)
         .frame(maxHeight: .infinity, alignment: .top)
         .background {
             GeometryReader { proxy in
@@ -133,7 +138,7 @@ struct NotchInstructionPreview: View {
             }
         }
         .tint(accent)
-        .onChange(of: mode) { _, _ in response = nil; showContext = false }
+        .onChange(of: mode) { _, _ in response = nil }
         .onChange(of: phase) { _, _ in response = nil }
         // The shared segmented switch and button styles read this to stay at actual size.
         .environment(\.transcriberZoomExempt, true)
@@ -146,10 +151,10 @@ struct NotchInstructionPreview: View {
 
     @ViewBuilder private var stateIcon: some View {
         if phase == "Listening" {
-            HStack(spacing: 2) {
+            HStack(spacing: TranscriberTheme.fixed.spacing2) {
                 ForEach(0..<9) { index in
                     Capsule().fill(accent)
-                        .frame(width: 2, height: [5.0, 9, 14, 19, 15, 10, 16, 8, 4][index])
+                        .frame(width: NotchPreviewMetrics.waveBarWidth, height: NotchPreviewMetrics.waveHeights[index])
                 }
             }.accessibilityLabel("Listening")
         } else if phase == "Working" {
@@ -160,63 +165,67 @@ struct NotchInstructionPreview: View {
         }
     }
 
-    @ViewBuilder private var instructionPanel: some View {
-        if mode == "Computer use", phase == "Working" {
-            NotchLiveInstructionView(instruction: instruction, status: "Working…",
-                appName: "Calendar", appIcon: nil, accent: accent,
-                toolResults: [
-                    NotchToolResult(ComputerUseTraceEvent(kind: "tool_result", title: "Tool result", body: "Opened Calendar (already running)", compactSummary: "Opened app", status: "executed")),
-                    NotchToolResult(ComputerUseTraceEvent(kind: "tool_result", title: "Tool result", body: "Selected tomorrow’s date", compactSummary: "Clicked target", status: "executed"))
-                ].compactMap { $0 },
-                onCollapse: { expanded = false }, onCancel: { response = "Preview cancelled" })
-                .frame(width: 440, height: 160)
-        } else {
-            instructionDetails
+    private var sampleResults: [NotchToolResult] {
+        [
+            NotchToolResult(ComputerUseTraceEvent(kind: "tool_result", title: "Tool result", body: "Opened Calendar (already running)", compactSummary: "Opened app", status: "executed")),
+            NotchToolResult(ComputerUseTraceEvent(kind: "tool_result", title: "Tool result", body: "Selected tomorrow’s date", compactSummary: "Clicked target", status: "executed"))
+        ].compactMap { $0 }
+    }
+
+    /// The tool results the working row draws, only while computer use works.
+    private var panelResults: [NotchToolResult] {
+        mode == "Computer use" && phase == "Working" ? sampleResults : []
+    }
+
+    private var panelRequiresReview: Bool { phase == "Needs approval" }
+
+    private var panelOutcome: NotchOutcome? { phase == "Complete" ? .success : nil }
+
+    private var panelStatus: String {
+        switch phase {
+        case "Needs approval": return mode == "Quill" ? "Replace selected text?" : "Create this event?"
+        case "Complete": return ""
+        case "Listening": return "Listening…"
+        default: return "Working…"
         }
     }
 
-    private var instructionDetails: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text(instruction).font(TranscriberTheme.fixed.font(size: 17, weight: .medium))
-                .textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
-            if mode == "Quill" {
-                DisclosureGroup("Selected text", isExpanded: $showContext) {
-                    Text("We would like to arrange a review of the updated design tomorrow, if you have time.")
-                        .font(TranscriberTheme.fixed.callout()).foregroundStyle(.white.opacity(0.65)).padding(.top, 8)
-                }.font(TranscriberTheme.fixed.callout()).tint(accent)
-            } else {
-                TranscriberDivider(tone: .surface)
-                HStack(spacing: 10) {
-                    if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.iCal") {
-                        Image(nsImage: NSWorkspace.shared.icon(forFile: url.path))
-                            .resizable().frame(width: 24, height: 24)
-                    } else { TranscriberIcon(.calendarBlank, size: TranscriberTheme.fixed.glyphMedium).foregroundStyle(accent) }
-                    Text("Opening Calendar").font(TranscriberTheme.fixed.callout())
-                }
-            }
-            if phase == "Needs approval" {
-                TranscriberDivider(tone: .surface)
-                HStack {
-                    TranscriberIcon(.chatCircleDots, size: TranscriberTheme.fixed.glyphMedium, badge: .warning).foregroundStyle(accent)
-                    Text(response ?? (mode == "Quill" ? "Replace selected text?" : "Create this event?"))
-                        .font(TranscriberTheme.fixed.callout())
-                    Spacer()
-                    Button("Cancel") { response = "Preview cancelled" }
-                        .buttonStyle(.bordered)
-                    Button("Allow") { response = "Preview allowed" }
-                        .buttonStyle(.borderedProminent).tint(accent)
-                }
-                Text("Preview only — these buttons do not authorize real actions.")
-                    .font(TranscriberTheme.fixed.metadata()).foregroundStyle(.white.opacity(0.55))
-            }
+    private var panelWidth: CGFloat { 440 }
+
+    /// The panel height the controller's choice gives this state: review, outcome, then work.
+    private var panelHeight: CGFloat {
+        if panelRequiresReview {
+            return NotchInstructionLayout.reviewHeight(instruction: instruction, status: panelStatus, width: panelWidth)
         }
-        .padding(20).frame(width: 440, alignment: .leading)
-        .background(Color(white: 0.055))
-        .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 18, bottomTrailingRadius: 18))
-        .overlay {
-            UnevenRoundedRectangle(bottomLeadingRadius: 18, bottomTrailingRadius: 18)
-                .strokeBorder(accent.opacity(0.35), lineWidth: 0.7).allowsHitTesting(false)
+        if let outcome = panelOutcome {
+            return NotchInstructionLayout.outcomeHeight(instruction: instruction,
+                                                        status: panelStatus.isEmpty ? outcome.title : panelStatus,
+                                                        width: panelWidth)
         }
+        return NotchInstructionLayout.workingHeight(instruction: instruction, toolResults: panelResults, width: panelWidth)
     }
+
+    private var instructionPanel: some View {
+        // The real panel in every mode and phase, so the sandbox draws what the notch draws
+        // rather than a mock of its measures.
+        NotchLiveInstructionView(instruction: instruction, status: panelStatus,
+            appName: mode == "Quill" ? "Quill" : "Calendar", appIcon: nil, accent: accent,
+            requiresReview: panelRequiresReview, outcome: panelOutcome, toolResults: panelResults,
+            onReview: { response = "Preview review opened" },
+            onCollapse: { expanded = false }, onCancel: { response = "Preview cancelled" })
+            .frame(width: panelWidth, height: panelHeight)
+    }
+}
+
+// MARK: - PREVIEW METRICS
+/// The mock of the notch bar in the preview, at actual size.
+private enum NotchPreviewMetrics {
+    static let leftWing: CGFloat = 110
+    static let cameraWidth: CGFloat = 180
+    static let rightWing: CGFloat = 78
+    static let barHeight: CGFloat = 34
+    static let pageWidth: CGFloat = 700
+    static let waveBarWidth: CGFloat = 2
+    static let waveHeights: [CGFloat] = [5, 9, 14, 19, 15, 10, 16, 8, 4]
 }
 #endif

@@ -71,9 +71,43 @@ struct MeetingSignalRefreshPolicyTests {
         #expect(decision(state, elapsed: 120).refreshBrowserMeetings)
         state.hasActiveCandidate = true
         #expect(decision(state, elapsed: 13).mode == .suspicious)
+        // A switch to an app without meetings keeps the pause, a switch to the browser never waits.
+        #expect(!decision(state, trigger: .workspaceActivated).refreshBrowserMeetings)
+        state.foregroundIsMeetingCapableApp = true
         #expect(decision(state, trigger: .workspaceActivated).refreshBrowserMeetings)
         #expect(policy.suspicionDate(state: .init(lastSuspicionAt: now), now: now.addingTimeInterval(13), resolvedCandidate: nil) == nil)
         #expect(policy.suspicionDate(state: .init(hasCalendarEvent: true), now: now, resolvedCandidate: nil) == now)
+    }
+
+    @Test("a switch to a meeting app looks at the browser at once, other switches and the calendar wait")
+    func appSwitchCadence() {
+        var state = MeetingSignalRefreshState(lastBrowserRefreshAt: now)
+        #expect(!decision(state, trigger: .workspaceActivated, elapsed: 14).refreshBrowserMeetings)
+        #expect(decision(state, trigger: .workspaceActivated, elapsed: 15).refreshBrowserMeetings)
+        #expect(!decision(state, trigger: .calendarChanged, elapsed: 60).refreshBrowserMeetings)
+        #expect(decision(state, trigger: .calendarChanged, elapsed: 120).refreshBrowserMeetings)
+        state.foregroundIsMeetingCapableApp = true
+        #expect(decision(state, trigger: .workspaceActivated).refreshBrowserMeetings)
+        state.foregroundIsMeetingCapableApp = false
+        state.hasCalendarEvent = true
+        #expect(decision(state, trigger: .calendarChanged, elapsed: 3).refreshBrowserMeetings)
+    }
+
+    @Test("ten quiet minutes and twenty app switches read the browser a few times only")
+    func quietDay() {
+        var state = MeetingSignalRefreshState(lastBrowserRefreshAt: now)
+        var reads = 0
+        func ask(_ trigger: MeetingDetectionTrigger, at second: TimeInterval) {
+            guard decision(state, trigger: trigger, evidence: .inactive, elapsed: second).refreshBrowserMeetings else { return }
+            reads += 1
+            state.lastBrowserRefreshAt = now.addingTimeInterval(second)
+        }
+        for second in 1...600 {
+            if second.isMultiple(of: 60) { ask(.calendarChanged, at: TimeInterval(second)) }
+        }
+        #expect(reads == 5)
+        for step in 1...20 { ask(.workspaceActivated, at: 600 + TimeInterval(step)) }
+        #expect(reads == 6)
     }
 
     @Test("active-tab probes are throttled independently per browser")
@@ -103,6 +137,31 @@ struct MeetingSignalRefreshPolicyTests {
             #expect(policy.audioAttributionAttemptState(after: result, current: nil, resolvedCandidate: false, now: now) == nil)
         }
         #expect(decision(elapsed: 16).refreshAudioAttribution)
+    }
+
+    @Test("prompt suppression gates full discovery only, never the source-liveness tracked refresh")
+    func suppressionGatesDiscoveryOnly() {
+        let source = MeetingAutoStopSource(candidate: MeetingCandidate(
+            id: "slack", platform: .unknown, appName: "Slack", url: nil,
+            evidence: [.audioInputProcess], startedAt: now, meetingTitle: nil,
+            sourceBundleID: "com.tinyspeck.slackmacgap"
+        ))
+        let mode = MeetingMonitoringMode.sourceLiveness(sessionID: 1, source: source)
+        let state = MeetingSignalRefreshState(hasMicOrCameraSignal: true)
+        // A recording suppresses the prompt for its whole duration. The
+        // tracked refresh still runs on every evaluation trigger, because the
+        // call-end liveness read and the re-acquisition of a transiently lost
+        // client depend on it while the prompt stays quiet.
+        for trigger: MeetingDetectionTrigger in [.startup, .fallbackTimer, .micChanged, .manualRefresh] {
+            let result = decision(state, trigger: trigger, mode: mode, suppressed: true)
+            #expect(!result.refreshAudioAttribution)
+            #expect(result.refreshTrackedAudioProcesses)
+        }
+        // The observation completion callback still cannot restart a scan.
+        let callback = decision(state, trigger: .audioAttributionChanged, mode: mode, suppressed: true)
+        #expect(!callback.refreshAudioAttribution && !callback.refreshTrackedAudioProcesses)
+        // Discovery under suppression still runs no full attribution.
+        #expect(!decision(state, suppressed: true).refreshAudioAttribution)
     }
 
     @Test("one immediate scan, one delayed retry, and no further full scans")
@@ -231,5 +290,57 @@ struct AudioAttributionServiceTests {
         )
         #expect(!decision.refreshAudioAttribution)
         #expect(!decision.refreshTrackedAudioProcesses)
+    }
+
+    @Test("a seed scan keeps only clients of the source, returns without holding the actor and retries when skipped")
+    func seedFilterAsyncAndRetry() async {
+        final class Host {
+            private let lock = NSLock()
+            private var storedFullCollects = 0
+            let entered = AsyncStream<Void>.makeStream()
+            let release = DispatchSemaphore(value: 0)
+
+            var fullCollects: Int {
+                lock.lock()
+                defer { lock.unlock() }
+                return storedFullCollects
+            }
+
+            func collect(_ tracked: [AudioProcessActivity]?) -> [AudioProcessActivity] {
+                if let tracked { return tracked }
+                lock.lock()
+                storedFullCollects += 1
+                let call = storedFullCollects
+                lock.unlock()
+                if call == 1 {
+                    entered.continuation.yield(())
+                    _ = release.wait(timeout: .now() + 5)
+                    return []
+                }
+                return [
+                    AudioProcessActivity(
+                        audioObjectID: 1, pid: 11, bundleID: "com.tinyspeck.slackmacgap",
+                        appName: "Slack", isRunningInput: true, isRunningOutput: true, deviceIDs: []
+                    ),
+                    AudioProcessActivity(
+                        audioObjectID: 2, pid: 12, bundleID: "com.example.OtherApp",
+                        appName: "Other", isRunningInput: true, isRunningOutput: true, deviceIDs: []
+                    ),
+                ]
+            }
+        }
+        let host = Host()
+        let service = AudioAttributionService(collect: { tracked in host.collect(tracked) })
+        _ = await service.activeInputProcesses(
+            refreshFull: true, refreshTracked: false, episode: .unattributedMic, onChange: { }
+        )
+        for await _ in host.entered.stream { break }
+        await service.requestTrackedSeedIfNeeded(for: "com.tinyspeck.slackmacgap")
+        #expect(host.fullCollects == 1)
+        host.release.signal()
+        await service.waitForObservation()
+        #expect(host.fullCollects == 2)
+        let snapshot = await service.trackedProcessesSnapshot()
+        #expect(snapshot.map(\.bundleID) == ["com.tinyspeck.slackmacgap"])
     }
 }

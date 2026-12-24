@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import Foundation
 import ServiceManagement
+import TranscriberCore
 
 enum LaunchAtLoginRegistrationState: Equatable {
     case disabled
@@ -36,16 +37,21 @@ struct LaunchAtLoginCoordinator {
     let manager: LaunchAtLoginManaging
 
     func reconcileOnStartup(config: AppConfig) -> LaunchAtLoginUpdateResult {
-        if config.launchAtLogin, !manager.registrationState.isRequested {
+        // One question to macOS serves both the check and the answer, because each one takes long.
+        let state = manager.registrationState
+        if config.launchAtLogin, !state.isRequested {
             return setEnabled(true, config: config)
         }
 
-        return refreshStatus(config: config)
+        return result(config: config, state: state)
     }
 
     func refreshStatus(config: AppConfig) -> LaunchAtLoginUpdateResult {
+        result(config: config, state: manager.registrationState)
+    }
+
+    private func result(config: AppConfig, state: LaunchAtLoginRegistrationState) -> LaunchAtLoginUpdateResult {
         var updated = config
-        let state = manager.registrationState
         updated.launchAtLogin = state.isRequested
         return LaunchAtLoginUpdateResult(config: updated, registrationState: state, error: nil)
     }
@@ -71,6 +77,8 @@ struct LaunchAtLoginCoordinator {
 
 final class SystemLaunchAtLoginManager: LaunchAtLoginManaging {
     var registrationState: LaunchAtLoginRegistrationState {
+        // The login items belong to the installed app, never to a test host or a loose build.
+        guard TranscriberPaths.isPackagedProcess else { return .disabled }
         switch SMAppService.mainApp.status {
         case .enabled:
             return .enabled
@@ -84,6 +92,7 @@ final class SystemLaunchAtLoginManager: LaunchAtLoginManaging {
     }
 
     func setEnabled(_ enabled: Bool) throws {
+        guard TranscriberPaths.isPackagedProcess else { return }
         let service = SMAppService.mainApp
         switch (enabled, registrationState) {
         case (true, .enabled), (true, .requiresApproval), (false, .disabled):

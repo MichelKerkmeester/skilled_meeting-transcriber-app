@@ -4,15 +4,33 @@
 // SPDX-License-Identifier: Apache-2.0
 // MARK: - 1. IMPORTS
 import Foundation
+import TranscriberCore
 
 // MARK: - 2. CHATGPT RESPONSES ERROR
 enum ChatGPTResponsesError: LocalizedError {
     case backendFailed(statusCode: Int, message: String)
+    /// The reply stopped before its own end, so the text misses words.
+    case incompleteReply(ProviderStopReason)
+    /// The stream closed before the answer was finished, so nothing says the text is whole.
+    case streamEnded
+    /// The connection was lost or timed out inside the answer. The cause stays with it,
+    /// because a timeout has its own retry limit and its own message.
+    case connectionLost(URLError)
+    /// The provider reported a failure after it had accepted the request.
+    case replyFailed(code: String?, message: String)
 
     var errorDescription: String? {
         switch self {
         case let .backendFailed(statusCode, message):
             return "ChatGPT failed with status \(statusCode). \(message)"
+        case .incompleteReply(.lengthLimit):
+            return "ChatGPT reached its length limit before the text was finished, so the reply was not used."
+        case .incompleteReply:
+            return "ChatGPT stopped before the text was finished, so the reply was not used."
+        case .streamEnded, .connectionLost:
+            return "The connection to ChatGPT ended before the text was finished, so the reply was not used."
+        case let .replyFailed(_, message):
+            return "ChatGPT could not finish its reply. \(message)"
         }
     }
 }
@@ -171,7 +189,50 @@ struct ChatGPTReasoningSummaryAccumulator {
     }
 }
 
-// MARK: - 5. CHATGPT RESPONSES CLIENT
+// MARK: - 5. CHATGPT ANSWER ITEMS
+/// Collects the finished messages of a stream. The server closes each message with
+/// its own event that carries the whole text, so an answer can be known to be whole
+/// when the event that closes the reply never arrives.
+struct ChatGPTAnswerItems {
+    private var messages: [[String: Any]] = []
+    /// True while the last thing the stream did was finish an answer message.
+    private(set) var endsWithWholeAnswer = false
+    /// True when the server closed an answer message and called it unfinished.
+    private(set) var hasCutMessage = false
+
+    /// The text of the finished answer messages, without commentary.
+    var text: String {
+        ChatGPTResponsesClient.extractOutputText(from: ["output": messages]) ?? ""
+    }
+
+    mutating func apply(_ payload: [String: Any]) throws {
+        switch payload["type"] as? String {
+        case "response.output_item.done":
+            endsWithWholeAnswer = false
+            // Commentary comes before the answer and is not the answer.
+            guard let item = payload["item"] as? [String: Any], item["type"] as? String == "message",
+                  item["phase"] as? String != "commentary" else { return }
+            // The message itself says when it was refused, before the reply closes.
+            guard ProviderStopReason.openAIResponses(["output": [item]]) == .finished else {
+                throw ChatGPTResponsesError.incompleteReply(.interrupted)
+            }
+            // A message without a status counts as finished, as a reply without a reason does.
+            guard ["completed", nil].contains(item["status"] as? String) else {
+                hasCutMessage = true
+                return
+            }
+            guard messages.count < 256 else { return }
+            messages.append(item)
+            endsWithWholeAnswer = !text.isEmpty
+        case "response.output_item.added", "response.output_text.delta":
+            endsWithWholeAnswer = false
+        default:
+            break
+        }
+    }
+}
+
+// MARK: - 6. CHATGPT RESPONSES CLIENT
 enum ChatGPTResponsesClient {
     static func respond(
         systemPrompt: String,
@@ -182,6 +243,7 @@ enum ChatGPTResponsesClient {
         sessionID: UUID = UUID(),
         onReasoningSummary: (@Sendable (String) async -> Void)? = nil,
         images: [ChatImageInput] = [],
+        needsWholeAnswer: Bool = false,
         logCategory: String
     ) async throws -> String {
         try Task.checkCancellation()
@@ -221,31 +283,112 @@ enum ChatGPTResponsesClient {
             throw ChatGPTResponsesError.backendFailed(statusCode: httpStatus, message: message)
         }
 
+        let text = try await collectReply(
+            from: bytes.lines, httpStatus: httpStatus, needsWholeAnswer: needsWholeAnswer,
+            onReasoningSummary: onReasoningSummary
+        )
+        fputs("[\(logCategory)] ChatGPT Responses: collected \(text.count) chars\n", stderr)
+        return text
+    }
+
+    /// Reads the event stream and returns its text only when the reply is whole. A
+    /// reply that stopped early looks like a finished one, only shorter, and its
+    /// caller would replace the dictated words or save half a summary.
+    ///
+    /// `response.completed` says so for the reply. When the stream ends without it, a
+    /// finished answer message with nothing after it says the same. Text that takes the place
+    /// of other text needs the event itself, because a second message can follow the first.
+    static func collectReply<Lines: AsyncSequence>(
+        from lines: Lines,
+        httpStatus: Int,
+        needsWholeAnswer: Bool = false,
+        onReasoningSummary: (@Sendable (String) async -> Void)? = nil
+    ) async throws -> String where Lines.Element == String {
         var deltaText = ""
         var finalText = ""
+        var isCompleted = false
+        var answer = ChatGPTAnswerItems()
         var reasoningSummary = ChatGPTReasoningSummaryAccumulator()
-        for try await line in bytes.lines {
-            try Task.checkCancellation()
-            guard line.hasPrefix("data: ") else { continue }
-            let jsonString = String(line.dropFirst(6))
-            if jsonString == "[DONE]" { break }
-            guard let json = try decodeStreamPayload(jsonString, httpStatus: httpStatus) else { continue }
+        // Before its first words an answer cannot be cut. The request then simply failed.
+        var hasBegun: Bool { !deltaText.isEmpty || !answer.text.isEmpty || answer.hasCutMessage }
+        do {
+            for try await line in lines {
+                try Task.checkCancellation()
+                guard line.hasPrefix("data:") else { continue }
+                let jsonString = String(line.dropFirst(5)).trimmingCharacters(in: .whitespaces)
+                if jsonString == "[DONE]" { break }
+                let payload: [String: Any]?
+                do {
+                    payload = try decodeStreamPayload(jsonString, httpStatus: httpStatus)
+                } catch {
+                    // The closing event repeats the whole reply, so a connection that
+                    // drops there leaves half a line behind a finished answer.
+                    if answer.endsWithWholeAnswer { break }
+                    // Half a line inside the answer is where the stream was cut.
+                    throw hasBegun ? ChatGPTResponsesError.streamEnded : error
+                }
+                guard let json = payload else { continue }
+                isCompleted = try isCompletedEvent(json)
 
-            try Task.checkCancellation()
-            if reasoningSummary.apply(json) {
-                await onReasoningSummary?(reasoningSummary.text)
+                try Task.checkCancellation()
+                if reasoningSummary.apply(json) {
+                    await onReasoningSummary?(reasoningSummary.text)
+                }
+                applyStreamPayload(json, deltaText: &deltaText, finalText: &finalText)
+                try answer.apply(json)
+                guard deltaText.utf8.count <= 256_000, finalText.utf8.count <= 256_000, answer.text.utf8.count <= 256_000 else {
+                    throw ChatGPTResponsesError.backendFailed(statusCode: httpStatus, message: "ChatGPT response exceeded the supported size.")
+                }
+                if isCompleted { break }
             }
-            applyStreamPayload(json, deltaText: &deltaText, finalText: &finalText)
-            guard deltaText.utf8.count <= 256_000, finalText.utf8.count <= 256_000 else {
-                throw ChatGPTResponsesError.backendFailed(statusCode: httpStatus, message: "ChatGPT response exceeded the supported size.")
-            }
+        } catch let error as URLError where error.code != .cancelled && hasBegun {
+            // A connection lost after the whole answer takes nothing of it away.
+            guard answer.endsWithWholeAnswer else { throw ChatGPTResponsesError.connectionLost(error) }
         }
 
         try Task.checkCancellation()
-        let fullText = accumulatedOutputText(deltaText: deltaText, finalText: finalText)
-        let trimmed = fullText.trimmingCharacters(in: .whitespacesAndNewlines)
-        fputs("[\(logCategory)] ChatGPT Responses: collected \(trimmed.count) chars\n", stderr)
-        return trimmed
+        guard !answer.hasCutMessage else { throw ChatGPTResponsesError.incompleteReply(.interrupted) }
+        // `[DONE]` or a closed connection alone does not say that the text is whole.
+        guard isCompleted || (answer.endsWithWholeAnswer && !needsWholeAnswer) else { throw ChatGPTResponsesError.streamEnded }
+        // The closing event can leave the text out. The messages then hold it without
+        // the commentary that the loose pieces mix in.
+        let messageText = answer.endsWithWholeAnswer ? answer.text : ""
+        return accumulatedOutputText(deltaText: deltaText, finalText: finalText.isEmpty ? messageText : finalText)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// True for the event that ends a whole reply. Throws for the events that end
+    /// a reply early, and false means the reply goes on.
+    private static func isCompletedEvent(_ payload: [String: Any]) throws -> Bool {
+        let response = payload["response"] as? [String: Any] ?? [:]
+        switch payload["type"] as? String {
+        case "response.completed":
+            // The status can be left out here. One that is present has to agree.
+            if let status = response["status"] as? String, status != "completed" {
+                throw ChatGPTResponsesError.incompleteReply(earlyStopReason(response))
+            }
+            guard ProviderStopReason.openAIResponses(response) == .finished else {
+                throw ChatGPTResponsesError.incompleteReply(.interrupted)
+            }
+            return true
+        case "response.incomplete":
+            throw ChatGPTResponsesError.incompleteReply(earlyStopReason(response))
+        case "response.failed", "error":
+            let error = (response["error"] ?? payload["error"]) as? [String: Any] ?? payload
+            let message = (error["message"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+            throw ChatGPTResponsesError.replyFailed(
+                code: error["code"] as? String ?? error["type"] as? String,
+                message: String((message ?? "The provider reported a failed response.").prefix(800))
+            )
+        default:
+            return false
+        }
+    }
+
+    private static func earlyStopReason(_ response: [String: Any]) -> ProviderStopReason {
+        var response = response
+        response["status"] = "incomplete"
+        return ProviderStopReason.openAIResponses(response)
     }
 
     static func respondNative(_ input: MeetingNativeToolRequest) async throws -> MeetingNativeToolResponse {

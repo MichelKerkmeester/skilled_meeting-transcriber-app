@@ -31,6 +31,9 @@ struct ModelDownloadGenerationState: Equatable {
 struct ModelsView: View {
     let appState: AppState
     let controller: TranscriberController
+    var pageQuery: Binding<String>? = nil
+    /// The settings that match the page's query, listed under the matching models at this width.
+    var settingsMatches: SettingsSectionMatches? = nil
     /// The dashboard sidebar the Command-K panel offers to show or hide. Absent outside the
     /// dashboard, so a page drawn on its own lists no sidebar row.
     @Environment(DashboardSidebarPresentation.self) private var dashboardSidebar: DashboardSidebarPresentation?
@@ -129,12 +132,24 @@ struct ModelsView: View {
     @State private var list = ActivityListModel()
     /// The list owns no chat composer; the shared key handling still asks for one.
     @State private var chrome = MeetingsListChrome()
-    @State private var query = ""
+    /// The words of a section drawn on its own, where no page holds a search field for it.
+    @State private var ownQuery = ""
+    /// The words the list filters by: the page's one field where the Settings page holds it.
+    private var query: String {
+        get { queryBinding.wrappedValue }
+        nonmutating set { queryBinding.wrappedValue = newValue }
+    }
+    private var queryBinding: Binding<String> { pageQuery ?? $ownQuery }
     @State private var scope: ModelsCategory?
     /// A row the next scroll brings to the middle of the list rather than just into view.
     @State private var pendingCenteredScroll: String?
+    /// The details stand open as their own view. Only a page too narrow for the pane reads it.
+    @State private var showsDetails = false
+    /// The details are on screen in place of the list, so the category chip stands on their way back.
+    @State private var detailsReplaceList = false
     @Environment(\.modelsListInitialSelection) private var initialSelection
-    @Environment(\.meetingsListOpenPanel) private var openPanelOnAppear
+    @Environment(\.modelsRenderPreview) private var renderPreview
+    @Environment(\.settingsKeyOwner) private var keyOwner
 
     init(appState: AppState, controller: TranscriberController) {
         self.appState = appState
@@ -154,12 +169,14 @@ struct ModelsView: View {
         settingsContent.environment(\.transcriberSettingDefinitions, presentationCatalog.definitions(for: controller))
     }
 
-    /// The Models page is a tab of the Settings window with its own search over the list:
-    /// "Search models…" with the category menu as its scope chip.
+    /// The Models page is a section of the Settings page, whose one search field filters the list.
+    /// The category menu stands above the list, or on the line of the way back while the details
+    /// take the list's place. A section drawn on its own brings its own field.
     private var settingsContent: some View {
         SettingsPageLayout(
             search: SettingsPageSearch(placeholder: "Search models…", accessibilityLabel: "Search models",
-                                       identifier: "models.search", text: $query, scope: AnyView(scopeMenu()))
+                                       identifier: "models.search", text: queryBinding,
+                                       scope: detailsReplaceList ? nil : AnyView(scopeMenu()))
         ) {
             modelsPage
         }
@@ -187,64 +204,56 @@ struct ModelsView: View {
                          root: actionSections(entry))
     }
 
-    /// The narrowest the list may get beside the pane before the pane moves under it.
-    private static let minimumListWidth: CGFloat = 260
-
     private var modelsPage: some View {
         dialogs(pageContent)
     }
 
     private var pageContent: some View {
         let state = listState
-        return VStack(spacing: 0) {
-            // The action bar heads the page above both the list and the pane.
-            actionBar(state)
-            GeometryReader { proxy in
-                let paneWidth = rem(MeetingsListLogic.detailPaneWidth)
-                if proxy.size.width - paneWidth - 1 >= rem(Self.minimumListWidth) {
+        return GeometryReader { proxy in
+            let factor = TranscriberTheme.zoom.factor
+            let beside = ModelsPageLayout.showsPaneBeside(width: proxy.size.width, factor: factor)
+            let replacesList = !beside && showsDetails && state.entry != nil && !state.sections.isEmpty
+            Group {
+                if state.sections.isEmpty {
+                    noResults
+                } else if beside {
                     HStack(spacing: 0) {
-                        listColumn(state, listWidth: max(proxy.size.width - paneWidth - 1, 0))
+                        listColumn(state, listWidth: ModelsPageLayout.listWidth(proxy.size.width, factor: factor),
+                                   opensDetails: false)
                         Rectangle().fill(TranscriberTheme.listHairline).frame(width: 1).accessibilityHidden(true)
-                        pane(state.entry).frame(width: paneWidth)
+                        pane(state.entry, leading: TranscriberFluidLength.columnGap.points(width: proxy.size.width))
+                            .frame(width: ModelsPageLayout.paneWidth(proxy.size.width, factor: factor))
                     }
+                } else if showsDetails, let entry = state.entry {
+                    details(entry)
                 } else {
-                    // Too narrow for the two side by side: the pane, which carries the model's
-                    // options, sits under a shorter list instead of being dropped.
-                    VStack(spacing: 0) {
-                        listColumn(state, listWidth: proxy.size.width).frame(height: proxy.size.height * 0.45)
-                        Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1).accessibilityHidden(true)
-                        pane(state.entry)
-                    }
+                    listColumn(state, listWidth: proxy.size.width, opensDetails: true)
                 }
+            }
+            .frame(maxWidth: rem(TranscriberPageGrid.wideColumn))
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .preference(key: SettingsSectionMatchesNothingKey.self, value: !query.isEmpty && state.sections.isEmpty)
+            .onChange(of: replacesList, initial: true) { _, replaces in detailsReplaceList = replaces }
+            .transcriberKeyMonitor(isActive: keyOwner == .section, takesSideArrows: !beside && query.isEmpty) { command, focus in
+                handle(command, focus: focus, state: state, beside: beside)
             }
         }
         .background(TranscriberTheme.backgroundBase)
-        .overlay(alignment: .topTrailing) {
-            if list.panel.isOpen {
-                TranscriberActionPanelOverlay(
-                        pageTitle: list.panel.pageTitle,
-                        sections: list.panel.visibleSections(root: state.root),
-                        selectedID: list.panel.selectedID(root: state.root),
-                        query: Binding(get: { list.panel.query }, set: { list.panel.query = $0 }),
-                        onQueryChanged: { list.panel.selection = nil },
-                        onRun: { list.run($0) },
-                        onDismiss: { list.panel.close() }
-                    )
-                    // Under the header bar, so the panel drops from the Actions button.
-                    .padding(.top, rem(TranscriberActionBar.height))
-            }
-        }
-        .transcriberKeyMonitor(isActive: true) { command, focus in
-            // The Models page has no chat composer, so Ask stays with the window.
-            if command == .shortcut(MeetingsBottomEdge.askShortcut) { return false }
-            return list.handle(command, focus: focus, order: state.order, root: state.root, chrome: chrome,
-                               query: $query) { _ in runPrimary(state.entry) }
-        }
+        .settingsSectionActions(state.root)
+        .settingsSectionBar(sectionBar(state))
         .onChange(of: state.order) { previous, current in
             list.selection = TranscriberListSelection.reconciled(state.selection, previousOrder: previous, newOrder: current)
         }
-        .onChange(of: query) { _, _ in list.selection = nil }
-        .onChange(of: scope) { _, _ in list.selection = nil }
+        .onChange(of: query) { _, words in
+            list.selection = nil
+            // A search is a question to the list, so a narrow page goes back to it.
+            if !words.isEmpty { showsDetails = false }
+        }
+        .onChange(of: scope) { _, chosen in
+            list.selection = nil
+            if chosen != nil { showsDetails = false }
+        }
         .onChange(of: state.selection) { _, selection in
             // The section list and a Settings search open Models on a category; the selected
             // row keeps that category in step, so returning to the page shows the same model.
@@ -264,6 +273,8 @@ struct ModelsView: View {
             list.selection = id
             list.scrollTarget = id
             pendingCenteredScroll = id
+            // This step points at a field of the pane, the others point at a row.
+            showsDetails = target == .bodhanFlexCard
         }
         .task { await controller.medASRTerms.refresh() }
         .onAppear {
@@ -272,16 +283,22 @@ struct ModelsView: View {
             checkNemotron35Update()
             controller.checkCleanupModelUpdates()
             loadAppleSpeechLanguageOptions()
-            open(appState.selectedModelsCategory)
+            // Words already in the field are what the person asked for, so appearing keeps them.
+            if query.isEmpty { open(appState.selectedModelsCategory) }
+            if !renderPreview.query.isEmpty { query = renderPreview.query }
+            if let chosen = renderPreview.scope { scope = chosen }
             if let kind = initialSelection,
                let entry = listEntries.first(where: { $0.kind == kind && $0.category == appState.selectedModelsCategory }) {
                 list.selection = entry.id
                 list.scrollTarget = entry.id
                 pendingCenteredScroll = entry.id
+                showsDetails = renderPreview.showsDetails
             }
-            if openPanelOnAppear == .actions { list.panel.open() }
+            revealRequestedModel()
         }
-        .onDisappear { list.panel.close() }
+        .onChange(of: ModelsRevealRequest.shared.pending) { _, pending in
+            if pending != nil { revealRequestedModel() }
+        }
         .onChange(of: appState.modelLibrary.downloadedModels) { _, _ in
             checkNemotron35Update()
         }
@@ -301,6 +318,116 @@ struct ModelsView: View {
         list.selection = id
         list.scrollTarget = id
         pendingCenteredScroll = id
+    }
+
+    /// Selects the model another page asked for, its family's variant included, with the search
+    /// and the scope cleared so its row is listed.
+    private func revealRequestedModel() {
+        let category = appState.selectedModelsCategory
+        guard let modelID = ModelsRevealRequest.shared.take(for: category) else { return }
+        switch ModelsListLogic.family(of: modelID) {
+        case .parakeet: selectedParakeetModel = modelID
+        case .whisper: selectedWhisperModel = modelID
+        case .bodhanCore, .bodhanFlex: selectBodhanVariant(modelID)
+        case nil: break
+        }
+        scope = nil
+        query = ""
+        // Clearing the search or the scope drops the selection on the next update, so choose after it.
+        DispatchQueue.main.async {
+            guard let id = ModelsListLogic.revealEntryID(modelID: modelID, category: category,
+                                                         entries: listEntries) else { return }
+            list.selection = id
+            list.scrollTarget = id
+            pendingCenteredScroll = id
+            // The other page sent the person here for the buttons of this model.
+            showsDetails = true
+        }
+    }
+
+    /// The keys of the list and, on a narrow page, of the details that take its place.
+    private func handle(_ command: TranscriberListCommand, focus: TranscriberKeyRouting.Focus,
+                        state: ListState, beside: Bool) -> Bool {
+        // The Settings page owns the Actions key. The page has no chat composer of its own,
+        // so Ask goes where the Ask button of the Settings bar goes.
+        if command == .shortcut(MeetingsBottomEdge.actionsShortcut) { return false }
+        if command == .shortcut(MeetingsBottomEdge.askShortcut) {
+            controller.showMeetingChatIndex()
+            return true
+        }
+        if beside || !showsDetails, !TranscriberContextMenuCoordinator.isAnyOpen, let settingsMatches,
+           let step = settingsMatches.step(for: command, onLastRow: state.selection == state.order.last) {
+            switch step {
+            case .move(let index): settingsMatches.cursor.wrappedValue = index
+            case .open(let index): settingsMatches.open(index)
+            case .leave: return false
+            }
+            return true
+        }
+        if !beside, !TranscriberContextMenuCoordinator.isAnyOpen,
+           let move = ModelsPageLayout.move(for: command, showsDetails: showsDetails, hasSelection: state.entry != nil,
+                                            hasQuery: !query.isEmpty) {
+            if move == .open, let entry = state.entry { openDetails(entry) } else { showsDetails = false }
+            return true
+        }
+        return list.handle(command, focus: focus, order: state.order, root: state.root, chrome: chrome,
+                           query: queryBinding) { _ in runPrimary(state.entry) }
+    }
+
+    private func openDetails(_ entry: ModelsListEntry) {
+        list.selection = entry.id
+        showsDetails = true
+    }
+
+    /// The details as their own view: the way back stays above them while they scroll, with the
+    /// category chip at the far end of its line.
+    private func details(_ entry: ModelsListEntry) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: TranscriberTheme.spacing8) {
+                Button { showsDetails = false } label: {
+                    HStack(spacing: TranscriberTheme.spacing6) {
+                        TranscriberIcon(.caretLeft, size: TranscriberTheme.glyphSmall)
+                            .accessibilityHidden(true)
+                        Text("All models")
+                            .font(TranscriberTheme.captionMedium())
+                            .lineLimit(1)
+                    }
+                    .padding(.horizontal, TranscriberTheme.spacing10)
+                }
+                .buttonStyle(.transcriber(.quiet, size: .regular))
+                .help("Go back to the list of models")
+                .accessibilityIdentifier("models.details.back")
+                Spacer(minLength: 0)
+                scopeMenu()
+            }
+            // The caret stands on the pane's text line and the chip ends on it, 16 points from
+            // each edge.
+            .padding(.leading, TranscriberTheme.spacing6)
+            .padding(.trailing, TranscriberTheme.spacing16)
+            .padding(.vertical, TranscriberTheme.spacing8)
+            .background(TranscriberTheme.backgroundBase)
+            Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1).accessibilityHidden(true)
+            pane(entry)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    /// No model for this search and category, over the whole page and without an empty pane.
+    private var noResults: some View {
+        TranscriberEmptyState(symbol: "magnifyingglass", title: "No matching models",
+                              detail: scope == nil ? "Try the name of a model, its language or its category."
+                                  : "Try another word, or show every category.") {
+            if !query.isEmpty {
+                Button { query = "" } label: { TranscriberButtonLabel("Clear search") }
+                    .buttonStyle(.transcriber(.secondary, size: .regular))
+            }
+            if scope != nil {
+                Button { scope = nil } label: { TranscriberButtonLabel("Show all categories") }
+                    .buttonStyle(.transcriber(.secondary, size: .regular))
+            }
+        }
+        .padding(.horizontal, rem(TranscriberPageGrid.gutter))
+        .transcriberEmptyPlacement()
     }
 
     /// The category chip.
@@ -392,72 +519,114 @@ struct ModelsView: View {
         }
     }
 
-    private func listColumn(_ state: ListState, listWidth: CGFloat) -> some View {
+    private func listColumn(_ state: ListState, listWidth: CGFloat, opensDetails: Bool) -> some View {
         let definitions = presentationCatalog.definitions(for: controller)
         let chipSettings = rowChipSettings(from: definitions)
-        return Group {
-            if state.sections.isEmpty {
-                VStack(spacing: TranscriberTheme.spacing12) {
-                    TranscriberIcon(.magnifyingGlass, size: TranscriberTheme.glyphDisplay, weight: .display)
-                        .foregroundStyle(TranscriberTheme.textTertiary)
-                    Text("No matching models")
-                        .font(TranscriberTheme.title3())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
-                    Text(scope == nil ? "Try another search" : "Try another search or show all categories")
-                        .font(TranscriberTheme.callout())
-                        .foregroundStyle(TranscriberTheme.textTertiary)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else {
-                ScrollViewReader { proxy in
-                    ScrollView {
-                        LazyVStack(alignment: .leading, spacing: 0) {
-                            ForEach(state.sections) { section in
-                                TranscriberListSectionHeader(title: section.title)
-                                ForEach(section.entries) { entry in
-                                    let actions = entryActions(entry)
-                                    ModelsListRow(entry: entry, isSelected: state.selection == entry.id,
-                                                  primaryLabel: primaryAction(for: entry)?.title,
-                                                  chips: rowChips(for: entry, settings: chipSettings),
-                                                  controller: controller,
-                                                  onChooseBodhanVariant: { model in chooseBodhanVariant(model) },
-                                                  onSelect: { list.selection = entry.id },
-                                                  onActivate: {
-                                                      list.selection = entry.id
-                                                      runPrimary(entry)
-                                                  },
-                                                  showsRecommended: isRecommended(entry)
-                                                      && ModelsRecommendedLogic.repeatsInRow(title: entry.title, width: listWidth))
-                                    .transcriberItemContextMenu(
-                                        itemID: entry.id,
-                                        title: entry.title,
-                                        sections: actions.isEmpty ? [] : [TranscriberActionSection(id: "model", title: entry.title, actions: actions)],
-                                        isEnabled: !actions.isEmpty,
-                                        onSelect: { list.selection = entry.id }
-                                    )
-                                    .id(entry.id)
+        let terms = TranscriberSearchHighlightLogic.terms(in: query)
+        // Below the page's list minimum a two word state takes two lines and the name keeps the rest.
+        let compact = listWidth < TranscriberPageGrid.mainListMinimum * TranscriberTheme.zoom.factor
+        let markWidth = ModelsListRowLayout.markColumnWidth(state.entries)
+        // The room the rows get: the list less its own inset and a scroll bar that always shows.
+        let scrollBar = systemScrollBarWidth
+        let rowsWidth = listWidth - 2 * TranscriberTheme.spacing6 - scrollBar
+        func showsBadge(_ entry: ModelsListEntry) -> Bool {
+            isRecommended(entry) && ModelsRecommendedLogic.repeatsInRow(
+                title: entry.title, width: listWidth / TranscriberTheme.zoom.factor)
+        }
+        func nameWidth(_ entry: ModelsListEntry, mark: CGFloat?) -> CGFloat {
+            ModelsNameLayout.columnWidth(listWidth: rowsWidth, markWidth: mark, size: entry.size,
+                                         showsRecommended: showsBadge(entry),
+                                         hasChips: !rowChips(for: entry, settings: chipSettings).isEmpty,
+                                         hasCaret: opensDetails)
+        }
+        let showsMakers = ModelsListRowLayout.showsMakerColumn(listWidth: listWidth, factor: TranscriberTheme.zoom.factor)
+        let makerWidth = showsMakers ? ModelsListRowLayout.makerColumnWidth(state.entries) : nil
+        let sizeWidth = showsMakers ? ModelsListRowLayout.sizeColumnWidth(state.entries) : nil
+        // The names say what the marks say, so the marks leave before a word of a name is cut.
+        let showsMarks = !compact || state.entries.allSatisfy { entry in
+            ModelsNameLayout.wordsFit(entry.title, width: nameWidth(entry, mark: markWidth),
+                                      measure: ModelsNameLayout.textWidth)
+        }
+        return ScrollViewReader { proxy in
+            SidebarFadingScroll(surface: TranscriberTheme.backgroundBase,
+                                cue: .words(leadingInset: TranscriberTheme.spacing16),
+                                keepsSystemScroller: true) {
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    ForEach(state.sections) { section in
+                        TranscriberListSectionHeader(title: section.title)
+                            // A heading leaves with its first row, so none stands alone over "More below".
+                            .modifier(SidebarWholeRow(room: rem(TranscriberListMetrics.avatarRowHeight)))
+                        ForEach(section.entries) { entry in
+                            let actions = entryActions(entry)
+                            let rowNameWidth = compact
+                                ? nameWidth(entry, mark: showsMarks ? markWidth : nil) : nil
+                            ModelsListRow(entry: entry, isSelected: state.selection == entry.id && settingsMatches?.cursor.wrappedValue == nil,
+                                          primaryLabel: primaryAction(for: entry)?.title,
+                                          chips: rowChips(for: entry, settings: chipSettings),
+                                          controller: controller,
+                                          onChooseBodhanVariant: { model in chooseBodhanVariant(model) },
+                                          onSelect: { list.selection = entry.id },
+                                          onActivate: {
+                                              list.selection = entry.id
+                                              runPrimary(entry)
+                                          },
+                                          showsRecommended: showsBadge(entry),
+                                          searchTerms: terms,
+                                          onShowDetails: opensDetails ? { openDetails(entry) } : nil,
+                                          compact: compact,
+                                          markWidth: markWidth,
+                                          showsGlyph: showsMarks,
+                                          nameWidth: rowNameWidth,
+                                          makerWidth: makerWidth,
+                                          sizeWidth: sizeWidth)
+                            .transcriberItemContextMenu(
+                                itemID: entry.id,
+                                title: entry.title,
+                                sections: actions.isEmpty ? [] : [TranscriberActionSection(id: "model", title: entry.title, actions: actions)],
+                                isEnabled: !actions.isEmpty,
+                                onSelect: { list.selection = entry.id }
+                            )
+                            .id(entry.id)
+                            // The tour's ring stands outside what it measures, so it measures the
+                            // row drawn in a little and closes inside the window.
+                            .background {
+                                Color.clear
+                                    .padding(.horizontal, TranscriberTheme.spacing4)
                                     .featureTourTarget(tourTarget(for: entry, in: state.entries))
-                                }
                             }
+                            // A row the window would cut waits until it stands whole.
+                            .modifier(SidebarWholeRow())
                         }
-                        .padding(.horizontal, rem(6))
-                        .padding(.top, rem(4))
-                        .padding(.bottom, rem(12))
                     }
-                    .onChange(of: list.scrollTarget) { _, target in
-                        guard let target else { return }
-                        // Arrow keys move the list as little as they must; a jump to a category or a
-                        // tour step brings its row to the middle.
-                        proxy.scrollTo(target, anchor: pendingCenteredScroll == target ? .center : nil)
-                        pendingCenteredScroll = nil
-                    }
-                    .onAppear {
-                        if let target = list.scrollTarget ?? state.selection { proxy.scrollTo(target, anchor: .center) }
+                    if let settingsMatches {
+                        settingsMatches.content(listWidth - 2 * TranscriberTheme.spacing16)
+                            .padding(.horizontal, TranscriberTheme.spacing10)
                     }
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .padding(.horizontal, TranscriberTheme.spacing6)
+                .padding(.top, TranscriberTheme.spacing4)
+                .padding(.bottom, TranscriberTheme.spacing12)
+            }
+            .onChange(of: list.scrollTarget) { _, target in
+                guard let target else { return }
+                // Arrow keys move the list as little as they must; a jump to a category or a
+                // tour step brings its row to the middle.
+                proxy.scrollTo(target, anchor: pendingCenteredScroll == target ? .center : nil)
+                pendingCenteredScroll = nil
+            }
+            .onChange(of: settingsMatches?.targetID) { _, target in
+                if let target { proxy.scrollTo(target) } else if let row = state.selection { proxy.scrollTo(row) }
+            }
+            // A model picked with the pointer takes the keys back from the settings.
+            .onChange(of: list.selection) { settingsMatches?.cursor.wrappedValue = nil }
+            .onAppear {
+                // The first row needs no scroll, which would cut the heading above it. Any other
+                // rests mid list, clear of both fades.
+                guard let target = list.scrollTarget ?? state.selection, target != state.order.first else { return }
+                proxy.scrollTo(target, anchor: .center)
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     /// The tour steps that point at a model now point at its row: the step's card shows in the
@@ -470,30 +639,81 @@ struct ModelsView: View {
         return nil
     }
 
+    /// The width a scroll bar that always shows takes from its column.
+    private var systemScrollBarWidth: CGFloat {
+        NSScroller.preferredScrollerStyle == .legacy
+            ? NSScroller.scrollerWidth(for: .regular, scrollerStyle: .legacy) : 0
+    }
+
+    /// The details of `entry` in the column its caller sizes.
     @ViewBuilder
-    private func pane(_ entry: ModelsListEntry?) -> some View {
+    private func pane(_ entry: ModelsListEntry?, leading: CGFloat = TranscriberTheme.spacing16) -> some View {
         if let entry {
-            PeoplePaneColumn {
+            ModelsPaneColumn(leading: leading) {
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
-                    TranscriberPaneHeader(
-                        title: entry.title,
-                        subtitle: ModelsListLogic.paneSubtitle(entry),
-                        titleInk: entry.status == .incompatible || entry.status == .unavailable
-                            ? TranscriberTheme.textTertiary : TranscriberTheme.textPrimary,
-                        leading: { ModelsGlyph(logo: entry.logo, title: entry.title, size: 28) },
-                        accessory: {
-                            if isRecommended(entry) {
-                                TranscriberBadge(text: ModelsRecommendedLogic.title, tone: .neutral,
-                                            neutralInk: TranscriberTheme.textSecondary)
-                            }
-                        }
-                    )
+                    paneHeader(entry)
+                    // Above the facts and fields, so the cause and Retry download need no scroll.
+                    if let message = paneFailureMessage(entry) { downloadStoppedNotice(message) }
+                    if case .hosted(let model) = entry.kind,
+                       model.uses.contains(where: { $0.settingID == appState.meetingModels.consentSettingID }) {
+                        MistralConsentNotice(onConfirm: controller.confirmHostedSetting,
+                                             onCancel: { appState.meetingModels.consentSettingID = nil })
+                    }
                     paneBody(entry)
                 }
             }
             .id(entry.id)
         } else {
             Color.clear.frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+
+    /// The name takes the pane's width. The Recommended badge follows it when both fit on one
+    /// line, and otherwise the word joins the line under the name, so no badge breaks a name.
+    /// That line wraps between two facts rather than cut a word.
+    @ViewBuilder
+    private func paneHeader(_ entry: ModelsListEntry) -> some View {
+        if isRecommended(entry) {
+            ViewThatFits(in: .horizontal) {
+                wrappingPaneHeader(entry, showsBadge: true)
+                wrappingPaneHeader(entry, showsRecommended: true)
+            }
+        } else {
+            wrappingPaneHeader(entry)
+        }
+    }
+
+    private func paneTitleInk(_ entry: ModelsListEntry) -> Color {
+        entry.status == .incompatible || entry.status == .unavailable
+            ? TranscriberTheme.textTertiary : TranscriberTheme.textPrimary
+    }
+
+    /// The shared pane header's face with a second line for its subtitle, which the shared one
+    /// holds to a single line. The badge stands after the name, or the word in the line under it.
+    private func wrappingPaneHeader(_ entry: ModelsListEntry, showsRecommended: Bool = false,
+                                    showsBadge: Bool = false) -> some View {
+        HStack(alignment: .center, spacing: TranscriberTheme.spacing10) {
+            ModelsGlyph(logo: entry.logo, title: entry.title, size: ModelsViewMetrics.paneGlyph)
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: TranscriberTheme.spacing8) {
+                    Text(entry.title)
+                        .font(TranscriberTheme.paneTitle())
+                        .foregroundStyle(paneTitleInk(entry))
+                        .lineLimit(2)
+                        .paneLineBox(15)
+                        .accessibilityAddTraits(.isHeader)
+                    if showsBadge {
+                        TranscriberBadge(text: ModelsRecommendedLogic.title, tone: .neutral,
+                                    neutralInk: TranscriberTheme.textSecondary)
+                            .fixedSize()
+                    }
+                }
+                .padding(.bottom, TranscriberTheme.spacing2)
+                ModelsPaneSubtitle(
+                    facts: ModelsListLogic.paneSubtitleFacts(entry, showsRecommended: showsRecommended),
+                    place: ModelsListLogic.panePlace(entry))
+                    .paneLineBox(12)
+            }
         }
     }
 
@@ -519,22 +739,12 @@ struct ModelsView: View {
             ?? Locale.current.localizedString(forIdentifier: identifier) ?? identifier
     }
 
-    /// Size and state between two hairlines, as the People pane draws its facts.
+    /// Size and state between two hairlines, as the People pane draws its facts. `statusText`
+    /// replaces the word of a model that is on this Mac and not in use here.
     private func paneFacts(_ entry: ModelsListEntry, statusText: String? = nil, extra: [(String, String)] = []) -> some View {
-        var state: String
-        switch entry.status {
-        case .active: state = "Active"
-        case .update: state = "Downloaded, update available"
-        case .activeUpdate: state = "Active, update available"
-        case .downloading: state = "Downloading, \(entry.status.chipLabel)"
-        case .downloaded: state = "Downloaded"
-        case .available: state = "Available"
-        case .download: state = "Not downloaded"
-        case .incompatible: state = "Not supported on this Mac"
-        case .unavailable: state = "Not available to download"
-        }
-        if let statusText, entry.status != .update, entry.status != .activeUpdate { state = statusText }
-        return PeoplePaneFacts(rows: [("Size", entry.size), ("Status", state)] + extra)
+        let ownWord = entry.status == .downloaded || entry.status == .available
+        let state = ownWord ? statusText ?? entry.status.paneLabel : entry.status.paneLabel
+        return ModelsPaneFacts(rows: [("Size", ModelsDownloadLogic.sizeText(entry.size)), ("Status", state)] + extra)
     }
 
     @ViewBuilder
@@ -575,6 +785,8 @@ struct ModelsView: View {
             }
         case .liveCaption:
             liveCaptionModelCard(entry: entry)
+        case .hosted(let model):
+            hostedCard(model, entry: entry)
         case .gemma(let raw, let forQuill):
             if let model = Gemma4LiteRTModel(rawValue: raw) {
                 gemmaCleanupModelCard(model, entry: entry, forQuill: forQuill)
@@ -606,6 +818,31 @@ struct ModelsView: View {
         }
     }
 
+    /// A hosted model has no size and no files: where its audio goes, its state, what it is used
+    /// for and the button that connects or uses it.
+    private func hostedCard(_ model: ModelsHostedModel, entry: ModelsListEntry) -> some View {
+        let used = ModelsHostedLogic.uses(of: model, config: appState.config)
+        let buttons = hostedButtons(model)
+        return VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
+            ModelsPaneText(entry.summary)
+            ModelsPaneFacts(rows: [
+                ("Audio", MistralSettingsCopy.sendsAudio),
+                ("Status", entry.status.paneLabel),
+                ("Used for", used.isEmpty ? "Nothing yet" : used.map(\.purpose).joined(separator: ", ")),
+            ])
+            // The plain word Use says what it sets before it is pressed.
+            if let first = buttons.first, first.title == ModelsHostedLogic.useTitle, let use = first.use {
+                ModelsPaneText("Use sets it for \(use.purpose).", muted: true)
+            }
+            inspectorActionGroups(buttons.enumerated().map { index, button in
+                ModelsInspectorButton(id: button.id, title: button.title, prominent: index == 0,
+                                      isEnabled: button.isEnabled, reason: button.reason,
+                                      perform: { runHosted(button, entryID: entry.id) })
+            })
+        }
+        .modelFormGroup()
+    }
+
     /// A dictation model with its own card: Apple Speech, Phonon, MedASR, Cohere and the
     /// experimental models.
     @ViewBuilder
@@ -614,8 +851,8 @@ struct ModelsView: View {
             modelCard(
                 option: option,
                 entry: entry,
-                downloadedLabel: "Used for Cleanup",
-                activationDisabledReason: "Unavailable while Gemma 4 is selected for cleanup. Choose another cleanup backend first."
+                downloadedLabel: "Used for cleanup",
+                activationDisabledReason: "Unavailable while Gemma 4 is selected for cleanup. Choose another cleanup model first."
             )
         } else if option.isSystemManaged {
             modelCard(option: option, entry: entry, downloadedLabel: "Available")
@@ -636,7 +873,7 @@ struct ModelsView: View {
                 isActive: isLiveBackendActive(liveBackend),
                 onSetActive: { setLiveBackend(liveBackend) },
                 description: option.isSystemManaged
-                    ? "Private, on-device streaming transcription on macOS 26. Finalized speech becomes your saved transcript; your meeting model recovers any audio the stream could not finish."
+                    ? "Private, on-device streaming transcription on macOS 26. Finalized speech becomes your saved transcript, and your meeting model recovers any audio the stream could not finish."
                     : nil,
                 downloadedLabel: option.isSystemManaged ? "Available" : "Downloaded"
             )
@@ -700,6 +937,7 @@ struct ModelsView: View {
                                             title: isCore ? "Bodhan Core" : "Bodhan Flex"))
             }
         }
+        entries.append(hostedEntry(.file))
         for option in BackendOption.compatibleOptions(BackendOption.experimental) {
             entries.append(backendEntry(option, .dictation, kind: .backend(option.model), experimental: true))
         }
@@ -734,8 +972,10 @@ struct ModelsView: View {
                 isActive: isLiveCaptionModelDownloaded && isLiveBackendActive(.parakeetRealtimeEOU),
                 isDownloaded: isLiveCaptionModelDownloaded,
                 isDownloading: isDownloadingLiveCaptionModel,
-                progress: downloadSnapshots[MeetingLiveCaptionModelStore.modelID]?.fractionCompleted ?? liveCaptionDownloadProgress)
+                progress: downloadSnapshots[MeetingLiveCaptionModelStore.modelID]?.fractionCompleted ?? liveCaptionDownloadProgress,
+                stoppedPhase: stoppedPhase(for: MeetingLiveCaptionModelStore.modelID))
         ))
+        entries.append(hostedEntry(.realtime))
 
         // Cleanup: installed models with an update come first, so the action is easy to find.
         let updatable = PostProcessorOption.all.filter {
@@ -762,6 +1002,48 @@ struct ModelsView: View {
         return entries
     }
 
+    private func hostedEntry(_ model: ModelsHostedModel) -> ModelsListEntry {
+        let status = ModelsHostedLogic.status(
+            hasKey: hasMistralKey, connectionFailed: mistralConnectionFailed, isPrivateMode: appState.privateMode,
+            isInUse: !ModelsHostedLogic.uses(of: model, config: appState.config).isEmpty)
+        // No size, as nothing is downloaded, and no logo of its maker is bundled.
+        return ModelsListEntry(category: model.category, kind: .hosted(model), title: model.title, size: "",
+                               logo: nil, summary: model.summary, status: status)
+    }
+
+    private var hasMistralKey: Bool {
+        !appState.config.mistralAPIKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    private var mistralConnectionFailed: Bool {
+        if case .failed = appState.meetingModels.connection { return true }
+        return false
+    }
+
+    private func hostedButtons(_ model: ModelsHostedModel) -> [ModelsHostedButton] {
+        ModelsHostedLogic.buttons(for: model, hasKey: hasMistralKey, connectionFailed: mistralConnectionFailed,
+                                  isPrivateMode: appState.privateMode,
+                                  used: ModelsHostedLogic.uses(of: model, config: appState.config))
+    }
+
+    /// Connect opens the connection in Settings. Use goes the way a Settings choice goes, so the
+    /// first use of a hosted model asks before any audio leaves this Mac.
+    private func runHosted(_ button: ModelsHostedButton, entryID: String) {
+        guard let use = button.use else { return controller.showMistralConnection() }
+        controller.applyHostedSetting(id: use.settingID) {
+            switch use {
+            case .finalTranscript: controller.setDefaultFinalModel(.mistral)
+            case .liveText: controller.setDefaultLiveModel(.backend(.mistralRealtime))
+            case .dictation: controller.selectDictationProvider(.mistral)
+            }
+        }
+        // The question waits in the details, so they come forward to ask it.
+        if appState.meetingModels.consentSettingID == use.settingID {
+            list.selection = entryID
+            showsDetails = true
+        }
+    }
+
     /// A family row's entry restated for the variant the pane is showing, so its facts name that
     /// variant's size and state while the list row keeps the variant in use.
     private func variantEntry(_ entry: ModelsListEntry, _ option: BackendOption) -> ModelsListEntry {
@@ -779,8 +1061,19 @@ struct ModelsView: View {
             progress: downloadSnapshots[option.model]?.fractionCompleted ?? downloadProgress[option.model] ?? 0,
             hasUpdate: option.backend == BackendOption.nemotron35Multilingual.backend && nemotron35UpdateAvailable,
             isIncompatible: option.incompatibilityReason() != nil,
-            isSystemManaged: option.isSystemManaged
+            isSystemManaged: option.isSystemManaged,
+            stoppedPhase: stoppedPhase(for: option.model)
         )
+    }
+
+    /// What the last download of a model left behind when it did not finish.
+    private func stoppedPhase(for modelID: String) -> ModelDownloadPhase? {
+        ModelsDownloadLogic.stoppedPhase(snapshot: downloadSnapshots[modelID]?.phase, message: downloadMessages[modelID])
+    }
+
+    /// The one title of a model's download, resume or retry, wherever the action stands.
+    private func downloadTitle(for modelID: String, size: String) -> String {
+        ModelsDownloadLogic.startTitle(stopped: stoppedPhase(for: modelID), size: size)
     }
 
     private func isGemmaActive(_ model: Gemma4LiteRTModel, forQuill: Bool) -> Bool {
@@ -812,7 +1105,8 @@ struct ModelsView: View {
             isDownloaded: isDownloaded,
             isDownloading: isDownloading,
             progress: downloadSnapshots[option.id]?.fractionCompleted ?? downloadProgressPostProc[option.id] ?? 0,
-            hasUpdate: appState.modelLibrary.cleanupModelUpdates[option.id] != nil
+            hasUpdate: appState.modelLibrary.cleanupModelUpdates[option.id] != nil,
+            stoppedPhase: stoppedPhase(for: option.id)
         )
         if status == .download && !option.isDownloadable { status = .unavailable }
         return ModelsListEntry(category: .postProcessing, kind: .postProcessor(option.id), title: option.label,
@@ -826,7 +1120,8 @@ struct ModelsView: View {
         switch state {
         case .downloading(let fraction): status = .downloading(fraction)
         case .ready: status = appState.config.cotypistModel == model ? .active : .downloaded
-        case .missing, .failed: status = .download
+        case .missing: status = .download
+        case .failed: status = .failed
         case .unavailable: status = .unavailable
         }
         return ModelsListEntry(category: .cotypist, kind: .cotypist(model.rawValue), title: model.label,
@@ -850,7 +1145,7 @@ struct ModelsView: View {
     private func primaryAction(for entry: ModelsListEntry?) -> TranscriberAction? {
         guard let entry else { return nil }
         let actions = entryActions(entry)
-        for id in ["update", "set-active", "download", "pause"] {
+        for id in ["update", "set-active", "connect", "download", "pause"] {
             if let action = actions.first(where: { $0.id == id && $0.isEnabled }) { return action }
         }
         return nil
@@ -860,7 +1155,9 @@ struct ModelsView: View {
         if let action = primaryAction(for: entry) {
             action.perform()
         } else if let entry {
-            list.showToast(entry.status == .active || entry.status == .activeUpdate ? "\(entry.title) is active" : "Nothing to do for \(entry.title)")
+            let isActive = entry.status == .active || entry.status == .activeUpdate || entry.status == .inUse
+            list.showToast(entry.status == .privacy ? MistralAccess.privateModeReason
+                : isActive ? "\(entry.title) is active" : "Nothing to do for \(entry.title)")
         }
     }
 
@@ -883,7 +1180,8 @@ struct ModelsView: View {
                     isEnabled: !downloadingModels.contains(selected.model),
                     children: [TranscriberActionSection(id: "variants", actions: options.map { option in
                         TranscriberAction(id: "variant-\(option.model)", title: variantTitle(option, family: family),
-                                     symbol: "circle", isChosen: option.model == selected.model) {
+                                     symbol: "circle", isChosen: option.model == selected.model,
+                                     subtitle: option.maker) {
                             selection.wrappedValue = option.model
                         }
                     })]))
@@ -900,13 +1198,20 @@ struct ModelsView: View {
             let option = BackendOption.gemma4LiteRT(model)
             let compatible = forQuill || TranscriptCleanupBackendOption.gemma4LiteRT.isCompatible(with: appState.selectedBackend)
             return backendActions(option, isActive: isGemmaActive(model, forQuill: forQuill),
-                                  title: forQuill ? "Use for Quill" : "Use for Cleanup",
+                                  title: forQuill ? "Use for Quill" : "Use for cleanup",
                                   disabledReason: compatible ? nil : "Unavailable while Gemma 4 is selected for dictation.") {
                 if forQuill {
                     selectQuillModel(backend: .gemma4LiteRT, model: model.repoID)
                 } else {
                     controller.selectGemma4PostProcessor(model)
                 }
+            }
+        case .hosted(let model):
+            return hostedButtons(model).map { button in
+                TranscriberAction(id: button.id, title: button.title,
+                                  symbol: button.use == nil ? "link" : "checkmark.circle",
+                                  shortcut: button.id == "set-active" ? ModelsShortcuts.setActive : nil,
+                                  isEnabled: button.isEnabled) { runHosted(button, entryID: entry.id) }
             }
         case .postProcessor(let id):
             guard let option = PostProcessorOption.all.first(where: { $0.id == id }) else { return [] }
@@ -948,7 +1253,7 @@ struct ModelsView: View {
     }
 
     private func pauseAction(cancelling: Bool, perform: @escaping () -> Void) -> TranscriberAction {
-        TranscriberAction(id: "pause", title: cancelling ? "Pausing…" : "Pause download", symbol: "pause.circle",
+        TranscriberAction(id: "pause", title: ModelsDownloadLogic.pauseTitle(cancelling: cancelling), symbol: "pause.circle",
                      isEnabled: !cancelling, perform: perform)
     }
 
@@ -961,7 +1266,7 @@ struct ModelsView: View {
     private func backendActions(
         _ option: BackendOption,
         isActive: Bool,
-        title: String = "Set Active",
+        title: String = "Set active",
         disabledReason: String? = nil,
         onSetActive: (() -> Void)? = nil
     ) -> [TranscriberAction] {
@@ -971,12 +1276,13 @@ struct ModelsView: View {
             return [pauseAction(cancelling: appState.modelLibrary.cancellingDownloads.contains(option.model)) { cancelDownload(option) }]
         }
         guard downloadedModels.contains(option.model) else {
-            return [TranscriberAction(id: "download", title: "Download", symbol: "arrow.down.circle",
+            return [TranscriberAction(id: "download", title: downloadTitle(for: option.model, size: option.sizeLabel),
+                                 symbol: "arrow.down.circle",
                                  isEnabled: incompatibility == nil) { startDownload(option) }]
         }
         var actions: [TranscriberAction] = []
         if option.backend == BackendOption.nemotron35Multilingual.backend, nemotron35UpdateAvailable {
-            actions.append(TranscriberAction(id: "update", title: "Update…", symbol: "arrow.triangle.2.circlepath",
+            actions.append(TranscriberAction(id: "update", title: "Update", symbol: "arrow.triangle.2.circlepath",
                                         isEnabled: incompatibility == nil && controller.canModifyModelFiles) {
                 nemotronToUpdate = option
             })
@@ -1001,7 +1307,8 @@ struct ModelsView: View {
         }
         guard downloadedPostProcModels.contains(option.id) else {
             guard option.isDownloadable else { return [] }
-            return [TranscriberAction(id: "download", title: "Download", symbol: "arrow.down.circle") { startPostProcDownload(option) }]
+            return [TranscriberAction(id: "download", title: downloadTitle(for: option.id, size: option.sizeLabel),
+                                      symbol: "arrow.down.circle") { startPostProcDownload(option) }]
         }
         var actions: [TranscriberAction] = []
         let update = appState.modelLibrary.cleanupModelUpdates[option.id]
@@ -1014,7 +1321,7 @@ struct ModelsView: View {
                                         isEnabled: controller.canModifyModelFiles) { postProcModelToUpdate = option })
         }
         if !isPostProcessorActive(option) {
-            actions.append(setActiveAction(notice?.alternativeTitle ?? "Use for Cleanup", enabled: true) {
+            actions.append(setActiveAction(notice?.alternativeTitle ?? "Use for cleanup", enabled: true) {
                 controller.selectPostProcessor(option)
             })
         }
@@ -1029,11 +1336,12 @@ struct ModelsView: View {
             return [pauseAction(cancelling: isCancellingLiveCaptionModelDownload) { pauseLiveCaptionModelDownload() }]
         }
         guard isLiveCaptionModelDownloaded else {
-            return [TranscriberAction(id: "download", title: "Download", symbol: "arrow.down.circle") { startLiveCaptionModelDownload() }]
+            return [TranscriberAction(id: "download", title: downloadTitle(for: modelID, size: MeetingLiveCaptionModelStore.sizeLabel),
+                                      symbol: "arrow.down.circle") { startLiveCaptionModelDownload() }]
         }
         var actions: [TranscriberAction] = []
         if !isLiveBackendActive(.parakeetRealtimeEOU) {
-            actions.append(setActiveAction("Set Active", enabled: true) { setLiveBackend(.parakeetRealtimeEOU) })
+            actions.append(setActiveAction("Set active", enabled: true) { setLiveBackend(.parakeetRealtimeEOU) })
         }
         actions.append(deleteAction("Delete…", enabled: controller.canModifyModelFiles) {
             showDeleteLiveCaptionModelConfirmation = true
@@ -1054,14 +1362,22 @@ struct ModelsView: View {
                 deleteAction("Delete…", enabled: true) { cotypistModelToDelete = model },
             ]
         case .missing, .failed:
-            return [TranscriberAction(id: "download", title: "Download", symbol: "arrow.down.circle") { cotypist.download(model) }]
+            return [TranscriberAction(id: "download", title: cotypistDownloadTitle(model),
+                                      symbol: "arrow.down.circle") { cotypist.download(model) }]
         case .unavailable:
             return []
         }
     }
 
+    private func cotypistDownloadTitle(_ model: CotypistModel) -> String {
+        var stopped: ModelDownloadPhase?
+        if case .failed = cotypist.state(of: model) { stopped = .failed }
+        return ModelsDownloadLogic.startTitle(stopped: stopped, size: model.sizeLabel)
+    }
+
     private func screenActions() -> [TranscriberAction] {
         [
+            MeetingsActivityActions.ask(scope: .meetings) { controller.showMeetingChatIndex() },
             TranscriberAction(id: "scope", title: "Show category…", symbol: "line.3.horizontal.decrease.circle",
                          children: [TranscriberActionSection(id: "scopes", actions:
                             [TranscriberAction(id: "scope-all", title: "All categories", symbol: "circle", isChosen: scope == nil) { scope = nil }]
@@ -1077,27 +1393,35 @@ struct ModelsView: View {
         ]
     }
 
-    /// The bar names Return's action and, when Return updates, Set Active with its own key.
-    private func actionBar(_ state: ListState) -> some View {
+    /// What the Settings page draws in its one bar for this list: the model count, Return's action
+    /// and, when Return updates, Set active with its own key.
+    private func sectionBar(_ state: ListState) -> SettingsSectionBar {
         let primary = primaryAction(for: state.entry)
-        let setActive = primary?.id == "update"
-            ? state.entry.flatMap { entryActions($0).first { $0.id == "set-active" && $0.isEnabled } }
-            : nil
-        return TranscriberActionBar(
-            title: "Models",
-            detail: ModelsListLogic.countLabel(state.sections.flatMap(\.entries)),
-            toast: list.toast,
-            secondaryLabel: setActive?.title,
-            secondaryShortcut: setActive == nil ? nil : ModelsShortcuts.setActive,
-            onSecondary: { setActive?.perform() },
+        let setActive = primary?.id == "update" ? setActiveChoice(for: state.entry) : nil
+        return ModelsListLogic.sectionBar(
+            count: ModelsListLogic.countLabel(state.sections.flatMap(\.entries), of: state.entries.count,
+                                              isFiltered: scope != nil || !query.allSatisfy(\.isWhitespace)),
             primaryLabel: primary?.title,
-            onPrimary: { runPrimary(state.entry) },
-            onActions: {
-                if list.panel.isOpen { list.panel.close() } else { list.panel.open() }
-            },
-            // The pane beside the list has no header row, so the bar closes the header itself.
-            placement: .headerWithRule
+            secondaryLabel: setActive?.title,
+            toast: list.toast,
+            perform: run
         )
+    }
+
+    private func setActiveChoice(for entry: ModelsListEntry?) -> TranscriberAction? {
+        entry.flatMap { entryActions($0).first { $0.id == "set-active" && $0.isEnabled } }
+    }
+
+    /// A press on the page's bar. It reads the list as it is now, since an equal bar is not sent again.
+    private func run(_ command: SettingsSectionBar.Command) {
+        switch command {
+        case .primary:
+            runPrimary(listState.entry)
+        case .secondary:
+            setActiveChoice(for: listState.entry)?.perform()
+        case .toastAction, .cancel:
+            break
+        }
     }
 
     // MARK: - 4. DIALOGS
@@ -1259,13 +1583,16 @@ struct ModelsView: View {
             && appState.config.resolvedMeetingLiveCaptionBackend == .parakeetRealtimeEOU
 
         return VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
-            ModelsPaneText("Fast English captions during meetings. A preview only; your meeting model creates the transcript you keep.")
-            paneFacts(entry, extra: [("Languages", "English")])
+            ModelsPaneText("Fast English captions during meetings. This is a preview. Your meeting model creates the transcript you keep.")
+            paneFacts(entry, extra: [("Language", "English")])
 
-            if isDownloadingLiveCaptionModel {
+            if shouldShowDownloadStatus(for: MeetingLiveCaptionModelStore.modelID,
+                                        isDownloading: isDownloadingLiveCaptionModel) {
                 downloadProgressView(
                     for: MeetingLiveCaptionModelStore.modelID,
-                    fallbackProgress: liveCaptionDownloadProgress
+                    fallbackProgress: liveCaptionDownloadProgress,
+                    fallbackMessage: downloadMessages[MeetingLiveCaptionModelStore.modelID],
+                    isDownloading: isDownloadingLiveCaptionModel
                 )
             }
 
@@ -1282,16 +1609,13 @@ struct ModelsView: View {
     private func liveCaptionActionButtons(isActive: Bool) -> some View {
         var buttons: [ModelsInspectorButton] = []
         if isDownloadingLiveCaptionModel {
-            let pauseTitle = downloadPauseTitle(for: MeetingLiveCaptionModelStore.modelID,
-                                                isDownloading: true, fallbackProgress: liveCaptionDownloadProgress)
-            buttons.append(ModelsInspectorButton(
-                id: "pause", title: isCancellingLiveCaptionModelDownload ? "Pausing…" : pauseTitle,
-                isEnabled: !isCancellingLiveCaptionModelDownload,
-                perform: { pauseLiveCaptionModelDownload() }))
+            buttons.append(pauseButton(cancelling: isCancellingLiveCaptionModelDownload) {
+                pauseLiveCaptionModelDownload()
+            })
         } else if isLiveCaptionModelDownloaded {
             if !isActive {
                 buttons.append(ModelsInspectorButton(
-                    id: "set-active", title: "Set Active", prominent: true,
+                    id: "set-active", title: "Set active", prominent: true,
                     perform: {
                         controller.updateConfig {
                             $0.meetingLiveCaptionBackend = MeetingLiveCaptionBackend.parakeetRealtimeEOU.rawValue
@@ -1305,7 +1629,9 @@ struct ModelsView: View {
                 perform: { showDeleteLiveCaptionModelConfirmation = true }))
         } else {
             buttons.append(ModelsInspectorButton(
-                id: "download", title: "Download", prominent: true,
+                id: "download",
+                title: downloadTitle(for: MeetingLiveCaptionModelStore.modelID, size: MeetingLiveCaptionModelStore.sizeLabel),
+                prominent: true,
                 perform: { startLiveCaptionModelDownload() }))
         }
         return inspectorActionGroups(buttons)
@@ -1336,10 +1662,11 @@ struct ModelsView: View {
             }
         }
         liveCaptionDownloadProgress = 0
+        downloadMessages[MeetingLiveCaptionModelStore.modelID] = "Paused. Resume to finish downloading."
         if let snapshot = downloadSnapshots[MeetingLiveCaptionModelStore.modelID] {
             downloadSnapshots[MeetingLiveCaptionModelStore.modelID] = snapshot.replacing(
                 phase: .paused,
-                message: "Paused. Select Download to resume."
+                message: "Paused. Resume to finish downloading."
             )
         }
     }
@@ -1350,6 +1677,7 @@ struct ModelsView: View {
         isCancellingLiveCaptionModelDownload = false
         isDownloadingLiveCaptionModel = true
         liveCaptionDownloadProgress = 0
+        downloadMessages.removeValue(forKey: MeetingLiveCaptionModelStore.modelID)
         downloadSnapshots.removeValue(forKey: MeetingLiveCaptionModelStore.modelID)
         let generation = liveCaptionDownloadGeneration.begin()
         liveCaptionDownloadTask = Task {
@@ -1379,6 +1707,15 @@ struct ModelsView: View {
                 // Cancellation is an expected user action.
             } catch {
                 fputs("[transcriber-native] live caption model download failed: \(error)\n", stderr)
+                // The row and the pane say that it stopped and why, as for every other model.
+                if liveCaptionDownloadGeneration.contains(generation) {
+                    let message = error.localizedDescription
+                    downloadMessages[MeetingLiveCaptionModelStore.modelID] = message
+                    if let snapshot = downloadSnapshots[MeetingLiveCaptionModelStore.modelID] {
+                        downloadSnapshots[MeetingLiveCaptionModelStore.modelID] = snapshot.replacing(
+                            phase: .failed, message: message)
+                    }
+                }
             }
             guard liveCaptionDownloadGeneration.clear(generation) else { return }
             isDownloadingLiveCaptionModel = false
@@ -1386,6 +1723,7 @@ struct ModelsView: View {
             liveCaptionDownloadProgress = 0
             liveCaptionDownloadTask = nil
             if isLiveCaptionModelDownloaded {
+                downloadMessages.removeValue(forKey: MeetingLiveCaptionModelStore.modelID)
                 downloadSnapshots.removeValue(forKey: MeetingLiveCaptionModelStore.modelID)
             }
         }
@@ -1435,12 +1773,6 @@ struct ModelsView: View {
                 downloadProgressView(for: "cotypist-" + model.rawValue, fallbackProgress: fraction,
                                      snapshot: cotypist.downloadSnapshots[model])
             }
-            if case .failed(let message) = state {
-                Text("Download failed: \(message)")
-                    .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.destructiveText)
-                    .lineLimit(2)
-            }
 
             cotypistActionButtons(model: model, state: state, isSelected: isSelected)
         }
@@ -1455,13 +1787,8 @@ struct ModelsView: View {
         }
         var buttons: [ModelsInspectorButton] = []
         switch state {
-        case .downloading(let fraction):
-            let pauseTitle = downloadSummary(for: "cotypist-" + model.rawValue, variantID: model.rawValue,
-                                             fallbackProgress: fraction, isDownloading: true,
-                                             snapshot: cotypist.downloadSnapshots[model]).pauseTitle
-            buttons.append(ModelsInspectorButton(
-                id: "pause", title: pauseTitle,
-                perform: { cotypist.cancelDownload(model) }))
+        case .downloading:
+            buttons.append(pauseButton(cancelling: false) { cotypist.cancelDownload(model) })
         case .ready:
             if !isSelected {
                 buttons.append(ModelsInspectorButton(
@@ -1473,7 +1800,8 @@ struct ModelsView: View {
             }
         case .missing, .failed:
             buttons.append(ModelsInspectorButton(
-                id: "download", title: "Download", prominent: true,
+                id: "download", title: cotypistDownloadTitle(model),
+                prominent: true,
                 perform: { cotypist.download(model) }))
         case .unavailable:
             break
@@ -1487,11 +1815,11 @@ struct ModelsView: View {
     private func modelCardButton(_ title: String, prominent: Bool = true, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(TranscriberTheme.font(size: 12, weight: .medium))
+                .font(TranscriberTheme.captionMedium())
                 .lineLimit(1)
                 .fixedSize()
-                .padding(.horizontal, rem(10))
-                .frame(minHeight: rem(28))
+                .padding(.horizontal, TranscriberTheme.spacing10)
+                .frame(minHeight: rem(TranscriberControlSize.regular.height))
         }
         .buttonStyle(.transcriber(prominent ? .primary : .secondary))
     }
@@ -1500,11 +1828,11 @@ struct ModelsView: View {
     private func modelDeleteButton(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text("Delete")
-                .font(TranscriberTheme.font(size: 12, weight: .medium))
+                .font(TranscriberTheme.captionMedium())
                 .lineLimit(1)
                 .fixedSize()
-                .padding(.horizontal, rem(10))
-                .frame(minHeight: rem(28))
+                .padding(.horizontal, TranscriberTheme.spacing10)
+                .frame(minHeight: rem(TranscriberControlSize.regular.height))
         }
         .buttonStyle(.transcriber(.destructive))
         .help(title)
@@ -1545,12 +1873,13 @@ struct ModelsView: View {
                 description: model.isCleanupOnly ? option.description : forQuill
                     ? "An experimental local model for rewriting and generating text with Quill. Shares its download with dictation and cleanup."
                     : "An experimental local option for filler removal, formatting, and obvious transcript errors. It shares the \(model.label) download with dictation and Quill.",
-                activeLabel: forQuill ? "Quill Selected" : "Cleanup Active",
-                downloadedLabel: isCompatible ? "Downloaded" : "Used for Dictation",
-                actionTitle: forQuill ? "Use for Quill" : "Use for Cleanup",
+                downloadedLabel: isCompatible ? "Downloaded" : "Used for dictation",
+                actionTitle: forQuill ? "Use for Quill" : "Use for cleanup",
                 activationDisabledReason: isCompatible
                     ? nil
-                    : "Unavailable while Gemma 4 is selected for dictation. Choose another dictation model first."
+                    : "Unavailable while Gemma 4 is selected for dictation. Choose another dictation model first.",
+                // The shared card below holds the one Delete of this file, with its reason.
+                showsDelete: false
             )
             gemmaModelUsesCard(model: model, isDownloaded: isDownloaded)
         }
@@ -1589,7 +1918,7 @@ struct ModelsView: View {
 
     private var modelDeleteConfirmation: ModelsRemovalConfirmation? {
         guard let option = modelToDelete, let model = gemmaModel(for: option) else { return nil }
-        return ModelsUseLogic.removalConfirmation(title: option.label, size: option.sizeLabel,
+        return ModelsUseLogic.removalConfirmation(title: option.label, size: ModelsDownloadLogic.sizeText(option.sizeLabel),
                                                   uses: gemmaUses(for: model, isDownloaded: downloadedModels.contains(option.model)))
     }
 
@@ -1600,10 +1929,24 @@ struct ModelsView: View {
         let blocked = ModelsRemovalPolicy.blockedReason(uses: uses)
         TranscriberCard(style: .inset, inset: TranscriberTheme.spacing12, showsBorder: false) {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-                Text("Shared download · features")
+                Text("Shared download")
                     .font(TranscriberTheme.sectionHeading())
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                TranscriberModelUseList(uses: uses)
+                // Each use stands whole above the list's fade or is not drawn.
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(Array(uses.enumerated()), id: \.element.id) { index, use in
+                        VStack(alignment: .leading, spacing: 0) {
+                            if index > 0 {
+                                Rectangle()
+                                    .fill(TranscriberTheme.listHairline)
+                                    .frame(height: TranscriberTheme.hairline)
+                                    .accessibilityHidden(true)
+                            }
+                            TranscriberModelUseList(uses: [use])
+                        }
+                        .modifier(SidebarWholeRow(room: TranscriberTheme.spacing24))
+                    }
+                }
                 if ModelsQuillChangeLogic.showsPopup(for: model) {
                     changeQuillModelPopup(excluding: model)
                 }
@@ -1637,20 +1980,13 @@ struct ModelsView: View {
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .lineLimit(1)
                 Spacer(minLength: TranscriberTheme.spacing4)
-                TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
+                TranscriberIcon(.caretUpDown, size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .accessibilityHidden(true)
             }
             .padding(.horizontal, TranscriberTheme.spacing8)
-            .frame(height: TranscriberTheme.controlHeight)
             .frame(maxWidth: .infinity)
-            .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
-            .overlay {
-                RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                    .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
-                    .allowsHitTesting(false)
-            }
-            .contentShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
+            .transcriberTriggerChrome(.field)
         }
         .accessibilityIdentifier("models.change-quill-model")
     }
@@ -1663,7 +1999,7 @@ struct ModelsView: View {
         if ModelsRemovalPolicy.pickerOffersDownloads(installedAlternatives: installed.count) {
             let downloads = ModelsQuillChangeLogic.downloadAlternatives(excluding: model, downloaded: downloadedModels).map { choice in
                 TranscriberAction(id: "quill-download-\(choice.repoID)", title: "Download \(choice.label)",
-                             symbol: "arrow.down.circle") {
+                             symbol: "arrow.down.circle", subtitle: choice.maker) {
                     startDownload(BackendOption.gemma4LiteRT(choice))
                 }
             }
@@ -1672,7 +2008,8 @@ struct ModelsView: View {
         let rows = installed.map { choice in
             TranscriberAction(id: "quill-model-\(choice.repoID)", title: choice.label, symbol: "",
                          isChosen: appState.config.quilBackend == TranscriptCleanupBackendOption.gemma4LiteRT.backend
-                             && appState.config.quilModel == choice.repoID) {
+                             && appState.config.quilModel == choice.repoID,
+                         subtitle: choice.maker) {
                 selectQuillModel(backend: .gemma4LiteRT, model: choice.repoID)
             }
         }
@@ -1696,9 +2033,10 @@ struct ModelsView: View {
             ModelsPaneText(option.description)
             paneFacts(entry)
 
-            if let availableUpdate, let updateNotice {
-                let notes = availableUpdate.notes.map { " \($0)" } ?? ""
-                TranscriberNotice(style: .info, message: "\(updateNotice.title). \(updateNotice.message)\(notes)")
+            // What is new stands in the question that Update asks.
+            if let updateNotice {
+                TranscriberNotice(style: .info, title: updateNotice.title, message: updateNotice.message,
+                                  titleTakesInk: true)
             }
 
             if showsDownloadStatus {
@@ -1714,7 +2052,7 @@ struct ModelsView: View {
                 modelOperationStatus(operation)
             } else {
                 postProcActionButtons(option: option, isActive: isActive, isDownloaded: isDownloaded,
-                                      isDownloading: isDownloading, progress: progress,
+                                      isDownloading: isDownloading,
                                       availableUpdate: availableUpdate, updateNotice: updateNotice)
             }
             modelOperationFailure(for: option.id)
@@ -1723,17 +2061,14 @@ struct ModelsView: View {
     }
 
     private func postProcActionButtons(option: PostProcessorOption, isActive: Bool, isDownloaded: Bool,
-                                       isDownloading: Bool, progress: Double,
+                                       isDownloading: Bool,
                                        availableUpdate: CleanupModelRelease?,
                                        updateNotice: ModelsUpdateResult?) -> some View {
-        let pauseTitle = downloadPauseTitle(for: option.id, isDownloading: isDownloading,
-                                            fallbackProgress: progress)
-        let isPaused = downloadSnapshots[option.id]?.phase == .paused
         if isDownloading {
             let cancelling = appState.modelLibrary.cancellingDownloads.contains(option.id)
-            return AnyView(inspectorActionGroups([ModelsInspectorButton(
-                id: "pause", title: cancelling ? "Pausing…" : pauseTitle, isEnabled: !cancelling,
-                perform: { cancelPostProcDownload(option) })]))
+            return AnyView(inspectorActionGroups([pauseButton(cancelling: cancelling) {
+                cancelPostProcDownload(option)
+            }]))
         }
         if isDownloaded {
             var buttons: [ModelsInspectorButton] = []
@@ -1746,7 +2081,7 @@ struct ModelsView: View {
             }
             if !isActive {
                 // Until updated, choosing this card runs the older model.
-                let alternativeTitle = updateNotice?.alternativeTitle ?? "Use for Cleanup"
+                let alternativeTitle = updateNotice?.alternativeTitle ?? "Use for cleanup"
                 buttons.append(ModelsInspectorButton(
                     id: "set-active", title: alternativeTitle, prominent: updateNotice == nil,
                     perform: { controller.selectPostProcessor(option) }))
@@ -1758,7 +2093,9 @@ struct ModelsView: View {
         }
         if option.isDownloadable {
             return AnyView(inspectorActionGroups([ModelsInspectorButton(
-                id: "download", title: isPaused ? pauseTitle : "Download", prominent: true,
+                id: "download",
+                title: downloadTitle(for: option.id, size: option.sizeLabel),
+                prominent: true,
                 perform: { startPostProcDownload(option) })]))
         }
         return AnyView(Text("No longer available")
@@ -1785,18 +2122,19 @@ struct ModelsView: View {
             ModelsPaneText(selectedOption.description.isEmpty ? subtitle : selectedOption.description)
             paneFacts(variantEntry(entry, selectedOption), extra: [("Default", defaultBadge)])
 
-            inspectorField("variant") {
+            inspectorField("variant", isLocked: incompatibilityReason != nil) {
                 let variantChoices = options.map { option in
-                    TranscriberAction(id: option.model, title: option.label, symbol: "cpu")
+                    TranscriberAction(id: option.model, title: option.label, symbol: "cpu", subtitle: option.maker)
                 }
                 let variantIndex = options.firstIndex(where: { $0.model == selection.wrappedValue })
                 TranscriberPopUpButton(itemID: paneControlID("variant"), label: "Variant", choices: variantChoices,
-                                  selectedIndex: variantIndex, width: 220,
-                                  isEnabled: incompatibilityReason == nil) { index in
+                                  selectedIndex: variantIndex,
+                                  closedTitle: ModelsInspectorLayout.closedVariantTitle(selectedOption.label, family: entry.title),
+                                  isFormField: true) { index in
                     guard options.indices.contains(index) else { return }
                     selection.wrappedValue = options[index].model
                 }
-                .frame(maxWidth: rem(220), alignment: .leading)
+                .help(selectedOption.label)
             }
 
             if selectedOption == .parakeetRedux {
@@ -1806,16 +2144,20 @@ struct ModelsView: View {
             }
 
             if selectedOption.supportsWhisperLanguageSelection {
-                inspectorField("language") {
+                inspectorField("language", isLocked: incompatibilityReason != nil || isDownloading) {
                     TranscriberSettingControl(controller: controller, id: "whisper_language",
                                         allowedChoiceIDs: Set(WhisperKitLanguage.choices(for: selectedOption.model).map(\.rawValue)))
-                        .frame(maxWidth: rem(220), alignment: .leading)
-                        .disabled(incompatibilityReason != nil)
                         .accessibilityIdentifier(paneControlID("language"))
+                        .help(paneSettingValue("whisper_language"))
                 }
             }
 
-            parakeetLanguageControls(for: selectedOption)
+            parakeetLanguageControls(for: selectedOption, isDownloading: isDownloading)
+
+            if isDownloading, selectedOption.supportsWhisperLanguageSelection
+                || selectedOption.backend == BackendOption.parakeetMultilingual.backend {
+                lockedSettingsNote
+            }
 
             if showsDownloadStatus, incompatibilityReason == nil {
                 downloadProgressView(
@@ -1848,23 +2190,20 @@ struct ModelsView: View {
                                  isDownloading: Bool,
                                  snapshot externalSnapshot: ModelDownloadProgress? = nil) -> ModelsDownloadSummary {
         let snapshot = externalSnapshot ?? downloadSnapshots[modelID]
-        if let snapshot {
+        if let snapshot, (snapshot.totalBytes ?? 0) > 0 {
             return ModelsDownloadLogic.summary(modelID: modelID, variantID: variantID, phase: snapshot.phase,
                                                completedBytes: snapshot.completedBytes,
                                                totalBytes: snapshot.totalBytes)
         }
-        let phase: ModelDownloadPhase = isDownloading ? .downloading : .failed
+        // Without a total there is no share to work out, so the last known one stands.
+        let phase = snapshot?.phase ?? (isDownloading ? .downloading : .failed)
         return ModelsDownloadLogic.summary(modelID: modelID, variantID: variantID, phase: phase,
                                            fraction: fallbackProgress)
     }
 
-    private func downloadPauseTitle(for modelID: String, isDownloading: Bool,
-                                    fallbackProgress: Double = 0,
-                                    snapshot externalSnapshot: ModelDownloadProgress? = nil) -> String {
-        downloadSummary(for: modelID, variantID: modelID, fallbackProgress: fallbackProgress,
-                        isDownloading: isDownloading, snapshot: externalSnapshot).pauseTitle
-    }
-
+    /// A running or paused download: the bar, how much has arrived when that is known and one
+    /// quiet line of facts. A download that failed draws nothing here, the pane says why under
+    /// its header.
     @ViewBuilder
     private func downloadProgressView(
         for modelID: String,
@@ -1873,99 +2212,93 @@ struct ModelsView: View {
         isDownloading: Bool = true,
         snapshot externalSnapshot: ModelDownloadProgress? = nil
     ) -> some View {
-        let snapshot = externalSnapshot ?? downloadSnapshots[modelID]
-        let summary = downloadSummary(for: modelID, variantID: modelID, fallbackProgress: fallbackProgress,
-                                      isDownloading: isDownloading, snapshot: snapshot)
         // Downloads this view doesn't own (Cotypist's) pass their snapshot in.
-        if let snapshot {
-            VStack(alignment: .leading, spacing: rem(4)) {
-                if summary.paneShowsProgress {
-                    ProgressView(value: summary.fraction)
-                        .tint(TranscriberTheme.accent)
+        let snapshot = externalSnapshot ?? downloadSnapshots[modelID]
+        let stopped = isDownloading ? nil
+            : ModelsDownloadLogic.stoppedPhase(snapshot: snapshot?.phase, message: fallbackMessage)
+        if stopped != .failed {
+            let summary = downloadSummary(for: modelID, variantID: modelID, fallbackProgress: fallbackProgress,
+                                          isDownloading: isDownloading, snapshot: snapshot)
+            let knowsBytes = !summary.transferredText.isEmpty
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
+                if summary.paneShowsProgress, isDownloading || knowsBytes {
+                    TranscriberProgressBar(fraction: summary.fraction, label: "Download")
                 }
-
-                if let currentFile = snapshot.currentFile?.split(separator: "/").last.map(String.init), !currentFile.isEmpty {
-                    Text("\(downloadPhaseLabel(snapshot.phase)): \(currentFile)")
-                        .font(TranscriberTheme.captionMedium())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
-                } else {
-                    Text(snapshot.message ?? downloadPhaseLabel(snapshot.phase))
-                        .font(TranscriberTheme.captionMedium())
-                        .foregroundStyle(snapshot.phase == .failed ? TranscriberTheme.destructiveText : TranscriberTheme.textSecondary)
-                }
-
-                if let detail = downloadDetailText(snapshot, summary: summary), !detail.isEmpty {
-                    Text(detail)
-                        .font(TranscriberTheme.metadata())
+                if isDownloading || knowsBytes, let line = ModelsDownloadLogic.paneLine(summary) {
+                    Text(line)
+                        .font(TranscriberTheme.caption())
+                        .monospacedDigit()
                         .foregroundStyle(TranscriberTheme.textSecondary)
                 }
-            }
-        } else {
-            VStack(alignment: .leading, spacing: rem(4)) {
-                // Only show a moving bar while a download is actually in flight — a failure with
-                // no snapshot (e.g. an instant OS-compatibility rejection) can leave a stale
-                // message behind with nothing in progress to animate.
-                if isDownloading, summary.paneShowsProgress {
-                    ProgressView(value: summary.fraction)
-                        .tint(TranscriberTheme.accent)
+                let detail: [String] = stopped == .paused ? ["Resume to finish downloading."]
+                    : snapshot.map(downloadDetailFacts) ?? fallbackMessage.map { [$0] } ?? []
+                if detail.contains(where: { !$0.isEmpty }) {
+                    ModelsRowFactLines(facts: detail, font: TranscriberTheme.caption(),
+                                       ink: TranscriberTheme.textSecondary, isSpokenByRow: false,
+                                       wrapsLongFact: true)
                 }
-                Text(fallbackMessage ?? "\(summary.percentText) downloading…")
-                    .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
             }
         }
     }
 
-    private func downloadPhaseLabel(_ phase: ModelDownloadPhase) -> String {
-        switch phase {
-        case .downloading: return "Downloading"
-        case .preparing: return "Preparing"
-        case .ready: return "Ready"
-        case .paused: return "Download paused"
-        case .failed: return "Failed"
+    /// Why the download behind the pane's model ended with an error, or nil. A model this Mac
+    /// cannot run says that instead.
+    private func paneFailureMessage(_ entry: ModelsListEntry) -> String? {
+        func failure(_ modelID: String, isDownloading: Bool) -> String? {
+            ModelsDownloadLogic.failureMessage(isDownloading: isDownloading,
+                                               snapshot: downloadSnapshots[modelID],
+                                               message: downloadMessages[modelID])
+        }
+        func optionFailure(_ option: BackendOption?) -> String? {
+            guard let option, option.incompatibilityReason() == nil else { return nil }
+            return failure(option.model, isDownloading: downloadingModels.contains(option.model))
+        }
+        switch entry.kind {
+        case .backend(let model), .liveBackend(let model):
+            return optionFailure(BackendOption.all.first { $0.model == model })
+        case .family(let family):
+            let (options, selection) = familyOptions(family)
+            return optionFailure(options.first { $0.model == selection.wrappedValue } ?? options.first)
+        case .gemma(let raw, _):
+            return optionFailure(Gemma4LiteRTModel(rawValue: raw).map { BackendOption.gemma4LiteRT($0) })
+        case .liveCaption:
+            return failure(MeetingLiveCaptionModelStore.modelID, isDownloading: isDownloadingLiveCaptionModel)
+        case .postProcessor(let id):
+            return failure(id, isDownloading: downloadingPostProcModels.contains(id))
+        case .cotypist(let raw):
+            guard let model = CotypistModel(rawValue: raw),
+                  case .failed(let message) = cotypist.state(of: model) else { return nil }
+            return message
+        case .comingSoon, .unavailableDownload, .hosted:
+            return nil
         }
     }
 
-    private func downloadDetailText(_ snapshot: ModelDownloadProgress, summary: ModelsDownloadSummary) -> String? {
-        var details: [String] = []
-        if snapshot.totalFileCount > 0 {
+    /// Why a download stopped and the step that goes on.
+    private func downloadStoppedNotice(_ message: String) -> some View {
+        TranscriberNotice(style: .failure, title: "Download stopped", message: ModelsDownloadLogic.failureText(message),
+                          titleTakesInk: true)
+            .help(message)
+    }
+
+    /// The quiet line of a running download: the file, how many are done, the speed and the time
+    /// left. The transferred size stands above it.
+    private func downloadDetailFacts(_ snapshot: ModelDownloadProgress) -> [String] {
+        guard snapshot.phase == .downloading else { return [snapshot.message ?? ""] }
+        var facts: [String] = []
+        if let file = snapshot.currentFile?.split(separator: "/").last { facts.append(String(file)) }
+        if snapshot.totalFileCount > 1 {
             let completed = min(max(snapshot.completedFileCount, 0), snapshot.totalFileCount)
-            let remaining = snapshot.totalFileCount - completed
-            details.append("\(completed) of \(snapshot.totalFileCount) \(downloadFileNoun(snapshot.totalFileCount))")
-            if remaining > 0 {
-                details.append("\(remaining) \(downloadFileNoun(remaining)) left")
-            }
+            facts.append("\(completed) of \(snapshot.totalFileCount) files")
         }
-        if let total = snapshot.totalBytes, total > 0 {
-            if !summary.transferredText.isEmpty { details.append(summary.transferredText) }
-            if snapshot.completedBytes < total {
-                details.append("\(ModelDownloadDisplayFormatting.bytes(total - snapshot.completedBytes)) left")
-            }
-        } else if let currentTotal = snapshot.currentFileTotalBytes, currentTotal > 0 {
-            details.append("\(ModelDownloadDisplayFormatting.bytes(snapshot.currentFileCompletedBytes)) / \(ModelDownloadDisplayFormatting.bytes(currentTotal))")
-            if snapshot.currentFileCompletedBytes < currentTotal {
-                details.append("\(ModelDownloadDisplayFormatting.bytes(currentTotal - snapshot.currentFileCompletedBytes)) left in file")
-            }
+        if snapshot.bytesPerSecond > 0 {
+            facts.append(ModelDownloadDisplayFormatting.rate(snapshot.bytesPerSecond))
         }
-        if snapshot.phase == .downloading {
-            if snapshot.bytesPerSecond > 0 {
-                details.append("\(ModelDownloadDisplayFormatting.rate(snapshot.bytesPerSecond))")
-            }
-            if let eta = snapshot.estimatedSecondsRemaining,
-               let formattedETA = ModelDownloadDisplayFormatting.eta(eta) {
-                details.append("\(formattedETA) left")
-            }
-            if snapshot.retryCount > 0 {
-                details.append("retry \(snapshot.retryCount)/3")
-            }
-        } else if let message = snapshot.message, !message.isEmpty {
-            details.append(message)
+        if let eta = snapshot.estimatedSecondsRemaining, let formattedETA = ModelDownloadDisplayFormatting.eta(eta) {
+            facts.append("\(formattedETA) left")
         }
-        return details.isEmpty ? nil : details.joined(separator: " · ")
-    }
-
-    private func downloadFileNoun(_ count: Int) -> String {
-        count == 1 ? "file" : "files"
+        if snapshot.retryCount > 0 { facts.append("retry \(snapshot.retryCount) of 3") }
+        return facts
     }
 
     private func shouldShowDownloadStatus(for modelID: String, isDownloading: Bool) -> Bool {
@@ -1999,47 +2332,73 @@ struct ModelsView: View {
         var prominent = false
         var isEnabled = true
         var help: String? = nil
+        /// Why the button is off, printed right above it.
+        var reason: String? = nil
         let perform: () -> Void
+    }
+
+    /// Pause is the pane's main action while a model downloads, so it is filled as Download and
+    /// Update are.
+    private func pauseButton(cancelling: Bool, perform: @escaping () -> Void) -> ModelsInspectorButton {
+        ModelsInspectorButton(id: "pause", title: ModelsDownloadLogic.pauseTitle(cancelling: cancelling),
+                              prominent: true, isEnabled: !cancelling, perform: perform)
     }
 
     /// Draws the inspector actions in the shared group order, so switching controls stay in the
     /// action group and destructive actions sit in their own group below them.
     @ViewBuilder
     private func inspectorActionGroups(_ buttons: [ModelsInspectorButton]) -> some View {
-        VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
             ForEach(ModelsInspectorLayout.groupOrder, id: \.self) { group in
                 let grouped = buttons.filter { ModelsInspectorLayout.group(for: $0.id) == group }
                 if !grouped.isEmpty {
-                    TranscriberWordFlowLayout(spacing: TranscriberTheme.spacing8) {
-                        ForEach(grouped) { button in
-                            if group == ModelsInspectorLayout.destructiveGroup {
-                                modelDeleteButton(button.title, action: button.perform)
-                                    .disabled(!button.isEnabled)
-                                    .help(button.help ?? button.title)
-                            } else {
-                                modelCardButton(button.title, prominent: button.prominent, action: button.perform)
-                                    .disabled(!button.isEnabled)
-                                    .help(button.help ?? button.title)
+                    VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+                        if let reason = grouped.lazy.compactMap(\.reason).first {
+                            ModelsPaneText(reason)
+                        }
+                        TranscriberWordFlowLayout(spacing: TranscriberTheme.spacing8) {
+                            ForEach(grouped) { button in
+                                if group == ModelsInspectorLayout.destructiveGroup {
+                                    modelDeleteButton(button.title, action: button.perform)
+                                        .disabled(!button.isEnabled)
+                                        .help(button.help ?? button.title)
+                                } else {
+                                    modelCardButton(button.title, prominent: button.prominent, action: button.perform)
+                                        .disabled(!button.isEnabled)
+                                        .help(button.help ?? button.title)
+                                }
                             }
                         }
                     }
                 }
             }
         }
+        // With the pane's own gap the buttons stand 16 points under the last field.
+        .padding(.top, TranscriberTheme.spacing4)
+        .modifier(SidebarWholeRow())
     }
 
-    /// One field row of the inspector: its label in the one shared field column and its control beside it.
-    @ViewBuilder
-    private func inspectorField(_ fieldID: String, @ViewBuilder control: () -> some View) -> some View {
+    /// One field of the inspector, on the label and value columns of the facts.
+    private func inspectorField(_ fieldID: String, isLocked: Bool, @ViewBuilder control: () -> some View) -> some View {
         let column = ModelsInspectorLayout.column(for: fieldID)
-        HStack(alignment: .center, spacing: TranscriberTheme.spacing12) {
-            Text(ModelsInspectorLayout.fieldTitles[fieldID] ?? fieldID.capitalized)
-                .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textTertiary)
-                .frame(width: rem(ModelsInspectorLayout.fieldColumnWidth), alignment: .leading)
-            control()
+        let content = control()
+        return ModelsPaneField(label: ModelsInspectorLayout.fieldTitles[fieldID] ?? fieldID.capitalized) {
+            content
+                .disabled(isLocked)
+                // A page under a panel keeps its controls' look, which a locked field must not
+                // take back.
+                .transformEnvironment(\.transcriberCoveredByPanel) { covered in
+                    covered = ModelsInspectorLayout.coveredByPanel(covered, isLocked: isLocked)
+                }
         }
         .accessibilityIdentifier("models.inspector.\(column).\(fieldID)")
+    }
+
+    /// The chosen value of a setting as its closed pop-up words it.
+    private func paneSettingValue(_ settingID: String) -> String {
+        let definition = presentationCatalog.definitions(for: controller).first { $0.id == settingID }
+        guard let snapshot = definition?.snapshot(config: appState.config, source: .manualUI) else { return "" }
+        return snapshot.choices.first { $0.id == snapshot.current }?.label ?? snapshot.current
     }
 
     private func paneControlID(_ chipID: String) -> String {
@@ -2051,9 +2410,10 @@ struct ModelsView: View {
         isActive: Bool,
         isDownloaded: Bool,
         isDownloading: Bool,
-        actionTitle: String = "Set Active",
+        actionTitle: String = "Set active",
         activationDisabledReason: String? = nil,
         incompatibilityReason: String? = nil,
+        showsDelete: Bool = true,
         onSetActive: (() -> Void)? = nil
     ) -> some View {
         let operation = appState.pendingModelFileOperations[option.model]
@@ -2061,10 +2421,11 @@ struct ModelsView: View {
             ? backendInspectorButtons(for: option, isActive: isActive, isDownloaded: isDownloaded,
                                       isDownloading: isDownloading, actionTitle: actionTitle,
                                       activationDisabledReason: activationDisabledReason,
-                                      incompatibilityReason: incompatibilityReason, onSetActive: onSetActive)
+                                      incompatibilityReason: incompatibilityReason, showsDelete: showsDelete,
+                                      onSetActive: onSetActive)
             : []
         return VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-            // A delete/update in flight replaces Set Active and Delete, so neither can select or
+            // A delete/update in flight replaces Set active and Delete, so neither can select or
             // remove a model while its files are changing.
             if let operation {
                 modelOperationStatus(operation)
@@ -2083,23 +2444,19 @@ struct ModelsView: View {
         actionTitle: String,
         activationDisabledReason: String?,
         incompatibilityReason: String?,
+        showsDelete: Bool,
         onSetActive: (() -> Void)?
     ) -> [ModelsInspectorButton] {
-        let progress = downloadProgress[option.model] ?? 0
-        let pauseTitle = downloadPauseTitle(for: option.model, isDownloading: isDownloading,
-                                            fallbackProgress: progress)
         var buttons: [ModelsInspectorButton] = []
         if isDownloading {
             let cancelling = appState.modelLibrary.cancellingDownloads.contains(option.model)
-            buttons.append(ModelsInspectorButton(
-                id: "pause", title: cancelling ? "Pausing…" : pauseTitle, isEnabled: !cancelling,
-                perform: { cancelDownload(option) }))
+            buttons.append(pauseButton(cancelling: cancelling) { cancelDownload(option) })
         } else if isDownloaded {
             // The update is the one filled button while it is offered, as with cleanup models.
             let offersUpdate = option.backend == BackendOption.nemotron35Multilingual.backend && nemotron35UpdateAvailable
             if offersUpdate {
                 buttons.append(ModelsInspectorButton(
-                    id: "update", title: "Update…", prominent: true,
+                    id: "update", title: "Update", prominent: true,
                     isEnabled: incompatibilityReason == nil && controller.canModifyModelFiles,
                     help: incompatibilityReason ?? "Update", perform: { nemotronToUpdate = option }))
             }
@@ -2112,18 +2469,17 @@ struct ModelsView: View {
                         if let onSetActive { onSetActive() } else { controller.selectBackend(option) }
                     }))
             }
-            if !option.isSystemManaged {
+            if showsDelete, !option.isSystemManaged {
                 let blockedDelete = deleteBlockedReason(for: option)
                 buttons.append(ModelsInspectorButton(
                     id: "delete", title: "Delete \(option.label)",
                     isEnabled: controller.canModifyModelFiles && blockedDelete == nil,
-                    help: blockedDelete ?? "Delete \(option.label)",
+                    help: blockedDelete ?? "Delete \(option.label)", reason: blockedDelete,
                     perform: { modelToDelete = option }))
             }
         } else {
-            let pausedTitle = downloadSnapshots[option.model]?.phase == .paused ? pauseTitle : "Download"
             buttons.append(ModelsInspectorButton(
-                id: "download", title: pausedTitle, prominent: true,
+                id: "download", title: downloadTitle(for: option.model, size: option.sizeLabel), prominent: true,
                 isEnabled: incompatibilityReason == nil, help: incompatibilityReason ?? "Download",
                 perform: { startDownload(option) }))
         }
@@ -2132,12 +2488,12 @@ struct ModelsView: View {
 
     private func modelOperationStatus(_ operation: ModelFileOperation) -> some View {
         HStack(spacing: TranscriberTheme.spacing8) {
-            ProgressView().controlSize(TranscriberTheme.controlSize(.small))
+            ProgressView().transcriberSpinner()
             Text(operation == .deleting ? "Deleting…" : "Updating…")
-                .font(TranscriberTheme.font(size: 12, weight: .medium))
+                .font(TranscriberTheme.captionMedium())
                 .foregroundStyle(TranscriberTheme.textSecondary)
         }
-        .frame(minHeight: rem(28))
+        .frame(minHeight: rem(TranscriberControlSize.regular.height))
         .accessibilityElement(children: .combine)
     }
 
@@ -2152,16 +2508,15 @@ struct ModelsView: View {
     }
 
     @ViewBuilder
-    private func parakeetLanguageControls(for option: BackendOption) -> some View {
+    private func parakeetLanguageControls(for option: BackendOption, isDownloading: Bool) -> some View {
         if option.backend == BackendOption.parakeetMultilingual.backend {
-            inspectorField("language") {
+            inspectorField("language", isLocked: option.incompatibilityReason() != nil || isDownloading) {
                 TranscriberSettingControl(controller: controller, id: "parakeet_language")
-                    .frame(maxWidth: rem(220), alignment: .leading)
-                    .disabled(option.incompatibilityReason() != nil)
                     .accessibilityIdentifier(paneControlID("language"))
+                    .help(paneSettingValue("parakeet_language"))
             }
 
-            Text(option == .phonon25 ? "Filters writing script." : "Filters writing script; Parakeet v2 ignores this setting.")
+            Text(option == .phonon25 ? "Filters writing script." : "Filters writing script. Parakeet v2 ignores this setting.")
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textTertiary)
         }
@@ -2174,10 +2529,10 @@ struct ModelsView: View {
         isActive activeOverride: Bool? = nil,
         onSetActive: (() -> Void)? = nil,
         description: String? = nil,
-        activeLabel: String = "Active",
         downloadedLabel: String = "Downloaded",
-        actionTitle: String = "Set Active",
-        activationDisabledReason: String? = nil
+        actionTitle: String = "Set active",
+        activationDisabledReason: String? = nil,
+        showsDelete: Bool = true
     ) -> some View {
         let isActive = activeOverride ?? (appState.selectedBackend == option)
         let isDownloaded = downloadedModels.contains(option.model)
@@ -2185,26 +2540,25 @@ struct ModelsView: View {
         let progress = downloadProgress[option.model] ?? 0
         let showsDownloadStatus = shouldShowDownloadStatus(for: option.model, isDownloading: isDownloading)
         let incompatibilityReason = option.incompatibilityReason()
-        // The card's own words for its state, such as "Cleanup Active" or "Used for Cleanup".
-        let statusText: String? = incompatibilityReason != nil ? "Incompatible"
-            : isDownloading ? nil
-            : isActive && isDownloaded ? activeLabel
-            : isDownloaded ? downloadedLabel : nil
-
+        // One rule for every field, so no field reads as open beside a dim one.
+        let fieldsLocked = incompatibilityReason != nil || isDownloading
         return VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
             ModelsPaneText(description ?? option.description, muted: incompatibilityReason != nil)
-            paneFacts(entry, statusText: statusText)
+            paneFacts(entry, statusText: downloadedLabel)
 
             if option == .medASR {
                 Text("[Google](https://huggingface.co/google/medasr) · English · [Model terms](https://developers.google.com/health-ai-developer-foundations/terms)")
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
                 if isActive && !controller.medASRTerms.isAccepted {
-                    Button("Review terms") {
+                    Button {
                         controller.requestMedASRLicense {
                             if appState.selectedBackend == .medASR { controller.selectBackend(.medASR) }
                         }
+                    } label: {
+                        TranscriberButtonLabel("Review terms", size: .compact)
                     }
+                    .buttonStyle(.transcriber(.secondary, size: .compact))
                 }
             }
 
@@ -2214,24 +2568,22 @@ struct ModelsView: View {
                     .foregroundStyle(TranscriberTheme.textTertiary)
             }
 
-            parakeetLanguageControls(for: option)
+            parakeetLanguageControls(for: option, isDownloading: isDownloading)
 
             if option.backend == BackendOption.cohereTranscribe.backend {
-                inspectorField("language") {
+                inspectorField("language", isLocked: fieldsLocked) {
                     TranscriberSettingControl(controller: controller, id: "cohere_language")
-                        .frame(maxWidth: rem(220), alignment: .leading)
-                        .disabled(incompatibilityReason != nil)
                         .accessibilityIdentifier(paneControlID("language"))
+                        .help(paneSettingValue("cohere_language"))
                 }
             }
 
             if option.backend == BackendOption.bodhanFlex.backend {
-                inspectorField("language") {
+                inspectorField("language", isLocked: fieldsLocked) {
                     TranscriberSettingControl(controller: controller, id: "bodhan_language",
                                         allowedChoiceIDs: Set(BodhanLanguage.choices(for: option.model).map(\.rawValue)))
-                        .frame(maxWidth: rem(220), alignment: .leading)
-                        .disabled(incompatibilityReason != nil)
                         .accessibilityIdentifier(paneControlID("language"))
+                        .help(paneSettingValue("bodhan_language"))
                 }
                 // Precision takes its own line under Language, in the same label column, so the
                 // Language picker keeps its full width in a narrow pane.
@@ -2242,30 +2594,27 @@ struct ModelsView: View {
                     let precisionIndex = precisionOptions.firstIndex(where: { $0.model == precisionSelection.wrappedValue })
                     let selectedVariant = precisionSelection.wrappedValue
                     let precisionBits = BodhanModel(rawValue: selectedVariant)?.isInt8 == true ? 8 : 16
-                    inspectorField("precision") {
+                    inspectorField("precision", isLocked: fieldsLocked) {
                         let precisionChoices = precisionOptions.map { variant in
                             TranscriberAction(id: variant.model,
                                          title: BodhanModel(rawValue: variant.model)?.tierName ?? "Pro",
                                          symbol: "cpu")
                         }
                         TranscriberPopUpButton(itemID: paneControlID("precision"), label: "Precision",
-                                          choices: precisionChoices, selectedIndex: precisionIndex, width: 100,
-                                          isEnabled: !(isDownloading || incompatibilityReason != nil)) { index in
+                                          choices: precisionChoices, selectedIndex: precisionIndex,
+                                          isFormField: true) { index in
                             guard precisionOptions.indices.contains(index) else { return }
                             precisionSelection.wrappedValue = precisionOptions[index].model
                         }
-                        .frame(width: rem(100))
                         .help(isDownloading
                               ? (ModelsPrecisionPolicy.lockReason(precision: precisionBits, isLocked: true) ?? "")
                               : "Precision")
                     }
                 }
                 if BodhanModel(rawValue: option.model)?.isCore == false {
-                    inspectorField("output") {
+                    inspectorField("output", isLocked: fieldsLocked) {
                         TranscriberSettingControl(controller: controller, id: "bodhan_output")
-                            .frame(maxWidth: rem(220), alignment: .leading)
                             .featureTourTarget(.bodhanFlexCard)
-                            .disabled(incompatibilityReason != nil)
                             .help("Native script, mixed Indic and English scripts, or all Latin letters.")
                             .accessibilityIdentifier(paneControlID("output"))
                     }
@@ -2274,20 +2623,18 @@ struct ModelsView: View {
             }
 
             if option.backend == BackendOption.qwen3Asr.backend {
-                inspectorField("language") {
+                inspectorField("language", isLocked: fieldsLocked) {
                     TranscriberSettingControl(controller: controller, id: "qwen_language")
-                        .frame(maxWidth: rem(220), alignment: .leading)
-                        .disabled(incompatibilityReason != nil)
                         .accessibilityIdentifier(paneControlID("language"))
+                        .help(paneSettingValue("qwen_language"))
                 }
             }
 
             if option.backend == BackendOption.appleSpeechAnalyzer.backend {
-                inspectorField("language") {
+                inspectorField("language", isLocked: fieldsLocked) {
                     TranscriberSettingControl(controller: controller, id: "apple_speech_language")
-                        .frame(maxWidth: rem(220), alignment: .leading)
-                        .disabled(incompatibilityReason != nil)
                         .accessibilityIdentifier(paneControlID("language"))
+                        .help(paneSettingValue("apple_speech_language"))
                 }
                 let isSystemLanguage = appState.config.resolvedAppleSpeechLanguage
                     == AppleSpeechLanguageOption.systemIdentifier
@@ -2308,29 +2655,33 @@ struct ModelsView: View {
             }
 
             if option.supportsWhisperLanguageSelection {
-                inspectorField("language") {
+                inspectorField("language", isLocked: fieldsLocked) {
                     TranscriberSettingControl(controller: controller, id: "whisper_language",
                                         allowedChoiceIDs: Set(WhisperKitLanguage.choices(for: option.model).map(\.rawValue)))
-                        .frame(maxWidth: rem(220), alignment: .leading)
                         .accessibilityIdentifier(paneControlID("language"))
+                        .help(paneSettingValue("whisper_language"))
                 }
             }
 
             if option.backend == BackendOption.nemotron35Multilingual.backend {
-                inspectorField("language") {
+                inspectorField("language", isLocked: fieldsLocked) {
                     TranscriberSettingControl(controller: controller, id: "nemotron_language")
-                        .frame(maxWidth: rem(220), alignment: .leading)
-                        .disabled(incompatibilityReason != nil)
                         .accessibilityIdentifier(paneControlID("language"))
+                        .help(paneSettingValue("nemotron_language"))
                 }
 
                 if isDownloaded && nemotron35UpdateAvailable && !isDownloading
                     && appState.pendingModelFileOperations[option.model] == nil {
                     let notice = ModelsUpdateNoticeLogic.notice(
                         modelName: option.label, installedBuild: "the current build",
-                        activeFeature: "Dictation", updateActivates: appState.selectedBackend == option)
-                    TranscriberNotice(style: .info, message: "\(notice.title). \(notice.message)")
+                        activeFeature: "Dictation", updateActivates: appState.selectedBackend == option,
+                        keepsInstalledBuild: false)
+                    TranscriberNotice(style: .info, title: notice.title, message: notice.message, titleTakesInk: true)
                 }
+            }
+
+            if isDownloading, ModelsRowChipResolver.hasSettings(option) {
+                lockedSettingsNote
             }
 
             if showsDownloadStatus, incompatibilityReason == nil {
@@ -2360,10 +2711,19 @@ struct ModelsView: View {
                 actionTitle: actionTitle,
                 activationDisabledReason: activationDisabledReason,
                 incompatibilityReason: incompatibilityReason,
+                showsDelete: showsDelete,
                 onSetActive: onSetActive
             )
         }
         .modelFormGroup()
+    }
+
+    /// Why the fields above are dim while their model arrives.
+    private var lockedSettingsNote: some View {
+        Text(ModelsRowChipResolver.downloadLockNote)
+            .font(TranscriberTheme.caption())
+            .foregroundStyle(TranscriberTheme.textTertiary)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: - 2. POST-PROCESSOR ACTIONS
@@ -2426,7 +2786,7 @@ struct ModelsView: View {
                         downloadingPostProcModels.remove(option.id)
                         downloadProgressPostProc.removeValue(forKey: option.id)
                         downloadMessages[option.id] = isCancelled
-                            ? (option.isDownloaded ? "Paused. Select Update to resume." : "Paused. Select Download to resume.")
+                            ? "Paused. Resume to finish downloading."
                             : error.localizedDescription
                         if let snapshot = downloadSnapshots[option.id] {
                             downloadSnapshots[option.id] = snapshot.replacing(
@@ -2456,12 +2816,8 @@ struct ModelsView: View {
             return try await installCleanupRelease(option,
                 release: appState.modelLibrary.latestCleanupReleases[option.id] ?? slot.bundled, generation: generation)
         }
-        let manifest = ModelDownloadManifest(
-            id: option.id,
-            version: "main",
-            files: [ModelDownloadFile(relativePath: option.filename, remoteURL: option.downloadURL)],
-            maximumConcurrency: 1
-        )
+        guard let build = option.pinnedBuilds.first else { throw CocoaError(.fileNoSuchFile) }
+        let manifest = build.manifest(id: option.id)
         try await ModelDownloadCoordinator.shared.download(manifest, to: option.cacheDirectory) { snapshot in
             DispatchQueue.main.async {
                 guard downloadGenerations[option.id] == generation else { return }
@@ -2471,7 +2827,7 @@ struct ModelsView: View {
         }
         // The coordinator verifies every managed file's size and SHA-256 on its
         // own actor before returning. Do not rehash multi-GB weights on the UI actor.
-        // Legacy GGUF downloads additionally need this four-byte format check.
+        // GGUF downloads additionally need this four-byte format check.
         do {
             if option.modelURL.pathExtension == "gguf" {
                 try validateGGUFHeader(at: option.modelURL)
@@ -2537,7 +2893,7 @@ struct ModelsView: View {
         // Move cleanup off this model before its files start disappearing.
         if appState.activePostProcessor.id == option.id {
             let remainingDownloadedIDs = downloadedPostProcModels.subtracting([option.id])
-            if let fallback = PostProcessorOption.firstDownloaded(excluding: option.id, downloadedIDs: remainingDownloadedIDs) {
+            if let fallback = PostProcessorOption.firstDownloaded(for: appState.selectedBackend, excluding: option.id, downloadedIDs: remainingDownloadedIDs) {
                 controller.selectPostProcessor(fallback)
             } else {
                 controller.setPostProcessorEnabled(false)
@@ -2620,11 +2976,11 @@ struct ModelsView: View {
                         withAnimation {
                             downloadingModels.remove(option.model)
                             downloadProgress.removeValue(forKey: option.model)
-                            downloadMessages[option.model] = "Paused. Select Download to resume."
+                            downloadMessages[option.model] = "Paused. Resume to finish downloading."
                             if let snapshot = downloadSnapshots[option.model] {
                                 downloadSnapshots[option.model] = snapshot.replacing(
                                     phase: .paused,
-                                    message: "Paused. Select Download to resume."
+                                    message: "Paused. Resume to finish downloading."
                                 )
                             }
                             downloadGenerations.removeValue(forKey: option.model)
@@ -2646,11 +3002,11 @@ struct ModelsView: View {
                         withAnimation {
                             downloadingModels.remove(option.model)
                             downloadProgress.removeValue(forKey: option.model)
-                            downloadMessages[option.model] = "Paused. Select Download to resume."
+                            downloadMessages[option.model] = "Paused. Resume to finish downloading."
                             if let snapshot = downloadSnapshots[option.model] {
                                 downloadSnapshots[option.model] = snapshot.replacing(
                                     phase: .paused,
-                                    message: "Paused. Select Download to resume."
+                                    message: "Paused. Resume to finish downloading."
                                 )
                             }
                             downloadGenerations.removeValue(forKey: option.model)
@@ -2687,7 +3043,7 @@ struct ModelsView: View {
                             if let snapshot = downloadSnapshots[option.model] {
                                 downloadSnapshots[option.model] = snapshot.replacing(
                                     phase: .paused,
-                                    message: "Paused. Select Download to resume."
+                                    message: "Paused. Resume to finish downloading."
                                 )
                             }
                         } else {
@@ -3000,4 +3356,101 @@ private extension View {
     func modelFormGroup() -> some View {
         frame(maxWidth: .infinity, alignment: .leading)
     }
+}
+
+/// The details' scrolling column. Its text starts on the line of the list beside it.
+private struct ModelsPaneColumn<Content: View>: View {
+    /// The column gap from the list beside it, or the list's own text line when it stands alone.
+    let leading: CGFloat
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        SidebarFadingScroll(surface: TranscriberTheme.backgroundBase, cue: .words(leadingInset: leading),
+                            keepsSystemScroller: true, bottomInset: TranscriberTheme.spacing16) {
+            VStack(alignment: .leading, spacing: 0) { content }
+                .padding(.leading, leading)
+                .padding(.trailing, TranscriberTheme.spacing16)
+                .padding(.vertical, TranscriberTheme.spacing16)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .background(TranscriberTheme.backgroundBase)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Details")
+    }
+}
+
+/// One line of the pane: a label in the shared column and its value or field. Facts and fields
+/// both draw through it, so values and field plates start on one x.
+private struct ModelsLabelRow<Value: View>: View {
+    let label: String
+    var alignment: VerticalAlignment = .center
+    @ViewBuilder let value: Value
+
+    var body: some View {
+        HStack(alignment: alignment, spacing: rem(ModelsInspectorLayout.fieldGap)) {
+            Text(label)
+                .font(TranscriberTheme.caption())
+                .foregroundStyle(TranscriberTheme.listAsh)
+                .frame(width: rem(ModelsInspectorLayout.fieldColumnWidth), alignment: .leading)
+            value
+        }
+        .modifier(SidebarWholeRow())
+    }
+}
+
+/// One field of the pane. Its plate starts on the x of the facts' values, and every plate takes
+/// one width, or the room of a narrower pane, so a long value ends in an ellipsis.
+private struct ModelsPaneField<Control: View>: View {
+    let label: String
+    @ViewBuilder let control: Control
+
+    var body: some View {
+        ModelsLabelRow(label: label) {
+            control
+                .frame(maxWidth: rem(ModelsInspectorLayout.fieldWidth), alignment: .leading)
+                .frame(minHeight: rem(TranscriberControlSize.regular.height))
+        }
+    }
+}
+
+/// Size, state and the like between two hairlines, as the People pane draws its facts.
+private struct ModelsPaneFacts: View {
+    let rows: [(String, String)]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
+            ForEach(rows, id: \.0) { label, value in
+                ModelsLabelRow(label: label, alignment: .firstTextBaseline) {
+                    Text(value)
+                        .font(TranscriberTheme.caption())
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .paneLineBox(12)
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .padding(.vertical, rem(ModelsViewMetrics.factsInset))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .top) { Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1) }
+        .overlay(alignment: .bottom) { Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1) }
+        .padding(.vertical, TranscriberTheme.spacing12)
+    }
+}
+
+extension ModelsDownloadLogic {
+    /// The one line under the pane's bar: how much has arrived, or that the model is still being
+    /// prepared. The row carries the percent, so it never stands here as well.
+    static func paneLine(_ summary: ModelsDownloadSummary) -> String? {
+        let line = summary.paneShowsProgress ? summary.transferredText : summary.percentText
+        return line.isEmpty ? nil : line
+    }
+}
+
+/// Unzoomed lengths of the Models view. The theme applies the window zoom when it reads one.
+private enum ModelsViewMetrics {
+    /// The room between a hairline of the facts and their first or last line.
+    static let factsInset: CGFloat = 13
+    /// The side of the mark beside a pane's title.
+    static let paneGlyph: CGFloat = 28
 }

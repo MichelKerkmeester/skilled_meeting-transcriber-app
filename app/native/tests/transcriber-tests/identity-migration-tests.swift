@@ -232,6 +232,18 @@ struct IdentityMigrationTests {
         #expect(try home.stagingLeftovers().isEmpty)
     }
 
+    @Test("unsafeLinks: a removed feature's file does not hide a link back in the folder read after it",
+          arguments: ["Archive", "Models", "meeting-recordings", "zz-last"])
+    func linkBehindAnExcludedFile(folder: String) throws {
+        let home = try Home()
+        try home.makeLibrary()
+        for name in ["board.json", "board.corrupt.json", "openrouter-auth.json"] { try home.put(name, "{}") }
+        try home.put(folder + "/item.txt", "made up")
+        try home.manager.createSymbolicLink(at: home.legacy.appendingPathComponent(folder + "/back"), withDestinationURL: home.legacy)
+        guard case .failed = home.migrate() else { Issue.record("The link in \(folder) was missed"); return }
+        #expect(!home.manager.fileExists(atPath: home.database.path))
+    }
+
     @Test("quiescence: a change during the copy is picked up, wherever it lands",
           arguments: ["copy meeting-recordings", "staged", "publish"])
     func changeDuringCopyIsPickedUp(step: String) throws {
@@ -373,7 +385,11 @@ struct IdentityMigrationTests {
         try home.put(Table.token + "-dictionary.json", "[]")
         try sql(home.legacy.appendingPathComponent(Table.token + "-backup-20260101.db"), "CREATE TABLE meetings(id INTEGER); INSERT INTO meetings VALUES(7);")
         try home.put("damaged-backup.db", "not a database")
-        let excluded = ["openrouter-auth.json"] + RetiredFeatureCleanup.folderNames
+        let board = ["board.json", "board.corrupt.json", "board.corrupt-2.json", "board.corrupt-12.json"]
+        let excluded = ["openrouter-auth.json"] + board + RetiredFeatureCleanup.folderNames
+        for name in board { try home.put(name, "retired-notes") }
+        // A name that only comes close is not the Board's and travels.
+        try home.put("board.corrupt-x.json", "own file")
         try home.put("openrouter-auth.json", "retired-secret")
         for folder in RetiredFeatureCleanup.folderNames {
             try home.put(folder + "/item.bin", "retired-bytes")
@@ -399,6 +415,7 @@ struct IdentityMigrationTests {
         #expect(home.text("transcriber-dictionary.json") == "[]")
         #expect(value(home.current.appendingPathComponent("transcriber-backup-20260101.db"), "SELECT id FROM meetings") == "7")
         #expect(home.text("damaged-backup.db") == "not a database")
+        #expect(home.text("board.corrupt-x.json") == "own file")
         #expect(value(home.database, "SELECT saved_recording_path FROM meetings") == home.current.path + "/meeting-recordings/a.wav")
 
         #expect(!staged.isEmpty)
@@ -654,7 +671,10 @@ struct IdentityMigrationTests {
             let notice = IdentityLaunch.notice(for: .conflict)
             #expect(notice?.buttons == ["Quit", "Use current library"])
             try IdentityBootstrap.keepCurrentLibrary(home.environment)
+            home.legacyVault.items = ["chatgpt-auth": Data("tokens".utf8)]
+            home.currentDefaults["calendarAccounts.v1"] = Data(#"[{"id":"ms:a@example.com","provider":"microsoft"}]"#.utf8)
             #expect(home.migrate() == .ready)
+            #expect(home.currentVault.items.isEmpty, "the person kept the current library, so no earlier sign-in follows")
             #expect(try home.fingerprint() == earlier)
             #expect(try home.fingerprint(home.current) == later)
         }
@@ -733,6 +753,24 @@ struct IdentityMigrationTests {
         #expect(home.migrate() == .ready)
     }
 
+    @Test("The library notice lists every forgotten permission with its own button")
+    func forgottenPermissionsHaveButtons() throws {
+        let notice = try #require(IdentityLaunch.notice(for: .migrated(IdentityBootstrap.Summary())))
+        #expect(notice.access.map(\.rawValue) == IdentityBootstrap.accessToGrantAgain)
+        #expect(notice.access == ForgottenAccess.allCases)
+    }
+
+    @Test("A permission button asks while macOS asks, and otherwise opens its place",
+          arguments: ForgottenAccess.allCases)
+    func forgottenPermissionButton(access: ForgottenAccess) {
+        var asked: [ForgottenAccess] = []
+        var opened: [URL] = []
+        access.grant(stillAsks: { _ in true }, ask: { asked.append($0) }, open: { opened.append($0) })
+        access.grant(stillAsks: { _ in false }, ask: { asked.append($0) }, open: { opened.append($0) })
+        #expect(asked == [access])
+        #expect(opened == [access.destination])
+    }
+
     @Test("missing: a second copy still stops at a library that came back")
     func secondCopyMeetsALibrary() throws {
         let home = try Home()
@@ -758,6 +796,24 @@ struct IdentityMigrationTests {
         #expect(value(home.database, "SELECT title FROM meetings") == "Weekly")
     }
 
+    @Test("board: the copy of an earlier library leaves the removed Board's files and settings behind")
+    func boardStaysBehind() throws {
+        let home = try Home()
+        try home.makeLibrary()
+        for name in ["board.json", "board.corrupt.json", "board.corrupt-2.json", "board.corrupt-11.json"] { try home.put(name, "{}") }
+        for name in ["board.json.bak", "myboard.json", "board.corrupt-02.json"] { try home.put(name, "{}") }
+        home.legacyDefaults = ["board.noteSort": "created", "board.taskSort": "due", "board.cards": true,
+                               "dashboard.sidebar.order.v1": "board,meetings,people"]
+        #expect(isMigrated(home.migrate()))
+        for name in ["board.json", "board.corrupt.json", "board.corrupt-2.json", "board.corrupt-11.json"] {
+            #expect(home.text(name) == nil, "\(name) came over")
+            #expect(home.manager.fileExists(atPath: home.legacy.appendingPathComponent(name).path), "\(name) left the earlier library")
+        }
+        for name in ["board.json.bak", "myboard.json", "board.corrupt-02.json"] { #expect(home.text(name) == "{}", "\(name) did not arrive") }
+        #expect(!home.currentDefaults.keys.contains { $0.hasPrefix("board.") })
+        #expect(home.currentDefaults["dashboard.sidebar.order.v1"] as? String == "board,meetings,people")
+    }
+
     // MARK: - Preferences
 
     @Test("defaults: preferences travel, a choice already made wins, and the rest stays behind")
@@ -769,7 +825,8 @@ struct IdentityMigrationTests {
         for key in Table.defaultsKeyMap.keys { home.legacyDefaults[key] = true }
         home.legacyDefaults.merge([sort: "date", "calendarAccountWriteConsent.a": true, "featureDiscovery.b": 1]) { $1 }
         let stays = [Table.token + ".icloud.textRecords.token.v1", Table.token + ".sync.bridge.pair.v1", "cksyncengine.private.Zone.state",
-                     "microphoneRequested", "NSWindow Frame Main", "failedAttempts"]
+                     "microphoneRequested", "NSWindow Frame Main", "failedAttempts",
+                     "board.noteSort", "board.taskSort", "board.cards"]
         for key in stays { home.legacyDefaults[key] = "stays" }
         home.currentDefaults = ["dashboard.zoom.v1": "new choice"]
         let before = NSDictionary(dictionary: home.legacyDefaults)
@@ -824,6 +881,34 @@ struct IdentityMigrationTests {
         #expect(home.legacyVault.items == before)
     }
 
+    /// The account list travels with the preferences, so the sign-ins of its Microsoft calendars have to
+    /// come along. They have one vault entry per account, which the fixed list of names never held.
+    @Test("credentials: each Microsoft calendar keeps its sign-in, also when the copy was finished earlier")
+    func microsoftSignIns() throws {
+        let home = try Home()
+        try home.makeLibrary()
+        let accounts = Data(#"[{"id":"ms:a@example.com","email":"a@example.com","provider":"microsoft","isEnabled":true},{"id":"b@example.com","email":"b@example.com","provider":"google","isEnabled":true}]"#.utf8)
+        let name = "microsoft-calendar-auth.ms:a@example.com"
+        home.legacyVault.items = [name: Data("tokens".utf8), "microsoft-calendar-auth.ms:gone@example.com": Data("old".utf8)]
+        // A copy that an earlier build finished: no Microsoft sign-in is in its record.
+        #expect(isMigrated(home.migrate()))
+        #expect(home.currentVault.items.isEmpty)
+        home.currentDefaults["calendarAccounts.v1"] = accounts
+        #expect(home.migrate() == .ready)
+        #expect(home.currentVault.items == [name: Data("tokens".utf8)], "an account that is no longer connected stays behind")
+        // Signed out later, and no launch brings it back.
+        home.currentVault.items = [:]
+        #expect(home.migrate() == .ready)
+        #expect(home.currentVault.items.isEmpty)
+
+        let fresh = try Home()
+        try fresh.makeLibrary()
+        fresh.legacyDefaults = ["calendarAccounts.v1": accounts]
+        fresh.legacyVault.items = [name: Data("tokens".utf8)]
+        #expect(isMigrated(fresh.migrate()))
+        #expect(fresh.currentVault.items[name] == Data("tokens".utf8))
+    }
+
     @Test("keychainAcl: a locked item is reported and asked for once, and a sign-out is never undone")
     func keychainAccess() throws {
         let home = try Home()
@@ -840,6 +925,38 @@ struct IdentityMigrationTests {
         home.legacyVault.denied = []
         #expect(home.migrate() == .ready)
         #expect(home.currentVault.items == ["provider-config": Data("keys".utf8)])
+    }
+
+    // Guards the Microsoft sign-ins of a copy that an earlier build finished. The one question of that
+    // installation was already answered, so the locked item was never asked for and never copied.
+    @Test("keychainAcl: a kind of sign-in that a later build adds is asked for once, and an answered one never again",
+          arguments: [true, false])
+    func keychainAccessForLaterKinds(allowed: Bool) throws {
+        let home = try Home()
+        try home.makeLibrary()
+        let name = "microsoft-calendar-auth.ms:a@example.com"
+        home.legacyVault.items = ["provider-config": Data("keys".utf8), name: Data("tokens".utf8)]
+        home.legacyVault.denied = ["provider-config", name]
+        // macOS opens an item only when its prompt may come up.
+        let prompted = MemoryVault()
+        prompted.items = home.legacyVault.items
+        home.environment.legacyVault = { [closed = home.legacyVault] allowsPrompt in allowsPrompt ? prompted : closed }
+        #expect(isMigrated(home.migrate()))
+        IdentityBootstrap.copyLockedCredentials(allowed: false, home.environment)
+        // The record as that build left it: it asked, and it knew nothing of single accounts.
+        var journal = try #require(try IdentityBootstrap.readJournal(home.environment))
+        journal.askedAccounts = nil
+        try IdentityBootstrap.write(journal, home.environment)
+        #expect(journal.askedForKeychain && IdentityBootstrap.accountsToAskFor(home.environment).isEmpty)
+
+        home.currentDefaults["calendarAccounts.v1"] = Data(#"[{"id":"ms:a@example.com","email":"a@example.com","provider":"microsoft","isEnabled":true}]"#.utf8)
+        #expect(home.migrate() == .ready)
+        #expect(IdentityBootstrap.accountsToAskFor(home.environment) == [name], "the answered sign-in is not asked for again")
+        let locked = IdentityBootstrap.copyLockedCredentials(allowed: allowed, home.environment)
+        #expect(locked == (allowed ? ["provider-config"] : [name, "provider-config"]))
+        #expect(home.currentVault.items == (allowed ? [name: Data("tokens".utf8)] : [:]))
+        #expect(home.migrate() == .ready)
+        #expect(IdentityBootstrap.accountsToAskFor(home.environment).isEmpty)
     }
 
     // MARK: - Access and rollback
@@ -863,7 +980,7 @@ struct IdentityMigrationTests {
         #expect(!home.exists(home.current.appendingPathComponent(name)))
         let notice = try #require(IdentityLaunch.notice(for: outcome))
         for surface in ["Microphone", "Accessibility", "Screen Recording", "Calendars", "Contacts", "Automation", "opening at login", "input source", "Shortcuts"] {
-            #expect(notice.message.contains(surface))
+            #expect(notice.access.contains { $0.rawValue.contains(surface) })
         }
         #expect(CotypistSocketServer.pathProblem("/Users/a/Library/Application Support/Skilled Transcriber/cotypist.sock") == nil)
         #expect(CotypistSocketServer.pathProblem("/Users/" + String(repeating: "a", count: 60) + "/Library/Application Support/Skilled Transcriber/cotypist.sock")?.contains("shorter home folder") == true)
@@ -990,6 +1107,31 @@ struct IdentityMigrationTests {
         }
     }
 
+    @Test("legacyValues: a stored cleanup choice of an earlier library resolves to a model the app has", arguments: [true, false])
+    func retiredCleanupChoices(enabled: Bool) throws {
+        let gemma = Gemma4LiteRTModel.transcriberCleanupV2.repoID
+        let gemmaIDs = Table.valueMap.filter { $0.value == gemma }.keys.sorted()
+        #expect(gemmaIDs.count == 2)
+        for old in gemmaIDs {
+            let home = try Home()
+            try home.makeLibrary()
+            try home.put("config.json", #"{"post_processor_backend":"gemma4-litert","post_processor_gemma_model":"\#(old)","enable_post_processor":\#(enabled)}"#)
+            #expect(isMigrated(home.migrate()))
+            let config = try JSONDecoder().decode(AppConfig.self, from: Data(home.text("config.json")!.utf8))
+            #expect(config.postProcessorGemmaModel == gemma)
+            #expect(config.postProcessorBackend == TranscriptCleanupBackendOption.gemma4LiteRT.backend)
+            #expect(config.enablePostProcessor == enabled)
+        }
+        let home = try Home()
+        try home.makeLibrary()
+        try home.put("config.json", #"{"post_processor_backend":"local","active_post_processor_id":"lfm25-cleanup-v12","enable_post_processor":\#(enabled)}"#)
+        #expect(isMigrated(home.migrate()))
+        let config = try JSONDecoder().decode(AppConfig.self, from: Data(home.text("config.json")!.utf8))
+        #expect(PostProcessorOption.all.contains { $0.id == config.activePostProcessorId })
+        #expect(config.activePostProcessorId == PostProcessorOption.finetunedV4.id)
+        #expect(config.enablePostProcessor == enabled)
+    }
+
     @Test("legacyValues: old citations and template files still read")
     func legacyReads() throws {
         #expect(MeetingChatView.isCitation(try #require(URL(string: Table.citationScheme + "://source/1"))))
@@ -1003,7 +1145,7 @@ struct IdentityMigrationTests {
         try home.makeLibrary()
         let map = Table.modelIDMap
         #expect(map.count > 20)
-        let blocked = [ModelSourceTable.medASR, ModelSourceTable.cohereTranscribe, ModelSourceTable.bodhanCore, ModelSourceTable.lfm25CleanupGGUF, ModelSourceTable.gemma4CleanupLiteRT]
+        let blocked = [ModelSourceTable.medASR, ModelSourceTable.cohereTranscribe, ModelSourceTable.bodhanCore, ModelSourceTable.lfm25CleanupGGUF]
         for key in ["stt_model", "meeting_transcription_model", "quil_model", "post_processor_gemma_model"] {
             for (old, current) in map {
                 try home.put("config.json", "{\"\(key)\":\"\(old)\"}")
@@ -1053,6 +1195,22 @@ struct IdentityMigrationTests {
         #expect(home.text("parakeet/" + marker, in: shared) == "{\"modelID\":\"\(old)\"}")
         #expect(home.text("parakeet/.transcriber-managed-model-complete.json", in: shared) == "{\"modelID\":\"\(ModelSourceTable.phonon25)\"}")
         #expect(try home.manager.attributesOfItem(atPath: oauth.destination.path)[.posixPermissions] as? Int == 0o600)
+        #expect(try home.fingerprint(source) == before)
+    }
+
+    @Test("modelsScratch: the retired cleanup model stays with the earlier library, recognized by its own record")
+    func retiredModelIsNotCopied() throws {
+        let home = try Home()
+        try home.makeLibrary()
+        let (source, destination) = home.environment.modelRoots[0]
+        let record = "." + Table.token + "-cleanup-release.json"
+        let folder = RetiredFeatureCleanup.retiredModelFolder
+        try home.put(folder + "/model.gguf", "weights", in: source)
+        try home.put(folder + "/" + record, "{\"repo\":\"\(ModelSourceTable.lfm25CleanupGGUF)\"}", in: source)
+        try home.put("postproc-qwen35-2b-cleanup-v12/model.safetensors", "weights", in: source)
+        let before = try home.fingerprint(source)
+        #expect(isMigrated(home.migrate()))
+        #expect(try home.manager.contentsOfDirectory(atPath: destination.path) == ["postproc-qwen35-2b-cleanup-v12"])
         #expect(try home.fingerprint(source) == before)
     }
 
@@ -1125,7 +1283,7 @@ struct IdentityMigrationTests {
 
     @Test("resolver: the copy of a test process starts from its own temporary folders")
     func testHostUsesItsOwnFolders() {
-        let home = FileManager.default.homeDirectoryForCurrentUser.path + "/"
+        let home = String(cString: getpwuid(getuid()).pointee.pw_dir) + "/"
         let live = IdentityBootstrap.Environment.live()
         for url in [live.legacyRoot, live.currentRoot, live.backupRoot, live.journalFolder, live.modelRoots[0].source, live.modelRoots[0].destination, live.fileCopies[0].destination] {
             #expect(!url.path.hasPrefix(home), "\(url.path) belongs to the person")

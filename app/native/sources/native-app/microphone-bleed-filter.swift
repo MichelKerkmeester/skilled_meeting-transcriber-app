@@ -36,6 +36,9 @@ struct BleedFilterResult: Sendable {
     let droppedSentences: Int
     let droppedWords: Int
     let droppedCharacters: Int
+    /// What is left of each turn that lost a sentence, by the place of the turn in the input. A turn
+    /// that is not named here passed whole.
+    var turnsWithDrops: [Int: [SpeechSegment]] = [:]
 }
 
 enum MicrophoneBleedFilter {
@@ -78,8 +81,11 @@ enum MicrophoneBleedFilter {
         var droppedSentences = 0
         var droppedWords = 0
         var droppedCharacters = 0
+        var turnsWithDrops: [Int: [SpeechSegment]] = [:]
 
-        for turn in micTurns {
+        for (turnIndex, turn) in micTurns.enumerated() {
+            let droppedBefore = droppedSentences
+            let keptBefore = keptTurns.count
             let overlappingSystem = hasSystemSegments && systemEntries.contains {
                 overlaps(turn, padded: $0, configuration: configuration)
             }
@@ -133,13 +139,17 @@ enum MicrophoneBleedFilter {
                     keptTurns.append(sentence)
                 }
             }
+            if droppedSentences > droppedBefore {
+                turnsWithDrops[turnIndex] = Array(keptTurns[keptBefore...])
+            }
         }
 
         return BleedFilterResult(
             micTurns: keptTurns,
             droppedSentences: droppedSentences,
             droppedWords: droppedWords,
-            droppedCharacters: droppedCharacters
+            droppedCharacters: droppedCharacters,
+            turnsWithDrops: turnsWithDrops
         )
     }
 

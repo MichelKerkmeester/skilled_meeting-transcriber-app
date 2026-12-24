@@ -756,6 +756,59 @@ struct NotchIndicatorTests {
         #expect(notch.meetingTranscriptFrame != nil)
     }
 
+    @Test("A menu opened elsewhere in the app does not hold the transcript open")
+    @MainActor
+    func meetingTranscriptUnrelatedMenu() async throws {
+        let screen = try #require(NSScreen.main)
+        var pointer = NSPoint(x: -10000, y: -10000)
+        let notch = makeNotch(pointerLocation: { pointer })
+        defer {
+            notch.hide()
+            TranscriberMenuPanelHost.shared.close(notify: false)
+        }
+        notch.meetingTranscriptEnabled = true
+        _ = notch.show(on: screen, title: "Meeting", detail: "", recording: true,
+            paused: false, meeting: true, handsFree: true, active: true, icon: NSImage(), accent: .red)
+        notch.setMeetingTranscriptHovered(true)
+        #expect(notch.meetingTranscriptFrame != nil)
+        let request = TranscriberMenuPanelRequest(title: "Unrelated", sections: [], variant: .list)
+        TranscriberMenuPanelHost.shared.present(request, anchor: .pointer(CGPoint(x: 160, y: 160)))
+        pointer = NSPoint(x: -10000, y: -10000)
+        notch.setMeetingTranscriptHovered(false)
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(notch.meetingTranscriptFrame == nil)
+    }
+
+    @Test("A hide held back by the transcript's own menu is asked again when that menu closes")
+    @MainActor
+    func meetingTranscriptOwnMenuRecheck() async throws {
+        let screen = try #require(NSScreen.main)
+        var pointer = NSPoint(x: -10000, y: -10000)
+        let notch = makeNotch(pointerLocation: { pointer })
+        defer {
+            notch.hide()
+            TranscriberMenuPanelHost.shared.close(notify: false)
+        }
+        notch.meetingTranscriptEnabled = true
+        _ = notch.show(on: screen, title: "Meeting", detail: "", recording: true,
+            paused: false, meeting: true, handsFree: true, active: true, icon: NSImage(), accent: .red)
+        notch.setMeetingTranscriptHovered(true)
+        #expect(notch.meetingTranscriptFrame != nil)
+        // The panel's own model menu, marked the way its own trigger marks it.
+        let request = TranscriberMenuPanelRequest(title: "Models", sections: [], variant: .list)
+        TranscriberMenuPanelHost.shared.present(request, anchor: .pointer(CGPoint(x: 160, y: 160)))
+        notch.transcriptMenuRequestID = request.id
+        pointer = NSPoint(x: -10000, y: -10000)
+        notch.setMeetingTranscriptHovered(false)
+        try await Task.sleep(for: .milliseconds(300))
+        // The open own menu still holds the transcript while the pointer is outside its frame.
+        #expect(notch.meetingTranscriptFrame != nil)
+        // A close that skips the request's callback still re-asks the held-back hide.
+        TranscriberMenuPanelHost.shared.close(notify: false)
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(notch.meetingTranscriptFrame == nil)
+    }
+
     @Test("Meeting transcript expands beneath the notch and survives pause", arguments: [false, true])
     @MainActor
     func meetingTranscriptExpansion(paused: Bool) throws {
@@ -906,6 +959,103 @@ struct NotchIndicatorTests {
         #expect(!controller.refreshOutcomePlacement(on: screen))
     }
 
+    @MainActor
+    @Test("A review outcome hands its own message to the panel and sizes the panel to it")
+    func reviewOutcomeKeepsItsReason() throws {
+        let screen = try #require(NSScreen.main)
+        let notch = makeNotch()
+        defer { notch.hide() }
+        let reason = "Place the cursor in a text field or highlight text before starting Quill."
+        #expect(notch.showOutcome(on: screen, outcome: .needsInput, instruction: "Make this shorter",
+                                  message: reason, icon: NSImage()))
+        #expect(notch.instructionStatus == reason)
+        let width = try #require(notch.expandedPanelFrame).width
+        #expect(notch.expandedPanelFrame?.height
+            == NotchInstructionLayout.reviewHeight(instruction: "Make this shorter", status: reason, width: width))
+        #expect(NotchInstructionLogic.reviewReason(status: notch.instructionStatus, instruction: "Make this shorter") == reason)
+    }
+
+    @MainActor
+    @Test("New conversation ends the answer and hands over, while close only ends it")
+    func newQuillConversation() throws {
+        let screen = try #require(NSScreen.main)
+        let notch = makeNotch()
+        defer { notch.hide() }
+        var events: [String] = []
+        func show() {
+            #expect(notch.showQuillAnswer("An answer", on: screen, onDismiss: { events.append("dismiss") },
+                                          onNewConversation: { events.append("new") }, onFollowUp: { events.append("follow up") }))
+        }
+        show()
+        notch.startNewQuillConversation()
+        #expect(events == ["new"])
+        #expect(notch.quillAnswer == nil)
+        #expect(!notch.isVisible)
+        // Without an answer on screen the button has nothing to end.
+        notch.startNewQuillConversation()
+        #expect(events == ["new"])
+    }
+
+    @Test("The island slot holds the line that names the meeting under a short notice")
+    func islandSlotFitsTheStatusLine() {
+        let alone = RecordingIslandLayout.labelWidth(notice: "Done", floating: false)
+        let named = RecordingIslandLayout.labelWidth(notice: "Done", floating: false, status: "Meeting recording")
+        #expect(named > alone)
+        // The floating capsule draws one line, so the status takes no room there.
+        #expect(RecordingIslandLayout.labelWidth(notice: "Done", floating: true, status: "Meeting recording")
+            == RecordingIslandLayout.labelWidth(notice: "Done", floating: true))
+    }
+
+    @Test("A dictation beside a meeting widens the notch bar to the left only")
+    func widenedBarKeepsItsRightWing() {
+        let screen = CGRect(x: 0, y: 0, width: 1512, height: 982)
+        let bar = NotchIndicatorGeometry(cutout: CGRect(x: 666, y: 950, width: 180, height: 32), wingWidth: 110)
+        let wide = bar.widenedLeft(for: "Meeting recording", hasDisclosure: true, in: screen)
+        #expect(wide.wingWidth > bar.wingWidth)
+        #expect(wide.rightWingWidth == bar.rightWingWidth)
+        #expect(wide.frame().maxX == bar.frame().maxX)
+        #expect(wide.expandedOriginX(width: 440, in: screen) == bar.expandedOriginX(width: 440, in: screen))
+    }
+
+    @Test("The island speaks its time in words")
+    func islandSpokenTime() {
+        #expect(RecordingIslandCopy.spokenTime(252.9) == "4 minutes, 12 seconds")
+        #expect(RecordingIslandCopy.spokenTime(3_724).hasPrefix("1 hour"))
+        #expect(RecordingIslandCopy.spokenTime(-3) == RecordingIslandCopy.spokenTime(0))
+    }
+
+    @MainActor
+    @Test("The island draws the recorded time while it records or stands paused, and only the title under a notice")
+    func islandShowsTheRecordedTime() throws {
+        let start = Date(timeIntervalSinceReferenceDate: 1_000)
+        let time = MeetingRecordedTime(startedAt: start)
+        let screen = CGRect(x: 0, y: 0, width: 1512, height: 982)
+        let bar = NotchIndicatorGeometry.presentation(screen: screen, visibleFrame: CGRect(x: 0, y: 0, width: 1512, height: 954),
+                                                      topInset: 0, left: nil, right: nil)
+        func texts(title: String, paused: Bool = false, notice: Bool = false, elapsed: TimeInterval) -> [String] {
+            let geometry = bar.recordingIsland(in: screen, notice: notice ? title : nil,
+                                               status: notice ? "Meeting recording" : nil,
+                                               pause: paused ? (word: title, clock: "04:12") : nil)
+            let host = NSHostingView(rootView: RecordingIslandView(
+                geometry: geometry, title: title, meetingStatus: notice ? "Meeting recording" : nil, icon: NSImage(),
+                accent: .white, paused: paused, power: { -160 }, frozenLevels: [0.5], recordedTime: { time },
+                frozenNow: start.addingTimeInterval(elapsed), onCancel: {}, onOpenHome: {}, onTogglePause: {}, onStop: {}))
+            host.frame = CGRect(origin: .zero, size: geometry.frame().size)
+            host.layoutSubtreeIfNeeded()
+            return renderedText(host)
+        }
+        let spoken = "4 minutes, 12 seconds"
+        #expect(texts(title: "Meeting", elapsed: 252).contains { $0.contains(spoken) })
+        #expect(texts(title: "Paused", paused: true, elapsed: 252).contains { $0.contains(spoken) })
+        #expect(!texts(title: "Dictation wasn't pasted.", notice: true, elapsed: 252).contains { $0.contains(spoken) })
+        // The longest usual clock fits the label slot.
+        let clock = time.clock(at: start.addingTimeInterval(3_724))
+        #expect(clock == "1:02:04")
+        let font = NSFont.monospacedDigitSystemFont(ofSize: RecordingIslandLayout.lineSize, weight: .semibold)
+        let slot = RecordingIslandLayout.labelWidth - RecordingIslandLayout.iconSize - RecordingIslandLayout.iconGap
+        #expect((clock as NSString).size(withAttributes: [.font: font]).width * 0.9 <= slot)
+    }
+
     @Test("Outcome colors distinguish completion, attention, and failure")
     func outcomes() {
         #expect(NotchOutcome.computerUse(.done) == .success)
@@ -932,6 +1082,251 @@ struct NotchIndicatorTests {
         #expect(NotchOutcome.failure.duration == 5)
     }
 
+    @Test("the recording island keeps the camera gap, fits pause and stop in the right clearance and spaces every slot evenly")
+    func recordingIslandBesideHousing() {
+        let screen = CGRect(x: 1000, y: 0, width: 1512, height: 982)
+        let housing = NotchIndicatorGeometry(cutout: CGRect(x: 1666, y: 950, width: 180, height: 32), wingWidth: 110)
+        let island = housing.recordingIsland(in: screen)
+        let layout = RecordingIslandLayout.self
+        #expect(island.cutout == housing.cutout)
+        #expect(island.rightWingWidth <= 78)
+        #expect(island.rightWingWidth == layout.rightWingWidth)
+        #expect(island.wingWidth == layout.leftWingWidth)
+        #expect(island.frame().minX == housing.cutout.minX - layout.leftWingWidth)
+        #expect(island.frame().maxX == housing.cutout.maxX + island.rightWingWidth)
+        // The plain notch keeps its own wings.
+        #expect(housing.rightWingWidth == 78)
+    }
+
+    @Test("without a camera housing the island floats as a capsule clear of the screen edge")
+    func recordingIslandFloats() {
+        let screen = CGRect(x: 0, y: 0, width: 1920, height: 1080)
+        let bar = NotchIndicatorGeometry.presentation(screen: screen, visibleFrame: CGRect(x: 0, y: 0, width: 1920, height: 1052),
+                                                      topInset: 0, left: nil, right: nil)
+        let island = bar.recordingIsland(in: screen)
+        let layout = RecordingIslandLayout.self
+        #expect(island.frame().width == layout.floatingWidth)
+        #expect(island.frame().midX == screen.midX)
+        #expect(island.frame().maxY == screen.maxY - layout.edgeClearance)
+        #expect(island.frame().height == layout.floatingHeight(menuBarHeight: bar.cutout.height))
+        #expect(island.frame().height >= layout.control)
+        #expect(island.frame().minY >= bar.cutout.minY)
+    }
+
+    @Test("a notice widens the island to the left until it reads in full and leaves pause, stop and open panels in place",
+          arguments: [true, false])
+    func recordingIslandNotice(housed: Bool) {
+        let screen = CGRect(x: 0, y: 0, width: 1512, height: 982)
+        let bar = housed
+            ? NotchIndicatorGeometry(cutout: CGRect(x: 666, y: 950, width: 180, height: 32), wingWidth: 110)
+            : NotchIndicatorGeometry.presentation(screen: screen, visibleFrame: CGRect(x: 0, y: 0, width: 1512, height: 954),
+                                                  topInset: 0, left: nil, right: nil)
+        let layout = RecordingIslandLayout.self
+        let plain = bar.recordingIsland(in: screen)
+        let font = AppFonts.font(size: housed ? layout.titleSize : layout.lineSize, weight: .semibold)
+        for notice in ["Dictation wasn't pasted. Find it in History.", "Dictation wasn't pasted. Privacy mode kept it out of History.",
+                       "Live insertion stopped; dictation saved in history", "Model preparation failed. Try again.", "Done"] {
+            let island = bar.recordingIsland(in: screen, notice: notice)
+            let text = (notice as NSString).size(withAttributes: [.font: font]).width
+            let room = layout.labelWidth + island.islandNoticeWidth - layout.iconSize - layout.iconGap
+            // The label may draw at 90 percent before it loses a letter.
+            #expect(room >= text * 0.9, "\(notice): \(room) of \(text)")
+            #expect(island.frame().maxX == plain.frame().maxX)
+            #expect(island.rightWingWidth == plain.rightWingWidth)
+            #expect(island.cutout == plain.cutout)
+            #expect(island.expandedOriginX(width: 440, in: screen) == plain.expandedOriginX(width: 440, in: screen))
+        }
+        // Without room at the left the notice gives way, never the controls.
+        let tight = CGRect(x: bar.cutout.midX - 260, y: 0, width: 520, height: 982)
+        #expect(bar.recordingIsland(in: tight, notice: String(repeating: "Notice ", count: 20)).frame().minX >= tight.minX)
+    }
+
+    @Test("the clock of a pause widens the island to the left and leaves pause, stop and open panels in place",
+          arguments: [true, false])
+    func recordingIslandPause(housed: Bool) {
+        let screen = CGRect(x: 0, y: 0, width: 1512, height: 982)
+        let bar = housed
+            ? NotchIndicatorGeometry(cutout: CGRect(x: 666, y: 950, width: 180, height: 32), wingWidth: 110)
+            : NotchIndicatorGeometry.presentation(screen: screen, visibleFrame: CGRect(x: 0, y: 0, width: 1512, height: 954),
+                                                  topInset: 0, left: nil, right: nil)
+        let layout = RecordingIslandLayout.self
+        let pause: RecordingIslandLayout.Pause = (word: "Paused", clock: "1:02:04")
+        let plain = bar.recordingIsland(in: screen)
+        let island = bar.recordingIsland(in: screen, pause: pause)
+        let font = AppFonts.font(size: layout.lineSize, weight: .semibold)
+        let text = [pause.word, pause.clock].map { ($0 as NSString).size(withAttributes: [.font: font]).width }
+            .reduce(layout.clockGap, +)
+        #expect(layout.labelWidth + island.islandNoticeWidth - layout.iconSize - layout.iconGap >= text)
+        #expect(island.frame().minX < plain.frame().minX)
+        #expect(island.frame().maxX == plain.frame().maxX)
+        #expect(island.rightWingWidth == plain.rightWingWidth)
+        #expect(island.cutout == plain.cutout)
+        #expect(island.expandedOriginX(width: 440, in: screen) == plain.expandedOriginX(width: 440, in: screen))
+        // A notice has the slot to itself.
+        #expect(bar.recordingIsland(in: screen, notice: "Done", pause: pause)
+            == bar.recordingIsland(in: screen, notice: "Done"))
+    }
+
+    @Test("the classic meeting pill grows with its notice and keeps room for stop and discard")
+    @MainActor
+    func meetingFeedbackPillSize() {
+        #expect(FloatingIndicatorController.meetingFeedbackSize(for: "Done", screenWidth: 1512) == NSSize(width: 220, height: 40))
+        let notice = "Dictation wasn't pasted. Find it in History."
+        let text = (notice as NSString).size(withAttributes: [.font: AppFonts.font(size: 11, weight: .semibold)]).width
+        #expect(FloatingIndicatorController.meetingFeedbackSize(for: notice, screenWidth: 1512).width >= text + 98 + 4)
+        #expect(FloatingIndicatorController.meetingFeedbackSize(for: notice, screenWidth: 200).width == 200)
+    }
+
+    @Test("a pill dragged to a screen edge returns to its place after a wide notice, and a drag moves that place")
+    @MainActor
+    func customPillReturnsAfterANotice() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = makeTestConfigStore(supportDirectory: directory)
+        let screen = try #require(NSScreen.main?.visibleFrame)
+        var config = AppConfig()
+        config.indicatorAnchor = .custom
+        config.indicatorOrigin = CGPointCodable(x: screen.maxX - 40, y: screen.midY)
+        store.save(config)
+        var pill: OffscreenPillPanel?
+        let indicator = FloatingIndicatorController(configStore: store, makePanel: { frame in
+            let panel = OffscreenPillPanel(contentRect: frame, styleMask: .borderless, backing: .buffered, defer: true)
+            panel.isReleasedWhenClosed = false
+            pill = panel
+            return panel
+        })
+        defer { indicator.close() }
+        func settles(_ matches: (NSRect) -> Bool) async throws -> NSRect {
+            for _ in 0..<100 where !(indicator.currentFrame.map(matches) ?? false) {
+                try await Task.sleep(for: .milliseconds(50))
+            }
+            let frame = try #require(indicator.currentFrame)
+            #expect(matches(frame), "\(frame)")
+            return frame
+        }
+        func showNotice() async throws {
+            indicator.showWarning("Dictation wasn't pasted. Find it in History.", duration: 60)
+            let wide = FloatingIndicatorController.meetingFeedbackSize(
+                for: "Dictation wasn't pasted. Find it in History.", screenWidth: screen.width).width
+            _ = try await settles { $0.width == wide && $0.maxX <= screen.maxX }
+        }
+        indicator.setMeetingRecording(true, config: config)
+        indicator.setState(.recording, config: config)
+        let before = try await settles { $0.size == NSSize(width: 76, height: 22) && abs($0.midX - (screen.maxX - 40)) <= 1 }
+        for _ in 0..<2 {
+            try await showNotice()
+            indicator.hideLoading()
+            // The first frame is read while the pill may still move its last fraction of a point.
+            _ = try await settles { $0.size == before.size && abs($0.minX - before.minX) <= 1 && abs($0.minY - before.minY) <= 1 }
+        }
+        // A pill dragged away stays where it was dropped.
+        _ = indicator.pointerDragBegan()
+        let panel = try #require(pill)
+        panel.setFrameOrigin(NSPoint(x: screen.midX, y: before.minY))
+        let dropped = try #require(indicator.currentFrame)
+        try await showNotice()
+        indicator.hideLoading()
+        _ = try await settles { abs($0.minX - dropped.minX) <= 1 && $0.size == before.size }
+    }
+
+    @Test("island bars never fall below the visible minimum and ripple outwards from the centre")
+    func recordingIslandBars() {
+        let bounds = CGRect(x: 0, y: 0, width: RecordingIslandLayout.waveformWidth, height: 16)
+        let silent = RecordingIslandLayout.barFrame(index: 0, amplitude: 0, bounds: bounds)
+        let loud = RecordingIslandLayout.barFrame(index: 0, amplitude: 1, bounds: bounds)
+        #expect(silent.height == RecordingIslandLayout.barMinimumHeight)
+        #expect(loud.height == 16)
+        #expect(silent.midY == bounds.midY)
+        let last = RecordingIslandLayout.barFrame(index: RecordingIslandLayout.barCount - 1, amplitude: 0.5, bounds: bounds)
+        #expect(silent.minX == bounds.minX)
+        #expect(abs(last.maxX - bounds.maxX) < 0.001)
+        #expect(RecordingIslandLayout.rippleDistance(index: 4, count: 9) == 0)
+        #expect(RecordingIslandLayout.rippleDistance(index: 0, count: 9) == 4)
+        #expect(RecordingIslandLayout.rippleDistance(index: 8, count: 9) == 4)
+    }
+
+    @Test("a short notice names the meeting on a second line only beside a camera housing")
+    func recordingIslandStatusLine() {
+        #expect(RecordingIslandCopy.status("Meeting recording", title: "Moment marked", floating: false) == "Meeting recording")
+        #expect(RecordingIslandCopy.status("Meeting paused", title: "Moment marked", floating: false) == "Meeting paused")
+        #expect(RecordingIslandCopy.status("Meeting recording", title: "Moment marked", floating: true) == nil)
+        #expect(RecordingIslandCopy.status(nil, title: "Paused", floating: false) == nil)
+    }
+
+    @MainActor
+    @Test("the drawn island leaves air above and below its label and one even gap between its parts",
+          arguments: ["Meeting", "Paused", "Dictation wasn't pasted. Find it in History."], [false, true])
+    func recordingIslandDrawsEvenGaps(title: String, housed: Bool) throws {
+        _ = NSApplication.shared
+        let screen = CGRect(x: 0, y: 0, width: 1920, height: 1080)
+        let paused = title == "Paused"
+        let notice = title.count > 7 ? title : nil
+        let bar = housed
+            ? NotchIndicatorGeometry(cutout: CGRect(x: 870, y: 1048, width: 180, height: 32), wingWidth: 110)
+            : NotchIndicatorGeometry.presentation(screen: screen, visibleFrame: CGRect(x: 0, y: 0, width: 1920, height: 1056),
+                                                  topInset: 0, left: nil, right: nil)
+        let island = bar.recordingIsland(in: screen, notice: notice, status: notice == nil ? nil : "Meeting recording",
+                                         pause: paused ? (word: title, clock: "1:02:04") : nil)
+        let start = Date(timeIntervalSinceReferenceDate: 1_000)
+        // A solid square stands in for the menu bar mark, so the measured gap is the layout's own.
+        let icon = NSImage(size: NSSize(width: 16, height: 16), flipped: false) { rect in
+            NSColor.white.setFill()
+            rect.fill()
+            return true
+        }
+        let size = island.frame().size
+        let host = NSHostingView(rootView: RecordingIslandView(
+            geometry: island, title: title, meetingStatus: notice == nil ? nil : "Meeting recording", icon: icon,
+            accent: .white, paused: paused, power: { -30 }, frozenLevels: [1],
+            recordedTime: { paused ? MeetingRecordedTime(startedAt: start) : nil },
+            frozenNow: start.addingTimeInterval(3_724),
+            onCancel: {}, onOpenHome: {}, onTogglePause: {}, onStop: {}))
+        let window = NSWindow(contentRect: CGRect(origin: CGPoint(x: -10000, y: -10000), size: size),
+                              styleMask: [.borderless], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentView = host
+        defer { window.contentView = nil; window.close() }
+        host.layoutSubtreeIfNeeded()
+        let scale = 2
+        let bitmap = try #require(NSBitmapImageRep(
+            bitmapDataPlanes: nil, pixelsWide: Int(size.width) * scale, pixelsHigh: Int(size.height) * scale,
+            bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+            colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
+        bitmap.size = size
+        host.cacheDisplay(in: host.bounds, to: bitmap)
+        func inked(_ x: Int, _ y: Int) -> Bool {
+            guard let color = bitmap.colorAt(x: x, y: y) else { return false }
+            return max(color.redComponent, color.greenComponent, color.blueComponent) > 0.35
+        }
+        // The capsule's round border reaches in at the corners, so parts are read from the middle.
+        // The plate of the stop button is taller than its glyph, so pause and stop are read from
+        // the band the glyphs stand in. A label of two lines leaves that band empty.
+        let columns = (4 * scale)..<(bitmap.pixelsWide - 4 * scale)
+        let rows = scale..<(bitmap.pixelsHigh - scale)
+        let middle = (7 * scale)..<(bitmap.pixelsHigh - 7 * scale)
+        let glyphs = (bitmap.pixelsHigh / 2 - 5 * scale)..<(bitmap.pixelsHigh / 2 + 5 * scale)
+        let controls = bitmap.pixelsWide - Int(RecordingIslandLayout.rightWingWidth) * scale
+        let ink = columns.filter { x in (x < controls ? middle : glyphs).contains { inked(x, $0) } }
+        // Glyphs, letters and bars of one part sit closer than any two parts do, the word and clock
+        // of a pause included. The empty side of its digit adds to their gap.
+        var parts: [(start: Int, end: Int)] = []
+        for x in ink {
+            if let last = parts.last, x - last.end <= 10 * scale { parts[parts.count - 1].end = x }
+            else { parts.append((x, x)) }
+        }
+        try #require(parts.count == 5, "parts \(parts)")
+        var gaps = zip(parts, parts.dropFirst()).map { CGFloat($1.start - $0.end - 1) / CGFloat(scale) }
+        // The camera sits between the waveform and pause and carries both of their gaps.
+        if housed { gaps[2] = (gaps[2] - island.cutout.width) / 2 }
+        let ends = [CGFloat(parts[0].start) / CGFloat(scale), size.width - CGFloat(parts[4].end + 1) / CGFloat(scale)]
+        #expect((gaps + ends).allSatisfy { abs($0 - RecordingIslandLayout.gap) <= 2.5 }, "gaps \(gaps) ends \(ends)")
+        let label = rows.filter { y in (parts[1].start + 20 * scale..<parts[1].end + 1).contains { inked($0, y) } }
+        // Two lines beside the housing fill more of its height than one, with even air around them.
+        let air = (housed && notice != nil ? 3 : 4) * scale
+        #expect(try #require(label.first) >= air)
+        #expect(bitmap.pixelsHigh - 1 - (try #require(label.last)) >= air, "label \(label) of \(bitmap.pixelsHigh)")
+    }
+
     @Test("Expanded instruction panel aligns with the asymmetric bar on offset screens")
     func instructionPanelGeometry() {
         let geometry = NotchIndicatorGeometry(cutout: CGRect(x: 1500, y: 900, width: 180, height: 32), wingWidth: 110)
@@ -950,6 +1345,10 @@ struct NotchIndicatorTests {
         #expect(geometry.expandedOriginX(width: 500, in: CGRect(x: 1000, y: 0, width: 1200, height: 900)) + 250 == geometry.frame().midX)
         let review = geometry.instructionFrame(in: CGRect(x: 1000, y: 0, width: 1200, height: 900), requiresReview: true)
         #expect(review.height == 180)
+        let fitted = geometry.instructionFrame(in: CGRect(x: 1000, y: 0, width: 1200, height: 900),
+                                               requiresReview: true, fittedHeight: 150)
+        #expect(fitted.height == 150)
+        #expect(fitted.maxY == geometry.cutout.minY)
         #expect(review.maxY == geometry.cutout.minY)
     }
 
@@ -1078,6 +1477,30 @@ struct NotchIndicatorTests {
         #expect(NotchWaveformLevel.amplitude(decibels: -30) > 0.4)
         #expect(NotchWaveformLevel.amplitude(decibels: -20) == 1)
         #expect(NotchWaveformLevel.amplitude(decibels: 0) == 1)
+    }
+
+    /// Fails when silence leaves a bar standing, or when the meter keeps reading after the last view
+    /// that shows it is gone.
+    @Test("The page's meeting level settles on silence and is read only for a view on screen")
+    @MainActor func meetingLevelMeter() {
+        #expect(MeetingLevelMeter.reading(decibels: -160, previous: 0) == 0)
+        #expect(MeetingLevelMeter.reading(decibels: -30, previous: 0) > 0.3)
+        var level: CGFloat = 1
+        for _ in 0..<16 { level = MeetingLevelMeter.reading(decibels: -160, previous: level) }
+        #expect(level == 0)
+
+        let meter = MeetingLevelMeter()
+        meter.power = { -20 }
+        let first = NSObject(), second = NSObject()
+        #expect(!meter.isReading)
+        meter.startReading(ObjectIdentifier(first), every: MeetingLevelMeter.interval(reduceMotion: false))
+        meter.startReading(ObjectIdentifier(second), every: MeetingLevelMeter.interval(reduceMotion: true))
+        meter.read()
+        #expect(meter.level == MeetingLevelMeter.reading(decibels: -20, previous: 0))
+        meter.stopReading(ObjectIdentifier(first))
+        #expect(meter.isReading)
+        meter.stopReading(ObjectIdentifier(second))
+        #expect(!meter.isReading && meter.level == 0)
     }
 
     @Test("Standing bars retain capsule dimensions with five or seven bars", arguments: [5, 7])
@@ -1315,4 +1738,10 @@ struct NotchIndicatorTests {
             topInset: 32, left: CGRect(x: 0, y: 868, width: 800, height: 32),
             right: CGRect(x: 700, y: 868, width: 740, height: 32)) == nil)
     }
+}
+
+/// The classic pill's panel, which acts as visible without ever being ordered onto the screen.
+private final class OffscreenPillPanel: InteractiveFloatingPanel {
+    override var isVisible: Bool { true }
+    override func orderFrontRegardless() {}
 }

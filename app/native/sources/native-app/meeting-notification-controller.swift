@@ -2,8 +2,9 @@
 // MODULE: Meeting Notification Controller
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+// Stays at actual size under the main window zoom: lengths here are plain points and theme sizes
+// come from `TranscriberTheme.fixed`.
 import AppKit
-import QuartzCore
 import Foundation
 import SwiftUI
 import TranscriberCore
@@ -15,7 +16,6 @@ final class MeetingNotificationController {
 
     private var panel: NSPanel?
     private var dismissTimer: Timer?
-    private var progressLayer: CALayer?
     private var dismissDeadline: Date?
     private var remainingDismissDuration: TimeInterval = 0
     private var isDismissPaused = false
@@ -29,7 +29,8 @@ final class MeetingNotificationController {
     /// How the event will record, chosen from the chevron menu; nil when the prompt offers no choice.
     private(set) var captureMode: MeetingCaptureMode?
     private var onCaptureModeChange: ((MeetingCaptureMode) -> Void)?
-    private weak var chevronButton: NSButton?
+    /// What the open meeting prompt draws beyond its words; nil for a call notice.
+    private(set) var prompt: MeetingPromptContent?
     private(set) var isVisible = false
     private(set) var currentPromptID: String?
     private(set) var shownAt: Date?
@@ -39,29 +40,22 @@ final class MeetingNotificationController {
     private var countdownTotalSeconds: Int?
     private var progressTracksClock = false
     private var pausesDismissOnHover = true
-    private var progressBarWidth: CGFloat = 0
+    /// The card draws its close control while the pointer is over the panel.
+    private var isPointerOver = false
     private var callNoticeHosting: NSHostingView<TranscriberCallNotice>?
     private(set) var callNoticeModel: TranscriberCallNoticeModel?
     private(set) var callNoticeKind: TranscriberCallNoticeKind?
     private var undoTicker: Timer?
-    private var undoDeadline: Date?
     private weak var focusWindow: NSWindow?
     private var previousResponder: NSResponder?
     private var restoresFocusOnClose = false
+    /// The clock every deadline reads, so a test can move time without waiting for it.
+    var now: () -> Date = { Date() }
 
     private static let dismissDuration: TimeInterval = 15
     static let endCountdownPromptID = "meeting-call-end-countdown"
     static let postStopUndoPromptID = "meeting-call-end-undo"
-
-    /// Fixed geometry for the split button, so swapping which action is armed never
-    /// reflows the card. `splitButtonLabelFits` guards the assumption in tests.
-    static let splitButtonWidth: CGFloat = 126
-    static let splitButtonFont = AppFonts.font(size: 11, weight: .medium)
-
-    static func splitButtonLabelFits(_ label: String, horizontalPadding: CGFloat = 12) -> Bool {
-        let labelWidth = (label as NSString).size(withAttributes: [.font: splitButtonFont]).width
-        return labelWidth + horizontalPadding <= splitButtonWidth
-    }
+    static let callEndAdvisoryPromptID = "meeting-call-end-still-recording"
 
     /// One entry of the chevron menu's "Record as" section.
     struct CaptureModeMenuEntry: Equatable {
@@ -70,7 +64,7 @@ final class MeetingNotificationController {
         let isChecked: Bool
     }
 
-    /// The card has no room for another control beside its title and split button, so the
+    /// The card has no room for another control beside its words and split button, so the
     /// capture mode joins the chevron menu, under the join actions, with the mode in force checked.
     static func captureModeMenuEntries(current: MeetingCaptureMode?) -> [CaptureModeMenuEntry] {
         guard let current else { return [] }
@@ -86,58 +80,6 @@ final class MeetingNotificationController {
         return parts.joined(separator: " · ")
     }
 
-    static func singleActionTextWidth(
-        cardWidth: CGFloat,
-        textX: CGFloat,
-        buttonWidth: CGFloat = 126,
-        trailingInset: CGFloat = 12,
-        spacing: CGFloat = 8
-    ) -> CGFloat {
-        max(0, cardWidth - trailingInset - buttonWidth - spacing - textX)
-    }
-
-    static func singleActionCardWidth(
-        requiredTextWidth: CGFloat,
-        textX: CGFloat,
-        buttonWidth: CGFloat = 126,
-        trailingInset: CGFloat = 12,
-        spacing: CGFloat = 8,
-        minimumWidth: CGFloat = 344,
-        maximumWidth: CGFloat = 420
-    ) -> CGFloat {
-        let requiredWidth = ceil(textX + requiredTextWidth + spacing + buttonWidth + trailingInset)
-        return min(maximumWidth, max(minimumWidth, requiredWidth))
-    }
-
-    /// Two actions stack under the text instead of widening the card past every other notice.
-    static let minimumCardWidth: CGFloat = 344
-    static let maximumCardWidth: CGFloat = 420
-    static let singleActionButtonWidth: CGFloat = 126
-    static let twoActionCardHeight: CGFloat = 92
-
-    static func twoActionButtonWidth(primaryLabel: String, secondaryLabel: String) -> CGFloat {
-        let font = AppFonts.font(size: 12, weight: .medium)
-        let widest = max(
-            (primaryLabel as NSString).size(withAttributes: [.font: font]).width,
-            (secondaryLabel as NSString).size(withAttributes: [.font: font]).width
-        )
-        let natural = ceil(widest) + 2 * TranscriberTheme.spacing12
-        let ceiling = (maximumCardWidth - 2 * TranscriberTheme.spacing12 - TranscriberTheme.spacing8) / 2
-        return min(max(84, natural), ceiling)
-    }
-
-    static func twoActionCardWidth(
-        requiredTextWidth: CGFloat,
-        textX: CGFloat,
-        primaryLabel: String,
-        secondaryLabel: String
-    ) -> CGFloat {
-        let buttonWidth = twoActionButtonWidth(primaryLabel: primaryLabel, secondaryLabel: secondaryLabel)
-        let buttonRowWidth = 2 * buttonWidth + TranscriberTheme.spacing8 + 2 * TranscriberTheme.spacing12
-        let requiredWidth = max(textX + requiredTextWidth + TranscriberTheme.spacing12, buttonRowWidth)
-        return min(maximumCardWidth, max(minimumCardWidth, ceil(requiredWidth)))
-    }
-
     static func countdownProgressFraction(remaining: Int, total: Int) -> CGFloat {
         guard total > 0 else { return 0 }
         return CGFloat(min(max(remaining, 0), total)) / CGFloat(total)
@@ -148,7 +90,8 @@ final class MeetingNotificationController {
         promptID: String? = nil,
         title: String,
         subtitle: String,
-        actionLabel: String = "Start Transcribing",
+        state: TranscriberCallNoticeState? = nil,
+        actionLabel: String = "Start transcribing",
         opensFromBody: Bool = false,
         meetingURL: URL? = nil,
         preferredScreen: NSScreen? = nil,
@@ -175,7 +118,7 @@ final class MeetingNotificationController {
         // A countdown or Undo notice draws from a model its dedicated presenter built; without
         // one the advisory fallback would show Stop recording on a notice of a different kind.
         if callNoticeModel == nil, noticeKind == .countdown || noticeKind == .undo {
-            Self.logger.error("notification_model_missing kind=\(String(describing: noticeKind), privacy: .public) title=\(title, privacy: .public)")
+            Self.logger.error("notification_model_missing kind=\(String(describing: noticeKind), privacy: .public)")
             return false
         }
         // Nil out onClose before close() so the old panel's teardown
@@ -208,38 +151,6 @@ final class MeetingNotificationController {
         let platform = explicitPlatform ?? meetingURL.flatMap { MeetingPlatform.detect(from: $0) }
         let platformIcon = explicitIcon ?? platform?.loadIcon()
 
-        let mode: MeetingNotificationCardSpec.Mode
-        if hasJoinButton {
-            mode = .join(
-                primaryLabel: actionLabels[armedAction] ?? armedAction.buttonLabel,
-                chevronToolTip: Self.chevronToolTip(
-                    alternatives: splitButtonAlternatives.map { actionLabels[$0] ?? $0.buttonLabel },
-                    captureMode: self.captureMode
-                ),
-                chevronAccessibilityLabel: self.captureMode == nil ? "More join options" : "More join options and capture mode"
-            )
-        } else if let secondaryActionLabel {
-            mode = .primaryAndSecondary(primary: actionLabel, secondary: secondaryActionLabel)
-        } else {
-            mode = .primary(label: actionLabel)
-        }
-        let spec = MeetingNotificationCardSpec(
-            title: title,
-            subtitle: subtitle,
-            icon: platformIcon,
-            tintIconWhite: explicitIcon != nil,
-            mode: mode,
-            opensFromBody: opensFromBody,
-            showsCloseButton: showsCloseButton
-        )
-        let actions = MeetingNotificationCardActions(
-            target: self,
-            primary: #selector(handleStartRecording),
-            secondary: #selector(handleSecondaryAction),
-            join: hasJoinButton ? Self.selector(for: armedAction) : nil,
-            joinChevron: hasJoinButton ? #selector(handleChevronClick(_:)) : nil,
-            dismiss: #selector(handleDismiss)
-        )
         let hostedNoticeKind = callNoticeModel?.kind ?? noticeKind
         let resolvedNotice: TranscriberCallNoticeModel?
         if let hostedNoticeKind {
@@ -248,6 +159,8 @@ final class MeetingNotificationController {
             resolvedNotice = callNoticeModel ?? TranscriberCallNoticeLogic.advisoryModel(
                 title: title,
                 message: subtitle,
+                state: state ?? TranscriberCallNoticeLogic.recordingState,
+                secondaryActionLabel: secondaryActionLabel,
                 showsClose: showsCloseButton
             )
         } else {
@@ -255,12 +168,29 @@ final class MeetingNotificationController {
         }
         self.callNoticeKind = hostedNoticeKind
         self.callNoticeModel = resolvedNotice
-        let built: MeetingNotificationCardBuild
+        let model: TranscriberCallNoticeModel
         if let resolvedNotice {
-            built = buildCallNotice(model: resolvedNotice)
+            model = resolvedNotice
         } else {
-            built = MeetingNotificationCardBuilder.build(spec: spec, actions: actions)
+            model = TranscriberCallNoticeLogic.promptModel(
+                title: title,
+                message: subtitle,
+                state: state,
+                primaryActionLabel: hasJoinButton
+                    ? actionLabels[armedAction] ?? TranscriberCallNoticeLogic.joinLabel(armed: armedAction, platform: platform)
+                    : actionLabel,
+                secondaryActionLabel: hasJoinButton ? nil : secondaryActionLabel,
+                showsClose: showsCloseButton
+            )
+            prompt = MeetingPromptContent(
+                model: model,
+                icon: platformIcon,
+                tintsIcon: explicitIcon != nil,
+                armedAction: hasJoinButton ? armedAction : nil,
+                opensFromBody: opensFromBody
+            )
         }
+        let built = buildCallNotice(model: model)
         let margin: CGFloat = 16
         guard let frame = verifiedNotificationFrame(
             preferredScreen: preferredScreen,
@@ -268,13 +198,12 @@ final class MeetingNotificationController {
             height: built.size.height,
             margin: margin
         ) else {
-            Self.logger.error("notification_frame_unavailable title=\(title, privacy: .public)")
+            Self.logger.error("notification_frame_unavailable")
             return false
         }
         self.onClose = onClose
         self.progressTracksClock = progressTracksClock
         self.pausesDismissOnHover = !progressTracksClock
-        self.progressBarWidth = built.cardWidth
         self.activeDismissDuration = duration
 
         let panel = NSPanel(
@@ -293,33 +222,44 @@ final class MeetingNotificationController {
         panel.becomesKeyOnlyIfNeeded = true
 
         let contentView = built.contentView
-        contentView.onMouseEntered = { [weak self] in self?.pauseDismissCountdown() }
-        contentView.onMouseExited = { [weak self] in self?.resumeDismissCountdown() }
+        contentView.onMouseEntered = { [weak self] in
+            self?.pauseDismissCountdown()
+            self?.setPointerOver(true)
+        }
+        contentView.onMouseExited = { [weak self] in
+            self?.resumeDismissCountdown()
+            self?.setPointerOver(false)
+        }
 
         panel.contentView = contentView
         panel.alphaValue = 1
         panel.orderFrontRegardless()
 
         self.panel = panel
-        self.titleLabel = built.titleLabel
-        self.progressLayer = built.progressLayer
-        self.chevronButton = built.chevronButton
         self.callNoticeHosting = built.hosting
         isVisible = true
         currentPromptID = promptID
         shownAt = Date()
-        Self.logger.notice(
-            "notification_panel_shown promptID=\(promptID ?? "nil", privacy: .public) level=\(panel.level.rawValue) frame=\(NSStringFromRect(frame), privacy: .public)"
-        )
+        let shownLine = Self.panelShownLogLine(
+            promptID: promptID, kind: hostedNoticeKind, level: panel.level.rawValue, frame: frame)
+        Self.logger.notice("\(shownLine, privacy: .public)")
 
         startDismissCountdown(duration: duration)
         return true
     }
 
+    /// The prompt id can hold a call address or a calendar event id, so only its tag is logged.
+    static func panelShownLogLine(
+        promptID: String?, kind: TranscriberCallNoticeKind?, level: Int, frame: NSRect
+    ) -> String {
+        let prompt = promptID.map(LogTag.tag(for:)) ?? "none"
+        let kindName = kind.map { String(describing: $0) } ?? "prompt"
+        return "notification_panel_shown prompt=\(prompt) kind=\(kindName) level=\(level) frame=\(NSStringFromRect(frame))"
+    }
+
     var onClose: (() -> Void)?
     private var onSecondaryAction: (() -> Void)?
     private var secondaryActionLabel: String?
-    weak var titleLabel: NSTextField?
 
     @discardableResult
     func showEndCountdown(
@@ -368,18 +308,6 @@ final class MeetingNotificationController {
         )
         callNoticeModel = model
         callNoticeHosting?.rootView = makeCallNoticeView(model: model)
-        titleLabel?.stringValue = state.title
-        titleLabel?.textColor = TranscriberTheme.nsHex(state.isFinal ? TranscriberTheme.warningTextHex : TranscriberTheme.textPrimaryHex)
-        if let progressLayer {
-            let fraction = Self.countdownProgressFraction(remaining: remainingSeconds, total: total)
-            CATransaction.begin()
-            CATransaction.setDisableActions(true)
-            var bounds = progressLayer.bounds
-            bounds.size.width = progressBarWidth * fraction
-            progressLayer.bounds = bounds
-            progressLayer.backgroundColor = TranscriberTheme.nsHex(state.isFinal ? TranscriberTheme.warningTextHex : TranscriberTheme.infoHex).cgColor
-            CATransaction.commit()
-        }
         AccessibilityNotification.Announcement(state.announcement).post()
     }
 
@@ -409,7 +337,6 @@ final class MeetingNotificationController {
             restoresFocusOnClose = true
             focusWindow = keyWindow
             previousResponder = responder
-            undoDeadline = Date().addingTimeInterval(dismissAfter)
             startUndoTicker()
         }
         return shown
@@ -423,28 +350,61 @@ final class MeetingNotificationController {
         }
     }
 
-    private func refreshUndoRemaining() {
-        guard let deadline = undoDeadline, let hosting = callNoticeHosting else { return }
-        let remaining = max(0, Int(ceil(deadline.timeIntervalSinceNow)))
-        let model = TranscriberCallNoticeLogic.undoModel(remainingSeconds: remaining)
+    /// The time left is the time until the card goes. Holding the card open holds the label too,
+    /// so it never counts down while Undo keeps working.
+    func refreshUndoRemaining() {
+        guard callNoticeKind == .undo, let hosting = callNoticeHosting,
+              let left = isDismissPaused ? remainingDismissDuration : dismissDeadline?.timeIntervalSince(now())
+        else { return }
+        let model = TranscriberCallNoticeLogic.undoModel(remainingSeconds: max(0, Int(ceil(left))))
         callNoticeModel = model
         hosting.rootView = makeCallNoticeView(model: model)
     }
 
+    private func setPointerOver(_ isOver: Bool) {
+        guard isOver != isPointerOver else { return }
+        isPointerOver = isOver
+        guard let model = callNoticeModel ?? prompt?.model else { return }
+        callNoticeHosting?.rootView = makeCallNoticeView(model: model)
+    }
+
     /// The hosted notice view wires its buttons back to the controller's handlers.
     private func makeCallNoticeView(model: TranscriberCallNoticeModel) -> TranscriberCallNotice {
-        TranscriberCallNotice(
+        var view = TranscriberCallNotice(
             model: model,
-            onPrimary: { [weak self] in self?.handleStartRecording() },
+            onPrimary: { [weak self] in self?.handlePrimary() },
             onSecondary: { [weak self] in self?.handleSecondaryAction() },
             onDismiss: { [weak self] in self?.handleDismiss() }
         )
+        view.pointerIsOver = isPointerOver
+        guard model.kind == .prompt, let prompt else { return view }
+        view.image = prompt.icon
+        view.tintsImage = prompt.tintsIcon
+        if prompt.opensFromBody {
+            view.onBody = { [weak self] in self?.handlePrimary() }
+        }
+        guard let armed = prompt.armedAction else { return view }
+        view.splitSections = Self.chevronMenuSections(
+            alternatives: splitButtonAlternatives, labels: splitButtonActionLabels, current: captureMode,
+            onAction: { [weak self] action in self?.performJoinAction(action) },
+            onMode: { [weak self] mode in self?.applyCaptureMode(mode) }
+        )
+        view.splitSymbol = armed.symbolName
+        view.splitMenuTitle = captureMode == nil ? "More join options" : "More join options and capture mode"
+        view.splitHelp = Self.chevronToolTip(
+            alternatives: splitButtonAlternatives.map { splitButtonActionLabels[$0] ?? $0.buttonLabel },
+            captureMode: captureMode
+        )
+        return view
     }
 
-    /// Hosts the shared SwiftUI call notice in AppKit. The canvas is the notice's fitting size,
-    /// so a close control that straddles the card corner keeps its hit space outside the card.
+    /// Hosts the shared SwiftUI card in AppKit. The canvas is the card's fitting size.
     private func buildCallNotice(model: TranscriberCallNoticeModel) -> MeetingNotificationCardBuild {
-        let hosting = NSHostingView(rootView: makeCallNoticeView(model: model))
+        Self.hosted(makeCallNoticeView(model: model))
+    }
+
+    private static func hosted(_ view: TranscriberCallNotice) -> MeetingNotificationCardBuild {
+        let hosting = NSHostingView(rootView: view)
         let fitted = hosting.fittingSize
         let size = NSSize(width: ceil(fitted.width), height: ceil(fitted.height))
         let canvas = HoverAwareView(frame: NSRect(origin: .zero, size: size))
@@ -452,38 +412,23 @@ final class MeetingNotificationController {
         hosting.frame = NSRect(origin: .zero, size: size)
         canvas.addSubview(hosting)
         canvas.hoverFrames = [NSRect(origin: .zero, size: size)]
-        return MeetingNotificationCardBuild(contentView: canvas, cardWidth: size.width, size: size,
-                                            progressLayer: nil, titleLabel: nil, chevronButton: nil,
-                                            hosting: hosting)
+        return MeetingNotificationCardBuild(contentView: canvas, size: size, hosting: hosting)
     }
 
     static func previewCard(_ preview: MeetingNotificationCardPreview) -> NSView {
-        if let notice = preview.notice {
-            let hosting = NSHostingView(rootView: TranscriberCallNotice(model: notice))
-            let size = hosting.fittingSize
-            hosting.frame = NSRect(origin: .zero, size: NSSize(width: ceil(size.width), height: ceil(size.height)))
-            return hosting
-        }
-        let mode: MeetingNotificationCardSpec.Mode
-        if let secondary = preview.secondaryActionLabel {
-            mode = .primaryAndSecondary(primary: preview.primaryActionLabel, secondary: secondary)
-        } else {
-            mode = .primary(label: preview.primaryActionLabel)
-        }
-        let spec = MeetingNotificationCardSpec(
+        let model = preview.notice ?? TranscriberCallNoticeLogic.promptModel(
             title: preview.title,
-            subtitle: preview.subtitle,
-            icon: preview.platform?.loadIcon(),
-            mode: mode,
-            showsCloseButton: preview.showsCloseButton,
-            progressFraction: preview.progressFraction,
-            progressColorHex: preview.progressColorHex,
-            titleColorHex: preview.titleColorHex
+            message: preview.subtitle,
+            primaryActionLabel: preview.primaryActionLabel,
+            secondaryActionLabel: preview.secondaryActionLabel,
+            showsClose: preview.showsCloseButton
         )
-        let actions = MeetingNotificationCardActions(
-            target: nil, primary: nil, secondary: nil, join: nil, joinChevron: nil, dismiss: nil
-        )
-        return MeetingNotificationCardBuilder.build(spec: spec, actions: actions).contentView
+        var view = TranscriberCallNotice(model: model)
+        if preview.notice == nil { view.image = preview.platform?.loadIcon() }
+        let hosting = NSHostingView(rootView: view)
+        let size = hosting.fittingSize
+        hosting.frame = NSRect(origin: .zero, size: NSSize(width: ceil(size.width), height: ceil(size.height)))
+        return hosting
     }
 
     static func suppressesCloseCallbackDuringAutoDismiss(hasAutoDismissHandler: Bool) -> Bool {
@@ -494,6 +439,19 @@ final class MeetingNotificationController {
         !wasDismissPaused
     }
 
+    /// Drops the countdown notice when the call is seen alive again and the
+    /// countdown cancels itself. Other notices stay untouched.
+    func closeEndCountdown() {
+        guard currentPromptID == Self.endCountdownPromptID else { return }
+        close()
+    }
+
+    /// Drops the unconfirmed call-end advisory when the call is seen alive.
+    func closeCallEndAdvisory() {
+        guard currentPromptID == Self.callEndAdvisoryPromptID else { return }
+        close()
+    }
+
     func close() {
         dismissTimer?.invalidate()
         dismissTimer = nil
@@ -502,11 +460,6 @@ final class MeetingNotificationController {
         dismissDeadline = nil
         remainingDismissDuration = 0
         isDismissPaused = false
-        progressLayer?.removeAllAnimations()
-        progressLayer?.speed = 1
-        progressLayer?.timeOffset = 0
-        progressLayer?.beginTime = 0
-        progressLayer = nil
         panel?.close()
         panel = nil
         onStartRecording = nil
@@ -516,14 +469,13 @@ final class MeetingNotificationController {
         onAutoDismiss = nil
         onSecondaryAction = nil
         secondaryActionLabel = nil
-        titleLabel = nil
-        chevronButton = nil
+        prompt = nil
         activeDismissDuration = 0
         countdownState = nil
         countdownTotalSeconds = nil
         progressTracksClock = false
         pausesDismissOnHover = true
-        progressBarWidth = 0
+        isPointerOver = false
         splitButtonAlternatives = []
         splitButtonActionLabels = [:]
         captureMode = nil
@@ -531,7 +483,6 @@ final class MeetingNotificationController {
         callNoticeHosting = nil
         callNoticeModel = nil
         callNoticeKind = nil
-        undoDeadline = nil
         if restoresFocusOnClose {
             restoresFocusOnClose = false
             switch TranscriberCallNoticeLogic.focusReturnTarget(hasWindow: focusWindow != nil, hasResponder: previousResponder != nil) {
@@ -556,25 +507,12 @@ final class MeetingNotificationController {
     private func startDismissCountdown(duration: TimeInterval) {
         remainingDismissDuration = duration
         isDismissPaused = false
-        startProgressAnimation(duration: duration)
         scheduleDismissTimer(after: duration)
-    }
-
-    private func startProgressAnimation(duration: TimeInterval) {
-        guard !progressTracksClock, let progressLayer else { return }
-        let shrink = CABasicAnimation(keyPath: "bounds.size.width")
-        shrink.fromValue = progressLayer.bounds.width
-        shrink.toValue = 0
-        shrink.duration = duration
-        shrink.timingFunction = CAMediaTimingFunction(name: .linear)
-        shrink.fillMode = .forwards
-        shrink.isRemovedOnCompletion = false
-        progressLayer.add(shrink, forKey: "countdown")
     }
 
     private func scheduleDismissTimer(after duration: TimeInterval) {
         dismissTimer?.invalidate()
-        dismissDeadline = Date().addingTimeInterval(duration)
+        dismissDeadline = now().addingTimeInterval(duration)
         dismissTimer = Timer.scheduledTimer(withTimeInterval: duration, repeats: false) { [weak self] _ in
             DispatchQueue.main.async {
                 self?.autoDismissNow()
@@ -600,33 +538,21 @@ final class MeetingNotificationController {
         }
     }
 
-    private func pauseDismissCountdown() {
+    func pauseDismissCountdown() {
         guard pausesDismissOnHover, isVisible, !isDismissPaused else { return }
         isDismissPaused = true
         if let dismissDeadline {
-            remainingDismissDuration = max(0.1, dismissDeadline.timeIntervalSinceNow)
+            remainingDismissDuration = max(0.1, dismissDeadline.timeIntervalSince(now()))
         }
         dismissTimer?.invalidate()
         dismissTimer = nil
         dismissDeadline = nil
-
-        guard let progressLayer else { return }
-        let pausedTime = progressLayer.convertTime(CACurrentMediaTime(), from: nil)
-        progressLayer.speed = 0
-        progressLayer.timeOffset = pausedTime
     }
 
-    private func resumeDismissCountdown() {
+    func resumeDismissCountdown() {
         guard pausesDismissOnHover, isVisible, isDismissPaused else { return }
         isDismissPaused = false
         scheduleDismissTimer(after: remainingDismissDuration)
-
-        guard let progressLayer else { return }
-        let pausedTime = progressLayer.timeOffset
-        let resumeHostTime = CACurrentMediaTime()
-        progressLayer.speed = 1
-        progressLayer.timeOffset = 0
-        progressLayer.beginTime = resumeHostTime - pausedTime
     }
 
     private func animateOut(completion: @escaping () -> Void) {
@@ -637,7 +563,16 @@ final class MeetingNotificationController {
         }, completionHandler: completion)
     }
 
-    @objc private func handleStartRecording() {
+    /// The filled answer: the armed join action of a prompt, else the one primary action.
+    private func handlePrimary() {
+        if let armed = prompt?.armedAction {
+            performJoinAction(armed)
+        } else {
+            handleStartRecording()
+        }
+    }
+
+    private func handleStartRecording() {
         let action = onStartRecording
         animateOut { [weak self] in
             self?.close()
@@ -645,7 +580,7 @@ final class MeetingNotificationController {
         }
     }
 
-    @objc private func handleSecondaryAction() {
+    private func handleSecondaryAction() {
         let action = onSecondaryAction
         animateOut { [weak self] in
             self?.close()
@@ -653,7 +588,7 @@ final class MeetingNotificationController {
         }
     }
 
-    @objc private func handleJoinAndRecord() {
+    private func handleJoinAndRecord() {
         let action = onJoinAndRecord
         animateOut { [weak self] in
             self?.close()
@@ -661,37 +596,11 @@ final class MeetingNotificationController {
         }
     }
 
-    @objc private func handleJoinOnly() {
+    private func handleJoinOnly() {
         let action = onJoinOnly
         animateOut { [weak self] in
             self?.close()
             action?()
-        }
-    }
-
-    /// Sets a filled button's title color explicitly. `contentTintColor` alone is not
-    /// guaranteed to recolor a title-only borderless button.
-    static func applyTitleColor(_ color: NSColor, to button: NSButton) {
-        button.contentTintColor = color
-        let paragraph = NSMutableParagraphStyle()
-        paragraph.alignment = .center
-        button.attributedTitle = NSAttributedString(string: button.title, attributes: [
-            .font: button.font ?? splitButtonFont,
-            .foregroundColor: color,
-            .paragraphStyle: paragraph,
-        ])
-    }
-
-    /// Maps a join action to the handler that performs it. The transcribe-only handler is
-    /// the same `onStartRecording` used by single-action prompts.
-    private static func selector(for action: MeetingJoinDefaultAction) -> Selector {
-        switch action {
-        case .joinAndRecord:
-            return #selector(handleJoinAndRecord)
-        case .joinOnly:
-            return #selector(handleJoinOnly)
-        case .recordOnly:
-            return #selector(handleStartRecording)
         }
     }
 
@@ -704,7 +613,9 @@ final class MeetingNotificationController {
                                     onMode: @escaping (MeetingCaptureMode) -> Void) -> [TranscriberActionSection] {
         var sections: [TranscriberActionSection] = []
         let joinRows = alternatives.enumerated().map { index, action in
-            TranscriberAction(id: "join-\(index)", title: labels[action] ?? action.buttonLabel, symbol: "video") {
+            TranscriberAction(id: "join-\(index)", title: labels[action] ?? action.buttonLabel,
+                             // Transcribing alone joins no call, so it wears the waveform of a meeting.
+                             symbol: action == .recordOnly ? action.symbolName : "video") {
                 onAction(action)
             }
         }
@@ -723,20 +634,6 @@ final class MeetingNotificationController {
         return sections
     }
 
-    @objc private func handleChevronClick(_ sender: NSButton) {
-        let sections = Self.chevronMenuSections(
-            alternatives: splitButtonAlternatives, labels: splitButtonActionLabels, current: captureMode,
-            onAction: { [weak self] action in self?.performJoinAction(action) },
-            onMode: { [weak self] mode in self?.applyCaptureMode(mode) }
-        )
-        guard !sections.isEmpty else { return }
-        let triggerRect = sender.window?.convertToScreen(sender.convert(sender.bounds, to: nil))
-            ?? sender.convert(sender.bounds, to: nil)
-        let request = TranscriberMenuPanelRequest(title: "More join options", sections: sections, variant: .list,
-                                             width: 220, keepsSectionTitles: true)
-        TranscriberMenuPanelHost.shared.present(request, anchor: .list(trigger: triggerRect), parent: sender.window)
-    }
-
     private func performJoinAction(_ action: MeetingJoinDefaultAction) {
         switch action {
         case .joinAndRecord: handleJoinAndRecord()
@@ -750,13 +647,11 @@ final class MeetingNotificationController {
         guard mode != captureMode else { return }
         captureMode = mode
         onCaptureModeChange?(mode)
-        chevronButton?.toolTip = Self.chevronToolTip(
-            alternatives: splitButtonAlternatives.map { splitButtonActionLabels[$0] ?? $0.buttonLabel },
-            captureMode: mode
-        )
+        // The card draws again, so the menu's mark and the caret's tooltip follow the choice.
+        if let prompt { callNoticeHosting?.rootView = makeCallNoticeView(model: prompt.model) }
     }
 
-    @objc private func handleDismiss() {
+    private func handleDismiss() {
         let action = onDismiss
         animateOut { [weak self] in
             self?.close()
@@ -895,9 +790,18 @@ struct MeetingPostStopUndoNotice: Equatable {
     }
 }
 
-// MARK: - NOTICE CARD BUILDER
-/// A preview of a notice card for reference renders, built by the same card builder
-/// the live panel uses.
+// MARK: - NOTICE CARD
+/// What the meeting prompt draws beyond the words of its model.
+struct MeetingPromptContent {
+    let model: TranscriberCallNoticeModel
+    let icon: NSImage?
+    let tintsIcon: Bool
+    /// The join action of the filled half; nil for a prompt without a caret.
+    let armedAction: MeetingJoinDefaultAction?
+    let opensFromBody: Bool
+}
+
+/// A preview of a notice card for reference renders, drawn by the same card as the live panel.
 struct MeetingNotificationCardPreview {
     var title: String
     var subtitle: String
@@ -911,255 +815,10 @@ struct MeetingNotificationCardPreview {
     var notice: TranscriberCallNoticeModel? = nil
 }
 
-struct MeetingNotificationCardSpec {
-    enum Mode {
-        case primary(label: String)
-        case primaryAndSecondary(primary: String, secondary: String)
-        case join(primaryLabel: String, chevronToolTip: String, chevronAccessibilityLabel: String)
-    }
-
-    var title: String
-    var subtitle: String
-    var icon: NSImage?
-    var tintIconWhite = false
-    var mode: Mode
-    var opensFromBody = false
-    var showsCloseButton = true
-    var progressFraction: CGFloat = 1
-    var progressColorHex: Int = TranscriberTheme.infoHex
-    var titleColorHex: Int = TranscriberTheme.textPrimaryHex
-}
-
-struct MeetingNotificationCardActions {
-    var target: AnyObject?
-    var primary: Selector?
-    var secondary: Selector?
-    var join: Selector?
-    var joinChevron: Selector?
-    var dismiss: Selector?
-}
-
 struct MeetingNotificationCardBuild {
     let contentView: HoverAwareView
-    let cardWidth: CGFloat
     let size: NSSize
-    let progressLayer: CALayer?
-    let titleLabel: NSTextField?
-    let chevronButton: NSButton?
-    var hosting: NSHostingView<TranscriberCallNotice>? = nil
-}
-
-@MainActor
-enum MeetingNotificationCardBuilder {
-    static func build(spec: MeetingNotificationCardSpec, actions: MeetingNotificationCardActions) -> MeetingNotificationCardBuild {
-        let titleFont = AppFonts.font(size: 13, weight: .semibold)
-        let subtitleFont = AppFonts.font(size: 11)
-        let iconSize: CGFloat = 26
-        let hasIcon = spec.icon != nil
-        let textX: CGFloat = hasIcon ? 14 + iconSize + 9 : 14
-        let titleWidth = (spec.title as NSString).size(withAttributes: [.font: titleFont]).width
-        let subtitleWidth = (spec.subtitle as NSString).size(withAttributes: [.font: subtitleFont]).width
-        let requiredTextWidth = max(titleWidth, subtitleWidth)
-        let closeButtonSize = NotificationDismissButton.size
-        let showsClose = spec.showsCloseButton
-        let cardX = showsClose ? closeButtonSize / 2 + 1 : 0
-        let topGutter = showsClose ? closeButtonSize / 2 + 1 : 0
-
-        let cardWidth: CGFloat
-        let cardHeight: CGFloat
-        let titleY: CGFloat
-        let subtitleY: CGFloat
-        switch spec.mode {
-        case .primary(let label):
-            cardWidth = MeetingNotificationController.singleActionCardWidth(
-                requiredTextWidth: requiredTextWidth,
-                textX: textX,
-                buttonWidth: MeetingNotificationController.singleActionButtonWidth,
-                minimumWidth: MeetingNotificationController.minimumCardWidth,
-                maximumWidth: MeetingNotificationController.maximumCardWidth
-            )
-            cardHeight = 60
-            titleY = 32
-            subtitleY = 14
-        case .primaryAndSecondary(let primary, let secondary):
-            cardWidth = MeetingNotificationController.twoActionCardWidth(
-                requiredTextWidth: requiredTextWidth,
-                textX: textX,
-                primaryLabel: primary,
-                secondaryLabel: secondary
-            )
-            cardHeight = MeetingNotificationController.twoActionCardHeight
-            titleY = 64
-            subtitleY = 46
-        case .join:
-            cardWidth = MeetingNotificationController.minimumCardWidth
-            cardHeight = 60
-            titleY = 32
-            subtitleY = 14
-        }
-        let width = cardWidth + cardX
-        let height = cardHeight + topGutter
-        let contentView = HoverAwareView(frame: NSRect(origin: .zero, size: NSSize(width: width, height: height)))
-        contentView.wantsLayer = true
-
-        let cardView = NSView(frame: NSRect(x: cardX, y: 0, width: cardWidth, height: cardHeight))
-        cardView.wantsLayer = true
-        cardView.layer?.cornerRadius = 10
-        cardView.layer?.masksToBounds = true
-        cardView.layer?.backgroundColor = TranscriberTheme.nsHex(TranscriberTheme.backgroundRaisedHex).withAlphaComponent(0.97).cgColor
-        cardView.layer?.borderWidth = 1
-        cardView.layer?.borderColor = TranscriberTheme.appKitWhite.withAlphaComponent(CGFloat(TranscriberTheme.opacitySubtle)).cgColor
-        contentView.addSubview(cardView)
-
-        let fraction = min(max(spec.progressFraction, 0), 1)
-        let progressBar = CALayer()
-        progressBar.frame = CGRect(x: 0, y: 0, width: cardWidth * fraction, height: 3)
-        progressBar.backgroundColor = TranscriberTheme.nsHex(spec.progressColorHex).cgColor
-        cardView.layer?.addSublayer(progressBar)
-        progressBar.anchorPoint = CGPoint(x: 0, y: 0.5)
-        progressBar.position = CGPoint(x: 0, y: 1.5)
-
-        var dismissButton: NSButton?
-        if showsClose {
-            let button = NotificationDismissButton.make(target: actions.target, action: actions.dismiss)
-            button.frame = NSRect(
-                x: cardX - closeButtonSize / 2,
-                y: cardHeight + topGutter - closeButtonSize,
-                width: closeButtonSize,
-                height: closeButtonSize
-            )
-            contentView.addSubview(button)
-            dismissButton = button
-        }
-        contentView.hoverFrames = [cardView.frame] + (dismissButton.map { [$0.frame] } ?? [])
-
-        if let icon = spec.icon {
-            let iconView = NSImageView(image: icon)
-            if spec.tintIconWhite || icon.isTemplate {
-                iconView.contentTintColor = TranscriberTheme.nsHex(TranscriberTheme.textPrimaryHex)
-            }
-            iconView.imageScaling = .scaleProportionallyUpOrDown
-            iconView.frame = NSRect(x: 14, y: (cardHeight - iconSize) / 2 + 1, width: iconSize, height: iconSize)
-            cardView.addSubview(iconView)
-        }
-
-        let titleLabel = NSTextField(labelWithString: spec.title)
-        titleLabel.font = titleFont
-        titleLabel.textColor = TranscriberTheme.nsHex(spec.titleColorHex)
-        titleLabel.frame = NSRect(x: textX, y: titleY, width: 144, height: 18)
-        cardView.addSubview(titleLabel)
-
-        let subtitleLabel = NSTextField(labelWithString: spec.subtitle)
-        subtitleLabel.font = subtitleFont
-        subtitleLabel.textColor = TranscriberTheme.appKitWhite.withAlphaComponent(0.55)
-        subtitleLabel.frame = NSRect(x: textX, y: subtitleY, width: 144, height: 16)
-        cardView.addSubview(subtitleLabel)
-
-        var chevronButton: NSButton?
-        switch spec.mode {
-        case .join(let primaryLabel, let chevronToolTip, let chevronAccessibilityLabel):
-            let buttonWidth = MeetingNotificationController.splitButtonWidth
-            let chevronWidth: CGFloat = 24
-            let totalWidth = buttonWidth + chevronWidth
-            let buttonX = cardWidth - totalWidth - 12
-            let textMaxX = buttonX - 8
-            let joinFill = TranscriberTheme.nsHex(TranscriberTheme.joinActionHex)
-            let joinSecondary = TranscriberTheme.nsHex(TranscriberTheme.joinActionSecondaryHex)
-            let joinInk = TranscriberTheme.nsHex(TranscriberTheme.darkInkHex)
-            titleLabel.frame.size.width = textMaxX - textX
-            subtitleLabel.frame.size.width = textMaxX - textX
-
-            let joinButton = NSButton(title: primaryLabel, target: actions.target, action: actions.join)
-            joinButton.font = MeetingNotificationController.splitButtonFont
-            joinButton.frame = NSRect(x: buttonX, y: 15, width: buttonWidth, height: 30)
-            joinButton.wantsLayer = true
-            joinButton.layer?.backgroundColor = joinFill.cgColor
-            joinButton.layer?.cornerRadius = TranscriberTheme.cornerMedium
-            joinButton.layer?.maskedCorners = [.layerMinXMinYCorner, .layerMinXMaxYCorner]
-            joinButton.isBordered = false
-            MeetingNotificationController.applyTitleColor(joinInk, to: joinButton)
-            cardView.addSubview(joinButton)
-
-            let chevron = NSButton(title: "▾", target: actions.target, action: actions.joinChevron)
-            chevron.font = .systemFont(ofSize: 9, weight: .medium)
-            chevron.frame = NSRect(x: buttonX + buttonWidth, y: 15, width: chevronWidth, height: 30)
-            chevron.wantsLayer = true
-            chevron.layer?.backgroundColor = joinSecondary.cgColor
-            chevron.layer?.cornerRadius = TranscriberTheme.cornerMedium
-            chevron.layer?.maskedCorners = [.layerMaxXMinYCorner, .layerMaxXMaxYCorner]
-            chevron.isBordered = false
-            MeetingNotificationController.applyTitleColor(joinInk, to: chevron)
-            chevron.toolTip = chevronToolTip
-            chevron.setAccessibilityLabel(chevronAccessibilityLabel)
-            cardView.addSubview(chevron)
-            chevronButton = chevron
-        case .primary(let label):
-            let buttonWidth = MeetingNotificationController.singleActionButtonWidth
-            let primaryX = cardWidth - buttonWidth - 12
-            let textMaxX = primaryX - 8
-            titleLabel.frame.size.width = max(0, textMaxX - textX)
-            subtitleLabel.frame.size.width = max(0, textMaxX - textX)
-
-            if spec.opensFromBody {
-                let bodyAction = NSButton(frame: NSRect(x: 0, y: 0, width: primaryX, height: cardHeight))
-                bodyAction.isBordered = false
-                bodyAction.isTransparent = true
-                bodyAction.title = ""
-                bodyAction.target = actions.target
-                bodyAction.action = actions.primary
-                bodyAction.setAccessibilityElement(false)
-                cardView.addSubview(bodyAction)
-            }
-
-            let startButton = NSButton(title: label, target: actions.target, action: actions.primary)
-            startButton.font = AppFonts.font(size: 12, weight: .medium)
-            startButton.frame = NSRect(x: primaryX, y: 15, width: buttonWidth, height: 30)
-            startButton.wantsLayer = true
-            // The default accent carries dark ink at 8:1 on this dark card.
-            startButton.layer?.backgroundColor = TranscriberTheme.nsHex(TranscriberTheme.defaultAccentHex).cgColor
-            startButton.layer?.cornerRadius = TranscriberTheme.cornerMedium
-            startButton.isBordered = false
-            MeetingNotificationController.applyTitleColor(TranscriberTheme.nsHex(TranscriberTheme.darkInkHex), to: startButton)
-            cardView.addSubview(startButton)
-        case .primaryAndSecondary(let primary, let secondary):
-            let buttonWidth = MeetingNotificationController.twoActionButtonWidth(primaryLabel: primary, secondaryLabel: secondary)
-            let primaryX = cardWidth - 12 - buttonWidth
-            let secondaryX = primaryX - buttonWidth - TranscriberTheme.spacing8
-            let textWidth = max(0, cardWidth - textX - 12)
-            titleLabel.frame.size.width = textWidth
-            subtitleLabel.frame.size.width = textWidth
-
-            let secondaryButton = NSButton(title: secondary, target: actions.target, action: actions.secondary)
-            secondaryButton.font = AppFonts.font(size: 12, weight: .medium)
-            secondaryButton.frame = NSRect(x: secondaryX, y: 10, width: buttonWidth, height: TranscriberTheme.controlHeight)
-            secondaryButton.wantsLayer = true
-            secondaryButton.layer?.backgroundColor = TranscriberTheme.nsHex(TranscriberTheme.surfacePrimaryHex).cgColor
-            secondaryButton.layer?.cornerRadius = TranscriberTheme.cornerMedium
-            secondaryButton.layer?.borderWidth = 1
-            secondaryButton.layer?.borderColor = TranscriberTheme.appKitWhite.withAlphaComponent(TranscriberTheme.surfaceBorderAlpha).cgColor
-            secondaryButton.isBordered = false
-            MeetingNotificationController.applyTitleColor(TranscriberTheme.nsHex(TranscriberTheme.textPrimaryHex), to: secondaryButton)
-            cardView.addSubview(secondaryButton)
-
-            let primaryButton = NSButton(title: primary, target: actions.target, action: actions.primary)
-            primaryButton.font = AppFonts.font(size: 12, weight: .medium)
-            primaryButton.frame = NSRect(x: primaryX, y: 10, width: buttonWidth, height: TranscriberTheme.controlHeight)
-            primaryButton.wantsLayer = true
-            primaryButton.layer?.backgroundColor = TranscriberTheme.nsHex(TranscriberTheme.defaultAccentHex).cgColor
-            primaryButton.layer?.cornerRadius = TranscriberTheme.cornerMedium
-            primaryButton.isBordered = false
-            MeetingNotificationController.applyTitleColor(TranscriberTheme.nsHex(TranscriberTheme.darkInkHex), to: primaryButton)
-            cardView.addSubview(primaryButton)
-        }
-        return MeetingNotificationCardBuild(
-            contentView: contentView,
-            cardWidth: cardWidth,
-            size: NSSize(width: width, height: height),
-            progressLayer: progressBar,
-            titleLabel: titleLabel,
-            chevronButton: chevronButton
-        )
-    }
+    let hosting: NSHostingView<TranscriberCallNotice>
 }
 
 final class HoverAwareView: NSView {

@@ -268,6 +268,27 @@ final class MeetingNeuralAec {
         return processQueuedFrames(processor: processor, flush: false)
     }
 
+    /// Moves the microphone past a stretch it did not record. The caller has flushed the queue. The
+    /// delay search starts over there, because it compares one unbroken window.
+    func skipMicrophone(frames: Int) {
+        guard micTimelineOriginSample != nil, frames > 0 else { return }
+        nextMicSamplePosition += frames
+        micHistory.removeAll(keepingCapacity: true)
+        micHistoryStartSample = nextMicSamplePosition
+    }
+
+    /// Moves the reference past a stretch without call audio. Microphone frames of that stretch
+    /// find silence. A longer one than the queue can wait for needs no history.
+    func skipSystemAudio(frames: Int) {
+        guard systemTimelineOriginSample != nil, frames > 0 else { return }
+        if frames <= maxReferenceWaitSamples {
+            systemHistory.append(contentsOf: repeatElement(0, count: frames))
+        } else {
+            systemHistoryStartSample = systemAbsoluteEndSample + frames
+            systemHistory.removeAll(keepingCapacity: true)
+        }
+    }
+
     var micHistoryCount: Int { micHistory.count }
 
     /// Flush remaining buffered mic samples (zero-padded to frame boundary).

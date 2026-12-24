@@ -193,6 +193,34 @@ enum MeetingCalendarAssociation {
         return detected.id == scheduled.id
     }
 
+    enum Relation { case same, possible, other }
+
+    /// Whether a call may be a meeting's own. Only links that name their room tell two calls of one
+    /// service apart, and a call in a desktop app has no link at all. A meeting without a link of a
+    /// known service, such as a focus block, says nothing about calls, so only one that is just as
+    /// unknown may be its own.
+    static func relation(of candidate: MeetingCandidate, to meetingURL: URL?) -> Relation {
+        if matches(candidate: candidate, meetingURL: meetingURL) { return .same }
+        let detected = candidate.url.flatMap(MeetingURLNormalizer.normalize)
+        guard let scheduled = meetingURL.flatMap({ MeetingURLNormalizer.normalize($0.absoluteString) }) else {
+            return detected == nil && candidate.platform == .unknown ? .possible : .other
+        }
+        guard let detected else {
+            return candidate.platform == .unknown || candidate.platform == scheduled.platform ? .possible : .other
+        }
+        guard detected.platform == scheduled.platform else { return .other }
+        guard let first = room(detected), let second = room(scheduled) else { return .possible }
+        return first == second ? .possible : .other
+    }
+
+    private static func room(_ link: NormalizedMeetingURL) -> Substring? {
+        switch link.platform {
+        case .googleMeet: return link.url.split(separator: "/").last
+        case .zoom: return link.url.range(of: "/j/").map { link.url[$0.upperBound...] }
+        default: return nil
+        }
+    }
+
     /// Calendar proximity can help detect a call, but cannot identify its room.
     static func sanitize(_ candidate: MeetingCandidate?, calendarEvent: CalendarEventContext?) -> MeetingCandidate? {
         guard let candidate else { return nil }
@@ -609,9 +637,14 @@ final class MeetingCandidateResolver {
     private func bestBrowserAudioProcess(
         from processes: [AudioProcessActivity]
     ) -> (process: AudioProcessActivity, bundleID: String, appName: String)? {
+        // A URL-less browser candidate requires full duplex on the attributed
+        // process. A tab running input alone is dictation or a voice memo, not
+        // a call, and the dedicated-app rule rejects input-only attribution
+        // for the same reason. URL-backed branches resolve before this gate.
         let candidates = processes.compactMap { process -> (process: AudioProcessActivity, bundleID: String, appName: String)? in
             guard process.bundleID != selfBundleID,
                   process.isRunningInput,
+                  process.isRunningOutput,
                   let browserBundleID = browserBundleID(for: process.bundleID),
                   let appName = Self.browserApps[browserBundleID] else {
                 return nil
@@ -743,4 +776,21 @@ final class MeetingCandidateResolver {
             suppressionID: suppressionID
         )
     }
+}
+
+// MARK: - 9. LOG TAG
+/// Stands in a log line for an id that may hold the address of a browser call or the id of a
+/// calendar event, because the system keeps the log on disk. `Hasher` takes a new seed at each
+/// start, so the lines of one run still belong together and nobody can guess the call back.
+enum LogTag {
+    static func tag(for id: String) -> String {
+        var hasher = Hasher()
+        hasher.combine(id)
+        return "#" + String(UInt32(truncatingIfNeeded: hasher.finalize()), radix: 16)
+    }
+}
+
+extension MeetingCandidate {
+    /// Names this call in a log line. The notice panel logs the same tag for the same call.
+    var logTag: String { platform.rawValue + LogTag.tag(for: id) }
 }

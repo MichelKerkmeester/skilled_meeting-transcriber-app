@@ -27,7 +27,7 @@ enum TranscriberPalette {
     static let warmListHairlineHex = 0x24201E
 
     // Raycast's neutral grays.
-    /// Slate: the edge of a key cap, a tag chip, a scope chip and a list card.
+    /// Slate: a disabled control edge and non-control tracks. An enabled edge takes surfaceBorder, a field or check box borderStrong.
     static let slateHex = 0x2F3031
     /// Iron: initials, a meeting's icon square and the label on a Mist fill.
     static let ironHex = 0x454647
@@ -59,8 +59,25 @@ enum TranscriberPalette {
     static let progressBlueHex = 0x3D8FFF
     /// The Claude brand coral of the Claude Code sign-in mark.
     static let claudeBrandHex = 0xD97757
-    /// Dark ink on a coral or green fill.
+    /// Dark ink on a coral or green fill, and the camera housing black the notch surfaces continue.
     static let voidBlackHex = 0x000000
+
+    // The chart hues. They widen the data palette so neighbouring series, slices and heat
+    // steps stay distinct, and they appear inside charts and achievement badges only.
+    /// Deep Teal: the quiet first step of the chart heat ramp.
+    static let deepTealHex = 0x1E5A55
+    /// Mid Teal: the middle step of the chart heat ramp.
+    static let midTealHex = 0x268A80
+    /// Meadow: the busy step of the chart heat ramp, under its Lime peak.
+    static let meadowHex = 0x4CB987
+    /// Teal: the sixth categorical series.
+    static let tealHex = 0x34B7A7
+    /// Lime: the peak step of the chart heat ramp.
+    static let limeHex = 0xC1E45A
+    /// Violet: the fifth categorical series.
+    static let violetHex = 0xA48BFF
+    /// Rose: the seventh categorical series, apart from the first six hues.
+    static let roseHex = 0xFF79C6
 
     /// Every primitive value, so the semantic tier and its tests can prove a role resolved to
     /// one of these rather than to a number of its own.
@@ -69,7 +86,8 @@ enum TranscriberPalette {
         warmSelectedHex, warmListHairlineHex, slateHex, ironHex, ashHex, smokeHex,
         liftedSmokeHex, whiteHex, textSecondaryHex, mistHex, joinSecondaryHex,
         coralHex, amberHex, successGreenHex, infoBlueHex, progressBlueHex,
-        claudeBrandHex, voidBlackHex,
+        claudeBrandHex, voidBlackHex, deepTealHex, midTealHex, meadowHex, tealHex, limeHex, violetHex,
+        roseHex,
     ]
 }
 

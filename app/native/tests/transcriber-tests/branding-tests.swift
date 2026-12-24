@@ -5,6 +5,7 @@
 import Foundation
 import Testing
 @testable import TranscriberApp
+import TranscriberCore
 
 private func joinedParts(_ parts: String...) -> String { parts.joined() }
 
@@ -68,16 +69,10 @@ struct ForkBrandingTests {
         #expect(ContributionMilestoneAction.tweetAboutTranscriber.supportURL == nil)
         #expect(ContributionMilestoneAction.postOnLinkedIn.supportURL == nil)
 
-        let prompt = ContributionMilestonePolicy.prompt(
-            kind: .meetings,
-            total: 25,
-            nextMilestone: 25,
-            githubStarClicked: false,
-            buyMeCoffeeClicked: false,
-            dismissedThisLaunch: false
-        )
-        #expect(prompt?.message.contains(AppIdentity.displayName) == true)
-        #expect(prompt?.message.lowercased().contains(joinedParts("mue", "sli")) == false)
+        let badge = Achievement(track: .meetings, count: 25, unlockedTiers: 1, unlocked: Date())
+        let line = AchievementPresentation.celebrationLine(badge)
+        #expect(line.contains(AppIdentity.displayName))
+        #expect(!line.lowercased().contains(joinedParts("mue", "sli")))
     }
 }
 
@@ -103,14 +98,14 @@ struct ForkVisibleBrandTests {
         ("app-delegate.swift", ["AppIdentity.displayName"]),
         ("onboarding-view.swift", ["Welcome to \\(AppIdentity.displayName)", "Turn conversations into notes and dictate into any app on your Mac.", "What will you use it for?"]),
         ("onboarding-window-controller.swift", ["Welcome to \\(AppIdentity.displayName)"]),
-        ("settings-view.swift", ["AppIdentity.displayName", "Pro Cleanup uses its trained cleanup instructions", "Override the detected Claude Code CLI", "App-managed HTTP headers cannot be overridden", "Only affects the app", "Covers the app window"]),
-        ("settings-section-list.swift", ["AppIdentity.displayName", "Override the detected Claude Code CLI"]),
+        ("settings-view.swift", ["AppIdentity.displayName", "Pro Cleanup uses its trained cleanup instructions", "Override the detected Claude Code CLI", "App-managed HTTP headers cannot be overridden", "Only affects the app", "Covers the whole screen"]),
+        ("settings-section-list.swift", ["App data and downloaded models", "Override the detected Claude Code CLI"]),
         ("local-storage-usage-view.swift", ["AppIdentity.displayName"]),
         ("insights-share-view.swift", ["AppIdentity.displayName", "AppIdentity.repositoryURL"]),
         ("meeting-export-branding.swift", ["AppIdentity.displayName", "AppIdentity.repositoryURL"]),
         ("contribution-milestone-prompt.swift", ["AppIdentity.displayName", "AppIdentity.repositoryURL"]),
-        ("dashboard-root-view.swift", ["Tweet about \\(AppIdentity.displayName)", "Post about \\(AppIdentity.displayName) on LinkedIn"]),
-        ("notch-indicator-controller.swift", ["NotchInstructionLogic.reviewLead", "Open \\(AppIdentity.displayName) home"]),
+        ("design-system/organisms/achievement-card.swift", ["AppIdentity.displayName"]),
+        ("notch-indicator-controller.swift", ["Open \\(AppIdentity.displayName) home"]),
         ("design-system/organisms/notch-instruction.swift", ["Review needed"]),
         ("meeting-split-service.swift", ["Close \\(AppIdentity.displayName), copy the database"]),
     ]

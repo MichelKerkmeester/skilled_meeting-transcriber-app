@@ -77,7 +77,7 @@ enum ChatModelPickerSections {
         let chosen = choice.id == context.currentKey
         var badges = choice.badges
         if choice.id == context.defaultKey { badges.insert(.chatDefault, at: 0) }
-        return TranscriberAction(
+        var action = TranscriberAction(
             id: rowID(choice),
             title: choice.name,
             symbol: ChatModelCatalog.glyph(for: choice.provider),
@@ -88,6 +88,8 @@ enum ChatModelPickerSections {
             detail: TranscriberActionDetail(title: choice.name, sections: settingsPage(choice, context: context, actions: actions)),
             perform: { actions.choose(choice) }
         )
+        action.subtitle = choice.maker
+        return action
     }
 
     /// The model settings page: the thinking levels the model has, the creativity steps or the

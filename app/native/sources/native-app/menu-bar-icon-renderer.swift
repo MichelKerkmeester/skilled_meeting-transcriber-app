@@ -75,7 +75,7 @@ enum MenuBarIconRenderer {
             result.append(NSAttributedString(
                 string: "\u{2009}\(hotkeyCueLabel(for: hotkey))",
                 attributes: [
-                    .font: NSFont.systemFont(ofSize: 9, weight: .medium),
+                    .font: NSFont.systemFont(ofSize: MenuBarCueMetrics.hotkeySize, weight: .medium),
                     .baselineOffset: 1,
                 ]
             ))
@@ -239,4 +239,10 @@ enum MenuBarIconRenderer {
                                       accessibilityDescription: AppIdentity.displayName)
     }
 
+}
+
+// MARK: - CUE METRICS
+private enum MenuBarCueMetrics {
+    /// The hotkey beside the menu bar icon, at the smallest text step of the app.
+    static let hotkeySize: CGFloat = 11
 }

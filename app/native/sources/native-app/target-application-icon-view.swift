@@ -40,7 +40,7 @@ private enum TargetApplicationIconResolver {
 struct TargetApplicationIconView: View {
     let appName: String
     let bundleIdentifier: String?
-    var size: CGFloat = rem(20)
+    var size: CGFloat = TranscriberTheme.glyphLarge
 
     private var accessibilityText: String {
         "Dictated into \(appName)"
@@ -114,7 +114,7 @@ struct TargetApplicationFilterMenu: View {
                     TargetApplicationIconView(
                         appName: selection.name,
                         bundleIdentifier: selection.bundleID,
-                        size: rem(16)
+                        size: TranscriberTheme.glyphMedium
                     )
                     Text(selection.name)
                         .font(TranscriberTheme.metadata())

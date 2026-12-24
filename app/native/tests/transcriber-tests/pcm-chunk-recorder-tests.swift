@@ -3,7 +3,9 @@
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
 import Foundation
+import os
 import Testing
+import TranscriberCore
 @testable import TranscriberApp
 
 @Suite("PCMChunkRecorder")
@@ -29,6 +31,45 @@ struct PCMChunkRecorderTests {
 
         recorder.cancel()
         #expect(recorder.stop() == nil)
+    }
+
+    @Test("a chunk track that stops writing tells once through the meeting notice")
+    func chunkWriteFailureTellsOnce() async throws {
+        let capture = StartCapture(system: StartSystemAudio(.ready))
+        let notices = OSAllocatedUnfairLock(initialState: [MeetingCaptureNotice]())
+        capture.session.onCaptureNotice = { notice in notices.withLock { $0.append(notice) } }
+        // The header fits, then the disk is full for every track.
+        capture.session.recordingWrite = { handle, data in
+            guard data.count == WavWriter.headerSize else { throw CocoaError(.fileWriteOutOfSpace) }
+            try handle.write(contentsOf: data)
+        }
+        try await capture.session.testingStartCapture()
+        try await MeetingStartTests.wait { capture.session.captureStatus.systemAudio == .joined }
+        try capture.speak(frames: 1_024)
+        capture.system.hear([Int16](repeating: 9, count: 1_600))
+        // The microphone and the call chunk both stop writing; the meeting tells it once.
+        try await MeetingStartTests.wait { notices.withLock { !$0.isEmpty } }
+        #expect(notices.withLock { $0 } == [.recordingStopped])
+        StartCapture.remove(await capture.session.testingFinishCapture())
+    }
+
+    @Test("a kept recording and the chunk tracks that fail together tell once")
+    func keptRecordingAndChunksTellOnce() async throws {
+        let capture = StartCapture(system: StartSystemAudio(.ready), savePolicy: .always)
+        let notices = OSAllocatedUnfairLock(initialState: [MeetingCaptureNotice]())
+        capture.session.onCaptureNotice = { notice in notices.withLock { $0.append(notice) } }
+        capture.session.recordingWrite = { handle, data in
+            guard data.count == WavWriter.headerSize else { throw CocoaError(.fileWriteOutOfSpace) }
+            try handle.write(contentsOf: data)
+        }
+        try await capture.session.testingStartCapture()
+        try await MeetingStartTests.wait { capture.session.captureStatus.systemAudio == .joined }
+        try capture.speak(frames: 1_024)
+        capture.system.hear([Int16](repeating: 9, count: 1_600))
+        try await MeetingStartTests.wait { notices.withLock { !$0.isEmpty } }
+        // Ending writes what still waits, so every track has met the full disk by then.
+        StartCapture.remove(await capture.session.testingFinishCapture())
+        #expect(notices.withLock { $0 } == [.recordingStopped])
     }
 
     private func readMonoPCM16WAVSamples(from url: URL) throws -> [Int16] {

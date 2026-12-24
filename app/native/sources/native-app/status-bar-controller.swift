@@ -58,12 +58,10 @@ final class StatusBarController: NSObject {
 
     func setStatus(_ text: String) {}
 
+    /// Opening the panel builds its rows from scratch, so they are built here only for a panel
+    /// that is open now. Building them reads the library and looks through the model folders.
     func refresh() {
-        let sections = makeRootSections()
-        if let id = panelRequestID, TranscriberMenuPanelHost.shared.isOpen,
-           TranscriberMenuPanelHost.shared.currentRequestID == id {
-            TranscriberMenuPanelHost.shared.replaceRootSections(sections)
-        }
+        if isStatusPanelOpen { TranscriberMenuPanelHost.shared.replaceRootSections(makeRootSections()) }
         updateMenuBarTitle()
     }
 
@@ -124,8 +122,7 @@ final class StatusBarController: NSObject {
 
     // MARK: - 5. STATUS PANEL
     @objc private func toggleStatusPanel(_ sender: Any?) {
-        if let id = panelRequestID, TranscriberMenuPanelHost.shared.isOpen,
-           TranscriberMenuPanelHost.shared.currentRequestID == id {
+        if isStatusPanelOpen {
             TranscriberMenuPanelHost.shared.close(notify: true)
             return
         }
@@ -224,10 +221,10 @@ final class StatusBarController: NSObject {
         let local = BackendOption.downloaded.sorted {
             $0.label.localizedCaseInsensitiveCompare($1.label) == .orderedAscending
         }
-        sections.append(TranscriberActionSection(id: "dictation-local", title: "On This Mac", actions: local.map { option in
+        sections.append(TranscriberActionSection(id: "dictation-local", title: "On this Mac", actions: local.map { option in
             let isSelected = controller.selectedDictationProvider == .local && controller.selectedBackend == option
             return TranscriberAction(id: "dictation-local-\(option.label)", title: option.label, symbol: "cpu",
-                                mark: isSelected ? .on : .off) { [weak self] in
+                                subtitle: option.maker, mark: isSelected ? .on : .off) { [weak self] in
                 self?.performMenuItem(#selector(TranscriberController.selectLocalDictationModelFromMenu(_:)),
                                       represented: option.label)
             }
@@ -242,11 +239,21 @@ final class StatusBarController: NSObject {
             sections.append(TranscriberActionSection(id: "dictation-openai", title: "OpenAI", actions: openAIModels.map { model in
                 let isSelected = controller.selectedDictationProvider == .openAI && configuredOpenAIModel == model
                 return TranscriberAction(id: "dictation-openai-\(model)", title: model, symbol: "cloud",
+                                    subtitle: ModelMaker.of(modelID: model),
                                     mark: isSelected ? .on : .off) { [weak self] in
                     self?.performMenuItem(#selector(TranscriberController.selectOpenAIDictationModelFromMenu(_:)),
                                           represented: model)
                 }
             }, kind: .radio))
+        }
+        if hostedVisibility.shows(.mistral), controller.config.mistralAudioConsent {
+            sections.append(TranscriberActionSection(id: "dictation-mistral", title: MistralTranscription.providerLabel, actions: [
+                TranscriberAction(id: "dictation-mistral-realtime", title: MistralTranscription.realtimeModelLabel, symbol: "cloud",
+                                  subtitle: ModelMaker.line(ModelMaker.mistral, MistralSettingsCopy.sendsAudio),
+                                  mark: controller.selectedDictationProvider == .mistral ? .on : .off) { [weak self] in
+                    self?.controller.selectDictationProvider(.mistral)
+                },
+            ], kind: .radio))
         }
         sections.append(TranscriberActionSection(id: "dictation-configure", actions: [
             TranscriberAction(id: "dictation-configure-row", title: "Configure in Settings…", symbol: "gearshape") { [weak self] in
@@ -283,7 +290,7 @@ final class StatusBarController: NSObject {
                 $0.label.localizedCaseInsensitiveCompare($1.label) == .orderedAscending
             }
             if !choices.isEmpty {
-                sections.append(TranscriberActionSection(id: "cleanup-local", title: "On This Mac", actions: choices.map { choice in
+                sections.append(TranscriberActionSection(id: "cleanup-local", title: "On this Mac", actions: choices.map { choice in
                     let reason = local.availability(choice.id, source: .manualUI)
                     let selected = selectedBackend.isOnDevice && local.read(config) == choice.id
                     return TranscriberAction(id: "cleanup-local-\(choice.id)", title: choice.label, symbol: "cpu",

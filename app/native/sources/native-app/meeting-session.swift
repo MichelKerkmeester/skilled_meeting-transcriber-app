@@ -116,6 +116,8 @@ struct MeetingSessionResult {
     var captureMode: MeetingCaptureMode = .call
     /// Every stretch of the recording in one mode, on the meeting clock.
     var captureModeSegments: [MeetingCaptureModeSegment] = []
+    /// The pauses of this session, nil when it had none. A merge with an earlier session keeps them.
+    var pausedSession: MeetingPausedSession? = nil
 
     /// The ledger as stored, or nil when the meeting never switched.
     var captureModeSegmentsJSON: String? {
@@ -154,7 +156,8 @@ extension MeetingSessionResult {
             visualContext: newVisualContext ?? visualContext,
             speakerRoutePrints: SpeakerIdentityCapture.shownRoutes(speakerRoutePrints, in: self.rawTranscript),
             captureMode: captureMode,
-            captureModeSegments: captureModeSegments
+            captureModeSegments: captureModeSegments,
+            pausedSession: pausedSession
         )
     }
 }
@@ -241,6 +244,13 @@ final class MeetingSession {
     /// running pipeline (mic turns would restart at zero against the diarization track).
     private let startClaimed = OSAllocatedUnfairLock(initialState: false)
     var capturePhase: MeetingCapturePhase { captureLifecycle.phase }
+    var captureStatus: MeetingCaptureStatus { captureLifecycle.status }
+    /// What the start waits for and how the call side stands. Install before start.
+    var onCaptureStatusChanged: ((MeetingCaptureStatus) -> Void)? {
+        get { captureLifecycle.onStatusChanged }
+        set { captureLifecycle.onStatusChanged = newValue }
+    }
+    func retrySystemAudio() { captureLifecycle.retrySystemAudio() }
     func beginStoppingCapture() { captureLifecycle.requestStop() }
     private let neuralAec: MeetingNeuralAec
     private let microphoneExclusions = MeetingMicrophoneExclusions()
@@ -267,12 +277,29 @@ final class MeetingSession {
     private var micDiarizationSetupError: Error?
     /// What this meeting records and every switch it made, on the meeting clock.
     private let captureTrace: OSAllocatedUnfairLock<MeetingCaptureModeTrace>
-    /// Offset at which the call tap stopped delivering, so the system chunk
-    /// clock can skip that stretch instead of sliding later call audio back.
-    private var systemAudioPausedAt: TimeInterval?
-    /// Seconds to advance the system chunk clock before the next rotation.
-    /// Applied there rather than on resume, so a refused resume can drop it.
-    private var pendingSystemAudioGap: TimeInterval?
+    /// Where on the recorded clock the running stretch of call audio began. Nil while the meeting
+    /// records in person or its call tap has not joined yet. The first call audio after an
+    /// in-person stretch takes the place the microphone is at. A tap that opened late takes its
+    /// place from host time.
+    private var systemAudioStart: TimeInterval?
+    /// True while the call tap has delivered nothing yet: it opened late or was refused at the
+    /// start of a Live meeting, or the meeting records in person or switched modes and the tap is
+    /// not open yet. Pipeline queue only, like the ones below.
+    private var systemTrackIsAbsent = false
+    /// True when the absence comes from a tap that opened late at the start. Its first sound then
+    /// takes its place from host time. Any other absence puts it where the microphone is.
+    private var systemTrackOpenedLate = false
+    /// Whether the call tap delivered anything in this recording.
+    private var systemTrackHasJoined = false
+    /// Microphone samples of this recording so far, and the host frame at which the last ended.
+    /// Together they place a late call tap on the recording. A pause drops the host frame.
+    private var microphoneFrameCount: Int64 = 0
+    private var microphoneEndFrame: Int64?
+    /// Call time that passed before the tap opened. The system file starts that much later, so
+    /// Stop puts the silence in front of it and every later step reads one clock.
+    private var systemTrackLeadIn: TimeInterval = 0
+    /// Silence the recorder wrote into its file before a late call side joined.
+    private var systemTrackLateGap = 0
     let screenRecordingSessionID = UUID()
     private var screenMicSpans = MeetingVideoAudioSpans()
     private var screenAudioSink: (@Sendable ([Int16], Bool, Int64) -> Void)?
@@ -283,8 +310,14 @@ final class MeetingSession {
         chunkRotationQueue.sync { screenAudioSink = sink }
     }
 
+    /// Where a recording the person may keep grows, so a crash cannot take it. Install before start.
+    var recoverableRecording: RecoverableMeetingRecording?
     private var retainedRecordingWriter: MeetingRecordingWriter?
     private var retainedRecordingWriterError: Error?
+    /// Finds the time the microphone was away, on chunkRotationQueue. A pause is not such a time.
+    private var microphoneGap = MeetingCaptureGap()
+    /// Recorded microphone samples since the last look at the free disk space.
+    private var samplesSinceDiskCheck = 0
     /// VAD controller for speech-boundary chunk rotation
     private var vadController: StreamingVadController?
     private var systemVadController: StreamingVadController?
@@ -294,6 +327,8 @@ final class MeetingSession {
     private let systemChunkHealthTracker = MeetingTranscriptChunkHealthTracker()
     private let systemStreamingCoverageIsComplete = OSAllocatedUnfairLock(initialState: true)
     private let micHealthTracker = MeetingMicHealthTracker()
+    /// Pipeline queue only.
+    private var microphoneArrival = MeetingMicrophoneArrival()
     private let micRecoveryCoordinator = MeetingMicRecoveryCoordinator()
     private let systemAudioWatchdog = MeetingSystemAudioWatchdog()
     private let chunkRotationQueue = DispatchQueue(label: "TranscriberNative.MeetingSession.chunkRotation")
@@ -306,6 +341,19 @@ final class MeetingSession {
         set { captureLifecycle.onQuiesced = newValue ?? {} }
     }
     var onCaptureShutdownTimedOut: (() -> Void)?
+    /// A part of the capture is in trouble while the rest goes on. Can come from any queue.
+    var onCaptureNotice: ((MeetingCaptureNotice) -> Void)?
+    /// What the notice said is over.
+    var onCaptureNoticeEnded: ((MeetingCaptureNotice) -> Void)?
+    /// Whether the person was told that the call audio is gone. The next call audio takes it back.
+    private let callAudioLost = OSAllocatedUnfairLock(initialState: false)
+    private let diskSpaceIsLow = OSAllocatedUnfairLock(initialState: false)
+    /// True once a write failure of this meeting reached the person, so no second track tells again.
+    private let writeFailureSurfaced = OSAllocatedUnfairLock(initialState: false)
+    /// Stands in for the disk in tests.
+    var freeDiskSpace: () -> Int64? = { MeetingRecordingDiskSpace.availableBytes() }
+    /// Writes the recording file. Stands in for a full disk in tests.
+    var recordingWrite: WavRecordingFile.Write = { try $0.write(contentsOf: $1) }
     var onMicHealthChanged: ((MeetingMicHealthSnapshot) -> Void)?
     var onMicRouteHandoff: ((MeetingMicHandoffOutcome) -> Void)?
     var activeMicrophoneInputDeviceID: AudioObjectID? { meetingMicRecorder.activeInputDeviceID }
@@ -353,21 +401,63 @@ final class MeetingSession {
         var system: MeetingStreamingPartialSession?
         var isShutDown = false
     }
+    /// The live model can change while the meeting runs, so it is not read from `config`.
+    /// `generation` tells a finished engine load whether its pick is still the current one.
+    private struct LiveModelState {
+        var model: MeetingLiveModel
+        var mistral: MistralRealtimeConfiguration?
+        var generation = 0
+        var modelsUsed: Set<String> = []
+    }
+    private let liveModelState: OSAllocatedUnfairLock<LiveModelState>
+    /// Keeps the whole recording in a temporary file even when recordings are not saved, so a
+    /// final model picked during the meeting can still read it from the start.
+    var keepsRecordingForFinalPass = false
+    var mistralTransport: any MistralRealtimeTransport = MistralWebSocketTransport()
+    /// Called once when a hosted live model drops out, with the model that took over.
+    var onLiveModelFallback: ((_ from: MeetingLiveModel, _ to: MeetingLiveModel, _ error: Error) -> Void)?
     private let partialSessionsStorage = OSAllocatedUnfairLock(initialState: PartialSessionsStorage())
     private let screenContextCollector = MeetingScreenContextCollector()
     private var diagnostics: MeetingSessionDiagnostics?
 
-    /// Current mic power level for waveform visualization.
+    /// The power of what the meeting records, for every surface that shows it being recorded: the
+    /// louder of the microphone and the call audio, so a quiet person in a talking call reads as heard.
     func currentPower() -> Float {
         if isPaused {
             return -160
         }
+        let call = captureMode.usesSystemAudio ? systemAudioLevel.decibels() : -160
+        return max(microphonePower(), call)
+    }
+
+    private let systemAudioLevel = MeetingSystemAudioLevel()
+
+    private func microphonePower() -> Float {
         guard let lastCallback = micHealthTracker.snapshot().lastRawMicCallbackAt,
               Date().timeIntervalSince(lastCallback) < 1 else { return -160 }
         return meetingMicRecorder.currentPower()
     }
 
-    private(set) var startTime: Date?
+    private(set) var startTime: Date? {
+        didSet {
+            let clock = startTime.map { MeetingRecordedTime(startedAt: $0) }
+            recordedClock.withLock { $0 = clock }
+        }
+    }
+    private let recordedClock = OSAllocatedUnfairLock<MeetingRecordedTime?>(initialState: nil)
+    private struct PauseTrace {
+        var pauses: [MeetingPause] = []
+        var open: (at: TimeInterval, since: Date)?
+    }
+    private let pauseTrace = OSAllocatedUnfairLock(initialState: PauseTrace())
+    /// The time on the wall. A test sets it, so a pause takes minutes without waiting for them.
+    var wallClock: () -> Date = { Date() }
+    /// The pauses that have ended, on the clock the chunks count.
+    var pauses: [MeetingPause] { pauseTrace.withLock { $0.pauses } }
+    /// Called after every Resume, with the session as it stands.
+    var onPauseRecorded: ((MeetingPausedSession) -> Void)?
+    /// How long this session has recorded without its pauses, nil before it starts.
+    var recordedTime: MeetingRecordedTime? { recordedClock.withLock { $0 } }
     var isRecording: Bool { capturePhase.isRecording }
     var isPaused: Bool { capturePhase == .paused }
 
@@ -383,6 +473,7 @@ final class MeetingSession {
         systemAudioCapture: SystemAudioCapturing? = nil,
         captureMode: MeetingCaptureMode = .call,
         aec: MeetingNeuralAec = MeetingNeuralAec(),
+        isPermissionQuestionOpen: @escaping @Sendable () -> Bool = { false },
         microphoneClock: @escaping () -> Int64 = { MicrophoneCaptureAudio.frame(atHostTime: mach_absolute_time()) }
     ) {
         self.title = title
@@ -396,6 +487,9 @@ final class MeetingSession {
         var effectiveConfig = config
         effectiveConfig.diarizeMicrophoneAudio = diarization.diarizeMicrophone
         self.config = effectiveConfig
+        self.liveModelState = OSAllocatedUnfairLock(initialState: LiveModelState(
+            model: effectiveConfig.defaultMeetingLiveModel, mistral: effectiveConfig.mistralRealtimeConfiguration
+        ))
         self.micDiarizationDefaultApplied = diarization.appliedInPersonDefault
         self.templateSnapshot = templateSnapshot
         self.transcriptionCoordinator = transcriptionCoordinator
@@ -412,7 +506,13 @@ final class MeetingSession {
         inputObserver = CoreAudioMicrophoneActivityObserver(queue: inputObservationQueue, observesMute: true)
         captureTrace = OSAllocatedUnfairLock(initialState: MeetingCaptureModeTrace(mode: captureMode))
         captureLifecycle = MeetingCaptureLifecycle(microphone: meetingMicRecorder, systemAudio: systemAudioRecorder,
-            microphoneClock: microphoneClock, includeSystemAudio: captureMode.usesSystemAudio)
+            microphoneClock: microphoneClock, includeSystemAudio: captureMode.usesSystemAudio,
+            isQuestionOpen: isPermissionQuestionOpen)
+        captureLifecycle.onSystemAudioLate = { [weak self] in
+            guard let self else { return }
+            chunkRotationQueue.sync { self.markSystemTrackAbsentOnQueue(openedLate: true) }
+        }
+        captureLifecycle.onSystemAudioOpening = { [weak self] in self?.attachSystemAudio() }
         micRecoveryCoordinator.recoveryRequest = { [weak meetingMicRecorder] trigger in
             guard let meetingMicRecorder else { return .unavailable }
             return meetingMicRecorder.requestHealthRecovery(trigger)
@@ -479,6 +579,7 @@ final class MeetingSession {
             self.micRecoveryCoordinator.noteExternalDegradation(reason: reason)
         }
         systemAudioWatchdog.onEpisodeEvent = { [weak self] event in
+            self?.noteCallAudioLost(event)
             self?.onSystemAudioHealthEpisode?(event)
         }
         systemAudioRecorder.onRouteChange = { [weak systemAudioWatchdog] in
@@ -491,6 +592,40 @@ final class MeetingSession {
 
     func updateBackend(_ backend: BackendOption) {
         backendLock.withLock { $0 = backend }
+        guard isRecording else { return }
+        liveModelState.withLock { _ = $0.modelsUsed.insert(MeetingFinalModel.id(for: backend)) }
+    }
+
+    /// The model writing live text now.
+    var liveModel: MeetingLiveModel { liveModelState.withLock { $0.model } }
+
+    /// Every model that has written saved text in this recording so far.
+    var modelsUsedWhileRecording: Set<String> { liveModelState.withLock { $0.modelsUsed } }
+
+    /// Changes who writes live text. Before the start it only sets the pick. During a recording
+    /// the new engines load first and then replace the old ones, and the recorder never notices.
+    func setLiveModel(_ model: MeetingLiveModel, mistral: MistralRealtimeConfiguration?) {
+        let changed = liveModelState.withLock { state -> Bool in
+            state.mistral = mistral
+            guard state.model != model else { return false }
+            state.model = model
+            state.generation += 1
+            return true
+        }
+        guard changed, isRecording else { return }
+        // A model that writes saved text counts once its engines took over, not while they load.
+        if !model.producesFinalTranscript { noteModelUsed(model) }
+        installLivePartials()
+    }
+
+    private func noteModelUsed(_ live: MeetingLiveModel) {
+        let id = (live.unifiedFinalModel ?? .local(currentBackend())).id
+        liveModelState.withLock { _ = $0.modelsUsed.insert(id) }
+    }
+
+    /// The model whose engines take the audio now. It trails `liveModel` while a pick loads.
+    private var installedLiveModel: MeetingLiveModel {
+        (micPartialSession() ?? systemPartialSession())?.backend.map { .backend($0) } ?? .off
     }
 
     func setPreferredMicrophoneInputDeviceID(_ deviceID: AudioObjectID?) {
@@ -537,13 +672,18 @@ final class MeetingSession {
             startTime = now
             chunkTimingTracker.start()
             systemChunkTimingTracker.start()
+            systemAudioStart = captureMode.usesSystemAudio ? 0 : nil
             captureTrace.withLock { $0.start(at: 0) }
             try prepareRealtimeAudioPipeline(vadManager: vadManager)
             setupRetainedRecordingWriterIfNeeded()
+            checkDiskSpace()
         }
-        try await captureLifecycle.start()
+        try await captureLifecycle.start(onTimelineBegan: startMicrophoneTimeline)
         try Task.checkCancellation()
         guard !captureLifecycle.isEnding else { throw CancellationError() }
+        // A start can wait for an answer. The meeting's clock begins with its audio.
+        chunkRotationQueue.sync { startTime = Date() }
+        watchMicrophoneArrival()
         if vadController != nil {
             fputs("[meeting] started with VAD-driven chunk rotation\n", stderr)
         } else {
@@ -553,7 +693,8 @@ final class MeetingSession {
             // OCR screenshots are safe when using CoreAudio tap (no SCStream conflict)
             await screenContextCollector.startPeriodicCapture(useOCR: config.useCoreAudioTap)
         }
-        setupStreamingPartialsIfAvailable()
+        noteModelUsed(liveModel)
+        installLivePartials()
     }
 
     /// The mode this meeting records in now.
@@ -568,23 +709,28 @@ final class MeetingSession {
 
     /// Switches a live recording between the call and the room. Audio already
     /// captured stays where it is: the call tap pauses or resumes on its own
-    /// buffer, and the ledger records the boundary on the meeting clock. The
-    /// mode stays as it was when the switch cannot be applied.
+    /// buffer, and the ledger records the boundary on the recorded clock, which
+    /// stands still in a pause like the chunks do. The mode stays as it was when
+    /// the switch cannot be applied.
     @discardableResult
     func setCaptureMode(_ mode: MeetingCaptureMode) async -> Bool {
         guard capturePhase == .capturing || capturePhase == .paused else { return false }
         guard captureMode != mode else { return false }
-        let offset = max(0, Date().timeIntervalSince(startTime ?? Date()))
+        // Before the call audio opens or closes, so no level from the other mode is left over.
+        systemAudioLevel.reset()
         if mode.usesSystemAudio {
-            // The clock skips the silent stretch at the next rotation, and only
-            // after the tap actually resumes, so a refused switch changes nothing.
-            let gap = systemAudioPausedAt.map { max(0, offset - $0) }
             let applied = await captureLifecycle.setSystemAudioActive(true)
             guard applied else { return false }
             chunkRotationQueue.sync {
-                pendingSystemAudioGap = gap
-                systemAudioPausedAt = nil
-                captureTrace.withLock { $0.switchTo(.call, at: offset) }
+                if systemAudioStart == nil { closeMicrophoneGapOnQueue() }
+                // Call audio can arrive before this runs. Then the stretch began there.
+                let boundary = systemAudioStart ?? recordedSecondsOnQueue()
+                captureTrace.withLock { $0.switchTo(.call, at: boundary) }
+                // The tap is not open yet or hears nothing. Unless it opens late, its first sound
+                // takes the place the microphone is at.
+                if systemAudioStart == nil, !systemTrackHasJoined, captureLifecycle.status.systemAudio != .joined {
+                    markSystemTrackAbsentOnQueue()
+                }
             }
             systemPartialSession()?.resetAfterSourceRestart()
             return true
@@ -595,26 +741,114 @@ final class MeetingSession {
             // Attribute the call audio captured so far to the call segment
             // before the tap goes quiet.
             rotateSystemChunkOnQueue(atPauseBoundary: true)
-            systemAudioPausedAt = offset
-            captureTrace.withLock { $0.switchTo(.inPerson, at: offset) }
+            closeMicrophoneGapOnQueue()
+            closeSystemGapOnQueue(at: recordedSamplesOnQueue())
+            systemAudioStart = nil
+            endCallAudioNotice(recovered: false)
+            let boundary = recordedSecondsOnQueue()
+            captureTrace.withLock { $0.switchTo(.inPerson, at: boundary) }
         }
+        return true
+    }
+
+    /// Recorded audio so far without its pauses. Every time in the meeting is on this clock.
+    private func recordedSecondsOnQueue() -> TimeInterval {
+        Double(recordedSamplesOnQueue()) / Double(MeetingChunkTimingTracker.sampleRate)
+    }
+
+    private func recordedSamplesOnQueue() -> Int64 {
+        appendFlushedStreamingMicOnQueue()
+        return max(chunkTimingTracker.endSampleIndex ?? 0, systemChunkTimingTracker.endSampleIndex ?? 0)
+    }
+
+    /// A gap is found when its source returns, and a pause starts that search over. So a side that is
+    /// away or quiet when the pause comes goes on where the other one is, like in the recording. The
+    /// chunks have been cut.
+    private func closeGapsOnQueue() {
+        let position = recordedSamplesOnQueue()
+        if let end = chunkTimingTracker.endSampleIndex, end < position {
+            let missing = Int(position - end)
+            skip(missing, in: &chunkTimingTracker, of: rawMicChunkRecorder)
+            micDiarizationRecorder?.appendSilence(frames: missing)
+        }
+        closeSystemGapOnQueue(at: position)
+    }
+
+    /// The file of the call audio has to be as long as the time the meeting recorded the call, or
+    /// every later time in it maps to the wrong place in the meeting.
+    private func closeSystemGapOnQueue(at position: Int64) {
+        // A late call side has no place yet. Its first sound gives it one.
+        guard !systemTrackIsAbsent else { return }
+        let trace = captureTrace.withLock { $0 }
+        guard systemAudioStart != nil || trace.mode.usesSystemAudio else { return }
+        if systemAudioStart == nil {
+            // No call audio came since the switch to Live meeting, so all of that stretch is missing.
+            let start = trace.openSegmentStart ?? 0
+            systemAudioStart = start
+            systemChunkTimingTracker.advance(to: Int64((start * Double(MeetingChunkTimingTracker.sampleRate)).rounded()))
+        }
+        if let end = systemChunkTimingTracker.endSampleIndex, end < position {
+            skip(Int(position - end), in: &systemChunkTimingTracker, of: systemChunkRecorder)
+        }
+        // Audio and gaps that come between the press on Pause and the pause of the recorder are in its
+        // file and not on the clock here. So it gets the whole length, not what is missing here.
+        let rate = Double(MeetingChunkTimingTracker.sampleRate)
+        let stretchStart = (trace.mode.usesSystemAudio ? trace.openSegmentStart : systemAudioStart) ?? 0
+        let earlierCall = trace.storedSegments.filter { $0.mode.usesSystemAudio }.reduce(0) { $0 + $1.duration }
+        // What a late tap missed goes in front of its file at Stop, so it does not count as missing here.
+        systemAudioRecorder.fillFile(to: Int(((earlierCall - stretchStart - systemTrackLeadIn) * rate).rounded()) + Int(position))
+    }
+
+    /// The first call audio after an in-person stretch: the chunk clock, the recording and the echo
+    /// canceller all go on from where the microphone is. A tap that opened late at the start takes
+    /// its place from host time instead. Returns false for a last buffer of a tap that was just
+    /// switched off, which has no place left.
+    private func admitSystemAudioOnQueue(atHostFrame hostFrame: Int64) -> Bool {
+        guard systemAudioStart == nil else { return true }
+        guard captureLifecycle.isSystemAudioActive else { return false }
+        systemTrackHasJoined = true
+        if systemTrackIsAbsent, systemTrackOpenedLate {
+            joinSystemTrackOnQueue(atHostFrame: hostFrame)
+            return true
+        }
+        // Any other absence, an in-person start or a mode switch, puts the first call audio where
+        // the microphone is. The writer heard the call side was absent, so it joins here as well.
+        let wasAbsent = systemTrackIsAbsent
+        systemTrackIsAbsent = false
+        systemTrackOpenedLate = false
+        closeMicrophoneGapOnQueue()
+        let start = recordedSecondsOnQueue()
+        systemAudioStart = start
+        let frame = Int64((start * Double(MeetingChunkTimingTracker.sampleRate)).rounded())
+        retainedRecordingWriter?.joinSystem(atFrame: Int(frame))
+        retainedRecordingWriter?.markPauseBoundary()
+        neuralAec.resetForStreaming()
+        screenMicSpans = .init()
+        systemChunkTimingTracker.advance(to: frame)
+        // A tap that opened some time after the switch missed that much of the call.
+        if wasAbsent { noteSystemTrackLeadInOnQueue(before: start) }
         return true
     }
 
     /// The selected live model consumes the same cleaned mic and raw system
     /// streams as VAD. Final-capable backends reuse the durable chunk pipeline;
     /// recorded-audio transcription recovers missing streaming results.
-    private func setupStreamingPartialsIfAvailable() {
-        guard config.enableLiveStreamingPartials else { return }
-        let backend = config.resolvedMeetingLiveCaptionBackend
+    private func installLivePartials() {
+        let (model, mistral, generation) = liveModelState.withLock { ($0.model, $0.mistral, $0.generation) }
+        guard case .backend(let backend) = model else {
+            stopStreamingPartials()
+            return
+        }
         guard backend.isDownloaded else {
             fputs("[meeting-partials] \(backend.label) not downloaded; using committed live captions only\n", stderr)
+            stopStreamingPartials()
             return
         }
         let selectedBackend = currentBackend()
         if backend == .selectedModelBuffered,
            (!selectedBackend.supportsBufferedLiveTranscription || !selectedBackend.isDownloaded) {
             fputs("[meeting-partials] Selected meeting model unavailable for buffered captions; using committed live captions only\n", stderr)
+            stopStreamingPartials()
             return
         }
         Task { [weak self] in
@@ -640,44 +874,81 @@ final class MeetingSession {
                                 fputs("[meeting-partials] buffered_\(event)\n", stderr)
                             }
                         )
-                    }
+                    },
+                    mistral: mistral,
+                    mistralTransport: self.mistralTransport
                 )
-                guard self.chunkRotationQueue.sync(execute: { self.isRecording }),
-                      self.partialSessionsStorage.withLock({ !$0.isShutDown }) else {
-                    await engines.mic.shutdown()
-                    await engines.system.shutdown()
-                    return
-                }
-
-                let mic = MeetingStreamingPartialSession(engine: engines.mic, label: "You", startsAtSegmentBoundary: false)
-                mic.onPartialUpdate = { [weak self] text in self?.onPartialTranscript?("You", text) }
-                await mic.connect()
-                let system = MeetingStreamingPartialSession(engine: engines.system, label: "Others", startsAtSegmentBoundary: false)
-                system.onPartialUpdate = { [weak self] text in self?.onPartialTranscript?("Others", text) }
-                await system.connect()
-
-                let stillRecording = self.chunkRotationQueue.sync { self.isRecording }
-                guard stillRecording else {
-                    mic.stop()
-                    system.stop()
-                    return
-                }
-                let installed = self.partialSessionsStorage.withLock { s -> Bool in
-                    guard !s.isShutDown else { return false }
-                    s.mic = mic
-                    s.system = system
-                    return true
-                }
-                guard installed else {
-                    mic.stop()
-                    system.stop()
-                    return
-                }
-                fputs("[meeting-partials] \(backend.label) active for mic and system audio\n", stderr)
+                await self.adoptLiveEngines(engines, backend: backend, generation: generation)
             } catch {
                 fputs("[meeting-partials] \(backend.label) setup failed: \(ContentPrivacy.shared.logDescription(error))\n", stderr)
+                self.fallBackFromHostedLiveModel(generation: generation, error: error)
             }
         }
+    }
+
+    /// Hands both sources to freshly loaded engines, unless the meeting ended or another model
+    /// was picked while they loaded.
+    private func adoptLiveEngines(
+        _ engines: (mic: MeetingStreamingPartialEngine, system: MeetingStreamingPartialEngine),
+        backend: MeetingLiveCaptionBackend,
+        generation: Int
+    ) async {
+        let mic = makePartialSession(engine: engines.mic, backend: backend, label: "You", generation: generation)
+        let system = makePartialSession(engine: engines.system, backend: backend, label: "Others", generation: generation)
+        await mic.connect()
+        await system.connect()
+        // The recorder's queue decides, so no audio buffer can fall between the two sets.
+        let replaced = chunkRotationQueue.sync { () -> (MeetingStreamingPartialSession?, MeetingStreamingPartialSession?)? in
+            guard isRecording, liveModelState.withLock({ $0.generation }) == generation else { return nil }
+            if chunkTimingTracker.isAtChunkStart { mic.joinAtSegmentBoundary() }
+            if systemChunkTimingTracker.isAtChunkStart { system.joinAtSegmentBoundary() }
+            return partialSessionsStorage.withLock { storage in
+                guard !storage.isShutDown else { return nil }
+                defer { storage.mic = mic; storage.system = system }
+                return (storage.mic, storage.system)
+            }
+        }
+        guard let replaced else {
+            mic.stop()
+            system.stop()
+            return
+        }
+        noteModelUsed(.backend(backend))
+        replaced.0?.stop()
+        replaced.1?.stop()
+        if isPaused {
+            mic.suspend()
+            system.suspend()
+        }
+        fputs("[meeting-partials] \(backend.label) active for mic and system audio\n", stderr)
+    }
+
+    private func makePartialSession(
+        engine: MeetingStreamingPartialEngine, backend: MeetingLiveCaptionBackend, label: String, generation: Int
+    ) -> MeetingStreamingPartialSession {
+        let session = MeetingStreamingPartialSession(engine: engine, label: label, backend: backend, startsAtSegmentBoundary: false)
+        session.onPartialUpdate = { [weak self] text in self?.onPartialTranscript?(label, text) }
+        session.onFailure = { [weak self] error in
+            self?.fallBackFromHostedLiveModel(generation: generation, error: error)
+        }
+        return session
+    }
+
+    /// A hosted live model that drops out hands over to a local one. The generation check makes
+    /// the first of the two sources to fail do it, so the person is told once.
+    private func fallBackFromHostedLiveModel(generation: Int, error: Error) {
+        let fallback = MeetingModelResolver.liveFallback(
+            parakeetDownloaded: MeetingLiveCaptionBackend.parakeetRealtimeEOU.isDownloaded,
+            finalModelSupportsPreview: currentBackend().supportsBufferedLiveTranscription && currentBackend().isDownloaded
+        )
+        let failed = liveModelState.withLock { state -> MeetingLiveModel? in
+            guard state.generation == generation, state.model.isHosted else { return nil }
+            defer { state.model = fallback; state.generation += 1 }
+            return state.model
+        }
+        guard let failed, isRecording else { return }
+        installLivePartials()
+        onLiveModelFallback?(failed, fallback, error)
     }
 
     private func micPartialSession() -> MeetingStreamingPartialSession? {
@@ -704,7 +975,8 @@ final class MeetingSession {
         systemPartialSession()?.commitSegment(id: id)
     }
 
-    private func segmentsUsingStreamingTranscript(
+    /// Chooses between the recorded text of a chunk and what its own live session wrote.
+    func segmentsUsingStreamingTranscript(
         _ segments: [SpeechSegment],
         partialSession: MeetingStreamingPartialSession?,
         segmentID: UUID,
@@ -712,19 +984,24 @@ final class MeetingSession {
         end: TimeInterval
     ) async -> [SpeechSegment] {
         // Apple chunks already chose their authoritative result before any batch work.
-        guard config.resolvedMeetingLiveCaptionBackend != .appleSpeech,
-              config.resolvedMeetingLiveCaptionBackend != .selectedModelBuffered else { return segments }
-        let prefersStreamingTranscript = config.enableLiveStreamingPartials
-            && config.resolvedMeetingLiveCaptionBackend.producesFinalTranscript
-        guard (segments.isEmpty || prefersStreamingTranscript),
-              let text = await partialSession?.finalizedSegmentText(id: segmentID) else { return segments }
+        guard let partialSession, partialSession.backend != .appleSpeech,
+              partialSession.backend != .selectedModelBuffered else { return segments }
+        if partialSession.backend?.producesFinalTranscript == true,
+           let text = await partialSession.finalizedSegmentText(id: segmentID) {
+            return [SpeechSegment(start: start, end: max(end, start + 0.1), text: text)]
+        }
+        guard segments.isEmpty else {
+            noteModelUsed(.off)
+            return segments
+        }
+        // Part of a sentence is better than none when the recorded audio gave nothing.
+        guard let text = partialSession.pendingSegmentText(id: segmentID) else { return segments }
         return [SpeechSegment(start: start, end: max(end, start + 0.1), text: text)]
     }
 
     private func appleStreamingText(session: MeetingStreamingPartialSession?, id: UUID) async -> String? {
-        guard config.enableLiveStreamingPartials,
-              config.resolvedMeetingLiveCaptionBackend == .appleSpeech else { return nil }
-        return await session?.finalizedSegmentText(id: id)
+        guard let session, session.backend == .appleSpeech else { return nil }
+        return await session.finalizedSegmentText(id: id)
     }
 
     /// nil requests recovery; a successfully finalized empty string represents silence.
@@ -767,8 +1044,14 @@ final class MeetingSession {
         sessions.1?.stop()
     }
 
+    /// Turns live text off for now. The meeting keeps the room to turn it on again.
     func stopStreamingPartials() {
-        stopPartialSessions()
+        let sessions = partialSessionsStorage.withLock { storage -> (MeetingStreamingPartialSession?, MeetingStreamingPartialSession?) in
+            defer { storage.mic = nil; storage.system = nil }
+            return (storage.mic, storage.system)
+        }
+        sessions.0?.stop()
+        sessions.1?.stop()
     }
 
     #if DEBUG
@@ -783,15 +1066,23 @@ final class MeetingSession {
                 startTime = Date()
                 chunkTimingTracker.start()
                 systemChunkTimingTracker.start()
+                systemAudioStart = captureMode.usesSystemAudio ? 0 : nil
+                captureTrace.withLock { $0.start(at: 0) }
                 try prepareRealtimeAudioPipeline(vadManager: nil)
-                retainedRecordingWriter = try MeetingRecordingWriter(channels: 2)
+                retainedRecordingWriter = try makeRetainedRecordingWriter()
+                if !captureMode.usesSystemAudio { markSystemTrackAbsentOnQueue() }
             }
-            try await captureLifecycle.start()
+            try await captureLifecycle.start(onTimelineBegan: startMicrophoneTimeline)
         } catch {
             // Do not leave partial recorders or their temp files behind.
             discard()
             throw error
         }
+    }
+
+    func testingWatchMicrophoneArrival() { watchMicrophoneArrival() }
+    func testingCheckMicrophoneArrival(now: Date) {
+        chunkRotationQueue.sync { checkMicrophoneArrivalOnQueue(now: now) }
     }
 
     func testingPipelineBarrier(_ inspect: () -> Void = {}) { chunkRotationQueue.sync(execute: inspect) }
@@ -803,12 +1094,18 @@ final class MeetingSession {
         partialSessionsStorage.withLock { $0.mic = session }
     }
 
+    /// Seconds of silence that go in front of the call file at Stop.
+    var testingSystemTrackLeadIn: TimeInterval { chunkRotationQueue.sync { systemTrackLeadIn } }
     /// The in-progress mic diarization track, while capture is running.
     var testingMicDiarizationFileURL: URL? { chunkRotationQueue.sync { micDiarizationRecorder?.currentFileURL } }
 
     /// Mic chunk, system chunk, retained recording and mic diarization track.
     func testingFinishCapture() async -> (URL?, URL?, URL?, URL?) {
         let result = await captureLifecycle.stop()
+        testingSystemTrack = result.systemAudio.flatMap { url in
+            alignSystemTrack(url)
+            return try? Data(contentsOf: url)
+        }
         for url in [result.microphone, result.systemAudio].compactMap({ $0 }) {
             try? FileManager.default.removeItem(at: url)
         }
@@ -823,6 +1120,11 @@ final class MeetingSession {
         }
     }
 
+    var testingMicrophoneFrameCount: Int64 { chunkRotationQueue.sync { microphoneFrameCount } }
+
+    /// The whole system file as Stop hands it to the diarizer and the repair pass.
+    private(set) var testingSystemTrack: Data?
+
     func testingWaitForDiscard() async { await discardCleanup.withLock { $0 }?.value }
 
     /// The chunk WAV files the stop will finalize, so a test can prove a discarded stop removes them.
@@ -834,6 +1136,9 @@ final class MeetingSession {
     #endif
 
     func pause() {
+        // Before the devices stop, which can take a while.
+        let pausedAt = microphoneClock()
+        let pausedSince = wallClock()
         let shouldPause = captureLifecycle.setPaused(true) { [weak self] in
             guard let self else { return }
             self.chunkRotationQueue.sync {
@@ -841,13 +1146,22 @@ final class MeetingSession {
                 self.appendFlushedStreamingMicOnQueue()
                 self.rotateChunkOnQueue(atPauseBoundary: true)
                 self.rotateSystemChunkOnQueue(atPauseBoundary: true)
+                self.closeMicrophoneGapOnQueue(at: pausedAt)
+                self.closeGapsOnQueue()
+                // Both chunks go on from here, so the first line after the pause starts at this second.
+                let recorded = self.recordedSecondsOnQueue()
+                self.pauseTrace.withLock { $0.open = (at: recorded, since: pausedSince) }
                 self.retainedRecordingWriter?.markPauseBoundary()
                 self.neuralAec.resetForStreaming()
                 self.screenMicSpans = .init()
+                self.microphoneGap.restart()
+                self.microphoneEndFrame = nil
                 self.suspendPartialSessions()
             }
         }
         guard shouldPause else { return }
+        systemAudioLevel.reset()
+        recordedClock.withLock { $0?.setPaused(true, at: Date()) }
         systemAudioWatchdog.suspendVerification()
 
         Task { await screenContextCollector.setPaused(true) }
@@ -858,14 +1172,31 @@ final class MeetingSession {
         let shouldResume = captureLifecycle.setPaused(false) { [weak self] in
             self?.chunkRotationQueue.sync {
                 guard self?.captureLifecycle.isMicrophoneDeliveryOpen == true else { return }
+                self?.closePauseOnQueue()
                 self?.resumePartialSessions()
+                self?.restartMicrophoneArrivalOnQueue()
             }
+            self?.beginMicrophoneTimeline()
         }
         guard shouldResume else { return }
+        recordedClock.withLock { $0?.setPaused(false, at: Date()) }
 
         systemAudioWatchdog.noteRouteChange()
         Task { await screenContextCollector.setPaused(false) }
         fputs("[meeting] recording resumed\n", stderr)
+    }
+
+    /// The microphone is due from this moment on, so the pause ends here on the clock as well.
+    private func closePauseOnQueue() {
+        let resumedAt = wallClock()
+        let ended = pauseTrace.withLock { trace -> [MeetingPause]? in
+            guard let open = trace.open else { return nil }
+            trace.open = nil
+            trace.pauses.append(MeetingPause(at: open.at, seconds: resumedAt.timeIntervalSince(open.since)))
+            return trace.pauses
+        }
+        guard let pauses = ended, let startTime else { return }
+        onPauseRecorded?(MeetingPausedSession(start: startTime, pauses: pauses))
     }
 
     /// Throws when the person discarded this stop while it processes, after deleting the temporary
@@ -873,13 +1204,21 @@ final class MeetingSession {
     private func abandonStopIfRequested(removing urls: [URL?]) async throws {
         guard let shouldAbandonStop, await shouldAbandonStop() else { return }
         for url in urls.compactMap({ $0 }) {
-            try? FileManager.default.removeItem(at: url)
+            MeetingRecordingRecoveryReference.discard(url)
         }
         micChunkCollector.cancelAll()
         systemChunkCollector.cancelAll()
         _ = await screenContextCollector.stopAndDrain()
         fputs("[meeting] stop abandoned: discarded during processing\n", stderr)
         throw MeetingLifecycleError.discardedDuringProcessing
+    }
+
+    /// Ends the capture because the app quits. The recording is closed and stays beside its reference, so
+    /// the next launch finds it as it does after a crash. It does not wait for the audio device.
+    func endKeepingRecording() async {
+        captureLifecycle.finishMicrophoneDelivery()
+        _ = captureLifecycle.requestStop()
+        await Task.detached { [self] in discardPipeline(keepingRecording: true) }.value
     }
 
     /// Abandon the recording — stop everything, delete temp files, don't transcribe.
@@ -899,7 +1238,7 @@ final class MeetingSession {
         }
     }
 
-    private func discardPipeline() {
+    private func discardPipeline(keepingRecording: Bool = false) {
         Task { await screenContextCollector.stopAndDrain() }
         let (rawRecorder, systemRecorder, micDiarizationRecorder) = chunkRotationQueue.sync {
             () -> (PCMChunkRecorder?, PCMChunkRecorder?, PCMChunkRecorder?) in
@@ -922,7 +1261,11 @@ final class MeetingSession {
         vadController = nil
         systemVadController?.stop()
         systemVadController = nil
-        retainedRecordingWriter?.cancel()
+        if keepingRecording {
+            _ = retainedRecordingWriter?.stopRecording()
+        } else {
+            retainedRecordingWriter?.cancel()
+        }
         retainedRecordingWriter = nil
         retainedRecordingWriterError = nil
         rawRecorder?.cancel()
@@ -933,13 +1276,15 @@ final class MeetingSession {
         systemAudioRecorder.onRouteChange = nil
         micChunkCollector.cancelAll()
         systemChunkCollector.cancelAll()
-        fputs("[meeting] recording discarded\n", stderr)
+        fputs(keepingRecording ? "[meeting] recording closed for the next launch\n" : "[meeting] recording discarded\n", stderr)
     }
 
     func stop(template: MeetingTemplateSnapshot? = nil, onRecordingReady: ((URL?, Error?) async -> Void)? = nil) async throws -> MeetingSessionResult {
         let selected = currentBackend()
-        let finalBackend: BackendOption = config.enableLiveStreamingPartials && config.resolvedMeetingLiveCaptionBackend.producesFinalTranscript
-            ? (config.resolvedMeetingLiveCaptionBackend == .appleSpeech ? .appleSpeechAnalyzer : .nemotron35Multilingual) : selected
+        // The engines that heard the end decide, not a pick that was still loading.
+        let stoppedLiveModel = installedLiveModel
+        let finalBackend: BackendOption = stoppedLiveModel.producesFinalTranscript
+            ? (stoppedLiveModel == .backend(.appleSpeech) ? .appleSpeechAnalyzer : .nemotron35Multilingual) : selected
         let analytics = AnalyticsAttempt(.meeting_transcription, fields: [.source: .live],
             model: .catalog(provider: finalBackend.backend, model: finalBackend.model))
         defer { analytics.finish(Task.isCancelled ? .cancelled : .failed) }
@@ -954,8 +1299,7 @@ final class MeetingSession {
         let stoppedCapture = await shutdown.value
         var micSegments: [SpeechSegment] = []
         var systemSegments: [SpeechSegment] = []
-        let usesStreamingFinalTranscript = config.enableLiveStreamingPartials
-            && config.resolvedMeetingLiveCaptionBackend.producesFinalTranscript
+        let usesStreamingFinalTranscript = stoppedLiveModel.producesFinalTranscript
 
         if !usesStreamingFinalTranscript {
             stopPartialSessions()
@@ -981,13 +1325,10 @@ final class MeetingSession {
             systemChunkRecorder = nil
             micDiarizationURL = micDiarizationRecorder?.stop()
             micDiarizationRecorder = nil
+            let recordedSeconds = recordedSecondsOnQueue()
+            captureTrace.withLock { $0.finish(at: recordedSeconds) }
             let lastChunkTiming = chunkTimingTracker.finish()
-            if let gap = pendingSystemAudioGap {
-                systemChunkTimingTracker.skip(seconds: gap)
-                pendingSystemAudioGap = nil
-            }
             let lastSystemChunkTiming = systemChunkTimingTracker.finish()
-            captureTrace.withLock { $0.finish(at: max(0, endTime.timeIntervalSince(self.startTime ?? endTime))) }
             return (meetingStart, lastChunkTiming, lastRawMicURL, lastSystemChunkTiming, lastSystemChunkURL)
         }
         defer {
@@ -1013,6 +1354,7 @@ final class MeetingSession {
         onProgress?(.transcribingAudio)
         let rawStreamingMicURL = stoppedCapture.microphone
         let systemAudioURL = stoppedCapture.systemAudio
+        if let systemAudioURL { alignSystemTrack(systemAudioURL) }
         defer {
             if let rawStreamingMicURL {
                 try? FileManager.default.removeItem(at: rawStreamingMicURL)
@@ -1158,7 +1500,7 @@ final class MeetingSession {
            Self.shouldAttemptSystemRecovery(
                usesStreamingFinalTranscript: usesStreamingFinalTranscript,
                hasSystemSegments: !systemSegments.isEmpty,
-               hasCompleteStreamingCoverage: config.resolvedMeetingLiveCaptionBackend == .appleSpeech
+               hasCompleteStreamingCoverage: stoppedLiveModel == .backend(.appleSpeech)
                    && systemStreamingCoverageIsComplete.withLock { $0 }
            ) {
             let systemRecovery = await repairSystemSegmentsIfNeeded(
@@ -1210,7 +1552,8 @@ final class MeetingSession {
             systemSegments: protectedTranscriptInputs.systemSegments,
             diarizationSegments: protectedTranscriptInputs.diarizationSegments,
             micDiarizationSegments: protectedTranscriptInputs.micDiarizationSegments,
-            meetingStart: meetingStart
+            meetingStart: meetingStart,
+            pauses: pauses
         )
         let vocabulary = MeetingVocabulary.apply(to: stitchedTranscript, customWords: config.customWords)
         let rawTranscript = vocabulary.text
@@ -1328,7 +1671,7 @@ final class MeetingSession {
             calendarEventID: calendarEventID,
             startTime: meetingStart,
             endTime: endTime,
-            durationSeconds: max(endTime.timeIntervalSince(meetingStart), 0),
+            durationSeconds: recordedSeconds(until: endTime, startedAt: meetingStart),
             rawTranscript: rawTranscript,
             formattedNotes: formattedNotes,
             retainedRecordingURL: retainedRecordingURL,
@@ -1338,7 +1681,8 @@ final class MeetingSession {
             visualContext: visualContext.isEmpty ? nil : visualContext,
             speakerRoutePrints: speakerRoutePrints,
             captureMode: captureTrace.withLock { $0.initialMode },
-            captureModeSegments: captureTrace.withLock { $0.storedSegments }
+            captureModeSegments: captureTrace.withLock { $0.storedSegments },
+            pausedSession: pauses.isEmpty ? nil : MeetingPausedSession(start: meetingStart, end: endTime, pauses: pauses)
         )
     }
 
@@ -1357,6 +1701,37 @@ final class MeetingSession {
                                        startTimeSeconds: Float(start), endTimeSeconds: Float(end),
                                        qualityScore: segment.qualityScore)
         }
+    }
+
+    /// Puts one time of the system file on the meeting clock. The file skips every in-person stretch.
+    private static func meetingClock(_ time: TimeInterval, trace: MeetingCaptureModeTrace) -> TimeInterval {
+        guard trace.storedSegments.contains(where: { $0.mode == .inPerson }) else { return time }
+        return trace.meetingTime(forSystemTrack: time)
+    }
+
+    /// Speech found in the system file, at the time it was heard. It keeps its length, so a stretch
+    /// that ends where the call stopped does not reach across the time in person.
+    static func speechOnMeetingClock(_ speech: [VadSegment], trace: MeetingCaptureModeTrace) -> [VadSegment] {
+        speech.map {
+            let start = meetingClock($0.startTime, trace: trace)
+            return VadSegment(startTime: start, endTime: start + $0.duration)
+        }
+    }
+
+    /// Lines transcribed from the whole system file, at the time they were said.
+    static func linesOnMeetingClock(_ lines: [SpeechSegment], trace: MeetingCaptureModeTrace) -> [SpeechSegment] {
+        lines.map {
+            let start = meetingClock($0.start, trace: trace)
+            return SpeechSegment(start: start, end: start + max($0.end - $0.start, 0), text: $0.text)
+        }
+    }
+
+    /// The lines of the whole system file with what was said after it broke off, on a full disk for
+    /// example. Nil keeps the lines there are, because an empty answer is no better text.
+    static func replacement(for existing: [SpeechSegment], with lines: [SpeechSegment], fileEnd: TimeInterval) -> [SpeechSegment]? {
+        guard !lines.isEmpty else { return nil }
+        // A line across the end counts for the side that holds most of it.
+        return lines + existing.filter { ($0.start + $0.end) / 2 > fileEnd }
     }
 
     static func calendarTitleCandidate(originalTitle: String, calendarEventID: String?) -> String? {
@@ -1398,17 +1773,19 @@ final class MeetingSession {
     private func rotateChunkOnQueue(atPauseBoundary: Bool = false) {
         guard atPauseBoundary || captureLifecycle.acceptsLiveSamples else { return }
         appendFlushedStreamingMicOnQueue()
-        guard let chunkTiming = chunkTimingTracker.rotate() else {
+        // Without a new file the current one goes on, so its clock has to go on with it.
+        guard let rawChunkURL = rawMicChunkRecorder?.rotateFile() else {
+            // A file that took no sample at all was replaced, so its time is over.
+            if rawMicChunkRecorder?.isAtFileStart == true { _ = chunkTimingTracker.rotate() }
             return
         }
-        let rawChunkURL = rawMicChunkRecorder?.rotateFile()
-
-        guard rawChunkURL != nil else {
+        guard let chunkTiming = chunkTimingTracker.rotate() else {
+            try? FileManager.default.removeItem(at: rawChunkURL)
             return
         }
 
         #if DEBUG
-        if let testingConsumeChunk, let rawChunkURL {
+        if let testingConsumeChunk {
             testingConsumeChunk("mic", rawChunkURL, chunkTiming)
             try? FileManager.default.removeItem(at: rawChunkURL)
             return
@@ -1423,9 +1800,7 @@ final class MeetingSession {
         let partialSession = micPartialSession()
         partialSession?.markSegmentBoundary(id: segmentID)
         let task = Task { [weak self] () -> [SpeechSegment] in
-            defer {
-                if let rawChunkURL { try? FileManager.default.removeItem(at: rawChunkURL) }
-            }
+            defer { try? FileManager.default.removeItem(at: rawChunkURL) }
             guard let self else { return [] }
             return await Self.resolveChunkTranscript(timing: chunkTiming, finalizedText: {
                 await self.appleStreamingText(session: partialSession, id: segmentID)
@@ -1442,7 +1817,7 @@ final class MeetingSession {
                 guard let self else { return }
                 let resolvedSegments = await self.segmentsUsingStreamingTranscript(
                     segments,
-                    partialSession: self.micPartialSession(),
+                    partialSession: partialSession,
                     segmentID: retireID,
                     start: chunkOffset,
                     end: chunkOffset + max(chunkTiming.durationSeconds, 0.1)
@@ -1466,16 +1841,11 @@ final class MeetingSession {
 
     private func rotateSystemChunkOnQueue(atPauseBoundary: Bool = false) {
         guard atPauseBoundary || captureLifecycle.acceptsLiveSamples else { return }
-        // A stretch with no call audio leaves no frames, so the sample clock has
-        // to be advanced before this chunk is cut or it lands early.
-        if let gap = pendingSystemAudioGap {
-            systemChunkTimingTracker.skip(seconds: gap)
-            pendingSystemAudioGap = nil
-        }
-        guard let chunkURL = systemChunkRecorder?.rotateFile(),
-              let chunkTiming = systemChunkTimingTracker.rotate() else {
+        guard let chunkURL = systemChunkRecorder?.rotateFile() else {
+            if systemChunkRecorder?.isAtFileStart == true { _ = systemChunkTimingTracker.rotate() }
             return
         }
+        guard let chunkTiming = systemChunkTimingTracker.rotate() else { return }
 
         #if DEBUG
         if let testingConsumeChunk {
@@ -1555,7 +1925,7 @@ final class MeetingSession {
                 guard let self else { return }
                 let resolvedSegments = await self.segmentsUsingStreamingTranscript(
                     segments,
-                    partialSession: self.systemPartialSession(),
+                    partialSession: partialSession,
                     segmentID: retireID,
                     start: chunkOffset,
                     end: chunkOffset + max(chunkDuration, 0.1)
@@ -1579,13 +1949,129 @@ final class MeetingSession {
         retainedRecordingWriter = nil
         retainedRecordingWriterError = nil
 
-        guard config.meetingRecordingSavePolicy != .never else { return }
+        guard config.meetingRecordingSavePolicy != .never || keepsRecordingForFinalPass else { return }
 
         do {
-            retainedRecordingWriter = try MeetingRecordingWriter(channels: 2)
+            retainedRecordingWriter = try makeRetainedRecordingWriter()
         } catch {
             retainedRecordingWriterError = error
+            noteRecordingStopped(error)
             fputs("[meeting] failed to prepare retained recording writer: \(ContentPrivacy.shared.logDescription(error))\n", stderr)
+        }
+    }
+
+    /// A person who never saves recordings has no recording to miss.
+    private func noteRecordingStopped(_ error: Error) {
+        guard config.meetingRecordingSavePolicy != .never else { return }
+        surfaceWriteFailure(error)
+    }
+
+    /// A chunk track feeds live text and diarization, which run whatever the save policy says,
+    /// so its failure tells through the same notice, once per meeting.
+    private func noteChunkWriteFailure(_ error: Error) {
+        surfaceWriteFailure(error)
+    }
+
+    /// Raises the one write-failure notice of this meeting. The kept recording tells when it
+    /// exists, a chunk track otherwise, and a later track stays quiet.
+    private func surfaceWriteFailure(_ error: Error) {
+        let first = writeFailureSurfaced.withLock { surfaced -> Bool in
+            guard !surfaced else { return false }
+            surfaced = true
+            return true
+        }
+        guard first else { return }
+        onCaptureNotice?(error is WavRecordingFile.SizeLimitReached ? .recordingFull : .recordingStopped)
+    }
+
+    /// An episode opens only after the recorder used up its own rebuilds.
+    private func noteCallAudioLost(_ event: MeetingSystemAudioHealthEvent) {
+        guard event.kind == .degraded else { return }
+        callAudioLost.withLock { $0 = true }
+        onCaptureNotice?(.callAudioLost)
+    }
+
+    /// The next loss has to be told again, so the episode ends together with the notice.
+    private func endCallAudioNotice(recovered: Bool) {
+        guard callAudioLost.withLock({ $0 }) else { return }
+        // A last block of a stream that ended is no sign that call audio is back.
+        if recovered, systemAudioRecorder.captureIsDead { return }
+        callAudioLost.withLock { $0 = false }
+        systemAudioWatchdog.endEpisode(recovered: recovered)
+        onCaptureNoticeEnded?(.callAudioLost)
+    }
+
+    /// Called on the audio queue and looks at the disk off it: the answer can take a while.
+    func checkDiskSpace() {
+        samplesSinceDiskCheck = 0
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            guard let self else { return }
+            let available = freeDiskSpace()
+            let (wasLow, isLow) = diskSpaceIsLow.withLock { low -> (Bool, Bool) in
+                let before = low
+                low = MeetingRecordingDiskSpace.isLow(available, wasLow: before)
+                return (before, low)
+            }
+            if isLow { onCaptureNotice?(.lowDiskSpace) } else if wasLow { onCaptureNoticeEnded?(.lowDiskSpace) }
+        }
+    }
+
+    private func makeRetainedRecordingWriter() throws -> MeetingRecordingWriter {
+        let writer = try openRetainedRecordingWriter()
+        writer.onWriteFailure = { [weak self] error in self?.noteRecordingStopped(error) }
+        return writer
+    }
+
+    private func openRetainedRecordingWriter() throws -> MeetingRecordingWriter {
+        // Under Never a recording is kept only for the final pass, and a crash may take it.
+        guard let recoverableRecording, config.meetingRecordingSavePolicy != .never else {
+            return try MeetingRecordingWriter(channels: 2, write: recordingWrite)
+        }
+        do {
+            return try MeetingRecordingWriter(recoverable: recoverableRecording, channels: 2, write: recordingWrite)
+        } catch {
+            // A recording that a crash can still take is better than none.
+            fputs("[meeting] recording is not crash safe: \(ContentPrivacy.shared.logDescription(error))\n", stderr)
+            return try MeetingRecordingWriter(channels: 2, write: recordingWrite)
+        }
+    }
+
+    /// Looks once a second whether the microphone of an in-person meeting still delivers. It reads
+    /// a stored time and asks no device. The timer ends itself with the capture.
+    private func watchMicrophoneArrival() {
+        let timer = DispatchSource.makeTimerSource(queue: chunkRotationQueue)
+        timer.schedule(deadline: .now() + 1, repeating: 1, leeway: .milliseconds(200))
+        timer.setEventHandler { [weak self] in
+            guard let self, !capturePhase.isEnding else {
+                timer.cancel()
+                return
+            }
+            checkMicrophoneArrivalOnQueue()
+        }
+        timer.resume()
+    }
+
+    private func restartMicrophoneArrivalOnQueue() {
+        microphoneArrival.restart(lastBlockAt: micHealthTracker.snapshot().lastRawMicCallbackAt)
+    }
+
+    /// With call audio, arriving call samples and the tap's route events find a dead microphone.
+    /// In the room neither exists, and an audio engine can stop without reporting anything. A call
+    /// whose system audio is late or refused has neither until it joins.
+    private func checkMicrophoneArrivalOnQueue(now: Date = Date()) {
+        guard capturePhase == .capturing, systemTrackIsAbsent || !captureLifecycle.isSystemAudioActive else {
+            restartMicrophoneArrivalOnQueue()
+            return
+        }
+        let reason = "mic_callbacks_stopped_in_person"
+        guard microphoneArrival.hasStopped(lastBlockAt: micHealthTracker.snapshot().lastRawMicCallbackAt),
+              let snapshot = micHealthTracker.noteRouteCallbackLoss(reason: reason, now: now) else { return }
+        onMicHealthChanged?(snapshot)
+        if micRecoveryCoordinator.hasActiveEpisode {
+            // Later attempts keep the coordinator's pause between them and its limit.
+            micRecoveryCoordinator.process(snapshot)
+        } else {
+            micRecoveryCoordinator.noteExternalDegradation(reason: reason)
         }
     }
 
@@ -1595,7 +2081,7 @@ final class MeetingSession {
         // stop and discard clear the recorder, so a new meeting starts with nil.
         guard micDiarizationRecorder == nil, config.diarizeMicrophoneAudio else { return }
         do {
-            micDiarizationRecorder = try PCMChunkRecorder(directoryName: Self.micDiarizationDirectoryName)
+            micDiarizationRecorder = try makeChunkRecorder(directoryName: Self.micDiarizationDirectoryName)
         } catch {
             micDiarizationSetupError = error
             fputs("[meeting] failed to prepare mic diarization recorder: \(ContentPrivacy.shared.logDescription(error))\n", stderr)
@@ -1607,9 +2093,16 @@ final class MeetingSession {
         systemAudioWatchdog.finishMeeting()
     }
 
+    /// A chunk recorder whose write failure reaches the person through the meeting's one notice.
+    private func makeChunkRecorder(directoryName: String) throws -> PCMChunkRecorder {
+        let recorder = try PCMChunkRecorder(directoryName: directoryName, write: recordingWrite)
+        recorder.onWriteFailure = { [weak self] error in self?.noteChunkWriteFailure(error) }
+        return recorder
+    }
+
     private func prepareRealtimeAudioPipeline(vadManager: VadManager?) throws {
-        rawMicChunkRecorder = try PCMChunkRecorder(directoryName: Self.micChunkDirectoryName)
-        systemChunkRecorder = try PCMChunkRecorder(directoryName: Self.systemChunkDirectoryName)
+        rawMicChunkRecorder = try makeChunkRecorder(directoryName: Self.micChunkDirectoryName)
+        systemChunkRecorder = try makeChunkRecorder(directoryName: Self.systemChunkDirectoryName)
         setupMicDiarizationRecorderIfNeeded()
         configureRealtimeAudioCallbacks(vadManager: vadManager)
     }
@@ -1641,11 +2134,28 @@ final class MeetingSession {
         }
         neuralAec.resetForStreaming()
         screenMicSpans = .init()
+        microphoneGap.restart()
+        microphoneFrameCount = 0
+        microphoneEndFrame = nil
+        systemTrackIsAbsent = false
+        systemTrackOpenedLate = false
+        systemTrackHasJoined = false
+        systemTrackLeadIn = 0
+        systemTrackLateGap = 0
         meetingMicRecorder.onRawPCMSamples = { [weak self] samples in
             self?.enqueueRealtimeMicSamples(samples)
         }
+        attachSystemAudio()
+    }
+
+    /// Before every start of the tap, because a recorder drops its receiver when a start fails.
+    private func attachSystemAudio() {
         systemAudioRecorder.onPCMSamples = { [weak self] samples in
+            self?.systemAudioLevel.note(samples)
             self?.enqueueRealtimeSystemSamples(samples)
+        }
+        systemAudioRecorder.onCaptureGap = { [weak self] frames in
+            self?.enqueueSystemGap(frames)
         }
     }
 
@@ -1662,12 +2172,76 @@ final class MeetingSession {
                 self.micRecoveryCoordinator.process(healthSnapshot)
             }
 
+            let missing = self.microphoneGap.frames(before: audio.startFrame, count: rawSamples.count)
+            if missing > 0 { self.fillMicrophoneGapOnQueue(missing) }
+
             let floatSamples = self.microphoneExclusions.redact(audio).samples.map { Float($0) / 32767.0 }
 
             // AEC: clean mic using the host-time anchored system reference
             self.screenMicSpans.append(start: audio.startFrame, count: rawSamples.count)
+            self.microphoneFrameCount += Int64(rawSamples.count)
+            self.microphoneEndFrame = audio.endFrame
             let cleanedFloat = self.neuralAec.processStreamingMic(floatSamples, startFrame: Int(audio.startFrame))
             self.appendCleanedMicSamplesOnQueue(cleanedFloat)
+        }
+    }
+
+    /// The microphone was away, during a change of device for example. The text before the gap closes
+    /// first, then every track goes on where the new audio was said.
+    private func fillMicrophoneGapOnQueue(_ frames: Int) {
+        fputs("[meeting] filling a microphone gap of \(frames) frames\n", stderr)
+        rotateChunkOnQueue(atPauseBoundary: true)
+        microphoneFrameCount += Int64(frames)
+        microphoneEndFrame = microphoneEndFrame.map { $0 + Int64(frames) }
+        skip(frames, in: &chunkTimingTracker, of: rawMicChunkRecorder)
+        micDiarizationRecorder?.appendSilence(frames: frames)
+        retainedRecordingWriter?.appendGap(frames: frames, toMic: true)
+        neuralAec.skipMicrophone(frames: frames)
+    }
+
+    /// Both sources run now. The call recorder starts first, so when it already delivered, the
+    /// microphone is due since that moment and not since this one.
+    private func startMicrophoneTimeline() {
+        let frame = microphoneClock()
+        chunkRotationQueue.async { [weak self] in self?.microphoneGap.beginIfNew(at: frame) }
+    }
+
+    /// The meeting counts again after a pause. A microphone that delivers later, because it is still
+    /// away for example, then has a gap like the call audio has.
+    private func beginMicrophoneTimeline() {
+        let frame = microphoneClock()
+        chunkRotationQueue.async { [weak self] in self?.microphoneGap.begin(at: frame) }
+    }
+
+    /// The microphone is away at this moment, and what follows takes its position from the recorded
+    /// clock. The time it missed so far counts now, the rest when it comes back.
+    private func closeMicrophoneGapOnQueue(at frame: Int64? = nil) {
+        appendFlushedStreamingMicOnQueue()
+        let missing = microphoneGap.close(at: frame ?? microphoneClock())
+        if missing > 0 { fillMicrophoneGapOnQueue(missing) }
+    }
+
+    /// Call audio was away. The recorder has silence for it in its own file already.
+    private func enqueueSystemGap(_ frames: Int) {
+        captureLifecycle.enqueueSystemGap(frames, on: chunkRotationQueue) { [weak self] in
+            guard let self else { return }
+            if self.systemTrackIsAbsent { self.systemTrackLateGap += frames }
+            // The first call audio after an in-person stretch takes its place from the microphone.
+            guard self.systemAudioStart != nil else { return }
+            self.rotateSystemChunkOnQueue(atPauseBoundary: true)
+            self.skip(frames, in: &self.systemChunkTimingTracker, of: self.systemChunkRecorder)
+            self.retainedRecordingWriter?.appendGap(frames: frames, toMic: false)
+            self.neuralAec.skipSystemAudio(frames: frames)
+        }
+    }
+
+    /// An empty chunk starts later. One that could not be cut, on a full disk, takes the silence.
+    private func skip(_ frames: Int, in clock: inout MeetingChunkTimingTracker, of recorder: PCMChunkRecorder?) {
+        if clock.isAtChunkStart, let end = clock.endSampleIndex {
+            clock.advance(to: end + Int64(frames))
+        } else {
+            recorder?.appendSilence(frames: frames)
+            clock.append(sampleCount: frames)
         }
     }
 
@@ -1675,12 +2249,16 @@ final class MeetingSession {
         guard !samples.isEmpty else { return }
 
         let screenStart = MicrophoneCaptureAudio.frame(atHostTime: mach_absolute_time()) - Int64(samples.count)
-        captureLifecycle.enqueueSystemSamples(on: chunkRotationQueue) { [weak self] in
-            guard let self else { return }
+        let start = microphoneClock() - Int64(samples.count)
+        captureLifecycle.enqueueSystemSamples(samples, on: chunkRotationQueue) { [weak self] in
+            guard let self, self.admitSystemAudioOnQueue(atHostFrame: start) else { return }
+            // At the start of a meeting this can come while the microphone is still starting.
+            self.microphoneGap.beginIfNew(at: start)
 
             let healthSnapshot = self.micHealthTracker.noteSystemSamples(samples)
             self.onMicHealthChanged?(healthSnapshot)
             self.micRecoveryCoordinator.process(healthSnapshot)
+            self.endCallAudioNotice(recovered: true)
             self.screenAudioSink?(samples, false, screenStart)
             self.retainedRecordingWriter?.appendSystem(samples)
             self.systemChunkRecorder?.append(samples)
@@ -1698,8 +2276,52 @@ final class MeetingSession {
         }
     }
 
+    /// From here the recording goes to disk with silence on the call side instead of waiting for it.
+    private func markSystemTrackAbsentOnQueue(openedLate: Bool = false) {
+        systemTrackIsAbsent = true
+        systemTrackOpenedLate = systemTrackOpenedLate || openedLate
+        systemAudioStart = nil
+        retainedRecordingWriter?.markSystemAbsent()
+    }
+
+    /// Puts the first call audio where it belongs on the microphone's clock. The echo canceller
+    /// needs nothing here, because it anchors both sources on host time by itself.
+    private func joinSystemTrackOnQueue(atHostFrame hostFrame: Int64) {
+        systemTrackIsAbsent = false
+        systemTrackOpenedLate = false
+        let frame = max(0, microphoneFrameCount + (microphoneEndFrame.map { hostFrame - $0 } ?? 0))
+        let offset = Double(frame) / Double(MeetingChunkTimingTracker.sampleRate)
+        systemAudioStart = offset
+        systemChunkTimingTracker.advance(to: frame)
+        retainedRecordingWriter?.joinSystem(atFrame: Int(frame))
+        noteSystemTrackLeadInOnQueue(before: offset)
+        systemPartialSession()?.resetAfterSourceRestart()
+    }
+
+    /// How much of the call the file misses at its front, which is put there as silence at Stop.
+    private func noteSystemTrackLeadInOnQueue(before offset: TimeInterval) {
+        // The ledger already moves call audio past a stretch in the room, and the zeros the tap
+        // gave before its first sound are in the file already, like the silence for a gap.
+        let lateGap = Double(systemTrackLateGap) / Double(MeetingChunkTimingTracker.sampleRate)
+        systemTrackLeadIn = max(0, captureTrace.withLock { $0.callDuration(before: offset) } - captureLifecycle.unheardSystemAudio - lateGap)
+    }
+
+    private func alignSystemTrack(_ url: URL) {
+        let leadIn = chunkRotationQueue.sync { systemTrackLeadIn }
+        guard leadIn > 0 else { return }
+        do {
+            try WavWriter.prependSilence(seconds: leadIn, to: url)
+        } catch {
+            fputs("[meeting] could not align late system audio: \(ContentPrivacy.shared.logDescription(error))\n", stderr)
+        }
+    }
+
     private func appendCleanedMicSamplesOnQueue(_ cleanedFloat: [Float]) {
         guard !cleanedFloat.isEmpty else { return }
+        samplesSinceDiskCheck += cleanedFloat.count
+        if Double(samplesSinceDiskCheck) >= MeetingRecordingDiskSpace.checkInterval * Double(MeetingChunkTimingTracker.sampleRate) {
+            checkDiskSpace()
+        }
         // Single funnel for all AEC'd mic audio — the streaming partial tail
         // must consume exactly the stream the mic chunks record.
         let cleanedInt16 = cleanedFloat.map { sample -> Int16 in
@@ -1716,6 +2338,9 @@ final class MeetingSession {
             vadController?.processAudio(sanitizedFloat)
             screenAudioSink?(samples, true, block.start)
             retainedRecordingWriter?.appendMic(samples)
+            // In the room no call side comes that the microphone would have to wait for, and
+            // audio that waits in memory is lost in a crash.
+            if !captureLifecycle.isSystemAudioActive { retainedRecordingWriter?.markPauseBoundary() }
             rawMicChunkRecorder?.append(samples)
             micDiarizationRecorder?.append(samples)
             chunkTimingTracker.append(sampleCount: samples.count)
@@ -1805,8 +2430,74 @@ final class MeetingSession {
         )
     }
 
-    private func durationSeconds(from start: Date, to end: Date) -> Double {
-        max(end.timeIntervalSince(start), 0)
+    /// The length of the recording without its pauses. Every line stands on that same clock.
+    private func recordedSeconds(until end: Date, startedAt start: Date) -> TimeInterval {
+        recordedTime?.seconds(at: end) ?? max(end.timeIntervalSince(start), 0)
+    }
+
+    /// What the whole-file speech pass found, with the sample count the file gave instead of
+    /// the samples. Holding the count lets the repair pass release the recording before any
+    /// transcription starts.
+    private struct SystemSpeechAssessment {
+        let fileSegments: [VadSegment]
+        let speechSegments: [VadSegment]
+        let health: MeetingTranscriptHealthSnapshot
+        let fileSampleCount: Int
+    }
+
+    /// Reads the whole system file for the speech detector and evaluates the transcript health.
+    /// The samples stay inside this call, so they are released when it returns, before any
+    /// transcription starts. The read stays whole-file on purpose: the detector carries a
+    /// recurrent state from chunk to chunk and the package offers no public call that continues
+    /// from a saved state, so segmenting in pieces cannot prove the same segments.
+    private func assessSystemSpeech(
+        vadManager: VadManager,
+        systemAudioURL: URL,
+        existingSystemSegments: [SpeechSegment]
+    ) async throws -> SystemSpeechAssessment {
+        let samples = try AudioConverter().resampleAudioFile(systemAudioURL)
+        // Positions in the file only cut audio. Everything compared or kept is on the meeting clock.
+        let fileSegments = try await vadManager.segmentSpeech(
+            samples,
+            config: VadSegmentationConfig(maxSpeechDuration: 10.0, speechPadding: 0.15)
+        )
+        let speechSegments = Self.speechOnMeetingClock(fileSegments, trace: captureTrace.withLock { $0 })
+        let health = MeetingTranscriptHealthMonitor.evaluate(
+            existingSegments: existingSystemSegments,
+            offlineSpeechSegments: speechSegments,
+            chunkHealth: systemChunkHealthTracker.snapshot()
+        )
+        return SystemSpeechAssessment(
+            fileSegments: fileSegments,
+            speechSegments: speechSegments,
+            health: health,
+            fileSampleCount: samples.count
+        )
+    }
+
+    /// The samples of one repair segment. The range read opens only that range of the file. When
+    /// the file cannot give the range, the whole-file read of today answers instead, so a failure
+    /// never changes the text a segment transcribes to.
+    static func repairSegmentSamples(
+        from url: URL,
+        startSample: Int,
+        endSample: Int,
+        fileSampleCount: Int
+    ) throws -> [Float] {
+        do {
+            return try SystemRepairRangeReader.read(
+                from: url,
+                startSample: startSample,
+                endSample: endSample,
+                fileSampleCount: fileSampleCount
+            )
+        } catch {
+            let samples = try AudioConverter().resampleAudioFile(url)
+            guard startSample >= 0, endSample > startSample, endSample <= samples.count else {
+                throw CocoaError(.fileReadCorruptFile)
+            }
+            return Array(samples[startSample..<endSample])
+        }
     }
 
     private func repairSystemSegmentsIfNeeded(
@@ -1815,7 +2506,7 @@ final class MeetingSession {
         meetingStart: Date,
         endTime: Date
     ) async -> MeetingTranscriptRecoveryResult {
-        let totalDuration = durationSeconds(from: meetingStart, to: endTime)
+        let totalDuration = recordedSeconds(until: endTime, startedAt: meetingStart)
 
         guard let vadManager = await transcriptionCoordinator.getVadManager() else {
             if existingSystemSegments.isEmpty {
@@ -1828,40 +2519,47 @@ final class MeetingSession {
         }
 
         do {
-            let samples = try AudioConverter().resampleAudioFile(systemAudioURL)
-            let speechSegments = try await vadManager.segmentSpeech(
-                samples,
-                config: VadSegmentationConfig(maxSpeechDuration: 10.0, speechPadding: 0.15)
+            let assessment = try await assessSystemSpeech(
+                vadManager: vadManager,
+                systemAudioURL: systemAudioURL,
+                existingSystemSegments: existingSystemSegments
             )
-            let health = MeetingTranscriptHealthMonitor.evaluate(
-                existingSegments: existingSystemSegments,
-                offlineSpeechSegments: speechSegments,
-                chunkHealth: systemChunkHealthTracker.snapshot()
-            )
-            fputs("[meeting] system \(health.summaryLine.dropFirst("[meeting] ".count))\n", stderr)
+            fputs("[meeting] system \(assessment.health.summaryLine.dropFirst("[meeting] ".count))\n", stderr)
 
-            switch health.action {
+            switch assessment.health.action {
             case .accept:
                 return .none
             case .fullFallback(let reason):
                 fputs("[meeting] transcript health triggered full system fallback: \(reason)\n", stderr)
-                return .replace(await fallbackToFullSessionSystemTranscription(
+                let lines = await fallbackToFullSessionSystemTranscription(
                     systemAudioURL: systemAudioURL,
                     meetingDuration: totalDuration
-                ))
+                )
+                let fileEnd = Self.meetingClock(Double(assessment.fileSampleCount) / Double(VadManager.sampleRate),
+                                                trace: captureTrace.withLock { $0 })
+                guard let replacement = Self.replacement(for: existingSystemSegments, with: lines, fileEnd: fileEnd) else {
+                    return .none
+                }
+                return .replace(replacement)
             case .selectiveRepair(let repairSegments):
                 guard !repairSegments.isEmpty else { return .none }
 
                 fputs("[meeting] repairing \(repairSegments.count) uncovered system speech regions\n", stderr)
 
                 var repairedSegments: [SpeechSegment] = []
-                for speechSegment in repairSegments {
-                    let startSample = max(0, speechSegment.startSample(sampleRate: VadManager.sampleRate))
-                    let endSample = min(samples.count, speechSegment.endSample(sampleRate: VadManager.sampleRate))
+                for (fileSegment, speechSegment) in zip(assessment.fileSegments, assessment.speechSegments)
+                where repairSegments.contains(where: { $0.startTime == speechSegment.startTime }) {
+                    let startSample = max(0, fileSegment.startSample(sampleRate: VadManager.sampleRate))
+                    let endSample = min(assessment.fileSampleCount, fileSegment.endSample(sampleRate: VadManager.sampleRate))
                     guard endSample > startSample else { continue }
 
                     let segmentURL = try WavWriter.writeTemporaryWAV(
-                        samples: Array(samples[startSample..<endSample]),
+                        samples: Self.repairSegmentSamples(
+                            from: systemAudioURL,
+                            startSample: startSample,
+                            endSample: endSample,
+                            fileSampleCount: assessment.fileSampleCount
+                        ),
                         directoryName: Self.micRepairDirectoryName
                     )
                     defer { try? FileManager.default.removeItem(at: segmentURL) }
@@ -1912,11 +2610,11 @@ final class MeetingSession {
                 parakeetLanguage: config.resolvedParakeetLanguage,
                 appleSpeechLanguage: config.resolvedAppleSpeechLanguage
             )
-            return normalizeSystemTranscription(
+            return Self.linesOnMeetingClock(normalizeSystemTranscription(
                 result: result,
                 startTime: 0,
                 endTime: meetingDuration
-            )
+            ), trace: captureTrace.withLock { $0 })
         } catch {
             fputs("[meeting] full-session system fallback transcription failed: \(ContentPrivacy.shared.logDescription(error))\n", stderr)
             return []

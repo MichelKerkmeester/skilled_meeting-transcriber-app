@@ -53,7 +53,8 @@ final class ActivityListModel {
         }
     }
 
-    /// Answers a list key. The screen gets back true when the key was used.
+    /// Answers a list key. The screen gets back true when the key was used. `restsUnmarked` is for
+    /// a list that marks no row before a person moves there.
     func handle(
         _ command: TranscriberListCommand,
         focus: TranscriberKeyRouting.Focus,
@@ -61,6 +62,7 @@ final class ActivityListModel {
         root: [TranscriberActionSection],
         chrome: MeetingsListChrome,
         query: Binding<String>,
+        restsUnmarked: Bool = false,
         runPrimary: (String) -> Void
     ) -> Bool {
         if TranscriberContextMenuCoordinator.isAnyOpen { return false }
@@ -70,7 +72,10 @@ final class ActivityListModel {
                                                hasQuery: !query.wrappedValue.isEmpty, hasRows: !order.isEmpty)
         switch outcome {
         case .moveUp, .moveDown:
-            let next = TranscriberListSelection.moved(current, in: order, by: outcome == .moveUp ? -1 : 1)
+            // From rest the first arrow chooses the first row instead of stepping past it.
+            let start = restsUnmarked
+                ? ActivityListLogic.chosenRow(selection, order: order, query: query.wrappedValue) : current
+            let next = TranscriberListSelection.moved(start, in: order, by: outcome == .moveUp ? -1 : 1)
             selection = next
             scrollTarget = next
             return true
@@ -153,32 +158,88 @@ struct ActivityRowView: View {
     var onMenuClose: () -> Void = {}
     /// Words of the activity search to mark in the row's title through the shared highlight.
     var highlightTerms: [String] = []
+    /// Draws the caret that opens the row's whole text, for a list whose every row can open. On a
+    /// list that mixes rows with and without details it needs `reservesCaretSlot` too.
+    var showsCaret = false
+    var onToggleDetails: () -> Void = {}
+    /// Keeps the room of a caret on every row and draws the caret into it where there are details,
+    /// so the time and length columns keep one x down a mixed list.
+    var reservesCaretSlot = false
+    /// Draws the row's line only while it stands whole, for a list that ends over "More below".
+    /// What the row opens under its line is never hidden.
+    var wholeOnly = false
+
+    /// The searched row's match count, or nil where nothing is counted.
+    private var matchCount: Int? {
+        row.fixedMatchCount.flatMap { $0 > 0 ? $0 : nil }
+    }
+
+    /// An open dictation stands whole under its row, so the cut line above it goes.
+    private var lineTitle: String {
+        isExpanded && row.kind == .dictation && !(row.text ?? "").isEmpty ? "" : row.title
+    }
+
+    private var caret: TranscriberRowCaret? {
+        guard showsCaret, row.hasDetails else { return nil }
+        return TranscriberRowCaret(isExpanded: isExpanded, label: row.kind == .quill ? "conversation" : "full dictation") {
+            onSelect()
+            onToggleDetails()
+        }
+    }
+
+    /// Where the open details start: under the row's text, past the time column or the glyph.
+    static func detailsLeadingInset(hasIcon: Bool) -> CGFloat {
+        let lead = hasIcon ? ActivityListComponentsMetrics.iconSide : TranscriberListMetrics.leadingTextWidth
+        return rem(TranscriberListMetrics.rowInset + lead) + TranscriberTheme.spacing10
+    }
+
+    /// The room the open details leave at the trailing edge, clear of the app chip column.
+    static func detailsTrailingInset(hasIcon: Bool) -> CGFloat {
+        hasIcon ? ActivityListComponentsMetrics.detailsTrailingInset : ActivityListComponentsMetrics.appColumnRoom
+    }
+
+    private var detailsLeadingInset: CGFloat {
+        Self.detailsLeadingInset(hasIcon: row.icon != nil)
+    }
+
+    /// The accessories, with the empty columns that hold the match count's room.
+    private var accessories: [TranscriberListAccessory] {
+        row.accessories + (matchCount == nil ? [] : ActivityListLogic.matchCountRoom)
+    }
+
+    /// What the match count stands clear of at the row's end.
+    private var caretRoom: CGFloat {
+        caret == nil && !reservesCaretSlot ? 0 : rem(TranscriberListMetrics.caretHitSize) + TranscriberTheme.spacing10
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 0) {
-                TranscriberListRow(
-                    icon: row.icon,
-                    title: row.title,
-                    titleHighlights: highlightTerms.isEmpty ? row.searchTerms : highlightTerms,
-                    leadingText: row.icon == nil ? row.time : nil,
-                    accessories: row.accessories,
-                    isSelected: isSelected,
-                    accessibilityHint: row.primary.label,
-                    onSelect: onSelect,
-                    onActivate: onActivate
-                )
-                if let count = row.fixedMatchCount, count > 0 {
-                    // The fixed trailing column keeps every app chip still while the count
-                    // changes from "1 match" to "12 matches".
-                    Text(TranscriberMatchCount.label(count))
+            TranscriberListRow(
+                icon: row.icon,
+                title: lineTitle,
+                titleHighlights: highlightTerms.isEmpty ? row.searchTerms : highlightTerms,
+                leadingText: row.icon == nil ? ActivityListLogic.alignedTime(row.time) : nil,
+                accessories: accessories,
+                isSelected: isSelected,
+                accessibilityHint: row.primary.label,
+                caret: caret,
+                reservesCaretSlot: reservesCaretSlot,
+                onSelect: onSelect,
+                onActivate: onActivate
+            )
+            // The count stands in a fixed column inside the lit row, so every app chip keeps its
+            // place while it changes from "1 match" to "12 matches". A click on it selects the row.
+            .overlay(alignment: .trailing) {
+                if let matchCount {
+                    Text(TranscriberMatchCount.label(matchCount))
                         .font(TranscriberTheme.metadata())
                         .foregroundStyle(TranscriberTheme.listAsh)
                         .monospacedDigit()
                         .lineLimit(1)
                         .frame(width: rem(ActivityListLogic.matchCountColumnWidth), alignment: .trailing)
-                        .padding(.trailing, TranscriberTheme.spacing8)
-                        .accessibilityLabel(TranscriberMatchCount.label(count))
+                        .padding(.trailing, rem(TranscriberListMetrics.rowInset) + caretRoom)
+                        .allowsHitTesting(false)
+                        .accessibilityLabel(TranscriberMatchCount.label(matchCount))
                 }
             }
             .transcriberItemContextMenu(
@@ -189,14 +250,25 @@ struct ActivityRowView: View {
                 onSelect: onSelect,
                 onClose: onMenuClose
             )
+            .modifier(ActivityWholeLine(isOn: wholeOnly))
             if isExpanded {
                 ActivityDetailsView(entry: entry, controller: controller)
-                    // Under the title: past the glyph on the feed, past the time column on Dictations.
-                    .padding(.leading, rem(row.icon == nil ? 84 + 26 : 10 + 15 + 10))
-                    .padding(.trailing, ActivityListComponentsMetrics.detailsTrailingInset)
+                    .padding(.leading, detailsLeadingInset)
+                    // The text ends before the app chip's column.
+                    .padding(.trailing, Self.detailsTrailingInset(hasIcon: row.icon != nil))
                     .padding(.vertical, TranscriberTheme.spacing8)
             }
         }
+    }
+}
+
+/// Hides a row's line while the window's edge would cut it, only in a list that asks for it.
+private struct ActivityWholeLine: ViewModifier {
+    let isOn: Bool
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if isOn { content.modifier(SidebarWholeRow()) } else { content }
     }
 }
 
@@ -216,7 +288,7 @@ struct ActivityDetailsView: View {
                     (Text(acceptance.contextBefore).foregroundStyle(TranscriberTheme.textTertiary)
                         + Text(acceptance.text).foregroundStyle(TranscriberTheme.textPrimary).fontWeight(.semibold))
                         .font(TranscriberTheme.reading())
-                        .lineSpacing(rem(3))
+                        .lineSpacing(rem(ActivityListComponentsMetrics.readingLineSpacing))
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -258,7 +330,7 @@ struct QuillConversationDetail: View {
                             Text(copiedTurn == turn.id ? "Copied" : "Copy answer")
                         }
                         .font(TranscriberTheme.caption())
-                        .frame(minHeight: rem(28))
+                        .frame(minHeight: TranscriberTheme.controlHeight)
                     }.buttonStyle(.transcriber(.quiet))
                 }.padding(.vertical, TranscriberTheme.spacing4)
                 if turn.id != fullConversation?.turns.last?.id { Divider() }
@@ -287,7 +359,7 @@ extension ActivityListModel {
         onOpen: @escaping () -> Void
     ) -> [TranscriberAction] {
         ActivityActionLogic.items(for: row, entry: entry, isExpanded: expanded.contains(row.id),
-                                  pasteDestination: PasteDestinationLogic.currentDestinationName()).map { item in
+                                  pasteDestination: controller.pasteDestinationName()).map { item in
             TranscriberAction(
                 id: item.id.rawValue,
                 title: item.title,
@@ -405,7 +477,7 @@ struct StatlineDateMenu<Filter: Hashable>: View {
                 }
             }
             .foregroundStyle(narrowed ? TranscriberTheme.accentText : TranscriberTheme.textTertiary)
-            .padding(.horizontal, narrowed ? rem(8) : 0)
+            .padding(.horizontal, narrowed ? TranscriberTheme.spacing8 : 0)
             .padding(.vertical, TranscriberTheme.spacing4)
             .background(narrowed ? TranscriberTheme.accent.opacity(TranscriberTheme.opacitySubtle) : Color.clear)
             .clipShape(Capsule())
@@ -414,9 +486,35 @@ struct StatlineDateMenu<Filter: Hashable>: View {
     }
 }
 
+// MARK: - 8. LOADING
+/// The list's spinner while rows are on their way. It waits a moment, so a quick answer shows none.
+struct ActivityLoadingView: View {
+    let label: String
+    @State private var isShown = false
+
+    var body: some View {
+        ProgressView()
+            .transcriberSpinner()
+            .opacity(isShown ? 1 : 0)
+            .accessibilityLabel(label)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .task {
+                try? await Task.sleep(for: .milliseconds(ActivityListComponentsMetrics.spinnerDelayMilliseconds))
+                if !Task.isCancelled { isShown = true }
+            }
+    }
+}
+
 // MARK: - 10. ACTIVITY LIST COMPONENT METRICS
-/// The expanded row's trailing inset beside the shared theme spacing roles. The theme applies
+/// The open row's insets beside the shared theme spacing roles. The theme applies
 /// the window zoom when it reads a length.
 private enum ActivityListComponentsMetrics {
     static var detailsTrailingInset: CGFloat { rem(10) }
+    /// The room of the app chip, the count and the caret at the end of a Dictations row.
+    static var appColumnRoom: CGFloat { rem(140) }
+    /// The side of a row's glyph, in plain points.
+    static let iconSide: CGFloat = 15
+    static let spinnerDelayMilliseconds = 300
+    /// The extra space between the lines of an open row's full text.
+    static let readingLineSpacing: CGFloat = 3
 }

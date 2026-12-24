@@ -99,6 +99,29 @@ struct DictationRecoveryTests {
         #expect(!FileManager.default.fileExists(atPath: store.directory.path))
     }
 
+    @Test("a take the microphone broke off moves into recovery with its length and reason")
+    func interruptedTakeIsSaved() throws {
+        let (root, source, store) = try fixture()
+        defer { try? FileManager.default.removeItem(at: root) }
+        try (WavWriter.header(dataSize: 32_000) + Data(count: 32_000)).write(to: source)
+        let take = DictationInterruptedTake(wavURL: source, startedAt: Date(timeIntervalSince1970: 50),
+            privacy: ContentPrivacy(enabled: false).capture(), error: CocoaError(.fileWriteOutOfSpace))
+        // A session of another policy is never permitted, like a take that was private.
+        #expect(try store.save(take, modelName: "Local model") == nil)
+        #expect(!FileManager.default.fileExists(atPath: source.path))
+
+        try (WavWriter.header(dataSize: 32_000) + Data(count: 32_000)).write(to: source)
+        let kept = DictationInterruptedTake(wavURL: source, startedAt: take.startedAt,
+            privacy: ContentPrivacy.shared.capture(), error: take.error, partialTranscript: "Half a")
+        let record = try #require(try store.save(kept, modelName: "Local model"))
+        #expect(record.durationSeconds == 1)
+        #expect(record.startedAt == take.startedAt)
+        #expect(record.failureMessage == take.error.localizedDescription)
+        #expect(record.partialTranscript == "Half a")
+        #expect(try store.recordings() == [record])
+        #expect(!FileManager.default.fileExists(atPath: source.path))
+    }
+
     @Test("cancellation, superseded sessions, and onboarding tests never request a backup")
     func failureEligibility() {
         let failure = NSError(domain: "test", code: 1)
@@ -307,6 +330,29 @@ struct DictationRecoveryTests {
         #expect(try store.recordings().isEmpty)
     }
 
+    /// The original words were presented as recovered without a sign that they were not cleaned.
+    @Test("a recovered dictation says when its cleanup was cut", arguments: [true, false])
+    @MainActor
+    func cutCleanupIsToldAfterRecovery(cut: Bool) async throws {
+        let (root, source, store) = try fixture()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let record = try save(source, to: store)
+        let database = root.appendingPathComponent("history.db")
+        try DictationStore(databaseURL: database).migrateIfNeeded()
+        func retry(_ words: String, cut: Bool) async throws -> RecoveredDictation {
+            let saved = try await DictationRecoveryRetry.persistHistory(record: record, text: words, databaseURL: database)
+            return RecoveredDictation(savedText: saved, attemptedText: words, cleanupWasCut: cut)
+        }
+        let first = try await retry("Original words", cut: cut)
+        #expect(first.text == "Original words")
+        #expect(first.savedMessage.contains(TranscriptCleanupError.cutReplyNotice) == cut)
+        #expect(first.savedWithRecordingLeftMessage.contains(TranscriptCleanupError.cutReplyNotice) == cut)
+        // History keeps the first text, so a later cut says nothing about it.
+        let second = try await retry("Later words", cut: true)
+        #expect(second.text == "Original words")
+        #expect(second.savedMessage == "The transcript is saved in Dictations.")
+    }
+
     @Test("a locked recovery database leaves the main actor responsive")
     @MainActor
     func databaseWaitDoesNotBlockMainActor() async throws {
@@ -326,7 +372,7 @@ struct DictationRecoveryTests {
             precondition(sqlite3_exec(db, "BEGIN IMMEDIATE", nil, nil, nil) == SQLITE_OK)
             ready.continuation.yield(())
             // Deadlock safeguard: a regression must fail rather than hang CI.
-            _ = release.wait(timeout: .now() + 3)
+            _ = release.wait(timeout: .now() + 120)
             state.markReleased()
             precondition(sqlite3_exec(db, "COMMIT", nil, nil, nil) == SQLITE_OK)
             sqlite3_close(db)

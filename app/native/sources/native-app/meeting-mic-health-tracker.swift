@@ -18,7 +18,7 @@ enum MeetingMicHealthState: String, Codable, Equatable {
         case .micCallbacksMissing:
             return "Microphone audio is not reaching \(AppIdentity.displayName). This meeting transcript may miss your side."
         case .micAllZeroWhileSystemActive:
-            return "Microphone audio is silent. This meeting transcript may miss your side."
+            return "Microphone audio is silent. This meeting transcript may miss your side. Check the microphone in System Settings."
         }
     }
 }
@@ -133,13 +133,13 @@ final class MeetingMicHealthTracker {
         }
     }
 
-    /// Called only by finite post-route verification, never an idle poll.
+    /// Called by the finite post-route verification and by the check of an in-person meeting.
     /// Recheck under the tracker lock so a fresh callback wins the race.
-    func noteRouteCallbackLoss(now: Date = Date()) -> MeetingMicHealthSnapshot? {
+    func noteRouteCallbackLoss(reason: String = "mic_callbacks_stale_after_audio_route_change",
+                               now: Date = Date()) -> MeetingMicHealthSnapshot? {
         lock.withLock { state in
             if let last = state.lastRawMicCallbackAt, now.timeIntervalSince(last) < 3 { return nil }
-            transitionLocked(&state, to: .micCallbacksMissing,
-                reason: "mic_callbacks_stale_after_audio_route_change", now: now)
+            transitionLocked(&state, to: .micCallbacksMissing, reason: reason, now: now)
             return snapshotLocked(state)
         }
     }
@@ -181,5 +181,36 @@ final class MeetingMicHealthTracker {
         var stats = AudioSampleStats()
         stats.addInt16(samples)
         return stats.snapshot()
+    }
+}
+
+/// Counts looks at the microphone without a new block since the one before. A silent room still
+/// delivers blocks, so only a stopped source counts. It counts looks and not seconds, so a Mac
+/// too busy to look does not raise an alarm.
+struct MeetingMicrophoneArrival {
+    private static let looksWithoutBlock = 3
+    /// A wireless microphone needs longer for its first block after a start or a pause.
+    private static let looksBeforeFirstBlock = 6
+
+    private var lastBlockAt: Date?
+    private var hasBlock = false
+    private var quietLooks = 0
+
+    mutating func hasStopped(lastBlockAt newest: Date?) -> Bool {
+        guard newest == lastBlockAt else {
+            lastBlockAt = newest
+            hasBlock = true
+            quietLooks = 0
+            return false
+        }
+        quietLooks += 1
+        return quietLooks >= (hasBlock ? Self.looksWithoutBlock : Self.looksBeforeFirstBlock)
+    }
+
+    /// The microphone was not expected to deliver, so the wait begins again after this block.
+    mutating func restart(lastBlockAt newest: Date?) {
+        lastBlockAt = newest
+        hasBlock = false
+        quietLooks = 0
     }
 }

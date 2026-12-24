@@ -184,17 +184,23 @@ struct AgentTerminalGuardrailTests {
 
     @Test("Private mode leads the face, announces the change and leaves no hidden setup control in the tab order")
     func privateModeLeadsAndAnnounces() throws {
-        #expect(AgentTerminalScreenPolicy.disabledTitle == "Private mode is on")
-        #expect(AgentTerminalScreenPolicy.disabledDetail == "Terminal is unavailable. Review Private mode in Settings.")
-        #expect(AgentTerminalScreenPolicy.disabledMessage == "Private mode is on. Terminal is unavailable. Review Private mode in Settings.")
+        #expect(AgentTerminalScreenPolicy.disabledTitle == "Privacy mode is on")
+        #expect(AgentTerminalScreenPolicy.disabledDetail == "Terminal is unavailable. Turn Privacy mode off with the switch on Meetings.")
+        #expect(AgentTerminalScreenPolicy.disabledMessage == "Privacy mode is on. Terminal is unavailable. Turn Privacy mode off with the switch on Meetings.")
         let screen = try Self.appSource("agent-terminal-screen.swift")
-        #expect(screen.contains("Text(AgentTerminalScreenPolicy.disabledTitle)"))
-        #expect(screen.contains("Text(AgentTerminalScreenPolicy.disabledDetail)"))
+        #expect(screen.contains("title: AgentTerminalScreenPolicy.disabledTitle"))
+        #expect(screen.contains("AgentTerminalScreenPolicy.disabledDetail"))
         #expect(screen.contains(".onChange(of: appState.privateMode)"))
         #expect(screen.contains("AccessibilityNotification.Announcement("))
         #expect(screen.contains("case .disabledPrivateMode:"))
         #expect(screen.contains("AgentTerminalScreenPolicy.stillRunningMessage"))
         #expect(screen.contains("session.shellWasStillRunning"))
+        // Guards a page that names a switch and leaves the person to find it, and a button that
+        // VoiceOver cannot reach because the whole face was combined into one element.
+        #expect(screen.contains("onShowPrivacySwitch: showPrivacySwitch"))
+        #expect(screen.contains("controller.openHistoryWindow(tab: .meetings)"))
+        #expect(AgentTerminalDisabledView.showSwitchTitle == "Show Privacy switch")
+        #expect(!screen.contains("setPrivateMode"))
         #expect(AgentTerminalScreenPolicy.stillRunningMessage.contains("still running"))
         // The face switch replaces setup and Start controls rather than hiding them in place.
         #expect(!screen.contains(".opacity(appState.privateMode"))
@@ -259,9 +265,11 @@ struct AgentTerminalGuardrailTests {
         defer { try? FileManager.default.removeItem(at: folder) }
         let marker = folder.appendingPathComponent("hangup-ignored")
         // The shell ignores the hangup and execs sleep so the direct child inherits the ignore.
+        // The sleep far outlasts a starved gate, because a shell that ends on its own first
+        // leaves nothing for private mode to kill.
         session.start(plan: AgentTerminalLaunchPlan(
             executable: "/bin/sh",
-            arguments: ["-c", "trap '' HUP; touch '\(marker.path)'; exec /bin/sleep 120"],
+            arguments: ["-c", "trap '' HUP; touch '\(marker.path)'; exec /bin/sleep 3600"],
             workingDirectory: folder.path,
             environment: ["PATH": "/usr/bin:/bin"]
         ))
@@ -293,8 +301,12 @@ struct AgentTerminalGuardrailTests {
         #expect(!session.shellWasStillRunning)
     }
 
-    @Test("Private mode kills a foreground job that ignores SIGHUP in its own process group")
-    func privateModeKillsStubbornForegroundJob() async throws {
+    /// zsh is the shell of a Mac account. It answers the hangup with exit code 1, where sh ends by
+    /// the signal, and an exit code once called off the end of the job.
+    @Test("Private mode kills a foreground job that ignores SIGHUP in its own process group", arguments: [
+        ["/bin/sh", "-i"], ["/bin/zsh", "-f", "-i"],
+    ])
+    func privateModeKillsStubbornForegroundJob(shell: [String]) async throws {
         // A loaded gate runs unrelated tests that post the app termination notification,
         // and every live Agent terminal session hangs its shell up on such a post. When
         // that lands while this test's shell runs its foreground job, the shell dies and
@@ -318,7 +330,7 @@ struct AgentTerminalGuardrailTests {
             defer { try? FileManager.default.removeItem(at: folder) }
             let jobFile = folder.appendingPathComponent("job.pid")
             let script = folder.appendingPathComponent("job.sh")
-            try "#!/bin/sh\ntrap '' HUP\necho $$ > '\(jobFile.path)'\nexec /bin/sleep 120\n"
+            try "#!/bin/sh\ntrap '' HUP\necho $$ > '\(jobFile.path)'\nexec /bin/sleep 3600\n"
                 .write(to: script, atomically: true, encoding: .utf8)
             try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: script.path)
             var shellPid: pid_t = 0
@@ -328,8 +340,8 @@ struct AgentTerminalGuardrailTests {
                 if shellPid > 0, kill(shellPid, 0) == 0, parentPID(of: shellPid) == getpid() { kill(shellPid, SIGKILL) }
             }
             session.start(plan: AgentTerminalLaunchPlan(
-                executable: "/bin/sh",
-                arguments: ["-i"],
+                executable: shell[0],
+                arguments: Array(shell.dropFirst()),
                 workingDirectory: folder.path,
                 environment: ["PATH": "/usr/bin:/bin"]
             ))
@@ -341,13 +353,21 @@ struct AgentTerminalGuardrailTests {
                 try? await Task.sleep(for: .milliseconds(50))
             }
             try #require(shellPid > 0 && parentPID(of: shellPid) == getpid(), "the test did not start its own shell")
-            // The pseudo terminal buffers the sent line, so the wait that matters is for
-            // the job to appear. Poll the job file and the parent relation together on a
+            // The wait that matters is for the job to appear. Poll the job file and the parent relation together on a
             // wall clock deadline, because a loaded gate stretches fixed sleeps far past
-            // their nominal duration.
-            terminal.send(txt: "\(script.path)\n")
+            // their nominal duration. One starved sleep can outlast the whole deadline, so
+            // giving up also takes a minimum number of looks. An interactive shell flushes its
+            // input while it sets up line editing, so a line sent before that is lost and goes
+            // out again until the job appears. A repeat behind the running job waits unread.
+            var nextSend = Date.distantPast
             let jobDeadline = Date().addingTimeInterval(30)
-            while Date() < jobDeadline {
+            var looks = 0
+            while Date() < jobDeadline || looks < 40 {
+                looks += 1
+                if jobPid <= 0, Date() >= nextSend {
+                    terminal.send(txt: "\(script.path)\n")
+                    nextSend = Date().addingTimeInterval(2)
+                }
                 if let text = try? String(contentsOf: jobFile, encoding: .utf8),
                    let parsed = pid_t(text.trimmingCharacters(in: .whitespacesAndNewlines)), parsed > 0 {
                     jobPid = parsed

@@ -1,1 +1,0 @@
-../../../native/sources/native-app/design-system/organisms/meetings-folder-browser.swift

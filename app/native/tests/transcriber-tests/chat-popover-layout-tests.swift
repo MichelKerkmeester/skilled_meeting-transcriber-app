@@ -332,15 +332,220 @@ struct ChatPopoverLayoutTests {
 
     @Test("the composer drops the empty-state glyph at 202 points before shrinking its 44 point row")
     func composerDropsGlyphAtMinimumHeight() {
-        #expect(!ChatPopoverMetrics.emptyStateShowsGlyph(availableHeight: 202))
-        #expect(ChatPopoverMetrics.emptyStateShowsGlyph(availableHeight: 240))
-        #expect(ChatPopoverMetrics.emptyStateShowsGlyph(availableHeight: 313))
+        #expect(!ChatPopoverMetrics.fixed.emptyStateShowsGlyph(availableHeight: 202))
+        #expect(ChatPopoverMetrics.fixed.emptyStateShowsGlyph(availableHeight: 240))
+        #expect(ChatPopoverMetrics.fixed.emptyStateShowsGlyph(availableHeight: 313))
+        // Guards a glyph that stayed down to 147 points at 150 percent: 303 drawn points are 202.
+        #expect(!ChatPopoverMetrics(scale: 1.5).emptyStateShowsGlyph(availableHeight: 303))
+        #expect(ChatPopoverMetrics(scale: 1.5).emptyStateShowsGlyph(availableHeight: 330))
         #expect(ChatPopoverMetrics.fixed.composerHeight(lines: 1) == 44)
         #expect(ChatPopoverCopy.composerHint == ChatPopoverCopy.sendKeyDescription)
         let view = (try? ChatPopoverTestSources.source("meeting-chat-view.swift")) ?? ""
-        #expect(view.contains("ChatPopoverMetrics.emptyStateShowsGlyph(availableHeight: surfaceHeight)"))
+        #expect(view.contains("metrics.emptyStateShowsGlyph(availableHeight: surfaceHeight)"))
         let empty = (try? ChatPopoverTestSources.source("design-system/molecules/empty-state.swift")) ?? ""
         #expect(empty.contains("showsGlyph"))
+    }
+
+    /// Guards a fixed 440 point "/" list that pushes past a narrow column or stops short of the field.
+    @Test("the slash list takes the composer's width")
+    func slashListFitsTheComposer() {
+        let metrics = ChatPopoverMetrics.fixed
+        #expect(metrics.slashListWidth(room: 0, offered: 396) == TranscriberListMetrics.describedPanelWidth)
+        // A grown measure is capped by the column the composer offers, so the list never widens it.
+        #expect(metrics.slashListWidth(room: 700, offered: 396) == 396)
+        // A 420 point column less the composer's two 12 point sides.
+        #expect(metrics.slashListWidth(room: 396, offered: 396) == 396)
+        // The room is in drawn points and the width in unzoomed ones, so 200 percent scales once.
+        #expect(ChatPopoverMetrics(scale: 2).slashListWidth(room: 792, offered: 396) == 396)
+        #expect(!ChatPopoverMetrics.slashListShowsReviewNote(width: 396))
+        #expect(ChatPopoverMetrics.slashListShowsReviewNote(width: 428))
+        // Below the foot's natural width the note leaves whole instead of being cut mid-word.
+        #expect(!ChatPopoverMetrics.slashListShowsReviewNote(width: 423))
+        #expect(ChatPopoverMetrics.slashListShowsReviewNote(width: 424))
+        let view = (try? ChatPopoverTestSources.source("meeting-chat-view.swift")) ?? ""
+        #expect(view.contains("slashListWidth(room: slashRoom, offered: slashOfferedWidth)"))
+        #expect(view.contains(".fixedSize()\n                }\n                Spacer(minLength: 0)"))
+        #expect(!view.contains("width: TranscriberListMetrics.describedPanelWidth,\n            header: header"))
+    }
+
+    /// Guards a list of 364 points that pushes the header off a window of 420, or off one of 720 at
+    /// 150 percent, and a list that opens on half a row.
+    @Test("the slash and mention lists stay under the header and show two whole rows at the least")
+    func suggestionsFitTheWindow() throws {
+        let metrics = ChatPopoverMetrics.fixed
+        let smallest = try #require(metrics.suggestionMaximumHeight(
+            windowHeight: ChatPopoverMetrics.minimumWindowHeight, belowList: 44, isFinding: false))
+        let drawn = smallest + ChatPopoverMetrics.suggestionExtraHeight
+        #expect(44 + ChatPopoverMetrics.suggestionTopGap + drawn + 6 + 44 + 8 + 12 <= ChatPopoverMetrics.minimumWindowHeight)
+        // The same window at 150 percent gives the same unzoomed room.
+        #expect(ChatPopoverMetrics(scale: 1.5).suggestionMaximumHeight(windowHeight: 630, belowList: 66, isFinding: false) == smallest)
+        let roomy = metrics.suggestionMaximumHeight(windowHeight: 900, belowList: 44, isFinding: false)
+        #expect(roomy == TranscriberListMetrics.actionPanelScrollCap)
+        // Rows, foot and the More line at the floor.
+        let list = TranscriberActionPanelLogic.listHeight(
+            maximumHeight: ChatPopoverMetrics.suggestionMinimumHeight, showsFilterField: false, hasBackRow: false, hasPreview: false,
+            footerReserved: TranscriberListMetrics.actionPanelFooterHeight + TranscriberListMetrics.actionPanelHairline)
+        let row = TranscriberListMetrics.actionPanelTwoLineRowHeight, pad = TranscriberListMetrics.actionPanelPadding
+        let fit = TranscriberActionPanelLogic.listFit(edges: (1...6).map { pad + CGFloat($0) * row }, cap: list)
+        #expect(fit.continues && fit.rowsHeight == pad + 2 * row)
+        #expect(metrics.suggestionMaximumHeight(windowHeight: 200, belowList: 44, isFinding: false) == ChatPopoverMetrics.suggestionMinimumHeight)
+        #expect(metrics.suggestionMaximumHeight(windowHeight: 0, belowList: 44, isFinding: false) == nil)
+        let view = try ChatPopoverTestSources.source("meeting-chat-view.swift")
+        #expect(view.components(separatedBy: "maximumHeight: suggestionMaximumHeight").count == 3)
+    }
+
+    /// Guards a history column that cuts the title, the rows and the composer of a small window.
+    @Test("the history gives way under the reading column's minimum and the docking step stays one step")
+    func historyGivesWayInANarrowWindow() throws {
+        // The recent chats menu takes the column's place, with the open chat's rename and delete.
+        let view = try ChatPopoverTestSources.source("meeting-chat-view.swift")
+        #expect(view.contains("sections += historyActions(chat)"))
+        let metrics = ChatPopoverMetrics.fixed
+        #expect(metrics.overlayHidesHistory(surface: .window, width: 520, inspectorOpen: false))
+        #expect(metrics.overlayHidesHistory(surface: .window, width: 619, inspectorOpen: false))
+        #expect(!metrics.overlayHidesHistory(surface: .window, width: 620, inspectorOpen: false))
+        #expect(!metrics.historyGivesWay(width: 0))
+        #expect(ChatPopoverMetrics(scale: 1.5).historyGivesWay(width: 929))
+        #expect(!ChatPopoverMetrics(scale: 1.5).historyGivesWay(width: 930))
+        // One point apart, the two widths differ by the docking step and nothing else.
+        #expect(metrics.inspectorDocks(surface: .window, width: 988))
+        #expect(!metrics.inspectorDocks(surface: .window, width: 987))
+        #expect(!metrics.overlayHidesHistory(surface: .window, width: 988, inspectorOpen: true))
+        #expect(metrics.overlayHidesHistory(surface: .window, width: 987, inspectorOpen: true))
+        // The side column and the side panel narrow with the window and keep their full widths.
+        #expect(metrics.historyWidth(window: 1225) == 268)
+        #expect(metrics.historyWidth(window: 720) == 200)
+        #expect(metrics.inspectorWidth(surface: 1225) == 344)
+        #expect(metrics.inspectorWidth(surface: 988) == 296)
+        #expect(metrics.inspectorWidth(surface: 720) == 284)
+        #expect(ChatPopoverMetrics(scale: 1.5).inspectorWidth(surface: 1482) == 445)
+        // Docked at the step, the two fluid columns still leave the reading column its minimum.
+        let reading = 988 - metrics.historyWidth(window: 988) - metrics.inspectorWidth(surface: 988)
+        #expect(reading >= TranscriberChatLayout.conversationMinimumWidth)
+    }
+
+    /// Guards an empty state that keeps its height under an open list and pushes the composer out.
+    @Test("the empty chat gives up whole parts to the composer")
+    func emptyChatGivesWayToTheComposer() throws {
+        let view = try ChatPopoverTestSources.source("meeting-chat-view.swift")
+        #expect(view.contains("ViewThatFits(in: .vertical) {"))
+        #expect(view.contains("emptyChat(showsGlyph: false, showsQuestions: false)\n                Color.clear"))
+        #expect(view.contains(".frame(minHeight: 0, maxHeight: .infinity, alignment: .top)"))
+    }
+
+    /// Guards a composer that spans a window of 1440 while its messages stay in the middle.
+    @Test("the composer and its lists end 12 points outside the message text in every window")
+    func composerKeepsTheColumn() {
+        for metrics in [ChatPopoverMetrics.fixed, ChatPopoverMetrics(scale: 1.5)] {
+            let text = metrics.messageColumnMaximumWidth - 2 * metrics.messagePadding
+            #expect(metrics.composerMaximumWidth - text == 2 * metrics.composerHorizontalPadding)
+            #expect(metrics.composerFieldHorizontalInset == metrics.rem(14))
+            #expect(metrics.composerFieldVerticalInset == metrics.rem(4))
+        }
+    }
+
+    /// Guards an error that says what is wrong and leaves the person to find the page that repairs it.
+    @Test("a chat error leads to its repair")
+    @MainActor
+    func errorsLeadToTheirRepair() throws {
+        #expect(ChatNoticeRepair.repair(for: ChatPopoverCopy.connectProvider) == .openSettings)
+        #expect(ChatNoticeRepair.repair(for: MeetingChatScopePolicy.invalidDatesMessage) == .chooseMeetings)
+        #expect(ChatNoticeRepair.repair(for: "Something else happened.") == nil)
+        #expect(ChatNoticeRepair.repair(for: MeetingChatCoordinator.emptyScopeMessage) == .chooseMeetings)
+        #expect(ChatNoticeRepair.repair(for: MeetingChatCoordinator.historyReadError) == .reload)
+        let view = try ChatPopoverTestSources.source("meeting-chat-view.swift")
+        #expect(view.contains("coordinator.errorMessage = ChatPopoverCopy.connectProvider"))
+        #expect(view.contains("TranscriberButtonLabel(ChatPopoverCopy.tryAgain)"))
+    }
+
+    /// Guards a new chat with nothing to click, and buttons that push the composer off a short window.
+    @Test("a new chat offers the four prepared questions and drops them before its title")
+    func emptyChatOffersPreparedQuestions() {
+        let metrics = ChatPopoverMetrics.fixed
+        #expect(MeetingChatQuickAction.allCases.map(\.label) == ["My next steps", "Decisions", "Draft follow-up", "Weekly recap"])
+        #expect(metrics.emptyStateShowsQuestions(availableHeight: ChatPopoverMetrics.defaultWindowHeight))
+        #expect(metrics.emptyStateShowsQuestions(availableHeight: ChatPopoverMetrics.minimumWindowHeight))
+        #expect(!metrics.emptyStateShowsQuestions(availableHeight: 313))
+        // The glyph is still there when the questions have already left.
+        #expect(ChatPopoverMetrics.fixed.emptyStateShowsGlyph(availableHeight: 313))
+        // At 200 percent the same buttons need twice the height.
+        #expect(!ChatPopoverMetrics(scale: 2).emptyStateShowsQuestions(availableHeight: 620))
+        let view = (try? ChatPopoverTestSources.source("meeting-chat-view.swift")) ?? ""
+        #expect(view.contains("metrics.emptyStateShowsQuestions(availableHeight: surfaceHeight)"))
+        #expect(view.contains("prepare(action, name: appState.config.userName)"))
+        #expect(view.contains("ChatQuestionGridLayout(spacing: TranscriberTheme.spacing8)"))
+        // Guards three buttons and one below them, and rows of two with ragged widths.
+        #expect(ChatQuestionGridLayout.columns(count: 4, widest: 116, spacing: 8, width: 420) == 2)
+        #expect(ChatQuestionGridLayout.columns(count: 4, widest: 116, spacing: 8, width: 200) == 1)
+        #expect(ChatQuestionGridLayout.columns(count: 4, widest: 116, spacing: 8, width: nil) == 4)
+        // Guards four buttons crowded into one row of the default window, whose column offers 488
+        // points. One row needs 160 for each, at every zoom.
+        let minimum = metrics.questionRowColumnMinimum
+        #expect(minimum == 160)
+        #expect(ChatQuestionGridLayout.columns(count: 4, widest: 116, spacing: 8, width: 488, rowColumnMinimum: minimum) == 2)
+        #expect(ChatQuestionGridLayout.columns(count: 4, widest: 116, spacing: 8, width: 663, rowColumnMinimum: minimum) == 2)
+        #expect(ChatQuestionGridLayout.columns(count: 4, widest: 116, spacing: 8, width: 664, rowColumnMinimum: minimum) == 4)
+        let zoomed = ChatPopoverMetrics(scale: 1.5)
+        #expect(ChatQuestionGridLayout.columns(count: 4, widest: 174, spacing: 12, width: 732,
+                                               rowColumnMinimum: zoomed.questionRowColumnMinimum) == 2)
+        // The size the row answered with holds the choice, so placing asks no minimum again.
+        #expect(ChatQuestionGridLayout.columns(count: 4, widest: 116, spacing: 8, width: 488.5) == 4)
+        #expect(ChatQuestionGridLayout.columns(count: 4, widest: 116, spacing: 8, width: 240.5) == 2)
+    }
+
+    /// Guards settings laid over a reading area that keeps its full brightness, one point under the
+    /// docking width, and a history rule that steps at another width than the scrim.
+    @Test("one point under the docking width the scrim lies over the reading area")
+    func scrimStepsWithTheDockingWidth() throws {
+        for metrics in [ChatPopoverMetrics.fixed, ChatPopoverMetrics(scale: 1.5)] {
+            let dock = metrics.rem(ChatPopoverMetrics.inspectorDockMinimumWidth)
+            #expect(!metrics.showsInspectorScrim(surface: .window, width: dock, inspectorOpen: true))
+            #expect(metrics.showsInspectorScrim(surface: .window, width: dock - metrics.scale, inspectorOpen: true))
+            #expect(!metrics.showsInspectorScrim(surface: .window, width: dock - metrics.scale, inspectorOpen: false))
+            #expect(metrics.showsInspectorScrim(surface: .panel, width: dock, inspectorOpen: true))
+        }
+        #expect(ChatPopoverMetrics.fixed.showsInspectorScrim(surface: .window, width: 987, inspectorOpen: true))
+        #expect(!ChatPopoverMetrics.fixed.showsInspectorScrim(surface: .window, width: 988, inspectorOpen: true))
+        let view = try ChatPopoverTestSources.source("meeting-chat-view.swift")
+        #expect(view.contains("metrics.showsInspectorScrim(surface: surface, width: effectiveSurfaceWidth,"))
+        // The window hands the chat the width its own history rule reads, from the first frame.
+        let window = try ChatPopoverTestSources.source("chat-window-controller.swift")
+        #expect(window.contains("overlayHidesHistory(surface: .window, width: proxy.size.width"))
+        #expect(window.contains("hostWidth: proxy.size.width"))
+        // A view rebuilt after Terminal says its inspector is closed, so the history comes back.
+        #expect(view.contains("onInspectorOpenChange?(showInspector)"))
+        #expect(view.contains("onFindOpenChange?(isFinding)"))
+    }
+
+    /// Guards a floating panel that runs out of a low window.
+    @Test("the floating panel's conversation gives way to the window it stands in")
+    func floatingPanelStaysInsideItsWindow() throws {
+        let metrics = ChatPopoverMetrics.fixed
+        // 420 less 6 under the card, 6 inside it at each end and the 16 point margin.
+        let room = metrics.floatingPanelMaximumHeight(windowHeight: 420, belowPanel: 6)
+        #expect(room == 386)
+        #expect(metrics.floatingConversationHeight(usual: 260, panelMaximum: room, aroundConversation: 100) == 260)
+        #expect(metrics.floatingConversationHeight(usual: 260, panelMaximum: room, aroundConversation: 180) == 206)
+        #expect(metrics.floatingConversationHeight(usual: 260, panelMaximum: 100, aroundConversation: 180) == 0)
+        #expect(metrics.floatingConversationHeight(usual: 260, panelMaximum: nil, aroundConversation: 180) == 260)
+        // The zoom scales the card's room and the margin once.
+        #expect(ChatPopoverMetrics(scale: 1.5).floatingPanelMaximumHeight(windowHeight: 630, belowPanel: 9) == 579)
+        let view = try ChatPopoverTestSources.source("meeting-chat-view.swift")
+        #expect(view.contains("floatingConversationHeight : nil"))
+    }
+
+    /// Guards a low Terminal page that rests on half a button, and answer lengths that stay put
+    /// while the words around them zoom.
+    @Test("a low Terminal page rests on whole parts and an answer's lengths follow the zoom")
+    func lowPagesAndAnswerLengths() throws {
+        let terminal = try ChatPopoverTestSources.source("agent-terminal-screen.swift")
+        #expect(terminal.contains("TranscriberActionPanelLogic.listFit(edges: edges"))
+        #expect(terminal.contains("TranscriberActionPanelMore()"))
+        #expect(terminal.contains("TranscriberListMetrics.actionPanelFadeHeight"))
+        let answer = try ChatPopoverTestSources.source("design-system/organisms/markdown-response.swift")
+        for length in ["lineSpacing", "quoteBarWidth", "quoteInset"] {
+            #expect(answer.contains("theme.metric(Self.\(length))"))
+        }
     }
 
     @Test("streaming first tokens, cancellation, retry and Reduce Motion stay honest")
@@ -620,8 +825,13 @@ struct ChatPopoverNavigationTests {
         let metrics = try ChatPopoverTestSources.source("chat-popover-metrics.swift")
         let chrome = try ChatPopoverTestSources.source("chat-popover-chrome.swift")
         #expect(dashboard.contains("MeetingChatView(appState: appState, controller: controller,"))
-        #expect(dashboard.contains(".padding(floats ? rem(6) : 0)"))
-        #expect(dashboard.contains("RoundedRectangle(cornerRadius: TranscriberTheme.cornerLarge)"))
+        #expect(dashboard.contains(".padding(floats ? TranscriberTheme.spacing6 : 0)"))
+        // The floating panel takes the panel corner and stands 16 over the edge, a gap its own
+        // height limit has to mirror.
+        #expect(dashboard.contains("RoundedRectangle(cornerRadius: TranscriberTheme.cornerPanel)"))
+        #expect(!dashboard.contains("RoundedRectangle(cornerRadius: TranscriberTheme.cornerLarge)"))
+        #expect(dashboard.contains("floats ? TranscriberTheme.spacing16 + (showsMeetingDocument"))
+        #expect(view.contains("let below = TranscriberTheme.spacing16 + ("))
         #expect(view.contains("surface == .window"))
         #expect(view.contains("surface == .panel"))
         #expect(metrics.contains("composerMaximumHeight"))

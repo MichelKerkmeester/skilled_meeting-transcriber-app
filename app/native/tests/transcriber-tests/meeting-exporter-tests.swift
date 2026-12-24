@@ -148,7 +148,7 @@ struct MeetingExporterTests {
 
     @Test("Full meeting shows fallback when no structured notes")
     func fullMeetingFallbackNoNotes() {
-        let meeting = makeMeeting(formattedNotes: "## Raw Transcript\nsome text")
+        let meeting = makeMeeting(formattedNotes: "## Raw Transcript\nRecovered from live transcript checkpoints after the meeting did not finalize normally.")
         let md = MeetingExporter.buildMarkdown(meeting: meeting, content: .fullMeeting)
 
         #expect(md.contains("*No structured notes available.*"))
@@ -158,7 +158,7 @@ struct MeetingExporterTests {
 
     @Test("Notes export falls back to transcript when no structured notes")
     func notesFallbackToTranscript() {
-        let meeting = makeMeeting(formattedNotes: "## Raw Transcript\nsome text")
+        let meeting = makeMeeting(formattedNotes: "## Raw Transcript\nRecovered from live transcript checkpoints after the meeting did not finalize normally.")
         let md = MeetingExporter.buildMarkdown(meeting: meeting, content: .notes)
 
         #expect(md.contains("*No structured notes available."))
@@ -198,7 +198,7 @@ struct MeetingExporterTests {
 
     @Test("Copy raw notes removes only the editor's exact leading title")
     func copyRawTranscriptNotes() {
-        let meeting = makeMeeting(formattedNotes: "## Raw Transcript\nsome text")
+        let meeting = makeMeeting(formattedNotes: "## Raw Transcript\nRecovered from live transcript checkpoints after the meeting did not finalize normally.")
         let persisted = MeetingDetailView.copyContent(for: meeting, content: .notes)
         #expect(persisted.contains("## Raw Transcript"))
         #expect(persisted.hasSuffix(meeting.rawTranscript))
@@ -311,6 +311,8 @@ struct MeetingExporterTests {
             #expect(page.annotations.contains { $0.url == MeetingExportBranding.websiteURL })
             // Rasterize only the footer's logo region, excluding the text, and
             // check for the bright artwork of the current app icon on every page.
+            // The footer draws the logo at 70 percent over an empty bitmap, so the light
+            // bars of the icon (230) arrive at 161 and its dark plate at 18.
             let pdfPage = try #require(page.pageRef)
             let space = CGColorSpaceCreateDeviceRGB()
             let bitmap = try #require(CGContext(data: nil, width: 18, height: 18, bitsPerComponent: 8,
@@ -321,7 +323,7 @@ struct MeetingExporterTests {
             let brightPixels = (0..<(18 * 18)).filter { pixel in
                 let offset = pixel * 4
                 let brightest = max(Int(pixels[offset]), Int(pixels[offset + 1]), Int(pixels[offset + 2]))
-                return brightest > 180 && pixels[offset + 3] > 50
+                return brightest > 150 && pixels[offset + 3] > 50
             }
             #expect(!brightPixels.isEmpty)
         }

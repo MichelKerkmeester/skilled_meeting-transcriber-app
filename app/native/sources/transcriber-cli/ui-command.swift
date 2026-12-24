@@ -21,13 +21,13 @@ struct UICommand: ParsableCommand {
 
     /// The `spec` entries of the group.
     static let specEntries: [CommandSpecPayload.SpecCommand] = [
-        .init(name: "ui snapshot", usage: "transcriber-cli ui snapshot --out <path.png> [--window main|search|settings|key|front|#<number>] [--force] [--json] [--timeout <seconds>] [--app <bundle-id>]", summary: "The running Skilled Transcriber draws its own window, title bar included, into a PNG and prints the pixel size and the window frame. No screen capture, no window picker. Needs UI inspection on. The picture can show real meetings: keep it out of repositories and never upload it.", examples: ["transcriber-cli ui snapshot --out \"$TMPDIR/transcriber-main.png\"", "transcriber-cli ui snapshot --out \"$TMPDIR/transcriber-search.png\" --window search"]),
-        .init(name: "ui tree", usage: "transcriber-cli ui tree [--window main|search|settings|key|front|#<number>] [--json] [--timeout <seconds>] [--app <bundle-id>]", summary: "Print a window's accessibility tree: role, label, identifier, frame in points from the window's top-left corner, focused and selected. Needs UI inspection on.", examples: ["transcriber-cli ui tree", "transcriber-cli ui tree --json"]),
-        .init(name: "ui focus", usage: "transcriber-cli ui focus [--window key|main|search|settings|front|#<number>] [--json] [--timeout <seconds>] [--app <bundle-id>]", summary: "Print what holds keyboard focus, the AppKit responder and whether AppKit draws a focus ring. Needs UI inspection on.", examples: ["transcriber-cli ui focus", "transcriber-cli ui focus --json"]),
-        .init(name: "ui key", usage: "transcriber-cli ui key <combo> [--window key|main|search|settings|front|#<number>] [--json] [--timeout <seconds>] [--app <bundle-id>]", summary: "Press a key combo inside Skilled Transcriber, such as cmd+k, return or esc. Brings Skilled Transcriber to the front. Needs UI inspection on.", examples: ["transcriber-cli ui key cmd+k", "transcriber-cli ui key esc"]),
-        .init(name: "ui click", usage: "transcriber-cli ui click (--id <identifier> | --label <text> | --point <x,y>) [--window key|main|search|settings|front|#<number>] [--json] [--timeout <seconds>] [--app <bundle-id>]", summary: "Press an element by accessibility identifier or label, or click a point in points from the window's top-left corner. Brings Skilled Transcriber to the front. Needs UI inspection on.", examples: ["transcriber-cli ui click --label Ask", "transcriber-cli ui click --point 120,48"]),
-        .init(name: "ui navigate", usage: "transcriber-cli ui navigate <dictations|insights|meetings|chat|people|dictionary|models|shortcuts|settings|about> [--json] [--timeout <seconds>] [--app <bundle-id>]", summary: "Open a sidebar destination of the main window, as its sidebar row does. models, shortcuts, settings and about open the Settings window on their tab. Needs UI inspection on.", examples: ["transcriber-cli ui navigate chat"]),
-        .init(name: "ui windows", usage: "transcriber-cli ui windows [--json] [--timeout <seconds>] [--app <bundle-id>]", summary: "List Skilled Transcriber's windows with their names, numbers and frames. Needs UI inspection on.", examples: ["transcriber-cli ui windows"]),
+        .init(name: "ui snapshot", usage: "transcriber-cli ui snapshot --out <path.png> [--window main|search|sheet|settings|key|front|#<number>] [--force] [--json] [--timeout <seconds, above 0 and at most 120>] [--app <bundle-id>]", summary: "The running Skilled Transcriber draws its own window, title bar included, into a PNG and prints the pixel size and the window frame. No screen capture, no window picker. Needs UI inspection on. The picture can show real meetings: keep it out of repositories and never upload it.", examples: ["transcriber-cli ui snapshot --out \"$TMPDIR/transcriber-main.png\"", "transcriber-cli ui snapshot --out \"$TMPDIR/transcriber-search.png\" --window search"]),
+        .init(name: "ui tree", usage: "transcriber-cli ui tree [--window main|search|sheet|settings|key|front|#<number>] [--json] [--timeout <seconds, above 0 and at most 120>] [--app <bundle-id>]", summary: "Print a window's accessibility tree: role, label, identifier, frame in points from the window's top-left corner, focused and selected. Needs UI inspection on.", examples: ["transcriber-cli ui tree", "transcriber-cli ui tree --json"]),
+        .init(name: "ui focus", usage: "transcriber-cli ui focus [--window key|main|search|sheet|settings|front|#<number>] [--json] [--timeout <seconds, above 0 and at most 120>] [--app <bundle-id>]", summary: "Print what holds keyboard focus, the AppKit responder and whether AppKit draws a focus ring. Needs UI inspection on.", examples: ["transcriber-cli ui focus", "transcriber-cli ui focus --json"]),
+        .init(name: "ui key", usage: "transcriber-cli ui key <combo> [--window key|main|search|sheet|settings|front|#<number>] [--json] [--timeout <seconds, above 0 and at most 120>] [--app <bundle-id>]", summary: "Press a key combo inside Skilled Transcriber, such as cmd+k, return or esc. Brings Skilled Transcriber to the front. Needs UI inspection on.", examples: ["transcriber-cli ui key cmd+k", "transcriber-cli ui key esc"]),
+        .init(name: "ui click", usage: "transcriber-cli ui click (--id <identifier> | --label <text> | --point <x,y>) [--window key|main|search|sheet|settings|front|#<number>] [--json] [--timeout <seconds, above 0 and at most 120>] [--app <bundle-id>]", summary: "Press an element by accessibility identifier or label, or click a point in points from the window's top-left corner. Brings Skilled Transcriber to the front. Needs UI inspection on.", examples: ["transcriber-cli ui click --label Ask", "transcriber-cli ui click --point 120,48"]),
+        .init(name: "ui navigate", usage: "transcriber-cli ui navigate <dictations|insights|meetings|templates|widgets|chat|people|dictionary|models|shortcuts|settings|about> [--json] [--timeout <seconds, above 0 and at most 120>] [--app <bundle-id>]", summary: "Open a sidebar destination of the main window, as its sidebar row does. models, shortcuts, settings and about open the Settings page on their section. Needs UI inspection on.", examples: ["transcriber-cli ui navigate chat"]),
+        .init(name: "ui windows", usage: "transcriber-cli ui windows [--json] [--timeout <seconds, above 0 and at most 120>] [--app <bundle-id>]", summary: "List Skilled Transcriber's windows with their names, numbers and frames. Needs UI inspection on.", examples: ["transcriber-cli ui windows"]),
     ]
 }
 
@@ -102,11 +102,11 @@ struct UIInspectionClient {
 // MARK: - 5. SHARED OPTIONS
 struct UIOutputOptions: ParsableArguments {
     @Flag(name: .long, help: "Print the JSON envelope instead of text.") var json = false
-    @Option(name: .long, help: "Seconds to wait for Skilled Transcriber's reply.") var timeout: Double = 5
+    @Option(name: .long, help: "Seconds to wait for Skilled Transcriber's reply, above 0 and at most 120 seconds.") var timeout: Double = 5
     @Option(name: .long, help: "The bundle id of the Skilled Transcriber to ask, such as com.skilled.transcriber.dev.b, when more than one runs.") var app: String?
 
     func client() throws -> UIInspectionClient {
-        guard timeout > 0, timeout <= 120 else { throw UICLIFailure.invalid("--timeout must be between 0 and 120 seconds.") }
+        guard timeout > 0, timeout <= 120 else { throw UICLIFailure.invalid("--timeout must be greater than 0 and at most 120 seconds.") }
         return UIInspectionClient(timeout: timeout, app: app)
     }
 }
@@ -175,7 +175,7 @@ struct UIReplyPayload: Encodable {
 struct UISnapshotCommand: ParsableCommand {
     static let configuration = CommandConfiguration(commandName: "snapshot", abstract: "Have Skilled Transcriber draw one of its windows into a PNG.")
     @Option(name: .long, help: "The PNG file to write, such as \"$TMPDIR/transcriber-main.png\". It is readable by you alone.") var out: String
-    @Option(name: .long, help: "main, search, settings, key, front or #<window number>.") var window: String?
+    @Option(name: .long, help: "main, search, sheet, settings, key, front or #<window number>.") var window: String?
     @Flag(name: .long, help: "Replace a file that already exists.") var force = false
     @OptionGroup var output: UIOutputOptions
 
@@ -219,7 +219,7 @@ struct UISnapshotCommand: ParsableCommand {
 // MARK: - 7. TREE
 struct UITreeCommand: ParsableCommand {
     static let configuration = CommandConfiguration(commandName: "tree", abstract: "Print a window's accessibility tree with frames, focus and selection.")
-    @Option(name: .long, help: "main, search, settings, key, front or #<window number>.") var window: String?
+    @Option(name: .long, help: "main, search, sheet, settings, key, front or #<window number>.") var window: String?
     @OptionGroup var output: UIOutputOptions
 
     func makeRequest(replyPath: String) throws -> UIInspectionRequest {
@@ -234,7 +234,7 @@ struct UITreeCommand: ParsableCommand {
 // MARK: - 8. FOCUS
 struct UIFocusCommand: ParsableCommand {
     static let configuration = CommandConfiguration(commandName: "focus", abstract: "Print what holds keyboard focus and whether AppKit draws a focus ring.")
-    @Option(name: .long, help: "main, search, settings, key, front or #<window number>.") var window: String?
+    @Option(name: .long, help: "main, search, sheet, settings, key, front or #<window number>.") var window: String?
     @OptionGroup var output: UIOutputOptions
 
     func makeRequest(replyPath: String) throws -> UIInspectionRequest {
@@ -250,7 +250,7 @@ struct UIFocusCommand: ParsableCommand {
 struct UIKeyCommand: ParsableCommand {
     static let configuration = CommandConfiguration(commandName: "key", abstract: "Press a key combo in a Skilled Transcriber window, such as cmd+k or return.")
     @Argument(help: "Modifiers and a key joined by +: cmd, shift, opt, ctrl; a-z, 0-9, return, esc, tab, space, delete, arrows, f1-f12.") var combo: String
-    @Option(name: .long, help: "main, search, settings, key, front or #<window number>.") var window: String?
+    @Option(name: .long, help: "main, search, sheet, settings, key, front or #<window number>.") var window: String?
     @OptionGroup var output: UIOutputOptions
 
     func makeRequest(replyPath: String) throws -> UIInspectionRequest {
@@ -271,7 +271,7 @@ struct UIClickCommand: ParsableCommand {
     @Option(name: .customLong("id"), help: "The accessibility identifier of the element.") var identifier: String?
     @Option(name: .long, help: "The accessibility label or title of the element.") var label: String?
     @Option(name: .long, help: "x,y in points from the window's top-left corner.") var point: String?
-    @Option(name: .long, help: "main, search, settings, key, front or #<window number>.") var window: String?
+    @Option(name: .long, help: "main, search, sheet, settings, key, front or #<window number>.") var window: String?
     @OptionGroup var output: UIOutputOptions
 
     func makeRequest(replyPath: String) throws -> UIInspectionRequest {
@@ -297,7 +297,7 @@ struct UIClickCommand: ParsableCommand {
 
 // MARK: - 11. NAVIGATE
 struct UINavigateCommand: ParsableCommand {
-    static let configuration = CommandConfiguration(commandName: "navigate", abstract: "Open a sidebar destination, or a tab of the Settings window.")
+    static let configuration = CommandConfiguration(commandName: "navigate", abstract: "Open a sidebar destination, or a section of the Settings page.")
     @Argument(help: "One of \(UIInspectionScreen.allCases.map(\.rawValue).joined(separator: ", ")).") var screen: String
     @OptionGroup var output: UIOutputOptions
 

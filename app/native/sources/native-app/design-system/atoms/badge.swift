@@ -6,16 +6,15 @@ import SwiftUI
 
 // MARK: - 1. TRANSCRIBER BADGE
 
-/// The hue a badge carries. A status badge takes the hue of the state it reports; a badge that
-/// only names something takes `neutral`, because a hue there would read as a state.
-enum TranscriberBadgeTone {
-    case accent, success, warning, destructive, neutral
-}
+/// The hue a badge carries: the shared status tones, so a badge and a notice about one state match.
+typealias TranscriberBadgeTone = TranscriberStatusTone
 
 /// The one small badge look: metadata text on a tint of its own hue, in a 6 point rounded tag. Use it
 /// for a status, a source or a tag, so every badge in the app shares one size, one shape and one
 /// fill rule. Text stays at the metadata size so a badge never competes with the content beside it.
 struct TranscriberBadge: View {
+    private static let dotSide: CGFloat = 6
+
     let text: String
     var tone: TranscriberBadgeTone = .neutral
     /// Fixed pitch for a short identifier that is read as a token, such as a device name.
@@ -35,57 +34,42 @@ struct TranscriberBadge: View {
     var minimumHeight: CGFloat? = nil
     /// The ink of a neutral badge. A list row's tags take the secondary ink, as Raycast's do.
     var neutralInk: Color = TranscriberTheme.textPrimary
+    @Environment(\.transcriberZoomExempt) private var exempt
+    /// Actual size on a floating surface and in its menus, the window zoom elsewhere.
+    private var m: TranscriberMetrics { exempt ? .fixed : .live }
 
     var body: some View {
-        HStack(spacing: dot == nil ? rem(3) : rem(4)) {
+        HStack(spacing: dot == nil ? m.spacing3 : m.spacing4) {
             if let dot {
                 Circle()
                     .fill(dot)
-                    .frame(width: rem(6), height: rem(6))
+                    .frame(width: m.rem(Self.dotSide), height: m.rem(Self.dotSide))
                     .accessibilityHidden(true)
             }
             if let symbol {
-                TranscriberStoredIcon(symbol: symbol, size: TranscriberTheme.glyphSmall)
+                TranscriberStoredIcon(symbol: symbol, size: m.glyphSmall)
                     .accessibilityHidden(true)
             }
             Text(text)
-                .font(monospaced ? TranscriberTheme.metadataMonospaced() : TranscriberTheme.metadata())
+                .font(monospaced ? m.metadataMonospaced() : m.metadata())
                 .modifier(TranscriberBadgeDigits(tabular: tabularDigits))
                 .lineLimit(1)
                 .truncationMode(.tail)
         }
-        .foregroundStyle(toneColor)
-        .padding(.horizontal, TranscriberTheme.spacing6)
-        .padding(.vertical, minimumHeight == nil ? rem(2) : 0)
-        .frame(minHeight: minimumHeight.map { rem($0) })
-        .background(drawsFill ? toneFill : Color.clear, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
-        // A badge keeps its natural width until its column runs out, then truncates its text
-        // rather than spilling past the column.
-        .fixedSize(horizontal: false, vertical: true)
-        .layoutPriority(1)
+        .foregroundStyle(ink)
+        .padding(.horizontal, m.spacing6)
+        .padding(.vertical, minimumHeight == nil ? m.spacing2 : 0)
+        .frame(minHeight: minimumHeight.map { m.rem($0) })
+        .background(drawsFill ? tone.fill : Color.clear, in: RoundedRectangle(cornerRadius: m.cornerSmall))
+        // A status badge keeps its whole label so a row never collapses it to an ellipsis. A
+        // neutral tag or folder chip can truncate until the column runs out, so the row's title
+        // and faces hold their room first.
+        .fixedSize(horizontal: tone != .neutral, vertical: tone == .neutral)
+        .layoutPriority(tone == .neutral ? 0 : 1)
     }
 
-    /// Text roles rather than raw hues, so the label keeps its contrast on the tint.
-    private var toneColor: Color {
-        switch tone {
-        case .accent: return TranscriberTheme.accentText
-        case .success: return TranscriberTheme.successText
-        case .warning: return TranscriberTheme.warningText
-        case .destructive: return TranscriberTheme.destructiveText
-        case .neutral: return neutralInk
-        }
-    }
-
-    /// One tint strength for every hue, so two badges side by side weigh the same.
-    private var toneFill: Color {
-        switch tone {
-        case .accent: return TranscriberTheme.accent.opacity(0.12)
-        case .success: return TranscriberTheme.success.opacity(0.12)
-        case .warning: return TranscriberTheme.transcribing.opacity(0.12)
-        case .destructive: return TranscriberTheme.recording.opacity(0.12)
-        case .neutral: return TranscriberTheme.surfacePrimary
-        }
-    }
+    /// A neutral badge alone lets its place choose the ink.
+    private var ink: Color { tone == .neutral ? neutralInk : tone.ink }
 }
 
 

@@ -22,6 +22,19 @@ enum MeetingDiscardCopy {
     static let accessibilityLabel = "Stop and discard"
 }
 
+/// The question before a saved meeting is deleted. It names the meeting on every surface, so a
+/// delete aimed at another row than the one meant shows before anything is lost.
+enum MeetingDeleteCopy {
+    static let title = "Delete Meeting"
+    static let button = "Delete"
+
+    static func message(meetingTitle: String) -> String {
+        let name = meetingTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+        let subject = name.isEmpty ? "this untitled meeting" : "\u{201C}\(name)\u{201D}"
+        return "Are you sure you want to delete \(subject)? Saved notes, transcript, and any retained recording will be removed."
+    }
+}
+
 // MARK: - 2. CONFIRMATION SHEET
 /// The sheet every discard path opens. Cancel answers Return, so a stray Return never discards.
 /// The destructive button comes last and needs Command-Delete, the key the Stop warning uses.
@@ -45,12 +58,11 @@ struct MeetingDiscardSheet: Equatable {
     static let keepNotesTitle = "Keep my written notes as a note-only meeting"
     static let liveTitle = "Stop and discard?"
     static let liveMessage = "Audio and the live transcript will be deleted permanently. We\u{2019}ll skip the summary, notes export and meeting hook."
-    static let processingMessage = "Processing stops before notes are saved. Audio and transcript will be deleted permanently."
+    static let processingMessage = "Processing will stop before notes are saved. Audio and transcript will be deleted permanently."
     static let uncheckedNotesExplanation = "Unchecked, your written notes will also be deleted."
     static let checkedNotesOutcome = "Your written notes will stay in Meetings."
     static let checkedAudioOutcome = "Audio and the live transcript will still be deleted."
     static let footerHint = "Return and Escape cancel. Command Delete activates the coral action in the current sheet."
-    static let discardInsteadHint = "Opens a separate confirmation"
 
     var title: String {
         switch kind {

@@ -184,7 +184,7 @@ final class MeetingScreenRecordingController {
                 }
                 guard !sources.isEmpty else { throw ScreenVideoRecorder.error("No screen source is available.") }
                 guard presentationWindow.isVisible, presentationWindow.attachedSheet == nil else {
-                    throw ScreenVideoRecorder.error("Close the current dialog, then try Record Screen again.")
+                    throw ScreenVideoRecorder.error("Close the current dialog, then try Record screen again.")
                 }
                 isAwaitingConfirmation = true
                 // The picker opens from the main window, so it starts at that window's zoom, bounded
@@ -229,7 +229,7 @@ final class MeetingScreenRecordingController {
                     announcementSound?.stop()
                     if let clip = Bundle.module.url(forResource: "recording-announcement", withExtension: "aiff"),
                        let audioFile = try? AVAudioFile(forReading: clip), audioFile.length > 0,
-                       let sound = NSSound(contentsOf: clip, byReference: false), sound.play() {
+                       let sound = NSSound(contentsOf: clip, byReference: false), SoundOutput.play(sound, named: "recording-announcement") {
                         announcementSound = sound
                     } else {
                         message = "Announcement could not play. Screen recording continues; please notify participants manually."

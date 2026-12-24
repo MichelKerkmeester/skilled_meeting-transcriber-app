@@ -78,7 +78,7 @@ enum Gemma4LiteRTModel: RawRepresentable, CaseIterable, Identifiable, Sendable {
         switch self {
         case .e2b: "gemma-4-E2B-it.litertlm"
         case .e4b: "gemma-4-E4B-it.litertlm"
-        case .transcriberCleanupV2: ManagedCleanupModel.gemma.modelFilename
+        case .transcriberCleanupV2: GemmaNativeAudioModels.cleanup.modelFilename
         }
     }
 
@@ -104,7 +104,7 @@ enum Gemma4LiteRTModel: RawRepresentable, CaseIterable, Identifiable, Sendable {
         switch self {
         case .e2b: 2_588_147_712
         case .e4b: 3_659_530_240
-        case .transcriberCleanupV2: ManagedCleanupModel.gemma.modelByteCount
+        case .transcriberCleanupV2: GemmaNativeAudioModels.cleanup.modelByteCount
         }
     }
 
@@ -112,12 +112,12 @@ enum Gemma4LiteRTModel: RawRepresentable, CaseIterable, Identifiable, Sendable {
         switch self {
         case .e2b: 2_000_000_000
         case .e4b: 3_000_000_000
-        case .transcriberCleanupV2: ManagedCleanupModel.gemma.modelByteCount
+        case .transcriberCleanupV2: GemmaNativeAudioModels.cleanup.modelByteCount
         }
     }
 
     var downloadURL: URL {
-        isCleanupOnly ? ManagedCleanupModel.gemma.files[0].remoteURL : URL(string: "https://huggingface.co/\(repoID)/resolve/main/\(filename)?download=1")!
+        isCleanupOnly ? GemmaNativeAudioModels.cleanup.files[0].remoteURL : URL(string: "https://huggingface.co/\(repoID)/resolve/main/\(filename)?download=1")!
     }
 
     static func resolved(_ repoID: String?) -> Self {

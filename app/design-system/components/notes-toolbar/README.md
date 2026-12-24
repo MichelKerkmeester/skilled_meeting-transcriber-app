@@ -1,16 +1,16 @@
 #### Notes toolbar
 
-The persistent formatting toolbar above the always-editable notes document. It keeps Undo, Redo, block type, marks, block commands, Insert timestamp, Improve and Ask visible. At the narrow 624 point column the hidden block commands move into the More formatting panel.
+The one-row formatting bar that floats over a text selection in the always-editable notes document when the column is narrower than 460 points. A wider column shows the Selection bubble. It shows only while text is selected, just above the selection or just below it when the editor's top edge leaves no room, and it is never wider than the prose column. One 32 point row holds the block type, the six inline marks, the two list commands, More formatting and Ask with its word. More formatting starts with Improve writing, Proofread, Shorten and Make action item, then holds the blocks that do not fit. Undo and redo stay on the keyboard and the Edit menu.
 
 Tier 2, a data-driven Root over `NotesToolbarModel` in `design-system/organisms/notes-toolbar.swift`. Follows the component references named in the approved design notes.
 
-**Anatomy.** The persistent formatting toolbar above the always-editable notes document. It keeps Undo, Redo, block type, marks, block commands, Insert timestamp, Improve and Ask visible. At the narrow 624 point column the hidden block commands move into the More formatting panel. The component reads its sizes from `NotesEditorMetrics` and the semantic roles from `TranscriberTheme`.
+**Anatomy.** The one-row formatting bar that floats over a text selection in the always-editable notes document when the column is narrower than 460 points. A wider column shows the Selection bubble. It shows only while text is selected, just above the selection or just below it when the editor's top edge leaves no room, and it is never wider than the prose column. One 32 point row holds the block type, the six inline marks, the two list commands, More formatting and Ask with its word. More formatting starts with Improve writing, Proofread, Shorten and Make action item, then holds the blocks that do not fit. Undo and redo stay on the keyboard and the Edit menu. In a narrower column the list commands and the marks move into More formatting, one at a time. No control loses its word and Ask never leaves. The component reads its sizes from `NotesEditorMetrics` and the semantic roles from `TranscriberTheme`.
 
-**Variants and sizes.** One shared component with the variants named in `components.json`. Its sizes follow the notes editor metrics and scale through `rem()`.
+**Variants and sizes.** To-do, Quote, Callout and Divider sit in More formatting at every width. Insert timestamp joins them except in a template layout, where `showsMeetingActions` is false. Numbered, Bulleted and the six marks move there one at a time in `overflowOrder` as the row stops fitting. `NotesToolbarModel.fittingSteps` lists the rows and the view draws the widest one that fits. In a meeting the toolbar shows only below the 460 points of `NotesEditorMetrics.selectionBubbleWidth`. A wider column shows the Selection bubble. Only a template layout draws the toolbar at any width. Sizes follow the notes editor metrics and scale through `rem()`.
 
-**States.** Rest, hover, pressed, focused, disabled, selected and active as the shared Button and surface roles provide. Reduce Motion snaps every reveal.
+**States.** Hidden with no selection or with a caret alone. Shown over a selection, where each button takes rest, hover, pressed, focused, disabled and active from the shared Button and surface roles. Its own panels open directly under it. Reduce Motion snaps every reveal.
 
-**Keyboard and accessibility.** Every control is a Button with a spoken label and tooltip. The component is operable by click and keyboard and never hides a common action only behind a shortcut menu.
+**Keyboard and accessibility.** The help text of a mark names its key. Link names none, because Command-K opens Actions elsewhere on the page. Every button is at least 24 points wide. Every control is a Button with a spoken label and tooltip. The component is operable by click and keyboard and never hides a common action only behind a shortcut menu.
 
 **Usage.**
 

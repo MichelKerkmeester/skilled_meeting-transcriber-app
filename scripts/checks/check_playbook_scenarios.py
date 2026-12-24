@@ -18,6 +18,8 @@ from typing import Iterator, Optional, Sequence
 
 
 _ROOT_NAME = "manual-testing-playbook.md"
+# The root file names the ids of removed scenarios here, so an old record keeps meaning one thing.
+_RETIRED_IDS = "Retired ids, never given to another scenario:"
 _SECTION_HEADINGS = (
     ("## 1. OVERVIEW", ("## 1. OVERVIEW",)),
     ("## 2. SCENARIO CONTRACT", ("## 2. SCENARIO CONTRACT",)),
@@ -443,11 +445,23 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             for label in labels:
                 add(label, 13, f"{feature_id}: duplicate id")
 
+    root_text = _read_text(playbook / _ROOT_NAME) if (playbook / _ROOT_NAME).is_file() else ""
+    retired = {
+        int(number)
+        for line in root_text.splitlines()
+        if line.startswith(_RETIRED_IDS)
+        for number in re.findall(r"MUE-(\d{3})", line)
+    }
+    for feature_id, labels in by_id.items():
+        if int(feature_id[4:]) in retired:
+            for label in labels:
+                add(label, 14, f"{feature_id}: retired id")
+
     used_numbers = {int(feature_id[4:]) for feature_id in by_id}
     if used_numbers:
         highest = max(used_numbers)
         for number in range(1, highest + 1):
-            if number not in used_numbers:
+            if number not in used_numbers and number not in retired:
                 add("playbook", 14, f"MUE-{number:03d}: id gap")
 
     root_file = playbook / _ROOT_NAME

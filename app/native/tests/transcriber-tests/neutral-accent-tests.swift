@@ -123,18 +123,16 @@ struct TranscriberNeutralAccentTests {
         }
     }
 
-    @Test("switch sizes follow the control size, and the form switch is Raycast's 30 by 18")
+    @Test("the form switch is 36 by 20 and the statline switch 26 by 15")
     func switchMetrics() {
-        let mini = TranscriberSwitchStyle.metrics(size: .automatic, controlSize: .mini)
-        #expect(mini.width == 30 && mini.height == 18)
-        let small = TranscriberSwitchStyle.metrics(size: .automatic, controlSize: .small)
-        let regular = TranscriberSwitchStyle.metrics(size: .automatic, controlSize: .regular)
-        #expect(mini.width < small.width && small.width < regular.width)
-        let compact = TranscriberSwitchStyle.metrics(size: .compact, controlSize: .regular)
+        let form = TranscriberSwitchStyle.metrics(size: .automatic)
+        #expect(form.width == 36 && form.height == 20)
+        let compact = TranscriberSwitchStyle.metrics(size: .compact)
         #expect(compact.width == 26 && compact.height == 15)
-        for m in [mini, small, regular, compact] {
+        for m in [form, compact] {
             #expect(m.knob < m.height && m.inset > 0, "the knob leaves no track around it")
         }
+        #expect(TranscriberSwitchStyle.minimumHitExtent == 24)
     }
 
     @Test("every switch in the app goes through the shared switch style")

@@ -70,7 +70,18 @@ struct TranscriberBridgeDeviceIdentityTests {
         #expect(!IPhoneBridgeWaitingLogic.isExpired(elapsed: 59))
         #expect(IPhoneBridgeWaitingLogic.isExpired(elapsed: 60))
         #expect(IPhoneBridgeWaitingLogic.remainingSeconds(elapsed: 75) == 0)
-        #expect(IPhoneBridgeWaitingLogic.statusText(elapsed: 60).contains("Retry"))
+        #expect(IPhoneBridgeWaitingLogic.statusText(elapsed: 60).contains("Try again"))
+    }
+
+    @Test("An expired code is covered and the link button says Copied for two seconds")
+    func pairingCoverAndCopy() {
+        #expect(IPhoneBridgeSheetLogic.coversCode(isWaitingForDevice: true, elapsed: 60))
+        #expect(!IPhoneBridgeSheetLogic.coversCode(isWaitingForDevice: true, elapsed: 59))
+        #expect(!IPhoneBridgeSheetLogic.coversCode(isWaitingForDevice: false, elapsed: 60))
+        #expect(IPhoneBridgeSheetLogic.expiredCoverOpacity == 0.9)
+        #expect(IPhoneBridgeSheetLogic.copiedDuration == .seconds(2))
+        #expect(IPhoneBridgeSheetLogic.copiedTitle == "Copied")
+        #expect(IPhoneBridgeSheetLogic.linkHeading == "No camera?")
     }
 
     @Test("shouldRefresh returns true with no timestamp")

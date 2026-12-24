@@ -131,8 +131,7 @@ struct SampleLibrary {
     The first line ends with a hard break\\
     and this line follows it directly.
 
-    Partner rollout
-    ---------------
+    ## Partner rollout
     ### Scope
     #### Platforms
     ##### Builds
@@ -212,9 +211,9 @@ struct SampleLibrary {
 
     /// Calendars under invented accounts, in the colors of the calendar app's defaults.
     static let calendars: [AvailableCalendar] = [
-        AvailableCalendar(id: "fixture-work", title: "Work", sourceTitle: "Fixture account",
+        AvailableCalendar(id: "fixture-work", title: "Work", sourceTitle: "Jordan Vale",
                           colorHex: "#2B7DE9", typeLabel: "CalDAV"),
-        AvailableCalendar(id: "fixture-team", title: "Team", sourceTitle: "Fixture account",
+        AvailableCalendar(id: "fixture-team", title: "Team", sourceTitle: "Jordan Vale",
                           colorHex: "#59D499", typeLabel: "CalDAV"),
         AvailableCalendar(id: "fixture-holidays", title: "Holidays", sourceTitle: "Subscribed Calendars",
                           colorHex: "#FF9500", typeLabel: "Subscription"),
@@ -222,8 +221,17 @@ struct SampleLibrary {
 
     static let calendarReader = CalendarReader(
         availableCalendars: { calendars },
-        upcomingEvents: { _, _, _, _ in [] }
+        upcomingEvents: { _, _, _, _ in [] },
+        accessStatus: { .fullAccess },
+        requestAccess: { true }
     )
+
+    /// Invented Google and Microsoft accounts so the settings renders show the account rows and
+    /// their consent controls without reading any real account.
+    static let calendarAccounts: [CalendarAccount] = [
+        CalendarAccount(id: "google:jordan.vale@example.com", email: "jordan.vale@example.com", provider: .google),
+        CalendarAccount(id: "ms:avery.quinn@example.com", email: "avery.quinn@example.com", provider: .microsoft),
+    ]
 
     static func fixedID(_ index: Int) -> UUID {
         UUID(uuidString: String(format: "00000000-0000-0000-0000-%012d", index))!
@@ -234,7 +242,7 @@ struct SampleLibrary {
 
     static let promptOnlyTemplate = CustomMeetingTemplate(
         id: promptOnlyTemplateID,
-        name: "Fixture Follow-up",
+        name: "Follow-up review",
         prompt: "Write a short follow-up with a brief summary and the next steps.",
         icon: "message.fill"
     )
@@ -244,13 +252,13 @@ struct SampleLibrary {
     static let headedTemplatePrompt = """
     Use this structure exactly:
 
-    ## Fixture Summary
-    A short overview of the fixture meeting.
+    ## Meeting Summary
+    A short overview of the meeting.
 
     ### In Short
     - Three short bullets.
 
-    ### Action Items
+    ### Action items
     - [ ] Owner and task.
 
     ### Discussion Points
@@ -265,10 +273,10 @@ struct SampleLibrary {
 
     static let structuredTemplate = CustomMeetingTemplate(
         id: structuredTemplateID,
-        name: "Fixture Structured Review",
-        prompt: "Summarise the meeting using the structured skeleton below.",
+        name: "Structured review",
+        prompt: "Summarize the meeting using the structured skeleton below.",
         icon: "checklist",
-        skeleton: "# {{title}}\n\nDate: {{date}}\nAttendees: {{attendees}}\n\n## Summary\n{{summary}}\n\n## Action Items\n{{action_items}}\n\n## Decisions\n{{decisions}}\n"
+        skeleton: "# {{title}}\n\nDate: {{date}}\nAttendees: {{attendees}}\n\n## Summary\n{{summary}}\n\n## Action items\n{{action_items}}\n\n## Decisions\n{{decisions}}\n"
     )
 
     static let dictionaryWords: [CustomWord] = [
@@ -314,15 +322,19 @@ struct SampleLibrary {
     the partner list still needs a final check
     """
 
+    /// The manual notes the sample recording meeting starts with, named once so a shot that
+    /// replaces them can be reset to them.
+    static let recordingManualNotes = "Launch checklist\n- Store page copy\n- Screenshots"
+
     static let liveTranscript = """
-    [00:00:04] You: Let us start with the launch checklist.
-    [00:00:11] Others: The store page copy is final, the screenshots are still in review.
-    [00:00:23] You: Then the screenshots are the one open item.
+    [04:03] You: Let us start with the launch checklist.
+    [12:11] Others: The store page copy is final, the screenshots are still in review.
+    [20:36] You: Then the screenshots are the one open item.
     """
 
     /// Two invented custom templates for the chat skills pictures, one written by hand and one imported.
     static let chatSkillTemplates = [
-        CustomMeetingTemplate(id: "fixture-meeting", name: "Meeting", prompt: "## Summary\n## Decisions\n## Action Items",
+        CustomMeetingTemplate(id: "fixture-meeting", name: "Meeting", prompt: "## Summary\n## Decisions\n## Action items",
                               icon: "doc.text", summary: "Your general meeting summary layout.", origin: .made),
         CustomMeetingTemplate(id: "fixture-daily", name: "Daily", prompt: "## Yesterday\n## Today\n## Blockers",
                               icon: "sun.max", summary: "Your daily stand-up summary layout.", origin: .imported),
@@ -333,7 +345,7 @@ struct SampleLibrary {
     /// Invented questions for the saved chats of the Chat list pictures.
     static let chatQuestions = [
         "Quarterly planning follow-ups", "Who owns the launch checklist?",
-        "Summarise the hiring review", "Draft the follow-up for the Quillet design review",
+        "Summarize the hiring review", "Draft the follow-up for the Quillet design review",
         "Which risks came up in the Telodo roadmap sync?", "What did the Brennix Labs team ask for?",
         "List the hiring loop feedback for Silparth", "When is the Fen-Karu launch retro due?",
         "What changed in the quarterly planning budget?", "Who presents at the next design review?",
@@ -385,6 +397,11 @@ struct SampleLibrary {
         )
         // Invented calendars and no events, so no preview or picture reads this Mac's calendars.
         controller.calendarReader = calendarReader
+        controller.calendarAccountStore = CalendarAccountStore(defaults: nil, initialAccounts: calendarAccounts)
+        controller.calendarWriteConsentStore = CalendarWriteConsentStore(defaults: nil)
+        controller.microsoftCalendarConfiguredProvider = { true }
+        controller.microsoftCalendarClientIDProvider = { "fixture-client-id" }
+        controller.refreshCalendarAccounts()
         var openMeetingID: Int64 = 0
         var transcriptMeetingID: Int64 = 0
         var playerMeetingID: Int64 = 0
@@ -478,7 +495,7 @@ struct SampleLibrary {
             systemAudioPath: nil
         )
         try store.updateMeetingStatus(id: recordingMeetingID, status: .recording)
-        try store.updateMeetingManualNotes(id: recordingMeetingID, manualNotes: "Launch checklist\n- Store page copy\n- Screenshots")
+        try store.updateMeetingManualNotes(id: recordingMeetingID, manualNotes: recordingManualNotes)
 
         let processingStart = base.addingTimeInterval(-2 * 3_600)
         let processingMeetingID = try store.insertMeeting(

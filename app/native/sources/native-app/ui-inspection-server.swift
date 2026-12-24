@@ -505,6 +505,8 @@ extension DashboardTab {
         case .dictations: self = .dictations
         case .insights: self = .insights
         case .meetings: self = .meetings
+        case .templates: self = .templates
+        case .widgets: self = .widgets
         case .chat: self = .meetingChat
         case .people: self = .people
         case .dictionary: self = .dictionary

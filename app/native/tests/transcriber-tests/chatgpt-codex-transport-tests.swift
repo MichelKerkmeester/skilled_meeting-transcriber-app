@@ -306,6 +306,211 @@ struct ChatGPTResponsesTransportTests {
         #expect(response.calls.count == 1)
     }
 
+    /// `respond` gives its callers the text of `collectReply`. A cut text there once
+    /// replaced the dictated words, and the recording was deleted.
+    private func collect(_ events: [String], delta: String = "First half", needsWholeAnswer: Bool = false) async throws -> String {
+        let lines = [#"data: {"type":"response.output_text.delta","delta":"\#(delta)"}"#] + events
+        return try await ChatGPTResponsesClient.collectReply(
+            from: AsyncStream<String> { continuation in
+                lines.forEach { continuation.yield($0) }
+                continuation.finish()
+            },
+            httpStatus: 200, needsWholeAnswer: needsWholeAnswer
+        )
+    }
+
+    private func collectError(_ events: [String]) async -> ChatGPTResponsesError? {
+        do {
+            let text = try await collect(events)
+            Issue.record("A cut reply came back as finished text: \(text)")
+            return nil
+        } catch {
+            return error as? ChatGPTResponsesError
+        }
+    }
+
+    @Test("a reply that reached response.completed is used")
+    func completedReplyIsUsed() async throws {
+        #expect(try await collect([#"data: {"type":"response.completed","response":{"status":"completed"}}"#]) == "First half")
+        #expect(try await collect([#"data: {"type":"response.completed","response":{"id":"r1"}}"#, "data: [DONE]"]) == "First half")
+        #expect(try await collect([
+            "", "event: response.completed", "data: ping",
+            #"data: {"type":"response.completed","response":{"output_text":"First half and second half"}}"#,
+        ]) == "First half and second half")
+    }
+
+    @Test("a reply that ended at a limit or a filter is refused")
+    func incompleteReplyIsRefused() async {
+        let length = await collectError([
+            #"data: {"type":"response.incomplete","response":{"status":"incomplete","incomplete_details":{"reason":"max_output_tokens"},"output_text":"First half"}}"#,
+        ])
+        guard case .incompleteReply(.lengthLimit) = length else { Issue.record("Wrong error: \(String(describing: length))"); return }
+        let filter = await collectError([
+            #"data: {"type":"response.incomplete","response":{"incomplete_details":{"reason":"content_filter"}}}"#,
+        ])
+        guard case .incompleteReply(.interrupted) = filter else { Issue.record("Wrong error: \(String(describing: filter))"); return }
+        let contradicting = await collectError([
+            #"data: {"type":"response.completed","response":{"status":"incomplete","incomplete_details":{"reason":"max_output_tokens"}}}"#,
+        ])
+        guard case .incompleteReply(.lengthLimit) = contradicting else { Issue.record("Wrong error: \(String(describing: contradicting))"); return }
+    }
+
+    @Test("a reply that failed on the way is refused with the provider's reason")
+    func failedReplyIsRefused() async {
+        for event in [
+            #"data: {"type":"response.failed","response":{"status":"failed","error":{"code":"server_error","message":"Try later"}}}"#,
+            #"data: {"type":"error","code":"server_error","message":"Try later"}"#,
+            #"data: {"type":"error","error":{"type":"server_error","message":"Try later"}}"#,
+        ] {
+            let error = await collectError([event])
+            guard case .replyFailed(let code, let message) = error else { Issue.record("Wrong error: \(String(describing: error))"); return }
+            #expect(code == "server_error")
+            #expect(message == "Try later")
+        }
+    }
+
+    private static let wholeMessage = #"data: {"type":"response.output_item.done","item":{"type":"message","role":"assistant","status":"completed","content":[{"type":"output_text","text":"First half and second half"}]}}"#
+
+    /// The closing event was never seen on a live call of this path. Without this rule its
+    /// absence would throw away every cleanup and every summary.
+    @Test("a whole answer is used when the closing event never comes")
+    func wholeAnswerWithoutClosingEventIsUsed() async throws {
+        let whole = Self.wholeMessage
+        let streams: [[String]] = [
+            [whole],
+            [whole, "data: [DONE]"],
+            // The connection dropped inside the closing event.
+            [whole, #"data: {"type":"response.completed","response":{"output":[{"ty"#],
+            // A server that names no status.
+            [whole.replacingOccurrences(of: #""status":"completed","#, with: "")],
+            // No space after the colon, which the event stream format allows.
+            [whole.replacingOccurrences(of: "data: ", with: "data:")],
+        ]
+        for events in streams {
+            #expect(try await collect(events) == "First half and second half", "\(events)")
+        }
+    }
+
+    /// Accept in the notes puts an answer over a whole paragraph, so the first part of one cost the rest.
+    @Test("an answer that takes the place of other text needs the event that closes the reply")
+    func replacingTextNeedsTheClosingEvent() async throws {
+        for events in [
+            [], ["data: [DONE]"], [Self.wholeMessage], [Self.wholeMessage, "data: [DONE]"],
+            [#"data: {"type":"response.failed","response":{"status":"failed","error":{"code":"server_error","message":"Try later"}}}"#],
+            [Self.wholeMessage, #"data: {"type":"error","code":"server_error","message":"Try later"}"#],
+            [#"data: {"type":"response.incomplete","response":{"incomplete_details":{"reason":"max_output_tokens"}}}"#],
+        ] {
+            await #expect(throws: ChatGPTResponsesError.self, "\(events)") { try await collect(events, needsWholeAnswer: true) }
+        }
+        let closed = #"data: {"type":"response.completed","response":{"id":"r1","status":"completed"}}"#
+        #expect(try await collect([Self.wholeMessage, closed], needsWholeAnswer: true) == "First half and second half")
+    }
+
+    @Test("a connection lost behind a whole answer keeps the answer, and one lost inside it does not")
+    func lostConnection() async throws {
+        func collect(_ events: [String], then error: any Error) async throws -> String {
+            try await ChatGPTResponsesClient.collectReply(
+                from: AsyncThrowingStream<String, any Error> { continuation in
+                    events.forEach { continuation.yield($0) }
+                    continuation.finish(throwing: error)
+                },
+                httpStatus: 200
+            )
+        }
+        let delta = #"data: {"type":"response.output_text.delta","delta":"First half"}"#
+        #expect(try await collect([delta, Self.wholeMessage], then: URLError(.networkConnectionLost)) == "First half and second half")
+        // The raw words went in without a notice, because this looked like a request that never got a reply.
+        for code in [URLError.Code.networkConnectionLost, .timedOut] {
+            do {
+                _ = try await collect([delta], then: URLError(code))
+                Issue.record("A reply cut by a lost connection came back as finished text")
+            } catch {
+                guard case ChatGPTResponsesError.connectionLost(let cause) = error else { Issue.record("Wrong error: \(error)"); return }
+                #expect(cause.code == code)
+                #expect(TranscriptCleanupError.isCutReply(error))
+            }
+        }
+        // No word of an answer had arrived, so there was no reply to cut.
+        let thinking = #"data: {"type":"response.output_item.added","item":{"type":"reasoning"}}"#
+        for events in [[], [thinking]] {
+            await #expect(throws: URLError.self) { try await collect(events, then: URLError(.networkConnectionLost)) }
+        }
+        await #expect(throws: URLError.self) { try await collect([delta], then: URLError(.cancelled)) }
+        await #expect(throws: URLError.self) { try await collect([delta, Self.wholeMessage], then: URLError(.cancelled)) }
+    }
+
+    @Test("a closed message is not a whole answer when more was coming")
+    func moreWasComing() async {
+        let whole = Self.wholeMessage
+        let streams: [[String]] = [
+            // Commentary, and the answer never came.
+            [whole.replacingOccurrences(of: #""role":"assistant","#, with: #""role":"assistant","phase":"commentary","#)],
+            // A second message was started.
+            [whole, #"data: {"type":"response.output_item.added","item":{"type":"message"}}"#],
+            [whole, #"data: {"type":"response.output_text.delta","delta":"More"}"#],
+        ]
+        for events in streams {
+            let error = await collectError(events)
+            guard case .streamEnded = error else { Issue.record("Wrong error: \(String(describing: error))"); return }
+        }
+    }
+
+    @Test("a message the server calls unfinished or refused is refused, with or without a closing event")
+    func cutMessageIsRefused() async {
+        let cut = Self.wholeMessage.replacingOccurrences(of: #""status":"completed""#, with: #""status":"incomplete""#)
+        let refused = #"data: {"type":"response.output_item.done","item":{"type":"message","status":"completed","content":[{"type":"output_text","text":"First half"},{"type":"refusal","refusal":"No"}]}}"#
+        for events in [
+            [cut],
+            [cut, #"data: {"type":"response.completed","response":{"id":"r1"}}"#],
+            [refused],
+            [#"data: {"type":"response.completed","response":{"status":"completed","output":[{"type":"message","content":[{"type":"refusal","refusal":"No"}]}]}}"#],
+        ] {
+            let error = await collectError(events)
+            guard case .incompleteReply(.interrupted) = error else { Issue.record("Wrong error: \(String(describing: error))"); return }
+        }
+        // The closing event names the limit, so the message can say what to change.
+        let limit = await collectError([cut, #"data: {"type":"response.incomplete","response":{"incomplete_details":{"reason":"max_output_tokens"}}}"#])
+        guard case .incompleteReply(.lengthLimit) = limit else { Issue.record("Wrong error: \(String(describing: limit))"); return }
+    }
+
+    @Test("a closing event without text leaves commentary out of the answer")
+    func commentaryStaysOut() async throws {
+        let text = try await collect([
+            Self.wholeMessage, #"data: {"type":"response.completed","response":{"id":"r1"}}"#,
+        ], delta: "Let me read this first.")
+        #expect(text == "First half and second half")
+    }
+
+    @Test("a stream that ends before the answer is finished is refused", arguments: [
+        [], ["data: [DONE]"],
+        // The stream closed inside a line.
+        [#"data: {"type":"response.output_text.delta","del"#],
+    ])
+    func endedStreamIsRefused(events: [String]) async {
+        let error = await collectError(events)
+        guard case .streamEnded = error else { Issue.record("Wrong error: \(String(describing: error))"); return }
+    }
+
+    @Test("a cut ChatGPT summary is retried only when a repeat can help")
+    func cutSummaryRetries() {
+        func mapped(_ error: ChatGPTResponsesError) -> Error {
+            MeetingSummaryClient.summaryRequestError(backend: "ChatGPT", error: error)
+        }
+        guard case MeetingSummaryError.requestFailed(_, MeetingSummaryOutputPolicy.OutputError.outputLimitReached)
+            = mapped(.incompleteReply(.lengthLimit)) else { Issue.record("A length stop must name the limit"); return }
+        guard case MeetingSummaryError.requestFailed(_, MeetingSummaryOutputPolicy.OutputError.contextWindowExceeded)
+            = mapped(.replyFailed(code: "context_length_exceeded", message: "Too long")) else { Issue.record("A full context must name the context"); return }
+        #expect(!MeetingSummaryRetryPolicy.shouldRetry(mapped(.incompleteReply(.lengthLimit))))
+        #expect(!MeetingSummaryRetryPolicy.shouldRetry(mapped(.incompleteReply(.interrupted))))
+        #expect(!MeetingSummaryRetryPolicy.shouldRetry(mapped(.replyFailed(code: "context_length_exceeded", message: "Too long"))))
+        #expect(!MeetingSummaryRetryPolicy.shouldRetry(mapped(.replyFailed(code: "insufficient_quota", message: "Used up"))))
+        #expect(MeetingSummaryRetryPolicy.shouldRetry(mapped(.replyFailed(code: "server_error", message: "Try later"))))
+        #expect(MeetingSummaryRetryPolicy.shouldRetry(mapped(.streamEnded)))
+        // A repeat after a timeout can be paid for twice, also when the reply had begun.
+        #expect(MeetingSummaryRetryPolicy.effectiveRetryCount(configuredCount: 3, after: mapped(.connectionLost(URLError(.timedOut)))) == 1)
+        #expect(MeetingSummaryRetryPolicy.effectiveRetryCount(configuredCount: 3, after: mapped(.connectionLost(URLError(.networkConnectionLost)))) == 3)
+    }
+
     @Test("native transport distinguishes empty, incomplete and malformed responses safely")
     func nativeTransportSafeFailureCategories() throws {
         do {

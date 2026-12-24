@@ -9,7 +9,7 @@ set -euo pipefail
 # This measures app pipeline overhead, not physical mic/model/network/editor timing.
 repo_root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$repo_root"
-baseline="${1:-origin/main}"
+baseline="${1:-origin/HEAD}"
 iterations="${2:-1000}"
 output="${3:-$(mktemp -d /private/tmp/transcriber-pipeline-benchmark.XXXXXX)}"
 mkdir -p "$output/baseline"
@@ -19,17 +19,21 @@ app="native/sources/native-app"
 files=(dictation-audio-session-manager.swift app-scoped-dictation-recorder.swift route-aware-dictation-recorder.swift)
 old=(); current=()
 for file in "${files[@]}"; do
-  git show "$base_sha:$app/$file" > "$output/baseline/$file"
+  git show "$base_sha:./$app/$file" > "$output/baseline/$file"
   old+=("$output/baseline/$file")
   current+=("$app/$file")
 done
-common=(-O -whole-module-optimization -module-cache-path "$output/module-cache" scripts/benchmark-dictation-pipeline-support.swift)
+# The manager reads the privacy policy of the core module, so that one file becomes the module.
+swiftc -O -wmo -parse-as-library -module-cache-path "$output/module-cache" -module-name TranscriberCore \
+  -emit-module -emit-module-path "$output/TranscriberCore.swiftmodule" \
+  -emit-object native/sources/transcriber-core/content-privacy.swift -o "$output/transcriber-core.o"
+common=(-O -whole-module-optimization -module-cache-path "$output/module-cache" -I "$output" "$output/transcriber-core.o" scripts/benchmark-dictation-pipeline-support.swift)
 # Baselines after the watchdog/capture-health merge need the same production
 # helpers. Keep older refs usable for the original introduction benchmark.
 for spec in "dictation-startup-watchdog.swift:WATCHDOG_CANDIDATE" "dictation-capture-health.swift:CAPTURE_HEALTH_CANDIDATE"; do
   helper="${spec%%:*}"; flag="${spec##*:}"
-  if git cat-file -e "$base_sha:$app/$helper" 2>/dev/null; then
-    git show "$base_sha:$app/$helper" > "$output/baseline/$helper"
+  if git cat-file -e "$base_sha:./$app/$helper" 2>/dev/null; then
+    git show "$base_sha:./$app/$helper" > "$output/baseline/$helper"
     old+=("$output/baseline/$helper")
     old+=(-D "$flag")
   fi

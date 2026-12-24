@@ -138,10 +138,13 @@ struct SpeakerViewWiringTests {
         return controller
     }
 
-    /// Lays the hosted window out until the effect shows up, or the 30 second deadline ends.
+    /// Lays the hosted window out until the effect shows up. The limit only guards against
+    /// a hang. Other suites can hold the main actor past any deadline, so a minimum of looks counts too.
     private func waitUntil(pumping host: NSView, _ condition: @MainActor () -> Bool) async -> Bool {
-        let deadline = Date().addingTimeInterval(30)
-        while Date() < deadline {
+        let deadline = Date().addingTimeInterval(60)
+        var looks = 0
+        while Date() < deadline || looks < 200 {
+            looks += 1
             host.needsLayout = true
             host.layoutSubtreeIfNeeded()
             if condition() { return true }

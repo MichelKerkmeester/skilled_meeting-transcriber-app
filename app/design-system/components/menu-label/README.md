@@ -2,11 +2,11 @@
 
 The shared inline label of a menu trigger, with an optional trailing chevron. Tier 1, a modifier. Follows Untitled UI's Dropdown trigger and React Aria's MenuTrigger label treatment.
 
-**Anatomy.** One content slot, the trigger text, followed by an optional caret glyph. The modifier sets the medium 12 point inline label or the 11 point compact label, one line, and the minimum height of 22 or 28 points. The chip variant adds the 10 point horizontal padding.
+**Anatomy.** One content slot, the trigger text, followed by an optional caret glyph. The modifier sets a one-line medium label of 12 points, 13 at large. The inline variant keeps a minimum height of 22 points at `compact`, 28 at `regular` and 36 at `large`. No size takes the regular 28. The chip variant adds 10 points of side padding, a white value, a 12 point caret 6 points after it and the `chip` face of `transcriberTriggerChrome`, which keeps the same height per size and takes 28 from the chip face minimum height when no size is passed.
 
-**Variants and sizes.** One axis, `variant`, with `chip` and `inline`. `size` takes `compact` and `regular`. `showsChevron` hides the caret for a value that opens a picker elsewhere.
+**Variants and sizes.** One axis, `variant`, with `chip` and `inline`. `size` takes a `TranscriberControlSize`: `compact`, `regular` or `large`, with 12, 12 and 13 point text. `showsChevron` hides the caret for a value that opens a picker elsewhere.
 
-**States.** Rest and open through the enclosing trigger. Hover, pressed, focus and disabled ink follow the trigger's button style. The label itself adds no state.
+**States.** The inline variant adds no state of its own, the trigger's button style carries them. The chip variant takes hover, open, focus and disabled ink from the chip face.
 
 **Keyboard and accessibility.** No widget pattern; the enclosing trigger owns the button role, the accessibility label, the hint that it opens a menu and the Space, Return and Down keys. The chevron is hidden from VoiceOver.
 

@@ -38,79 +38,73 @@ enum InsightsMetric: String, CaseIterable, Hashable {
 /// The geometry of the Insights page at actual size, in unzoomed points. Every length is read
 /// through this enum so the page carries no raw literals.
 enum InsightsPageMetrics {
-    static var contentInset: CGFloat { rem(32) }
-    static var contentInsetNarrow: CGFloat { rem(16) }
-    static var contentTop: CGFloat { rem(12) }
-    static var contentBottom: CGFloat { rem(16) }
-    static var sectionGap: CGFloat { rem(16) }
-    static var overviewHeight: CGFloat { rem(24) }
-    static var overviewGap: CGFloat { rem(12) }
-    static var overviewTitleSize: CGFloat { rem(18) }
-    static var captionSize: CGFloat { rem(12) }
-    static var cardPadding: CGFloat { rem(20) }
-    static var narrowCardPadding: CGFloat { rem(16) }
-    static var cardGap: CGFloat { rem(16) }
-    static var panelTitleSize: CGFloat { rem(15) }
-    static var subtitleSize: CGFloat { rem(12) }
-    static var subtitleTop: CGFloat { rem(4) }
-    static var chartTop: CGFloat { rem(8) }
+    /// The space above the first row.
+    static var contentTop: CGFloat { TranscriberTheme.spacing20 }
+    static var contentBottom: CGFloat { TranscriberTheme.spacing16 }
+    static var sectionGap: CGFloat { TranscriberTheme.spacing16 }
+    static var overviewHeight: CGFloat { TranscriberTheme.controlHeight }
+    static var overviewGap: CGFloat { TranscriberTheme.spacing8 }
+    static var cardPadding: CGFloat { TranscriberTheme.spacing20 }
+    static var cardGap: CGFloat { TranscriberTheme.spacing16 }
+    /// Both insets of a card, so a second column of figures starts where the All time strip,
+    /// whose columns halve the whole card, starts its own.
+    static var typingColumnGap: CGFloat { cardPadding * 2 }
+    static var subtitleTop: CGFloat { TranscriberTheme.spacing4 }
+    static var chartTop: CGFloat { TranscriberTheme.spacing8 }
     static var footerGap: CGFloat { TranscriberTheme.spacing8 }
+    /// The least room a card keeps between its content and its footer.
+    static var footerClearance: CGFloat { TranscriberTheme.spacing12 }
+    static var footerHeight: CGFloat { TranscriberTheme.controlHeight }
+    static let tileTitleMinimumScale: CGFloat = 0.8
+    static let shimmerAngle = Angle.degrees(20)
     static var footerGlyphSize: CGFloat { TranscriberTheme.glyphSmall }
     static var streakCardWidth: CGFloat { TranscriberChartMetrics.heatmapCardWidth }
     static var streakCardHeight: CGFloat { TranscriberChartMetrics.heatmapCardHeight }
-    static var streakCardHeightNarrow: CGFloat { TranscriberChartMetrics.heatmapCardHeightNarrow }
-    static var valueSize: CGFloat { rem(20) }
-    static var statLabelSize: CGFloat { rem(12) }
-    static var statGap: CGFloat { rem(4) }
-    static var streakGap: CGFloat { rem(24) }
-    static var streakTop: CGFloat { rem(10) }
-    static var streakBottom: CGFloat { rem(12) }
-    static var narrowStreakInnerHeight: CGFloat { rem(144) }
-    static var narrowStreakGap: CGFloat { rem(24) }
+    static var statGap: CGFloat { TranscriberTheme.spacing4 }
+    static var streakGap: CGFloat { TranscriberTheme.spacing24 }
+    static var streakTop: CGFloat { TranscriberTheme.spacing4 }
+    static var streakBottom: CGFloat { TranscriberTheme.spacing8 }
     static var rowLabelWidth: CGFloat { rem(94) }
-    static var rowLabelWidthNarrow: CGFloat { rem(98) }
-    static var chipFontSize: CGFloat { rem(12) }
-    static var chipCountSize: CGFloat { rem(11) }
+    /// From this width Most-used words stands in two columns.
+    static var wordsColumnsBreakpoint: CGFloat { rem(760) }
+    /// The room the fold row's hover plate keeps left and right of its text.
+    static var foldRowInset: CGFloat { TranscriberTheme.spacing8 }
+    /// The least column for a model's words and route, so the meters beside short ones start on one line.
+    static var modelLabelWidth: CGFloat { rem(220) }
+    /// The size of the metadata line under a row's name, at actual size, for measuring it.
+    static let modelLineSize: CGFloat = 11
+    /// What a model row keeps beside that column for its glyph, gaps, shortest meter, count and share.
+    static var modelRowReserve: CGFloat { rem(150) }
+    /// Below this a stacked model card cannot hold that column beside its meter and figures.
+    static var modelTightBreakpoint: CGFloat { rem(480) }
     static var chipPaddingH: CGFloat { TranscriberTheme.spacing8 }
     static var chipPaddingV: CGFloat { TranscriberTheme.spacing4 }
     static var chipGap: CGFloat { TranscriberTheme.spacing8 }
     static var chipCorner: CGFloat { TranscriberTheme.cornerSmall }
-    static var wordsRowGap: CGFloat { rem(12) }
-    static var breakdownHeaderGap: CGFloat { rem(12) }
-    static var breakdownHeaderBottom: CGFloat { rem(12) }
-    static var cardRadius: CGFloat { TranscriberTheme.cornerMedium }
+    static var wordsRowGap: CGFloat { TranscriberTheme.spacing12 }
+    static var breakdownHeaderGap: CGFloat { TranscriberTheme.spacing12 }
+    static var breakdownHeaderBottom: CGFloat { TranscriberTheme.spacing12 }
     static var narrowBreakpoint: CGFloat { rem(900) }
-    static var emptyStateGap: CGFloat { rem(12) }
-    static var emptyTitleSize: CGFloat { rem(14) }
-    static var breakdownRowMinHeight: CGFloat { rem(36) }
+    /// Below this a stacked breakdown card cannot hold its columns side by side.
+    static var tightBreakpoint: CGFloat { rem(420) }
+    /// The pitch of a ranked row, which holds a name over its words.
+    static var breakdownRowMinHeight: CGFloat { rem(TranscriberRowHeight.twoLine.height) }
     static var errorHeight: CGFloat { rem(220) }
-    static var errorTitleSize: CGFloat { rem(18) }
-    static var errorGap: CGFloat { rem(14) }
-    static var skeletonSmallHeight: CGFloat { rem(136) }
-    static var skeletonChartHeight: CGFloat { rem(316) }
-    static var skeletonRowHeight: CGFloat { rem(264) }
-    static var skeletonCorner: CGFloat { TranscriberTheme.cornerMedium }
+    static var skeletonBreakdownHeight: CGFloat { rem(250) }
+    static var skeletonCorner: CGFloat { TranscriberTheme.cornerLarge }
     static var skeletonBlockRadius: CGFloat { TranscriberTheme.cornerSmall }
-    static var skeletonLineHeight: CGFloat { rem(12) }
-    static var skeletonBarHeight: CGFloat { rem(30) }
-    static var skeletonLabelWidth: CGFloat { rem(130) }
-    static var skeletonValueWidth: CGFloat { rem(230) }
-    static var skeletonPadding: CGFloat { rem(24) }
-    static var skeletonGap: CGFloat { rem(12) }
+    static var skeletonLineHeight: CGFloat { rem(16) }
+    static var skeletonBarHeight: CGFloat { rem(28) }
+    static var skeletonLabelWidth: CGFloat { rem(122) }
+    static var skeletonValueWidth: CGFloat { rem(98) }
+    static var skeletonCaptionWidth: CGFloat { rem(72) }
+    static var skeletonCaptionHeight: CGFloat { rem(12) }
+    static var skeletonGap: CGFloat { TranscriberTheme.spacing6 }
     static var shimmerOpacity: Double = 0.12
     static var toastSeconds: UInt64 = 2
-    static var scrollAnimation: TimeInterval = 0.28
-    static var headerGap: CGFloat { rem(12) }
-    static var refreshIconSize: CGFloat { TranscriberTheme.glyphMedium }
-    static var refreshButtonSize: CGFloat { rem(32) }
-    static var saveButtonHeight: CGFloat { rem(28) }
-    static var saveButtonPadding: CGFloat { rem(12) }
-    static var saveButtonFontSize: CGFloat { rem(12) }
-    static var saveButtonCorner: CGFloat { TranscriberTheme.cornerMedium }
-    static var saveButtonGap: CGFloat { rem(6) }
-    static var wordsRowLabelSize: CGFloat { rem(13) }
-    static var emptyLineHeight: CGFloat { rem(16) }
-    static var wordChipSpacing: CGFloat { rem(9) }
+    static var saveButtonHeight: CGFloat { TranscriberTheme.controlHeight }
+    static var saveButtonPadding: CGFloat { TranscriberTheme.spacing12 }
+    static var saveButtonGap: CGFloat { TranscriberTheme.spacing6 }
 }
 
 // MARK: - 4. Insights BREAKDOWN ROW
@@ -122,27 +116,97 @@ struct InsightsBreakdownRow: Identifiable, Equatable {
     let fraction: Double
     let percentage: String
     let isFolded: Bool
+    /// Where a model ran, shown after its words.
+    var route: String? = nil
+}
+
+/// The breakdown cards whose fold row can open.
+enum InsightsBreakdownCard: Hashable {
+    case apps, models, meetingTypes
+}
+
+/// What a picture holds a pointer or the keyboard on, since a render can do neither.
+struct InsightsRestingInteraction {
+    /// The row that opens the rest of Dictations by app.
+    var appFoldRow: TranscriberPictureState? = nil
+    var tile: (track: AchievementTrack, state: TranscriberPictureState)? = nil
+    /// A calendar day the keyboard has chosen.
+    var day: Date? = nil
 }
 
 // MARK: - 5. Insights PAGE LOGIC
-/// The pure decisions of the redesign: the origin crumb, the date range label, the period totals,
+/// The pure decisions of the redesign: the date range label, the period totals,
 /// the breakdown rows with their fold, the chart aggregation and ticks, the first-dictation notice,
 /// the summary copy and the action panel sections.
 enum InsightsPageLogic {
-    static func originLabel(for tab: DashboardTab) -> String {
-        tab == .dictations ? "Dictations" : "Meetings"
-    }
-
-    static func originSymbol(for tab: DashboardTab) -> TranscriberPhosphorName {
-        tab == .dictations ? .waveform : .users
-    }
-
     static func isNarrow(detailWidth: CGFloat) -> Bool {
         detailWidth < InsightsPageMetrics.narrowBreakpoint
     }
 
+    static let rangePreferenceKey = "insights.range.v1"
+
+    /// Whether the breakdown cards drop to their smallest form, so no card holds the page wider
+    /// than the window.
+    static func isTight(detailWidth: CGFloat) -> Bool {
+        detailWidth < InsightsPageMetrics.tightBreakpoint
+    }
+
+    /// The model card drops its meters before the other cards do, since its column is wider.
+    static func isModelTight(pageWidth: CGFloat?) -> Bool {
+        pageWidth.map { $0 < InsightsPageMetrics.modelTightBreakpoint } ?? false
+    }
+
+    /// The page's column on the shared grid, in points as drawn: the margin that centres it on a
+    /// wide window, its gutter and the width left for the cards.
+    static func column(detailWidth: CGFloat, factor: CGFloat = TranscriberTheme.zoom.factor)
+        -> (margin: CGFloat, gutter: CGFloat, content: CGFloat) {
+        let gutter = TranscriberFluidLength.pageGutter.points(width: detailWidth, factor: factor)
+        let margin = max(0, (detailWidth - TranscriberPageGrid.wideColumn * factor) / 2)
+        return (margin, gutter, max(0, detailWidth - 2 * (margin + gutter)))
+    }
+
+    /// The page's side paddings. The column is centred in the whole detail width, and a scroll bar
+    /// that takes space sits inside the trailing gutter, so both gutters look the same and no card
+    /// moves when the bar appears.
+    static func sidePaddings(detailWidth: CGFloat, viewportWidth: CGFloat?) -> (leading: CGFloat, trailing: CGFloat) {
+        let grid = column(detailWidth: detailWidth)
+        let side = grid.margin + grid.gutter
+        let scrollBar = max(0, detailWidth - (viewportWidth ?? detailWidth))
+        return (side, max(0, side - scrollBar))
+    }
+
+    /// The figures the loading state lays its shapes out with. None of them shows: the real cards are
+    /// drawn hidden, so the shapes take the loaded cards' heights at every width and zoom.
+    static func placeholder(range: InsightsRange, now: Date, calendar: Calendar = .current) -> InsightsSnapshot {
+        let today = calendar.startOfDay(for: now)
+        let start = range.startDate(now: now, calendar: calendar).map { calendar.startOfDay(for: $0) }
+            ?? calendar.date(byAdding: .day, value: -29, to: today) ?? today
+        var days: [InsightsDailyActivity] = []
+        var day = start
+        while day <= today {
+            days.append(InsightsDailyActivity(date: day, words: 2, meetings: 1, meetingWords: 1, averageWPM: 1))
+            guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { break }
+            day = next
+        }
+        let totals = InsightsTotals(dictationWords: 1, dictationSessions: 1, meetingWords: 1, meetings: 1, averageWPM: 1)
+        return InsightsSnapshot(range: range, generatedAt: now, lifetime: totals, selected: totals, dailyActivity: days,
+                                currentStreakDays: 1, longestStreakDays: 1, activeDaysInRange: days.count,
+                                dictationWords: [], meetingWords: [])
+    }
+
+    /// The months the streak calendar shows, such as "Nov / Dec". A range long enough to page by
+    /// month names its month in the pager instead, so it has none here.
+    static func monthsLabel(_ days: [TranscriberCalendarHeatmapDay], now: Date, calendar: Calendar = .current) -> String? {
+        let pages = TranscriberCalendarHeatmapLogic.pages(from: days, now: now, calendar: calendar).pages
+        guard pages.count == 1, let shown = pages.first?.days.map(\.date), let first = shown.min(), let last = shown.max() else { return nil }
+        var style = Date.FormatStyle.dateTime.month(.abbreviated)
+        style.calendar = calendar
+        style.timeZone = calendar.timeZone
+        let start = first.formatted(style), end = last.formatted(style)
+        return start == end ? end : "\(start) / \(end)"
+    }
     static let rangeLabels: [(range: InsightsRange, label: String)] = [
-        (.thirtyDays, "30 days"), (.ninetyDays, "90 days"), (.twelveMonths, "12 months"), (.allTime, "All time"),
+        (.sevenDays, "7 days"), (.thirtyDays, "30 days"), (.ninetyDays, "90 days"), (.twelveMonths, "12 months"), (.allTime, "All time"),
     ]
 
     static func rangeLabel(_ range: InsightsRange) -> String {
@@ -151,13 +215,16 @@ enum InsightsPageLogic {
 
     static func dateRangeLabel(range: InsightsRange, now: Date, activity: [InsightsDailyActivity], calendar: Calendar) -> String {
         let end = calendar.startOfDay(for: now)
+        let firstDrawn = activity.map { calendar.startOfDay(for: $0.date) }.min()
         let start: Date
-        if let explicit = range.startDate(now: now, calendar: calendar) {
-            start = calendar.startOfDay(for: explicit)
+        if let explicit = range.startDate(now: now, calendar: calendar).map({ calendar.startOfDay(for: $0) }) {
+            // The row names the days the chart actually covers, so it never starts before them.
+            start = firstDrawn.map { max($0, explicit) } ?? explicit
         } else {
-            start = activity.first.map { calendar.startOfDay(for: $0.date) } ?? end
+            start = firstDrawn ?? end
         }
-        let startText = startRangeText(start, calendar: calendar)
+        let sameYear = calendar.component(.year, from: start) == calendar.component(.year, from: end)
+        let startText = sameYear ? startRangeText(start, calendar: calendar) : endRangeText(start, calendar: calendar)
         let endText = endRangeText(end, calendar: calendar)
         return "\(startText) – \(endText)"
     }
@@ -178,19 +245,69 @@ enum InsightsPageLogic {
         TranscriberDateFormatting.durationText(seconds)
     }
 
-    static func periodItems(_ snapshot: InsightsSnapshot) -> [TranscriberStatStripItem] {
+    static func periodItems(_ snapshot: InsightsSnapshot, calendar: Calendar = .current) -> [TranscriberStatStripItem] {
         let selected = snapshot.selected
         let transcribedCaption = selected.meetings == 0 ? "No meetings yet" : "In meetings"
+        // The first dictation has one day to plot, which would leave one cell with a line beside
+        // three without, so no cell draws one and the cells stay alike.
+        let days = snapshot.firstDictation == nil ? snapshot.dailyActivity.sorted { $0.date < $1.date } : []
         return [
             TranscriberStatStripItem(id: "words", symbol: .microphone, label: "Words dictated",
-                                value: selected.dictationWords.formatted(), caption: sessionCaption(selected.dictationSessions)),
+                                value: selected.dictationWords.formatted(), caption: sessionCaption(selected.dictationSessions),
+                                trend: trend(days, unit: ("word", "words"), calendar: calendar, value: \.dictationWords),
+                                trendColor: TranscriberTheme.chartCategory2),
             TranscriberStatStripItem(id: "transcribed", symbol: .fileText, label: "Words transcribed",
-                                value: selected.meetingWords.formatted(), caption: transcribedCaption),
-            TranscriberStatStripItem(id: "meetings", symbol: .users, label: "Meetings",
-                                value: selected.meetings.formatted(), caption: durationCaption(selected.meetingDurationSeconds)),
+                                value: selected.meetingWords.formatted(), caption: transcribedCaption,
+                                trend: trend(days, unit: ("word", "words"), calendar: calendar, value: \.meetingWords),
+                                trendColor: TranscriberTheme.chartCategory1),
+            TranscriberStatStripItem(id: "meetings", symbol: .userSound, label: "Meetings",
+                                value: selected.meetings.formatted(), caption: durationCaption(selected.meetingDurationSeconds),
+                                trend: trend(days, unit: ("meeting", "meetings"), calendar: calendar, value: \.meetings),
+                                trendColor: TranscriberTheme.chartCategory5),
             TranscriberStatStripItem(id: "pace", symbol: .gauge, label: "Dictation pace",
-                                value: "\(Int(selected.averageWPM.rounded()))", caption: "Words per minute"),
+                                value: "\(Int(selected.averageWPM.rounded()))", caption: "Words per minute",
+                                trend: paceTrend(days, calendar: calendar),
+                                trendColor: TranscriberTheme.chartCategory3),
         ]
+    }
+
+    /// The daily sparkline of one figure, each sample labelled with its date and value for the
+    /// hover tooltip. A period with no activity at all draws no line.
+    static func trend(_ days: [InsightsDailyActivity], unit: (one: String, many: String), calendar: Calendar,
+                      value: KeyPath<InsightsDailyActivity, Int>) -> [TranscriberSparklinePoint] {
+        guard days.contains(where: { $0[keyPath: value] > 0 }) else { return [] }
+        return days.map { day in
+            let count = day[keyPath: value]
+            return TranscriberSparklinePoint(
+                value: Double(count),
+                label: "\(TranscriberDateFormatting.shortDate(day.date, calendar: calendar)) · \(count.formatted()) \(count == 1 ? unit.one : unit.many)")
+        }
+    }
+
+    /// The pace of each day that held a timed dictation. A silent day has no pace, so it leaves the
+    /// line out instead of dropping it to zero.
+    static func paceTrend(_ days: [InsightsDailyActivity], calendar: Calendar) -> [TranscriberSparklinePoint] {
+        let spoken = days.filter { $0.averageWPM > 0 }
+        guard spoken.count > 1 else { return [] }
+        return spoken.map { day in
+            TranscriberSparklinePoint(
+                value: day.averageWPM,
+                label: "\(TranscriberDateFormatting.shortDate(day.date, calendar: calendar)) · \(Int(day.averageWPM.rounded()).formatted()) WPM")
+        }
+    }
+
+    /// The donut slices of the meeting type breakdown, one categorical colour per type and the
+    /// neutral rest colour for the folded remainder.
+    static func meetingTypeSlices(_ rows: [InsightsBreakdownRow]) -> [TranscriberDonutSlice] {
+        rows.enumerated().map { index, row in
+            TranscriberDonutSlice(id: row.id, label: row.name, value: row.sessions,
+                                  color: row.isFolded ? TranscriberTheme.chartCategoryRest : TranscriberTheme.chartCategory(index))
+        }
+    }
+
+    /// The meter colour of an app breakdown row, in categorical order with the rest in smoke.
+    static func appRowColor(_ row: InsightsBreakdownRow, index: Int) -> Color {
+        row.isFolded ? TranscriberTheme.chartCategoryRest : TranscriberTheme.chartCategory(index + 1)
     }
 
     static func lifetimeItems(_ snapshot: InsightsSnapshot) -> [TranscriberStatStripItem] {
@@ -200,7 +317,7 @@ enum InsightsPageLogic {
                                 value: life.dictationWords.formatted(), caption: "words dictated"),
             TranscriberStatStripItem(id: "lifetime-transcribed", symbol: .fileText, label: "words transcribed",
                                 value: life.meetingWords.formatted(), caption: "words transcribed"),
-            TranscriberStatStripItem(id: "lifetime-meetings", symbol: .users, label: "meetings",
+            TranscriberStatStripItem(id: "lifetime-meetings", symbol: .userSound, label: "meetings",
                                 value: life.meetings.formatted(), caption: "meetings"),
             TranscriberStatStripItem(id: "lifetime-pace", symbol: .gauge, label: "dictation pace",
                                 value: "\(Int(life.averageWPM.rounded())) WPM", caption: "dictation pace"),
@@ -230,17 +347,136 @@ enum InsightsPageLogic {
         return top + [row(id: "folded", name: foldLabel, sessions: sessions, words: words, folded: true)]
     }
 
-    static func appRows(_ snapshot: InsightsSnapshot) -> [InsightsBreakdownRow] {
-        breakdown(usage: snapshot.appUsage, total: snapshot.selected.dictationSessions, foldLabel: "Other apps")
+    static func appRows(_ snapshot: InsightsSnapshot, isOpen: Bool = false) -> [InsightsBreakdownRow] {
+        openable(usage: snapshot.appUsage, total: snapshot.selected.dictationSessions, foldLabel: "Other apps", isOpen: isOpen)
     }
 
-    static func meetingTypeRows(_ snapshot: InsightsSnapshot) -> [InsightsBreakdownRow] {
-        breakdown(usage: snapshot.meetingTypeUsage, total: snapshot.selected.meetings, foldLabel: "Other types")
+    static func meetingTypeRows(_ snapshot: InsightsSnapshot, isOpen: Bool = false) -> [InsightsBreakdownRow] {
+        openable(usage: snapshot.meetingTypeUsage, total: snapshot.selected.meetings, foldLabel: "Other types", isOpen: isOpen)
+    }
+
+    /// The button under the meeting type donut. The legend already gives the folded remainder
+    /// with its figures, so the button names none and only opens and folds the types.
+    static func meetingTypeToggle(_ rows: [InsightsBreakdownRow]) -> InsightsBreakdownRow? {
+        guard let fold = rows.last, fold.isFolded else { return nil }
+        // An open card already ends on the row that folds it again.
+        guard fold.sessions > 0 else { return fold }
+        return InsightsBreakdownRow(id: fold.id, name: "Show all types", sessions: 0, words: 0,
+                                    fraction: 0, percentage: "", isFolded: true)
+    }
+
+    /// The folded rows, or every row followed by the one that folds them again.
+    static func openable(usage: [InsightsUsage], total: Int?, foldLabel: String, isOpen: Bool) -> [InsightsBreakdownRow] {
+        let folded = breakdown(usage: usage, total: total, foldLabel: foldLabel)
+        guard isOpen, folded.last?.isFolded == true else { return folded }
+        let close = InsightsBreakdownRow(id: "folded", name: "Show fewer", sessions: 0, words: 0,
+                                         fraction: 0, percentage: "", isFolded: true)
+        return breakdown(usage: usage, total: total, foldLabel: foldLabel, limit: .max) + [close]
+    }
+
+    /// The models the dictations ran on, ranked. Sessions without a recorded model are not ranked,
+    /// and each share counts only the sessions whose model is known.
+    static func modelRows(_ snapshot: InsightsSnapshot, isOpen: Bool = false) -> [InsightsBreakdownRow] {
+        let known = snapshot.modelUsage.filter { $0.id != "unknown" }
+        let routes = Dictionary(known.map { ($0.id, modelRoute($0)) }, uniquingKeysWith: { first, _ in first })
+        return openable(usage: known, total: nil, foldLabel: "Other models", isOpen: isOpen).map { row in
+            var row = row
+            row.route = row.isFolded ? nil : routes[row.id] ?? nil
+            return row
+        }
+    }
+
+    /// Where a model ran, led by the company that made it. A model the app cannot name keeps
+    /// its route alone.
+    static func modelRoute(_ usage: InsightsUsage) -> String? {
+        guard let backend = usage.backend else { return nil }
+        let host = usage.endpoint.flatMap { URL(string: $0)?.host }
+        let route: String
+        if backend == "openai-realtime" {
+            route = host ?? "Endpoint not recorded"
+        } else if let endpoint = usage.endpoint {
+            route = host ?? endpoint
+        } else {
+            route = "On-device · \(backend)"
+        }
+        return ModelMaker.line(modelMaker(usage, backend: backend), route)
+    }
+
+    /// The figures key a model as its backend, its id and, for a hosted one, its endpoint. The
+    /// maker is read from the id alone, by the same rule every other list of models follows.
+    private static func modelMaker(_ usage: InsightsUsage, backend: String) -> String? {
+        var model = usage.id
+        if model.hasPrefix(backend + ":") { model.removeFirst(backend.count + 1) }
+        if let endpoint = usage.endpoint, model.hasSuffix(":" + endpoint) { model.removeLast(endpoint.count + 1) }
+        return BackendOption(backend: backend, model: model, label: "", sizeLabel: "",
+                             description: "", recommended: false).maker
+    }
+
+    /// The line under a ranked row's name.
+    static func rankedSubtitle(_ row: InsightsBreakdownRow) -> String {
+        [wordCount(row.words), row.route].compactMap { $0 }.joined(separator: " · ")
+    }
+
+    /// The words column of the model card: wide enough for its longest line, so no company or
+    /// route is cut and every meter starts on one line, and never so wide that the meter and the
+    /// figures lose their room. A card that is not measured yet takes the least column.
+    static func modelColumnWidth(_ rows: [InsightsBreakdownRow], cardContent: CGFloat?) -> CGFloat {
+        let least = InsightsPageMetrics.modelLabelWidth
+        guard let cardContent else { return least }
+        let font = TranscriberTheme.nativeFont(size: InsightsPageMetrics.modelLineSize, weight: .medium)
+        let widest = rows.filter { $0.sessions > 0 }
+            .map { (rankedSubtitle($0) as NSString).size(withAttributes: [.font: font]).width.rounded(.up) }
+            .max() ?? 0
+        // The two points of air keep a line that measures exactly the column from being cut.
+        let wanted = max(least, widest + TranscriberTheme.spacing2)
+        return max(least, min(wanted, cardContent - InsightsPageMetrics.modelRowReserve))
+    }
+
+    static func unrecordedModelNote(_ snapshot: InsightsSnapshot) -> String? {
+        let sessions = snapshot.modelUsage.first { $0.id == "unknown" }?.sessions ?? 0
+        guard sessions > 0 else { return nil }
+        let noun = sessions == 1 ? "session" : "sessions"
+        return "Model not recorded for \(sessions.formatted()) earlier or synced \(noun). New dictations on this Mac will appear here by model."
+    }
+
+    /// The figures of the accepted typing suggestions. Untaken suggestions are kept for a limited
+    /// time, so a longer period says how many days its share covers.
+    static func typingItems(_ totals: InsightsCotypistTotals, range: InsightsRange) -> [TranscriberStatStripItem] {
+        func item(_ id: String, _ value: String, _ label: String) -> TranscriberStatStripItem {
+            TranscriberStatStripItem(id: id, symbol: .cursorText, label: label, value: value, caption: label)
+        }
+        var items = [
+            item("typing-words", totals.wordsAccepted.formatted(), "Words written for you"),
+            item("typing-accepted", totals.suggestionsAccepted.formatted(), "Suggestions accepted"),
+        ]
+        if let rate = totals.acceptanceRate {
+            let days: Int
+            switch range {
+            case .sevenDays: days = 7
+            case .thirtyDays: days = 30
+            case .ninetyDays: days = 90
+            case .twelveMonths: days = 365
+            case .allTime: days = .max
+            }
+            items.append(item("typing-rate", rate.formatted(.percent.precision(.fractionLength(0))),
+                              days > totals.rateDays ? "Taken, last \(totals.rateDays) days" : "Of suggestions shown"))
+        }
+        return items
+    }
+
+    static func wordCount(_ words: Int) -> String {
+        words == 1 ? "1 word" : "\(words.formatted()) words"
+    }
+
+    /// A ranked row's count. Large counts take the compact form so the fixed count column never
+    /// cuts a figure with an ellipsis.
+    static func countText(_ count: Int) -> String {
+        count.formatted(.number.notation(.compactName))
     }
 
     static func chartAggregation(for range: InsightsRange) -> TranscriberBarChartAggregation {
         switch range {
-        case .thirtyDays, .ninetyDays: return .daily
+        case .sevenDays, .thirtyDays, .ninetyDays: return .daily
         case .twelveMonths: return .weekly
         case .allTime: return .monthly
         }
@@ -251,33 +487,80 @@ enum InsightsPageLogic {
         let samples = snapshot.dailyActivity.map { day in
             TranscriberBarChartSample(date: day.date, value: Double(metric == .words ? day.dictationWords : day.meetings))
         }
-        let grouped = TranscriberBarChartLogic.group(samples: samples, by: chartAggregation(for: range), calendar: calendar)
+        let aggregation = chartAggregation(for: range)
+        let grouped = TranscriberBarChartLogic.group(samples: samples, by: aggregation, calendar: calendar)
+        let bucketDays = TranscriberBarChartLogic.group(
+            samples: samples.map { TranscriberBarChartSample(date: $0.date, value: 1) }, by: aggregation, calendar: calendar)
         let dates = grouped.map(\.date)
         let ticks = Set(TranscriberBarChartLogic.xTickIndices(dates: dates, calendar: calendar))
         return grouped.enumerated().map { index, sample in
             let label = TranscriberDateFormatting.shortDate(sample.date, calendar: calendar)
             return TranscriberBarChartPoint(id: "bar-\(index)", date: sample.date, value: sample.value,
-                                       dateLabel: label, tickLabel: ticks.contains(index) ? label : nil)
+                                       dateLabel: TranscriberDateFormatting.date(sample.date, seenFrom: snapshot.generatedAt, calendar: calendar),
+                                       weekdayLabel: TranscriberDateFormatting.weekdayDate(sample.date, calendar: calendar),
+                                       tickLabel: ticks.contains(index) ? label : nil,
+                                       level: metric == .words ? dictationLevel(words: sample.value, days: bucketDays[index].value) : nil)
         }
+    }
+
+    /// The calendar's word band for a bar, from its words per day, so one colour means one pace in
+    /// the chart, the calendar and its legend, whether a bar holds a day, a week or a month.
+    static func dictationLevel(words: Double, days: Double) -> Int {
+        guard words > 0, days > 0 else { return 0 }
+        return TranscriberCalendarHeatmapLogic.levelIndex(value: max(1, Int((words / days).rounded())))
     }
 
     static func activeDaysCaption(active: Int, total: Int) -> String {
         "\(active) of \(max(total, active)) days active"
     }
 
+    /// The days the shown metric drew a bar for, so the count and the bars always agree.
+    static func activeDays(_ days: [InsightsDailyActivity], metric: InsightsMetric) -> Int {
+        days.filter { (metric == .words ? $0.dictationWords : $0.meetings) > 0 }.count
+    }
+
+    /// Why an achievement cannot share its image yet, or nil when the period has figures to draw.
+    static func shareUnavailableReason(canExport: Bool, isLoaded: Bool) -> String? {
+        if canExport { return nil }
+        return isLoaded ? "No activity in this period to share. Choose a longer period." : "Loading your activity"
+    }
+
     static func busiestFooter(points: [TranscriberBarChartPoint], firstDictation: InsightsFirstDictation?,
                               now: Date, calendar: Calendar = .current,
-                              unitName: String = InsightsMetric.words.unitName) -> (label: String, value: String) {
+                              unitName: String = InsightsMetric.words.unitName,
+                              aggregation: TranscriberBarChartAggregation = .daily) -> (label: String, value: String) {
         if let first = firstDictation {
             let isToday = calendar.isDate(first.day, inSameDayAs: now)
-            let label = isToday ? "First dictation today" : "First dictation on \(TranscriberDateFormatting.shortDate(first.day, calendar: calendar))"
+            let label = isToday ? "First dictation today" : "First dictation on \(TranscriberDateFormatting.date(first.day, seenFrom: now, calendar: calendar))"
             let value = first.words == 1 ? "1 word" : "\(first.words.formatted()) words"
             return (label, value)
         }
         if let peak = points.max(by: { $0.value < $1.value }), peak.value > 0 {
-            return ("Busiest day", "\(TranscriberDateFormatting.shortDate(peak.date, calendar: calendar)) · \(Int(peak.value).formatted()) \(unitName)")
+            let peakName = busiestPeriod(peak.date, aggregation: aggregation, now: now, calendar: calendar)
+            return (peakName.label, "\(peakName.span) · \(TranscriberBarChartLogic.valueText(Int(peak.value).formatted(), unitName: unitName))")
         }
         return ("No activity yet", "")
+    }
+
+    /// The word and the dates for one bar of the chart, so a bar that holds a week or a month is
+    /// never called a day. A bar's date is the first day it holds.
+    private static func busiestPeriod(_ start: Date, aggregation: TranscriberBarChartAggregation,
+                                      now: Date, calendar: Calendar) -> (label: String, span: String) {
+        func day(_ date: Date) -> String {
+            TranscriberDateFormatting.date(date, seenFrom: now, calendar: calendar)
+        }
+        switch aggregation {
+        case .daily:
+            return ("Busiest day", day(start))
+        case .weekly:
+            let end = calendar.date(byAdding: .day, value: 6, to: start) ?? start
+            return ("Busiest week", "\(day(start)) – \(day(end))")
+        case .monthly:
+            let parts = calendar.dateComponents([.month, .year], from: start)
+            let month = TranscriberDateFormatting.shortMonthNames[min(max((parts.month ?? 1) - 1, 0), 11)]
+            let sameYear = calendar.component(.year, from: start) == calendar.component(.year, from: now)
+            return ("Busiest month", sameYear ? month : "\(month) \(parts.year ?? 0)")
+        }
     }
 
     static func heatmapDays(_ snapshot: InsightsSnapshot) -> [TranscriberCalendarHeatmapDay] {
@@ -294,6 +577,20 @@ enum InsightsPageLogic {
         let title = "Your first dictation is in \(first.destinationName)"
         let message = "You dictated \(first.words.formatted()) words \(dayText). Dictate again tomorrow to reach a two-day streak."
         return (title, message)
+    }
+
+    /// A quiet period: nothing in the chosen range while the library holds earlier history, so
+    /// the page offers All time instead of repeating empty cards.
+    static func hasActivity(_ totals: InsightsTotals) -> Bool {
+        totals.dictationSessions > 0 || totals.meetings > 0
+    }
+
+    static func quietPeriodNotice(_ snapshot: InsightsSnapshot, range: InsightsRange) -> (title: String, message: String)? {
+        let selected = snapshot.selected, life = snapshot.lifetime
+        guard range != .allTime, selected.dictationSessions == 0, selected.meetings == 0,
+              life.dictationSessions > 0 || life.meetings > 0 else { return nil }
+        return ("No activity in these \(rangeLabel(range).lowercased())",
+                "You have \(life.meetings.formatted()) \(life.meetings == 1 ? "meeting" : "meetings") and \(life.dictationWords.formatted()) dictated words in All time.")
     }
 
     static func isFirstDictation(_ snapshot: InsightsSnapshot) -> Bool {
@@ -331,16 +628,21 @@ enum InsightsPageLogic {
 
     static func actionSections(range: InsightsRange, metric: InsightsMetric, snapshot: InsightsSnapshot?,
                                firstDictation: InsightsFirstDictation?, refresh: @escaping () -> Void,
-                               save: @escaping () -> Void, copy: @escaping () -> Void, ask: @escaping () -> Void,
+                               save: @escaping () -> Void, copyImage: @escaping () -> Void = {},
+                               copy: @escaping () -> Void, ask: @escaping () -> Void,
                                openDictations: @escaping () -> Void, setRange: @escaping (InsightsRange) -> Void,
                                setMetric: @escaping (InsightsMetric) -> Void) -> [TranscriberActionSection] {
         var sections: [TranscriberActionSection] = []
         var actions: [TranscriberAction] = [
-            TranscriberAction(id: "refresh", title: "Refresh insights", symbol: "arrow.clockwise", perform: refresh),
+            TranscriberAction(id: "refresh", title: "Refresh insights", symbol: "arrow.clockwise",
+                         isEnabled: snapshot.map { hasActivity($0.lifetime) } != false, perform: refresh),
             TranscriberAction(id: "save-image", title: "Save image", symbol: "arrow.down.to.line",
-                         isEnabled: snapshot != nil, perform: save),
+                         isEnabled: snapshot.map { hasActivity($0.selected) } == true, perform: save),
+            TranscriberAction(id: "copy-image", title: "Copy image", symbol: "photo",
+                         shortcut: InsightsShortcuts.copyImage, isEnabled: snapshot.map { hasActivity($0.selected) } == true,
+                         perform: copyImage),
             TranscriberAction(id: "copy-summary", title: "Copy summary", symbol: "doc.on.doc",
-                         shortcut: InsightsShortcuts.copySummary, isEnabled: snapshot != nil, perform: copy),
+                         shortcut: InsightsShortcuts.copySummary, isEnabled: snapshot.map { hasActivity($0.selected) } == true, perform: copy),
             TranscriberAction(id: "ask", title: "Ask about activity", symbol: "bubble.left.and.text.bubble.right",
                          shortcut: InsightsShortcuts.ask, perform: ask),
         ]
@@ -353,7 +655,7 @@ enum InsightsPageLogic {
                          isChosen: item.range == range, perform: { setRange(item.range) })
         }))
         sections.append(TranscriberActionSection(id: "metric", title: "Daily activity", actions: InsightsMetric.allCases.map { item in
-            TranscriberAction(id: "metric-\(item.rawValue)", title: item.label, symbol: item == .words ? "waveform" : "person.2",
+            TranscriberAction(id: "metric-\(item.rawValue)", title: item.label, symbol: item == .words ? "waveform" : "person.wave.2",
                          isChosen: item == metric, perform: { setMetric(item) })
         }))
         return sections
@@ -363,6 +665,7 @@ enum InsightsPageLogic {
 /// The keyboard shortcuts the Insights footer and panel share.
 enum InsightsShortcuts {
     static let copySummary = TranscriberShortcut("c", .command)
+    static let copyImage = TranscriberShortcut("c", [.command, .shift])
     static let ask = TranscriberShortcut("j", .command)
     static let actions = TranscriberShortcut("k", .command)
 }
@@ -370,46 +673,102 @@ enum InsightsShortcuts {
 // MARK: - 6. Insights VIEW
 struct InsightsView: View {
     let initialSection: InsightsSection
+    /// One badge per achievement track, and the badge whose detail card is open.
+    let achievements: [Achievement]
+    @Binding var detail: Achievement?
+    /// The support asks the detail card still shows, and what a click on one does.
+    let supportActions: [ContributionMilestoneAction]
+    let onSupport: (ContributionMilestoneAction) -> Void
     let loadSnapshot: (InsightsRange) async throws -> InsightsSnapshot
+    /// Answers with the saved figures first and newer ones behind them. It takes the place of
+    /// `loadSnapshot` when it is set.
+    let loadFigures: ((InsightsRange) -> AsyncThrowingStream<InsightsFigures, Error>)?
     let loadCuriosity: (InsightsRange, Date) async throws -> Double?
     let onBack: () -> Void
-    let originTab: DashboardTab
     let onAsk: () -> Void
     let onOpenDictations: () -> Void
+    private var canExport: Bool {
+        snapshot.map { InsightsPageLogic.hasActivity($0.selected) && $0.range == range } == true
+    }
 
-    @State private var range: InsightsRange = .thirtyDays
+    /// The chosen period, kept for the next visit.
+    @AppStorage(InsightsPageLogic.rangePreferenceKey) private var range: InsightsRange = .thirtyDays
     @State private var metric: InsightsMetric
+    /// The day a press on Daily activity keeps open, cleared with its period.
+    @State private var pinnedDay: Date?
+    /// The month page the streak calendar shows in a paged range.
+    @State private var streakPageIndex = 0
     @State private var snapshot: InsightsSnapshot?
     @State private var errorMessage: String?
     @State private var loadGeneration = 0
     @State private var isRefreshing = false
+    /// True while the figures on screen are saved ones and newer ones are being worked out.
+    @State private var isUpdating = false
     @State private var showsCuriosities = false
+    /// The cards whose fold row is open.
+    @State private var openBreakdowns: Set<InsightsBreakdownCard> = []
     @State private var initialScrollGate = InsightsInitialScrollGate()
     @State private var panel = TranscriberActionPanelState()
     @State private var toast: String?
     @State private var toastGeneration = 0
+    /// The width the scroll view gives its content, narrower than the page when a scroll bar shows.
+    @State private var viewportWidth: CGFloat?
+    /// The room the stacked streak card gives its calendar.
+    @State private var calendarWidth: CGFloat?
+    /// Reports where the header bar and the cards stand, for the layout tests.
+    private let onLayout: ((String, CGRect) -> Void)?
+    /// Where Copy image puts the picture. A test hands in its own, never the person's.
+    private let pasteboard: NSPasteboard
+    /// The moment the date range ends on before the first figures arrive.
+    private let clock: () -> Date
+    /// A bar the render harness shows as hovered, since a screenshot has no pointer.
+    private let restingHoverIndex: Int?
+    private let restingInteraction: InsightsRestingInteraction?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(
         initialSection: InsightsSection,
+        achievements: [Achievement] = [],
+        detail: Binding<Achievement?> = .constant(nil),
+        supportActions: [ContributionMilestoneAction] = [],
+        onSupport: @escaping (ContributionMilestoneAction) -> Void = { _ in },
         loadSnapshot: @escaping (InsightsRange) async throws -> InsightsSnapshot,
+        loadFigures: ((InsightsRange) -> AsyncThrowingStream<InsightsFigures, Error>)? = nil,
         loadCuriosity: @escaping (InsightsRange, Date) async throws -> Double?,
         onBack: @escaping () -> Void,
-        originTab: DashboardTab = .meetings,
         onAsk: @escaping () -> Void = {},
-        onOpenDictations: @escaping () -> Void = {}
+        onOpenDictations: @escaping () -> Void = {},
+        restingPinnedDay: Date? = nil,
+        restingOpenBreakdowns: Set<InsightsBreakdownCard> = [],
+        restingHoverIndex: Int? = nil,
+        restingRange: InsightsRange? = nil,
+        restingInteraction: InsightsRestingInteraction? = nil,
+        clock: @escaping () -> Date = Date.init,
+        onLayout: ((String, CGRect) -> Void)? = nil,
+        pasteboard: NSPasteboard = .general
     ) {
+        self.onLayout = onLayout
+        self.pasteboard = pasteboard
+        _range = AppStorage(wrappedValue: restingRange ?? .thirtyDays, InsightsPageLogic.rangePreferenceKey)
         self.initialSection = initialSection
+        self.achievements = achievements
+        _detail = detail
+        self.supportActions = supportActions
+        self.onSupport = onSupport
         self.loadSnapshot = loadSnapshot
+        self.loadFigures = loadFigures
         self.loadCuriosity = loadCuriosity
         self.onBack = onBack
-        self.originTab = originTab
         self.onAsk = onAsk
         self.onOpenDictations = onOpenDictations
+        self.clock = clock
         _metric = State(initialValue: initialSection == .meetings ? .meetings : .words)
+        // A day the render harness shows pinned, since a screenshot cannot press a bar.
+        _pinnedDay = State(initialValue: restingPinnedDay)
+        self.restingHoverIndex = restingHoverIndex
+        self.restingInteraction = restingInteraction
+        _openBreakdowns = State(initialValue: restingOpenBreakdowns)
     }
-
-    private var originLabel: String { InsightsPageLogic.originLabel(for: originTab) }
 
     private var actionRoot: [TranscriberActionSection] {
         InsightsPageLogic.actionSections(
@@ -417,6 +776,7 @@ struct InsightsView: View {
             firstDictation: snapshot?.firstDictation,
             refresh: { isRefreshing = true; loadGeneration += 1 },
             save: { saveImage() },
+            copyImage: { copyImage() },
             copy: { copySummary() },
             ask: { onAsk() },
             openDictations: { onOpenDictations() },
@@ -428,33 +788,56 @@ struct InsightsView: View {
     var body: some View {
         GeometryReader { proxy in
             let narrow = InsightsPageLogic.isNarrow(detailWidth: proxy.size.width)
+            let tight = InsightsPageLogic.isTight(detailWidth: proxy.size.width)
             VStack(spacing: 0) {
-                // The action bar is the page's first row, joined to the page header under it.
+                // The action bar is the page's only header row, so it closes itself with its rule.
                 actionBar
-                header(narrow: narrow)
                 ScrollViewReader { scrollProxy in
                     ScrollView {
-                        VStack(alignment: .leading, spacing: InsightsPageMetrics.sectionGap) {
+                        VStack(alignment: .leading, spacing: cardGap) {
+                            // The overview row keeps the range in reach through the loading, error and
+                            // empty states, so the page never jumps when the first figures arrive.
                             if let snapshot {
-                                content(snapshot, narrow: narrow)
+                                overview(snapshot)
+                                content(snapshot, narrow: narrow, tight: tight, freeHeight: freeHeight(proxy.size.height))
+                                // The privacy note closes the page under its last card.
+                                if InsightsPageLogic.hasActivity(snapshot.lifetime) { privacyNote }
                             } else if let errorMessage {
+                                // The overview row keeps Refresh, as it does over loaded figures.
+                                overview(nil)
                                 errorState(errorMessage)
+                                privacyNote
                             } else {
-                                loadingState(narrow: narrow)
+                                overview(nil)
+                                loadingState(narrow: narrow, tight: tight)
                             }
                         }
                         .padding(.top, InsightsPageMetrics.contentTop)
-                        .padding(.horizontal, narrow ? InsightsPageMetrics.contentInsetNarrow : InsightsPageMetrics.contentInset)
                         .padding(.bottom, InsightsPageMetrics.contentBottom)
+                        // One column on a wide window, so the charts keep their shape.
+                        .padding(.leading, InsightsPageLogic.sidePaddings(detailWidth: proxy.size.width, viewportWidth: viewportWidth).leading)
+                        .padding(.trailing, InsightsPageLogic.sidePaddings(detailWidth: proxy.size.width, viewportWidth: viewportWidth).trailing)
                         .frame(maxWidth: .infinity, alignment: .leading)
+                        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { viewportWidth = $0 }
                     }
-                    .task(id: loadGeneration) {
-                        await refresh()
-                        guard initialScrollGate.consume(hasSnapshot: snapshot != nil) else { return }
+                    .sheet(item: $detail) { badge in
+                        AchievementCard(badge: badge, supportActions: supportActions, onSupport: onSupport,
+                                        onDismiss: { detail = nil },
+                                        onPrimary: {
+                                            detail = nil
+                                            saveImage()
+                                        },
+                                        primaryUnavailable: InsightsPageLogic.shareUnavailableReason(
+                                            canExport: canExport, isLoaded: snapshot != nil && !isRefreshing))
+                    }
+                    .task(id: loadGeneration) { await refresh() }
+                    // Wait for the loaded stack to register its anchors before navigating to a badge.
+                    .onChange(of: snapshot != nil) { _, loaded in
+                        guard initialSection != .words, initialScrollGate.consume(hasSnapshot: loaded) else { return }
                         if reduceMotion {
                             scrollProxy.scrollTo(initialSection, anchor: .top)
                         } else {
-                            withAnimation(.easeInOut(duration: InsightsPageMetrics.scrollAnimation)) {
+                            withAnimation(TranscriberMotion.reveal) {
                                 scrollProxy.scrollTo(initialSection, anchor: .top)
                             }
                         }
@@ -469,260 +852,475 @@ struct InsightsView: View {
             .overlay {
                 keyboardShortcuts
             }
-            .transcriberKeyMonitor(isActive: true) { command, _ in
-                handleKey(command)
+            .transcriberKeyMonitor(isActive: true) { command, focus in
+                handleKey(command, focus: focus)
             }
         }
     }
 
-    // MARK: - 6a. Header
+    // MARK: - 6a. Page geometry
 
-    private func header(narrow: Bool) -> some View {
-        TranscriberPaneHeader(
-            crumbs: [
-                TranscriberPaneCrumb(title: originLabel, symbol: InsightsPageLogic.originSymbol(for: originTab)),
-                TranscriberPaneCrumb(title: "Insights", symbol: .chartBar, isCurrentPage: true),
-            ],
-            canGoBack: true,
-            canGoForward: false,
-            onBack: onBack,
-            onForward: {},
-            accessory: {
-                HStack(spacing: InsightsPageMetrics.headerGap) {
-                    if !narrow { rangePicker }
-                    refreshButton
-                    saveButton
-                }
-            }
-        )
+    /// The gap between two cards, which narrows with the page. Already scaled by the zoom.
+    private var cardGap: CGFloat { TranscriberFluidLength.cardGap.points(width: viewportWidth ?? 0) }
+
+    /// The height under the overview row, where the first-use message sits centred.
+    private func freeHeight(_ detailHeight: CGFloat) -> CGFloat {
+        max(InsightsPageMetrics.errorHeight,
+            detailHeight - rem(TranscriberActionBar.height) - InsightsPageMetrics.contentTop - InsightsPageMetrics.overviewHeight
+                - cardGap - InsightsPageMetrics.contentBottom)
     }
 
+    /// The period choice as the shared chip face beside the date range, so every period stays
+    /// one click away without a row of segments competing with the figures.
     private var rangePicker: some View {
-        TranscriberSegmentedControl(
-            options: InsightsRange.allCases,
-            selection: Binding(
-                get: { range },
-                set: { newValue in selectRange(newValue) }
-            ),
-            accessibilityLabel: "Time range",
-            selectedKind: .tinted,
-            title: { InsightsPageLogic.rangeLabel($0) }
-        )
+        let ranges = InsightsRange.allCases
+        return TranscriberMenuTrigger(
+            itemID: "insights.range",
+            title: "Time range",
+            sections: [TranscriberActionSection(id: "range", actions: ranges.map { item in
+                TranscriberAction(id: "range-\(item.rawValue)", title: InsightsPageLogic.rangeLabel(item), symbol: "",
+                                  mark: item == range ? .on : .off) { selectRange(item) }
+            }, kind: .radio)],
+            keepsSectionTitles: true,
+            selectedID: "range-\(range.rawValue)",
+            help: "Time range",
+            variant: .list
+        ) {
+            TranscriberScopeChipLabel(title: InsightsPageLogic.rangeLabel(range))
+                .transcriberScopeChip()
+        }
+        .fixedSize()
+        .accessibilityLabel("Time range")
     }
 
     private func selectRange(_ newValue: InsightsRange) {
         guard newValue != range else { return }
         range = newValue
+        pinnedDay = nil
         if panel.isOpen { panel.close() }
         loadGeneration += 1
     }
 
-    private var refreshButton: some View {
+    private var refreshButton: some View { refreshControl(glyphOnly: false) }
+
+    private var refreshGlyphButton: some View { refreshControl(glyphOnly: true) }
+
+    private func refreshControl(glyphOnly: Bool) -> some View {
         Button {
             guard !isRefreshing else { return }
             isRefreshing = true
             loadGeneration += 1
         } label: {
             Group {
-                if isRefreshing {
-                    ProgressView().controlSize(TranscriberTheme.controlSize(.small))
+                if glyphOnly {
+                    TranscriberIcon(.arrowClockwise, size: TranscriberTheme.glyphSmall)
+                        .frame(width: InsightsPageMetrics.saveButtonHeight)
                 } else {
-                    TranscriberIcon(.arrowClockwise, size: InsightsPageMetrics.refreshIconSize)
+                    Text("Refresh")
+                        .font(TranscriberTheme.captionMedium())
+                        .padding(.horizontal, InsightsPageMetrics.saveButtonPadding)
                 }
             }
-            .frame(width: InsightsPageMetrics.refreshButtonSize, height: InsightsPageMetrics.refreshButtonSize)
-        }
-        .buttonStyle(.transcriber(.quiet))
-        .foregroundStyle(TranscriberTheme.textSecondary)
-        .disabled(isRefreshing)
-        .help(isRefreshing ? "Refreshing local insights" : "Refresh local insights")
-        .accessibilityLabel(isRefreshing ? "Refreshing local insights" : "Refresh local insights")
-    }
-
-    private var saveButton: some View {
-        Button {
-            saveImage()
-        } label: {
-            HStack(spacing: InsightsPageMetrics.saveButtonGap) {
-                TranscriberIcon(.arrowLineDown, size: InsightsPageMetrics.refreshIconSize)
-                Text("Save image")
-                    .font(TranscriberTheme.font(size: InsightsPageMetrics.saveButtonFontSize, weight: .semibold))
-            }
-            .padding(.horizontal, InsightsPageMetrics.saveButtonPadding)
+                // The spinner takes the label's place, so the button keeps its width.
+                .opacity(isRefreshing ? 0 : 1)
+                .overlay {
+                    if isRefreshing {
+                        // The native control has fixed sizes, so it is scaled into the glyph frame.
+                        ProgressView()
+                            .controlSize(.small)
+                            .scaleEffect(TranscriberTheme.zoom.factor)
+                            .frame(width: TranscriberTheme.glyphSmall, height: TranscriberTheme.glyphSmall)
+                    }
+                }
             .frame(minHeight: InsightsPageMetrics.saveButtonHeight)
         }
-        .buttonStyle(.transcriber(.primary))
+        .buttonStyle(.transcriber(.secondary))
         .fixedSize()
-        .disabled(snapshot == nil)
-        .help("Save an image of your aggregate figures")
-        .accessibilityLabel("Save image")
+        .disabled(isRefreshing || snapshot.map { InsightsPageLogic.hasActivity($0.lifetime) } == false)
+        .help(isRefreshing ? "Refreshing local insights" : "Refresh local insights")
+        .accessibilityLabel(isRefreshing ? "Refreshing local insights" : "Refresh local insights")
     }
 
     // MARK: - 6b. Content
 
     @ViewBuilder
-    private func content(_ data: InsightsSnapshot, narrow: Bool) -> some View {
+    private func content(_ data: InsightsSnapshot, narrow: Bool, tight: Bool, freeHeight: CGFloat) -> some View {
         if let errorMessage {
-            HStack(spacing: TranscriberTheme.spacing8) {
-                TranscriberIcon(.warning, size: TranscriberTheme.glyphSmall, weight: .state)
-                Text("Couldn’t refresh: \(errorMessage) Showing the previous results.")
-                    .font(TranscriberTheme.caption())
-                Spacer()
+            // A calm card: the read can be tried again and nothing on this Mac is lost.
+            TranscriberNotice(style: .info, presentation: .outcome,
+                              title: "Couldn't refresh",
+                              message: "Showing the previous results.",
+                              actionTitle: "Try again",
+                              action: { loadGeneration += 1 },
+                              help: errorMessage)
+        }
+        if !InsightsPageLogic.hasActivity(data.lifetime) {
+            // One button, as every empty page has. Start meeting stands in the sidebar beside it
+            // with the same key.
+            TranscriberEmptyState(symbol: "chart.bar", title: "No activity yet",
+                                  detail: "Dictate or record a meeting to see activity here.") {
+                Button(action: onOpenDictations) {
+                    Text("Open Dictations")
+                        .font(TranscriberTheme.captionSemibold())
+                        .padding(.horizontal, TranscriberTheme.spacing12)
+                        .frame(minHeight: TranscriberTheme.controlHeight)
+                }
+                .buttonStyle(.transcriber(.primary))
             }
-            .foregroundStyle(TranscriberTheme.warningText)
+            .frame(maxWidth: .infinity, minHeight: freeHeight)
+        } else {
+            if let quiet = InsightsPageLogic.quietPeriodNotice(data, range: range) {
+                // A quiet range is a choice of period and reports no fault, so it takes the raised card.
+                TranscriberNotice(style: .neutral, presentation: .panel, title: quiet.title, message: quiet.message,
+                                  actionTitle: "Show all time", action: { selectRange(.allTime) })
+            } else {
+                if let first = data.firstDictation {
+                    firstDictationNotice(first, now: data.generatedAt)
+                }
+                periodStrip(data, narrow: narrow)
+                chartRow(data, narrow: narrow)
+                if data.firstDictation == nil {
+                    breakdownRow(data, narrow: narrow, tight: tight)
+                    modelRow(data, narrow: narrow, tight: tight)
+                } else {
+                    appBreakdownCard(data, tight: tight)
+                    typingCard(data, narrow: narrow)
+                }
+            }
         }
-        overview(data, narrow: narrow)
-        periodStrip(data, narrow: narrow)
-        chartRow(data, narrow: narrow)
-        if let first = data.firstDictation {
-            firstDictationNotice(first, now: data.generatedAt)
+        if !achievements.isEmpty && InsightsPageLogic.hasActivity(data.lifetime) {
+            AchievementGallery(badges: achievements, narrow: narrow, restingTile: restingInteraction?.tile) { detail = $0 }
+                .id(InsightsSection.achievements)
         }
-        breakdownRow(data, narrow: narrow)
-        if !InsightsPageLogic.isFirstDictation(data) {
+        if canExport && !InsightsPageLogic.isFirstDictation(data) {
             wordsCard(data)
-            lifetimeStrip(data)
+            if range != .allTime { lifetimeStrip(data, narrow: narrow) }
             curiosities(data)
         }
     }
 
-    private func overview(_ data: InsightsSnapshot, narrow: Bool) -> some View {
-        HStack(alignment: .center, spacing: InsightsPageMetrics.overviewGap) {
-            Text("Overview")
-                .font(TranscriberTheme.font(size: InsightsPageMetrics.overviewTitleSize, weight: .medium))
-                .foregroundStyle(TranscriberTheme.textPrimary)
-            Text(InsightsPageLogic.dateRangeLabel(range: range, now: data.generatedAt, activity: data.dailyActivity, calendar: .current))
-                .font(TranscriberTheme.font(size: InsightsPageMetrics.captionSize, weight: .medium))
-                .foregroundStyle(TranscriberTheme.textSecondary)
-            Spacer()
-            if narrow { rangePicker }
+    /// One row, or the range under the title and the actions under it when a narrow window cannot
+    /// hold the row whole. A narrow pane keeps its actions on the second line and never adds a third.
+    private func overview(_ data: InsightsSnapshot?) -> some View {
+        let title = Text("Overview")
+            .font(TranscriberTheme.title3())
+            .foregroundStyle(TranscriberTheme.textPrimary)
+            .fixedSize()
+        let dates = Text(InsightsPageLogic.dateRangeLabel(range: range, now: data?.generatedAt ?? clock(),
+                                                          activity: data?.dailyActivity ?? [], calendar: .current))
+            .font(TranscriberTheme.captionMedium())
+            .foregroundStyle(TranscriberTheme.textSecondary)
+            .fixedSize()
+        return ViewThatFits(in: .horizontal) {
+            HStack(alignment: .center, spacing: InsightsPageMetrics.overviewGap) {
+                title
+                dates
+                rangePicker
+                Spacer()
+                refreshButton
+                copyImageButton(glyphOnly: false)
+                copySummaryButton(glyphOnly: false)
+            }
+            // The same row with Copy image as its glyph, before anything moves to a second line.
+            HStack(alignment: .center, spacing: InsightsPageMetrics.overviewGap) {
+                title
+                dates
+                rangePicker
+                Spacer()
+                refreshButton
+                copyImageButton(glyphOnly: true)
+                copySummaryButton(glyphOnly: false)
+            }
+            // Dates that name two years are wider, so Refresh gives up its word as well.
+            HStack(alignment: .center, spacing: InsightsPageMetrics.overviewGap) {
+                title
+                dates
+                rangePicker
+                Spacer()
+                refreshGlyphButton
+                copyImageButton(glyphOnly: true)
+                copySummaryButton(glyphOnly: false)
+            }
+            // A narrower pane puts the actions under the title, dates and period chip.
+            VStack(alignment: .leading, spacing: InsightsPageMetrics.overviewGap) {
+                HStack(alignment: .firstTextBaseline, spacing: InsightsPageMetrics.overviewGap) {
+                    title
+                    dates
+                    rangePicker
+                }
+                HStack(spacing: InsightsPageMetrics.overviewGap) {
+                    refreshButton
+                    copyImageButton(glyphOnly: true)
+                    copySummaryButton(glyphOnly: false)
+                }
+            }
+            // The tightest window keeps two lines by shortening the actions to glyphs.
+            VStack(alignment: .leading, spacing: InsightsPageMetrics.overviewGap) {
+                HStack(alignment: .firstTextBaseline, spacing: InsightsPageMetrics.overviewGap) {
+                    title
+                    dates
+                }
+                HStack(spacing: InsightsPageMetrics.overviewGap) {
+                    rangePicker
+                    refreshGlyphButton
+                    copyImageButton(glyphOnly: true)
+                    copySummaryButton(glyphOnly: true)
+                }
+            }
         }
-        .frame(height: InsightsPageMetrics.overviewHeight)
-        .accessibilityElement(children: .combine)
+        .frame(minHeight: InsightsPageMetrics.overviewHeight)
+        .accessibilityElement(children: .contain)
     }
 
-    private func periodStrip(_ data: InsightsSnapshot, narrow: Bool) -> some View {
+    private func copySummaryButton(glyphOnly: Bool) -> some View {
+        Button { copySummary() } label: {
+            Group {
+                if glyphOnly {
+                    TranscriberIcon(.copy, size: TranscriberTheme.glyphSmall)
+                        .frame(width: InsightsPageMetrics.saveButtonHeight)
+                } else {
+                    Text("Copy summary")
+                        .font(TranscriberTheme.captionMedium())
+                        .padding(.horizontal, InsightsPageMetrics.saveButtonPadding)
+                }
+            }
+            .frame(minHeight: InsightsPageMetrics.saveButtonHeight)
+        }
+        .buttonStyle(.transcriber(.secondary))
+        .fixedSize()
+        .disabled(!canExport)
+        .help("Copy a text summary of this period (\(InsightsShortcuts.copySummary.label))")
+        .accessibilityLabel("Copy summary")
+    }
+
+    private func copyImageButton(glyphOnly: Bool) -> some View {
+        Button { copyImage() } label: {
+            Group {
+                if glyphOnly {
+                    TranscriberIcon(.image, size: TranscriberTheme.glyphSmall)
+                        .frame(width: InsightsPageMetrics.saveButtonHeight)
+                } else {
+                    Text("Copy image")
+                        .font(TranscriberTheme.captionMedium())
+                        .padding(.horizontal, InsightsPageMetrics.saveButtonPadding)
+                }
+            }
+            .frame(minHeight: InsightsPageMetrics.saveButtonHeight)
+        }
+        .buttonStyle(.transcriber(.secondary))
+        .fixedSize()
+        .disabled(!canExport)
+        .help("Copy an image of your aggregate figures (\(InsightsShortcuts.copyImage.label))")
+        .accessibilityLabel("Copy image")
+    }
+
+    private func periodStrip(_ data: InsightsSnapshot, narrow: Bool, reports: Bool = true) -> some View {
         TranscriberStatStrip(
             items: InsightsPageLogic.periodItems(data),
             size: narrow ? .compact : .regular,
             layout: .cells,
             accessibilityLabel: "Period totals"
         )
+        .modifier(InsightsLayoutReport(id: "strip", report: reports ? onLayout : nil))
         .id(InsightsSection.pace)
     }
 
     private func chartRow(_ data: InsightsSnapshot, narrow: Bool) -> some View {
-        let chart = dailyActivityCard(data, narrow: narrow)
-            .id(initialSection == .meetings ? InsightsSection.meetings : .words)
-        let streaks = streaksCard(data, narrow: narrow)
-            .id(InsightsSection.streak)
-        return Group {
+        cardPair(
+            narrow: narrow,
+            chart: dailyActivityCard(data, narrow: narrow)
+                .modifier(InsightsLayoutReport(id: "chart", report: onLayout))
+                .id(initialSection == .meetings ? InsightsSection.meetings : .words),
+            streaks: streaksCard(data, narrow: narrow)
+                .modifier(InsightsLayoutReport(id: "streak", report: onLayout))
+                .id(InsightsSection.streak))
+    }
+
+    /// Daily activity beside the streak card, or above it in one column.
+    private func cardPair(narrow: Bool, chart: some View, streaks: some View) -> some View {
+        Group {
             if narrow {
-                VStack(spacing: InsightsPageMetrics.cardGap) {
+                VStack(spacing: cardGap) {
                     chart
                     streaks
                 }
             } else {
-                HStack(alignment: .top, spacing: InsightsPageMetrics.cardGap) {
+                // Both cards take the height of the taller one.
+                HStack(alignment: .top, spacing: cardGap) {
                     chart
                     streaks
                 }
+                .fixedSize(horizontal: false, vertical: true)
             }
         }
+    }
+
+    private func panelTitle(_ text: String) -> some View {
+        Text(text)
+            .font(TranscriberTheme.paneTitle())
+            .foregroundStyle(TranscriberTheme.textPrimary)
+            .lineLimit(1)
+    }
+
+    private func panelCaption(_ text: String) -> some View {
+        Text(text)
+            .font(TranscriberTheme.captionMedium())
+            .foregroundStyle(TranscriberTheme.textSecondary)
     }
 
     private func dailyActivityCard(_ data: InsightsSnapshot, narrow: Bool) -> some View {
         let points = InsightsPageLogic.chartPoints(snapshot: data, range: range, metric: metric)
         let footer = InsightsPageLogic.busiestFooter(points: points, firstDictation: data.firstDictation,
-                                                     now: data.generatedAt, unitName: metric.unitName)
-        let cardHeight = narrow ? TranscriberChartMetrics.chartCardHeightNarrow : TranscriberChartMetrics.chartCardHeight
-        let padding = narrow ? InsightsPageMetrics.narrowCardPadding : InsightsPageMetrics.cardPadding
-        return TranscriberCard(style: .inset, inset: padding) {
+                                                     now: data.generatedAt, unitName: metric.unitName,
+                                                     aggregation: InsightsPageLogic.chartAggregation(for: range))
+        let padding = InsightsPageMetrics.cardPadding
+        let picker = TranscriberSegmentedControl(
+            options: InsightsMetric.allCases,
+            selection: $metric,
+            accessibilityLabel: "Activity metric",
+            selectedKind: .tinted,
+            size: .control(.regular),
+            title: { $0.label }
+        )
+        return TranscriberCard(style: .raised, inset: padding) {
             VStack(alignment: .leading, spacing: 0) {
-                HStack(alignment: .center) {
-                    Text("Daily activity")
-                        .font(TranscriberTheme.font(size: InsightsPageMetrics.panelTitleSize, weight: .semibold))
-                        .foregroundStyle(TranscriberTheme.textPrimary)
-                    Spacer()
-                    TranscriberSegmentedControl(
-                        options: InsightsMetric.allCases,
-                        selection: $metric,
-                        accessibilityLabel: "Activity metric",
-                        selectedKind: .tinted,
-                        size: .compact,
-                        title: { $0.label }
-                    )
+                // The subtitle stands on the title line, and moves under it only when that line is full.
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
+                        panelTitle("Daily activity")
+                        panelCaption(metric.subtitle).fixedSize()
+                        Spacer(minLength: TranscriberTheme.spacing8)
+                        picker
+                    }
+                    VStack(alignment: .leading, spacing: InsightsPageMetrics.subtitleTop) {
+                        HStack(alignment: .center) {
+                            panelTitle("Daily activity")
+                            Spacer()
+                            picker
+                        }
+                        panelCaption(metric.subtitle)
+                    }
                 }
-                Text(metric.subtitle)
-                    .font(TranscriberTheme.font(size: InsightsPageMetrics.subtitleSize, weight: .medium))
-                    .foregroundStyle(TranscriberTheme.textSecondary)
-                    .padding(.top, InsightsPageMetrics.subtitleTop)
                 TranscriberBarChart(
                     points: points,
-                    plotHeight: narrow ? TranscriberChartMetrics.plotHeightNarrow : TranscriberChartMetrics.plotHeight,
+                    plotHeight: TranscriberChartMetrics.plotHeight,
                     accessibilityLabel: metric == .words ? "Daily words dictated chart" : "Daily meetings recorded chart",
                     emptyMessage: metric == .words ? "No dictation words in this period yet." : "No meetings in this period yet.",
-                    unitName: metric.unitName
+                    unitName: metric.unitName,
+                    ramp: metric == .words ? .heat : .cool,
+                    pinned: $pinnedDay,
+                    restingIndex: restingHoverIndex
                 )
                 .padding(.top, InsightsPageMetrics.chartTop)
-                HStack(spacing: InsightsPageMetrics.footerGap) {
-                    TranscriberIcon(.chartBar, size: InsightsPageMetrics.footerGlyphSize)
-                        .foregroundStyle(TranscriberTheme.textSecondary)
-                    Text(footer.label)
-                        .font(TranscriberTheme.font(size: InsightsPageMetrics.captionSize, weight: .medium))
-                        .foregroundStyle(TranscriberTheme.textSecondary)
-                    if !footer.value.isEmpty {
-                        Text(footer.value)
-                            .font(TranscriberTheme.font(size: InsightsPageMetrics.captionSize, weight: .semibold))
-                            .foregroundStyle(TranscriberTheme.textPrimary)
-                            .contentTransition(.numericText())
+                Spacer(minLength: InsightsPageMetrics.footerClearance)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: InsightsPageMetrics.footerGap) {
+                        dailyFooterLead(footer)
+                        Spacer(minLength: 0)
+                        dailyFooterTrail(data, metric: metric)
                     }
-                    Spacer()
-                    Text(InsightsPageLogic.activeDaysCaption(active: data.activeDaysInRange, total: data.dailyActivity.count))
-                        .font(TranscriberTheme.font(size: InsightsPageMetrics.captionSize, weight: .medium))
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                    VStack(alignment: .leading, spacing: InsightsPageMetrics.footerGap) {
+                        // Stacked, the label and the value take a line each and keep it, so the
+                        // footer's height follows its form and not the width of the day's text.
+                        // The loading shapes then keep the height the figures arrive at.
+                        dailyFooterStackedLead(footer)
+                        dailyFooterTrail(data, metric: metric)
+                    }
                 }
+                .frame(minHeight: InsightsPageMetrics.footerHeight)
             }
-            .frame(height: cardHeight - padding * 2, alignment: .topLeading)
+            .frame(minHeight: TranscriberChartMetrics.chartCardHeight - padding * 2, maxHeight: .infinity, alignment: .topLeading)
         }
-        .frame(height: cardHeight)
+    }
+
+    private func dailyFooterLead(_ footer: (label: String, value: String)) -> some View {
+        HStack(spacing: InsightsPageMetrics.footerGap) {
+            TranscriberIcon(.chartBar, size: InsightsPageMetrics.footerGlyphSize)
+                .foregroundStyle(TranscriberTheme.textSecondary)
+            panelCaption(footer.label)
+            if !footer.value.isEmpty {
+                Text(footer.value)
+                    .font(TranscriberTheme.captionSemibold())
+                    .foregroundStyle(TranscriberTheme.textPrimary)
+                    .contentTransition(.numericText())
+            }
+        }
+    }
+
+    /// The lead of a stacked footer: the label on one line and the value on the next, each kept
+    /// to its line, so a longer day never adds a line the loading shapes do not have.
+    private func dailyFooterStackedLead(_ footer: (label: String, value: String)) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: InsightsPageMetrics.footerGap) {
+                TranscriberIcon(.chartBar, size: InsightsPageMetrics.footerGlyphSize)
+                    .foregroundStyle(TranscriberTheme.textSecondary)
+                panelCaption(footer.label)
+                    .lineLimit(1)
+            }
+            if !footer.value.isEmpty {
+                Text(footer.value)
+                    .font(TranscriberTheme.captionSemibold())
+                    .foregroundStyle(TranscriberTheme.textPrimary)
+                    .contentTransition(.numericText())
+                    .lineLimit(1)
+                    .help(footer.value)
+            }
+        }
     }
 
     @ViewBuilder
+    private func dailyFooterTrail(_ data: InsightsSnapshot, metric: InsightsMetric) -> some View {
+        if pinnedDay == nil {
+            panelCaption(InsightsPageLogic.activeDaysCaption(active: InsightsPageLogic.activeDays(data.dailyActivity, metric: metric), total: data.dailyActivity.count))
+        } else {
+            Button { pinnedDay = nil } label: {
+                Text("Clear selection")
+                    .font(TranscriberTheme.captionMedium())
+                    .padding(.horizontal, TranscriberTheme.spacing8)
+                    .frame(height: InsightsPageMetrics.footerHeight)
+            }
+            .buttonStyle(.transcriber(.secondary))
+            .fixedSize()
+        }
+    }
+
+    /// Beside Daily activity the card has its own width. Stacked under it, the calendar takes the
+    /// whole column.
     private func streaksCard(_ data: InsightsSnapshot, narrow: Bool) -> some View {
         let days = InsightsPageLogic.heatmapDays(data)
-        if narrow {
-            TranscriberCard(style: .inset, inset: InsightsPageMetrics.narrowCardPadding) {
-                HStack(alignment: .top, spacing: InsightsPageMetrics.narrowStreakGap) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text("Dictation streaks")
-                            .font(TranscriberTheme.font(size: InsightsPageMetrics.panelTitleSize, weight: .semibold))
-                            .foregroundStyle(TranscriberTheme.textPrimary)
-                        Spacer(minLength: InsightsPageMetrics.streakTop)
-                        streakValues(data)
-                        Spacer(minLength: InsightsPageMetrics.streakTop)
-                        TranscriberCalendarHeatmapLegend()
+        let padding = InsightsPageMetrics.cardPadding
+        let pageState = TranscriberCalendarHeatmapLogic.pages(from: days, now: data.generatedAt, calendar: .current)
+        return TranscriberCard(style: .raised, inset: padding) {
+            VStack(alignment: .leading, spacing: 0) {
+                // The title line is as high as the one beside it, with its segments.
+                HStack(alignment: .center) {
+                    panelTitle("Dictation streaks")
+                    Spacer()
+                    if pageState.pages.count > 1 {
+                        TranscriberHeatmapPager(pages: pageState.pages, pageIndex: $streakPageIndex)
+                    } else if let months = InsightsPageLogic.monthsLabel(days, now: data.generatedAt) {
+                        panelCaption(months)
                     }
-                    Spacer(minLength: 0)
-                    TranscriberCalendarHeatmap(days: days, now: data.generatedAt, size: .compact, showsLegend: false)
                 }
-                .frame(height: InsightsPageMetrics.narrowStreakInnerHeight, alignment: .topLeading)
+                .frame(height: TranscriberTheme.controlHeight)
+                Spacer(minLength: InsightsPageMetrics.streakTop)
+                streakValues(data)
+                Spacer(minLength: InsightsPageMetrics.streakBottom)
+                TranscriberCalendarHeatmap(days: days, now: data.generatedAt, size: .regular, showsLegend: true,
+                                           width: narrow ? calendarWidth : nil,
+                                           legendHeight: InsightsPageMetrics.footerHeight,
+                                           restingDate: restingInteraction?.day,
+                                           pageIndex: $streakPageIndex)
+                    // Takes the room offered, never the calendar's own width, so a calendar measured
+                    // for a wider window cannot hold the card open.
+                    .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { if narrow { calendarWidth = $0 } }
             }
-            .frame(height: InsightsPageMetrics.streakCardHeightNarrow)
-        } else {
-            TranscriberCard(style: .inset, inset: InsightsPageMetrics.cardPadding) {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text("Dictation streaks")
-                        .font(TranscriberTheme.font(size: InsightsPageMetrics.panelTitleSize, weight: .semibold))
-                        .foregroundStyle(TranscriberTheme.textPrimary)
-                    Spacer(minLength: InsightsPageMetrics.streakTop)
-                    streakValues(data)
-                    Spacer(minLength: InsightsPageMetrics.streakBottom)
-                    TranscriberCalendarHeatmap(days: days, now: data.generatedAt, size: .regular, showsLegend: true)
-                }
-                .frame(height: InsightsPageMetrics.streakCardHeight - InsightsPageMetrics.cardPadding * 2, alignment: .topLeading)
-            }
-            .frame(width: InsightsPageMetrics.streakCardWidth, height: InsightsPageMetrics.streakCardHeight)
+            .frame(minHeight: narrow ? nil : InsightsPageMetrics.streakCardHeight - padding * 2,
+                   maxHeight: .infinity, alignment: .topLeading)
         }
+        .frame(width: narrow ? nil : InsightsPageMetrics.streakCardWidth)
+        .frame(maxWidth: narrow ? .infinity : nil)
     }
 
     private func streakValues(_ data: InsightsSnapshot) -> some View {
@@ -735,12 +1333,12 @@ struct InsightsView: View {
     private func streakValue(_ value: String, label: String) -> some View {
         VStack(alignment: .leading, spacing: InsightsPageMetrics.statGap) {
             Text(value)
-                .font(TranscriberTheme.font(size: InsightsPageMetrics.valueSize, weight: .medium))
+                .font(TranscriberTheme.title2())
                 .monospacedDigit()
                 .contentTransition(.numericText())
                 .foregroundStyle(TranscriberTheme.textPrimary)
             Text(label)
-                .font(TranscriberTheme.font(size: InsightsPageMetrics.statLabelSize, weight: .medium))
+                .font(TranscriberTheme.captionMedium())
                 .foregroundStyle(TranscriberTheme.textSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -750,7 +1348,7 @@ struct InsightsView: View {
     private func firstDictationNotice(_ first: InsightsFirstDictation, now: Date) -> some View {
         let notice = InsightsPageLogic.firstDictationNotice(first, now: now)
         return TranscriberNotice(
-            style: .info,
+            style: .neutral,
             presentation: .panel,
             title: notice.title,
             message: notice.message,
@@ -759,26 +1357,56 @@ struct InsightsView: View {
         )
     }
 
-    private func breakdownRow(_ data: InsightsSnapshot, narrow: Bool) -> some View {
-        HStack(alignment: .top, spacing: InsightsPageMetrics.cardGap) {
-            appBreakdownCard(data, narrow: narrow)
-            meetingTypeCard(data, narrow: narrow)
+    /// The apps beside the meeting types. An opened list lets the other card keep its own height.
+    private func breakdownRow(_ data: InsightsSnapshot, narrow: Bool, tight: Bool) -> some View {
+        let stretches = openBreakdowns.isDisjoint(with: [.apps, .meetingTypes])
+        let layout = pairLayout(narrow: narrow)
+        return layout {
+            appBreakdownCard(data, tight: tight, stretches: stretches)
+            meetingTypeCard(data, tight: tight, stretches: stretches)
+        }
+        // Side by side, the legend takes the pitch of the ranked rows, so both lists end on one line.
+        .environment(\.transcriberDonutLegendRowHeight, narrow ? nil : InsightsPageMetrics.breakdownRowMinHeight)
+        // Side by side, both cards take the height of the taller one.
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// The models beside the typing suggestions. Either card alone takes the row.
+    @ViewBuilder
+    private func modelRow(_ data: InsightsSnapshot, narrow: Bool, tight: Bool) -> some View {
+        if !data.modelUsage.isEmpty || data.cotypist != nil {
+            let stretches = !openBreakdowns.contains(.models)
+            let layout = pairLayout(narrow: narrow)
+            layout {
+                if !data.modelUsage.isEmpty {
+                    modelBreakdownCard(data, narrow: narrow, tight: tight, stretches: stretches)
+                }
+                typingCard(data, narrow: narrow, stretches: stretches)
+            }
+            .fixedSize(horizontal: false, vertical: true)
         }
     }
 
-    private func appBreakdownCard(_ data: InsightsSnapshot, narrow: Bool) -> some View {
-        let rows = InsightsPageLogic.appRows(data)
-        let padding = narrow ? InsightsPageMetrics.narrowCardPadding : InsightsPageMetrics.cardPadding
-        return TranscriberCard(style: .inset, inset: padding) {
+    /// Two cards side by side, stacked in a narrow window so each keeps its full columns.
+    private func pairLayout(narrow: Bool) -> AnyLayout {
+        narrow
+            ? AnyLayout(VStackLayout(spacing: cardGap))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: cardGap))
+    }
+
+    private func appBreakdownCard(_ data: InsightsSnapshot, tight: Bool, stretches: Bool = false) -> some View {
+        let rows = InsightsPageLogic.appRows(data, isOpen: openBreakdowns.contains(.apps))
+        let padding = InsightsPageMetrics.cardPadding
+        return TranscriberCard(style: .raised, inset: padding) {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .firstTextBaseline) {
                     Text("Dictations by app")
-                        .font(TranscriberTheme.font(size: InsightsPageMetrics.panelTitleSize, weight: .semibold))
+                        .font(TranscriberTheme.paneTitle())
                         .foregroundStyle(TranscriberTheme.textPrimary)
                     Spacer()
                     if !rows.isEmpty, !InsightsPageLogic.isFirstDictation(data) {
                         Text(InsightsPageLogic.sessionCaption(data.selected.dictationSessions))
-                            .font(TranscriberTheme.font(size: InsightsPageMetrics.captionSize, weight: .medium))
+                            .font(TranscriberTheme.captionMedium())
                             .foregroundStyle(TranscriberTheme.textSecondary)
                     }
                 }
@@ -786,81 +1414,164 @@ struct InsightsView: View {
                 if InsightsPageLogic.isFirstDictation(data), let first = data.firstDictation {
                     TranscriberListRow(icon: .symbol("note.text"), title: first.destinationName,
                                   accessories: [.text("1 session · \(first.words.formatted()) words")],
-                                  isSelected: false, isInteractive: false, onSelect: {}, onActivate: {})
+                                  isSelected: false, isInteractive: false, horizontalInset: 0, onSelect: {}, onActivate: {})
                         .frame(minHeight: InsightsPageMetrics.breakdownRowMinHeight)
                 } else if rows.isEmpty {
                     emptyBreakdown(title: "No dictations yet", message: "Dictate once to see your apps here.")
                 } else {
                     VStack(spacing: 0) {
-                        ForEach(rows) { row in
-                            breakdownListRow(row, icon: appIcon(for: row), narrow: narrow)
+                        ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
+                            breakdownListRow(row, card: .apps, icon: appIcon(for: row),
+                                             color: InsightsPageLogic.appRowColor(row, index: index), tight: tight)
                         }
                     }
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .frame(maxWidth: .infinity, maxHeight: stretches ? .infinity : nil, alignment: .topLeading)
         }
         .frame(maxWidth: .infinity)
     }
 
-    private func meetingTypeCard(_ data: InsightsSnapshot, narrow: Bool) -> some View {
-        let rows = InsightsPageLogic.meetingTypeRows(data)
-        let padding = narrow ? InsightsPageMetrics.narrowCardPadding : InsightsPageMetrics.cardPadding
-        return TranscriberCard(style: .inset, inset: padding) {
+    private func modelBreakdownCard(_ data: InsightsSnapshot, narrow: Bool, tight: Bool, stretches: Bool = false) -> some View {
+        let rows = InsightsPageLogic.modelRows(data, isOpen: openBreakdowns.contains(.models))
+        let modelTight = tight || InsightsPageLogic.isModelTight(pageWidth: viewportWidth)
+        // The card shares the row with the typing figures only when there are some.
+        let cardContent = viewportWidth.map { width in
+            let content = InsightsPageLogic.column(detailWidth: width).content
+            let card = narrow || data.cotypist == nil ? content : (content - cardGap) / 2
+            return card - 2 * InsightsPageMetrics.cardPadding
+        }
+        let columnWidth = InsightsPageLogic.modelColumnWidth(rows, cardContent: cardContent)
+        return TranscriberCard(style: .raised, inset: InsightsPageMetrics.cardPadding) {
+            VStack(alignment: .leading, spacing: 0) {
+                panelTitle("Dictations by model")
+                    .padding(.bottom, InsightsPageMetrics.breakdownHeaderBottom)
+                VStack(spacing: 0) {
+                    ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
+                        breakdownListRow(row, card: .models, icon: row.isFolded ? "square.grid.2x2" : "waveform",
+                                         color: InsightsPageLogic.appRowColor(row, index: index), tight: modelTight,
+                                         titleWidth: columnWidth)
+                    }
+                }
+                if let note = InsightsPageLogic.unrecordedModelNote(data) {
+                    // Beside the typing figures the note rests on the bottom inset, level with their last caption.
+                    if stretches && !narrow {
+                        Spacer(minLength: 0)
+                    }
+                    panelCaption(note)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, rows.isEmpty ? 0 : InsightsPageMetrics.breakdownHeaderGap)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: stretches ? .infinity : nil, alignment: .topLeading)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func meetingTypeCard(_ data: InsightsSnapshot, tight: Bool, stretches: Bool = false) -> some View {
+        let rows = InsightsPageLogic.meetingTypeRows(data, isOpen: openBreakdowns.contains(.meetingTypes))
+        // The donut draws every type the rows name, the folded remainder among them.
+        let slices = InsightsPageLogic.meetingTypeSlices(rows.filter { $0.sessions > 0 })
+        let toggle = InsightsPageLogic.meetingTypeToggle(rows)
+        let padding = InsightsPageMetrics.cardPadding
+        return TranscriberCard(style: .raised, inset: padding) {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .firstTextBaseline) {
                     Text("Meetings by type")
-                        .font(TranscriberTheme.font(size: InsightsPageMetrics.panelTitleSize, weight: .semibold))
+                        .font(TranscriberTheme.paneTitle())
                         .foregroundStyle(TranscriberTheme.textPrimary)
                     Spacer()
                     if data.selected.meetings > 0 {
                         Text(data.selected.meetings == 1 ? "1 meeting" : "\(data.selected.meetings.formatted()) meetings")
-                            .font(TranscriberTheme.font(size: InsightsPageMetrics.captionSize, weight: .medium))
+                            .font(TranscriberTheme.captionMedium())
                             .foregroundStyle(TranscriberTheme.textSecondary)
                     }
                 }
                 .padding(.bottom, InsightsPageMetrics.breakdownHeaderBottom)
                 if rows.isEmpty {
                     HStack(alignment: .top, spacing: InsightsPageMetrics.breakdownHeaderGap) {
-                        TranscriberIcon(.users, size: TranscriberTheme.glyphLarge)
+                        TranscriberIcon(.userSound, size: TranscriberTheme.glyphLarge)
                             .foregroundStyle(TranscriberTheme.textSecondary)
                         VStack(alignment: .leading, spacing: InsightsPageMetrics.statGap) {
                             Text("No completed meetings")
-                                .font(TranscriberTheme.font(size: InsightsPageMetrics.emptyTitleSize, weight: .semibold))
+                                .font(TranscriberTheme.headline())
                                 .foregroundStyle(TranscriberTheme.textPrimary)
                             Text("Finish a transcript to see meeting types and common words here.")
-                                .font(TranscriberTheme.font(size: InsightsPageMetrics.captionSize, weight: .medium))
+                                .font(TranscriberTheme.captionMedium())
                                 .foregroundStyle(TranscriberTheme.textSecondary)
                         }
                         Spacer(minLength: 0)
                     }
                 } else {
-                    VStack(spacing: 0) {
-                        ForEach(rows) { row in
-                            breakdownListRow(row, icon: meetingTypeIcon(for: row), narrow: narrow)
-                        }
+                    TranscriberDonutChart(slices: slices, caption: "Meetings", stacked: tight)
+                    if let toggle {
+                        breakdownListRow(toggle, card: .meetingTypes, icon: appIcon(for: toggle),
+                                         color: TranscriberTheme.chartCategoryRest, tight: true)
+                            .padding(.top, InsightsPageMetrics.breakdownHeaderGap)
                     }
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .frame(maxWidth: .infinity, maxHeight: stretches ? .infinity : nil, alignment: .topLeading)
         }
         .frame(maxWidth: .infinity)
     }
 
-    private func breakdownListRow(_ row: InsightsBreakdownRow, icon iconName: String, narrow: Bool) -> some View {
-        var accessories: [TranscriberListAccessory] = [
-            .meter(row.fraction, label: "\(row.name) meter, \(row.percentage)"),
-            .stat(row.sessions.formatted()),
-        ]
-        if !narrow { accessories.append(.percent(row.percentage)) }
+    /// One ranked row. The fold row is a button that opens the rest of its card in place.
+    /// A button without figures of its own speaks none.
+    @ViewBuilder
+    private func breakdownListRow(_ row: InsightsBreakdownRow, card: InsightsBreakdownCard, icon iconName: String,
+                                  color: Color, tight: Bool, titleWidth: CGFloat? = nil) -> some View {
+        if row.isFolded {
+            let isOpen = openBreakdowns.contains(card)
+            let resting = card == .apps ? restingInteraction?.appFoldRow : nil
+            Button { toggleBreakdown(card) } label: {
+                rankedRow(row, icon: isOpen ? "chevron.up" : "chevron.down", color: color, tight: tight, titleWidth: titleWidth)
+                    .padding(.horizontal, InsightsPageMetrics.foldRowInset)
+                    .contentShape(Rectangle())
+                    // Only the button answers in the app, so the row inside stays at rest.
+                    .transcriberPictureState(resting == nil ? nil : .rest)
+            }
+            .buttonStyle(.transcriber(.quiet, compresses: false))
+            .transcriberPictureState(resting)
+            // The plate reaches past the text, which stays on the card's line.
+            .padding(.horizontal, -InsightsPageMetrics.foldRowInset)
+            .transcriberForcedFocus()
+            // Space presses a focused button, and Return has to open the rows as well.
+            .onKeyPress(.return) {
+                toggleBreakdown(card)
+                return .handled
+            }
+            .help(isOpen ? "Show fewer rows" : "Show every row")
+            .accessibilityLabel(row.name)
+            .accessibilityValue(row.sessions == 0 ? "" : "\(InsightsPageLogic.sessionCaption(row.sessions)), \(row.percentage)")
+        } else {
+            rankedRow(row, icon: iconName, color: color, tight: tight, titleWidth: titleWidth)
+        }
+    }
+
+    private func toggleBreakdown(_ card: InsightsBreakdownCard) {
+        if openBreakdowns.remove(card) == nil { openBreakdowns.insert(card) }
+    }
+
+    private func rankedRow(_ row: InsightsBreakdownRow, icon iconName: String, color: Color, tight: Bool,
+                           titleWidth: CGFloat?) -> some View {
+        // A row that only opens or closes the fold names no figures.
+        let isClose = row.sessions == 0
+        // A tight card has no room for the meter, so the count and share stand for it.
+        let meter: [TranscriberListAccessory] = tight || isClose ? []
+            : [.tintedMeter(row.fraction, color: color, label: "\(row.name) meter, \(row.percentage)")]
+        let accessories = isClose ? [] : meter + [.stat(InsightsPageLogic.countText(row.sessions)), .percent(row.percentage)]
         return TranscriberListRow(
             icon: .symbol(iconName),
             title: row.name,
-            titleColumnWidth: narrow ? InsightsPageMetrics.rowLabelWidthNarrow : InsightsPageMetrics.rowLabelWidth,
+            subtitle: isClose ? nil : InsightsPageLogic.rankedSubtitle(row),
+            subtitleBelowTitle: true,
+            titleColumnWidth: tight ? nil : titleWidth ?? InsightsPageMetrics.rowLabelWidth,
             accessories: accessories,
             isSelected: false,
             accessibilityHint: "\(row.sessions) \(row.sessions == 1 ? "session" : "sessions"), \(row.percentage)",
             isInteractive: false,
+            horizontalInset: 0,
             onSelect: {},
             onActivate: {}
         )
@@ -873,10 +1584,10 @@ struct InsightsView: View {
                 .foregroundStyle(TranscriberTheme.textSecondary)
             VStack(alignment: .leading, spacing: InsightsPageMetrics.statGap) {
                 Text(title)
-                    .font(TranscriberTheme.font(size: InsightsPageMetrics.emptyTitleSize, weight: .semibold))
+                    .font(TranscriberTheme.headline())
                     .foregroundStyle(TranscriberTheme.textPrimary)
                 Text(message)
-                    .font(TranscriberTheme.font(size: InsightsPageMetrics.captionSize, weight: .medium))
+                    .font(TranscriberTheme.captionMedium())
                     .foregroundStyle(TranscriberTheme.textSecondary)
             }
             Spacer(minLength: 0)
@@ -893,51 +1604,54 @@ struct InsightsView: View {
         return "app.dashed"
     }
 
-    private func meetingTypeIcon(for row: InsightsBreakdownRow) -> String {
-        let name = row.name.lowercased()
-        if row.name == "Unclassified" { return "square.grid.2x2" }
-        if name.contains("standup") || name.contains("sync") { return "waveform" }
-        if name.contains("design") || name.contains("review") { return "doc.text" }
-        if name.contains("one") || name.contains("1:1") { return "person.2" }
-        if name.contains("plan") { return "calendar" }
-        return "square.grid.2x2"
-    }
-
     private func wordsCard(_ data: InsightsSnapshot) -> some View {
-        TranscriberCard(style: .inset, inset: InsightsPageMetrics.cardPadding) {
+        let columns = (viewportWidth ?? 0) >= InsightsPageMetrics.wordsColumnsBreakpoint
+        let layout = columns
+            ? AnyLayout(HStackLayout(alignment: .top, spacing: InsightsPageMetrics.cardGap))
+            : AnyLayout(VStackLayout(alignment: .leading, spacing: InsightsPageMetrics.wordsRowGap))
+        return TranscriberCard(style: .raised, inset: InsightsPageMetrics.cardPadding) {
             VStack(alignment: .leading, spacing: InsightsPageMetrics.wordsRowGap) {
                 Text("Most-used words")
-                    .font(TranscriberTheme.font(size: InsightsPageMetrics.panelTitleSize, weight: .semibold))
+                    .font(TranscriberTheme.paneTitle())
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                wordChipRow(symbol: .microphone, label: "Dictations", words: data.dictationWords)
-                wordChipRow(symbol: .users, label: "Meetings", words: data.meetingWords)
+                layout {
+                    wordChipRow(symbol: .microphone, label: "Dictations", words: data.dictationWords, stacked: columns)
+                    wordChipRow(symbol: .userSound, label: "Meetings", words: data.meetingWords, stacked: columns)
+                }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
-    private func wordChipRow(symbol: TranscriberPhosphorName, label: String, words: [InsightsWordFrequency]) -> some View {
-        HStack(alignment: .center, spacing: InsightsPageMetrics.sectionGap) {
+    /// The name stands over its chips in a column of two, and beside their first line in a row.
+    private func wordChipRow(symbol: TranscriberPhosphorName, label: String, words: [InsightsWordFrequency],
+                             stacked: Bool) -> some View {
+        let layout = stacked
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: InsightsPageMetrics.chipGap))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: InsightsPageMetrics.sectionGap))
+        return layout {
             HStack(spacing: TranscriberTheme.spacing8) {
                 TranscriberIcon(symbol, size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textSecondary)
                 Text(label)
-                    .font(TranscriberTheme.font(size: InsightsPageMetrics.wordsRowLabelSize, weight: .medium))
+                    .font(TranscriberTheme.calloutMedium())
                     .foregroundStyle(TranscriberTheme.textPrimary)
             }
-            .frame(width: InsightsPageMetrics.rowLabelWidth, alignment: .leading)
+            .padding(.vertical, InsightsPageMetrics.chipPaddingV)
+            .frame(width: stacked ? nil : InsightsPageMetrics.rowLabelWidth, alignment: .leading)
             if words.isEmpty {
                 Text("No words to show for this period yet.")
-                    .font(TranscriberTheme.font(size: InsightsPageMetrics.captionSize, weight: .medium))
+                    .font(TranscriberTheme.captionMedium())
                     .foregroundStyle(TranscriberTheme.textSecondary)
             } else {
                 TranscriberWordFlowLayout(spacing: InsightsPageMetrics.chipGap) {
                     ForEach(Array(words.prefix(5))) { item in
                         HStack(spacing: InsightsPageMetrics.chipGap) {
                             Text(item.word)
-                                .font(TranscriberTheme.font(size: InsightsPageMetrics.chipFontSize, weight: .medium))
+                                .font(TranscriberTheme.captionMedium())
                                 .foregroundStyle(TranscriberTheme.textPrimary)
                             Text("\(item.count)")
-                                .font(TranscriberTheme.font(size: InsightsPageMetrics.chipCountSize, weight: .medium))
+                                .font(TranscriberTheme.metadata())
                                 .monospacedDigit()
                                 .foregroundStyle(TranscriberTheme.textSecondary)
                         }
@@ -951,16 +1665,60 @@ struct InsightsView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func lifetimeStrip(_ data: InsightsSnapshot) -> some View {
+    private func lifetimeStrip(_ data: InsightsSnapshot, narrow: Bool) -> some View {
         TranscriberStatStrip(
             items: InsightsPageLogic.lifetimeItems(data),
+            size: narrow ? .compact : .regular,
             layout: .inline,
             title: "All time",
             titleSymbol: .clock,
             accessibilityLabel: "All time totals"
         )
+    }
+
+    /// Drawn only when a typing suggestion was accepted in the period. Beside the models its figures
+    /// stand under each other, so the two cards pair. Stacked, the card is as wide as the page, and
+    /// they take the columns of the All time strip so it is not mostly empty.
+    @ViewBuilder
+    private func typingCard(_ data: InsightsSnapshot, narrow: Bool, stretches: Bool = false) -> some View {
+        if let totals = data.cotypist {
+            TranscriberCard(style: .raised, inset: InsightsPageMetrics.cardPadding) {
+                VStack(alignment: .leading, spacing: InsightsPageMetrics.breakdownHeaderBottom) {
+                    panelTitle("Typing suggestions")
+                    typingFigures(InsightsPageLogic.typingItems(totals, range: data.range), narrow: narrow)
+                }
+                .frame(maxWidth: .infinity, maxHeight: stretches ? .infinity : nil, alignment: .topLeading)
+            }
+            .frame(maxWidth: .infinity)
+        }
+    }
+
+    @ViewBuilder
+    private func typingFigures(_ items: [TranscriberStatStripItem], narrow: Bool) -> some View {
+        if narrow {
+            // One column only where two cannot hold their words.
+            ViewThatFits(in: .horizontal) {
+                typingColumns(items, count: 2)
+                typingColumns(items, count: 1)
+            }
+        } else {
+            ForEach(items) { item in
+                streakValue(item.value, label: item.caption)
+            }
+        }
+    }
+
+    private func typingColumns(_ items: [TranscriberStatStripItem], count: Int) -> some View {
+        EqualCells(columns: count, columnSpacing: InsightsPageMetrics.typingColumnGap,
+                   rowSpacing: InsightsPageMetrics.breakdownHeaderBottom) {
+            ForEach(items) { item in
+                streakValue(item.value, label: item.caption)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private func curiosities(_ data: InsightsSnapshot) -> some View {
@@ -972,63 +1730,100 @@ struct InsightsView: View {
 
     // MARK: - 6c. Loading and error
 
-    private func loadingState(narrow: Bool) -> some View {
-        VStack(alignment: .leading, spacing: InsightsPageMetrics.sectionGap) {
-            InsightsLoadingStatus()
-            VStack(alignment: .leading, spacing: InsightsPageMetrics.skeletonGap) {
-                skeletonBlock(height: narrow ? TranscriberStatStripMetrics.compactCellsHeight : TranscriberStatStripMetrics.cellsHeight, showsBars: false)
-                skeletonBlock(height: narrow ? TranscriberChartMetrics.chartCardHeightNarrow : TranscriberChartMetrics.chartCardHeight, showsBars: true)
-                skeletonBlock(height: InsightsPageMetrics.skeletonRowHeight, showsBars: false)
+    /// The loaded page's shapes with nothing in them, so no card moves when the figures arrive.
+    private func loadingState(narrow: Bool, tight: Bool) -> some View {
+        let shape = InsightsPageLogic.placeholder(range: range, now: clock())
+        return VStack(alignment: .leading, spacing: cardGap) {
+            skeletonStrip(shape, narrow: narrow)
+                .modifier(InsightsLayoutReport(id: "strip", report: onLayout))
+            cardPair(
+                narrow: narrow,
+                chart: skeletonCard(dailyActivityCard(shape, narrow: narrow))
+                    .modifier(InsightsLayoutReport(id: "chart", report: onLayout)),
+                streaks: skeletonCard(streaksCard(shape, narrow: narrow)) { _ in skeletonCalendar }
+                    .modifier(InsightsLayoutReport(id: "streak", report: onLayout)))
+            let skeletonPair = pairLayout(narrow: narrow)
+            skeletonPair {
+                skeletonCard(Color.clear.frame(height: InsightsPageMetrics.skeletonBreakdownHeight))
+                skeletonCard(Color.clear.frame(height: InsightsPageMetrics.skeletonBreakdownHeight))
             }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Loading your activity")
+        .onAppear { AccessibilityNotification.Announcement("Loading your activity").post() }
+    }
+
+    /// The totals strip as one card of four cells, each with a label, a figure and a caption line.
+    /// The hidden strip under them gives the height and the columns, so the shapes stay inside it.
+    private func skeletonStrip(_ shape: InsightsSnapshot, narrow: Bool) -> some View {
+        skeletonCard(periodStrip(shape, narrow: narrow, reports: false)) { columns in
+            EqualCells(columns: columns, columnSpacing: 0, rowSpacing: TranscriberTheme.spacing16) {
+                ForEach(0..<4, id: \.self) { _ in
+                    VStack(alignment: .leading, spacing: InsightsPageMetrics.skeletonGap) {
+                        skeletonBar(width: InsightsPageMetrics.skeletonLabelWidth, height: InsightsPageMetrics.skeletonLineHeight)
+                        skeletonBar(width: InsightsPageMetrics.skeletonValueWidth, height: InsightsPageMetrics.skeletonBarHeight)
+                        skeletonBar(width: InsightsPageMetrics.skeletonCaptionWidth, height: InsightsPageMetrics.skeletonCaptionHeight)
+                    }
+                    .padding(.leading, InsightsPageMetrics.cardPadding)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                }
+            }
+            .modifier(InsightsLayoutReport(id: "strip-shapes", report: onLayout))
+            .frame(maxHeight: .infinity)
         }
     }
 
-    private func skeletonBlock(height: CGFloat, showsBars: Bool) -> some View {
-        RoundedRectangle(cornerRadius: InsightsPageMetrics.skeletonCorner)
-            .fill(TranscriberTheme.backgroundRaised)
-            .frame(height: height)
-            .overlay(alignment: .topLeading) {
-                VStack(alignment: .leading, spacing: InsightsPageMetrics.skeletonGap) {
-                    RoundedRectangle(cornerRadius: InsightsPageMetrics.skeletonBlockRadius)
-                        .fill(TranscriberTheme.surfacePrimary)
-                        .frame(width: InsightsPageMetrics.skeletonLabelWidth, height: InsightsPageMetrics.skeletonLineHeight)
-                    RoundedRectangle(cornerRadius: InsightsPageMetrics.skeletonBlockRadius)
-                        .fill(TranscriberTheme.surfacePrimary)
-                        .frame(width: InsightsPageMetrics.skeletonValueWidth, height: InsightsPageMetrics.skeletonBarHeight)
-                    if showsBars {
-                        HStack(alignment: .bottom, spacing: InsightsPageMetrics.chipGap) {
-                            ForEach(0..<12, id: \.self) { index in
-                                RoundedRectangle(cornerRadius: InsightsPageMetrics.skeletonBlockRadius)
-                                    .fill(TranscriberTheme.surfacePrimary)
-                                    .frame(maxWidth: .infinity, minHeight: InsightsPageMetrics.skeletonLineHeight,
-                                           maxHeight: InsightsPageMetrics.skeletonLineHeight * CGFloat((index % 5) + 2))
-                            }
-                        }
-                        .frame(maxWidth: .infinity, alignment: .bottom)
-                    }
-                }
-                .padding(InsightsPageMetrics.skeletonPadding)
+    private func skeletonBar(width: CGFloat, height: CGFloat) -> some View {
+        RoundedRectangle(cornerRadius: InsightsPageMetrics.skeletonBlockRadius)
+            .fill(TranscriberTheme.surfacePrimary)
+            .frame(width: width, height: height)
+    }
+
+    /// An empty card the size of the real one it stands for, with its placeholder shapes over it and
+    /// one shimmer across the whole card.
+    /// `shapes` gets the columns a hidden totals strip chose, and one for every other card.
+    private func skeletonCard(_ real: some View, @ViewBuilder shapes: @escaping (Int) -> some View) -> some View {
+        real
+            .hidden()
+            .disabled(true)
+            .background {
+                RoundedRectangle(cornerRadius: InsightsPageMetrics.skeletonCorner)
+                    .fill(TranscriberTheme.backgroundRaised)
             }
+            .overlayPreferenceValue(TranscriberStatStripColumnsKey.self, alignment: .bottom) { shapes($0) }
             .modifier(InsightsShimmer(reduceMotion: reduceMotion))
             .accessibilityHidden(true)
     }
 
-    private func errorState(_ message: String) -> some View {
-        TranscriberCard(style: .inset, inset: InsightsPageMetrics.cardPadding) {
-            VStack(spacing: InsightsPageMetrics.errorGap) {
-                TranscriberIcon(.waveform, size: TranscriberTheme.glyphDisplay, weight: .display, badge: .warning)
-                    .foregroundStyle(TranscriberTheme.accentText)
-                Text("Insights could not be calculated")
-                    .font(TranscriberTheme.font(size: InsightsPageMetrics.errorTitleSize, weight: .semibold))
-                    .foregroundStyle(TranscriberTheme.textPrimary)
-                Text(message)
-                    .font(TranscriberTheme.callout())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
-                Button("Try Again") { loadGeneration += 1 }
-                    .buttonStyle(.transcriber(.secondary))
+    private func skeletonCard(_ real: some View) -> some View {
+        skeletonCard(real) { _ in EmptyView() }
+    }
+
+    /// The streak card's calendar grid, five weeks of seven days.
+    private var skeletonCalendar: some View {
+        VStack(spacing: TranscriberChartMetrics.cellGap) {
+            ForEach(0..<5, id: \.self) { _ in
+                HStack(spacing: TranscriberChartMetrics.cellGap) {
+                    ForEach(0..<TranscriberCalendarHeatmapLogic.columnCount, id: \.self) { _ in
+                        RoundedRectangle(cornerRadius: TranscriberChartMetrics.cellCornerRadius)
+                            .fill(TranscriberTheme.surfacePrimary)
+                            .frame(height: TranscriberChartMetrics.cellHeight)
+                    }
+                }
             }
-            .frame(maxWidth: .infinity, minHeight: InsightsPageMetrics.errorHeight)
         }
+        .padding(InsightsPageMetrics.cardPadding)
+    }
+
+    /// A failed initial read keeps the overview row above and offers the same period again,
+    /// so the range stays reachable and no zero values stand in for the missing figures.
+    private func errorState(_ error: String) -> some View {
+        TranscriberNotice(style: .info, presentation: .outcome,
+                          title: "Couldn't load your activity",
+                          message: "Your meetings and dictations are still on this Mac.",
+                          actionTitle: "Try again",
+                          action: { loadGeneration += 1 },
+                          help: error)
     }
 
     // MARK: - 6d. Action bar and panel
@@ -1036,15 +1831,32 @@ struct InsightsView: View {
     private var actionBar: some View {
         TranscriberActionBar(
             title: "Insights",
-            detail: "All stats stay on this Mac.",
-            detailSymbol: .lockSimple,
+            // A read over figures already on screen says so after the title, so the page name and
+            // its glyph stay in the bar while the figures update.
+            detail: isUpdating ? "Updating figures" : isRefreshing && snapshot != nil ? "Refreshing local insights" : nil,
+            titleSymbol: .chartBar,
             toast: toast,
-            secondaryLabel: "Copy summary",
-            secondaryShortcut: InsightsShortcuts.copySummary,
-            onSecondary: { copySummary() },
+            pageActionLabel: "Save image",
+            pageActionSymbol: .downloadSimple,
+            pageActionEnabled: canExport,
+            pageActionHelp: "Save an image of your aggregate figures",
+            onPageAction: { saveImage() },
             onAsk: onAsk,
-            onActions: { togglePanel() }
+            onActions: { togglePanel() },
+            placement: .headerWithRule
         )
+        .modifier(InsightsLayoutReport(id: "bar", report: onLayout))
+    }
+
+    private var privacyNote: some View {
+        HStack(spacing: TranscriberTheme.spacing6) {
+            TranscriberIcon(.lockSimple, size: TranscriberTheme.glyphSmall)
+                .accessibilityHidden(true)
+            Text("All stats stay on this Mac.")
+                .font(TranscriberTheme.captionMedium())
+        }
+        .foregroundStyle(TranscriberTheme.textSecondary)
+        .accessibilityElement(children: .combine)
     }
 
     private var panelOverlay: some View {
@@ -1068,15 +1880,20 @@ struct InsightsView: View {
         }
     }
 
+    @Environment(\.transcriberKeyMonitorsSuspended) private var keysSuspended
+
     private var keyboardShortcuts: some View {
         ZStack {
             Button("") { copySummary() }
                 .keyboardShortcut("c", modifiers: .command)
+            Button("") { copyImage() }
+                .keyboardShortcut("c", modifiers: [.command, .shift])
             Button("") { onAsk() }
                 .keyboardShortcut("j", modifiers: .command)
             Button("") { togglePanel() }
                 .keyboardShortcut("k", modifiers: .command)
         }
+        .disabled(keysSuspended)
         .frame(width: 0, height: 0)
         .opacity(0)
         .accessibilityHidden(true)
@@ -1095,7 +1912,7 @@ struct InsightsView: View {
         action.perform()
     }
 
-    private func handleKey(_ command: TranscriberListCommand) -> Bool {
+    private func handleKey(_ command: TranscriberListCommand, focus: TranscriberKeyRouting.Focus) -> Bool {
         let root = actionRoot
         if panel.isOpen {
             switch command {
@@ -1128,7 +1945,10 @@ struct InsightsView: View {
         }
         switch command {
         case .escape:
-            onBack()
+            // A field holding the keyboard cancels its own edit first.
+            guard focus == .none else { return false }
+            // This monitor sees the key before the chart does, so it clears the pin for it.
+            if pinnedDay != nil { pinnedDay = nil } else { onBack() }
             return true
         case .shortcut(let shortcut):
             if shortcut == InsightsShortcuts.actions {
@@ -1143,6 +1963,10 @@ struct InsightsView: View {
                 copySummary()
                 return true
             }
+            if shortcut == InsightsShortcuts.copyImage {
+                copyImage()
+                return true
+            }
             return false
         default:
             return false
@@ -1152,7 +1976,7 @@ struct InsightsView: View {
     // MARK: - 6e. Actions
 
     private func copySummary() {
-        guard let snapshot else { return }
+        guard canExport, let snapshot else { return }
         let label = InsightsPageLogic.rangeLabel(range)
         let text = InsightsPageLogic.summaryText(snapshot: snapshot, rangeLabel: label, now: snapshot.generatedAt)
         NSPasteboard.general.clearContents()
@@ -1160,12 +1984,23 @@ struct InsightsView: View {
         showToast("Copied summary")
     }
 
+    private func copyImage() {
+        guard canExport, let snapshot else { return }
+        let label = InsightsPageLogic.rangeLabel(range)
+        guard let image = InsightsShareRenderer.render(snapshot: snapshot, rangeLabel: label) else {
+            showToast("The image couldn't be copied")
+            return
+        }
+        pasteboard.clearContents()
+        showToast(pasteboard.writeObjects([image]) ? "Copied image" : "The image couldn't be copied")
+    }
+
     private func saveImage() {
-        guard let snapshot else { return }
+        guard canExport, let snapshot else { return }
         let label = InsightsPageLogic.rangeLabel(range)
         guard let image = InsightsShareRenderer.render(snapshot: snapshot, rangeLabel: label),
               let png = InsightsShareRenderer.pngData(for: image) else {
-            showToast("The image couldn’t be saved")
+            showToast("The image couldn't be saved")
             return
         }
         let panel = NSSavePanel()
@@ -1182,7 +2017,7 @@ struct InsightsView: View {
                 case .saved:
                     showToast("Saved image")
                 case .failed:
-                    showToast("The image couldn’t be saved")
+                    showToast("The image couldn't be saved")
                 }
             }
         }
@@ -1208,18 +2043,33 @@ struct InsightsView: View {
     private func refresh() async {
         let generation = loadGeneration
         isRefreshing = true
-        defer { if loadGeneration == generation { isRefreshing = false } }
+        defer {
+            if loadGeneration == generation {
+                isRefreshing = false
+                isUpdating = false
+            }
+        }
         errorMessage = nil
         let requestedRange = range
         do {
-            let result = try await loadSnapshot(requestedRange)
-            try Task.checkCancellation()
-            guard loadGeneration == generation else { return }
-            snapshot = result
+            if let loadFigures {
+                for try await figures in loadFigures(requestedRange) {
+                    try Task.checkCancellation()
+                    guard loadGeneration == generation else { return }
+                    snapshot = figures.snapshot
+                    isUpdating = figures.isUpdating
+                }
+            } else {
+                let result = try await loadSnapshot(requestedRange)
+                try Task.checkCancellation()
+                guard loadGeneration == generation else { return }
+                snapshot = result
+            }
         } catch is CancellationError {
             return
         } catch {
             guard !Task.isCancelled, loadGeneration == generation else { return }
+            if let snapshot { range = snapshot.range }
             errorMessage = error.localizedDescription
         }
     }
@@ -1237,10 +2087,14 @@ private struct InsightsShimmer: ViewModifier {
                 GeometryReader { proxy in
                     let width = proxy.size.width
                     LinearGradient(colors: [.clear, TranscriberTheme.textPrimary.opacity(InsightsPageMetrics.shimmerOpacity), .clear],
-                                   startPoint: .topLeading, endPoint: .bottomTrailing)
+                                   startPoint: .leading, endPoint: .trailing)
                         .frame(width: width / 3)
+                        // Taller than its block, so the tilted band never shows its own ends.
+                        .scaleEffect(y: 3)
+                        .rotationEffect(InsightsPageMetrics.shimmerAngle)
                         .offset(x: phase * width * 1.4)
                 }
+                .clipShape(RoundedRectangle(cornerRadius: InsightsPageMetrics.skeletonCorner))
                 .allowsHitTesting(false)
                 .onAppear {
                     phase = -1
@@ -1253,59 +2107,7 @@ private struct InsightsShimmer: ViewModifier {
     }
 }
 
-// MARK: - 8. Insights LOADING COPY
-enum InsightsLoadingCopy {
-    static let messages = [
-        "Calculating your private activity history",
-        "Insights are computed on this Mac and never uploaded",
-        "Your transcripts and statistics stay under your control",
-        "Hybrid AI works best when you choose what stays local",
-    ]
-}
-
-// MARK: - 9. Insights LOADING STATUS
-private struct InsightsLoadingStatus: View {
-    @State private var messageIndex = 0
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        TranscriberCard(style: .raised, inset: rem(16)) {
-            HStack(spacing: TranscriberTheme.spacing16) {
-                ProgressView()
-                    .controlSize(TranscriberTheme.controlSize(.small))
-                    .tint(TranscriberTheme.accent)
-                VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
-                    Text("Building your Insights")
-                        .font(TranscriberTheme.headline())
-                        .foregroundStyle(TranscriberTheme.textPrimary)
-                    ZStack(alignment: .leading) {
-                        Text(InsightsLoadingCopy.messages[messageIndex])
-                            .id(messageIndex)
-                            .transition(.opacity)
-                    }
-                    .font(TranscriberTheme.captionMedium())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
-                }
-                Spacer()
-                TranscriberIcon(.shieldCheck, size: TranscriberTheme.glyphLarge, weight: .state)
-                    .foregroundStyle(TranscriberTheme.accentText)
-            }
-            .padding(.horizontal, TranscriberTheme.spacing4)
-        }
-        .task {
-            guard !reduceMotion else { return }
-            while !Task.isCancelled {
-                try? await Task.sleep(nanoseconds: 2_200_000_000)
-                guard !Task.isCancelled else { return }
-                withAnimation(.easeInOut(duration: InsightsPageMetrics.scrollAnimation)) {
-                    messageIndex = (messageIndex + 1) % InsightsLoadingCopy.messages.count
-                }
-            }
-        }
-    }
-}
-
-// MARK: - 10. Insights INITIAL SCROLL GATE
+// MARK: - 8. Insights INITIAL SCROLL GATE
 struct InsightsInitialScrollGate {
     private(set) var hasScrolled = false
 
@@ -1316,7 +2118,7 @@ struct InsightsInitialScrollGate {
     }
 }
 
-// MARK: - 11. Insights CURIOSITY MODEL
+// MARK: - 9. Insights CURIOSITY MODEL
 /// Caches even an empty result for this snapshot, and rejects cancelled completions.
 @MainActor
 final class InsightsCuriosityModel: ObservableObject {
@@ -1342,7 +2144,7 @@ final class InsightsCuriosityModel: ObservableObject {
     }
 }
 
-// MARK: - 12. Insights CURIOSITIES VIEW
+// MARK: - 10. Insights CURIOSITIES VIEW
 private struct InsightsCuriositiesView: View {
     @Binding var isExpanded: Bool
     let load: () async throws -> Double?
@@ -1355,50 +2157,79 @@ private struct InsightsCuriositiesView: View {
     }
 
     var body: some View {
-        TranscriberCard(style: .inset, inset: TranscriberTheme.spacing16) {
-            DisclosureGroup(isExpanded: $isExpanded) {
-                VStack(alignment: .leading, spacing: InsightsPageMetrics.footerGap) {
-                    HStack(alignment: .firstTextBaseline, spacing: InsightsPageMetrics.overviewGap) {
-                        if let value = model.value {
-                            Text(value.formatted(.number.precision(.fractionLength(0...1))))
-                                .font(TranscriberTheme.title2())
-                                .foregroundStyle(TranscriberTheme.accentText)
-                        }
-                        Text("English words before a language switch")
-                            .font(TranscriberTheme.headline())
+        TranscriberCard(style: .raised, inset: InsightsPageMetrics.cardPadding) {
+            // The card pads and fills each child on its own, so the row and its text share one stack.
+            VStack(alignment: .leading, spacing: 0) {
+                // The native disclosure arrow and its gap have fixed sizes, so the row draws its own.
+                Button {
+                    isExpanded.toggle()
+                } label: {
+                    HStack(spacing: TranscriberTheme.spacing8) {
+                        TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall)
+                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .rotationEffect(.degrees(isExpanded ? 90 : 0))
+                        Text("Curiosities")
+                            .font(TranscriberTheme.calloutSemibold())
                             .foregroundStyle(TranscriberTheme.textPrimary)
                     }
-                    if let error = model.errorMessage {
-                        Text(error)
-                            .font(TranscriberTheme.callout())
-                            .foregroundStyle(TranscriberTheme.textSecondary)
-                        Button("Try Again") { retryGeneration += 1 }
-                            .buttonStyle(.transcriber(.secondary))
-                    } else if !model.isLoaded {
-                        ProgressView("Loading curiosity…")
-                            .controlSize(TranscriberTheme.controlSize(.small))
-                    } else if model.value == nil {
-                        Text("No eligible language switches recorded yet.")
-                            .font(TranscriberTheme.callout())
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, TranscriberTheme.spacing8)
+                    .padding(.vertical, TranscriberTheme.spacing4)
+                }
+                .buttonStyle(.transcriber(.quiet, compresses: false))
+                // The hover fill gets room around the label while the caret stays on the card's edge.
+                .padding(.horizontal, -TranscriberTheme.spacing8)
+                .padding(.vertical, -TranscriberTheme.spacing4)
+                .accessibilityLabel("Curiosities")
+                .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
+                if isExpanded {
+                    VStack(alignment: .leading, spacing: InsightsPageMetrics.footerGap) {
+                        HStack(alignment: .firstTextBaseline, spacing: InsightsPageMetrics.overviewGap) {
+                            if let value = model.value {
+                                Text(value.formatted(.number.precision(.fractionLength(0...1))))
+                                    .font(TranscriberTheme.title2())
+                                    .foregroundStyle(TranscriberTheme.accentText)
+                            }
+                            Text("English words before a language switch")
+                                .font(TranscriberTheme.headline())
+                                .foregroundStyle(TranscriberTheme.textPrimary)
+                        }
+                        if let error = model.errorMessage {
+                            Text(error)
+                                .font(TranscriberTheme.callout())
+                                .foregroundStyle(TranscriberTheme.textSecondary)
+                            Button { retryGeneration += 1 } label: { TranscriberButtonLabel("Try again") }
+                                .buttonStyle(.transcriber(.secondary, size: .regular))
+                        } else if !model.isLoaded {
+                            ProgressView("Loading curiosity…")
+                                .controlSize(TranscriberTheme.controlSize(.small))
+                        } else if model.value == nil {
+                            Text("No eligible language switches recorded yet.")
+                                .font(TranscriberTheme.callout())
+                                .foregroundStyle(TranscriberTheme.textSecondary)
+                        }
+                        Text("Just for fun: the median English stretch in Bodhan Flex Mixed dictations during this period. Estimated on this Mac from the original transcript; Romanized switches may be missed.")
+                            .font(TranscriberTheme.caption())
                             .foregroundStyle(TranscriberTheme.textSecondary)
                     }
-                    Text("Just for fun: the median English stretch in Bodhan Flex Mixed dictations during this period. Estimated on this Mac from the original transcript; Romanized switches may be missed.")
-                        .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.top, InsightsPageMetrics.breakdownHeaderBottom)
-            } label: {
-                HStack(spacing: InsightsPageMetrics.footerGap) {
-                    Text("Curiosities")
-                        .font(TranscriberTheme.font(size: InsightsPageMetrics.wordsRowLabelSize, weight: .semibold))
-                        .foregroundStyle(TranscriberTheme.textPrimary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, InsightsPageMetrics.breakdownHeaderBottom)
                 }
             }
-            .tint(TranscriberTheme.textSecondary)
         }
         .task(id: Request(isExpanded: isExpanded, retryGeneration: retryGeneration)) {
             await model.load(isExpanded: isExpanded, using: load)
         }
+    }
+}
+
+// MARK: - 11. Insights LAYOUT REPORT
+/// Tells a layout test where a part of the page stands. Without a listener it does nothing.
+private struct InsightsLayoutReport: ViewModifier {
+    let id: String
+    let report: ((String, CGRect) -> Void)?
+
+    func body(content: Content) -> some View {
+        content.onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { report?(id, $0) }
     }
 }

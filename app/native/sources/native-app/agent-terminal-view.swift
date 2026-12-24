@@ -84,9 +84,10 @@ final class AgentTerminalSession: NSObject, LocalProcessTerminalViewDelegate {
     /// The font setter clears any selection, so it runs only when the font really differs.
     func applyZoom(_ factor: CGFloat) {
         guard let view = terminalView, let baseFont else { return }
-        let target = factor == 1
+        let size = TranscriberTheme.textSize(baseFont.pointSize, factor: factor)
+        let target = size == baseFont.pointSize
             ? baseFont
-            : NSFont(descriptor: baseFont.fontDescriptor, size: baseFont.pointSize * factor) ?? baseFont
+            : NSFont(descriptor: baseFont.fontDescriptor, size: size) ?? baseFont
         if view.font != target {
             view.font = target
         }
@@ -168,16 +169,18 @@ final class AgentTerminalSession: NSObject, LocalProcessTerminalViewDelegate {
 
     func processTerminated(source: TerminalView, exitCode: Int32?) {
         guard source === terminalView else { return }
-        if exitCode != nil || !privacyPolicy.isEnabled {
+        if privacyPolicy.isEnabled,
+           let foreground = privateModeForegroundGroup,
+           let shell = privateModeShellPid, foreground != shell {
+            // The shell ended from the hangup and its foreground job may not have, so the pending
+            // escalation stays. The exit code says nothing about the job: zsh answers a hangup
+            // with exit code 1, where sh ends by the signal and gives none.
+        } else if exitCode != nil || !privacyPolicy.isEnabled {
             privateModeKillTask?.cancel()
             privateModeKillTask = nil
             privateModeForegroundGroup = nil
             privateModeShellPid = nil
             shellWasStillRunning = false
-        } else if let foreground = privateModeForegroundGroup,
-                  let shell = privateModeShellPid, foreground != shell {
-            // The shell exited from the hangup while its foreground job still owns the terminal.
-            // Leave the pending escalation to end that job group.
         } else {
             privateModeKillTask?.cancel()
             privateModeKillTask = nil

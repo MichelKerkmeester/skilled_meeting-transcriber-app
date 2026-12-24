@@ -5,6 +5,7 @@
 // The keyboard list of the Meetings screen: which items the selection walks, which bottom edge
 // the screen shows, and the detail pane that follows the selection in a wide window.
 // MARK: - 1. IMPORTS
+import AppKit
 import SwiftUI
 import TranscriberCore
 
@@ -42,6 +43,12 @@ struct MeetingsNextMeeting: Equatable {
     let expandsFinished: Bool
 }
 
+/// What a meeting row draws of its people: every face its list allows, one circle with the face or
+/// the count, or none.
+enum MeetingRowFaces: Equatable {
+    case full, one, none
+}
+
 /// What Return or Space does with the selected stop of the list.
 enum MeetingsListActivation: Equatable {
     case toggleFinishedDisclosure
@@ -56,11 +63,12 @@ enum MeetingsListLogic {
     static func order(
         today: TodayOverview?,
         groups: [MeetingDayGroup],
-        isFinishedExpanded: Bool = false
+        isFinishedExpanded: Bool = false,
+        finishedRowLimit: Int = TodayFinishedGroupLogic.expandedRowLimit
     ) -> [MeetingsListItemID] {
         var items: [MeetingsListItemID] = []
         if let today {
-            let group = TodayFinishedGroupLogic.group(today)
+            let group = TodayFinishedGroupLogic.group(today, rowLimit: finishedRowLimit)
             items = group.active.map { MeetingsListItemID.today($0.id) }
             if group.showsDisclosure {
                 items.append(.todayFinishedToggle)
@@ -103,12 +111,13 @@ enum MeetingsListLogic {
         return TranscriberListSelection.reconciled(effective, previousOrder: previousOrder, newOrder: newOrder)
     }
 
-    /// Where Command-T jumps: the Today card of the meeting that is live now, else the next
+    /// Where Command-T jumps when it joins nothing: the Today card of the meeting that records, else the next
     /// active card that has not ended, else the latest finished row, opening the finished group
     /// when that row is behind the disclosure. With no finished row left the fallback stays the
     /// last card of the band. Nil when the band is not shown.
-    static func nextMeetingItem(in order: [MeetingsListItemID], today: TodayOverview?, now: Date) -> MeetingsNextMeeting? {
-        guard let today, let target = TodayFinishedGroupLogic.commandTarget(overview: today, now: now) else { return nil }
+    static func nextMeetingItem(in order: [MeetingsListItemID], today: TodayOverview?, now: Date,
+                                recordingID: Int64?) -> MeetingsNextMeeting? {
+        guard let today, let target = TodayFinishedGroupLogic.commandTarget(overview: today, now: now, recordingID: recordingID) else { return nil }
         let item = MeetingsListItemID.today(target.cardID)
         if target.expandsFinished {
             guard order.contains(.todayFinishedToggle) || order.contains(item) else { return nil }
@@ -140,28 +149,16 @@ enum MeetingsListLogic {
         selection == .todayFinishedToggle && query.isEmpty
     }
 
-    /// The detail pane needs room beside a readable list, so a narrow window hides it.
-    static let detailPaneMinimumWidth: CGFloat = 820
     static let detailPaneWidth: CGFloat = 330
-
-    static func showsDetailPane(width: CGFloat) -> Bool {
-        width >= rem(detailPaneMinimumWidth)
-    }
-
-    /// Whether the browser keeps its preview pane at this detail width and zoom: the preview needs
-    /// zoom-adjusted room beside a readable meeting column and never shows beside the compact rail,
-    /// so a zoomed window drops it before titles or time lose their words.
-    static func browserPreviewEligible(detailWidth: CGFloat, zoom: CGFloat, compactRail: Bool) -> Bool {
-        guard !compactRail, zoom > 0 else { return false }
-        let threshold = (TranscriberBrowserMetrics.compactPreview + TranscriberBrowserMetrics.column + TranscriberBrowserMetrics.header) * zoom
-        return detailWidth >= threshold
-    }
 
     /// The accessories of one row, left to right: a live or working state, the device a synced
     /// meeting came from, the folder when it is not the one being browsed, how often a search
-    /// matches in it, the start and the length. Under Date grouping the day header carries the
+    /// matches in it, the start and the length. With `fixedColumns` the start and the length take
+    /// the row's fixed trailing columns, and a missing one keeps its place, so they line up down
+    /// the list. Under Date grouping the day header carries the
     /// day, so the start is a clock time; under Folder grouping no header names the day, so the
-    /// start names it too.
+    /// start names it too. `recordingIsLive` says whether the running recording is this meeting's,
+    /// `isStarting` whether that recording is still on its way and `isPaused` whether it is paused.
     static func accessories(
         for meeting: MeetingRecord,
         folderName: String?,
@@ -170,16 +167,17 @@ enum MeetingsListLogic {
         showsFolder: Bool = true,
         showsMatchCount: Bool = true,
         recordingIsLive: Bool = true,
+        isStarting: Bool = false,
+        isPaused: Bool = false,
+        fixedColumns: Bool = false,
         now: Date = Date(),
         locale: Locale = .current,
         timeZone: TimeZone = .current
     ) -> [TranscriberListAccessory] {
         var accessories: [TranscriberListAccessory] = []
-        switch meeting.status {
-        case .recording: if recordingIsLive { accessories.append(.tag("Recording", .destructive)) }
-        case .processing: accessories.append(.tag("Processing", .warning))
-        case .failed: accessories.append(.tag("Failed", .destructive))
-        case .completed, .noteOnly: break
+        if let state = MeetingsStateLabel.of(meeting, liveMeetingID: recordingIsLive ? meeting.id : nil,
+                                             isStarting: isStarting, isPaused: isPaused) {
+            accessories.append(.tag(state.text, state.tone))
         }
         if let origin = SyncOriginDisplay.badgeLabel(forMeetingSource: meeting.source) {
             accessories.append(.tag(origin, .accent))
@@ -189,18 +187,18 @@ enum MeetingsListLogic {
             accessories.append(.symbol("speaker.wave.2", label: "Saved recording"))
         }
         if showsMatchCount, let count = TranscriberMatchCount.accessory(matchCount) { accessories.append(count) }
-        if let start = MeetingBrowserLogic.parseDate(meeting.startTime) {
-            if !includesDay {
-                var style = Date.FormatStyle(date: .omitted, time: .shortened)
-                style.locale = locale
-                style.timeZone = timeZone
-                accessories.append(.text(start.formatted(style)))
-            } else {
-                accessories.append(.text(datedStart(start, now: now, locale: locale, timeZone: timeZone)))
-            }
+        let start = MeetingBrowserLogic.parseDate(meeting.startTime).map { start -> String in
+            guard !includesDay else { return datedStart(start, now: now, locale: locale, timeZone: timeZone) }
+            var style = Date.FormatStyle(date: .omitted, time: .shortened)
+            style.locale = locale
+            style.timeZone = timeZone
+            return start.formatted(style)
         }
-        if meeting.source != .granolaImport, let duration = MeetingsListFormatting.shortDuration(meeting.durationSeconds) {
-            accessories.append(.text(duration))
+        let length = meeting.source == .granolaImport ? nil : MeetingsListFormatting.recordingLength(meeting.durationSeconds)
+        if fixedColumns {
+            accessories += [.column(start ?? "", .time), .column(length ?? "", .length)]
+        } else {
+            accessories += [start, length].compactMap { $0.map { .text($0) } }
         }
         return accessories
     }
@@ -241,18 +239,15 @@ enum MeetingsListLogic {
         return !path.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
-    /// Where the Today band shows. The whole library shows the day with its calendar events;
-    /// a folder shows its own meetings of today when it has any, since events belong to no
-    /// folder; a search narrows the list to matches, so the band steps aside.
-    static func todayBandScope(selectedFolderID: Int64?, query: String) -> TodayBandScope {
-        guard query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return .hidden }
-        return selectedFolderID == nil ? .library : .folder
-    }
-
-    /// The figures line waits until the library holds something to count: an empty library would
-    /// otherwise show a row of zeros above its "No meetings yet" state.
-    static func showsStatsLine(meetings: MeetingStats, dictation: DictationStats) -> Bool {
-        meetings.totalMeetings > 0 || dictation.totalSessions > 0 || dictation.totalWords > 0
+    /// What the Today band covers. All meetings and the Meetings root show the whole day with its
+    /// calendar events, a folder its own meetings of today. Unfiled has no band, and a search or a
+    /// person narrows the list to matches, so the band steps aside there.
+    static func todayBandScope(at location: MeetingsFolderLocation, query: String, filtersPerson: Bool) -> TodayBandScope {
+        guard !filtersPerson, query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return .hidden }
+        switch location {
+        case .all, .library: return .library
+        case .folder, .unfiled: return .folder
+        }
     }
 
     /// The meetings figure counts the whole library, so only the activity feed shows it: the
@@ -267,14 +262,29 @@ enum MeetingsListLogic {
         showsMeetings && origin == current
     }
 
-    static func icon(for meeting: MeetingRecord) -> TranscriberListIcon {
-        switch meeting.status {
-        case .recording: return .symbol("record.circle")
-        case .processing: return .symbol("hourglass")
-        case .noteOnly: return .symbol("note.text")
-        case .failed: return .symbol("exclamationmark.triangle")
-        case .completed: return .symbol(meeting.source == .audioImport ? "square.and.arrow.down" : "waveform")
+    /// A recording, a working and a failed meeting carry the hue of their state on the glyph as well
+    /// as on the badge, so the state reads before the words do. `recordingIsLive` is the value the
+    /// accessories of the same row get, and has no default, so glyph and badge cannot disagree.
+    static func icon(for meeting: MeetingRecord, recordingIsLive: Bool, isStarting: Bool = false,
+                     isPaused: Bool = false) -> TranscriberListIcon {
+        if let state = MeetingsStateLabel.of(meeting, liveMeetingID: recordingIsLive ? meeting.id : nil,
+                                             isStarting: isStarting, isPaused: isPaused) {
+            return .status(state.symbol, state.tone)
         }
+        if meeting.status == .noteOnly { return .symbol("note.text") }
+        return .symbol(meeting.source == .audioImport ? "square.and.arrow.down" : "waveform")
+    }
+
+    /// The glyph of a meeting that a preview or a table lists by name. One that is not simply done
+    /// carries the glyph, the hue and the word of its state, as its row and its badge say it, and
+    /// any other draws the waveform.
+    static func namedGlyph(for meeting: MeetingRecord, recordingIsLive: Bool, isStarting: Bool = false,
+                           isPaused: Bool = false) -> TranscriberListIcon {
+        guard let state = MeetingsStateLabel.of(meeting, liveMeetingID: recordingIsLive ? meeting.id : nil,
+                                                isStarting: isStarting, isPaused: isPaused) else {
+            return .symbol("waveform")
+        }
+        return .status(state.symbol, state.tone, label: state.text)
     }
 
     /// "Grandparent / Parent / Folder" for a meeting outside the browsed folder, else nil.
@@ -285,6 +295,21 @@ enum MeetingsListLogic {
 
     static func folderPath(_ folderID: Int64, folders: [MeetingFolder]) -> String? {
         let byID = Dictionary(folders.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return folderPath(folderID, byID: byID)
+    }
+
+    /// Every folder's path built from one map, for menus that list all folders at once.
+    static func folderPaths(folders: [MeetingFolder]) -> [Int64: String] {
+        let byID = Dictionary(folders.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        var paths: [Int64: String] = [:]
+        paths.reserveCapacity(folders.count)
+        for folder in folders {
+            if let path = folderPath(folder.id, byID: byID) { paths[folder.id] = path }
+        }
+        return paths
+    }
+
+    private static func folderPath(_ folderID: Int64, byID: [Int64: MeetingFolder]) -> String? {
         guard let folder = byID[folderID] else { return nil }
         var parts = [folder.name]
         var current = folder.parentID
@@ -312,21 +337,173 @@ enum MeetingsListLogic {
         }
         return parts.joined(separator: " · ")
     }
+
+    /// Whether a list is too small for the fixed columns of a meeting row, in points as drawn. Half
+    /// a point covers the rounding of a zoomed width.
+    static func isTightRow(listWidth: CGFloat, factor: CGFloat) -> Bool {
+        listWidth < TranscriberPageGrid.mainListMinimum * factor - 0.5
+    }
+
+    /// The width of a row's face stack in unzoomed points: each face over the one before, and the
+    /// count of the rest as one more face.
+    static func facesWidth(people: Int, limit: Int) -> CGFloat {
+        let shown = min(people, limit) + (people > limit ? 1 : 0)
+        guard shown > 0 else { return 0 }
+        return CGFloat(shown) * TranscriberBrowserMetrics.avatar - CGFloat(shown - 1) * TranscriberBrowserMetrics.overlap
+    }
+
+    /// The row of a list without that room. The first badge moves to the start of the second line
+    /// and any other badge joins its words, so the title keeps the first one and nothing is left
+    /// out. The start time and the length keep their columns, so both line up down the list, and
+    /// the glyph keeps the hue of the state.
+    static func tightRow(_ accessories: [TranscriberListAccessory],
+                         subtitle: String)
+        -> (accessories: [TranscriberListAccessory], badge: TranscriberRowBadge?, subtitle: String) {
+        var kept: [TranscriberListAccessory] = []
+        var badge: TranscriberRowBadge?
+        var words: [String] = []
+        for accessory in accessories {
+            switch accessory {
+            case .tag(let text, let tone) where badge == nil: badge = TranscriberRowBadge(text: text, tone: tone)
+            case .tag(let text, _): words.append(text)
+            default: kept.append(accessory)
+            }
+        }
+        return (kept, badge, (words + [subtitle]).filter { !$0.isEmpty }.joined(separator: " · "))
+    }
+
+    /// Whether a row keeps its faces and count. They leave before the title is cut, but only while
+    /// the preview beside the list names the people, so nothing is left without a place to read it.
+    static func keepsFaces(titleIsCut: Bool, previewNamesPeople: Bool) -> Bool {
+        !(titleIsCut && previewNamesPeople)
+    }
+
+    /// The faces give way in steps: down to one circle where that leaves the title whole, and away
+    /// only where the title would still be cut beside it.
+    static func rowFaces(titleIsCut: Bool, cutBesideOneFace: @autoclosure () -> Bool,
+                         previewNamesPeople: Bool) -> MeetingRowFaces {
+        if keepsFaces(titleIsCut: titleIsCut, previewNamesPeople: previewNamesPeople) { return .full }
+        return keepsFaces(titleIsCut: cutBesideOneFace(), previewNamesPeople: previewNamesPeople) ? .one : .none
+    }
+
+    /// The words after a badge in a row too narrow for all of its parts. The faces leave first,
+    /// then the folder word leaves whole, so it is never cut in the middle. `room` is what the
+    /// words have beside the faces and `roomWithoutFaces` what they have once those are gone,
+    /// both in points as drawn.
+    static func secondLine(_ subtitle: String, folder: String, room: CGFloat, roomWithoutFaces: CGFloat,
+                           width: (String) -> CGFloat) -> (subtitle: String, showsFaces: Bool) {
+        let needed = width(subtitle)
+        if needed <= room { return (subtitle, true) }
+        if needed <= roomWithoutFaces { return (subtitle, false) }
+        let rest = subtitle.components(separatedBy: " · ").filter { $0 != folder }
+        return (rest.joined(separator: " · "), false)
+    }
+
+    /// The room the second line of a meeting row has for its words, beside the faces and once they
+    /// have left, in points as drawn. Across, the row is its inset, the glyph, the title column, the
+    /// spring that holds the end apart and the end, a `gap` between each. The parts of the end stand
+    /// `endGap` apart, and a row without an end has no spring either. `spring` is nothing
+    /// where a badge stands on the line, since the words then reach up to the end themselves. `beforeWords` is the badge and
+    /// its gap, or nothing.
+    static func secondLineRoom(rowWidth: CGFloat, inset: CGFloat, glyph: CGFloat, gap: CGFloat, spring: CGFloat?,
+                               endGap: CGFloat, columns: [CGFloat], faces: CGFloat,
+                               beforeWords: CGFloat) -> (room: CGFloat, roomWithoutFaces: CGFloat) {
+        func room(_ parts: [CGFloat]) -> CGFloat {
+            let end = parts.filter { $0 > 0 }
+            let endRoom = end.isEmpty ? 0
+                : (spring.map { 2 * gap + $0 } ?? gap) + end.reduce(0, +) + CGFloat(end.count - 1) * endGap
+            return rowWidth - 2 * inset - glyph - gap - endRoom - beforeWords
+        }
+        return (room(columns + [faces]), room(columns))
+    }
+
+    /// The room beside a meeting row's glyph, with the sizes the row draws itself with, so the title
+    /// and the words of the second line are measured against one row. `rowWidth` is in points as
+    /// drawn. A badge on the second line lets the words reach up to the end, so no spring stands there.
+    @MainActor
+    static func meetingRowRoom(rowWidth: CGFloat, accessories: [TranscriberListAccessory], people: Int,
+                               faceLimit: Int?, badgeOnSecondLine: Bool,
+                               beforeWords: CGFloat = 0) -> (room: CGFloat, roomWithoutFaces: CGFloat) {
+        let end = accessories.compactMap { accessory -> CGFloat? in
+            switch accessory {
+            case .tag(let text, _): return TranscriberListColumn.tabularWidth(text) + 2 * TranscriberTheme.spacing6
+            case .column(_, let column): return column.width()
+            case .symbol: return TranscriberTheme.glyphSmall
+            default: return nil
+            }
+        }
+        // A stack narrowed to one face draws a single circle, whoever else took part.
+        let faces = faceLimit == 1 ? (people > 0 ? rem(TranscriberBrowserMetrics.avatar) : 0)
+            : rem(facesWidth(people: people, limit: faceLimit ?? TranscriberBrowserMetrics.avatarLimit))
+        return secondLineRoom(
+            rowWidth: rowWidth, inset: rem(TranscriberListMetrics.rowInset),
+            glyph: rem(TranscriberListMetrics.iconBoxSide), gap: TranscriberTheme.spacing10,
+            spring: badgeOnSecondLine ? nil : TranscriberTheme.spacing8, endGap: TranscriberTheme.spacing8,
+            columns: end, faces: faces, beforeWords: beforeWords)
+    }
+
+    /// Whether a meeting's title would be cut beside everything else its row draws.
+    @MainActor
+    static func cutsTitle(_ title: String, rowWidth: CGFloat, accessories: [TranscriberListAccessory],
+                          people: Int, faceLimit: Int?, badgeOnSecondLine: Bool = false) -> Bool {
+        let font = AppFonts.font(size: TranscriberTheme.textSize(TranscriberListMetrics.titleSize), weight: .medium)
+        let width = ceil((title as NSString).size(withAttributes: [.font: font]).width)
+        return width > meetingRowRoom(rowWidth: rowWidth, accessories: accessories, people: people,
+                                      faceLimit: faceLimit, badgeOnSecondLine: badgeOnSecondLine).room + 0.5
+    }
+
+    /// A folder path, outermost name first, cut from its front until it fits `room`, as
+    /// "…/ Workshops", so the folder the meeting stands in is always whole. A path that fits stays
+    /// as it is, and where the last folder is too wide with the mark, its name stands alone.
+    static func frontCutPath(_ names: [String], room: CGFloat, width: (String) -> CGFloat) -> String {
+        let path = names.joined(separator: " / ")
+        guard names.count > 1, width(path) > room else { return path }
+        for first in 1..<names.count {
+            let cut = "…/ " + names[first...].joined(separator: " / ")
+            if width(cut) <= room { return cut }
+        }
+        return names[names.count - 1]
+    }
+
+    /// Whether the Today band and the list under it scroll as one page: the band stands at its own
+    /// height, and what is left under it is less than the list keeps.
+    static func pageScrollsAsOne(bandHeight: CGFloat, room: CGFloat, listLeast: CGFloat) -> Bool {
+        bandHeight > 0 && room > 0 && bandHeight + listLeast > room + 0.5
+    }
 }
 
-/// Where the Today band of the Meetings list shows, and which meetings and events it covers.
+extension MeetingsListFormatting {
+    /// The length of one finished recording, "5s", "25m" or "1h 05m", in the units a folder adds
+    /// its lengths up in, so it never reads as a time of day beside the start. Nil without a whole
+    /// recorded second, such as a note.
+    static func recordingLength(_ seconds: Double) -> String? {
+        let total = Int(seconds.rounded())
+        guard total > 0 else { return nil }
+        return total < 60 ? "\(total)s" : FolderBrowserLogic.recordedLabel(seconds)
+    }
+
+    /// The running length of a live recording as a clock reads it, "00:05", "08:24" or "1:02:03".
+    static func liveClock(_ seconds: Double) -> String? {
+        let total = Int(seconds.rounded())
+        guard total > 0 else { return nil }
+        let clock = String(format: "%02d:%02d", total / 60 % 60, total % 60)
+        return total < 3_600 ? clock : "\(total / 3_600):\(clock)"
+    }
+}
+
+/// Where the Today band shows, and which meetings and events it covers.
 enum TodayBandScope: Equatable {
     case library
+    /// One folder, or the meetings in none.
     case folder
     case hidden
 
-    /// The calendar events the band offers: the whole library only.
+    /// The calendar events the band offers. An event belongs to no folder.
     func events(_ upcoming: [UnifiedCalendarEvent]) -> [UnifiedCalendarEvent] {
         self == .library ? upcoming : []
     }
 
-    /// The library always shows the band, with its quiet line on an empty day; a folder only
-    /// when it has a meeting today.
+    /// The library shows the band on an empty day too, a folder or Unfiled only with a meeting of today.
     func shows(_ overview: TodayOverview) -> Bool {
         switch self {
         case .library: return true
@@ -337,9 +514,9 @@ enum TodayBandScope: Equatable {
 }
 
 // MARK: - 3. BOTTOM EDGE
-/// Which control owns the bottom edge. On the Meetings list and its activity feed, Dictations and a meeting
-/// page the action bar takes it and the chat composer floats over it as a panel with Command-J; the
-/// People directory and search results keep the docked composer. The composer stays mounted, folded, so its native editor,
+/// Whether the composer or nothing takes the bottom edge, and whether the list header draws the
+/// action bar. On the Meetings list and its activity feed, Dictations and a meeting page the chat
+/// composer stays folded and floats over the page as a panel with Command-J. The People directory and search results keep the docked composer. The composer stays mounted, folded, so its native editor,
 /// draft, selection and undo history follow the person between screens and survive the panel
 /// closing.
 enum MeetingsBottomEdge {
@@ -348,9 +525,9 @@ enum MeetingsBottomEdge {
         case none
         /// Docked along the bottom edge, as on every browsing screen.
         case docked
-        /// Mounted but folded away under the action bar.
+        /// Mounted but folded away.
         case collapsed
-        /// Opened by Command-J as a floating panel anchored to the action bar.
+        /// Opened by Command-J as a floating panel over the lower trailing corner of the page.
         case panel
 
         /// Only the docked composer takes room from the page; the panel floats over it.
@@ -372,7 +549,7 @@ enum MeetingsBottomEdge {
     /// Stop and discard belongs to the Meeting menu too. Option on Stop's key reads as "Stop,
     /// differently", while the row sits apart from Stop so the key is the only thing they share.
     static let discardShortcut = TranscriberShortcut(".", [.command, .option])
-    /// Selects the meeting that is live now, or the next one that has not ended.
+    /// Joins the next meeting. While one records, or with nothing to join, it selects a card.
     static let todayShortcut = TranscriberShortcut("t", .command)
     /// Copies the selected meeting's summary: the key a meeting page copies its notes with.
     static let copySummaryShortcut = TranscriberShortcut("c", [.command, .shift])
@@ -407,7 +584,7 @@ enum MeetingsBottomEdge {
 }
 
 /// What the action bar shows, published by the list screen or the open meeting page for the
-/// dashboard that draws the bar under the composer.
+/// dashboard that draws the bar as the first row of the page.
 struct MeetingsActionBarContent: Equatable {
     var title: String
     var detail: String?
@@ -420,9 +597,22 @@ struct MeetingsActionBarContent: Equatable {
     /// A second action the bar names before the primary one, such as Move with its shortcut.
     var secondaryLabel: String? = nil
     var secondaryShortcut: TranscriberShortcut? = nil
+    /// False while the second action has nothing to act on, such as Move without a selected meeting.
+    var secondaryEnabled = true
     var primaryLabel: String?
+    /// False while the primary action keeps its place with nothing to act on.
+    var primaryEnabled = true
+    /// The key the primary action answers to, such as Command-N on a page without rows.
+    var primaryShortcut: TranscriberShortcut = .returnKey
     var primaryEscapeHint = false
-    var dropsSecondaryWhenTight = false
+    /// The selected item or library totals beside the title, outside editing.
+    var context: String? = nil
+    /// An open draft: the bar shows its status with one Cancel and one Save.
+    var editSession: TranscriberEditSession? = nil
+    /// False on a page that offers Ask itself. The page answers Command-J without the button.
+    var showsAsk = true
+    /// True on a page whose Command-J opens the chat window, so its Ask opens the same one.
+    var asksInWindow = false
 }
 
 /// The state the Meetings list and the meeting page share with the dashboard: the bottom edge
@@ -434,6 +624,10 @@ final class MeetingsListChrome {
     var showsPeople = false
     var chatPanelOpen = false
     var bar: MeetingsActionBarContent?
+    /// The meetings the list shows, in its order, for the previous and next meeting of an open page.
+    var meetingOrder: [Int64] = []
+    /// This meeting opens with its people sheet. The meeting page sets it back to nil.
+    var peopleRequest: Int64?
     /// Bumped by the bar; the list answers with the selected item's primary action.
     var primaryRequest = 0
     /// Bumped by the bar; the list opens or closes its action panel.
@@ -444,6 +638,10 @@ final class MeetingsListChrome {
     var hintRequest = 0
     /// Bumped by the bar; the screen runs the action beside a toast, such as Undo.
     var toastActionRequest = 0
+    /// Bumped by the bar's Cancel; the screen restores the open draft and leaves it.
+    var cancelRequest = 0
+    /// Bumped by the bar's error count; the screen reveals and focuses the first problem.
+    var showErrorRequest = 0
     /// Bumped when the composer opens, so it takes the caret.
     var chatFocusRequest = 0
 
@@ -469,6 +667,11 @@ private struct MeetingsListOpenPanelKey: EnvironmentKey {
     static let defaultValue = MeetingsListOpenPanel.none
 }
 
+/// The second page a meeting's action panel opens on as it appears, for the screenshot reference.
+private struct MeetingsListOpenPanelPageKey: EnvironmentKey {
+    static let defaultValue: MeetingDetailActionItem.ID? = nil
+}
+
 /// Text typed into the action panel a meeting page opens as it appears, so the screenshot
 /// reference can draw a filtered panel. The app never sets it.
 private struct MeetingsListOpenPanelQueryKey: EnvironmentKey {
@@ -487,6 +690,11 @@ extension EnvironmentValues {
     var meetingsListOpenPanel: MeetingsListOpenPanel {
         get { self[MeetingsListOpenPanelKey.self] }
         set { self[MeetingsListOpenPanelKey.self] = newValue }
+    }
+
+    var meetingsListOpenPanelPage: MeetingDetailActionItem.ID? {
+        get { self[MeetingsListOpenPanelPageKey.self] }
+        set { self[MeetingsListOpenPanelPageKey.self] = newValue }
     }
 
     var meetingsListOpenPanelQuery: String? {
@@ -623,10 +831,11 @@ struct MeetingsDetailPane: View {
     var links: [TranscriberPersonLink] = []
     /// Words of a search to highlight in the title, so a matching meeting preview shows its hits.
     var searchTerms: [String] = []
+    /// The meeting the page takes for the recording session, where it differs from the published one.
+    var sessionMeetingID: Int64? = nil
     /// Copies the meeting's summary and answers whether the pasteboard took it; nil hides the button.
     var onCopySummary: ((MeetingRecord) -> Bool)? = nil
     @State private var people: [String] = []
-    @State private var showsAllPeople = false
     /// The meeting whose summary was just copied, so its button shows a check for a moment.
     @State private var copiedMeetingID: Int64?
 
@@ -642,17 +851,12 @@ struct MeetingsDetailPane: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             } else {
-                Text("Nothing selected")
-                    .font(TranscriberTheme.callout())
-                    .foregroundStyle(TranscriberTheme.textTertiary)
-                    .padding(.horizontal, MeetingsDetailPaneMetrics.paneHorizontalInset)
-                    .padding(.vertical, TranscriberTheme.spacing16)
+                MeetingsNothingSelected()
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(TranscriberTheme.backgroundBase)
         .task(id: meeting?.id) {
-            showsAllPeople = false
             copiedMeetingID = nil
             if !links.isEmpty { return }
             if let presetPeople { people = presetPeople; return }
@@ -670,7 +874,11 @@ struct MeetingsDetailPane: View {
     private func meetingDetail(_ meeting: MeetingRecord) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: TranscriberTheme.spacing8) {
-                heading(meeting.title, status: meeting.status.displayLabel)
+                heading(meeting.title, status: meeting.status.displayLabel,
+                        state: MeetingsStateLabel.of(meeting, liveMeetingID: sessionMeetingID
+                                                        ?? controller.appState.activeMeetingCaptureID,
+                                                     isStarting: controller.appState.isMeetingStarting,
+                                                     isPaused: controller.appState.isMeetingRecordingPaused))
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if let onCopySummary {
                     copySummaryButton(meeting, perform: onCopySummary)
@@ -739,9 +947,9 @@ struct MeetingsDetailPane: View {
             }
         } label: {
             TranscriberIcon((copied) ? .check : .copy, size: TranscriberTheme.glyphSmall)
-                .frame(width: rem(24), height: rem(24))
+                .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
         }
-        .buttonStyle(.transcriber(.quiet))
+        .buttonStyle(.transcriber(.quiet, disabledPlate: false))
         .disabled(!canCopy)
         .help("\(title) (\(MeetingsBottomEdge.copySummaryShortcut.label))")
         .accessibilityLabel(copied ? "Copied" : title)
@@ -751,58 +959,66 @@ struct MeetingsDetailPane: View {
         TranscriberPersonTrigger(link: link, triggerID: "preview-\(link.person.participantIdentifier)", style: .chip)
     }
 
-    /// Two names and a count; the count opens the whole list, and a hover shows it too.
+    /// Everybody in the meeting: a chip each where the people are known, else their names.
+    @ViewBuilder
     private var peopleField: some View {
-        let shown = Self.peopleNames(people)
-        let summary = Self.peopleSummary(people)
-        return HStack(alignment: links.isEmpty ? .firstTextBaseline : .top, spacing: MeetingsDetailPaneMetrics.factRowSpacing) {
-            Text("People")
-                .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textTertiary)
-                .frame(width: rem(80), alignment: .leading)
-            if !links.isEmpty {
-                // Two chips a line when both whole names fit, as the wide pane holds them, and one
-                // a line in the compact pane, so a name is never cut to a few letters.
+        Group {
+            if links.isEmpty {
+                let shown = Self.peopleNames(people)
+                HStack(alignment: .firstTextBaseline, spacing: MeetingsDetailPaneMetrics.factRowSpacing) {
+                    peopleLabel.frame(width: MeetingsDetailPaneMetrics.factLabelWidth, alignment: .leading)
+                    // The pane names everybody. Only a list row counts the rest.
+                    fieldValue(shown.isEmpty ? "No one added" : shown.joined(separator: ", "))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            } else {
+                // Two chips a line when both whole names fit, as the wide pane holds them, then one
+                // a line. Where even one does not fit beside the label, the label moves above and
+                // the chips take the pane's whole width, so a name is never cut to a few letters.
                 ViewThatFits(in: .horizontal) {
-                    Grid(alignment: .leading, horizontalSpacing: TranscriberTheme.spacing8,
-                         verticalSpacing: TranscriberTheme.spacing8) {
-                        ForEach(Array(stride(from: 0, to: links.count, by: 2)), id: \.self) { start in
-                            GridRow {
-                                ForEach(links[start..<min(start + 2, links.count)], id: \.person.participantIdentifier) { link in
-                                    personChip(link)
+                    besidePeopleLabel {
+                        Grid(alignment: .leading, horizontalSpacing: TranscriberTheme.spacing8,
+                             verticalSpacing: TranscriberTheme.spacing8) {
+                            ForEach(Array(stride(from: 0, to: links.count, by: 2)), id: \.self) { start in
+                                GridRow {
+                                    ForEach(links[start..<min(start + 2, links.count)], id: \.person.participantIdentifier) { link in
+                                        personChip(link)
+                                    }
                                 }
                             }
                         }
                     }
-                    VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-                        ForEach(links, id: \.person.participantIdentifier) { link in
-                            personChip(link)
-                        }
+                    besidePeopleLabel { personColumn }
+                    VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
+                        peopleLabel
+                        personColumn
                     }
-                }
-            } else if shown.isEmpty {
-                fieldValue("None added")
-            } else if showsAllPeople || summary.hidden == 0 {
-                fieldValue(shown.joined(separator: ", "))
-            } else {
-                HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing6) {
-                    fieldValue(summary.shown).lineLimit(1)
-                    Button { showsAllPeople = true } label: {
-                        Text("+\(summary.hidden)")
-                            .font(TranscriberTheme.captionMedium())
-                            .foregroundStyle(TranscriberTheme.accentText)
-                            .padding(.horizontal, TranscriberTheme.spacing6)
-                            .frame(minHeight: rem(20))
-                    }
-                    // The quiet style's fill on hover and press, as Transcriber's links keep.
-                    .buttonStyle(.transcriber(.quiet))
-                    .help("Show everyone: \(Self.peopleNames(people).dropFirst(2).joined(separator: ", "))")
-                    .accessibilityLabel("Show \(summary.hidden) more people: \(Self.peopleNames(people).dropFirst(2).joined(separator: ", "))")
                 }
             }
         }
         .padding(.vertical, MeetingsDetailPaneMetrics.factRowVerticalInset)
         .accessibilityElement(children: .contain)
+    }
+
+    private var peopleLabel: some View {
+        Text("People")
+            .font(TranscriberTheme.caption())
+            .foregroundStyle(TranscriberTheme.textTertiary)
+    }
+
+    private func besidePeopleLabel<Chips: View>(@ViewBuilder _ chips: () -> Chips) -> some View {
+        HStack(alignment: .top, spacing: MeetingsDetailPaneMetrics.factRowSpacing) {
+            peopleLabel.frame(width: MeetingsDetailPaneMetrics.factLabelWidth, alignment: .leading)
+            chips()
+        }
+    }
+
+    private var personColumn: some View {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+            ForEach(links, id: \.person.participantIdentifier) { link in
+                personChip(link)
+            }
+        }
     }
 
     private func fieldValue(_ value: String) -> Text {
@@ -816,14 +1032,14 @@ struct MeetingsDetailPane: View {
         heading(event.title, status: "Coming up")
         keyGrid {
             field("Time", "\(event.startDate.formatted(date: .abbreviated, time: .shortened)) to \(event.endDate.formatted(date: .omitted, time: .shortened))")
-            field("People", event.attendees.isEmpty ? "None listed" : event.attendees.map(\.displayName).joined(separator: ", "))
+            field("People", event.attendees.isEmpty ? "No one listed" : event.attendees.map(\.displayName).joined(separator: ", "))
             if let host = event.meetingURL?.host() {
-                field("Link", host)
+                field("Link", host, help: host)
             }
         }
     }
 
-    private func heading(_ title: String, status: String) -> some View {
+    private func heading(_ title: String, status: String, state: MeetingsStateLabel? = nil) -> some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
             Group {
                 if searchTerms.isEmpty {
@@ -837,9 +1053,8 @@ struct MeetingsDetailPane: View {
             .font(TranscriberTheme.paneTitle())
             .foregroundStyle(TranscriberTheme.textPrimary)
             .fixedSize(horizontal: false, vertical: true)
-            Text(status)
-                .font(TranscriberTheme.callout())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+            // Every state takes the same plate in the same place, so a finished meeting reads as one too.
+            TranscriberBadge(text: state?.text ?? status, tone: state?.tone ?? .neutral)
         }
     }
 
@@ -855,14 +1070,22 @@ struct MeetingsDetailPane: View {
         .padding(.vertical, TranscriberTheme.spacing12)
     }
 
-    private func field(_ label: String, _ value: String) -> some View {
+    private func field(_ label: String, _ value: String, help: String? = nil) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: MeetingsDetailPaneMetrics.factRowSpacing) {
             Text(label)
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textTertiary)
-                .frame(width: rem(80), alignment: .leading)
-            fieldValue(value)
-                .fixedSize(horizontal: false, vertical: true)
+                .frame(width: MeetingsDetailPaneMetrics.factLabelWidth, alignment: .leading)
+            if let help {
+                // A long value gives way on one line instead of growing the row; the help carries it whole.
+                fieldValue(value)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                    .help(help)
+            } else {
+                fieldValue(value)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         // A 12 point line on the mockup's 18.5 point line box, so the facts step 24.5 points.
         .padding(.vertical, MeetingsDetailPaneMetrics.factRowVerticalInset)
@@ -882,7 +1105,7 @@ struct MeetingsDetailPane: View {
             return MeetingBrowserLogic.formatStartTime(meeting.startTime)
         }
         let date = start.formatted(date: .abbreviated, time: .shortened)
-        guard let duration = MeetingsListFormatting.duration(meeting.durationSeconds) else { return date }
+        guard let duration = MeetingsListFormatting.recordingLength(meeting.durationSeconds) else { return date }
         return "\(date), \(duration)"
     }
 
@@ -912,10 +1135,15 @@ struct MeetingsDetailPane: View {
         return words.map { $0.prefix(1).uppercased() + $0.dropFirst() }.joined(separator: " ")
     }
 
-    /// "Avery Quinn, Jordan Vale" and how many more stay behind the count.
-    static func peopleSummary(_ people: [String]) -> (shown: String, hidden: Int) {
-        let names = peopleNames(people)
-        return (names.prefix(2).joined(separator: ", "), max(0, names.count - 2))
+}
+
+/// The preview while no meeting, event or folder is chosen.
+struct MeetingsNothingSelected: View {
+    var body: some View {
+        TranscriberEmptyState(symbol: "waveform", title: "Nothing selected",
+                              detail: "Choose a meeting to read its notes here.")
+            .padding(.horizontal, TranscriberTheme.spacing16)
+            .transcriberEmptyPlacement()
     }
 }
 
@@ -944,7 +1172,7 @@ enum MeetingsActivityScope: String, CaseIterable, Equatable, Sendable {
 
     var symbol: String {
         switch self {
-        case .meetings: return "person.2"
+        case .meetings: return "person.wave.2"
         case .all: return "clock"
         case .dictations: return "mic"
         case .cotypist: return "text.cursor"
@@ -999,23 +1227,81 @@ enum MeetingsActivityActions {
 }
 
 // MARK: - 8b. RECORDING OWNERSHIP
-/// The one session state behind live controls: a meeting shows Pause and Stop only while its
-/// status is recording and the active session is actually recording. A row that claims recording
-/// while another meeting holds the session is explained rather than given dead controls.
+/// Separates the meeting that records now from one whose stored state still says recording. The
+/// live id is `AppState.activeMeetingCaptureID`, which the controller publishes from the first
+/// preparation of a recording until its capture has ended. `AppState.recordingMeetingID` is that
+/// id while a capture runs.
 enum MeetingsRecordingOwnership {
-    static func ownsRecording(meeting: MeetingRecord, isMeetingRecording: Bool) -> Bool {
-        isMeetingRecording && meeting.status == .recording
+    /// A meeting shows Pause, Stop and Discard only when the running recording is its own, because
+    /// those commands act on the running recording.
+    static func ownsRecording(meeting: MeetingRecord, recordingID: Int64?) -> Bool {
+        isLive(meeting, liveMeetingID: recordingID)
     }
 
-    /// The explanation naming the active recording, or saying nothing is recording.
-    static func explanation(activeTitle: String?) -> String {
-        guard let activeTitle, !activeTitle.isEmpty else { return "No meeting is recording on this Mac." }
-        return "\(activeTitle) is recording. Open it to pause or stop, or join this call without transcription."
+    /// Whether another meeting than `id` holds the recording session.
+    static func recordsAnother(than id: Int64, recordingID: Int64?) -> Bool {
+        recordingID.map { $0 != id } ?? false
     }
 
-    /// Whether a selected meeting should carry the recording-elsewhere explanation.
-    static func explainsUnavailableRecordControls(meeting: MeetingRecord, isMeetingRecording: Bool) -> Bool {
-        meeting.status == .recording && !ownsRecording(meeting: meeting, isMeetingRecording: isMeetingRecording)
+    /// How long a start may take before an older recording could be mistaken for it.
+    static let startWindow: TimeInterval = 3_600
+
+    /// The meeting that holds the recording session, for what a row, a preview and a menu say. A
+    /// start publishes its id, and until then it is the recording that began last and no longer
+    /// ago than `startWindow`, so one that stopped earlier stays Interrupted. An import starts no
+    /// recording.
+    static func sessionMeetingID(published: Int64?, isStarting: Bool, isImporting: Bool,
+                                 meetings: [MeetingRecord], now: Date) -> Int64? {
+        if let published { return published }
+        guard isStarting, !isImporting else { return nil }
+        return meetings.compactMap { meeting -> (id: Int64, start: Date)? in
+            guard meeting.status == .recording,
+                  let start = MeetingBrowserLogic.parseDate(meeting.startTime),
+                  now.timeIntervalSince(start) < startWindow else { return nil }
+            return (meeting.id, start)
+        }
+        .max { $0.start < $1.start }?.id
+    }
+
+    static func isLive(_ meeting: MeetingRecord, liveMeetingID: Int64?) -> Bool {
+        meeting.status == .recording && meeting.id == liveMeetingID
+    }
+
+    /// A stored recording state without a running recording of its own, also while another meeting
+    /// records: the row, the preview and the menu all say that it stopped before it was finished.
+    static func isInterrupted(meeting: MeetingRecord, liveMeetingID: Int64?) -> Bool {
+        meeting.status == .recording && meeting.id != liveMeetingID
+    }
+}
+
+/// The word, the hue and the glyph of a meeting that is not simply done. Nil for one that is.
+struct MeetingsStateLabel: Equatable {
+    let text: String
+    let tone: TranscriberBadgeTone
+    let symbol: String
+
+    /// A meeting that still starts records nothing yet, so it says Starting. Its id is already the live
+    /// one then, which keeps an older stopped recording Interrupted meanwhile.
+    static func of(_ meeting: MeetingRecord, liveMeetingID: Int64?, isStarting: Bool = false,
+                   isPaused: Bool = false) -> MeetingsStateLabel? {
+        if MeetingsRecordingOwnership.isInterrupted(meeting: meeting, liveMeetingID: liveMeetingID) {
+            return MeetingsStateLabel(text: "Interrupted", tone: .warning, symbol: "record.circle")
+        }
+        switch meeting.status {
+        case .recording:
+            if isStarting {
+                return MeetingsStateLabel(text: meeting.status.displayLabel(isStarting: true), tone: .neutral,
+                                          symbol: "hourglass")
+            }
+            // A paused meeting records nothing for now, so it reads in the word and the amber of the
+            // sidebar pill and the Today card, never in the coral of a running recording.
+            return isPaused
+                ? MeetingsStateLabel(text: TranscriberRecordingBarLogic.pausedLabel, tone: .warning, symbol: "pause.fill")
+                : MeetingsStateLabel(text: "Recording", tone: .destructive, symbol: "record.circle")
+        case .processing: return MeetingsStateLabel(text: "Processing", tone: .warning, symbol: "hourglass")
+        case .failed: return MeetingsStateLabel(text: "Failed", tone: .destructive, symbol: "exclamationmark.triangle")
+        case .completed, .noteOnly: return nil
+        }
     }
 }
 
@@ -1062,6 +1348,9 @@ struct FolderLatestMeeting: Equatable, Hashable, Sendable {
     let title: String
     let date: Date
     let duration: TimeInterval
+    /// What the meeting draws before its name. Set as the row is drawn, since a summary is kept
+    /// while a recording starts and stops.
+    var glyph: TranscriberListIcon = .symbol("waveform")
 }
 
 /// A folder's rolled-up facts: everything the tile, the list columns and the preview pane read.
@@ -1083,14 +1372,26 @@ struct FolderSummary: Identifiable, Equatable, Sendable {
     let people: [String]
     /// Up to three newest meetings. A folder with no meetings of its own takes them from its
     /// subfolders, so a parent such as Dailies still previews what is inside.
-    let newestMeetings: [FolderLatestMeeting]
+    var newestMeetings: [FolderLatestMeeting]
     /// Every meeting of the last eight weeks at or below this folder, oldest to newest.
     let recentMeetings: [FolderMeetingSpan]
     /// The eight weeks the tile's timeline draws.
     let timelineWindow: DateInterval
 
+    /// True for All meetings, which has no folder id either but is every meeting, not the loose ones.
+    var isLibrary = false
+
     var isEmpty: Bool { count == 0 }
-    var isUnfiled: Bool { id == nil }
+    var isUnfiled: Bool { id == nil && !isLibrary }
+
+    /// The summary with the glyph of each of its newest meetings as `glyph` answers now.
+    func drawingNewest(_ glyph: (Int64) -> TranscriberListIcon) -> FolderSummary {
+        var summary = self
+        for index in summary.newestMeetings.indices {
+            summary.newestMeetings[index].glyph = glyph(summary.newestMeetings[index].id)
+        }
+        return summary
+    }
 }
 
 enum FolderSummaryLogic {
@@ -1260,8 +1561,39 @@ enum FolderSummaryLogic {
     ) -> FolderSummary {
         let window = DateInterval(start: now.addingTimeInterval(-Double(timelineDays) * 86_400), end: now)
         let rows = meetings.map { DatedFolderRow(row: $0, date: MeetingBrowserLogic.parseDate($0.startTime)) }
-        return makeSummary(id: nil, name: "All meetings", directCount: rows.count, all: rows, subfolderCount: 0,
-                           participants: participants, window: window)
+        var summary = makeSummary(id: nil, name: "All meetings", directCount: rows.count, all: rows, subfolderCount: 0,
+                                  participants: participants, window: window)
+        summary.isLibrary = true
+        return summary
+    }
+
+    /// The last summaries and what they were made from. The typed search does not change them, so a
+    /// letter in the search reads them here. Their window of days moves on with the clock, which a
+    /// minute is close enough for.
+    @MainActor
+    final class SummaryMemory {
+        private struct Key: Equatable {
+            let meetings: [FolderMeetingRow]
+            let folders: [MeetingFolder]
+            let participants: [Int64: [String]]
+            let minute: Int
+        }
+
+        private var key: Key?
+        private var value: (folders: [FolderSummary], library: FolderSummary)?
+
+        func summaries(meetings: [FolderMeetingRow], folders: [MeetingFolder], participants: [Int64: [String]],
+                       now: Date) -> (folders: [FolderSummary], library: FolderSummary) {
+            let key = Key(meetings: meetings, folders: folders, participants: participants,
+                          minute: Int((now.timeIntervalSinceReferenceDate / 60).rounded(.down)))
+            if let value, key == self.key { return value }
+            let made = (folders: FolderSummaryLogic.summaries(meetings: meetings, folders: folders,
+                                                              participants: participants, now: now),
+                        library: FolderSummaryLogic.librarySummary(meetings: meetings, participants: participants, now: now))
+            self.key = key
+            value = made
+            return made
+        }
     }
 
     /// The summary for a folder id, or Unfiled for nil.
@@ -1396,8 +1728,10 @@ enum FolderIconSize: String, CaseIterable, Hashable, Codable, Sendable {
         }
     }
 
+    /// The room beside a tile, into which its name may run.
+    static let cellSideRoom: CGFloat = 13
     /// The space one tile takes in the grid, tile plus its side padding for the name.
-    var cellWidth: CGFloat { width + 26 }
+    var cellWidth: CGFloat { width + 2 * Self.cellSideRoom }
 
     var next: FolderIconSize {
         switch self {
@@ -1460,8 +1794,22 @@ struct FolderBrowserStore: Equatable, Codable, Sendable {
     var folders: [String: FolderBrowserSettings] = [:]
 }
 
+extension PerformanceCounters.Name {
+    /// The stored folder view settings were decoded from their JSON text.
+    static let folderBrowserDecode = PerformanceCounters.Name(rawValue: "folderBrowserDecode")
+}
+
 enum MeetingsFolderBrowserMemory {
     static let storageKey = "meetings.folderBrowser.v1"
+
+    private final class StoreBox: @unchecked Sendable {
+        let store: FolderBrowserStore
+        init(_ store: FolderBrowserStore) { self.store = store }
+    }
+
+    /// The decoded stores by their stored text, so a redraw that asks again does not decode the
+    /// same JSON. NSCache is thread-safe, and the stored text is the content of the value.
+    private static let decodedStores = NSCache<NSString, StoreBox>()
 
     static func key(for location: MeetingsFolderLocation) -> String {
         switch location {
@@ -1486,10 +1834,14 @@ enum MeetingsFolderBrowserMemory {
     }
 
     static func decode(_ stored: String) -> FolderBrowserStore {
+        let key = stored as NSString
+        if let cached = decodedStores.object(forKey: key) { return cached.store }
+        PerformanceCounters.count(.folderBrowserDecode, scope: stored)
         guard let data = stored.data(using: .utf8),
               let store = try? JSONDecoder().decode(FolderBrowserStore.self, from: data) else {
             return FolderBrowserStore()
         }
+        decodedStores.setObject(StoreBox(store), forKey: key)
         return store
     }
 
@@ -1541,6 +1893,9 @@ struct FolderBrowserEntries: Equatable {
 
     var isEmpty: Bool { folders.isEmpty && unfiled == nil && meetings.isEmpty }
 
+    /// All meetings and Unfiled, which Icons draws as a full row each above its tiles.
+    var fullRowCount: Int { (allCount == nil ? 0 : 1) + (unfiled == nil ? 0 : 1) }
+
     var items: [FolderBrowserItem] {
         var order: [FolderBrowserItem] = allCount == nil ? [] : [.all]
         if unfiled != nil { order.append(.unfiled) }
@@ -1556,7 +1911,8 @@ struct FolderBrowserColumn: Identifiable, Equatable {
     let entries: FolderBrowserEntries
 }
 
-/// A part of the header path bar. Each folder part opens a menu of the folders at that level.
+/// A part of the header path bar. A part names a place or the selected meeting, and `hasMenu`
+/// says that the places inside it are listed from the caret beside it.
 struct FolderBrowserCrumb: Identifiable, Equatable {
     enum Kind: Equatable {
         case root
@@ -1580,6 +1936,24 @@ struct FolderBrowserCrumb: Identifiable, Equatable {
         case .unfiled: return "unfiled"
         case .meeting(let id): return "meeting-\(id)"
         }
+    }
+
+    /// The place the part stands for, or nil for a meeting, which is no place of the browser.
+    var place: MeetingsFolderLocation? {
+        switch kind {
+        case .root: return .library
+        case .all: return .all
+        case .folder(let id): return .folder(id)
+        case .unfiled: return .unfiled
+        case .meeting: return nil
+        }
+    }
+
+    /// Where a click on the part goes. Every part before the last one is a link. The last part is
+    /// one only when it names a selected folder that is not open yet, since a link to the page a
+    /// person is already on does nothing.
+    func destination(isLast: Bool) -> MeetingsFolderLocation? {
+        isLast && isLocation ? nil : place
     }
 }
 
@@ -1687,7 +2061,7 @@ enum FolderBrowserLogic {
         summaries.sorted { left, right in
             let primary = compare(left, right, key: sort.key, ascending: sort.ascending)
             if primary != .orderedSame { return primary == .orderedAscending }
-            let names = left.name.localizedCaseInsensitiveCompare(right.name)
+            let names = left.name.localizedStandardCompare(right.name)
             if names != .orderedSame { return names == .orderedAscending }
             return (left.id ?? -1) < (right.id ?? -1)
         }
@@ -1697,7 +2071,7 @@ enum FolderBrowserLogic {
                                 ascending: Bool) -> ComparisonResult {
         switch key {
         case .name:
-            let result = left.name.localizedCaseInsensitiveCompare(right.name)
+            let result = left.name.localizedStandardCompare(right.name)
             if result == .orderedSame { return .orderedSame }
             return (result == .orderedAscending) == ascending ? .orderedAscending : .orderedDescending
         case .lastMeeting:
@@ -1854,7 +2228,7 @@ enum FolderBrowserLogic {
         case .folder(let id):
             for folder in ancestorChain(of: id, in: folders) {
                 crumbs.append(FolderBrowserCrumb(kind: .folder(folder.id), title: folder.name, symbol: "folder",
-                                                 isLocation: true, hasMenu: true))
+                                                 isLocation: true, hasMenu: hasChildFolders(folder.id)))
             }
         case .unfiled:
             crumbs.append(FolderBrowserCrumb(kind: .unfiled, title: "Unfiled", symbol: "tray",
@@ -1888,6 +2262,30 @@ enum FolderBrowserLogic {
             }
         }
         return crumbs
+    }
+
+    /// The path of an opened meeting: the library, each folder down to the meeting's own, then the
+    /// meeting. Every folder is a part of its own, so each one can be opened.
+    static func documentCrumbs(meetingID: Int64, title: String, folderID: Int64?,
+                               folders: [MeetingFolder]) -> [FolderBrowserCrumb] {
+        let chain = folderID.map { ancestorChain(of: $0, in: folders) } ?? []
+        return [FolderBrowserCrumb(kind: .root, title: "Meetings", symbol: "person.wave.2",
+                                   isLocation: true, hasMenu: false)]
+            + chain.map { FolderBrowserCrumb(kind: .folder($0.id), title: $0.name, symbol: "folder",
+                                             isLocation: true, hasMenu: false) }
+            + [FolderBrowserCrumb(kind: .meeting(meetingID), title: title, symbol: "waveform",
+                                  isLocation: false, hasMenu: false)]
+    }
+
+    /// The keys a focused path part or caret needs for itself. The page's key monitor
+    /// sees every key first and would open the selected row or play the meeting with them.
+    static func pathKeeps(_ command: TranscriberListCommand) -> Bool {
+        switch command {
+        case .moveUp, .moveDown, .activate: return true
+        case .shortcut(let shortcut):
+            return shortcut.modifiers.isEmpty && [.character(" "), .leftArrow, .rightArrow].contains(shortcut.key)
+        case .escape, .itemMenu: return false
+        }
     }
 
     /// The folders at the level a path part stands for: the top-level folders for the root, and
@@ -1960,30 +2358,90 @@ enum FolderBrowserLogic {
         return min(maximum, max(minimum, share))
     }
 
-    /// Role-aware widths for the merged browser's columns: a sole places column takes 268 points
-    /// and every ancestor column caps at 220 points, so the active level takes whatever remains
-    /// instead of every column splitting the page evenly. Two columns are the root places column
-    /// and the active meeting list, three or more are ancestor columns beside the active level.
-    static func columnWidths(available: CGFloat, count: Int, places: CGFloat, ancestor: CGFloat) -> [CGFloat] {
+    /// Whether a blank is the Space key of the Today band and not a letter of a typed title.
+    static func spaceBelongsToToday(_ characters: String, selection: MeetingsListItemID?) -> Bool {
+        characters == " " && selection != nil
+    }
+
+    /// Why a changed folder name cannot be saved, by the rule the sidebar uses. An unchanged or an
+    /// empty name stores nothing, so it needs no answer.
+    static func renameWarning(_ edit: TranscriberInlineEdit<Int64>, in folders: [MeetingFolder]) -> String? {
+        guard case .save(let name) = edit.commit(allowsEmpty: false),
+              let folder = folders.first(where: { $0.id == edit.cell }) else { return nil }
+        return SidebarFolderRename.warning(for: name, renaming: folder, in: folders)
+    }
+
+    /// Role-aware widths for the merged browser's columns. The places column and every ancestor
+    /// keep their own width and the active level takes the rest. Where that would leave the active
+    /// level under `minimum`, the ancestors take `tight`, and where that is not enough the oldest
+    /// columns scroll out whole, so the row rests on a column edge and no column is partly in sight.
+    /// Two columns are the places beside the active level. They share the row down to
+    /// `pairedMinimum`, so the places stay in sight.
+    static func columnWidths(available: CGFloat, count: Int, places: CGFloat, ancestor: CGFloat,
+                             tight: CGFloat, minimum: CGFloat, pairedMinimum: CGFloat) -> [CGFloat] {
         guard count > 0 else { return [] }
-        guard count > 1 else { return [max(available, 0)] }
+        let room = max(available, 0)
+        guard count > 1 else { return [room] }
         if count == 2 {
-            let first = min(places, max(available, 0))
-            return [first, max(available - first, 0)]
+            let first = min(places, room)
+            return [first, max(room - first, min(room, pairedMinimum))]
         }
-        var widths = Array(repeating: ancestor, count: count - 1)
-        let used = ancestor * CGFloat(count - 1)
-        widths.append(max(available - used, 0))
-        return widths
+        let levels = count - 1
+        if room >= ancestor * CGFloat(levels) + minimum - 0.5 {
+            return Array(repeating: ancestor, count: levels) + [room - ancestor * CGFloat(levels)]
+        }
+        // How many ancestors fit beside the active level. The others stand before the row's start.
+        let fitting = tight > 0 ? Int(((room - minimum + 0.5) / tight).rounded(.down)) : 0
+        let shown = min(max(fitting, 0), levels)
+        return Array(repeating: tight, count: levels)
+            + [max(room - tight * CGFloat(shown), min(room, minimum))]
+    }
+
+    /// The same widths at the current zoom, with the places column in unzoomed points. The tightest
+    /// wide page passes a places column under the width of an ancestor. Its ancestors take that
+    /// width too, and the open level gives up points down to 320, so its parent stays in sight.
+    /// A crowded path narrows its ancestors to the tight places width first.
+    static func columnWidths(available: CGFloat, count: Int, places: CGFloat) -> [CGFloat] {
+        let ancestor = rem(min(places, TranscriberBrowserMetrics.ancestor))
+        let full = rem(TranscriberPageGrid.mainListMinimum)
+        let minimum = places < TranscriberBrowserMetrics.ancestor
+            ? min(full, max(available - ancestor, rem(TranscriberBrowserMetrics.tightList))) : full
+        return columnWidths(available: available, count: count, places: rem(places), ancestor: ancestor,
+                            tight: min(ancestor, rem(TranscriberBrowserMetrics.tightPlaces)),
+                            minimum: minimum, pairedMinimum: rem(TranscriberBrowserMetrics.pairedList))
+    }
+
+    /// What has to fit under the "Folders" heading before it draws: the gap to the grid and one
+    /// whole tile row with its caption.
+    static func folderHeaderRoom(tileHeight: CGFloat, captionRoom: CGFloat, gap: CGFloat) -> CGFloat {
+        gap + tileHeight + captionRoom
+    }
+
+    /// Whether the folders of the icon view draw as list rows, because not one whole row of tiles
+    /// fits in the list. `above` is what stands over the first tile, the heading included, and
+    /// `headerRoom` what has to fit under the heading, both in points as drawn like `listHeight`.
+    /// A list not measured yet keeps its tiles.
+    static func iconFoldersDrawAsRows(listHeight: CGFloat, above: CGFloat, headerRoom: CGFloat) -> Bool {
+        listHeight > 0 && above + headerRoom > listHeight + 0.5
     }
 
     // MARK: GRID KEYBOARD
 
-    /// How many tiles fit across a width at an unzoomed icon size.
-    static func gridColumns(width: CGFloat, iconSize: FolderIconSize, spacing: CGFloat = 8) -> Int {
-        let cell = rem(iconSize.cellWidth)
-        guard cell > 0 else { return 1 }
-        return max(1, Int((width + spacing) / (cell + spacing)))
+    /// The icon grid across a row of `width` points as drawn. The tiles stand on the text lines of
+    /// the page and a cell gives up the side room of its name before the row gives up a column, so
+    /// a narrow page leaves no wide hole after its last tile. A small tile keeps that room, or its
+    /// name would be cut to a few letters.
+    static func gridFit(width: CGFloat, iconSize: FolderIconSize) -> FolderGridFit {
+        let tile = rem(iconSize.width)
+        let edge = rem(TranscriberPageGrid.listTextInset)
+        let spacing = TranscriberTheme.spacing4
+        let natural = 2 * rem(FolderIconSize.cellSideRoom) + spacing
+        let least = iconSize == .small ? natural : TranscriberTheme.spacing12
+        let area = max(width - 2 * edge, tile)
+        let columns = max(1, Int((area + least) / (tile + least)))
+        let gap = columns > 1 ? min(natural, (area - CGFloat(columns) * tile) / CGFloat(columns - 1)) : natural
+        let side = max((gap - spacing) / 2, 0)
+        return FolderGridFit(columns: columns, cellWidth: tile + 2 * side, inset: max(edge - side, 0))
     }
 
     /// The tile index one arrow move lands on in a grid of `columns`.
@@ -1997,12 +2455,43 @@ enum FolderBrowserLogic {
         TranscriberTileGridLayout.moved(index, count: count, columns: columns, sectionStart: sectionStart, direction: direction)
     }
 
+    /// The same move with `fullRows` items above the tiles that take a row each. They are walked one
+    /// by one, and the tiles below count their columns from their own first tile.
+    static func iconIndex(_ index: Int?, count: Int, columns: Int, fullRows: Int, sectionStart: Int,
+                          direction: TranscriberTileGridDirection) -> Int? {
+        guard fullRows > 0, let index, (0..<count).contains(index) else {
+            return movedIndex(index, count: count, columns: columns, sectionStart: sectionStart, direction: direction)
+        }
+        if index < fullRows {
+            switch direction {
+            case .up: return max(index - 1, 0)
+            case .down: return min(index + 1, count - 1)
+            case .left, .right: return index
+            }
+        }
+        let local = index - fullRows
+        if direction == .up, local < max(columns, 1) && (local < sectionStart - fullRows || sectionStart <= fullRows) {
+            return fullRows - 1
+        }
+        return movedIndex(local, count: count - fullRows, columns: columns, sectionStart: sectionStart - fullRows,
+                          direction: direction).map { $0 + fullRows }
+    }
+
     /// The items a view shows in order, which the selection, the arrow keys and type-to-select
     /// walk: the outline's visible rows in list view, with expanded subfolders, and the level's
     /// own folders, Unfiled and meetings in icon and column view.
     static func visibleItems(view: FolderBrowserViewMode, entries: FolderBrowserEntries,
                              rows: [ListRow]) -> [FolderBrowserItem] {
         view == .list ? rows.map(\.item) : entries.items
+    }
+
+    /// The neighbour to select once a move took the selected meeting out of the list: the item that
+    /// slid into its place, or the new last one. Nil when the move left the selection alone.
+    static func selectionAfterMove(_ moved: Int64?, stored: FolderBrowserItem?, from previous: [FolderBrowserItem],
+                                   to current: [FolderBrowserItem]) -> FolderBrowserItem? {
+        guard let moved, stored == .meeting(moved), !current.contains(.meeting(moved)), !current.isEmpty,
+              let index = previous.firstIndex(of: .meeting(moved)) else { return nil }
+        return current[min(index, current.count - 1)]
     }
 
     /// Type-to-select: the next item whose title starts with the typed prefix, searching on from
@@ -2087,9 +2576,10 @@ enum FolderBrowserLogic {
         TranscriberTableColumn(key: .name, title: FolderListColumn.name.title, minWidth: 195, sortStyle: .text),
         TranscriberTableColumn(key: .latest, title: FolderListColumn.latest.title, minWidth: 110, dropOrder: 3, sortStyle: nil),
         TranscriberTableColumn(key: .lastMeeting, title: FolderListColumn.lastMeeting.title, minWidth: 96, dropOrder: 2, sortStyle: .date),
-        TranscriberTableColumn(key: .meetings, title: FolderListColumn.meetings.title, minWidth: 66, sortStyle: .number),
-        TranscriberTableColumn(key: .recorded, title: FolderListColumn.recorded.title, minWidth: 68, dropOrder: 1, sortStyle: .number),
-        TranscriberTableColumn(key: .people, title: FolderListColumn.people.title, minWidth: 52, sortStyle: .number),
+        TranscriberTableColumn(key: .meetings, title: FolderListColumn.meetings.title, minWidth: 66, sortStyle: .number, alignsTrailing: true),
+        TranscriberTableColumn(key: .recorded, title: FolderListColumn.recorded.title, minWidth: 68, dropOrder: 1, sortStyle: .number,
+                               alignsTrailing: true),
+        TranscriberTableColumn(key: .people, title: FolderListColumn.people.title, minWidth: 52, sortStyle: .number, alignsTrailing: true),
     ]
 
     // MARK: LIST CELL WORDS
@@ -2111,7 +2601,7 @@ enum FolderBrowserLogic {
     /// The Last meeting cell: the newest date short, or None for an empty folder.
     static func listDateText(_ row: ListRow, now: Date, calendar: Calendar = .current) -> String {
         if let folder = row.summary {
-            return folder.newestDate.map { shortDate($0, now: now, calendar: calendar) } ?? "None"
+            return folder.newestDate.map { shortDate($0, now: now, calendar: calendar) } ?? "No meetings"
         }
         guard let meeting = row.meeting, let date = MeetingBrowserLogic.parseDate(meeting.startTime) else { return "" }
         return shortDate(date, now: now, calendar: calendar)
@@ -2120,7 +2610,7 @@ enum FolderBrowserLogic {
     /// The Recorded cell: the rolled-up duration or the single meeting's short length.
     static func listDurationText(_ row: ListRow) -> String {
         if let folder = row.summary { return recordedLabel(folder.totalDuration) ?? "" }
-        return MeetingsListFormatting.shortDuration(row.meeting?.durationSeconds ?? 0) ?? ""
+        return MeetingsListFormatting.recordingLength(row.meeting?.durationSeconds ?? 0) ?? ""
     }
 
     static func listMeetingsText(_ row: ListRow) -> String {
@@ -2163,6 +2653,136 @@ enum FolderBrowserLogic {
         ]
     }
 
+    /// The place on screen and what it was made from. The width of the page changes none of it, so a
+    /// window resize filters, sorts and groups the library once instead of at every step. The date
+    /// filters and the day heads move on with the clock, which a minute is close enough for.
+    @MainActor
+    final class PlaceMemory {
+        struct Key: Equatable {
+            let meetings: [FolderMeetingRow]
+            /// Read for the person filter only.
+            let people: [Int64: [MeetingParticipantDraft]]
+            let personID: String?
+            let filter: MeetingBrowserFilter
+            let folders: [MeetingFolder]
+            let participants: [Int64: [String]]
+            let location: MeetingsFolderLocation
+            let query: String
+            let sort: FolderSort
+            let clock: Clock
+        }
+
+        /// The minute, and the settings of the person that name and order the days.
+        struct Clock: Equatable {
+            let minute: Int
+            let calendar: Calendar
+            let locale: Locale
+
+            init(now: Date, calendar: Calendar = .current, locale: Locale = .current) {
+                minute = Int((now.timeIntervalSinceReferenceDate / 60).rounded(.down))
+                self.calendar = calendar
+                self.locale = locale
+            }
+        }
+
+        struct Place {
+            let rows: [FolderMeetingRow]
+            let summaries: [FolderSummary]
+            let allSummary: FolderSummary
+            let columns: [FolderBrowserColumn]
+            let meetingsByID: [Int64: FolderMeetingRow]
+        }
+
+        private struct SectionKey: Equatable {
+            let rows: [FolderMeetingRow]
+            let weekly: Bool
+            let sort: FolderSort
+            let clock: Clock
+        }
+
+        private var key: Key?
+        private var value: Place?
+        /// One entry for each list on screen: the columns view shows several places side by side.
+        private var sectionValues: [(key: SectionKey, sections: [Section])] = []
+        /// How often each part was worked out, for the test of a resize.
+        private(set) var placesMade = 0
+        private(set) var sectionsMade = 0
+
+        func place(_ key: Key, make: () -> Place) -> Place {
+            if let value, key == self.key { return value }
+            let made = make()
+            self.key = key
+            value = made
+            placesMade += 1
+            return made
+        }
+
+        func sections(_ rows: [FolderMeetingRow], weekly: Bool, now: Date, sort: FolderSort) -> [Section] {
+            let key = SectionKey(rows: rows, weekly: weekly, sort: sort, clock: Clock(now: now))
+            if let kept = sectionValues.first(where: { $0.key == key }) { return kept.sections }
+            let made = FolderBrowserLogic.sections(rows, weekly: weekly, now: now, sort: sort)
+            // A deep path shows a list for each level. More than this many are places left behind.
+            if sectionValues.count >= 8 { sectionValues.removeFirst() }
+            sectionValues.append((key, made))
+            sectionsMade += 1
+            return made
+        }
+    }
+
+    /// The measured widths of one list view, kept until its rows, the day, the zoom or the font
+    /// change. Measuring sets every cell of every row in type, so a list without folders, which
+    /// draws no columns, measures nothing, and an arrow key measures nothing again.
+    @MainActor
+    final class ListWidthMemory {
+        private struct RowKey: Equatable {
+            let item: FolderBrowserItem
+            let depth: Int
+            let name: String
+            let latest: FolderLatestMeeting?
+            let count: Int
+            let duration: TimeInterval
+            let people: Int
+            let meeting: FolderMeetingRow?
+
+            init(_ row: ListRow) {
+                item = row.item
+                depth = row.depth
+                name = row.summary?.name ?? ""
+                latest = row.summary?.newestMeetings.first
+                count = row.summary?.count ?? 0
+                duration = row.summary?.totalDuration ?? 0
+                people = row.summary?.people.count ?? 0
+                meeting = row.meeting
+            }
+        }
+
+        private struct Key: Equatable {
+            let rows: [RowKey]
+            let day: Date
+            let factor: CGFloat
+            let font: String
+        }
+
+        private var key: Key?
+        private var widths: [FolderListColumn: CGFloat] = [:]
+        /// How often the rows were measured.
+        private(set) var measurements = 0
+
+        func widths(rows: [ListRow], hasFolders: Bool, now: Date,
+                    factor: CGFloat = TranscriberTheme.zoom.factor) -> [FolderListColumn: CGFloat] {
+            guard hasFolders else { return [:] }
+            let next = Key(rows: rows.map(RowKey.init), day: Calendar.current.startOfDay(for: now), factor: factor,
+                           font: AppFonts.family)
+            if next != key {
+                key = next
+                measurements += 1
+                PerformanceCounters.count(.listWidthMeasurement)
+                widths = FolderBrowserLogic.measuredListWidths(rows: rows, now: now)
+            }
+            return widths
+        }
+    }
+
     // MARK: PRESENTATION
 
     /// The tile's date label: "Today" or "15 Dec".
@@ -2190,7 +2810,7 @@ enum FolderBrowserLogic {
         "\(count) meeting\(count == 1 ? "" : "s")"
     }
 
-    /// The line under a tile's name: "38 meetings", or "Empty".
+    /// The line under a tile's name: "38 meetings", or "0 meetings" for an empty folder.
     static func tileInfoLabel(_ summary: FolderSummary) -> String {
         summary.isEmpty ? "0 meetings" : countLabel(summary.count)
     }
@@ -2220,8 +2840,27 @@ enum FolderBrowserLogic {
 
     /// The Latest column: the newest meeting's title and date, or "No meetings".
     static func latestLabel(_ summary: FolderSummary, now: Date, calendar: Calendar = .current) -> String {
-        guard let latest = summary.newestMeetings.first else { return "No meetings" }
-        return "\(latest.title), \(shortDate(latest.date, now: now, calendar: calendar))"
+        let parts = latestParts(summary, now: now, calendar: calendar)
+        return parts.date.map { "\(parts.title), \($0)" } ?? parts.title
+    }
+
+    /// The same line in two parts, so a narrow row cuts the title and keeps the date.
+    static func latestParts(_ summary: FolderSummary, now: Date, calendar: Calendar = .current) -> (title: String, date: String?) {
+        guard let latest = summary.newestMeetings.first else { return ("No meetings", nil) }
+        return (latest.title, shortDate(latest.date, now: now, calendar: calendar))
+    }
+
+    /// The shortest date a place row can end on: "Today", "Yesterday" or "7 Oct", with the year
+    /// for an older one.
+    static func compactDate(_ date: Date, now: Date, calendar: Calendar = .current,
+                            locale: Locale = .current, timeZone: TimeZone = .current) -> String {
+        if let relative = MeetingBrowserLogic.relativeDay(for: date, now: now, calendar: calendar) { return relative }
+        var style = calendar.isDate(date, equalTo: now, toGranularity: .year)
+            ? Date.FormatStyle().day().month(.abbreviated)
+            : Date.FormatStyle().day().month(.abbreviated).year()
+        style.locale = locale
+        style.timeZone = timeZone
+        return date.formatted(style)
     }
 
     /// A place's quiet figure: folders and meetings at the root, direct
@@ -2290,6 +2929,13 @@ enum FolderBrowserLogic {
     }
 }
 
+/// How many tiles a row of the icon view holds, with the cell and the side inset in points as drawn.
+struct FolderGridFit: Equatable {
+    let columns: Int
+    let cellWidth: CGFloat
+    let inset: CGFloat
+}
+
 /// What a fixture render pins in the folder browser: where it starts, how it draws and what it
 /// selects. The app never sets it.
 struct MeetingsFolderBrowserRenderState: Equatable {
@@ -2301,6 +2947,8 @@ struct MeetingsFolderBrowserRenderState: Equatable {
     var selection: FolderBrowserItem?
     var expanded: Set<Int64>?
     var query: String?
+    /// A folder shown in its name field.
+    var renaming: Int64?
 }
 
 private struct MeetingsFolderBrowserRenderKey: EnvironmentKey {
@@ -2333,36 +2981,24 @@ extension FolderBrowserLogic {
         return result
     }
 
-    /// Columns while the room holds the places column and an ancestor column beside the active
-    /// level at this zoom, so the browser opens on Columns only where the role widths fit and on
-    /// List everywhere narrower.
+    /// Columns wherever the page is wide enough for its panes, so the folder column is always in
+    /// sight there, and one List on the narrow page. The width is the whole page with the preview.
     static func defaultView(width: CGFloat, zoom: CGFloat) -> FolderBrowserViewMode {
-        width >= (TranscriberBrowserMetrics.places + TranscriberBrowserMetrics.ancestor) * zoom ? .columns : .list
+        MeetingsPaneWidths.resolve(pane: width / max(zoom, 0.01)).isNarrow ? .list : .columns
     }
 
-    /// The view a place draws when the person has not picked one: the room decides between
-    /// Columns and List, and a window whose preview dropped out always resolves to one List.
-    static func resolvedView(picked: FolderBrowserViewMode?, width: CGFloat, zoom: CGFloat,
-                             showsPane: Bool) -> FolderBrowserViewMode {
-        if let picked { return picked }
-        guard showsPane else { return .list }
-        return defaultView(width: width, zoom: zoom)
+    /// The view a place draws: the picked one, else what the width of the page decides.
+    static func resolvedView(picked: FolderBrowserViewMode?, width: CGFloat, zoom: CGFloat) -> FolderBrowserViewMode {
+        picked ?? defaultView(width: width, zoom: zoom)
     }
 
-    /// The open action of a path menu part: the root names the library root so it never reads
-    /// like the All meetings place beside it.
-    static func crumbOpenTitle(isRoot: Bool, title: String) -> String {
-        isRoot ? "Open library root" : "Open \(title)"
-    }
-
-    /// The Return action of the selected browser row: Open All meetings until the next column
-    /// holds rows, so a root focus is not mistaken for an opened place.
-    static func primaryActionTitle(selection: FolderBrowserItem?, hasNextRows: Bool) -> String? {
+    /// The Return action of the selected browser row, which always names what it opens.
+    static func primaryActionTitle(selection: FolderBrowserItem?) -> String? {
         switch selection {
         case .none: return nil
         case .meeting: return "Open meeting"
-        case .all: return hasNextRows ? "Open" : "Open All meetings"
-        case .folder, .unfiled: return "Open"
+        case .all: return "Open All meetings"
+        case .folder, .unfiled: return "Open folder"
         }
     }
 
@@ -2375,6 +3011,13 @@ extension FolderBrowserLogic {
     /// that scope, elsewhere it stays the general Icon size.
     static func iconSizeControlTitle(view: FolderBrowserViewMode, location: MeetingsFolderLocation) -> String {
         location.folderID != nil && view == .icons ? "Folder icon size" : "Icon size"
+    }
+
+    /// The width the rows take in a pane of `width` points as drawn: the pane's own, up to the widest
+    /// list of the app. On a wider pane a row would hold its title at one end and its time and
+    /// length a screen away at the other.
+    static func rowsColumn(pane width: CGFloat, factor: CGFloat = TranscriberTheme.zoom.factor) -> CGFloat {
+        min(width, TranscriberPageGrid.wideColumn * factor)
     }
 
     /// The list columns at a width: the non-sortable Latest column collapses first when the table
@@ -2439,20 +3082,188 @@ extension FolderBrowserLogic {
     }
 }
 
+// MARK: - 10b. PANE WIDTHS
+/// The panes of the Meetings page in unzoomed points, all from the width of the page. The meeting
+/// list gets its room first: a small page takes the narrow preview and the narrow folder column,
+/// and only a page with room to spare lets the preview grow. The folder column is there at every
+/// width the panes stand side by side. Under 904 points it and the preview take their smallest
+/// form, so the list is never the smallest pane.
+struct MeetingsPaneWidths: Equatable {
+    /// Zero where a narrow page has no room for it.
+    let preview: CGFloat
+    /// On the narrow page the folder column stands beside the list only after a pick of Columns.
+    let places: CGFloat
+    /// What the list keeps beside the preview and, on the wide page, the folder column.
+    let list: CGFloat
+    let isNarrow: Bool
+
+    /// From here the full preview and folder column leave the list its 400 points.
+    static let wideStart: CGFloat = TranscriberPageGrid.preview + TranscriberBrowserMetrics.places
+        + TranscriberPageGrid.mainListMinimum
+    /// From here the compact preview and folder column leave the list its 400 points.
+    static let compactStart: CGFloat = TranscriberPageGrid.previewCompact + TranscriberBrowserMetrics.ancestor
+        + TranscriberPageGrid.mainListMinimum
+
+    static func resolve(pane: CGFloat) -> MeetingsPaneWidths {
+        if MeetingsCompactRailLogic.isCompactWidth(detailWidth: pane, factor: 1) {
+            let preview = MeetingsCompactRailLogic.showsPreview(detailWidth: pane, factor: 1)
+                ? MeetingsCompactRailLogic.previewWidth : 0
+            return MeetingsPaneWidths(preview: preview, places: TranscriberBrowserMetrics.ancestor,
+                                      list: max(pane - preview, 0), isNarrow: true)
+        }
+        if pane < compactStart {
+            let places = TranscriberBrowserMetrics.tightPlaces
+            let preview = min(MeetingsCompactRailLogic.previewWidth, pane - places - TranscriberBrowserMetrics.tightList)
+            return MeetingsPaneWidths(preview: preview, places: places, list: pane - preview - places, isNarrow: false)
+        }
+        let isWide = pane >= wideStart
+        let growth = max(pane - TranscriberPageGrid.previewGrowthStart, 0) * TranscriberPageGrid.previewGrowth
+        let preview = isWide
+            ? min(TranscriberPageGrid.preview + growth.rounded(), TranscriberPageGrid.previewMaximum)
+            : TranscriberPageGrid.previewCompact
+        let places = isWide ? TranscriberBrowserMetrics.places : TranscriberBrowserMetrics.ancestor
+        return MeetingsPaneWidths(preview: preview, places: places, list: pane - preview - places, isNarrow: false)
+    }
+}
+
+extension MeetingsPaneWidths {
+    /// The least the preview keeps while it makes room for the open folder.
+    static let previewFloor: CGFloat = 200
+    /// From here a list inside a place keeps the folder column beside it.
+    static let listPlacesStart: CGFloat = TranscriberPageGrid.narrowBreakpoint
+
+    /// The panes of Columns picked on a narrow page. The parent column takes its least width first,
+    /// and the preview gives up points while the list would still be under its least width. Only
+    /// the wide page, which keeps the folder column, lets a list go narrower.
+    func forColumns(pane: CGFloat) -> MeetingsPaneWidths {
+        guard isNarrow else { return self }
+        let parent = TranscriberBrowserMetrics.tightPlaces
+        let shown = preview > 0
+            ? max(min(preview, pane - parent - TranscriberPageGrid.mainListMinimum), Self.previewFloor) : 0
+        return MeetingsPaneWidths(preview: shown, places: parent, list: max(pane - shown, 0), isNarrow: true)
+    }
+
+    /// The panes of Columns on a path of three levels or more. The preview gives up points first,
+    /// down to its floor, while the levels at their own width would leave the open one under its
+    /// least. The columns give the rest themselves.
+    func forPath(pane: CGFloat, columns: Int) -> MeetingsPaneWidths {
+        guard columns > 2, preview > 0 else { return self }
+        let levels = min(places, TranscriberBrowserMetrics.ancestor) * CGFloat(columns - 1)
+        let shown = max(min(preview, pane - levels - TranscriberPageGrid.mainListMinimum),
+                        min(preview, Self.previewFloor))
+        return MeetingsPaneWidths(preview: shown, places: places,
+                                  list: pane - shown - (isNarrow ? 0 : places), isNarrow: isNarrow)
+    }
+
+    /// The panes of Columns with the fluid folder column and preview. A preview the page shows
+    /// stays on it: where the three cannot all keep their limits, the widths stay as they are.
+    func fitted(pane: CGFloat) -> MeetingsPaneWidths {
+        let fit = TranscriberBrowserPanes.fitting(page: pane, places: places, preview: preview)
+        guard preview == 0 || fit.preview > 0 else { return self }
+        return MeetingsPaneWidths(preview: fit.preview, places: fit.places,
+                                  list: pane - fit.preview - (isNarrow ? 0 : fit.places), isNarrow: isNarrow)
+    }
+}
+
+// MARK: - 10c. SEARCH ROW
+/// How the search row of the Meetings page fits its width, in unzoomed points. Words leave whole
+/// before the search field gives way, and no chip ever cuts one: Privacy first, then the name of the
+/// sort, then the person and the place take their short forms. Under 480 points the row becomes two,
+/// the field over its controls. The width of the page picks the first form, and where its chips do
+/// not fit beside the field, the row steps down to the next one.
+enum MeetingsSearchRowForm: Equatable {
+    case words, shortPrivacy, short, twoRows
+
+    /// The widest a place name stays in the scope chip of the activity feed.
+    static let maximumScope: CGFloat = 140
+    /// The longest place name, in characters, the scope chip still shows in its short form.
+    static let shortScopeLimit = 12
+    /// The least the search field keeps. The total of a search stands inside it.
+    static let minimumField: CGFloat = 160
+
+    static func resolve(width: CGFloat) -> MeetingsSearchRowForm {
+        if width < 480 { return .twoRows }
+        if width >= 700 { return .words }
+        return width >= 560 ? .shortPrivacy : .short
+    }
+
+    /// The forms one row of chips tries in turn, this one first.
+    var steps: [MeetingsSearchRowForm] {
+        switch self {
+        case .words: return [.words, .shortPrivacy, .short]
+        case .shortPrivacy: return [.shortPrivacy, .short]
+        case .short: return [.short]
+        case .twoRows: return [.twoRows]
+        }
+    }
+
+    /// One set of chips the row can draw: its form, whether the person and the place are short, and
+    /// whether the chips stand closer together.
+    struct Rung: Hashable {
+        let form: MeetingsSearchRowForm
+        let shortNames: Bool
+        var tight = false
+    }
+
+    /// Every set of chips tried beside the field, widest first. The person and the place take their
+    /// short forms, and the chips close up, before the sort loses its name, on a page wide enough to
+    /// keep that name at all.
+    var rungs: [Rung] {
+        var tried = steps.map { Rung(form: $0, shortNames: false) }
+        if steps.contains(.shortPrivacy), let sortless = tried.firstIndex(where: { $0.form == .short }) {
+            tried.insert(contentsOf: [Rung(form: .shortPrivacy, shortNames: true),
+                                      Rung(form: .shortPrivacy, shortNames: true, tight: true)], at: sortless)
+        }
+        tried.append(Rung(form: steps.last ?? self, shortNames: true))
+        return tried
+    }
+
+    var showsPrivacyTitle: Bool { self == .words || self == .twoRows }
+    var showsSortTitle: Bool { self != .short }
+
+    /// A person's chip in its short form names them by their first name.
+    static func shortName(_ name: String) -> String {
+        name.split(separator: " ").first.map(String.init) ?? name
+    }
+
+    /// The scope chip in its short form. The whole library reads "All", a short place name stays
+    /// and a longer one is nil, so the chip draws its glyph alone and the help names the place.
+    static func shortScope(_ title: String, isWholeLibrary: Bool) -> String? {
+        if isWholeLibrary { return "All" }
+        return title.count <= shortScopeLimit ? title : nil
+    }
+}
+
+/// A line of text at its own width up to `maximum`, in points as drawn, and cut beyond it. It keeps
+/// that cap inside a chip that asks for the ideal size of its label.
+struct MeetingsCappedLabel: Layout {
+    let maximum: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let label = subviews.first else { return .zero }
+        let ideal = label.sizeThatFits(.unspecified)
+        return CGSize(width: min(ideal.width, maximum), height: ideal.height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(width: bounds.width, height: bounds.height))
+    }
+}
+
 // MARK: - 11. MEETINGS DETAIL PANE METRICS
 /// Local lengths for the detail pane facts and their label rows. The theme applies the window
 /// zoom when it reads a length.
 private enum MeetingsDetailPaneMetrics {
     static var paneHorizontalInset: CGFloat { rem(18) }
     static var factRowSpacing: CGFloat { rem(10) }
+    static var factLabelWidth: CGFloat { rem(80) }
     static var factRowVerticalInset: CGFloat { rem(1.75) }
 }
 
 // MARK: - 12. COMPACT RAIL
-/// The compact Meetings rail: at narrow window widths the browser drops to one list level beside
-/// the selected preview, keeps titles on the first line with their metadata below, and hides the
-/// preview before it would squeeze a title. An explicit Columns choice stays available with
-/// horizontal navigation and an empty library shows the merged pristine pane.
+/// The sizes of the narrow Meetings page: one list level beside a small preview, which goes before it
+/// would squeeze a title. It draws the same rows and answers the same keys as the wide page, and a
+/// picked Columns or Icons view stays picked.
 enum MeetingsCompactRailLogic {
     static let previewWidth: CGFloat = 243
     static let minimumListWidth: CGFloat = 424
@@ -2462,11 +3273,7 @@ enum MeetingsCompactRailLogic {
     /// The detail width below which the browser drops to the compact rail. It carries the same
     /// unzoomed width as the window breakpoint in `DashboardWindowLayout` but compares the
     /// detail column, so it stays a separate constant.
-    static let compactDetailWidthThreshold: CGFloat = 760
-
-    static func isCompactWidth(detailWidth: CGFloat) -> Bool {
-        isCompactWidth(detailWidth: detailWidth, factor: TranscriberTheme.zoom.factor)
-    }
+    static let compactDetailWidthThreshold: CGFloat = TranscriberPageGrid.narrowBreakpoint
 
     /// Compares the detail width against the zoom-scaled threshold, so a zoomed window keeps
     /// the compact rail at the same unzoomed width as a window at actual size.
@@ -2474,87 +3281,23 @@ enum MeetingsCompactRailLogic {
         detailWidth < TranscriberMetrics(factor: factor).rem(compactDetailWidthThreshold)
     }
 
-    static func showsPreview(detailWidth: CGFloat) -> Bool {
-        showsPreview(detailWidth: detailWidth, factor: TranscriberTheme.zoom.factor)
-    }
-
     static func showsPreview(detailWidth: CGFloat, factor: CGFloat) -> Bool {
         detailWidth >= TranscriberMetrics(factor: factor).rem(previewThreshold)
     }
 
-    /// The compact width resolves to one list level. An explicit choice of Icons, List or
-    /// Columns is honored, and Columns moves sideways through the levels it needs.
-    static func resolvedView(picked: FolderBrowserViewMode?) -> FolderBrowserViewMode {
-        picked ?? .list
-    }
-
-    struct Row: Equatable {
-        let meetingID: Int64
-        let title: String
-        let status: String?
-        let folder: String
-        let time: String?
-        let duration: String?
-        let metaLine: String
-    }
-
-    static func row(for meeting: MeetingRecord, folders: [MeetingFolder], now: Date,
-                    locale: Locale = .current, timeZone: TimeZone = .current) -> Row {
-        let status: String?
-        switch meeting.status {
-        case .recording: status = "Recording"
-        case .processing: status = "Processing"
-        case .failed: status = "Failed"
-        case .completed, .noteOnly: status = nil
-        }
-        let folder = meeting.folderID.flatMap { MeetingsListLogic.folderPath($0, folders: folders) } ?? "Unfiled"
-        var time: String?
-        if let start = MeetingBrowserLogic.parseDate(meeting.startTime) {
-            var style = Date.FormatStyle(date: .omitted, time: .shortened)
-            style.locale = locale
-            style.timeZone = timeZone
-            time = start.formatted(style)
-        }
-        let duration = meeting.source == .granolaImport ? nil : MeetingsListFormatting.shortDuration(meeting.durationSeconds)
-        let left = [status, folder].compactMap { $0 }.joined(separator: " · ")
-        let right = [time, duration].compactMap { $0 }.joined(separator: " ")
-        let metaLine = [left, right].filter { !$0.isEmpty }.joined(separator: "   ")
-        return Row(meetingID: meeting.id, title: meeting.title, status: status, folder: folder,
-                   time: time, duration: duration, metaLine: metaLine)
-    }
-
-    /// The path header names Meetings, then the whole current scope with no leading ellipsis.
-    static func pathParts(location: MeetingsFolderLocation, folders: [MeetingFolder],
-                          locationTitle: String) -> [String] {
-        var parts = ["Meetings"]
-        switch location {
-        case .library, .all:
-            parts.append("All meetings")
-        case .unfiled:
-            parts.append("Unfiled")
-        case .folder(let id):
-            if let path = MeetingsListLogic.folderPath(id, folders: folders) {
-                parts.append(contentsOf: path.components(separatedBy: " / "))
-            } else {
-                parts.append(locationTitle)
-            }
-        }
-        return parts
-    }
-
-    /// "9 meetings · 4h 40m": the footer states the library total once and leaves scope to the
+    /// "9 meetings · 4h 40m": the action bar states the library total once and leaves scope to the
     /// path header.
     static func footerDetail(count: Int, totalDuration: TimeInterval) -> String {
         let duration = FolderBrowserLogic.recordedLabel(totalDuration) ?? "0m"
         return "\(FolderBrowserLogic.countLabel(count)) · \(duration)"
     }
 
-    /// The width below which the footer drops the duration total to keep every command visible.
+    /// The width below which the action bar drops the duration total to keep every command visible.
     static let footerFullDetailMinimumWidth: CGFloat = 620
-    /// The width below which the footer drops the count as well and shows only the scope title.
+    /// The width below which the action bar drops the count as well and shows only the scope title.
     static let footerCountMinimumWidth: CGFloat = 480
 
-    /// The footer detail that fits the available width: the count and duration total while there
+    /// The action bar detail that fits the available width: the count and duration total while there
     /// is room for every command, the count alone when the duration must give way, and nil when
     /// the bar falls back to its scope title.
     static func footerDetail(count: Int, totalDuration: TimeInterval, availableWidth: CGFloat) -> String? {
@@ -2573,18 +3316,91 @@ enum MeetingsCompactRailLogic {
         }
         return nil
     }
+}
 
-    static let footerCommands = ["Open meeting", "Ask", "Actions"]
-
-    /// The meetings the compact rail lists: the location's filtered entries inside a place, and
-    /// the library-wide rows at the root, where root entries carry only places and folders.
-    static func listRows(location: MeetingsFolderLocation, entries: FolderBrowserEntries,
-                         rows: [FolderMeetingRow]) -> [FolderMeetingRow] {
-        location == .library ? rows : entries.meetings
+// MARK: - 12b. WHY A LIST IS EMPTY
+/// Why the meeting list shows nothing, so the page names the reason and offers the way out of it.
+/// A search comes first, since it is what the person typed last.
+enum MeetingsEmptyCause: Equatable {
+    enum Action: Equatable {
+        case clearSearch, searchAll, clearFilters, create
     }
 
-    static func totalDuration(of meetings: [MeetingRecord]) -> TimeInterval {
-        meetings.reduce(0) { $0 + $1.durationSeconds }
+    case query(String, scope: String, isWholeLibrary: Bool, hasFilters: Bool)
+    case filters
+    /// The source is the only filter that hides the meetings, so the page names it.
+    case source(RecordOriginFilter)
+    case folder
+    case unfiled
+    case library
+
+    /// `libraryIsEmpty` is a library without one meeting. It has none to move into a folder and
+    /// nothing filed, so each of its places says the same as All meetings.
+    static func resolve(query: String, location: MeetingsFolderLocation, scope: String, hasFilters: Bool,
+                        onlySource: RecordOriginFilter? = nil, libraryIsEmpty: Bool = false) -> MeetingsEmptyCause {
+        let words = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !words.isEmpty {
+            return .query(words, scope: scope, isWholeLibrary: location == .all || location == .library, hasFilters: hasFilters)
+        }
+        if hasFilters { return onlySource.map(MeetingsEmptyCause.source) ?? .filters }
+        if libraryIsEmpty { return .library }
+        switch location {
+        case .folder: return .folder
+        case .unfiled: return .unfiled
+        case .all, .library: return .library
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .query: return "magnifyingglass"
+        case .filters, .source: return "line.3.horizontal.decrease"
+        case .folder: return "folder"
+        case .unfiled: return "tray"
+        case .library: return "person.wave.2"
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .query(let words, _, _, _):
+            return "No matches for “\(words.count > 40 ? String(words.prefix(40)) + "…" : words)”"
+        case .source(.thisMac): return "No meetings from this Mac"
+        case .source(.fromIPhone): return "No meetings from iPhone"
+        case .filters, .source(.all): return "No meetings match these filters"
+        case .folder: return "Empty folder"
+        case .unfiled: return "Everything is filed"
+        case .library: return MeetingsEmptyLibraryLogic.title
+        }
+    }
+
+    var detail: String? {
+        switch self {
+        case .query(_, let scope, _, _): return "Searched in \(scope)."
+        case .filters, .source: return nil
+        case .unfiled: return "Every meeting is in a folder."
+        case .folder: return "Drag a meeting here or start one in this folder."
+        case .library: return MeetingsEmptyLibraryLogic.detail
+        }
+    }
+
+    /// The sentence of the empty block in the place named `scope`. Filters that hide every
+    /// meeting say where they looked, as a search does.
+    func detail(in scope: String) -> String? {
+        switch self {
+        case .filters, .source: return "Searched in \(scope)."
+        default: return detail
+        }
+    }
+
+    var actions: [Action] {
+        switch self {
+        case .query(_, _, let isWholeLibrary, let hasFilters):
+            return [.clearSearch] + (isWholeLibrary ? [] : [.searchAll]) + (hasFilters ? [.clearFilters] : [])
+        case .filters, .source: return [.clearFilters]
+        case .folder, .library: return [.create]
+        case .unfiled: return []
+        }
     }
 }
 
@@ -2596,7 +3412,6 @@ enum MeetingsEmptyLibraryLogic {
     static let title = "No meetings yet"
     static let detail = "Record a meeting or use an audio file."
     static let clearFiltersTitle = "Clear filters"
-    static let pathParts = ["Meetings", "All meetings"]
 
     static func isPristine(totalMeetingCount: Int, hasPreset: Bool, query: String,
                            hasOriginFilter: Bool, hasPersonFilter: Bool, filterIsAll: Bool) -> Bool {

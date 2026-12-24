@@ -73,7 +73,7 @@ struct SpeakerBackfillReviewStartTests {
             calendarEventID: nil,
             startTime: start,
             endTime: start.addingTimeInterval(80),
-            rawTranscript: "[10:00:00] Speaker 1: synthetic line",
+            rawTranscript: "[00:00:00] Speaker 1: synthetic line",
             formattedNotes: "",
             micAudioPath: nil,
             systemAudioPath: nil,
@@ -200,10 +200,7 @@ struct SpeakerBackfillReviewStartTests {
         #expect(SpeakerBackfillReviewCopy.countLabel(2) == "2 meetings to review")
         #expect(SpeakerBackfillReviewCopy.meetingDetail(startTime: "2026-10-08T10:00:00Z", durationSeconds: 1_920,
                                                         locale: Locale(identifier: "en_GB"),
-                                                        timeZone: TimeZone(identifier: "UTC")!) == "8 Oct 2026 · 32 min")
-        #expect(!SpeakerBackfillReviewCopy.showsHostDone(.idle))
-        #expect(!SpeakerBackfillReviewCopy.showsHostDone(.running(done: 0, total: 1)))
-        #expect(SpeakerBackfillReviewCopy.showsHostDone(.finished))
+                                                        timeZone: TimeZone(identifier: "UTC")!) == "8 Oct 2026 · 32m")
     }
 
     @Test("A reopened review keeps Start off until the earlier undo finishes")

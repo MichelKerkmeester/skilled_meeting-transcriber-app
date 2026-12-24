@@ -23,6 +23,9 @@ struct MeetingChunkTimingTracker: Sendable {
     private var currentChunkStartSampleIndex: Int64?
     private var currentChunkSampleCount: Int64 = 0
 
+    /// Whether the open chunk is running and holds no audio yet.
+    var isAtChunkStart: Bool { currentChunkStartSampleIndex != nil && currentChunkSampleCount == 0 }
+
     mutating func start() {
         currentChunkStartSampleIndex = 0
         currentChunkSampleCount = 0
@@ -33,10 +36,14 @@ struct MeetingChunkTimingTracker: Sendable {
         currentChunkSampleCount += Int64(sampleCount)
     }
 
-    mutating func skip(seconds: TimeInterval) {
-        guard let currentChunkStartSampleIndex, seconds > 0 else { return }
-        self.currentChunkStartSampleIndex = currentChunkStartSampleIndex
-            + Int64((seconds * Double(Self.sampleRate)).rounded())
+    /// Where the next sample falls on the recorded clock, nil while nothing records.
+    var endSampleIndex: Int64? { currentChunkStartSampleIndex.map { $0 + currentChunkSampleCount } }
+
+    /// Moves an empty chunk forward, for a source that returns after a stretch without audio.
+    /// A chunk that holds audio stays: its file has no room for the difference.
+    mutating func advance(to sampleIndex: Int64) {
+        guard isAtChunkStart, let start = currentChunkStartSampleIndex, sampleIndex > start else { return }
+        currentChunkStartSampleIndex = sampleIndex
     }
 
     mutating func rotate() -> MeetingChunkTimingSnapshot? {

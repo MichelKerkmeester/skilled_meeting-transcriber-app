@@ -178,7 +178,7 @@ struct MeetingChatHistoryLoadingTests {
         #expect(coordinator.composerDraft == "Explain that answer")
         // The concurrent history refresh can also publish its read error.
         #expect(["Could not load meeting chat history.",
-                 "Could not read this chat’s previous answers. Please retry. Your question is still in the composer."]
+                 "Could not read this chat’s previous answers. Try again. Your question is still in the composer."]
             .contains(coordinator.errorMessage ?? ""))
         #expect(coordinator.errorMessage?.contains("Attach a meeting") != true)
         // A failed history publication must not make a retry look like loaded,

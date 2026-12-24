@@ -17,6 +17,46 @@ struct RunningAppSnapshot: Sendable {
     let isActive: Bool
 }
 
+// MARK: - TAB GROUP WALK
+/// Collects the tabs of every tab group near the top of a window. One part that cannot be read
+/// makes the whole answer unknown, because the meeting may stand in it. The closures answer nil for
+/// a failed read and an empty list for an element that has nothing.
+enum BrowserTabGroupWalk {
+    static let depthLimit = 2
+
+    static func tabs<Element>(
+        in window: Element,
+        role: (Element) -> String?,
+        tabs: (Element) -> [Element]?,
+        children: (Element) -> [Element]?,
+        isExpired: () -> Bool
+    ) -> [Element]? {
+        var found: [Element] = []
+        var sawGroup = false
+
+        /// Answers false when a failed read or the time left makes the walk incomplete.
+        func collect(_ parent: Element, depth: Int) -> Bool {
+            guard depth < depthLimit else { return true }
+            guard let elements = children(parent) else { return false }
+            for element in elements {
+                if isExpired() { return false }
+                guard let name = role(element), !isExpired() else { return false }
+                if name == "AXTabGroup" || name == "AXTabBar" {
+                    guard let group = tabs(element) ?? children(element), !group.isEmpty else { return false }
+                    sawGroup = true
+                    found += group
+                } else if !collect(element, depth: depth + 1) {
+                    return false
+                }
+            }
+            return true
+        }
+
+        guard collect(window, depth: 0), sawGroup, !isExpired() else { return nil }
+        return found
+    }
+}
+
 // MARK: - 3. BROWSER MEETING ACTIVITY COLLECTOR
 // Not thread-safe; MeetingSignalCollector owns this collector from a single actor context.
 final class BrowserMeetingActivityCollector {
@@ -27,6 +67,7 @@ final class BrowserMeetingActivityCollector {
     private let documentURLProbeProvider: ((RunningAppSnapshot) -> BrowserDocumentURLProbeResult)?
     private let activeTabURLProviderOverride: ((RunningAppSnapshot) -> String?)?
     private let activeTabProbeResultProvider: ((RunningAppSnapshot) -> BrowserActiveTabProbeResult)?
+    private let roomTabsProbeProvider: ((RunningAppSnapshot) -> [String?]?)?
     private let activeTabFallbackEnabled: Bool
     private var cachedMeetings: [String: CachedBrowserMeeting] = [:]
     private var activeTabFallbacksAwaitingFreshResult: Set<String> = []
@@ -38,7 +79,8 @@ final class BrowserMeetingActivityCollector {
         documentURLProbeProvider: ((RunningAppSnapshot) -> BrowserDocumentURLProbeResult)? = nil,
         activeTabURLProvider: ((RunningAppSnapshot) -> String?)? = nil,
         activeTabProbeResultProvider: ((RunningAppSnapshot) -> BrowserActiveTabProbeResult)? = nil,
-        activeTabFallbackEnabled: Bool = true
+        activeTabFallbackEnabled: Bool = true,
+        roomTabsProbeProvider: ((RunningAppSnapshot) -> [String?]?)? = nil
     ) {
         self.cachedMeetingTTL = cachedMeetingTTL
         self.focusedDocumentURLProvider = focusedDocumentURLProvider
@@ -46,6 +88,7 @@ final class BrowserMeetingActivityCollector {
         self.activeTabURLProviderOverride = activeTabURLProvider
         self.activeTabProbeResultProvider = activeTabProbeResultProvider
         self.activeTabFallbackEnabled = activeTabFallbackEnabled
+        self.roomTabsProbeProvider = roomTabsProbeProvider
     }
 
     func collect(
@@ -186,48 +229,154 @@ final class BrowserMeetingActivityCollector {
         )
     }
 
-    /// Whether a window of the browser still holds this room. Unlike the
-    /// cached discovery path, this reads the live windows only, so a closed tab
-    /// is not kept alive by the 30 second cache.
+    /// Whether a window or any tab of the browser still holds this room. The
+    /// front document alone hides a meeting tab behind another tab, so when
+    /// the browser offers its tab strip every tab is read. Only an enumerated
+    /// tab strip with no matching room proves the room gone. A probe that
+    /// cannot see every tab stays unknown, so a background tab never reads as
+    /// a lost room.
     func openRoomPresence(
         normalizedURL: String,
         browserBundleID: String,
         runningApps: [RunningAppSnapshot]
     ) -> Bool? {
         guard let app = runningApps.first(where: { $0.bundleID == browserBundleID }) else { return false }
+        if let provider = roomTabsProbeProvider {
+            return roomPresenceFromTabs(provider(app), normalizedURL: normalizedURL)
+        }
         if let provider = documentURLProbeProvider {
             switch provider(app) {
             case .meeting(let normalized, _):
-                return normalized.url == normalizedURL
-            case .nonMeetingDocument:
-                return false
-            case .noDocumentURL:
+                return normalized.url == normalizedURL ? true : nil
+            case .nonMeetingDocument, .noDocumentURL:
                 return nil
             }
         }
         return axOpenRoomPresence(normalizedURL: normalizedURL, app: app)
     }
 
-    private func axOpenRoomPresence(normalizedURL: String, app: RunningAppSnapshot) -> Bool? {
-        let axApp = AXUIElementCreateApplication(app.processIdentifier)
-        var windowsRef: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(axApp, kAXWindowsAttribute as CFString, &windowsRef) == .success,
-              let windows = windowsRef as? [AXUIElement] else { return nil }
-        var sawWindow = false
-        for window in windows {
-            var documentRef: CFTypeRef?
-            guard AXUIElementCopyAttributeValue(window, kAXDocumentAttribute as CFString, &documentRef) == .success,
-                  let rawURL = documentRef as? String else { continue }
-            sawWindow = true
+    private func roomPresenceFromTabs(_ tabs: [String?]?, normalizedURL: String) -> Bool? {
+        guard let tabs else { return nil }
+        for rawURL in tabs {
+            guard let rawURL else { return nil }
             if let normalized = MeetingURLNormalizer.normalize(rawURL), normalized.url == normalizedURL {
                 return true
             }
         }
-        return sawWindow ? false : nil
+        return false
+    }
+
+    /// One look at the tabs may take this long. A browser that answers slower stays unknown.
+    private static let roomWalkLimit: TimeInterval = 1.5
+    private static let roomReplyLimit: Float = 0.5
+
+    private func axOpenRoomPresence(normalizedURL: String, app: RunningAppSnapshot) -> Bool? {
+        let axApp = AXUIElementCreateApplication(app.processIdentifier)
+        let deadline = Date().addingTimeInterval(Self.roomWalkLimit)
+        let isExpired = { Date() >= deadline }
+        AXUIElementSetMessagingTimeout(axApp, Self.roomReplyLimit)
+        var windowsRef: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(axApp, kAXWindowsAttribute as CFString, &windowsRef) == .success,
+              let windows = windowsRef as? [AXUIElement] else { return nil }
+        if windows.isEmpty { return false }
+        var allWindowsProvenGone = true
+        for window in windows {
+            if isExpired() { return nil }
+            AXUIElementSetMessagingTimeout(window, Self.roomReplyLimit)
+            let frontDocumentURL = axDocumentURLString(from: window)
+            if let rawURL = frontDocumentURL {
+                if let normalized = MeetingURLNormalizer.normalize(rawURL), normalized.url == normalizedURL {
+                    return true
+                }
+            }
+            let frontDocumentReadable = frontDocumentURL != nil
+            guard let tabs = axTabElements(in: window, isExpired: isExpired) else {
+                allWindowsProvenGone = false
+                continue
+            }
+            var allTabsReadable = true
+            for tab in tabs {
+                if isExpired() { return nil }
+                AXUIElementSetMessagingTimeout(tab, Self.roomReplyLimit)
+                guard let rawURL = axTabURLString(from: tab) else {
+                    allTabsReadable = false
+                    continue
+                }
+                if let normalized = MeetingURLNormalizer.normalize(rawURL), normalized.url == normalizedURL {
+                    return true
+                }
+            }
+            if !allTabsReadable || (tabs.isEmpty && !frontDocumentReadable) {
+                allWindowsProvenGone = false
+            }
+        }
+        return allWindowsProvenGone ? false : nil
+    }
+
+    private func axDocumentURLString(from element: AXUIElement) -> String? {
+        var valueRef: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(element, kAXDocumentAttribute as CFString, &valueRef) == .success else {
+            return nil
+        }
+        if let string = valueRef as? String, !string.isEmpty { return string }
+        if let url = valueRef as? URL { return url.absoluteString }
+        return nil
+    }
+
+    private func axTabElements(in window: AXUIElement, isExpired: () -> Bool) -> [AXUIElement]? {
+        if let direct = axElementArray(kAXTabsAttribute, from: window) { return direct }
+        return BrowserTabGroupWalk.tabs(
+            in: window,
+            role: {
+                // The limit holds for one element only, so each one gets it before its first read.
+                AXUIElementSetMessagingTimeout($0, Self.roomReplyLimit)
+                return axString(kAXRoleAttribute, from: $0)
+            },
+            tabs: { axElementArray(kAXTabsAttribute, from: $0) },
+            children: { axChildren(of: $0) },
+            isExpired: isExpired
+        )
+    }
+
+    private func axTabURLString(from tab: AXUIElement) -> String? {
+        if let documentURL = axDocumentURLString(from: tab) { return documentURL }
+        var valueRef: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(tab, kAXURLAttribute as CFString, &valueRef) == .success else {
+            return nil
+        }
+        if let url = valueRef as? URL { return url.absoluteString }
+        if let string = valueRef as? String, !string.isEmpty { return string }
+        return nil
+    }
+
+    private func axElementArray(_ attribute: String, from element: AXUIElement) -> [AXUIElement]? {
+        var valueRef: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(element, attribute as CFString, &valueRef) == .success,
+              let array = valueRef as? [AXUIElement] else { return nil }
+        return array
+    }
+
+    /// Nil only when the read failed. An element that has no children answers with an empty list.
+    private func axChildren(of element: AXUIElement) -> [AXUIElement]? {
+        var valueRef: CFTypeRef?
+        switch AXUIElementCopyAttributeValue(element, kAXChildrenAttribute as CFString, &valueRef) {
+        case .success: return valueRef as? [AXUIElement]
+        case .noValue, .attributeUnsupported: return []
+        default: return nil
+        }
+    }
+
+    private func axString(_ attribute: String, from element: AXUIElement) -> String? {
+        var valueRef: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(element, attribute as CFString, &valueRef) == .success else {
+            return nil
+        }
+        return valueRef as? String
     }
 
     private func axDocumentURLProbe(for app: RunningAppSnapshot) -> BrowserDocumentURLProbeResult {
         let axApp = AXUIElementCreateApplication(app.processIdentifier)
+        AXUIElementSetMessagingTimeout(axApp, Self.roomReplyLimit)
         var observedFocusedNonMeetingDocumentURL = false
         var observedBackgroundNonMeetingDocumentURL = false
         var probedWindowIDs = Set<CFHashCode>()
@@ -297,6 +446,8 @@ final class BrowserMeetingActivityCollector {
     }
 
     private func documentURLProbe(from window: AXUIElement, isFocused: Bool) -> BrowserDocumentURLProbeResult {
+        // The limit of the app does not hold for its windows.
+        AXUIElementSetMessagingTimeout(window, Self.roomReplyLimit)
         var documentRef: CFTypeRef?
         guard AXUIElementCopyAttributeValue(window, kAXDocumentAttribute as CFString, &documentRef) == .success,
               let rawURL = documentRef as? String else {

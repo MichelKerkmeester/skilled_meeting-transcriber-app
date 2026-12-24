@@ -177,6 +177,8 @@ struct UIInspectionTests {
         #expect(opened == [.chat])
         #expect(replies[2].failure?.code == UIInspectionReply.notFoundCode)
         #expect(DashboardTab(inspectionScreen: .chat) == .meetingChat)
+        #expect(DashboardTab(inspectionScreen: .templates) == .templates)
+        #expect(DashboardTab(inspectionScreen: .widgets) == .widgets)
     }
 
     @Test("The tree reports roles, identifiers and frames from the window's top-left corner")
@@ -300,6 +302,8 @@ struct UIInspectionTests {
         #expect(UIWindowSelector.parse("#42") == .number(42))
         #expect(UIWindowSelector.parse("nowhere") == nil)
         #expect(UIInspectionScreen.parse("Meeting Chat") == .chat)
+        #expect(UIInspectionScreen.parse("templates") == .templates)
+        #expect(UIInspectionScreen.parse("Widgets") == .widgets)
         #expect(UIInspectionScreen.parse("nowhere") == nil)
     }
 
@@ -326,6 +330,8 @@ struct UIInspectionTests {
         #expect(throws: UICLIFailure.self) { try UIClickCommand.parse([]).makeRequest(replyPath: "/r") }
         #expect(throws: UICLIFailure.self) { try UIClickCommand.parse(["--point", "x"]).makeRequest(replyPath: "/r") }
         #expect(try UINavigateCommand.parse(["Chat"]).makeRequest(replyPath: "/r").screen == "chat")
+        #expect(try UINavigateCommand.parse(["templates"]).makeRequest(replyPath: "/r").screen == "templates")
+        #expect(try UINavigateCommand.parse(["widgets"]).makeRequest(replyPath: "/r").screen == "widgets")
         #expect(throws: UICLIFailure.self) { try UINavigateCommand.parse(["nowhere"]).makeRequest(replyPath: "/r") }
     }
 
@@ -372,5 +378,56 @@ struct UIInspectionTests {
         #expect(Set(entries.map(\.name)) == ["ui snapshot", "ui tree", "ui focus", "ui key", "ui click", "ui navigate", "ui windows"])
         #expect(entries.allSatisfy { !$0.examples.isEmpty })
         #expect(Set(UICommand.configuration.subcommands.map { $0.configuration.commandName ?? "" }) == Set(entries.map { String($0.name.dropFirst(3)) }))
+    }
+
+    @Test("The --window help and the spec usages name sheet, which the selector accepts")
+    func windowHelpNamesSheet() {
+        let helps: [(String, String)] = [
+            ("snapshot", UISnapshotCommand.helpMessage()),
+            ("tree", UITreeCommand.helpMessage()),
+            ("focus", UIFocusCommand.helpMessage()),
+            ("key", UIKeyCommand.helpMessage()),
+            ("click", UIClickCommand.helpMessage()),
+        ]
+        for (name, help) in helps {
+            #expect(help.contains("sheet"), "The --window help of ui \(name) omits sheet")
+        }
+        let windowed = UICommand.specEntries.filter { $0.usage.contains("--window") }
+        #expect(!windowed.isEmpty)
+        for entry in windowed {
+            #expect(entry.usage.contains("sheet"), "The spec usage of \(entry.name) omits sheet")
+        }
+        #expect(UIWindowSelector.names.contains("sheet"))
+    }
+
+    @Test("The ui navigate usage names every screen the enum accepts, so the help cannot drift from the list")
+    func navigateUsageNamesEveryScreen() throws {
+        let entry = try #require(UICommand.specEntries.first { $0.name == "ui navigate" })
+        let list = UIInspectionScreen.allCases.map(\.rawValue).joined(separator: "|")
+        #expect(entry.usage.contains("<\(list)>"), "The ui navigate usage does not list every screen")
+    }
+
+    @Test("The --timeout refusal words the range the guard accepts")
+    func timeoutRefusalWording() throws {
+        for value in ["0", "121"] {
+            let options = try UIWindowsCommand.parse(["--timeout", value]).output
+            do {
+                _ = try options.client()
+                Issue.record("A timeout of \(value) must be refused.")
+            } catch let failure as UICLIFailure {
+                #expect(failure.code == "invalid_input")
+                #expect(failure.message == "--timeout must be greater than 0 and at most 120 seconds.")
+            }
+        }
+        #expect(try UIWindowsCommand.parse(["--timeout", "120"]).output.client().timeout == 120)
+        #expect(try UIWindowsCommand.parse([]).output.client().timeout == 5)
+    }
+
+    @Test("The --timeout help and the spec usages state the range the guard accepts")
+    func timeoutHelpStatesRange() {
+        #expect(UIWindowsCommand.helpMessage().contains("above 0 and at most 120"), "The --timeout help omits the range the guard accepts")
+        for entry in UICommand.specEntries {
+            #expect(entry.usage.contains("[--timeout <seconds, above 0 and at most 120>]"), "The spec usage of \(entry.name) omits the timeout range")
+        }
     }
 }

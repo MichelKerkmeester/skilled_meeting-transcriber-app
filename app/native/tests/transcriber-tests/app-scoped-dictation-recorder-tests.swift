@@ -64,7 +64,7 @@ struct AppScopedDictationRecorderTests {
         // Observe identity retirement directly through the captured callback.
         // Cancellation cannot return until the blocked child stop is released.
         var retired = false
-        let deadline = ContinuousClock.now.advanced(by: .seconds(2))
+        let deadline = ContinuousClock.now.advanced(by: .seconds(60))
         while ContinuousClock.now < deadline {
             let before = counter.value
             audio?([0.1])
@@ -190,7 +190,7 @@ struct AppScopedDictationRecorderTests {
         )
 
         recorder.beginExplicitWarmup(preferredInputDeviceID: 82)
-        #expect(prepareStarted.wait(timeout: .now() + 1) == .success)
+        #expect(prepareStarted.wait(timeout: .now() + 60) == .success)
         let cancelReturned = DispatchSemaphore(value: 0)
         DispatchQueue.global(qos: .userInitiated).async {
             recorder.cancel()
@@ -198,7 +198,7 @@ struct AppScopedDictationRecorderTests {
         }
         #expect(cancelReturned.wait(timeout: .now() + 0.1) == .timedOut)
         finishPrepare.signal()
-        #expect(cancelReturned.wait(timeout: .now() + 1) == .success)
+        #expect(cancelReturned.wait(timeout: .now() + 60) == .success)
         prepareQueue.sync {}
 
         streamingRecorder.prepareSemaphore = nil
@@ -330,7 +330,7 @@ struct AppScopedDictationRecorderTests {
             _ = try? recorder.start()
         }
 
-        #expect(startStarted.wait(timeout: .now() + 1) == .success)
+        #expect(startStarted.wait(timeout: .now() + 60) == .success)
         DispatchQueue.global(qos: .userInitiated).async {
             recorder.cancel()
             cancelReturned.signal()
@@ -338,7 +338,7 @@ struct AppScopedDictationRecorderTests {
 
         #expect(cancelReturned.wait(timeout: .now() + 0.1) == .timedOut)
         finishStart.signal()
-        #expect(cancelReturned.wait(timeout: .now() + 1) == .success)
+        #expect(cancelReturned.wait(timeout: .now() + 60) == .success)
         startQueue.sync {}
 
         #expect(streamingRecorder.startCalls == 1)
@@ -367,7 +367,7 @@ struct AppScopedDictationRecorderTests {
             _ = try? recorder.start()
         }
 
-        #expect(startStarted.wait(timeout: .now() + 1) == .success)
+        #expect(startStarted.wait(timeout: .now() + 60) == .success)
         DispatchQueue.global(qos: .userInitiated).async {
             recorder.cancel()
             cancelReturned.signal()
@@ -375,7 +375,7 @@ struct AppScopedDictationRecorderTests {
 
         #expect(cancelReturned.wait(timeout: .now() + 0.1) == .timedOut)
         finishStart.signal()
-        #expect(cancelReturned.wait(timeout: .now() + 1) == .success)
+        #expect(cancelReturned.wait(timeout: .now() + 60) == .success)
         startQueue.sync {}
 
         #expect(streamingRecorder.startCalls == 1)

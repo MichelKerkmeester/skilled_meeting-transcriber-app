@@ -13,8 +13,10 @@ enum ComputerUseBrowserAutomation {
         guard supportsBrowser(appBundleID) else {
             return .unsupported("Browser tools currently support Google Chrome only")
         }
+        // Inside the Chrome block the word `tab` is Chrome's own class, so the separator is made by number.
         let script = """
         set output to ""
+        set fieldSeparator to character id 9
         tell application id "\(appleScriptString(appBundleID))"
           repeat with w from 1 to count of windows
             set activeIndex to active tab index of window w
@@ -22,7 +24,7 @@ enum ComputerUseBrowserAutomation {
               set tabTitle to title of tab t of window w
               set tabURL to URL of tab t of window w
               set isActive to (t is activeIndex)
-              set output to output & w & tab & t & tab & isActive & tab & tabTitle & tab & tabURL & linefeed
+              set output to output & w & fieldSeparator & t & fieldSeparator & isActive & fieldSeparator & tabTitle & fieldSeparator & tabURL & linefeed
             end repeat
           end repeat
         end tell
@@ -234,11 +236,15 @@ enum ComputerUseBrowserAutomation {
         let target = browserTabReference(windowIndex: windowIndex, tabIndex: tabIndex)
         let script = """
         tell application id "\(appleScriptString(appBundleID))"
-          execute javascript \(jsonString(javascript)) in \(target)
+          execute \(target) javascript "\(appleScriptString(javascript))"
         end tell
         """
         do {
             let output = try await runAppleScript(script)
+            // AppleScript's word for no answer, for example from a page script that threw.
+            guard output != "missing value" else {
+                return .failed("The page gave no answer to the script")
+            }
             return .executed("\(successPrefix): \(String(output.prefix(12000)))")
         } catch is CancellationError {
             return .cancelled()
@@ -266,6 +272,12 @@ enum ComputerUseBrowserAutomation {
             return try runAppleScriptForTests(script)
         }
 
+        return try await runProcess(URL(fileURLWithPath: "/usr/bin/osascript"), arguments: ["-e", script])
+    }
+
+    /// Runs a program and returns what it printed. Both pipes are read while it runs, because a
+    /// pipe holds only 64 KB and a program that fills one waits forever for a reader.
+    static func runProcess(_ executable: URL, arguments: [String]) async throws -> String {
         let processBox = AppleScriptProcessBox()
         return try await withTaskCancellationHandler {
             try Task.checkCancellation()
@@ -273,16 +285,18 @@ enum ComputerUseBrowserAutomation {
                 DispatchQueue.global(qos: .userInitiated).async {
                     do {
                         let process = Process()
-                        process.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
-                        process.arguments = ["-e", script]
+                        process.executableURL = executable
+                        process.arguments = arguments
                         let output = Pipe()
                         let error = Pipe()
                         process.standardOutput = output
                         process.standardError = error
-                        guard processBox.set(process) else {
-                            throw CancellationError()
-                        }
                         try process.run()
+                        // Only a running process can be ended, so a stop that came earlier ends it here.
+                        if !processBox.set(process) { process.terminate() }
+                        let errorReader = BackgroundPipeReader(error.fileHandleForReading)
+                        let data = output.fileHandleForReading.readDataToEndOfFile()
+                        let errorData = errorReader.waitForData()
                         process.waitUntilExit()
 
                         let wasCancelled = processBox.clear()
@@ -290,8 +304,6 @@ enum ComputerUseBrowserAutomation {
                             throw CancellationError()
                         }
 
-                        let data = output.fileHandleForReading.readDataToEndOfFile()
-                        let errorData = error.fileHandleForReading.readDataToEndOfFile()
                         if process.terminationStatus != 0 {
                             let message = String(data: errorData, encoding: .utf8) ?? "Apple Events failed"
                             throw NSError(domain: "ComputerUseBrowserAutomation", code: Int(process.terminationStatus), userInfo: [
@@ -310,9 +322,14 @@ enum ComputerUseBrowserAutomation {
         }
     }
 
+    /// Names the missing Chrome setting only for Chrome's own refusal, error 12, which speaks of
+    /// JavaScript and AppleScript. Any other error keeps its own words, so a fault in a script
+    /// does not send the person to a setting that is already on.
     private static func browserScriptError(_ error: Error) -> String {
         let message = error.localizedDescription
-        if message.localizedCaseInsensitiveContains("not allowed") || message.localizedCaseInsensitiveContains("javascript") {
+        let lowered = message.lowercased()
+        if lowered.contains("javascript"),
+           ["(12)", "applescript", "apple events"].contains(where: { lowered.contains($0) }) {
             return "Chrome Apple Events JavaScript permission is required for browser page tools"
         }
         return message.isEmpty ? "Browser automation failed" : message
@@ -377,5 +394,24 @@ private final class AppleScriptProcessBox: @unchecked Sendable {
         let wasCancelled = cancelled
         process = nil
         return wasCancelled
+    }
+}
+
+// MARK: - 4. BACKGROUND PIPE READER
+/// Reads one pipe to its end on another thread while the caller reads the other one.
+private final class BackgroundPipeReader: @unchecked Sendable {
+    private let finished = DispatchSemaphore(value: 0)
+    private var data = Data()
+
+    init(_ handle: FileHandle) {
+        DispatchQueue.global(qos: .userInitiated).async { [self] in
+            data = handle.readDataToEndOfFile()
+            finished.signal()
+        }
+    }
+
+    func waitForData() -> Data {
+        finished.wait()
+        return data
     }
 }

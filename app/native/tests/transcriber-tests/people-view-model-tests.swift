@@ -225,6 +225,40 @@ struct PeopleViewModelTests {
         #expect(row.meetingTitle == "Synthetic meeting 3")
     }
 
+    /// The row of a resumed meeting names the newest recording, and the sample of the first session
+    /// played whoever speaks at that moment of the second one.
+    @Test("A voice of a resumed meeting plays the recording of its own session")
+    func voiceOfAResumedMeetingPlaysItsOwnRecording() async throws {
+        let store = try makeStore()
+        let first = "/tmp/synthetic-first.m4a", second = "/tmp/synthetic-second.m4a"
+        let id = try store.insertMeeting(
+            title: "Synthetic meeting", calendarEventID: nil, startTime: meetingStart,
+            endTime: meetingStart.addingTimeInterval(120),
+            rawTranscript: "[00:00:05] Speaker 1: one\n[00:00:20] Speaker 3: both", formattedNotes: "", micAudioPath: nil,
+            systemAudioPath: nil, savedRecordingPath: first
+        )
+        try store.insertSpeakerVoiceprints((1...3).map {
+            voiceprint(meetingID: id, label: "Speaker \($0)", key: $0, embedding: basisVector(at: $0))
+        })
+        let model = PeopleViewModel(databaseURL: store.resolvedDatabaseURL)
+        await model.reload()
+        #expect(model.unnamedVoices.allSatisfy { $0.recordingPath == first })
+
+        let prior = try store.prepareMeetingForResume(id: id)
+        try store.completeLiveMeeting(
+            id: id, title: "Synthetic meeting", calendarEventID: nil, startTime: meetingStart,
+            endTime: meetingStart.addingTimeInterval(300),
+            rawTranscript: prior + "\n\n— Resumed —\n\n[00:00:04] Speaker 2: two\n[00:00:30] Speaker 3: both",
+            formattedNotes: "", micAudioPath: nil, systemAudioPath: nil, savedRecordingPath: second
+        )
+        await model.reload()
+        let paths = Dictionary(uniqueKeysWithValues: model.unnamedVoices.map { ($0.speakerLabel, $0.recordingPath) })
+        #expect(paths["Speaker 1"] == .some(first))
+        #expect(paths["Speaker 2"] == .some(second))
+        // Both sessions show this label, so nothing tells which recording the sample comes from.
+        #expect(paths["Speaker 3"] == .some(nil))
+    }
+
     @Test("The People model reads the applied speaker names grouped by meeting")
     func modelReadsAppliedSpeakerNames() async throws {
         let store = try makeStore()

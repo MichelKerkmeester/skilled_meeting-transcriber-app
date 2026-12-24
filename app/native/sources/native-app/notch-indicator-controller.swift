@@ -118,11 +118,57 @@ struct NotchActivityVisibility {
 struct NotchIndicatorGeometry: Equatable {
     let cutout: CGRect
     let wingWidth: CGFloat
+    /// The right wing of the recording island, which sizes each wing to its own controls.
+    /// Nil for every other notch state, which keeps the shared wing rule below.
+    var islandRightWing: CGFloat? = nil
+    /// The part of the left wing a notice, or the clock of a pause, adds to the recording island's label.
+    var islandNoticeWidth: CGFloat = 0
 
     // First-pass menu-bar clearance: shorten the original 110-point right wing
     // by 32 points without moving the camera gap. This does not detect the system
     // privacy item's frame; verify clearance on the user's display/layout.
-    var rightWingWidth: CGFloat { cutout.width > 0 ? min(wingWidth, 78) : wingWidth }
+    var rightWingWidth: CGFloat {
+        if let islandRightWing { return islandRightWing }
+        return cutout.width > 0 ? min(wingWidth, 78) : wingWidth
+    }
+
+    /// The recording island's geometry. Beside a camera housing the left wing carries close,
+    /// the label and the waveform while the right wing keeps pause and stop inside the 78 point
+    /// clearance. Without a housing the island floats as one capsule below the screen edge.
+    /// A notice, or the clock of a pause, widens the label to the left, as far as the screen has room.
+    func recordingIsland(in screen: CGRect, notice: String? = nil, status: String? = nil,
+                         pause: RecordingIslandLayout.Pause? = nil) -> Self {
+        let layout = RecordingIslandLayout.self
+        let wanted = layout.labelWidth(notice: notice, floating: cutout.width == 0, status: status, pause: pause)
+            - layout.labelWidth
+        if cutout.width > 0 {
+            let room = max(0, cutout.minX - screen.minX)
+            let wing = min(room, layout.leftWingWidth)
+            let extra = min(wanted, room - wing)
+            return Self(cutout: cutout, wingWidth: wing + extra,
+                        islandRightWing: layout.rightWingWidth, islandNoticeWidth: extra)
+        }
+        let height = layout.floatingHeight(menuBarHeight: cutout.height)
+        let half = min(layout.floatingWidth, screen.width) / 2
+        let extra = min(wanted, max(0, cutout.midX - half - screen.minX))
+        return Self(cutout: CGRect(x: cutout.midX, y: cutout.maxY - layout.edgeClearance - height,
+                                   width: 0, height: height),
+                    wingWidth: half + extra, islandRightWing: half, islandNoticeWidth: extra)
+    }
+
+    /// The bar with its left wing wide enough for a line that names a meeting beside a dictation.
+    /// The right wing keeps its width, and an open panel below stays where it is.
+    func widenedLeft(for line: String, hasDisclosure: Bool, in screen: CGRect) -> Self {
+        let font = TranscriberTheme.nativeFont(size: RecordingIslandLayout.statusSize, scale: 1)
+        let text = ceil((line as NSString).size(withAttributes: [.font: font]).width)
+        // The wing's insets, the icon and its gap, and the disclosure chevron when there is one.
+        let chrome = 2 * TranscriberTheme.fixed.spacing8 + TranscriberTheme.fixed.glyphMedium + TranscriberTheme.fixed.spacing6
+            + (hasDisclosure ? TranscriberTheme.fixed.compactControlHeight + TranscriberTheme.fixed.spacing4 : 0)
+        let room = max(0, cutout.minX - screen.minX - wingWidth)
+        let extra = min(max(0, chrome + text - wingWidth), room)
+        return Self(cutout: cutout, wingWidth: wingWidth + extra, islandRightWing: rightWingWidth,
+                    islandNoticeWidth: extra)
+    }
 
     static func resolve(screen: CGRect, topInset: CGFloat, left: CGRect?, right: CGRect?) -> Self? {
         guard topInset.isFinite, topInset > 0, topInset < screen.height / 4,
@@ -158,17 +204,22 @@ struct NotchIndicatorGeometry: Equatable {
                       width: wingWidth + cutout.width + rightWingWidth, height: height)
     }
 
-    func instructionFrame(in screen: CGRect, requiresReview: Bool = false, resultCount: Int = 0) -> CGRect {
-        let width = min(440, screen.width)
-        // Two 10pt Inter lines plus the VStack gap need 34pt per result.
-        let height: CGFloat = requiresReview ? 180 : 100 + CGFloat(min(max(resultCount, 0), 3)) * 34
+    /// The panel passes the height its texts need in every state. Without one a review keeps 180
+    /// points and work 100 plus 34 for each result.
+    func instructionFrame(in screen: CGRect, requiresReview: Bool = false, resultCount: Int = 0,
+                          fittedHeight: CGFloat? = nil) -> CGRect {
+        let width = instructionWidth(in: screen)
+        let height = fittedHeight ?? (requiresReview ? 180 : 100 + CGFloat(min(max(resultCount, 0), 3)) * 34)
         return CGRect(x: expandedOriginX(width: width, in: screen),
                       y: cutout.minY - height, width: width, height: height)
     }
 
+    func instructionWidth(in screen: CGRect) -> CGFloat { min(NotchInstructionMetrics.instructionWidth, screen.width) }
+
     func expandedOriginX(width: CGFloat, in screen: CGRect) -> CGFloat {
-        // Match the visible asymmetric bar without shifting the physical camera gap.
-        min(max(frame().midX - width / 2, screen.minX), screen.maxX - width)
+        // Match the visible asymmetric bar without shifting the physical camera gap. A passing
+        // notice widens the bar, and an open panel below it stays where it is.
+        min(max(frame().midX + islandNoticeWidth / 2 - width / 2, screen.minX), screen.maxX - width)
     }
 }
 
@@ -215,7 +266,7 @@ final class NotchIndicatorController {
     private var instructionPanel: NSPanel?
     private var question: ComputerUseQuestionSession?
     private var instruction: String?
-    private var instructionStatus = ""
+    private(set) var instructionStatus = ""
     private var toolResults: [NotchToolResult] = []
     private(set) var appName = ""
     private(set) var appIcon: NSImage?
@@ -236,7 +287,8 @@ final class NotchIndicatorController {
         onDismiss: { [weak self] in self?.dismissMeetingTranscript() },
         onTogglePause: { [weak self] in self?.onToggleMeetingPause?() },
         onSetCaptureMode: { [weak self] in self?.onSetMeetingCaptureMode?($0) },
-        onRetryCaptureMode: { [weak self] in self?.onRetryMeetingCaptureMode?() }
+        onRetryCaptureMode: { [weak self] in self?.onRetryMeetingCaptureMode?() },
+        onOwnMenuClosed: { [weak self] in self?.meetingTranscriptMenuClosed() }
     )
     var onOpenMeetingNotes: (() -> Void)?
     var meetingTranscriptFrame: CGRect? {
@@ -253,19 +305,32 @@ final class NotchIndicatorController {
         if hovered {
             guard !transcriptDismissed else { return }
             transcriptHovered = true
-            renderInstruction()
+            render()
         } else {
             let work = DispatchWorkItem { [weak self] in
                 guard let self else { return }
                 let point = self.pointerLocation()
                 guard self.panel?.frame.contains(point) != true,
-                      self.meetingTranscriptFrame?.contains(point) != true else { return }
+                      self.meetingTranscriptFrame?.contains(point) != true,
+                      !self.meetingTranscript.containsMouseLocation(at: point) else { return }
                 self.transcriptDismissed = false
                 self.closeMeetingTranscript()
             }
             transcriptExit = work
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.18, execute: work)
         }
+    }
+
+    /// The transcript panel's own model menu closed, so a hide it held back is asked again.
+    private func meetingTranscriptMenuClosed() {
+        guard meeting, recording, meetingTranscriptEnabled, meetingTranscript.isVisible else { return }
+        setMeetingTranscriptHovered(false)
+    }
+
+    /// Set by tests to mark the open menu as the transcript panel's own model menu.
+    var transcriptMenuRequestID: UUID? {
+        get { meetingTranscript.modelMenuRequestID }
+        set { meetingTranscript.modelMenuRequestID = newValue }
     }
 
     func dismissMeetingTranscript() {
@@ -281,7 +346,7 @@ final class NotchIndicatorController {
         transcriptExit?.cancel()
         transcriptHovered = false
         meetingTranscript.hide()
-        if renderImmediately { renderInstruction() }
+        if renderImmediately { render() }
     }
 
     private var expanded = true
@@ -290,6 +355,7 @@ final class NotchIndicatorController {
     private(set) var quillAnswer: String?
     private(set) var quillQuestion: String?
     private var onQuillDismiss: (() -> Void)?
+    private var onQuillNewConversation: (() -> Void)?
     private var onQuillFollowUp: (() -> Void)?
     private(set) var outcome: NotchOutcome?
     private(set) var status: NotchStatus?
@@ -320,9 +386,14 @@ final class NotchIndicatorController {
     func setMeetingCaptureMode(_ presentation: MeetingCaptureModePresentation) {
         meetingTranscript.setCaptureMode(presentation)
     }
+
+    func setMeetingModels(_ models: @escaping () -> FloatingMeetingModels?) { meetingTranscript.setModels(models) }
+    func setMeetingTimeline(_ timeline: @escaping () -> LiveTranscriptTimeline?) { meetingTranscript.setTimeline(timeline) }
     var onStopMeeting: (() -> Void)?
     var onStopRecording: (() -> Void)?
     var powerProvider: (() -> Float)?
+    /// The recorded time of the running meeting, without its pauses, read each time the island draws it.
+    var recordedTime: (() -> MeetingRecordedTime?)?
 
     var isVisible: Bool { panel?.isVisible == true }
     var screenFrame: CGRect? { isVisible ? panel?.frame : nil }
@@ -345,6 +416,7 @@ final class NotchIndicatorController {
         quillAnswer = nil
         quillQuestion = nil
         onQuillDismiss = nil
+        onQuillNewConversation = nil
         onQuillFollowUp = nil
         requiresReview = false
         self.status = status
@@ -376,7 +448,18 @@ final class NotchIndicatorController {
         }
         self.screenBounds = screen.visibleFrame
         self.accent = accent
-        self.geometry = geometry
+        if meeting && active {
+            // The paused island draws its clock beside the title, so the label needs room for both.
+            let standing = paused && recording && meetingStatus == nil ? recordedTime?() : nil
+            let pause = standing.map { (word: title, clock: $0.clock(at: now)) }
+            self.geometry = geometry.recordingIsland(in: screen.frame, notice: meetingStatus == nil ? nil : title,
+                                                     status: meetingStatus, pause: pause)
+        } else if active, let meetingStatus {
+            self.geometry = geometry.widenedLeft(for: meetingStatus, hasDisclosure: instruction != nil || question != nil,
+                                                 in: screen.frame)
+        } else {
+            self.geometry = geometry
+        }
         self.title = title
         self.detail = detail
         self.meetingStatus = meetingStatus
@@ -434,6 +517,7 @@ final class NotchIndicatorController {
         quillAnswer = nil
         quillQuestion = nil
         onQuillDismiss = nil
+        onQuillNewConversation = nil
         onQuillFollowUp = nil
         status = nil
         cursorInsertionStopped = false
@@ -529,13 +613,14 @@ final class NotchIndicatorController {
 
     @discardableResult
     func showQuillAnswer(_ answer: String, question: String? = nil, on screen: NSScreen, onDismiss: @escaping () -> Void,
-                         onFollowUp: @escaping () -> Void) -> Bool {
+                         onNewConversation: @escaping () -> Void = {}, onFollowUp: @escaping () -> Void) -> Bool {
         guard show(on: screen, title: "Quill", detail: "Response", recording: false, paused: false,
             meeting: false, handsFree: false, active: true, icon: QuillIcon.image(), accent: .white,
             instruction: answer, renderImmediately: false) else { return false }
         quillAnswer = answer
         quillQuestion = question
         onQuillDismiss = onDismiss
+        onQuillNewConversation = onNewConversation
         onQuillFollowUp = onFollowUp
         expanded = true
         render()
@@ -556,12 +641,34 @@ final class NotchIndicatorController {
         callback?()
     }
 
+    /// Ends the shown conversation and hands over to the owner, which starts listening at once. The
+    /// close button only ends it.
+    func startNewQuillConversation() {
+        guard quillAnswer != nil else { return }
+        let callback = onQuillNewConversation
+        hide()
+        callback?()
+    }
+
     func toggleInstructionExpansion() {
         expanded.toggle()
         render()
     }
 
+    private var showsTranscriptPanel: Bool {
+        meeting && recording && meetingTranscriptEnabled && transcriptHovered
+    }
+
+    private var showsPanel: Bool {
+        visibility.active && (showsTranscriptPanel || (expanded && (question != nil || instruction?.isEmpty == false)))
+    }
+
     private func render() {
+        renderBar()
+        renderInstruction()
+    }
+
+    private func renderBar() {
         guard let geometry, let panel else { return }
         let frame = geometry.frame()
         panel.setFrame(frame, display: true)
@@ -578,19 +685,19 @@ final class NotchIndicatorController {
             onToggleInstruction: { [weak self] in self?.toggleInstructionExpansion() },
             power: { [weak self] in self?.powerProvider?() ?? -160 },
             onHover: { [weak self] in self?.setMeetingTranscriptHovered($0) },
-            cursorInsertionStopped: cursorInsertionStopped)
+            cursorInsertionStopped: cursorInsertionStopped,
+            recordedTime: { [weak self] in self?.recordedTime?() },
+            panelOpen: showsPanel)
         if let hosting = panel.contentView as? NSHostingView<NotchIndicatorView> {
             hosting.rootView = view
         } else {
             panel.contentView = NSHostingView(rootView: view)
         }
-        renderInstruction()
     }
 
     private func renderInstruction() {
-        let showsTranscript = meeting && recording && meetingTranscriptEnabled && transcriptHovered
-        guard let geometry, visibility.active,
-              showsTranscript || (expanded && (question != nil || instruction?.isEmpty == false)) else {
+        let showsTranscript = showsTranscriptPanel
+        guard let geometry, showsPanel else {
             meetingTranscript.hide()
             instructionPanel?.orderOut(nil)
             instructionPanel?.contentView = nil
@@ -609,7 +716,7 @@ final class NotchIndicatorController {
             instructionPanel = panel
         }
         if showsTranscript, let instructionPanel {
-            let size = FloatingMeetingTranscriptPlacement.panelSize
+            let size = FloatingMeetingTranscriptLayout.panelSize()
             let frame = CGRect(x: geometry.expandedOriginX(width: size.width, in: screenBounds),
                 y: max(screenBounds.minY, geometry.cutout.minY - size.height),
                 width: size.width, height: size.height)
@@ -618,6 +725,7 @@ final class NotchIndicatorController {
                 instructionPanel.contentView = NSView(frame: CGRect(origin: .zero, size: size))
             }
             instructionPanel.setFrame(frame, display: true)
+            meetingTranscript.setAccent(Color(nsColor: accent))
             if let container = instructionPanel.contentView {
                 meetingTranscript.show(in: container, frame: container.bounds)
             }
@@ -634,12 +742,12 @@ final class NotchIndicatorController {
             let frame = CGRect(x: geometry.expandedOriginX(width: width, in: screenBounds),
                 y: max(screenBounds.minY, geometry.cutout.minY - height), width: width, height: height)
             let view = QuillAssistantView(answer: quillAnswer, question: quillQuestion,
-                contentHeight: max(1, height - QuillAssistantLayout.chromeHeight),
+                contentHeight: max(1, height - QuillAssistantLayout.chromeHeight), accent: Color(nsColor: accent),
                 onFollowUp: { [weak self] in
                     guard let self, self.quillAnswer != nil else { return }
                     self.onQuillFollowUp?()
                 },
-                onDismiss: { [weak self] in self?.dismissQuillAnswer() })
+                onDismiss: { [weak self] in self?.startNewQuillConversation() })
             if let hosting = instructionPanel?.contentView as? NSHostingView<QuillAssistantView> {
                 hosting.rootView = view
             } else { instructionPanel?.contentView = NSHostingView(rootView: view) }
@@ -651,7 +759,7 @@ final class NotchIndicatorController {
             let width = min(CGFloat(380), screenBounds.width)
             let frame = CGRect(x: geometry.expandedOriginX(width: width, in: screenBounds),
                 y: max(screenBounds.minY, geometry.cutout.minY - 64), width: width, height: 64)
-            let view = NotchStatusView(message: instruction ?? "")
+            let view = NotchStatusView(message: instruction ?? "", accent: Color(nsColor: accent))
             if let hosting = instructionPanel?.contentView as? NSHostingView<NotchStatusView> {
                 hosting.rootView = view
             } else { instructionPanel?.contentView = NSHostingView(rootView: view) }
@@ -660,7 +768,7 @@ final class NotchIndicatorController {
             return
         }
         if let question {
-            let size = ComputerUseQuestionLayout.size(in: screenBounds)
+            let size = ComputerUseQuestionLayout.size(for: question.question, in: screenBounds)
             let frame = CGRect(x: geometry.expandedOriginX(width: size.width, in: screenBounds),
                 y: max(screenBounds.minY, geometry.cutout.minY - size.height), width: size.width, height: size.height)
             let view = ComputerUseQuestionView(session: question, notch: true,
@@ -673,9 +781,22 @@ final class NotchIndicatorController {
             return
         }
         if instructionPanel?.isKeyWindow == true { instructionPanel?.resignKey() }
-        let frame = geometry.instructionFrame(in: screenBounds, requiresReview: requiresReview, resultCount: toolResults.count)
+        let width = geometry.instructionWidth(in: screenBounds)
+        let text = instruction ?? ""
+        let fittedHeight: CGFloat
+        if requiresReview {
+            fittedHeight = NotchInstructionLayout.reviewHeight(instruction: text, status: instructionStatus, width: width)
+        } else if let outcome {
+            fittedHeight = NotchInstructionLayout.outcomeHeight(
+                instruction: text, status: instructionStatus.isEmpty ? outcome.title : instructionStatus, width: width)
+        } else {
+            fittedHeight = NotchInstructionLayout.workingHeight(instruction: text, toolResults: toolResults, width: width)
+        }
+        let frame = geometry.instructionFrame(in: screenBounds, requiresReview: requiresReview,
+                                              resultCount: toolResults.count, fittedHeight: fittedHeight)
+        // The outcome's own message is the reason the review state gives under its lead line.
         let view = NotchLiveInstructionView(instruction: instruction ?? "",
-            status: requiresReview ? NotchInstructionLogic.reviewLead : instructionStatus,
+            status: instructionStatus,
             appName: appName, appIcon: appIcon, accent: Color(nsColor: accent),
             requiresReview: requiresReview, outcome: outcome, toolResults: toolResults,
             onReview: { [weak self] in self?.onReview?(); self?.hide() },
@@ -695,19 +816,21 @@ final class NotchIndicatorController {
 }
 
 // MARK: - 10. NOTCH STATUS VIEW
-private struct NotchStatusView: View {
+/// Internal rather than private so the screenshot reference can draw the status line as it is.
+struct NotchStatusView: View {
     let message: String
+    var accent: Color = TranscriberTheme.accent
 
     var body: some View {
         Text(message)
-            .font(TranscriberTheme.fixed.font(size: 13, weight: .medium))
-            .foregroundStyle(.white)
+            .font(TranscriberTheme.fixed.font(size: NotchInstructionMetrics.instructionSize, weight: .medium))
+            .foregroundStyle(TranscriberTheme.textPrimary)
             .lineLimit(2)
             .help(message)
-            .padding(.horizontal, 18)
+            .padding(.horizontal, NotchInstructionMetrics.horizontalPadding)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(.black)
-            .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 18, bottomTrailingRadius: 18))
+            .background(TranscriberTheme.hardwareBlack)
+            .notchPanel(radius: NotchInstructionMetrics.panelRadius, accent: accent)
             .preferredColorScheme(.dark)
     }
 }
@@ -742,77 +865,105 @@ private struct NotchIndicatorView: View {
     let power: () -> Float
     var onHover: (Bool) -> Void = { _ in }
     var cursorInsertionStopped = false
+    var recordedTime: () -> MeetingRecordedTime? = { nil }
+    var panelOpen = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var edgeIntensity = 0.18
 
     private var silhouette: UnevenRoundedRectangle {
-        UnevenRoundedRectangle(bottomLeadingRadius: 12, bottomTrailingRadius: 12)
+        let corner = panelOpen ? 0 : TranscriberTheme.fixed.cornerPanel
+        return UnevenRoundedRectangle(bottomLeadingRadius: corner, bottomTrailingRadius: corner)
     }
 
     private var waveformWidth: CGFloat {
-        let controlWidth: CGFloat = active ? (meeting ? 40 : (recording && handsFree ? 42 : 22)) : 0
+        let target = TranscriberTheme.fixed.compactControlHeight
+        let controlWidth: CGFloat = active ? ((meeting || (recording && handsFree)) ? 2 * target : target) : 0
         let gaps: CGFloat = active ? ((meeting || (recording && handsFree)) ? 8 : 4) : 0
-        return max(0, min(58, geometry.rightWingWidth - 12 - controlWidth - gaps))
+        return max(0, min(58, geometry.rightWingWidth - 8 - controlWidth - gaps))
     }
 
     var body: some View {
+        if active && meeting && outcome == nil {
+            RecordingIslandView(
+                geometry: geometry, title: title, meetingStatus: meetingStatus, icon: icon,
+                accent: accent, paused: paused, activationID: activationID, power: power,
+                recordedTime: { recording ? recordedTime() : nil },
+                onCancel: onCancel, onOpenHome: onOpenHome,
+                onTogglePause: onToggleMeetingPause, onStop: onStopMeeting, onHover: onHover,
+                panelOpen: panelOpen
+            )
+        } else {
+            notchBody
+        }
+    }
+
+    private var notchBody: some View {
         HStack(spacing: 0) {
-            HStack(spacing: 4) {
+            HStack(spacing: TranscriberTheme.fixed.spacing4) {
                 if active && meeting {
                     Button(action: onCancel) {
-                        TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
-                            .frame(width: 22, height: 22)
+                        TranscriberStoredIcon(symbol: MeetingDiscardCopy.symbol, size: TranscriberTheme.fixed.glyphSmall)
+                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .frame(width: TranscriberTheme.fixed.compactControlHeight,
+                                   height: TranscriberTheme.fixed.compactControlHeight)
                             .contentShape(Rectangle())
                     }
                     .accessibilityLabel(MeetingDiscardCopy.accessibilityLabel)
                     .help(MeetingDiscardCopy.help)
                 }
                 Button(action: onOpenHome) {
-                    HStack(spacing: 5) {
-                        Image(nsImage: icon).resizable().scaledToFit().frame(width: 16, height: 16)
+                    HStack(spacing: TranscriberTheme.fixed.spacing6) {
+                        Image(nsImage: icon).resizable().scaledToFit()
+                            .frame(width: TranscriberTheme.fixed.glyphMedium, height: TranscriberTheme.fixed.glyphMedium)
                         VStack(alignment: .leading, spacing: 0) {
-                            Text(title).font(TranscriberTheme.fixed.font(size: 10, weight: .semibold))
+                            Text(title).font(TranscriberTheme.fixed.font(size: RecordingIslandLayout.titleSize, weight: .semibold))
                                 .foregroundStyle(cursorInsertionStopped ? TranscriberTheme.warningText : Color.primary)
                             if cursorInsertionStopped {
-                                Text("Still recording").font(TranscriberTheme.fixed.font(size: 9))
+                                Text("Still recording").font(TranscriberTheme.fixed.font(size: RecordingIslandLayout.statusSize))
                             } else if let meetingStatus {
-                                Text(meetingStatus == "Meeting recording" ? "Meeting on" : meetingStatus)
-                                    .font(TranscriberTheme.fixed.font(size: 9)).foregroundStyle(.secondary)
+                                Text(meetingStatus)
+                                    .font(TranscriberTheme.fixed.font(size: RecordingIslandLayout.statusSize))
+                                    .foregroundStyle(TranscriberTheme.textSecondary)
                             }
-                        }.lineLimit(1).minimumScaleFactor(0.8)
+                        }
+                        .lineLimit(1).minimumScaleFactor(0.9)
+                        .fixedSize(horizontal: false, vertical: true)
                     }
-                    .frame(maxWidth: .infinity, minHeight: geometry.cutout.height)
+                    // A control's height, so the focus ring is not cut by the bar's edge.
+                    .frame(maxWidth: .infinity, minHeight: TranscriberTheme.fixed.compactControlHeight)
                     .contentShape(Rectangle())
                 }
                 .accessibilityLabel("\(cursorInsertionStopped ? detail : title). \(meetingStatus.map { $0 + ". " } ?? "")Open \(AppIdentity.displayName) home")
                 .help(cursorInsertionStopped ? detail : "Open \(AppIdentity.displayName) home")
                 if hasInstruction {
                     Button(action: onToggleInstruction) {
-                        TranscriberIcon(expanded ? .caretUp : .caretDown, size: TranscriberTheme.glyphSmall)
-                            .frame(width: 20, height: 22)
+                        TranscriberIcon(expanded ? .caretUp : .caretDown, size: TranscriberTheme.fixed.glyphSmall)
+                            .frame(width: TranscriberTheme.fixed.compactControlHeight,
+                                   height: TranscriberTheme.fixed.compactControlHeight)
                     }.accessibilityLabel(expanded ? "Collapse instruction" : "Expand instruction")
                 }
             }
-            .padding(.horizontal, 7)
+            .padding(.horizontal, TranscriberTheme.fixed.spacing8)
             .frame(width: geometry.wingWidth)
 
             // The physical camera region must stay black and noninteractive.
-            Color.black.frame(width: geometry.cutout.width).allowsHitTesting(false)
+            TranscriberTheme.hardwareBlack.frame(width: geometry.cutout.width).allowsHitTesting(false)
                 .accessibilityHidden(true)
 
-            HStack(spacing: 4) {
+            HStack(spacing: TranscriberTheme.fixed.spacing4) {
                 Group {
                     if recording && !paused {
                         NotchWaveform(power: power, scrolling: handsFree, reduceMotion: reduceMotion, accent: accent)
                             .frame(width: waveformWidth,
-                                   height: min(20, geometry.cutout.height - 8))
+                                   height: min(NotchIndicatorMetrics.waveformHeight,
+                                               geometry.cutout.height - NotchIndicatorMetrics.waveformInset))
                     } else if paused {
-                        TranscriberIcon(.pause, size: TranscriberTheme.glyphSmall, weight: .state)
+                        TranscriberIcon(.pause, size: TranscriberTheme.fixed.glyphSmall, weight: .state)
                     } else if let outcome {
-                        TranscriberIcon(outcome == .success ? .circle : .warning, size: TranscriberTheme.glyphSmall, weight: .state)
+                        TranscriberIcon(outcome == .success ? .circle : .warning, size: TranscriberTheme.fixed.glyphSmall, weight: .state)
                     } else if isQuillAnswer {
-                        TranscriberIcon(.chatCenteredText, size: TranscriberTheme.glyphSmall)
+                        TranscriberIcon(.chatCenteredText, size: TranscriberTheme.fixed.glyphSmall)
                     } else if active {
                         ProgressView().controlSize(.mini).tint(Color(nsColor: accent))
                     } else {
@@ -823,15 +974,18 @@ private struct NotchIndicatorView: View {
                 .accessibilityHidden(true)
                 if active && meeting {
                     Button(action: onToggleMeetingPause) {
-                        TranscriberIcon((paused) ? .play : .pause, size: TranscriberTheme.glyphSmall, weight: .state)
-                            .frame(width: 20, height: 22)
+                        TranscriberIcon((paused) ? .play : .pause, size: TranscriberTheme.fixed.glyphSmall, weight: .state)
+                            .frame(width: TranscriberTheme.fixed.compactControlHeight,
+                                   height: TranscriberTheme.fixed.compactControlHeight)
                             .contentShape(Rectangle())
                     }
                     .accessibilityLabel(paused ? "Resume meeting" : "Pause meeting")
                     .help(paused ? "Resume meeting" : "Pause meeting")
                     Button(action: onStopMeeting) {
-                        TranscriberIcon(.stop, size: TranscriberTheme.glyphSmall, weight: .state)
-                            .frame(width: 20, height: 22)
+                        TranscriberIcon(.stop, size: TranscriberTheme.fixed.glyphSmall, weight: .state)
+                            .foregroundStyle(Color(nsColor: accent))
+                            .frame(width: TranscriberTheme.fixed.compactControlHeight,
+                                   height: TranscriberTheme.fixed.compactControlHeight)
                             .contentShape(Rectangle())
                     }
                     .accessibilityLabel("Stop meeting recording")
@@ -839,40 +993,50 @@ private struct NotchIndicatorView: View {
                 } else if active {
                     if recording && handsFree {
                         Button(action: onStopRecording) {
-                            TranscriberIcon(.stop, size: TranscriberTheme.glyphSmall, weight: .state)
-                                .frame(width: 20, height: 22)
+                            TranscriberIcon(.stop, size: TranscriberTheme.fixed.glyphSmall, weight: .state)
+                                .frame(width: TranscriberTheme.fixed.compactControlHeight,
+                                   height: TranscriberTheme.fixed.compactControlHeight)
                         }.accessibilityLabel(meetingStatus == nil ? "Finish instruction recording" : "Finish dictation")
                     }
                     Button(action: onCancel) {
-                        TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
-                            .frame(width: 22, height: 22)
+                        TranscriberIcon(.x, size: TranscriberTheme.fixed.glyphSmall)
+                            .frame(width: TranscriberTheme.fixed.compactControlHeight,
+                                   height: TranscriberTheme.fixed.compactControlHeight)
                             .background {
-                                Circle().fill(LinearGradient(colors: [.white.opacity(0.16), .white.opacity(0.06)],
-                                                             startPoint: .top, endPoint: .bottom))
+                                Circle().fill(TranscriberTheme.textPrimary.opacity(TranscriberTheme.opacitySubtle))
                             }
-                            .overlay { Circle().strokeBorder(.white.opacity(0.12), lineWidth: 0.5) }
+                            .overlay {
+                                Circle().strokeBorder(TranscriberTheme.textPrimary.opacity(TranscriberTheme.opacitySubtle),
+                                                      lineWidth: TranscriberTheme.fixed.hairline)
+                            }
                             .contentShape(Circle())
                     }
                     .accessibilityLabel((outcome != nil || isStatus) ? "Dismiss result" : (meeting ? MeetingDiscardCopy.accessibilityLabel : (meetingStatus == nil ? "Cancel activity" : "Cancel dictation")))
                     .help((outcome != nil || isStatus) ? "Dismiss result" : (meeting ? MeetingDiscardCopy.help : (meetingStatus == nil ? "Cancel · Esc" : "Cancel dictation")))
                 }
             }
-            .padding(.horizontal, 6)
+            .padding(.horizontal, TranscriberTheme.fixed.spacing4)
             .frame(width: geometry.rightWingWidth)
         }
         .onHover(perform: onHover)
-        .buttonStyle(.plain)
+        // The quiet style draws nothing at rest and adds the shared hover, press and focus feedback.
+        .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.fixed.cornerSmall)))
+        .environment(\.transcriberZoomExempt, true)
         // Every outcome fill is light, so its glyph and text take the dark ink role.
         .foregroundStyle(outcome != nil ? Color(hex: TranscriberTheme.darkInkHex) : TranscriberTheme.textPrimary)
         .frame(width: geometry.frame().width, height: geometry.frame().height)
-        .background(outcome.map { Color(nsColor: $0.color) } ?? .black)
+        .background(outcome.map { Color(nsColor: $0.color) } ?? TranscriberTheme.hardwareBlack)
         .overlay {
             silhouette.strokeBorder(
-                LinearGradient(colors: [Color(nsColor: accent).opacity(edgeIntensity), .white.opacity(0.07),
+                LinearGradient(colors: [Color(nsColor: accent).opacity(edgeIntensity),
+                                        TranscriberTheme.textPrimary.opacity(TranscriberTheme.opacityFaint),
                                         Color(nsColor: accent).opacity(edgeIntensity * 0.6)],
                                startPoint: .topLeading, endPoint: .bottomTrailing),
-                lineWidth: 0.75
-            ).allowsHitTesting(false)
+                lineWidth: NotchInstructionMetrics.accentBorderWidth
+            )
+            // Pushed past the clip while a panel is open, which drops the bottom line.
+            .padding(.bottom, panelOpen ? -TranscriberTheme.fixed.spacing2 : 0)
+            .allowsHitTesting(false)
         }
         // Clip after lighting so neither the waveform glow nor the edge spills
         // below the menu bar. The AppKit panel itself has no shadow.
@@ -900,9 +1064,14 @@ struct NotchWaveform: NSViewRepresentable {
     let scrolling: Bool
     let reduceMotion: Bool
     let accent: NSColor
+    var style: NotchWaveformView.Style = .notch
+    /// Fixed bar levels for a render, which cannot wait for live audio. Nil reads the level live.
+    var frozenLevels: [CGFloat]? = nil
 
     func makeNSView(context: Context) -> NotchWaveformView { NotchWaveformView() }
     func updateNSView(_ view: NotchWaveformView, context: Context) {
+        view.style = style
+        view.frozenLevels = frozenLevels
         view.configure(power: power, scrolling: scrolling, reduceMotion: reduceMotion, accent: accent)
     }
     static func dismantleNSView(_ view: NotchWaveformView, coordinator: ()) { view.stop() }
@@ -911,6 +1080,18 @@ struct NotchWaveform: NSViewRepresentable {
 // MARK: - 14. NOTCH WAVEFORM VIEW
 @MainActor
 final class NotchWaveformView: NSView {
+    /// The notch keeps its thin scrolling trace. The recording island draws solid bars that
+    /// ripple out from the centre and never fall below a visible minimum, so a quiet room still
+    /// reads as live rather than as a dotted line.
+    enum Style: Equatable {
+        case notch
+        case island
+    }
+
+    var style: Style = .notch
+    var frozenLevels: [CGFloat]? {
+        didSet { if frozenLevels != oldValue { needsLayout = true } }
+    }
     private var bars: [CALayer] = []
     private var timer: Timer?
     private var power: () -> Float = { -160 }
@@ -968,7 +1149,7 @@ final class NotchWaveformView: NSView {
     }
 
     private func startIfNeeded() {
-        guard window != nil, timer == nil else { return }
+        guard window != nil, timer == nil, frozenLevels == nil else { return }
         tick()
         let timer = Timer(timeInterval: reduceMotion ? 0.1 : 1.0 / 30.0,
                           target: self, selector: #selector(timerFired(_:)),
@@ -985,7 +1166,10 @@ final class NotchWaveformView: NSView {
     @objc private func timerFired(_ timer: Timer) { tick() }
 
     private func tick() {
-        let level = NotchWaveformLevel.amplitude(decibels: power())
+        let decibels = power()
+        let level = style == .island
+            ? IndicatorWaveformDynamics.amplitude(decibels: decibels)
+            : NotchWaveformLevel.amplitude(decibels: decibels)
         smoothed = IndicatorWaveformDynamics.smooth(level, previous: smoothed)
         if level == 0 {
             for index in samples.indices { samples[index] *= 0.55 }
@@ -996,6 +1180,10 @@ final class NotchWaveformView: NSView {
     }
 
     private func drawBars() {
+        if style == .island {
+            drawIslandBars()
+            return
+        }
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         let isStanding = !scrolling || reduceMotion
@@ -1023,4 +1211,38 @@ final class NotchWaveformView: NSView {
         }
         CATransaction.commit()
     }
+
+    private func drawIslandBars() {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        let count = RecordingIslandLayout.barCount
+        let newest = (nextSample - 1 + samples.count) % samples.count
+        for (index, bar) in bars.enumerated() {
+            bar.isHidden = index >= count
+            guard index < count else { continue }
+            let amplitude: CGFloat
+            if let frozenLevels, !frozenLevels.isEmpty {
+                amplitude = frozenLevels[index % frozenLevels.count]
+            } else if reduceMotion {
+                amplitude = smoothed * IndicatorWaveformDynamics.standingWeight(index: index, count: count)
+            } else {
+                let distance = RecordingIslandLayout.rippleDistance(index: index, count: count)
+                let sample = samples[(newest - distance + samples.count) % samples.count]
+                amplitude = sample * IndicatorWaveformDynamics.standingWeight(index: index, count: count)
+            }
+            bar.frame = RecordingIslandLayout.barFrame(index: index, amplitude: amplitude, bounds: bounds)
+            bar.cornerRadius = bar.frame.width / 2
+            bar.shadowOpacity = Float(amplitude * 0.25)
+            bar.shadowPath = CGPath(roundedRect: bar.bounds, cornerWidth: bar.cornerRadius,
+                                    cornerHeight: bar.cornerRadius, transform: nil)
+        }
+        CATransaction.commit()
+    }
+}
+
+// MARK: - INDICATOR METRICS
+private enum NotchIndicatorMetrics {
+    /// The waveform's height, and the room it leaves of the bar's height where the bar is lower.
+    static let waveformHeight: CGFloat = 20
+    static let waveformInset: CGFloat = 8
 }

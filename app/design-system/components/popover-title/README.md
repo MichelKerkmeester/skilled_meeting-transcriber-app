@@ -2,9 +2,9 @@
 
 The title line of a popover or panel header with an optional detail. Tier 1, a single component. Follows Untitled UI's popover header.
 
-**Anatomy.** Two slots: title in the semibold label role and optional detail in secondary ink. One line each.
+**Anatomy.** Two slots: title in `captionMedium`, 12 point medium, in `textPrimary` and optional detail in `caption`, 12 point, in `textTertiary`. The detail takes one line and the title has no line limit, so a long title wraps.
 
-**Variants and sizes.** No variant axis. One size from the headline and caption roles.
+**Variants and sizes.** No variant axis. One size from the caption roles.
 
 **States.** Rest only. The popover or sheet owns presentation and focus.
 

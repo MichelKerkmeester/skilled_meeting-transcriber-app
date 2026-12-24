@@ -12,7 +12,8 @@ enum TranscriberSetupStep: Int, CaseIterable, Hashable, Sendable {
     case permissions = 3
     case meetings = 4
     case dictationTest = 5
-    case finish = 6
+    case calendar = 6
+    case finish = 7
 
     var title: String {
         switch self {
@@ -22,6 +23,7 @@ enum TranscriberSetupStep: Int, CaseIterable, Hashable, Sendable {
         case .permissions: return "Permissions"
         case .meetings: return "Meetings"
         case .dictationTest: return "Try it"
+        case .calendar: return "Calendar"
         case .finish: return "Finish"
         }
     }
@@ -57,6 +59,11 @@ enum TranscriberSetupStepsLogic {
     static let railWidth: CGFloat = 195
     static let railHairlineWidth: CGFloat = 1
     static let sharedCurrentPair: [TranscriberSetupStep] = [.permissions, .meetings]
+
+    /// Eight steps take shorter rows, so the rail fits the 560 point window and nothing above the list moves.
+    static func rowHeight(stepCount: Int) -> CGFloat {
+        stepCount > 7 ? TranscriberSetupSteps.Metrics.compactRowHeight : TranscriberSetupSteps.Metrics.rowHeight
+    }
 
     static func sharedCurrentSteps(
         activeSteps: [TranscriberSetupStep],
@@ -115,6 +122,7 @@ struct TranscriberSetupSteps: View {
         static let headerLabelSize: CGFloat = 12
         static let headerCountSize: CGFloat = 12
         static let rowHeight: CGFloat = 40
+        static let compactRowHeight: CGFloat = 34
         static let rowSideMargin: CGFloat = 8
         static let rowVerticalMargin: CGFloat = 2
         static let rowIndicatorSize: CGFloat = 20
@@ -142,10 +150,17 @@ struct TranscriberSetupSteps: View {
             VStack(alignment: .leading, spacing: 0) {
                 brandRow
                 Color.clear.frame(height: rem(Metrics.brandToSetupSpacing))
-                setupHeader
-                ForEach(Array(model.activeSteps.enumerated()), id: \.element) { index, step in
-                    stepRow(step, number: index + 1)
+                // The window stops at the screen's height, so at high zoom the steps scroll.
+                ViewThatFits(in: .vertical) {
+                    stepList
+                    // A capped window still shows the step the person is on.
+                    ScrollViewReader { proxy in
+                        ScrollView { stepList }
+                            .onAppear { proxy.scrollTo(model.currentStep) }
+                            .onChange(of: model.currentStep) { _, step in proxy.scrollTo(step) }
+                    }
                 }
+                .layoutPriority(1)
                 Spacer(minLength: 0)
                 privacyBlock
             }
@@ -160,6 +175,16 @@ struct TranscriberSetupSteps: View {
         .background(TranscriberTheme.backgroundBase)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Setup steps")
+    }
+
+    private var stepList: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            setupHeader
+            ForEach(Array(model.activeSteps.enumerated()), id: \.element) { index, step in
+                stepRow(step, number: index + 1)
+                    .id(step)
+            }
+        }
     }
 
     private var brandRow: some View {
@@ -206,7 +231,7 @@ struct TranscriberSetupSteps: View {
             Spacer(minLength: 0)
         }
         .padding(.horizontal, TranscriberTheme.spacing12)
-        .frame(height: rem(Metrics.rowHeight))
+        .frame(height: rem(TranscriberSetupStepsLogic.rowHeight(stepCount: model.activeSteps.count)))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             status == .current ? TranscriberTheme.surfaceSelected : Color.clear,

@@ -3,6 +3,7 @@
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
 import AppKit
+import Combine
 import Foundation
 import Testing
 @testable import TranscriberApp
@@ -56,6 +57,80 @@ struct MeetingPlaybackModelTests {
         #expect(model.isLoaded == false)
     }
 
+    @Test("a paused recording announces nothing, however often it is sampled")
+    func pausedRecordingAnnouncesNothing() throws {
+        let file = try SilentRecording.write(seconds: 1)
+        defer { try? FileManager.default.removeItem(at: file) }
+        let model = MeetingPlaybackModel()
+        try model.load(url: file)
+        var announcements = 0
+        let watch = model.objectWillChange.sink { announcements += 1 }
+        defer { watch.cancel() }
+
+        for _ in 0..<20 { model.tick() }
+        #expect(announcements == 0)
+
+        // A seek while paused moves the playhead once, then the player rests again.
+        model.seek(toTime: 0.5)
+        #expect(abs(model.currentTime - 0.5) < 0.01)
+        model.tick()
+        announcements = 0
+        for _ in 0..<20 { model.tick() }
+        #expect(announcements == 0)
+        #expect(!model.isPlaying)
+    }
+
+    @Test("reaching the end stops the player and rewinds it, and play at the end starts over")
+    func endOfRecordingRewinds() async throws {
+        let file = try SilentRecording.write(seconds: 0.3)
+        defer { try? FileManager.default.removeItem(at: file) }
+        let model = MeetingPlaybackModel()
+        try model.load(url: file)
+
+        model.seek(toTime: model.duration)
+        model.toggle()
+        #expect(model.isPlaying)
+        #expect(model.currentTime < 0.1)
+
+        // The file is silent, so this is the one test that runs the player, and nothing is heard.
+        for _ in 0..<200 where model.isPlaying {
+            try await Task.sleep(for: .milliseconds(20))
+            model.tick()
+        }
+        #expect(!model.isPlaying)
+        #expect(model.currentTime == 0)
+        var announcements = 0
+        let watch = model.objectWillChange.sink { announcements += 1 }
+        defer { watch.cancel() }
+        model.tick()
+        announcements = 0
+        for _ in 0..<20 { model.tick() }
+        #expect(announcements == 0)
+    }
+
+    // Fails when the page is not told, and its times keep offering to play a file nothing can read.
+    @Test("A file the player cannot read is reported to the page as not readable")
+    func unreadableFileIsReported() async throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("unreadable-\(UUID().uuidString).wav")
+        try Data("no sound".utf8).write(to: file)
+        defer { try? FileManager.default.removeItem(at: file) }
+        var reads: [(path: String, isReadable: Bool)] = []
+        let player = MeetingRecordingPlayerView(recordingPath: file.path) { path, isReadable in
+            reads.append((path: path, isReadable: isReadable))
+        }
+        let probe = RenderedViewProbe(player, width: 600, height: 80)
+        defer { probe.close() }
+        // The player reads its file only once it is on screen.
+        probe.window.setFrameOrigin(NSPoint(x: -10_000, y: -10_000))
+        probe.window.makeKeyAndOrderFront(nil)
+        let deadline = Date().addingTimeInterval(5)
+        while reads.isEmpty, Date() < deadline {
+            await probe.settle(1)
+        }
+        #expect(reads.map(\.path) == [file.path])
+        #expect(reads.map(\.isReadable) == [false])
+    }
+
     @Test("The player row splits played from unplayed bars at the playhead and keeps the pointer inside the waveform")
     func playerRowLayout() {
         #expect(MeetingPlayerLayout.isPlayed(barX: 40, width: 100, progress: 0.4))
@@ -86,5 +161,33 @@ struct MeetingPlaybackModelTests {
         #expect(TranscriberContrast.ratio(MeetingPlayerLayout.playedInkHex, well) >= 3)
         // The Iron glyph reads on the Mist play button, at rest and shaded.
         #expect(TranscriberContrast.ratio(MeetingPlayerLayout.playGlyphInkHex, MeetingPlayerLayout.playedInkHex) >= 4.5)
+    }
+}
+
+/// A mono 16-bit recording of zeros, so a test can load and run a player without a sound.
+enum SilentRecording {
+    static func write(seconds: Double) throws -> URL {
+        let rate: UInt32 = 8_000
+        let bytes = UInt32(Double(rate) * seconds) * 2
+        var data = Data("RIFF".utf8)
+        func append<T: FixedWidthInteger>(_ value: T) {
+            withUnsafeBytes(of: value.littleEndian) { data.append(contentsOf: $0) }
+        }
+        append(36 + bytes)
+        data.append(contentsOf: "WAVEfmt ".utf8)
+        append(UInt32(16))
+        append(UInt16(1))
+        append(UInt16(1))
+        append(rate)
+        append(rate * 2)
+        append(UInt16(2))
+        append(UInt16(16))
+        data.append(contentsOf: "data".utf8)
+        append(bytes)
+        data.append(Data(count: Int(bytes)))
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("silent-\(UUID().uuidString).wav")
+        try data.write(to: url)
+        return url
     }
 }

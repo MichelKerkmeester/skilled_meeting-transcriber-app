@@ -89,6 +89,29 @@ struct SpeakerNameExportTests {
         }
     }
 
+    @Test("Notes typed into the transcript keep the typed line and the whole transcript, once")
+    func typedLineKeepsTheTranscript() {
+        func notesExport(_ notes: String) -> String {
+            MeetingExporter.buildMarkdown(meeting: makeMeeting(formattedNotes: notes), content: .notes, speakerNames: speakerNames)
+        }
+        let answer = "[00:00:10] Person A: synthetic answer"
+
+        // The notes hold every line, so nothing is written twice.
+        let whole = notesExport("## Raw Transcript\n\n\(syntheticTranscript)\nTyped by hand")
+        #expect(whole.contains("Typed by hand"))
+        #expect(whole.components(separatedBy: answer).count == 2)
+        #expect(!whole.contains("[00:00:10] Speaker 1:"))
+
+        // The notes hold an older copy without the last line, so the transcript follows them.
+        let older = notesExport("## Raw Transcript\n\n[00:00:05] You: synthetic opening\nTyped by hand")
+        #expect(older.contains("Typed by hand"))
+        #expect(older.contains(answer))
+        #expect(older.contains("[00:00:15] Speaker 2: as Speaker 1 said"))
+
+        // Written notes stay what they were.
+        #expect(!notesExport("## Summary\n\nSynthetic summary").contains("synthetic answer"))
+    }
+
     @Test("The automatic export writes the applied name into the file")
     func automaticExportWritesName() async throws {
         let support = makeTemporaryDirectory()
@@ -109,7 +132,7 @@ struct SpeakerNameExportTests {
             startTime: Date(timeIntervalSince1970: 1_776_164_400),
             endTime: Date(timeIntervalSince1970: 1_776_166_200),
             rawTranscript: syntheticTranscript,
-            formattedNotes: "## Raw Transcript\nsynthetic summary text",
+            formattedNotes: "## Raw Transcript\nRecovered from live transcript checkpoints after the meeting did not finalize normally.",
             micAudioPath: nil,
             systemAudioPath: nil
         )
@@ -148,7 +171,7 @@ struct SpeakerNameExportTests {
             startTime: Date(timeIntervalSince1970: 1_776_164_400),
             endTime: Date(timeIntervalSince1970: 1_776_166_200),
             rawTranscript: syntheticTranscript,
-            formattedNotes: "## Raw Transcript\nsynthetic summary text",
+            formattedNotes: "## Raw Transcript\nRecovered from live transcript checkpoints after the meeting did not finalize normally.",
             micAudioPath: nil,
             systemAudioPath: nil
         )
@@ -192,7 +215,7 @@ struct SpeakerNameExportTests {
             startTime: Date(timeIntervalSince1970: 1_776_164_400),
             endTime: Date(timeIntervalSince1970: 1_776_166_200),
             rawTranscript: syntheticTranscript,
-            formattedNotes: "## Raw Transcript\nsynthetic summary text",
+            formattedNotes: "## Raw Transcript\nRecovered from live transcript checkpoints after the meeting did not finalize normally.",
             micAudioPath: nil,
             systemAudioPath: nil
         )
@@ -241,7 +264,7 @@ struct SpeakerNameExportTests {
         title: String = "Weekly Standup",
         startTime: String = "2026-04-14T10:00:00",
         rawTranscript: String? = nil,
-        formattedNotes: String = "## Raw Transcript\nsynthetic summary text",
+        formattedNotes: String = "## Raw Transcript\nRecovered from live transcript checkpoints after the meeting did not finalize normally.",
         wordCount: Int = 42
     ) -> MeetingRecord {
         MeetingRecord(

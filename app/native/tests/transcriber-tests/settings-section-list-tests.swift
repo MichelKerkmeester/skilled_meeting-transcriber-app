@@ -13,18 +13,119 @@ import Testing
 @Suite("Settings section list")
 @MainActor
 struct SettingsSectionListTests {
-    @Test("Each destination names the Settings window tab that holds it")
+    /// Fails when a part without a bar clears the one the open section set, when a changed label or
+    /// key does not reach the page, or when a press does not come back to the section.
+    @Test("the open section's bar reaches the page and its presses come back")
+    func sectionBar() {
+        var commands: [SettingsSectionBar.Command] = []
+        var bar = SettingsSectionBar(
+            title: "Models", count: "12 models",
+            primary: .init(label: "Download", shortcut: .returnKey), secondary: .init(label: "Set active")
+        ) { commands.append($0) }
+        var value: SettingsSectionBar?
+        SettingsSectionBarKey.reduce(value: &value) { bar }
+        SettingsSectionBarKey.reduce(value: &value) { nil }
+        #expect(value == bar)
+
+        let first = bar
+        // A new closure alone is no change, so the page is not drawn again for it.
+        bar.perform = { _ in }
+        #expect(bar == first)
+        bar.primary?.isEnabled = false
+        #expect(bar != first)
+        bar = first
+        bar.isRecordingKeys = true
+        #expect(bar != first)
+
+        value?.perform(.primary)
+        value?.perform(.toastAction)
+        #expect(commands == [.primary, .toastAction])
+    }
+
+    @Test("Each destination names the Settings section that holds it")
     func destinationTitles() {
         #expect(SettingsDestination.pane(.dictation).title == "Dictation")
         #expect(SettingsDestination.models(.quill).title == "Models")
         #expect(SettingsDestination.shortcuts.title == "Shortcuts")
     }
 
+    @Test("A search finds a model by its name under its Models category, and lists none unasked")
+    func findsModelsByName() throws {
+        let model = try #require(BackendOption.all.first)
+        let named = SettingsSearchIndex.sections(model.label,
+                                                 in: SettingsSearchIndex.entriesNamingModels(for: model.label))
+        #expect(named.contains { $0.entry.destination == .models(.dictation) && $0.rows.map(\.title).contains(model.label) })
+        #expect(SettingsSearchIndex.entriesNamingModels(for: "dictation") == SettingsSearchIndex.entries)
+        let search = SettingsWindowSearch(sections: named.filter {
+            if case .models = $0.entry.destination { true } else { false }
+        }, shortcuts: [])
+        #expect(search.holdsOnlyModels)
+    }
+
+    // Fails when a model hit opens its category alone, or Models hides its rows behind the settings.
+    @Test("A model hit names its model, and Models keeps its matching rows in place")
+    func modelHitsSelectTheModel() throws {
+        let model = try #require(BackendOption.all.first)
+        #expect(SettingsSearchIndex.modelID(named: model.label, in: .dictation, active: model) == model.model)
+        #expect(SettingsSearchIndex.modelID(named: "Whisper", in: .dictation, active: .whisperSmallEnglish)
+            == BackendOption.whisperSmallEnglish.model)
+        #expect(SettingsSearchIndex.modelID(named: "Open Live meetings", in: .streaming, active: model) == nil)
+        let live = try #require(BackendOption.streaming.first)
+        #expect(SettingsSearchIndex.modelID(named: live.label, in: .streaming, active: model) == live.model)
+        let named = SettingsSearchIndex.sections(live.label, in: SettingsSearchIndex.entriesNamingModels(for: live.label))
+        #expect(named.map(\.entry.destination) == [.models(.streaming)])
+
+        let search = SettingsWindowSearch(sections: SettingsSearchIndex.sections("microphone")
+            + SettingsSearchIndex.sections("parakeet"), shortcuts: [])
+        #expect(!search.holdsOnlyModels)
+        #expect(!search.coversSection(.models, sectionMatchesNothing: false))
+        #expect(search.coversSection(.models, sectionMatchesNothing: true))
+        #expect(search.coversSection(.general, sectionMatchesNothing: false))
+        #expect(!search.withoutModels.sections.isEmpty)
+        #expect(search.withoutModels.holdsOnlyModels == false)
+        #expect(search.withoutModels.sections.count < search.sections.count)
+    }
+
+    // Fails when Shortcuts hides its matching rows behind the settings, or lists a shortcut twice.
+    @Test("Shortcuts keeps its matching rows in place and lists the other matches after them")
+    func shortcutsKeepTheirRows() {
+        let config = AppConfig()
+        let search = SettingsWindowSearch(sections: SettingsSearchIndex.sections("microphone"),
+                                          shortcuts: ShortcutsTableLogic.screenEntries)
+        #expect(!search.coversSection(.shortcuts, sectionMatchesNothing: false))
+        #expect(search.coversSection(.shortcuts, sectionMatchesNothing: true))
+        #expect(search.withoutShortcuts.shortcuts.isEmpty)
+        #expect(search.withoutShortcuts.sections.count == search.sections.count)
+        // With nothing but shortcut hits the table keeps its own no results state.
+        let none = SettingsWindowSearch(query: "zzqqxx", shortcutEntries: [], config: config)
+        #expect(!none.coversSection(.shortcuts, sectionMatchesNothing: true))
+    }
+
+    // Fails when the arrow keys stop at the last row although settings follow it.
+    @Test("The arrows step from a section's last row into the settings under it and back")
+    func arrowsReachTheSettingsUnderModels() {
+        func step(_ command: TranscriberListCommand, _ cursor: Int?, count: Int = 2, onLastRow: Bool = true) -> SettingsSectionMatches.Step? {
+            SettingsSectionMatches.step(for: command, cursor: cursor, count: count, onLastRow: onLastRow)
+        }
+        #expect(step(.moveDown, nil) == .move(0))
+        #expect(step(.moveDown, nil, onLastRow: false) == nil)
+        #expect(step(.moveDown, nil, count: 0) == nil)
+        #expect(step(.moveDown, 0) == .move(1))
+        #expect(step(.moveDown, 1) == .move(1))
+        #expect(step(.moveUp, 1) == .move(0))
+        #expect(step(.moveUp, 0) == .move(nil))
+        #expect(step(.activate, 1) == .open(1))
+        #expect(step(.activate, nil) == nil)
+        #expect(step(.escape, 1) == nil)
+        // A model's own menu and keys never act on a model the cursor has left.
+        #expect(step(.itemMenu, 0) == .leave)
+    }
+
     @Test("A search finds rows by label in page order, and a heading or page match shows its whole section")
     func searchMatches() {
         let micro = SettingsSearchIndex.sections("micro")
         #expect(Array(micro.prefix(3).map(\.entry.destination)) == [.pane(.general), .pane(.dictation), .pane(.meetings)])
-        #expect(Array(micro.prefix(3).map { $0.rows.map(\.title) }) == [["Microphone"], ["Microphone"], ["Microphone", "Filter speaker bleed from mic lines"]])
+        #expect(Array(micro.prefix(3).map { $0.rows.map(\.title) }) == [["Microphone"], ["Microphone"], ["Microphone", "Filter speaker bleed from microphone lines", "Microphone bleed overlap threshold"]])
         #expect(Array(micro.prefix(3).map(\.entry.anchor)) == [SettingsSearchIndex.anchor("Permissions"),
                                                               SettingsSearchIndex.anchor("Transcription"),
                                                               SettingsSearchIndex.anchor("Transcription")])
@@ -102,6 +203,13 @@ struct SettingsSectionListTests {
         #expect(floating.first?.rows.map(\.title).first == "Keep visible when idle")
     }
 
+    // Fails when the index keeps its own wording of a row, so the found row reads differently.
+    @Test("the chat default hit reads as its row does")
+    func chatDefaultSharesCopy() {
+        let row = SettingsSearchIndex.entries.flatMap(\.rows).first { $0.title == "Chat default model" }
+        #expect(row?.detail == ChatDefaultSettingsCopy.description)
+    }
+
     @Test("the call-end rows share plain copy and the class override stays out of Settings")
     func callEndRowsSharePlainCopy() {
         let rows = SettingsSearchIndex.entries.flatMap(\.rows)
@@ -166,7 +274,10 @@ struct SettingsSectionListTests {
             try String(contentsOf: root.appendingPathComponent(name), encoding: .utf8)
         }
         let settings = try source("settings-view.swift")
-        let pages = [settings, try source("models-view.swift"), try source("local-storage-usage-view.swift")]
+        // The Mistral section draws in its own file, from copy the index shares.
+        let mistral = try source("mistral-connection-settings.swift")
+        let pages = [settings, mistral, try source("models-view.swift"), try source("local-storage-usage-view.swift"),
+                     try source("calendar-integration-views.swift")]
         func strings(_ pattern: String, in texts: [String]) throws -> Set<String> {
             let regex = try NSRegularExpression(pattern: pattern)
             var found = Set<String>()
@@ -181,6 +292,9 @@ struct SettingsSectionListTests {
         var headings = try strings(#"(?:settingsSection|\bsection)\("([^"]+)""#, in: [settings])
         // The Marauder's Map section is a hidden extra, unlocked rather than looked up.
         headings.remove("Marauder\\u{2019}s Map")
+        if settings.contains("MistralConnectionSettings(") { headings.insert(MistralSettingsCopy.heading) }
+        // The Widgets editor stands without a card group and keeps the section anchor itself.
+        if settings.contains("SettingsSearchIndex.anchor(\"Widgets\")") { headings.insert("Widgets") }
         #expect(headings.count >= 20)
         let paneEntries = SettingsSearchIndex.entries.filter { if case .pane = $0.destination { true } else { false } }
         let indexed = Set(paneEntries.map(\.heading))
@@ -190,7 +304,7 @@ struct SettingsSectionListTests {
         // Rows that only a chosen provider shows repeat under every provider; the heading and
         // the provider row find them.
         let providerOnly: Set<String> = [
-            "", "Account", "Model", "API Key", "Custom model ID", "Workspace ID", "Ollama URL", "LM Studio URL",
+            "", "Account", "Model", "API key", "Custom model ID", "Workspace ID", "Ollama URL", "LM Studio URL",
             "Thinking", "Model preset", "Meeting countdown audio",
         ]
         let rowPattern = #"(?:settings(?:Compact)?Row|SettingsRow|screenContextRow|cotypistSubRow)\(\s*(?:label:\s*)?"([^"]*)""#
@@ -217,6 +331,51 @@ struct SettingsSectionListTests {
             return nil
         }) == Set(ModelsCategory.allCases))
     }
+
+    // Fails when the restart line or its search row goes behind a reading of the grants again.
+    @Test("Restart app always stands on General and in search")
+    func restartAlwaysShows() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("sources/native-app")
+        for name in ["settings-view.swift", "settings-page.swift"] {
+            let source = try String(contentsOf: root.appendingPathComponent(name), encoding: .utf8)
+            #expect(!source.contains("showsRestart"), "\(name)")
+        }
+    }
+
+    // Fails when the found restart row ends in words again where its form line has a button.
+    @Test("A found Restart app row carries the form's button and its question")
+    func restartRowCarriesTheButton() throws {
+        let rows = SettingsSearchIndex.entries.filter { $0.heading == "Permissions" }.flatMap(\.rows)
+        #expect(rows.contains { $0.title == SettingsSearchIndex.restartRow })
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("sources/native-app/settings-section-list.swift")
+        let list = try String(contentsOf: url, encoding: .utf8)
+        #expect(list.contains("controller.confirmPermissionRestart()"))
+        #expect(list.contains("TranscriberButtonLabel(\"Restart app…\")"))
+    }
+
+    // Fails when a found Data row loses its title's history and ends in a chevron again.
+    @Test("Every Data row a search finds is a history it can clear")
+    func dataRowsClear() throws {
+        let data = try #require(SettingsSearchIndex.entries.first { $0.heading == "Data" })
+        #expect(data.rows.map(\.title) == SettingsHistory.allCases.map(\.rawValue))
+    }
+
+    // Fails when Appearance opens on themes again, or Edit widgets loses the anchor it scrolls to.
+    @Test("Appearance starts with the menu bar and keeps the Widgets anchor")
+    func appearanceOrder() throws {
+        let headings = SettingsSearchIndex.entries.filter { $0.destination == .pane(.appearance) }.map(\.heading)
+        #expect(headings == ["Menu bar and sounds", "Recording indicator", "Themes", "Widgets"])
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("sources/native-app/settings-view.swift")
+        let view = try String(contentsOf: url, encoding: .utf8)
+        #expect(view.contains("SettingsSearchIndex.anchor(\"Widgets\")"))
+        #expect(view.contains("showsTitle: false"))
+    }
 }
 
 // MARK: - 2. FORM STYLE
@@ -241,12 +400,60 @@ struct SettingsFormStyleTests {
         #expect(abs(height(.card) - 36) < 0.5)
     }
 
+    @Test("A row with one line of description and its hairline make 60 points")
+    func describedRowHeight() {
+        let row = SettingsRow(label: "Launch at login", description: "Starts with this Mac.", controlWidth: nil) {
+            Color.clear.frame(width: 36, height: 20)
+        }
+        .environment(\.settingsGroupStyle, .form)
+        .frame(width: 520)
+        let host = NSHostingView(rootView: row)
+        host.layoutSubtreeIfNeeded()
+        #expect(abs(host.fittingSize.height + 1 - SettingsFormMetrics.describedRowHeight) < 1.5)
+    }
+
     @Test("A bounded control still stacks under its label in a narrow form")
     func formStacks() {
         let stacked = height(.form, stacked: true, controlWidth: SettingsLayout.controlWidth)
         #expect(stacked > SettingsFormMetrics.rowHeight + 10)
         // A switch keeps its width and never stacks.
         #expect(abs(height(.form, stacked: true, controlWidth: nil) + 1 - SettingsFormMetrics.rowHeight) < 0.5)
+    }
+
+    // Fails when a notice, a picker or a grid sits on the edge of its card again.
+    @Test("Content that is not a row keeps a row's space above and below inside a card")
+    func cardBlockPadding() {
+        func height(_ style: SettingsGroupStyle) -> CGFloat {
+            let block = SettingsCardBlock { Color.clear.frame(width: 30, height: 40) }
+                .environment(\.settingsGroupStyle, style)
+                .frame(width: 520)
+            let host = NSHostingView(rootView: block)
+            host.layoutSubtreeIfNeeded()
+            return host.fittingSize.height
+        }
+        #expect(abs(height(.formCard) - (40 + 2 * rem(SettingsFormMetrics.cardBlockInset))) < 0.5)
+        #expect(abs(height(.card) - 40) < 0.5)
+    }
+
+    // Fails when a loading row has nothing where its control will appear, or a bar taller than
+    // a control pushes the rows apart.
+    @Test("Every loading row ends in a switch or a menu bar no taller than a control")
+    func skeletonControls() {
+        let rows = SettingsFormSkeleton.groups.flatMap(\.rows)
+        #expect(rows.allSatisfy { [36, 275].contains($0.control.width) && $0.control.height <= 28 })
+        #expect(Set(rows.map(\.control)) == [.toggle, .menu])
+    }
+
+    // Fails when the switch or menu of a found row of one or two lines hangs at its top again, or
+    // drops to the middle of a tall one.
+    @Test("A found row centres its accessory up to two lines and keeps it on the first line after")
+    func foundRowAccessory() {
+        let line = SettingsLayout.firstLineHeight
+        let two = rem(SettingsFormMetrics.tallLabelHeight) - 1
+        let three = rem(SettingsFormMetrics.tallLabelHeight) + rem(16)
+        #expect(SettingsResultColumns.accessoryTop(labelHeight: line, accessoryHeight: line) == 0)
+        #expect(SettingsResultColumns.accessoryTop(labelHeight: two, accessoryHeight: line) == (two - line) / 2)
+        #expect(SettingsResultColumns.accessoryTop(labelHeight: three, accessoryHeight: line) == 0)
     }
 
     @Test("The form column stacks below 540 points and not at 540")
@@ -279,7 +486,7 @@ struct CalendarReaderTests {
         await controller.refreshAvailableEventKitCalendars()
         #expect(controller.appState.availableEventKitCalendars.map(\.title) == ["Work", "Team", "Holidays"])
         #expect(Set(controller.appState.availableEventKitCalendars.map(\.sourceTitle))
-                == ["Fixture account", "Subscribed Calendars"])
+                == ["Jordan Vale", "Subscribed Calendars"])
     }
 
     @Test("The harness reader offers no events, whatever window it is asked for")

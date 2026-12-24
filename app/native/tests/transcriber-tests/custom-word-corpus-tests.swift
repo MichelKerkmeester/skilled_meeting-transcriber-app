@@ -155,14 +155,14 @@ private let corpusRows: [CorpusRow] = [
     CorpusRow("address-url", "address", [E("Zorvanta")], "visit www.zorvanta.example/ship now", baseline: "visit www.zorvanta.example/ship now", desired: "visit www.zorvanta.example/ship now"),
 
     // ---- whitespace (every character that is not part of a replaced word survives)
-    CorpusRow("whitespace-line-break", "whitespace", [E("Zorvanta")], "- call Zorvanta\nwe ship friday", baseline: "- call Zorvanta ship friday", desired: "- call Zorvanta\nwe ship friday"),
-    CorpusRow("whitespace-tab", "whitespace", [E("Zorvanta")], "we use zorvanta\tdaily", baseline: "we use Zorvanta", desired: "we use Zorvanta\tdaily"),
+    CorpusRow("whitespace-line-break", "whitespace", [E("Zorvanta")], "- call Zorvanta\nwe ship friday", baseline: "- call Zorvanta\nwe ship friday", desired: "- call Zorvanta\nwe ship friday"),
+    CorpusRow("whitespace-tab", "whitespace", [E("Zorvanta")], "we use zorvanta\tdaily", baseline: "we use Zorvanta\tdaily", desired: "we use Zorvanta\tdaily"),
     CorpusRow("whitespace-double-space", "whitespace", [E("Zorvanta")], "a  zorvanta  b", baseline: "a  Zorvanta  b", desired: "a  Zorvanta  b"),
-    CorpusRow("whitespace-break-then-near-miss", "whitespace", [E("Zorvanta")], "line one zorvanta\nSorvanta said", baseline: "line one Zorvanta said", desired: "line one Zorvanta\nZorvanta said"),
-    CorpusRow("whitespace-crlf", "whitespace", [E("Zorvanta")], "we met zorvanta\r\nand left", baseline: "we met Zorvanta left", desired: "we met Zorvanta\r\nand left"),
+    CorpusRow("whitespace-break-then-near-miss", "whitespace", [E("Zorvanta")], "line one zorvanta\nSorvanta said", baseline: "line one Zorvanta\nZorvanta said", desired: "line one Zorvanta\nZorvanta said"),
+    CorpusRow("whitespace-crlf", "whitespace", [E("Zorvanta")], "we met zorvanta\r\nand left", baseline: "we met Zorvanta\r\nand left", desired: "we met Zorvanta\r\nand left"),
     CorpusRow("whitespace-trailing", "whitespace", [E("Zorvanta")], "we met zorvanta \n", baseline: "we met Zorvanta \n", desired: "we met Zorvanta \n"),
-    CorpusRow("whitespace-blank-line", "whitespace", [E("Zorvanta")], "we met zorvanta\n\nand left", baseline: "we met Zorvanta left", desired: "we met Zorvanta\n\nand left"),
-    CorpusRow("whitespace-non-breaking-space", "whitespace", [E("Zorvanta")], "we met zorvanta\u{00A0}halvern", baseline: "we met Zorvanta", desired: "we met Zorvanta\u{00A0}halvern"),
+    CorpusRow("whitespace-blank-line", "whitespace", [E("Zorvanta")], "we met zorvanta\n\nand left", baseline: "we met Zorvanta\n\nand left", desired: "we met Zorvanta\n\nand left"),
+    CorpusRow("whitespace-non-breaking-space", "whitespace", [E("Zorvanta")], "we met zorvanta\u{00A0}halvern", baseline: "we met Zorvanta\u{00A0}halvern", desired: "we met Zorvanta\u{00A0}halvern"),
 
     // ---- doubled output
     CorpusRow("doubled-output-tail", "doubled output", [E("Zorvanta", "Zorvanta Labs")], "Zorvanta Labs shipped", baseline: "Zorvanta Labs Labs shipped", desired: "Zorvanta Labs shipped"),

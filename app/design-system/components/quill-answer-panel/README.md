@@ -2,11 +2,11 @@
 
 The black Quill answer surface under the notch with a scrolling answer and a fixed footer. Tier 2, a behaviour model and a Root with named slots. Follows Untitled UI's Buttons and shadcn/ui's Button, with React Aria's Dialog for the dismissal contract.
 
-**Anatomy.** A black surface with 16 point bottom corners and a 16 point inset. The content holds the 12 point regular question and the 14 point regular answer on a 21 point line height, with a 10 point question to answer gap. The footer holds Copy on the left with inline Copied feedback, the labelled New conversation control with its pencil glyph and the bordered Follow up capsule with its microphone glyph, 12 points apart in the right group. A 12 point gap separates the content from the footer.
+**Anatomy.** A hardware black surface with 16 point bottom corners and a 16 point inset. The content holds the 12 point regular question and the 14 point regular answer on a 21 point line height, with a 10 point question to answer gap. The question and the footer are `textSecondary`. The footer holds Copy on the left with inline Copied feedback, New conversation with its pencil glyph and the bordered Follow up capsule with its microphone glyph and 10 points of side padding, 12 points apart in the right group. Copy and New conversation are compact quiet capsules with 8 points of side padding that hangs outside the inset, so the Copy glyph stands on the 16 point line of the answer. A 12 point gap separates the content from the footer.
 
-**Variants and sizes.** Content height stays within 96 and 420 points. A short or two-line answer fits its content with the board gaps and no empty height. Long answers scroll while the footer stays reachable. The footer is 26 points high.
+**Variants and sizes.** Content height stays within 96 and 420 points. A short or two-line answer fits its content with the board gaps and no empty height. Long answers scroll while the footer stays reachable, and the lower 24 points of the viewport fade while more of the answer follows. Its sides and round bottom carry the accent edge every panel under the camera shares. The footer is 26 points high. The panel stays at actual size when the main window zooms.
 
-**States.** Copy shows Copied briefly after a copy and resets when the answer changes. The follow-up field keeps Return reserved for typing. Reduce Motion removes no state.
+**States.** Copy and New conversation show a plate on hover and press. New conversation ends the shown answer and starts listening for the next question. The close button only ends it. Copy shows Copied briefly after a copy and resets when the answer changes. The follow-up field keeps Return reserved for typing. Reduce Motion removes no state.
 
 **Keyboard and accessibility.** Copy, New conversation and Follow up are native buttons with visible labels and help text. VoiceOver reads the question, the answer as selectable text and the three actions in order. New conversation keeps its help and accessibility name.
 
@@ -16,7 +16,7 @@ The black Quill answer surface under the notch with a scrolling answer and a fix
 - Use `TranscriberNotice` for non-answer status panels.
 - Do not hide New conversation behind an unlabelled glyph.
 
-Swift: `QuillAssistantView(answer:question:contentHeight:onFollowUp:onDismiss:)` in `design-system/organisms/quill-answer-panel.swift`. Models: `QuillAssistantLayout`, `QuillAssistantContent` and `QuillAssistantFooter` in `design-system/organisms/quill-answer-panel.swift`.
+Swift: `QuillAssistantView(answer:question:contentHeight:accent:onFollowUp:onDismiss:)`, where `onDismiss` runs New conversation, in `design-system/organisms/quill-answer-panel.swift`. Models: `QuillAssistantLayout`, `QuillAssistantContent` and `QuillAssistantFooter` in `design-system/organisms/quill-answer-panel.swift`.
 
 ---
 

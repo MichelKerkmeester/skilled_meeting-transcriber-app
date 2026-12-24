@@ -256,6 +256,28 @@ struct ModelDownloadCoordinatorTests {
         #expect(manifest.maximumConcurrency == 2)
     }
 
+    @Test("a paused download asks only for the bytes that are left")
+    func remainingBytesAfterPause() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        func manifest(sizes: [Int64?]) -> ModelDownloadManifest {
+            ModelDownloadManifest(id: "paused", version: "v1", files: sizes.enumerated().map { index, size in
+                ModelDownloadFile(relativePath: "file-\(index).bin",
+                    remoteURL: URL(string: "https://example.test/file-\(index).bin")!, expectedByteCount: size)
+            })
+        }
+        let model = manifest(sizes: [1_000, 4_000, 500])
+        #expect(model.remainingByteCount(in: directory) == 5_500)
+
+        // One file is done, one is paused near its end and one has a wrong size.
+        try Data(count: 1_000).write(to: directory.appendingPathComponent("file-0.bin"))
+        try Data(count: 3_400).write(to: directory.appendingPathComponent("file-1.bin.part"))
+        try Data(count: 90).write(to: directory.appendingPathComponent("file-2.bin"))
+        #expect(model.remainingByteCount(in: directory) == 1_100)
+        #expect(manifest(sizes: [1_000, nil]).remainingByteCount(in: directory) == nil)
+    }
+
     @Test("manifest total is unknown when a file has no size")
     func manifestTotalUnknownWithoutSizes() throws {
         let manifest = ModelDownloadManifest(
@@ -446,6 +468,42 @@ struct ModelDownloadCoordinatorTests {
         #expect(manifest.totalExpectedByteCount == 16)
         #expect(manifest.files[0].remoteURL.absoluteString.contains("/acme/asr/resolve/main/int8/Decoder.mlmodelc/coremldata.bin"))
         #expect(manifest.version.hasPrefix("main-"))
+    }
+
+    @Test("a Nemotron download takes its files and digests from the commit it records")
+    func nemotronUsesOneCommit() async throws {
+        let commit = String(repeating: "a", count: 40)
+        let digest = String(repeating: "b", count: 64)
+        let folder = Nemotron35ModelStore.variantPath
+        let info = try JSONSerialization.data(withJSONObject: ["sha": commit])
+        let tree = try JSONSerialization.data(withJSONObject: [
+            ["type": "file", "path": "\(folder)/encoder.mlmodelc/weights/weight.bin", "size": 7, "oid": "one",
+             "lfs": ["oid": digest]],
+            ["type": "file", "path": "\(folder)/tokenizer.json", "size": 9, "oid": "two"],
+            ["type": "file", "path": "\(folder)/decoder_joint.mlmodelc/model.mil", "size": 3, "oid": "three"],
+        ])
+        ModelDownloadTestURLProtocol.install { request in
+            let path = request.url?.path ?? ""
+            if path.hasSuffix("/tree/\(commit)/\(folder)") { return .init(data: tree) }
+            return path.contains("/tree/") ? .init(statusCode: 404) : .init(data: info)
+        }
+        defer { ModelDownloadTestURLProtocol.uninstall() }
+
+        let (revision, manifest) = try await Nemotron35ModelStore.resolveManifest(configuration: makeSessionConfiguration())
+        #expect(revision == commit)
+        #expect(manifest.files.map(\.relativePath) == ["encoder.mlmodelc/weights/weight.bin", "tokenizer.json"])
+        #expect(manifest.files.allSatisfy { $0.remoteURL.path.contains("/resolve/\(commit)/") })
+        #expect(manifest.files[0].sha256 == digest)
+        #expect(manifest.totalExpectedByteCount == 16)
+    }
+
+    @Test("a Nemotron download stops when the commit is unknown")
+    func nemotronNeedsACommit() async {
+        ModelDownloadTestURLProtocol.install { _ in .init(statusCode: 503) }
+        defer { ModelDownloadTestURLProtocol.uninstall() }
+        await #expect(throws: HuggingFaceModelManifestError.self) {
+            _ = try await Nemotron35ModelStore.resolveManifest(configuration: makeSessionConfiguration())
+        }
     }
 
     @Test("Hugging Face pagination rejects cross-host next links")

@@ -8,6 +8,9 @@ Based on work by Pranav Hari, licensed under the MIT License. The inherited
 code keeps that license, and its full notice follows, reproduced verbatim.
 The same notice is kept in app/LICENSE.
 
+Parts of the app are ported from Veil, with the permission of its owner. The
+ported files are listed in app/design-system/styles/veil-provenance.md.
+
 Third-party components bundled with this product keep their own licenses and
 notices. They are listed in THIRD-PARTY-NOTICES and app/NOTICE.
 

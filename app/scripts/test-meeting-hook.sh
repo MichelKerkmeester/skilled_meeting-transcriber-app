@@ -13,7 +13,9 @@ fi
 OUTPUT_DIR="${TRANSCRIBER_HOOK_TEST_DIR:-$HOME/Desktop/TranscriberHookTest}"
 mkdir -p "$OUTPUT_DIR"
 
-PAYLOAD_FILE="$(mktemp "$OUTPUT_DIR/payload.XXXXXX.json")"
+# mktemp on macOS fills in the letters only at the end of a name. A left-over file blocked every later run.
+PAYLOAD_FILE="$(mktemp "$OUTPUT_DIR/payload.XXXXXX")"
+trap 'rm -f "$PAYLOAD_FILE"' EXIT
 cat > "$PAYLOAD_FILE"
 
 PARSED_LINE="$(
@@ -65,4 +67,3 @@ Meeting JSON: $MEETING_JSON
 Ran At: $(date)
 EOF
 
-rm -f "$PAYLOAD_FILE"

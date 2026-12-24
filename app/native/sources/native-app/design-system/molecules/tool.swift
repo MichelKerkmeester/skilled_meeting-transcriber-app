@@ -49,35 +49,35 @@ public struct TranscriberTool: View {
 
     public var body: some View {
         DisclosureGroup(isExpanded: $isExpanded) {
-            VStack(alignment: .leading, spacing: theme.metric(12)) {
+            VStack(alignment: .leading, spacing: theme.spacing12) {
                 section("Input", text: input)
                 section("Output", text: output)
                 section("Error", text: error)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.top, theme.metric(10))
+            .padding(.top, theme.spacing10)
         } label: {
-            HStack(spacing: theme.metric(8)) {
-                TranscriberPhosphorIcon(.wrench, size: 14).foregroundStyle(theme.muted)
-                Text(title).font(theme.font(size: 12, weight: .medium))
-                Spacer(minLength: 8)
-                HStack(spacing: theme.metric(4)) {
+            HStack(spacing: theme.spacing8) {
+                TranscriberPhosphorIcon(.wrench, size: theme.glyphSmall).foregroundStyle(theme.muted)
+                Text(title).font(theme.caption(.medium))
+                Spacer(minLength: theme.spacing8)
+                HStack(spacing: theme.spacing4) {
                     TranscriberExecutionIndicator(state: state).accessibilityHidden(true)
-                    Text(state.label).font(theme.font(size: 11)).foregroundStyle(theme.muted)
+                    Text(state.label).font(theme.metadata()).foregroundStyle(theme.muted)
                 }
             }
             .accessibilityElement(children: .combine)
         }
         .disclosureGroupStyle(TranscriberDisclosureStyle())
-        .padding(theme.metric(12))
-        .background(theme.surface, in: RoundedRectangle(cornerRadius: theme.metric(10)))
-        .overlay(RoundedRectangle(cornerRadius: theme.metric(10)).stroke(theme.border, lineWidth: 1))
+        .padding(theme.spacing12)
+        .background(theme.surface, in: RoundedRectangle(cornerRadius: theme.cornerMedium))
+        .overlay(RoundedRectangle(cornerRadius: theme.cornerMedium).stroke(theme.border, lineWidth: 1))
     }
 
     @ViewBuilder private func section(_ title: String, text: String?) -> some View {
         if let text, !text.isEmpty {
-            VStack(alignment: .leading, spacing: theme.metric(4)) {
-                Text(title).font(theme.font(size: 11, weight: .semibold)).foregroundStyle(theme.muted)
+            VStack(alignment: .leading, spacing: theme.spacing4) {
+                Text(title).font(theme.metadata(.semibold)).foregroundStyle(theme.muted)
                 Text(verbatim: text).font(theme.codeFont(12))
                     .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
@@ -94,12 +94,12 @@ struct TranscriberExecutionIndicator: View {
     var body: some View {
         Group {
             switch state {
-            case .pending: TranscriberPhosphorIcon(.circle, size: 14).foregroundStyle(theme.muted)
-            case .running: TranscriberPhosphorIcon(.clock, size: 14).foregroundStyle(theme.accent)
-            case .completed: TranscriberPhosphorIcon(.checkCircle, size: 14).foregroundStyle(theme.muted)
-            case .failed: TranscriberPhosphorIcon(.xCircle, size: 14).foregroundStyle(TranscriberTheme.destructiveText)
-            case .cancelled: TranscriberPhosphorIcon(.xCircle, size: 14).foregroundStyle(theme.muted)
+            case .pending: TranscriberPhosphorIcon(.circle, size: theme.glyphSmall).foregroundStyle(theme.muted)
+            case .running: TranscriberPhosphorIcon(.clock, size: theme.glyphSmall).foregroundStyle(theme.accent)
+            case .completed: TranscriberPhosphorIcon(.checkCircle, size: theme.glyphSmall).foregroundStyle(theme.muted)
+            case .failed: TranscriberPhosphorIcon(.xCircle, size: theme.glyphSmall).foregroundStyle(TranscriberTheme.destructiveText)
+            case .cancelled: TranscriberPhosphorIcon(.xCircle, size: theme.glyphSmall).foregroundStyle(theme.muted)
             }
-        }.frame(width: 16, height: 16)
+        }.frame(width: theme.glyphMedium, height: theme.glyphMedium)
     }
 }

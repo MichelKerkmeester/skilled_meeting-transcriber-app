@@ -46,10 +46,26 @@ struct ConfigStoreTests {
         #expect(loaded.meetingAutoStopEnabled)
     }
 
-    @Test("meeting auto-stop is off for existing configurations")
-    func meetingAutoStopDefaultsOff() throws {
+    @Test("meeting auto-stop is on by default for a new configuration")
+    func meetingAutoStopDefaultsOn() throws {
         let config = try JSONDecoder().decode(AppConfig.self, from: Data("{}".utf8))
-        #expect(!config.meetingAutoStopEnabled)
+        #expect(config.meetingAutoStopEnabled)
+        #expect(AppConfig().meetingAutoStopEnabled)
+    }
+
+    @Test("meeting auto-stop leaves a stored false alone")
+    func meetingAutoStopStoredFalseStaysFalse() throws {
+        let decoder = JSONDecoder()
+        let storedFalse = try decoder.decode(
+            AppConfig.self,
+            from: Data(#"{"meeting_auto_stop_enabled":false}"#.utf8)
+        )
+        #expect(!storedFalse.meetingAutoStopEnabled)
+        let legacyFalse = try decoder.decode(
+            AppConfig.self,
+            from: Data(#"{"zoom_meeting_auto_stop_enabled":false}"#.utf8)
+        )
+        #expect(!legacyFalse.meetingAutoStopEnabled)
     }
 
     @Test("meeting auto-stop preserves the previously saved Zoom setting")
@@ -235,6 +251,93 @@ struct ConfigStoreTests {
         #expect(words.first?["word"] as? String == "Kubernetes")
         let templates = try #require(persisted["custom_meeting_templates"] as? [[String: Any]])
         #expect(templates.first?["name"] as? String == "Brief")
+    }
+
+    // MARK: UNREADABLE SETTINGS
+    // Guards the lost settings: a decode error once read as a missing file, and the launch then saved
+    // the defaults over everything the person had set.
+    @Test("a settings file that does not decode is copied aside before the first save", arguments: [
+        "{ \"user_name\": \"Robin\", }}", "", "[1, 2]",
+    ])
+    func unreadableFileIsKept(broken: String) throws {
+        let folder = makeSupportDirectory(label: "unreadable")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let configURL = folder.appendingPathComponent("config.json")
+        try Data(broken.utf8).write(to: configURL)
+
+        let store = makeTestConfigStore(supportDirectory: folder)
+        let config = store.load()
+        #expect(try Data(contentsOf: configURL) == Data(broken.utf8), "reading alone changes nothing")
+        #expect(store.setAsideConfig == nil)
+        #expect(store.save(config))
+
+        let kept = try #require(store.setAsideConfig)
+        #expect(kept.loss == .wholeFile)
+        #expect(kept.message.contains(kept.url.lastPathComponent))
+        #expect(try Data(contentsOf: kept.url) == Data(broken.utf8))
+        #expect(try FileManager.default.attributesOfItem(atPath: kept.url.path)[.posixPermissions] as? Int == 0o600)
+        #expect(store.save(config))
+        #expect(try copies(in: folder).count == 1)
+    }
+
+    @Test("a settings file whose bytes cannot be read moves aside instead of being replaced")
+    func unreadableBytesMoveAside() throws {
+        let folder = makeSupportDirectory(label: "locked")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let configURL = folder.appendingPathComponent("config.json")
+        let bytes = Data(#"{"user_name":"Robin"}"#.utf8)
+        try bytes.write(to: configURL)
+        try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: configURL.path)
+
+        let store = makeTestConfigStore(supportDirectory: folder)
+        #expect(store.save(store.load()))
+        let kept = try #require(store.setAsideConfig)
+        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: kept.url.path)
+        #expect(try Data(contentsOf: kept.url) == bytes)
+    }
+
+    @Test("one bad entry leaves the rest of its list, and the file as it was is kept")
+    func oneBadEntryKeepsTheList() throws {
+        let folder = makeSupportDirectory(label: "entries")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let raw = """
+        {"user_name":"Robin",
+         "custom_words":[{"replacement":"no word"},{"word":"Kubernetes"}],
+         "custom_meeting_templates":[{"id":"a","name":"No prompt"},{"id":"b","name":"Brief","prompt":"Short."}],
+         "custom_transcript_cleanup_prompts":[{"id":"c"},{"id":"d","name":"Mine","prompt":"Tidy."}]}
+        """
+        try Data(raw.utf8).write(to: folder.appendingPathComponent("config.json"))
+
+        let store = makeTestConfigStore(supportDirectory: folder)
+        let config = store.load()
+        #expect(config.userName == "Robin")
+        #expect(config.customWords.map(\.word) == ["Kubernetes"])
+        #expect(config.customMeetingTemplates.map(\.name) == ["Brief"])
+        #expect(config.customTranscriptCleanupPrompts.map(\.name) == ["Mine"])
+        #expect(store.save(config))
+        let kept = try #require(store.setAsideConfig)
+        #expect(kept.loss == .someEntries)
+        #expect(try Data(contentsOf: kept.url) == Data(raw.utf8))
+    }
+
+    @Test("a readable or missing settings file leaves no copy behind")
+    func readableFileLeavesNoCopy() throws {
+        let folder = makeSupportDirectory(label: "readable")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = makeTestConfigStore(supportDirectory: folder)
+        #expect(store.save(store.load()))
+        let reopened = makeTestConfigStore(supportDirectory: folder)
+        #expect(reopened.save(reopened.load()))
+        #expect(store.setAsideConfig == nil && reopened.setAsideConfig == nil)
+        #expect(try copies(in: folder).isEmpty)
+    }
+
+    private func copies(in folder: URL) throws -> [String] {
+        try FileManager.default.contentsOfDirectory(atPath: folder.path)
+            .filter { $0.hasPrefix(SetAsideConfig.namePrefix) }
     }
 
     private func makeSupportDirectory(label: String) -> URL {

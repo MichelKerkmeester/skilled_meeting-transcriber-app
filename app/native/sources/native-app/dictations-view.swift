@@ -29,6 +29,8 @@ enum DictationsEmptyStateLogic {
     static let pageTitle = "Dictations"
     static let footerDetail = "No dictations yet"
     static let changeShortcutTitle = "Change shortcut"
+    static let clearSearchTitle = "Clear search"
+    static let clearFiltersTitle = "Clear filters"
 
     static func bindingLabel(for hotkey: HotkeyConfig) -> String {
         guard !hotkey.isCombination, let symbol = HotkeyConfig.symbolLabel(for: hotkey.keyCode) else {
@@ -58,20 +60,23 @@ enum DictationsEmptyStateLogic {
         return .firstTime
     }
 
-    static func copy(for state: State) -> Copy {
+    /// `query` and `total` word a search that found nothing. A list still paging passes no total.
+    static func copy(for state: State, query: String = "", total: Int? = nil) -> Copy {
         switch state {
         case .firstTime:
             return Copy(title: "Dictate into any text field",
                         detail: "Place your cursor where you want the text.",
                         actionTitle: changeShortcutTitle)
         case .filteredMiss:
-            return Copy(title: "No matching dictations",
-                        detail: "Try another search, source, app, or time range.",
-                        actionTitle: nil)
+            return Copy(title: "No dictations match these filters",
+                        detail: "Clear the filters to see every dictation.",
+                        actionTitle: clearFiltersTitle)
         case .searching:
-            return Copy(title: "No matching dictations",
-                        detail: "Try another search.",
-                        actionTitle: nil)
+            let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
+            let all = total.map { $0 == 1 ? "the one dictation" : "all \($0) dictations" } ?? "every dictation"
+            return Copy(title: term.isEmpty ? "No matching dictations" : "No dictations match \u{201C}\(term)\u{201D}",
+                        detail: "Clear the search to see \(all).",
+                        actionTitle: clearSearchTitle)
         case .missingMicrophonePermission:
             return Copy(title: "Microphone access is off",
                         detail: "Allow Microphone access in System Settings to dictate into any text field.",
@@ -97,6 +102,7 @@ struct DictationsView: View {
     var chrome = MeetingsListChrome()
     @Environment(\.meetingsListOpenPanel) private var openPanelOnAppear
     @Environment(\.transcriberPresetSearch) private var presetSearch
+    @Environment(\.dictationsInitialExpanded) private var initialExpanded
     @State private var selectedFilter: HistoryDateFilter = .all
     @State private var search = ""
     @FocusState private var searchFocused: Bool
@@ -105,6 +111,8 @@ struct DictationsView: View {
     @State private var searchMatchCounts: [String: Int] = [:]
     @State private var settledSearchKey: String?
     @State private var searchError: String?
+    /// Bumped by Try again, so the failed search runs once more.
+    @State private var searchAttempt = 0
     @State private var list = ActivityListModel()
 
     private var isSearching: Bool { !search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
@@ -125,6 +133,8 @@ struct DictationsView: View {
         let records = isSearching ? (settledSearchKey == searchKey ? searchRows : []) : appState.dictationRows
         return records.map(TimelineEntry.dictation)
     }
+
+    private var searchPending: Bool { isSearching && settledSearchKey != searchKey }
 
     private var searchTerms: [String] {
         isSearching ? TranscriberSearchHighlightLogic.terms(in: search) : []
@@ -161,45 +171,42 @@ struct DictationsView: View {
         let state = listState
         return focusBehaviors(listBehaviors(content(state), state: state))
             .task { await controller.refreshFailedDictations() }
-            .task(id: searchKey) { await runSearch() }
+            .task(id: "\(searchKey)|\(searchAttempt)") { await runSearch() }
     }
 
     private func content(_ state: ListState) -> some View {
         TranscriberListScreen(search: {
-            if !hasAnyDictations && !isSearching {
-                dictationsHeader
-            } else {
+            // An empty page is named by its bar alone: there is nothing to search yet.
+            if hasAnyDictations || isSearching {
                 searchRow
+                    .transcriberPinnedPageColumn(maxWidth: TranscriberPageGrid.wideColumn, gutter: 0)
             }
         }) {
             if hasAnyDictations || isSearching {
                 headerLine
+                    .transcriberPinnedPageColumn(maxWidth: TranscriberPageGrid.wideColumn, gutter: 0)
             }
             if !appState.failedDictations.isEmpty {
                 FailedDictationsView(appState: appState, controller: controller)
                     .padding(.horizontal, TranscriberTheme.spacing16)
                     .padding(.vertical, TranscriberTheme.spacing12)
+                    .transcriberPinnedPageColumn(maxWidth: TranscriberPageGrid.wideColumn, gutter: 0)
             }
-            if state.entries.isEmpty {
+            if searchPending && state.entries.isEmpty {
+                ActivityLoadingView(label: "Searching dictations")
+            } else if isSearching, let searchError {
+                TranscriberNotice(style: .failure, title: "Dictations could not be searched", message: searchError,
+                                  actionTitle: "Try again", action: retrySearch)
+                    .padding(TranscriberTheme.spacing16)
+                    .transcriberPinnedPageColumn(maxWidth: TranscriberPageGrid.wideColumn, gutter: 0)
+                Spacer(minLength: 0)
+            } else if state.entries.isEmpty {
                 emptyState
             } else {
-                listScroll(groups: state.groups, rows: state.rows, selection: state.selection)
+                listScroll(groups: state.groups, rows: state.rows,
+                           selection: ActivityListLogic.chosenRow(list.selection, order: state.order, query: search))
             }
         }
-    }
-
-    /// The page header an empty Dictations page carries in place of the search field and its
-    /// filters, as the board draws it above the centered hold-and-speak state.
-    private var dictationsHeader: some View {
-        TranscriberPaneHeader(title: "Dictations",
-                         fixedHeight: TranscriberPaneHeaderMetrics.pageHeight,
-                         horizontalInset: TranscriberPaneHeaderMetrics.pageInset,
-                         showsBottomHairline: true,
-                         leading: {
-                             TranscriberStoredIcon(symbol: "waveform", size: TranscriberTheme.glyphLarge)
-                                 .foregroundStyle(TranscriberTheme.textPrimary)
-                         },
-                         accessory: { EmptyView() })
     }
 
     /// Whether the library holds any dictation at all: metrics, filters and formatting tips stay
@@ -226,7 +233,8 @@ struct DictationsView: View {
     }
 
     private var emptyStateKind: DictationsEmptyStateLogic.State {
-        DictationsEmptyStateLogic.state(hasDictations: hasAnyDictations, isSearching: isSearching,
+        // Asked only while the list is empty, so a search or a filter that found nothing says so.
+        DictationsEmptyStateLogic.state(hasDictations: false, isSearching: isSearching,
                                         hasFilter: hasActiveFilter, hasMicrophonePermission: microphoneAuthorized,
                                         hasShortcut: hasDictationShortcut) ?? .firstTime
     }
@@ -248,13 +256,16 @@ struct DictationsView: View {
             }
             .transcriberKeyMonitor(isActive: true, editorShortcuts: [ActivityShortcuts.ask]) { command, focus in
                 if case .shortcut(let shortcut) = command, shortcut == ActivityShortcuts.ask { list.panel.close(); controller.showMeetingChatWindow(); return true }
-                return list.handle(command, focus: focus, order: state.order, root: state.root, chrome: chrome, query: $search) { id in
+                return list.handle(command, focus: focus, order: state.order, root: state.root, chrome: chrome, query: $search, restsUnmarked: true) { id in
                     runPrimary(id, state: state) }
             }
             .onChange(of: state.order) { previous, current in
-                list.selection = TranscriberListSelection.reconciled(state.selection, previousOrder: previous, newOrder: current)
+                // A refresh keeps the chosen row and never chooses one.
+                list.selection = list.selection.flatMap {
+                    TranscriberListSelection.reconciled($0, previousOrder: previous, newOrder: current)
+                }
             }
-            .onChange(of: barContent(count: state.entries.count, total: appState.dictationRows.count,
+            .onChange(of: barContent(count: state.entries.count, total: appState.filteredDictationStats.totalSessions,
                                       row: state.selection.flatMap { state.rows[$0] }),
                       initial: true) { _, content in
                 chrome.bar = content
@@ -264,6 +275,9 @@ struct DictationsView: View {
             }
             .onChange(of: chrome.actionsRequest) { _, _ in
                 list.togglePanel(chrome: chrome)
+            }
+            .onChange(of: chrome.hintRequest) { _, _ in
+                if let selection = state.selection { list.toggleDetails(selection) }
             }
             .onChange(of: chrome.secondaryRequest) { _, _ in
                 if let action = TranscriberActionPanelLogic.action(for: ActivityShortcuts.paste, in: state.root) {
@@ -283,9 +297,15 @@ struct DictationsView: View {
             .onChange(of: search) { _, _ in
                 list.selection = nil
             }
+            // The first dictation brings the search field, which takes the keyboard as it would
+            // on opening the page.
+            .onChange(of: hasAnyDictations) { _, has in
+                if has { searchFocused = true }
+            }
             .onAppear {
                 searchFocused = true
                 if let presetSearch { search = presetSearch }
+                if let initialExpanded { list.expanded.insert(initialExpanded) }
                 switch openPanelOnAppear {
                 case .actions: list.togglePanel(chrome: chrome)
                 case .chat: chrome.toggleChatPanel()
@@ -315,9 +335,21 @@ struct DictationsView: View {
         } catch {
             guard !Task.isCancelled, key == searchKey else { return }
             searchRows = []
-            searchError = "Search unavailable. Try again."
+            searchError = "Your dictations are still saved. Try the search again."
             settledSearchKey = key
         }
+    }
+
+    private func retrySearch() {
+        searchError = nil
+        settledSearchKey = nil
+        searchAttempt += 1
+    }
+
+    private func clearFilters() {
+        if selectedFilter != .all { applyFilter(.all) }
+        if appState.dictationOriginFilter != .all { controller.filterDictations(origin: .all) }
+        if appState.dictationApplicationFilter != nil { controller.filterDictations(application: nil) }
     }
 
     // MARK: - 3. HEADER
@@ -356,42 +388,63 @@ struct DictationsView: View {
 
     /// The date filter is a labelled chip beside the app filter, so the range it sets is named
     /// and the figures below show the same period.
+    /// One row where it fits, else the figures above their controls, as a zoomed window needs.
     private var headerLine: some View {
-        HStack(spacing: TranscriberTheme.spacing12) {
-            TranscriberStatsLine(
-                stats: dictationHeaderStats,
-                leadingPeriod: selectedFilter.label,
-                onSelect: { controller.openInsights(section: $0) }
-            )
-            Spacer(minLength: rem(8))
-            Button {
-                controller.openInsights(section: .words)
-            } label: {
-                HStack(spacing: TranscriberTheme.spacing4) {
-                    TranscriberStoredIcon(symbol: "chart.bar", size: TranscriberTheme.glyphSmall)
-                        .accessibilityHidden(true)
-                    Text("Open insights")
-                        .font(TranscriberTheme.captionMedium())
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: TranscriberTheme.spacing12) {
+                headerFigures
+                Spacer(minLength: TranscriberTheme.spacing8)
+                headerControls
+            }
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+                headerFigures
+                HStack(spacing: TranscriberTheme.spacing12) {
+                    Spacer(minLength: 0)
+                    headerControls
                 }
-                .foregroundStyle(TranscriberTheme.textSecondary)
-            }
-            .buttonStyle(.transcriber(.quiet))
-            .help("Open insights")
-            if appState.showsDeviceOriginFilter {
-                RecordOriginPicker(selection: Binding(
-                    get: { appState.dictationOriginFilter },
-                    set: { controller.filterDictations(origin: $0) }
-                ))
-            }
-            if appState.config.resolvedOnboardingUseCase.includesVoiceNotes {
-                voiceNoteButton
             }
         }
         .padding(.horizontal, TranscriberTheme.spacing16)
         .padding(.vertical, TranscriberTheme.spacing8)
-        .frame(minHeight: rem(34))
+        .frame(minHeight: rem(TranscriberRowHeight.list.height))
         .overlay(alignment: .bottom) {
-            Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1).allowsHitTesting(false)
+            Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberTheme.hairline).allowsHitTesting(false)
+        }
+    }
+
+    private var headerFigures: some View {
+        TranscriberStatsLine(
+            stats: dictationHeaderStats,
+            leadingPeriod: selectedFilter.label,
+            onSelect: { controller.openInsights(section: $0) }
+        )
+    }
+
+    @ViewBuilder
+    private var headerControls: some View {
+        Button {
+            controller.openInsights(section: .words)
+        } label: {
+            HStack(spacing: TranscriberTheme.spacing4) {
+                TranscriberStoredIcon(symbol: "chart.bar", size: TranscriberTheme.glyphSmall)
+                    .accessibilityHidden(true)
+                Text("Open insights")
+                    .font(TranscriberTheme.captionMedium())
+            }
+            .foregroundStyle(TranscriberTheme.textSecondary)
+            // The words are never cut: a line without room for them takes its second row.
+            .fixedSize(horizontal: true, vertical: false)
+        }
+        .buttonStyle(.transcriber(.quiet))
+        .help("Open insights")
+        if appState.showsDeviceOriginFilter {
+            RecordOriginPicker(selection: Binding(
+                get: { appState.dictationOriginFilter },
+                set: { controller.filterDictations(origin: $0) }
+            ))
+        }
+        if appState.config.resolvedOnboardingUseCase.includesVoiceNotes {
+            voiceNoteButton
         }
     }
 
@@ -402,13 +455,14 @@ struct DictationsView: View {
         } label: {
             HStack(spacing: TranscriberTheme.spacing6) {
                 TranscriberIcon((isRecording) ? .stop : .microphone, size: TranscriberTheme.glyphSmall, weight: .state)
-                Text(isRecording ? "Stop Voice Note" : "Record Voice Note")
+                    // Filled red belongs to the recording bar; here the glyph alone carries the hue.
+                    .foregroundStyle(isRecording ? TranscriberTheme.recordingFill : TranscriberTheme.onAccent)
+                Text(isRecording ? "Stop voice note" : "Record voice note")
                     .font(TranscriberTheme.captionSemibold())
             }
-            .padding(.horizontal, DictationsViewMetrics.voiceNoteHorizontalInset)
-            .frame(height: rem(26))
+            .padding(.horizontal, rem(TranscriberControlSize.regular.sidePadding))
         }
-        .buttonStyle(.transcriber(isRecording ? .recording : .primary))
+        .buttonStyle(.transcriber(isRecording ? .secondary : .primary, size: .regular))
         .disabled(appState.dictationState == .transcribing)
     }
 
@@ -420,20 +474,13 @@ struct DictationsView: View {
                                            mark: selectedFilter == filter ? .on : .off) { applyFilter(filter) }
                           }, kind: .radio)],
                           keepsSectionTitles: true, help: "Date range", variant: .list) {
-            HStack(spacing: TranscriberTheme.spacing4) {
-                if selectedFilter != .all {
-                    TranscriberTheme.menuLabelSymbol("line.3.horizontal.decrease",
-                                                ink: selectedFilter != .all ? TranscriberTheme.accentText : TranscriberTheme.textSecondary)
-                }
-                dateFilterChipLabel
-            }
+            // The chip of "All apps" beside it, so the two scopes of one search read alike.
+            TranscriberScopeChipLabel(title: selectedFilter.label)
+                .transcriberScopeChip()
         }
         .fixedSize()
-    }
-
-    private var dateFilterChipLabel: some View {
-        Text(selectedFilter.label)
-            .transcriberMenuLabel(variant: .chip)
+        .accessibilityLabel("Date range")
+        .accessibilityValue(selectedFilter.label)
     }
 
     // MARK: - 4. LIST
@@ -459,7 +506,9 @@ struct DictationsView: View {
                                         list.selection = entry.id
                                         list.runPrimary(row, entry: entry, controller: controller, onOpen: {})
                                     },
-                                    onMenuClose: { searchFocused = true }
+                                    onMenuClose: { searchFocused = true },
+                                    showsCaret: true,
+                                    onToggleDetails: { list.toggleDetails(entry.id) }
                                 )
                                 .id(entry.id)
                             }
@@ -471,8 +520,9 @@ struct DictationsView: View {
                             .onAppear { controller.loadMoreDictations() }
                     }
                 }
-                .padding(.horizontal, TranscriberTheme.spacing8)
+                .padding(.horizontal, rem(TranscriberPageGrid.listPlateInset))
                 .padding(.bottom, TranscriberTheme.spacing12)
+                .transcriberPageColumn()
             }
             .onChange(of: list.scrollTarget) { _, target in
                 guard let target else { return }
@@ -483,24 +533,21 @@ struct DictationsView: View {
 
     private var emptyState: some View {
         let kind = emptyStateKind
-        let copy = DictationsEmptyStateLogic.copy(for: kind)
-        return VStack(spacing: TranscriberTheme.spacing12) {
-            Spacer()
-            TranscriberEmptyState(symbol: kind == .searching ? "magnifyingglass" : "mic",
-                             title: copy.title, detail: copy.detail) {
-                if kind == .firstTime {
-                    VStack(spacing: TranscriberTheme.spacing12) {
-                        gestureRow
-                        changeShortcutButton
-                    }
-                    .padding(.top, TranscriberTheme.spacing4)
-                } else {
-                    recoveryAction(kind: kind, title: copy.actionTitle)
+        let copy = DictationsEmptyStateLogic.copy(
+            for: kind, query: search, total: appState.hasMoreDictations ? nil : appState.dictationRows.count)
+        return TranscriberEmptyState(symbol: kind == .searching || kind == .filteredMiss ? "magnifyingglass" : "mic",
+                                     title: copy.title, detail: copy.detail) {
+            if kind == .firstTime {
+                VStack(spacing: TranscriberTheme.spacing12) {
+                    gestureRow
+                    changeShortcutButton
                 }
+                .padding(.top, TranscriberTheme.spacing4)
+            } else {
+                recoveryAction(kind: kind, title: copy.actionTitle)
             }
-            Spacer()
         }
-        .frame(maxWidth: .infinity)
+        .transcriberEmptyPlacement()
     }
 
     /// The binding the key cap draws, read from the current dictation shortcut settings.
@@ -546,15 +593,18 @@ struct DictationsView: View {
                 switch kind {
                 case .missingMicrophonePermission: FeaturePermission.microphone.openSettings()
                 case .missingShortcut: controller.openSettings(.shortcuts, source: "Dictations")
-                default: break
+                case .searching:
+                    search = ""
+                    searchFocused = true
+                case .filteredMiss:
+                    clearFilters()
+                    searchFocused = true
+                case .firstTime: break
                 }
             } label: {
-                Text(title)
-                    .font(TranscriberTheme.caption().weight(.semibold))
-                    .padding(.horizontal, TranscriberTheme.spacing12)
-                    .frame(minHeight: TranscriberTheme.controlHeight)
+                TranscriberButtonLabel(title)
             }
-            .buttonStyle(.transcriber(.secondary))
+            .buttonStyle(.transcriber(.secondary, size: .regular))
         }
     }
 
@@ -618,21 +668,26 @@ struct DictationsView: View {
     private func barContent(count: Int, total: Int, row: ActivityRow?) -> MeetingsActionBarContent {
         if !hasAnyDictations && !isSearching {
             return MeetingsActionBarContent(title: DictationsEmptyStateLogic.pageTitle,
-                                            detail: DictationsEmptyStateLogic.footerDetail,
-                                            toast: list.toast)
+                                            detail: nil,
+                                            toast: list.toast,
+                                            context: DictationsEmptyStateLogic.footerDetail)
         }
         var parts = [ActivityListLogic.barCountLabel(shown: count, total: total, searching: isSearching)]
         if selectedFilter != .all { parts.append(selectedFilter.label) }
         if appState.dictationOriginFilter != .all { parts.append(appState.dictationOriginFilter.label) }
         if let application = appState.dictationApplicationFilter { parts.append(application.name) }
         let pastes = !(row?.text ?? "").isEmpty
-        return MeetingsActionBarContent(title: "Dictations", detail: parts.joined(separator: " · "),
+        let details = ActivityActionLogic.detailsHint(for: row, expanded: list.expanded)
+        return MeetingsActionBarContent(title: DictationsEmptyStateLogic.pageTitle,
+                                        detail: nil,
                                         toast: list.toast,
+                                        hintLabel: details,
+                                        hintShortcut: details == nil ? nil : ActivityShortcuts.details,
                                         secondaryLabel: pastes ? PasteDestinationLogic.actionTitle(
-                                            destinationName: PasteDestinationLogic.currentDestinationName()) : nil,
+                                            destinationName: controller.pasteDestinationName()) : nil,
                                         secondaryShortcut: pastes ? ActivityShortcuts.paste : nil,
                                         primaryLabel: row?.primary.label,
-                                        dropsSecondaryWhenTight: true)
+                                        context: parts.joined(separator: " · "))
     }
 
     /// Build filter options dynamically based on the date range of actual data.
@@ -668,9 +723,14 @@ struct DictationsView: View {
     }
 }
 
-// MARK: - 6. DICTATIONS VIEW METRICS
-/// The voice note button's horizontal inset beside the shared theme spacing roles. The theme
-/// applies the window zoom when it reads a length.
-private enum DictationsViewMetrics {
-    static var voiceNoteHorizontalInset: CGFloat { rem(10) }
+/// The activity row the screenshot reference opens folded out, without a press.
+private struct DictationsInitialExpandedKey: EnvironmentKey {
+    static let defaultValue: String? = nil
+}
+
+extension EnvironmentValues {
+    var dictationsInitialExpanded: String? {
+        get { self[DictationsInitialExpandedKey.self] }
+        set { self[DictationsInitialExpandedKey.self] = newValue }
+    }
 }

@@ -158,8 +158,9 @@ public enum SpeakerNameChanges {
     /// The notice a second process (the command line) sends after it changed a name, so the running
     /// app reads again. A write in this process posts `didChange` itself and needs no relay.
     public static let crossProcessDidChange = Notification.Name("com.skilled.transcriber.speakerNamesChanged")
-    public static func postAcrossProcesses() {
-        DistributedNotificationCenter.default().post(name: crossProcessDidChange, object: nil)
+    public static func postAcrossProcesses(through poster: DictionaryChanges.Poster = DistributedNotificationCenter.default()) {
+        // Immediate, because the app is inactive while the command runs and would get it much later.
+        poster.postNotificationName(crossProcessDidChange, object: nil, userInfo: nil, deliverImmediately: true)
     }
 }
 
@@ -340,7 +341,7 @@ public enum MeetingPersonEmail {
     public static func identifier(personID: String) -> String { identifierPrefix + personID }
 
     /// The inline correction shown under a field holding an address that is not shaped like one.
-    public static let formatMessage = "Enter an email like name@example.com."
+    public static let formatMessage = "Enter a full address like name@example.org."
 
     /// The trimmed, lowercased address, nil for an empty field, which clears the hand-set address.
     /// Throws when the text is not one address: a local part, one at sign, and a domain with a dot
@@ -948,6 +949,19 @@ extension DictationStore {
         return personID
     }
 
+    /// Everyone who carries this name, compared the way `confirmSpeakerAsNewPerson` refuses a taken one,
+    /// also a person whose meetings are all gone.
+    public func meetingPeople(named name: String) throws -> [MeetingParticipantDraft] {
+        let wanted = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        return try withChatDatabase { db in
+            try MeetingChatSQL.rows("SELECT id, display_name FROM meeting_people ORDER BY id", db: db) {
+                (id: MeetingChatSQL.text($0, 0), name: MeetingChatSQL.text($0, 1))
+            }
+        }
+        .filter { $0.name.compare(wanted, options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame }
+        .map { MeetingParticipantDraft(participantIdentifier: $0.id, displayName: $0.name, emailAddress: nil, personID: $0.id) }
+    }
+
     /// The rows a confirmed name writes, inside a transaction the caller holds.
     private func writeConfirmedSpeaker(
         meetingID: Int64,
@@ -1202,7 +1216,7 @@ extension DictationStore {
     /// Use the same identity union as People so a named speaker and an invite
     /// for the same person only contribute one avatar.
     public func browserParticipants() throws -> [Int64: [MeetingParticipantDraft]] {
-        try withChatDatabase { db in
+        try withReadDatabase { db in
             let rows = try MeetingChatSQL.rows(
                 """
                 SELECT x.meeting_id, p.id, p.display_name
@@ -1937,7 +1951,10 @@ extension DictationStore {
 
     /// Usable prints only, on the caller's transaction, so a capture commits as one unit.
     private func writeSpeakerVoiceprints(_ prints: [SpeakerVoiceprint], db: OpaquePointer?) throws -> Int {
-        let usable = prints.filter { speakerHasUsableVector($0.embedding) }
+        // A pass that ends after its meeting was deleted must not store a voice for it.
+        let usable = try prints.filter {
+            try speakerHasUsableVector($0.embedding) && !meetingIsDeleted($0.meetingID, db: db)
+        }
         guard !usable.isEmpty else { return 0 }
         var written = 0
         for voiceprint in usable {
@@ -1990,6 +2007,7 @@ extension DictationStore {
     }
 
     fileprivate func writeSpeakerAssignment(_ assignment: SpeakerAssignment, db: OpaquePointer?) throws {
+        guard try !meetingIsDeleted(assignment.meetingID, db: db) else { return }
         let now = Date().timeIntervalSince1970
         try writeSpeakerRow(
             """
@@ -2037,7 +2055,7 @@ extension DictationStore {
             let index = Int32(offset + 1)
             switch value {
             case .text(let text):
-                sqlite3_bind_text(statement, index, text, -1, transient)
+                SQLiteText.bind(text, at: index, in: statement)
             case .integer(let integer):
                 sqlite3_bind_int64(statement, index, integer)
             case .real(let real):

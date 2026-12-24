@@ -42,6 +42,8 @@ public struct MeetingTranscriptRepairResult: Codable, Equatable, Sendable {
     public let droppedCharacters: Int
     public let backup: String?
     public let undo: String
+    /// Said to the person beside the counts. The CLI prints it as a warning, so it is not in the JSON data.
+    public var notice: String? = nil
 
     private enum CodingKeys: String, CodingKey {
         case applied, mode, keptLines, droppedLines, totalMicLines, keptMicLines
@@ -74,6 +76,7 @@ public enum MeetingTranscriptRepairError: Error, LocalizedError, Equatable, Send
     case recordingNotTwoChannel(Int)
     case unsafeDrop(droppedWords: Int, totalMicWords: Int)
     case staleTranscript
+    case meetingInProgress(Int64)
     case transcriptionUnavailable(String)
 
     public var errorDescription: String? {
@@ -95,6 +98,8 @@ public enum MeetingTranscriptRepairError: Error, LocalizedError, Equatable, Send
             return "The repair would drop \(droppedWords) of \(totalMicWords) microphone words (\(percent) percent), above the 60 percent guard."
         case .staleTranscript:
             return "The meeting transcript changed after it was read, so nothing was written."
+        case .meetingInProgress(let id):
+            return "Meeting \(id) is still recording or being processed, so nothing was written."
         case .transcriptionUnavailable(let reason):
             return "The recording could not be transcribed: \(reason)"
         }
@@ -116,6 +121,8 @@ public enum MeetingTranscriptRepairError: Error, LocalizedError, Equatable, Send
             return "Re-run with --force to apply this drop after checking the dry-run counts."
         case .staleTranscript:
             return "Run the command again to read the current transcript."
+        case .meetingInProgress:
+            return "Stop the recording, wait until the meeting is finished, then run the command again."
         case .transcriptionUnavailable:
             return "Download a meeting model in Settings, or use --mode filter."
         }
@@ -149,19 +156,24 @@ public enum MeetingTranscriptRepair {
         let droppedCharacters: Int
     }
 
+    /// What a new pass over the recording gives: its text and the voices behind its labels.
+    struct RecordingPass: Sendable {
+        var transcript: String
+        var routes: [SpeakerRoutePrints] = []
+    }
+
     public static func repair(
         store: DictationStore,
         meetingID: Int64,
         request: MeetingTranscriptRepairRequest,
-        supportDirectory: URL,
-        recordingTranscript: (@Sendable (URL) async throws -> String)? = nil
+        supportDirectory: URL
     ) async throws -> MeetingTranscriptRepairResult {
         try await repair(
             store: store,
             meetingID: meetingID,
             request: request,
             supportDirectory: supportDirectory,
-            recordingTranscript: recordingTranscript,
+            recordingPass: nil,
             beforeCommit: nil
         )
     }
@@ -171,7 +183,7 @@ public enum MeetingTranscriptRepair {
         meetingID: Int64,
         request: MeetingTranscriptRepairRequest,
         supportDirectory: URL,
-        recordingTranscript: (@Sendable (URL) async throws -> String)?,
+        recordingPass: (@Sendable (URL) async throws -> RecordingPass)?,
         beforeCommit: (() throws -> Void)?
     ) async throws -> MeetingTranscriptRepairResult {
         guard (0.4...0.9).contains(request.threshold) else {
@@ -180,12 +192,19 @@ public enum MeetingTranscriptRepair {
         guard let meeting = try store.meeting(id: meetingID) else {
             throw MeetingTranscriptRepairError.meetingNotFound(meetingID)
         }
+        // Asked before the recording is read again. The store asks once more as it writes.
+        if request.apply, meeting.status == .recording || meeting.status == .processing {
+            throw MeetingTranscriptRepairError.meetingInProgress(meetingID)
+        }
         let original = meeting.rawTranscript
         guard !original.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             throw MeetingTranscriptRepairError.emptyTranscript
         }
 
         let counts: Counts
+        var newVoices: (routes: [SpeakerRoutePrints], keptLabels: Set<String>)?
+        var recording: (path: String, session: Int)?
+        var notice: String?
         switch request.mode {
         case .filter:
             counts = filterTranscript(original, threshold: request.threshold)
@@ -202,22 +221,36 @@ public enum MeetingTranscriptRepair {
             guard channels >= 2 else {
                 throw MeetingTranscriptRepairError.recordingNotTwoChannel(channels)
             }
-            let fresh: String
-            if let recordingTranscript {
-                fresh = try await recordingTranscript(recordingURL)
+            let fresh: RecordingPass
+            if let recordingPass {
+                fresh = try await recordingPass(recordingURL)
             } else {
-                fresh = try await defaultRecordingTranscript(
+                fresh = try await defaultRecordingPass(
                     recordingURL: recordingURL,
                     meeting: meeting,
                     threshold: request.threshold,
                     supportDirectory: supportDirectory
                 )
             }
-            let trimmed = fresh.trimmingCharacters(in: .whitespacesAndNewlines)
+            let trimmed = fresh.transcript.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !trimmed.isEmpty else {
                 throw MeetingTranscriptRepairError.emptyTranscript
             }
-            counts = recordingCounts(original: original, replacement: trimmed)
+            // The recording of a resumed meeting holds one session, so the others keep their text.
+            var routes = fresh.routes
+            let config = ConfigStore(supportDirectory: supportDirectory).load()
+            let remembersVoices = config.speakerVoiceMemoryEnabled
+            let placed = SpeakerResumeLabels.replacingSession(
+                in: original, with: trimmed,
+                recorded: try store.recordedSession(meetingID: meetingID, path: path, transcript: original),
+                prints: remembersVoices ? (try? store.speakerVoiceprints(meetingID: meetingID)) ?? [] : [],
+                limits: remembersVoices ? SpeakerIdentityCapture.thresholds(from: config) : nil,
+                routes: &routes
+            )
+            recording = (path: path, session: placed.session)
+            notice = placed.notice
+            counts = recordingCounts(original: original, replacement: placed.transcript)
+            newVoices = (routes, placed.keptLabels)
         }
 
         let totalMicWords = microphoneWordCount(in: original)
@@ -244,7 +277,8 @@ public enum MeetingTranscriptRepair {
                 droppedWords: counts.droppedWords,
                 droppedCharacters: counts.droppedCharacters,
                 backup: nil,
-                undo: "Nothing was written. Run again with --apply to rewrite the transcript."
+                undo: "Nothing was written. Run again with --apply to rewrite the transcript.",
+                notice: notice
             )
         }
 
@@ -271,17 +305,42 @@ public enum MeetingTranscriptRepair {
             supportDirectory: supportDirectory
         )
         do {
-            try store.updateRawTranscript(id: meetingID, text: counts.transcript, expected: original)
+            // The text of the recording counts from 00:00:00, so no pause belongs to its lines. Those of
+            // the sessions that kept their text stay.
+            try store.updateRawTranscript(
+                id: meetingID, text: counts.transcript, expected: original,
+                pauses: recording.map {
+                    SpeakerResumeLabels.keptPauses(
+                        meeting.pauses, replacing: $0.session, of: RecordedSession.count(in: counts.transcript),
+                        meetingStart: MeetingBrowserLogic.parseDate(meeting.startTime)
+                    )
+                },
+                recording: recording
+            )
+            // The new text of a recovered meeting can go on after the live text its length came from.
+            if recording != nil { _ = try? MeetingRecordingLength.settle(meetingID: meetingID, in: store) }
         } catch let error as DictationStoreError {
             try? FileManager.default.removeItem(at: backupURL)
             switch error {
             case .staleTranscript:
                 throw MeetingTranscriptRepairError.staleTranscript
+            case .meetingInProgress:
+                throw MeetingTranscriptRepairError.meetingInProgress(meetingID)
             case .meetingNotFound:
                 throw MeetingTranscriptRepairError.meetingNotFound(meetingID)
             default:
                 throw error
             }
+        }
+        if let newVoices {
+            moveNames(
+                meetingID: meetingID,
+                transcript: counts.transcript,
+                routes: newVoices.routes,
+                keptLabels: newVoices.keptLabels,
+                config: ConfigStore(supportDirectory: supportDirectory).load(),
+                store: store
+            )
         }
 
         return MeetingTranscriptRepairResult(
@@ -295,82 +354,93 @@ public enum MeetingTranscriptRepair {
             droppedWords: counts.droppedWords,
             droppedCharacters: counts.droppedCharacters,
             backup: backupURL.path,
-            undo: "Undo: restore \(backupURL.path) as the meeting transcript."
+            undo: "Undo: restore \(backupURL.path) as the meeting transcript.",
+            notice: notice
         )
     }
 
+    /// The new pass numbers the speakers again, so each name follows its voice to the new label. Without
+    /// voices nothing tells who a label is, and the names go to the list of names without a speaker.
+    private static func moveNames(
+        meetingID: Int64,
+        transcript: String,
+        routes: [SpeakerRoutePrints],
+        keptLabels: Set<String>,
+        config: AppConfig,
+        store: DictationStore
+    ) {
+        if routes.contains(where: { !$0.prints.isEmpty }) {
+            SpeakerRetranscriptionNaming.refreshAndApply(
+                meetingID: meetingID,
+                transcript: transcript,
+                routes: routes,
+                keptLabels: keptLabels,
+                config: config,
+                store: store
+            )
+            return
+        }
+        let renumbered = SpeakerIdentityCapture.transcriptLabels(in: transcript).subtracting(keptLabels)
+        do {
+            if try store.speakerAssignments(meetingID: meetingID).contains(where: { renumbered.contains($0.speakerLabel) }) {
+                try store.clearSpeakerNames(meetingID: meetingID)
+            }
+        } catch {
+            fputs("[speaker-identity] repair name clear failed: \(ContentPrivacy.shared.logDescription(error))\n", stderr)
+        }
+    }
+
+    /// Filters each session of a resumed meeting alone, because every session has its own clock and
+    /// call speech of one session says nothing about a line of another. A line that lost no sentence
+    /// stays as it was, in its place, so a clean transcript comes back unchanged.
     private static func filterTranscript(_ transcript: String, threshold: Double) -> Counts {
         let parsed = parseLines(transcript)
-        let ends = lineEndTimes(parsed)
-
-        var systemSegments: [SpeechSegment] = []
-        var micLabels: [String] = []
-        var micEntriesByLabel: [String: [(lineIndex: Int, segment: SpeechSegment)]] = [:]
-        var micLineIndices: [Int] = []
-
-        for (index, line) in parsed.enumerated() {
-            guard line.isTimedLine,
-                  let start = line.timestampSeconds,
-                  let label = line.label,
-                  let text = line.text else { continue }
-            let segment = SpeechSegment(start: start, end: ends[index], text: text)
-            if line.isMic {
-                micLineIndices.append(index)
-                if micEntriesByLabel[label] == nil {
-                    micLabels.append(label)
-                }
-                micEntriesByLabel[label, default: []].append((index, segment))
-            } else {
-                systemSegments.append(segment)
-            }
-        }
-
+        let sessions = TranscriptTimeBase.sessionIndices(ofLines: parsed.map(\.raw))
         var configuration = BleedFilterConfiguration.default
         configuration.overlapThreshold = threshold
+        var totalMicLines = 0
         var droppedSentences = 0
         var droppedWords = 0
         var droppedCharacters = 0
-        var keptByLine: [Int: [(segment: SpeechSegment, label: String)]] = [:]
+        var keptPieces: [Int: [SpeechSegment]] = [:]
 
-        for label in micLabels {
-            let entries = micEntriesByLabel[label] ?? []
+        for session in Set(sessions).sorted() {
+            let lineIndices = parsed.indices.filter { sessions[$0] == session }
+            let ends = lineEndTimes(lineIndices.map { parsed[$0] })
+            var systemSegments: [SpeechSegment] = []
+            var micSegments: [SpeechSegment] = []
+            var micLineIndices: [Int] = []
+            for (index, end) in zip(lineIndices, ends) {
+                guard let start = parsed[index].timestampSeconds, let text = parsed[index].text else { continue }
+                let segment = SpeechSegment(start: start, end: end, text: text)
+                if parsed[index].isMic {
+                    micSegments.append(segment)
+                    micLineIndices.append(index)
+                } else {
+                    systemSegments.append(segment)
+                }
+            }
             let result = MicrophoneBleedFilter.filter(
-                micTurns: entries.map(\.segment),
+                micTurns: micSegments,
                 systemSegments: systemSegments,
                 configuration: configuration
             )
+            totalMicLines += micSegments.count
             droppedSentences += result.droppedSentences
             droppedWords += result.droppedWords
             droppedCharacters += result.droppedCharacters
-            for kept in result.micTurns {
-                let owner = entries.first { entry in
-                    kept.start >= entry.segment.start - 0.0001
-                        && kept.start < max(entry.segment.end, entry.segment.start + 0.001)
-                } ?? entries.first { $0.segment.text == kept.text }
-                if let owner {
-                    keptByLine[owner.lineIndex, default: []].append((kept, label))
-                }
-            }
+            for (turn, pieces) in result.turnsWithDrops { keptPieces[micLineIndices[turn]] = pieces }
         }
 
-        var output: [String] = []
-        for (index, line) in parsed.enumerated() {
-            if line.isMic && line.isTimedLine {
-                let pieces = (keptByLine[index] ?? []).sorted { $0.segment.start < $1.segment.start }
-                for piece in pieces {
-                    output.append("[\(formatClock(piece.segment.start))] \(piece.label): \(piece.segment.text)")
-                }
-            } else {
-                output.append(line.raw)
-            }
+        let output = parsed.enumerated().flatMap { index, line -> [String] in
+            guard let pieces = keptPieces[index], let label = line.label else { return [line.raw] }
+            return pieces.map { "[\(formatClock($0.start))] \(label): \($0.text)" }
         }
-
-        let totalMicLines = micLineIndices.count
-        let keptMicLines = keptByLine.keys.filter { micLineIndices.contains($0) }.count
+        let droppedLines = keptPieces.values.filter(\.isEmpty).count
         return Counts(
             transcript: output.joined(separator: "\n"),
-            keptMicLines: keptMicLines,
-            droppedLines: max(0, totalMicLines - keptMicLines),
+            keptMicLines: totalMicLines - droppedLines,
+            droppedLines: droppedLines,
             totalMicLines: totalMicLines,
             droppedSentences: droppedSentences,
             droppedWords: droppedWords,
@@ -461,6 +531,16 @@ public enum MeetingTranscriptRepair {
         return String(format: "%02d:%02d:%02d", hours, minutes, remaining)
     }
 
+    /// Removes the transcript copies kept beside the library for one meeting, or for all of them.
+    static func removeBackups(meetingID: Int64?, supportDirectory: URL) throws {
+        let prefix = "transcript-backup-" + (meetingID.map { "\($0)-" } ?? "")
+        guard FileManager.default.fileExists(atPath: supportDirectory.path) else { return }
+        for url in try FileManager.default.contentsOfDirectory(at: supportDirectory, includingPropertiesForKeys: nil)
+            where url.lastPathComponent.hasPrefix(prefix) && url.pathExtension == "txt" {
+            try FileManager.default.removeItem(at: url)
+        }
+    }
+
     private static func writeBackup(
         transcript: String,
         meetingID: Int64,
@@ -484,12 +564,12 @@ public enum MeetingTranscriptRepair {
         return url
     }
 
-    private static func defaultRecordingTranscript(
+    private static func defaultRecordingPass(
         recordingURL: URL,
         meeting: MeetingRecord,
         threshold: Double,
         supportDirectory: URL
-    ) async throws -> String {
+    ) async throws -> RecordingPass {
         let config = ConfigStore(supportDirectory: supportDirectory).load()
         guard let backend = BackendOption.resolve(
             backend: config.meetingTranscriptionBackend,
@@ -540,7 +620,7 @@ public enum MeetingTranscriptRepair {
                 bleedFilter: bleedFilter,
                 meetingStart: AudioFileImportController.importedTranscriptTimelineStart()
             )
-            return outcome.transcript
+            return RecordingPass(transcript: outcome.transcript, routes: outcome.routes)
         } catch let error as MeetingTranscriptRepairError {
             throw error
         } catch {

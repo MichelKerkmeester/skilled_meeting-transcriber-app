@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // MARK: - 1. IMPORTS
 import Foundation
+import TranscriberCore
 
 // MARK: - 2. OPENAI DICTATION CONFIGURATION
 struct OpenAIDictationConfiguration: Sendable {
@@ -387,5 +388,13 @@ enum OpenAITranscriptionClient {
         let session = OpenAIRealtimeTranscriptionSession(configuration: configuration)
         try await session.start()
         await session.cancel()
+    }
+}
+
+// MARK: - 10. LOG TEXT
+extension OpenAITranscriptionError: ServiceAnswerError {
+    var logReason: String? {
+        if case .server = self { return "OpenAI server error" }
+        return nil
     }
 }

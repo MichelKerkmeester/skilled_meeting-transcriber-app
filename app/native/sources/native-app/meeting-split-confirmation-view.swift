@@ -14,7 +14,8 @@ struct MeetingSplitConfirmationView: View {
     @State private var isApplying = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
+        VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
                 Text("Split recording?")
                     .font(TranscriberTheme.title2())
@@ -29,7 +30,8 @@ struct MeetingSplitConfirmationView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     previewRow("Meetings after split", value: "\(plan.segmentCount)")
                     SettingsDivider()
-                    previewRow("Cuts", value: plan.cuts.map(MeetingSplitService.clockString).joined(separator: ", "))
+                    // The cuts read in the same clock as the transcript lines they fall between.
+                    previewRow("Cuts", value: plan.cuts.map { ContextRailModel.clockLabel(seconds: $0) }.joined(separator: ", "))
                     SettingsDivider()
                     previewRow(
                         "Transcript lines",
@@ -38,41 +40,43 @@ struct MeetingSplitConfirmationView: View {
                 }
             }
 
-            HStack(spacing: TranscriberTheme.spacing12) {
-                if isApplying {
-                    ProgressView()
-                        .controlSize(TranscriberTheme.controlSize(.small))
-                    Text("Splitting…")
-                        .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
-                }
+        }
+            .padding(TranscriberTheme.spacing24)
+            .frame(maxWidth: .infinity, alignment: .leading)
 
-                Spacer()
+            footer
+        }
+        .frame(width: MeetingSplitConfirmationMetrics.sheetWidth)
+        .background(TranscriberTheme.backgroundBase)
+        .interactiveDismissDisabled(isApplying)
+    }
 
-                Button("Cancel") {
-                    onCancel()
-                }
+    private var footer: some View {
+        TranscriberSheetFooter(height: 60) {
+            if isApplying {
+                ProgressView()
+                    .transcriberSpinner()
+                Text("Splitting…")
+                    .font(TranscriberTheme.caption())
+                    .foregroundStyle(TranscriberTheme.textSecondary)
+            }
+
+            Spacer(minLength: TranscriberTheme.spacing8)
+
+            Button(action: onCancel) { TranscriberSheetActionLabel("Cancel") }
                 .keyboardShortcut(.cancelAction)
                 .buttonStyle(.transcriber(.secondary))
                 .disabled(isApplying)
 
-                Button {
-                    Task { await confirm() }
-                } label: {
-                    Text(isApplying ? "Splitting…" : "Split into \(plan.segmentCount)")
-                        .font(TranscriberTheme.captionSemibold())
-                        .padding(.horizontal, TranscriberTheme.spacing12)
-                        .frame(minHeight: rem(28))
-                }
-                .keyboardShortcut(.defaultAction)
-                .buttonStyle(.transcriber(.primary))
-                .disabled(isApplying)
+            Button {
+                Task { await confirm() }
+            } label: {
+                TranscriberSheetActionLabel(isApplying ? "Splitting…" : "Split into \(plan.segmentCount)")
             }
+            .keyboardShortcut(.defaultAction)
+            .buttonStyle(.transcriber(.primary))
+            .disabled(isApplying)
         }
-        .padding(TranscriberTheme.spacing24)
-        .frame(width: rem(430))
-        .background(TranscriberTheme.backgroundBase)
-        .interactiveDismissDisabled(isApplying)
     }
 
     private func previewRow(_ label: String, value: String) -> some View {
@@ -95,4 +99,9 @@ struct MeetingSplitConfirmationView: View {
         _ = await onConfirm()
         isApplying = false
     }
+}
+
+// MARK: - SHEET METRICS
+private enum MeetingSplitConfirmationMetrics {
+    static var sheetWidth: CGFloat { rem(430) }
 }

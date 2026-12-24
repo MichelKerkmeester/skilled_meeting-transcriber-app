@@ -37,7 +37,7 @@ struct TranscriptCleanupBackendOption: Equatable, Identifiable {
 
     static let local = TranscriptCleanupBackendOption(
         backend: "local",
-        label: "Local Model",
+        label: "Local model",
         llmBackend: nil
     )
 
@@ -86,7 +86,7 @@ struct QuilModelSourceOption: Equatable, Identifiable {
 
     static let localModels = QuilModelSourceOption(
         id: "local-models",
-        label: "Local Models",
+        label: "Local models",
         hostedBackend: nil
     )
 

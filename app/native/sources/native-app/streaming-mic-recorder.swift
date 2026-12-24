@@ -98,6 +98,10 @@ final class StreamingMicRecorder: StreamingDictationRecording, StreamingDictatio
     let usesVoiceProcessing: Bool
     private let recoversFromInputConfigurationChanges: Bool
     private let observesInputConfigurationChanges: Bool
+    /// True in a meeting: its transcript and its recording come from the live samples, so a full
+    /// disk ends this file only. A dictation reads its text from the file, so there it is a failure.
+    private let keepsCapturingWithoutFile: Bool
+    private let writeFile: WavRecordingFile.Write
     private let graphLock = NSRecursiveLock()
     /// Published independently of graphLock: invalidateForTeardown() must land
     /// even while a worker is blocked in engine startup holding graphLock, so
@@ -128,9 +132,7 @@ final class StreamingMicRecorder: StreamingDictationRecording, StreamingDictatio
     }
 
     private struct FileState {
-        var fileHandle: FileHandle?
-        var fileURL: URL?
-        var bytesWritten: Int = 0
+        var file: WavRecordingFile?
         var latestPowerDB: Float = -160
         var isPaused = false
     }
@@ -144,8 +146,12 @@ final class StreamingMicRecorder: StreamingDictationRecording, StreamingDictatio
         recoversFromInputConfigurationChanges: Bool = false,
         observesInputConfigurationChanges: Bool? = nil,
         usesVoiceProcessing: Bool = false,
+        keepsCapturingWithoutFile: Bool = false,
+        writeFile: @escaping WavRecordingFile.Write = { try $0.write(contentsOf: $1) },
         makeEngine: @escaping () -> AVAudioEngine = { AVAudioEngine() }
     ) {
+        self.keepsCapturingWithoutFile = keepsCapturingWithoutFile
+        self.writeFile = writeFile
         self.directoryName = directoryName
         self.makeEngine = makeEngine
         self.usesVoiceProcessing = usesVoiceProcessing
@@ -253,10 +259,7 @@ final class StreamingMicRecorder: StreamingDictationRecording, StreamingDictatio
                 state = FileState()
                 return old
             }
-            state.fileHandle?.closeFile()
-            if let url = state.fileURL {
-                try? FileManager.default.removeItem(at: url)
-            }
+            state.file?.discard()
             throw error
         }
     }
@@ -352,17 +355,18 @@ final class StreamingMicRecorder: StreamingDictationRecording, StreamingDictatio
             }()
 
             // File lifecycle is serialized on processingQueue. Snapshot the
-            // handle so currentPower()/pause() never wait behind disk I/O.
-            guard let handle = self.lock.withLock({ $0.fileHandle }) else { return }
-            do {
-                try handle.write(contentsOf: pcmData)
-            } catch {
-                self.bufferedCapture?.close()
-                self.reportRecordingFailure(error, recordingID: recordingID)
-                return
+            // file so currentPower()/pause() never wait behind disk I/O.
+            let file = self.lock.withLock { $0.file }
+            guard file != nil || self.keepsCapturingWithoutFile else { return }
+            if let error = file?.append(pcmData) {
+                guard self.keepsCapturingWithoutFile else {
+                    self.bufferedCapture?.close()
+                    self.reportRecordingFailure(error, recordingID: recordingID)
+                    return
+                }
+                fputs("[streaming-mic] stopped writing the microphone track, live capture goes on: \(error)\n", stderr)
             }
             self.lock.withLock { state in
-                state.bytesWritten += pcmData.count
                 state.latestPowerDB = state.isPaused ? -160 : powerDB
             }
 
@@ -480,7 +484,14 @@ final class StreamingMicRecorder: StreamingDictationRecording, StreamingDictatio
     }
 
     private func beginRecordingFile() throws -> UUID {
-        let fileState = try createNewFile()
+        let fileState: FileState
+        do {
+            fileState = try createNewFile()
+        } catch {
+            guard keepsCapturingWithoutFile else { throw error }
+            fputs("[streaming-mic] no file for the microphone track, live capture goes on: \(error)\n", stderr)
+            fileState = FileState()
+        }
         lock.withLock { $0 = fileState }
         let recordingID = UUID()
         failureLock.withLock {
@@ -648,7 +659,7 @@ final class StreamingMicRecorder: StreamingDictationRecording, StreamingDictatio
         graphLock.lock()
         defer { graphLock.unlock() }
 
-        guard runState.isRunning || lock.withLock({ $0.fileHandle != nil }) else { return nil }
+        guard runState.isRunning || lock.withLock({ $0.file != nil }) else { return nil }
         runState.markStopped()
         removeConfigurationChangeObserverIfNeeded()
 
@@ -728,10 +739,7 @@ final class StreamingMicRecorder: StreamingDictationRecording, StreamingDictatio
             state = FileState()
             return old
         }
-        state.fileHandle?.closeFile()
-        if let url = state.fileURL {
-            try? FileManager.default.removeItem(at: url)
-        }
+        state.file?.discard()
     }
 
     /// Approximate current power level (dB) from recent samples.
@@ -803,34 +811,11 @@ final class StreamingMicRecorder: StreamingDictationRecording, StreamingDictatio
     // MARK: - 2. FILE MANAGEMENT
 
     private func createNewFile() throws -> FileState {
-        let dir = FileManager.default.temporaryDirectory
-            .appendingPathComponent(directoryName, isDirectory: true)
-        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        let url = dir.appendingPathComponent(UUID().uuidString).appendingPathExtension("wav")
-        FileManager.default.createFile(atPath: url.path, contents: nil)
-        guard let handle = FileHandle(forWritingAtPath: url.path) else {
-            throw NSError(domain: "StreamingMicRecorder", code: 3, userInfo: [
-                NSLocalizedDescriptionKey: "Could not open file for writing",
-            ])
-        }
-        // Write placeholder WAV header (will be finalized on close)
-        handle.write(WavWriter.header(dataSize: 0))
-        return FileState(fileHandle: handle, fileURL: url, bytesWritten: 0)
+        FileState(file: try WavRecordingFile(temporaryDirectory: directoryName, write: writeFile))
     }
 
     private func finalizeFile(_ state: FileState) -> URL? {
-        guard let handle = state.fileHandle, let url = state.fileURL else { return nil }
-
-        // Rewrite WAV header with correct data size
-        handle.seek(toFileOffset: 0)
-        handle.write(WavWriter.header(dataSize: UInt32(state.bytesWritten)))
-        handle.closeFile()
-
-        if state.bytesWritten == 0 {
-            try? FileManager.default.removeItem(at: url)
-            return nil
-        }
-        return url
+        state.file?.finish().url
     }
 
 }

@@ -20,9 +20,17 @@ struct TranscriberSortChip: View {
     let sections: [TranscriberActionSection]
     /// The anchored panel's width in unzoomed points.
     var width: CGFloat? = 280
-    /// True in a narrow toolbar: the chip keeps its icon, direction arrow and chevron and drops
-    /// the key words, while VoiceOver still reads the full name.
+    /// True in a narrow toolbar where the short word no longer fits: the chip shows one sort glyph
+    /// and drops the direction arrow and the chevron, while VoiceOver reads the full name and the
+    /// tooltip keeps the sort sentence.
     var compact = false
+    /// The Menu panel's form, for a table whose choices read as a list.
+    var variant: TranscriberMenuPanelVariant? = nil
+    /// The words VoiceOver reads in place of the composed announcement.
+    var spoken: String? = nil
+    /// The tooltip in place of the composed one.
+    var tooltip: String? = nil
+    @Environment(\.transcriberLooksEnabled) private var isEnabled
 
     /// The direction word shared by the spoken name and the tooltip.
     static func orderWord(_ ascending: Bool) -> String {
@@ -43,49 +51,52 @@ struct TranscriberSortChip: View {
     var body: some View {
         TranscriberMenuTrigger(
             itemID: itemID,
-            title: Self.announcement(title: title, ascending: ascending),
+            title: spoken ?? Self.announcement(title: title, ascending: ascending),
             sections: sections,
             keepsSectionTitles: true,
             width: width,
-            help: Self.help(title: title, ascending: ascending),
+            help: tooltip ?? Self.help(title: title, ascending: ascending),
+            variant: variant,
             label: { label }
         )
     }
 
+    private var ink: Color { isEnabled ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary }
+
+    /// The short words of the boards, "Last meeting ↓", "Name ↑" and "Added ↓". When the word
+    /// cannot fit, one sort glyph stands alone and the menu and tooltip still name the sort.
     private var label: some View {
-        HStack(spacing: TranscriberSortChipMetrics.labelSpacing) {
-            TranscriberIcon(.arrowsDownUp, size: TranscriberTheme.glyphSmall)
-                .foregroundStyle(TranscriberTheme.textSecondary)
-                .accessibilityHidden(true)
-            if !compact {
-                Text(title)
-                    .font(TranscriberTheme.captionMedium())
-                    .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(1)
+        HStack(spacing: TranscriberTheme.spacing6) {
+            if compact {
+                TranscriberIcon(.arrowsDownUp, size: TranscriberTheme.glyphSmall)
+                    .foregroundStyle(ink)
+                    .help(tooltip ?? Self.help(title: title, ascending: ascending))
+                    .accessibilityHidden(true)
+            } else {
+                HStack(spacing: TranscriberTheme.spacing4) {
+                    Text(title)
+                        .font(TranscriberTheme.captionMedium())
+                        .lineLimit(1)
+                    TranscriberIcon(ascending ? .arrowUp : .arrowDown, size: TranscriberTheme.glyphSmall)
+                        .accessibilityHidden(true)
+                }
+                .foregroundStyle(ink)
+                TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
+                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .accessibilityHidden(true)
             }
-            TranscriberIcon((ascending) ? .arrowUp : .arrowDown, size: TranscriberTheme.glyphSmall)
-                .foregroundStyle(TranscriberTheme.textTertiary)
-                .accessibilityHidden(true)
-            TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
-                .foregroundStyle(TranscriberTheme.textTertiary)
-                .accessibilityHidden(true)
         }
         .padding(.horizontal, TranscriberSortChipMetrics.labelHorizontalInset)
-        .frame(height: rem(24))
-        .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
-        .overlay {
-            RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
-                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1)
-                .allowsHitTesting(false)
-        }
+        // A chip in a header or a search row stands at the regular control height.
+        .frame(minHeight: rem(TranscriberControlSize.regular.height))
+        .transcriberTriggerChrome(.chip)
         .fixedSize()
     }
 }
 
 // MARK: - TRANSCRIBER SORT CHIP METRICS
-/// Local spacing and inset for the sort chip label. The theme applies the window zoom when it
-/// reads a length.
+/// Local inset for the sort chip label. The theme applies the window zoom when it reads a
+/// length.
 private enum TranscriberSortChipMetrics {
-    static var labelSpacing: CGFloat { rem(5) }
-    static var labelHorizontalInset: CGFloat { rem(10) }
+    static var labelHorizontalInset: CGFloat { TranscriberTheme.spacing10 }
 }

@@ -2,9 +2,9 @@
 // MODULE: Page History Routing
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
-// The pure routing behind the mouse back and forward buttons and the trackpad swipe. One
-// app-level monitor translates the event and asks this router which page action it means, so
-// every page shares one table and no page carries its own monitor.
+// The pure routing behind the mouse back and forward buttons and the swipe gesture. One
+// app-level monitor translates the event and asks this router what it means, so every page
+// shares one table and no page carries its own monitor.
 import AppKit
 import Foundation
 
@@ -14,9 +14,31 @@ enum PageHistoryDirection: Equatable, Sendable {
 }
 
 // MARK: - 2. EVENT TRANSLATION
+/// The two ways a press arrives: a side button as itself, or the swipe that a trackpad and many
+/// mouse drivers send in its place.
+enum PageHistorySource: Equatable, Sendable {
+    case button(Int)
+    case swipe(deltaX: CGFloat)
+}
+
 enum PageHistoryEvent {
     static let backMouseButton = 3
     static let forwardMouseButton = 4
+
+    static func source(of event: NSEvent) -> PageHistorySource? {
+        switch event.type {
+        case .otherMouseDown: return .button(event.buttonNumber)
+        case .swipe: return .swipe(deltaX: event.deltaX)
+        default: return nil
+        }
+    }
+
+    static func direction(of source: PageHistorySource) -> PageHistoryDirection? {
+        switch source {
+        case .button(let number): return direction(buttonNumber: number)
+        case .swipe(let deltaX): return direction(swipeDeltaX: deltaX)
+        }
+    }
 
     /// Mouse button 3 is back and button 4 is forward, as on a browser mouse.
     static func direction(buttonNumber: Int) -> PageHistoryDirection? {
@@ -27,73 +49,66 @@ enum PageHistoryEvent {
         }
     }
 
-    /// A trackpad swipe reports a negative horizontal delta for the two-finger swipe to the
-    /// right that goes back, and a positive delta for the swipe to the left that goes forward.
+    /// AppKit reports a swipe to the left as a positive `deltaX` and a swipe to the right as a
+    /// negative one (NSEvent.h). Browsers take the swipe to the left as back, and mouse drivers
+    /// send that swipe for the back button, so the app follows them. A swipe up or down has no
+    /// horizontal delta. Sideways scrolling sends scroll events and never a swipe.
     static func direction(swipeDeltaX: CGFloat) -> PageHistoryDirection? {
-        if swipeDeltaX < 0 { return .back }
-        if swipeDeltaX > 0 { return .forward }
+        if swipeDeltaX > 0 { return .back }
+        if swipeDeltaX < 0 { return .forward }
         return nil
     }
 }
 
 // MARK: - 3. ACTIVE PAGE
+/// Settings steps its own sections. Every other page is one visit of the app-wide page history.
 enum PageHistoryPage: Equatable, Sendable {
-    case meetingsBrowser
-    case meetingDocument
+    case visit
     case settings
-    case none
 
-    static func resolve(selectedTab: DashboardTab, navigation: MeetingsNavigationState) -> PageHistoryPage {
-        switch selectedTab {
-        case .meetings:
-            if case .document = navigation { return .meetingDocument }
-            return .meetingsBrowser
-        case .settings:
-            return .settings
-        default:
-            return .none
-        }
+    static func resolve(selectedTab: DashboardTab) -> PageHistoryPage {
+        selectedTab == .settings ? .settings : .visit
     }
 }
 
 // MARK: - 4. ACTION
 enum PageHistoryAction: Equatable, Sendable {
-    case folderBack, folderForward, meetingBack, settingsBack, settingsForward
+    case pageBack, pageForward, settingsBack, settingsForward
 }
 
-/// What keeps a back or forward press from stealing input meant for editing, a sheet or a menu.
+/// What lies over the page when a press arrives. A text field with the cursor is not among
+/// them: a browser goes back from a field too, and the edit is kept on the way.
 struct PageHistoryFocus: Equatable, Sendable {
-    var hasTextInput: Bool
     var hasSheet: Bool
     var hasMenu: Bool
 
-    static let clear = PageHistoryFocus(hasTextInput: false, hasSheet: false, hasMenu: false)
+    static let clear = PageHistoryFocus(hasSheet: false, hasMenu: false)
+}
+
+enum PageHistoryOutcome: Equatable, Sendable {
+    /// The press belongs to someone else and goes on unchanged.
+    case pass
+    /// The press closes the open menu and steps nowhere.
+    case closeMenu
+    case step(PageHistoryAction)
 }
 
 enum PageHistoryRouter {
-    static func blocks(_ focus: PageHistoryFocus) -> Bool {
-        focus.hasTextInput || focus.hasSheet || focus.hasMenu
-    }
-
-    /// The action one back or forward press means on the active page, or nil when the event
-    /// belongs to someone else (another window), a text field, sheet or menu has focus, or the
-    /// page has no history in that direction and must do nothing.
-    static func action(
+    /// What one back or forward press means. `isOverMainWindow` covers the window itself and
+    /// the panels that hang from it. A sheet or a cover keeps the page still.
+    static func outcome(
         direction: PageHistoryDirection,
         page: PageHistoryPage,
         focus: PageHistoryFocus = .clear,
-        isMainWindowKey: Bool = true
-    ) -> PageHistoryAction? {
-        guard isMainWindowKey, !blocks(focus) else { return nil }
+        isOverMainWindow: Bool = true
+    ) -> PageHistoryOutcome {
+        guard isOverMainWindow, !focus.hasSheet else { return .pass }
+        if focus.hasMenu { return .closeMenu }
         switch page {
-        case .meetingsBrowser:
-            return direction == .back ? .folderBack : .folderForward
-        case .meetingDocument:
-            return direction == .back ? .meetingBack : nil
+        case .visit:
+            return .step(direction == .back ? .pageBack : .pageForward)
         case .settings:
-            return direction == .back ? .settingsBack : .settingsForward
-        case .none:
-            return nil
+            return .step(direction == .back ? .settingsBack : .settingsForward)
         }
     }
 }

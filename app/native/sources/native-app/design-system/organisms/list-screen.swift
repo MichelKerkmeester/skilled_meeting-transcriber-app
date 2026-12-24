@@ -5,7 +5,7 @@
 import SwiftUI
 
 /// The shell of a keyboard list screen: a search bar slot, the content slot and an optional
-/// footer such as an action bar. The shell stacks the slots with no gap, fills the page and
+/// footer. The shell stacks the slots with no gap, fills the page and
 /// paints the page background, so each screen keeps only its own content.
 struct TranscriberListScreen<Search: View, Content: View, Footer: View>: View {
     @ViewBuilder let search: Search

@@ -44,7 +44,7 @@ private enum DetailFixture {
 // MARK: - 2. PRIMARY ACTION
 @Suite("Meeting detail primary action")
 struct MeetingDetailPrimaryActionTests {
-    @Test("Return copies the notes on Notes and the transcript on Transcript")
+    @Test("Copy takes the notes on Notes and the transcript on Transcript")
     func copiesWhatIsShown() {
         #expect(MeetingDetailPrimaryAction.resolve(DetailFixture.state(mode: .notes)) == .copyNotes)
         #expect(MeetingDetailPrimaryAction.resolve(DetailFixture.state(mode: .transcript)) == .copyTranscript)
@@ -52,8 +52,8 @@ struct MeetingDetailPrimaryActionTests {
         #expect(MeetingDetailPrimaryAction.copyTranscript.label == "Copy transcript")
     }
 
-    @Test("A resumable meeting still copies on Return; resuming takes its own key")
-    func resumeNeverTakesReturn() {
+    @Test("A resumable meeting still copies; resuming takes its own key")
+    func resumeTakesItsOwnKey() {
         let state = DetailFixture.state { $0.canResume = true }
         #expect(MeetingDetailPrimaryAction.resolve(state) == .copyNotes)
         #expect(DetailFixture.item(.resume, in: state)?.shortcut == MeetingDetailShortcuts.resume)
@@ -63,6 +63,26 @@ struct MeetingDetailPrimaryActionTests {
     func editorPagesCopyNotes() {
         for status in [MeetingStatus.recording, .processing, .noteOnly, .failed] {
             #expect(MeetingDetailPrimaryAction.resolve(DetailFixture.state(status, mode: .transcript)) == .copyNotes)
+        }
+    }
+
+    @Test("A recording that shows only its transcript copies the transcript, and no finished page follows that")
+    func liveTranscriptCopies() {
+        let live = DetailFixture.state(.recording, mode: .notes) { $0.showsOnlyLiveTranscript = true }
+        #expect(MeetingDetailPrimaryAction.resolve(live) == .copyTranscript)
+        #expect(DetailFixture.item(.copy, in: live)?.title == "Copy transcript")
+        #expect(MeetingDetailPrimaryAction.resolve(DetailFixture.state(mode: .notes) { $0.showsOnlyLiveTranscript = true }) == .copyNotes)
+    }
+
+    @Test("Undo and Redo are rows of the panel while a notes editor is open, with the keys of the Edit menu")
+    func notesHistoryRows() {
+        #expect(DetailFixture.item(.undoNotes, in: DetailFixture.state(mode: .notes)) == nil)
+        for status in [MeetingStatus.completed, .recording, .processing, .noteOnly] {
+            let state = DetailFixture.state(status, mode: .notes) { $0.canUndoNotes = true }
+            #expect(DetailFixture.item(.undoNotes, in: state)?.isEnabled == true)
+            #expect(DetailFixture.item(.redoNotes, in: state)?.isEnabled == false)
+            // The page must not take the key from a title or a search field that is typed in.
+            #expect(DetailFixture.item(.undoNotes, in: state)?.shortcutIsMenuOwned == true)
         }
     }
 }
@@ -107,6 +127,55 @@ struct MeetingDetailActionPanelTests {
         #expect(DetailFixture.item(.splitRecording, in: busy)?.title == "Splitting recording…")
         #expect(DetailFixture.item(.splitRecording, in: busy)?.isEnabled == false)
         #expect(busy.isBusy)
+        // Done would write the whole transcript over the first part, and a second pass its text.
+        for change in [\MeetingDetailChromeState.isEditing, \MeetingDetailChromeState.isRetranscribing] {
+            let changing = DetailFixture.state {
+                $0.hasSavedRecording = true
+                $0[keyPath: change] = true
+            }
+            #expect(DetailFixture.item(.splitRecording, in: changing)?.isEnabled == false)
+        }
+    }
+
+    @Test("A resumed meeting shows Split recording dimmed with its reason")
+    func splitOfResumedMeeting() {
+        let resumed = DetailFixture.state {
+            $0.hasSavedRecording = true
+            $0.holdsSeveralSessions = true
+        }
+        let item = DetailFixture.item(.splitRecording, in: resumed)
+        #expect(item?.isEnabled == false)
+        #expect(item?.subtitle?.contains("resumed") == true)
+        #expect(DetailFixture.item(.splitRecording, in: DetailFixture.state { $0.hasSavedRecording = true })?.subtitle == nil)
+    }
+
+    @Test("The page of a left-over recording steers no other meeting")
+    func leftOverPageOwnsNothing() {
+        #expect(MeetingsRecordingOwnership.recordsAnother(than: 1, recordingID: 2))
+        #expect(!MeetingsRecordingOwnership.recordsAnother(than: 1, recordingID: 1))
+        #expect(!MeetingsRecordingOwnership.recordsAnother(than: 1, recordingID: nil))
+    }
+
+    /// A split behind the open editor came back with Done: the first part got the lines of every part.
+    @Test("Split recording waits for an open transcript edit and any other run, and no edit starts during a split")
+    func splitWaitsForOtherWork() {
+        let paths: [WritableKeyPath<MeetingDetailChromeState, Bool>] = [\.isEditing, \.isSummarizing, \.isRetranscribing]
+        for path in paths {
+            let state = DetailFixture.state {
+                $0.hasSavedRecording = true
+                $0[keyPath: path] = true
+            }
+            #expect(DetailFixture.item(.splitRecording, in: state)?.isEnabled == false)
+        }
+        func edit(isEditing: Bool, isSplitting: Bool) -> MeetingDetailActionItem? {
+            DetailFixture.item(.edit, in: DetailFixture.state(.completed, mode: .transcript) {
+                $0.isEditing = isEditing
+                $0.isSplitting = isSplitting
+            })
+        }
+        #expect(edit(isEditing: false, isSplitting: false)?.isEnabled == true)
+        #expect(edit(isEditing: false, isSplitting: true)?.isEnabled == false)
+        #expect(edit(isEditing: true, isSplitting: true)?.isEnabled == true)
     }
 
     @Test("A live recording offers its controls, keeps Stop for the menu and gives Mark the move key")
@@ -152,10 +221,10 @@ struct MeetingDetailActionPanelTests {
         #expect(DetailFixture.item(.template, in: state)?.isEnabled == false)
     }
 
-    @Test("A processing meeting has nothing to export or regenerate yet, and keeps its tabs")
+    @Test("A processing meeting has nothing to export or regenerate yet, and one document")
     func processingMeeting() {
         let ids = MeetingDetailActionLogic.ids(DetailFixture.state(.processing))
-        #expect(ids == [.copy, .notes, .transcript, .ask, .rename, .move, .people, .delete])
+        #expect(ids == [.copy, .ask, .rename, .move, .people, .delete])
     }
 
     @Test("Regenerate waits for a configured provider and turns into Apply template when one is chosen")
@@ -163,8 +232,29 @@ struct MeetingDetailActionPanelTests {
         #expect(DetailFixture.item(.regenerate, in: DetailFixture.state { $0.canSummarize = false })?.isEnabled == false)
         #expect(DetailFixture.item(.regenerate, in: DetailFixture.state { $0.isSummarizing = true })?.isEnabled == false)
         #expect(DetailFixture.item(.regenerate, in: DetailFixture.state { $0.hasPendingTemplate = true })?.title == "Apply template")
+        // The panel and the row beside the tabs run one action, so they share its words.
+        #expect(DetailFixture.item(.regenerate, in: DetailFixture.state { $0.hasPendingTemplate = false })?.title
+            == MeetingTabAction.regenerate.title(hasTemplateChange: false))
         #expect(DetailFixture.item(.applyRestore, in: DetailFixture.state { $0.hasRestorableNotes = true }) != nil)
         #expect(DetailFixture.item(.regenerate, in: DetailFixture.state { $0.isGranolaImport = true }) == nil)
+    }
+
+    @Test("The tab actions have one whole name each, and a refused capture asks to try again like a start")
+    func wholeNames() {
+        #expect(MeetingTabAction.regenerate.title(hasTemplateChange: false) == "Regenerate summary")
+        #expect(MeetingTabAction.regenerate.title(hasTemplateChange: true) == "Apply template")
+        #expect(TranscriberRecordingBarLogic.retryTitle == MeetingStartCopy.retryTitle)
+    }
+
+    /// Regenerate beside the tabs replaced the notes of an import, and nothing on the page brought them back.
+    @Test("Replaced notes can be restored on every finished meeting, an import included", arguments: [false, true])
+    func restoreShowsForImports(isImport: Bool) {
+        #expect(MeetingTabAction.actions(for: .notes).contains(.regenerate))
+        #expect(DetailFixture.item(.applyRestore, in: DetailFixture.state {
+            $0.isGranolaImport = isImport
+            $0.hasRestorableNotes = true
+        })?.isEnabled == true)
+        #expect(DetailFixture.item(.applyRestore, in: DetailFixture.state { $0.isGranolaImport = isImport }) == nil)
     }
 
     @Test("Edit stays for the transcript and reads Done while an edit is open")
@@ -173,6 +263,14 @@ struct MeetingDetailActionPanelTests {
         #expect(DetailFixture.item(.edit, in: DetailFixture.state(mode: .transcript))?.title == "Edit transcript")
         let editing = DetailFixture.state { $0.isEditing = true; $0.documentMode = .transcript }
         #expect(DetailFixture.item(.edit, in: editing)?.title == "Done editing")
+        let running = DetailFixture.state { $0.isRetranscribing = true; $0.documentMode = .transcript }
+        #expect(DetailFixture.item(.edit, in: running)?.isEnabled == false)
+        let editingWhileRunning = DetailFixture.state {
+            $0.isEditing = true
+            $0.isRetranscribing = true
+            $0.documentMode = .transcript
+        }
+        #expect(DetailFixture.item(.edit, in: editingWhileRunning)?.isEnabled == true, "Done always leaves the editor")
         #expect(DetailFixture.item(.resume, in: DetailFixture.state { $0.canResume = true; $0.isEditing = true })?.isEnabled == false)
     }
 
@@ -190,12 +288,23 @@ struct MeetingDetailActionPanelTests {
         #expect(DetailFixture.item(.repairTranscript, in: busy)?.isEnabled == false)
     }
 
+    @Test("The steps through the list show both rows when one of them has somewhere to go")
+    func neighbourRows() {
+        #expect(DetailFixture.item(.nextMeeting, in: DetailFixture.state()) == nil)
+        let last = DetailFixture.state { $0.hasPreviousMeeting = true }
+        #expect(DetailFixture.item(.previousMeeting, in: last)?.isEnabled == true)
+        #expect(DetailFixture.item(.nextMeeting, in: last)?.isEnabled == false)
+        #expect(DetailFixture.item(.nextMeeting, in: last)?.shortcut?.label == "⌥⌘↓")
+        #expect(DetailFixture.item(.previousMeeting, in: DetailFixture.state(.recording) { $0.hasPreviousMeeting = true }) == nil)
+    }
+
     @Test("Every shortcut is listed once on the page")
     func shortcutsAreUnique() {
         let state = DetailFixture.state {
             $0.canResume = true
             $0.hasSavedRecording = true
             $0.canRetranscribe = true
+            $0.hasNextMeeting = true
         }
         let shortcuts = MeetingDetailActionLogic.groups(state).flatMap(\.items).compactMap(\.shortcut)
         #expect(Set(shortcuts).count == shortcuts.count)
@@ -219,9 +328,14 @@ struct MeetingDetailKeyTests {
         #expect(MeetingDetailKeyLogic.outcome(for: .escape, focus: .singleLineField, chatOpen: true, canGoBack: true) == .closeChat)
     }
 
-    @Test("Return copies from the page, never from a field")
-    func returnRunsPrimary() {
-        #expect(MeetingDetailKeyLogic.outcome(for: .activate, focus: .none, chatOpen: false, canGoBack: true) == .runPrimary)
+    @Test("Return runs nothing, because Copy has one key in every state")
+    func returnRunsNothing() {
+        #expect(MeetingDetailKeyLogic.outcome(for: .activate, focus: .none, chatOpen: false, canGoBack: true) == .ignore)
+        for status in [MeetingStatus.recording, .processing, .completed, .noteOnly, .failed] {
+            let copy = DetailFixture.item(.copy, in: DetailFixture.state(status))
+            #expect(copy?.shortcut == MeetingDetailShortcuts.copy && copy?.isEnabled == true)
+            #expect(DetailFixture.item(.copy, in: DetailFixture.state(status) { $0.canCopy = false })?.isEnabled == false)
+        }
         #expect(MeetingDetailKeyLogic.outcome(for: .activate, focus: .singleLineField, chatOpen: false, canGoBack: true) == .ignore)
         #expect(MeetingDetailKeyLogic.outcome(for: .moveDown, focus: .none, chatOpen: false, canGoBack: true) == .ignore)
     }
@@ -235,6 +349,14 @@ struct MeetingDetailKeyTests {
         #expect(MeetingDetailKeyLogic.outcome(for: .shortcut(regenerate), focus: .none, chatOpen: false, canGoBack: true) == .action(regenerate))
         #expect(MeetingDetailKeyLogic.outcome(for: .shortcut(MeetingsBottomEdge.actionsShortcut), focus: .none,
                                               chatOpen: false, canGoBack: true) == .toggleActions)
+    }
+
+    @Test("The steps through the list leave every caret alone")
+    func neighbourKeys() {
+        let next = MeetingDetailShortcuts.nextMeeting
+        #expect(MeetingDetailKeyLogic.outcome(for: .shortcut(next), focus: .none, chatOpen: false, canGoBack: true) == .action(next))
+        #expect(MeetingDetailKeyLogic.outcome(for: .shortcut(next), focus: .singleLineField, chatOpen: false, canGoBack: true) == .ignore)
+        #expect(MeetingDetailKeyLogic.outcome(for: .shortcut(next), focus: .multiLineEditor, chatOpen: false, canGoBack: true) == .ignore)
     }
 
     @Test("Mark reaches a live recording from inside its notes editor, and nowhere else")
@@ -268,6 +390,54 @@ struct MeetingDetailKeyTests {
 // MARK: - 8. HEADER
 @Suite("Meeting detail header")
 struct MeetingDetailHeaderTests {
+    @MainActor
+    @Test("A meeting without people offers Add people, and the action opens the sheet")
+    func emptyPeople() async throws {
+        let page = try await MeetingPageProbe.make(width: 930, prepare: { library, id in
+            for person in try library.store.listMeetingParticipants(meetingID: id) {
+                try library.store.removeMeetingParticipant(meetingID: id, participantIdentifier: person.participantIdentifier)
+            }
+            // The open fixture meeting also carries confirmed speakers, which still count as its people.
+            try library.store.replaceSpeakerRows(meetingID: id, prints: [], assignments: [], rejections: [])
+        })
+        defer { page.close() }
+        await page.show()
+        #expect(await page.waitForControl("Add people"), "Add people never appeared")
+        try await page.press("Add people")
+        #expect(await page.waitForSheet { $0.contains("Find participants") })
+        #expect(page.sheetText.contains("Done"))
+    }
+
+    @MainActor
+    @Test("The people count stands in the header, and a request of the list opens the sheet once")
+    func peopleRequest() async throws {
+        let page = try await MeetingPageProbe.make(width: 930, prepare: { library, id in
+            for name in ["Avery Quinn", "Jordan Vale"] {
+                try library.store.attachMeetingParticipant(meetingID: id, participant:
+                    MeetingParticipantDraft(participantIdentifier: "manual:\(name)", displayName: name))
+            }
+        })
+        defer { page.close() }
+        await page.show()
+        #expect(page.control("Add people") == nil)
+        #expect(page.has("people, opens the list"))
+        page.chrome.peopleRequest = page.meetingID
+        await page.settle()
+        #expect(page.chrome.peopleRequest == nil)
+        #expect(await page.waitForSheet { $0.contains("Remove Avery Quinn") })
+    }
+
+    @Test("The people sheet stays inside its window at every zoom")
+    func peopleSheetSize() {
+        for factor in [CGFloat(1), 1.5, 2] {
+            for window in [CGSize(width: 520, height: 420), CGSize(width: 1_225, height: 790)] {
+                let size = MeetingPeopleSheetMetrics.size(window: window, factor: factor)
+                #expect(size.width <= window.width - 48 && size.height <= window.height - 48)
+            }
+        }
+        #expect(MeetingPeopleSheetMetrics.size(window: nil, factor: 1.5) == CGSize(width: 720, height: 690))
+    }
+
     @Test("The crumb names where the back step goes")
     func crumb() {
         #expect(MeetingDetailHeaderLogic.crumb(forBackLabel: "Back to Meetings") == "Meetings")
@@ -307,7 +477,7 @@ struct MeetingDetailHeaderTests {
         let parts = line.components(separatedBy: " · ")
         #expect(parts.count == 3)
         #expect(parts[0].contains("9:00"))
-        #expect(parts[1] == "25 min")
+        #expect(parts[1] == "25m")
         #expect(parts[2] == "Avery Quinn, Jordan Vale +1")
     }
 
@@ -425,27 +595,18 @@ struct TranscriberActionPanelStateTests {
 // MARK: - 8. MEETINGS LIST GAPS
 @Suite("Meetings list today and rows")
 struct MeetingsListGapTests {
-    @Test("The band shows on the library, in a folder with meetings today, and hides during a search")
+    @Test("The band covers the whole library one folder or Unfiled, and hides in a search and a person filter")
     func bandScope() {
-        #expect(MeetingsListLogic.todayBandScope(selectedFolderID: nil, query: "") == .library)
-        #expect(MeetingsListLogic.todayBandScope(selectedFolderID: 4, query: "  ") == .folder)
-        #expect(MeetingsListLogic.todayBandScope(selectedFolderID: nil, query: "plan") == .hidden)
-        #expect(MeetingsListLogic.todayBandScope(selectedFolderID: 4, query: "plan") == .hidden)
-
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(identifier: "UTC")!
-        let now = Date(timeIntervalSince1970: 1_765_447_200)
-        let event = UnifiedCalendarEvent(id: "e1", title: "Review", startDate: now.addingTimeInterval(3_600),
-                                         endDate: now.addingTimeInterval(5_400), isAllDay: false, source: .eventKit)
-        let empty = TodayOverviewLogic.overview(meetings: [], upcoming: TodayBandScope.folder.events([event]),
-                                                now: now, calendar: calendar)
-        #expect(TodayBandScope.folder.events([event]).isEmpty)
-        #expect(!TodayBandScope.folder.shows(empty))
-        #expect(TodayBandScope.library.shows(empty))
-        let busy = TodayOverviewLogic.overview(meetings: [DetailFixture.meeting(1, start: now.addingTimeInterval(-3_600))],
-                                               upcoming: [], now: now, calendar: calendar)
-        #expect(TodayBandScope.folder.shows(busy))
-        #expect(!TodayBandScope.hidden.shows(busy))
+        func scope(_ location: MeetingsFolderLocation, query: String = "", person: Bool = false) -> TodayBandScope {
+            MeetingsListLogic.todayBandScope(at: location, query: query, filtersPerson: person)
+        }
+        #expect(scope(.all, query: "  ") == .library)
+        #expect(scope(.library) == .library)
+        #expect(scope(.folder(4)) == .folder)
+        #expect(scope(.unfiled) == .folder)
+        #expect(scope(.all, query: "plan") == .hidden)
+        #expect(scope(.folder(4), query: "plan") == .hidden)
+        #expect(scope(.all, person: true) == .hidden)
     }
 
     @Test("A row with a saved recording carries a gray recording symbol")

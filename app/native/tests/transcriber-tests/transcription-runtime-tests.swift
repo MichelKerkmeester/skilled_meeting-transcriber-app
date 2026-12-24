@@ -373,6 +373,22 @@ struct CohereTranscribeLanguageTests {
     }
 }
 
+@Suite("CohereTranscribeModelStore")
+struct CohereTranscribeModelStoreTests {
+    @Test("every file of a download comes from one commit with size and digest")
+    func downloadIsPinned() {
+        let manifest = CohereTranscribeModelStore.manifest(for: CohereTranscribeModelStore.downloadPaths)
+        #expect(manifest.files.count == 12)
+        #expect(manifest.version.count == 40)
+        #expect(manifest.totalExpectedByteCount == 4_032_857_999)
+        for file in manifest.files {
+            #expect(file.sha256?.count == 64, "\(file.relativePath)")
+            #expect(file.remoteURL.path.contains("/resolve/\(manifest.version)/"), "\(file.relativePath)")
+        }
+        #expect(Set(manifest.files.compactMap(\.sha256)).count == 12)
+    }
+}
+
 @Suite("CohereTranscribeUtils")
 struct CohereTranscribeUtilsTests {
 

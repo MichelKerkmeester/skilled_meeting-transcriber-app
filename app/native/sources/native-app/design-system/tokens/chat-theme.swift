@@ -71,6 +71,33 @@ public struct TranscriberChatTheme {
     }
 }
 
+/// The named lengths and type of the chat parts, on the host's zoom. The parts read these, so a
+/// step is written once and follows the host as the rest of the chat does.
+extension TranscriberChatTheme {
+    var spacing2: CGFloat { metric(2) }
+    var spacing4: CGFloat { metric(4) }
+    var spacing6: CGFloat { metric(6) }
+    var spacing8: CGFloat { metric(8) }
+    var spacing10: CGFloat { metric(10) }
+    var spacing12: CGFloat { metric(12) }
+
+    var glyphSmall: CGFloat { metric(14) }
+    var glyphMedium: CGFloat { metric(16) }
+    var glyphDisplay: CGFloat { metric(32) }
+
+    var compactControlHeight: CGFloat { metric(22) }
+
+    /// The corner of a task mark, small beside its side so the box reads square.
+    var cornerTask: CGFloat { metric(2) }
+    var cornerTiny: CGFloat { metric(4) }
+    var cornerSmall: CGFloat { metric(6) }
+    var cornerMedium: CGFloat { metric(8) }
+
+    func metadata(_ weight: Font.Weight = .regular) -> Font { font(size: 11, weight: weight) }
+    func caption(_ weight: Font.Weight = .regular) -> Font { font(size: 12, weight: weight) }
+    func callout(_ weight: Font.Weight = .regular) -> Font { font(size: 13, weight: weight) }
+}
+
 private struct TranscriberChatThemeKey: EnvironmentKey {
     static let defaultValue = TranscriberChatTheme()
 }

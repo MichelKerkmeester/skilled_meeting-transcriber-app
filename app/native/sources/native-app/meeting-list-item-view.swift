@@ -139,11 +139,11 @@ struct MeetingListItemView: View {
         .contentShape(Rectangle())
         .onTapGesture(perform: onSelect)
         .onHover { isHovering = $0 }
-        .alert("Delete Meeting", isPresented: $showDeleteConfirmation) {
-            Button("Delete", role: .destructive) { onDelete?() }
+        .alert(MeetingDeleteCopy.title, isPresented: $showDeleteConfirmation) {
+            Button(MeetingDeleteCopy.button, role: .destructive) { onDelete?() }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Are you sure you want to delete this meeting? Saved notes, transcript, and any retained recording will be removed.")
+            Text(MeetingDeleteCopy.message(meetingTitle: record.title))
         }
     }
 
@@ -192,7 +192,8 @@ struct MeetingListItemView: View {
         TranscriberMenuTrigger(itemID: "meeting-row.folder.\(record.id)",
                           title: "Move \(record.title) to folder",
                           sections: folderRowSections(), keepsSectionTitles: true,
-                          help: "Move to folder", variant: .list, kind: .quiet) {
+                          placeholder: "Search folders…", emptyMessage: "No matching folders",
+                          help: "Move to folder", kind: .quiet) {
             TranscriberIcon((record.folderID != nil) ? .folderSimple : .folderSimplePlus, size: TranscriberTheme.glyphSmall, weight: (record.folderID != nil) ? .state : .line)
                 .foregroundStyle(
                     record.folderID != nil

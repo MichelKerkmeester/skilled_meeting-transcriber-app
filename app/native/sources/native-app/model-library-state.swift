@@ -77,7 +77,7 @@ final class ModelLibraryState {
                 downloadTasksPostProc.removeValue(forKey: modelID)
             }
             downloadGenerations.removeValue(forKey: modelID)
-            downloadMessages[modelID] = "Paused. Select Download to resume."
+            downloadMessages[modelID] = "Paused. Resume to finish downloading."
             if let snapshot = downloadSnapshots[modelID] {
                 downloadSnapshots[modelID] = snapshot.replacing(phase: .paused, message: downloadMessages[modelID])
             }

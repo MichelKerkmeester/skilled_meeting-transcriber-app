@@ -8,6 +8,9 @@
 import CoreAudio
 import Foundation
 
+/// The product name the watchdog writes in its messages. The app reads it from its bundle.
+enum AppIdentity { static let displayName = "Skilled Transcriber" }
+
 // MARK: - 2. AUDIO OUTPUT ROUTE KIND
 enum AudioOutputRouteKind { case speakerLike, headphoneLike, unknown }
 // MARK: - 3. AUDIO DUCKING MANAGING

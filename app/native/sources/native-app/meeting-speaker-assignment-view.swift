@@ -30,6 +30,7 @@ final class MeetingSpeakerNamesModel {
         let assignments: [SpeakerAssignment]
         let routes: [String: SpeakerAudioRoute]
         let personNames: [String: String]
+        let people: [TranscriptSpeakerPerson]
     }
 
     let meetingID: Int64
@@ -38,6 +39,8 @@ final class MeetingSpeakerNamesModel {
     private(set) var names: [String: String] = [:]
     private(set) var assignments: [SpeakerAssignment] = []
     private(set) var personNames: [String: String] = [:]
+    /// Everyone in People, alphabetical, for the picker a transcript row's speaker opens.
+    private(set) var people: [TranscriptSpeakerPerson] = []
     private(set) var errorMessage: String?
 
     init(meetingID: Int64, databaseURL: URL) {
@@ -88,11 +91,18 @@ final class MeetingSpeakerNamesModel {
             for person in try store.peopleWithVoices() where personNames[person.personID] == nil {
                 personNames[person.personID] = person.displayName
             }
+            let people = try store.searchMeetingPeopleWithMeetingCounts(query: "", limit: nil)
+                .compactMap { hit -> TranscriptSpeakerPerson? in
+                    guard let personID = hit.person.personID else { return nil }
+                    return TranscriptSpeakerPerson(personID: personID, displayName: hit.person.displayName)
+                }
+                .sorted { $0.displayName.localizedCaseInsensitiveCompare($1.displayName) == .orderedAscending }
             return Snapshot(
                 names: names,
                 assignments: assignments,
                 routes: routes,
-                personNames: personNames
+                personNames: personNames,
+                people: people
             )
         }.value
         guard let snapshot else {
@@ -103,6 +113,7 @@ final class MeetingSpeakerNamesModel {
         assignments = snapshot.assignments
         routes = snapshot.routes
         personNames = snapshot.personNames
+        people = snapshot.people
         errorMessage = nil
     }
 
@@ -146,7 +157,9 @@ final class MeetingSpeakerNamesModel {
             ?? route(for: label)
     }
 
-    func assign(label: String, personID: String) async {
+    /// False when the store refused the write, so no caller says that a name was saved when it was not.
+    @discardableResult
+    func assign(label: String, personID: String) async -> Bool {
         let route = route(for: label)
         let meetingID = self.meetingID
         let saved = await save { store in
@@ -159,6 +172,7 @@ final class MeetingSpeakerNamesModel {
         if !saved {
             errorMessage = "That change could not be saved."
         }
+        return saved
     }
 
     func accept(label: String, route: SpeakerAudioRoute? = nil, personID: String? = nil) async {
@@ -190,8 +204,10 @@ final class MeetingSpeakerNamesModel {
     }
 
     /// Clearing drops the name and stops the label's own print teaching, so the next match cannot put the
-    /// name back from it. A transcript that was already written is left untouched.
-    func clear(label: String) async {
+    /// name back from it. A transcript that was already written is left untouched. False when the store
+    /// refused the write.
+    @discardableResult
+    func clear(label: String) async -> Bool {
         let route = assignmentRoute(for: label)
         let meetingID = self.meetingID
         let saved = await save { store in
@@ -203,6 +219,7 @@ final class MeetingSpeakerNamesModel {
         if !saved {
             errorMessage = "That change could not be saved."
         }
+        return saved
     }
 
     /// Names a label after a person nobody has yet, in one write that also adds them to the meeting's
@@ -225,6 +242,31 @@ final class MeetingSpeakerNamesModel {
         await reload()
     }
 
+    /// Names a label after a typed name and returns the name it now carries. A name someone already has
+    /// chooses that person, so the picker's New person row never fails on it. Throws `personNameTaken`
+    /// only when several people share the name and neither the spelling nor the picker's list tells them apart.
+    func addOrChoosePerson(label: String, name: String) async throws -> String {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        do {
+            try await addPerson(label: label, name: trimmed)
+            return trimmed
+        } catch DictationStoreError.personNameTaken {
+            let url = databaseURL
+            let namesakes = try await Task.detached(priority: .userInitiated) {
+                try DictationStore(databaseURL: url).meetingPeople(named: trimmed)
+            }.value
+            let listed = Set(people.map(\.personID))
+            let narrowed = [namesakes,
+                            namesakes.filter { $0.displayName == trimmed },
+                            namesakes.filter { $0.personID.map(listed.contains) == true }]
+            guard let person = narrowed.first(where: { $0.count == 1 })?.first, let personID = person.personID else {
+                throw DictationStoreError.personNameTaken
+            }
+            guard await assign(label: label, personID: personID) else { throw MeetingSpeakerNamesError.notSaved }
+            return person.displayName
+        }
+    }
+
     var databaseURL: URL { url }
 
     /// Runs one speaker choice off the main actor, so a store write never stalls the transcript.
@@ -241,10 +283,12 @@ final class MeetingSpeakerNamesModel {
     }
 }
 
-/// Why the model refused to add a person before it wrote anything.
+/// Why the model named nobody.
 enum MeetingSpeakerNamesError: Error, Equatable {
     case blankName
     case unnameableLabel
+    /// The store refused the write, so the label keeps the name it had.
+    case notSaved
 }
 
 // MARK: - 3. MEETING SPEAKER ASSIGNMENT VIEW
@@ -383,7 +427,7 @@ struct MeetingSpeakerAssignmentView: View {
                     TranscriberShortcutHint(shortcut: .returnKey)
                 }
                 .padding(.horizontal, TranscriberTheme.spacing12)
-                .frame(minHeight: rem(28))
+                .frame(minHeight: TranscriberTheme.controlHeight)
             }
             .buttonStyle(.transcriber(.primary))
             .disabled(assignTargetID == nil)
@@ -395,7 +439,7 @@ struct MeetingSpeakerAssignmentView: View {
             .font(TranscriberTheme.headline())
             .lineLimit(1)
             .padding(.horizontal, TranscriberTheme.spacing12)
-            .frame(minHeight: rem(28))
+            .frame(minHeight: TranscriberTheme.controlHeight)
     }
 
     /// The name the Add row offers right now, or nil when the row is hidden.
@@ -421,7 +465,7 @@ struct MeetingSpeakerAssignmentView: View {
         case .loading:
             message {
                 ProgressView()
-                    .controlSize(TranscriberTheme.controlSize(.small))
+                    .transcriberSpinner()
                     .frame(maxWidth: .infinity)
                     .accessibilityLabel("Loading people")
             }
@@ -894,7 +938,7 @@ struct MeetingSpeakerChipLabel: View {
             }
         }
         .padding(.horizontal, TranscriberTheme.spacing6)
-        .frame(minHeight: rem(22))
+        .frame(minHeight: TranscriberTheme.compactControlHeight)
         .background(isHovered ? TranscriberTheme.surfaceSelected : TranscriberTheme.surfacePrimary,
                     in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
         .overlay(
@@ -902,29 +946,29 @@ struct MeetingSpeakerChipLabel: View {
                 .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1)
         )
         // The drawn chip is small; the target around it keeps the full 28 point height.
-        .frame(minHeight: rem(28))
+        .frame(minHeight: TranscriberTheme.controlHeight)
         .contentShape(Rectangle())
     }
 }
 
 // MARK: - 5. MEETING SPEAKER SUGGESTION CHIPS
 
-/// Proposed names waiting for review, shown above the transcript they would rename.
+/// Proposed names waiting for review, shown above the transcript they would rename. One row asks one
+/// question and writes its two answers out. The page scrolls the rows past its share of the height.
 struct MeetingSpeakerSuggestionChips: View {
     let model: MeetingSpeakerNamesModel
+
+    static let useTitle = "Use"
+    static let rejectTitle = "Not this person"
 
     var body: some View {
         if model.suggestions.isEmpty && model.errorMessage == nil {
             EmptyView()
         } else {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: TranscriberTheme.spacing8) {
-                        // One label can be suggested on more than one route, so rows key on position.
-                        ForEach(Array(model.suggestions.enumerated()), id: \.offset) { _, row in
-                            chip(for: row)
-                        }
-                    }
+                // One label can be suggested on more than one route, so rows key on position.
+                ForEach(Array(model.suggestions.enumerated()), id: \.offset) { _, row in
+                    suggestionRow(row)
                 }
                 if let message = model.errorMessage {
                     PeopleErrorLine(message: message)
@@ -935,44 +979,50 @@ struct MeetingSpeakerSuggestionChips: View {
         }
     }
 
-    private func chip(for row: SpeakerAssignment) -> some View {
+    private func suggestionRow(_ row: SpeakerAssignment) -> some View {
         let name = model.personNames[row.personID] ?? "a known voice"
-        return HStack(spacing: TranscriberTheme.spacing8) {
+        // A narrow page keeps the cross for the second answer, so the question stays whole.
+        return ViewThatFits(in: .horizontal) {
+            answers(row, name: name, writesReject: true)
+            answers(row, name: name, writesReject: false)
+        }
+        .frame(minHeight: TranscriberTheme.controlHeight)
+    }
+
+    private func answers(_ row: SpeakerAssignment, name: String, writesReject: Bool) -> some View {
+        HStack(spacing: TranscriberTheme.spacing8) {
+            TranscriberAvatar(name: name)
+                .accessibilityHidden(true)
             // The proposed name is the decision, so it carries the weight and the label reads as context.
             Text("\(row.speakerLabel) may be \(Text(name).font(TranscriberTheme.captionMedium()))")
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.accentText)
-                .lineLimit(1)
+                .foregroundStyle(TranscriberTheme.textPrimary)
+                .lineLimit(writesReject ? 1 : nil)
+                .fixedSize(horizontal: writesReject, vertical: true)
+            Spacer(minLength: 0)
             Button {
                 Task { await model.accept(label: row.speakerLabel, route: row.route, personID: row.personID) }
             } label: {
-                TranscriberIcon(.check, size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.accentText)
-                    .frame(width: rem(28), height: rem(28))
-                    .contentShape(Rectangle())
+                TranscriberButtonLabel(Self.useTitle, size: .compact)
             }
-            .buttonStyle(.transcriber(.quiet))
+            .buttonStyle(.transcriber(.secondary))
+            .fixedSize()
             .help("Use this name")
             .accessibilityLabel("Use \(name) for \(row.speakerLabel)")
             Button {
                 Task { await model.reject(label: row.speakerLabel, personID: row.personID, route: row.route) }
             } label: {
-                TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.accentText)
-                    .frame(width: rem(28), height: rem(28))
-                    .contentShape(Rectangle())
+                if writesReject {
+                    TranscriberButtonLabel(Self.rejectTitle, size: .compact)
+                } else {
+                    TranscriberIcon(.x, size: TranscriberTheme.glyphMedium)
+                        .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
+                }
             }
             .buttonStyle(.transcriber(.quiet))
-            .help("Not this person")
+            .fixedSize()
+            .help(Self.rejectTitle)
             .accessibilityLabel("\(row.speakerLabel) is not \(name)")
         }
-        .padding(.leading, TranscriberTheme.spacing12)
-        .padding(.trailing, TranscriberTheme.spacing4)
-        .background(TranscriberTheme.accentSubtle)
-        .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
-        .overlay(
-            RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
-                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1)
-        )
     }
 }

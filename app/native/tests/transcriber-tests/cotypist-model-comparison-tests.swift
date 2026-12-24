@@ -14,14 +14,18 @@ import Testing
 /// Opt-in comparison of Cotypist model setups on the user's own writing. Not part of normal runs.
 ///
 /// TRANSCRIBER_COTYPIST_COMPARISON_REPORT=<output.json> enables it. Inputs:
-///  - the synthetic corpus below by default; TRANSCRIBER_COTYPIST_COMPARISON_DB=<transcriber.db> instead reads
-///    the user's own dictations, read-only, for a local-only evaluation;
+///  - the synthetic corpus below by default; TRANSCRIBER_COTYPIST_COMPARISON_DB=<copy of transcriber.db> instead
+///    reads the user's own dictations, read-only, for a local-only evaluation. It has to be a copy outside the
+///    library folder, because the kernel ends a test host that opens the library itself;
 ///  - TRANSCRIBER_COTYPIST_COMPARISON_INCLUDE_TEXT=1 adds per-sample prompts, continuations and
 ///    suggestions to the report. With a user database that is private text: never commit or share it.
 ///    Per-sample scores (confidence, acceptance, latency) are always included, without text.
 ///    The console prints only aggregate scores, never text. Results from a user database still
 ///    describe private writing: keep the report and the console output local; never commit or share them.
-///  - TRANSCRIBER_COTYPIST_BASE_MODEL / _INSTRUCT_MODEL / _DRAFTER: model directories;
+///  - TRANSCRIBER_COTYPIST_BASE_MODEL / _INSTRUCT_MODEL / _DRAFTER: model directories. The real model stores
+///    are sealed too, so name clones. Without the first one the default model is read from the home, which
+///    needs CFFIXED_USER_HOME=<home with cloned models>. The README of headless-presentation-test-support
+///    shows how;
 ///  - TRANSCRIBER_COTYPIST_COMPARISON_MODELS="name=/path;name=/path": base models to compare on raw
 ///    text instead of the base/instruct setups (candidate typeahead models). A directory that isn't
 ///    a catalog model's is scored with Gemma 4 E2B's gates, not gates of its own: for tuning only,
@@ -116,6 +120,7 @@ struct CotypistModelComparisonTests {
         for (name, directory, format) in runs where setups?.contains(name) ?? true {
             // The app's gates for this model; Gemma's for directories that aren't a catalog model.
             let model = CotypistModel.allCases.first { $0.directory.standardizedFileURL == directory.standardizedFileURL } ?? .gemma4E2B
+            try requireLastingModelHome(directory)
             let engine = try await CotypistEngine(directory: directory)
             _ = try await engine.complete(prompt: "Thanks for the", maxTokens: 2, heal: " qui")
             var results: [Outcome] = []

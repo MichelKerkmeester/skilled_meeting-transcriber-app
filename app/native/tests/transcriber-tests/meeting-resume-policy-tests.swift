@@ -41,6 +41,60 @@ struct MeetingResumePolicyTests {
         #expect(MeetingResumePolicy.combinedResumeTranscript(prior: "   \n", new: "new segment") == "new segment")
     }
 
+    private let budget = "[10:00:00] You: we go through the budget of next year and move the training money to spring"
+    private let garden = "[15:00:00] You: the garden needs a new fence before the summer and somebody has to paint it"
+
+    @Test("the stored place of a recording decides, whatever its words say")
+    func recordingOfAKnownSession() {
+        let sessions = [budget, garden]
+        #expect(MeetingResumePolicy.sessionIndex(of: "een heel andere taal dan eerst", in: sessions, recorded: .at(0)) == 0)
+        #expect(MeetingResumePolicy.sessionIndex(of: budget, in: sessions, recorded: .at(1)) == 1)
+        #expect(MeetingResumePolicy.sessionIndex(of: budget, in: [budget], recorded: .missing) == nil)
+        #expect(MeetingResumePolicy.sessionIndex(of: garden, in: [budget], recorded: .at(1)) == nil)
+    }
+
+    /// The old code took the last session when no words decided, and its text could be the only copy.
+    @Test("without a stored place only a clear match is replaced")
+    func recordingOfAnUnknownSession() {
+        let sessions = [budget, garden]
+        let again = "[00:00:00] Speaker 1: we go through the budget for next year and move the training money to the spring"
+        #expect(MeetingResumePolicy.sessionIndex(of: again, in: sessions, recorded: .unknown) == 0)
+        #expect(MeetingResumePolicy.sessionIndex(of: garden, in: sessions, recorded: .unknown) == 1)
+        #expect(MeetingResumePolicy.sessionIndex(of: "something else was heard here", in: sessions, recorded: .unknown) == nil)
+        #expect(MeetingResumePolicy.sessionIndex(of: "", in: sessions, recorded: .unknown) == nil)
+        #expect(MeetingResumePolicy.sessionIndex(of: budget, in: [budget, budget], recorded: .unknown) == nil)
+        #expect(MeetingResumePolicy.sessionIndex(of: garden, in: [budget], recorded: .unknown) == nil)
+        #expect(MeetingResumePolicy.sessionIndex(of: again, in: [budget], recorded: .unknown) == 0)
+    }
+
+    /// The words of one part match half of the joined text, which the old code took for the whole of it.
+    @Test("a session that an edit made of two is not replaced by one of them")
+    func joinedSessionsAreNotReplaced() {
+        func talk(_ name: String, _ count: Int) -> String {
+            (0..<count).map { "\(name)\($0)" }.joined(separator: " ")
+        }
+        let long = talk("budget", 200)
+        for other in [talk("garden", 200), talk("garden", 50)] {
+            for joined in ["\(long)\n\(other)", "\(other)\n\(long)"] {
+                #expect(MeetingResumePolicy.sessionIndex(of: long, in: [joined], recorded: .unknown) == nil)
+                #expect(MeetingResumePolicy.sessionIndex(of: long, in: [joined, talk("fence", 80)], recorded: .unknown) == nil)
+            }
+        }
+        #expect(MeetingResumePolicy.sessionIndex(of: long, in: [long, talk("garden", 50)], recorded: .unknown) == 0)
+
+        var routes: [SpeakerRoutePrints] = []
+        let placed = SpeakerResumeLabels.replacingSession(
+            in: budget + "\n" + garden, with: budget, recorded: .unknown, routes: &routes)
+        #expect(placed.transcript.hasPrefix(budget + "\n" + garden))
+        #expect(placed.notice == MeetingResumePolicy.unknownSessionNotice)
+
+        // Ten words are too few to tell by, but the store knows that the transcript had two sessions.
+        let short = "\(long)\n\(talk("garden", 10))"
+        let added = SpeakerResumeLabels.replacingSession(in: short, with: long, recorded: .joined, routes: &routes)
+        #expect(added.transcript.hasPrefix(short))
+        #expect(added.notice == MeetingResumePolicy.unknownSessionNotice)
+    }
+
     @Test("resume summary regeneration is skipped when transcript is unchanged")
     func hasNewTranscriptContentOnlyWhenResumeAddsText() {
         #expect(!MeetingResumePolicy.hasNewTranscriptContent(prior: "only half", new: "   \n "))
@@ -80,6 +134,13 @@ struct MeetingResumePolicyTests {
         #expect(combined?.count == MeetingResumePolicy.combinedVisualContextLimit)
         #expect(combined?.hasSuffix(new) == true)
         #expect(combined?.hasPrefix("p") == true)
+    }
+
+    @Test("the parts of a recording are the files on disk, oldest first and each once")
+    func recordingParts() {
+        let dates = ["/b": Date(timeIntervalSince1970: 20), "/a": Date(timeIntervalSince1970: 10)]
+        let parts = MeetingRecordingPart.parts(paths: ["/b", " /a ", "/gone", "", "/b"]) { dates[$0] }
+        #expect(parts.map(\.path) == ["/a", "/b"])
     }
 
     private func makeResult(start: Date, end: Date) -> MeetingSessionResult {

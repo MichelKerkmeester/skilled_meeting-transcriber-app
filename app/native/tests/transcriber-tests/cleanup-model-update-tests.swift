@@ -6,6 +6,7 @@ import CryptoKit
 import Foundation
 import Testing
 @testable import TranscriberApp
+import TranscriberCore
 
 @Suite("Cleanup model updates")
 struct CleanupModelUpdateTests {
@@ -43,8 +44,8 @@ struct CleanupModelUpdateTests {
         #expect(latest[CleanupModelSlot.liteID]?.revision == "11ad4d97beedb3b25cbbcc357185b7cc07945376")
         #expect(latest[CleanupModelSlot.proQwenID]?.version == "v14")
         #expect(latest[CleanupModelSlot.proQwenID]?.revision == "d627bb292c62c89a1e28bb25788e97f094c01064")
-        #expect(latest[CleanupModelSlot.proLFMID]?.version == "v12")
-        for slot in CleanupModelSlot.all where slot.runtime == .mlxQwen35 {
+        #expect(Set(latest.keys) == [CleanupModelSlot.liteID, CleanupModelSlot.proQwenID])
+        for slot in CleanupModelSlot.all {
             #expect(slot.bundled.validationFailure(for: slot, appVersion: "0.0.1") == nil)
             #expect(slot.unmarkedLegacy.allSatisfy { $0.sequence < slot.bundled.sequence })
         }
@@ -91,7 +92,8 @@ struct CleanupModelUpdateTests {
             Self.release(version: "v20", sequence: 20, repo: "skilled-transcriber/x/", contents: model),
             Self.release(version: "v20", sequence: 20, contents: [("model.safetensors", "w"), ("tokenizér.json", "x")]),
             Self.release(version: "v20", sequence: 20, revision: "main", contents: model),
-            Self.release(version: "v20", sequence: 20, runtime: .ggufLFM25, contents: model),
+            Self.release(slot: "lfm25-cleanup-v12", version: "v20", sequence: 20, repo: ModelSourceTable.lfm25CleanupGGUF, contents: model),
+            Self.release(version: "v20", sequence: 20, repo: ModelSourceTable.lfm25CleanupGGUF, contents: model),
             Self.release(version: "v20", sequence: 20, contents: [("model.safetensors", "w"), ("../escape", "x")]),
             Self.release(version: "v20", sequence: 20, contents: [("weights.safetensors", "w")]),
             Self.release(slot: "unknown-slot", version: "v20", sequence: 20, contents: model),
@@ -226,7 +228,6 @@ struct CleanupModelUpdateTests {
         library.installedCleanupReleases = [
             CleanupModelSlot.liteID: .qwen08V12,
             CleanupModelSlot.proQwenID: .qwen2BV14,
-            CleanupModelSlot.proLFMID: .lfmV12,
         ]
         #expect(Set(library.cleanupModelUpdates.keys) == [CleanupModelSlot.liteID])
         #expect(library.cleanupModelUpdates[CleanupModelSlot.liteID] == .qwen08V14)
@@ -238,7 +239,7 @@ struct CleanupModelUpdateTests {
             with: JSONEncoder().encode(CleanupModelCatalog.Document(schema: 1, releases: [newer]))) as! [String: Any]
         let encoded = (document["releases"] as! [[String: Any]])[0]
         var future = encoded
-        future["runtime"] = "mlx-lfm3"
+        future["runtime"] = "gguf-lfm2.5"
         future["sequence"] = 16
         document["releases"] = [future, ["slot": 7], "not an object", NSNull(), 3, encoded]
         let data = try JSONSerialization.data(withJSONObject: document)

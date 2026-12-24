@@ -14,8 +14,34 @@ enum ShortcutFeatureEnablementPolicy {
         case ready
     }
 
-    static let missingPermissionsMessage =
-        "Grant Microphone, Accessibility, and Input Monitoring to use this shortcut."
+    private static let messageStart = "Allow "
+    private static let messageEnd = " to use this shortcut."
+
+    /// The sentence for a caller that has no permission snapshot, naming every grant.
+    static let missingPermissionsMessage = message(naming: ShortcutPermissionGate.standardGrants)
+
+    /// The sentence for the grants that are missing and no others, so it agrees with the word a
+    /// blocked row reads. A row that needs fewer grants passes its own. Nil when nothing is missing.
+    static func missingPermissionsMessage(
+        for permissions: OnboardingPermissionSnapshot,
+        grants: [ShortcutPermissionGate.Grant] = ShortcutPermissionGate.standardGrants
+    ) -> String? {
+        let missing = grants.filter { !$0.isHeld(in: permissions) }
+        return missing.isEmpty ? nil : message(naming: missing)
+    }
+
+    /// Whether a message is one of these sentences, so a later grant can replace or clear it.
+    static func isMissingPermissionsMessage(_ message: String) -> Bool {
+        message.hasPrefix(messageStart) && message.hasSuffix(messageEnd)
+    }
+
+    private static func message(naming grants: [ShortcutPermissionGate.Grant]) -> String {
+        let names = grants.map(\.permissionName)
+        let list = names.count > 1
+            ? names.dropLast().joined(separator: ", ") + " and " + names[names.count - 1]
+            : names.first ?? ""
+        return messageStart + list + messageEnd
+    }
 
     static func hasRequiredPermissions(_ permissions: OnboardingPermissionSnapshot) -> Bool {
         OnboardingPermissionGate.hasRequiredDictationPermissions(permissions)
@@ -40,6 +66,23 @@ struct ShortcutPermissionGate: Equatable {
         case accessibility
         case inputMonitoring
 
+        /// The grant as a sentence names it after "Allow".
+        var permissionName: String {
+            switch self {
+            case .microphone: return "microphone access"
+            case .accessibility: return "Accessibility access"
+            case .inputMonitoring: return "Input Monitoring access"
+            }
+        }
+
+        func isHeld(in permissions: OnboardingPermissionSnapshot) -> Bool {
+            switch self {
+            case .microphone: return permissions.microphone
+            case .accessibility: return permissions.accessibility
+            case .inputMonitoring: return permissions.inputMonitoring
+            }
+        }
+
         /// The word a blocked Shortcuts row reads for this grant.
         var availabilityWord: String {
             switch self {
@@ -52,11 +95,7 @@ struct ShortcutPermissionGate: Equatable {
         /// The sentence a blocked setting or search hit reads, naming the grant first.
         func reason(feature: String, purpose: String?) -> String {
             let suffix = purpose.map { " \($0)" } ?? ""
-            switch self {
-            case .microphone: return "Allow microphone access to use \(feature)\(suffix)."
-            case .accessibility: return "Allow Accessibility access to use \(feature)\(suffix)."
-            case .inputMonitoring: return "Allow Input Monitoring to use \(feature)\(suffix)."
-            }
+            return "Allow \(permissionName) to use \(feature)\(suffix)."
         }
     }
 
@@ -76,13 +115,7 @@ struct ShortcutPermissionGate: Equatable {
     }
 
     func firstMissingGrant(in permissions: OnboardingPermissionSnapshot) -> Grant? {
-        grants.first { grant in
-            switch grant {
-            case .microphone: return !permissions.microphone
-            case .accessibility: return !permissions.accessibility
-            case .inputMonitoring: return !permissions.inputMonitoring
-            }
-        }
+        grants.first { !$0.isHeld(in: permissions) }
     }
 
     /// The short word for a blocked row, or nil when every required grant is held.

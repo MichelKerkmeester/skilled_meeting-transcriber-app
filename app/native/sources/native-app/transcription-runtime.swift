@@ -17,12 +17,16 @@ struct SpeechTranscriptionResult: Sendable {
     let segments: [SpeechSegment]
     let bodhanMeasurement: BodhanWBCSMeasurement?
     let words: [SpeechSegment]?
+    /// The cleanup model stopped early, so this text holds the original words.
+    let cleanupWasCut: Bool
 
-    init(text: String, segments: [SpeechSegment], bodhanMeasurement: BodhanWBCSMeasurement? = nil, words: [SpeechSegment]? = nil) {
+    init(text: String, segments: [SpeechSegment], bodhanMeasurement: BodhanWBCSMeasurement? = nil, words: [SpeechSegment]? = nil,
+         cleanupWasCut: Bool = false) {
         self.text = text
         self.segments = segments
         self.bodhanMeasurement = bodhanMeasurement
         self.words = words
+        self.cleanupWasCut = cleanupWasCut
     }
 }
 
@@ -215,6 +219,9 @@ actor TranscriptionCoordinator {
 
     nonisolated let inferenceGate = InferenceGate()
     private let foregroundActivity: @MainActor @Sendable () -> Bool
+    private let idleModelsReleased: @MainActor @Sendable () -> Void
+    private let modelIdleClock: ModelIdleKeeper.Clock
+    private let modelIdleInterval: TimeInterval
     private let fluidTranscriber: FluidAudioTranscriber
     private let fluidAudioTranscriberFactory: @Sendable () -> FluidAudioTranscriber
     typealias LibraryModelDownload = @Sendable (
@@ -260,36 +267,52 @@ actor TranscriptionCoordinator {
             let transcriber = whisperTranscriber
             let expectedModel = backend.model
             return BufferedTranscriptionSession(configuration: .whisper, decode: { samples in
-                try await transcriber.transcribePreview(
-                    samples: samples, language: whisperLanguage, expectedModel: expectedModel
-                )
+                try await self.decodeBufferedWindow {
+                    try await transcriber.transcribePreview(
+                        samples: samples, language: whisperLanguage, expectedModel: expectedModel
+                    )
+                }
             }, decodeWithoutTimings: { samples in
-                try await transcriber.transcribePreview(
-                    samples: samples, language: whisperLanguage, expectedModel: expectedModel,
-                    requiresWordTimings: false
-                ).text
+                try await self.decodeBufferedWindow {
+                    try await transcriber.transcribePreview(
+                        samples: samples, language: whisperLanguage, expectedModel: expectedModel,
+                        requiresWordTimings: false
+                    ).text
+                }
             }, onUpdate: onUpdate, onFailure: onFailure, onDiagnostic: onDiagnostic)
         }
         if backend == .parakeetUnified {
             let transcriber = parakeetUnifiedTranscriber
             return BufferedTranscriptionSession(decode: { samples in
-                try await transcriber.transcribePreview(samples: samples)
+                try await self.decodeBufferedWindow {
+                    // A preview over released models loads them again, local only, so a
+                    // live caption never downloads as a side effect.
+                    try await transcriber.loadModels(localOnly: true)
+                    return try await transcriber.transcribePreview(samples: samples)
+                }
             }, decodeWithoutTimings: { samples in
-                try await transcriber.transcribePreview(samples: samples, requiresWordTimings: false).text
+                try await self.decodeBufferedWindow {
+                    try await transcriber.loadModels(localOnly: true)
+                    return try await transcriber.transcribePreview(samples: samples, requiresWordTimings: false).text
+                }
             }, onUpdate: onUpdate, onFailure: onFailure, onDiagnostic: onDiagnostic)
         }
         let transcriber = fluidTranscriber
         let version = FluidAudioModel.version(for: backend.model)
         return BufferedTranscriptionSession(decode: { samples in
-            try await transcriber.transcribePreview(
-                samples: samples, language: parakeetLanguage == .auto ? nil : parakeetLanguage.rawValue,
-                expectedVersion: version
-            )
+            try await self.decodeBufferedWindow {
+                try await transcriber.transcribePreview(
+                    samples: samples, language: parakeetLanguage == .auto ? nil : parakeetLanguage.rawValue,
+                    expectedVersion: version
+                )
+            }
         }, decodeWithoutTimings: { samples in
-            try await transcriber.transcribePreview(
-                samples: samples, language: parakeetLanguage == .auto ? nil : parakeetLanguage.rawValue,
-                expectedVersion: version, requiresWordTimings: false
-            ).text
+            try await self.decodeBufferedWindow {
+                try await transcriber.transcribePreview(
+                    samples: samples, language: parakeetLanguage == .auto ? nil : parakeetLanguage.rawValue,
+                    expectedVersion: version, requiresWordTimings: false
+                ).text
+            }
         }, onUpdate: onUpdate, onFailure: onFailure, onDiagnostic: onDiagnostic)
     }
     /// Quill observes the selected local dictation recognizer without inserting text.
@@ -327,7 +350,9 @@ actor TranscriptionCoordinator {
     }
 
     private func transcribeQuillQuestionAudio(at url: URL, backend: BackendOption, config: AppConfig, preparation: QuillRecognitionPreparation, applyDictionary: Bool = true) async throws -> String {
-        try await TranscriptCleanupDebugLogger.$suppressContentLogging.withValue(true) {
+        await beginModelUse()
+        defer { Task { await endModelUse() } }
+        return try await TranscriptCleanupDebugLogger.$suppressContentLogging.withValue(true) {
             try await transcribeQuillQuestionAudioWithoutLogging(at: url, backend: backend, config: config,
                 preparation: preparation, applyDictionary: applyDictionary)
         }
@@ -368,7 +393,9 @@ actor TranscriptionCoordinator {
     }
 
     func finalizeQuillQuestion(_ text: String, backend: BackendOption, config: AppConfig) async -> String {
-        await TranscriptCleanupDebugLogger.$suppressContentLogging.withValue(true) {
+        await beginModelUse()
+        defer { Task { await endModelUse() } }
+        return await TranscriptCleanupDebugLogger.$suppressContentLogging.withValue(true) {
             await finalizeDictationTranscript(.init(text: text, segments: []), backend: backend,
                 enablePostProcessor: false, customWords: quillCustomWords(config)).text
         }
@@ -377,6 +404,8 @@ actor TranscriptionCoordinator {
     private func transcribeBufferedBodhan(samples: [Float], modelID: String,
                                          language: BodhanLanguage, outputMode: BodhanOutputMode,
                                          onLanguageSample: @Sendable (BodhanLanguageSample) -> Void) async throws -> String {
+        await beginModelUse()
+        defer { Task { await endModelUse() } }
         guard #available(macOS 15, *) else {
             throw NSError(domain: "BodhanASR", code: 32,
                           userInfo: [NSLocalizedDescriptionKey: "Bodhan requires macOS 15 or later."])
@@ -417,9 +446,29 @@ actor TranscriptionCoordinator {
     ]
     private var activeBackend: String?
     private let nativeGemmaReadinessInvalidated: @MainActor @Sendable () -> Void
+    private let gemmaNamedByGesture: @MainActor @Sendable () -> Bool
+    private let gemmaIdleReleased: @MainActor @Sendable () -> Void
+    private let gemmaSharedEnginesBusy: @Sendable () async -> Bool
+    private let gemmaSharedShutdown: @Sendable () async -> Void
+
+    /// Set by the idle release and cleared by the first use that loads again, so the
+    /// controller can start loading when a dictation key goes down after a pause.
+    var modelsReleasedAfterIdle = false
+    private var vadReleasedAfterIdle = false
+    private var diarizerReleasedAfterIdle = false
+
+    /// The idle keeper that lets go of the models after a long pause without use.
+    /// Internal so tests can drive it with an invented clock.
+    lazy var idleKeeper = ModelIdleKeeper(
+        clock: modelIdleClock,
+        foregroundActivity: foregroundActivity,
+        release: { [weak self] in await self?.releaseIdleModelsAfterIdle() },
+        idleInterval: modelIdleInterval
+    )
 
     init(
         foregroundActivity: @escaping @MainActor @Sendable () -> Bool = { false },
+        idleModelsReleased: @escaping @MainActor @Sendable () -> Void = {},
         diarizerModelLoader: @escaping DiarizerModelLoader = { policy in
             try await DiarizerModels.download(configuration: policy.modelConfiguration)
         },
@@ -431,6 +480,25 @@ actor TranscriptionCoordinator {
         diarizerLoadOperationTimeout: Duration = TranscriptionCoordinator.defaultDiarizerLoadOperationTimeout,
         diarizerDiagnostics: DiarizerPreloadDiagnostics = DiarizerPreloadDiagnostics(),
         nativeGemmaReadinessInvalidated: @escaping @MainActor @Sendable () -> Void = {},
+        /// True while dictation, its cleanup or Quill is set to a Gemma model. The
+        /// recording gate refuses a gesture until such a model is prepared, so the
+        /// idle release keeps it: the first dictation after a pause must record.
+        gemmaNamedByGesture: @escaping @MainActor @Sendable () -> Bool = { false },
+        /// Tells the recording gate that the idle release let go of Gemma, before
+        /// and after the teardown. Plans for other models stay ready.
+        gemmaIdleReleased: @escaping @MainActor @Sendable () -> Void = {},
+        /// Refuses the Gemma part of the idle release while a shared engine runs an
+        /// entry. Entries outside the coordinator reach the same shared engines
+        /// without holding a keeper use, so the release asks the engines themselves.
+        gemmaSharedEnginesBusy: @escaping @Sendable () async -> Bool = {
+            if #available(macOS 15, *) { return await GemmaNativeAudioTranscriber.anySharedEngineIsBusy() }
+            return false
+        },
+        /// Lets go of the shared Gemma engines inside the unload path, so a test can
+        /// replace it with a fake and never shut down a real engine.
+        gemmaSharedShutdown: @escaping @Sendable () async -> Void = {
+            if #available(macOS 15, *) { await Gemma4LiteRTTranscriber.shared.shutdown() }
+        },
         fluidAudioTranscriberFactory: @escaping @Sendable () -> FluidAudioTranscriber = { FluidAudioTranscriber() },
         parakeetUnifiedTranscriberFactory: @escaping @Sendable () -> ParakeetUnifiedTranscriber = { ParakeetUnifiedTranscriber() },
         libraryModelPreparation: ModelLibraryPreparation = .shared,
@@ -445,9 +513,12 @@ actor TranscriptionCoordinator {
                 progress: progress,
                 progressSnapshot: progressSnapshot
             )
-        }
+        },
+        modelIdleClock: @escaping ModelIdleKeeper.Clock = { Date() },
+        modelIdleInterval: TimeInterval = 30 * 60
     ) {
         self.foregroundActivity = foregroundActivity
+        self.idleModelsReleased = idleModelsReleased
         self.libraryModelDownload = libraryModelDownload
         self.modelLibraryFileDownload = modelLibraryFileDownload
         self.libraryModelPreparation = libraryModelPreparation
@@ -460,6 +531,12 @@ actor TranscriptionCoordinator {
         self.diarizerLoadOperationTimeout = diarizerLoadOperationTimeout
         self.diarizerDiagnostics = diarizerDiagnostics
         self.nativeGemmaReadinessInvalidated = nativeGemmaReadinessInvalidated
+        self.gemmaNamedByGesture = gemmaNamedByGesture
+        self.gemmaIdleReleased = gemmaIdleReleased
+        self.gemmaSharedEnginesBusy = gemmaSharedEnginesBusy
+        self.gemmaSharedShutdown = gemmaSharedShutdown
+        self.modelIdleClock = modelIdleClock
+        self.modelIdleInterval = modelIdleInterval
     }
 
     private var _nemotron35Transcriber: Any?
@@ -484,10 +561,33 @@ actor TranscriptionCoordinator {
         progress: ((Double, String?) -> Void)? = nil,
         progressSnapshot: ModelDownloadProgressHandler? = nil
     ) async throws -> Nemotron35StreamingTranscriber {
+        await beginModelUse()
+        defer { Task { await endModelUse() } }
         let transcriber = nemotron35Transcriber
         await transcriber.setPromptId(nemotron35PromptId)
         try await transcriber.loadModels(progress: progress, progressSnapshot: progressSnapshot)
         return transcriber
+    }
+
+    /// The Nemotron streaming sessions that hold a model use. A session begins its use before it
+    /// loads the transcriber, so the start queues behind an idle release that is already running,
+    /// and ends it on every way out. Each session is named, so a late end of one session never
+    /// takes the use of the next.
+    private var nemotronStreamingUses: Set<UUID> = []
+
+    func beginNemotronStreamingSession(_ id: UUID) async {
+        await beginModelUse()
+        guard nemotronStreamingUses.insert(id).inserted else {
+            await endModelUse()
+            return
+        }
+    }
+
+    /// An end that comes before the begin finds nothing. The start then sees that its session is
+    /// over and ends the use itself.
+    func endNemotronStreamingSession(_ id: UUID) async {
+        guard nemotronStreamingUses.remove(id) != nil else { return }
+        await endModelUse()
     }
 
     /// Set the Nemotron 3.5 language prompt id (from app config). Applies to the
@@ -534,15 +634,19 @@ actor TranscriptionCoordinator {
 
     func unloadGemma4LiteRTTranscriber() async {
         // Invalidate before suspension so a cached plan cannot admit recording.
-        await nativeGemmaReadinessInvalidated()
+        await tearDownGemma(notify: nativeGemmaReadinessInvalidated)
+    }
+
+    private func tearDownGemma(notify: @MainActor @Sendable () -> Void) async {
+        await notify()
         if #available(macOS 15, *) {
             nativeGemmaEngines.removeAll()
             // The planner can load a shared engine without creating this facade.
-            await Gemma4LiteRTTranscriber.shared.shutdown()
+            await gemmaSharedShutdown()
             _gemma4LiteRTTranscriber = nil
         }
         // Also discard preparation that raced with the asynchronous teardown.
-        await nativeGemmaReadinessInvalidated()
+        await notify()
     }
 
     func unloadFluidAudioTranscriber(ifLoadedModelID modelID: String) async {
@@ -670,6 +774,8 @@ actor TranscriptionCoordinator {
     /// Local ASR for short-audio display previews and required long-audio text fallback.
     /// Never downloads artifacts; callers decide whether failure is optional or fatal.
     func transcribeQuilDisplayAudio(at url: URL, previewOnly: Bool = false) async throws -> String {
+        await beginModelUse()
+        defer { Task { await endModelUse() } }
         let transcriber = previewOnly ? quillPreviewTranscriber : parakeetUnifiedTranscriber
         guard BackendOption.parakeetUnified.isDownloaded else {
             throw ParakeetUnifiedTranscriber.TranscriberError.notLoaded
@@ -684,6 +790,8 @@ actor TranscriptionCoordinator {
 
     func respondToQuill(_ request: QuillAssistantRequest, audioURL: URL?, model: String,
                         config: AppConfig) async throws -> QuillAssistantAction {
+        await beginModelUse()
+        defer { Task { await endModelUse() } }
         let backend = TranscriptCleanupBackendOption.resolved(config.quilBackend)
         let request = request.bounded(for: backend)
         try QuilModelPolicy.validate(selectedText: request.selectedText, backend: backend, model: model)
@@ -714,6 +822,8 @@ actor TranscriptionCoordinator {
     func transformAudioForQuil(
         wavURL: URL, selectedText: String, appContext: String?, model: String
     ) async throws -> String {
+        await beginModelUse()
+        defer { Task { await endModelUse() } }
         guard #available(macOS 15, *) else { throw QuilTransformationError.unsupportedModel }
         let gemmaModel = Gemma4LiteRTModel.resolved(model)
         guard Gemma4LiteRTModelStore.isAvailableLocally(model: gemmaModel) else {
@@ -751,6 +861,8 @@ actor TranscriptionCoordinator {
         config: AppConfig,
         localOnly: Bool = false
     ) async throws -> String {
+        await beginModelUse()
+        defer { Task { await endModelUse() } }
         let trimmedInstruction = instruction.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedInstruction.isEmpty else { throw QuilTransformationError.emptyInstruction }
         let resolvedModel = model.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -872,7 +984,7 @@ actor TranscriptionCoordinator {
             if let fh = try? FileHandle(forWritingTo: logURL) {
                 defer { try? fh.close() }
                 fh.seekToEndOfFile()
-                fh.write(data)
+                try? fh.write(contentsOf: data)
             }
         } else {
             try? data.write(to: logURL, options: .atomic)
@@ -904,6 +1016,8 @@ actor TranscriptionCoordinator {
     }
 
     func prepareNativeGemmaModels(_ plan: GemmaPreparationPlan, progress: @escaping @Sendable (String) -> Void) async throws {
+        await beginModelUse()
+        defer { Task { await endModelUse() } }
         guard #available(macOS 15, *) else { return }
         try await plan.prepare(optionalModelAvailable: { Gemma4LiteRTModelStore.isAvailableLocally(model: $0) }, using: { entry in
             progress("Preparing \(entry.model.label)… Dictation mic off")
@@ -983,6 +1097,8 @@ actor TranscriptionCoordinator {
         progress: ((Double, String?) -> Void)? = nil,
         progressSnapshot: ModelDownloadProgressHandler? = nil
     ) async {
+        await beginModelUse()
+        defer { Task { await endModelUse() } }
         do {
             try await preloadRequired(
                 backend: backend,
@@ -1008,6 +1124,8 @@ actor TranscriptionCoordinator {
         progressSnapshot: ModelDownloadProgressHandler? = nil,
         permitHeld: Bool = false
     ) async throws {
+        await beginModelUse()
+        defer { Task { await endModelUse() } }
         return try await AnalyticsAttempt.measure(
             [.onboarding, .modelLibrary].contains(meetingHelperTrigger) ? .model_setup : nil,
             fields: [.stage: .setup], model: .catalog(provider: backend.backend, model: backend.model)) {
@@ -1081,6 +1199,93 @@ actor TranscriptionCoordinator {
         return try await gate.withReservation(onWait: testingASROnWait, operation)
     }
 
+    /// Every entry that loads, holds or uses a model counts as a use from begin to
+    /// end, also when it throws or is cancelled, so the idle keeper never releases a
+    /// model mid-entry. The end lands in a task of its own because a defer cannot
+    /// await; it reads the wall clock when it runs, never earlier than the entry ended.
+    private func beginModelUse() async {
+        await idleKeeper.beginUse()
+        if modelsReleasedAfterIdle {
+            modelsReleasedAfterIdle = false
+            fputs("[transcriber-native] models load again after the idle release\n", stderr)
+        }
+    }
+
+    private func endModelUse() async {
+        await idleKeeper.endUse()
+    }
+
+    /// One decode window of a buffered or live session counts as a use of the models,
+    /// so the idle keeper never releases a model while a live caption decodes.
+    private func decodeBufferedWindow<T>(_ operation: () async throws -> T) async throws -> T {
+        await beginModelUse()
+        defer { Task { await endModelUse() } }
+        return try await operation()
+    }
+
+    /// Lets go of the loaded models after the idle keeper's long pause. No file and no
+    /// setting is touched, and every path loads its model again on its next use. The
+    /// Gemma engines stay loaded while dictation, its cleanup or Quill is set to
+    /// one, because the recording gate would refuse the first gesture after the
+    /// pause. Used only for summaries, chat or suggestions, they let go, and the
+    /// gate forgets the plans that name them. The release also refuses while a
+    /// shared engine runs an entry from outside the coordinator, because such an entry
+    /// holds no keeper use. An in-flight diarizer load cannot meet the release, because
+    /// the load counts as a use and its operation timeout is five minutes, far below
+    /// the idle interval.
+    private func releaseIdleModelsAfterIdle() async {
+        fputs("[transcriber-native] idle release: letting go of the loaded speech models\n", stderr)
+        _ = try? await withModelReservation(for: "fluidaudio") { await fluidTranscriber.shutdown() }
+        await unloadParakeetUnifiedTranscriber()
+        _ = try? await withModelReservation(for: "whisper") { await whisperTranscriber.shutdown() }
+        _ = try? await withModelReservation(for: "sensevoice") { await senseVoiceTranscriber.shutdown() }
+        await unloadMLXSpeechTranscriber()
+        await unloadMedASRTranscriber()
+        if #available(macOS 15, *) {
+            await unloadNemotron35Transcriber()
+            await unloadQwen3Transcriber()
+            _ = try? await withModelReservation(for: "cohere") {
+                if let transcriber = _cohereTranscriber as? CohereTranscribeTranscriber {
+                    await transcriber.shutdown()
+                }
+            }
+            _ = try? await withModelReservation(for: "bodhan") {
+                if let transcriber = _bodhanTranscriber as? BodhanTranscriber {
+                    await transcriber.shutdown()
+                }
+            }
+            if let postProcessor = _qwen3PostProcessor as? Qwen3PostProcessor {
+                await postProcessor.shutdown()
+            }
+            // The shared Gemma engines also serve entries outside the coordinator,
+            // which hold no keeper use. Refuse while one runs on an engine or while
+            // a recording gesture waits for Gemma, and otherwise let go and make the
+            // recording gate forget the Gemma plans.
+            if await gemmaNamedByGesture() {
+                fputs("[transcriber-native] idle release: Gemma stays loaded, dictation or Quill uses it\n", stderr)
+            } else if await gemmaSharedEnginesBusy() {
+                fputs("[transcriber-native] idle release: Gemma stays loaded, an entry outside the coordinator runs\n", stderr)
+            } else {
+                await tearDownGemma(notify: gemmaIdleReleased)
+            }
+        }
+        if #available(macOS 26.0, *) {
+            await unloadAppleSpeechTranscriber()
+        }
+        if vadManager != nil {
+            vadManager = nil
+            vadReleasedAfterIdle = true
+        }
+        if diarizerManager != nil {
+            diarizerManager = nil
+            diarizerReleasedAfterIdle = true
+        }
+        modelsReleasedAfterIdle = true
+        fputs("[transcriber-native] idle release complete\n", stderr)
+        // The controller reads its own notice synchronously when a dictation key goes down.
+        await idleModelsReleased()
+    }
+
     private var testingASROnWait: (@Sendable () -> Void)?
     #if DEBUG
     @available(macOS 15, *)
@@ -1094,6 +1299,23 @@ actor TranscriptionCoordinator {
         testingASROnWait = onWait
         testingASRPreparation = prepare
         testingASRInference = infer
+    }
+
+    /// Lets a finished entry's ended use land before a test reads the keeper.
+    func testingDrainModelUses() async {
+        // A count of yields can run out on a busy Mac before the work has had its turn.
+        let deadline = ContinuousClock.now + .seconds(10)
+        while await idleKeeper.snapshot().activeUseCount != 0, ContinuousClock.now < deadline {
+            try? await Task.sleep(for: .milliseconds(1))
+        }
+    }
+
+    /// Waits until an idle release that started has finished.
+    func testingDrainIdleRelease() async {
+        let deadline = ContinuousClock.now + .seconds(10)
+        while await idleKeeper.snapshot().isReleasing, ContinuousClock.now < deadline {
+            try? await Task.sleep(for: .milliseconds(1))
+        }
     }
     #endif
 
@@ -1230,9 +1452,12 @@ actor TranscriptionCoordinator {
     }
 
     func preloadMeetingVAD() async {
+        await beginModelUse()
+        defer { Task { await endModelUse() } }
         if vadManager == nil {
             do {
                 vadManager = try await vadLoader()
+                vadReleasedAfterIdle = false
                 fputs("[transcriber-native] Silero VAD loaded\n", stderr)
             } catch {
                 fputs("[transcriber-native] VAD load failed (non-critical): \(ContentPrivacy.shared.logDescription(error))\n", stderr)
@@ -1244,6 +1469,8 @@ actor TranscriptionCoordinator {
         trigger: DiarizerPreloadTrigger = .unspecified,
         waitTimeout: Duration = TranscriptionCoordinator.defaultDiarizerLoadWaitTimeout
     ) async {
+        await beginModelUse()
+        defer { Task { await endModelUse() } }
         let policy = DiarizerRuntimePolicy.resolve(for: .current())
         let context = DiarizerPreloadContext(
             trigger: trigger,
@@ -1349,6 +1576,7 @@ actor TranscriptionCoordinator {
             let diarizer = DiarizerManager()
             diarizer.initialize(models: models)
             diarizerManager = diarizer
+            diarizerReleasedAfterIdle = false
             diarizerDiagnostics.ready(context, startedAt: startedAt)
             fputs(
                 "[transcriber-native] Speaker diarization loaded (compute: \(policy.computePolicy.rawValue))\n",
@@ -1430,6 +1658,8 @@ actor TranscriptionCoordinator {
     /// Required, visible preparation. Unlike optional startup preload, failures
     /// propagate to the recording gate so it never announces a failed load as ready.
     func prepareLocalCleanupForRecording(option: PostProcessorOption, config: AppConfig) async throws {
+        await beginModelUse()
+        defer { Task { await endModelUse() } }
         guard #available(macOS 15, *) else { return }
         try Task.checkCancellation()
         await configurePostProcessor(backend: .local, option: option,
@@ -1442,6 +1672,8 @@ actor TranscriptionCoordinator {
         enabled: Bool,
         transcriptionBackend: BackendOption? = nil
     ) async {
+        await beginModelUse()
+        defer { Task { await endModelUse() } }
         guard enabled,
               transcriptionBackend.map({ postProcessorBackend.isCompatible(with: $0) }) ?? true,
               #available(macOS 15, *) else { return }
@@ -1491,12 +1723,14 @@ actor TranscriptionCoordinator {
         appContext: String? = nil,
         timingRequestID: String? = nil
     ) async throws -> SpeechTranscriptionResult {
-        try await TranscriptCleanupDebugLogger.$requestID.withValue(timingRequestID ?? UUID().uuidString) {
+        await beginModelUse()
+        defer { Task { await endModelUse() } }
+        return try await TranscriptCleanupDebugLogger.$requestID.withValue(timingRequestID ?? UUID().uuidString) {
             let totalStart = ProcessInfo.processInfo.systemUptime
             defer { TranscriptCleanupDebugLogger.timing("dictation_processing_total", since: totalStart) }
             // Qwen3 post-processing is intentionally dictation-only. Meeting transcription should keep raw backend/Parakeet output.
             // Cohere decodes hallucinated text from silence — skip if VAD detects no speech
-            if backend.backend == "cohere", let vadManager {
+            if backend.backend == "cohere", let vadManager = await getVadManager() {
                 do {
                     let vadResults = try await vadManager.process(url)
                     let hasSpeech = vadResults.contains { $0.probability > 0.5 }
@@ -1515,17 +1749,20 @@ actor TranscriptionCoordinator {
                     TranscriptCleanupDebugLogger.timing("asr_failed", since: asrStart, detail: backend.backend)
                 }
             }
-            let result = try await route(
-                url: url,
-                backend: backend,
-                cohereLanguage: cohereLanguage,
-                bodhanLanguage: bodhanLanguage,
-                bodhanOutputMode: bodhanOutputMode,
-                whisperLanguage: whisperLanguage,
-                qwen3AsrLanguage: qwen3AsrLanguage,
-                parakeetLanguage: parakeetLanguage,
-                appleSpeechLanguage: appleSpeechLanguage
-            )
+            let result = try await DictationAudioWindow.transcribe(at: url, backend: backend) { audio in
+                try await self.route(
+                    url: audio,
+                    backend: backend,
+                    cohereLanguage: cohereLanguage,
+                    bodhanLanguage: bodhanLanguage,
+                    bodhanOutputMode: bodhanOutputMode,
+                    whisperLanguage: whisperLanguage,
+                    qwen3AsrLanguage: qwen3AsrLanguage,
+                    parakeetLanguage: parakeetLanguage,
+                    appleSpeechLanguage: appleSpeechLanguage,
+                    requiresCompleteText: true
+                )
+            }
             asrSucceeded = true
             TranscriptCleanupDebugLogger.timing("asr_completed", since: asrStart, detail: backend.backend)
             return await finalizeDictationTranscript(
@@ -1537,7 +1774,9 @@ actor TranscriptionCoordinator {
     }
 
     /// Both full-recording ASR and a verified, drained stream use exactly the
-    /// same artifact removal, optional local cleanup, and custom dictionary.
+    /// same artifact removal, optional local cleanup, and custom dictionary. The
+    /// cleanup can run the Gemma model, so this entry holds a model use of its
+    /// own: a caller that finalizes a drained stream holds no other use.
     func finalizeDictationTranscript(
         _ transcript: SpeechTranscriptionResult,
         backend: BackendOption,
@@ -1546,7 +1785,9 @@ actor TranscriptionCoordinator {
         appContext: String? = nil,
         timingRequestID: String? = nil
     ) async -> SpeechTranscriptionResult {
-        await TranscriptCleanupDebugLogger.$requestID.withValue(
+        await beginModelUse()
+        defer { Task { await endModelUse() } }
+        return await TranscriptCleanupDebugLogger.$requestID.withValue(
             timingRequestID ?? TranscriptCleanupDebugLogger.requestID ?? UUID().uuidString
         ) {
             // WBCS describes the original Bodhan transcription of spoken words.
@@ -1564,12 +1805,14 @@ actor TranscriptionCoordinator {
             // empty-output policy for this dictation.
             let postProcessorSnapshot = currentPostProcessorSnapshot()
             let cleanupStart = ProcessInfo.processInfo.systemUptime
+            var cleanupWasCut = false
             result = await postProcessDictationIfNeeded(
                 result,
                 backend: backend,
                 enabled: enablePostProcessor,
                 postProcessorSnapshot: postProcessorSnapshot,
-                appContext: appContext
+                appContext: appContext,
+                replyWasCut: &cleanupWasCut
             ) ?? removeFillersWithLogging(result)
             TranscriptCleanupDebugLogger.timing("cleanup_total", since: cleanupStart,
                                                 detail: "enabled=\(enablePostProcessor) model=\(postProcessorSnapshot.modelId)")
@@ -1585,7 +1828,8 @@ actor TranscriptionCoordinator {
             return SpeechTranscriptionResult(
                 text: final.text,
                 segments: final.segments,
-                bodhanMeasurement: bodhanMeasurement
+                bodhanMeasurement: bodhanMeasurement,
+                cleanupWasCut: cleanupWasCut
             )
         }
     }
@@ -1601,8 +1845,10 @@ actor TranscriptionCoordinator {
         parakeetLanguage: ParakeetLanguage = ParakeetLanguage.defaultLanguage,
         appleSpeechLanguage: String = AppleSpeechLanguageOption.systemIdentifier
     ) async throws -> SpeechTranscriptionResult {
+        await beginModelUse()
+        defer { Task { await endModelUse() } }
         // Meetings intentionally skip Qwen/custom-word post-processing. Keep deterministic artifact/filler cleanup only.
-        cleanMeetingTranscript(try await MeetingVocabulary.$activeHintTerms.withValue(meetingVocabularyTerms) { try await route(
+        return cleanMeetingTranscript(try await MeetingVocabulary.$activeHintTerms.withValue(meetingVocabularyTerms) { try await route(
             url: url,
             backend: backend,
             cohereLanguage: cohereLanguage,
@@ -1631,6 +1877,8 @@ actor TranscriptionCoordinator {
         appleSpeechLanguage: String = AppleSpeechLanguageOption.systemIdentifier,
         progress: @escaping @Sendable (Double, String) async -> Void = { _, _ in }
     ) async throws -> SpeechTranscriptionResult {
+        await beginModelUse()
+        defer { Task { await endModelUse() } }
         let analytics = AnalyticsAttempt(.meeting_transcription, fields: [.source: .postprocess],
             model: .catalog(provider: backend.backend, model: backend.model))
         defer { analytics.finish(Task.isCancelled ? .cancelled : .failed) }
@@ -1662,9 +1910,11 @@ actor TranscriptionCoordinator {
         parakeetLanguage: ParakeetLanguage = ParakeetLanguage.defaultLanguage,
         appleSpeechLanguage: String = AppleSpeechLanguageOption.systemIdentifier
     ) async throws -> SpeechTranscriptionResult {
+        await beginModelUse()
+        defer { Task { await endModelUse() } }
         // Meeting chunks intentionally skip Qwen/custom-word post-processing for reconciliation.
         // Run VAD to skip silent chunks (prevents hallucinations)
-        if let vadManager {
+        if let vadManager = await getVadManager() {
             do {
                 let vadResults = try await vadManager.process(url)
                 let hasSpeech = vadResults.contains { $0.probability > 0.5 }
@@ -1705,8 +1955,10 @@ actor TranscriptionCoordinator {
         channel: Int? = nil,
         progress: @escaping @Sendable (Double) async -> Void = { _ in }
     ) async throws -> (segments: [TimedSpeakerSegment], prints: [String: SpeakerPrint]) {
+        await beginModelUse()
+        defer { Task { await endModelUse() } }
         try Task.checkCancellation()
-        guard let diarizerManager, diarizerManager.isAvailable else { throw DiarizerError.notInitialized }
+        guard let diarizerManager = await getDiarizerManager(), diarizerManager.isAvailable else { throw DiarizerError.notInitialized }
         let session = RecordedAudioDiarizationSession(manager: diarizerManager)
         let reader = try DiarizationPCMWindowReader(url: url, channel: channel)
         var segments: [TimedSpeakerSegment] = []
@@ -1726,7 +1978,9 @@ actor TranscriptionCoordinator {
     func diarizeSystemAudioWithPrints(
         at url: URL
     ) async throws -> (segments: [TimedSpeakerSegment], prints: [String: SpeakerPrint])? {
-        guard let diarizerManager, diarizerManager.isAvailable else {
+        await beginModelUse()
+        defer { Task { await endModelUse() } }
+        guard let diarizerManager = await getDiarizerManager(), diarizerManager.isAvailable else {
             fputs("[transcriber-native] diarization not available, skipping\n", stderr)
             return nil
         }
@@ -1741,7 +1995,11 @@ actor TranscriptionCoordinator {
     /// coordinator like the other diarizer work, and returns nil when the diarizer is not loaded
     /// so a meeting without it simply shows no live names.
     func embedSpeakerAudio(at url: URL) async throws -> [Float]? {
+        await beginModelUse()
+        defer { Task { await endModelUse() } }
         try Task.checkCancellation()
+        // Reads the loaded model directly: a meeting without the speaker model simply
+        // shows no live names, and a meeting start loads the model before any naming.
         guard let diarizerManager, diarizerManager.isAvailable else { return nil }
         let samples = try AudioConverter().resampleAudioFile(url)
         guard !samples.isEmpty else { return nil }
@@ -1751,12 +2009,22 @@ actor TranscriptionCoordinator {
         return embedding.isEmpty ? nil : embedding
     }
 
-    func getVadManager() -> VadManager? {
-        vadManager
+    /// The loaded voice detector, loading it again first when the idle release let it
+    /// go, so a caller that checks availability sees the same answer as before the pause.
+    func getVadManager() async -> VadManager? {
+        if vadManager == nil, vadReleasedAfterIdle {
+            await preloadMeetingVAD()
+        }
+        return vadManager
     }
 
-    func getDiarizerManager() -> DiarizerManager? {
-        diarizerManager
+    /// The loaded speaker model, loading it again first when the idle release let it go,
+    /// so a caller that checks availability sees the same answer as before the pause.
+    func getDiarizerManager() async -> DiarizerManager? {
+        if diarizerManager == nil, diarizerReleasedAfterIdle {
+            await preloadDiarizer()
+        }
+        return diarizerManager
     }
 
     func shutdown() async {
@@ -1815,7 +2083,8 @@ actor TranscriptionCoordinator {
         backend: BackendOption,
         enabled: Bool,
         postProcessorSnapshot: PostProcessorSnapshot,
-        appContext: String? = nil
+        appContext: String? = nil,
+        replyWasCut: inout Bool
     ) async -> SpeechTranscriptionResult? {
         guard enabled else {
             Qwen3PostProcessorLogging.logVerbose("Qwen3 post-processor disabled for dictation")
@@ -1847,7 +2116,8 @@ actor TranscriptionCoordinator {
                 result,
                 backend: backend,
                 postProcessorSnapshot: postProcessorSnapshot,
-                appContext: appContext
+                appContext: appContext,
+                replyWasCut: &replyWasCut
             )
             analyticsSucceeded = cleaned != nil
             return cleaned
@@ -1912,6 +2182,7 @@ actor TranscriptionCoordinator {
                 segments: Qwen3PostProcessorLogging.isVerboseEnabled && !trimmed.isEmpty ? result.segments : []
             )
         } catch {
+            replyWasCut = TranscriptCleanupError.isCutReply(error)
             Qwen3PostProcessorLogging.logVerbose("Qwen3 post-processor failed, falling back: \(error)")
             TranscriptCleanupDebugLogger.append(
                 status: "fallback_error",
@@ -1992,7 +2263,8 @@ actor TranscriptionCoordinator {
         _ result: SpeechTranscriptionResult,
         backend: BackendOption,
         postProcessorSnapshot: PostProcessorSnapshot,
-        appContext: String?
+        appContext: String?,
+        replyWasCut: inout Bool
     ) async -> SpeechTranscriptionResult? {
         do {
             let start = CFAbsoluteTimeGetCurrent()
@@ -2050,6 +2322,7 @@ actor TranscriptionCoordinator {
             )
             return nil
         } catch {
+            replyWasCut = TranscriptCleanupError.isCutReply(error)
             Qwen3PostProcessorLogging.logVerbose("\(postProcessorSnapshot.backend.label) post-processor failed, falling back: \(error)")
             TranscriptCleanupDebugLogger.append(
                 status: "fallback_error",
@@ -2088,7 +2361,8 @@ actor TranscriptionCoordinator {
         appleSpeechLanguage: String,
         nemotronPromptId: Int32? = nil,
         wordTiming: Bool = false,
-        permitHeld: Bool = false
+        permitHeld: Bool = false,
+        requiresCompleteText: Bool = false
     ) async throws -> SpeechTranscriptionResult {
         let infer = {
             self.activeBackend = backend.backend
@@ -2107,7 +2381,8 @@ actor TranscriptionCoordinator {
                 bodhanLanguage: bodhanLanguage, bodhanOutputMode: bodhanOutputMode,
                 whisperLanguage: whisperLanguage, qwen3AsrLanguage: qwen3AsrLanguage,
                 parakeetLanguage: parakeetLanguage, appleSpeechLanguage: appleSpeechLanguage,
-                nemotronPromptId: nemotronPromptId, wordTiming: wordTiming)
+                nemotronPromptId: nemotronPromptId, wordTiming: wordTiming,
+                requiresCompleteText: requiresCompleteText)
         }
         return try await withModelReservation(for: backend.backend, infer)
     }
@@ -2123,7 +2398,8 @@ actor TranscriptionCoordinator {
         parakeetLanguage: ParakeetLanguage,
         appleSpeechLanguage: String,
         nemotronPromptId: Int32? = nil,
-        wordTiming: Bool = false
+        wordTiming: Bool = false,
+        requiresCompleteText: Bool = false
     ) async throws -> SpeechTranscriptionResult {
         switch backend.backend {
         case "whisper":
@@ -2139,7 +2415,7 @@ actor TranscriptionCoordinator {
         case "qwen":
             return try await transcribeWithQwen3(url: url, language: qwen3AsrLanguage)
         case "mlx-speech":
-            return try await transcribeWithMLXSpeech(url: url, modelID: backend.model)
+            return try await transcribeWithMLXSpeech(url: url, modelID: backend.model, requiresCompleteText: requiresCompleteText)
         case "medasr":
             let result = try await medASRTranscriber.transcribe(wavURL: url)
             return SpeechTranscriptionResult(text: result.text, segments: [])
@@ -2234,14 +2510,14 @@ actor TranscriptionCoordinator {
 
     // MARK: - 4A. MLX SPEECH (GPU VIA MLX)
 
-    private func transcribeWithMLXSpeech(url: URL, modelID: String) async throws -> SpeechTranscriptionResult {
+    private func transcribeWithMLXSpeech(url: URL, modelID: String, requiresCompleteText: Bool) async throws -> SpeechTranscriptionResult {
         guard let model = MLXSpeechModel(rawValue: modelID) else {
             throw NSError(domain: "Transcriber", code: 1, userInfo: [
                 NSLocalizedDescriptionKey: "Unknown MLX speech model.",
             ])
         }
         fputs("[transcriber-native] transcribing with MLX speech: \(url.lastPathComponent)\n", stderr)
-        let result = try await mlxSpeechTranscriber.transcribe(url: url, model: model, language: nil)
+        let result = try await mlxSpeechTranscriber.transcribe(url: url, model: model, language: nil, requiresCompleteText: requiresCompleteText)
         fputs("[transcriber-native] MLX speech result: \(result.text.count) characters\n", stderr)
         let text = result.text.trimmingCharacters(in: .whitespacesAndNewlines)
         return SpeechTranscriptionResult(

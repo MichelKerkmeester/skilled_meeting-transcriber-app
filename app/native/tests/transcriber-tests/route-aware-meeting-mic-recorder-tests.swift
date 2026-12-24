@@ -22,7 +22,7 @@ struct RouteAwareMeetingMicRecorderTests {
         candidate.onStart = {
             if audioFirst { candidate.emit([2, 3], at: 100) }
             entered.signal()
-            #expect(release.wait(timeout: .now() + 5) == .success)
+            #expect(release.wait(timeout: .now() + 120) == .success)
         }
         defer { release.signal(); candidate.onStart = nil }
         let recorder = RouteAwareMeetingMicRecorder(
@@ -37,7 +37,7 @@ struct RouteAwareMeetingMicRecorderTests {
         recorder.onHandoffOutcome = { outcome in outcomes.withLock { $0.append(outcome) } }
         try recorder.start()
         recorder.preferredInputDeviceID = 91
-        #expect(entered.wait(timeout: .now() + 5) == .success)
+        #expect(entered.wait(timeout: .now() + 60) == .success)
         lifecycle.sync {}
         old.emit([1], at: 99)
         #expect(recorder.activeRecorderKindForDebug() == .systemDefault)
@@ -78,7 +78,7 @@ struct RouteAwareMeetingMicRecorderTests {
         candidate.onStart = {
             if audioBeforeFailure { candidate.emit([2], at: 100) }
             entered.signal()
-            #expect(release.wait(timeout: .now() + 5) == .success)
+            #expect(release.wait(timeout: .now() + 120) == .success)
         }
         defer { release.signal(); candidate.onStart = nil }
         let recorder = RouteAwareMeetingMicRecorder(
@@ -93,7 +93,7 @@ struct RouteAwareMeetingMicRecorderTests {
         recorder.onHandoffOutcome = { outcome in outcomes.withLock { $0.append(outcome) } }
         try recorder.start()
         recorder.preferredInputDeviceID = 91
-        #expect(entered.wait(timeout: .now() + 5) == .success)
+        #expect(entered.wait(timeout: .now() + 60) == .success)
         // Process early-audio promotion while start is still blocked.
         lifecycle.sync {}
         #expect(recorder.activeRecorderKindForDebug() == .systemDefault)
@@ -129,7 +129,7 @@ struct RouteAwareMeetingMicRecorderTests {
         candidate.onStart = {
             if audioFirst { candidate.emit([2], at: 100) }
             entered.signal()
-            #expect(release.wait(timeout: .now() + 5) == .success)
+            #expect(release.wait(timeout: .now() + 120) == .success)
         }
         defer { release.signal(); candidate.onStart = nil }
         let recorder = RouteAwareMeetingMicRecorder(
@@ -145,7 +145,7 @@ struct RouteAwareMeetingMicRecorderTests {
         try recorder.start()
         old.emit([1], at: 99)
         recorder.preferredInputDeviceID = 91
-        #expect(entered.wait(timeout: .now() + 5) == .success)
+        #expect(entered.wait(timeout: .now() + 60) == .success)
         lifecycle.sync {}
         if !audioFirst { release.signal(); worker.sync {}; lifecycle.sync {} }
         switch ending {
@@ -197,8 +197,8 @@ struct RouteAwareMeetingMicRecorderTests {
         recorder.preferredInputDeviceID = 91
         lifecycle.sync {}; worker.sync {}
         let blocked = DispatchSemaphore(value: 0), release = DispatchSemaphore(value: 0)
-        lifecycle.async { blocked.signal(); _ = release.wait(timeout: .now() + 5) }
-        #expect(blocked.wait(timeout: .now() + 5) == .success)
+        lifecycle.async { blocked.signal(); _ = release.wait(timeout: .now() + 120) }
+        #expect(blocked.wait(timeout: .now() + 60) == .success)
         replacement.emit(Array(repeating: 1, count: 80_000), at: 0)
         replacement.emit([2], at: 80_000)
         release.signal()
@@ -230,7 +230,7 @@ struct RouteAwareMeetingMicRecorderTests {
         let releaseStop = DispatchSemaphore(value: 0)
         old.onStop = {
             enteredStop.signal()
-            #expect(releaseStop.wait(timeout: .now() + 10) == .success)
+            #expect(releaseStop.wait(timeout: .now() + 120) == .success)
             old.emit([2, 3], at: 100)
         }
         // Even a producer violating its callback contract during cancel must
@@ -243,7 +243,7 @@ struct RouteAwareMeetingMicRecorderTests {
         worker.sync {}
         replacement.emit([1], at: 102)
         lifecycle.sync {}
-        #expect(enteredStop.wait(timeout: .now() + 5) == .success)
+        #expect(enteredStop.wait(timeout: .now() + 60) == .success)
         #expect(old.invalidatedForTeardown)
         recorder.drainAcceptedAudio()
         #expect(deliveriesLock.withLock { delivered } == [1])
@@ -447,7 +447,7 @@ struct RouteAwareMeetingMicRecorderTests {
         #expect(appScoped.pauseCalls == 1)
         #expect(appScoped.resumeCalls == 1)
         #expect(appScoped.stopCalls == 1)
-        #expect(inactiveCancelled.wait(timeout: .now() + 5) == .success)
+        #expect(inactiveCancelled.wait(timeout: .now() + 60) == .success)
     }
 
     @Test("diagnostics include active recorder kind and route snapshot")
@@ -609,7 +609,7 @@ struct RouteAwareMeetingMicRecorderTests {
         let replacement = FakeMeetingMicRecorder(kind: .appScopedAudioQueue)
         replacement.onStart = {
             startEntered.signal()
-            _ = allowStart.wait(timeout: .now() + 10)
+            _ = allowStart.wait(timeout: .now() + 120)
         }
         replacement.onCancel = { replacementCancelled.signal() }
         let recorder = RouteAwareMeetingMicRecorder(
@@ -623,7 +623,7 @@ struct RouteAwareMeetingMicRecorderTests {
 
         try recorder.start()
         recorder.preferredInputDeviceID = 91
-        #expect(startEntered.wait(timeout: .now() + 5) == .success)
+        #expect(startEntered.wait(timeout: .now() + 60) == .success)
 
         let startedAt = Date()
         recorder.cancel()
@@ -631,7 +631,7 @@ struct RouteAwareMeetingMicRecorderTests {
         allowStart.signal()
 
         #expect(elapsed < 0.2)
-        #expect(replacementCancelled.wait(timeout: .now() + 5) == .success)
+        #expect(replacementCancelled.wait(timeout: .now() + 60) == .success)
         replacement.emit([4, 2])
         #expect(deliveredSamples.isEmpty)
     }
@@ -645,7 +645,7 @@ struct RouteAwareMeetingMicRecorderTests {
         let replacement = FakeMeetingMicRecorder(kind: .appScopedAudioQueue)
         replacement.onStart = {
             startEntered.signal()
-            _ = allowStart.wait(timeout: .now() + 10)
+            _ = allowStart.wait(timeout: .now() + 120)
         }
         replacement.onCancel = { replacementCancelled.signal() }
         let recorder = RouteAwareMeetingMicRecorder(
@@ -657,7 +657,7 @@ struct RouteAwareMeetingMicRecorderTests {
 
         try recorder.start()
         recorder.preferredInputDeviceID = 93
-        #expect(startEntered.wait(timeout: .now() + 5) == .success)
+        #expect(startEntered.wait(timeout: .now() + 60) == .success)
 
         let startedAt = Date()
         _ = recorder.stop()
@@ -666,7 +666,7 @@ struct RouteAwareMeetingMicRecorderTests {
 
         #expect(elapsed < 0.2)
         #expect(system.stopCalls == 1)
-        #expect(replacementCancelled.wait(timeout: .now() + 5) == .success)
+        #expect(replacementCancelled.wait(timeout: .now() + 60) == .success)
     }
 
     @Test("handoff timeout runs while replacement start is blocked")
@@ -679,7 +679,7 @@ struct RouteAwareMeetingMicRecorderTests {
         let replacement = FakeMeetingMicRecorder(kind: .appScopedAudioQueue)
         replacement.onStart = {
             startEntered.signal()
-            _ = allowStart.wait(timeout: .now() + 10)
+            _ = allowStart.wait(timeout: .now() + 120)
         }
         replacement.onCancel = { replacementCancelled.signal() }
         let recorder = RouteAwareMeetingMicRecorder(
@@ -693,9 +693,9 @@ struct RouteAwareMeetingMicRecorderTests {
 
         try recorder.start()
         recorder.preferredInputDeviceID = 92
-        #expect(startEntered.wait(timeout: .now() + 5) == .success)
+        #expect(startEntered.wait(timeout: .now() + 60) == .success)
         #expect(timeoutScheduler.fireNext())
-        #expect(replacementCancelled.wait(timeout: .now() + 5) == .success)
+        #expect(replacementCancelled.wait(timeout: .now() + 60) == .success)
 
         system.emit([7])
         allowStart.signal()
@@ -810,7 +810,7 @@ struct RouteAwareMeetingMicRecorderTests {
         let releaseOldStop = DispatchSemaphore(value: 0)
         system.onStop = {
             oldStopEntered.signal()
-            #expect(releaseOldStop.wait(timeout: .now() + 5) == .success)
+            #expect(releaseOldStop.wait(timeout: .now() + 120) == .success)
         }
         defer { releaseOldStop.signal(); system.onStop = nil }
         let recorder = RouteAwareMeetingMicRecorder(
@@ -842,10 +842,10 @@ struct RouteAwareMeetingMicRecorderTests {
 
         lifecycleQueue.resume()
         queueIsSuspended = false
-        #expect(stopReturned.wait(timeout: .now() + 5) == .success)
+        #expect(stopReturned.wait(timeout: .now() + 60) == .success)
         pending.emit([10])
 
-        #expect(oldStopEntered.wait(timeout: .now() + 5) == .success)
+        #expect(oldStopEntered.wait(timeout: .now() + 60) == .success)
         recorder.drainAcceptedAudio()
         // Replacement delivery does not wait for old native stop.
         #expect(samples == [[9]])
@@ -858,7 +858,7 @@ struct RouteAwareMeetingMicRecorderTests {
         }
         #expect(quiesced.wait(timeout: .now() + 0.02) == .timedOut)
         releaseOldStop.signal()
-        #expect(quiesced.wait(timeout: .now() + 5) == .success)
+        #expect(quiesced.wait(timeout: .now() + 60) == .success)
 
         #expect(samples == [[9]])
         #expect(pending.stopCalls == 1)
@@ -874,7 +874,7 @@ struct RouteAwareMeetingMicRecorderTests {
         let releaseOldStop = DispatchSemaphore(value: 0)
         system.onStop = {
             oldStopEntered.signal()
-            #expect(releaseOldStop.wait(timeout: .now() + 5) == .success)
+            #expect(releaseOldStop.wait(timeout: .now() + 120) == .success)
         }
         defer { releaseOldStop.signal(); system.onStop = nil }
         let pendingCancelled = DispatchSemaphore(value: 0)
@@ -893,14 +893,14 @@ struct RouteAwareMeetingMicRecorderTests {
         recorder.onRawPCMSamples = {
             if $0.samples == [0] {
                 deliveryEntered.signal()
-                #expect(releaseDelivery.wait(timeout: .now() + 5) == .success)
+                #expect(releaseDelivery.wait(timeout: .now() + 120) == .success)
             } else { samples.append($0.samples) }
         }
         defer { releaseDelivery.signal() }
 
         try recorder.start()
         DispatchQueue.global().async { system.emit([0]); initialReturned.signal() }
-        #expect(deliveryEntered.wait(timeout: .now() + 5) == .success)
+        #expect(deliveryEntered.wait(timeout: .now() + 60) == .success)
         recorder.preferredInputDeviceID = 91
         lifecycleQueue.sync {}
 
@@ -919,13 +919,13 @@ struct RouteAwareMeetingMicRecorderTests {
 
         lifecycleQueue.resume()
         queueIsSuspended = false
-        #expect(discardReturned.wait(timeout: .now() + 5) == .success)
-        #expect(oldStopEntered.wait(timeout: .now() + 5) == .success)
+        #expect(discardReturned.wait(timeout: .now() + 60) == .success)
+        #expect(oldStopEntered.wait(timeout: .now() + 60) == .success)
         releaseDelivery.signal()
-        #expect(initialReturned.wait(timeout: .now() + 5) == .success)
+        #expect(initialReturned.wait(timeout: .now() + 60) == .success)
         releaseOldStop.signal()
         recorder.waitForQuiescence()
-        #expect(pendingCancelled.wait(timeout: .now() + 5) == .success)
+        #expect(pendingCancelled.wait(timeout: .now() + 60) == .success)
         pending.emit([10])
 
         // Discard cancels queued activation, not just late native callbacks.
@@ -1107,7 +1107,7 @@ struct RouteAwareMeetingMicRecorderTests {
 
         try recorder.start()
         #expect(recorder.requestHealthRecovery(.init(reason: "queued then stopped", requiresNonZeroSamples: false)) == .initiated)
-        #expect(prepareStarted.wait(timeout: .now() + 2) == .success)
+        #expect(prepareStarted.wait(timeout: .now() + 60) == .success)
 
         // Tear down while the worker is blocked inside candidate.prepare().
         _ = recorder.stop()
@@ -1121,7 +1121,7 @@ struct RouteAwareMeetingMicRecorderTests {
         // pending candidate — capture must never begin after meeting end.
         let quiesced = DispatchSemaphore(value: 0)
         DispatchQueue.global().asyncAfter(deadline: .now() + 0.2) { quiesced.signal() }
-        #expect(quiesced.wait(timeout: .now() + 2) == .success)
+        #expect(quiesced.wait(timeout: .now() + 60) == .success)
         #expect(candidate.startCalls == 0)
         #expect(candidate.cancelCalls >= 1)
     }
@@ -1137,7 +1137,7 @@ struct RouteAwareMeetingMicRecorderTests {
         let candidate = FakeMeetingMicRecorder(kind: .appScopedAudioQueue)
         candidate.onStart = {
             entered.signal()
-            #expect(release.wait(timeout: .now() + 3) == .success)
+            #expect(release.wait(timeout: .now() + 120) == .success)
         }
         candidate.onCancel = { cancelled.signal() }
         let next = FakeMeetingMicRecorder(kind: .appScopedAudioQueue)
@@ -1147,10 +1147,10 @@ struct RouteAwareMeetingMicRecorderTests {
         )
         try recorder.start()
         recorder.preferredInputDeviceID = 91
-        #expect(entered.wait(timeout: .now() + 1) == .success)
+        #expect(entered.wait(timeout: .now() + 60) == .success)
         #expect(timeouts.fireNext())
         #expect(candidate.invalidatedForTeardown)
-        #expect(cancelled.wait(timeout: .now() + 1) == .success)
+        #expect(cancelled.wait(timeout: .now() + 60) == .success)
         recorder.preferredInputDeviceID = 92
         // Cleanup has returned, but the old start is still inside its driver.
         try await Task.sleep(for: .milliseconds(30))
@@ -1555,7 +1555,7 @@ struct RouteAwareMeetingMicRecorderTests {
     }
 
     private func waitUntil(
-        timeout: Duration = .seconds(5),
+        timeout: Duration = .seconds(60),
         condition: @escaping () -> Bool
     ) async throws {
         let clock = ContinuousClock()

@@ -155,6 +155,8 @@ struct GemmaPreparationPlan: Equatable, Sendable {
     /// A local non-Gemma ASR dependency used by Quill, prepared by the coordinator.
     let additionalPreparationKey: String?
     let localCleanupKey: String?
+    /// True when a gesture with this plan waits for a Gemma model.
+    var namesGemma: Bool { !entries.isEmpty }
     var isEmpty: Bool { entries.isEmpty && additionalPreparationKey == nil && localCleanupKey == nil }
     var key: String { (localCleanupKey.map { "cleanup:\($0)|" } ?? "") + (additionalPreparationKey.map { $0 + "|" } ?? "") + entries.map { "\($0.model.rawValue):\($0.audio):\($0.text):\($0.required)" }.joined(separator: "|") }
     init(dictation: Gemma4LiteRTModel?, cleanup: Gemma4LiteRTModel?, quill: Gemma4LiteRTModel?, requireQuill: Bool = false, additionalPreparationKey: String? = nil, localCleanupKey: String? = nil) {
@@ -199,7 +201,10 @@ struct GemmaPreparationPlan: Equatable, Sendable {
 final class GemmaRecordingPreparationGate {
     private(set) var readyKey: String?
     private var readyKeys: Set<String> = []
+    /// The ready keys whose plan names a Gemma model, a part of `readyKeys`.
+    private var readyGemmaKeys: Set<String> = []
     private(set) var pendingKey: String?
+    private var pendingNamesGemma = false
     private var generation = UUID()
     private var task: Task<Void, Never>?
 
@@ -213,6 +218,21 @@ final class GemmaRecordingPreparationGate {
         cancelPending()
         readyKey = nil
         readyKeys.removeAll()
+        readyGemmaKeys.removeAll()
+    }
+
+    /// Forgets only the plans that name a Gemma model, after the idle release let
+    /// go of those engines. A plan for another model stays ready, so the next
+    /// gesture with it still records at once. Returns true when a running
+    /// preparation ended with it.
+    @discardableResult
+    func forgetGemmaPlans() -> Bool {
+        let endsPending = pendingKey != nil && pendingNamesGemma
+        if endsPending { cancelPending() }
+        if let key = readyKey, readyGemmaKeys.contains(key) { readyKey = nil }
+        readyKeys.subtract(readyGemmaKeys)
+        readyGemmaKeys.removeAll()
+        return endsPending
     }
 
     func request(_ plan: GemmaPreparationPlan,
@@ -226,12 +246,14 @@ final class GemmaRecordingPreparationGate {
         readyKey = nil
         let token = generation
         pendingKey = plan.key
+        pendingNamesGemma = plan.namesGemma
         task = Task { [weak self] in
             do {
                 try await prepare()
                 try Task.checkCancellation()
                 guard let self, self.generation == token else { return }
                 self.readyKeys.insert(plan.key)
+                if plan.namesGemma { self.readyGemmaKeys.insert(plan.key) }
                 self.readyKey = plan.key; self.pendingKey = nil; self.task = nil
                 ready()
             } catch {

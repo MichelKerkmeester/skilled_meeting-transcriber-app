@@ -8,14 +8,11 @@ import AppKit
 import SwiftUI
 
 // MARK: - 1. METRICS
-/// The overlay's own numbers. Every length is a theme role or a rem step, and the opacity and
-/// shadow values reuse the theme's scales and the floating panel shadow.
+/// The overlay's own numbers. Every length is a theme role or a rem step, and the scrim reuses the
+/// theme's opacity scale. The panel's shadow is the shared overlay elevation.
 enum DashboardSidebarOverlayMetrics {
     static let scrimOpacity = TranscriberTheme.opacityStrong
-    static let shadowOpacity = TranscriberTheme.opacityHeavy
-    static let shadowRadius: CGFloat = 25
-    static let shadowOffsetY: CGFloat = 18
-    static let edgeWidth: CGFloat = 1
+    static var edgeWidth: CGFloat { TranscriberTheme.hairline }
     static var transition: AnyTransition { .move(edge: .leading).combined(with: .opacity) }
 }
 
@@ -76,16 +73,11 @@ struct DashboardSidebarOverlay<SidebarContent: View>: View {
             }
             .overlay(alignment: .top) {
                 Rectangle()
-                    .fill(TranscriberTheme.textPrimary.opacity(TranscriberListMetrics.topHighlightOpacity))
-                    .frame(height: 1)
+                    .fill(TranscriberTheme.topHighlight)
+                    .frame(height: TranscriberTheme.hairline)
                     .allowsHitTesting(false)
             }
-            .shadow(
-                color: TranscriberTheme.shadow.opacity(DashboardSidebarOverlayMetrics.shadowOpacity),
-                radius: rem(DashboardSidebarOverlayMetrics.shadowRadius),
-                x: 0,
-                y: rem(DashboardSidebarOverlayMetrics.shadowOffsetY)
-            )
+            .transcriberElevation(.overlay)
             .contentShape(Rectangle())
             .accessibilityElement(children: .contain)
             .accessibilityLabel("Sidebar")

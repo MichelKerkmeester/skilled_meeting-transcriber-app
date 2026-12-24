@@ -5,7 +5,9 @@
 // Cross-surface copy, state, sizing, focus and boundary rules for the floating surfaces:
 // Call notices, the Meeting now overlay, the notch instruction and preview, the recording
 // indicator style picker and the Quill answer panel.
+import AppKit
 import Foundation
+import SwiftUI
 import Testing
 import TranscriberCore
 @testable import TranscriberApp
@@ -59,7 +61,7 @@ struct FloatingSurfacesTests {
     func countdownNoticeCopyAndSingularSecond() {
         var state = MeetingCountdownNoticeState(totalSeconds: 10)
         #expect(state.title == "Recording stops in 10 seconds")
-        #expect(state.subtitle == "The call ended. Keep recording to continue.")
+        #expect(state.subtitle == "still recording")
         #expect(state.primaryActionLabel == "Keep recording")
         #expect(state.secondaryActionLabel == "Stop now")
         #expect(state.announcement == "Recording stops in 10 seconds.")
@@ -73,7 +75,7 @@ struct FloatingSurfacesTests {
         let model = TranscriberCallNoticeLogic.countdownModel(remainingSeconds: 1, totalSeconds: 10, showsClose: false)
         #expect(model.kind == .countdown)
         #expect(model.title == "Recording stops in 1 second")
-        #expect(model.message == "The call ended. Keep recording to continue.")
+        #expect(model.line == "Call ended · still recording")
         #expect(model.primaryActionLabel == "Keep recording")
         #expect(model.secondaryActionLabel == "Stop now")
         #expect(model.primaryIsEmphasized)
@@ -82,15 +84,14 @@ struct FloatingSurfacesTests {
         #expect(!model.showsClose)
         #expect(TranscriberCallNoticeLogic.showsTimedStrip(.countdown))
         #expect(!TranscriberCallNoticeLogic.showsCloseControl(.countdown))
-        #expect(TranscriberCallNoticeMetrics.cornerRadius == 12)
+        #expect(TranscriberCallNoticeMetrics.cornerRadius == 16)
         #expect(TranscriberCallNoticeMetrics.stripHeight == 3)
         #expect(TranscriberCallNoticeMetrics.actionHeight == 28)
         #expect(TranscriberCallNoticeMetrics.titleSize == 14)
-        #expect(TranscriberCallNoticeMetrics.messageSize == 12)
-        #expect(TranscriberCallNoticeMetrics.reservedTitleWidth > 0)
-        #expect(TranscriberCallNoticeLogic.cardWidth(for: .countdown) == TranscriberCallNoticeMetrics.countdownCardWidth)
-        #expect(TranscriberCallNoticeLogic.cardWidth(for: .undo) == TranscriberCallNoticeMetrics.undoCardWidth)
-        #expect(TranscriberCallNoticeLogic.cardWidth(for: .advisory) == TranscriberCallNoticeMetrics.advisoryCardWidth)
+        #expect(TranscriberCallNoticeMetrics.messageSize == 13)
+        #expect(TranscriberCallNoticeMetrics.cardWidth == 512)
+        #expect(TranscriberCallNoticeMetrics.sideInset == 20)
+        #expect(TranscriberCallNoticeMetrics.verticalInset == 16)
     }
 
     @Test("the signal-lost notice names recording, continues if closed and offers Stop recording")
@@ -99,6 +100,8 @@ struct FloatingSurfacesTests {
         #expect(advisory.kind == .advisory)
         #expect(advisory.title == "Meeting signal lost")
         #expect(advisory.message == "Recording continues even if this notice closes.")
+        // The sentence already begins with the state word, so the line never says it twice.
+        #expect(advisory.line == advisory.message)
         #expect(advisory.primaryActionLabel == "Stop recording")
         #expect(advisory.secondaryActionLabel == nil)
         #expect(!advisory.primaryIsEmphasized)
@@ -107,9 +110,15 @@ struct FloatingSurfacesTests {
         #expect(TranscriberCallNoticeLogic.showsCloseControl(.advisory))
         #expect(TranscriberCallNoticeLogic.transcriptInactivityTitle == "Is the meeting still happening?")
         #expect(advisory.message != TranscriberCallNoticeLogic.countdownMessage)
-        let inactivity = TranscriberCallNoticeLogic.advisoryModel(title: TranscriberCallNoticeLogic.transcriptInactivityTitle)
+        let inactivity = TranscriberCallNoticeLogic.advisoryModel(
+            title: TranscriberCallNoticeLogic.transcriptInactivityTitle,
+            message: TranscriberCallNoticeLogic.transcriptInactivityMessage,
+            secondaryActionLabel: TranscriberCallNoticeLogic.keepRecordingLabel)
         #expect(inactivity.title == "Is the meeting still happening?")
-        #expect(inactivity.message == TranscriberCallNoticeLogic.signalLostMessage)
+        #expect(inactivity.line == "Recording · no speech for a while")
+        #expect(inactivity.primaryActionLabel == "Stop recording")
+        #expect(inactivity.secondaryActionLabel == "Keep recording")
+        #expect(!inactivity.primaryIsEmphasized)
         let scheduled = TranscriberCallNoticeLogic.advisoryModel(
             title: "Scheduled time ended",
             message: "Design review may still be ongoing. Stop when finished."
@@ -140,6 +149,124 @@ struct FloatingSurfacesTests {
         #expect(TranscriberCallNoticeLogic.focusReturnTarget(hasWindow: true, hasResponder: true) == .previousControl)
         #expect(TranscriberCallNoticeLogic.focusReturnTarget(hasWindow: true, hasResponder: false) == .mainWindow)
         #expect(TranscriberCallNoticeLogic.focusReturnTarget(hasWindow: false, hasResponder: true) == .none)
+    }
+
+    // MARK: - Call notice layout
+
+    private static let longName = "Quillet onboarding review with the northern region pilot group and every open question"
+
+    @MainActor
+    private func prompt(title: String = "Quillet design review", pointerIsOver: Bool = false) -> TranscriberCallNotice {
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        var view = TranscriberCallNotice(model: TranscriberCallNoticeLogic.promptModel(
+            title: title,
+            message: TranscriberCallNoticeLogic.timeLabel(start: start, end: start.addingTimeInterval(1_500)),
+            state: TranscriberCallNoticeLogic.startState(start: start, now: start),
+            primaryActionLabel: "Join Google Meet"))
+        view.splitSections = [TranscriberActionSection(id: "join-actions", actions: [
+            TranscriberAction(id: "join-0", title: "Join only", symbol: "video") {},
+        ])]
+        view.splitMenuTitle = "More join options"
+        view.pointerIsOver = pointerIsOver
+        return view
+    }
+
+    @MainActor
+    private func size(_ notice: TranscriberCallNotice) -> CGSize {
+        NSHostingView(rootView: notice).fittingSize
+    }
+
+    @Test("every kind of notice with ordinary words is one low row of the same height")
+    @MainActor
+    func noticeKindsShareOneHeight() {
+        let inactivity = TranscriberCallNoticeLogic.advisoryModel(
+            title: TranscriberCallNoticeLogic.transcriptInactivityTitle,
+            message: TranscriberCallNoticeLogic.transcriptInactivityMessage,
+            secondaryActionLabel: TranscriberCallNoticeLogic.keepRecordingLabel)
+        let notices = [
+            prompt(),
+            TranscriberCallNotice(model: TranscriberCallNoticeLogic.countdownModel(remainingSeconds: 10, totalSeconds: 10)),
+            TranscriberCallNotice(model: TranscriberCallNoticeLogic.undoModel(remainingSeconds: 14)),
+            TranscriberCallNotice(model: TranscriberCallNoticeLogic.advisoryModel()),
+            TranscriberCallNotice(model: inactivity),
+        ]
+        let heights = notices.map { ceil(size($0).height) }
+        #expect(Set(heights).count == 1, "heights: \(heights)")
+        // Two lines and the padding. A card with its buttons under the words stands far higher.
+        #expect(heights.allSatisfy { $0 < 80 }, "heights: \(heights)")
+        #expect(notices.allSatisfy { size($0).width == TranscriberCallNoticeMetrics.cardWidth })
+    }
+
+    @Test("the state word and its tone follow the clock before, at and after the start")
+    func promptStateFollowsTheStart() {
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        let before = TranscriberCallNoticeLogic.startState(start: start, now: start.addingTimeInterval(-120))
+        #expect(before.word == "in 2 min")
+        #expect(before.tone == .upcoming)
+        #expect(before.tone.ink == TranscriberTheme.textSecondary)
+        let atStart = TranscriberCallNoticeLogic.startState(start: start, now: start)
+        #expect(atStart.word == "now")
+        #expect(atStart.tone == .live)
+        #expect(atStart.tone.ink == TranscriberTheme.recording)
+        // A timer that fires a moment early still reads as now.
+        #expect(TranscriberCallNoticeLogic.startState(start: start, now: start.addingTimeInterval(-0.5)).word == "now")
+        let after = TranscriberCallNoticeLogic.startState(start: start, now: start.addingTimeInterval(190))
+        #expect(after.word == "started 3 min ago")
+        #expect(after.tone == .live)
+        let end = start.addingTimeInterval(1_500)
+        #expect(TranscriberCallNoticeLogic.timeLabel(start: start, end: end)
+            == MeetingNowLogic.timeRangeLabel(startDate: start, endDate: end))
+        #expect(TranscriberCallNoticeLogic.timeLabel(start: start, end: nil)
+            == start.formatted(date: .omitted, time: .shortened))
+    }
+
+    @Test("a plain join names its platform and an action that records keeps its own words")
+    func joinButtonWords() {
+        #expect(TranscriberCallNoticeLogic.joinLabel(armed: .joinOnly, platform: .googleMeet) == "Join Google Meet")
+        #expect(TranscriberCallNoticeLogic.joinLabel(armed: .joinOnly, platform: .zoom) == "Join Zoom")
+        #expect(TranscriberCallNoticeLogic.joinLabel(armed: .joinOnly, platform: .slack) == "Join Slack huddle")
+        #expect(TranscriberCallNoticeLogic.joinLabel(armed: .joinOnly, platform: nil)
+            == MeetingJoinDefaultAction.joinOnly.buttonLabel)
+        #expect(TranscriberCallNoticeLogic.joinLabel(armed: .joinAndRecord, platform: .zoom)
+            == MeetingJoinDefaultAction.joinAndRecord.buttonLabel)
+    }
+
+    /// Fails when the card draws the platform icon beside the words as well as in its button.
+    @Test("the platform icon stands in the button and nowhere else")
+    func platformIconOnlyOnce() throws {
+        let card = try source("design-system/organisms/call-notice.swift")
+        #expect(!card.contains("Image(nsImage:"))
+        #expect(card.components(separatedBy: "image: image").count == 2)
+    }
+
+    @Test("a long meeting name is cut at its end and leaves the card its height")
+    @MainActor
+    func longMeetingNameKeepsOneRow() {
+        #expect(ceil(size(prompt(title: Self.longName)).height) == ceil(size(prompt()).height))
+    }
+
+    @Test("words that do not fit the row wrap and the card grows with them")
+    @MainActor
+    func longWordsWrap() {
+        let short = TranscriberCallNotice(model: TranscriberCallNoticeLogic.advisoryModel())
+        let long = TranscriberCallNotice(model: TranscriberCallNoticeLogic.advisoryModel(
+            title: "Scheduled time ended",
+            message: "\(Self.longName) may still be ongoing. Stop when finished."))
+        #expect(size(long).height > size(short).height)
+        #expect(size(long).width == TranscriberCallNoticeMetrics.cardWidth)
+    }
+
+    @Test("the close control takes no room and stays reachable without a pointer")
+    @MainActor
+    func closeControlWithoutAPointer() throws {
+        #expect(!TranscriberCallNoticeLogic.drawsClose(pointerIsOver: false, keyboardIsIn: false))
+        #expect(TranscriberCallNoticeLogic.drawsClose(pointerIsOver: false, keyboardIsIn: true))
+        #expect(TranscriberCallNoticeLogic.drawsClose(pointerIsOver: true, keyboardIsIn: false))
+        // Any opacity above zero keeps the button in the focus order and in VoiceOver.
+        #expect(TranscriberCallNoticeMetrics.hiddenCloseOpacity > 0)
+        #expect(size(prompt()) == size(prompt(pointerIsOver: true)))
+        let card = try source("design-system/organisms/call-notice.swift")
+        #expect(card.contains(".accessibilityLabel(\"Close notice\")"))
     }
 
     // MARK: - Meeting now overlay
@@ -187,7 +314,7 @@ struct FloatingSurfacesTests {
         #expect(MeetingCaptureModeControl.sourceExplanation(for: nil, hasMeetingLink: false) == "Microphone only.")
     }
 
-    @Test("the capture block precedes the actions and actions wrap by measured width")
+    @Test("the capture block precedes the actions at every width")
     func meetingNowNarrowOrder() {
         let order = MeetingNowLogic.blockOrder
         #expect(order == [.status, .title, .platform, .attendees, .divider, .capture, .actions])
@@ -195,17 +322,89 @@ struct FloatingSurfacesTests {
         let actionsIndex = order.firstIndex(of: .actions) ?? -1
         #expect(captureIndex < actionsIndex)
         #expect(order.filter { $0 == .capture }.count == 1)
-        #expect(MeetingNowLogic.actionRows(availableWidth: 416, widths: [154, 96, 90], spacing: 12) == [[0, 1, 2]])
-        #expect(MeetingNowLogic.actionRows(availableWidth: 300, widths: [154, 96, 90], spacing: 12) == [[0, 1], [2]])
-        #expect(MeetingNowLogic.actionRows(availableWidth: 200, widths: [154, 96, 90], spacing: 12) == [[0], [1, 2]])
-        #expect(MeetingNowLogic.actionRows(availableWidth: 0, widths: [], spacing: 12).isEmpty)
-        #expect(MeetingNowMetrics.minimumWindowWidth == 520)
-        #expect(MeetingNowLogic.actionRows(availableWidth: 416, widths: [154, 96, 90], spacing: 0) == [[0, 1, 2]])
-        #expect(MeetingNowLogic.actionRows(availableWidth: 154, widths: [154, 96, 90], spacing: 12) == [[0], [1], [2]])
-        #expect(MeetingNowMetrics.cardWidth + 2 * MeetingNowMetrics.outerClearance == MeetingNowMetrics.minimumWindowWidth)
+    }
+
+    @Test("no line on a blocked card says that something is recorded")
+    func blockedCardClaimsNoRecording() {
+        let now = Date(timeIntervalSinceReferenceDate: 1_000_000)
+        let linked = candidate(now: now), noLink = candidate(url: nil, now: now)
+        for (event, mode) in [(linked, MeetingCaptureMode.call), (linked, .inPerson), (noLink, .inPerson)] {
+            #expect(MeetingNowLogic.sourceExplanation(for: event, captureMode: mode, microphoneBlocked: true)
+                == "Nothing is recorded until access is on.")
+            #expect(MeetingNowLogic.sourceExplanation(for: event, captureMode: mode, microphoneBlocked: false)
+                != "Nothing is recorded until access is on.")
+        }
+    }
+
+    @Test("two meetings at once name the other one and count the rest")
+    func otherMeetingIsNamed() {
+        let now = Date(timeIntervalSinceReferenceDate: 1_000_000)
+        func card(others: Int, title: String?) -> MeetingNowCandidate {
+            MeetingNowCandidate(event: event(start: now), phase: .started, occurrenceKey: "fixture", peopleLine: nil,
+                                timeLabel: "Starting now", otherMeetingCount: others, alsoNowTitle: title, alsoNowStart: now)
+        }
+        let one = card(others: 1, title: "Budget review")
+        #expect(MeetingNowLogic.alsoNowLine(for: one) == "Also now: Budget review")
+        #expect(MeetingNowLogic.otherMeetingsLine(for: one) == nil)
+        #expect(MeetingNowLogic.alsoNowHelp(for: one).hasPrefix("Budget review, "))
+        #expect(MeetingNowLogic.otherMeetingsLine(for: card(others: 2, title: "Budget review")) == "+ 1 more")
+        // An event without a title still counts.
+        #expect(MeetingNowLogic.alsoNowLine(for: card(others: 1, title: "  ")) == nil)
+        #expect(MeetingNowLogic.otherMeetingsLine(for: card(others: 1, title: "  ")) == "1 other meeting now")
+        #expect(MeetingNowLogic.otherMeetingsLine(for: card(others: 0, title: nil)) == nil)
     }
 
     // MARK: - Notch instruction and preview
+
+    @Test("the review reason stays out when it repeats the lead or the request")
+    func reviewReason() {
+        let reason = "Place the cursor in a text field or highlight text before starting Quill."
+        #expect(NotchInstructionLogic.reviewReason(status: reason, instruction: "Make this shorter") == reason)
+        #expect(NotchInstructionLogic.reviewReason(status: "Review needed", instruction: "Make this shorter") == nil)
+        #expect(NotchInstructionLogic.reviewReason(status: " ", instruction: "Make this shorter") == nil)
+        #expect(NotchInstructionLogic.reviewReason(status: reason, instruction: reason) == nil)
+    }
+
+    @Test("work grows by each finished operation and a long request stops at its limit")
+    @MainActor
+    func workingPanelFollowsItsRows() {
+        let bare = NotchInstructionLayout.workingHeight(instructionHeight: 32, resultHeights: [])
+        #expect(NotchInstructionLayout.workingHeight(instructionHeight: 16, resultHeights: []) == bare - 16)
+        #expect(NotchInstructionLayout.workingHeight(instructionHeight: 32, resultHeights: [15])
+            == bare + 6 + NotchInstructionMetrics.toolResultMinHeight)
+        #expect(NotchInstructionLayout.workingHeight(instructionHeight: 900, resultHeights: [])
+            == NotchInstructionLayout.workingHeight(instructionHeight: 64, resultHeights: []))
+    }
+
+    @Test("the question panel is as high as its question and answers, up to its limit")
+    @MainActor
+    func questionPanelFollowsItsContent() {
+        let screen = CGRect(x: 0, y: 0, width: 1512, height: 944)
+        let short = ComputerUseQuestion(question: "Which calendar?", options: ["Work", "Home"])
+        let long = ComputerUseQuestion(
+            question: "Which calendar should the review go into?",
+            options: (1...4).map { "Answer \($0): " + String(repeating: "the shared planning calendar of the team ", count: 4) })
+        #expect(ComputerUseQuestionLayout.size(for: short, in: screen).height < ComputerUseQuestionLayout.maximumHeight)
+        #expect(ComputerUseQuestionLayout.size(for: long, in: screen).height == ComputerUseQuestionLayout.maximumHeight)
+    }
+
+    @MainActor
+    @Test("the review panel grows with its reason and stops growing with its request")
+    func reviewPanelHeight() {
+        let bare = NotchInstructionLayout.reviewHeight(instructionHeight: 16, reasonHeight: 0)
+        #expect(NotchInstructionLayout.reviewHeight(instructionHeight: 16, reasonHeight: 30)
+            == bare + 30 + TranscriberTheme.fixed.spacing8)
+        #expect(NotchInstructionLayout.reviewHeight(instructionHeight: 64, reasonHeight: 0)
+            == NotchInstructionLayout.reviewHeight(instructionHeight: 900, reasonHeight: 0))
+        // The measured form reads the same texts the panel draws, so a long reason needs a second line.
+        let short = NotchInstructionLayout.reviewHeight(instruction: "Make this shorter", status: "No text target.", width: 440)
+        let long = NotchInstructionLayout.reviewHeight(
+            instruction: "Make this shorter",
+            status: "Place the cursor in a text field or highlight text before starting Quill, then ask again.", width: 440)
+        #expect(short > bare)
+        #expect(long > short)
+        #expect(long < 180)
+    }
 
     @Test("the review state leads with Review needed instead of a Done or attention line")
     func reviewStateLeadsWithReviewNeeded() {
@@ -214,7 +413,7 @@ struct FloatingSurfacesTests {
         #expect(NotchInstructionLogic.dismissTitle == "Dismiss")
         #expect(NotchInstructionLogic.reviewSurfaceWidth == 420)
         #expect(NotchInstructionLogic.reviewSurfaceHeight == 184)
-        #expect(NotchInstructionLogic.reviewPanelWidth == 388)
+        #expect(NotchInstructionMetrics.instructionWidth == 440)
         #expect(NotchInstructionLogic.reviewPanelHeight == 152)
         #expect(NotchInstructionLogic.focusTarget(requiresReview: false) == .cancel)
         #expect(NotchInstructionLogic.focusTarget(requiresReview: true) == .reviewInApp)
@@ -232,14 +431,28 @@ struct FloatingSurfacesTests {
         #expect(!NotchInstructionLogic.dismissActivationAllowed(heldSpaceFromCancel: true))
         #expect(NotchInstructionLogic.dismissActivationAllowed(heldSpaceFromCancel: false))
         #expect(NotchInstructionLogic.workingSummary(status: "Working", toolResults: []) == "Working")
-        #expect(NotchInstructionLogic.workingSummary(status: "Working", toolResults: ["Opened app", "Clicked target"]) == "Clicked target")
-        #expect(NotchInstructionLogic.workingSummary(status: "Working", toolResults: ["Opened app", "  "]) == "Opened app")
+        #expect(NotchInstructionLogic.workingSummary(status: "Working", toolResults: ["Opened app", "Clicked target"]) == "Working")
+        // The rows below carry the operations, so the spinner never names a finished one.
+        #expect(NotchInstructionLogic.workingSummary(status: "Reading the page", toolResults: ["Opened app", "  "]) == "Working")
+        #expect(NotchInstructionLogic.workingSummary(status: "Reading the page", toolResults: []) == "Reading the page")
         #expect(NotchInstructionLogic.workingSummary(status: "Working", toolResults: ["  "]) == "Working")
+    }
+
+    @Test("the instruction panel sets no font around its buttons, so each label keeps the type of its size")
+    func instructionButtonsKeepTheirOwnType() throws {
+        let text = try source("design-system/organisms/notch-instruction.swift")
+        // A font on the panel's root wins over the label's own and draws Review in app in regular weight.
+        let start = try #require(text.range(of: "var body: some View {"))
+        let end = try #require(text.range(of: "private var header: some View", range: start.upperBound..<text.endIndex))
+        let root = text[start.upperBound..<end.lowerBound]
+        #expect(root.contains("reviewBlock"))
+        #expect(!root.contains(".font("))
     }
 
     @Test("the preview state trigger reads Preview state in the action panel and the stage shrinks first")
     func previewStateTriggerLabel() {
         #expect(NotchInstructionLogic.previewTriggerLabel == "Preview state")
+        #expect(NotchInstructionLogic.previewTriggerTitle("Listening") == "Preview state: Listening")
         #expect(NotchInstructionLogic.stateChoices == ["Listening", "Working", "Needs approval", "Complete"])
         #expect(NotchInstructionLogic.checkedStateIndex("Working") == 1)
         #expect(NotchInstructionLogic.checkedStateIndex("Unknown") == nil)
@@ -285,8 +498,10 @@ struct FloatingSurfacesTests {
         #expect(RecordingIndicatorStyleMetrics.previewSpacing == 12)
         #expect(RecordingIndicatorStyleMetrics.labelColumnWidth == 160)
         #expect(RecordingIndicatorStyleMetrics.selectedBorderWidth == 2)
-        #expect(RecordingIndicatorStyleMetrics.focusRingWidth == 2)
-        #expect(RecordingIndicatorStyleMetrics.focusRingOffset == 2)
+        // The housing stands inside the menu bar strip and the listening bar is wider than both.
+        #expect(RecordingIndicatorStyleMetrics.housingSize.height < RecordingIndicatorStyleMetrics.menuBarHeight)
+        #expect(RecordingIndicatorStyleMetrics.notchBarSize.width > RecordingIndicatorStyleMetrics.housingSize.width)
+        #expect(RecordingIndicatorStyleMetrics.notchBarSize.width < RecordingIndicatorStyleMetrics.previewFieldSize.width)
         #expect(RecordingIndicatorStyleMetrics.rowTitleFontSize == 14)
         #expect(RecordingIndicatorStyleMetrics.rowDetailFontSize == 12)
         #expect(RecordingIndicatorStyleMetrics.capsuleWidth == 52)
@@ -314,6 +529,24 @@ struct FloatingSurfacesTests {
     }
 
     // MARK: - Cross-cutting
+
+    @Test("floating surfaces read the fixed scale, so the window zoom never reaches them")
+    func floatingSourcesReadTheFixedScale() throws {
+        let files = Self.floatingSources.filter {
+            // The capture switch and the indicator picker also stand on zoomed pages.
+            !["meeting-capture-mode-control.swift", "design-system/molecules/capture-mode-switch.swift",
+              "recording-indicator-style-picker.swift", "design-system/organisms/recording-indicator-picker.swift"].contains($0)
+        } + ["computer-use-question.swift", "floating-meeting-transcript-panel.swift", "recording-island.swift",
+             "floating-indicator-controller.swift", "overlay-artwork/compositions.swift",
+             "overlay-artwork/animated-backgrounds.swift"]
+        let live = try Regex(#"TranscriberTheme\.(spacing\d|corner|glyph(Small|Medium|Large|Display)|controlHeight|compactControlHeight|focusRing|(title\d|headline|body|callout|caption|metadata|font)\w*\()|(^|[^\w.])rem\("#)
+        for file in files {
+            for (index, line) in try source(file).split(separator: "\n", omittingEmptySubsequences: false).enumerated()
+            where !line.trimmingCharacters(in: .whitespaces).hasPrefix("//") {
+                #expect(line.firstMatch(of: live) == nil, "\(file):\(index + 1) follows the window zoom: \(line)")
+            }
+        }
+    }
 
     @Test("no private search highlight and no native dropdown lives in the floating sources")
     func noSearchHighlightInFloatingSources() throws {

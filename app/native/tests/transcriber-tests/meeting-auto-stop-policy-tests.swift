@@ -365,6 +365,14 @@ struct MeetingAutoStopPolicyTests {
         #expect(MeetingAutoStopSource(candidate: candidate(url: nil, bundle: "com.example.OtherBrowser")).assertionTarget == nil)
         #expect(MeetingAutoStopSource(candidate: candidate(bundle: "com.microsoft.teams2.helper")).assertionTarget == .teams)
         #expect(MeetingAutoStopSource(candidate: candidate(bundle: "com.cisco.webexmeetingsapp")).assertionTarget == .webex)
+        // A browser assertion is process-wide, so the assertion-only observer
+        // never targets a browser and cannot stop that call on its own.
+        #expect(MeetingAutoStopSource(candidate: candidate(id: "zoom", url: nil, bundle: "us.zoom.xos")).assertionOnlyTarget == .zoom)
+        #expect(MeetingAutoStopSource(candidate: candidate(url: nil, bundle: "com.google.Chrome.helper")).assertionTarget == .browser(bundleID: "com.google.Chrome"))
+        #expect(MeetingAutoStopSource(candidate: candidate(url: nil, bundle: "com.google.Chrome.helper")).assertionOnlyTarget == nil)
+        #expect(MeetingAutoStopSource(candidate: candidate(url: nil, bundle: "com.google.Chrome")).assertionOnlyTarget == nil)
+        #expect(MeetingAutoStopSource(candidate: candidate(bundle: "com.microsoft.teams2")).assertionOnlyTarget == .teams)
+        #expect(MeetingAutoStopSource(candidate: candidate(bundle: "com.webex.meetingmanager")).assertionOnlyTarget == .webex)
         #expect(MeetingRecordingStartOrigin.manual.signalLossSource(explicitSource: nil, recentSource: nil) == nil)
     }
 
@@ -694,7 +702,7 @@ struct MeetingAutoStopPolicyTests {
         #expect(fakeLog == ["stop", "notice:Meeting stopped:Undo"])
     }
 
-    @Test("with the setting off the existing warning shows and the recording continues")
+    @Test("with the setting off the recording continues and a quiet notice offers Stop recording")
     func settingOffKeepsWarningOnly() {
         let rule = MeetingCallEndPolicy.defaultRule(for: .slackDesktop, trackedClientAvailable: true)
         var signals = MeetingEndSignals()

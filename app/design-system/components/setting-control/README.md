@@ -4,7 +4,7 @@ The rendered control for one persistent setting definition. Tier 1, a single com
 
 **Anatomy.** Reads one `TranscriberSetting` definition by id and draws its control: a switch, a pop-up button, a language menu, a text menu, presets or an add action. Slots in drawing order: the `control`, the `label reason` line shown in the label column when the setting cannot apply, the `inline recovery action` such as Review access that opens the missing permission beside the reason, the unavailable reason under a blocked switch, and the `error` line shown when a save fails. `SettingsRow` places the label reason and recovery action in its label column from `TranscriberSettingAvailability`. `AvailabilitySlots` and `InlineRecoveryAction` draw the same slots for settings rows, search hits and shortcut rows. A definition whose presentation is `.languageMenu` uses the shared pop-up language contract.
 
-**Variants and sizes.** No visual variant axis. The definition decides the control kind, options and availability. A language definition opens its shared language menu on the checked value, fits whole rows, reports scrolling and traps focus until a choice or Escape. One row width from the settings layout.
+**Variants and sizes.** No visual variant axis. The definition decides the control kind, options and availability. A language definition opens its shared language menu on the checked value, fits whole rows, reports scrolling and traps focus until a choice or Escape. One row width from the settings layout. A choice may carry a `ChoiceHint`: a second line that says what the choice does, where audio goes or what is missing, so the name itself stays short beside the fixing step, and the one step that fixes it, such as Connect or Download, in the value column. The list draws that step as the outlined regular button, since a bare grey word reads as disabled.
 
 **States.** Rest, focused, disabled, unavailable and error. Hover belongs to the control. An unavailable definition shows its label reason and disables the control, and a blocked permission offers its inline Review access recovery action in the same row. A save error shows below the control.
 
@@ -15,9 +15,10 @@ The rendered control for one persistent setting definition. Tier 1, a single com
 - Use it in Settings, settings search, Models and Shortcuts rows for every persistent setting.
 - Use `SettingsRow` for the label and layout around it, passing `TranscriberSettingControl.availability(forSettingID:definitions:config:)` as its `availability` when the reason belongs in the label column.
 - Pass `showsUnavailableReason: false` when the row draws the same availability slots itself so they are never read twice.
+- Give a choice that cannot run yet a `choiceHint` with its fixing step, so it stays usable. Without one it is drawn disabled.
 - Declare the setting once in `settings-definitions.swift` and mark a language definition with `presentation: .languageMenu`.
 
-Swift: `TranscriberSettingControl(controller:id:allowedChoiceIDs:onShortcutCapture:showsUnavailableReason:)` in `setting-control.swift`.
+Swift: `TranscriberSettingControl(controller:id:allowedChoiceIDs:onShortcutCapture:showsUnavailableReason:permissions:)` in `setting-control.swift`. `permissions` is the one grant reading a host shares across many controls. Without it each gated definition asks macOS itself.
 
 ---
 
@@ -28,3 +29,5 @@ Swift: `TranscriberSettingControl(controller:id:allowedChoiceIDs:onShortcutCaptu
 ## Source
 
 - [`setting-control.swift`](../../../native/sources/native-app/design-system/organisms/setting-control.swift)
+
+Every switch is the small size, 36 by 20, in every form. The slider presentation draws the app's stepped track without a heading, so its marks and thumb follow the zoom. In a settings row the control stands in the middle of label and description, and from three text lines on the first control stands on the first line with anything under it following down. Review access, Download, Connect and the other actions beside a setting are the regular 28 point button, as high as the selects in their card. A row is 46 points high, or 60 with one line of description, hairline included. The card of a settings group keeps 3 points above its first row and under its last one, so a control there never stands against its edge.

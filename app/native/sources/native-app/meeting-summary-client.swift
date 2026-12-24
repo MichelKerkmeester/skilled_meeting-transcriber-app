@@ -128,22 +128,30 @@ enum MeetingSummaryRetryPolicy {
         case .requestFailed(let backend, _),
              .emptyResponse(let backend),
              .backendFailed(let backend, _, _):
-            if isLocalBackend(backend) {
+            if isLocalBackend(backend) || isTimeout(summaryError) {
                 return min(retryCount, 1)
             }
             return retryCount
         }
     }
 
+    /// The provider can still be working on the abandoned request, so each
+    /// repeat after a timeout can be paid for again.
+    private static func isTimeout(_ error: MeetingSummaryError) -> Bool {
+        guard case .requestFailed(_, let underlying) = error else { return false }
+        return (underlying as? URLError)?.code == .timedOut
+    }
+
     private static func isPermanentRequestFailure(_ error: Error) -> Bool {
         if let outputError = error as? MeetingSummaryOutputPolicy.OutputError {
             switch outputError {
-            case .modelLimitUnavailable, .outputLimitReached, .contextWindowExceeded: return true
+            // The same text would be stopped again, and each repeat is paid for.
+            case .modelLimitUnavailable, .outputLimitReached, .contextWindowExceeded, .stoppedEarly: return true
             case .modelLimitRequestFailed(let status): return !isTransientHTTPStatus(status)
             case .provider(let type, _):
                 // SSE errors arrive with HTTP 200. Retry only documented transient types;
                 // unknown or missing types need user action rather than repeated paid calls.
-                return !["rate_limit_error", "api_error", "timeout_error", "overloaded_error"].contains(type ?? "")
+                return !["rate_limit_error", "api_error", "timeout_error", "overloaded_error", "server_error", "rate_limit_exceeded", "server_is_overloaded", "slow_down"].contains(type ?? "")
             default: break
             }
         }
@@ -213,6 +221,8 @@ enum MeetingSummaryClient {
     private static let titlePromptCharacterLimit = 6_000
     // A shorter cap cannot hold the marker plus a usable excerpt.
     static let minimumTranscriptCap = 200
+    /// A reply that is not streamed arrives in one piece, after all the thinking.
+    private static let openAISummaryTimeout: TimeInterval = 300
     private static let ollamaSummaryTimeout: TimeInterval = 300
     private static let ollamaTitleTimeout: TimeInterval = 120
     private static let lmStudioSummaryTimeout: TimeInterval = 300
@@ -307,7 +317,26 @@ enum MeetingSummaryClient {
             startDate: meetingStartDate,
             attendees: participantNamesForPrompt(participantNames)
         )
-        let capped = transcriptCap(transcript, maxCharacters: config.meetingSummaryMaxTranscriptCharacters)
+        var ollamaLimits = OllamaContextPolicy.Limits()
+        var fitting = 0
+        if config.meetingSummaryBackend.lowercased() == MeetingSummaryBackendOption.ollama.backend {
+            ollamaLimits = try await readOllamaLimits(config: config)
+            let instructions = summaryInstructions(for: template, existingNotes: existingNotes,
+                manualNotes: manualNotesToRetain, previousMeetingNotes: previousMeetingNotes,
+                templateContext: resolvedTemplateContext)
+            let promptWithoutTranscript = summaryUserPrompt(transcript: "", meetingTitle: meetingTitle,
+                existingNotes: existingNotes, manualNotes: manualNotesToRetain, participantNames: participantNames,
+                visualContext: visualContext, previousMeetingNotes: previousMeetingNotes)
+            fitting = try ollamaTranscriptCap(
+                transcript: transcript,
+                fixedBytes: instructions.utf8.count + promptWithoutTranscript.utf8.count,
+                requestedOutput: config.meetingSummaryMaxOutputTokens,
+                limits: ollamaLimits
+            )
+        }
+        // Zero means no cap, so only a cap that is set can win.
+        let transcriptCaps = [config.meetingSummaryMaxTranscriptCharacters, fitting].filter { $0 > 0 }
+        let capped = transcriptCap(transcript, maxCharacters: transcriptCaps.min() ?? 0)
         if capped.omittedCharacters > 0 {
             fputs("[summary] transcript capped: \(capped.omittedCharacters) characters omitted\n", stderr)
         }
@@ -330,7 +359,8 @@ enum MeetingSummaryClient {
                 visualContext: visualContext,
                 previousMeetingNotes: previousMeetingNotes,
                 templateContext: resolvedTemplateContext,
-                remainingSummaryTime: remainingTime
+                remainingSummaryTime: remainingTime,
+                ollamaLimits: ollamaLimits
             )
         }
         analytics.finish(.success)
@@ -383,7 +413,8 @@ enum MeetingSummaryClient {
         visualContext: String?,
         previousMeetingNotes: String?,
         templateContext: MeetingTemplateFillContext = MeetingTemplateFillContext(),
-        remainingSummaryTime: TimeInterval?
+        remainingSummaryTime: TimeInterval?,
+        ollamaLimits: OllamaContextPolicy.Limits
     ) async throws -> String {
         let backend = (config.meetingSummaryBackend.isEmpty ? MeetingSummaryBackendOption.chatGPT.backend : config.meetingSummaryBackend).lowercased()
         let generatedNotes: String
@@ -449,7 +480,8 @@ enum MeetingSummaryClient {
                 template: template,
                 visualContext: visualContext,
                 previousMeetingNotes: previousMeetingNotes,
-                templateContext: templateContext
+                templateContext: templateContext,
+                limits: ollamaLimits
             )
             return notesByRetainingManualNotes(generatedNotes: generatedNotes, manualNotes: manualNotesToRetain)
         }
@@ -941,6 +973,7 @@ enum MeetingSummaryClient {
         }
 
         var request = URLRequest(url: openAIURL)
+        request.timeoutInterval = openAISummaryTimeout
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
@@ -949,11 +982,17 @@ enum MeetingSummaryClient {
         do {
             let (data, response) = try await URLSession.shared.data(for: request)
             try validateHTTPResponse(response, data: data, backend: "OpenAI")
-            guard
-                let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
-                let text = extractOpenAIText(from: json),
-                !text.isEmpty
-            else {
+            let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] ?? [:]
+            // A failed reply can hold part of the text. Its own message says more than
+            // ours, and its code decides on another try.
+            if json["status"] as? String == "failed", let message = extractErrorMessage(from: data) {
+                let code = (json["error"] as? [String: Any])?["code"] as? String
+                throw MeetingSummaryOutputPolicy.OutputError.provider(type: code, message: String(message.prefix(800)))
+            }
+            // Without a chosen limit the model stops at its own output maximum.
+            try MeetingSummaryOutputPolicy.requireFinished(.openAIResponses(json),
+                else: MeetingSummaryOutputPolicy.lengthStopError(requested: config.meetingSummaryMaxOutputTokens))
+            guard let text = extractOpenAIText(from: json), !text.isEmpty else {
                 if let message = extractErrorMessage(from: data) {
                     throw MeetingSummaryError.backendFailed(backend: "OpenAI", statusCode: nil, message: message)
                 }
@@ -1004,6 +1043,40 @@ enum MeetingSummaryClient {
         }
     }
 
+    private static func readOllamaLimits(config: AppConfig) async throws -> OllamaContextPolicy.Limits {
+        let address = config.ollamaURL.trimmingCharacters(in: .whitespacesAndNewlines)
+        // A wrong address is reported by the summary request itself.
+        guard let baseURL = address.isEmpty ? defaultOllamaBaseURL : URL(string: address) else {
+            return OllamaContextPolicy.Limits()
+        }
+        let model = config.ollamaModel.trimmingCharacters(in: .whitespacesAndNewlines)
+        return try await OllamaContextPolicy.limits(
+            model: model.isEmpty ? defaultOllamaModel : model,
+            chatURL: baseURL.appendingPathComponent("api/chat"),
+            send: { try await URLSession.shared.data(for: $0) }
+        )
+    }
+
+    /// The number of transcript characters the model can hold beside the rest of
+    /// the prompt. Zero means that everything fits, or that no maximum is known.
+    static func ollamaTranscriptCap(
+        transcript: String,
+        fixedBytes: Int,
+        requestedOutput: Int?,
+        limits: OllamaContextPolicy.Limits
+    ) throws -> Int {
+        let output = OllamaContextPolicy.outputReserve(requested: requestedOutput, limits: limits)
+        guard let maximum = OllamaContextPolicy.maximumPromptBytes(outputTokens: output, limits: limits),
+              transcript.utf8.count > maximum - fixedBytes else { return 0 }
+        let characters = max(0, maximum - fixedBytes) * transcript.count / max(transcript.utf8.count, 1)
+        // The written notes and the captured context alone already fill the model.
+        guard characters >= minimumTranscriptCap else {
+            throw MeetingSummaryError.requestFailed(backend: "Ollama",
+                underlying: MeetingSummaryOutputPolicy.OutputError.contextWindowExceeded)
+        }
+        return characters
+    }
+
     private static func summarizeWithOllama(
         transcript: String,
         meetingTitle: String,
@@ -1014,7 +1087,8 @@ enum MeetingSummaryClient {
         template: MeetingTemplateSnapshot,
         visualContext: String? = nil,
         previousMeetingNotes: String? = nil,
-        templateContext: MeetingTemplateFillContext = MeetingTemplateFillContext()
+        templateContext: MeetingTemplateFillContext = MeetingTemplateFillContext(),
+        limits: OllamaContextPolicy.Limits
     ) async throws -> String {
         let baseURLString = config.ollamaURL.trimmingCharacters(in: .whitespacesAndNewlines)
         let baseURL: URL
@@ -1040,6 +1114,13 @@ enum MeetingSummaryClient {
             visualContext: visualContext,
             previousMeetingNotes: previousMeetingNotes
         )
+        var options = ["num_predict": MeetingSummaryOutputPolicy.normalizedLimit(config.meetingSummaryMaxOutputTokens) ?? -1]
+        // The server drops the start of a prompt that is longer than its own default.
+        options["num_ctx"] = OllamaContextPolicy.contextTokens(
+            promptBytes: instructions.utf8.count + userPrompt.utf8.count,
+            outputTokens: OllamaContextPolicy.outputReserve(requested: config.meetingSummaryMaxOutputTokens, limits: limits),
+            limits: limits
+        ) ?? limits.maximum
         let body: [String: Any] = [
             "model": model,
             "messages": [
@@ -1047,7 +1128,7 @@ enum MeetingSummaryClient {
                 ["role": "user", "content": userPrompt],
             ],
             "stream": false,
-            "options": ["num_predict": MeetingSummaryOutputPolicy.normalizedLimit(config.meetingSummaryMaxOutputTokens) ?? -1],
+            "options": options,
         ]
 
         var request = URLRequest(url: chatURL)
@@ -1059,8 +1140,10 @@ enum MeetingSummaryClient {
         do {
             let (data, response) = try await URLSession.shared.data(for: request)
             try validateHTTPResponse(response, data: data, backend: "Ollama")
+            let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] ?? [:]
+            try MeetingSummaryOutputPolicy.requireFinished(.ollama(json),
+                else: MeetingSummaryOutputPolicy.lengthStopError(requested: config.meetingSummaryMaxOutputTokens))
             guard
-                let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
                 let message = json["message"] as? [String: Any],
                 let text = message["content"] as? String,
                 !text.isEmpty
@@ -1299,11 +1382,10 @@ enum MeetingSummaryClient {
         do {
             let (data, response) = try await URLSession.shared.data(for: request)
             try validateHTTPResponse(response, data: data, backend: backend)
-            guard
-                let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
-                let text = extractChatCompletionsText(from: json),
-                !text.isEmpty
-            else {
+            let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] ?? [:]
+            try MeetingSummaryOutputPolicy.requireFinished(.chatCompletions(json),
+                else: MeetingSummaryOutputPolicy.lengthStopError(requested: config.meetingSummaryMaxOutputTokens))
+            guard let text = extractChatCompletionsText(from: json), !text.isEmpty else {
                 if backend != "Custom LLM", let message = extractErrorMessage(from: data) {
                     throw MeetingSummaryError.backendFailed(backend: backend, statusCode: nil, message: message)
                 }
@@ -1457,14 +1539,30 @@ enum MeetingSummaryClient {
         return nil
     }
 
-    private static func summaryRequestError(backend: String, error: Error) -> Error {
+    static func summaryRequestError(backend: String, error: Error) -> Error {
         if error is MeetingSummaryError {
             return error
+        }
+        func outputError(_ underlying: MeetingSummaryOutputPolicy.OutputError) -> MeetingSummaryError {
+            .requestFailed(backend: backend, underlying: underlying)
         }
         if let error = error as? ChatGPTResponsesError {
             switch error {
             case let .backendFailed(statusCode, message):
                 return MeetingSummaryError.backendFailed(backend: backend, statusCode: statusCode, message: message)
+            case .incompleteReply(.lengthLimit):
+                return outputError(.outputLimitReached)
+            case .incompleteReply:
+                return outputError(.stoppedEarly)
+            case .streamEnded:
+                return outputError(.incompleteStream)
+            case let .connectionLost(cause):
+                // The cause decides on a repeat, and a timeout gets at most one.
+                return MeetingSummaryError.requestFailed(backend: backend, underlying: cause)
+            case .replyFailed(code: "context_length_exceeded", message: _):
+                return outputError(.contextWindowExceeded)
+            case let .replyFailed(code, _):
+                return outputError(.provider(type: code, message: error.localizedDescription))
             }
         }
         return MeetingSummaryError.requestFailed(backend: backend, underlying: error)
@@ -1713,6 +1811,42 @@ enum MeetingSummaryClient {
         """
     }
 
+    enum TitleReplyFormat {
+        case chatCompletions, anthropicMessages, ollama
+    }
+
+    /// Reads a meeting title from a reply, and nil when there is none to save.
+    ///
+    /// Most title requests have a small output limit, so a model that writes its
+    /// thinking or a preamble first is cut inside it. That fragment is not a title.
+    /// Every caller keeps the title it already has when this returns nil.
+    static func title(from payload: [String: Any], format: TitleReplyFormat) -> String? {
+        let text: String?
+        let stopReasons: [ProviderStopReason]
+        switch format {
+        case .chatCompletions:
+            // A custom endpoint can answer in the Responses format instead.
+            text = extractChatCompletionsText(from: payload) ?? extractOpenAIText(from: payload)
+            stopReasons = [.chatCompletions(payload), .openAIResponses(payload)]
+        case .anthropicMessages:
+            text = extractAnthropicText(from: payload)
+            stopReasons = [.anthropicMessages(payload)]
+        case .ollama:
+            text = (payload["message"] as? [String: Any])?["content"] as? String
+            stopReasons = [.ollama(payload)]
+        }
+        guard stopReasons.allSatisfy({ $0 == .finished }) else {
+            fputs("[summary] title generation stopped before its end, no title used\n", stderr)
+            return nil
+        }
+        let title = text?.trimmingCharacters(in: .whitespacesAndNewlines.union(.init(charactersIn: "\""))) ?? ""
+        guard !title.isEmpty else {
+            fputs("[summary] title generation returned no title\n", stderr)
+            return nil
+        }
+        return title
+    }
+
     private static func callChatCompletions(
         url: URL, apiKey: String, model: String,
         systemPrompt: String, userPrompt: String,
@@ -1766,11 +1900,7 @@ enum MeetingSummaryClient {
                 fputs("[summary] title generation returned a provider error\n", stderr)
                 return nil
             }
-            // Try chat completions format first, then responses API format
-            let result = (extractChatCompletionsText(from: json) ?? extractOpenAIText(from: json))?
-                .trimmingCharacters(in: .whitespacesAndNewlines.union(.init(charactersIn: "\"")))
-            if result == nil { fputs("[summary] title generation returned no title\n", stderr) }
-            return result
+            return title(from: json, format: .chatCompletions)
         } catch {
             fputs("[summary] title generation failed: \(MeetingSummaryLog.category(for: error))\n", stderr)
             return nil
@@ -1818,8 +1948,7 @@ enum MeetingSummaryClient {
                 fputs("[summary] Anthropic title generation: invalid JSON response\n", stderr)
                 return nil
             }
-            return extractAnthropicText(from: json)?
-                .trimmingCharacters(in: .whitespacesAndNewlines.union(.init(charactersIn: "\"")))
+            return title(from: json, format: .anthropicMessages)
         } catch {
             fputs("[summary] Anthropic title generation failed: \(MeetingSummaryLog.category(for: error))\n", stderr)
             return nil
@@ -1953,19 +2082,11 @@ enum MeetingSummaryClient {
         do {
             let (data, response) = try await URLSession.shared.data(for: request)
             try validateHTTPResponse(response, data: data, backend: "Ollama")
-            guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
-                  let message = json["message"] as? [String: Any],
-                  let content = message["content"] as? String,
-                  !content.isEmpty else {
-                fputs("[summary] Ollama title generation: empty or invalid response\n", stderr)
+            guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+                fputs("[summary] Ollama title generation: invalid JSON response\n", stderr)
                 return nil
             }
-            let title = content.trimmingCharacters(in: .whitespacesAndNewlines.union(.init(charactersIn: "\"")))
-            guard !title.isEmpty else {
-                fputs("[summary] Ollama title generation: trimmed response is empty\n", stderr)
-                return nil
-            }
-            return title
+            return title(from: json, format: .ollama)
         } catch {
             fputs("[summary] Ollama title generation failed: \(MeetingSummaryLog.category(for: error))\n", stderr)
             return nil

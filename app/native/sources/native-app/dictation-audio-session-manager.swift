@@ -5,6 +5,7 @@
 // MARK: - 1. IMPORTS
 import CoreAudio
 import Foundation
+import TranscriberCore
 
 // MARK: - 2. DICTATION AUDIO SESSION STATE
 enum DictationAudioSessionState: Equatable {
@@ -36,7 +37,20 @@ enum DictationAudioSessionEvent {
     case audioRestored(UUID?)
     case cancelled(UUID?, reason: String)
     case failed(UUID?, error: Error)
+    /// Follows `failed` when the microphone had already recorded something. The receiver owns the file.
+    case interrupted(UUID, DictationInterruptedTake)
     case latency(String, Date)
+}
+
+/// What was said before the microphone failed.
+struct DictationInterruptedTake: Sendable {
+    let wavURL: URL
+    let startedAt: Date
+    /// The private mode at the start of the take, so a private take is never saved.
+    let privacy: ContentPrivacy.Session
+    let error: Error
+    /// What a live model had written by then.
+    var partialTranscript: String? = nil
 }
 
 // MARK: - 4. DICTATION WARMUP INTENT
@@ -160,6 +174,9 @@ final class DictationAudioSessionManager: @unchecked Sendable {
     private var nativeStartupSessionID: UUID?
     private var externalSessionHint = false
     private var retiringSessionID: UUID?
+    /// The take that has recorded audio, set by its first buffer. Guarded by sessionHintLock.
+    private var recordedTake: (sessionID: UUID, startedAt: Date)?
+    private var takePrivacy = ContentPrivacy.shared.capture()
     private let inputObserver: DictationInputObserving?
     private let startupWatchdog: DictationStartupWatchdog?
     private let startupTelemetry: ((DictationStartupReport) -> Void)?
@@ -302,6 +319,7 @@ final class DictationAudioSessionManager: @unchecked Sendable {
             return sessionID
         }
         startupWatchdog?.begin(sessionID)
+        let privacy = ContentPrivacy.shared.capture()
         queue.async { [self] in
             var adoptedInterval = false
             defer { if !adoptedInterval { captureInterval?() } }
@@ -327,6 +345,7 @@ final class DictationAudioSessionManager: @unchecked Sendable {
             guard self.beginStartupWork(sessionID) else { return }
             defer { self.endStartupWork(sessionID) }
             self.bindStartupCallbacks(sessionID)
+            self.takePrivacy = privacy
             self.endCaptureInterval = captureInterval
             adoptedInterval = true
             self.stateStorage = .acquiringAudio(sessionID)
@@ -700,6 +719,10 @@ final class DictationAudioSessionManager: @unchecked Sendable {
 
     private func handleFirstAudioBuffer(sessionID: UUID, capturedAt: Date) {
         guard startupWatchdog?.firstBuffer(sessionID) ?? true else { return }
+        // Noted here and not on the queue: a failure can follow the first buffer at once.
+        sessionHintLock.withLock {
+            if sessionHint == sessionID { recordedTake = (sessionID, capturedAt) }
+        }
         queue.async { [self] in
             guard self.isCurrent(sessionID), self.sessionHintMatches(sessionID),
                   self.startupWatchdog?.accepts(sessionID) ?? true else { return }
@@ -804,6 +827,13 @@ final class DictationAudioSessionManager: @unchecked Sendable {
         queue.async { [self] in
             if stateStorage.sessionID == id {
                 recorder.keepsAudioGraphWarm = false
+                // Stop hands over what was said so far. Cancel then releases the failed graph,
+                // and is all that is left to do when nothing was recorded.
+                let take = sessionHintLock.withLock { recordedTake?.sessionID == id ? recordedTake : nil }
+                if let take, let wavURL = recorder.stop() {
+                    emit(.interrupted(id, .init(wavURL: wavURL, startedAt: take.startedAt,
+                                                privacy: takePrivacy, error: error)))
+                }
                 recorder.cancel()
                 finishCaptureInterval()
                 activeRecorderRunID = nil

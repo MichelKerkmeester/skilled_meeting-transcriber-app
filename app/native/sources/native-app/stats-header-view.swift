@@ -9,20 +9,9 @@ struct StatsHeaderView: View {
     let dictationStats: DictationStats
     let meetingStats: MeetingStats
     var showsMeetingStat = true
-    var tracksInsightsFeatureTour = false
     let onSelect: (InsightsSection) -> Void
 
-    @ViewBuilder
     var body: some View {
-        if tracksInsightsFeatureTour {
-            cards
-                .featureTourTarget(.insightsEntry)
-        } else {
-            cards
-        }
-    }
-
-    private var cards: some View {
         HStack(spacing: TranscriberTheme.spacing16) {
             StatCard(
                 icon: "flame.fill",

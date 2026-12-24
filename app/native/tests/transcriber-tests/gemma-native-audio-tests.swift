@@ -87,6 +87,7 @@ struct GemmaNativeAudioTests {
 
     @Test func missingDrafterThroughRealGemmaPaths() async throws {
         guard #available(macOS 15, *), ProcessInfo.processInfo.environment["TRANSCRIBER_GEMMA_DRAFTER_FALLBACK_TEST"] == "1" else { return }
+        try requireLastingModelHome()
         Memory.cacheLimit = 256 * 1024 * 1024
         let missing = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: missing) }
@@ -212,6 +213,7 @@ struct GemmaNativeAudioTests {
     @Test func forcedGrammarReplayStaysAligned() async throws {
         guard #available(macOS 15, *), ProcessInfo.processInfo.environment["TRANSCRIBER_CUA_MTP_COMPARISON"] == "1" else { return }
         let directory = GemmaNativeAudioModels.directory(for: .e2b)
+        try requireLastingModelHome(directory)
         let host = try await CleanupHFTokenizerLoader().load(from: directory)
         let config = try JSONSerialization.jsonObject(with: Data(contentsOf: directory.appendingPathComponent("config.json"))) as! [String: Any]
         let size = (config["text_config"] as! [String: Any])["vocab_size"] as! Int
@@ -250,6 +252,7 @@ struct GemmaNativeAudioTests {
     }
     @Test func nativeToolModels() async throws {
         guard #available(macOS 15, *), ProcessInfo.processInfo.environment["TRANSCRIBER_GEMMA_TOOL_TEST"] == "1" else { return }
+        try requireLastingModelHome()
         Memory.cacheLimit = 256 * 1024 * 1024
         let schema = #"[{"type":"function","function":{"name":"list_apps","description":"List running apps","parameters":{"type":"object","properties":{},"additionalProperties":false}}},{"type":"function","function":{"name":"finish","description":"Finish the task","parameters":{"type":"object","properties":{"message":{"type":"string"}},"required":["message"],"additionalProperties":false}}}]"#
         let tools = try GemmaToolCalling.tools(schema).map { $0["function"] as! [String: Any] }
@@ -268,6 +271,7 @@ struct GemmaNativeAudioTests {
     @Test func savedSpeechAndSilenceThroughAppBackend() async throws {
         guard #available(macOS 15, *), let output = ProcessInfo.processInfo.environment["TRANSCRIBER_NATIVE_AUDIO_TEST_REPORT"],
               let path = ProcessInfo.processInfo.environment["TRANSCRIBER_NATIVE_AUDIO_TEST_CASES"] else { return }
+        try requireLastingModelHome()
         Memory.cacheLimit = 256 * 1024 * 1024
         let clips = try JSONDecoder().decode([Clip].self, from: Data(contentsOf: URL(fileURLWithPath: path)))
         FileManager.default.createFile(atPath: output, contents: nil)
@@ -302,6 +306,7 @@ struct GemmaNativeAudioTests {
     @Test func pairedMTPAudio() async throws {
         guard #available(macOS 15, *), let output = ProcessInfo.processInfo.environment["TRANSCRIBER_NATIVE_AUDIO_MTP_REPORT"],
               let path = ProcessInfo.processInfo.environment["TRANSCRIBER_NATIVE_AUDIO_TEST_CASES"] else { return }
+        try requireLastingModelHome()
         Memory.cacheLimit = 256 * 1024 * 1024
         let clips = try JSONDecoder().decode([Clip].self, from: Data(contentsOf: URL(fileURLWithPath: path)))
         FileManager.default.createFile(atPath: output, contents: nil)
@@ -347,6 +352,7 @@ struct GemmaNativeAudioTests {
     }
     @Test func allGemmaPaths() async throws {
         guard #available(macOS 15, *), let directory = ProcessInfo.processInfo.environment["TRANSCRIBER_GEMMA_ALL_PATHS"] else { return }
+        try requireLastingModelHome()
         Memory.cacheLimit = 256 * 1024 * 1024
         let cases = try JSONDecoder().decode([PathCase].self, from: Data(contentsOf: URL(fileURLWithPath: directory + "/cases.json")))
         let report = directory + "/results.jsonl"
@@ -404,6 +410,7 @@ struct GemmaNativeAudioTests {
 
     @Test func integratedEntryPoints() async throws {
         guard #available(macOS 15, *), let directory = ProcessInfo.processInfo.environment["TRANSCRIBER_GEMMA_WRAPPER_TESTS"] else { return }
+        try requireLastingModelHome()
         Memory.cacheLimit = 256 * 1024 * 1024
         let cases = try JSONDecoder().decode([PathCase].self, from: Data(contentsOf: URL(fileURLWithPath: directory + "/cases.json")))
         let engine = GemmaNativeAudioTranscriber()
@@ -656,6 +663,7 @@ struct GemmaNativeAudioTests {
 
     @Test func residentWarmupSequence() async throws {
         guard #available(macOS 15, *), ProcessInfo.processInfo.environment["TRANSCRIBER_GEMMA_WARMUP_TEST"] == "1" else { return }
+        try requireLastingModelHome()
         Memory.cacheLimit = 256 * 1024 * 1024
         let coordinator = TranscriptionCoordinator()
         let plan = GemmaPreparationPlan(dictation: .e2b, cleanup: .transcriberCleanupV2, quill: .e4b)

@@ -6,6 +6,7 @@
 import AudioToolbox
 import AVFoundation
 import Foundation
+import TranscriberCore
 import os
 
 // MARK: - 2. MEETING RECORDING RECOVERY REFERENCE
@@ -17,12 +18,19 @@ struct MeetingRecordingRecoveryReference: Codable {
     let databasePath: String
     /// Older references omit this field and retain their original behavior.
     var pendingRetentionDecision: Bool? = nil
+    /// The recording was still growing, so its header is stale and nobody decided about it yet.
+    var isInterrupted: Bool? = nil
+    /// File name of the recording this one was made from, while that one may still stand beside it.
+    var convertedFrom: String? = nil
 
-    init(meetingID: Int64, startTime: String, databasePath: String, pendingRetentionDecision: Bool? = nil) {
+    init(meetingID: Int64, startTime: String, databasePath: String, pendingRetentionDecision: Bool? = nil,
+         isInterrupted: Bool? = nil, convertedFrom: String? = nil) {
         self.meetingID = meetingID
         self.startTime = startTime
         self.databasePath = databasePath
         self.pendingRetentionDecision = pendingRetentionDecision
+        self.isInterrupted = isInterrupted
+        self.convertedFrom = convertedFrom
     }
 
     init(from decoder: Decoder) throws {
@@ -30,6 +38,8 @@ struct MeetingRecordingRecoveryReference: Codable {
         meetingID = try values.decode(Int64.self, forKey: .meetingID)
         startTime = try values.decode(String.self, forKey: .startTime)
         databasePath = try values.decode(String.self, forKey: .databasePath)
+        isInterrupted = try? values.decode(Bool.self, forKey: .isInterrupted)
+        convertedFrom = try? values.decode(String.self, forKey: .convertedFrom)
         if !values.contains(.pendingRetentionDecision) {
             pendingRetentionDecision = nil
         } else if try values.decodeNil(forKey: .pendingRetentionDecision) {
@@ -50,6 +60,23 @@ struct MeetingRecordingRecoveryReference: Codable {
     func write(beside recording: URL) throws {
         try JSONEncoder().encode(self).write(to: Self.url(for: recording), options: .atomic)
     }
+
+    static func read(beside recording: URL) -> Self? {
+        (try? Data(contentsOf: url(for: recording))).flatMap { try? JSONDecoder().decode(Self.self, from: $0) }
+    }
+
+    /// Deletes a recording nobody needs any more together with its reference. The file goes
+    /// first, so an interruption leaves a reference without audio, which the next launch drops.
+    static func discard(_ recording: URL) {
+        try? FileManager.default.removeItem(at: recording)
+        try? FileManager.default.removeItem(at: url(for: recording))
+    }
+}
+
+/// Where a recording the person may keep grows, and how the next launch finds it after a crash.
+struct RecoverableMeetingRecording {
+    let url: URL
+    let reference: MeetingRecordingRecoveryReference
 }
 
 // MARK: - 3. MEETING RECORDING FILE FORMAT
@@ -97,24 +124,35 @@ final class MeetingRecordingWriter {
     }
 
     private struct State {
-        var fileHandle: FileHandle?
-        var fileURL: URL?
-        var bytesWritten: Int = 0
+        var file: WavRecordingFile?
         var pendingMic: [Int16] = []
         var pendingSystem: [Int16] = []
-        var firstFrame: Int64?
-        var writeFailure: Error?
+        /// Silence written for a side that no gap has accounted for yet. Late samples from before the
+        /// gap do not change it, only `appendGap` and a boundary do.
+        var paddedMic = 0
+        var paddedSystem = 0
+        /// The call side has no source yet, so the microphone is written with silence beside it.
+        var systemIsAbsent = false
+        /// Late call samples that belong to frames already written.
+        var systemFramesToDrop = 0
     }
+
+    /// How far one side may run ahead before silence stands in for the other. It is above the
+    /// three seconds the echo canceller may hold the microphone, so late audio still finds its pair.
+    static let maximumLead = 5 * Int(WavWriter.sampleRate)
 
     private let lock = OSAllocatedUnfairLock(initialState: State())
     private let synchronize: (FileHandle) throws -> Void
     /// Channel 0 is the microphone (local side), channel 1 the system audio (remote side), so each side is transcribed apart.
     private let channels: UInt16
+    /// Called once, on the caller's queue, when the file can take no more audio. What it holds stays.
+    var onWriteFailure: ((Error) -> Void)?
 
     init(
         destination: URL? = nil,
         channels: UInt16 = 1,
-        synchronize: @escaping (FileHandle) throws -> Void = { try $0.synchronize() }
+        synchronize: @escaping (FileHandle) throws -> Void = { try $0.synchronize() },
+        write: @escaping WavRecordingFile.Write = { try $0.write(contentsOf: $1) }
     ) throws {
         self.channels = channels
         self.synchronize = synchronize
@@ -122,18 +160,40 @@ final class MeetingRecordingWriter {
             .appendingPathComponent("transcriber-meeting-recordings", isDirectory: true)
         try FileManager.default.createDirectory(at: tempDirectory, withIntermediateDirectories: true)
         let fileURL = destination ?? tempDirectory.appendingPathComponent(UUID().uuidString).appendingPathExtension("wav")
-        FileManager.default.createFile(atPath: fileURL.path, contents: nil)
-        guard let fileHandle = FileHandle(forWritingAtPath: fileURL.path) else {
-            throw NSError(
-                domain: "MeetingRecordingWriter",
-                code: 1,
-                userInfo: [NSLocalizedDescriptionKey: "Could not open retained meeting recording file for writing."]
-            )
+        let file = try WavRecordingFile(url: fileURL, channels: channels, write: write)
+        lock.withLock { $0 = State(file: file) }
+    }
+
+    /// The reference is written before the audio, so no recording stands there without one.
+    convenience init(
+        recoverable file: RecoverableMeetingRecording,
+        channels: UInt16 = 1,
+        write: @escaping WavRecordingFile.Write = { try $0.write(contentsOf: $1) }
+    ) throws {
+        try FileManager.default.createDirectory(at: file.url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        do {
+            try file.reference.write(beside: file.url)
+            try self.init(destination: file.url, channels: channels, write: write)
+        } catch {
+            MeetingRecordingRecoveryReference.discard(file.url)
+            throw error
         }
-        try fileHandle.write(contentsOf: WavWriter.header(dataSize: 0, channels: channels))
-        lock.withLock {
-            $0 = State(fileHandle: fileHandle, fileURL: fileURL)
+    }
+
+    static func recordingsDirectory(in supportDirectory: URL) -> URL {
+        supportDirectory.appendingPathComponent("meeting-recordings", isDirectory: true)
+    }
+
+    /// A name in the recordings folder that no other file has.
+    static func unusedRecordingURL(named name: String, fileExtension: String, supportDirectory: URL) -> URL {
+        let directory = recordingsDirectory(in: supportDirectory)
+        var url = directory.appendingPathComponent("\(name).\(fileExtension)")
+        var number = 2
+        while FileManager.default.fileExists(atPath: url.path) {
+            url = directory.appendingPathComponent("\(name)-\(number).\(fileExtension)")
+            number += 1
         }
+        return url
     }
 
     func appendMic(_ samples: [Int16]) {
@@ -144,16 +204,38 @@ final class MeetingRecordingWriter {
         append(samples, toMic: false)
     }
 
+    /// Writes the microphone alone until the call side joins, so nothing waits in memory for it.
+    func markSystemAbsent() {
+        report(lock.withLock { state -> Error? in
+            guard state.pendingSystem.isEmpty else { return nil }
+            state.systemIsAbsent = true
+            return writeReadySamples(&state)
+        })
+    }
+
+    /// The next system sample belongs to this frame of the recording. Cleaned microphone audio
+    /// arrives a moment later than the call, so the frames between are silence on the call side.
+    func joinSystem(atFrame frame: Int) {
+        lock.withLock { state in
+            guard state.systemIsAbsent else { return }
+            state.systemIsAbsent = false
+            // The silence of the wait is placed here, so no later gap may count it again.
+            state.paddedSystem = 0
+            let written = (state.file?.dataBytes ?? 0) / (2 * Int(channels))
+            state.pendingSystem = [Int16](repeating: 0, count: max(0, frame - written))
+            state.systemFramesToDrop = max(0, written - frame)
+        }
+    }
+
     func stopRecording() -> MeetingRecordingStopResult {
         lock.withLock { state in
-            writeMixedSamples(state: &state, flushAll: true)
-            let result = closeFile(state: &state)
-            guard let result else { return MeetingRecordingStopResult(recordingURL: nil, error: nil) }
-            if result.bytes == 0 {
-                try? FileManager.default.removeItem(at: result.url)
-                return MeetingRecordingStopResult(recordingURL: nil, error: result.failure)
-            }
-            return MeetingRecordingStopResult(recordingURL: result.url, error: result.failure)
+            _ = flush(&state)
+            defer { state = State() }
+            guard let file = state.file else { return MeetingRecordingStopResult(recordingURL: nil, error: nil) }
+            let result = file.finish(synchronize: synchronize)
+            // A file without samples is gone already, and its reference goes with it.
+            if result.url == nil { MeetingRecordingRecoveryReference.discard(file.url) }
+            return MeetingRecordingStopResult(recordingURL: result.url, error: result.error)
         }
     }
 
@@ -161,41 +243,49 @@ final class MeetingRecordingWriter {
         stopRecording().recordingURL
     }
 
-    private func closeFile(state: inout State) -> (url: URL, bytes: Int, failure: Error?)? {
-        guard let handle = state.fileHandle, let url = state.fileURL else { return nil }
-        defer { state = State() }
-        var failure: Error?
-        do {
-            try handle.seek(toOffset: 0)
-            try handle.write(contentsOf: WavWriter.header(dataSize: UInt32(state.bytesWritten), channels: channels))
-            try synchronize(handle)
-        } catch {
-            failure = error
-        }
-        do {
-            try handle.close()
-        } catch {
-            failure = failure ?? error
-        }
-        return (url, state.bytesWritten, failure ?? state.writeFailure)
+    /// Brings both sides to the same position, so what comes next starts together. Needed at a
+    /// pause and when a source returns.
+    func markPauseBoundary() {
+        report(lock.withLock { flush(&$0) })
     }
 
-    func markPauseBoundary() {
-        lock.withLock { state in
-            writeMixedSamples(state: &state, flushAll: true)
-        }
+    /// Silence for a stretch one side did not record. What already stands in for it counts.
+    func appendGap(frames: Int, toMic: Bool) {
+        report(lock.withLock { state -> Error? in
+            let present = min(max(frames, 0), toMic ? state.paddedMic : state.paddedSystem)
+            if toMic { state.paddedMic -= present } else { state.paddedSystem -= present }
+            var missing = frames - present
+            if !toMic {
+                let dropped = min(state.systemFramesToDrop, max(missing, 0))
+                state.systemFramesToDrop -= dropped
+                missing -= dropped
+            }
+            var failure: Error?
+            // In blocks, so a long gap never stands in memory.
+            while missing > 0 {
+                let silence = [Int16](repeating: 0, count: min(missing, Self.maximumLead))
+                if toMic { state.pendingMic += silence } else { state.pendingSystem += silence }
+                failure = failure ?? writeReadySamples(&state)
+                missing -= silence.count
+            }
+            return failure
+        })
     }
 
     func cancel() {
-        let tempURL = lock.withLock { state -> URL? in
-            state.fileHandle?.closeFile()
-            let fileURL = state.fileURL
-            state = State()
-            return fileURL
+        let file = lock.withLock { state -> WavRecordingFile? in
+            defer { state = State() }
+            return state.file
         }
-        if let tempURL {
-            try? FileManager.default.removeItem(at: tempURL)
-        }
+        guard let file else { return }
+        file.discard()
+        MeetingRecordingRecoveryReference.discard(file.url)
+    }
+
+    private func report(_ error: Error?) {
+        guard let error else { return }
+        fputs("[meeting-recording] stopped writing the recording, live capture goes on: \(ContentPrivacy.shared.logDescription(error))\n", stderr)
+        onWriteFailure?(error)
     }
 
     static func persistTemporaryRecordingAsync(
@@ -216,8 +306,13 @@ final class MeetingRecordingWriter {
             )
         }
 
-        let recordingsDirectory = supportDirectory
-            .appendingPathComponent("meeting-recordings", isDirectory: true)
+        let recordingsDirectory = Self.recordingsDirectory(in: supportDirectory)
+        // A recording that grew in this folder stays where it is, which also works on a full disk.
+        let recovery = MeetingRecordingRecoveryReference.read(beside: tempURL)
+        if fileFormat == .wav, recovery != nil,
+           tempURL.deletingLastPathComponent().standardizedFileURL.path == recordingsDirectory.standardizedFileURL.path {
+            return tempURL
+        }
         try FileManager.default.createDirectory(
             at: recordingsDirectory,
             withIntermediateDirectories: true
@@ -231,36 +326,76 @@ final class MeetingRecordingWriter {
         }
         switch fileFormat {
         case .m4a:
-            do {
-                try await transcodeWAVToM4AAsync(sourceURL: tempURL, destinationURL: destinationURL)
-                try FileManager.default.removeItem(at: tempURL)
-            } catch {
-                try? FileManager.default.removeItem(at: destinationURL)
-                throw error
-            }
+            // Encoded in the temporary folder, which every launch empties, so a half made file
+            // never stands among the recordings.
+            let working = FileManager.default.temporaryDirectory
+                .appendingPathComponent("transcriber-meeting-recordings", isDirectory: true)
+                .appendingPathComponent(UUID().uuidString).appendingPathExtension("m4a")
+            try FileManager.default.createDirectory(at: working.deletingLastPathComponent(), withIntermediateDirectories: true)
+            defer { try? FileManager.default.removeItem(at: working) }
+            try await transcodeWAVToM4AAsync(sourceURL: tempURL, destinationURL: working)
+            try publish(working, at: destinationURL, reference: recovery, replacing: tempURL)
+            MeetingRecordingRecoveryReference.discard(tempURL)
         case .wav:
             try FileManager.default.moveItem(at: tempURL, to: destinationURL)
         }
         return destinationURL
     }
 
-    private func append(_ samples: [Int16], toMic: Bool) {
-        guard !samples.isEmpty else { return }
-        lock.withLock { state in
-            if toMic {
-                state.pendingMic.append(contentsOf: samples)
-            } else {
-                state.pendingSystem.append(contentsOf: samples)
+    /// Puts a finished file among the recordings while its original still stands. Only after this
+    /// returns may the caller let the original go.
+    static func publish(_ finished: URL, at destination: URL, reference: MeetingRecordingRecoveryReference?,
+                        replacing original: URL) throws {
+        do {
+            let handle = try FileHandle(forUpdating: finished)
+            defer { try? handle.close() }
+            try handle.synchronize()
+            if var reference {
+                reference.isInterrupted = nil
+                reference.convertedFrom = original.lastPathComponent
+                try reference.write(beside: destination)
             }
-            writeMixedSamples(state: &state, flushAll: false)
+            try FileManager.default.moveItem(at: finished, to: destination)
+        } catch {
+            MeetingRecordingRecoveryReference.discard(destination)
+            throw error
         }
     }
 
-    private func writeMixedSamples(state: inout State, flushAll: Bool) {
-        let availableCount = flushAll
-            ? max(state.pendingMic.count, state.pendingSystem.count)
-            : min(state.pendingMic.count, state.pendingSystem.count)
-        guard availableCount > 0 else { return }
+    private func append(_ samples: [Int16], toMic: Bool) {
+        guard !samples.isEmpty else { return }
+        report(lock.withLock { state -> Error? in
+            if toMic {
+                state.pendingMic.append(contentsOf: samples)
+            } else {
+                let dropped = min(state.systemFramesToDrop, samples.count)
+                state.systemFramesToDrop -= dropped
+                state.pendingSystem.append(contentsOf: samples.dropFirst(dropped))
+            }
+            return writeReadySamples(&state)
+        })
+    }
+
+    private func flush(_ state: inout State) -> Error? {
+        defer { state.paddedMic = 0; state.paddedSystem = 0 }
+        return writeMixedSamples(state: &state, count: max(state.pendingMic.count, state.pendingSystem.count))
+    }
+
+    /// Writes what both sides have, then what one side has beyond the lead it may keep. A source
+    /// that stays silent therefore never holds the other one in memory. While the call side has no
+    /// source at all the microphone keeps no lead, so a crash finds its audio in the file.
+    private func writeReadySamples(_ state: inout State) -> Error? {
+        let paired = writeMixedSamples(state: &state, count: min(state.pendingMic.count, state.pendingSystem.count))
+        let lead = state.systemIsAbsent ? 0 : Self.maximumLead
+        let excess = max(state.pendingMic.count, state.pendingSystem.count) - lead
+        guard excess > 0 else { return paired }
+        if state.pendingMic.isEmpty { state.paddedMic += excess } else { state.paddedSystem += excess }
+        return writeMixedSamples(state: &state, count: excess) ?? paired
+    }
+
+    /// Gives the error of the write that failed, once.
+    private func writeMixedSamples(state: inout State, count availableCount: Int) -> Error? {
+        guard availableCount > 0 else { return nil }
 
         // Two channels keep the local and remote sides apart, so each can be
         // transcribed and labelled on its own; one channel keeps the averaged mix.
@@ -283,11 +418,10 @@ final class MeetingRecordingWriter {
         state.pendingMic.removeFirst(min(availableCount, state.pendingMic.count))
         state.pendingSystem.removeFirst(min(availableCount, state.pendingSystem.count))
 
-        state.fileHandle?.write(pcmData)
-        state.bytesWritten += pcmData.count
+        return state.file?.append(pcmData)
     }
 
-    private static func fileNamePrefix(for date: Date, title: String) -> String {
+    static func fileNamePrefix(for date: Date, title: String) -> String {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.timeZone = .current
@@ -434,8 +568,8 @@ final class MeetingRecordingWriter {
                 userInfo: [NSLocalizedDescriptionKey: "No AAC bit rate is available for the meeting recording encoder."]
             )
         }
-        try writeAACBuffers(
-            source: source,
+        try writeBuffers(
+            sources: [source],
             destinationURL: destinationURL,
             settings: [
                 AVFormatIDKey: kAudioFormatMPEG4AAC,
@@ -448,8 +582,8 @@ final class MeetingRecordingWriter {
 
     /// The destination file is released at the end of this call, which finalizes
     /// it before the caller opens the result.
-    private static func writeAACBuffers(
-        source: AVAudioFile,
+    private static func writeBuffers(
+        sources: [AVAudioFile],
         destinationURL: URL,
         settings: [String: Any]
     ) throws {
@@ -459,24 +593,24 @@ final class MeetingRecordingWriter {
             commonFormat: .pcmFormatFloat32,
             interleaved: false
         )
-        guard let buffer = AVAudioPCMBuffer(
-            pcmFormat: source.processingFormat,
-            frameCapacity: 32_768
-        ) else {
+        guard let format = sources.first?.processingFormat,
+              let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 32_768) else {
             throw NSError(
                 domain: "MeetingRecordingWriter",
                 code: 6,
                 userInfo: [NSLocalizedDescriptionKey: "Could not allocate a meeting recording encode buffer."]
             )
         }
-        while source.framePosition < source.length {
-            // Reading past the end throws instead of returning an empty buffer,
-            // so the last read stops exactly at the final frame.
-            let remaining = source.length - source.framePosition
-            let frameCount = AVAudioFrameCount(min(Int64(buffer.frameCapacity), remaining))
-            try source.read(into: buffer, frameCount: frameCount)
-            guard buffer.frameLength > 0 else { break }
-            try destination.write(from: buffer)
+        for source in sources {
+            while source.framePosition < source.length {
+                // Reading past the end throws instead of returning an empty buffer,
+                // so the last read stops exactly at the final frame.
+                let remaining = source.length - source.framePosition
+                let frameCount = AVAudioFrameCount(min(Int64(buffer.frameCapacity), remaining))
+                try source.read(into: buffer, frameCount: frameCount)
+                guard buffer.frameLength > 0 else { break }
+                try destination.write(from: buffer)
+            }
         }
     }
 

@@ -1,8 +1,8 @@
 #### List screen
 
-The shell of a keyboard list screen: a search bar on top, the list content below and an optional footer such as an action bar. Tier 2, a layout shell with named slots. Follows Raycast's List screen composition.
+The shell of a keyboard list screen: a search bar on top, the list content below and an optional footer. Tier 1, a single component. Follows Raycast's List screen composition.
 
-**Anatomy.** Three slots in drawing order: `search` for the `TranscriberSearchBar`, `content` for the stats line, list, table or empty state, and an optional `footer` for the action bar. The shell stacks them in a zero-spacing vertical stack, fills the available area and paints the page background.
+**Anatomy.** Three slots in drawing order: `search` for the `TranscriberSearchBar`, `content` for the stats line, list, table or empty state, and an optional `footer`. The page's action bar is the first row above the shell. The shell stacks them in a zero-spacing vertical stack, fills the available area and paints the page background.
 
 **Variants and sizes.** No variant axis. Each slot accepts any view, including `EmptyView`. The shell fills the parent size and uses the page background role. Screen-specific bands such as Today, the stats line and the player stay inside the content or above the shell.
 
@@ -15,6 +15,7 @@ The shell of a keyboard list screen: a search bar on top, the list content below
 - Use `TranscriberListScreen` for Meetings, Dictations and People and for any new keyboard list screen.
 - Use `TranscriberListRow`, `TranscriberSearchBar`, `TranscriberEmptyState` and `TranscriberActionBar` inside its slots.
 - Do not rebuild the search row, background and fill in a screen body.
+- Put a scrolling form or a page of cards in `TranscriberPageScroll` from `page-layout.swift`, and what is pinned above it in `transcriberPinnedPageColumn` with the same two numbers. Both keep the room of an always visible scroll bar, so a short and a long page share their edges.
 
 Swift: `TranscriberListScreen(search:content:footer:)` in `design-system/organisms/list-screen.swift`.
 

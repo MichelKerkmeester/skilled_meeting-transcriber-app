@@ -130,6 +130,12 @@ struct CustomLLMHeaderPropagationTests {
                 return .init(data: limit == nil ? Data(stream.utf8) : Data(#"{"content":[{"type":"text","text":"Complete notes"}]}"#.utf8))
             }
             if backend == "ollama" {
+                // The size of the model is asked first, which is no send of the meeting.
+                if request.url?.lastPathComponent == "show" {
+                    return .init(data: Data(#"{"model_info":{"general.architecture":"qwen3","qwen3.context_length":65536}}"#.utf8))
+                }
+                let context = (body?["options"] as? [String: Int])?["num_ctx"]
+                #expect(context != nil && context! >= 8_192 && context! <= 65_536)
                 #expect((body?["options"] as? [String: Int])?["num_predict"] == (limit ?? -1))
                 return .init(data: Data(#"{"message":{"content":"Complete notes"}}"#.utf8))
             }
@@ -164,6 +170,8 @@ struct CustomLLMHeaderPropagationTests {
         CustomLLMHeaderPropagationURLProtocol.install { request in
             requests += 1
             #expect(request.httpMethod == "POST")
+            // The system default of 60 seconds cut long summaries that were already paid for.
+            #expect(request.timeoutInterval == 300)
             let body = try? JSONSerialization.jsonObject(with: CustomLLMHeaderPropagationURLProtocol.bodyData(for: request)) as? [String: Any]
             #expect(body?["max_completion_tokens"] == nil)
             if backend == "openai" {
@@ -265,6 +273,82 @@ struct CustomLLMHeaderPropagationTests {
         let retryConfig = try JSONDecoder().decode(CLISummaryConfig.self, from: JSONEncoder().encode(config))
         #expect(try await CLISummaryClient.summarize(transcript: "Transcript", title: "Test", config: retryConfig) == "Complete notes")
         #expect(requests == 4)
+    }
+
+    @Test("app and CLI refuse a summary that ended at a limit, also an empty one, without a retry",
+          arguments: ["openai", "custom_llm", "lmstudio", "ollama"], [0, 5_000])
+    func truncatedSummaries(backend: String, cap: Int) async throws {
+        for notes in ["Partial notes", ""] {
+            var requests = 0
+            CustomLLMHeaderPropagationURLProtocol.install { request in
+                // Ollama is asked for the size of its model first, which is no send of the meeting.
+                guard request.url?.lastPathComponent != "show" else { return .init(statusCode: 404, data: Data("{}".utf8)) }
+                requests += 1
+                switch backend {
+                case "openai":
+                    return .init(data: Data(#"{"status":"incomplete","incomplete_details":{"reason":"max_output_tokens"},"output":[{"type":"message","content":[{"type":"output_text","text":"\#(notes)"}]}]}"#.utf8))
+                case "ollama":
+                    return .init(data: Data(#"{"done_reason":"length","message":{"content":"\#(notes)"}}"#.utf8))
+                default:
+                    return .init(data: Data(#"{"choices":[{"finish_reason":"length","message":{"content":"\#(notes)"}}]}"#.utf8))
+                }
+            }
+            defer { CustomLLMHeaderPropagationURLProtocol.uninstall() }
+            var config = customConfig()
+            config.meetingSummaryBackend = backend
+            config.openAIAPIKey = "test-openai-key"
+            config.meetingSummaryMaxOutputTokens = cap == 0 ? nil : cap
+            config.meetingSummaryRetryCount = 3
+            config.lmStudioURL = config.customLLMURL
+            config.lmStudioModel = "local-model"
+            config.ollamaURL = "https://headers.example.test"
+            let guidance = cap == 0 ? "context window before finishing" : "output token limit before finishing"
+            do {
+                _ = try await MeetingSummaryClient.summarize(transcript: "Transcript", meetingTitle: "Test", config: config)
+                Issue.record("App must not save a cut summary as a complete one")
+            } catch {
+                #expect(error.localizedDescription.contains(guidance))
+            }
+            #expect(requests == 1)
+            let cliConfig = try JSONDecoder().decode(CLISummaryConfig.self, from: JSONEncoder().encode(config))
+            let cliError = await #expect(throws: MeetingSummaryOutputPolicy.OutputError.self) {
+                try await CLISummaryClient.summarize(transcript: "Transcript", title: "Test", config: cliConfig)
+            }
+            #expect(cliError?.localizedDescription.contains(guidance) == true)
+            #expect(requests == 2)
+        }
+    }
+
+    @Test("a long meeting gets a context that holds it, or a notice that it was shortened", arguments: [131_072, 16_384])
+    func ollamaContextSize(maximum: Int) async throws {
+        var sentContext = 0
+        var sentCharacters = 0
+        CustomLLMHeaderPropagationURLProtocol.install { request in
+            if request.url?.lastPathComponent == "show" {
+                return .init(data: Data(#"{"model_info":{"general.architecture":"qwen3","qwen3.context_length":\#(maximum)}}"#.utf8))
+            }
+            let body = try? JSONSerialization.jsonObject(with: CustomLLMHeaderPropagationURLProtocol.bodyData(for: request)) as? [String: Any]
+            sentContext = (body?["options"] as? [String: Int])?["num_ctx"] ?? 0
+            sentCharacters = (body?["messages"] as? [[String: String]] ?? []).compactMap { $0["content"]?.count }.reduce(0, +)
+            return .init(data: Data(#"{"done_reason":"stop","message":{"content":"Complete notes"}}"#.utf8))
+        }
+        defer { CustomLLMHeaderPropagationURLProtocol.uninstall() }
+        var config = AppConfig()
+        config.meetingSummaryBackend = "ollama"
+        config.ollamaURL = "https://headers.example.test"
+        // About three hours of speech, 150,000 characters.
+        let transcript = String(repeating: "words of the meeting. ", count: 6_819)
+        let notes = try await MeetingSummaryClient.summarize(transcript: transcript, meetingTitle: "Test", config: config)
+        #expect(sentContext <= maximum)
+        #expect(OllamaContextPolicy.estimatedTokens(utf8Bytes: sentCharacters) < sentContext)
+        if maximum == 131_072 {
+            #expect(sentCharacters > transcript.count)
+            #expect(!notes.contains("capped transcript"))
+        } else {
+            // The old request sent everything, and the server dropped the start in silence.
+            #expect(sentCharacters < transcript.count)
+            #expect(notes.contains("> Summary made from a capped transcript:"))
+        }
     }
 
     @Test("streamed summary errors preserve automatic and manual retry behavior",

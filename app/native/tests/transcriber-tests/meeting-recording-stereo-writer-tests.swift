@@ -41,6 +41,71 @@ struct MeetingRecordingStereoWriterTests {
         #expect(samples == [0, 5, 0, 6, 7, 8])
     }
 
+    @Test("a side that stays silent never holds the other one in memory")
+    func silentSideDoesNotHoldTheFile() throws {
+        let root = makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let url = root.appendingPathComponent("stereo.wav")
+        let writer = try MeetingRecordingWriter(destination: url, channels: 2)
+        for _ in 0..<20 { writer.appendMic([Int16](repeating: 1, count: 16_000)) }
+        // Twenty seconds in person: all but the lead is on disk before Stop.
+        let bytes = try Data(contentsOf: url).count
+        #expect(bytes == WavWriter.headerSize + (20 * 16_000 - MeetingRecordingWriter.maximumLead) * 4)
+
+        // The call audio returns at its own place, not beside the start of the stretch.
+        writer.markPauseBoundary()
+        writer.appendSystem([9])
+        writer.appendMic([2])
+        _ = writer.stopRecording()
+        let (_, samples) = try readPCM16WAV(from: url)
+        #expect(samples.count == (20 * 16_000 + 1) * 2)
+        #expect(Array(samples.suffix(4)) == [1, 0, 2, 9])
+        #expect(samples.firstIndex(of: 9) == samples.count - 1)
+    }
+
+    @Test("a gap adds only the silence that is not there yet", arguments: [2, 7])
+    func gapCountsWhatIsAlreadyPadded(seconds: Int) throws {
+        let root = makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let url = root.appendingPathComponent("stereo.wav")
+        let writer = try MeetingRecordingWriter(destination: url, channels: 2)
+        writer.appendMic([1])
+        writer.appendSystem([1])
+        writer.appendSystem([Int16](repeating: 3, count: seconds * 16_000))
+        writer.appendGap(frames: seconds * 16_000, toMic: true)
+        writer.appendMic([5])
+        writer.appendSystem([6])
+        _ = writer.stopRecording()
+        let (_, samples) = try readPCM16WAV(from: url)
+        #expect(samples.count == (seconds * 16_000 + 2) * 2)
+        #expect(Array(samples.suffix(2)) == [5, 6])
+    }
+
+    @Test("late samples from before a gap do not add its silence twice", arguments: [7, 20, 60])
+    func lateSamplesKeepThePadding(seconds: Int) throws {
+        let root = makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let url = root.appendingPathComponent("stereo.wav")
+        let writer = try MeetingRecordingWriter(destination: url, channels: 2)
+        writer.appendMic([1])
+        writer.appendSystem([1])
+        // The same gap twice: what the first one used is not there for the second.
+        for _ in 0..<2 {
+            writer.appendSystem([2])
+            for _ in 0..<seconds { writer.appendSystem([Int16](repeating: 3, count: 16_000)) }
+            // The echo canceller hands over its last sample when the microphone is back.
+            writer.appendMic([4])
+            writer.appendGap(frames: seconds * 16_000, toMic: true)
+            writer.appendMic([5])
+            writer.appendSystem([6])
+        }
+        _ = writer.stopRecording()
+        let (_, samples) = try readPCM16WAV(from: url)
+        let turn = seconds * 16_000 + 2
+        #expect(samples.count == (1 + 2 * turn) * 2)
+        for end in [turn, 2 * turn] { #expect(Array(samples[(end * 2)..<(end * 2 + 2)]) == [5, 6]) }
+    }
+
     @Test("mono writer still averages both sides into one channel")
     func monoWriterStillAverages() throws {
         let root = makeTemporaryDirectory()

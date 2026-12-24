@@ -14,12 +14,25 @@ import os
 /// Protocol for system audio capture backends (ScreenCaptureKit vs CoreAudio tap).
 protocol SystemAudioCapturing: AnyObject {
     var onPCMSamples: (([Int16]) -> Void)? { get set }
+    /// Frames at 16 kHz the source did not deliver, sent before the samples that follow them. The
+    /// recorder has written them as silence into its own file. A pause is never reported.
+    var onCaptureGap: ((Int) -> Void)? { get set }
+    /// Both sources run now. A call that stayed quiet until here is due from this moment, one that
+    /// already delivered goes on from its last block.
+    func beginTimeline()
+    /// Fills the recorder's own file with silence up to this many frames, the time the meeting
+    /// recorded the call. A pause and a switch to In person use it for a gap that no block has ended
+    /// yet. It is a total and no addition: at that moment the recorder can have filled the gap
+    /// itself, without the session hearing of it.
+    func fillFile(to frames: Int)
     /// A hardware output-route transition occurred. This is a lightweight
     /// signal only: observers must not synchronously inspect CoreAudio from
     /// this callback because the HAL may still be rebuilding its device graph.
     var onRouteChange: (() -> Void)? { get set }
     var isRecording: Bool { get }
     var isPaused: Bool { get }
+    /// Whether macOS lets this source hear other apps. Read it off the main thread.
+    var access: SystemAudioAccess { get }
     func start() async throws
     func pause()
     func resume()
@@ -47,11 +60,27 @@ protocol SystemAudioCapturing: AnyObject {
     func rebuildForHealthRecovery(reason: String) -> Bool
 }
 
+/// What macOS answered about hearing other apps.
+enum SystemAudioAccess: Sendable {
+    case allowed
+    case refused
+    /// Nobody answered yet, or macOS does not say.
+    case unknown
+}
+
 extension SystemAudioCapturing {
+    /// A source whose start fails when it is refused needs nothing else.
+    var access: SystemAudioAccess { .allowed }
     var isRebuilding: Bool { false }
     var captureIsDead: Bool { false }
     var supportsFailureRecovery: Bool { false }
     var isRouteSettling: Bool { false }
+    func beginTimeline() {}
+    func fillFile(to frames: Int) {}
+    var onCaptureGap: ((Int) -> Void)? {
+        get { nil }
+        set {}
+    }
     var onCaptureFailure: ((Error) -> Void)? {
         get { nil }
         set {}
@@ -87,6 +116,10 @@ struct RebuildRetryPolicy: Equatable {
 /// - Hardware-synchronized with mic input when used in an aggregate device
 final class CoreAudioSystemRecorder: SystemAudioCapturing, SystemAudioDiagnosticsProviding {
     var onPCMSamples: (([Int16]) -> Void)?
+    var onCaptureGap: ((Int) -> Void)?
+    /// Kept across a rebuild, so the time without a graph is counted. Resume starts it over: the
+    /// session has filled what was missing at the pause.
+    private let captureGap = OSAllocatedUnfairLock(initialState: MeetingCaptureGap())
     private let routeCallbackLock = NSLock()
     private var routeCallback: (() -> Void)?
     var onRouteChange: (() -> Void)? {
@@ -105,10 +138,15 @@ final class CoreAudioSystemRecorder: SystemAudioCapturing, SystemAudioDiagnostic
     /// signal that lets the mic watchdog recover from the transition.
     private let routeSignalQueue = DispatchQueue(label: "com.skilled.transcriber.system-audio-route-signal")
     private var defaultOutputDeviceListenerBlock: AudioObjectPropertyListenerBlock?
+    private var serviceRestartListenerBlock: AudioObjectPropertyListenerBlock?
+    /// Watches the aggregate device of the running graph, on processingQueue.
+    private var deviceAliveListenerBlock: AudioObjectPropertyListenerBlock?
+    /// A rebuild that came due while the tap was paused. Resume runs it.
+    private let rebuildDueFlag = ManagedAtomic(false)
 
-    private var outputFile: FileHandle?
-    private var outputURL: URL?
-    private var totalBytesWritten = 0
+    /// Written on processingQueue; start and stop touch it while no capture graph runs.
+    private var outputFile: WavRecordingFile?
+    private let writeFile: WavRecordingFile.Write
     private var activeCaptureGeneration: UInt64 = 0
     private let recordingFlag = ManagedAtomic(false)
     private let pausedFlag = ManagedAtomic(false)
@@ -144,7 +182,7 @@ final class CoreAudioSystemRecorder: SystemAudioCapturing, SystemAudioDiagnostic
         let elapsedMs = Date().timeIntervalSince1970 * 1000 - Double(lastRoute)
         return elapsedMs < (Self.routeSettleDelay * 1000 + 2000)
     }
-    /// Test seam for the rebuild path (HAL create+start is not unit-testable).
+    /// Test seam for start and the rebuild path (HAL create+start is not unit-testable).
     var createAndStartForTesting: (() throws -> Void)?
     private(set) var isRecording: Bool {
         get { recordingFlag.load(ordering: .acquiring) }
@@ -197,6 +235,10 @@ final class CoreAudioSystemRecorder: SystemAudioCapturing, SystemAudioDiagnostic
         }
     }
 
+    init(writeFile: @escaping WavRecordingFile.Write = { try $0.write(contentsOf: $1) }) {
+        self.writeFile = writeFile
+    }
+
     deinit {
         if isRecording
             || outputFile != nil
@@ -214,22 +256,13 @@ final class CoreAudioSystemRecorder: SystemAudioCapturing, SystemAudioDiagnostic
     private func startCapture() throws {
         guard !isRecording else { return }
 
-        let dir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("transcriber-system-audio", isDirectory: true)
-        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        let url = dir.appendingPathComponent(UUID().uuidString).appendingPathExtension("wav")
-        FileManager.default.createFile(atPath: url.path, contents: nil)
-        guard let file = FileHandle(forWritingAtPath: url.path) else {
-            throw RecorderError.fileCreationFailed
-        }
-        file.write(WavWriter.header(dataSize: 0))
-        outputFile = file
-        outputURL = url
-        totalBytesWritten = 0
+        outputFile = try WavRecordingFile(temporaryDirectory: "transcriber-system-audio", write: writeFile)
+        captureGap.withLock { $0.restart() }
         isRecording = true
         isPaused = false
 
         do {
+            if let createAndStartForTesting { return try createAndStartForTesting() }
             try createTapAndAggregateDevice()
             try setupAndStartAudioDevice()
             // The listener is record-only: it timestamps route transitions so
@@ -237,6 +270,7 @@ final class CoreAudioSystemRecorder: SystemAudioCapturing, SystemAudioDiagnostic
             // rebuilds — the global process tap rides route changes untouched.
             processingQueue.sync {
                 installDefaultOutputDeviceListener()
+                installServiceRestartListener()
             }
             fputs("[system-audio] CoreAudio tap capture started\n", stderr)
         } catch {
@@ -247,37 +281,36 @@ final class CoreAudioSystemRecorder: SystemAudioCapturing, SystemAudioDiagnostic
     }
 
     func stop() -> URL? {
-        guard isRecording || outputFile != nil || outputURL != nil else { return nil }
+        guard isRecording || outputFile != nil else { return nil }
         isRecording = false
         isPaused = false
         captureDeadFlag.store(false, ordering: .releasing)
+        rebuildDueFlag.store(false, ordering: .releasing)
 
         // A rebuild retry pending on processingQueue must not fire after
         // teardown (attemptTapRebuild also guards on isRecording, belt and
         // suspenders).
         processingQueue.sync {
             removeDefaultOutputDeviceListener()
+            removeServiceRestartListener()
             rebuildRetryWorkItem?.cancel()
             isRebuilding = false
             teardownTapAndAudioDevice()
             onPCMSamples = nil
+            onCaptureGap = nil
         }
 
-        if let file = outputFile {
-            let header = WavWriter.header(dataSize: totalBytesWritten)
-            file.seek(toFileOffset: 0)
-            file.write(header)
-            file.closeFile()
-        }
+        let file = outputFile
         outputFile = nil
-
-        let bytes = totalBytesWritten
-        let url = outputURL
-        outputURL = nil
-        totalBytesWritten = 0
-
-        fputs("[system-audio] CoreAudio tap stopped, \(bytes) bytes written\n", stderr)
-        return url
+        let finished = file?.finish()
+        // An append failure was logged when it happened. Only a failure of the final
+        // header write or close is new here, and the file still holds the sound it has. It is no
+        // dead tap, and a meeting must not tell that the call audio is gone, so it is only logged.
+        if let error = finished?.error, file?.failure == nil {
+            fputs("[system-audio] finishing the file failed: \(ContentPrivacy.shared.logDescription(error))\n", stderr)
+        }
+        fputs("[system-audio] CoreAudio tap stopped, \(file?.dataBytes ?? 0) bytes written\n", stderr)
+        return finished?.url
     }
 
     func pause() {
@@ -287,7 +320,26 @@ final class CoreAudioSystemRecorder: SystemAudioCapturing, SystemAudioDiagnostic
 
     func resume() {
         guard isRecording else { return }
+        captureGap.withLock { $0.restart(at: MicrophoneCaptureAudio.frame(atHostTime: mach_absolute_time())) }
         isPaused = false
+        if rebuildDueFlag.exchange(false, ordering: .acquiringAndReleasing) || captureIsDead {
+            _ = rebuildForHealthRecovery(reason: "resume_without_graph")
+        }
+    }
+
+    func beginTimeline() {
+        captureGap.withLock { $0.beginIfNew(at: MicrophoneCaptureAudio.frame(atHostTime: mach_absolute_time())) }
+    }
+
+    func fillFile(to frames: Int) {
+        processingQueue.async { [weak self] in
+            guard let self, let file = self.outputFile else { return }
+            // A block that still waits behind this one has no gap left to fill.
+            captureGap.withLock { $0.begin(at: MicrophoneCaptureAudio.frame(atHostTime: mach_absolute_time())) }
+            let missing = frames - file.dataBytes / MemoryLayout<Int16>.size
+            guard let error = file.appendSilence(frames: missing) else { return }
+            fputs("[system-audio] stopped writing the system track, live capture goes on: \(error)\n", stderr)
+        }
     }
 
     // MARK: - 1. TAP + AGGREGATE DEVICE SETUP
@@ -397,7 +449,7 @@ final class CoreAudioSystemRecorder: SystemAudioCapturing, SystemAudioDiagnostic
         configureResampler(for: format)
         activeCaptureGeneration &+= 1
         let generation = activeCaptureGeneration
-        let block: AudioDeviceIOBlock = { [weak self] _, inputData, _, _, _ in
+        let block: AudioDeviceIOBlock = { [weak self] _, inputData, inputTime, _, _ in
             guard let self, self.isRecording, !self.isPaused else { return }
             self.diagnosticsLock.withLock { $0.callbackCount += 1 }
 
@@ -411,10 +463,13 @@ final class CoreAudioSystemRecorder: SystemAudioCapturing, SystemAudioDiagnostic
                 state.inputByteCount += buffers.reduce(0) { $0 + $1.data.count }
             }
 
+            // The time of capture, not of delivery: a busy queue is no gap.
+            let startFrame = inputTime.pointee.mFlags.contains(.hostTimeValid)
+                ? MicrophoneCaptureAudio.frame(atHostTime: inputTime.pointee.mHostTime) : nil
             self.processingQueue.async { [weak self] in
                 guard let self, self.isRecording, !self.isPaused else { return }
                 guard self.activeCaptureGeneration == generation else { return }
-                self.processAudioBuffers(buffers, format: format)
+                self.processAudioBuffers(buffers, format: format, startFrame: startFrame)
             }
         }
 
@@ -440,6 +495,7 @@ final class CoreAudioSystemRecorder: SystemAudioCapturing, SystemAudioDiagnostic
             deviceIOBlock = nil
             throw error
         }
+        watchDeviceAlive(aggregateDeviceID, generation: generation)
     }
 
     // MARK: - 2. AUDIO PROCESSING (PROCESSING QUEUE)
@@ -465,7 +521,9 @@ final class CoreAudioSystemRecorder: SystemAudioCapturing, SystemAudioDiagnostic
         return buffers
     }
 
-    private func processAudioBuffers(_ buffers: [CapturedAudioBuffer], format: AudioStreamBasicDescription) {
+    private func processAudioBuffers(
+        _ buffers: [CapturedAudioBuffer], format: AudioStreamBasicDescription, startFrame: Int64?
+    ) {
         guard isRecording, !isPaused else { return }
         guard let mono = mixToMonoFloat(buffers: buffers, format: format), !mono.isEmpty else { return }
         diagnosticsLock.withLock { $0.preConversion.addFloats(mono) }
@@ -476,11 +534,18 @@ final class CoreAudioSystemRecorder: SystemAudioCapturing, SystemAudioDiagnostic
         }
 
         guard !int16Samples.isEmpty else { return }
+        let missing = captureGap.withLock { $0.frames(before: startFrame, count: int16Samples.count) }
+        if missing > 0 {
+            fputs("[system-audio] filling a gap of \(missing) frames\n", stderr)
+            outputFile?.appendSilence(frames: missing)
+            onCaptureGap?(missing)
+        }
         let rawData = int16Samples.withUnsafeBufferPointer { buf in
             Data(bytes: buf.baseAddress!, count: buf.count * MemoryLayout<Int16>.size)
         }
-        outputFile?.write(rawData)
-        totalBytesWritten += rawData.count
+        if let error = outputFile?.append(rawData) {
+            fputs("[system-audio] stopped writing the system track, live capture goes on: \(error)\n", stderr)
+        }
         diagnosticsLock.withLock { state in
             state.bytesWritten += rawData.count
             state.postConversion.addInt16(int16Samples)
@@ -685,9 +750,45 @@ final class CoreAudioSystemRecorder: SystemAudioCapturing, SystemAudioDiagnostic
 
     // MARK: - 3. PERMISSION
 
-    /// Check whether system audio capture permission (`kTCCServiceAudioCapture`)
-    /// is granted by attempting to create a device tap on the default output device.
-    static func checkSystemAudioPermission() -> Bool {
+    /// Public reports describe a refused tap that starts without an error and gives zeros. macOS has
+    /// no public call that tells it from a quiet one, so this reads the answer macOS stored, without
+    /// asking for anything. It says unknown where that call is missing.
+    var access: SystemAudioAccess { Self.storedAccess ?? .unknown }
+
+    /// Nil where the call that reads the stored answer is missing.
+    private static var storedAccess: SystemAudioAccess? {
+        accessPreflight.map { access(preflight: $0("kTCCServiceAudioCapture" as CFString, nil)) }
+    }
+
+    static func access(preflight answer: Int32) -> SystemAudioAccess {
+        switch answer {
+        case 0: .allowed
+        case 1: .refused
+        default: .unknown
+        }
+    }
+
+    private typealias AccessPreflight = @convention(c) (CFString, CFDictionary?) -> Int32
+    private static let accessPreflight: AccessPreflight? = {
+        guard let library = dlopen("/System/Library/PrivateFrameworks/TCC.framework/TCC", RTLD_NOW | RTLD_LOCAL),
+              let symbol = dlsym(library, "TCCAccessPreflight") else { return nil }
+        return unsafeBitCast(symbol, to: AccessPreflight.self)
+    }()
+
+    /// Whether macOS lets the app hear other apps (`kTCCServiceAudioCapture`). A question nobody
+    /// answered counts as no, so setup and Settings ask it before a meeting does.
+    static func checkSystemAudioPermission() -> Bool { permission(stored: storedAccess) == .allowed }
+
+    /// macOS asks only once, so after a refusal only System Settings can change the answer.
+    static var isRefused: Bool { storedAccess == .refused }
+
+    /// The stored answer. A tap can be made before anybody answered, so making one only counts
+    /// where macOS does not give that answer, or setup could never be finished there.
+    static func permission(stored: SystemAudioAccess?, opensTap: () -> Bool = { canCreateTap() }) -> SystemAudioAccess {
+        stored ?? (opensTap() ? .allowed : .unknown)
+    }
+
+    private static func canCreateTap() -> Bool {
         guard let selfObjectID = currentProcessAudioObjectID() else { return false }
         let tapDesc = makeGlobalTapDescription(
             excludingProcessID: selfObjectID,
@@ -740,30 +841,41 @@ final class CoreAudioSystemRecorder: SystemAudioCapturing, SystemAudioDiagnostic
     /// starting a CoreAudio tap recording. Per Apple docs, the system prompts
     /// "the first time you start recording from an aggregate device that
     /// contains a tap" — but only if `NSAudioCaptureUsageDescription` is in
-    /// Info.plist. Polls for permission for a short period so first-run users
-    /// have time to respond before we fall back to Settings.
+    /// Info.plist. macOS does not ask again after a refusal, see `isRefused`.
     @discardableResult
     static func requestSystemAudioAccess(timeout: Duration = .seconds(12)) async -> Bool {
         let recorder = CoreAudioSystemRecorder()
-        let pollInterval = Duration.milliseconds(300)
         do {
             try await recorder.start()
         } catch {
             fputs("[system-audio] permission request failed: \(error)\n", stderr)
         }
 
-        let clock = ContinuousClock()
-        let deadline = clock.now + timeout
-        while clock.now < deadline, !Task.isCancelled {
-            if checkSystemAudioPermission() {
-                _ = recorder.stop()
-                return true
-            }
-            try? await Task.sleep(for: pollInterval)
-        }
-
+        let isGranted = await waitForAnswer(timeout: timeout)
         _ = recorder.stop()
-        return !Task.isCancelled && checkSystemAudioPermission()
+        return isGranted
+    }
+
+    /// Reads the answer until there is one. An open question may take as long as it takes, because
+    /// Core Audio gives up on the start behind it after 30 seconds, answered or not.
+    static func waitForAnswer(
+        timeout: Duration,
+        pollInterval: Duration = .milliseconds(300),
+        read: () -> SystemAudioAccess = { permission(stored: storedAccess) },
+        isQuestionOpen: () -> Bool = { MeetingPermissionQuestion.isOpen() }
+    ) async -> Bool {
+        var left = timeout
+        while !Task.isCancelled {
+            switch read() {
+            case .allowed: return true
+            case .refused: return false
+            case .unknown: break
+            }
+            guard left > .zero else { return false }
+            try? await Task.sleep(for: pollInterval)
+            if !isQuestionOpen() { left -= pollInterval }
+        }
+        return false
     }
 
     /// Open System Settings to the Screen & System Audio pane where the user
@@ -861,7 +973,78 @@ final class CoreAudioSystemRecorder: SystemAudioCapturing, SystemAudioDiagnostic
         defaultOutputDeviceListenerBlock = nil
     }
 
-    /// All rebuild triggers (route-change listener, watchdog health recovery)
+    // MARK: - 5. LOSS OF THE CAPTURE GRAPH
+
+    /// The audio service restarted or the aggregate device died, so no more audio can come. Silence
+    /// alone never counts as that: a healthy tap may rest while nothing plays.
+    func noteCaptureGraphLost(reason: String) {
+        guard isRecording, !rebuildForHealthRecovery(reason: reason) else { return }
+        rebuildDueFlag.store(true, ordering: .releasing)
+    }
+
+    /// A restart of the audio service drops every tap and device it held.
+    private func installServiceRestartListener() {
+        guard serviceRestartListenerBlock == nil else { return }
+        let block: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
+            self?.noteCaptureGraphLost(reason: "audio_service_restarted")
+        }
+        serviceRestartListenerBlock = block
+        var address = Self.globalAddress(kAudioHardwarePropertyServiceRestarted)
+        let status = AudioObjectAddPropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &address, routeSignalQueue, block)
+        if status != noErr {
+            fputs("[system-audio] failed to install service-restart listener (status=\(status))\n", stderr)
+        }
+    }
+
+    private func removeServiceRestartListener() {
+        guard let block = serviceRestartListenerBlock else { return }
+        var address = Self.globalAddress(kAudioHardwarePropertyServiceRestarted)
+        AudioObjectRemovePropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &address, routeSignalQueue, block)
+        serviceRestartListenerBlock = nil
+    }
+
+    /// The generation keeps the end of an older graph from rebuilding the one that replaced it.
+    private func watchDeviceAlive(_ deviceID: AudioDeviceID, generation: UInt64) {
+        let block: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
+            self?.processingQueue.async { [weak self] in
+                guard let self, self.isRecording, self.activeCaptureGeneration == generation,
+                      !Self.deviceIsAlive(deviceID) else { return }
+                self.noteCaptureGraphLost(reason: "aggregate_device_gone")
+            }
+        }
+        deviceAliveListenerBlock = block
+        var address = Self.globalAddress(kAudioDevicePropertyDeviceIsAlive)
+        let status = AudioObjectAddPropertyListenerBlock(deviceID, &address, routeSignalQueue, block)
+        if status != noErr {
+            fputs("[system-audio] failed to watch aggregate device \(deviceID) (status=\(status))\n", stderr)
+        }
+    }
+
+    private func stopWatchingDeviceAlive() {
+        guard let block = deviceAliveListenerBlock else { return }
+        var address = Self.globalAddress(kAudioDevicePropertyDeviceIsAlive)
+        AudioObjectRemovePropertyListenerBlock(aggregateDeviceID, &address, routeSignalQueue, block)
+        deviceAliveListenerBlock = nil
+    }
+
+    private static func deviceIsAlive(_ deviceID: AudioDeviceID) -> Bool {
+        var alive: UInt32 = 0
+        var size = UInt32(MemoryLayout<UInt32>.size)
+        var address = globalAddress(kAudioDevicePropertyDeviceIsAlive)
+        return AudioObjectGetPropertyData(deviceID, &address, 0, nil, &size, &alive) == noErr && alive != 0
+    }
+
+    private static func globalAddress(_ selector: AudioObjectPropertySelector) -> AudioObjectPropertyAddress {
+        AudioObjectPropertyAddress(
+            mSelector: selector,
+            mScope: kAudioObjectPropertyScopeGlobal,
+            mElement: kAudioObjectPropertyElementMain
+        )
+    }
+
+    // MARK: - 6. REBUILD
+
+    /// All rebuild triggers (a lost capture graph, watchdog health recovery)
     /// funnel through this single settle-aware scheduler: any pending rebuild
     /// is superseded, and the attempt fires only once the daemon has been
     /// quiet for routeSettleDelay after the last route notification. During
@@ -964,10 +1147,9 @@ final class CoreAudioSystemRecorder: SystemAudioCapturing, SystemAudioDiagnostic
         isRecording = value
     }
 
-    // MARK: - 5. HELPERS
+    // MARK: - 7. HELPERS
 
     enum RecorderError: LocalizedError {
-        case fileCreationFailed
         case noDefaultOutputDevice
         case tapCreationFailed(OSStatus)
         case invalidTapIdentity
@@ -978,8 +1160,6 @@ final class CoreAudioSystemRecorder: SystemAudioCapturing, SystemAudioDiagnostic
 
         var errorDescription: String? {
             switch self {
-            case .fileCreationFailed:
-                return "Could not create output file"
             case .noDefaultOutputDevice:
                 return "No default audio output device found"
             case .invalidTapIdentity:
@@ -1009,6 +1189,7 @@ final class CoreAudioSystemRecorder: SystemAudioCapturing, SystemAudioDiagnostic
         resampler = nil
         resamplerInputFormat = nil
         resamplerOutputFormat = nil
+        stopWatchingDeviceAlive()
 
         if let procID = deviceIOProcID, aggregateDeviceID != kAudioObjectUnknown {
             let stopStatus = AudioDeviceStop(aggregateDeviceID, procID)
@@ -1041,25 +1222,18 @@ final class CoreAudioSystemRecorder: SystemAudioCapturing, SystemAudioDiagnostic
     }
 
     private func cleanupFailedStart() {
+        // The receiver stays connected: the same recorder is started again when the person retries.
         isRecording = false
         isPaused = false
-        onPCMSamples = nil
 
         processingQueue.sync {
             removeDefaultOutputDeviceListener()
+            removeServiceRestartListener()
             teardownTapAndAudioDevice()
         }
 
-        if let file = outputFile {
-            file.closeFile()
-        }
+        outputFile?.discard()
         outputFile = nil
-
-        if let url = outputURL {
-            try? FileManager.default.removeItem(at: url)
-        }
-        outputURL = nil
-        totalBytesWritten = 0
     }
 
 }

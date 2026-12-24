@@ -5,6 +5,7 @@
 import Foundation
 import TranscriberCore
 import FluidAudio
+import HeadlessPresentationTestSupport
 import MLX
 import Testing
 @testable import TranscriberApp
@@ -68,7 +69,7 @@ struct BodhanBackendTests {
         if let path = env["TRANSCRIBER_MLX_EVAL_METALLIB"] { GPU.metallib = URL(fileURLWithPath: path) }
         let path = try #require(env["TRANSCRIBER_BODHAN_STREAM_AUDIO"])
         let model = BodhanModel(rawValue: env["TRANSCRIBER_BODHAN_STREAM_MODEL"] ?? "") ?? .flexInt8
-        try #require(model.isDownloaded, "Replay requires an existing cached model")
+        try #require(model.isDownloaded, "Replay requires an existing cached model. \(TranscriberTestHostModelsHint)")
         let backend = try #require(BackendOption.resolve(backend: "bodhan", model: model.rawValue))
         let original = try AudioConverter().resampleAudioFile(URL(fileURLWithPath: path))
         let repeats = Int(env["TRANSCRIBER_BODHAN_STREAM_REPEATS"] ?? "4") ?? 4

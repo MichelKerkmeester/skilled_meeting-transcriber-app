@@ -7,8 +7,8 @@ CoreAudio. They start no dictation automatically. Each simulation fires once per
 launch; the next matching take uses the ordinary path.
 
 Quit Dev C normally before each launch command. The helper refuses to launch a
-second instance or use an older build without these hooks. Run from the worktree
-that built the app:
+second instance or use an older build without these hooks. Run from the app/
+directory of the worktree that built the app (cd app first):
 
 ## Microphone startup watchdog
 
@@ -105,11 +105,14 @@ for the complete dictation/transcription suite and its MLX shader setup.
 
 ## Measure successful-path overhead
 
-On macOS, compare the optimized current pipeline with the pre-recovery main base:
+On macOS, compare the optimized current pipeline with a baseline ref that
+resolves in this repository, such as `origin/HEAD`:
 
 ```bash
-./scripts/benchmark_dictation_pipeline.sh 94ff83be84bc68630d1481ef2cf64a7a47c835a6 3000
+./scripts/benchmark_dictation_pipeline.sh origin/HEAD 3000
 ```
+
+Without a ref the script takes `origin/HEAD`.
 
 This runs three alternating baseline/candidate rounds and reports startup,
 per-buffer, and stop-to-event distributions. The current candidate includes the

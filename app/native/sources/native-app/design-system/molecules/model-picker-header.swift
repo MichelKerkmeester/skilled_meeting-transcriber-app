@@ -23,7 +23,7 @@ struct TranscriberModelPickerHeader: View {
             Spacer(minLength: 0)
         }
         .padding(.horizontal, TranscriberTheme.spacing16)
-        .frame(height: rem(28))
+        .frame(height: TranscriberTheme.controlHeight)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(label + ", " + name)
     }

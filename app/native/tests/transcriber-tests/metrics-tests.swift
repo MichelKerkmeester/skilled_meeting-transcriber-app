@@ -41,12 +41,12 @@ struct TranscriberMetricsTests {
     func layoutTokens() {
         let actual = TranscriberMetrics.fixed
         let expected: [(KeyPath<TranscriberMetrics, CGFloat>, CGFloat)] = [
-            (\.pageTop, 8), (\.pageInset, 32), (\.readingWidth, 720),
+            (\.pageTop, 8), (\.pageInset, 24), (\.readingWidth, 720),
             (\.spacing2, 2), (\.spacing3, 3), (\.spacing4, 4), (\.spacing5, 5),
             (\.spacing6, 6), (\.spacing8, 8), (\.spacing9, 9), (\.spacing10, 10),
             (\.spacing12, 12), (\.spacing14, 14), (\.spacing16, 16),
             (\.spacing20, 20), (\.spacing24, 24), (\.spacing32, 32),
-            (\.cornerMicro, 1), (\.cornerTiny, 4), (\.cornerSmall, 6), (\.cornerSelection, 7),
+            (\.cornerMicro, 1), (\.cornerTiny, 4), (\.cornerSmall, 6), (\.cornerSelection, 8),
             (\.cornerMedium, 8), (\.cornerPanel, 12), (\.cornerLarge, 16), (\.cornerXL, 20),
         ]
         let double = TranscriberMetrics(factor: 2)
@@ -67,6 +67,61 @@ struct TranscriberMetricsTests {
             #expect(actual[keyPath: path].bitPattern == value.bitPattern)
             #expect(double[keyPath: path] == value * 2)
         }
+    }
+
+    @Test("the page grid holds the lines every page stands on, in plain points")
+    func pageGridValues() {
+        #expect(TranscriberPageGrid.barHeight == 38 && TranscriberPageGrid.barTitleInset == 12)
+        #expect(TranscriberPageGrid.pathRowHeight == 40)
+        #expect(TranscriberPageGrid.actionsRowHeight == 36 && TranscriberPageGrid.searchRowHeight == 48)
+        #expect(TranscriberPageGrid.gutter == 24 && TranscriberPageGrid.contentTop == 20 && TranscriberPageGrid.cardGap == 16)
+        #expect(TranscriberPageGrid.listPlateInset == 6 && TranscriberPageGrid.listTextInset == 16)
+        #expect(TranscriberPageGrid.sideListInset == 12)
+        #expect(TranscriberPageGrid.readingColumn == 760 && TranscriberPageGrid.readingText == 720)
+        #expect(TranscriberPageGrid.formColumn == 784)
+        #expect(TranscriberPageGrid.wideColumn == 1240 && TranscriberPageGrid.mainListMinimum == 400)
+        #expect(TranscriberPageGrid.previewCompact == 284 && TranscriberPageGrid.preview == 344)
+        #expect(TranscriberPageGrid.previewMaximum == 520)
+        #expect(TranscriberMetrics.fixed.pageInset == TranscriberPageGrid.gutter)
+    }
+
+    @Test("a breakpoint grows with the zoom, so 930 points at 150 percent are a narrow page")
+    func breakpointsFollowTheZoom() {
+        let narrow = TranscriberPageGrid.narrowBreakpoint
+        #expect(!TranscriberPageGrid.isBelow(narrow, width: 930, factor: 1))
+        #expect(TranscriberPageGrid.isBelow(narrow, width: 930, factor: 1.5))
+        #expect(!TranscriberPageGrid.isBelow(narrow, width: narrow * 2, factor: 2))
+    }
+
+    @Test("the width sweep accepts the shared page column and finds each kind of fault")
+    func widthSweep() {
+        // The column of `transcriberPage`: the window without its two gutters, capped and centred.
+        let column = PageGridSweep.findings(page: "page column", breakpoints: []) { window, factor in
+            let gutter = TranscriberFluidLength.pageGutter.points(width: window, factor: factor)
+            return .init(gutter: gutter, list: min(window - 2 * gutter, TranscriberPageGrid.wideColumn * factor), others: [])
+        }
+        #expect(column.isEmpty, "\(column.prefix(3).joined(separator: "; "))")
+
+        let edge = PageGridSweep.findings(page: "edge", breakpoints: []) { window, _ in
+            .init(gutter: 32, list: window - 64, others: [])
+        }
+        #expect(edge.contains { $0.contains("gutter") })
+        let shrinking = PageGridSweep.findings(page: "shrinking", breakpoints: []) { window, factor in
+            .init(gutter: nil, list: window < 900 * factor ? window : window - 300, others: [])
+        }
+        #expect(shrinking.contains { $0.contains("narrower") })
+        let named = PageGridSweep.findings(page: "named", breakpoints: [900]) { window, factor in
+            .init(gutter: nil, list: window < 900 * factor ? window : window - 300, others: [])
+        }
+        #expect(named.isEmpty, "\(named.prefix(3).joined(separator: "; "))")
+        let crowded = PageGridSweep.findings(page: "crowded", breakpoints: []) { window, factor in
+            .init(gutter: nil, list: window - 344 * factor, others: [344 * factor])
+        }
+        #expect(crowded.contains { $0.contains("beside other panes") })
+        let negative = PageGridSweep.findings(page: "negative", breakpoints: []) { window, factor in
+            .init(gutter: nil, list: window - 600 * factor, others: [])
+        }
+        #expect(negative.contains { $0.contains("negative") })
     }
 
     @Test("the 6 pt spacing step is 6 at actual size and scales with the factor")

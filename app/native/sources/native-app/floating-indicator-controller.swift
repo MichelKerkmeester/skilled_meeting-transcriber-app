@@ -51,7 +51,7 @@ final class MeetingOverlapStatusView: NSView {
     override func draw(_ dirtyRect: NSRect) {
         super.draw(dirtyRect)
         if paused {
-            NSColor.white.withAlphaComponent(0.72).setFill()
+            TranscriberTheme.appKitWhite.withAlphaComponent(CGFloat(TranscriberTheme.floatingPausedMarkAlpha)).setFill()
             for offset: CGFloat in [-2, 2] {
                 NSBezierPath(roundedRect: NSRect(x: bounds.midX + offset - 1, y: bounds.midY - 4, width: 2, height: 8), xRadius: 1, yRadius: 1).fill()
             }
@@ -218,15 +218,15 @@ private final class IdleShortcutPillView: NSView {
         let pillPath = NSBezierPath(roundedRect: pillRect, xRadius: 14, yRadius: 14)
         NSColor.black.withAlphaComponent(0.97).setFill()
         pillPath.fill()
-        NSColor.white.withAlphaComponent(0.16).setStroke()
+        TranscriberTheme.appKitWhite.withAlphaComponent(CGFloat(TranscriberTheme.floatingPillStrokeAlpha)).setStroke()
         pillPath.lineWidth = 1
         pillPath.stroke()
 
         let paragraph = NSMutableParagraphStyle()
         paragraph.alignment = .center
         let attributes: [NSAttributedString.Key: Any] = [
-            .font: AppFonts.font(size: 15, weight: .regular),
-            .foregroundColor: NSColor.white.withAlphaComponent(0.88),
+            .font: AppFonts.font(size: IndicatorTextSize.paneTitle, weight: .regular),
+            .foregroundColor: NSColor.transcriberHex(TranscriberTheme.textPrimaryHex),
             .paragraphStyle: paragraph
         ]
         let attributedTitle = NSAttributedString(string: title, attributes: attributes)
@@ -259,9 +259,9 @@ enum BufferedDictationInsertionStopReason: Equatable {
     var detail: String {
         switch self {
         case .cursorOwnershipLost:
-            "Cursor updates stopped. Still recording; the final dictation will be saved in history."
+            "Cursor updates stopped. Still recording. The final dictation will be saved in history."
         case .transcriptionFailed:
-            "Live transcription stopped. Still recording; audio and the available transcript will be saved for recovery when you stop."
+            "Live transcription stopped. Still recording. Audio and the available transcript will be saved for recovery when you stop."
         }
     }
 }
@@ -302,11 +302,14 @@ final class FloatingIndicatorController: NSObject {
     private var lastLoadedConfig: AppConfig?
     private let loadFeedbackConfiguration: () -> AppConfig
     private var preservesCollapsedLeftEdge = false
+    /// Where a dragged pill wants its middle while it is active. A wide notice near a screen edge
+    /// moves the pill inwards, and resizing from that moved middle would never bring it back.
+    private var activeCustomCenter: CGPoint?
     private var hoverExitWorkItem: DispatchWorkItem?
     private let configStore: ConfigStore
     fileprivate let pointerLocation: () -> NSPoint
     private let makePanel: @MainActor (NSRect) -> InteractiveFloatingPanel
-    private var isMeetingRecording = false
+    private(set) var isMeetingRecording = false
     private var isMeetingRecordingPaused = false
     private var isMeetingTranscriptManuallyDismissed = false
     private lazy var meetingTranscriptPanel = FloatingMeetingTranscriptPanelController(
@@ -327,6 +330,9 @@ final class FloatingIndicatorController: NSObject {
         },
         onRetryCaptureMode: { [weak self] in
             self?.onRetryMeetingCaptureMode?()
+        },
+        onOwnMenuClosed: { [weak self] in
+            self?.meetingTranscriptMenuClosed()
         }
     )
     private var glassView: NSVisualEffectView?
@@ -336,6 +342,8 @@ final class FloatingIndicatorController: NSObject {
     private var micIconView: NSImageView?
     private var wandIconView: NSImageView?
     private var quillIconView: NSImageView?
+    /// The recording control mark, drawn from the shared glyph set on the compact control target.
+    private var recordingMarkView: NSImageView?
     private var barLayers: [CALayer] = []
     private var amplitudeTimer: Timer?
     private var smoothedAmplitude: CGFloat = 0
@@ -344,6 +352,8 @@ final class FloatingIndicatorController: NSObject {
     private var waveformAnimationStartedAt = Date()
     fileprivate var isDragging = false
     var powerProvider: (() -> Float)?
+    /// The recorded time of the running meeting, without its pauses, for the recording island.
+    var recordedTime: (() -> MeetingRecordedTime?)?
     var onStopMeeting: (() -> Void)?
     var onDiscardMeeting: (() -> Void)?
     var onToggleMeetingPause: (() -> Void)?
@@ -402,6 +412,7 @@ final class FloatingIndicatorController: NSObject {
             self.onStopToggleDictation?()
         }
         notchIndicator.powerProvider = { [weak self] in self?.powerProvider?() ?? -160 }
+        notchIndicator.recordedTime = { [weak self] in self?.recordedTime?() }
         NotificationCenter.default.addObserver(self, selector: #selector(displayConfigurationChanged),
             name: NSApplication.didChangeScreenParametersNotification, object: nil)
     }
@@ -444,11 +455,12 @@ final class FloatingIndicatorController: NSObject {
     }
 
     func showQuillAnswer(_ answer: String, question: String? = nil, config: AppConfig, onDismiss: @escaping () -> Void,
-                         onFollowUp: @escaping () -> Void) {
+                         onNewConversation: @escaping () -> Void = {}, onFollowUp: @escaping () -> Void) {
         guard state == .idle || (state == .transcribing && instructionMode == .quill),
               let screen = NSScreen.main else { return }
         lastLoadedConfig = config
-        if notchIndicator.showQuillAnswer(answer, question: question, on: screen, onDismiss: onDismiss, onFollowUp: onFollowUp) {
+        if notchIndicator.showQuillAnswer(answer, question: question, on: screen, onDismiss: onDismiss,
+                                          onNewConversation: onNewConversation, onFollowUp: onFollowUp) {
             // Commit the answer before the controller sends its idle update.
             // That update must retain this surface instead of hiding/recreating it.
             state = .idle
@@ -478,7 +490,7 @@ final class FloatingIndicatorController: NSObject {
         guard state == .idle, config.indicatorAnchor == .notch, let screen = NSScreen.main else { return false }
         notchIndicator.onReview = { [weak self] in self?.onReviewComputerUse?() }
         let icon = mode == .quill ? QuillIcon.image() :
-            TranscriberGlyphImage.image(.cursor, size: 18, accessibilityDescription: "Computer use")
+            TranscriberGlyphImage.image(.cursor, size: IndicatorGlyphSize.mark, accessibilityDescription: "Computer use")
         let shown = notchIndicator.showOutcome(on: screen, outcome: outcome, instruction: instruction,
                                                message: message, icon: icon)
         if shown { prepareForNotchPresentation() }
@@ -540,6 +552,7 @@ final class FloatingIndicatorController: NSObject {
     }
 
     func pointerDragBegan() -> Bool {
+        activeCustomCenter = nil
         let originBeforeCollapse = panel?.frame.origin
         hideMeetingTranscript()
         return panel?.frame.origin != originBeforeCollapse
@@ -684,9 +697,14 @@ final class FloatingIndicatorController: NSObject {
     }
 
     var microphoneStartupPending = false
+    /// A meeting that is asked for but records nothing yet. The pill says so in words, without the
+    /// moving waveform that stands for sound.
+    var meetingStartupPending = false
+    private var showsStartupText: Bool { microphoneStartupPending || meetingStartupPending }
+    private var startupTitle: String { meetingStartupPending ? MeetingStartCopy.startingTitle : "Connecting" }
 
     func setPreparingWaveformWaiting(config: AppConfig) {
-        if microphoneStartupPending {
+        if showsStartupText {
             setState(.preparing, config: config)
             return
         }
@@ -726,6 +744,18 @@ final class FloatingIndicatorController: NSObject {
     func setMeetingCaptureMode(_ presentation: MeetingCaptureModePresentation) {
         meetingTranscriptPanel.setCaptureMode(presentation)
         notchIndicator.setMeetingCaptureMode(presentation)
+    }
+
+    func setMeetingModels(_ models: @escaping () -> FloatingMeetingModels?) {
+        meetingTranscriptPanel.setModels(models)
+        notchIndicator.setMeetingModels(models)
+    }
+
+    /// The running meeting's place in its recording for both live transcript panels, so a stored
+    /// stamp reads in the clock form and a partial shows the running time.
+    func setMeetingTimeline(_ timeline: @escaping () -> LiveTranscriptTimeline?) {
+        meetingTranscriptPanel.setTimeline(timeline)
+        notchIndicator.setMeetingTimeline(timeline)
     }
 
     func updateMeetingTranscript(
@@ -863,7 +893,7 @@ final class FloatingIndicatorController: NSObject {
         }
         panel.ignoresMouseEvents = false
         panel.setFrame(ComputerUseQuestionLayout.floatingFrame(anchor: questionReturnFrame ?? panel.frame,
-            in: screen.visibleFrame), display: true)
+            in: screen.visibleFrame, question: question.question), display: true)
         panel.orderFrontRegardless()
     }
 
@@ -1018,7 +1048,7 @@ final class FloatingIndicatorController: NSObject {
             let title: String
             switch state {
             case .idle: title = "Transcriber"
-            case .preparing: title = microphoneStartupPending ? "Connecting" : (hasDictationOverlap ? "Preparing dictation" : "Preparing")
+            case .preparing: title = showsStartupText ? startupTitle : (hasDictationOverlap ? "Preparing dictation" : "Preparing")
             case .recording: title = insertionStopReason?.compactTitle ?? (hasDictationOverlap ? "Dictating" : (isMeetingRecordingPaused ? "Paused" : (isMeetingRecording ? "Meeting" : "Listening")))
             case .transcribing: title = instructionMode == .quill ? "Quill" : (instructionMode == .computerUse ? "Computer use" : transcribingTitle)
             }
@@ -1030,7 +1060,7 @@ final class FloatingIndicatorController: NSObject {
                 handsFree: isToggleDictation || isMeetingRecording,
                 active: state != .idle,
                 icon: instructionMode == .quill ? QuillIcon.image() :
-                    (instructionMode == .computerUse ? TranscriberGlyphImage.image(.cursor, size: 18, accessibilityDescription: "Computer use") : Self.idleIndicatorIcon(config: config)),
+                    (instructionMode == .computerUse ? TranscriberGlyphImage.image(.cursor, size: IndicatorGlyphSize.mark, accessibilityDescription: "Computer use") : Self.idleIndicatorIcon(config: config)),
                 accent: RecordingIndicatorPalette.accent,
                 instruction: notchInstruction, instructionStatus: instructionMode == .quill && state == .recording
                     ? "Listening…" : (instructionTranscriptText == transcribingTitle ? "Working…" : transcribingTitle),
@@ -1087,13 +1117,15 @@ final class FloatingIndicatorController: NSObject {
                 preservesCollapsedLeftEdge: previouslyPreservedCollapsedLeftEdge
             )
         } else {
-            customPositionCenter = nil
+            customPositionCenter = activeCustomCenter
         }
         let targetFrame = frameForState(
             state,
             config: config,
             customPositionCenter: customPositionCenter
         )
+        activeCustomCenter = state == .idle || config.indicatorAnchor != .custom || isDragging ? nil
+            : customPositionCenter ?? indicatorScreenFrame.map { CGPoint(x: $0.midX, y: $0.midY) }
 
         // Establish geometry before showing a new/hidden panel. AppKit may defer
         // its window animation while the layer-backed content has already resized.
@@ -1123,25 +1155,30 @@ final class FloatingIndicatorController: NSObject {
             iconLabel.alignment = .center
             if state == .recording {
                 // Dictation uses cancel on the left; meetings use native discard/stop buttons.
-                iconLabel.isHidden = isMeetingRecording
-                iconLabel.animator().alphaValue = 1
-                iconLabel.stringValue = recordingControlSymbol()
-                iconLabel.textColor = .white.withAlphaComponent(isMeetingRecording ? 0.86 : 0.45)
-                iconLabel.font = NSFont.systemFont(ofSize: isMeetingRecording ? 8 : 7, weight: .semibold)
-                let xSize: CGFloat = 10
-                iconLabel.frame = NSRect(
-                    x: 7,
-                    y: floor((targetFrame.height - xSize) / 2),
-                    width: xSize,
-                    height: xSize
-                )
+                // The mark is a shared glyph at 11 points on the 22 point control target, inked
+                // with the theme text roles, not a text character under the type floor.
+                iconLabel.isHidden = true
+                if let markView = recordingMarkView {
+                    let glyph: TranscriberPhosphorName = isMeetingRecording
+                        ? (isMeetingRecordingPaused ? .play : .pause) : .x
+                    markView.image = TranscriberGlyphImage.image(glyph, weight: .state, size: IndicatorGlyphSize.small)
+                    markView.contentTintColor = NSColor.transcriberHex(
+                        isMeetingRecording ? TranscriberTheme.textPrimaryHex : TranscriberTheme.textSecondaryHex)
+                    let target: CGFloat = 22
+                    markView.frame = NSRect(
+                        x: 1,
+                        y: floor((targetFrame.height - target) / 2),
+                        width: target,
+                        height: target
+                    )
+                }
 
                 textLabel.animator().alphaValue = cursorInsertionStopped ? 1 : 0
                 textLabel.isHidden = !cursorInsertionStopped
                 if let insertionStopReason {
                     configureTextLabelForTranscript(false)
                     textLabel.stringValue = insertionStopReason.title
-                    textLabel.font = AppFonts.font(size: 11, weight: .medium)
+                    textLabel.font = AppFonts.font(size: IndicatorTextSize.metadata, weight: .medium)
                     textLabel.textColor = NSColor.transcriberHex(TranscriberTheme.warningTextHex)
                     textLabel.toolTip = insertionStoppedDetail
                     textLabel.setAccessibilityLabel(insertionStoppedDetail)
@@ -1199,7 +1236,7 @@ final class FloatingIndicatorController: NSObject {
             }
         case .preparing:
             hideShortcutPillChrome()
-            if microphoneStartupPending { stopWaveformAnimation() }
+            if showsStartupText { stopWaveformAnimation() }
             else { ensureWaveformAnimation(in: targetFrame.size, mode: .waiting) }
         default:
             break
@@ -1316,11 +1353,12 @@ final class FloatingIndicatorController: NSObject {
             iconLabel.animator().alphaValue = 1
             iconLabel.stringValue = "•"
             iconLabel.font = NSFont.systemFont(ofSize: 18, weight: .heavy)
-            iconLabel.textColor = .white
+            iconLabel.textColor = TranscriberTheme.appKitWhite
+            recordingMarkView?.isHidden = true
 
             textLabel.stringValue = label
-            textLabel.font = AppFonts.font(size: 11, weight: .semibold)
-            textLabel.textColor = .white.withAlphaComponent(0.92)
+            textLabel.font = AppFonts.font(size: IndicatorTextSize.metadata, weight: .semibold)
+            textLabel.textColor = NSColor.transcriberHex(TranscriberTheme.textPrimaryHex)
             textLabel.isHidden = label.isEmpty
             textLabel.animator().alphaValue = label.isEmpty ? 0 : 1
             layoutLabels(
@@ -1355,7 +1393,7 @@ final class FloatingIndicatorController: NSObject {
     }
 
     private static func idleIndicatorIcon(config: AppConfig) -> NSImage {
-        let fallback = TranscriberGlyphImage.image(.waveform, size: 18, badge: .microphone)
+        let fallback = TranscriberGlyphImage.image(.waveform, size: IndicatorGlyphSize.mark, badge: .microphone)
         let newImage = MenuBarIconRenderer.make(choice: config.menuBarIcon) ?? fallback
         newImage.isTemplate = true
         return newImage
@@ -1412,7 +1450,7 @@ final class FloatingIndicatorController: NSObject {
         guard let screen = NSScreen.main?.visibleFrame else { return }
 
         preservesCollapsedLeftEdge = false
-        let warningFont = AppFonts.font(size: 11, weight: .medium)
+        let warningFont = AppFonts.font(size: IndicatorTextSize.metadata, weight: .medium)
         let warningSize = warningPillSize(
             message: message,
             icon: icon,
@@ -1444,6 +1482,7 @@ final class FloatingIndicatorController: NSObject {
 
             let hasIcon = !icon.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             iconLabel.isHidden = !hasIcon
+            recordingMarkView?.isHidden = true
             iconLabel.font = NSFont.systemFont(ofSize: 14, weight: .bold)
             iconLabel.stringValue = icon
             iconLabel.textColor = NSColor.colorWith(hex: 0x1A140D, alpha: 0.95)
@@ -1521,7 +1560,7 @@ final class FloatingIndicatorController: NSObject {
         let spinnerSize: CGFloat = 16
         let gap: CGFloat = 8
         let horizontalPadding: CGFloat = 16
-        let attrs: [NSAttributedString.Key: Any] = [.font: AppFonts.font(size: 11, weight: .medium)]
+        let attrs: [NSAttributedString.Key: Any] = [.font: AppFonts.font(size: IndicatorTextSize.metadata, weight: .medium)]
         let measuredTextW = ceil((message as NSString).size(withAttributes: attrs).width) + 2
         let availableTextW = max(40, loadingSize.width - (horizontalPadding * 2) - spinnerSize - gap)
         let textW = min(measuredTextW, availableTextW)
@@ -1558,7 +1597,7 @@ final class FloatingIndicatorController: NSObject {
             loadingSpinner?.startAnimation(nil)
 
             textLabel.stringValue = message
-            textLabel.font = AppFonts.font(size: 11, weight: .medium)
+            textLabel.font = AppFonts.font(size: IndicatorTextSize.metadata, weight: .medium)
             textLabel.lineBreakMode = .byTruncatingTail
             textLabel.maximumNumberOfLines = 1
             textLabel.usesSingleLineMode = true
@@ -1578,7 +1617,7 @@ final class FloatingIndicatorController: NSObject {
     }
 
     private func loadingPillSize(message: String, screen: NSRect) -> NSSize {
-        let font = AppFonts.font(size: 11, weight: .medium)
+        let font = AppFonts.font(size: IndicatorTextSize.metadata, weight: .medium)
         let spinnerSize: CGFloat = 16
         let gap: CGFloat = 8
         let horizontalPadding: CGFloat = 16
@@ -1756,6 +1795,7 @@ final class FloatingIndicatorController: NSObject {
         micIconView = nil
         wandIconView = nil
         quillIconView = nil
+        recordingMarkView = nil
         loadingSpinner = nil
         instructionTranscriptShowsProgress = false
         isShowingLoading = false
@@ -1770,6 +1810,18 @@ final class FloatingIndicatorController: NSObject {
         } else {
             scheduleMeetingTranscriptHoverExit()
         }
+    }
+
+    /// The transcript panel's own model menu closed, so a hide it held back is asked again.
+    private func meetingTranscriptMenuClosed() {
+        guard state == .recording, isMeetingRecording, meetingTranscriptPanel.isVisible else { return }
+        scheduleMeetingTranscriptHoverExit()
+    }
+
+    /// Set by tests to mark the open menu as the transcript panel's own model menu.
+    var meetingTranscriptMenuRequestID: UUID? {
+        get { meetingTranscriptPanel.modelMenuRequestID }
+        set { meetingTranscriptPanel.modelMenuRequestID = newValue }
     }
 
     private func dismissMeetingTranscript() {
@@ -1792,7 +1844,7 @@ final class FloatingIndicatorController: NSObject {
         let workItem = DispatchWorkItem { [weak self] in
             guard let self else { return }
             guard !self.pointerIsInsidePanel(),
-                  !self.meetingTranscriptPanel.containsMouseLocation() else { return }
+                  !self.meetingTranscriptPanel.containsMouseLocation(at: self.pointerLocation()) else { return }
             self.hideMeetingTranscript()
         }
         hoverExitWorkItem = workItem
@@ -1824,9 +1876,14 @@ final class FloatingIndicatorController: NSObject {
                 button.title = ""
                 button.imagePosition = .imageOnly
             }
-            button.image = TranscriberGlyphImage.image(symbol: symbol, size: 14)
+            button.image = TranscriberGlyphImage.image(symbol: symbol, size: IndicatorGlyphSize.button)
             button.isBordered = false
-            button.contentTintColor = .white
+            // Discard stays quieter than Stop, the main way to end a meeting.
+            // Stop wears the recording red, so the three controls cannot be mixed up.
+            button.contentTintColor = symbol == MeetingDiscardCopy.symbol
+                ? TranscriberTheme.nsHex(TranscriberTheme.textSecondaryHex)
+                : (symbol == "stop.fill" && !hasDictationOverlap
+                    ? TranscriberTheme.nsHex(TranscriberTheme.recordingFillHex) : .white)
             button.toolTip = label
             button.setAccessibilityLabel(label)
             (button.cell as? FloatingIndicatorButtonCell)?.imageHorizontalOffset = hasDictationOverlap
@@ -1836,7 +1893,7 @@ final class FloatingIndicatorController: NSObject {
             if button.superview == nil { contentView.addSubview(button) }
             return button
         }
-        meetingDiscardButton = configure(meetingDiscardButton, symbol: "xmark",
+        meetingDiscardButton = configure(meetingDiscardButton, symbol: hasDictationOverlap ? "xmark" : MeetingDiscardCopy.symbol,
             label: hasDictationOverlap ? "Cancel dictation" : MeetingDiscardCopy.help,
             x: hasDictationOverlap ? size.width - 30 : 1, action: #selector(discardMeetingFromPill))
         meetingStopButton = configure(meetingStopButton, symbol: "stop.fill",
@@ -1852,13 +1909,20 @@ final class FloatingIndicatorController: NSObject {
     static func dictationOverlapText(state: DictationState, insertionStopReason: BufferedDictationInsertionStopReason?) -> NSAttributedString {
         let title = state == .preparing ? "Preparing" : (state == .recording ? (insertionStopReason?.compactTitle ?? "Dictating") : "Transcribing")
         return NSAttributedString(string: title, attributes: [
-            .font: AppFonts.font(size: 10, weight: .semibold),
+            .font: AppFonts.font(size: IndicatorTextSize.metadata, weight: .semibold),
             .foregroundColor: insertionStopReason == nil ? NSColor.white : NSColor.transcriberHex(TranscriberTheme.warningTextHex),
         ])
     }
 
     static func dictationOverlapSize(for text: NSAttributedString) -> NSSize {
         NSSize(width: ceil(text.size().width) + 124, height: 28)
+    }
+
+    /// The meeting pill while it shows a notice: wide enough to read the whole sentence beside
+    /// the 98 points the insets and the stop and discard buttons take.
+    static func meetingFeedbackSize(for message: String, screenWidth: CGFloat) -> NSSize {
+        let text = (message as NSString).size(withAttributes: [.font: AppFonts.font(size: IndicatorTextSize.metadata, weight: .semibold)]).width
+        return NSSize(width: min(screenWidth, 520, max(220, ceil(text) + 6 + 98)), height: 40)
     }
 
     private func layoutDictationOverlap(in size: NSSize) {
@@ -1904,18 +1968,18 @@ final class FloatingIndicatorController: NSObject {
         textLabel.stringValue = meetingFeedbackMessage ?? (state == .preparing ? "Preparing" : (state == .recording ? (insertionStopReason?.compactTitle ?? "Dictating") : "Transcribing"))
         configureTextLabelForTranscript(false)
         textLabel.alignment = .left
-        textLabel.font = AppFonts.font(size: 11, weight: .semibold)
+        textLabel.font = AppFonts.font(size: IndicatorTextSize.metadata, weight: .semibold)
         textLabel.textColor = cursorInsertionStopped ? NSColor.transcriberHex(TranscriberTheme.warningTextHex) : .white
         textLabel.toolTip = cursorInsertionStopped ? insertionStoppedDetail : nil
         textLabel.setAccessibilityLabel(cursorInsertionStopped ? insertionStoppedDetail : textLabel.stringValue)
-        textLabel.frame = NSRect(x: 8, y: size.height - 16, width: size.width - 98, height: 14)
+        textLabel.frame = NSRect(x: 8, y: size.height - 17, width: size.width - 98, height: 14)
         textLabel.isHidden = false
         textLabel.alphaValue = 1
         detail.alignment = .left
         detail.stringValue = status
-        detail.font = AppFonts.font(size: 9, weight: .medium)
-        detail.textColor = .white.withAlphaComponent(0.7)
-        detail.frame = NSRect(x: 8, y: 6, width: size.width - 98, height: 12)
+        detail.font = AppFonts.font(size: IndicatorTextSize.metadata, weight: .regular)
+        detail.textColor = TranscriberTheme.nsHex(TranscriberTheme.textSecondaryHex)
+        detail.frame = NSRect(x: 8, y: 5, width: size.width - 98, height: 14)
         detail.isHidden = false
         wandIconView?.isHidden = true
         if state == .transcribing {
@@ -1939,15 +2003,10 @@ final class FloatingIndicatorController: NSObject {
             height: sq
         )
         stop.cornerRadius = 1
-        stop.backgroundColor = NSColor.white.withAlphaComponent(0.85).cgColor
+        stop.backgroundColor = TranscriberTheme.appKitWhite.withAlphaComponent(CGFloat(TranscriberTheme.floatingBarFillAlpha)).cgColor
 
         contentView.layer?.addSublayer(stop)
         stopLayer = stop
-    }
-
-    private func recordingControlSymbol() -> String {
-        guard isMeetingRecording else { return "\u{2715}" }
-        return isMeetingRecordingPaused ? "\u{25B6}" : "\u{23F8}"
     }
 
     private func removeStopLayer() {
@@ -1980,7 +2039,7 @@ final class FloatingIndicatorController: NSObject {
         let barCount = 5
         for i in 0..<barCount {
             let bar = CALayer()
-            bar.backgroundColor = NSColor.white.withAlphaComponent(0.85).cgColor
+            bar.backgroundColor = TranscriberTheme.appKitWhite.withAlphaComponent(CGFloat(TranscriberTheme.floatingBarFillAlpha)).cgColor
             bar.frame = standingWaveformFrame(index: i, count: barCount, amplitude: 1 / 11,
                 bounds: CGRect(origin: .zero, size: frameSize))
             bar.cornerRadius = bar.frame.width / 2
@@ -2103,7 +2162,7 @@ final class FloatingIndicatorController: NSObject {
         config: AppConfig
     ) -> (pill: CGRect, title: String, font: NSFont, textWidth: CGFloat) {
         let title = config.dictationStartPrompt
-        let font = AppFonts.font(size: 13, weight: .regular)
+        let font = AppFonts.font(size: IndicatorTextSize.callout, weight: .regular)
         let textWidth = ceil((title as NSString).size(withAttributes: [.font: font]).width) + 4
         let pad: CGFloat = 14
         let gap: CGFloat = 6
@@ -2191,7 +2250,7 @@ final class FloatingIndicatorController: NSObject {
         if let textLabel {
             textLabel.stringValue = title
             textLabel.font = font
-            textLabel.textColor = .white.withAlphaComponent(0.88)
+            textLabel.textColor = NSColor.transcriberHex(TranscriberTheme.textPrimaryHex)
             textLabel.alignment = .left
             textLabel.isHidden = !isHovered
             textLabel.alphaValue = isHovered ? 1 : 0
@@ -2208,6 +2267,9 @@ final class FloatingIndicatorController: NSObject {
     private func applyGlassState(_ state: DictationState, frameSize: NSSize) {
         let config = configStore.loadForReading()
         let radius = frameSize.height / 2
+        // The recording mark belongs to the recording state alone. setState inks and frames it,
+        // and the recording case below shows it again for dictation.
+        recordingMarkView?.isHidden = true
 
         // During recording, hide frost and show solid accent. Otherwise frosted glass.
         let isRecording = (state == .recording)
@@ -2286,12 +2348,12 @@ final class FloatingIndicatorController: NSObject {
                         textLabel.stringValue = MenuBarIconRenderer.hotkeyCueLabel(
                             for: config.dictationHotkey
                         )
-                        textLabel.font = NSFont.monospacedSystemFont(ofSize: 8, weight: .semibold)
-                        textLabel.textColor = .white.withAlphaComponent(0.78)
+                        textLabel.font = NSFont.monospacedSystemFont(ofSize: 11, weight: .semibold)
+                        textLabel.textColor = TranscriberTheme.nsHex(TranscriberTheme.textSecondaryHex)
                         textLabel.alignment = .center
                         textLabel.isHidden = false
                         textLabel.alphaValue = 1
-                        textLabel.frame = NSRect(x: 21, y: 7, width: 18, height: 13)
+                        textLabel.frame = NSRect(x: 20, y: 7, width: 23, height: 14)
                     } else {
                         textLabel?.isHidden = true
                         textLabel?.alphaValue = 0
@@ -2304,8 +2366,9 @@ final class FloatingIndicatorController: NSObject {
             // Waveform bars replace mic icon during recording.
             wandIconView?.isHidden = true
             quillIconView?.isHidden = true
-            // Meetings have explicit controls.
-            iconLabel?.isHidden = isMeetingRecording
+            // Meetings have explicit controls; dictation shows the cancel mark setState inked.
+            iconLabel?.isHidden = true
+            recordingMarkView?.isHidden = isMeetingRecording
             micIconView?.isHidden = true
 
         case .transcribing:
@@ -2325,7 +2388,7 @@ final class FloatingIndicatorController: NSObject {
                 let gap: CGFloat = 6
                 let horizontalPadding: CGFloat = 14
                 let attrs: [NSAttributedString.Key: Any] = [
-                    .font: AppFonts.font(size: 11, weight: .regular)
+                    .font: AppFonts.font(size: IndicatorTextSize.metadata, weight: .regular)
                 ]
                 let measuredTextW = max(
                     ceil((transcribingTitle as NSString).size(withAttributes: attrs).width),
@@ -2350,14 +2413,16 @@ final class FloatingIndicatorController: NSObject {
             quillIconView?.isHidden = true
             iconLabel?.isHidden = true
             micIconView?.isHidden = true
-            if microphoneStartupPending, let textLabel {
+            if showsStartupText, let textLabel {
                 textLabel.isHidden = false
                 textLabel.alphaValue = 1
-                textLabel.stringValue = "Connecting…"
+                textLabel.stringValue = "\(startupTitle)…"
                 textLabel.alignment = .center
-                textLabel.font = AppFonts.font(size: 11, weight: .regular)
+                textLabel.font = AppFonts.font(size: IndicatorTextSize.metadata, weight: .regular)
                 textLabel.frame = NSRect(x: 8, y: 3, width: frameSize.width - 16, height: 16)
-                textLabel.toolTip = "Microphone startup is still pending. Click or press Escape to cancel."
+                textLabel.toolTip = meetingStartupPending
+                    ? "The meeting is starting. \(MeetingStartCopy.startingMessage)"
+                    : "Microphone startup is still pending. Click or press Escape to cancel."
                 textLabel.setAccessibilityLabel(textLabel.toolTip)
             }
         }
@@ -2371,14 +2436,14 @@ final class FloatingIndicatorController: NSObject {
     private static func configureTextLabel(_ textLabel: NSTextField, forTranscript isTranscript: Bool) {
         textLabel.alignment = .left
         if isTranscript {
-            textLabel.font = AppFonts.font(size: 12, weight: .medium)
+            textLabel.font = AppFonts.font(size: IndicatorTextSize.caption, weight: .medium)
             textLabel.lineBreakMode = .byWordWrapping
             textLabel.maximumNumberOfLines = 0
             textLabel.usesSingleLineMode = false
             textLabel.cell?.wraps = true
             textLabel.cell?.isScrollable = false
         } else {
-            textLabel.font = AppFonts.font(size: 11, weight: .regular)
+            textLabel.font = AppFonts.font(size: IndicatorTextSize.metadata, weight: .regular)
             textLabel.lineBreakMode = .byTruncatingTail
             textLabel.maximumNumberOfLines = 1
             textLabel.usesSingleLineMode = true
@@ -2477,7 +2542,7 @@ final class FloatingIndicatorController: NSObject {
 
         let textLabel = NSTextField(labelWithString: "")
         textLabel.alignment = .left
-        textLabel.font = AppFonts.font(size: 11, weight: .regular)
+        textLabel.font = AppFonts.font(size: IndicatorTextSize.metadata, weight: .regular)
         Self.configureTextLabel(textLabel, forTranscript: false)
         contentView.addSubview(textLabel)
 
@@ -2516,7 +2581,7 @@ final class FloatingIndicatorController: NSObject {
         guard !label.isEmpty else {
             return NSSize(width: 36, height: 36)
         }
-        let font = AppFonts.font(size: 11, weight: .semibold)
+        let font = AppFonts.font(size: IndicatorTextSize.metadata, weight: .semibold)
         let textWidth = ceil((label as NSString).size(withAttributes: [.font: font]).width)
         return NSSize(width: min(max(84, textWidth + 48), 190), height: 34)
     }
@@ -2599,7 +2664,7 @@ final class FloatingIndicatorController: NSObject {
 
         let iconBackground = CALayer()
         iconBackground.backgroundColor = NSColor.colorWith(hex: TranscriberTheme.backgroundRaisedHex, alpha: 1).cgColor
-        iconBackground.borderColor = NSColor.white.withAlphaComponent(0.10).cgColor
+        iconBackground.borderColor = TranscriberTheme.appKitWhite.withAlphaComponent(CGFloat(TranscriberTheme.opacitySubtle)).cgColor
         iconBackground.borderWidth = 1
         iconBackground.cornerCurve = .circular
         iconBackground.isHidden = true
@@ -2618,8 +2683,7 @@ final class FloatingIndicatorController: NSObject {
         micIconView = micView
 
         // wand.and.sparkles — transcribing (animated).
-        let wandImage = TranscriberGlyphImage.image(.magicWand, size: 18)
-        let wandView = NSImageView(image: wandImage ?? NSImage())
+        let wandView = NSImageView(image: TranscriberGlyphImage.image(.magicWand, size: IndicatorGlyphSize.mark))
         wandView.contentTintColor = .white
         wandView.imageScaling = .scaleProportionallyDown
         wandView.isHidden = true
@@ -2632,6 +2696,15 @@ final class FloatingIndicatorController: NSObject {
         quillView.isHidden = true
         contentView.addSubview(quillView)
         quillIconView = quillView
+
+        // The recording control mark: a shared glyph at 11 points on the 22 point control
+        // target, not a text character under the type floor. setState inks and frames it.
+        let markView = NSImageView(image: TranscriberGlyphImage.image(.x, weight: .state, size: IndicatorGlyphSize.small))
+        markView.contentTintColor = NSColor.transcriberHex(TranscriberTheme.textSecondaryHex)
+        markView.imageScaling = .scaleProportionallyDown
+        markView.isHidden = true
+        contentView.addSubview(markView)
+        recordingMarkView = markView
 
     }
 
@@ -2774,7 +2847,8 @@ final class FloatingIndicatorController: NSObject {
         }
         let size: NSSize
         if overlapMeetingStatus != nil {
-            size = hasDictationOverlap ? Self.dictationOverlapSize(for: Self.dictationOverlapText(state: state, insertionStopReason: insertionStopReason)) : NSSize(width: 220, height: 40)
+            size = hasDictationOverlap ? Self.dictationOverlapSize(for: Self.dictationOverlapText(state: state, insertionStopReason: insertionStopReason))
+                : Self.meetingFeedbackSize(for: meetingFeedbackMessage ?? "", screenWidth: screen.width)
         } else { switch state {
         case .idle:
             if config.indicatorHoverStyle == .shortcutPill {
@@ -2791,9 +2865,9 @@ final class FloatingIndicatorController: NSObject {
                     ? Self.idleHoverPillSize(hotkeyLabel: config.dictationHotkey.label, screenWidth: screen.width, isToggle: config.isDictationCombinationToggle)
                     : NSSize(width: 44, height: 28)
             }
-        case .preparing: size = NSSize(width: microphoneStartupPending ? 116 : 76, height: 22)
+        case .preparing: size = NSSize(width: showsStartupText ? 116 : 76, height: 22)
         case .recording:
-            let textWidth = ((insertionStopReason?.title ?? "") as NSString).size(withAttributes: [.font: AppFonts.font(size: 11, weight: .medium)]).width
+            let textWidth = ((insertionStopReason?.title ?? "") as NSString).size(withAttributes: [.font: AppFonts.font(size: IndicatorTextSize.metadata, weight: .medium)]).width
             size = NSSize(width: cursorInsertionStopped ? ceil(textWidth) + 54 : 76, height: 22)
         case .transcribing:
             hideShortcutPillChrome()
@@ -3015,7 +3089,7 @@ final class FloatingIndicatorController: NSObject {
 
     static func idleHoverPillSize(hotkeyLabel: String, screenWidth: CGFloat, isToggle: Bool = false) -> NSSize {
         let title = "\(isToggle ? "Press" : "Hold") \(hotkeyLabel) to dictate"
-        let font = AppFonts.font(size: 11, weight: .regular)
+        let font = AppFonts.font(size: IndicatorTextSize.metadata, weight: .regular)
         let textWidth = ceil((title as NSString).size(withAttributes: [.font: font]).width)
         let preferredWidth = 42 + textWidth + 22
         let maxWidth = max(CGFloat(180), screenWidth - 32)
@@ -3054,7 +3128,7 @@ final class FloatingIndicatorController: NSObject {
         let size = computerUseTranscriptPillSizeForTesting(transcript: normalized, screenWidth: screenWidth)
         return (
             allocated: max(16, size.height - 24),
-            required: transcriptTextFieldHeight(normalized, font: AppFonts.font(size: 12, weight: .medium), width: max(40, size.width - 58))
+            required: transcriptTextFieldHeight(normalized, font: AppFonts.font(size: IndicatorTextSize.caption, weight: .medium), width: max(40, size.width - 58))
         )
     }
 
@@ -3070,7 +3144,7 @@ final class FloatingIndicatorController: NSObject {
             screenHeight: screenHeight
         )
         let textWidth = max(40, size.width - 80)
-        let font = AppFonts.font(size: 12, weight: .medium)
+        let font = AppFonts.font(size: IndicatorTextSize.caption, weight: .medium)
         return (
             allocated: max(16, size.height - 24),
             required: transcriptTextFieldHeight(normalized, font: font, width: textWidth)
@@ -3078,7 +3152,7 @@ final class FloatingIndicatorController: NSObject {
     }
 
     private static func transcribingPillSize(title: String, screenWidth: CGFloat) -> NSSize {
-        let font = AppFonts.font(size: 11, weight: .regular)
+        let font = AppFonts.font(size: IndicatorTextSize.metadata, weight: .regular)
         let iconWidth: CGFloat = 18
         let gap: CGFloat = 6
         let horizontalPadding: CGFloat = 14
@@ -3095,7 +3169,7 @@ final class FloatingIndicatorController: NSObject {
         showsProgress: Bool
     ) -> NSSize {
         let normalized = normalizedInstructionTranscript(transcript)
-        let font = AppFonts.font(size: 12, weight: .medium)
+        let font = AppFonts.font(size: IndicatorTextSize.caption, weight: .medium)
         let iconWidth: CGFloat = 18
         let gap: CGFloat = 8
         let horizontalPadding: CGFloat = 16
@@ -3176,4 +3250,20 @@ private extension NSColor {
         }
         return .colorWith(hex: Int(value), alpha: alpha)
     }
+}
+
+// MARK: - TEXT SIZES
+/// The size ladder steps of the indicator's AppKit text, which stays at actual size.
+private enum IndicatorTextSize {
+    static let metadata: CGFloat = 11
+    static let caption: CGFloat = 12
+    static let callout: CGFloat = 13
+    static let paneTitle: CGFloat = 15
+}
+
+/// The sizes of the indicator's drawn marks, at actual size like its text.
+private enum IndicatorGlyphSize {
+    static let small: CGFloat = 11
+    static let button: CGFloat = 14
+    static let mark: CGFloat = 18
 }

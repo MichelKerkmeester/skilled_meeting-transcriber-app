@@ -8,6 +8,7 @@ import Foundation
 import TranscriberCore
 import SQLite3
 import Observation
+import SwiftUI
 @testable import TranscriberApp
 
 private actor ParticipantSuggestionTransportProbe {
@@ -124,6 +125,8 @@ struct MeetingsNavigationTests {
 
         // Standalone reload callers must still refresh history themselves.
         if let history {
+            // Equal figures are not announced, so the reload needs a new one to show.
+            _ = try store.insertDictation(text: "Later history", durationSeconds: 1, startedAt: Date(), endedAt: Date())
             history.reload()
             await controller.historyStatsTask?.value
             #expect(counter.count == 3)
@@ -404,6 +407,105 @@ struct MeetingsNavigationTests {
         #expect(controller.appState.insightsReturnTab == .dictations)
         controller.closeInsights()
         #expect(controller.appState.selectedTab == .dictations)
+    }
+
+    /// Fails when one layout of the browser owns the composer, so a window dragged past the compact
+    /// width closes it with the question half typed.
+    @Test("an open composer survives the change between the wide and the compact browser")
+    func composerSurvivesTheLayoutChange() async throws {
+        let store = try makeStore()
+        try insertMeeting(in: store, title: "Planning", savedRecordingPath: nil)
+        let controller = makeController(dictationStore: store)
+        controller.syncAppState()
+        let chrome = MeetingsListChrome()
+        let height: CGFloat = 700
+        let wide = NSSize(width: rem(MeetingsCompactRailLogic.compactDetailWidthThreshold + 300), height: height)
+        let compact = NSSize(width: rem(MeetingsCompactRailLogic.compactDetailWidthThreshold - 160), height: height)
+        let hosting = NSHostingView(rootView: AnyView(
+            MeetingsView(appState: controller.appState, controller: controller, chrome: chrome)))
+        let window = OffscreenFocusWindow(hosting, size: wide)
+        defer { window.orderOut(nil) }
+        try await window.settle { chrome.bar != nil }
+        try #require(chrome.bar != nil)
+        let wideBar = chrome.bar
+
+        chrome.toggleChatPanel()
+        window.setContentSize(compact)
+        try await window.settle { chrome.bar != wideBar }
+        #expect(chrome.bar != wideBar, "the compact layout never took over")
+        #expect(chrome.chatPanelOpen)
+
+        window.setContentSize(wide)
+        try await window.settle { chrome.bar == wideBar }
+        #expect(chrome.chatPanelOpen)
+
+        // Leaving the browser still closes it.
+        hosting.rootView = AnyView(EmptyView())
+        try await window.settle { !chrome.chatPanelOpen }
+        #expect(!chrome.chatPanelOpen)
+    }
+
+    /// Fails when a key of the Meetings page depends on the Ask button in its bar, or when either
+    /// layout of the page stops answering it.
+    @Test("Command-J and Shift-Command-M work on a page whose bar shows no Ask", arguments: [false, true])
+    func keysWorkWithoutAsk(compact: Bool) async throws {
+        let store = try makeStore()
+        let meetingID = try insertMeeting(in: store, title: "Planning", savedRecordingPath: nil)
+        let controller = makeController(dictationStore: store)
+        controller.syncAppState()
+        // A chat window with a store of its own keeps this Mac's saved window out of the test.
+        let suite = "meetings-keys-without-ask-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let chat = controller.installChatWindowForTesting(defaults: defaults)
+        defer { chat.close() }
+        let chrome = MeetingsListChrome()
+        let width = MeetingsCompactRailLogic.compactDetailWidthThreshold + (compact ? -160 : 300)
+        let probe = RenderedViewProbe(
+            MeetingsView(appState: controller.appState, controller: controller, chrome: chrome)
+                .environment(\.meetingsFolderBrowserRender, MeetingsFolderBrowserRenderState(
+                    location: .all, view: .list, selection: .meeting(meetingID))),
+            width: rem(width), height: rem(700))
+        defer { probe.close() }
+        // The page selects the meeting from its first draw on, whether or not its bar names Move.
+        for _ in 0..<50 where chrome.bar == nil { await probe.settle(1) }
+        try #require(chrome.bar != nil)
+        await probe.settle()
+        chrome.bar?.showsAsk = false
+
+        // Through the application, the path that runs the page's own key monitor.
+        func press(_ characters: String, code: UInt16, flags: NSEvent.ModifierFlags) throws {
+            NSApp.sendEvent(try #require(NSEvent.keyEvent(
+                with: .keyDown, location: .zero, modifierFlags: flags, timestamp: 0,
+                windowNumber: probe.window.windowNumber, context: nil, characters: characters,
+                charactersIgnoringModifiers: characters, isARepeat: false, keyCode: code)))
+        }
+        #expect(!chat.isShowing)
+        try press("j", code: 38, flags: .command)
+        #expect(chat.isShowing, "Command-J did not open Chat")
+
+        let movePage = "Back to Move to folder"
+        #expect(probe.node(label: movePage) == nil)
+        try press("M", code: 46, flags: [.command, .shift])
+        for _ in 0..<50 where probe.node(label: movePage) == nil { await probe.settle(1) }
+        #expect(probe.node(label: movePage) != nil, "Shift-Command-M did not open the Move page")
+        #expect(chrome.bar?.showsAsk == false, "the page replaced its bar during the test")
+    }
+
+    /// Fails when only Meetings and Dictations count as the way in, so Escape in Insights leads to a
+    /// page the person did not come from.
+    @Test("closing insights returns to whichever page it was opened from", arguments: [
+        DashboardTab.templates, .people, .dictionary, .widgets, .meetingChat, .settings, .dictations,
+    ])
+    func closingInsightsReturnsToAnyPage(origin: DashboardTab) {
+        let controller = makeController()
+        controller.appState.selectedTab = origin
+        // The sidebar row sets the tab and calls nothing else.
+        controller.appState.selectedTab = .insights
+        controller.appState.selectedTab = .insights
+        #expect(controller.appState.insightsReturnTab == origin)
+        controller.closeInsights()
+        #expect(controller.appState.selectedTab == origin)
     }
 
     @Test("discard confirmation maps the keep notes box to meeting discard resolutions")
@@ -1126,6 +1228,47 @@ struct MeetingsNavigationTests {
         #expect(MeetingDetailView.showsRecordingRecoveryAction(for: recovered))
     }
 
+    @Test("discarding or losing a resumed stop keeps the first recording, and Delete removes every one")
+    func resumedMeetingKeepsItsRecordings() throws {
+        let store = try makeStore()
+        let support = makeSupportDirectory()
+        let folder = support.appendingPathComponent("meeting-recordings")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: support) }
+        let files = ["first", "second", "third"].map { folder.appendingPathComponent("\($0).wav") }
+        for file in files { try Data("audio".utf8).write(to: file) }
+        func exists(_ index: Int) -> Bool { FileManager.default.fileExists(atPath: files[index].path) }
+        let id = try store.insertMeeting(
+            title: "Resumed", calendarEventID: nil, startTime: Date(), endTime: Date(), rawTranscript: "First part",
+            formattedNotes: "", micAudioPath: nil, systemAudioPath: nil, savedRecordingPath: files[0].path
+        )
+        let controller = makeController(dictationStore: store, configStore: makeTestConfigStore(supportDirectory: support))
+
+        _ = try store.prepareMeetingForResume(id: id)
+        #expect(controller.attachEarlyMeetingRecording(id: id, path: files[1].path))
+        controller.resolveProcessingMeetingAfterDiscard(id: id, earlyRecordingPath: files[1].path, screenSessionID: UUID())
+        #expect(exists(0) && !exists(1))
+        #expect(try store.meeting(id: id)?.savedRecordingPath == files[0].path)
+
+        _ = try store.prepareMeetingForResume(id: id)
+        controller.resolveLiveMeetingAfterStopFailure(id: id, retainedRecordingPath: files[2].path)
+        let restored = try #require(try store.meeting(id: id))
+        #expect(restored.savedRecordingPath == files[0].path)
+        #expect(Set(controller.recordingParts(of: restored).map(\.path)) == [files[0].path, files[2].path])
+        // The page offers the lost part, and a pass over it adds its text behind the first.
+        #expect(controller.untranscribedRecording(of: restored) == files[2].path)
+        var routes: [SpeakerRoutePrints] = []
+        let placed = SpeakerResumeLabels.replacingSession(
+            in: restored.rawTranscript, with: "Lost part",
+            recorded: try store.recordedSession(meetingID: id, path: files[2].path, transcript: restored.rawTranscript), routes: &routes
+        )
+        #expect(TranscriptTimeBase.sessions(of: placed.transcript) == ["First part", "Lost part"])
+
+        controller.deleteMeeting(id: id)
+        #expect(!exists(0) && !exists(2))
+        #expect(try store.meeting(id: id) == nil)
+    }
+
     @Test("prominent recording recovery action is hidden for successful meetings and failures without audio")
     func recordingRecoveryActionVisibility() throws {
         let store = try makeStore()
@@ -1263,6 +1406,90 @@ struct MeetingsNavigationTests {
         #expect(try store.meeting(id: id) == nil)
         #expect(!FileManager.default.fileExists(atPath: reference.path))
         #expect(FileManager.default.fileExists(atPath: audio.path))
+    }
+
+    // Guards the question of a session that was followed by another one before the app started again.
+    @Test("an unanswered question about an earlier session survives the recovery")
+    func recoveryKeepsTheQuestionOfAnEarlierSession() throws {
+        let store = try makeStore()
+        let support = makeSupportDirectory()
+        let recordings = support.appendingPathComponent("meeting-recordings")
+        try FileManager.default.createDirectory(at: recordings, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: support) }
+        let files = ["earlier", "newer"].map { recordings.appendingPathComponent("\($0).wav") }
+        for file in files { try Data([0]).write(to: file) }
+        let id = try store.createLiveMeeting(title: "Question", calendarEventID: nil, startTime: Date())
+        try store.updateMeetingSavedRecordingPath(id: id, path: files[1].path)
+        try store.addSessionRecording(meetingID: id, path: files[0].path)
+        let meeting = try #require(try store.meeting(id: id))
+        let controller = makeController(dictationStore: store, configStore: makeTestConfigStore(supportDirectory: support))
+        try controller.preserveMeetingRecordingReference(meeting: meeting, path: files[0].path, pendingRetentionDecision: true)
+        controller.recoverRetainedMeetingRecordings()
+        #expect(FileManager.default.fileExists(atPath: MeetingRecordingRecoveryReference.url(for: files[0]).path))
+        #expect(try store.meeting(id: id)?.savedRecordingPath == files[1].path)
+        // The question comes up after this test has returned. Without the meeting it opens no alert.
+        try store.deleteMeeting(id: id)
+    }
+
+    enum AfterTheQuestion: CaseIterable { case quit, resumed, quitDuringResume }
+
+    // Guards the question of a finished meeting. Its row starts when the capture ran and the live row at
+    // the click, so the start time in the reference no longer matched and the refused audio stayed.
+    @Test("an unanswered question survives the save of its meeting", arguments: AfterTheQuestion.allCases)
+    func recoveryKeepsTheQuestionOfAFinishedMeeting(after: AfterTheQuestion) throws {
+        let store = try makeStore()
+        let support = makeSupportDirectory()
+        let recordings = support.appendingPathComponent("meeting-recordings")
+        try FileManager.default.createDirectory(at: recordings, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: support) }
+        let first = recordings.appendingPathComponent("first.wav")
+        let second = recordings.appendingPathComponent("second.wav")
+        for file in [first, second] { try Data([0]).write(to: file) }
+        let reference = MeetingRecordingRecoveryReference.url(for: first)
+        let click = Date(timeIntervalSince1970: 1_800_000_000)
+        let id = try store.createLiveMeeting(title: "Question", calendarEventID: nil, startTime: click)
+        func save(_ recording: URL) throws {
+            try store.completeLiveMeeting(
+                id: id, title: "Question", calendarEventID: nil,
+                startTime: click.addingTimeInterval(4), endTime: click.addingTimeInterval(64),
+                rawTranscript: "Synthetic words", formattedNotes: "", micAudioPath: nil, systemAudioPath: nil,
+                savedRecordingPath: recording.path
+            )
+        }
+        let live = try #require(try store.meeting(id: id))
+        let controller = makeController(dictationStore: store, configStore: makeTestConfigStore(supportDirectory: support))
+        try controller.preserveMeetingRecordingReference(meeting: live, path: first.path, pendingRetentionDecision: true)
+        try save(first)
+        #expect(try store.meeting(id: id)?.startTime != live.startTime)
+        switch after {
+        case .quit:
+            break
+        case .resumed:
+            _ = try store.prepareMeetingForResume(id: id)
+            try save(second)
+            #expect(try store.sessionRecordings(meetingID: id) == [first.path])
+        case .quitDuringResume:
+            // The question renews its reference, because no row or list names the first audio here.
+            controller.scheduleDeferredMeetingRecordingDecision(id: id, path: first.path, title: "Question")
+            _ = try store.prepareMeetingForResume(id: id)
+            #expect(controller.attachEarlyMeetingRecording(id: id, path: second.path))
+            #expect(try store.sessionRecordings(meetingID: id).isEmpty)
+        }
+
+        let restarted = makeController(dictationStore: store, configStore: makeTestConfigStore(supportDirectory: support))
+        restarted.recoverRetainedMeetingRecordings()
+        #expect(FileManager.default.fileExists(atPath: reference.path))
+        #expect(try store.meeting(id: id)?.savedRecordingPath == (after == .quit ? first : second).path)
+        if after == .resumed {
+            // With the newer file gone the earlier one moves to the row and leaves the list.
+            try FileManager.default.removeItem(at: second)
+            restarted.recoverRetainedMeetingRecordings()
+            #expect(try store.meeting(id: id)?.savedRecordingPath == first.path)
+            #expect(try store.sessionRecordings(meetingID: id).isEmpty)
+            #expect(FileManager.default.fileExists(atPath: reference.path))
+        }
+        // The question comes up after this test has returned. Without the meeting it opens no alert.
+        try store.deleteMeeting(id: id)
     }
 
     @Test("verified recovery replaces a missing saved path only after successful persistence")
@@ -1865,8 +2092,8 @@ struct MeetingsNavigationTests {
         #expect(storedMeeting.formattedNotes == "## Summary\nFundraising updates discussed.")
     }
 
-    @Test("persistCompletedMeetingResult uses wall-clock duration for normal existing meetings")
-    func persistCompletedMeetingResultUsesWallClockDurationForNormalExistingMeetings() async throws {
+    @Test("persistCompletedMeetingResult stores the recorded length, without the pauses")
+    func persistCompletedMeetingResultStoresRecordedLength() async throws {
         let store = try makeStore()
         let controller = TranscriberController(
             runtime: RuntimePaths(
@@ -1902,7 +2129,7 @@ struct MeetingsNavigationTests {
         )
 
         let storedMeeting = try #require(try store.meeting(id: liveID))
-        #expect(storedMeeting.durationSeconds == 120)
+        #expect(storedMeeting.durationSeconds == 30)
     }
 
     @Test("persistCompletedMeetingResult preserves cached live title before debounce")
@@ -2005,6 +2232,34 @@ struct MeetingsNavigationTests {
 
         let meeting = try #require(try store.meeting(id: id))
         #expect(meeting.status == .failed)
+    }
+
+    @Test("startup recovery completes a finished meeting whose second pass was cut off")
+    func startupRecoveryCompletesInterruptedRetranscription() throws {
+        let store = try makeStore()
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+        let id = try store.insertMeeting(
+            title: "Finished", calendarEventID: nil, startTime: start, endTime: start.addingTimeInterval(60),
+            rawTranscript: "stored text", formattedNotes: "## Summary\nKept", micAudioPath: nil, systemAudioPath: nil
+        )
+        try store.updateMeetingStatus(id: id, status: .processing)
+        let controller = TranscriberController(
+            runtime: RuntimePaths(
+                repoRoot: FileManager.default.temporaryDirectory,
+                menuIcon: nil,
+                appIcon: nil,
+                bundlePath: nil
+            ),
+            dictationStore: store,
+            configStore: makeTestConfigStore()
+        )
+
+        controller.recoverStaleLiveMeetings()
+
+        let meeting = try #require(try store.meeting(id: id))
+        #expect(meeting.status == .completed)
+        #expect(meeting.rawTranscript == "stored text")
+        #expect(meeting.wordCount == 2)
     }
 
     @Test("startup recovery uses live transcript checkpoints before failing stale meetings")
@@ -2127,6 +2382,23 @@ struct MeetingsNavigationTests {
 
         #expect(controller.selectedPostProcessorBackend == .local)
         #expect(!controller.appState.config.enablePostProcessor)
+    }
+
+    @Test("a retired cleanup choice with Bodhan never falls back to S1-mini", arguments: [true, false])
+    func retiredCleanupChoiceWithBodhanSkipsS1Mini(basicDownloaded: Bool) throws {
+        let configStore = makeTestConfigStore(supportDirectory: makeSupportDirectory())
+        let json = #"{"stt_backend":"\#(BackendOption.bodhanFlex.backend)","stt_model":"\#(BackendOption.bodhanFlex.model)","active_post_processor_id":"lfm25-cleanup-v12","post_processor_backend":"local","enable_post_processor":true}"#
+        configStore.save(try JSONDecoder().decode(AppConfig.self, from: Data(json.utf8)))
+        let controller = makeController(configStore: configStore)
+        #expect(controller.selectedBackend == .bodhanFlex)
+        #expect(controller.config.activePostProcessorId == PostProcessorOption.finetunedV4.id)
+        #expect(controller.config.enablePostProcessor)
+
+        let basic = PostProcessorOption.qwen35_0_8b
+        controller.refreshCleanupAvailability(downloadedIDs: Set([PostProcessorOption.s1Mini.id] + (basicDownloaded ? [basic.id] : [])))
+
+        // Without a model that fits, nothing is chosen, which is what makes the app ask for one.
+        #expect(controller.cachedCleanupOption() == (basicDownloaded ? basic : nil))
     }
 
     @Test("startup repairs a persisted Gemma dictation and cleanup conflict")
@@ -2594,18 +2866,32 @@ struct MeetingBrowserLogicTests {
         )
     }
 
-    @Test("empty state offers clearing filters when the filters hide every meeting")
-    func emptyStateActionsWithFilters() {
-        let actions = MeetingBrowserLogic.emptyStateActions(hasFilters: true)
+    @Test("an empty list names its cause: the search first, then the filters, then the place")
+    func emptyStateNamesItsCause() {
+        func cause(_ query: String = "", _ location: MeetingsFolderLocation = .all, scope: String = "All meetings",
+                   filters: Bool = false) -> MeetingsEmptyCause {
+            .resolve(query: query, location: location, scope: scope, hasFilters: filters)
+        }
+        let search = cause(" launch ", .folder(4), scope: "Workshops", filters: true)
+        #expect(search.title == "No matches for “launch”")
+        #expect(search.detail == "Searched in Workshops.")
+        #expect(search.actions == [.clearSearch, .searchAll, .clearFilters])
+        #expect(cause("launch").actions == [.clearSearch])
+        #expect(cause("launch", .unfiled).actions == [.clearSearch, .searchAll])
+        #expect(cause(String(repeating: "a", count: 60)).title.count < 60)
 
-        #expect(actions == [.clearFilters])
-    }
-
-    @Test("empty state offers both ways to create a meeting when the scope holds none")
-    func emptyStateActionsWithoutFilters() {
-        let actions: [MeetingBrowserLogic.MeetingsEmptyStateAction] = MeetingBrowserLogic.emptyStateActions(hasFilters: false)
-
-        #expect(actions == [.quickNote, .importAudio])
+        #expect(cause(filters: true).title == "No meetings match these filters")
+        #expect(cause(filters: true).actions == [.clearFilters])
+        // One source filter alone is named, so the page says why nothing shows.
+        let phone = MeetingsEmptyCause.resolve(query: "", location: .all, scope: "All meetings", hasFilters: true, onlySource: .fromIPhone)
+        #expect(phone.title == "No meetings from iPhone")
+        #expect(phone.actions == [.clearFilters])
+        #expect(cause("", .folder(4)).detail == "Drag a meeting here or start one in this folder.")
+        #expect(cause("", .folder(4)).actions == [.create])
+        #expect(cause("", .unfiled).title == "Everything is filed")
+        #expect(cause("", .unfiled).actions.isEmpty)
+        #expect(cause().title == "No meetings yet")
+        #expect(cause().actions == [.create])
     }
 
     @Test("time until start counts minutes under an hour")
@@ -2669,5 +2955,38 @@ struct MeetingBrowserLogicTests {
         #expect(MeetingBrowserLogic.timeUntilLabel(start: endedStart, end: endedEnd, now: now) == nil)
 
         #expect(MeetingBrowserLogic.timeUntilLabel(start: now, end: now, now: now) == nil)
+    }
+}
+
+/// The right click menu of a folder is one list for the sidebar and the Meetings page.
+@MainActor
+struct FolderMenuTests {
+    private static func folder(_ id: Int64, _ name: String, parent: Int64? = nil) -> MeetingFolder {
+        MeetingFolder(id: id, name: name, parentID: parent, createdAt: "")
+    }
+
+    private static let folders = [
+        folder(1, "Client projects"), folder(2, "Workshops", parent: 1),
+        folder(3, "Autumn", parent: 2), folder(4, "Hiring"),
+    ]
+
+    @Test func aFolderCannotMoveIntoItselfOrBelowItself() {
+        let destinations = FolderMenu.destinations(for: Self.folders[0], in: Self.folders)
+        #expect(destinations.map(\.folderID) == [4])
+        // The present parent is left out and the top level is offered to a nested folder.
+        #expect(FolderMenu.destinations(for: Self.folders[1], in: Self.folders).map(\.folderID) == [nil, 4])
+    }
+
+    @Test func theMenuListsItsRowsInOneOrderWithDeleteLast() {
+        var moved: [Int64?] = []
+        let commands = FolderMenu.Commands(open: {}, createBeside: {}, createInside: {}, rename: {},
+                                           move: { moved.append($0) }, reorder: { _ in }, delete: {})
+        let sections = FolderMenu.sections(for: Self.folders[1], in: Self.folders, commands: commands)
+        #expect(sections.flatMap(\.actions).map(\.title) == [
+            "Open folder", "New folder", "New subfolder", "Rename", "Move folder", "Move up", "Move down",
+            "Delete folder…",
+        ])
+        sections.flatMap(\.actions).first { $0.title == "Move folder" }?.children?.first?.actions.first?.perform()
+        #expect(moved == [nil])
     }
 }

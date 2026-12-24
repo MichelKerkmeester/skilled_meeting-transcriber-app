@@ -15,13 +15,15 @@ enum TranscriptFormatter {
     }
 
     /// Merge with optional speaker diarization for system audio and, for
-    /// in-person meetings, for the microphone channel.
+    /// in-person meetings, for the microphone channel. The segments count recorded time, and
+    /// `pauses` puts each line at its time on the clock.
     static func merge(
         micSegments: [SpeechSegment],
         systemSegments: [SpeechSegment],
         diarizationSegments: [TimedSpeakerSegment]?,
         micDiarizationSegments: [TimedSpeakerSegment]? = nil,
         meetingStart: Date,
+        pauses: [MeetingPause] = [],
         conservativeSpeakerAttribution: Bool = false
     ) -> String {
         // The formatter is intentionally source-agnostic: upstream capture decides
@@ -63,7 +65,7 @@ enum TranscriptFormatter {
         let tagged = (taggedMic + taggedSystem).sorted { $0.segment.start < $1.segment.start }
 
         // Consolidate consecutive segments from the same speaker into single lines
-        let consolidated = consolidate(tagged)
+        let consolidated = consolidate(tagged, pauses: pauses)
 
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
@@ -71,7 +73,7 @@ enum TranscriptFormatter {
         formatter.dateFormat = "HH:mm:ss"
 
         return consolidated.map { taggedSegment in
-            let timestamp = meetingStart.addingTimeInterval(taggedSegment.segment.start)
+            let timestamp = pauses.clockDate(recorded: taggedSegment.segment.start, from: meetingStart)
             let text = taggedSegment.segment.text.trimmingCharacters(in: .whitespaces)
             return "[\(formatter.string(from: timestamp))] \(taggedSegment.speaker): \(text)"
         }.joined(separator: "\n")
@@ -97,12 +99,13 @@ enum TranscriptFormatter {
     /// but only when they're temporally close (within 2s). This prevents
     /// token-level fragmentation while preserving chronological ordering —
     /// segments from the same speaker that are far apart in time stay separate
-    /// so they interleave correctly with other speakers.
+    /// so they interleave correctly with other speakers. A pause leaves no gap in recorded
+    /// time, and what is said after it still needs its own line with its own time.
     private static let consolidationGapThreshold: TimeInterval = 2.0
     private static let maxLineCharacters = 600
     private static let maxLineSeconds = 90.0
 
-    private static func consolidate(_ segments: [TaggedSegment]) -> [TaggedSegment] {
+    private static func consolidate(_ segments: [TaggedSegment], pauses: [MeetingPause]) -> [TaggedSegment] {
         guard !segments.isEmpty else { return [] }
 
         var result: [TaggedSegment] = []
@@ -112,7 +115,9 @@ enum TranscriptFormatter {
             for seg in splitToFit(raw) {
                 if var active = current {
                     let gap = max(0, seg.segment.start - active.segment.end)
-                    if seg.speaker == active.speaker && gap <= consolidationGapThreshold {
+                    let samePart = pauses.pausedSeconds(beforeRecorded: seg.segment.start)
+                        == pauses.pausedSeconds(beforeRecorded: active.segment.start)
+                    if seg.speaker == active.speaker && gap <= consolidationGapThreshold && samePart {
                         let combinedText = appendText(active.segment.text, seg.segment.text, gap: gap)
                         let combinedEnd = max(active.segment.end, seg.segment.end)
                         if combinedText.count <= characterBudget(for: active.speaker),

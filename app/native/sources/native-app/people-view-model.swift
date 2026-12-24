@@ -59,6 +59,41 @@ struct PersonVoiceSample: Sendable, Equatable, Identifiable {
     }
 }
 
+/// Which recording of a meeting holds the voice of a label.
+///
+/// A sample keeps its place in the recording of its own session. A resumed meeting has one recording per
+/// session, and its row names the newest, so that one would play whoever speaks there at that moment.
+struct VoiceSampleRecordings: Sendable {
+    private var whole: String?
+    private var byLabel: [String: String] = [:]
+
+    init(meeting: MeetingRecord?, store: DictationStore) {
+        guard let meeting else { return }
+        // Without any text no session stands beside the recording, so the only one is the right one.
+        let isOnlyRecording = RecordedSession.count(in: meeting.rawTranscript) == 0
+            && (try? store.sessionRecordings(meetingID: meeting.id).isEmpty) == true
+        if isOnlyRecording || (try? store.recordingHoldsTranscript(of: meeting)) == true {
+            whole = meeting.savedRecordingPath
+            return
+        }
+        let sessions = TranscriptTimeBase.sessions(of: meeting.rawTranscript).map(SpeakerIdentityCapture.transcriptLabels(in:))
+        let recordings = [meeting.savedRecordingPath].compactMap { $0 }
+            + ((try? store.sessionRecordings(meetingID: meeting.id)) ?? [])
+        for path in recordings {
+            guard case .at(let index)? = try? store.recordedSession(
+                meetingID: meeting.id, path: path, transcript: meeting.rawTranscript
+            ), sessions.indices.contains(index) else { continue }
+            // A label that two sessions show does not tell which of them the sample comes from.
+            for label in sessions[index] where sessions.filter({ $0.contains(label) }).count == 1 {
+                byLabel[label] = path
+            }
+        }
+    }
+
+    /// Nil when nothing tells the recording, so that no other voice is played for the sample.
+    func path(ofLabel label: String) -> String? { whole ?? byLabel[label] }
+}
+
 struct UnnamedVoiceRow: Sendable, Equatable, Identifiable {
     let id: Int64
     let meetingID: Int64
@@ -94,6 +129,144 @@ struct PeopleSpeakerSwitch: Sendable, Equatable, Identifiable {
     let id: String
     let label: String
     let description: String
+}
+
+// MARK: - 2b. EDIT FLOW
+/// The one name or address being edited, from its first key until the store has taken it. Only a
+/// stored value closes the field: a refused one keeps its text and says why, also when the keyboard
+/// has left the cell while the store was answering.
+struct PeopleEditFlow: Equatable {
+    typealias Edit = TranscriberInlineEdit<PeopleCell>
+
+    /// A value that was not saved, with the reason shown under its field.
+    struct Refusal: Equatable {
+        let edit: Edit
+        let message: String
+        /// The store failed and the text itself is fine, so Save stays live.
+        var canRetry: Bool { message == PeopleTable.saveFailedMessage }
+    }
+
+    enum Step: Equatable {
+        /// Nothing to store, the field closed.
+        case closed
+        /// The same text is on its way to the store.
+        case saving
+        /// Store this value, then answer with `stored` or `failed`.
+        case save(String)
+        case refused(String)
+    }
+
+    private(set) var edit: Edit?
+    private(set) var saving: Edit?
+    private(set) var refusal: Refusal?
+    /// A refusal that came back while another cell held typed text. It opens again after that one.
+    private(set) var waiting: Refusal?
+
+    var isSaving: Bool { edit != nil && saving?.cell == edit?.cell }
+
+    func message(for cell: PeopleCell) -> String? {
+        refusal?.edit.cell == cell ? refusal?.message : nil
+    }
+
+    /// Opens a cell from its stored value, or with the text that was refused there before.
+    mutating func begin(_ cell: PeopleCell, original: String) {
+        guard edit?.cell != cell else { return }
+        if let refusal, let edit { waiting = Refusal(edit: edit, message: refusal.message) }
+        refusal = nil
+        if let waiting, waiting.edit.cell == cell {
+            edit = waiting.edit
+            refusal = waiting
+            self.waiting = nil
+        } else {
+            edit = Edit(cell: cell, original: original)
+        }
+    }
+
+    mutating func type(_ text: String) {
+        guard edit?.text != text else { return }
+        edit?.text = text
+        refusal = nil
+    }
+
+    mutating func revert() {
+        edit = edit?.reverted()
+        refusal = nil
+    }
+
+    /// Drops the open edit. One that waited behind it opens next.
+    mutating func close() {
+        edit = waiting?.edit
+        refusal = waiting
+        waiting = nil
+    }
+
+    mutating func submit() -> Step {
+        guard let open = edit else { return .closed }
+        if saving == open { return .saving }
+        let value: String
+        if open.cell.column == .email {
+            switch PeopleTable.emailCommit(text: open.text, original: open.original) {
+            case .unchanged:
+                close()
+                return .closed
+            case .invalid(let message): return refuse(open, message)
+            case .clear: value = ""
+            case .save(let address): value = address
+            }
+        } else {
+            switch open.commit(allowsEmpty: false) {
+            case .unchanged:
+                close()
+                return .closed
+            case .refuse: return refuse(open, PeopleTable.emptyNameMessage)
+            case .save(let name): value = name
+            }
+        }
+        saving = open
+        refusal = nil
+        return .save(value)
+    }
+
+    private mutating func refuse(_ open: Edit, _ message: String) -> Step {
+        refusal = Refusal(edit: open, message: message)
+        return .refused(message)
+    }
+
+    /// The store took `value`. Text typed while it was saving stays open over the new value.
+    /// Returns true when the field closed.
+    @discardableResult
+    mutating func stored(_ open: Edit, value: String) -> Bool {
+        if saving == open { saving = nil }
+        guard let now = edit, now.cell == open.cell else { return false }
+        if now.text == open.text {
+            close()
+            return true
+        }
+        edit = Edit(cell: open.cell, original: value, text: now.text)
+        return false
+    }
+
+    /// The store refused the edit. Returns true when its field is open with the typed text, false
+    /// while another cell with typed text goes first.
+    @discardableResult
+    mutating func failed(_ open: Edit, message: String) -> Bool {
+        if saving == open { saving = nil }
+        if let now = edit, now.cell != open.cell, now.isChanged {
+            waiting = Refusal(edit: open, message: message)
+            return false
+        }
+        if edit?.cell != open.cell { edit = open }
+        refusal = Refusal(edit: open, message: message)
+        return true
+    }
+
+    /// The edit a reference picture opens with.
+    static func rendered(_ edit: Edit, error: String?) -> PeopleEditFlow {
+        var flow = PeopleEditFlow()
+        flow.edit = edit
+        flow.refusal = error.map { Refusal(edit: edit, message: $0) }
+        return flow
+    }
 }
 
 // MARK: - 3. PEOPLE VIEW MODEL
@@ -270,14 +443,14 @@ final class PeopleViewModel {
                                                   emailIsManual: facts[id]?.emailIsManual ?? false,
                                                   lastMeetingAt: lastMeetings[id]))
                 }
-                var meetings: [Int64: (title: String, recordingPath: String?)] = [:]
-                func meetingEntry(_ meetingID: Int64) -> (title: String, recordingPath: String?) {
+                var meetings: [Int64: (title: String, recordings: VoiceSampleRecordings)] = [:]
+                func meetingEntry(_ meetingID: Int64) -> (title: String, recordings: VoiceSampleRecordings) {
                     if let cached = meetings[meetingID] { return cached }
                     let record = try? store.meeting(id: meetingID)
                     let trimmed = record?.title.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
                     let entry = (
                         title: trimmed.isEmpty ? "Untitled meeting" : trimmed,
-                        recordingPath: record?.savedRecordingPath
+                        recordings: VoiceSampleRecordings(meeting: record, store: store)
                     )
                     meetings[meetingID] = entry
                     return entry
@@ -296,7 +469,7 @@ final class PeopleViewModel {
                             createdAt: voiceprint.createdAt,
                             sampleStart: voiceprint.sampleStart,
                             sampleEnd: voiceprint.sampleEnd,
-                            recordingPath: entry.recordingPath
+                            recordingPath: entry.recordings.path(ofLabel: voiceprint.speakerLabel)
                         )
                     }
                 return (people, unnamed, speakerNames)
@@ -358,14 +531,14 @@ final class PeopleViewModel {
                     $0.first.personID == personID || $0.second.personID == personID
                 }
                 let rows = try store.voiceSamples(personID: personID).filter { $0.id != nil }
-                var meetings: [Int64: (title: String, recordingPath: String?)] = [:]
-                func meetingEntry(_ meetingID: Int64) -> (title: String, recordingPath: String?) {
+                var meetings: [Int64: (title: String, recordings: VoiceSampleRecordings)] = [:]
+                func meetingEntry(_ meetingID: Int64) -> (title: String, recordings: VoiceSampleRecordings) {
                     if let cached = meetings[meetingID] { return cached }
                     let record = try? store.meeting(id: meetingID)
                     let trimmed = record?.title.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
                     let entry = (
                         title: trimmed.isEmpty ? "Untitled meeting" : trimmed,
-                        recordingPath: record?.savedRecordingPath
+                        recordings: VoiceSampleRecordings(meeting: record, store: store)
                     )
                     meetings[meetingID] = entry
                     return entry
@@ -381,7 +554,7 @@ final class PeopleViewModel {
                         speechSeconds: voiceprint.speechSeconds,
                         sampleStart: voiceprint.sampleStart,
                         sampleEnd: voiceprint.sampleEnd,
-                        recordingPath: entry.recordingPath,
+                        recordingPath: entry.recordings.path(ofLabel: voiceprint.speakerLabel),
                         createdAt: voiceprint.createdAt
                     )
                 }
@@ -537,10 +710,38 @@ final class PeopleViewModel {
                 speechSeconds: voiceprint.speechSeconds,
                 sampleStart: voiceprint.sampleStart,
                 sampleEnd: voiceprint.sampleEnd,
-                recordingPath: record?.savedRecordingPath,
+                recordingPath: VoiceSampleRecordings(meeting: record, store: store)
+                    .path(ofLabel: voiceprint.speakerLabel),
                 createdAt: voiceprint.createdAt
             )
         }.value
+    }
+
+    /// What stands under a field the store refused: the reason when the value is at fault, else that
+    /// this Mac could not save it.
+    nonisolated static func saveFailure(_ error: Error) -> String {
+        if let refused = error as? DictationStoreError {
+            switch refused {
+            case .invalidPersonName, .personNamedByContacts, .personRenameTaken, .invalidPersonEmail:
+                return refused.errorDescription ?? PeopleTable.saveFailedMessage
+            default: break
+            }
+        }
+        return PeopleTable.saveFailedMessage
+    }
+
+    /// Fills the page for a reference picture, without a read of the store.
+    func show(_ content: PeopleRenderContent) {
+        switch content {
+        case .loading: break
+        case .failed:
+            loadFailed = true
+            errorMessage = "Voices could not be loaded."
+        case .rows(let people, let unnamed):
+            self.people = people
+            unnamedVoices = unnamed
+            hasLoaded = true
+        }
     }
 
     /// Renames one person. Returns the reason when the store refuses, and nil once the new name is stored.
@@ -551,7 +752,7 @@ final class PeopleViewModel {
                 try DictationStore(databaseURL: url).renamePerson(personID: personID, to: name)
             }.value
         } catch {
-            return (error as? LocalizedError)?.errorDescription ?? "That name could not be saved."
+            return Self.saveFailure(error)
         }
         if let linked = linkedParticipant, linked.personID == personID {
             linkedParticipant = MeetingParticipantDraft(participantIdentifier: linked.participantIdentifier,
@@ -570,7 +771,7 @@ final class PeopleViewModel {
                 try DictationStore(databaseURL: url).setManualEmail(personID: personID, to: email)
             }.value
         } catch {
-            return (error as? LocalizedError)?.errorDescription ?? "That email could not be saved."
+            return Self.saveFailure(error)
         }
         await reload()
         return nil

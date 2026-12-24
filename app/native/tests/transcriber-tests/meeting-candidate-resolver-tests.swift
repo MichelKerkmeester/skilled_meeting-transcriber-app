@@ -88,7 +88,7 @@ struct MeetingCandidateResolverTests {
                     bundleID: "at.studio.AsideBrowser.helper",
                     appName: "Aside Helper",
                     isRunningInput: true,
-                    isRunningOutput: false
+                    isRunningOutput: true
                 ),
             ]
         ))
@@ -275,7 +275,7 @@ struct MeetingCandidateResolverTests {
                     bundleID: "com.google.Chrome.helper",
                     appName: "Google Chrome Helper",
                     isRunningInput: true,
-                    isRunningOutput: false
+                    isRunningOutput: true
                 ),
             ],
             foregroundBundleID: "com.google.Chrome",
@@ -303,7 +303,7 @@ struct MeetingCandidateResolverTests {
                     bundleID: "com.google.Chrome.helper",
                     appName: "Google Chrome Helper",
                     isRunningInput: true,
-                    isRunningOutput: false
+                    isRunningOutput: true
                 ),
             ],
             foregroundBundleID: "com.granola.app"
@@ -335,7 +335,7 @@ struct MeetingCandidateResolverTests {
                     bundleID: "com.google.Chrome.helper",
                     appName: "Google Chrome Helper",
                     isRunningInput: true,
-                    isRunningOutput: false
+                    isRunningOutput: true
                 ),
             ],
             foregroundBundleID: "com.google.Chrome"
@@ -443,7 +443,7 @@ struct MeetingCandidateResolverTests {
                     bundleID: "com.google.Chrome",
                     appName: "Chrome",
                     isRunningInput: true,
-                    isRunningOutput: false
+                    isRunningOutput: true
                 ),
             ],
             foregroundBundleID: "com.google.Chrome"
@@ -1190,5 +1190,142 @@ struct MeetingCandidateResolverTests {
         #expect(MeetingURLNormalizer.normalize("https://meet.google.com/") == nil)
         #expect(MeetingURLNormalizer.normalize("https://meet.google.com/meet/") == nil)
         #expect(MeetingURLNormalizer.normalize("https://meet.google.com/meet/landing") == nil)
+    }
+
+    @Test("a browser tab running input without output does not resolve without a meeting URL")
+    func browserInputOnlyWithoutURLDoesNotResolve() {
+        let candidate = resolver().resolve(snapshot(
+            micActive: false,
+            cameraActive: false,
+            audioInputProcesses: [
+                AudioProcessActivity(
+                    pid: 9876,
+                    bundleID: "com.google.Chrome.helper",
+                    appName: "Google Chrome Helper",
+                    isRunningInput: true,
+                    isRunningOutput: false
+                ),
+            ],
+            foregroundBundleID: "com.google.Chrome"
+        ))
+
+        #expect(candidate == nil)
+    }
+
+    @Test("a browser process running input and output resolves without a meeting URL")
+    func browserFullDuplexWithoutURLResolves() {
+        let candidate = resolver().resolve(snapshot(
+            micActive: false,
+            cameraActive: false,
+            audioInputProcesses: [
+                AudioProcessActivity(
+                    pid: 9876,
+                    bundleID: "com.google.Chrome.helper",
+                    appName: "Google Chrome Helper",
+                    isRunningInput: true,
+                    isRunningOutput: true
+                ),
+            ],
+            foregroundBundleID: "com.google.Chrome"
+        ))
+
+        #expect(candidate?.id == "browser:com.google.Chrome:session:1800000000")
+        #expect(candidate?.appName == "Chrome")
+        #expect(candidate?.sourceBundleID == "com.google.Chrome")
+        #expect(candidate?.evidence.contains(.audioInputProcess) == true)
+    }
+
+    @Test("a browser tab running input without output still resolves with a focused meeting URL")
+    func browserInputOnlyWithFocusedURLResolves() {
+        let candidate = resolver().resolve(snapshot(
+            micActive: false,
+            cameraActive: false,
+            browserMeetings: [
+                BrowserMeetingContext(
+                    bundleID: "com.google.Chrome",
+                    appName: "Chrome",
+                    pid: 1234,
+                    url: "meet.google.com/pwm-txwq-txy",
+                    normalizedID: "googleMeet:meet.google.com/pwm-txwq-txy",
+                    platform: .googleMeet,
+                    isFocused: true
+                ),
+            ],
+            audioInputProcesses: [
+                AudioProcessActivity(
+                    pid: 9876,
+                    bundleID: "com.google.Chrome.helper",
+                    appName: "Google Chrome Helper",
+                    isRunningInput: true,
+                    isRunningOutput: false
+                ),
+            ],
+            foregroundBundleID: "com.google.Chrome"
+        ))
+
+        #expect(candidate?.id == "googleMeet:meet.google.com/pwm-txwq-txy")
+        #expect(candidate?.platform == .googleMeet)
+        #expect(candidate?.evidence.contains(.audioInputProcess) == true)
+    }
+
+    @Test("calendar plus browser input without output does not attribute the browser")
+    func calendarPlusBrowserInputOnlyDoesNotAttributeBrowser() {
+        let candidate = resolver().resolve(snapshot(
+            micActive: false,
+            cameraActive: false,
+            calendarEvent: CalendarEventContext(id: "evt-browser", title: "Team sync"),
+            audioInputProcesses: [
+                AudioProcessActivity(
+                    pid: 9876,
+                    bundleID: "com.google.Chrome.helper",
+                    appName: "Google Chrome Helper",
+                    isRunningInput: true,
+                    isRunningOutput: false
+                ),
+            ],
+            foregroundBundleID: "com.google.Chrome"
+        ))
+
+        #expect(candidate?.id == "cal:evt-browser")
+        #expect(candidate?.appName == "Meeting")
+        #expect(candidate?.sourceBundleID == nil)
+    }
+
+    // MARK: - Log lines
+
+    @Test("the name of a call in the log holds no address, meeting number or calendar id", arguments: [
+        "https://meet.google.com/pwm-txwq-txy",
+        "https://example.zoom.us/j/91234567890",
+        "https://teams.microsoft.com/l/meetup-join/19%3ameeting_fixture",
+    ])
+    func logTagHidesTheCall(address: String) throws {
+        let call = try #require(MeetingURLNormalizer.normalize(address))
+        func candidate(_ id: String) -> MeetingCandidate {
+            MeetingCandidate(
+                id: id, platform: call.platform, appName: "Google Chrome", url: call.url,
+                evidence: [.browserURL], startedAt: Date(), meetingTitle: "Fixture meeting")
+        }
+        let tag = candidate("cal:evt-fixture:\(call.id)").logTag
+
+        #expect(tag.hasPrefix(call.platform.rawValue + "#"))
+        for part in call.url.split(separator: "/") where part.count > 3 {
+            #expect(!tag.contains(part))
+        }
+        #expect(!tag.contains("evt-fixture"))
+        // One call keeps one name within a run, and another call gets another name.
+        #expect(tag == candidate("cal:evt-fixture:\(call.id)").logTag)
+        #expect(tag != candidate(call.id).logTag)
+    }
+
+    @Test("the detector never writes the id itself into a log line")
+    func detectorLogsOnlyTheTag() throws {
+        let source = try String(
+            contentsOf: URL(fileURLWithPath: #filePath)
+                .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+                .appendingPathComponent("sources/native-app/meeting-monitor.swift"),
+            encoding: .utf8)
+        let lines = source.split(separator: "\n").filter { $0.contains(" log(\"") }
+        #expect(lines.contains { $0.contains("candidate_detected") && $0.contains("candidate.logTag") })
+        #expect(lines.allSatisfy { !$0.contains("candidate.id") && !$0.contains("candidate.url") && !$0.contains("meetingTitle") })
     }
 }

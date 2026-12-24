@@ -11,8 +11,9 @@ import TranscriberCore
 
 // MARK: - 2. CHAT LAYOUT TOKENS
 /// The chat window's layout lengths in unzoomed points. The window docks the inspector only when
-/// the history column, the minimum reading column and the inspector fit side by side, so the
-/// conversation never shrinks below a readable measure.
+/// a 268 point history, the minimum reading column and a 300 point inspector fit side by side, so
+/// the conversation never shrinks below a readable measure. The two side columns themselves draw
+/// the shared fluid lengths, and these widths are the docking step's measure of them.
 enum TranscriberChatLayout {
     static let sidebarWidth: CGFloat = 268
     static let conversationMinimumWidth: CGFloat = 420
@@ -46,6 +47,13 @@ struct ChatPopoverMetrics: Equatable {
     static let defaultWindowWidth: CGFloat = 720
     static let defaultWindowHeight: CGFloat = 620
     static let userPillWidthRatio: CGFloat = 0.70
+    /// The room the floating panel leaves on each side of its column.
+    static let panelGutter: CGFloat = 16
+    /// What one more line of draft adds to the composer.
+    static let composerLineHeight: CGFloat = 18
+    /// The answer's Export menu, wide enough for its widest row, "Export answer as Markdown".
+    /// Panel widths are unzoomed points, so the zoom scales this once when the panel draws.
+    static let answerExportPanelWidth: CGFloat = 300
     static let composerMaximumLines = 6
     static let composerMaximumHeightPoints: CGFloat = 144
 
@@ -79,6 +87,11 @@ struct ChatPopoverMetrics: Equatable {
     var composerVerticalPadding: CGFloat { rem(5) }
     var composerHorizontalPadding: CGFloat { rem(12) }
     var composerSpacing: CGFloat { rem(8) }
+    var composerTopPadding: CGFloat { rem(8) }
+    var composerBottomPadding: CGFloat { rem(12) }
+    /// The composer, its chips and its lists end 12 points outside the message text on both sides,
+    /// in a wide window as in the smallest one.
+    var composerMaximumWidth: CGFloat { messageColumnMaximumWidth - 2 * composerHorizontalPadding }
     var composerMaximumHeight: CGFloat { rem(Self.composerMaximumHeightPoints) }
     var sendButtonSize: CGFloat { rem(24) }
     /// The plus is the same 24 point square as Send, so the two ends of the row match.
@@ -94,11 +107,9 @@ struct ChatPopoverMetrics: Equatable {
     /// leaves around a 24 point button. A one-line row is centred on one line this way, and a
     /// grown draft keeps both buttons level with its last line instead of drifting to its middle.
     var composerButtonBottomInset: CGFloat { (composerEditorHeight - sendButtonSize) / 2 }
-    /// The field chrome's inset around the editor row. The folded prompt field drew these
-    /// unscaled and the inline field keeps that rendering, so like the editor's line fragment
-    /// padding they stay unzoomed while every other composer length follows the zoom.
-    var composerFieldHorizontalInset: CGFloat { 14 }
-    var composerFieldVerticalInset: CGFloat { 4 }
+    /// The field chrome's inset around the editor row.
+    var composerFieldHorizontalInset: CGFloat { rem(14) }
+    var composerFieldVerticalInset: CGFloat { rem(4) }
 
     /// The vertical centre of each part of a one-line composer row, from the row's bottom, for
     /// the alignment check: the plus, the placeholder's line, the caret's line and Send.
@@ -117,20 +128,91 @@ struct ChatPopoverMetrics: Equatable {
     /// Below this height the empty chat drops its display glyph before the composer gives up any room.
     static let emptyStateGlyphMinimumHeight: CGFloat = 220
 
+    /// Below this height, in unzoomed points, the empty chat drops its prepared questions. They
+    /// leave before the glyph and the title.
+    static let emptyStateQuestionsMinimumHeight: CGFloat = 340
+
+    /// The narrowest column at which the four prepared questions stand in one row, in unzoomed
+    /// points. A wide window clears it. The default window does not and takes two rows of two.
+    static let questionRowColumnWidth: CGFloat = 160
+    var questionRowColumnMinimum: CGFloat { rem(Self.questionRowColumnWidth) }
+
+    /// Whether the empty chat has room for its prepared questions. `availableHeight` is the drawn
+    /// height of the chat, so the limit scales with the zoom.
+    func emptyStateShowsQuestions(availableHeight: CGFloat) -> Bool {
+        availableHeight >= rem(Self.emptyStateQuestionsMinimumHeight)
+    }
+
     /// Whether the inspector docks beside the conversation or overlays it.
     func inspectorDocks(surface: ChatPresentationSurface, width: CGFloat) -> Bool {
         surface == .window && width >= rem(Self.inspectorDockMinimumWidth)
     }
 
-    /// Whether an open inspector hides the history column temporarily to give the conversation its
-    /// full minimum width. Docked panels keep the history beside them.
-    func overlayHidesHistory(surface: ChatPresentationSurface, width: CGFloat, inspectorOpen: Bool) -> Bool {
+    /// Whether the shared scrim lies over the reading area: every open inspector that does not dock
+    /// stands over it. The history's rule reads this one too, so both step at the same width.
+    func showsInspectorScrim(surface: ChatPresentationSurface, width: CGFloat, inspectorOpen: Bool) -> Bool {
         inspectorOpen && !inspectorDocks(surface: surface, width: width)
     }
 
-    /// At a short window height the empty state drops its glyph so the composer keeps its 44 point row.
-    static func emptyStateShowsGlyph(availableHeight: CGFloat) -> Bool {
-        availableHeight >= emptyStateGlyphMinimumHeight
+    /// Whether the window is too narrow to hold the history column beside the reading column's
+    /// minimum. The history then gives way, and the header offers the recent chats as a menu.
+    /// An unmeasured width keeps the column.
+    func historyGivesWay(width: CGFloat) -> Bool {
+        width > 0 && width < historyWidth(window: width) + rem(TranscriberChatLayout.conversationMinimumWidth)
+    }
+
+    /// Whether the history column is left out: in a window too narrow for it, and while an open
+    /// inspector overlays the window, so the conversation keeps its full minimum width.
+    func overlayHidesHistory(surface: ChatPresentationSurface, width: CGFloat, inspectorOpen: Bool) -> Bool {
+        (surface == .window && historyGivesWay(width: width))
+            || showsInspectorScrim(surface: surface, width: width, inspectorOpen: inspectorOpen)
+    }
+
+    /// At a short window height the empty state drops its glyph so the composer keeps its 44 point
+    /// row. The height is the drawn one, so the limit scales with the zoom as the questions' does.
+    func emptyStateShowsGlyph(availableHeight: CGFloat) -> Bool {
+        availableHeight >= rem(Self.emptyStateGlyphMinimumHeight)
+    }
+
+    /// The "/" list drops its "Review before sending" note below this width, so the note is drawn
+    /// whole or not at all. It is the foot's natural width: its side room, the Insert hint, the
+    /// note, the three text buttons and the gaps between them.
+    static let slashReviewMinimumWidth: CGFloat = 424
+
+    /// The width of the "/" and "@" lists in unzoomed points: the composer's own, so both share its
+    /// edges. The described panel's width stands in only while the composer is unmeasured, and
+    /// `offered`, the column width in unzoomed points, caps the list so a stale or grown measure
+    /// can never push it past the composer.
+    func slashListWidth(room: CGFloat, offered: CGFloat) -> CGFloat {
+        guard room > 0, scale > 0 else { return TranscriberListMetrics.describedPanelWidth }
+        return min(room / scale, offered)
+    }
+
+    /// The title row of a "/" or "@" list with its hairline, and what the foot's buttons take over
+    /// the shared footer height. The panel does not count either in the height it is given.
+    static let suggestionHeaderHeight: CGFloat = 34
+    static let suggestionExtraHeight: CGFloat = suggestionHeaderHeight + 1 + 2
+    /// Room between the header's rule and the top of a list that fills the window.
+    static let suggestionTopGap: CGFloat = 8
+    /// The gap between a list and the composer's parts under it.
+    private static let suggestionListGap: CGFloat = 6
+    /// Two whole rows, the line that says the list goes on, and the foot.
+    static let suggestionMinimumHeight: CGFloat = 149
+
+    /// The most height, in unzoomed points, the "/" and "@" panel may take in the chat window: what
+    /// the header, an open find bar and the composer under the list leave. Nil until the window is
+    /// measured, and in the floating panel, which grows with its list. The inputs are drawn lengths.
+    func suggestionMaximumHeight(windowHeight: CGFloat, belowList: CGFloat, isFinding: Bool) -> CGFloat? {
+        guard windowHeight > 0, belowList > 0, scale > 0 else { return nil }
+        let taken = headerHeight * (isFinding ? 2 : 1) + composerTopPadding + composerBottomPadding
+            + belowList + rem(Self.suggestionListGap) + rem(Self.suggestionTopGap)
+        let room = (windowHeight - taken) / scale - Self.suggestionExtraHeight
+        let natural = TranscriberListMetrics.actionPanelScrollCap
+        return min(natural, max(Self.suggestionMinimumHeight, room))
+    }
+
+    static func slashListShowsReviewNote(width: CGFloat) -> Bool {
+        width >= slashReviewMinimumWidth
     }
 
     /// The accessibility note on controls that dim while an answer streams.
@@ -145,10 +227,17 @@ struct ChatPopoverMetrics: Equatable {
     }
 
     // Window
-    var sidebarWidth: CGFloat { rem(TranscriberChatLayout.sidebarWidth) }
     var historySearchHeight: CGFloat { rem(TranscriberChatLayout.historySearchHeight) }
     var historyFooterHeight: CGFloat { rem(TranscriberChatLayout.historyFooterHeight) }
-    var inspectorWidth: CGFloat { rem(TranscriberChatLayout.inspectorWidth) }
+    /// The history column in a window of `window` drawn points: the shared side column, which is
+    /// the 268 point column from a wide window and narrows with the window.
+    func historyWidth(window: CGFloat) -> CGFloat {
+        TranscriberFluidLength.sideColumn.points(width: window, factor: scale)
+    }
+    /// The inspector beside or over a surface of `width` drawn points: the shared side panel.
+    func inspectorWidth(surface width: CGFloat) -> CGFloat {
+        TranscriberFluidLength.sidePanel.points(width: width, factor: scale)
+    }
     var minimumWindowSize: CGSize {
         CGSize(width: rem(Self.minimumWindowWidth), height: rem(Self.minimumWindowHeight))
     }
@@ -163,7 +252,25 @@ struct ChatPopoverMetrics: Equatable {
     func panelWidth(visibleColumn: CGFloat?) -> CGFloat {
         let widest = rem(Self.panelWidth)
         guard let visibleColumn else { return widest }
-        return max(0, min(widest, visibleColumn - 2 * rem(16)))
+        return max(0, min(widest, visibleColumn - 2 * rem(Self.panelGutter)))
+    }
+
+    /// The margin the floating panel keeps to the window's edge, as the Actions panel does.
+    static let panelMargin: CGFloat = 16
+    /// The room the panel's card keeps around the chat.
+    static let panelCardInset: CGFloat = 6
+
+    /// The most height, in drawn points, the chat inside the floating panel may take: the window
+    /// less what stands under the card, the card's own room and the margin above it.
+    func floatingPanelMaximumHeight(windowHeight: CGFloat, belowPanel: CGFloat) -> CGFloat {
+        max(0, windowHeight - belowPanel - 2 * rem(Self.panelCardInset) - rem(Self.panelMargin))
+    }
+
+    /// The floating panel's conversation: its usual height, and less in a window too low for the
+    /// whole panel, so the header and the composer stay inside. All lengths are drawn ones.
+    func floatingConversationHeight(usual: CGFloat, panelMaximum: CGFloat?, aroundConversation: CGFloat) -> CGFloat {
+        guard let panelMaximum else { return usual }
+        return max(0, min(usual, panelMaximum - aroundConversation))
     }
 
     /// The width a question pill may take inside a column of `container` width.
@@ -176,7 +283,7 @@ struct ChatPopoverMetrics: Equatable {
     /// scrolls inside the 144 point ceiling.
     func composerHeight(lines: Int) -> CGFloat {
         let clamped = min(max(lines, 1), Self.composerMaximumLines)
-        let lineHeight = rem(18)
+        let lineHeight = rem(Self.composerLineHeight)
         let grown = composerVerticalPadding * 2 + composerEditorHeight + CGFloat(clamped - 1) * lineHeight
         return min(composerMaximumHeight, max(composerRowHeight, grown))
     }
@@ -261,6 +368,10 @@ enum ChatPopoverCopy {
     static let openWindowLabel = "Open Chat in a window"
     static let hideLabel = "Hide conversation"
     static let showLabel = "Show conversation"
+    static let connectProvider = "Connect your meeting AI provider in Settings. Your question is saved here."
+    static let openSettings = "Open Settings"
+    static let tryAgain = "Try again"
+    static let dismissNotice = "Dismiss"
     static let emptyChatsTitle = "What would you like to know?"
     static let emptyChatsDetail = "Use @ to add a meeting or / to choose a skill."
     /// The sidebar's one plain line while no chat is saved; the full empty state is the pane's.
@@ -314,6 +425,75 @@ enum ChatPopoverStreaming {
     /// Whether a pending turn's phase is a real provider wait that may cycle the waiting copy.
     static func usesWaitingPhrases(phase: String) -> Bool {
         ["Contacting meeting AI", "Writing answer", "Preparing answer"].contains(phase)
+    }
+}
+
+// MARK: - 6b. CHAT NOTICE REPAIR
+/// The one step that repairs what the notice over the composer reports, so an error never only
+/// says what is wrong. Nil leaves the notice with its close button.
+enum ChatNoticeRepair: Equatable {
+    case openSettings, chooseMeetings, reload
+
+    @MainActor static func repair(for message: String) -> ChatNoticeRepair? {
+        if message == ChatPopoverCopy.connectProvider { return .openSettings }
+        if message == MeetingChatScopePolicy.invalidDatesMessage || message == MeetingChatCoordinator.emptyScopeMessage { return .chooseMeetings }
+        return message == MeetingChatCoordinator.historyReadError ? .reload : nil
+    }
+
+    var title: String {
+        switch self {
+        case .openSettings: ChatPopoverCopy.openSettings
+        case .chooseMeetings: ChatPopoverCopy.chooseMeetings
+        case .reload: ChatPopoverCopy.tryAgain
+        }
+    }
+}
+
+// MARK: - 6c. CHAT QUESTION GRID
+/// The prepared questions of a new chat in equal widths: one row of four only in a wide column,
+/// else two rows of two, else one column. Every row is centred, so the grid shares the title's
+/// centre.
+struct ChatQuestionGridLayout: Layout {
+    let spacing: CGFloat
+    /// The narrowest column of the one row, in drawn points.
+    var rowColumnMinimum: CGFloat = ChatPopoverMetrics.live.questionRowColumnMinimum
+
+    static func columns(count: Int, widest: CGFloat, spacing: CGFloat, width: CGFloat?,
+                        rowColumnMinimum: CGFloat = 0) -> Int {
+        guard let width, width.isFinite else { return max(1, count) }
+        func fits(_ columns: Int, cell: CGFloat) -> Bool {
+            columns <= count && CGFloat(columns) * cell + CGFloat(columns - 1) * spacing <= width
+        }
+        if fits(4, cell: max(widest, rowColumnMinimum)) { return 4 }
+        return fits(2, cell: widest) ? 2 : 1
+    }
+
+    private func grid(_ width: CGFloat?, _ subviews: Subviews,
+                      rowColumnMinimum: CGFloat) -> (columns: Int, cell: CGSize) {
+        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+        let cell = CGSize(width: sizes.map(\.width).max() ?? 0, height: sizes.map(\.height).max() ?? 0)
+        return (Self.columns(count: subviews.count, widest: cell.width, spacing: spacing, width: width,
+                             rowColumnMinimum: rowColumnMinimum), cell)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard !subviews.isEmpty else { return .zero }
+        let (columns, cell) = grid(proposal.width, subviews, rowColumnMinimum: rowColumnMinimum)
+        let rows = (subviews.count + columns - 1) / columns
+        return CGSize(width: CGFloat(columns) * cell.width + CGFloat(columns - 1) * spacing,
+                      height: CGFloat(rows) * cell.height + CGFloat(rows - 1) * spacing)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard !subviews.isEmpty else { return }
+        // The bounds are the size answered above, which already holds the choice of rows, so the
+        // row's minimum is not asked again. Half a point keeps a width rounded down on its count.
+        let (columns, cell) = grid(bounds.width + 0.5, subviews, rowColumnMinimum: 0)
+        for (index, subview) in subviews.enumerated() {
+            subview.place(at: CGPoint(x: bounds.minX + CGFloat(index % columns) * (cell.width + spacing),
+                                      y: bounds.minY + CGFloat(index / columns) * (cell.height + spacing)),
+                          anchor: .topLeading, proposal: ProposedViewSize(cell))
+        }
     }
 }
 

@@ -10,6 +10,27 @@ import Testing
 @Suite("MeetingNeuralAec")
 struct MeetingNeuralAecTests {
 
+    @Test("a gap in either stream keeps the reference beside the microphone", arguments: [8, 60_000])
+    func gapKeepsTheReference(gap: Int) {
+        for microphoneIsAway in [true, false] {
+            let processor = PassthroughAecProcessor(frameSize: 4)
+            let aec = MeetingNeuralAec(preloadedProcessor: processor)
+            aec.resetForStreaming()
+            aec.feedSystemSamples([1, 1, 1, 1], startFrame: 0)
+            _ = aec.processStreamingMic([0.5, 0.5, 0.5, 0.5], startFrame: 0)
+            if microphoneIsAway {
+                aec.feedSystemSamples([Float](repeating: 2, count: gap))
+                aec.skipMicrophone(frames: gap)
+            } else {
+                aec.skipSystemAudio(frames: gap)
+                _ = aec.processStreamingMic([Float](repeating: 0.5, count: gap))
+            }
+            aec.feedSystemSamples([3, 3, 3, 3])
+            _ = aec.processStreamingMic([0.5, 0.5, 0.5, 0.5])
+            #expect(processor.referenceFramesByIndex.last == [3, 3, 3, 3])
+        }
+    }
+
     @Test("LocalVQE defaults to one inference thread")
     func localVQEDefaultsToOneInferenceThread() {
         #expect(LocalVQEAudioProcessor.defaultThreadCount == 1)

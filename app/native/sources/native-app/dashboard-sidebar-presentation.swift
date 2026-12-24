@@ -27,7 +27,8 @@ enum DashboardSidebarMode: Equatable {
 }
 
 // MARK: - 2. FOCUS TARGETS
-/// The sidebar controls the layout can focus when the compact overlay opens and closes.
+/// The sidebar toggles the layout can focus: the rail's when the compact overlay closes, and the
+/// overlay's own when it opens on a page without a row.
 enum DashboardSidebarFocus: Hashable {
     case railToggle
     case overlayToggle
@@ -49,6 +50,18 @@ final class DashboardSidebarPresentation {
     /// True while the layout hides the whole sidebar, as compact quick notes does for an open
     /// meeting in a very narrow window. The toggle has nothing to show then, so it does nothing.
     private(set) var isHiddenByLayout = false
+    /// True when the overlay last closed without a choice in it, so the keyboard goes back to the
+    /// toggle. A chosen destination takes the reader to its page instead.
+    private(set) var returnsFocusToToggle = false
+    /// Counts the openings. An overlay reopened while it still slides out would otherwise keep the
+    /// leaving view, which never appears again and so never takes the keyboard.
+    private(set) var overlayOpenings = 0
+    /// Folders the person folded in the sidebar's tree, and whether the tree itself is open. They
+    /// live here because the column is drawn anew each time the window changes its form.
+    var foldedFolderIDs: Set<Int64> = []
+    var showsMeetingFolders = true
+    /// Runs right before the overlay opens, while the page still holds the keyboard.
+    @ObservationIgnored var overlayWillOpen: () -> Void = {}
 
     /// How the layout draws the sidebar now.
     var style: DashboardSidebarPresentationStyle {
@@ -82,6 +95,7 @@ final class DashboardSidebarPresentation {
         guard next != mode else { return }
         mode = next
         isOverlayOpen = false
+        returnsFocusToToggle = false
     }
 
     /// Records whether the layout hides the whole sidebar. Hiding it closes the overlay, so an
@@ -89,7 +103,10 @@ final class DashboardSidebarPresentation {
     func update(isHidden: Bool) {
         guard isHidden != isHiddenByLayout else { return }
         isHiddenByLayout = isHidden
-        if isHidden { isOverlayOpen = false }
+        if isHidden {
+            isOverlayOpen = false
+            returnsFocusToToggle = false
+        }
     }
 
     /// Updates the mode from the window content width with the same unzoomed points rule as the
@@ -116,7 +133,17 @@ final class DashboardSidebarPresentation {
 
     func openOverlay() {
         guard mode == .compact, canToggle else { return }
+        if !isOverlayOpen { overlayWillOpen() }
         isOverlayOpen = true
+        overlayOpenings += 1
+        returnsFocusToToggle = true
+    }
+
+    /// Whether the rail that just appeared takes the keyboard, which it does once for a close.
+    func takesFocusReturn() -> Bool {
+        guard returnsFocusToToggle, style == .rail else { return false }
+        returnsFocusToToggle = false
+        return true
     }
 
     func closeOverlay() {
@@ -139,11 +166,68 @@ final class DashboardSidebarPresentation {
     /// Choosing a destination in the compact overlay closes it before the destination opens.
     func destinationChosen() {
         guard mode == .compact else { return }
+        returnsFocusToToggle = false
         isOverlayOpen = false
     }
 }
 
-// MARK: - 4. TOGGLE COMMAND
+// MARK: - 4. COVERED PAGE KEYBOARD
+/// Takes the keyboard from the text a page is typing in when the overlay covers it, and gives it
+/// back afterwards. Disabling the page is not enough on its own: a text field loses its place, and
+/// a native text view goes on typing under the scrim.
+@MainActor
+final class CoveredPageKeyboard {
+    weak var window: NSWindow?
+    private weak var editor: NSView?
+    private var selection = NSRange(location: 0, length: 0)
+
+    var holdsEditor: Bool { editor != nil }
+
+    func suspend() {
+        editor = nil
+        guard let window, let text = window.firstResponder as? NSTextView else { return }
+        // A text field types through an editor the whole window shares, so the field is what returns.
+        editor = text.isFieldEditor ? text.delegate as? NSView : text
+        selection = text.selectedRange()
+        window.makeFirstResponder(nil)
+    }
+
+    /// False while the text cannot take the keyboard yet, or when its page is gone.
+    func resume() -> Bool {
+        guard let window, let editor, editor.window === window, !editor.isHiddenOrHasHiddenAncestor,
+              editor.acceptsFirstResponder, window.makeFirstResponder(editor) else { return false }
+        self.editor = nil
+        let text = editor as? NSTextView ?? (editor as? NSTextField)?.currentEditor() as? NSTextView
+        if let text, NSMaxRange(selection) <= (text.string as NSString).length { text.setSelectedRange(selection) }
+        return true
+    }
+}
+
+/// Tells the covered page's keyboard which window it belongs to.
+struct CoveredPageWindowReader: NSViewRepresentable {
+    let keyboard: CoveredPageKeyboard
+
+    final class Reader: NSView {
+        var keyboard: CoveredPageKeyboard?
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            keyboard?.window = window
+        }
+    }
+
+    func makeNSView(context: Context) -> Reader {
+        let view = Reader()
+        view.keyboard = keyboard
+        return view
+    }
+
+    func updateNSView(_ view: Reader, context: Context) {
+        view.keyboard = keyboard
+        if let window = view.window { keyboard.window = window }
+    }
+}
+
+// MARK: - 5. TOGGLE COMMAND
 /// The one sidebar toggle command. The View menu item, the toggle button tooltips and the
 /// Command-K panel row all read their key and words from here, so the shortcut cannot drift
 /// between the places that show it. Control-Command-S is the macOS key for showing and hiding

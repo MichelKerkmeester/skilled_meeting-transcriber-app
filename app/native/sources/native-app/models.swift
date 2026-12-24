@@ -161,12 +161,12 @@ struct BackendOption: Equatable {
     static let bodhanCoreInt8 = BackendOption(
         backend: "bodhan", model: BodhanModel.coreInt8.rawValue,
         label: BodhanModel.coreInt8.name, sizeLabel: "~1.27 GB",
-        description: "A smaller download of Core for Indian-language speech in its native script. Detects language automatically. Uses less space; transcription can differ slightly from Pro.", recommended: false
+        description: "A smaller download of Core for Indian-language speech in its native script. Detects language automatically. Uses less space. Transcription can differ slightly from Pro.", recommended: false
     )
     static let bodhanFlexInt8 = BackendOption(
         backend: "bodhan", model: BodhanModel.flexInt8.rawValue,
         label: BodhanModel.flexInt8.name, sizeLabel: "~1.27 GB",
-        description: "A smaller download of Flex for mixed-language dictation and spoken numbers. Keeps English words in Latin letters. Uses less space; transcription can differ slightly from Pro.", recommended: false
+        description: "A smaller download of Flex for mixed-language dictation and spoken numbers. Keeps English words in Latin letters. Uses less space. Transcription can differ slightly from Pro.", recommended: false
     )
     static let bodhanFamily: [BackendOption] = [.bodhanCore, .bodhanCoreInt8, .bodhanFlex, .bodhanFlexInt8]
 
@@ -1085,6 +1085,7 @@ enum MeetingLiveCaptionBackend: String, CaseIterable, Codable, Sendable {
     case appleSpeech = "apple-speech"
     case nemotron35 = "nemotron35"
     case selectedModelBuffered = "selected_model_buffered"
+    case mistralRealtime = "mistral_realtime"
 
     static let defaultBackend: Self = .parakeetRealtimeEOU
 
@@ -1093,26 +1094,30 @@ enum MeetingLiveCaptionBackend: String, CaseIterable, Codable, Sendable {
         case .parakeetRealtimeEOU: return MeetingLiveCaptionModelStore.label
         case .appleSpeech: return BackendOption.appleSpeechAnalyzer.label
         case .nemotron35: return BackendOption.nemotron35Multilingual.label
-        case .selectedModelBuffered: return "Selected final model"
+        case .selectedModelBuffered: return "Preview of the final model"
+        case .mistralRealtime: return MistralTranscription.realtimeModelLabel
         }
     }
 
-    var settingsLabel: String {
+    /// What the model writes, for the line under its name in Settings.
+    var settingsRole: String {
         switch self {
-        case .parakeetRealtimeEOU: return "\(label) (live preview only)"
-        case .appleSpeech: return "\(label) (live + final)"
-        case .nemotron35: return "\(label) (live + final)"
-        case .selectedModelBuffered: return "\(label) (experimental preview)"
+        case .parakeetRealtimeEOU: return "Live preview only"
+        case .appleSpeech, .nemotron35: return "Live and final transcript"
+        case .selectedModelBuffered: return "Experimental preview"
+        case .mistralRealtime: return MistralSettingsCopy.sendsAudio
         }
     }
 
     var producesFinalTranscript: Bool { self == .nemotron35 || self == .appleSpeech }
+    /// Whether the live text comes from a service instead of a model on this Mac.
+    var isHosted: Bool { self == .mistralRealtime }
 
     var isDownloaded: Bool {
         switch self {
         case .parakeetRealtimeEOU: return MeetingLiveCaptionModelStore.isDownloaded()
-        // This adapter has no model of its own. Callers also validate the selected model.
-        case .selectedModelBuffered: return true
+        // These have no files of their own. Callers validate the selected model or the connection.
+        case .selectedModelBuffered, .mistralRealtime: return true
         case .appleSpeech:
             if #available(macOS 26.0, *) {
                 return AppleSpeechAnalyzerTranscriber.isSupportedOnCurrentSystem
@@ -1474,6 +1479,16 @@ struct PostProcessorOption: Identifiable, Equatable {
         cleanupSlot.flatMap { CleanupModelInstallation.installedRelease(for: $0, in: cacheDirectory) }
     }
 
+    /// The builds a file of a model without a release slot may be. The first one
+    /// is what a download fetches.
+    var pinnedBuilds: [ManagedCleanupModel] {
+        switch id {
+        case Self.s1Mini.id: [.s1Mini, .s1MiniFirstBuild]
+        case Self.qwen35_0_8b.id: [.qwen35Basic]
+        default: []
+        }
+    }
+
     var logoResourceName: String {
         if self == .qwen35_0_8b { return "qwen-logo" }
         return inputFormat == .s1Mini ? "superwhisper-logo" : "app_icon"
@@ -1514,8 +1529,8 @@ struct PostProcessorOption: Identifiable, Equatable {
         label: "Qwen Basic Cleanup",
         sizeLabel: "~533 MB",
         description: "A general-purpose option for typos and filler words. It may miss “scratch that” edits and spoken list formatting.",
-        downloadURL: URL(string: "https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF/resolve/main/Qwen3.5-0.8B-Q4_K_M.gguf")!,
-        filename: "Qwen3.5-0.8B-Q4_K_M.gguf"
+        downloadURL: ManagedCleanupModel.qwen35Basic.files[0].remoteURL,
+        filename: ManagedCleanupModel.qwen35Basic.modelFilename
     )
 
     // Fine-tuned Qwen3.5-0.8B v3 trained on Transcriber dictation correction data.
@@ -1543,25 +1558,25 @@ struct PostProcessorOption: Identifiable, Equatable {
         label: "S1-mini by Superwhisper",
         sizeLabel: "~462 MB",
         description: "English-only speech-to-text normalization with reliable filler removal, corrections, punctuation, capitalization, and written numbers, dates, times, currency, and email addresses.",
-        downloadURL: URL(string: "https://huggingface.co/superwhisper/s1-mini-GGUF/resolve/main/s1-mini-q4_k_m.gguf")!,
-        filename: "s1-mini-q4_k_m.gguf",
+        downloadURL: ManagedCleanupModel.s1Mini.files[0].remoteURL,
+        filename: ManagedCleanupModel.s1Mini.modelFilename,
         inputFormat: .s1Mini
     )
 
-    static let lfmV12 = PostProcessorOption(
-        id: "lfm25-cleanup-v12", label: "\(AppIdentity.displayName) Pro Cleanup (LFM 2.5)", sizeLabel: ManagedCleanupModel.lfm.sizeLabel,
-        description: "Fine-tuned from LFM2.5-1.2B. More capable cleanup with app and screen context. LFM Open License v1.0.",
-        downloadURL: ManagedCleanupModel.lfm.files[0].remoteURL,
-        filename: ManagedCleanupModel.lfm.modelFilename, inputFormat: .transcriberTrainedV12LFM)
     static let qwenV12 = PostProcessorOption(
         id: "qwen35-2b-cleanup-v12", label: "\(AppIdentity.displayName) Pro Cleanup (Qwen 3.5)", sizeLabel: CleanupModelRelease.qwen2BV14.artifact.downloadSizeLabel,
         description: "Fine-tuned from Qwen3.5-2B. More capable cleanup with app and screen context.",
         downloadURL: CleanupModelRelease.qwen2BV14.artifact.files[0].remoteURL,
         filename: CleanupModelRelease.qwen2BV14.artifact.modelFilename, inputFormat: .transcriberTrainedV12Qwen)
-    static let all: [PostProcessorOption] = [.finetunedV4, .lfmV12, .qwenV12, .s1Mini, .qwen35_0_8b]
+    static let all: [PostProcessorOption] = [.finetunedV4, .qwenV12, .s1Mini, .qwen35_0_8b]
 
     static let defaultOption: PostProcessorOption = .finetunedV4
     static let defaultQuilOption: PostProcessorOption = .qwen35_0_8b
+
+    /// Ids of models the app no longer offers. A saved selection loads as the default, Cleanup Lite:
+    /// it works with every transcription model, and the runtime uses a downloaded model that
+    /// fits the transcription model until the person downloads this one.
+    static let retiredIDs: Set<String> = [legacyV2.id, finetunedV3.id, "lfm25-cleanup-v12"]
 
     // Retired Lite artifacts are retained only as internal migration metadata.
     private static let knownOptions: [PostProcessorOption] = all
@@ -1578,38 +1593,38 @@ struct PostProcessorOption: Identifiable, Equatable {
         knownOptions.first { $0.id == id } ?? defaultOption
     }
 
-    static func firstDownloaded(excluding excludedID: String? = nil) -> PostProcessorOption? {
-        firstDownloaded(excluding: excludedID, downloadedIDs: downloadedIDs)
+    static func firstDownloaded(for transcriptionBackend: BackendOption, excluding excludedID: String? = nil) -> PostProcessorOption? {
+        firstDownloaded(for: transcriptionBackend, excluding: excludedID, downloadedIDs: downloadedIDs)
     }
 
-    static func firstDownloaded(excluding excludedID: String? = nil, downloadedIDs: Set<String>) -> PostProcessorOption? {
+    /// A fallback the transcription model cannot use would skip cleanup without a word, so it is not one.
+    static func firstDownloaded(for transcriptionBackend: BackendOption, excluding excludedID: String? = nil, downloadedIDs: Set<String>) -> PostProcessorOption? {
         knownOptions.first { option in
-            option.id != excludedID && downloadedIDs.contains(option.id)
+            option.id != excludedID && downloadedIDs.contains(option.id) && option.isCompatible(with: transcriptionBackend)
         }
     }
 
-    static func resolveDownloaded(id: String) -> PostProcessorOption? {
-        resolveDownloaded(id: id, downloadedIDs: downloadedIDs)
+    static func resolveDownloaded(id: String, for transcriptionBackend: BackendOption) -> PostProcessorOption? {
+        resolveDownloaded(id: id, for: transcriptionBackend, downloadedIDs: downloadedIDs)
     }
 
-    static func resolveDownloaded(id: String, downloadedIDs: Set<String>) -> PostProcessorOption? {
+    static func resolveDownloaded(id: String, for transcriptionBackend: BackendOption, downloadedIDs: Set<String>) -> PostProcessorOption? {
         let resolved = resolve(id: id)
         if downloadedIDs.contains(resolved.id) { return resolved }
-        return firstDownloaded(downloadedIDs: downloadedIDs)
+        return firstDownloaded(for: transcriptionBackend, downloadedIDs: downloadedIDs)
     }
 
-    static func runtimeOption(id: String) -> PostProcessorOption? {
+    static func runtimeOption(id: String, for transcriptionBackend: BackendOption) -> PostProcessorOption? {
         runtimeOption(
-            id: id,
-            downloadedIDs: downloadedIDs,
+            id: id, for: transcriptionBackend, downloadedIDs: downloadedIDs,
             hasDevOverride: Qwen3PostProcessorConfig.devOverrideURL() != nil
         )
     }
 
-    static func runtimeOption(id: String, downloadedIDs: Set<String>, hasDevOverride: Bool) -> PostProcessorOption? {
+    static func runtimeOption(id: String, for transcriptionBackend: BackendOption, downloadedIDs: Set<String>, hasDevOverride: Bool) -> PostProcessorOption? {
         let configured = resolve(id: id)
         if downloadedIDs.contains(configured.id) || hasDevOverride { return configured }
-        return firstDownloaded(downloadedIDs: downloadedIDs)
+        return firstDownloaded(for: transcriptionBackend, downloadedIDs: downloadedIDs)
     }
 
     static let defaultSystemPrompt = """
@@ -1801,14 +1816,14 @@ enum IndicatorAnchor: String, Codable, CaseIterable {
     var label: String {
         switch self {
         case .notch: return "Notch"
-        case .topLeading: return "Top Left"
-        case .topCenter: return "Top Center"
-        case .topTrailing: return "Top Right"
-        case .midLeading: return "Middle Left"
-        case .midTrailing: return "Middle Right"
-        case .bottomLeading: return "Bottom Left"
-        case .bottomCenter: return "Bottom Center"
-        case .bottomTrailing: return "Bottom Right"
+        case .topLeading: return "Top left"
+        case .topCenter: return "Top center"
+        case .topTrailing: return "Top right"
+        case .midLeading: return "Middle left"
+        case .midTrailing: return "Middle right"
+        case .bottomLeading: return "Bottom left"
+        case .bottomCenter: return "Bottom center"
+        case .bottomTrailing: return "Bottom right"
         case .custom: return "Custom"
         }
     }
@@ -2167,7 +2182,9 @@ struct AppConfig: Codable, Equatable {
     /// What a new meeting records unless the event carries its own choice.
     var meetingCaptureModeDefault: MeetingCaptureModeDefault = .automatic
     var showMeetingDetectionNotification: Bool = true
-    var meetingAutoStopEnabled: Bool = false
+    /// On by default for a person who never chose. A stored false stays false
+    /// because it cannot be told apart from a deliberate choice.
+    var meetingAutoStopEnabled: Bool = true
     var mutedMeetingDetectionAppBundleIDs: [String] = []
     /// Platforms (`MeetingCandidate.Platform` raw values, such as "slack") whose
     /// detected meetings start recording at once instead of waiting for a click
@@ -2219,6 +2236,16 @@ struct AppConfig: Codable, Equatable {
     var dashboardWindowFrame: WindowFrame? = nil
     var indicatorOrigin: CGPointCodable? = nil
     var openAIAPIKey: String = ""
+    /// Held in memory only. It has no coding key, so no path can write it to config.json.
+    var mistralAPIKey: String = ""
+    /// Set once the person agreed that audio may be sent to Mistral.
+    var mistralAudioConsent: Bool = false
+    /// Languages the person speaks, as codes Mistral accepts. Empty means detect.
+    var mistralLanguages: [String] = []
+    /// The hosted model that writes finished transcripts by default, or empty for the local
+    /// meeting model, which stays selected underneath as the fallback.
+    var meetingFinalHostedModel: String = ""
+    var meetingModelChoices = MeetingModelChoices()
     var anthropicAPIKey: String = ""
     var anthropicWorkspaceID: String = ""
     var openAIModel: String = ""
@@ -2287,6 +2314,8 @@ struct AppConfig: Codable, Equatable {
     var hiddenCalendarEventSourceHints: [String: String] = [:]
     var disabledCalendarIDs: [String] = []
     var calendarMeetingLinksOnly: Bool = true
+    var showCalendarAccessRow: Bool = true
+    var meetingsTodayFolded: Bool = false
     var enablePostProcessor: Bool = false
     var quilBackend: String = TranscriptCleanupBackendOption.gemma4LiteRT.backend
     var quilModel: String = Gemma4LiteRTModel.e2b.repoID
@@ -2351,6 +2380,8 @@ struct AppConfig: Codable, Equatable {
     var contributionBuyMeCoffeeClicked: Bool = false
     var contributionTweetClicked: Bool = false
     var contributionLinkedInClicked: Bool = false
+    /// The achievement unlock dates and whether the first silent backfill has run.
+    var achievementLedger = AchievementLedger()
 
     enum CodingKeys: String, CodingKey {
         case dictationHotkey = "dictation_hotkey"
@@ -2433,6 +2464,10 @@ struct AppConfig: Codable, Equatable {
         case dashboardWindowFrame = "dashboard_window_frame"
         case indicatorOrigin = "indicator_origin"
         case openAIAPIKey = "openai_api_key"
+        case mistralAudioConsent = "mistral_audio_consent"
+        case mistralLanguages = "mistral_languages"
+        case meetingFinalHostedModel = "meeting_final_hosted_model"
+        case meetingModelChoices = "meeting_model_choices"
         case anthropicAPIKey = "anthropic_api_key"
         case anthropicWorkspaceID = "anthropic_workspace_id"
         case openAIModel = "openai_model"
@@ -2487,6 +2522,8 @@ struct AppConfig: Codable, Equatable {
         case hiddenCalendarEventSourceHints = "hidden_calendar_event_source_hints"
         case disabledCalendarIDs = "disabled_calendar_ids"
         case calendarMeetingLinksOnly = "calendar_meeting_links_only"
+        case showCalendarAccessRow = "show_calendar_access_row"
+        case meetingsTodayFolded = "meetings_today_folded"
         case enablePostProcessor = "enable_post_processor"
         case quilBackend = "quil_backend"
         case quilModel = "quil_model"
@@ -2546,6 +2583,7 @@ struct AppConfig: Codable, Equatable {
         case contributionBuyMeCoffeeClicked = "contribution_buy_me_coffee_clicked"
         case contributionTweetClicked = "contribution_tweet_clicked"
         case contributionLinkedInClicked = "contribution_linkedin_clicked"
+        case achievementLedger = "achievement_ledger"
     }
 
     init() {}
@@ -2705,6 +2743,10 @@ struct AppConfig: Codable, Equatable {
         dashboardWindowFrame = try? c.decode(WindowFrame.self, forKey: .dashboardWindowFrame)
         indicatorOrigin = try? c.decode(CGPointCodable.self, forKey: .indicatorOrigin)
         openAIAPIKey = (try? c.decode(String.self, forKey: .openAIAPIKey)) ?? defaults.openAIAPIKey
+        mistralAudioConsent = (try? c.decode(Bool.self, forKey: .mistralAudioConsent)) ?? defaults.mistralAudioConsent
+        mistralLanguages = (try? c.decode([String].self, forKey: .mistralLanguages)) ?? defaults.mistralLanguages
+        meetingFinalHostedModel = (try? c.decode(String.self, forKey: .meetingFinalHostedModel)) ?? defaults.meetingFinalHostedModel
+        meetingModelChoices = (try? c.decode(MeetingModelChoices.self, forKey: .meetingModelChoices)) ?? defaults.meetingModelChoices
         anthropicAPIKey = (try? c.decode(String.self, forKey: .anthropicAPIKey)) ?? defaults.anthropicAPIKey
         anthropicWorkspaceID = (try? c.decode(String.self, forKey: .anthropicWorkspaceID)) ?? defaults.anthropicWorkspaceID
         openAIModel = SummaryModelPreset.migratedFromGPT55(
@@ -2765,15 +2807,15 @@ struct AppConfig: Codable, Equatable {
         enablePushToTalk = decodedEnablePushToTalk
             ?? OnboardingUseCase.resolved(onboardingUseCase).includesPushToTalk
         userName = (try? c.decode(String.self, forKey: .userName)) ?? defaults.userName
-        customMeetingTemplates = (try? c.decode([CustomMeetingTemplate].self, forKey: .customMeetingTemplates)) ?? defaults.customMeetingTemplates
+        customMeetingTemplates = (try? c.decode(DictationFormattingEntries<CustomMeetingTemplate>.self, forKey: .customMeetingTemplates).values) ?? defaults.customMeetingTemplates
         chatHiddenSkillIDs = (try? c.decode([String].self, forKey: .chatHiddenSkillIDs)) ?? defaults.chatHiddenSkillIDs
         chatSkillOrder = (try? c.decode([String].self, forKey: .chatSkillOrder)) ?? defaults.chatSkillOrder
         meetingSummaryOutputLanguage = (try? c.decode(String.self, forKey: .meetingSummaryOutputLanguage)) ?? defaults.meetingSummaryOutputLanguage
         meetingSummaryMaxTranscriptCharacters = (try? c.decode(Int.self, forKey: .meetingSummaryMaxTranscriptCharacters)) ?? defaults.meetingSummaryMaxTranscriptCharacters
         agentTerminalFolder = (try? c.decode(String.self, forKey: .agentTerminalFolder)) ?? defaults.agentTerminalFolder
         agentTerminalSkillFolder = (try? c.decode(String.self, forKey: .agentTerminalSkillFolder)) ?? defaults.agentTerminalSkillFolder
-        customWords = (try? c.decode([CustomWord].self, forKey: .customWords)) ?? defaults.customWords
-        dictionarySuggestions = (try? c.decode([DictionarySuggestion].self, forKey: .dictionarySuggestions)) ?? defaults.dictionarySuggestions
+        customWords = (try? c.decode(DictationFormattingEntries<CustomWord>.self, forKey: .customWords).values) ?? defaults.customWords
+        dictionarySuggestions = (try? c.decode(DictationFormattingEntries<DictionarySuggestion>.self, forKey: .dictionarySuggestions).values) ?? defaults.dictionarySuggestions
         dismissedDictionarySuggestionKeys = (try? c.decode([String].self, forKey: .dismissedDictionarySuggestionKeys)) ?? defaults.dismissedDictionarySuggestionKeys
         enableDictionaryCorrectionPrompts = (try? c.decode(Bool.self, forKey: .enableDictionaryCorrectionPrompts)) ?? defaults.enableDictionaryCorrectionPrompts
         enableAutomaticDiagnosticIssuePrompts = (try? c.decode(Bool.self, forKey: .enableAutomaticDiagnosticIssuePrompts)) ?? defaults.enableAutomaticDiagnosticIssuePrompts
@@ -2797,6 +2839,8 @@ struct AppConfig: Codable, Equatable {
         )) ?? defaults.hiddenCalendarEventSourceHints
         disabledCalendarIDs = (try? c.decode([String].self, forKey: .disabledCalendarIDs)) ?? defaults.disabledCalendarIDs
         calendarMeetingLinksOnly = (try? c.decode(Bool.self, forKey: .calendarMeetingLinksOnly)) ?? defaults.calendarMeetingLinksOnly
+        showCalendarAccessRow = (try? c.decode(Bool.self, forKey: .showCalendarAccessRow)) ?? defaults.showCalendarAccessRow
+        meetingsTodayFolded = (try? c.decode(Bool.self, forKey: .meetingsTodayFolded)) ?? defaults.meetingsTodayFolded
         enablePostProcessor = (try? c.decode(Bool.self, forKey: .enablePostProcessor)) ?? defaults.enablePostProcessor
         quilBackend = TranscriptCleanupBackendOption
             .resolved((try? c.decode(String.self, forKey: .quilBackend)) ?? defaults.quilBackend)
@@ -2813,7 +2857,7 @@ struct AppConfig: Codable, Equatable {
             .resolved(try? c.decode(String.self, forKey: .postProcessorGemmaModel))
             .repoID
         activePostProcessorId = (try? c.decode(String.self, forKey: .activePostProcessorId)) ?? defaults.activePostProcessorId
-        if [PostProcessorOption.legacyV2.id, PostProcessorOption.finetunedV3.id].contains(activePostProcessorId) {
+        if PostProcessorOption.retiredIDs.contains(activePostProcessorId) {
             activePostProcessorId = PostProcessorOption.defaultOption.id
         }
         postProcessorChatGPTModel = SummaryModelPreset.supportedChatGPTModel(
@@ -2835,7 +2879,7 @@ struct AppConfig: Codable, Equatable {
         dictationAppFormattingRules = (try? c.decode(DictationFormattingEntries<DictationAppFormattingRule>.self, forKey: .dictationAppFormattingRules).values) ?? []
         dictationFormattingTemplates = (try? c.decode(DictationFormattingEntries<DictationFormattingTemplate>.self, forKey: .dictationFormattingTemplates).values) ?? []
         dictationFormattingSetupDismissed = (try? c.decode(Bool.self, forKey: .dictationFormattingSetupDismissed)) ?? false
-        customTranscriptCleanupPrompts = (try? c.decode([CustomTranscriptCleanupPrompt].self, forKey: .customTranscriptCleanupPrompts)) ?? defaults.customTranscriptCleanupPrompts
+        customTranscriptCleanupPrompts = (try? c.decode(DictationFormattingEntries<CustomTranscriptCleanupPrompt>.self, forKey: .customTranscriptCleanupPrompts).values) ?? defaults.customTranscriptCleanupPrompts
         activeTranscriptCleanupPromptId = (try? c.decode(String.self, forKey: .activeTranscriptCleanupPromptId)) ?? defaults.activeTranscriptCleanupPromptId
         postProcessorSystemPrompt = (try? c.decode(String.self, forKey: .postProcessorSystemPrompt)) ?? defaults.postProcessorSystemPrompt
         if TranscriptCleanupPrompts.resolve(id: activeTranscriptCleanupPromptId, custom: customTranscriptCleanupPrompts).id != activeTranscriptCleanupPromptId {
@@ -2884,6 +2928,7 @@ struct AppConfig: Codable, Equatable {
         contributionBuyMeCoffeeClicked = (try? c.decode(Bool.self, forKey: .contributionBuyMeCoffeeClicked)) ?? defaults.contributionBuyMeCoffeeClicked
         contributionTweetClicked = (try? c.decode(Bool.self, forKey: .contributionTweetClicked)) ?? defaults.contributionTweetClicked
         contributionLinkedInClicked = (try? c.decode(Bool.self, forKey: .contributionLinkedInClicked)) ?? defaults.contributionLinkedInClicked
+        achievementLedger = (try? c.decode(AchievementLedger.self, forKey: .achievementLedger)) ?? defaults.achievementLedger
     }
 
     var resolvedCohereLanguage: CohereTranscribeLanguage {
@@ -2997,4 +3042,143 @@ enum DictationState: String {
     case preparing
     case recording
     case transcribing
+}
+
+// MARK: - 32. MODEL MAKER
+/// The company that made a model: who trained its weights, or the base a fine-tune started from.
+/// Never the runtime that runs it and never who converted it. Every list of models reads it here,
+/// so one model names the same company everywhere.
+enum ModelMaker {
+    static let alibaba = "Alibaba"
+    static let anthropic = "Anthropic"
+    static let apple = "Apple"
+    static let bodhan = "Bodhan AI"
+    static let cohere = "Cohere"
+    static let fermion = "Fermion Research"
+    static let google = "Google"
+    static let ibm = "IBM"
+    static let mistral = "Mistral AI"
+    static let moondream = "Moondream"
+    static let nvidia = "NVIDIA"
+    static let openAI = "OpenAI"
+    static let superwhisper = "Superwhisper"
+
+    /// How the name of a model family starts. The longer name of a family stands before the shorter.
+    private static let families: [(prefix: String, maker: String)] = [
+        ("apple-", apple), ("bodhan", bodhan), ("chat-latest", openAI), ("claude", anthropic),
+        ("cohere", cohere), ("gemma", google), ("gpt-", openAI), ("granite", ibm),
+        ("indic-transcribe", bodhan), ("medasr", google), ("mistral", mistral), ("nemotron", nvidia),
+        ("parakeet-redux", moondream), ("parakeet", nvidia), ("phonon", fermion), ("qwen", alibaba),
+        ("sensevoice", alibaba), ("superwhisper", superwhisper), ("voxtral", mistral), ("whisper", openAI),
+    ]
+
+    /// The company a model id names, or nil where the id does not say. A typed id of a custom
+    /// server can name anything, so only the families the app knows are read.
+    static func of(modelID: String) -> String? {
+        var name = modelID.lowercased()
+        // A planner id on this Mac wraps the repository id in "local:<runtime>:".
+        if name.hasPrefix("local:") { name = name.split(separator: ":").last.map(String.init) ?? name }
+        name = name.split(separator: "/").last.map(String.init) ?? name
+        return families.first { name.hasPrefix($0.prefix) }?.maker
+    }
+
+    /// The company of a summary model. Claude Code names its models by their tier alone.
+    static func of(summaryModel modelID: String, provider: MeetingSummaryBackendOption) -> String? {
+        if provider == .gemmaMLX { return google }
+        if provider == .claudeCode, SummaryModelPreset.claudeCodeModels.contains(where: { $0.id == modelID }) {
+            return anthropic
+        }
+        return of(modelID: modelID)
+    }
+
+    /// The company of a choice in a Settings menu that lists models, and nil for any other choice.
+    static func of(settingID: String, choiceID: String) -> String? {
+        switch settingID {
+        case "dictation_model", "dictation_fallback_model", "meeting_model":
+            if let option = BackendOption.all.first(where: { MeetingFinalModel.id(for: $0) == choiceID }) {
+                return option.maker
+            }
+            return choiceID.split(separator: ":").last.flatMap { of(modelID: String($0)) }
+        case "live_transcript":
+            return MeetingLiveModel(id: choiceID)?.maker ?? of(modelID: choiceID)
+        case "cleanup_on_device_model", "quill_local_model":
+            return Gemma4LiteRTModel(rawValue: choiceID)?.maker ?? of(modelID: choiceID)
+        case "cotypist_model":
+            return CotypistModel(rawValue: choiceID)?.maker
+        case "summary_gemma_model":
+            return of(summaryModel: choiceID, provider: .gemmaMLX)
+        case "summary_claude_code_model":
+            return of(summaryModel: choiceID, provider: .claudeCode)
+        case "cua_model", "openai_dictation_model",
+             "cleanup_chatgpt_model", "cleanup_openai_model", "cleanup_anthropic_model",
+             "summary_chatgpt_model", "summary_openai_model", "summary_anthropic_model":
+            return of(modelID: choiceID)
+        default:
+            return nil
+        }
+    }
+
+    /// The second line of a model's row in a menu. The company leads, so a cut line loses the end
+    /// of what follows it and never a part of the name.
+    static func line(_ maker: String?, _ detail: String?) -> String? {
+        let parts = [maker, detail].compactMap { $0 }.filter { !$0.isEmpty }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+}
+
+extension BackendOption {
+    var maker: String? {
+        switch backend {
+        // Whisper ids are bare sizes and one Gemma id is a local build name, so neither says.
+        case "whisper": return ModelMaker.openAI
+        case "gemma4-litert": return ModelMaker.google
+        default: return ModelMaker.of(modelID: model)
+        }
+    }
+}
+
+extension PostProcessorOption {
+    var maker: String? { ModelMaker.of(modelID: id) }
+}
+
+extension Gemma4LiteRTModel {
+    var maker: String { ModelMaker.google }
+}
+
+extension CotypistModel {
+    var maker: String? { ModelMaker.of(modelID: rawValue) }
+}
+
+extension MeetingLiveCaptionBackend {
+    /// Nil for the preview of the final model, which is a way to show text and not a model.
+    var maker: String? {
+        switch self {
+        case .parakeetRealtimeEOU, .nemotron35: return ModelMaker.nvidia
+        case .appleSpeech: return ModelMaker.apple
+        case .selectedModelBuffered: return nil
+        case .mistralRealtime: return ModelMaker.mistral
+        }
+    }
+}
+
+extension MeetingFinalModel {
+    var maker: String? {
+        switch self {
+        case .local(let option): return option.maker
+        case .mistral: return ModelMaker.mistral
+        }
+    }
+}
+
+extension MeetingLiveModel {
+    var maker: String? {
+        switch self {
+        case .off: return nil
+        case .backend(let backend): return backend.maker
+        }
+    }
+}
+
+extension ChatModelChoice {
+    var maker: String? { ModelMaker.of(summaryModel: modelID, provider: provider) }
 }

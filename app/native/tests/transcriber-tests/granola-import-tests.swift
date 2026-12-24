@@ -24,6 +24,29 @@ struct GranolaImportTests {
         try body(store)
     }
 
+    @Test func returnImportsAndEscapeClosesOnceMeetingsAreListed() {
+        let listed = GranolaImportFooter.resolve(recordCount: 1, hasReport: false, isBusy: false)
+        #expect(listed.trailing.map(\.title) == ["Cancel", "Import 1 meeting"])
+        #expect(listed.trailing.first { $0.key == .returnKey }?.action == .importRecords)
+        #expect(listed.trailing.first { $0.key == .escape }?.action == .cancel)
+        #expect(listed.leading?.action == .chooseDifferent && listed.leading?.key == nil)
+        #expect(!listed.showsPrivacyNote)
+        #expect(GranolaImportFooter.resolve(recordCount: 3, hasReport: false, isBusy: false)
+            .trailing.last?.title == "Import 3 meetings")
+
+        #expect(GranolaImportFooter.resolve(recordCount: 128, hasReport: false, isBusy: true).leading == nil)
+        #expect(GranolaImportCopy.subtitle(recordCount: 12, hasReport: false)
+            == "12 meetings found. Check the list, then import.")
+        #expect(GranolaImportCopy.subtitle(recordCount: 12, hasReport: true) == "Import finished")
+        #expect(GranolaImportCopy.result(imported: 1) == "1 meeting imported.")
+
+        let reading = GranolaImportFooter.resolve(recordCount: 0, hasReport: false, isBusy: true)
+        #expect(reading.showsProgress && !reading.showsPrivacyNote)
+        let empty = GranolaImportFooter.resolve(recordCount: 0, hasReport: false, isBusy: false)
+        #expect(empty.showsPrivacyNote && !empty.showsProgress)
+        #expect(empty.trailing.first { $0.key == .returnKey }?.action == .chooseExport)
+    }
+
     @Test @MainActor func exportStepsAreScalableTextWithTheConfirmedSecondClick() {
         let steps = GranolaImportView.exportSteps
         #expect(steps.count == 3)

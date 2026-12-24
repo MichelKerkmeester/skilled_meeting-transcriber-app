@@ -3,6 +3,7 @@
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
 import Foundation
+import TranscriberCore
 
 struct GoogleCalendarCredentials {
     let clientId: String
@@ -21,10 +22,10 @@ struct GoogleCalendarCredentials {
             return creds
         }
 
-        // 2. Try dev config file
+        // 2. Try dev config file, which is the person's own and closed to a test host
         let devPath = NSString("~/.config/transcriber/google-oauth.json").expandingTildeInPath
         let devURL = URL(fileURLWithPath: devPath)
-        if let creds = parse(url: devURL) {
+        if TranscriberPaths.isPackagedProcess, let creds = parse(url: devURL) {
             fputs("[google-cal] credentials loaded from ~/.config/transcriber/\n", stderr)
             return creds
         }

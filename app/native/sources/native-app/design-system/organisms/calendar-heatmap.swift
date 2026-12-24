@@ -112,7 +112,7 @@ enum TranscriberCalendarHeatmapLogic {
     static func ink(level: Int) -> Color {
         switch level {
         case 0: return TranscriberTheme.textTertiary
-        case 1, 2: return TranscriberTheme.textPrimary
+        case 1: return TranscriberTheme.textPrimary
         default: return TranscriberTheme.backgroundBase
         }
     }
@@ -171,15 +171,11 @@ enum TranscriberCalendarHeatmapMetrics {
     static var compactCellHeight: CGFloat { TranscriberChartMetrics.cellHeightNarrow }
     static var regularWidth: CGFloat { TranscriberChartMetrics.heatmapWidth }
     static var compactWidth: CGFloat { TranscriberChartMetrics.heatmapWidthNarrow }
-    static var weekdayLabelSize: CGFloat { rem(11) }
-    static var dayNumberSize: CGFloat { rem(11) }
     static var todayOutlineWidth: CGFloat { rem(1) }
     static var todayOutlineInset: CGFloat { rem(-2) }
     static var tooltipPaddingHorizontal: CGFloat { TranscriberTheme.spacing8 }
     static var tooltipPaddingVertical: CGFloat { TranscriberTheme.spacing4 }
     static var pagerIconSize: CGFloat { TranscriberTheme.glyphSmall }
-    static var pagerTitleSize: CGFloat { rem(12) }
-    static var legendTextSize: CGFloat { rem(11) }
     static var swatchSize: CGFloat { TranscriberChartMetrics.legendSwatchSize }
     static var swatchRadius: CGFloat { TranscriberChartMetrics.legendSwatchRadius }
     static var legendGap: CGFloat { TranscriberChartMetrics.legendGap }
@@ -201,6 +197,8 @@ struct TranscriberCalendarHeatmap: View {
     var size: Size = .regular
     var showsLegend = true
     var width: CGFloat? = nil
+    /// The line the key stands on, for a card that lines it up with a footer beside it.
+    var legendHeight: CGFloat? = nil
     /// Resting day for the gallery and screenshot harness, since a render cannot hover.
     var restingDate: Date? = nil
     /// VoiceOver label for the calendar grid.
@@ -209,9 +207,10 @@ struct TranscriberCalendarHeatmap: View {
     var unitName: String = "words"
     /// Singular count unit used when a day holds exactly one.
     var singularUnitName: String = "word"
-    @State private var hoveredDate: Date?
-    @State private var focusedDate: Date?
-    @State private var pageIndex = 0
+    /// The month page shown, when the card draws its pager beside its own title.
+    var pageIndex: Binding<Int>? = nil
+    @State private var cursor = TranscriberChartCursor<Date>()
+    @State private var storedPageIndex = 0
     @FocusState private var focused: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -230,11 +229,16 @@ struct TranscriberCalendarHeatmap: View {
     private var currentPage: TranscriberCalendarHeatmapPage? {
         let state = pageState
         guard !state.pages.isEmpty else { return nil }
-        return state.pages[min(max(pageIndex, 0), state.pages.count - 1)]
+        let index = min(max(pageIndex?.wrappedValue ?? storedPageIndex, 0), state.pages.count - 1)
+        return state.pages[index]
+    }
+
+    private func setPageIndex(_ value: Int) {
+        if let pageIndex { pageIndex.wrappedValue = value } else { storedPageIndex = value }
     }
 
     private var activeDate: Date? {
-        hoveredDate ?? focusedDate ?? restingDate
+        cursor.active ?? restingDate
     }
 
     var body: some View {
@@ -243,15 +247,15 @@ struct TranscriberCalendarHeatmap: View {
         let weeks = page.map { TranscriberCalendarHeatmapLogic.weeks(from: $0.days, calendar: calendar) } ?? []
         let activeDay = activeDate.flatMap { date in days.first { calendar.isDate($0.date, inSameDayAs: date) } }
         return VStack(alignment: .leading, spacing: TranscriberCalendarHeatmapMetrics.gap) {
-            if state.pages.count > 1 {
+            if state.pages.count > 1, pageIndex == nil {
                 pager(state: state)
             }
             weekdayHeader
             WeeklyGrid(weeks: weeks, cellHeight: cellHeight, width: resolvedWidth,
                        calendar: calendar, activeDate: activeDate, today: now, reduceMotion: reduceMotion,
                        unitName: unitName, singularUnitName: singularUnitName,
-                       onHover: { date in hoveredDate = date },
-                       onActivate: { date in hoveredDate = date })
+                       onHover: { date in if let date { cursor.hover(date) } else { cursor.endHover() } },
+                       onActivate: { date in cursor.hover(date) })
                 .overlay(alignment: .topTrailing) {
                     if let activeDay {
                         tooltip(activeDay)
@@ -259,7 +263,10 @@ struct TranscriberCalendarHeatmap: View {
                     }
                 }
             if showsLegend {
+                // Twice the cell gap above the key, so it reads apart from the last week.
                 TranscriberCalendarHeatmapLegend(unitName: unitName)
+                    .frame(height: legendHeight)
+                    .padding(.top, TranscriberCalendarHeatmapMetrics.legendGap)
             }
         }
         .frame(width: resolvedWidth, alignment: .leading)
@@ -271,11 +278,13 @@ struct TranscriberCalendarHeatmap: View {
         .onKeyPress(.upArrow) { moveFocus(by: -7); return .handled }
         .onKeyPress(.downArrow) { moveFocus(by: 7); return .handled }
         .onChange(of: days) { _, _ in
-            pageIndex = pageState.defaultIndex
-            hoveredDate = nil
-            focusedDate = nil
+            setPageIndex(pageState.defaultIndex)
+            cursor = TranscriberChartCursor()
         }
-        .onAppear { pageIndex = state.defaultIndex }
+        .onChange(of: focused) { _, focused in
+            if !focused { cursor.endFocus() }
+        }
+        .onAppear { setPageIndex(state.defaultIndex) }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(accessibilityLabel)
         .accessibilityValue(activeDay.map { TranscriberCalendarHeatmapLogic.accessibilityValue(
@@ -287,7 +296,7 @@ struct TranscriberCalendarHeatmap: View {
         HStack(spacing: TranscriberCalendarHeatmapMetrics.gap) {
             ForEach(TranscriberCalendarHeatmapLogic.weekdayLabels, id: \.self) { label in
                 Text(label)
-                    .font(TranscriberTheme.font(size: TranscriberCalendarHeatmapMetrics.weekdayLabelSize, weight: .medium))
+                    .font(TranscriberTheme.metadata())
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .frame(width: cellWidth, alignment: .center)
             }
@@ -300,41 +309,17 @@ struct TranscriberCalendarHeatmap: View {
     }
 
     private func pager(state: (pages: [TranscriberCalendarHeatmapPage], defaultIndex: Int)) -> some View {
-        HStack(spacing: TranscriberCalendarHeatmapMetrics.gap) {
-            pagerButton("Previous month", symbol: .caretLeft, enabled: pageIndex > 0) {
-                pageIndex = max(0, pageIndex - 1)
-            }
-            Text(pageTitle(currentPage))
-                .font(TranscriberTheme.font(size: TranscriberCalendarHeatmapMetrics.pagerTitleSize, weight: .medium))
-                .foregroundStyle(TranscriberTheme.textSecondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            pagerButton("Next month", symbol: .caretRight, enabled: pageIndex < state.pages.count - 1) {
-                pageIndex = min(state.pages.count - 1, pageIndex + 1)
-            }
-        }
-    }
-
-    private func pageTitle(_ page: TranscriberCalendarHeatmapPage?) -> String {
-        guard let month = page?.monthStart else { return "" }
-        return month.formatted(.dateTime.month(.wide).year())
-    }
-
-    private func pagerButton(_ label: String, symbol: TranscriberPhosphorName, enabled: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            TranscriberIcon(symbol, size: TranscriberCalendarHeatmapMetrics.pagerIconSize)
-                .foregroundStyle(enabled ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
-                .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.transcriber(.quiet))
-        .disabled(!enabled)
-        .accessibilityLabel(label)
+        let shown = min(max(pageIndex?.wrappedValue ?? storedPageIndex, 0), max(state.pages.count - 1, 0))
+        return TranscriberHeatmapPager(pages: state.pages, pageIndex: Binding(
+            get: { shown },
+            set: { setPageIndex($0) }
+        ))
     }
 
     private func tooltip(_ day: TranscriberCalendarHeatmapDay) -> some View {
         Text(TranscriberCalendarHeatmapLogic.tooltipText(for: day, calendar: calendar,
                                                     unitName: unitName, singularUnitName: singularUnitName))
-            .font(TranscriberTheme.font(size: TranscriberCalendarHeatmapMetrics.pagerTitleSize, weight: .medium))
+            .font(TranscriberTheme.captionMedium())
             .foregroundStyle(TranscriberTheme.textPrimary)
             .padding(.horizontal, TranscriberCalendarHeatmapMetrics.tooltipPaddingHorizontal)
             .padding(.vertical, TranscriberCalendarHeatmapMetrics.tooltipPaddingVertical)
@@ -351,14 +336,14 @@ struct TranscriberCalendarHeatmap: View {
     private func moveFocus(by offset: Int) {
         let pageDays = (currentPage?.days ?? days).sorted { $0.date < $1.date }
         guard !pageDays.isEmpty else { return }
-        let current = focusedDate.flatMap { date in pageDays.firstIndex { calendar.isDate($0.date, inSameDayAs: date) } }
+        let current = cursor.origin.flatMap { date in pageDays.firstIndex { calendar.isDate($0.date, inSameDayAs: date) } }
         let next: Int
         if let current {
             next = min(max(current + offset, 0), pageDays.count - 1)
         } else {
             next = offset < 0 ? pageDays.count - 1 : 0
         }
-        focusedDate = pageDays[next].date
+        cursor.focus(pageDays[next].date)
     }
 }
 
@@ -440,7 +425,7 @@ private struct HeatmapCell: View {
             }
             .overlay {
                 Text("\(calendar.component(.day, from: day.date))")
-                    .font(TranscriberTheme.font(size: TranscriberCalendarHeatmapMetrics.dayNumberSize, weight: .semibold))
+                    .font(TranscriberTheme.metadata())
                     .monospacedDigit()
                     .foregroundStyle(TranscriberCalendarHeatmapLogic.ink(level: level))
             }
@@ -465,6 +450,53 @@ private struct HeatmapCell: View {
     }
 }
 
+// MARK: - 7b. MONTH PAGER
+/// The previous and next month arrows with their month label kept together in one row, for a
+/// card that places them at the right of its title and for the calendar's own page row.
+struct TranscriberHeatmapPager: View {
+    let pages: [TranscriberCalendarHeatmapPage]
+    @Binding var pageIndex: Int
+
+    private var shownIndex: Int {
+        min(max(pageIndex, 0), max(pages.count - 1, 0))
+    }
+
+    private var title: String {
+        guard pages.indices.contains(shownIndex), let month = pages[shownIndex].monthStart else { return "" }
+        return month.formatted(.dateTime.month(.wide).year())
+    }
+
+    var body: some View {
+        HStack(spacing: TranscriberCalendarHeatmapMetrics.gap) {
+            pagerButton("Previous month", symbol: .caretLeft, enabled: shownIndex > 0) {
+                pageIndex = max(0, shownIndex - 1)
+            }
+            Text(title)
+                .font(TranscriberTheme.captionMedium())
+                .foregroundStyle(TranscriberTheme.textSecondary)
+                .lineLimit(1)
+                .fixedSize()
+            pagerButton("Next month", symbol: .caretRight, enabled: shownIndex < pages.count - 1) {
+                pageIndex = min(pages.count - 1, shownIndex + 1)
+            }
+        }
+        .fixedSize()
+    }
+
+    private func pagerButton(_ label: String, symbol: TranscriberPhosphorName, enabled: Bool,
+                             action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            TranscriberIcon(symbol, size: TranscriberCalendarHeatmapMetrics.pagerIconSize)
+                .foregroundStyle(enabled ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
+                .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.transcriber(.quiet))
+        .disabled(!enabled)
+        .accessibilityLabel(label)
+    }
+}
+
 // MARK: - 8. HEATMAP LEGEND
 /// The sequential scale key: Fewer words, the five steps from the empty neutral to the peak, More.
 struct TranscriberCalendarHeatmapLegend: View {
@@ -480,7 +512,7 @@ struct TranscriberCalendarHeatmapLegend: View {
             }
             Text("More")
         }
-        .font(TranscriberTheme.font(size: TranscriberCalendarHeatmapMetrics.legendTextSize, weight: .medium))
+        .font(TranscriberTheme.metadata())
         .foregroundStyle(TranscriberTheme.textTertiary)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Fewer \(unitName) to more \(unitName), five steps")

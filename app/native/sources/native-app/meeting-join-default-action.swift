@@ -31,11 +31,11 @@ enum MeetingJoinDefaultAction: String, Codable, CaseIterable {
     var symbolName: String {
         switch self {
         case .joinAndRecord:
-            return "video.fill"
+            return "video"
         case .joinOnly:
             return "arrow.up.forward.app.fill"
         case .recordOnly:
-            return "record.circle"
+            return "waveform"
         }
     }
 

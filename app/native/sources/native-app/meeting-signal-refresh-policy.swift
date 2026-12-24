@@ -69,6 +69,7 @@ struct MeetingRecordingLifecycleSnapshot: Equatable {
     let callEndSilenceThresholdSeconds: TimeInterval
     let callEndMergeFloorSeconds: TimeInterval
     let callEndSplitThresholdSeconds: TimeInterval
+    let meetingAutoStopEnabled: Bool
 
     init(
         phase: MeetingCapturePhase,
@@ -79,7 +80,8 @@ struct MeetingRecordingLifecycleSnapshot: Equatable {
         callEndCountdownSeconds: Int = 10,
         callEndSilenceThresholdSeconds: TimeInterval = 600,
         callEndMergeFloorSeconds: TimeInterval = 10,
-        callEndSplitThresholdSeconds: TimeInterval = 60
+        callEndSplitThresholdSeconds: TimeInterval = 60,
+        meetingAutoStopEnabled: Bool = true
     ) {
         self.phase = phase
         self.sessionID = sessionID
@@ -90,6 +92,7 @@ struct MeetingRecordingLifecycleSnapshot: Equatable {
         self.callEndSilenceThresholdSeconds = callEndSilenceThresholdSeconds
         self.callEndMergeFloorSeconds = callEndMergeFloorSeconds
         self.callEndSplitThresholdSeconds = callEndSplitThresholdSeconds
+        self.meetingAutoStopEnabled = meetingAutoStopEnabled
     }
 
     var isRecording: Bool { phase.isRecording }
@@ -197,6 +200,8 @@ struct MeetingSignalRefreshPolicy {
     let browserSuspiciousThrottle: TimeInterval
     let browserIdleThrottle: TimeInterval
     let activeTabFallbackThrottle: TimeInterval
+    /// The pause after a look at the browser for a switch to an app that holds no meetings.
+    let appSwitchThrottle: TimeInterval
 
     init(
         idleFallbackInterval: TimeInterval = 120,
@@ -207,7 +212,8 @@ struct MeetingSignalRefreshPolicy {
         maximumAudioAttributionAttempts: Int = 2,
         browserSuspiciousThrottle: TimeInterval = 3,
         browserIdleThrottle: TimeInterval = 120,
-        activeTabFallbackThrottle: TimeInterval = 15
+        activeTabFallbackThrottle: TimeInterval = 15,
+        appSwitchThrottle: TimeInterval = 15
     ) {
         self.idleFallbackInterval = idleFallbackInterval
         self.suspiciousFallbackInterval = suspiciousFallbackInterval
@@ -218,6 +224,7 @@ struct MeetingSignalRefreshPolicy {
         self.browserSuspiciousThrottle = browserSuspiciousThrottle
         self.browserIdleThrottle = browserIdleThrottle
         self.activeTabFallbackThrottle = activeTabFallbackThrottle
+        self.appSwitchThrottle = appSwitchThrottle
     }
 
     func decision(
@@ -232,9 +239,14 @@ struct MeetingSignalRefreshPolicy {
         let mode: MeetingDetectionMode = suspicious ? .suspicious : .idle
         let fallbackInterval = suspicious ? suspiciousFallbackInterval : idleFallbackInterval
         let audioEpisode = audioEvidence.episode
-        let canRefreshAudio = trigger != .audioAttributionChanged && !suppressAudioAttribution
+        let canRefreshAudio = trigger != .audioAttributionChanged
             && monitoringMode.allowsTrackedAudioRefresh
-        let refreshAudioAttribution = canRefreshAudio && monitoringMode.allowsFullAudioAttribution
+        // Prompt suppression gates the full discovery attribution only. The
+        // tracked refresh re-reads the objects discovery already retained, so
+        // it runs while a recording suppresses the prompt: the call-end
+        // liveness read and the re-acquisition of a lost client need it.
+        let refreshAudioAttribution = canRefreshAudio && !suppressAudioAttribution
+            && monitoringMode.allowsFullAudioAttribution
             && shouldRefreshAudioAttribution(
                 episode: audioEpisode,
                 attempt: state.audioAttributionAttempt,
@@ -331,12 +343,21 @@ struct MeetingSignalRefreshPolicy {
         mode: MeetingDetectionMode,
         now: Date
     ) -> Bool {
-        if trigger == .startup || trigger == .workspaceActivated || trigger == .calendarChanged {
-            return isThrottleExpired(since: state.lastBrowserRefreshAt, throttle: 0, now: now)
+        // A meeting often opens with a switch to the browser or to a meeting app, so that one looks
+        // at once. A switch between other apps can wait out a short pause.
+        if trigger == .startup || (trigger == .workspaceActivated && state.foregroundIsMeetingCapableApp) {
+            return true
         }
 
         let throttle = mode == .suspicious ? browserSuspiciousThrottle : browserIdleThrottle
-        guard mode == .suspicious || trigger == .fallbackTimer || trigger == .manualRefresh else {
+        if trigger == .workspaceActivated {
+            return isThrottleExpired(since: state.lastBrowserRefreshAt,
+                                     throttle: min(throttle, appSwitchThrottle), now: now)
+        }
+        // The calendar reports once a minute, and keeps the pause of the mode: seconds while an
+        // event runs, minutes on a quiet day.
+        guard mode == .suspicious || trigger == .fallbackTimer || trigger == .manualRefresh
+            || trigger == .calendarChanged else {
             return false
         }
         return isThrottleExpired(since: state.lastBrowserRefreshAt, throttle: throttle, now: now)

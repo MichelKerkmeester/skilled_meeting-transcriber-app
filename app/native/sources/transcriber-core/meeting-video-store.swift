@@ -58,7 +58,6 @@ public final class MeetingVideoStore: @unchecked Sendable {
     private var db: OpaquePointer?
     private let lock = NSRecursiveLock()
     private var activeRecordings: Set<String> = []
-    private let transient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
 
     public init(databaseURL: URL, root: URL) throws {
         self.root = root
@@ -119,11 +118,11 @@ public final class MeetingVideoStore: @unchecked Sendable {
                 var stmt: OpaquePointer?
                 guard sqlite3_prepare_v2(db, "INSERT OR REPLACE INTO meeting_video_clips SELECT ?,?,?,?,? WHERE EXISTS(SELECT 1 FROM meetings WHERE id=? AND deleted_at IS NULL)", -1, &stmt, nil) == SQLITE_OK else { throw failure() }
                 defer { sqlite3_finalize(stmt) }
-                sqlite3_bind_text(stmt, 1, item.id, -1, transient)
-                sqlite3_bind_text(stmt, 2, item.kind.rawValue, -1, transient)
+                SQLiteText.bind(item.id, at: 1, in: stmt)
+                SQLiteText.bind(item.kind.rawValue, at: 2, in: stmt)
                 if let id = item.meetingID { sqlite3_bind_int64(stmt, 3, id) } else { sqlite3_bind_null(stmt, 3) }
                 sqlite3_bind_double(stmt, 4, item.capturedAt.timeIntervalSince1970)
-                sqlite3_bind_text(stmt, 5, body, -1, transient)
+                SQLiteText.bind(body, at: 5, in: stmt)
                 sqlite3_bind_int64(stmt, 6, item.meetingID!)
                 guard sqlite3_step(stmt) == SQLITE_DONE, sqlite3_changes(db) == 1 else { throw failure() }
 
@@ -201,7 +200,7 @@ public final class MeetingVideoStore: @unchecked Sendable {
                 guard sqlite3_prepare_v2(db, "SELECT 1 FROM meetings WHERE id=? AND deleted_at IS NULL AND NOT EXISTS(SELECT 1 FROM meeting_video_cleanup WHERE id=?)", -1, &stmt, nil) == SQLITE_OK else { throw failure() }
                 defer { sqlite3_finalize(stmt) }
                 sqlite3_bind_int64(stmt, 1, item.meetingID ?? -1)
-                sqlite3_bind_text(stmt, 2, item.id, -1, transient)
+                SQLiteText.bind(item.id, at: 2, in: stmt)
                 let status = sqlite3_step(stmt)
                 if status == SQLITE_ROW {
                     let video = try url(for: item.path)
@@ -241,7 +240,7 @@ public final class MeetingVideoStore: @unchecked Sendable {
                 var deletion: OpaquePointer?
                 guard sqlite3_prepare_v2(db, "DELETE FROM meeting_video_cleanup WHERE id=?", -1, &deletion, nil) == SQLITE_OK else { throw failure() }
                 defer { sqlite3_finalize(deletion) }
-                sqlite3_bind_text(deletion, 1, item.id, -1, transient)
+                SQLiteText.bind(item.id, at: 1, in: deletion)
                 guard sqlite3_step(deletion) == SQLITE_DONE else { throw failure() }
             } catch { if firstError == nil { firstError = error } }
         }
@@ -256,8 +255,8 @@ public final class MeetingVideoStore: @unchecked Sendable {
             var statement: OpaquePointer?
             guard sqlite3_prepare_v2(db, "INSERT OR REPLACE INTO meeting_video_cleanup VALUES(?,?)", -1, &statement, nil) == SQLITE_OK else { throw failure() }
             defer { sqlite3_finalize(statement) }
-            sqlite3_bind_text(statement, 1, item.id, -1, transient)
-            sqlite3_bind_text(statement, 2, String(decoding: try JSONEncoder().encode(item), as: UTF8.self), -1, transient)
+            SQLiteText.bind(item.id, at: 1, in: statement)
+            SQLiteText.bind(String(decoding: try JSONEncoder().encode(item), as: UTF8.self), at: 2, in: statement)
             guard sqlite3_step(statement) == SQLITE_DONE else { throw failure() }
         }
         try execute("BEGIN IMMEDIATE")
@@ -267,7 +266,7 @@ public final class MeetingVideoStore: @unchecked Sendable {
                     var stmt: OpaquePointer?
                     guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK else { throw failure() }
                     defer { sqlite3_finalize(stmt) }
-                    sqlite3_bind_text(stmt, 1, id, -1, transient)
+                    SQLiteText.bind(id, at: 1, in: stmt)
                     guard sqlite3_step(stmt) == SQLITE_DONE else { throw failure() }
                 }
             }

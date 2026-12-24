@@ -39,8 +39,15 @@ final class GoogleCalendarAuthManager {
     private static let authURL = "https://accounts.google.com/o/oauth2/v2/auth"
     private static let tokenURL = "https://oauth2.googleapis.com/token"
     private static let redirectURI = "http://localhost:1456/auth/callback"
-    private static let scopes = "https://www.googleapis.com/auth/calendar.events.readonly"
+    static let readScope = "https://www.googleapis.com/auth/calendar.events.readonly"
+    static let writeScope = "https://www.googleapis.com/auth/calendar.events"
     private static let callbackTimeoutSeconds: TimeInterval = 300
+
+    /// The scopes a sign-in asks for. The write scope joins only when the account consented to
+    /// editing; an ordinary read-only sign-in never requests it.
+    static func scope(editing: Bool) -> String {
+        editing ? "\(readScope) \(writeScope)" : readScope
+    }
 
     private let credentials: GoogleCalendarCredentials?
 
@@ -65,12 +72,13 @@ final class GoogleCalendarAuthManager {
         tokenRead(key: "access_token") != nil
     }
 
-    func signIn() async throws {
+    func signIn(editing: Bool = false) async throws {
         guard let credentials else { throw GoogleCalendarAuthError.notAvailable }
         let (verifier, challenge) = generatePKCE()
         let code = try await startCallbackServerAndOpenBrowser(
             codeChallenge: challenge,
-            clientId: credentials.clientId
+            clientId: credentials.clientId,
+            editing: editing
         )
         let tokens = try await exchangeCodeForTokens(
             code: code,
@@ -133,13 +141,13 @@ final class GoogleCalendarAuthManager {
 
     // MARK: - 3. OAUTH FLOW
 
-    private func buildAuthorizationURL(codeChallenge: String, state: String, clientId: String) -> URL? {
+    private func buildAuthorizationURL(codeChallenge: String, state: String, clientId: String, editing: Bool) -> URL? {
         var components = URLComponents(string: Self.authURL)!
         components.queryItems = [
             URLQueryItem(name: "client_id", value: clientId),
             URLQueryItem(name: "redirect_uri", value: Self.redirectURI),
             URLQueryItem(name: "response_type", value: "code"),
-            URLQueryItem(name: "scope", value: Self.scopes),
+            URLQueryItem(name: "scope", value: Self.scope(editing: editing)),
             URLQueryItem(name: "state", value: state),
             URLQueryItem(name: "code_challenge", value: codeChallenge),
             URLQueryItem(name: "code_challenge_method", value: "S256"),
@@ -149,7 +157,7 @@ final class GoogleCalendarAuthManager {
         return components.url
     }
 
-    private func startCallbackServerAndOpenBrowser(codeChallenge: String, clientId: String) async throws -> String {
+    private func startCallbackServerAndOpenBrowser(codeChallenge: String, clientId: String, editing: Bool) async throws -> String {
         try await withCheckedThrowingContinuation { continuation in
             let port: NWEndpoint.Port = 1456
             let params = NWParameters.tcp
@@ -178,7 +186,8 @@ final class GoogleCalendarAuthManager {
             let authURL = self.buildAuthorizationURL(
                 codeChallenge: codeChallenge,
                 state: expectedState,
-                clientId: clientId
+                clientId: clientId,
+                editing: editing
             )
 
             listener.stateUpdateHandler = { state in

@@ -44,6 +44,15 @@ struct TranscriberSearchBarTests {
         #expect(TranscriberSearchFieldLogic.escape(text: "alex") == .clear)
     }
 
+    @Test("A placeholder too long for the field shortens at a word boundary, never mid-word")
+    func shortPlaceholderKeepsWholeWords() {
+        #expect(TranscriberSearchFieldLogic.shortPlaceholder("Search shortcuts…") == "Search…")
+        #expect(TranscriberSearchFieldLogic.shortPlaceholder("Search models…") == "Search…")
+        #expect(TranscriberSearchFieldLogic.shortPlaceholder("Find meetings by title") == "Find…")
+        #expect(TranscriberSearchFieldLogic.shortPlaceholder("Search") == "Search")
+        #expect(TranscriberSearchFieldLogic.shortPlaceholder("") == "")
+    }
+
     @Test("The picker field and the shared chrome keep one type role size at every zoom")
     func pickerFieldFontMatchesSharedField() {
         #expect(TranscriberTextFont.body.size == 14)
@@ -68,7 +77,7 @@ struct TranscriberSearchBarTests {
     func matchCountLabels() {
         #expect(TranscriberMatchCount.label(1) == "1 match")
         #expect(TranscriberMatchCount.label(50) == "50 matches")
-        #expect(TranscriberMatchCount.accessory(3) == .text("3 matches"))
+        #expect(TranscriberMatchCount.accessory(3) == .column("3 matches", .matchCount))
         #expect(TranscriberMatchCount.accessory(0) == nil)
         #expect(TranscriberMatchCount.accessory(nil) == nil)
         #expect(TranscriberMatchCount.total([3, 1, 46]) == "50 matches")
@@ -108,7 +117,7 @@ struct TranscriberSearchBarTests {
     func globalRowCount() {
         let counted = GlobalSearchRowLogic.row(for: Self.result(.meeting, "1", count: 50), now: Self.morning,
                                                locale: Self.gb, timeZone: Self.utc)
-        #expect(counted.accessories == [.text("50 matches"), .column("9 Oct")])
+        #expect(counted.accessories == [.column("50 matches", .matchCount), .column("9 Oct")])
         let uncounted = GlobalSearchRowLogic.row(for: Self.result(.meeting, "2", count: nil), now: Self.morning,
                                                  locale: Self.gb, timeZone: Self.utc)
         #expect(uncounted.accessories == [.column("9 Oct")])
@@ -119,9 +128,9 @@ struct TranscriberSearchBarTests {
         let meeting = MeetingRecord(id: 7, title: "Budget review", startTime: "2025-10-09T09:53:00Z", durationSeconds: 1_500,
                                     rawTranscript: "", formattedNotes: "", wordCount: 0, folderID: nil, status: .completed)
         let accessories = MeetingsListLogic.accessories(for: meeting, folderName: nil, matchCount: 4, locale: Self.gb, timeZone: Self.utc)
-        #expect(accessories.first == .text("4 matches"))
+        #expect(accessories.first == .column("4 matches", .matchCount))
         #expect(MeetingsListLogic.accessories(for: meeting, folderName: nil, locale: Self.gb, timeZone: Self.utc)
-                    .contains(.text("4 matches")) == false)
+                    .contains(.column("4 matches", .matchCount)) == false)
         let dictation = TimelineEntry.dictation(DictationRecord(id: 1, timestamp: "2025-10-09T09:53:00Z", durationSeconds: 4,
             rawText: "Alex and alex", appContext: "", wordCount: 3, source: "dictation", targetAppName: "Slack"))
         let row = ActivityListLogic.row(for: dictation, showsKind: false, matchCount: 2, locale: Self.gb, timeZone: Self.utc)

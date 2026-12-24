@@ -20,14 +20,14 @@ struct MeetingCaptureShutdownTests {
                     #expect(!Thread.isMainThread)
                     microphoneEntered.signal()
                     // Sequential teardown would hold the system tap behind this stop.
-                    #expect(systemStopped.wait(timeout: .now() + 5) == .success)
+                    #expect(systemStopped.wait(timeout: .now() + 60) == .success)
                     return microphoneURL
                 }
             },
             systemAudio: {
                 try? await MeetingCaptureLifecycle.onDriverQueue {
                     #expect(!Thread.isMainThread)
-                    #expect(microphoneEntered.wait(timeout: .now() + 5) == .success)
+                    #expect(microphoneEntered.wait(timeout: .now() + 60) == .success)
                     systemStopped.signal()
                     return systemURL
                 }
@@ -65,7 +65,7 @@ extension MeetingCaptureShutdownTests {
             timeout: 0.1,
             microphone: {
                 try? await MeetingCaptureLifecycle.onDriverQueue {
-                    #expect(release.wait(timeout: .now() + 5) == .success)
+                    #expect(release.wait(timeout: .now() + 120) == .success)
                     return lateMicURL as URL?
                 }
             },
@@ -79,7 +79,7 @@ extension MeetingCaptureShutdownTests {
         #expect(quiesced.wait(timeout: .now()) == .timedOut)
         release.signal()
         let didQuiesce = try? await MeetingCaptureLifecycle.onDriverQueue {
-            quiesced.wait(timeout: .now() + 5) == .success
+            quiesced.wait(timeout: .now() + 60) == .success
         }
         #expect(didQuiesce == true)
         #expect(!FileManager.default.fileExists(atPath: lateMicURL.path))

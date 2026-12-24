@@ -642,7 +642,7 @@ struct DictionaryCLIWriteTests {
             let error = cliError(attempt)
             #expect(error?.errorBody.code == "invalid_input", "\(index)")
             #expect(error?.exitCode == 4, "\(index)")
-            #expect(error?.errorBody.message == "The dictionary stored in config.json cannot be read, so Skilled Transcriber shows its built-in default instead.", "\(index)")
+            #expect(error?.errorBody.message == "The dictionary stored in config.json cannot be read in full, so this command falls back to the built-in default.", "\(index)")
             #expect(error?.errorBody.fix?.contains("No dictionary write runs until then.") == true, "\(index)")
         }
         #expect(try unreadable.configBytes() == before)
@@ -1288,7 +1288,7 @@ struct DictionaryCLIWriteTests {
             #expect(error.exitCode == 4, "\(written)")
             #expect(error.errorBody.message.contains("could not be read back to check the change"), "\(written)")
             #expect(error.errorBody.fix == fix, "\(written)")
-            let blamesTheValue = error.errorBody.message.contains("Skilled Transcriber shows its built-in default instead")
+            let blamesTheValue = error.errorBody.message.contains("this command falls back to the built-in default")
             #expect(blamesTheValue == fix.hasPrefix("Restore"), "\(written)")
         }
     }

@@ -9,14 +9,15 @@ import SwiftUI
 /// inside the label, so the clickable area exceeds the glyphs without changing their style.
 struct TranscriberTextButton: View {
     let title: String
-    let font: Font
+    /// Nil takes the medium caption, at actual size on a zoom exempt surface.
+    let font: Font?
     let color: Color
     let action: () -> Void
     @Environment(\.transcriberZoomExempt) private var exempt
-    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.transcriberLooksEnabled) private var isEnabled
     private var m: TranscriberMetrics { exempt ? .fixed : .live }
 
-    init(_ title: String, font: Font = TranscriberTheme.caption(), color: Color = TranscriberTheme.textSecondary, action: @escaping () -> Void) {
+    init(_ title: String, font: Font? = nil, color: Color = TranscriberTheme.textSecondary, action: @escaping () -> Void) {
         self.title = title
         self.font = font
         self.color = color
@@ -26,11 +27,11 @@ struct TranscriberTextButton: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(font)
+                .font(font ?? m.captionMedium())
                 .foregroundStyle(isEnabled ? color : TranscriberTheme.textTertiary)
                 .lineLimit(1)
-                .padding(.horizontal, m.rem(6))
-                .frame(minHeight: m.rem(28))
+                .padding(.horizontal, m.spacing8)
+                .frame(minHeight: m.controlHeight)
         }
         .buttonStyle(.transcriber(.quiet))
         .fixedSize()

@@ -1314,6 +1314,7 @@ final class TranscriberICloudSyncEngine {
             cloud["summaryText"] = nil as NSString?
             cloud["manualNotes"] = nil as NSString?
             cloud["followUpToRecordName"] = nil as NSString?
+            cloud["meetingPauses"] = nil as NSString?
             return cloud
         }
         cloud["title"] = record.title as NSString?
@@ -1321,6 +1322,7 @@ final class TranscriberICloudSyncEngine {
         cloud["speakerTranscript"] = record.speakerTranscript as NSString?
         cloud["summaryText"] = record.summaryText as NSString?
         cloud["manualNotes"] = record.manualNotes as NSString?
+        cloud["meetingPauses"] = record.meetingPauses as NSString?
         return cloud
     }
 
@@ -1363,7 +1365,8 @@ final class TranscriberICloudSyncEngine {
             isDeleted: isDeleted,
             cloudChangeTag: record.recordChangeTag,
             cloudSystemFields: encodedSystemFields(for: record),
-            followUpToRecordName: record["followUpToRecordName"] as? String
+            followUpToRecordName: record["followUpToRecordName"] as? String,
+            meetingPauses: record["meetingPauses"] as? String
         )
     }
 
@@ -1629,6 +1632,7 @@ final class TranscriberICloudSyncEngine {
             "localSource",
             "meetingStatus",
             "followUpToRecordName",
+            "meetingPauses",
             "engineIdentifier",
             "createdAt",
             "updatedAt",

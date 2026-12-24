@@ -2,9 +2,12 @@
 // MODULE: Transcriber Notes Toolbar
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
-// The persistent formatting toolbar above the notes document. Every control stays visible and
-// clickable, and at the narrow column the hidden block commands move into the More formatting
-// panel so no command is reachable only by a shortcut.
+// The compact formatting bar that floats over a text selection in the notes document. It shows
+// only while text is selected, so empty and unfocused notes carry no chrome. It keeps the order of
+// the first row of the two-row bar, and the writing skills lead its More formatting panel, where
+// each stands with its word. It never draws past its column: when room is short, tools move into
+// that panel one step at a time, so every command stays visible or one click away there.
+import AppKit
 import SwiftUI
 
 // MARK: - 1. COMMANDS AND MODEL
@@ -68,7 +71,7 @@ enum NotesToolbarBlockType: String, CaseIterable, Equatable, Sendable {
 
     var symbol: String? {
         switch self {
-        case .text: return "text"
+        case .text: return "textformat"
         case .heading1, .heading2, .heading3: return "text"
         case .bulletedList: return "list.bullet"
         case .numberedList: return "list.number"
@@ -101,15 +104,32 @@ enum NotesToolbarMark: String, CaseIterable, Equatable, Sendable {
         }
     }
 
-    var shortcut: String? {
+    /// The key that runs the mark on selected text, with Command. The notes answer it and the help text
+    /// names it from here, so the two never differ.
+    private var keys: (letter: String, isShifted: Bool) {
         switch self {
-        case .bold: return "⌘B"
-        case .italic: return "⌘I"
-        case .underline: return "⌘U"
-        case .strikethrough: return "⇧⌘S"
-        case .inlineCode: return "⌘E"
-        case .link: return "⌘K"
+        case .bold: return ("b", false)
+        case .italic: return ("i", false)
+        case .underline: return ("u", false)
+        case .strikethrough: return ("s", true)
+        case .inlineCode: return ("e", false)
+        case .link: return ("k", false)
         }
+    }
+
+    /// The key a row or a help text names. Command-K opens Actions everywhere else on the page, so
+    /// the link names none, although it still answers the key on selected text.
+    var shortcut: String? {
+        self == .link ? nil : (keys.isShifted ? "⇧" : "") + "⌘" + keys.letter.uppercased()
+    }
+
+    /// The mark a key press asks for, if it asks for one.
+    init?(keysOf event: NSEvent) {
+        let flags = event.modifierFlags.intersection([.command, .control, .option, .shift])
+        guard flags.contains(.command), flags.isDisjoint(with: [.control, .option]),
+              let letter = event.charactersIgnoringModifiers?.lowercased(),
+              let mark = Self.allCases.first(where: { $0.keys.letter == letter && $0.keys.isShifted == flags.contains(.shift) }) else { return nil }
+        self = mark
     }
 }
 
@@ -121,6 +141,8 @@ enum NotesToolbarCommand: Equatable, Hashable, Sendable {
     case insertBlock(NotesToolbarBlockType)
     case insertTimestamp
     case improve
+    /// A writing skill in the More formatting panel of a narrow bar.
+    case skill(SelectionBubbleSkill)
     case ask
     case moreFormatting
 
@@ -133,6 +155,7 @@ enum NotesToolbarCommand: Equatable, Hashable, Sendable {
         case .insertBlock(let type): return "block-\(type.rawValue)"
         case .insertTimestamp: return "timestamp"
         case .improve: return "improve"
+        case .skill(let skill): return "skill-\(skill.rawValue)"
         case .ask: return "ask"
         case .moreFormatting: return "more-formatting"
         }
@@ -146,7 +169,8 @@ enum NotesToolbarCommand: Equatable, Hashable, Sendable {
         case .mark(let mark): return mark.title
         case .insertBlock(let type): return type.menuTitle
         case .insertTimestamp: return "Insert timestamp"
-        case .improve: return "Improve"
+        case .improve: return SelectionBubbleSkill.improveWriting.title
+        case .skill(let skill): return skill.title
         case .ask: return "Ask"
         case .moreFormatting: return "More formatting"
         }
@@ -158,36 +182,70 @@ struct NotesToolbarModel: Equatable, Sendable {
     var activeMarks: Set<NotesToolbarMark> = []
     var canUndo = true
     var canRedo = true
+    /// Set on a compact page. No word leaves the bar there: a word goes only with its control, into
+    /// More formatting, which writes it out.
     var isCompact = false
     var isImproving = false
     var isAskEnabled = true
+    /// How many further commands a short column moved into More, from the front of `overflowOrder`.
+    var overflowStep = 0
+    /// False under a bar that shows the writing skills in a row of their own.
+    var listsSkillsInMore = true
+    /// False for a template layout, which has no meeting to ask about, to improve against or to time.
+    var showsMeetingActions = true
 
-    static let hiddenWhenCompact: [NotesToolbarBlockType] = [.numberedList, .quote, .callout, .divider]
+    /// The order tools leave the bar for More where the column is too narrow for all of them. The
+    /// block type, More formatting and Ask stay on the bar in every column the page can draw.
+    static let overflowOrder: [NotesToolbarCommand] = [
+        .insertBlock(.numberedList), .insertBlock(.bulletedList), .mark(.link), .mark(.inlineCode),
+        .mark(.strikethrough), .mark(.underline), .mark(.italic), .mark(.bold),
+    ]
 
-    var primaryCommands: [NotesToolbarCommand] {
-        var commands: [NotesToolbarCommand] = [.undo, .redo, .blockType(blockType)]
-        commands += NotesToolbarMark.allCases.map { .mark($0) }
-        commands.append(.insertBlock(.bulletedList))
-        if !isCompact { commands.append(.insertBlock(.numberedList)) }
-        commands.append(.insertBlock(.todo))
-        if !isCompact {
-            commands.append(.insertBlock(.quote))
-            commands.append(.insertBlock(.callout))
-            commands.append(.insertBlock(.divider))
+    /// The bars a column can hold, widest first.
+    var fittingSteps: [NotesToolbarModel] {
+        (overflowStep...Self.overflowOrder.count).map { count in
+            var step = self
+            step.overflowStep = count
+            return step
         }
-        commands.append(.insertTimestamp)
-        if isCompact { commands.append(.moreFormatting) }
-        commands.append(.improve)
-        commands.append(.ask)
-        return commands
     }
 
+    /// The floating bar's groups in drawing order: block type, inline marks, the lists with More
+    /// formatting, Ask. Undo and redo stay on the keyboard and the Edit menu, so the bar stays one
+    /// short row.
+    var groups: [[NotesToolbarCommand]] {
+        let moved = Self.overflowOrder.prefix(overflowStep)
+        let every: [[NotesToolbarCommand]] = [
+            [.blockType(blockType)],
+            NotesToolbarMark.allCases.map { .mark($0) },
+            [.insertBlock(.bulletedList), .insertBlock(.numberedList), .moreFormatting],
+            showsMeetingActions ? [.ask] : [],
+        ]
+        return every
+            .map { group in group.filter { !moved.contains($0) } }
+            .filter { !$0.isEmpty }
+    }
+
+    var primaryCommands: [NotesToolbarCommand] {
+        groups.flatMap { $0 }
+    }
+
+    /// The block commands the bar folds into More formatting, so each one stays one click away.
     var overflowCommands: [NotesToolbarCommand] {
-        NotesToolbarModel.hiddenWhenCompact.map { .insertBlock($0) }
+        skillCommands + Array(Self.overflowOrder.prefix(overflowStep))
+            + [.insertBlock(.todo), .insertBlock(.quote), .insertBlock(.callout), .insertBlock(.divider)]
+            + (showsMeetingActions ? [.insertTimestamp] : [])
+    }
+
+    /// The writing skills, which lead More formatting. Improve writing has a command of its own. A
+    /// bar with a row of skills draws them there instead.
+    private var skillCommands: [NotesToolbarCommand] {
+        guard listsSkillsInMore, showsMeetingActions else { return [] }
+        return [.improve] + SelectionBubbleSkill.allCases.filter { $0 != .improveWriting }.map { .skill($0) }
     }
 
     var allCommands: [NotesToolbarCommand] {
-        primaryCommands + (isCompact ? overflowCommands : [])
+        primaryCommands + overflowCommands
     }
 
     func isEnabled(_ command: NotesToolbarCommand) -> Bool {
@@ -195,6 +253,9 @@ struct NotesToolbarModel: Equatable, Sendable {
         case .undo: return canUndo
         case .redo: return canRedo
         case .ask: return isAskEnabled
+        // One suggestion at a time. A new action item asks no model.
+        case .improve: return !isImproving
+        case .skill(let skill): return skill.writingSkill == nil || !isImproving
         default: return true
         }
     }
@@ -218,12 +279,44 @@ struct NotesToolbarModel: Equatable, Sendable {
 
     /// The sections of the More formatting panel, built for the shared TranscriberActionPanel.
     var overflowSections: [TranscriberActionSection] {
-        let actions = overflowCommands.compactMap { command -> TranscriberAction? in
-            guard case .insertBlock(let type) = command else { return nil }
-            return TranscriberAction(id: "overflow-\(type.rawValue)", title: type.menuTitle,
-                                symbol: type.symbol ?? "", badges: type.badge.map { [TranscriberActionBadge(text: $0)] } ?? [])
+        func action(_ command: NotesToolbarCommand) -> TranscriberAction {
+            if case .insertBlock(let type) = command {
+                return TranscriberAction(id: Self.overflowID(command), title: type.menuTitle,
+                                    symbol: type.symbol ?? "", badges: type.badge.map { [TranscriberActionBadge(text: $0)] } ?? [])
+            }
+            var badges: [TranscriberActionBadge] = []
+            if case .mark(let mark) = command, let shortcut = mark.shortcut {
+                badges = [TranscriberActionBadge(text: shortcut)]
+            }
+            return TranscriberAction(id: Self.overflowID(command), title: command.accessibilityLabel,
+                                symbol: Self.overflowSymbol(command), isEnabled: isEnabled(command), badges: badges)
         }
-        return [TranscriberActionSection(id: "more-formatting", title: "More formatting", actions: actions)]
+        let skills = skillCommands
+        let formatting = overflowCommands.filter { !skills.contains($0) }
+        return (skills.isEmpty ? [] : [TranscriberActionSection(id: "writing", title: "Writing", actions: skills.map(action))])
+            + [TranscriberActionSection(id: "more-formatting", title: "More formatting", actions: formatting.map(action))]
+    }
+
+    static func overflowID(_ command: NotesToolbarCommand) -> String {
+        if case .insertBlock(let type) = command { return "overflow-\(type.rawValue)" }
+        return "overflow-\(command.id)"
+    }
+
+    private static func overflowSymbol(_ command: NotesToolbarCommand) -> String {
+        switch command {
+        case .insertTimestamp: return "clock"
+        case .improve, .skill(.improveWriting): return "sparkle"
+        case .skill(.proofread): return "checkmark.circle"
+        case .skill(.shorten): return "scissors"
+        case .skill(.makeActionItem): return "checkmark.square"
+        case .mark(.bold): return "bold"
+        case .mark(.italic): return "italic"
+        case .mark(.underline): return "underline"
+        case .mark(.strikethrough): return "strikethrough"
+        case .mark(.inlineCode): return "chevron.left.forwardslash.chevron.right"
+        case .mark(.link): return "link"
+        default: return "ellipsis"
+        }
     }
 }
 
@@ -231,66 +324,59 @@ struct NotesToolbarModel: Equatable, Sendable {
 
 struct TranscriberNotesToolbar: View {
     let model: NotesToolbarModel
+    /// Runs before More opens, with the model of the row on screen, whose hidden commands the panel lists.
+    var onMore: (NotesToolbarModel) -> Void = { _ in }
     let onCommand: (NotesToolbarCommand) -> Void
 
     var body: some View {
-        HStack(spacing: 0) {
-            ForEach(Array(groups.enumerated()), id: \.offset) { index, group in
-                if index > 0 {
-                    Rectangle()
-                        .fill(TranscriberTheme.listBorder)
-                        .frame(width: TranscriberTheme.hairline, height: rem(TranscriberTheme.spacing16))
-                        .padding(.horizontal, rem(NotesEditorMetrics.toolbarSeparatorGap / 2))
-                        .accessibilityHidden(true)
-                }
-                HStack(spacing: rem(TranscriberTheme.spacing2)) {
-                    ForEach(group, id: \.self) { command in
-                        button(for: command)
-                    }
-                }
+        // The first bar that fits is drawn. The narrowest stays when none does.
+        ViewThatFits(in: .horizontal) {
+            ForEach(Array(model.fittingSteps.enumerated()), id: \.offset) { _, step in
+                row(step)
             }
         }
-        .padding(.horizontal, rem(NotesEditorMetrics.toolbarPaddingX))
-        .frame(height: rem(NotesEditorMetrics.toolbarHeight))
-        .frame(maxWidth: .infinity, alignment: .leading)
         .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: rem(NotesEditorMetrics.toolbarCorner)))
         .overlay {
             RoundedRectangle(cornerRadius: rem(NotesEditorMetrics.toolbarCorner))
                 .strokeBorder(TranscriberTheme.listBorder, lineWidth: TranscriberTheme.hairline)
                 .allowsHitTesting(false)
         }
+        .transcriberElevation(.floating)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Notes formatting")
     }
 
-    private var groups: [[NotesToolbarCommand]] {
-        let commands = model.primaryCommands
-        var result: [[NotesToolbarCommand]] = []
-        func choose(_ predicate: (NotesToolbarCommand) -> Bool) {
-            let group = commands.filter(predicate)
-            if !group.isEmpty { result.append(group) }
-        }
-        choose { $0 == .undo || $0 == .redo }
-        choose { if case .blockType = $0 { return true }; return false }
-        choose { if case .mark = $0 { return true }; return false }
-        choose {
-            switch $0 {
-            case .insertBlock, .insertTimestamp, .moreFormatting: return true
-            default: return false
+    private func row(_ step: NotesToolbarModel) -> some View {
+        HStack(spacing: 0) {
+            ForEach(Array(step.groups.enumerated()), id: \.offset) { index, group in
+                if index > 0 {
+                    Rectangle()
+                        .fill(TranscriberTheme.listBorder)
+                        .frame(width: TranscriberTheme.hairline, height: rem(NotesEditorMetrics.toolbarSeparatorHeight))
+                        .padding(.horizontal, rem(NotesEditorMetrics.toolbarSeparatorGap / 2))
+                        .accessibilityHidden(true)
+                }
+                HStack(spacing: TranscriberTheme.spacing2) {
+                    ForEach(group, id: \.self) { command in
+                        button(for: command, in: step)
+                    }
+                }
             }
         }
-        choose { $0 == .improve || $0 == .ask }
-        return result
+        .padding(.horizontal, rem(NotesEditorMetrics.toolbarPaddingX))
+        .frame(height: rem(NotesEditorMetrics.toolbarHeight))
+        .fixedSize()
     }
 
-    private func button(for command: NotesToolbarCommand) -> some View {
-        let enabled = model.isEnabled(command)
-        let active = model.isActive(command)
+    private func button(for command: NotesToolbarCommand, in step: NotesToolbarModel) -> some View {
+        let enabled = step.isEnabled(command)
+        let active = step.isActive(command)
         let ink: Color = enabled ? (active ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary) : TranscriberTheme.textTertiary
         return Button {
+            if command == .moreFormatting { onMore(step) }
             onCommand(command)
         } label: {
-            HStack(spacing: rem(TranscriberTheme.spacing4)) {
+            HStack(spacing: TranscriberTheme.spacing4) {
                 glyph(for: command)
                 if let label = textLabel(for: command) {
                     Text(label)
@@ -303,6 +389,7 @@ struct TranscriberNotesToolbar: View {
             }
             .foregroundStyle(ink)
             .padding(.horizontal, rem(NotesEditorMetrics.toolbarButtonPaddingX))
+            .frame(minWidth: rem(NotesEditorMetrics.toolbarButtonMinimumWidth))
             .frame(height: rem(NotesEditorMetrics.toolbarButtonHeight))
             .background(active ? TranscriberTheme.surfaceSelected : Color.clear,
                         in: RoundedRectangle(cornerRadius: rem(NotesEditorMetrics.toolbarButtonCorner)))
@@ -331,7 +418,7 @@ struct TranscriberNotesToolbar: View {
         case .insertBlock(let type):
             switch type {
             case .bulletedList: TranscriberIcon(.listBullets, size: rem(NotesEditorMetrics.toolbarIconSize))
-            case .numberedList: TranscriberIcon(.list, size: rem(NotesEditorMetrics.toolbarIconSize))
+            case .numberedList: TranscriberStoredIcon(symbol: "list.number", size: rem(NotesEditorMetrics.toolbarIconSize))
             case .todo: TranscriberIcon(.listChecks, size: rem(NotesEditorMetrics.toolbarIconSize))
             case .quote: TranscriberIcon(.quotes, size: rem(NotesEditorMetrics.toolbarIconSize))
             case .callout: TranscriberIcon(.chatText, size: rem(NotesEditorMetrics.toolbarIconSize))
@@ -340,8 +427,9 @@ struct TranscriberNotesToolbar: View {
             }
         case .insertTimestamp:
             TranscriberIcon(.clock, size: rem(NotesEditorMetrics.toolbarIconSize))
-        case .improve:
-            TranscriberIcon(.sparkle, size: rem(NotesEditorMetrics.toolbarIconSize))
+        // The skills stand in More formatting, which draws its own rows.
+        case .improve, .skill:
+            EmptyView()
         case .ask:
             TranscriberIcon(.chatCircleDots, size: rem(NotesEditorMetrics.toolbarIconSize))
         case .moreFormatting:
@@ -361,18 +449,14 @@ struct TranscriberNotesToolbar: View {
         case .strikethrough:
             Text("S").font(TranscriberTheme.font(size: NotesEditorMetrics.toolbarFontSize, weight: .medium)).strikethrough()
         case .inlineCode:
-            Text("</>").font(TranscriberTheme.font(size: NotesEditorMetrics.dueChipFontSize, weight: .medium, design: .monospaced))
+            Text("</>").lineLimit(1).fixedSize().font(TranscriberTheme.font(size: NotesEditorMetrics.dueChipFontSize, weight: .medium, design: .monospaced))
         case .link:
             TranscriberIcon(.linkSimple, size: rem(NotesEditorMetrics.toolbarIconSize))
         }
     }
 
     private func textLabel(for command: NotesToolbarCommand) -> String? {
-        switch command {
-        case .improve: return "Improve"
-        case .ask: return "Ask"
-        default: return nil
-        }
+        command == .ask ? "Ask" : nil
     }
 
     private func helpText(for command: NotesToolbarCommand) -> String {

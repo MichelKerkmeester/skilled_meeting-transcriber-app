@@ -136,7 +136,7 @@ public struct MeetingChatRetrieval: Sendable {
         }
     }
 
-    /// Can be scheduled in the background before the user asks their first question.
+    /// Indexes every waiting meeting at once. `prepareNextMeeting` does the same in small steps.
     @discardableResult public func prepareIndex() throws -> MeetingChatRetrievalMetrics {
         try connection { db in
             if useFTS && ContentPrivacy.shared.permits(privacy) { _ = prepareFTS(db: db) }
@@ -144,35 +144,58 @@ public struct MeetingChatRetrieval: Sendable {
         }
     }
 
+    /// Indexes one waiting meeting and answers whether it found one, so a caller can stop between
+    /// two meetings. Private mode keeps its own short-lived index and prepares nothing ahead.
+    public func prepareNextMeeting() throws -> Bool {
+        guard ContentPrivacy.shared.permits(privacy) else { return false }
+        return try connection { db in
+            guard let id = try nextWaitingMeeting(db: db) else { return false }
+            if useFTS { _ = prepareFTS(db: db) }
+            _ = try index(id, db: db)
+            return true
+        }
+    }
+
     private func reconcileIndex(db: OpaquePointer?) throws -> MeetingChatRetrievalMetrics {
         var metrics = MeetingChatRetrievalMetrics()
-        while true {
+        while let id = try nextWaitingMeeting(db: db) {
             try Task.checkCancellation()
-            let dirty = try MeetingChatSQL.rows("SELECT meeting_id FROM meeting_chat_dirty_sources ORDER BY meeting_id LIMIT 200", db: db) { sqlite3_column_int64($0, 0) }
-            guard !dirty.isEmpty else { return metrics }
-            try MeetingChatSQL.transaction(db: db) {
-                let snapshots = try MeetingChatSQL.snapshots(scope: .init(selection: .meetings(dirty)), db: db)
-                metrics.sourceSnapshotCount += snapshots.count
-                let byID = Dictionary(uniqueKeysWithValues: snapshots.map { ($0.meetingID, $0) })
-                for id in dirty {
-                    try Task.checkCancellation()
-                    try MeetingChatSQL.execute("DELETE FROM meeting_chat_passages WHERE meeting_id=?", [.integer(id)], db: db)
-                    try MeetingChatSQL.execute("DELETE FROM meeting_chat_index_state WHERE meeting_id=?", [.integer(id)], db: db)
-                    if let source = byID[id] {
-                        metrics.reindexedMeetingCount += 1
-                        let passages = MeetingChatPassages.extract(from: source)
-                        if !passages.isEmpty {
-                            for passage in passages {
-                                let searchable = source.title + " " + source.participantNames.joined(separator: " ") + " " + passage.excerpt
-                                try MeetingChatSQL.execute("INSERT INTO meeting_chat_passages(id,meeting_id,revision,text,body) VALUES(?,?,?,?,?)", [.text(passage.id), .integer(id), .text(passage.revision), .text(searchable), .text(try MeetingChatSQL.encode(passage))], db: db)
-                            }
-                            try MeetingChatSQL.execute("INSERT INTO meeting_chat_index_state VALUES(?,?,?,?)", [.integer(id), .text(source.revision), .real(source.startDate.timeIntervalSince1970), source.folderID.map { .integer($0) } ?? .null], db: db)
-                        }
+            let work = try index(id, db: db)
+            metrics.sourceSnapshotCount += work.sourceSnapshotCount
+            metrics.reindexedMeetingCount += work.reindexedMeetingCount
+        }
+        try Task.checkCancellation()
+        return metrics
+    }
+
+    private func nextWaitingMeeting(db: OpaquePointer?) throws -> Int64? {
+        try MeetingChatSQL.rows("SELECT meeting_id FROM meeting_chat_dirty_sources ORDER BY meeting_id LIMIT 1", db: db) { sqlite3_column_int64($0, 0) }.first
+    }
+
+    /// Each meeting commits by itself, so a save of the person waits for one meeting at most and
+    /// a stopped run goes on where it was.
+    private func index(_ id: Int64, db: OpaquePointer?) throws -> MeetingChatRetrievalMetrics {
+        var metrics = MeetingChatRetrievalMetrics()
+        try MeetingChatSQL.transaction(db: db) {
+            // Another connection may have indexed it while this one waited for the write lock.
+            guard !(try MeetingChatSQL.rows("SELECT 1 FROM meeting_chat_dirty_sources WHERE meeting_id=?", [.integer(id)], db: db) { _ in true }).isEmpty else { return }
+            try MeetingChatSQL.execute("DELETE FROM meeting_chat_passages WHERE meeting_id=?", [.integer(id)], db: db)
+            try MeetingChatSQL.execute("DELETE FROM meeting_chat_index_state WHERE meeting_id=?", [.integer(id)], db: db)
+            if let source = try MeetingChatSQL.snapshots(scope: .init(selection: .meetings([id])), db: db).first {
+                metrics.sourceSnapshotCount = 1
+                metrics.reindexedMeetingCount = 1
+                let passages = MeetingChatPassages.extract(from: source)
+                if !passages.isEmpty {
+                    for passage in passages {
+                        let searchable = source.title + " " + source.participantNames.joined(separator: " ") + " " + passage.excerpt
+                        try MeetingChatSQL.execute("INSERT INTO meeting_chat_passages(id,meeting_id,revision,text,body) VALUES(?,?,?,?,?)", [.text(passage.id), .integer(id), .text(passage.revision), .text(searchable), .text(try MeetingChatSQL.encode(passage))], db: db)
                     }
-                    try MeetingChatSQL.execute("DELETE FROM meeting_chat_dirty_sources WHERE meeting_id=?", [.integer(id)], db: db)
+                    try MeetingChatSQL.execute("INSERT INTO meeting_chat_index_state VALUES(?,?,?,?)", [.integer(id), .text(source.revision), .real(source.startDate.timeIntervalSince1970), source.folderID.map { .integer($0) } ?? .null], db: db)
                 }
             }
+            try MeetingChatSQL.execute("DELETE FROM meeting_chat_dirty_sources WHERE meeting_id=?", [.integer(id)], db: db)
         }
+        return metrics
     }
 
     private func scopeFilter(_ scope: MeetingChatScope) -> (String, [MeetingChatSQL.Value]) {

@@ -2,11 +2,11 @@
 
 A passage within a source group, with the original citation number, readable metadata, a preview and the action that opens the source. Tier 1, a single molecule.
 
-**Anatomy.** A `number` slot in a monospaced 11 point plate of at least 22 points on the theme surface with a 5 point corner radius, a `metadata` slot in muted 11 point medium, a `preview` slot in 12 point ink limited to three lines, and a trailing 12 point open glyph.
+**Anatomy.** A `number` slot in a monospaced 11 point plate of at least 22 points on the theme surface with a 4 point corner radius, a `metadata` slot in muted 11 point medium, a `preview` slot in 12 point ink limited to three lines, and a trailing 12 point open glyph.
 
 **Variants and sizes.** One size. The caller supplies the original citation number, so numbering stays stable across groups.
 
-**States.** Rest, hover and pressed from the plain button style, and focused with the shared focus ring.
+**States.** Rest, hover and pressed from the quiet button style, whose plate reaches 8 points past the text, and focused with the shared focus ring.
 
 **Keyboard and accessibility.** One combined button announces the number, metadata and preview with the hint Open source passage. The trailing glyph is hidden.
 

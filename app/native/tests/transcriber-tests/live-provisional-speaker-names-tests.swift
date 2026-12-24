@@ -2,6 +2,7 @@
 // MODULE: Live Provisional Speaker Names Tests
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+import AppKit
 import Foundation
 import Testing
 import TranscriberCore
@@ -125,5 +126,35 @@ import TranscriberCore
             .filter { !($0.label ?? "").hasSuffix("observationRegistrar") }
             .map { ObjectIdentifier(type(of: $0.value)) }
         #expect(storedTypes == [ObjectIdentifier([String: String].self)])
+    }
+
+    @Test("the live page shows a guess for its line, also when the line became several turns")
+    func livePageRows() {
+        let names = LiveProvisionalSpeakerNames()
+        names.record(segments: [segment(5, "First line")], meetingStart: meetingStart, customWords: [], name: "Person A")
+        let rows = LiveTranscriptRows.rows(from: "[00:00:05] Others: First line\n[00:00:09] Others: Second line\n[00:00:12] You: Mine",
+                                           meetingStart: meetingStart)
+        let shown = rows.turns.map { LiveTranscriptRows.speaker(of: $0, in: rows, names: nil, guesses: names) }
+        #expect(shown.map(\.title) == ["Person A (provisional)", "Others", "You"])
+        #expect(shown.map(\.isGuess) == [true, false, false])
+    }
+
+    @Test("the live pane copies everything said so far, with the words in flight")
+    func copyOnTheLivePage() async throws {
+        let page = try await MeetingPageProbe.make(recording: true, meeting: { $0.recordingMeetingID }) { library, _ in
+            library.controller.appState.liveMeetingTranscript = "[10:00:00] You: First words."
+            library.controller.appState.liveMeetingPartialOthers = "still talking"
+        }
+        defer { page.close() }
+        let saved = NSPasteboard.general.string(forType: .string)
+        defer {
+            NSPasteboard.general.clearContents()
+            if let saved { NSPasteboard.general.setString(saved, forType: .string) }
+        }
+        try await page.press("Copy transcript")
+        let copied = NSPasteboard.general.string(forType: .string) ?? ""
+        #expect(copied.contains("First words."))
+        #expect(copied.hasSuffix("Others: still talking"))
+        #expect(page.control("Copied") != nil)
     }
 }

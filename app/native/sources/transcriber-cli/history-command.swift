@@ -41,6 +41,10 @@ struct HistorySample: ParsableCommand {
             guard let kind = TranscriberHistoryKind(rawValue: String(name)) else { throw CLIError.invalidInput("Unknown history source: \(name)") }
             return kind
         })
+        // Nothing is sampled without a source, and an empty answer would read as an empty history.
+        guard !kinds.isEmpty else {
+            throw CLIError.invalidInput("Choose at least one source with --sources, such as meetings,dictations.")
+        }
         let packet = try TranscriberHistoryAccess(databaseURL: context.databaseURL)
             .sample(interval: .init(start: start, end: end), kinds: kinds, query: query)
         emitSuccess(command: "transcriber-cli history sample", data: packet, dbPath: context.databaseURL, dateEncodingStrategy: historyDateEncoding)

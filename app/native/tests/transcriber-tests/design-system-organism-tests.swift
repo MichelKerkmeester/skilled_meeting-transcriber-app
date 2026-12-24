@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import Foundation
 import Testing
+import TranscriberCore
 @testable import TranscriberApp
 
 /// The organism contract: one card, one action bar and panel pair, one player control group and
@@ -18,6 +19,22 @@ struct DesignSystemOrganismTests {
     static var sourcesURL: URL { repoApp.appendingPathComponent("native/sources/native-app") }
     static func source(_ path: String) throws -> String {
         try String(contentsOf: repoApp.appendingPathComponent(path), encoding: .utf8)
+    }
+
+    @Test("a lone count offers each person by name and hands the chosen one on")
+    @MainActor
+    func countChooser() {
+        let links = ["Avery Quinn", "Jordan Vale"].map { name in
+            TranscriberPersonLink(person: MeetingParticipantDraft(participantIdentifier: name, displayName: name),
+                                  card: { TranscriberPersonCard(name: name, count: 1, last: nil, folders: []) },
+                                  open: {}, filter: {}, rename: {})
+        }
+        var picked: [String] = []
+        let rows = TranscriberAvatarStackLogic.countSections(links) { picked.append($0.person.displayName) }
+            .flatMap(\.actions)
+        #expect(rows.map(\.title) == ["Avery Quinn", "Jordan Vale"])
+        rows.last?.perform()
+        #expect(picked == ["Jordan Vale"])
     }
 
     @Test("the organisms live in the organisms folder")
@@ -64,7 +81,7 @@ struct DesignSystemOrganismTests {
             let text = try String(contentsOf: Self.sourcesURL.appendingPathComponent(path), encoding: .utf8)
             #expect(!text.contains("struct ActivityActionPanelOverlay"), "\(path) still declares ActivityActionPanelOverlay")
         }
-        for path in ["dictations-view.swift", "people-view.swift", "models-view.swift", "activity-feed-view.swift", "shortcuts-view.swift", "chat-popover-chrome.swift"] {
+        for path in ["dictations-view.swift", "people-view.swift", "activity-feed-view.swift", "chat-popover-chrome.swift"] {
             let text = try String(contentsOf: Self.sourcesURL.appendingPathComponent(path), encoding: .utf8)
             #expect(text.contains("TranscriberActionPanelOverlay("), "\(path)")
         }
@@ -116,5 +133,25 @@ struct DesignSystemOrganismTests {
         #expect(bar.contains("var setupQuietLabel: String?"))
         #expect(bar.contains("var setupPrimaryLabel: String?"))
         #expect(bar.contains("setupPrimaryShowsArrow"))
+    }
+
+    @Test("a wide page column stops at 1240 and adds no inset")
+    func pageColumn() throws {
+        let layout = try Self.source("native/sources/native-app/page-layout.swift")
+        let column = try #require(layout.range(of: "func transcriberPageColumn() -> some View {"))
+        let body = String(layout[column.upperBound...].prefix(200))
+        #expect(body.contains("frame(maxWidth: TranscriberTheme.pageWideMaxWidth"))
+        #expect(body.contains("frame(maxWidth: .infinity"))
+        #expect(!body.contains(".padding("))
+        // The unused wide option is gone, so one name says how a page grows past 960.
+        #expect(!layout.contains("wide: Bool"))
+    }
+
+    @MainActor
+    @Test("a one line row cuts its title before a tag, and a two line row its tags first")
+    func rowTags() {
+        #expect(TranscriberListRow.keepsTagsWhole(under: nil))
+        #expect(!TranscriberListRow.keepsTagsWhole(under: .titleFirst))
+        #expect(!TranscriberListRow.keepsTagsWhole(under: .meta))
     }
 }

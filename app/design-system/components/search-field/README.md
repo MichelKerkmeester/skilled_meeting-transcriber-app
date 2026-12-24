@@ -4,7 +4,7 @@ The bare search field behind a magnifying glass with a clear button and Escape h
 
 **Anatomy.** A `transcriberField` with a magnifying glass, the query text and a clear button while text is present. A bare field shows focus with its caret alone. A boxed field draws the raised fill, medium radius and shared focus ring in a sheet or popover.
 
-**Variants and sizes.** No numeric variant axis. A `chrome` choice of `bare` or `boxed` fits a list bar, floating panel, sheet or picker. The plain field takes `onSubmit`, `onTab` and `onEmptyEscape`, while the picker field takes only `keys`, so the plain callbacks cannot be passed where the picker branch would drop them. One height from the list search bar.
+**Variants and sizes.** No numeric variant axis. A `chrome` choice of `bare`, `boxed` or `search` fits a list bar, floating panel, sheet or picker. `search` is defined for a search field that sits in a page rather than a bar. It draws the boxed well and resting edge with no focus ring, and no screen passes it today. The plain field takes `onSubmit`, `onTab` and `onEmptyEscape`, while the picker field takes only `keys`, so the plain callbacks cannot be passed where the picker branch would drop them. `size` takes a `TranscriberControlSize` and defaults to `regular`. `trailingText` is the short word before the clear button, such as the 2 of 4 find position. Only the plain field takes it. `shortPlaceholder` is the short placeholder drawn when the field is too narrow for the full words.
 
 **States.** Rest, focused and filled. The clear button appears while the field holds text. Escape clears first and releases the keyboard second. A boxed field strokes the shared 2 point `accentText` focus ring.
 
@@ -15,7 +15,7 @@ The bare search field behind a magnifying glass with a clear button and Escape h
 - Use it inside `TranscriberSearchBar` or alone in a floating panel or sheet.
 - Use `transcriberField` for a non-search field.
 
-Swift: `TranscriberSearchField(_:text:isFocused:accessibilityLabel:accessibilityIdentifier:onSubmit:onTab:onEmptyEscape:chrome:font:)` for a plain field, `TranscriberSearchField(_:text:isFocused:accessibilityLabel:accessibilityIdentifier:keys:chrome:font:)` for a picker field, and `TranscriberSearchFieldPickerCoordinator` in `design-system/molecules/search-bar.swift`.
+Swift: `TranscriberSearchField(_:text:isFocused:accessibilityLabel:accessibilityIdentifier:onSubmit:onTab:onEmptyEscape:chrome:font:size:trailingText:shortPlaceholder:)` for a plain field, `TranscriberSearchField(_:text:isFocused:accessibilityLabel:accessibilityIdentifier:keys:chrome:font:size:shortPlaceholder:)` for a picker field, and `TranscriberSearchFieldPickerCoordinator` in `design-system/molecules/search-bar.swift`.
 
 ---
 

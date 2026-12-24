@@ -26,17 +26,21 @@ struct TranscriberDecisionRow: View {
 
     var body: some View {
         HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
-            Text(index)
-                .font(TranscriberTheme.font(size: MeetingPageMetrics.decisionIndexSize, weight: .medium))
-                .monospacedDigit()
-                .foregroundStyle(TranscriberTheme.textTertiary)
-                .frame(width: rem(MeetingPageMetrics.decisionIndexWidth), alignment: .leading)
-            Text(TranscriberSearchHighlightLogic.highlighted(AttributedString(text), terms: highlightTerms))
-                .font(TranscriberTheme.font(size: MeetingPageMetrics.decisionTextSize))
-                .foregroundStyle(TranscriberTheme.textPrimary)
-                .lineLimit(nil)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            // The number and its gap fill one task column, so these words start where task words do.
+            // The mark stands on the first line of the words, as a task's box does.
+            HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing6) {
+                Text(index)
+                    .font(TranscriberTheme.font(size: MeetingPageMetrics.decisionIndexSize, weight: .medium))
+                    .monospacedDigit()
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .frame(width: rem(MeetingPageMetrics.decisionIndexWidth), alignment: .leading)
+                Text(TranscriberSearchHighlightLogic.highlighted(AttributedString(text), terms: highlightTerms))
+                    .font(TranscriberTheme.font(size: MeetingPageMetrics.decisionTextSize))
+                    .foregroundStyle(TranscriberTheme.textPrimary)
+                    .lineLimit(nil)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
             if let time {
                 if let onSeek {
                     TranscriberTimeLink(time: time, verb: .seek, action: onSeek)

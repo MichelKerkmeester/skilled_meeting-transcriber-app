@@ -17,12 +17,10 @@ struct CleanupModelRelease: Codable, Equatable, Sendable {
     /// engine or prompt contract they were not trained for.
     enum Runtime: String, Codable, Sendable {
         case mlxQwen35 = "mlx-qwen3.5"
-        case ggufLFM25 = "gguf-lfm2.5"
 
         var modelFileExtension: String {
             switch self {
             case .mlxQwen35: "safetensors"
-            case .ggufLFM25: "gguf"
             }
         }
     }
@@ -78,7 +76,7 @@ struct CleanupModelRelease: Codable, Equatable, Sendable {
         guard runtime == slot.runtime else { return "runtime \(runtime.rawValue) does not match \(slot.runtime.rawValue)" }
         guard sequence > 0, !version.isEmpty else { return "missing version" }
         let repoParts = repo.split(separator: "/", omittingEmptySubsequences: false)
-        guard ModelSourceTable.isTrustedCleanupRepository(repo), repoParts.count == 2,
+        guard ModelSourceTable.isMirrored(repo), repoParts.count == 2,
               repo.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || "-_./".contains($0)) }),
               repoParts[1].first.map({ $0.isLetter || $0.isNumber }) == true else {
             return "untrusted repository \(repo)"
@@ -133,12 +131,10 @@ struct CleanupModelSlot: Sendable {
 
     static let liteID = "qwen35-postproc-v4"
     static let proQwenID = "qwen35-2b-cleanup-v12"
-    static let proLFMID = "lfm25-cleanup-v12"
 
     static let all: [CleanupModelSlot] = [
         CleanupModelSlot(id: liteID, runtime: .mlxQwen35, bundled: .qwen08V14, unmarkedLegacy: [.qwen08V12]),
         CleanupModelSlot(id: proQwenID, runtime: .mlxQwen35, bundled: .qwen2BV14, unmarkedLegacy: [.qwen2BV12]),
-        CleanupModelSlot(id: proLFMID, runtime: .ggufLFM25, bundled: .lfmV12, unmarkedLegacy: [.lfmV12]),
     ]
 
     static func slot(id: String) -> CleanupModelSlot? { all.first { $0.id == id } }
@@ -299,8 +295,6 @@ extension CleanupModelRelease {
         ManagedCleanupModel.qwen08MLX.repoID, ManagedCleanupModel.qwen08MLX.revision, ManagedCleanupModel.qwen08MLX.pinnedFiles)
     static let qwen2BV12 = Self(slot: CleanupModelSlot.proQwenID, version: "v12", sequence: 12, runtime: .mlxQwen35,
         ManagedCleanupModel.qwenMLX.repoID, ManagedCleanupModel.qwenMLX.revision, ManagedCleanupModel.qwenMLX.pinnedFiles)
-    static let lfmV12 = Self(slot: CleanupModelSlot.proLFMID, version: "v12", sequence: 12, runtime: .ggufLFM25,
-        ManagedCleanupModel.lfm.repoID, ManagedCleanupModel.lfm.revision, ManagedCleanupModel.lfm.pinnedFiles)
 }
 
 private extension ManagedCleanupModel {

@@ -65,7 +65,8 @@ struct AgentTerminalScreen: View {
                     AgentTerminalExitedBar(code: exitedCode, onRestart: start)
                 }
             case .disabledPrivateMode:
-                AgentTerminalDisabledView(stillRunning: session.shellWasStillRunning)
+                AgentTerminalDisabledView(stillRunning: session.shellWasStillRunning,
+                                          onShowPrivacySwitch: showPrivacySwitch)
             }
         }
         .onChange(of: appState.privateMode) { _, isPrivate in
@@ -91,6 +92,13 @@ struct AgentTerminalScreen: View {
         case .refused(let refusal):
             notice = AgentTerminalNotice(message: refusal.reason, isError: true)
         }
+    }
+
+    /// The Privacy switch stands on the Meetings page, so the button opens the main window there.
+    /// It changes nothing: only the person turns private mode off.
+    private func showPrivacySwitch() {
+        controller.showMeetingsHome()
+        controller.openHistoryWindow(tab: .meetings)
     }
 
     private func prepare() {
@@ -157,6 +165,9 @@ struct AgentTerminalNotice: Equatable {
 /// The idle face of the Agent terminal. It takes plain values and closures, so it draws without an
 /// app state or a controller, and it starts nothing itself: every action is the caller's closure.
 struct AgentTerminalSetupView: View {
+    /// The least width of Start shell, in unzoomed points.
+    private static let startButtonMinimumWidth: CGFloat = 128
+
     let agentFolder: String
     let skillFolder: String
     let notice: AgentTerminalNotice?
@@ -166,11 +177,9 @@ struct AgentTerminalSetupView: View {
     let onStart: () -> Void
 
     /// Wide enough for a home-relative path on one line, narrow enough to read as one column.
-    static var columnWidth: CGFloat { rem(560) }
+    static var columnWidth: CGFloat { rem(592) }
     /// Below this pane width a row's button moves under its text, so the text keeps a readable measure.
-    static var compactWidth: CGFloat { rem(480) }
-    /// One width for every row action, so Choose, Change and Prepare line up as a single column.
-    static var actionWidth: CGFloat { rem(120) }
+    static var compactWidth: CGFloat { rem(560) }
     /// The row icon tile, which also sets the notice's glyph column so both texts share one edge.
     private static var iconSize: CGFloat { rem(32) }
 
@@ -180,17 +189,19 @@ struct AgentTerminalSetupView: View {
     var body: some View {
         GeometryReader { proxy in
             let compact = proxy.size.width < Self.compactWidth
-            ScrollView {
-                column(compact: compact)
-                    .frame(maxWidth: Self.columnWidth)
-                    .padding(.horizontal, compact ? TranscriberTheme.spacing16 : TranscriberTheme.pageInset)
-                    .padding(.top, TranscriberTheme.spacing32)
-                    // The extra bottom inset lifts the column a little above the middle, where an
-                    // empty state reads as placed rather than dropped.
-                    .padding(.bottom, TranscriberTheme.spacing32 * 2)
-                    .frame(maxWidth: .infinity, minHeight: proxy.size.height)
+            // The column as drawn where it fits, then with tighter gaps, and only in a window too
+            // low even for those a scroll that rests on whole parts.
+            ViewThatFits(in: .vertical) {
+                placed(column(compact: compact, gaps: .roomy), gaps: .roomy)
+                    .frame(maxHeight: .infinity)
+                placed(column(compact: compact, gaps: .tight), gaps: .tight)
+                    .frame(maxHeight: .infinity)
+                AgentTerminalRestingScroll {
+                    placed(column(compact: compact, gaps: .tight), gaps: .tight)
+                        .coordinateSpace(name: AgentTerminalScreenMetrics.columnSpace)
+                }
             }
-            .scrollBounceBehavior(.basedOnSize)
+            .frame(width: proxy.size.width, height: proxy.size.height)
         }
         .background(TranscriberTheme.backgroundBase)
         .onChange(of: notice) { _, newNotice in
@@ -200,30 +211,44 @@ struct AgentTerminalSetupView: View {
         }
     }
 
-    private func column(compact: Bool) -> some View {
-        VStack(spacing: TranscriberTheme.spacing24) {
-            header
-            VStack(spacing: TranscriberTheme.spacing12) {
+    private func column(compact: Bool, gaps: AgentTerminalColumnGaps) -> some View {
+        VStack(spacing: gaps.section) {
+            header(gaps: gaps)
+                .agentTerminalRestEdge()
+            VStack(spacing: gaps.cards) {
                 foldersCard(compact: compact)
                 libraryCard(compact: compact)
+                    .agentTerminalRestEdge()
                 if let notice {
                     noticeLine(notice)
+                        .agentTerminalRestEdge()
                 }
             }
             startSection
         }
     }
 
+    /// The column at its width and insets. The deeper bottom inset of the roomy form lifts it a
+    /// little above the middle, where an empty state reads as placed rather than dropped.
+    private func placed(_ column: some View, gaps: AgentTerminalColumnGaps) -> some View {
+        column
+            .frame(maxWidth: Self.columnWidth)
+            .padding(.horizontal, TranscriberTheme.pageInset)
+            .padding(.top, gaps.top)
+            .padding(.bottom, gaps.bottom)
+            .frame(maxWidth: .infinity)
+    }
+
     // MARK: - 5. HEADER
-    private var header: some View {
-        VStack(spacing: TranscriberTheme.spacing16) {
-            TranscriberCard(style: .raised, inset: 0) {
-                TranscriberIcon(.terminalWindow, size: TranscriberTheme.glyphMedium, weight: .line)
-                    .foregroundStyle(TranscriberTheme.accentText)
-                    .frame(width: rem(34), height: rem(34))
-            }
-            .accessibilityHidden(true)
-            VStack(spacing: TranscriberTheme.spacing8) {
+    private func header(gaps: AgentTerminalColumnGaps) -> some View {
+        VStack(spacing: gaps.header) {
+            // The size and fill of the row tiles below, so the glyph reads as one of their family.
+            TranscriberIcon(.terminalWindow, size: TranscriberTheme.glyphMedium, weight: .line)
+                .foregroundStyle(TranscriberTheme.accentText)
+                .frame(width: Self.iconSize, height: Self.iconSize)
+                .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
+                .accessibilityHidden(true)
+            VStack(spacing: gaps.headerText) {
                 Text("Agent terminal")
                     .font(TranscriberTheme.title2())
                     .foregroundStyle(TranscriberTheme.textPrimary)
@@ -251,6 +276,7 @@ struct AgentTerminalSetupView: View {
                 // While nothing is chosen this is the screen's next step, so it carries the tint.
                 chooseButton(path: agentFolder, folderName: "agent folder", isNextStep: agentFolder.isEmpty, action: onChooseAgentFolder)
             }
+            .agentTerminalRestEdge()
             rowDivider
             setupRow(
                 symbol: "folder.badge.gearshape",
@@ -261,6 +287,7 @@ struct AgentTerminalSetupView: View {
             ) {
                 chooseButton(path: skillFolder, folderName: "skill folder", isNextStep: false, action: onChooseSkillFolder)
             }
+            .agentTerminalRestEdge()
         }
         .background(TranscriberTheme.backgroundRaised)
         .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
@@ -274,10 +301,10 @@ struct AgentTerminalSetupView: View {
     private func libraryCard(compact: Bool) -> some View {
         let layout = compact
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: TranscriberTheme.spacing8))
-            : AnyLayout(HStackLayout(alignment: .center, spacing: TranscriberTheme.spacing12))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: TranscriberTheme.spacing12))
         return TranscriberCard(style: .inset, inset: 0) {
             layout {
-                HStack(alignment: compact ? .top : .center, spacing: TranscriberTheme.spacing12) {
+                HStack(alignment: .top, spacing: TranscriberTheme.spacing12) {
                     rowIcon("link")
                     VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
                         Text("Link your entire meeting library")
@@ -291,9 +318,9 @@ struct AgentTerminalSetupView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 Button(action: onPrepare) {
-                    actionLabel("Prepare folder")
+                    TranscriberButtonLabel("Prepare folder")
                 }
-                .buttonStyle(.transcriber(.secondary))
+                .buttonStyle(.transcriber(.secondary, size: .regular))
                 .fixedSize()
                 .disabled(!canPrepare)
                 .accessibilityLabel("Link your entire meeting library and prepare the folder")
@@ -347,7 +374,7 @@ struct AgentTerminalSetupView: View {
         TranscriberStoredIcon(symbol: symbol, size: TranscriberTheme.glyphMedium)
             .foregroundStyle(TranscriberTheme.textSecondary)
             .frame(width: Self.iconSize, height: Self.iconSize)
-            .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
+            .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
             .accessibilityHidden(true)
     }
 
@@ -392,25 +419,17 @@ struct AgentTerminalSetupView: View {
 
     private func chooseButton(path: String, folderName: String, isNextStep: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            actionLabel(path.isEmpty ? "Choose…" : "Change…")
+            TranscriberButtonLabel(path.isEmpty ? "Choose…" : "Change…")
         }
-        .buttonStyle(.transcriber(isNextStep ? .tinted : .secondary))
+        .buttonStyle(.transcriber(isNextStep ? .tinted : .secondary, size: .regular))
         .fixedSize()
         .accessibilityLabel(path.isEmpty ? "Choose the \(folderName)" : "Change the \(folderName)")
-    }
-
-    private func actionLabel(_ title: String) -> some View {
-        Text(title)
-            .font(TranscriberTheme.captionMedium())
-            .lineLimit(1)
-            .padding(.horizontal, TranscriberTheme.spacing12)
-            .frame(width: Self.actionWidth, height: rem(28))
     }
 
     // MARK: - 7. NOTICE
     private func noticeLine(_ notice: AgentTerminalNotice) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing12) {
-            TranscriberIcon((notice.isError) ? .warning : .checkCircle, size: TranscriberTheme.glyphSmall, weight: .state)
+            TranscriberIcon((notice.isError) ? .warning : .checkCircle, size: TranscriberTheme.glyphMedium, weight: .state)
                 .frame(width: Self.iconSize)
                 .accessibilityHidden(true)
             Text(notice.message)
@@ -441,20 +460,22 @@ struct AgentTerminalSetupView: View {
                 HStack(spacing: TranscriberTheme.spacing6) {
                     TranscriberIcon(.play, size: TranscriberTheme.glyphSmall, weight: .state)
                     Text("Start shell")
-                        .font(TranscriberTheme.bodyMedium())
+                        .font(TranscriberControlSize.large.font())
                 }
                 .padding(.horizontal, TranscriberTheme.spacing24)
-                .frame(minWidth: rem(128), minHeight: rem(36))
+                .frame(minWidth: rem(Self.startButtonMinimumWidth))
             }
-            .buttonStyle(.transcriber(.primary))
+            .buttonStyle(.transcriber(.primary, size: .large))
             .fixedSize()
             .disabled(!canStart)
             .accessibilityLabel("Start shell in the agent folder")
+            .agentTerminalRestEdge()
             Text(AgentTerminalScreenPolicy.startCaption)
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
+                .agentTerminalRestEdge()
         }
         .frame(maxWidth: .infinity)
     }
@@ -474,8 +495,7 @@ struct AgentTerminalExitedBar: View {
             Text(code.map { "The shell ended with exit code \($0)." } ?? "The shell ended.")
                 .font(TranscriberTheme.callout())
                 .foregroundStyle(TranscriberTheme.textSecondary)
-                .lineLimit(1)
-                .truncationMode(.tail)
+                .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: TranscriberTheme.spacing12)
             Button(action: onRestart) {
                 HStack(spacing: TranscriberTheme.spacing6) {
@@ -483,14 +503,13 @@ struct AgentTerminalExitedBar: View {
                     Text("Restart")
                         .font(TranscriberTheme.captionMedium())
                 }
-                .padding(.horizontal, TranscriberTheme.spacing12)
-                .frame(height: rem(28))
+                .padding(.horizontal, rem(TranscriberControlSize.regular.sidePadding))
             }
-            .buttonStyle(.transcriber(.primary))
+            .buttonStyle(.transcriber(.primary, size: .regular))
             .fixedSize()
             .accessibilityLabel("Restart the agent terminal")
         }
-        .padding(.horizontal, TranscriberTheme.spacing16)
+        .padding(.horizontal, TranscriberTheme.pageInset)
         .padding(.vertical, TranscriberTheme.spacing8)
         .background(TranscriberTheme.backgroundRaised)
         .overlay(alignment: .top) {
@@ -509,7 +528,7 @@ struct AgentTerminalExitedBar: View {
 struct AgentTerminalContentNoticeView: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing12) {
-            TranscriberIcon(.warning, size: TranscriberTheme.glyphSmall, weight: .line)
+            TranscriberIcon(.warning, size: TranscriberTheme.glyphMedium, weight: .line)
                 .foregroundStyle(TranscriberTheme.warningText)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
@@ -523,7 +542,7 @@ struct AgentTerminalContentNoticeView: View {
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.horizontal, TranscriberTheme.spacing16)
+        .padding(.horizontal, TranscriberTheme.pageInset)
         .padding(.vertical, TranscriberTheme.spacing12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(TranscriberTheme.backgroundRaised)
@@ -539,45 +558,34 @@ struct AgentTerminalContentNoticeView: View {
 }
 
 // MARK: - 11. AGENT TERMINAL DISABLED VIEW
-/// The face the screen shows while private mode is on. It names private mode first, explains
-/// that Terminal is unavailable and where to review the setting, and never turns private mode off
-/// by itself. The screen draws the same permanent notice above it that every other face carries.
+/// The face the screen shows while Privacy mode is on. It names the mode first, explains
+/// that Terminal is unavailable and where to review the setting, offers a way to the switch and
+/// never turns the mode off by itself. The screen draws the same permanent notice above it that
+/// every other face carries.
 struct AgentTerminalDisabledView: View {
+    static let showSwitchTitle = "Show Privacy switch"
+
     var stillRunning = false
+    var onShowPrivacySwitch: () -> Void = {}
 
     var body: some View {
-        VStack(spacing: TranscriberTheme.spacing12) {
-            Spacer(minLength: 0)
-            TranscriberIcon(.eyeSlash, size: TranscriberTheme.glyphDisplay, weight: .display)
-                .foregroundStyle(TranscriberTheme.textTertiary)
-                .accessibilityHidden(true)
-            Text(AgentTerminalScreenPolicy.disabledTitle)
-                .font(TranscriberTheme.title3())
-                .foregroundStyle(TranscriberTheme.textPrimary)
-                .multilineTextAlignment(.center)
-            Text(AgentTerminalScreenPolicy.disabledDetail)
-                .font(TranscriberTheme.body())
-                .foregroundStyle(TranscriberTheme.textSecondary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: rem(420))
-            if stillRunning {
-                Text(AgentTerminalScreenPolicy.stillRunningMessage)
-                    .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: rem(420))
-            }
-            Spacer(minLength: 0)
+        // The shared empty page: its words and its button stay separate elements, so VoiceOver and
+        // Tab both reach the button.
+        TranscriberEmptyState(symbol: "eye.slash", title: AgentTerminalScreenPolicy.disabledTitle, detail: detail) {
+            Button(action: onShowPrivacySwitch) { TranscriberButtonLabel(Self.showSwitchTitle) }
+                .buttonStyle(.transcriber(.secondary, size: .regular))
+                .fixedSize()
         }
         .padding(.horizontal, TranscriberTheme.pageInset)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .transcriberEmptyPlacement()
         .background(TranscriberTheme.backgroundBase)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(stillRunning
-            ? AgentTerminalScreenPolicy.disabledMessage + " " + AgentTerminalScreenPolicy.stillRunningMessage
-            : AgentTerminalScreenPolicy.disabledMessage)
+    }
+
+    /// Where to turn the mode off and, once, that a stubborn shell had to be ended.
+    private var detail: String {
+        stillRunning
+            ? AgentTerminalScreenPolicy.disabledDetail + "\n" + AgentTerminalScreenPolicy.stillRunningMessage
+            : AgentTerminalScreenPolicy.disabledDetail
     }
 }
 
@@ -585,4 +593,104 @@ struct AgentTerminalDisabledView: View {
 /// The monospaced size of the chosen shell path, in unzoomed points for the theme to scale.
 private enum AgentTerminalScreenMetrics {
     static let pathFontSize: CGFloat = 12
+    /// The space the setup column's parts report their bottom edges in.
+    static let columnSpace = "agentTerminal.column"
+    /// The space the resting scroll measures the column against.
+    static let viewportSpace = "agentTerminal.viewport"
+}
+
+// MARK: - 13. SETUP COLUMN GAPS
+/// The room between the parts of the setup column, from the shared spacing ladder.
+private struct AgentTerminalColumnGaps {
+    let top: CGFloat
+    let bottom: CGFloat
+    let section: CGFloat
+    let cards: CGFloat
+    let header: CGFloat
+    let headerText: CGFloat
+
+    static var roomy: AgentTerminalColumnGaps {
+        .init(top: TranscriberTheme.spacing32, bottom: TranscriberTheme.spacing32 * 2,
+              section: TranscriberTheme.spacing24, cards: TranscriberTheme.spacing12,
+              header: TranscriberTheme.spacing16, headerText: TranscriberTheme.spacing8)
+    }
+
+    static var tight: AgentTerminalColumnGaps {
+        .init(top: TranscriberTheme.spacing8, bottom: TranscriberTheme.spacing8,
+              section: TranscriberTheme.spacing12, cards: TranscriberTheme.spacing8,
+              header: TranscriberTheme.spacing8, headerText: TranscriberTheme.spacing4)
+    }
+}
+
+// MARK: - 14. RESTING SCROLL
+/// The bottom edge of every part of the column, in drawn points from its top.
+private struct AgentTerminalRestEdges: PreferenceKey {
+    static let defaultValue: [CGFloat] = []
+
+    static func reduce(value: inout [CGFloat], nextValue: () -> [CGFloat]) {
+        value.append(contentsOf: nextValue())
+    }
+}
+
+private extension View {
+    /// Names this view's foot as a place the resting scroll may stop.
+    func agentTerminalRestEdge() -> some View {
+        background(GeometryReader { proxy in
+            Color.clear.preference(key: AgentTerminalRestEdges.self,
+                                   value: [proxy.frame(in: .named(AgentTerminalScreenMetrics.columnSpace)).maxY])
+        })
+    }
+}
+
+/// A setup column taller than its window: at rest it ends under the last whole part, over the More
+/// below line, which goes once the end is in view. A scrolled column fades at the edges it cuts.
+private struct AgentTerminalRestingScroll<Content: View>: View {
+    @ViewBuilder let content: () -> Content
+    /// The parts' bottom edges in unzoomed points.
+    @State private var edges: [CGFloat] = []
+    /// The column's top and bottom against the viewport, in drawn points.
+    @State private var start: CGFloat = 0
+    @State private var end: CGFloat = .greatestFiniteMagnitude
+
+    var body: some View {
+        GeometryReader { proxy in
+            let fit = TranscriberActionPanelLogic.listFit(edges: edges, cap: proxy.size.height / rem(1))
+            let rows: CGFloat? = fit.continues ? fit.rowsHeight : nil
+            let showsEnd = rows.map { TranscriberActionPanelLogic.listEndIsInView(end: end / rem(1), rowsHeight: $0) } ?? true
+            let isScrolled = start < -TranscriberTheme.hairline
+            VStack(spacing: 0) {
+                ScrollView {
+                    content()
+                        .onGeometryChange(for: CGRect.self) {
+                            $0.frame(in: .named(AgentTerminalScreenMetrics.viewportSpace))
+                        } action: {
+                            start = $0.minY
+                            end = $0.maxY
+                        }
+                }
+                .coordinateSpace(name: AgentTerminalScreenMetrics.viewportSpace)
+                .scrollBounceBehavior(.basedOnSize)
+                .frame(maxHeight: rows.map { rem($0 + (showsEnd ? TranscriberListMetrics.actionPanelMoreHeight : 0)) } ?? .infinity)
+                .overlay(alignment: .top) {
+                    if rows != nil, isScrolled { fade(from: .top, to: .bottom) }
+                }
+                .overlay(alignment: .bottom) {
+                    if isScrolled, !showsEnd { fade(from: .bottom, to: .top) }
+                }
+                if !showsEnd { TranscriberActionPanelMore() }
+            }
+            .frame(maxHeight: .infinity, alignment: .top)
+        }
+        .onPreferenceChange(AgentTerminalRestEdges.self) { found in
+            edges = found.map { $0 / rem(1) }.sorted()
+        }
+    }
+
+    private func fade(from: UnitPoint, to: UnitPoint) -> some View {
+        LinearGradient(colors: [TranscriberTheme.backgroundBase, TranscriberTheme.backgroundBase.opacity(0)],
+                       startPoint: from, endPoint: to)
+            .frame(height: rem(TranscriberListMetrics.actionPanelFadeHeight))
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
 }

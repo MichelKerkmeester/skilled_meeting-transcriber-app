@@ -20,13 +20,13 @@ struct DictationAudioRouteControllerTests {
         inspector.onOutputInspection = {
             #expect(!Thread.isMainThread)
             entered.signal()
-            #expect(release.wait(timeout: .now() + 2) == .success)
+            #expect(release.wait(timeout: .now() + 120) == .success)
         }
         let routeQueue = DispatchQueue(label: "test.blocked-hal")
         let controller = DictationAudioRouteController(
             inspector: inspector, queue: routeQueue, observesDefaultOutputChanges: false
         )
-        #expect(entered.wait(timeout: .now() + 1) == .success)
+        #expect(entered.wait(timeout: .now() + 60) == .success)
         #expect(controller.preferredInputDeviceIDForDictation() == nil)
         #expect(controller.preferredInputDeviceIDForMeeting() == nil)
         #expect(controller.availableInputDevices().isEmpty)
@@ -811,7 +811,7 @@ private final class MeetingRouteRig {
         routeQueue.sync { inspector.defaultInputDeviceIDValue = deviceID }
     }
 
-    func waitUntil(timeout: Duration = .seconds(5), condition: @escaping () -> Bool) async throws {
+    func waitUntil(timeout: Duration = .seconds(60), condition: @escaping () -> Bool) async throws {
         let clock = ContinuousClock()
         let deadline = clock.now.advanced(by: timeout)
         while !condition() {

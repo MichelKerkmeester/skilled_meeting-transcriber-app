@@ -12,8 +12,8 @@ enum SettingsLayout {
     static var controlWidth: CGFloat { rem(275) }
     /// Height of a row's first line. Labels and controls are centred in it, so controls
     /// line up with the label rather than with the label and its description.
-    static var firstLineHeight: CGFloat { rem(28) }
-    static var columnSpacing: CGFloat { rem(20) }
+    static var firstLineHeight: CGFloat { TranscriberTheme.controlHeight }
+    static var columnSpacing: CGFloat { TranscriberTheme.spacing20 }
     /// Content narrower than this stacks bounded controls beneath their labels.
     /// Scales with zoom, so the breakpoint compares in unzoomed points like a CSS media query.
     static var stackedContentWidth: CGFloat { rem(540) }
@@ -46,11 +46,17 @@ extension EnvironmentValues {
 }
 
 // MARK: - 4. SETTINGS GROUP STYLE
-/// Cards on pages that hold a few settings; the Raycast form on the Settings and Models pages,
-/// where a group is a small gray heading over one-line rows with a hairline between them.
+/// Three looks for a group of settings. Cards suit pages that hold a few settings. The Raycast
+/// form on the Models and Shortcuts pages draws a small gray heading over one-line rows with a
+/// hairline between them. The form in cards on the Settings page puts each group's rows in one
+/// raised card.
 enum SettingsGroupStyle {
     case card
     case form
+    case formCard
+
+    /// The form styles share the heading, row height, note size and switch size.
+    var isForm: Bool { self != .card }
 }
 
 private struct SettingsGroupStyleKey: EnvironmentKey {
@@ -58,14 +64,24 @@ private struct SettingsGroupStyleKey: EnvironmentKey {
 }
 
 // MARK: - 5. SETTINGS FORM METRICS
-/// The numbers of the Raycast settings form: a form inset 22 points, 46 point rows (hairline
-/// included) and a heading 18 points below the row above it. The rows sit a little looser than
-/// the mockup's 40, and labels and headings keep the repo type rule (14 point labels, 11 point
-/// semibold headings) over the mockup's 13 and 10.5.
+/// The numbers of the settings form: a form inset at the page grid's gutter, 46 point rows (60
+/// with a description, hairline included) and a heading 18 points below the row above it. Labels
+/// are 14 points, headings 12 semibold and descriptions 12.
 enum SettingsFormMetrics {
-    static let formHorizontalInset: CGFloat = 22
+    static let formHorizontalInset: CGFloat = TranscriberPageGrid.gutter
     static let formTopInset: CGFloat = 6
     static let rowHeight: CGFloat = 46
+    /// A row whose label has one line of description, hairline included.
+    static let describedRowHeight: CGFloat = 60
+    /// The gap between a label and its description.
+    static let descriptionSpacing: CGFloat = 3
+    /// A label column taller than this has three text lines or more, so its control stands on the
+    /// first line. One or two lines centre it.
+    static let tallLabelHeight: CGFloat = 46
+    /// The icon beside a card group's heading.
+    static let headingIconSide: CGFloat = 12
+    /// A label's line. The control of a tall row is centred on it.
+    static let labelLineHeight: CGFloat = 17
     static let headingTopSpacing: CGFloat = 18
     /// The gap between a heading and its first row.
     static let headingBottomSpacing: CGFloat = 4
@@ -75,6 +91,29 @@ enum SettingsFormMetrics {
     static let resultRowVerticalInset: CGFloat = 8
     static let resultColumnSpacing: CGFloat = 12
     static let resultLineSpacing: CGFloat = 2
+    /// The form in cards: the heading's gap above and below, its inset past the card edge and the
+    /// rows' inset inside the card.
+    static let cardHeadingTopSpacing: CGFloat = 24
+    static let cardHeadingBottomSpacing: CGFloat = 8
+    static let cardHeadingInset: CGFloat = 4
+    static let cardRowInset: CGFloat = 16
+    /// What a card keeps above its first row and under its last one, so a control there never
+    /// stands against the card's edge. The rows keep their own height.
+    static let cardRowsVerticalInset: CGFloat = 3
+    /// The loading placeholder's bars: a heading bar and row bars, in unzoomed points.
+    static let skeletonHeadingHeight: CGFloat = 10
+    static let skeletonBarHeight: CGFloat = 10
+    static let skeletonHeadingLineHeight: CGFloat = 15
+    /// A search source group's card on the Settings page: its inset around the row plates and
+    /// its gap to the next group heading.
+    static let resultCardInset: CGFloat = 6
+    static let resultCardBottomSpacing: CGFloat = 8
+    /// The space above and below content in a card that is not a row, and the tighter one for a
+    /// notice or a disclosure that carries its own box or indent.
+    static let cardBlockInset: CGFloat = 16
+    static let cardBlockCompactInset: CGFloat = 12
+    /// The gap above a card whose group shows no heading.
+    static let headinglessTopSpacing: CGFloat = 16
     /// The results list's own inset: the form's, less the row's.
     static var resultListInset: CGFloat { formHorizontalInset - resultRowInset }
 
@@ -89,7 +128,7 @@ struct SettingsDivider: View {
     @Environment(\.settingsGroupStyle) private var style
 
     var body: some View {
-        if style == .form {
+        if style.isForm {
             Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1)
         } else {
             TranscriberDivider()
@@ -106,11 +145,38 @@ struct SettingsGroup<Content: View>: View {
     var icon: NSImage? = nil
     var newFeature: NewFeature? = nil
     var anchor: String? = nil
+    /// False in cards whose content names itself. The group keeps its anchor and its name for
+    /// VoiceOver.
+    var showsHeading = true
     @ViewBuilder let content: Content
     @Environment(\.settingsGroupStyle) private var style
 
     var body: some View {
-        if style == .form {
+        if style == .formCard, !showsHeading {
+            anchored(
+                TranscriberCard(style: .raised, inset: 0) {
+                    VStack(alignment: .leading, spacing: 0) { content }
+                        .padding(.horizontal, rem(SettingsFormMetrics.cardRowInset))
+                        .padding(.vertical, rem(SettingsFormMetrics.cardRowsVerticalInset))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .padding(.top, rem(SettingsFormMetrics.headinglessTopSpacing))
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel(title))
+        } else if style == .formCard {
+            VStack(alignment: .leading, spacing: 0) {
+                heading
+                    .padding(.leading, rem(SettingsFormMetrics.cardHeadingInset))
+                    .padding(.top, rem(SettingsFormMetrics.cardHeadingTopSpacing))
+                    .padding(.bottom, rem(SettingsFormMetrics.cardHeadingBottomSpacing))
+                TranscriberCard(style: .raised, inset: 0) {
+                    VStack(alignment: .leading, spacing: 0) { content }
+                        .padding(.horizontal, rem(SettingsFormMetrics.cardRowInset))
+                        .padding(.vertical, rem(SettingsFormMetrics.cardRowsVerticalInset))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+        } else if style == .form {
             VStack(alignment: .leading, spacing: 0) {
                 heading
                     .padding(.top, rem(SettingsFormMetrics.headingTopSpacing))
@@ -127,6 +193,15 @@ struct SettingsGroup<Content: View>: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
+        }
+    }
+
+    @ViewBuilder
+    private func anchored(_ group: some View) -> some View {
+        if let anchor {
+            group.id(anchor)
+        } else {
+            group
         }
     }
 
@@ -149,15 +224,15 @@ struct SettingsSectionHeading: View {
     @Environment(\.settingsGroupStyle) private var style
 
     var body: some View {
-        if style == .form {
-            // The form heading: sentence case and gray, at the 11 point semibold of every
+        if style.isForm {
+            // The form heading: sentence case and gray, at the 12 point semibold of every
             // Settings group heading.
             HStack(spacing: TranscriberTheme.spacing6) {
                 Text(title)
-                    .font(TranscriberTheme.sectionHeading())
+                    .font(TranscriberTheme.captionSemibold())
                 if let newFeature { NewFeatureBadge(feature: newFeature) }
             }
-            .foregroundStyle(TranscriberTheme.textTertiary)
+            .foregroundStyle(TranscriberTheme.textSecondary)
             .accessibilityAddTraits(.isHeader)
         } else {
             cardHeading
@@ -171,12 +246,13 @@ struct SettingsSectionHeading: View {
                     .renderingMode(.template)
                     .resizable()
                     .scaledToFit()
-                    .frame(width: rem(12), height: rem(12))
+                    .frame(width: rem(SettingsFormMetrics.headingIconSide),
+                           height: rem(SettingsFormMetrics.headingIconSide))
             }
+            // The settings group heading of every style: 12 semibold in textSecondary, sentence
+            // case, as the form style draws it.
             Text(title)
-                .font(TranscriberTheme.sectionHeading())
-                .textCase(.uppercase)
-                .tracking(rem(0.6))
+                .font(TranscriberTheme.captionSemibold())
             if let newFeature { NewFeatureBadge(feature: newFeature) }
         }
         .foregroundStyle(TranscriberTheme.textSecondary)
@@ -196,7 +272,6 @@ struct SettingsNote: View {
 
     let text: String
     var tone: Tone = .helper
-    @Environment(\.settingsGroupStyle) private var style
 
     init(_ text: String, tone: Tone = .helper) {
         self.text = text
@@ -211,11 +286,9 @@ struct SettingsNote: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// The form's helper subtitle is 11 points, a step under the card's caption. Warnings and
-    /// errors keep the 12 point medium caption in both styles, so they never shrink to fit.
+    /// Helper text is 12 points in every style. Warnings and errors add the medium weight.
     private var font: Font {
-        guard tone == .helper else { return TranscriberTheme.captionMedium() }
-        return TranscriberTheme.font(size: style == .form ? 11 : 12)
+        tone == .helper ? TranscriberTheme.caption() : TranscriberTheme.captionMedium()
     }
 
     private var color: Color {
@@ -228,12 +301,16 @@ struct SettingsNote: View {
 }
 
 // MARK: - 10. SETTINGS ROW
-/// Label on the leading edge, control on the trailing edge, both centred on the first line.
+/// Label on the leading edge, control on the trailing edge, centred on label and description
+/// together. From three text lines on, the first control stands on the first line and anything
+/// under it follows down.
 /// Pass `controlWidth: nil` for switches and other compact controls; they keep their intrinsic
 /// width and never stack. Bounded controls move beneath the label in narrow windows.
 struct SettingsRow<Control: View>: View {
     let label: String
     var description: String? = nil
+    /// A description that waits for the person reads as a warning.
+    var descriptionTone: SettingsNote.Tone = .helper
     /// The availability slots from a setting definition, drawn in the label column so a
     /// blocked setting keeps its reason and recovery action beside the label.
     var availability: TranscriberSettingAvailability? = nil
@@ -248,7 +325,10 @@ struct SettingsRow<Control: View>: View {
         let stacked = stacksControls && controlWidth != nil
         let layout = stacked
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: TranscriberTheme.spacing8))
-            : AnyLayout(HStackLayout(alignment: .top, spacing: SettingsLayout.columnSpacing))
+            : AnyLayout(SettingsRowColumns(spacing: SettingsLayout.columnSpacing,
+                                           tallHeight: tallHeight,
+                                           firstLineCentre: rem(SettingsFormMetrics.labelLineHeight) / 2,
+                                           firstControlHeight: SettingsLayout.firstLineHeight))
         // Keep the same children and modifiers across the breakpoint so native
         // editors preserve their first responder, selection and undo history.
         layout {
@@ -257,16 +337,34 @@ struct SettingsRow<Control: View>: View {
                 .layoutPriority(1)
             control
                 .fixedSize(horizontal: controlWidth == nil, vertical: false)
+                // Stacked, the fixed cap can be wider than the column, so the control caps at
+                // the width the column proposes instead.
                 .frame(minWidth: stacked ? nil : controlWidth,
-                       maxWidth: controlWidth,
+                       maxWidth: stacked ? nil : controlWidth,
                        alignment: stacked ? .leading : .trailing)
                 .frame(minHeight: SettingsLayout.firstLineHeight)
         }
-        .padding(.vertical, style == .form ? SettingsFormMetrics.rowVerticalPadding : TranscriberTheme.spacing4)
+        .padding(.vertical, verticalPadding)
+        .frame(minHeight: style.isForm && isDescribed ? rem(SettingsFormMetrics.describedRowHeight) - 1 : nil)
+    }
+
+    /// A recovery button in the label column is a control high, not a line of text high, so it
+    /// raises the height at which the column counts as three lines.
+    private var tallHeight: CGFloat {
+        let button = availability?.recovery == nil
+            ? 0 : TranscriberTheme.controlHeight - TranscriberTheme.compactControlHeight
+        return rem(SettingsFormMetrics.tallLabelHeight) + button
+    }
+
+    private var isDescribed: Bool { !(description ?? "").isEmpty || availability != nil }
+
+    private var verticalPadding: CGFloat {
+        guard style.isForm else { return TranscriberTheme.spacing4 }
+        return isDescribed ? TranscriberTheme.spacing12 : SettingsFormMetrics.rowVerticalPadding
     }
 
     private var labelColumn: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: style.isForm ? rem(SettingsFormMetrics.descriptionSpacing) : 0) {
             if !label.isEmpty {
                 HStack(spacing: TranscriberTheme.spacing6) {
                     Text(label)
@@ -275,15 +373,145 @@ struct SettingsRow<Control: View>: View {
                         .fixedSize(horizontal: false, vertical: true)
                     if let newFeature { NewFeatureBadge(feature: newFeature) }
                 }
-                .frame(minHeight: SettingsLayout.firstLineHeight, alignment: .leading)
+                .frame(minHeight: style.isForm && isDescribed ? nil : SettingsLayout.firstLineHeight, alignment: .leading)
             }
             if let description, !description.isEmpty {
-                SettingsNote(description)
+                SettingsNote(description, tone: descriptionTone)
             }
             if let availability {
                 TranscriberSettingControl.AvailabilitySlots(availability: availability)
-                    .padding(.top, TranscriberTheme.spacing2)
             }
         }
+    }
+}
+
+/// Where the control of a wide row stands against its label column.
+enum SettingsRowPlacement {
+    /// The control's top, measured from the label column's top. A short column centres the whole
+    /// control on itself. A tall one puts the middle of the first control on the first line, so a
+    /// status and its button under a menu hang below it instead of pulling the menu above the label.
+    static func controlTop(labelHeight: CGFloat, controlHeight: CGFloat, tallHeight: CGFloat,
+                           firstLineCentre: CGFloat, firstControlHeight: CGFloat) -> CGFloat {
+        guard labelHeight > tallHeight else { return (labelHeight - controlHeight) / 2 }
+        return firstLineCentre - min(controlHeight, firstControlHeight) / 2
+    }
+}
+
+/// The label and control of a wide row. The control takes its own width first and the label the
+/// rest, as before.
+private struct SettingsRowColumns: Layout {
+    let spacing: CGFloat
+    let tallHeight: CGFloat
+    let firstLineCentre: CGFloat
+    let firstControlHeight: CGFloat
+
+    private func measure(_ proposal: ProposedViewSize, _ subviews: Subviews) -> (label: CGSize, control: CGSize) {
+        let control = subviews[1].sizeThatFits(ProposedViewSize(width: proposal.width, height: nil))
+        let room = proposal.width.map { max(0, $0 - control.width - spacing) }
+        return (subviews[0].sizeThatFits(ProposedViewSize(width: room, height: nil)), control)
+    }
+
+    private func controlTop(label: CGSize, control: CGSize) -> CGFloat {
+        SettingsRowPlacement.controlTop(labelHeight: label.height, controlHeight: control.height,
+                                        tallHeight: tallHeight, firstLineCentre: firstLineCentre,
+                                        firstControlHeight: firstControlHeight)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard subviews.count == 2 else { return .zero }
+        let size = measure(proposal, subviews)
+        let top = controlTop(label: size.label, control: size.control)
+        let height = max(size.label.height, top + size.control.height) - min(0, top)
+        return CGSize(width: proposal.width ?? size.label.width + spacing + size.control.width, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard subviews.count == 2 else { return }
+        let size = measure(ProposedViewSize(width: bounds.width, height: nil), subviews)
+        let top = controlTop(label: size.label, control: size.control)
+        let origin = bounds.minY - min(0, top)
+        subviews[0].place(at: CGPoint(x: bounds.minX, y: origin), anchor: .topLeading,
+                          proposal: ProposedViewSize(width: max(0, bounds.width - size.control.width - spacing),
+                                                     height: size.label.height))
+        subviews[1].place(at: CGPoint(x: bounds.maxX, y: origin + top), anchor: .topTrailing,
+                          proposal: ProposedViewSize(width: size.control.width, height: size.control.height))
+    }
+}
+
+// MARK: - 11. SETTINGS CARD BLOCK
+/// Content in a settings card that is not a row: a notice, a picker, a grid or a list. A row
+/// pads itself, so without this such content would sit on the card's edge. The card already
+/// insets it at the sides. Pages without cards add nothing.
+struct SettingsCardBlock<Content: View>: View {
+    /// The space above and below in unzoomed points.
+    var inset: CGFloat = SettingsFormMetrics.cardBlockInset
+    @ViewBuilder let content: Content
+    @Environment(\.settingsGroupStyle) private var style
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) { content }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, style == .formCard ? rem(inset) : 0)
+    }
+}
+
+// MARK: - 12. SETTINGS FORM SKELETON
+/// The form's loading placeholder: a heading bar over a card of rows for each of the first two
+/// groups, on the same insets and row height as the form in cards, so the rows land without a
+/// jump when loading ends. Each row ends in a short bar where its control will stand, at a
+/// switch's or a menu's width. VoiceOver hears one Loading settings label, never the bars, and
+/// with Reduce Motion the bars hold still.
+struct SettingsFormSkeleton: View {
+    /// The control a row's trailing bar stands for, in unzoomed points.
+    enum Trailing {
+        case toggle, menu
+
+        /// The size of the control that lands there: the form switch, or a form menu.
+        var width: CGFloat { self == .toggle ? 36 : 275 }
+        var height: CGFloat { self == .toggle ? 20 : 28 }
+    }
+
+    /// The heading bar width and each row's label bar width and control, in unzoomed points,
+    /// mixed the way the first real cards are.
+    static let groups: [(heading: CGFloat, rows: [(label: CGFloat, control: Trailing)])] = [
+        (156, [(326, .toggle), (400, .toggle)]),
+        (188, [(312, .menu), (416, .menu), (252, .toggle), (386, .menu), (356, .toggle), (236, .toggle)]),
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(Self.groups.enumerated()), id: \.offset) { _, group in
+                bar(width: group.heading, height: SettingsFormMetrics.skeletonHeadingHeight)
+                    // The bar stands in the height of the heading's line, so the card does not move.
+                    .frame(height: rem(SettingsFormMetrics.skeletonHeadingLineHeight))
+                    .padding(.leading, rem(SettingsFormMetrics.cardHeadingInset))
+                    .padding(.top, rem(SettingsFormMetrics.cardHeadingTopSpacing))
+                    .padding(.bottom, rem(SettingsFormMetrics.cardHeadingBottomSpacing))
+                TranscriberCard(style: .raised, inset: 0) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach(Array(group.rows.enumerated()), id: \.offset) { _, row in
+                            HStack(spacing: rem(SettingsFormMetrics.cardRowInset)) {
+                                bar(width: row.label, height: SettingsFormMetrics.skeletonBarHeight)
+                                    .layoutPriority(1)
+                                Spacer(minLength: 0)
+                                TranscriberShimmerBlock(cornerRadius: TranscriberTheme.cornerSmall)
+                                    .frame(width: rem(row.control.width), height: rem(row.control.height))
+                            }
+                            .frame(maxWidth: .infinity, minHeight: rem(SettingsFormMetrics.rowHeight),
+                                   alignment: .leading)
+                        }
+                    }
+                    .padding(.horizontal, rem(SettingsFormMetrics.cardRowInset))
+                    .padding(.vertical, rem(SettingsFormMetrics.cardRowsVerticalInset))
+                }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Loading settings")
+    }
+
+    private func bar(width: CGFloat, height: CGFloat) -> some View {
+        TranscriberShimmerBlock(cornerRadius: TranscriberTheme.cornerSmall)
+            .frame(maxWidth: rem(width), minHeight: rem(height), maxHeight: rem(height))
     }
 }

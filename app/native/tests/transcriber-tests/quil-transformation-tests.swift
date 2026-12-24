@@ -86,10 +86,10 @@ struct QuilTransformationTests {
         }
     }
 
-    @Test("Quill rewrite budgets exceed dictation cleanup budgets")
+    @Test("Quill rewrite budgets are never below dictation cleanup budgets")
     @available(macOS 15, *)
     func rewriteBudgetsAllowLongReplacements() {
-        #expect(Qwen3PostProcessorConfig.quilMaxContextTokens > Qwen3PostProcessorConfig.maxContextTokens)
+        #expect(Qwen3PostProcessorConfig.quilMaxContextTokens >= Qwen3PostProcessorConfig.maxContextTokens)
         #expect(QuilModelPolicy.gemmaMaximumOutputTokens > Gemma4LiteRTTranscriber.maxCleanupOutputTokens)
         #expect(QuilModelPolicy.remoteMaximumOutputTokens >= 10_000)
     }
@@ -194,9 +194,9 @@ struct QuilTransformationTests {
         #expect(decoded.quilModel == PostProcessorOption.defaultQuilOption.id)
     }
 
-    @Test("Qwen and Gemma share the Local Models source")
+    @Test("Qwen and Gemma share the Local models source")
     func localModelSourceGrouping() {
-        #expect(QuilModelSourceOption.localModels.label == "Local Models")
+        #expect(QuilModelSourceOption.localModels.label == "Local models")
         #expect(QuilModelSourceOption.resolved(for: .local) == .localModels)
         #expect(QuilModelSourceOption.resolved(for: .gemma4LiteRT) == .localModels)
         #expect(

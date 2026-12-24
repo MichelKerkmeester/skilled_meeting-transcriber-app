@@ -6,6 +6,10 @@ import SwiftUI
 import TranscriberCore
 
 struct MeetingChatScopePicker: View {
+    /// The sheet and the height of its meeting list.
+    private static let sheetWidth: CGFloat = 580
+    private static let meetingListHeight: CGFloat = 240
+
     let scope: MeetingChatScope
     let folders: [MeetingFolder]
     let meetings: [MeetingChatSourceChoice]
@@ -19,7 +23,17 @@ struct MeetingChatScopePicker: View {
     @State private var datesEnabled = false
     @State private var start = Date()
     @State private var end = Date()
+    @State private var typedStart: TranscriberTypedDate?
+    @State private var typedEnd: TranscriberTypedDate?
+    @State private var refusedTyping = false
     private var dateBounds: ClosedRange<Date> { MeetingChatScopePolicy.dateBounds(meetings: meetings) }
+    /// The range as leaving the field would commit it: the day still being typed wins and moves the
+    /// other one when they cross. Nil when the typed text cannot be read.
+    static func range(start: Date, end: Date, typedStart: TranscriberTypedDate?, typedEnd: TranscriberTypedDate?) -> (from: Date, through: Date)? {
+        guard let from = TranscriberTypedDate.resolved(typedStart, committed: start),
+              let through = TranscriberTypedDate.resolved(typedEnd, committed: end) else { return nil }
+        return typedEnd == nil ? (from, max(from, through)) : (min(from, through), through)
+    }
     private func bounded(_ date: Date) -> Date { min(max(Calendar.current.startOfDay(for: date), dateBounds.lowerBound), dateBounds.upperBound) }
     var body: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
@@ -46,7 +60,7 @@ struct MeetingChatScopePicker: View {
                                   selectedIndex: folderIndex, width: 220) { index in
                     folderID = index == 0 ? nil : folders[index - 1].id
                 }
-                Text("This folder only; subfolders are excluded.").font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textSecondary)
+                Text("This folder only. Folders inside it are left out.").font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textSecondary)
             }
             if mode == 2 {
                 TranscriberSearchField("Find meetings by title", text: $query, isFocused: $queryFocused,
@@ -57,47 +71,59 @@ struct MeetingChatScopePicker: View {
                         .font(TranscriberTheme.caption()).foregroundStyle(TranscriberTheme.textSecondary)
                     Spacer()
                     if !selected.isEmpty {
-                        Button("Clear selection") { selected.removeAll(); datesEnabled = false }
-                            .buttonStyle(.transcriber(.quiet)).font(TranscriberTheme.caption()).frame(minHeight: rem(28))
+                        Button { selected.removeAll(); datesEnabled = false } label: { TranscriberButtonLabel("Clear selection") }
+                            .buttonStyle(.transcriber(.quiet, size: .compact))
                     }
                 }
                 List(meetings.filter { query.isEmpty || $0.title.localizedCaseInsensitiveContains(query) }) { meeting in
                     Toggle(isOn: Binding(get: { selected.contains(meeting.id) }, set: { if $0 { selected.insert(meeting.id) } else { selected.remove(meeting.id) } })) {
-                        VStack(alignment: .leading) { Text(meeting.title); Text(meeting.startDate.formatted(date: .abbreviated, time: .shortened)).font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textSecondary) }
-                    }.toggleStyle(.checkbox)
-                }.frame(height: rem(240))
+                        VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) { Text(meeting.title).font(TranscriberTheme.calloutMedium()).foregroundStyle(TranscriberTheme.textPrimary).lineLimit(1); Text(meeting.startDate.formatted(date: .abbreviated, time: .shortened)).font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textSecondary) }
+                    }.toggleStyle(ZoomedCheckboxStyle(showsLabel: true))
+                }.frame(height: rem(Self.meetingListHeight))
             }
-            Toggle("Date range", isOn: $datesEnabled).disabled(meetings.isEmpty)
+            Toggle("Date range", isOn: $datesEnabled).toggleStyle(ZoomedCheckboxStyle(showsLabel: true)).disabled(meetings.isEmpty)
             if datesEnabled {
                 HStack {
                     TranscriberDateField(itemID: "chat.scope.from", label: "From",
                                     selection: Binding(get: { start }, set: { start = bounded($0) }),
-                                    range: dateBounds, width: 170)
+                                    range: dateBounds, width: 170, onTyping: { typedStart = $0; refusedTyping = false })
                     TranscriberDateField(itemID: "chat.scope.through", label: "Through",
                                     selection: Binding(get: { end }, set: { end = bounded($0) }),
-                                    range: dateBounds, width: 170)
+                                    range: dateBounds, width: 170, onTyping: { typedEnd = $0; refusedTyping = false })
                 }
                 .onChange(of: start) { _, value in if end < value { end = value } }
                 .onChange(of: end) { _, value in if start > value { start = value } }
+                if refusedTyping {
+                    Text("Enter a date like 2026-12-18.")
+                        .font(TranscriberTheme.metadata()).foregroundStyle(TranscriberTheme.destructiveText)
+                }
             }
             HStack {
-                Spacer(); Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
+                Spacer()
+                Button { dismiss() } label: { TranscriberButtonLabel("Cancel") }
+                    .buttonStyle(.transcriber(.secondary, size: .regular)).keyboardShortcut(.cancelAction)
                 Button {
                     let selection: MeetingChatSelection
                     if mode == 1 { guard let folderID else { return }; selection = .folder(folderID) }
                     else { selection = mode == 2 ? .meetings(selected.sorted()) : .all }
                     let filtersEnabled = datesEnabled && !(mode == 2 && selected.isEmpty)
-                    let candidate = MeetingChatScope(selection: selection, startDate: filtersEnabled ? Calendar.current.startOfDay(for: start) : nil,
-                        endDateExclusive: filtersEnabled ? Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: end)) : nil)
+                    // Apply is clicked with the caret still in a date field, so what is typed there counts.
+                    guard let (from, through) = Self.range(start: start, end: end, typedStart: typedStart, typedEnd: typedEnd) else {
+                        refusedTyping = true
+                        return
+                    }
+                    let candidate = MeetingChatScope(selection: selection, startDate: filtersEnabled ? Calendar.current.startOfDay(for: from) : nil,
+                        endDateExclusive: filtersEnabled ? Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: through)) : nil)
                     guard MeetingChatScopePolicy.validDates(candidate) else { return }
                     onChange(candidate)
                     dismiss()
                 } label: {
-                    Text("Apply").font(TranscriberTheme.captionSemibold()).padding(.horizontal, TranscriberTheme.spacing12).frame(minHeight: rem(28))
-                }.buttonStyle(.transcriber(.primary)).keyboardShortcut(.defaultAction).disabled((mode == 1 && folderID == nil) || (datesEnabled && end < start))
+                    TranscriberButtonLabel("Apply")
+                }.buttonStyle(.transcriber(.primary, size: .regular)).keyboardShortcut(.defaultAction).disabled(mode == 1 && folderID == nil)
             }
         }
-        .padding(TranscriberTheme.spacing24).frame(width: rem(580))
+        .font(TranscriberTheme.callout())
+        .padding(TranscriberTheme.spacing24).frame(width: rem(Self.sheetWidth))
         .background(TranscriberTheme.backgroundBase)
         .onAppear {
             switch scope.selection { case .all: mode = 0; case .folder(let id): mode = 1; folderID = id; case .meetings(let ids): mode = 2; selected = Set(ids) }

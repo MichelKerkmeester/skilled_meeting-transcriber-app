@@ -1,15 +1,16 @@
 ---
 title: "Raycast style mapping"
-description: "How the Raycast Style Reference maps onto Skilled Transcriber's one Dark appearance: the TranscriberTheme color roles, the text hierarchy, the neutral accent, the rationed color ledger, the Inter type scale, the shape and depth rules, and a ledger of every Raycast rule as applied, adapted or not applied."
+description: "How the Raycast Style Reference maps onto Skilled Transcriber's one Dark appearance and how the Veil port maps onto our tokens: the TranscriberTheme color roles, the text hierarchy, the neutral accent, the rationed color ledger, the Inter type scale, the shape and depth rules, the Veil token rows, the motion and artwork tokens, and a ledger of every Raycast rule as applied, adapted or not applied."
 trigger_phrases:
   - "raycast style mapping"
   - "Skilled Transcriber style reference"
   - "dark theme role values"
   - "raycast rule ledger"
   - "Skilled Transcriber color ledger"
+  - "veil token mapping"
 importance_tier: "important"
 contextType: "reference"
-version: 3.0.0.0
+version: 3.1.0.0
 ---
 
 # Raycast style mapping
@@ -60,6 +61,90 @@ Future UI work reads this file first. A new role takes its value from the Raycas
 | warningText | #FFC531 |
 <!-- role-map:end -->
 
+### Veil port mapping
+
+The 086 Veil port research mapped Veil's UI and UX onto our tokens and components in its section Q2. The table below keeps every row so a later port phase reads one mapping. The row of the notes board left with the Board. The new tokens live on `TranscriberTheme.MotionTokens`, `TranscriberTheme.EasingTokens` and `TranscriberTheme.ArtworkTokens`. `DesignTokenRoleTests` resolves the token table below against their Swift values, and `styles/veil-provenance.md` holds the licence basis and the provenance line every ported file carries.
+
+<!-- veil-map:start -->
+| Veil concept | Veil source | Our token or component | Verdict |
+| --- | --- | --- | --- |
+| Popup row height 28, radius 7 | `Veil/Sources/Veil/Popups/UITokens.swift:8-9` | `TranscriberTheme.controlHeight` (28), `TranscriberTheme.cornerSmall` (6) or `TranscriberTheme.cornerMedium` (8) | Map, radius 7 becomes 6 or 8 |
+| List inset 5, header 24, divider 9, gap 6, screen inset 12 | `Veil/Sources/Veil/Popups/UITokens.swift:11-13,23-24` | `TranscriberTheme.spacing4`, `spacing6`, `spacing8`, `spacing12`, `spacing16` | Map to the 4-point scale |
+| Text opacities hover 0.1, hairline 0.12, secondary 0.55, track 0.15 | `Veil/Sources/Veil/Popups/UITokens.swift:16-19` | `TranscriberTheme.backgroundHover`, `surfaceBorder`, `textSecondary`, `surfacePrimary` and `listHairline` | Map to named roles, never raw opacities |
+| Popup radius 12 or 5 by button shape, pop scale 0.965, pop in 0.2 s | `Veil/Sources/Veil/Popups/UITokens.swift:30-36` | `TranscriberTheme.cornerLarge` or `cornerSmall`, `TranscriberTheme.MotionTokens.popIn` and `popScale` | Radii map. Pop motion is new |
+| Menu surface glass, frosted blur behind popups | `Veil/Sources/Veil/Theme.swift:11`, `Veil/Sources/Veil/Popups/UITokens.swift:43-63` | `TranscriberTheme.ArtworkTokens.glassTintOpacity`, `glassFillOpacity` and `glassBorderOpacity` | New artwork tokens, overlay artwork only. Chrome stays opaque |
+| Fourteen overlay layouts and per-theme composition | `Veil/Sources/Veil/Theme.swift:25-69` | `MeetingNowOverlayView` and the new overlay layout system | New layout system inside the overlay, phase 100 |
+| Theme palettes with multiple accents and light themes | `Veil/Sources/Veil/Theme.swift:5`, `Veil/Sources/Veil/ThemeSharing.swift:363` | `TranscriberTheme.defaultAccent` and the Dark role map, with the new theme engine | Conflict, the app stays Dark only. Theme engine new, phase 099 |
+| Bundled display fonts, six OFL families | `Veil/Resources/Fonts/` | `AppFonts` with Inter, plus the new per-theme bundled faces | New bundled fonts, only faces a ported theme uses with their OFL texts, phase 099 |
+| VeilPicker, VeilMenuButton, VeilSlider, ThemedSwitchRow, filtered PopupList | `Veil/Sources/Veil/Popups/VeilControls.swift:36,124,263,340`, `Veil/Sources/Veil/Popups/PopupList.swift:168` | `TranscriberActionPanel`, `TranscriberMenuButton`, `TranscriberPopUpButton`, `TranscriberSlider`, `TranscriberSteppedSlider`, `TranscriberSwitchStyle`, `TranscriberSearchField` | Map to our shared components. No native menus and no popup kit |
+| Countdown ring and join button | `Veil/Sources/Veil/OverlayView.swift:450`, `Veil/Sources/Veil/Compositions/CardParts.swift:101` | Our overlay countdown and split join button, `TranscriberTheme.joinAction` and `TranscriberTheme.ArtworkTokens.glowRestOpacity` | Map inside the existing overlay |
+| Urgency glow, entrance effects, staged reveals | `Veil/Sources/Veil/Urgency.swift:130,206,225-233` | `TranscriberTheme.MotionTokens.riseDuration`, `bloomDuration`, `driftDuration`, `dropDuration`, `typewriterDuration`, `TranscriberTheme.EasingTokens.standard`, `soft`, `linear` and `TranscriberTheme.ArtworkTokens.glowRestOpacity`, `glowBoost`, `glowRadius` | New motion and glow tokens, rationed like colour |
+| Click ripples and CRT layer | `Veil/Sources/Veil/ClickRipples.swift:13,105` | `TranscriberTheme.ArtworkTokens.shaderScaleFloor`, `shaderScaleStandard` and `shaderScaleFull` with the Canvas fallback | Overlay artwork only, off by default. Shader quality tiers are new |
+| Widget cards in theme colours | `Veil/Sources/Veil/WidgetKinds.swift:7` | `TranscriberTileGrid`, `TranscriberBadge`, `TranscriberListRow`, `TranscriberActionBar` | Map the card chrome. Widget system new, phase 101 |
+| Menu bar icon drawn in code | `Veil/Sources/Veil/MenuBarIcon.swift:5` | `MenuBarIconRenderer` | Present, restyle only |
+<!-- veil-map:end -->
+
+### Motion and artwork tokens
+
+These tokens extend the semantic tier for the ported overlay artwork only. Chrome keeps the colour roles, `TranscriberMotion` and the opaque surfaces. Durations are seconds and never follow the zoom, glow and glass strengths are opacities from 0 to 1, and the shader quality tiers are fractions of the screen's Retina pixels. `DesignTokenRoleTests` reads the table below and fails when a documented value and its Swift value differ, when a declared token lacks a row, or when a token row names no `TranscriberTheme` value.
+
+<!-- veil-tokens:start -->
+| Token | Value | Role |
+| --- | --- | --- |
+| `TranscriberTheme.MotionTokens.popIn` | 0.2 | Pop-up entrance duration in seconds, from `Veil/Sources/Veil/Popups/UITokens.swift:30` |
+| `TranscriberTheme.MotionTokens.popScale` | 0.965 | Scale step when a pop-up opens, from `Veil/Sources/Veil/Popups/UITokens.swift:32` |
+| `TranscriberTheme.MotionTokens.riseDuration` | 0.7 | Rise entrance spring duration in seconds, from `Veil/Sources/Veil/Urgency.swift:227` |
+| `TranscriberTheme.MotionTokens.bloomDuration` | 1.1 | Bloom entrance spring duration in seconds, from `Veil/Sources/Veil/Urgency.swift:228` |
+| `TranscriberTheme.MotionTokens.driftDuration` | 1.6 | Drift entrance duration in seconds, from `Veil/Sources/Veil/Urgency.swift:229` |
+| `TranscriberTheme.MotionTokens.dropDuration` | 0.8 | Drop entrance spring duration in seconds, from `Veil/Sources/Veil/Urgency.swift:230` |
+| `TranscriberTheme.MotionTokens.typewriterDuration` | 0.12 | Typewriter step duration in seconds, from `Veil/Sources/Veil/Urgency.swift:231` |
+| `TranscriberTheme.MotionTokens.entranceDelay` | 0.05 | Rise, bloom and drop entrance delay in seconds, from `Veil/Sources/Veil/Urgency.swift:227-230` |
+| `TranscriberTheme.MotionTokens.driftDelay` | 0.1 | Drift entrance delay in seconds, from `Veil/Sources/Veil/Urgency.swift:229` |
+| `TranscriberTheme.MotionTokens.riseBounce` | 0.25 | Rise spring bounce, from `Veil/Sources/Veil/Urgency.swift:227` |
+| `TranscriberTheme.MotionTokens.bloomBounce` | 0.1 | Bloom spring bounce, from `Veil/Sources/Veil/Urgency.swift:228` |
+| `TranscriberTheme.MotionTokens.dropBounce` | 0.45 | Drop spring bounce, from `Veil/Sources/Veil/Urgency.swift:230` |
+| `TranscriberTheme.MotionTokens.urgencyWindow` | 60 | Seconds before the start when the build-up begins, from `Veil/Sources/Veil/Urgency.swift:9` |
+| `TranscriberTheme.MotionTokens.goMoment` | 1.6 | Go moment length in seconds, from `Veil/Sources/Veil/Urgency.swift:83` |
+| `TranscriberTheme.MotionTokens.urgencySweep` | 1.6 | Start sweep duration in seconds, from `Veil/Sources/Veil/Urgency.swift:174` |
+| `TranscriberTheme.MotionTokens.settleAfterStart` | 8 | Seconds after the start before urgency settles, from `Veil/Sources/Veil/Urgency.swift:24` |
+| `TranscriberTheme.EasingTokens.standard` | 0, 0, 0.58, 1 | Ease-out cubic bezier for entrance drift and feedback, matching SwiftUI easeOut |
+| `TranscriberTheme.EasingTokens.soft` | 0.42, 0, 0.58, 1 | Ease-in-out cubic bezier matching SwiftUI easeInOut |
+| `TranscriberTheme.EasingTokens.linear` | 0, 0, 1, 1 | Linear cubic bezier for the typewriter entrance |
+| `TranscriberTheme.ArtworkTokens.glassTintOpacity` | 0.28 | Tint strength of the glass overlay surface, from `Veil/Sources/Veil/Popups/UITokens.swift:58` |
+| `TranscriberTheme.ArtworkTokens.glassFillOpacity` | 0.05 | White fill over the glass overlay surface, from `Veil/Sources/Veil/Popups/UITokens.swift:59` |
+| `TranscriberTheme.ArtworkTokens.glassBorderOpacity` | 0.2 | Border of the glass overlay surface, from `Veil/Sources/Veil/Popups/UITokens.swift:61` |
+| `TranscriberTheme.ArtworkTokens.desktopDimFloor` | 0.55 | The least the veil darkens the blurred desktop behind the Meeting now notice, set in the app |
+| `TranscriberTheme.ArtworkTokens.glowRestOpacity` | 0.55 | Urgency glow at rest, from `Veil/Sources/Veil/OverlayView.swift:430` |
+| `TranscriberTheme.ArtworkTokens.glowBoost` | 0.5 | Build-up glow boost, from `Veil/Sources/Veil/Urgency.swift:135` |
+| `TranscriberTheme.ArtworkTokens.glowRadius` | 22 | Glow radius in points, from `Veil/Sources/Veil/OverlayView.swift:430` |
+| `TranscriberTheme.ArtworkTokens.glowRadiusGrowth` | 0.4 | Glow radius growth through the build-up, from `Veil/Sources/Veil/Urgency.swift:143` |
+| `TranscriberTheme.ArtworkTokens.sunGlowRadius` | 60 | Synthwave sun glow radius at rest in points, from the synthwave background in `Veil/Sources/Veil/AnimatedBackgrounds.swift` |
+| `TranscriberTheme.ArtworkTokens.sunGlowBuildUpGrowth` | 50 | Points the synthwave sun glow widens through the build-up, from the same background |
+| `TranscriberTheme.ArtworkTokens.sunGlowFlareGrowth` | 120 | Points the synthwave sun glow widens at a flare, from the same background |
+| `TranscriberTheme.ArtworkTokens.gridGlowRadius` | 6 | Glow radius on the synthwave horizon grid lines in points, from the same background |
+| `TranscriberTheme.ArtworkTokens.shaderScaleFloor` | 0.25 | Lowest shader scale tier, from `Veil/Sources/Veil/ShaderBackground.swift:801` |
+| `TranscriberTheme.ArtworkTokens.shaderScaleStandard` | 0.5 | Usual shader scale ceiling, from `Veil/Sources/Veil/ShaderBackground.swift:801` |
+| `TranscriberTheme.ArtworkTokens.shaderScaleFull` | 1 | Full Retina shader ceiling, from `Veil/Sources/Veil/CustomEffects.swift:23` |
+| `TranscriberTheme.ArtworkTokens.shaderSlowFrameMs` | 2.2 | GPU frame time in milliseconds above which the renderer steps down, from `Veil/Sources/Veil/ShaderBackground.swift:982` |
+| `TranscriberTheme.ArtworkTokens.shaderCheapFrameMs` | 0.9 | GPU frame time in milliseconds under which the renderer steps up, from `Veil/Sources/Veil/ShaderBackground.swift:984` |
+<!-- veil-tokens:end -->
+
+### Theme role resolutions
+
+The theme engine stores a theme's colours as `#rrggbb` values. Chrome never reads them: every theme colour role resolves to the design system role below, while overlay artwork and its thumbnails may use the theme's own value behind the theme's `artworkUsesThemeColours` flag. `OverlayThemeConformanceTests` reads this table and checks every chrome role resolves to the named `TranscriberTheme` value for every built-in theme.
+
+<!-- theme-roles:start -->
+| Theme colour role | Chrome role | Artwork role |
+| --- | --- | --- |
+| `background` | `TranscriberTheme.backgroundBase` | theme `color1` while `artworkUsesThemeColours` is on, else the chrome role |
+| `backgroundSecondary` | `TranscriberTheme.backgroundRaised` | theme `color2` while `artworkUsesThemeColours` is on, else the chrome role |
+| `tint` | `TranscriberTheme.backgroundHover` | theme `tint` at `tintAmount` while `artworkUsesThemeColours` is on, else the chrome role |
+| `text` | `TranscriberTheme.textPrimary` | theme `text` while `artworkUsesThemeColours` is on, else the chrome role |
+| `accent` | `TranscriberTheme.defaultAccent` | theme `accent` while `artworkUsesThemeColours` is on, else the chrome role |
+| `accentText` | `TranscriberTheme.onAccent` | theme `accentText` while `artworkUsesThemeColours` is on, else the chrome role |
+| `card` | `TranscriberTheme.surfacePrimary` | theme `cardColor` at `cardOpacity` while `artworkUsesThemeColours` is on, else the chrome role |
+<!-- theme-roles:end -->
+
 ### Where each value comes from
 
 The six surfaces are Raycast's ladder tinted warm. Raycast's Void Black `#040506` read as too deep and hard to read in the app, so the operator chose a warm off-black a little darker than `#141110` and every surface moved with it, keeping its place in the ladder. The operator later asked for every step a tad darker, so each moved down two levels per channel, keeping its warm hue and its gap to the next. The sidebar column sits on the page step, separated from the page only by the list hairline: on the deep step its warmth fell below what the eye sees at that darkness, so it read as the old cold black beside the warm page. The ladder is recorded in the Skilled Transcriber extension of [`raycast/DESIGN.md`](./raycast/DESIGN.md). The list hairline is `#24201E`, one step above the chip fill, and the key cap edge Slate `#2F3031` and the icon fill Iron `#454647` stay neutral. No text gray moved: every text role still reads 4.5:1 on the selected surface (section 7).
@@ -74,8 +159,8 @@ The six surfaces are Raycast's ladder tinted warm. Raycast's Void Black `#040506
 | surfaceSelected | Graphite lifted for the selected row, tinted warm to `#26221F` |
 | surfaceBorder | Raycast's hairline border, white at 0.19: over the warm page it gives `#3D3B39` |
 | borderStrong | No Raycast value; Skilled Transcriber's field edge, kept because it holds 3:1 |
-| listHairline | Derived: one step above the chip fill, `#24201E`, the rule under a search bar, between columns and above the action bar |
-| listBorder | Slate, kept neutral: the edge of a key cap, a tag chip, a scope chip and a list card |
+| listHairline | Derived: one step above the chip fill, `#24201E`, the rule under a search bar, between columns and under the page header |
+| listBorder | Slate, kept neutral: a disabled control edge and a non-control track. Enabled buttons, triggers, key caps, chips and cards take `surfaceBorder`, and fields and check boxes take `borderStrong` |
 | listIron | Iron, kept neutral: the fill of initials and a meeting's icon square |
 | textPrimary | Pure White, the "text primary" of the style's color reference |
 | textSecondary | Ash `#9C9C9D`, lifted to `#B4B4B5` so the three steps stay apart (section 2) |
@@ -119,7 +204,7 @@ Skilled Transcriber has no chromatic accent. Raycast draws every filled action a
 | Primary buttons, the join split button, the new meeting button, the recording player's play button | Mist fill, Iron label |
 | Tinted segmented control selection, tinted buttons, search matches and the selection in older lists such as the screen source picker | A Mist tint at 15, 21 and 27 percent over the surface, white text. The Raycast list rows select on the `surfaceSelected` plate instead |
 | Links, folder chips, sort and filter menus, "in 2 h" countdowns | `accentText`, which derives to Mist itself: it reads 12.64:1 or more on the six surfaces and 6.71:1 or more on its tints over deep, base and raised, where tinted controls sit |
-| Keyboard focus | In the Raycast screens a text field shows only its caret, as Raycast draws it: the shared search bar of every list, the Dictionary's among them, and the Dictionary's edit fields. The boxed `transcriberField` chrome elsewhere still draws a 2 point Mist ring until its owner drops it. A focused button or row keeps its own plate |
+| Keyboard focus | In the Raycast screens a text field shows only its caret, as Raycast draws it: the shared search bar of every list, the Dictionary's among them, and the Dictionary's edit fields. The boxed `transcriberField` chrome elsewhere still draws a 2 point Mist ring until its owner drops it. A focused button or row keeps its own plate. Custom button, tab, switch, slider and row rings follow `TranscriberFocusModality`, so they show only after keyboard navigation and a mouse click leaves none. |
 | Badge fills such as "New" | Mist darkened until white reads 4.74:1, a `#737373` gray |
 | Switches that are on | Not drawn from the accent: Success Green `#59D499` (section 4), because on is a state. Mist would leave a white knob at 1.25:1 |
 
@@ -210,7 +295,7 @@ Each rule of the Raycast `DESIGN.md` that could touch an app screen, with what S
 
 | Raycast rule | Decision | Skilled Transcriber |
 | --- | --- | --- |
-| No drop shadows on cards or panels | Adapted | Cards keep no shadow. Floating menus and the action panel (the Menu panel family, its pop-up and pull-down triggers, the context menu, the status panel, the custom picker surface and the date panel) draw one black 80 percent shadow, radius 25, y 18, so a floating list separates from the page under it |
+| No drop shadows on cards or panels | Adapted | Cards keep no shadow. Floating menus and the action panel (the Menu panel family, its pop-up and pull-down triggers, the context menu, the status panel, the custom picker surface and the date panel) draw the `overlay` step of `TranscriberElevation`, one black 80 percent shadow, radius 25, y 18, so a floating list separates from the page under it |
 | The "keyboard key" stack: white 5 percent inset top highlight, white 25 percent outer ring, black 20 percent inset bottom | Adapted | Secondary and raised buttons draw a 1 point white highlight at 10 percent (16 percent with Increase Contrast) along their top edge, Raycast's `rgba(255,255,255,0.1) 0 1px 0 inset`; cards keep their single hairline ring. The full three-layer stack was left out under the restrained-depth rule |
 | Download buttons take a soft lift shadow | Adapted | Primary and recording buttons keep their 1 point darker lip and inset rim, the same lift without a blurred shadow |
 | Glass navigation bar with a 48 px backdrop blur | Not applied | The sidebar is a plain column, and the design rules forbid ornamental blur for its rendering cost |
@@ -247,7 +332,7 @@ Each rule of the Raycast `DESIGN.md` that could touch an app screen, with what S
 | Badge tag, as a capability badge | Adapted | A model row's Thinking, Tools, Vision, On this Mac and context tags are neutral badges with a glyph each, so a capability never rests on a hue. At most two show on a row, so the name always reads |
 | Slider, as a stepped slider | Adapted | `TranscriberSteppedSlider` draws a 24 point target with a 4 point `surfacePrimary` track, a `textSecondary` fill and marks, and a 14 point `textPrimary` thumb with a `borderStrong` edge. The fill is neutral, like the table meter, and focus draws the thumb's edge in `accentText` |
 | Command menu, as a described list | Adapted | The skills menu is the Menu panel with its field, grouped by source like Raycast's command groups, with a description line per row, a quieter note after each group title, a first-run notice on `surfacePrimary` and a preview footer on `backgroundHover`. No new color: the rows keep the selection plate, and a hidden row is marked by a neutral badge with a glyph. Its reorderable sheet rows are `TranscriberReorderableRow`, after React Aria's GridList drag and drop, and an empty filter draws `TranscriberActionPanelEmpty` |
-| Settings page, as section navigation tabs | Adapted | Settings is a regular main window page with an in-page `backgroundDeep` section navigation row of icon-over-label tabs on the `surfaceSelected` plate when open and the `backgroundHover` fill under the pointer, a search field on `surfacePrimary`, count badges on `surfacePrimary` with the tag chip's `listBorder` edge and an `accent` dot for a pending update. After Untitled UI Tabs (button-gray), React Aria Tabs and Radix Tabs. No new color |
+| Settings page, as section navigation tabs | Adapted | Settings is a regular main window page with an in-page `backgroundDeep` section navigation row of icon-over-label tabs on the `surfaceSelected` plate when open and the `backgroundHover` fill under the pointer, a search field on `surfacePrimary`, count badges on `surfacePrimary` with a `surfaceBorder` edge and an `accent` dot for a pending update. After Untitled UI Tabs (button-gray), React Aria Tabs and Radix Tabs. No new color |
 | Destructive confirmation, as stop and discard | Adapted | `TranscriberRecordingConfirmation` builds the Stop warning and both discard sheets as one AppKit `NSAlert`, after Untitled UI's destructive modal, with Cancel first on Return and focus and the destructive button last on Command-Delete. In the panels the row leads a Delete group in `destructiveText`, apart from Stop. No new color |
 | Edge-highlight card, as a folder tile | Adapted | The folder browser's timeline tile (`FolderTile`) is the card's raised plate at the tier's radius (`cornerSmall`, `cornerMedium`, `cornerLarge`), with a white hairline at `opacitySubtle` at rest, `surfaceBorder` on hover and `borderStrong` when selected on `surfaceSelected`. Its timeline draws in white at `opacityMedium` with the newest bar in `accent`, over an axis at `opacitySubtle`. the selected name pill is `listIron`. Empty and Unfiled use a dashed edge. No new color: every value is an existing role |
 | Icons, as Phosphor glyphs | Adapted | Every changeable glyph draws a Phosphor vector at 1.2 times its old SF frame: Bold for line glyphs, Fill for state glyphs and Regular for display sizes of 24 points and up. A weak match composes a small badge glyph. Colour is the surrounding text role, never a new colour |
@@ -326,4 +411,6 @@ Call sites move onto these roles screen by screen in later phases, where each mo
 
 ## 9. CHART, WARNING AND FOCUS ROLES
 
-The chart roles `chartGrid`, `chartAxisLabel`, `chartCrosshair`, `chartSeries` and the five-step sequential scale `chartSequential1` to `chartSequential5` are neutral roles drawn from palette primitives only, never a third-party chart hue. `warningTintRest` 0.12 and `warningBorder` amber at the medium opacity carry the warning notice fill and edge. The shared focus ring uses `focusRingWidth` 2 and `focusRingGap` 2 on `accentText` outside a dark gap, and `searchHighlight` is Mist at the hover tint over the palette replacing the earlier search match pair. `chatScrim` uses `backgroundDeep` at `chatScrimOpacity` 0.28 behind an overlaid chat inspector, and the chat layout lengths (268 sidebar, 420 reading minimum, 300 inspector, 988 dock minimum, 42 search row, 36 footer, 44 composer and header) are exported under the chat metrics group. The Markdown answer rhythm roles (heading top spacing 16, 14, 12, 10, 8 and 6 by level, 6 block spacing and 4 blank height) are exported under the markdown metrics group and passed to the answer renderer through `TranscriberChatTheme`. All of them are exported in `tokens.json`.
+Four roles stand beside the table above. `textReading` is `#CDCDCE` for long text, `textRow` is `#E6E6E6` for the words of a row under its title, `textSelection` is `#454647` as the plate behind selected text and `chartTrack` is `#454647` as the empty length of a meter. With the macOS Increase Contrast setting on, `surfaceBorder` and `listBorder` resolve to `borderStrong` and `listHairline` to `surfaceBorder`. The table and `tokens.json` hold the values with the setting off.
+
+The chart roles `chartGrid`, `chartAxisLabel`, `chartCrosshair`, `chartSeries`, the five-step sequential scale `chartSequential1` to `chartSequential5` (warm graphite, deep teal, mid teal, meadow, lime) and the categorical set `chartCategory1` to `chartCategory7` with `chartCategoryRest` are roles drawn from palette primitives only, never a third-party chart hue. The deep teal, mid teal, meadow, teal, lime, violet and rose primitives exist for these chart roles, and neighbouring steps of the sequential scale are at least 1.6:1 apart. `TranscriberStatusTone` gives every status one fill, `statusFill` 0.12, and one edge, `statusBorder` 0.30, in its own hue. `warningTintRest` and `warningBorder` are the amber pair by its older names. The shared focus ring, `transcriberFocusRing`, uses `focusRingWidth` 2 and `focusRingGap` 2 on `accentText` outside a dark gap, or stands inside a full-width row, a table cell or a field, and `searchHighlight` is Mist at the hover tint over the palette replacing the earlier search match pair. `scrim` is black at `scrimOpacity` 0.30 behind a sheet or panel. `chatScrim` uses `backgroundDeep` at `chatScrimOpacity` 0.28 behind an overlaid chat inspector, and the chat layout lengths (268 sidebar, 420 reading minimum, 300 inspector, 988 dock minimum, 42 search row, 36 footer, 44 composer and header) are exported under the chat metrics group. The Markdown answer rhythm roles (heading top spacing 16, 14, 12, 10, 8 and 6 by level, 6 block spacing and 4 blank height) are exported under the markdown metrics group and passed to the answer renderer through `TranscriberChatTheme`. All of them are exported in `tokens.json`.

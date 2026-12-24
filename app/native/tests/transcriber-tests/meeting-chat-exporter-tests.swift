@@ -5,6 +5,7 @@
 import Foundation
 import PDFKit
 import Testing
+import UniformTypeIdentifiers
 @testable import TranscriberCore
 @testable import TranscriberApp
 
@@ -69,6 +70,20 @@ struct MeetingChatExporterTests {
         #expect(prepared.scope.selection == .meetings([42]))
         #expect(prepared.text.contains("does not overlap"))
         #expect(!prepared.text.contains(" through "))
+    }
+    /// Guards the loss of the PDF choice: an answer saved only as Markdown.
+    @Test @MainActor func answerExportsAsPDFAndAsMarkdown() {
+        #expect(MeetingChatExporter.exportChoices(hasEditedDraft: false).map(\.title)
+            == ["Export answer as PDF", "Export answer as Markdown"])
+        #expect(MeetingChatExporter.exportChoices(hasEditedDraft: true).map(\.title).suffix(2)
+            == ["Export edited draft as PDF", "Export edited draft as Markdown"])
+        #expect(Set(MeetingChatExporter.exportChoices(hasEditedDraft: true).map(\.id)).count == 4)
+        let pdf = MeetingChatExporter.savePanel(format: .pdf)
+        #expect(pdf.allowedContentTypes == [.pdf])
+        #expect(pdf.nameFieldStringValue.hasPrefix("Meeting answer"))
+        #expect(MeetingChatExporter.savePanel(format: .markdown).allowedContentTypes == [MeetingExporter.mdType])
+        // The copy row once named a symbol that exists nowhere, so it drew no glyph.
+        #expect(TranscriberGlyphTranslation.descriptor(for: "doc.on.doc") != nil)
     }
     @Test @MainActor func pdfPaginationIncludesSourceReferences() throws {
         var value = turn(); value.originalAnswer = (0..<120).map { "Decision \($0): launch Friday [[S1]]." }.joined(separator: "\n\n")

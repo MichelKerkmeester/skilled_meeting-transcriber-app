@@ -16,7 +16,7 @@ package enum CustomMeetingTemplateCodec {
         package let addedCount: Int
         package let updatedCount: Int
         package let skippedCount: Int
-        /// Existing names of the templates whose prompt, skeleton or icon a merge replaced.
+        /// Existing names of the templates whose prompt, skeleton, icon or description a merge replaced.
         package let updatedNames: [String]
         /// First placeholder validation failure among skipped imported entries.
         package let firstInvalidSkeletonReason: String?
@@ -38,6 +38,22 @@ package enum CustomMeetingTemplateCodec {
         }
     }
 
+    /// The templates of one file, and the names of the entries that carry no icon of their own.
+    package struct DecodedFile: Sendable {
+        package let templates: [CustomMeetingTemplate]
+        package let namesWithoutIcon: Set<String>
+
+        package init(templates: [CustomMeetingTemplate], namesWithoutIcon: Set<String> = []) {
+            self.templates = templates
+            self.namesWithoutIcon = namesWithoutIcon
+        }
+
+        fileprivate init(_ entries: [PortableTemplate]) {
+            templates = entries.map { makeTemplate(from: $0) }
+            namesWithoutIcon = Set(entries.filter { $0.icon == nil }.map { normalizedNameKey($0.name) })
+        }
+    }
+
     package enum Error: Swift.Error, Equatable, LocalizedError {
         case invalidFormat
         case unsupportedVersion(Int)
@@ -54,6 +70,11 @@ package enum CustomMeetingTemplateCodec {
 
     /// Decodes a versioned file, a legacy portable array or an app `config.json` object.
     package static func decode(_ data: Data) throws -> [CustomMeetingTemplate] {
+        try decodeFile(data).templates
+    }
+
+    /// Like `decode`, and it also says which entries have no icon, so a merge can keep the chosen one.
+    package static func decodeFile(_ data: Data) throws -> DecodedFile {
         let decoder = JSONDecoder()
 
         if let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
@@ -72,16 +93,16 @@ package enum CustomMeetingTemplateCodec {
                     throw Error.invalidFormat
                 }
                 let file = try decoder.decode(VersionedFile.self, from: data)
-                return file.templates.map { makeTemplate(from: $0) }
+                return DecodedFile(file.templates)
             }
             if object["custom_meeting_templates"] != nil {
                 let config = try decoder.decode(ConfigShape.self, from: data)
-                return config.templates.map { makeTemplate(from: $0) }
+                return DecodedFile(config.templates)
             }
         }
 
         if let portableTemplates = try? decoder.decode([PortableTemplate].self, from: data) {
-            return portableTemplates.map { makeTemplate(from: $0) }
+            return DecodedFile(portableTemplates)
         }
 
         throw Error.invalidFormat
@@ -103,9 +124,11 @@ package enum CustomMeetingTemplateCodec {
 
     /// Merges imported templates into the current list by normalized name.
     /// Existing IDs and names are preserved when an entry is updated.
+    /// An entry named in `namesWithoutIcon` keeps the icon the current list has.
     package static func merge(
         _ imported: [CustomMeetingTemplate],
-        into existing: [CustomMeetingTemplate]
+        into existing: [CustomMeetingTemplate],
+        namesWithoutIcon: Set<String> = []
     ) -> MergeResult {
         var templates = existing
         var indicesByName: [String: Int] = [:]
@@ -153,8 +176,9 @@ package enum CustomMeetingTemplateCodec {
 
             if let index = indicesByName[key] {
                 let template = templates[index]
+                let icon = namesWithoutIcon.contains(key) ? template.icon : importedTemplate.icon
                 if template.prompt == importedTemplate.prompt
-                    && template.icon == importedTemplate.icon
+                    && template.icon == icon
                     && template.skeleton == skeleton
                     && (importedTemplate.summary == nil || template.summary == importedTemplate.summary) {
                     skippedCount += 1
@@ -164,7 +188,7 @@ package enum CustomMeetingTemplateCodec {
                         id: template.id,
                         name: template.name,
                         prompt: importedTemplate.prompt,
-                        icon: importedTemplate.icon,
+                        icon: icon,
                         skeleton: skeleton,
                         summary: importedTemplate.summary ?? template.summary,
                         origin: template.origin
@@ -220,17 +244,19 @@ package enum CustomMeetingTemplateCodec {
         }
     }
 
-    private struct PortableTemplate: Decodable {
+    fileprivate struct PortableTemplate: Decodable {
         let name: String
         let prompt: String
         let icon: String?
         let skeleton: String?
+        let description: String?
 
         enum CodingKeys: String, CodingKey {
             case name
             case prompt
             case icon
             case skeleton
+            case description
         }
 
         init(from decoder: Decoder) throws {
@@ -238,6 +264,8 @@ package enum CustomMeetingTemplateCodec {
             name = try container.decode(String.self, forKey: .name)
             icon = try container.decodeIfPresent(String.self, forKey: .icon)
             skeleton = try container.decodeIfPresent(String.self, forKey: .skeleton)
+            // Older files have none, and a description that is no text never fails the file.
+            description = try? container.decodeIfPresent(String.self, forKey: .description)
             if let prompt = try container.decodeIfPresent(String.self, forKey: .prompt) {
                 self.prompt = prompt
             } else if MeetingTemplateSkeletonValidator.normalized(skeleton) != nil {
@@ -259,21 +287,24 @@ package enum CustomMeetingTemplateCodec {
         let prompt: String
         let icon: String
         let skeleton: String?
+        let description: String?
 
         init(_ template: CustomMeetingTemplate) {
             self.name = template.name
             self.prompt = template.prompt
             self.icon = template.icon
             self.skeleton = MeetingTemplateSkeletonValidator.normalized(template.skeleton)
+            self.description = CustomMeetingTemplate.normalizedSummary(template.summary)
         }
     }
 
-    private static func makeTemplate(from entry: PortableTemplate) -> CustomMeetingTemplate {
+    fileprivate static func makeTemplate(from entry: PortableTemplate) -> CustomMeetingTemplate {
         CustomMeetingTemplate(
             name: entry.name,
             prompt: entry.prompt,
             icon: entry.icon ?? MeetingTemplates.customIconFallback,
-            skeleton: entry.skeleton
+            skeleton: entry.skeleton,
+            summary: entry.description
         )
     }
 
@@ -283,7 +314,7 @@ package enum CustomMeetingTemplateCodec {
         return trimmed.isEmpty ? nil : trimmed
     }
 
-    private static func normalizedNameKey(_ name: String) -> String {
+    fileprivate static func normalizedNameKey(_ name: String) -> String {
         name
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .lowercased()

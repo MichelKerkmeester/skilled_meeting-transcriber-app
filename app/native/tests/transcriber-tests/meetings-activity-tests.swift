@@ -189,5 +189,60 @@ struct TimelineRedirectTests {
         #expect(controller.appState.insightsReturnTab == .meetings)
         controller.closeInsights()
         #expect(controller.appState.selectedTab == .meetings)
+
+        // The sidebar row changes the tab alone, so only the page history knows the page before it.
+        func open(_ tab: DashboardTab) {
+            controller.appState.selectedTab = tab
+            controller.appState.pageVisits.record(DashboardVisit(tab: tab, location: .library, page: .browser))
+        }
+        open(.meetings)
+        open(.dictations)
+        open(.insights)
+        controller.closeInsights()
+        #expect(controller.appState.selectedTab == .dictations)
+    }
+
+    @Test("Back from an activity feed shows the list of the page before it")
+    func backLeavesTheFeed() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("feed-back-\(UUID())")
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = DictationStore(databaseURL: directory.appendingPathComponent("test.db"))
+        try store.migrateIfNeeded()
+        let controller = TranscriberController(
+            runtime: RuntimePaths(repoRoot: directory, menuIcon: nil, appIcon: nil, bundlePath: nil),
+            dictationStore: store,
+            configStore: makeTestConfigStore(supportDirectory: directory))
+        let state = controller.appState
+        let folder = try store.createFolder(name: "Clients")
+        controller.syncAppState()
+        state.selectedTab = .meetings
+        state.pageVisits.record(DashboardVisit(tab: .meetings, location: .library, page: .browser))
+        controller.openFolderBrowser(.folder(folder))
+        state.pageVisits.record(DashboardVisit(tab: .meetings, location: .folder(folder), page: .browser))
+        state.meetingsActivity = try #require(MeetingsActivityScope.allCases.first { $0.showsFeed })
+        controller.stepPage(forward: false)
+        #expect(state.folderBrowserLocation == .library)
+        #expect(!state.meetingsActivity.showsFeed)
+    }
+
+    /// "Meetings with" a person set its filter on the list, and the feed stayed on top of it.
+    @Test("The meetings of a person show as a list, also from a meeting that an activity feed opened")
+    func personListLeavesTheFeed() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("feed-person-\(UUID())")
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = DictationStore(databaseURL: directory.appendingPathComponent("test.db"))
+        try store.migrateIfNeeded()
+        let controller = TranscriberController(
+            runtime: RuntimePaths(repoRoot: directory, menuIcon: nil, appIcon: nil, bundlePath: nil),
+            dictationStore: store,
+            configStore: makeTestConfigStore(supportDirectory: directory))
+        let state = controller.appState
+        state.meetingsActivity = try #require(MeetingsActivityScope.allCases.first { $0.showsFeed })
+        state.meetingsNavigationState = .document(1)
+        controller.showMeetingsHome()
+        #expect(state.meetingsActivity.showsFeed, "Back returns to the feed")
+        state.meetingsNavigationState = .document(1)
+        controller.showMeetingsList()
+        #expect(!state.meetingsActivity.showsFeed && state.meetingsNavigationState == .browser && state.selectedTab == .meetings)
     }
 }

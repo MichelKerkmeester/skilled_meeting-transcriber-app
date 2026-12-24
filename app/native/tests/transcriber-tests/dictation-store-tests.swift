@@ -22,6 +22,34 @@ struct DictationStoreTests {
         return store
     }
 
+    /// SQLite ends a text of unknown length at its first null character.
+    @Test("Text behind a null character is stored")
+    func textBehindANullCharacterIsStored() throws {
+        let store = try makeStore()
+        let id = try store.createLiveMeeting(title: "Bud\0get", calendarEventID: nil, startTime: Date())
+        try store.updateMeetingNotes(id: id, formattedNotes: "one\0two\n\nBelow")
+        try store.updateMeetingManualNotes(id: id, manualNotes: "\0Typed\0 notes")
+        let meeting = try #require(try store.meeting(id: id))
+        #expect(meeting.title == "Budget")
+        #expect(meeting.formattedNotes == "onetwo\n\nBelow")
+        #expect(meeting.manualNotes == "Typed notes")
+        try store.updateMeetingNotes(id: id, formattedNotes: "")
+        #expect(try store.meeting(id: id)?.formattedNotes == "")
+    }
+
+    @Test("Every store binds its text whole")
+    func everyStoreBindsWholeText() throws {
+        let sources = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("sources")
+        let files = try #require(FileManager.default.enumerator(at: sources, includingPropertiesForKeys: nil))
+            .compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" && $0.lastPathComponent != "sqlite-text.swift" }
+        #expect(files.count > 100)
+        for file in files {
+            let source = try String(contentsOf: file, encoding: .utf8)
+            #expect(!source.contains("sqlite3_bind_text("), "\(file.lastPathComponent) binds text past SQLiteText")
+        }
+    }
+
     @Test("Timeline search matches middle Quill turns before pagination")
     func timelineSearchBeforePagination() throws {
         let store = try makeStore()
@@ -194,6 +222,21 @@ struct DictationStoreTests {
             #expect(row.computerUseTrace?.finalStatus == status)
             #expect(row.computerUseTrace?.events == [event])
         }
+    }
+
+    /// The command line passes any positive number on, and one above 32 bits ended the process.
+    @Test("a limit above 32 bits lists everything", arguments: [3_000_000_000, Int.max])
+    func largeLimit(limit: Int) throws {
+        let store = try makeStore()
+        try store.insertDictation(text: "one", durationSeconds: 1, startedAt: Date(), endedAt: Date())
+        let folderID = try store.createFolder(name: "Folder")
+        _ = try store.insertMeeting(
+            title: "one", calendarEventID: nil, startTime: Date(), endTime: Date(), rawTranscript: "", formattedNotes: "",
+            micAudioPath: nil, systemAudioPath: nil, folderID: folderID
+        )
+        #expect(try store.recentDictations(limit: limit).count == 1)
+        #expect(try store.recentMeetings(limit: limit).count == 1)
+        #expect(try store.recentMeetings(limit: limit, folderID: folderID).count == 1)
     }
 
     @Test("malformed CUA trace JSON keeps the trace status with an empty event list")
@@ -576,6 +619,29 @@ struct DictationStoreTests {
         #expect(try store.meetingByCalendarOccurrence(occurrence)?.id == secondID)
         #expect(try store.meetingByCalendarOccurrence(sameDayOccurrence)?.id == sameDayID)
         #expect(try store.meetingByCalendarOccurrence(nextDayOccurrence)?.id == nextDayID)
+        #expect(try store.meetingsByCalendarEventIDs(["reused-event-id", "unknown"]).map(\.id) == [nextDayID, sameDayID, secondID, firstID])
+        try store.deleteMeeting(id: secondID)
+        #expect(try store.meetingsByCalendarEventIDs(["reused-event-id"]).map(\.id) == [nextDayID, sameDayID, firstID])
+        #expect(try store.meetingsByCalendarEventIDs([]).isEmpty)
+        // One meeting of a series may get another event ID, and the series still finds it.
+        #expect(try store.meetingsByCalendarEventIDs(["unknown"], seriesIDs: ["reused-event-id"]).map(\.id) == [nextDayID, sameDayID, firstID])
+        #expect(try store.meetingsByCalendarEventIDs([], seriesIDs: ["reused-event-id"]).count == 3)
+        #expect(try store.meetingsByCalendarEventIDs(["reused-event-id"], seriesIDs: ["reused-event-id"]).count == 3)
+        #expect(try store.meetingsByCalendarEventIDs([], seriesIDs: ["another"]).isEmpty)
+
+        // The series moved, and a stored meeting follows under its new time. A stale look changes nothing.
+        let movedOccurrence = CalendarOccurrenceReference(
+            provider: .eventKit, calendarID: "calendar", eventID: "new-event-id", seriesID: "reused-event-id",
+            originalStartTime: originalStart.addingTimeInterval(2 * 24 * 60 * 60)
+        )
+        let startTime = try store.meeting(id: nextDayID)?.startTime
+        #expect(try store.updateMeetingCalendarOccurrence(id: nextDayID, from: nextDayOccurrence, to: movedOccurrence))
+        #expect(try store.meeting(id: nextDayID)?.calendarOccurrence == movedOccurrence)
+        #expect(try store.meeting(id: nextDayID)?.startTime == startTime)
+        #expect(try store.meetingByCalendarOccurrence(movedOccurrence)?.id == nextDayID)
+        #expect(try store.meetingByCalendarOccurrence(nextDayOccurrence) == nil)
+        #expect(try !store.updateMeetingCalendarOccurrence(id: nextDayID, from: nextDayOccurrence, to: sameDayOccurrence))
+        #expect(try !store.updateMeetingCalendarOccurrence(id: secondID, from: occurrence, to: movedOccurrence))
     }
 
     @Test("calendar occurrence identity distinguishes recurrences and survives moves")
@@ -948,6 +1014,7 @@ struct DictationStoreTests {
             calendarEventID: nil,
             startTime: Date()
         )
+        try store.updateMeetingStatus(id: id, status: .completed)
         try store.updateMeetingTranscript(id: id, rawTranscript: "Hello from the meeting")
 
         #expect(try store.meetingRawTranscript(id: id) == "Hello from the meeting")
@@ -967,6 +1034,7 @@ struct DictationStoreTests {
             calendarEventID: nil,
             startTime: Date()
         )
+        try store.updateMeetingStatus(id: id, status: .completed)
         try store.updateMeetingTranscript(id: id, rawTranscript: "Should be hidden")
         try store.deleteMeeting(id: id)
 
@@ -2132,6 +2200,597 @@ struct DictationStoreTests {
         #expect(try store.recoverLiveMeetingFromTranscriptCheckpoints(id: id) == false)
     }
 
+    /// Both writes deleted the snapshot and the live lines of the recording. After a crash the recovery
+    /// then kept only the lines written later, and the earlier transcript and summary were gone.
+    @Test("a refused repair and a refused edit keep the way back while a resumed meeting records")
+    func transcriptWritesKeepResumeSnapshot() throws {
+        let store = try makeStore()
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+        let id = try store.insertMeeting(
+            title: "Original Meeting", calendarEventID: nil, startTime: start, endTime: start.addingTimeInterval(120),
+            rawTranscript: "Original transcript", formattedNotes: "## Summary\nOriginal notes",
+            micAudioPath: nil, systemAudioPath: nil
+        )
+        _ = try store.prepareMeetingForResume(id: id)
+        try store.appendLiveTranscriptCheckpoints(meetingID: id, entries: [
+            LiveTranscriptCheckpointEntry(timestampLabel: "10:03:01", speaker: "You", startSeconds: 1, endSeconds: 3, text: "Resumed words")
+        ])
+
+        #expect(throws: DictationStoreError.meetingInProgress(id: id)) {
+            try store.updateRawTranscript(id: id, text: "Repaired", expected: "Original transcript")
+        }
+        #expect(try store.meeting(id: id)?.rawTranscript == "Original transcript")
+        #expect(throws: DictationStoreError.meetingInProgress(id: id)) {
+            try store.updateMeetingTranscript(id: id, rawTranscript: "Edited transcript")
+        }
+
+        #expect(try store.recoverLiveMeetingFromTranscriptCheckpoints(id: id))
+        let meeting = try #require(try store.meeting(id: id))
+        #expect(meeting.rawTranscript == "Original transcript\n\n— Resumed —\n\n[10:03:01] You: Resumed words")
+        #expect(meeting.formattedNotes.contains("Original notes"))
+    }
+
+    // MARK: RECORDINGS OF A RESUMED MEETING
+    // Guards the lost audio of the first session: the resumed stop once wrote its own path, or none,
+    // over the only place that named the earlier recording.
+    private func resumedMeeting(in store: DictationStore, recording: String? = "/fixture/first.m4a") throws -> Int64 {
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+        let id = try store.insertMeeting(
+            title: "Fixture", calendarEventID: nil, startTime: start, endTime: start.addingTimeInterval(120),
+            rawTranscript: "First part", formattedNotes: "Notes", micAudioPath: nil, systemAudioPath: nil,
+            savedRecordingPath: recording
+        )
+        _ = try store.prepareMeetingForResume(id: id)
+        return id
+    }
+
+    private func completeResume(of id: Int64, in store: DictationStore, recording: String?) throws {
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+        try store.completeLiveMeeting(
+            id: id, title: "Fixture", calendarEventID: nil, startTime: start, endTime: start.addingTimeInterval(300),
+            rawTranscript: "First part and second part", formattedNotes: "Notes", micAudioPath: nil, systemAudioPath: nil,
+            savedRecordingPath: recording
+        )
+    }
+
+    @Test("a resumed meeting keeps the recording of every session")
+    func resumeKeepsEveryRecording() throws {
+        let store = try makeStore()
+        let id = try resumedMeeting(in: store)
+        try store.updateMeetingSavedRecordingPath(id: id, path: "/fixture/second.m4a")
+        try completeResume(of: id, in: store, recording: "/fixture/second.m4a")
+        #expect(try store.meeting(id: id)?.savedRecordingPath == "/fixture/second.m4a")
+        #expect(try store.sessionRecordings(meetingID: id) == ["/fixture/first.m4a"])
+
+        _ = try store.prepareMeetingForResume(id: id)
+        try completeResume(of: id, in: store, recording: "/fixture/third.m4a")
+        #expect(try store.meeting(id: id)?.savedRecordingPath == "/fixture/third.m4a")
+        #expect(try store.sessionRecordings(meetingID: id) == ["/fixture/first.m4a", "/fixture/second.m4a"])
+
+        try store.deleteMeeting(id: id)
+        #expect(try store.sessionRecordings(meetingID: id).isEmpty)
+    }
+
+    @Test("a resumed session that saves no audio leaves the earlier recording in place")
+    func resumeWithoutAudioKeepsTheRecording() throws {
+        let store = try makeStore()
+        let id = try resumedMeeting(in: store)
+        try completeResume(of: id, in: store, recording: nil)
+        #expect(try store.meeting(id: id)?.savedRecordingPath == "/fixture/first.m4a")
+        #expect(try store.sessionRecordings(meetingID: id).isEmpty)
+    }
+
+    @Test("a failed resume names the earlier recording again and lists the new one, a discarded one drops it")
+    func restoreBringsTheRecordingBack() throws {
+        let store = try makeStore()
+        for keeps in [true, false] {
+            let id = try resumedMeeting(in: store)
+            try store.updateMeetingSavedRecordingPath(id: id, path: "/fixture/second.m4a")
+            #expect(try store.restoreResumedMeetingIfNeeded(id: id, keepingSessionRecording: keeps))
+            #expect(try store.meeting(id: id)?.savedRecordingPath == "/fixture/first.m4a")
+            #expect(try store.sessionRecordings(meetingID: id) == (keeps ? ["/fixture/second.m4a"] : []))
+        }
+        let bare = try resumedMeeting(in: store, recording: nil)
+        try store.updateMeetingSavedRecordingPath(id: bare, path: "/fixture/second.m4a")
+        #expect(try store.restoreResumedMeetingIfNeeded(id: bare))
+        #expect(try store.meeting(id: bare)?.savedRecordingPath == "/fixture/second.m4a")
+        #expect(try store.sessionRecordings(meetingID: bare).isEmpty)
+    }
+
+    // Fails when a write clears the resume snapshot, the only place that names the earlier recording.
+    @Test("no transcript is written while a resumed meeting records or is processed, and its recordings stay",
+          arguments: [MeetingStatus.recording, .processing])
+    func transcriptWritesWaitForTheStop(status: MeetingStatus) throws {
+        let store = try makeStore()
+        let id = try resumedMeeting(in: store)
+        try store.updateMeetingStatus(id: id, status: status)
+        #expect(throws: DictationStoreError.meetingInProgress(id: id)) {
+            try store.updateMeetingTranscript(id: id, rawTranscript: "Undone name")
+        }
+        #expect(throws: DictationStoreError.meetingInProgress(id: id)) {
+            try store.updateRawTranscript(id: id, text: "Repaired", expected: "First part")
+        }
+        #expect(try store.meeting(id: id)?.rawTranscript == "First part")
+        try completeResume(of: id, in: store, recording: "/fixture/second.m4a")
+        #expect(try store.sessionRecordings(meetingID: id) == ["/fixture/first.m4a"])
+        try store.updateMeetingTranscript(id: id, rawTranscript: "Corrected")
+        #expect(try store.meeting(id: id)?.rawTranscript == "Corrected")
+    }
+
+    @Test("a crash while a resumed meeting processes keeps both recordings")
+    func resumeCrashKeepsBothRecordings() throws {
+        let store = try makeStore()
+        let id = try resumedMeeting(in: store)
+        try store.updateMeetingSavedRecordingPath(id: id, path: "/fixture/second.m4a")
+        try store.appendLiveTranscriptCheckpoints(meetingID: id, entries: [
+            LiveTranscriptCheckpointEntry(timestampLabel: "10:03:01", speaker: "You", startSeconds: 1, endSeconds: 3, text: "Resumed words")
+        ])
+        #expect(try store.recoverLiveMeetingFromTranscriptCheckpoints(id: id))
+        #expect(try store.meeting(id: id)?.savedRecordingPath == "/fixture/second.m4a")
+        #expect(try store.sessionRecordings(meetingID: id) == ["/fixture/first.m4a"])
+    }
+
+    @Test("a refused recording gives the row back to an earlier session")
+    func promoteSessionRecording() throws {
+        let store = try makeStore()
+        let id = try resumedMeeting(in: store)
+        try completeResume(of: id, in: store, recording: "/fixture/second.m4a")
+        try store.promoteSessionRecording(meetingID: id)
+        #expect(try store.meeting(id: id)?.savedRecordingPath == "/fixture/second.m4a")
+        try store.updateMeetingSavedRecordingPath(id: id, path: nil)
+        try store.promoteSessionRecording(meetingID: id)
+        #expect(try store.meeting(id: id)?.savedRecordingPath == "/fixture/first.m4a")
+        #expect(try store.sessionRecordings(meetingID: id).isEmpty)
+    }
+
+    /// The snapshot of the click was written over an edit made after it.
+    @Test("a resumed meeting that does not finish keeps notes written since", arguments: [false, true])
+    func unfinishedResumeKeepsLaterNotes(hasNewSpeech: Bool) throws {
+        let store = try makeStore()
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+        let id = try store.insertMeeting(
+            title: "Original Meeting", calendarEventID: nil, startTime: start, endTime: start.addingTimeInterval(120),
+            rawTranscript: "Original transcript", formattedNotes: "## Summary\nOriginal notes", micAudioPath: nil, systemAudioPath: nil
+        )
+        _ = try store.prepareMeetingForResume(id: id)
+        try store.updateMeetingNotes(id: id, formattedNotes: "## Summary\nEdited notes")
+        if hasNewSpeech {
+            try store.appendLiveTranscriptCheckpoints(meetingID: id, entries: [
+                LiveTranscriptCheckpointEntry(timestampLabel: "10:03:01", speaker: "You", startSeconds: 1, endSeconds: 3, text: "Resumed words")
+            ])
+            #expect(try store.recoverLiveMeetingFromTranscriptCheckpoints(id: id))
+        } else {
+            #expect(try store.restoreResumedMeetingIfNeeded(id: id))
+        }
+        let meeting = try #require(try store.meeting(id: id))
+        #expect(meeting.status == .completed)
+        #expect(meeting.formattedNotes.hasPrefix("## Summary\nEdited notes"))
+        #expect(!meeting.formattedNotes.contains("Original notes"))
+    }
+
+    // MARK: PLACE OF A RECORDING IN THE TRANSCRIPT
+    // Guards the text of a session that no recording holds: Re-transcribe once told the session from
+    // the separators and the words, and replaced the wrong one.
+    private func finishResume(of id: Int64, in store: DictationStore, transcript: String, recording: String?) throws {
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+        try store.completeLiveMeeting(
+            id: id, title: "Fixture", calendarEventID: nil, startTime: start, endTime: start.addingTimeInterval(300),
+            rawTranscript: transcript, formattedNotes: "Notes", micAudioPath: nil, systemAudioPath: nil,
+            savedRecordingPath: recording
+        )
+    }
+
+    private func place(of path: String?, in store: DictationStore, id: Int64) throws -> RecordedSession {
+        let meeting = try #require(try store.meeting(id: id))
+        return try store.recordedSession(meetingID: id, path: path ?? meeting.savedRecordingPath, transcript: meeting.rawTranscript)
+    }
+
+    private func transcribeAgain(_ id: Int64, in store: DictationStore, transcript: String, path: String, session: Int) throws {
+        try store.updateMeetingTranscriptAndSummary(
+            id: id, rawTranscript: transcript, formattedNotes: "Notes", selectedTemplateID: "auto", selectedTemplateName: "Auto",
+            selectedTemplateKind: .auto, selectedTemplatePrompt: "", recording: (path: path, session: session)
+        )
+    }
+
+    @Test("a silent resumed part is remembered after the stop, also when the first session kept no audio",
+          arguments: ["/fixture/first.m4a", nil])
+    func silentResumedPartIsRemembered(first: String?) throws {
+        let store = try makeStore()
+        let second = "/fixture/second.m4a"
+        let id = try resumedMeeting(in: store, recording: first)
+        try finishResume(of: id, in: store, transcript: "First part", recording: second)
+        #expect(try store.meeting(id: id)?.savedRecordingPath == second)
+        #expect(try place(of: second, in: store, id: id) == .missing)
+        #expect(try store.untranscribedRecordings(meetingID: id) == [second])
+        #expect(try !store.recordingHoldsTranscript(of: #require(try store.meeting(id: id))))
+
+        // The added text is replaced the next time, and the first recording keeps its own place.
+        try transcribeAgain(id, in: store, transcript: "First part\n\n— Resumed —\n\nSecond part", path: second, session: 1)
+        #expect(try place(of: second, in: store, id: id) == .at(1))
+        #expect(try store.untranscribedRecordings(meetingID: id).isEmpty)
+        if let first { #expect(try place(of: first, in: store, id: id) == .at(0)) }
+    }
+
+    @Test("a part that never reached the transcript is remembered when the meeting goes back",
+          arguments: ["/fixture/first.m4a", nil])
+    func restoredPartIsRemembered(first: String?) throws {
+        let store = try makeStore()
+        let second = "/fixture/second.m4a"
+        let id = try resumedMeeting(in: store, recording: first)
+        try store.updateMeetingSavedRecordingPath(id: id, path: second)
+        #expect(try store.recoverLiveMeetingFromTranscriptCheckpoints(id: id))
+        #expect(try store.meeting(id: id)?.savedRecordingPath == first ?? second)
+        #expect(try place(of: second, in: store, id: id) == .missing)
+        #expect(try store.untranscribedRecordings(meetingID: id) == [second])
+        if let first { #expect(try place(of: first, in: store, id: id) == .at(0)) }
+    }
+
+    /// Takes the places away, as in a library whose recordings an earlier version saved.
+    private func forgetPlaces(in store: DictationStore) throws {
+        var db: OpaquePointer?
+        defer { sqlite3_close(db) }
+        try #require(sqlite3_open(store.resolvedDatabaseURL.path, &db) == SQLITE_OK)
+        try #require(sqlite3_exec(db, "DELETE FROM meeting_recording_text", nil, nil, nil) == SQLITE_OK)
+    }
+
+    /// The place note is worth a second attempt, the meeting is worth more than the note.
+    @Test("a meeting whose place note cannot be written is saved once and kept")
+    func insertKeepsTheMeetingWhenTheNoteFails() throws {
+        let store = try makeStore()
+        var db: OpaquePointer?
+        defer { sqlite3_close(db) }
+        try #require(sqlite3_open(store.resolvedDatabaseURL.path, &db) == SQLITE_OK)
+        try #require(sqlite3_exec(db, "DROP TABLE meeting_recording_text", nil, nil, nil) == SQLITE_OK)
+
+        let id = try store.insertMeeting(
+            title: "Fixture", calendarEventID: nil, startTime: Date(), endTime: Date().addingTimeInterval(60),
+            rawTranscript: "First part", formattedNotes: "", micAudioPath: nil, systemAudioPath: nil,
+            savedRecordingPath: "/fixture/first.m4a"
+        )
+        #expect(try store.meeting(id: id)?.rawTranscript == "First part")
+        // The first attempt rolled back, so the retry left one row and not two.
+        var statement: OpaquePointer?
+        try #require(sqlite3_prepare_v2(db, "SELECT COUNT(*) FROM meetings", -1, &statement, nil) == SQLITE_OK)
+        defer { sqlite3_finalize(statement) }
+        try #require(sqlite3_step(statement) == SQLITE_ROW)
+        #expect(sqlite3_column_int(statement, 0) == 1)
+    }
+
+    /// A recovery whose note cannot be written rolls back, so the next launch tries again from the
+    /// checkpoints that are still there rather than saving a meeting without its place.
+    @Test("a recovery whose place note cannot be written keeps the live text for the next launch")
+    func recoveryRollsBackWhenTheNoteFails() throws {
+        let store = try makeStore()
+        let id = try store.createLiveMeeting(title: "Fixture", calendarEventID: nil, startTime: Date())
+        try store.appendLiveTranscriptCheckpoints(meetingID: id, entries: [
+            LiveTranscriptCheckpointEntry(timestampLabel: "10:00:00", speaker: "You", startSeconds: 0, endSeconds: 2, text: "Pears")
+        ])
+        try store.updateMeetingSavedRecordingPath(id: id, path: "/fixture/first.m4a")
+        var db: OpaquePointer?
+        defer { sqlite3_close(db) }
+        try #require(sqlite3_open(store.resolvedDatabaseURL.path, &db) == SQLITE_OK)
+        try #require(sqlite3_exec(db, "DROP TABLE meeting_recording_text", nil, nil, nil) == SQLITE_OK)
+
+        #expect(throws: (any Error).self) {
+            try store.recoverLiveMeetingFromTranscriptCheckpoints(id: id)
+        }
+        // The row keeps its live state and the checkpoints stay, so the next launch reads them again.
+        #expect(try store.meeting(id: id)?.status == .recording)
+        #expect(try store.meeting(id: id)?.savedRecordingPath == "/fixture/first.m4a")
+        #expect(try store.liveTranscriptCheckpointText(meetingID: id) != nil)
+    }
+
+    /// A meeting that an earlier version finished and this one resumes.
+    private func resumedEarlierMeeting(in store: DictationStore) throws -> Int64 {
+        let id = try resumedMeeting(in: store)
+        #expect(try store.restoreResumedMeetingIfNeeded(id: id))
+        try forgetPlaces(in: store)
+        _ = try store.prepareMeetingForResume(id: id)
+        return id
+    }
+
+    // Guards the text of a meeting made before places were stored. Its first recording had no place
+    // beside the one of a silent part, so Re-transcribe added the conversation a second time.
+    @Test("the recording of an earlier version gets its place when it is resumed", arguments: [true, false])
+    func earlierRecordingGetsItsPlace(rowNamesNewAudio: Bool) throws {
+        let store = try makeStore()
+        let first = "/fixture/first.m4a", second = "/fixture/second.m4a"
+        let restored = try resumedEarlierMeeting(in: store)
+        if rowNamesNewAudio { try store.updateMeetingSavedRecordingPath(id: restored, path: second) }
+        #expect(try store.restoreResumedMeetingIfNeeded(id: restored))
+        // A stop that failed lists its audio only after the meeting went back.
+        if !rowNamesNewAudio { try store.addSessionRecording(meetingID: restored, path: second) }
+        #expect(try store.meeting(id: restored)?.savedRecordingPath == first)
+        #expect(try place(of: first, in: store, id: restored) == .at(0))
+        #expect(try place(of: second, in: store, id: restored) == .missing)
+        #expect(try store.recordingHoldsTranscript(of: #require(try store.meeting(id: restored))))
+
+        let finished = try resumedEarlierMeeting(in: store)
+        try finishResume(of: finished, in: store, transcript: "First part\n\n— Resumed —\n\nSecond part", recording: second)
+        #expect(try place(of: first, in: store, id: finished) == .at(0))
+        #expect(try place(of: second, in: store, id: finished) == .at(1))
+    }
+
+    @Test("a recording gets no place when another one of an earlier version could hold the text")
+    func unclearRecordingGetsNoPlace() throws {
+        let store = try makeStore()
+        let id = try resumedMeeting(in: store)
+        try finishResume(of: id, in: store, transcript: "First part", recording: "/fixture/second.m4a")
+        try forgetPlaces(in: store)
+        _ = try store.prepareMeetingForResume(id: id)
+        try store.updateMeetingSavedRecordingPath(id: id, path: "/fixture/third.m4a")
+        #expect(try store.restoreResumedMeetingIfNeeded(id: id))
+        #expect(try place(of: "/fixture/first.m4a", in: store, id: id) == .unknown)
+        #expect(try place(of: "/fixture/second.m4a", in: store, id: id) == .unknown)
+    }
+
+    /// The resume table of an earlier version has no column for the recording. The old code took the file
+    /// on the row, which was the first recording, for the audio of the part that a crash cut off.
+    @Test("a resume that an earlier version left open takes the first recording for no other session",
+          arguments: [true, false], [MeetingStatus.recording, .processing])
+    func openResumeOfAnEarlierVersion(hasText: Bool, status: MeetingStatus) throws {
+        let store = try makeStore()
+        let id = try resumedMeeting(in: store)
+        if hasText {
+            try store.appendLiveTranscriptCheckpoints(meetingID: id, entries: [
+                LiveTranscriptCheckpointEntry(timestampLabel: "10:03:01", speaker: "You", startSeconds: 1, endSeconds: 3, text: "Second part")
+            ])
+        }
+        try store.updateMeetingStatus(id: id, status: status)
+        var db: OpaquePointer?
+        #expect(sqlite3_open(store.resolvedDatabaseURL.path, &db) == SQLITE_OK)
+        let columns = "meeting_id, raw_transcript, formatted_notes, duration_seconds, start_time, end_time, created_at"
+        #expect(sqlite3_exec(db, """
+            CREATE TEMP TABLE kept AS SELECT \(columns) FROM meeting_resume_snapshots;
+            DROP TABLE meeting_resume_snapshots;
+            CREATE TABLE meeting_resume_snapshots (
+                meeting_id INTEGER PRIMARY KEY REFERENCES meetings(id) ON DELETE CASCADE, raw_transcript TEXT NOT NULL,
+                formatted_notes TEXT, duration_seconds REAL NOT NULL DEFAULT 0, start_time TEXT NOT NULL, end_time TEXT,
+                created_at TEXT DEFAULT (datetime('now')));
+            INSERT INTO meeting_resume_snapshots (\(columns)) SELECT \(columns) FROM kept;
+            DROP TABLE meeting_recording_text;
+            """, nil, nil, nil) == SQLITE_OK)
+        sqlite3_close(db)
+        try store.migrateIfNeeded()
+
+        #expect(try store.recoverLiveMeetingFromTranscriptCheckpoints(id: id))
+        #expect(try store.meeting(id: id)?.savedRecordingPath == "/fixture/first.m4a")
+        #expect(try store.sessionRecordings(meetingID: id).isEmpty)
+        #expect(try place(of: nil, in: store, id: id) == (hasText ? .unknown : .at(0)))
+        #expect(try store.untranscribedRecordings(meetingID: id).isEmpty)
+    }
+
+    @Test("the first recording on the row still names the first session")
+    func firstRecordingKeepsItsPlace() throws {
+        let store = try makeStore()
+        let combined = "First part\n\n— Resumed —\n\nSecond part"
+        let unsaved = try resumedMeeting(in: store)
+        try finishResume(of: unsaved, in: store, transcript: combined, recording: nil)
+        #expect(try place(of: nil, in: store, id: unsaved) == .at(0))
+
+        let refused = try resumedMeeting(in: store)
+        try finishResume(of: refused, in: store, transcript: combined, recording: "/fixture/second.m4a")
+        #expect(try place(of: nil, in: store, id: refused) == .at(1))
+        try store.updateMeetingSavedRecordingPath(id: refused, path: nil)
+        try store.promoteSessionRecording(meetingID: refused)
+        #expect(try place(of: nil, in: store, id: refused) == .at(0))
+    }
+
+    @Test("an edit that takes a session away leaves no place, also after another resume")
+    func editedSessionsHaveNoPlace() throws {
+        let store = try makeStore()
+        let id = try resumedMeeting(in: store)
+        try finishResume(of: id, in: store, transcript: "First part\n\n— Resumed —\n\nSecond part", recording: "/fixture/second.m4a")
+        try store.updateMeetingTranscript(id: id, rawTranscript: "First part")
+        #expect(try place(of: nil, in: store, id: id) == .joined)
+        #expect(try !store.recordingHoldsTranscript(of: #require(try store.meeting(id: id))))
+        _ = try store.prepareMeetingForResume(id: id)
+        try finishResume(of: id, in: store, transcript: "First part\n\n— Resumed —\n\nThird part", recording: "/fixture/third.m4a")
+        #expect(try place(of: "/fixture/second.m4a", in: store, id: id) == .unknown)
+        #expect(try place(of: nil, in: store, id: id) == .at(1))
+    }
+
+    /// A dry run of the command line opens the library read-only, before any newer version made the tables.
+    @Test("a library without the tables of the recordings can be read")
+    func olderLibraryIsReadable() throws {
+        let store = try makeStore()
+        let id = try resumedMeeting(in: store)
+        try finishResume(of: id, in: store, transcript: "First part", recording: nil)
+        var db: OpaquePointer?
+        defer { sqlite3_close(db) }
+        try #require(sqlite3_open(store.resolvedDatabaseURL.path, &db) == SQLITE_OK)
+        let drop = "DROP TABLE meeting_recording_text; DROP TABLE meeting_session_recordings"
+        try #require(sqlite3_exec(db, drop, nil, nil, nil) == SQLITE_OK)
+
+        let reader = DictationStore(databaseURL: store.resolvedDatabaseURL, readOnly: true)
+        #expect(try reader.recordingHoldsTranscript(of: #require(try reader.meeting(id: id))))
+        #expect(try reader.sessionRecordings(meetingID: id).isEmpty)
+    }
+
+    /// A library of an earlier version has no table of places. The old code took one session of text for
+    /// the text of whatever recording the row named.
+    @Test("in an earlier library one session of text belongs to the recording only when no time speaks against it",
+          arguments: [
+            // Stopped 120 seconds after the start, the file named at the same time or seconds later.
+            (sql: "", stop: 0.0, isKnown: true, isWhole: true),
+            (sql: "", stop: 4.0, isKnown: true, isWhole: true),
+            // Resumed an hour later for 30 silent seconds: the duration lacks the pause.
+            (sql: "UPDATE meetings SET end_time = '2023-11-14T23:15:30Z', duration_seconds = 150", stop: 3_610.0, isKnown: false, isWhole: false),
+            // The resumed part failed, so the times are the old ones and the file is of a later stop.
+            (sql: "", stop: 3_570.0, isKnown: false, isWhole: true),
+          ])
+    func earlierLibraryIsJudgedByItsTimes(_ fixture: (sql: String, stop: Double, isKnown: Bool, isWhole: Bool)) throws {
+        let store = try makeStore()
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+        let end = start.addingTimeInterval(120)
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd-HH-mm-ss"
+        let path = "/fixture/\(formatter.string(from: end.addingTimeInterval(fixture.stop)))-fixture.m4a"
+        let id = try store.insertMeeting(
+            title: "Fixture", calendarEventID: nil, startTime: start, endTime: end, rawTranscript: "First part",
+            formattedNotes: "", micAudioPath: nil, systemAudioPath: nil, savedRecordingPath: path
+        )
+        var db: OpaquePointer?
+        #expect(sqlite3_open(store.resolvedDatabaseURL.path, &db) == SQLITE_OK)
+        #expect(sqlite3_exec(db, "DROP TABLE meeting_recording_text; \(fixture.sql)", nil, nil, nil) == SQLITE_OK)
+        sqlite3_close(db)
+        try store.migrateIfNeeded()
+
+        #expect(try place(of: nil, in: store, id: id) == (fixture.isKnown ? .at(0) : .unknown))
+        #expect(try store.recordingHoldsTranscript(of: #require(try store.meeting(id: id))) == fixture.isWhole)
+        // The next pass writes the place down, so the times are not asked again.
+        try transcribeAgain(id, in: store, transcript: "First part\n\n— Resumed —\n\nSecond part", path: path, session: 1)
+        #expect(try place(of: nil, in: store, id: id) == .at(1))
+    }
+
+    /// Without a saved recording no place is written, and the times are all there is to tell it.
+    @Test("a pause is no resume, so a pass over a paused meeting without a saved recording replaces its text")
+    func pauseIsNoEarlierResume() throws {
+        let store = try makeStore()
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+        let paused = MeetingPausedSession(start: start, pauses: [MeetingPause(at: 30, seconds: 60)])
+        let id = try store.insertMeeting(
+            title: "Fixture", calendarEventID: nil, startTime: start, endTime: start.addingTimeInterval(180), rawTranscript: "First part",
+            formattedNotes: "", micAudioPath: nil, systemAudioPath: nil, pauses: MeetingPauses(sessions: [paused])
+        )
+        #expect(try store.meeting(id: id)?.durationSeconds == 120)
+        #expect(try place(of: "/fixture/pass.wav", in: store, id: id) == .at(0))
+    }
+
+    @Test("resuming a meeting of an earlier version writes down what its recording holds")
+    func resumeNotesAnEarlierRecording() throws {
+        let store = try makeStore()
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+        let id = try store.insertMeeting(
+            title: "Fixture", calendarEventID: nil, startTime: start, endTime: start.addingTimeInterval(120), rawTranscript: "First part",
+            formattedNotes: "", micAudioPath: nil, systemAudioPath: nil, savedRecordingPath: "/fixture/first.m4a"
+        )
+        var db: OpaquePointer?
+        #expect(sqlite3_open(store.resolvedDatabaseURL.path, &db) == SQLITE_OK)
+        #expect(sqlite3_exec(db, "DELETE FROM meeting_recording_text", nil, nil, nil) == SQLITE_OK)
+        sqlite3_close(db)
+        _ = try store.prepareMeetingForResume(id: id)
+        // The resumed part kept no audio, so the row names the first recording beside the text of both.
+        try finishResume(of: id, in: store, transcript: "First part\n\n— Resumed —\n\nSecond part", recording: nil)
+        #expect(try place(of: nil, in: store, id: id) == .at(0))
+    }
+
+    @Test("a resumed meeting of an earlier version has an unknown place, and a deleted one has none")
+    func earlierVersionHasNoPlace() throws {
+        let store = try makeStore()
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+        let id = try store.insertMeeting(
+            title: "Fixture", calendarEventID: nil, startTime: start, endTime: start.addingTimeInterval(120),
+            rawTranscript: "First part\n\n— Resumed —\n\nSecond part", formattedNotes: "", micAudioPath: nil,
+            systemAudioPath: nil, savedRecordingPath: "/fixture/second.m4a"
+        )
+        #expect(try place(of: nil, in: store, id: id) == .unknown)
+
+        let deleted = try resumedMeeting(in: store)
+        try finishResume(of: deleted, in: store, transcript: "First part", recording: "/fixture/second.m4a")
+        try store.deleteMeeting(id: deleted)
+        #expect(try store.untranscribedRecordings(meetingID: deleted).isEmpty)
+        #expect(try store.recordedSession(meetingID: deleted, path: "/fixture/second.m4a", transcript: "x") != .missing)
+    }
+
+    /// The part was recorded by an earlier version, and this one attaches a file it finds for it.
+    @Test("a recording found for a resume of an earlier version is the later part")
+    func foundPartOfAnEarlierVersion() throws {
+        let store = try makeStore()
+        let id = try resumedMeeting(in: store)
+        var db: OpaquePointer?
+        #expect(sqlite3_open(store.resolvedDatabaseURL.path, &db) == SQLITE_OK)
+        #expect(sqlite3_exec(db, "UPDATE meeting_resume_snapshots SET saved_recording_path = NULL", nil, nil, nil) == SQLITE_OK)
+        sqlite3_close(db)
+        try store.attachFoundRecording(meetingID: id, path: "/fixture/second.m4a", rowIsFree: false)
+        #expect(try store.recoverLiveMeetingFromTranscriptCheckpoints(id: id))
+        #expect(try store.meeting(id: id)?.savedRecordingPath == "/fixture/first.m4a")
+        #expect(try store.sessionRecordings(meetingID: id) == ["/fixture/second.m4a"])
+        #expect(try store.untranscribedRecordings(meetingID: id) == ["/fixture/second.m4a"])
+    }
+
+    /// SQLite stopped reading at the null character, so `two` and the second paragraph were not stored.
+    @Test("a null character takes no text below it out of the notes or the transcript")
+    func nullCharacterCutsNothing() throws {
+        let store = try makeStore()
+        let id = try resumedMeeting(in: store)
+        let text = "one\0two\n\nSecond paragraph"
+        try store.updateMeetingNotes(id: id, formattedNotes: text)
+        try store.updateMeetingManualNotes(id: id, manualNotes: text)
+        #expect(try store.meeting(id: id)?.formattedNotes == "onetwo\n\nSecond paragraph")
+        #expect(try store.meeting(id: id)?.manualNotes == "onetwo\n\nSecond paragraph")
+    }
+
+    /// The first part stood in the notes twice, and counted as notes a person wrote.
+    @Test("a recovered resume of a meeting without a summary holds its transcript once")
+    func recoveredResumeHoldsTheTranscriptOnce() throws {
+        let store = try makeStore()
+        let id = try store.createLiveMeeting(title: "Original Meeting", calendarEventID: nil, startTime: Date())
+        for (index, text) in ["First words", "Second words", "Third words"].enumerated() {
+            if index > 0 { _ = try store.prepareMeetingForResume(id: id) }
+            try store.appendLiveTranscriptCheckpoints(meetingID: id, entries: [
+                LiveTranscriptCheckpointEntry(timestampLabel: "10:0\(index):01", speaker: "You", startSeconds: 1, endSeconds: 3, text: text)
+            ])
+            #expect(try store.recoverLiveMeetingFromTranscriptCheckpoints(id: id))
+            let meeting = try #require(try store.meeting(id: id))
+            #expect(meeting.formattedNotes.components(separatedBy: "First words").count == 2)
+            #expect(meeting.notesState == .rawTranscriptFallback)
+        }
+        // Notes an earlier version stored hold both sections, and are still no written notes.
+        let transcript = try #require(try store.meeting(id: id)).rawTranscript
+        try store.updateMeetingNotes(id: id, formattedNotes: "## Raw Transcript\n\n\(transcript)\n\n## Raw Transcript\n\n\(transcript)")
+        #expect(try store.meeting(id: id)?.notesState == .rawTranscriptFallback)
+        try store.updateMeetingNotes(id: id, formattedNotes: "## Raw Transcript\n\n\(transcript)\n\nCall the supplier")
+        #expect(try store.meeting(id: id)?.notesState == .structuredNotes)
+    }
+
+    /// The page, a resume, its recovery and a new transcript all ask whether the notes are the app's copy.
+    @Test("a transcript line corrected in the notes of a recovered meeting stays through every later write", arguments: [true, false])
+    func correctedNotesOfARecoveryStay(isEdited: Bool) throws {
+        let store = try makeStore()
+        let id = try store.createLiveMeeting(title: "Original Meeting", calendarEventID: nil, startTime: Date())
+        func record(_ text: String) throws {
+            try store.appendLiveTranscriptCheckpoints(meetingID: id, entries: [
+                LiveTranscriptCheckpointEntry(timestampLabel: "10:00:01", speaker: "You", startSeconds: 1, endSeconds: 3, text: text)
+            ])
+            #expect(try store.recoverLiveMeetingFromTranscriptCheckpoints(id: id))
+        }
+        func current() throws -> MeetingRecord { try #require(try store.meeting(id: id)) }
+        try record("Hello Jon")
+        let edited = try current().formattedNotes.replacingOccurrences(of: "Jon", with: "Jordan")
+        if isEdited { try store.updateMeetingNotes(id: id, formattedNotes: edited) }
+        func expectKept(_ step: Comment) throws {
+            let meeting = try current()
+            if isEdited {
+                #expect(meeting.notesState == .structuredNotes && meeting.formattedNotes.hasPrefix(edited), step)
+            } else {
+                #expect(meeting.notesState == .rawTranscriptFallback && meeting.formattedNotes.hasSuffix(meeting.rawTranscript), step)
+            }
+        }
+        try expectKept("after the save")
+
+        let first = try current().rawTranscript
+        let corrected = first.replacingOccurrences(of: "Jon", with: "John")
+        try store.updateMeetingTranscript(id: id, rawTranscript: corrected)
+        try expectKept("after an edit of the transcript")
+        try store.updateRawTranscript(id: id, text: first, expected: corrected)
+        try expectKept("after a repair of the transcript")
+
+        // A resume without a summary keeps the stored notes.
+        let prior = try store.prepareMeetingForResume(id: id)
+        try store.completeLiveMeeting(
+            id: id, title: "Original Meeting", calendarEventID: nil, startTime: Date(), endTime: Date(),
+            rawTranscript: prior + "\n\n— Resumed —\n\n[10:05:00] You: More", formattedNotes: "",
+            micAudioPath: nil, systemAudioPath: nil)
+        try expectKept("after a resume")
+
+        _ = try store.prepareMeetingForResume(id: id)
+        try record("Third words")
+        try expectKept("after a recovered resume")
+        #expect(try current().rawTranscript.contains("Third words"))
+    }
+
     @Test("normal live meeting completion clears transcript checkpoints")
     func completeLiveMeetingClearsTranscriptCheckpoints() throws {
         let store = try makeStore()
@@ -2229,6 +2888,59 @@ struct DictationStoreTests {
 
         #expect(stale.map(\.id) == [processingID, recordingID])
         #expect(stale.allSatisfy { $0.status == .recording || $0.status == .processing })
+    }
+
+    /// The app ended during a second pass. The next start took the row for a recording that never
+    /// finished, set it to failed and counted only the notes, and the page hid the stored text.
+    @Test("a finished meeting left in processing or failed by a second pass is completed again", arguments: [
+        MeetingStatus.processing, .failed
+    ])
+    func restoreFinishedMeetingAfterInterruptedPass(status: MeetingStatus) throws {
+        let store = try makeStore()
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+        let id = try store.insertMeeting(
+            title: "Finished", calendarEventID: nil, startTime: start, endTime: start.addingTimeInterval(120),
+            rawTranscript: "[10:00:01] You: five words are stored here", formattedNotes: "## Summary\nKept",
+            micAudioPath: nil, systemAudioPath: nil
+        )
+        try store.updateMeetingManualNotes(id: id, manualNotes: "two words")
+        let before = try #require(try store.meeting(id: id))
+        try store.updateMeetingStatus(id: id, status: status)
+
+        #expect(try store.restoreFinishedMeetings() == 1)
+
+        let after = try #require(try store.meeting(id: id))
+        #expect(after.status == .completed)
+        #expect(after.rawTranscript == before.rawTranscript)
+        #expect(after.formattedNotes == before.formattedNotes)
+        #expect(after.wordCount == before.wordCount)
+        #expect(after.durationSeconds == 120)
+        #expect(try store.staleLiveMeetings().isEmpty)
+        #expect(try store.restoreFinishedMeetings() == 0)
+    }
+
+    @Test("an unfinished recording, a resumed meeting and a deleted one are not completed as finished meetings")
+    func restoreFinishedMeetingsLeavesOthers() throws {
+        let store = try makeStore()
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+        func finished(_ title: String) throws -> Int64 {
+            try store.insertMeeting(
+                title: title, calendarEventID: nil, startTime: start, endTime: start.addingTimeInterval(60),
+                rawTranscript: "stored text", formattedNotes: "", micAudioPath: nil, systemAudioPath: nil
+            )
+        }
+        let live = try store.createLiveMeeting(title: "Live", calendarEventID: nil, startTime: start)
+        try store.updateMeetingStatus(id: live, status: .processing)
+        let resumed = try finished("Resumed")
+        _ = try store.prepareMeetingForResume(id: resumed)
+        let deleted = try finished("Deleted")
+        try store.updateMeetingStatus(id: deleted, status: .processing)
+        try store.deleteMeeting(id: deleted)
+
+        #expect(try store.restoreFinishedMeetings() == 0)
+        #expect(try store.meeting(id: live)?.status == .processing)
+        #expect(try store.meeting(id: resumed)?.status == .recording)
+        #expect(try store.meeting(id: deleted) == nil)
     }
 
     @Test("insert and retrieve dictation")
@@ -2452,6 +3164,31 @@ struct DictationStoreTests {
         #expect(updated.manualNotes == "Manual note")
     }
 
+    // Guards notes written by another process: the app compared its own copy of the row and the write
+    // had no condition, so a note saved in between was gone.
+    @Test("a guarded replacement keeps text that changed since it was read")
+    func guardedReplacementKeepsNewerText() throws {
+        let store = try makeStore()
+        let id = try store.insertMeeting(
+            title: "Fixture", calendarEventID: nil, startTime: Date(), endTime: Date().addingTimeInterval(60),
+            rawTranscript: "First words", formattedNotes: "First notes", micAudioPath: nil, systemAudioPath: nil
+        )
+        func replace(_ expected: (transcript: String, formattedNotes: String)) throws {
+            try store.updateMeetingTranscriptAndSummary(
+                id: id, rawTranscript: "Pass words", formattedNotes: "Pass notes", selectedTemplateID: "auto",
+                selectedTemplateName: "Auto", selectedTemplateKind: .auto, selectedTemplatePrompt: "", replacing: expected
+            )
+        }
+        try store.updateMeetingNotes(id: id, formattedNotes: "Notes of a command")
+        #expect(throws: DictationStoreError.self) { try replace(("First words", "First notes")) }
+        #expect(try store.meeting(id: id)?.formattedNotes == "Notes of a command")
+        #expect(try store.meeting(id: id)?.rawTranscript == "First words")
+
+        try replace(("First words", "Notes of a command"))
+        #expect(try store.meeting(id: id)?.formattedNotes == "Pass notes")
+        #expect(try store.meeting(id: id)?.rawTranscript == "Pass words")
+    }
+
     @Test("update meeting transcript preserves notes and refreshes word count")
     func updateMeetingTranscript() throws {
         let store = try makeStore()
@@ -2640,6 +3377,25 @@ struct DictationStoreTests {
         #expect(stats.totalWords == 5)
         #expect(stats.totalSessions == 2)
         #expect(stats.averageWPM > 0)
+    }
+
+    @Test("dictation counts split one read into its days, skip deleted ones and end before the last edge")
+    func dictationCountsByDay() throws {
+        let store = try makeStore()
+        let calendar = Calendar(identifier: .gregorian)
+        let first = calendar.startOfDay(for: Date(timeIntervalSince1970: 1_760_000_000))
+        let edges = (0...3).compactMap { calendar.date(byAdding: .day, value: $0, to: first) }
+        for (day, count) in [(0, 2), (2, 1)] {
+            for step in 0..<count {
+                let start = edges[day].addingTimeInterval(Double(step) * 60)
+                try store.insertDictation(text: "one two", durationSeconds: 2, startedAt: start, endedAt: start)
+            }
+        }
+        for outside in [first.addingTimeInterval(-1), edges[3]] {
+            try store.insertDictation(text: "outside", durationSeconds: 2, startedAt: outside, endedAt: outside)
+        }
+        #expect(try store.dictationCounts(between: edges) == [2, 0, 1])
+        #expect(try store.dictationCounts(between: [first]).isEmpty)
     }
 
     @Test("dictation WPM excludes words without a measured duration")

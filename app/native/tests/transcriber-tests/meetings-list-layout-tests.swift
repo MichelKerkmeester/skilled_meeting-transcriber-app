@@ -9,7 +9,7 @@ import Testing
 @testable import TranscriberApp
 
 // MARK: - 1. HELPERS
-private enum ListFixture {
+enum ListFixture {
     static var calendar: Calendar {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "Europe/Amsterdam")!
@@ -112,9 +112,43 @@ struct TranscriberListSelectionTests {
         #expect(MeetingsListLogic.effectiveSelection(.meeting(99), order: collapsedOrder) == .meeting(1))
         #expect(MeetingsListLogic.effectiveSelection(nil, order: [.today(.event("e1"))]) == .today(.event("e1")))
         #expect(MeetingsListLogic.effectiveSelection(.today(.meeting(1)), order: collapsedOrder) == .meeting(1))
-        #expect(MeetingsListLogic.nextMeetingItem(in: collapsedOrder, today: today, now: ListFixture.now)
+        #expect(MeetingsListLogic.nextMeetingItem(in: collapsedOrder, today: today, now: ListFixture.now, recordingID: nil)
                 == MeetingsNextMeeting(item: .today(.event("e1")), expandsFinished: false))
-        #expect(MeetingsListLogic.nextMeetingItem(in: [.meeting(1)], today: nil, now: ListFixture.now) == nil)
+        #expect(MeetingsListLogic.nextMeetingItem(in: [.meeting(1)], today: nil, now: ListFixture.now, recordingID: nil) == nil)
+    }
+
+    // Fails when the mark ends at the start plus the recorded length: 14:30 for a meeting until 15:00.
+    @Test("a paused meeting reaches its end on the day line and keeps its recorded length in the text")
+    func pausedMeetingOnTheDayLine() throws {
+        let start = ListFixture.date(hour: 9), end = ListFixture.date(hour: 10)
+        let paused = MeetingRecord(id: 1, title: "Paused", startTime: ListFixture.iso(start), durationSeconds: 1_800, rawTranscript: "",
+                                   formattedNotes: "", wordCount: 0, folderID: nil,
+                                   pauses: MeetingPauses(sessions: [.init(start: start, end: end, pauses: [.init(at: 600, seconds: 1_800)])]))
+        let today = TodayOverviewLogic.overview(meetings: [paused], upcoming: [], now: ListFixture.now, calendar: ListFixture.calendar)
+        let card = try #require(today.cards.first)
+        #expect(card.end.timeIntervalSince(card.start) == 1_800 && card.lineEnd == end)
+        let span = try #require(today.spans.first)
+        let window = today.windowEnd.timeIntervalSince(today.windowStart)
+        #expect(abs((span.end - span.start) * window - 3_600) < 1)
+        let unknown = TodayOverviewLogic.overview(meetings: [ListFixture.meeting(2, "Old", start: start)], upcoming: [],
+                                                  now: ListFixture.now, calendar: ListFixture.calendar)
+        #expect(unknown.cards.first?.lineEnd == unknown.cards.first?.end)
+    }
+
+    // Fails when the mark reaches the stop of the last session: 9:00 to 13:10 for 40 recorded minutes.
+    @Test("a resumed meeting leaves the gap between its sessions free on the day line")
+    func resumedMeetingOnTheDayLine() throws {
+        let start = ListFixture.date(hour: 9), again = ListFixture.date(hour: 13)
+        // Half an hour with a pause of five minutes, and ten minutes with a pause of two at 13:00.
+        let pauses = MeetingPauses(sessions: [
+            .init(start: start, end: start.addingTimeInterval(2_100), pauses: [.init(at: 600, seconds: 300)]),
+            .init(start: again, end: again.addingTimeInterval(720), pauses: [.init(at: 60, seconds: 120)])
+        ])
+        let resumed = MeetingRecord(id: 1, title: "Resumed", startTime: ListFixture.iso(start), durationSeconds: 2_400, rawTranscript: "",
+                                    formattedNotes: "", wordCount: 0, folderID: nil, pauses: pauses)
+        let today = TodayOverviewLogic.overview(meetings: [resumed], upcoming: [], now: ListFixture.now, calendar: ListFixture.calendar)
+        let card = try #require(today.cards.first)
+        #expect(card.lineEnd == start.addingTimeInterval(2_700), "the recorded length and the pause of the first session")
     }
 
     @Test("Command-T picks the live card, else the next unended card, else the latest finished row and opens its group")
@@ -127,7 +161,7 @@ struct TranscriberListSelectionTests {
             now: ListFixture.now, calendar: calendar
         )
         let liveOrder = MeetingsListLogic.order(today: live, groups: [])
-        #expect(MeetingsListLogic.nextMeetingItem(in: liveOrder, today: live, now: ListFixture.now)
+        #expect(MeetingsListLogic.nextMeetingItem(in: liveOrder, today: live, now: ListFixture.now, recordingID: 2)
                 == MeetingsNextMeeting(item: .today(.meeting(2)), expandsFinished: false))
 
         let next = TodayOverviewLogic.overview(
@@ -136,7 +170,7 @@ struct TranscriberListSelectionTests {
             now: ListFixture.now, calendar: calendar
         )
         let nextOrder = MeetingsListLogic.order(today: next, groups: [])
-        #expect(MeetingsListLogic.nextMeetingItem(in: nextOrder, today: next, now: ListFixture.now)
+        #expect(MeetingsListLogic.nextMeetingItem(in: nextOrder, today: next, now: ListFixture.now, recordingID: nil)
                 == MeetingsNextMeeting(item: .today(.event("e1")), expandsFinished: false))
 
         let ended = TodayOverviewLogic.overview(
@@ -146,7 +180,7 @@ struct TranscriberListSelectionTests {
         )
         let endedOrder = MeetingsListLogic.order(today: ended, groups: [])
         #expect(endedOrder == [.todayFinishedToggle])
-        #expect(MeetingsListLogic.nextMeetingItem(in: endedOrder, today: ended, now: ListFixture.now)
+        #expect(MeetingsListLogic.nextMeetingItem(in: endedOrder, today: ended, now: ListFixture.now, recordingID: nil)
                 == MeetingsNextMeeting(item: .today(.meeting(1)), expandsFinished: true))
 
         let processingOnly = TodayOverviewLogic.overview(
@@ -156,7 +190,7 @@ struct TranscriberListSelectionTests {
         )
         let processingOrder = MeetingsListLogic.order(today: processingOnly, groups: [])
         #expect(processingOrder == [.today(.meeting(1))])
-        #expect(MeetingsListLogic.nextMeetingItem(in: processingOrder, today: processingOnly, now: ListFixture.now)
+        #expect(MeetingsListLogic.nextMeetingItem(in: processingOrder, today: processingOnly, now: ListFixture.now, recordingID: nil)
                 == MeetingsNextMeeting(item: .today(.meeting(1)), expandsFinished: false))
     }
 
@@ -397,7 +431,7 @@ struct TranscriberActionPanelTests {
                              shortcut: MeetingsBottomEdge.deleteShortcut, role: .destructive, isEnabled: false),
             ]),
             TranscriberActionSection(id: "screen", title: "Meetings", actions: [
-                TranscriberAction(id: "new", title: "New meeting", symbol: "plus", shortcut: MeetingsBottomEdge.newMeetingShortcut),
+                TranscriberAction(id: "new", title: "Start meeting", symbol: "plus", shortcut: MeetingsBottomEdge.newMeetingShortcut),
                 TranscriberAction(id: "import", title: "Import audio file…", symbol: "square.and.arrow.down"),
             ]),
         ]
@@ -415,6 +449,39 @@ struct TranscriberActionPanelTests {
 
         #expect(TranscriberActionPanelLogic.filtered(sections, query: "zzz").isEmpty)
         #expect(TranscriberActionPanelLogic.filtered(sections, query: "  ").count == 2)
+    }
+
+    @Test("A list that fits keeps its cap, and a longer one stops on a whole row above its More below line")
+    func listFit() {
+        let cap = TranscriberListMetrics.actionPanelScrollCap
+        #expect(TranscriberActionPanelLogic.listFit(edges: TranscriberActionPanelLogic.rowEdges(of: sections), cap: cap)
+            == TranscriberActionPanelListFit(rowsHeight: cap, continues: false))
+        // Titles, dividers and two-line rows all move the edges, so each mix is checked at each cap.
+        let row = { (id: Int, subtitle: String?) in
+            TranscriberAction(id: "row-\(id)", title: "Row \(id)", symbol: "circle", subtitle: subtitle)
+        }
+        let long = [
+            TranscriberActionSection(id: "a", title: "First", actions: (0..<4).map { row($0, nil) }),
+            TranscriberActionSection(id: "b", actions: (4..<8).map { row($0, "Second line") }),
+            TranscriberActionSection(id: "c", title: "Third", actions: (8..<16).map { row($0, nil) }),
+        ]
+        let edges = TranscriberActionPanelLogic.rowEdges(of: long)
+        #expect(edges.count == 16)
+        for cap in stride(from: TranscriberListMetrics.minimumActionPanelListHeight, through: cap, by: 7) {
+            let fit = TranscriberActionPanelLogic.listFit(edges: edges, cap: cap)
+            #expect(fit.continues)
+            #expect(edges.contains(fit.rowsHeight), "\(cap)")
+            #expect(fit.rowsHeight + TranscriberListMetrics.actionPanelMoreHeight <= cap, "\(cap)")
+        }
+        // A last row that is whole at the cap needs no cue, so nothing hides behind the line.
+        #expect(!TranscriberActionPanelLogic.listFit(edges: edges, cap: edges[15]).continues)
+        // Drawn edges win once they belong to the listed rows, and stale ones never do.
+        let drawn = edges.enumerated().map { TranscriberActionPanelRowEdge(id: "row-\($0.offset)", maxY: $0.element + 9) }
+        #expect(TranscriberActionPanelLogic.edges(of: long, measured: drawn) == drawn.map(\.maxY))
+        #expect(TranscriberActionPanelLogic.edges(of: sections, measured: drawn) == TranscriberActionPanelLogic.rowEdges(of: sections))
+        #expect(TranscriberActionPanelLogic.estimatedListHeight(of: long) <= cap)
+        #expect(TranscriberActionPanelLogic.estimatedListHeight(of: sections)
+            == (TranscriberActionPanelLogic.rowEdges(of: sections).last ?? 0) + TranscriberListMetrics.actionPanelPadding)
     }
 
     @Test("A shortcut runs its enabled action, never a disabled one or one a menu owns")
@@ -455,6 +522,12 @@ struct TranscriberActionPanelTests {
 // MARK: - 5. TODAY BAND
 @Suite("Today overview")
 struct TodayOverviewTests {
+    @Test("The empty library and the Meetings scope of the activity list wear the Meetings page glyph")
+    func meetingsPageGlyph() {
+        #expect(MeetingsEmptyCause.library.symbol == "person.wave.2")
+        #expect(MeetingsActivityScope.meetings.symbol == "person.wave.2")
+    }
+
     @Test("Recorded, live and upcoming meetings of today in time order, with the count line")
     func groupsTheDay() {
         let overview = TodayOverviewLogic.overview(
@@ -542,7 +615,43 @@ struct TodayOverviewTests {
             now: ListFixture.now, calendar: ListFixture.calendar
         )
         #expect(overview.cards.map(\.id) == [.meeting(1), .event("e3")])
+
+        // The meeting has a page from the Mac's copy, and an account's copy with a later time is listed now.
+        var moved = ListFixture.event("account", "Sync", start: ListFixture.date(hour: 16))
+        moved.calendarOccurrence = CalendarOccurrenceReference(provider: .googleCalendar, calendarID: "primary", eventID: "account",
+                                                               originalStartTime: moved.startDate)
+        let page = ListFixture.meeting(1, "Sync", start: ListFixture.date(hour: 15), calendarEventID: "e2")
+        let once = TodayOverviewLogic.overview(meetings: [page], upcoming: [moved], knownAs: ["account": ["account", "e2"]],
+                                               now: ListFixture.now, calendar: ListFixture.calendar)
+        #expect(once.cards.map(\.id) == [.meeting(1)])
+        let unknown = TodayOverviewLogic.overview(meetings: [page], upcoming: [moved], now: ListFixture.now, calendar: ListFixture.calendar)
+        #expect(unknown.cards.map(\.id) == [.meeting(1), .event("account")])
+
+        // Two meetings of one series on the Mac share an ID. A recording of the first one is not the second.
+        let series = [ListFixture.date(hour: 10, minute: 15), ListFixture.date(hour: 15)].map { start in
+            var event = ListFixture.event("series", "Standup", start: start)
+            event.calendarOccurrence = CalendarOccurrenceReference(provider: .eventKit, calendarID: "mac", eventID: "series",
+                                                                   seriesID: "s", originalStartTime: start)
+            return event
+        }
+        let recording = MeetingRecord(id: 2, title: "Standup", startTime: ListFixture.iso(ListFixture.date(hour: 10, minute: 17)),
+                                      durationSeconds: 600, rawTranscript: "", formattedNotes: "", wordCount: 0, folderID: nil,
+                                      calendarEventID: "series", calendarOccurrence: series[0].resolvedCalendarOccurrence)
+        let twice = TodayOverviewLogic.overview(meetings: [recording], upcoming: series, now: ListFixture.now, calendar: ListFixture.calendar)
+        #expect(twice.cards.map(\.id) == [.meeting(2), .event("series")] && twice.cards.last?.start == series[1].startDate)
         #expect(overview.countLine == "1 recorded · 1 coming up")
+
+        // The series moved to four o'clock while the app was closed, so nothing links it to the page.
+        var later = ListFixture.event("series", "Standup", start: ListFixture.date(hour: 16))
+        later.calendarOccurrence = CalendarOccurrenceReference(provider: .eventKit, calendarID: "mac", eventID: "series",
+                                                               seriesID: "s", originalStartTime: later.startDate)
+        let seriesPage = MeetingRecord(id: 3, title: "Standup", startTime: ListFixture.iso(series[1].startDate), durationSeconds: 1800,
+                                       rawTranscript: "", formattedNotes: "", wordCount: 0, folderID: nil,
+                                       calendarEventID: "series", calendarOccurrence: series[1].resolvedCalendarOccurrence)
+        for (upcoming, cards) in [([later], [.meeting(3)]), ([series[1], later], [.meeting(3), .event("series")])] as [([UnifiedCalendarEvent], [TodayCardID])] {
+            let reopened = TodayOverviewLogic.overview(meetings: [seriesPage], upcoming: upcoming, now: ListFixture.now, calendar: ListFixture.calendar)
+            #expect(reopened.cards.map(\.id) == cards)
+        }
     }
 
     @Test("Many meetings keep their order and every one gets a span inside the day line")
@@ -558,16 +667,30 @@ struct TodayOverviewTests {
         #expect(overview.spans.allSatisfy { $0.start >= 0 && $0.end <= 1 && $0.start <= $0.end })
     }
 
-    @Test("Durations read in minutes and hours, and a note has none")
+    @Test("Durations read in hours and minutes, and a note has none")
     func durations() {
-        #expect(MeetingsListFormatting.duration(25 * 60) == "25 min")
-        #expect(MeetingsListFormatting.duration(65 * 60) == "1 h 5 min")
-        #expect(MeetingsListFormatting.duration(120 * 60) == "2 h")
+        #expect(MeetingsListFormatting.duration(25 * 60) == "25m")
+        #expect(MeetingsListFormatting.duration(65 * 60) == "1h 05m")
+        #expect(MeetingsListFormatting.duration(120 * 60) == "2h")
         #expect(MeetingsListFormatting.duration(0) == nil)
         #expect(MeetingsListFormatting.shortDuration(25 * 60) == "25m")
-        #expect(MeetingsListFormatting.shortDuration(65 * 60) == "1h 5m")
+        #expect(MeetingsListFormatting.shortDuration(65 * 60) == "1h 05m")
         #expect(MeetingsListFormatting.shortDuration(120 * 60) == "2h")
         #expect(MeetingsListFormatting.shortDuration(0) == nil)
+    }
+
+    @Test("A finished length reads in units, and a live one as a clock")
+    func recordingLengths() {
+        #expect(MeetingsListFormatting.recordingLength(5) == "5s")
+        #expect(MeetingsListFormatting.recordingLength(504) == "8m")
+        #expect(MeetingsListFormatting.recordingLength(59.7) == "1m")
+        #expect(MeetingsListFormatting.recordingLength(3_723) == "1h 02m")
+        #expect(MeetingsListFormatting.recordingLength(20 * 3_600) == "20h")
+        #expect(MeetingsListFormatting.liveClock(5) == "00:05")
+        #expect(MeetingsListFormatting.liveClock(504) == "08:24")
+        #expect(MeetingsListFormatting.liveClock(3_723) == "1:02:03")
+        #expect(MeetingsListFormatting.liveClock(0) == nil)
+        #expect(MeetingsListFormatting.recordingLength(0) == nil)
     }
 
     @Test("The pane draws the whole notes as markdown, never cut, and falls back to the transcript")
@@ -583,14 +706,10 @@ struct TodayOverviewTests {
         #expect(MeetingsDetailPane.summaryTitle(bare) == "Transcript")
     }
 
-    @Test("Pane people read as two names and a count, and a bare address as its name")
-    func panePeopleSummary() {
+    @Test("The pane names everybody, and a bare address reads as its name")
+    func panePeopleNames() {
         let people = ["Avery Quinn", "jordan.vale@example.com", "sam_ortega@example.com", "Riley Park"]
-        let summary = MeetingsDetailPane.peopleSummary(people)
-        #expect(summary.shown == "Avery Quinn, Jordan Vale")
-        #expect(summary.hidden == 2)
-        #expect(MeetingsDetailPane.peopleNames(people)[2] == "Sam Ortega")
-        #expect(MeetingsDetailPane.peopleSummary(["Avery Quinn"]).hidden == 0)
+        #expect(MeetingsDetailPane.peopleNames(people) == ["Avery Quinn", "Jordan Vale", "Sam Ortega", "Riley Park"])
         #expect(MeetingsDetailPane.displayName("12345@example.com") == "12345@example.com")
         #expect(MeetingsDetailPane.displayName("Avery Quinn <avery@example.com>") == "Avery Quinn <avery@example.com>")
     }
@@ -699,14 +818,14 @@ struct TodayOverviewTests {
         let alert = TranscriberController.stopRecordingAlert(for: warning)
         #expect(alert.messageText == StopRecordingWarning.title)
         #expect(alert.informativeText == warning.message)
-        #expect(alert.buttons.map(\.title) == ["Cancel", "Stop and process", "Discard instead…"])
+        #expect(alert.buttons.map(\.title) == ["Cancel", "Stop and process", "Discard recording"])
         #expect(alert.buttons[0].keyEquivalent == "\r")
         #expect(alert.buttons[0].hasDestructiveAction == false)
         #expect(alert.buttons[1].keyEquivalent == "\u{8}")
         #expect(alert.buttons[1].keyEquivalentModifierMask == [.command])
         #expect(alert.buttons[1].hasDestructiveAction == true)
         #expect(alert.buttons[2].keyEquivalent.isEmpty && !alert.buttons[2].hasDestructiveAction)
-        #expect(alert.buttons[2].toolTip == "Opens a separate confirmation")
+        #expect(alert.buttons[2].toolTip == "Deletes the audio and the live transcript.")
         #expect(TranscriberController.stopWarningConfirmation(for: .alertFirstButtonReturn) == .cancel)
         #expect(TranscriberController.stopWarningConfirmation(for: .alertSecondButtonReturn) == .confirm)
         #expect(TranscriberController.stopWarningConfirmation(for: .alertThirdButtonReturn) == .discard)
@@ -863,7 +982,7 @@ struct TodayOverviewTests {
         let liveGroup = TodayFinishedGroupLogic.group(liveOverview)
         #expect(liveGroup.active.map(\.kind) == [.live])
         #expect(liveGroup.finished.isEmpty)
-        #expect(TodayFinishedGroupLogic.commandTarget(overview: liveOverview, now: ListFixture.now)
+        #expect(TodayFinishedGroupLogic.commandTarget(overview: liveOverview, now: ListFixture.now, recordingID: 1)
                 == TodayCommandTarget(cardID: .meeting(1), expandsFinished: false))
 
         let processingOverview = TodayOverviewLogic.overview(
@@ -873,7 +992,7 @@ struct TodayOverviewTests {
         let processingGroup = TodayFinishedGroupLogic.group(processingOverview)
         #expect(processingGroup.active.map(\.kind) == [.recorded(.processing)])
         #expect(processingGroup.finished.isEmpty)
-        #expect(TodayFinishedGroupLogic.commandTarget(overview: processingOverview, now: ListFixture.now)
+        #expect(TodayFinishedGroupLogic.commandTarget(overview: processingOverview, now: ListFixture.now, recordingID: nil)
                 == TodayCommandTarget(cardID: .meeting(1), expandsFinished: false))
 
         for finishedStatus in [MeetingStatus.completed, .noteOnly] {
@@ -885,9 +1004,34 @@ struct TodayOverviewTests {
             #expect(finishedGroup.active.isEmpty)
             #expect(finishedGroup.finished.map(\.id) == [.meeting(1)])
             #expect(finishedGroup.showsDisclosure)
-            #expect(TodayFinishedGroupLogic.commandTarget(overview: finishedOverview, now: ListFixture.now)
+            #expect(TodayFinishedGroupLogic.commandTarget(overview: finishedOverview, now: ListFixture.now, recordingID: nil)
                     == TodayCommandTarget(cardID: .meeting(1), expandsFinished: true))
         }
+    }
+
+    @Test("Command-T joins the next meeting that has a call, and nothing while one records")
+    func commandTJoins() {
+        let next = TodayCard(id: .event("e1"), kind: .upcoming, title: "Review",
+                             start: ListFixture.date(hour: 14), end: ListFixture.date(hour: 15))
+        func action(_ hasCall: Bool) -> (TodayCard) -> TodayCardRowAction {
+            { TodayCardActionLogic.resolve(kind: $0.kind, hasMeetingURL: hasCall, joinDefault: .joinAndRecord, isRecordingBusy: false) }
+        }
+        #expect(TodayFinishedGroupLogic.joinTarget(next: next, rowAction: action(true), isRecordingBusy: false) == next)
+        #expect(TodayFinishedGroupLogic.joinTarget(next: next, rowAction: action(true), isRecordingBusy: true) == nil)
+        #expect(TodayFinishedGroupLogic.joinTarget(next: next, rowAction: action(false), isRecordingBusy: false) == nil)
+        #expect(TodayFinishedGroupLogic.joinTarget(next: nil, rowAction: action(true), isRecordingBusy: false) == nil)
+
+        // Words in the search field or a person hide the band, not the key.
+        let event = UnifiedCalendarEvent(id: "e1", title: "Review", startDate: next.start, endDate: next.end, isAllDay: false,
+                                         source: .eventKit, meetingURL: URL(string: "https://meet.example.com/1"))
+        func beside(_ location: MeetingsFolderLocation, busy: Bool = false) -> String? {
+            TodayFinishedGroupLogic.joinTargetBesideSearch(at: location, meetings: [], events: [event], now: ListFixture.now, calendar: ListFixture.calendar,
+                                                           rowAction: action(true), isRecordingBusy: busy)?.title
+        }
+        #expect(beside(.all) == "Review")
+        #expect(beside(.all, busy: true) == nil)
+        #expect(beside(.unfiled) == nil)
+        #expect(beside(.folder(1)) == nil)
     }
 
     @Test("Command-T picks the next meeting for live, upcoming and only-finished days")
@@ -901,18 +1045,24 @@ struct TodayOverviewTests {
             upcoming: [ListFixture.event("e1", "Review", start: ListFixture.date(hour: 14))],
             now: ListFixture.now, calendar: calendar
         )
-        #expect(TodayFinishedGroupLogic.commandTarget(overview: live, now: ListFixture.now)
+        #expect(TodayFinishedGroupLogic.commandTarget(overview: live, now: ListFixture.now, recordingID: 2)
                 == TodayCommandTarget(cardID: .meeting(2), expandsFinished: false))
+
+        // With the status left over from another meeting, the next one takes its place.
+        for other in [nil, Int64(9)] {
+            #expect(TodayFinishedGroupLogic.commandTarget(overview: live, now: ListFixture.now, recordingID: other)
+                    == TodayCommandTarget(cardID: .event("e1"), expandsFinished: false))
+        }
 
         let upcoming = TodayOverviewLogic.overview(
             meetings: [ListFixture.meeting(1, "Done", start: ListFixture.date(hour: 8), status: .completed)],
             upcoming: [ListFixture.event("e1", "Review", start: ListFixture.date(hour: 14))],
             now: ListFixture.now, calendar: calendar
         )
-        #expect(TodayFinishedGroupLogic.commandTarget(overview: upcoming, now: ListFixture.now)
+        #expect(TodayFinishedGroupLogic.commandTarget(overview: upcoming, now: ListFixture.now, recordingID: nil)
                 == TodayCommandTarget(cardID: .event("e1"), expandsFinished: false))
         let upcomingOrder = MeetingsListLogic.order(today: upcoming, groups: [])
-        #expect(MeetingsListLogic.nextMeetingItem(in: upcomingOrder, today: upcoming, now: ListFixture.now)
+        #expect(MeetingsListLogic.nextMeetingItem(in: upcomingOrder, today: upcoming, now: ListFixture.now, recordingID: nil)
                 == MeetingsNextMeeting(item: .today(.event("e1")), expandsFinished: false))
 
         let onlyFinished = TodayOverviewLogic.overview(
@@ -922,15 +1072,15 @@ struct TodayOverviewTests {
             ],
             upcoming: [], now: ListFixture.now, calendar: calendar
         )
-        #expect(TodayFinishedGroupLogic.commandTarget(overview: onlyFinished, now: ListFixture.now)
+        #expect(TodayFinishedGroupLogic.commandTarget(overview: onlyFinished, now: ListFixture.now, recordingID: nil)
                 == TodayCommandTarget(cardID: .meeting(2), expandsFinished: true))
         let onlyFinishedOrder = MeetingsListLogic.order(today: onlyFinished, groups: [])
-        #expect(MeetingsListLogic.nextMeetingItem(in: onlyFinishedOrder, today: onlyFinished, now: ListFixture.now)
+        #expect(MeetingsListLogic.nextMeetingItem(in: onlyFinishedOrder, today: onlyFinished, now: ListFixture.now, recordingID: nil)
                 == MeetingsNextMeeting(item: .today(.meeting(2)), expandsFinished: true))
-        #expect(MeetingsListLogic.nextMeetingItem(in: onlyFinishedOrder, today: nil, now: ListFixture.now) == nil)
+        #expect(MeetingsListLogic.nextMeetingItem(in: onlyFinishedOrder, today: nil, now: ListFixture.now, recordingID: nil) == nil)
 
         let empty = TodayOverviewLogic.overview(meetings: [], upcoming: [], now: ListFixture.now, calendar: calendar)
-        #expect(TodayFinishedGroupLogic.commandTarget(overview: empty, now: ListFixture.now) == nil)
+        #expect(TodayFinishedGroupLogic.commandTarget(overview: empty, now: ListFixture.now, recordingID: nil) == nil)
     }
 
     @Test("Disclosure and finished rows name their count, state, hint and fields for VoiceOver")
@@ -964,12 +1114,12 @@ struct TodayOverviewTests {
                              start: start, end: start.addingTimeInterval(25 * 60))
         let time = start.formatted(date: .omitted, time: .shortened)
         #expect(TodayFinishedGroupLogic.rowIcon(for: card) == .symbol("waveform"))
-        #expect(TodayFinishedGroupLogic.rowAccessories(for: card) == [.text(time), .text("25m")])
+        #expect(TodayFinishedGroupLogic.rowAccessories(for: card) == [.column(time, .time), .column("25m", .length)])
 
         let note = TodayCard(id: .meeting(2), kind: .recorded(.noteOnly), title: "Quick note",
                              start: start, end: start)
         #expect(TodayFinishedGroupLogic.rowIcon(for: note) == .symbol("note.text"))
-        #expect(TodayFinishedGroupLogic.rowAccessories(for: note) == [.text(time)])
+        #expect(TodayFinishedGroupLogic.rowAccessories(for: note) == [.column(time, .time), .column("", .length)])
 
         let imported = MeetingRecord(
             id: 3, title: "Imported call", startTime: ListFixture.iso(start), durationSeconds: 20 * 60,
@@ -1020,6 +1170,28 @@ struct MeetingsBottomEdgeTests {
         chrome.toggleChatPanel()
         #expect(!chrome.chatPanelOpen && chrome.chatFocusRequest == focus + 1)
         #expect(MeetingsBottomEdge.listShortcuts.contains(MeetingsBottomEdge.askShortcut))
+    }
+
+    /// Fails when a page that hides Ask in its bar loses the composer with it, or still draws Ask.
+    /// `MeetingsNavigationTests.keysWorkWithoutAsk` presses the keys on the page.
+    @Test("a bar without Ask keeps the composer mounted")
+    @MainActor
+    func barWithoutAsk() throws {
+        #expect(MeetingsActionBarContent(title: "Meetings").showsAsk)
+        #expect(MeetingsActionBarContent(title: "Meetings").primaryShortcut == .returnKey)
+        let chrome = MeetingsListChrome()
+        chrome.bar = MeetingsActionBarContent(title: "Meetings", showsAsk: false)
+        #expect(chrome.bar != MeetingsActionBarContent(title: "Meetings"))
+        #expect(layout(.meetings).composer != .none)
+
+        let sources = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("sources/native-app")
+        let root = try String(contentsOf: sources.appendingPathComponent("dashboard-root-view.swift"), encoding: .utf8)
+        // Without Ask the bar hands the composer no onAsk, and with Ask it asks in the window the
+        // page asks in or in the panel.
+        #expect(root.contains("onAsk: bar.showsAsk ? {"))
+        #expect(root.contains("if bar.asksInWindow { controller.showMeetingChatWindow() } else { meetingsChrome.toggleChatPanel() }"))
+        #expect(root.contains("} : nil,"))
     }
 
     @Test("Rows carry status, folder, start time and length as accessories")
@@ -1106,23 +1278,6 @@ struct MeetingsPreviewCopyTests {
 // MARK: - 7. HEADER FIGURES
 @Suite("Meetings figures line")
 struct MeetingsFiguresLineTests {
-    private let noDictation = DictationStats(totalWords: 0, totalSessions: 0, averageWordsPerSession: 0,
-                                             averageWPM: 0, currentStreakDays: 0, longestStreakDays: 0)
-    private let noMeetings = MeetingStats(totalWords: 0, totalMeetings: 0, averageWPM: 0)
-
-    @Test("The figures line waits for the first meeting or dictation, so an empty library shows no row of zeros")
-    func hidesOnAnEmptyLibrary() {
-        #expect(!MeetingsListLogic.showsStatsLine(meetings: noMeetings, dictation: noDictation))
-        let oneMeeting = MeetingStats(totalWords: 0, totalMeetings: 1, averageWPM: 0)
-        #expect(MeetingsListLogic.showsStatsLine(meetings: oneMeeting, dictation: noDictation))
-        let oneWord = DictationStats(totalWords: 1, totalSessions: 0, averageWordsPerSession: 0,
-                                     averageWPM: 0, currentStreakDays: 0, longestStreakDays: 0)
-        #expect(MeetingsListLogic.showsStatsLine(meetings: noMeetings, dictation: oneWord))
-        let oneSession = DictationStats(totalWords: 0, totalSessions: 1, averageWordsPerSession: 0,
-                                        averageWPM: 0, currentStreakDays: 0, longestStreakDays: 0)
-        #expect(MeetingsListLogic.showsStatsLine(meetings: noMeetings, dictation: oneSession))
-    }
-
     @Test("The activity feed counts meetings; the meetings face leaves that figure to its action bar")
     func meetingsFigureFollowsTheFeed() {
         #expect(MeetingsListLogic.showsMeetingsFigure(on: .all))
@@ -1147,5 +1302,128 @@ struct MeetingsFiguresLineTests {
         #expect(!MeetingsListLogic.marksSource(.thisMac, current: .all, showsMeetings: true))
         #expect(!MeetingsListLogic.marksSource(.all, current: .all, showsMeetings: false))
         #expect(!MeetingsListLogic.marksSource(.thisMac, current: .thisMac, showsMeetings: false))
+    }
+}
+
+@Suite("Meetings short and narrow pages")
+struct MeetingsShortPageTests {
+    @Test("On a short page at 150 percent no Folders heading draws without a whole tile under it")
+    func foldersHeadingLeavesWithItsFirstRow() {
+        // At factor 1.5 the pinned rows leave less than a heading and one tile under them.
+        let factor: CGFloat = 1.5
+        let room = FolderBrowserLogic.folderHeaderRoom(tileHeight: 96 * FolderTile.heightRatio * factor,
+                                                       captionRoom: 44 * factor, gap: 14 * factor)
+        var header = CGRect(x: 0, y: 250, width: 600, height: 45)
+        #expect(SidebarScrollFadeLogic.standsWhole(row: header, viewportHeight: 400))
+        header.size.height += room
+        #expect(!SidebarScrollFadeLogic.standsWhole(row: header, viewportHeight: 400))
+    }
+
+    @Test("Columns on a 744 pane give the preview its floor so the list is not cut at 320")
+    func narrowColumnsKeepTheList() {
+        let panes = MeetingsPaneWidths.resolve(pane: 744).forColumns(pane: 744)
+        #expect(panes.preview == MeetingsPaneWidths.previewFloor && panes.places == 200)
+        #expect(FolderBrowserLogic.columnWidths(available: 744 - panes.preview, count: 2, places: panes.places) == [200, 344])
+        #expect(panes.fitted(pane: 744) == panes)
+    }
+
+    @Test("Faces leave before a title is cut, but only while the preview names the people")
+    func facesLeaveBeforeTheTitle() {
+        #expect(!MeetingsListLogic.keepsFaces(titleIsCut: true, previewNamesPeople: true))
+        #expect(MeetingsListLogic.keepsFaces(titleIsCut: false, previewNamesPeople: true))
+        #expect(MeetingsListLogic.keepsFaces(titleIsCut: true, previewNamesPeople: false))
+        #expect(MeetingsListLogic.rowFaces(titleIsCut: false, cutBesideOneFace: false, previewNamesPeople: true) == .full)
+        #expect(MeetingsListLogic.rowFaces(titleIsCut: true, cutBesideOneFace: false, previewNamesPeople: true) == .one)
+        #expect(MeetingsListLogic.rowFaces(titleIsCut: true, cutBesideOneFace: true, previewNamesPeople: true) == MeetingRowFaces.none)
+        // Without a preview to name them, the people stay on the row in full.
+        #expect(MeetingsListLogic.rowFaces(titleIsCut: true, cutBesideOneFace: true, previewNamesPeople: false) == .full)
+    }
+
+    @Test("A start reads Starting before its id is published, and an older stopped recording stays Interrupted")
+    func startingBeforeTheIDIsPublished() {
+        let meetings = [(Int64(1), 26.0), (2, 0.2)].map { id, hoursAgo in
+            ListFixture.meeting(id, "Standup", start: ListFixture.now.addingTimeInterval(-hoursAgo * 3_600),
+                                status: .recording)
+        }
+        func session(published: Int64? = nil, isStarting: Bool = true, isImporting: Bool = false) -> Int64? {
+            MeetingsRecordingOwnership.sessionMeetingID(published: published, isStarting: isStarting,
+                                                        isImporting: isImporting, meetings: meetings, now: ListFixture.now)
+        }
+        #expect(session() == 2)
+        #expect(session(published: 1) == 1)
+        #expect(session(isStarting: false) == nil)
+        #expect(session(isImporting: true) == nil)
+        let starting = MeetingsStateLabel.of(meetings[1], liveMeetingID: session(), isStarting: true)
+        #expect(starting?.text == MeetingStartCopy.startingTitle && starting?.tone == .neutral)
+        #expect(MeetingsStateLabel.of(meetings[0], liveMeetingID: session(), isStarting: true)?.text == "Interrupted")
+    }
+
+    @Test("A narrow badge row loses the faces first, then the folder word whole")
+    func secondLineNeverCutsTheFolder() {
+        let width: (String) -> CGFloat = { CGFloat($0.count) * 10 }
+        let kept = MeetingsListLogic.secondLine("Unfiled", folder: "Unfiled", room: 80, roomWithoutFaces: 120, width: width)
+        #expect(kept.subtitle == "Unfiled" && kept.showsFaces)
+        let faceless = MeetingsListLogic.secondLine("Unfiled", folder: "Unfiled", room: 40, roomWithoutFaces: 80, width: width)
+        #expect(faceless.subtitle == "Unfiled" && !faceless.showsFaces)
+        let wordless = MeetingsListLogic.secondLine("Unfiled", folder: "Unfiled", room: 20, roomWithoutFaces: 40, width: width)
+        #expect(wordless.subtitle.isEmpty && !wordless.showsFaces)
+        // The match count of a search stays when the folder leaves.
+        #expect(MeetingsListLogic.secondLine("Unfiled · 2 matches", folder: "Unfiled", room: 20, roomWithoutFaces: 100,
+                                             width: width).subtitle == "2 matches")
+    }
+
+    @Test("The words after a badge get all the room the row's parts leave them")
+    func secondLineRoomCountsWhatTheRowDraws() {
+        func room(faces: CGFloat, columns: [CGFloat] = [40, 50], spring: CGFloat? = 8) -> (room: CGFloat, roomWithoutFaces: CGFloat) {
+            MeetingsListLogic.secondLineRoom(rowWidth: 300, inset: 10, glyph: 15, gap: 10, spring: spring, endGap: 8,
+                                             columns: columns, faces: faces, beforeWords: 90)
+        }
+        // Two insets, the glyph, three gaps, the spring, two columns and one gap between them.
+        #expect(room(faces: 0).room == 39 && room(faces: 0).roomWithoutFaces == 39)
+        #expect(room(faces: 18).room == 13 && room(faces: 18).roomWithoutFaces == 39)
+        // Beside a badge the words reach up to the end, so the spring and one gap are theirs.
+        #expect(room(faces: 0, spring: nil).room == 57)
+        // A row with nothing at its end has one gap and no spring.
+        #expect(room(faces: 0, columns: []).room == 165)
+        let kept = MeetingsListLogic.secondLine("Unfiled", folder: "Unfiled", room: room(faces: 0).room,
+                                                roomWithoutFaces: room(faces: 0).roomWithoutFaces,
+                                                width: { _ in 39 })
+        #expect(kept.subtitle == "Unfiled")
+    }
+
+    @Test("A folder path too wide for its line is cut at the front, so the last folder stands whole")
+    func folderPathCutsAtTheFront() {
+        let width: (String) -> CGFloat = { CGFloat($0.count) * 10 }
+        let names = ["Clients", "Design", "Workshops"]
+        #expect(MeetingsListLogic.frontCutPath(names, room: 300, width: width) == "Clients / Design / Workshops")
+        #expect(MeetingsListLogic.frontCutPath(names, room: 210, width: width) == "…/ Design / Workshops")
+        #expect(MeetingsListLogic.frontCutPath(names, room: 120, width: width) == "…/ Workshops")
+        #expect(MeetingsListLogic.frontCutPath(names, room: 100, width: width) == "Workshops")
+        #expect(MeetingsListLogic.frontCutPath(["Workshops"], room: 20, width: width) == "Workshops")
+    }
+
+    @Test("Icon view draws its folders as rows only while not one row of tiles fits")
+    func folderRowsStandInForTiles() {
+        // All meetings and Unfiled, the heading and one medium tile row, at 150 percent.
+        let factor: CGFloat = 1.5
+        let above = (14 + 2 * 38 + 14 + 27) * factor + 1
+        let tiles = FolderBrowserLogic.folderHeaderRoom(tileHeight: 96 * FolderTile.heightRatio * factor,
+                                                        captionRoom: 44 * factor, gap: 14 * factor)
+        #expect(FolderBrowserLogic.iconFoldersDrawAsRows(listHeight: 310, above: above, headerRoom: tiles))
+        #expect(!FolderBrowserLogic.iconFoldersDrawAsRows(listHeight: above + tiles, above: above, headerRoom: tiles))
+        // At 100 percent a window of the same height holds the tiles.
+        #expect(!FolderBrowserLogic.iconFoldersDrawAsRows(listHeight: 400, above: above / factor,
+                                                          headerRoom: tiles / factor))
+        #expect(!FolderBrowserLogic.iconFoldersDrawAsRows(listHeight: 0, above: above, headerRoom: tiles))
+    }
+
+    @Test("The band and the list scroll as one page only where the list's least room is not left")
+    func pageScrollsAsOne() {
+        #expect(!MeetingsListLogic.pageScrollsAsOne(bandHeight: 260, room: 460, listLeast: 160))
+        #expect(!MeetingsListLogic.pageScrollsAsOne(bandHeight: 300, room: 460, listLeast: 160))
+        #expect(MeetingsListLogic.pageScrollsAsOne(bandHeight: 301, room: 460, listLeast: 160))
+        // Nothing is decided before both are measured.
+        #expect(!MeetingsListLogic.pageScrollsAsOne(bandHeight: 0, room: 100, listLeast: 160))
+        #expect(!MeetingsListLogic.pageScrollsAsOne(bandHeight: 260, room: 0, listLeast: 160))
     }
 }

@@ -36,6 +36,17 @@ enum MLXSpeechModel: String, CaseIterable, Sendable {
 
     var isDownloaded: Bool { plan.isAvailableLocally() }
 
+    var maximumOutputTokens: Int {
+        switch self {
+        case .graniteSpeech41: 4_096
+        case .voxtralMini: 1_024
+        }
+    }
+
+    func requireCompleteText(generatedTokens: Int) throws {
+        guard generatedTokens < maximumOutputTokens else { throw MLXSpeechError.outputLimitReached(self) }
+    }
+
     func deleteModelFiles() throws {
         let cacheDirectory = plan.cacheDirectory
         guard FileManager.default.fileExists(atPath: cacheDirectory.path) else { return }
@@ -112,6 +123,8 @@ enum MLXSpeechError: Error, LocalizedError {
     case shaderLibraryMissing
     case notDownloaded(MLXSpeechModel)
     case notLoaded
+    /// The model stopped at its output limit, so the end of the speech is missing.
+    case outputLimitReached(MLXSpeechModel)
 
     var errorDescription: String? {
         switch self {
@@ -123,6 +136,8 @@ enum MLXSpeechError: Error, LocalizedError {
             return "\(model.label) is not downloaded yet. Download it from the Models tab first."
         case .notLoaded:
             return "The MLX speech model is not loaded. Load it before transcribing."
+        case .outputLimitReached(let model):
+            return "\(model.label) stopped before the end of the recording. Retry it with another model."
         }
     }
 }
@@ -172,23 +187,33 @@ actor MLXSpeechTranscriber {
     }
 
     /// Transcribes a WAV file. `language` is an optional ISO code; nil keeps
-    /// automatic language detection on the multilingual Voxtral model.
-    func transcribe(url: URL, model: MLXSpeechModel, language: String?) async throws -> SpeechTranscriptionResult {
+    /// automatic language detection on the multilingual Voxtral model. The
+    /// models end at their output limit without an error, so a caller that would
+    /// lose the recording asks for `requiresCompleteText`.
+    func transcribe(
+        url: URL,
+        model: MLXSpeechModel,
+        language: String?,
+        requiresCompleteText: Bool = false
+    ) async throws -> SpeechTranscriptionResult {
         if loaded?.model != model { try await loadModels(model) }
         guard let loaded else { throw MLXSpeechError.notLoaded }
 
         let (_, audio) = try loadAudioArray(from: url, sampleRate: 16000)
-        let text: String
+        let limit = model.maximumOutputTokens
+        let output: STTOutput
         if let granite = loaded.granite {
-            text = granite.generate(audio: audio, punctuate: true).text
+            output = granite.generate(audio: audio, maxTokens: limit, punctuate: true)
         } else if let voxtral = loaded.voxtral {
-            text = voxtral.generate(
+            output = voxtral.generate(
                 audio: audio,
-                generationParameters: STTGenerateParameters(maxTokens: 1024, language: language)
-            ).text
+                generationParameters: STTGenerateParameters(maxTokens: limit, language: language)
+            )
         } else {
             throw MLXSpeechError.notLoaded
         }
+        if requiresCompleteText { try model.requireCompleteText(generatedTokens: output.generationTokens) }
+        let text = output.text
         return SpeechTranscriptionResult(
             text: text.trimmingCharacters(in: .whitespacesAndNewlines),
             segments: []

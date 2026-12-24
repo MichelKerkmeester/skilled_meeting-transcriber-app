@@ -41,6 +41,36 @@ struct UpcomingMeetingsWindowTests {
         #expect(end == expected)
     }
 
+    @Test("a Google meeting of tomorrow stays out of today only, and a Microsoft account keeps its 24 hours")
+    func accountsEndWhereTheyShould() throws {
+        let now = try date(year: 2026, month: 4, day: 10, hour: 15)
+        let midnight = try date(year: 2026, month: 4, day: 11, hour: 0)
+        let tomorrowMorning = try date(year: 2026, month: 4, day: 11, hour: 9)
+        for hours in [nil, 6] as [Int?] {
+            let google = UpcomingMeetingsWindow.end(for: .googleCalendar, from: now, calendar: calendar, dayCount: 1, hourCount: hours)
+            #expect(google == midnight)
+            #expect(tomorrowMorning > google)
+        }
+        #expect(UpcomingMeetingsWindow.end(for: .microsoftCalendar, from: now, calendar: calendar, dayCount: 1)
+            == now.addingTimeInterval(86_400))
+        #expect(UpcomingMeetingsWindow.end(for: .eventKit, from: now, calendar: calendar, dayCount: 1, hourCount: 6)
+            == now.addingTimeInterval(21_600))
+    }
+
+    @Test("a meeting just after midnight is in today only late in the evening, one of the next morning is not")
+    func nearMeetingsCrossMidnight() throws {
+        let evening = try date(year: 2026, month: 4, day: 10, hour: 23).addingTimeInterval(50 * 60)
+        for source in [UnifiedCalendarEvent.CalendarSource.eventKit, .googleCalendar] {
+            let end = UpcomingMeetingsWindow.end(for: source, from: evening, calendar: calendar, dayCount: 1)
+            #expect(evening.addingTimeInterval(20 * 60) < end)
+            #expect(try date(year: 2026, month: 4, day: 11, hour: 9) > end)
+        }
+        // With time enough left in the day, the day still ends at midnight.
+        let afternoon = try date(year: 2026, month: 4, day: 10, hour: 21)
+        #expect(UpcomingMeetingsWindow.end(for: .eventKit, from: afternoon, calendar: calendar, dayCount: 1)
+            == (try date(year: 2026, month: 4, day: 11, hour: 0)))
+    }
+
     @Test("two and three day windows count calendar days")
     func multiDayWindowsCountCalendarDays() throws {
         let now = try date(year: 2026, month: 4, day: 10, hour: 23)

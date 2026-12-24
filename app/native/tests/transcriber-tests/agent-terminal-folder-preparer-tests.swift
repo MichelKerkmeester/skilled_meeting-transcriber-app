@@ -131,6 +131,11 @@ struct AgentTerminalFolderPreparerTests {
         try AgentTerminalFolderPreparer.refreshGuide(in: scratch.agent.path)
         #expect(try text() == AgentTerminalFolderPreparer.agentsGuide)
 
+        // So is the one this app wrote before it named its own tool by the full path.
+        try Data(AgentTerminalFolderPreparer.guideWithoutToolPath.utf8).write(to: guide)
+        try AgentTerminalFolderPreparer.refreshGuide(in: scratch.agent.path)
+        #expect(try text() == AgentTerminalFolderPreparer.agentsGuide)
+
         // An edited one keeps every line and gets the missing folder.
         let edited = "My own first line\n" + AgentTerminalFolderPreparer.earlierAgentsGuide + "- My last line"
         try Data(edited.utf8).write(to: guide)

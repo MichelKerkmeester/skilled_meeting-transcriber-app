@@ -22,6 +22,25 @@ enum SpeakerRetranscriptionRemap {
         var droppedPersonIDs: [String] = []
         var labelSuccessors: [String: String] = [:]
 
+        /// Adds the stored rows of labels the pass did not hear again. A merge can still be undone for
+        /// them, because each label carries on as itself.
+        mutating func keep(_ labels: Set<String>, prints: [SpeakerVoiceprint], assignments: [SpeakerAssignment],
+                           rejections: [String: Set<String>]) {
+            let keptPrints = prints.filter { labels.contains($0.speakerLabel) }
+            let keptAssignments = assignments.filter { labels.contains($0.speakerLabel) }
+            self.prints += keptPrints
+            self.assignments += keptAssignments
+            droppedPersonIDs.removeAll { id in keptAssignments.contains { $0.personID == id } }
+            for label in labels.sorted() {
+                let route = keptPrints.first { $0.speakerLabel == label }?.route
+                    ?? keptAssignments.first { $0.speakerLabel == label }?.route
+                for personID in (rejections[label] ?? []).sorted() {
+                    self.rejections.append(SpeakerRejection(route: route ?? .mixed, speakerLabel: label, personID: personID))
+                }
+                if route != nil { labelSuccessors[label] = label }
+            }
+        }
+
         /// Applied rows only, the same rule the name layer reads.
         func displayNames(personNames: [String: String]) -> [String: String] {
             var names: [String: String] = [:]
@@ -73,17 +92,25 @@ enum SpeakerRetranscriptionRemap {
         thresholds: SpeakerVoiceprintMatcher.Thresholds,
         autoNamingEnabled: Bool,
         voiceMemoryEnabled: Bool,
-        batchID: String
+        batchID: String,
+        keptPrints: [SpeakerVoiceprint] = [],
+        keptRejections: [String: Set<String>] = [:]
     ) -> Plan {
         var plan = Plan()
         let candidates = candidates(from: newPrints)
 
-        let carry = carriedRejections(
+        var carry = carriedRejections(
             oldPrints: oldPrints,
             oldRejections: oldRejections,
             candidates: candidates,
             thresholds: thresholds
         )
+        // The voice of a kept label can speak in this recording too. Its rejection stays where it is and
+        // also holds for that voice here, so none of these count as dropped.
+        let alsoKept = carriedRejections(
+            oldPrints: keptPrints, oldRejections: keptRejections, candidates: candidates, thresholds: thresholds
+        )
+        carry.people.merge(alsoKept.people) { $0.union($1) }
         plan.droppedRejections = carry.dropped
 
         let outcomes = SpeakerVoiceprintMatcher.match(

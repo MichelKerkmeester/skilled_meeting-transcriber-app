@@ -19,6 +19,23 @@ public enum MeetingSummaryOutputPolicy {
         return value
     }
 
+    /// Refuses a reply that stopped early, so a cut summary is never saved as a
+    /// complete one. `lengthError` names what the person can change about a limit.
+    public static func requireFinished(_ reason: ProviderStopReason, else lengthError: OutputError) throws {
+        switch reason {
+        case .finished: return
+        case .lengthLimit: throw lengthError
+        case .interrupted: throw OutputError.stoppedEarly
+        // Unlike a filter, a broken reply is worth another try.
+        case .failed: throw OutputError.incompleteStream
+        }
+    }
+
+    /// A server that was sent no limit and still stopped early ran out of context.
+    public static func lengthStopError(requested: Int?) -> OutputError {
+        normalizedLimit(requested) == nil ? .contextWindowExceeded : .outputLimitReached
+    }
+
     /// Published limits: https://platform.claude.com/docs/en/models/overview
     /// and https://platform.claude.com/docs/en/models/haiku-4-5/overview.
     /// Unknown models use the
@@ -72,6 +89,8 @@ public enum MeetingSummaryOutputPolicy {
         case incompleteStream
         case outputLimitReached
         case contextWindowExceeded
+        /// A content filter or a refusal ended the reply before its own end.
+        case stoppedEarly
         case provider(type: String?, message: String)
 
         public var errorDescription: String? {
@@ -86,13 +105,15 @@ public enum MeetingSummaryOutputPolicy {
                 return "The summary reached its output token limit before finishing. Increase or remove the output token limit in Meetings → Meeting Summaries → Advanced, or choose a model with a larger output allowance, then try again."
             case .contextWindowExceeded:
                 return "The summary filled the model's context window before finishing. Use a model with a larger context window or shorten the transcript and notes, then try again."
+            case .stoppedEarly:
+                return "The model stopped before the summary was finished, because of a content filter or a refusal. The cut text was not saved. Choose another model in Meetings → Meeting Summaries, then try again."
             case .provider(_, let message): return message
             }
         }
     }
 
     /// Large Anthropic budgets use SSE. Collect only text blocks and require the
-    /// stop reason followed by the terminal event, rejecting token-limit stops.
+    /// stop reason followed by the terminal event, rejecting early stops.
     public static func anthropicText(from data: Data, redactProviderErrors: Bool = false) throws -> String {
         if let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
             try validateAnthropicStopReason(json["stop_reason"] as? String)
@@ -155,12 +176,13 @@ public enum MeetingSummaryOutputPolicy {
             .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    /// Both token and context-window exhaustion indicate truncated output:
+    /// Token and context-window exhaustion and a refusal indicate truncated output:
     /// https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons
     private static func validateAnthropicStopReason(_ reason: String?) throws {
         switch reason {
         case "max_tokens": throw OutputError.outputLimitReached
         case "model_context_window_exceeded": throw OutputError.contextWindowExceeded
+        case "refusal": throw OutputError.stoppedEarly
         default: break
         }
     }

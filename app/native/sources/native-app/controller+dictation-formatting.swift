@@ -78,7 +78,7 @@ extension TranscriberController {
     func chooseDictationFormattingApp(onChoose: @escaping (String, String) -> Void) {
         let panel = NSOpenPanel()
         panel.title = "Choose an app for dictation formatting"
-        panel.prompt = "Add App"
+        panel.prompt = "Add app"
         panel.directoryURL = URL(fileURLWithPath: "/Applications")
         panel.allowedContentTypes = [.applicationBundle]
         panel.allowsMultipleSelection = false

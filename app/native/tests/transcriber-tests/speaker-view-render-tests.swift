@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import AppKit
 import Foundation
+import HeadlessPresentationTestSupport
 import TranscriberCore
 import SwiftUI
 import Testing
@@ -107,6 +108,30 @@ struct SpeakerViewRenderTests {
         #expect(pixels(seededImage) != pixels(emptyImage))
     }
 
+    @Test("A selected person offers Edit email in the header, and pressing it opens the email")
+    func peopleHeaderOffersEditEmail() async throws {
+        let controller = try makeController()
+        _ = try seedPersonWithVoice(in: controller.speakerIdentityStore)
+        controller.appState.selectedTab = .people
+        let probe = RenderedViewProbe(DashboardRootView(appState: controller.appState, controller: controller),
+                                      width: 1225, height: 800)
+        await probe.settle(25)
+        defer { probe.close() }
+        #expect(probe.node(containing: "Rename") == nil, "Contacts owns the name, so the header leads with Edit email")
+        let actions = try #require(probe.node(containing: "Actions"))
+        #expect(actions.press())
+        await probe.settle(12)
+        #expect(probe.node(containing: "Rename") != nil)
+        // The row reads as one label, so the sentence stands inside it and not as a string of its own.
+        #expect(probe.strings.contains { $0.contains(PeopleTable.contactsRenameSubtitle) })
+        let button = try #require(probe.node(label: "\(PeopleTable.editEmailTitle), \(PeopleShortcuts.primary.label)"))
+        #expect(button.press())
+        await probe.settle(12)
+        let text = probe.strings
+        #expect(text.contains(PeopleListLogic.editingContext(name: "person-a", email: true)))
+        #expect(text.contains { $0.hasPrefix("Cancel") })
+    }
+
     @Test("The People table draws a voice nobody named with its meeting and play button")
     func unnamedVoiceRowRenders() async throws {
         let voice = UnnamedVoiceRow(id: 1, meetingID: 1, meetingTitle: "Planning", speakerLabel: "Speaker 3",
@@ -159,6 +184,30 @@ struct SpeakerViewRenderTests {
         #expect(!isBlank(image))
     }
 
+    @Test("A review longer than its sheet keeps a More below band over the footer")
+    func longReviewKeepsItsCueBand() async throws {
+        func listHeight(suggestions: Int) async throws -> CGFloat {
+            let model = SpeakerBackfillReviewModel(controller: try makeController())
+            model.pinForRender(phase: .finished, report: SpeakerBackfillReport(
+                batchID: "synthetic-batch",
+                suggestions: (0..<suggestions).map { index in
+                    SpeakerBackfillSuggestion(meetingID: Int64(index), meetingTitle: "Synthetic review", route: .system,
+                                              label: "Speaker 1", personID: "synthetic-person", displayName: "Avery",
+                                              score: 0.9)
+                },
+                reviewedMeetingIDs: [], skippedMeetingIDs: [], cancelled: false))
+            let probe = RenderedViewProbe(SpeakerBackfillReviewView(model: model),
+                                          width: 560 * TranscriberTheme.zoom.factor, height: 520 * TranscriberTheme.zoom.factor)
+            defer { probe.close() }
+            await probe.settle()
+            return try #require(probe.scrollViews.first).frame.height
+        }
+        // Header and footer are the same, so only the band under the list takes from its height.
+        let short = try await listHeight(suggestions: 1)
+        let long = try await listHeight(suggestions: 20)
+        #expect(abs(short - long - TranscriberTheme.spacing24) <= 1, "\(long) under \(short)")
+    }
+
     /// Renders until two pictures in a row are equal, at most three times, and returns that picture.
     /// A suite running beside this one has once changed a single render in a full gate, for a
     /// cause no probe has reproduced, so one odd picture is retried. When no two agree, every
@@ -173,8 +222,8 @@ struct SpeakerViewRenderTests {
             if let last = pictures.last, pixels(last) == pixels(next) { return next }
             pictures.append(next)
         }
-        let folder = FileManager.default.temporaryDirectory
-            .appendingPathComponent("transcriber-render-\(name)-\(UUID().uuidString)", isDirectory: true)
+        let folder = TranscriberTestHostKeptFolder()
+            .appendingPathComponent("transcriber-render-\(name)", isDirectory: true)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         for (index, picture) in pictures.enumerated() {
             try? pixels(picture)?.write(to: folder.appendingPathComponent("\(index + 1).png"))

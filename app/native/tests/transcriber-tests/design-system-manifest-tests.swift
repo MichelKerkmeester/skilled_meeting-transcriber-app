@@ -91,6 +91,59 @@ struct DesignSystemManifestTests {
         body(of: declarationPattern(type), in: source) != nil
     }
 
+    /// The declarations of every source read together, so one component or part does not scan
+    /// the whole library again for its type.
+    struct DeclarationIndex {
+        let namesByFile: [String: Set<String>]
+        let allNames: Set<String>
+        let bodies: [String: Substring]
+
+        func declares(_ type: String, inFile file: String) -> Bool {
+            namesByFile[file]?.contains(type) == true
+        }
+
+        func declares(_ type: String) -> Bool {
+            allNames.contains(type)
+        }
+    }
+
+    static func declarationIndex(in sources: [String: String]) -> DeclarationIndex {
+        let pattern = #"^\s*(?:public |internal |fileprivate |private )?(?:final |indirect )?(?:struct|enum|class)\s+([A-Za-z_][A-Za-z0-9_]*)"#
+        let regex = try! NSRegularExpression(pattern: pattern, options: [.anchorsMatchLines])
+        var namesByFile: [String: Set<String>] = [:]
+        var allNames: Set<String> = []
+        var bodies: [String: Substring] = [:]
+        for (file, source) in sources {
+            let text = source as NSString
+            for match in regex.matches(in: source, range: NSRange(location: 0, length: text.length)) {
+                guard let nameRange = Range(match.range(at: 1), in: source),
+                      let matchRange = Range(match.range, in: source) else { continue }
+                let name = String(source[nameRange])
+                guard let declarationBody = bracedBody(in: source, after: matchRange.upperBound) else { continue }
+                namesByFile[file, default: []].insert(name)
+                allNames.insert(name)
+                if bodies[name] == nil { bodies[name] = declarationBody }
+            }
+        }
+        return DeclarationIndex(namesByFile: namesByFile, allNames: allNames, bodies: bodies)
+    }
+
+    private static func bracedBody(in source: String, after position: String.Index) -> Substring? {
+        guard let open = source[position...].firstIndex(of: "{") else { return nil }
+        var depth = 0
+        var index = open
+        while index < source.endIndex {
+            let character = source[index]
+            if character == "{" { depth += 1 }
+            if character == "}" {
+                depth -= 1
+                if depth == 0 { return source[source.index(after: open)..<index] }
+            }
+            index = source.index(after: index)
+        }
+        return nil
+    }
+
     /// The case names of an enum, read from its top level only, so a `case .x:` inside a switch
     /// in one of its computed properties never counts. `Outer.Inner` finds a nested enum.
     static func enumCases(_ path: String, in source: String) -> [String]? {
@@ -99,6 +152,20 @@ struct DesignSystemManifestTests {
             guard let inner = body(of: declarationPattern(name), in: String(scope)) else { return nil }
             scope = inner
         }
+        return enumCases(in: scope)
+    }
+
+    static func enumCases(_ path: String, in index: DeclarationIndex) -> [String]? {
+        let names = path.split(separator: ".").map(String.init)
+        guard let first = names.first, var scope = index.bodies[first] else { return nil }
+        for name in names.dropFirst() {
+            guard let inner = body(of: declarationPattern(name), in: String(scope)) else { return nil }
+            scope = inner
+        }
+        return enumCases(in: scope)
+    }
+
+    private static func enumCases(in scope: Substring) -> [String] {
         var cases: [String] = []
         var depth = 0
         for line in scope.components(separatedBy: "\n") {
@@ -175,7 +242,7 @@ struct DesignSystemManifestTests {
 
     static func parityFindings(_ manifest: Manifest, sources: [String: String], docs: Docs) -> [String] {
         var findings: [String] = []
-        let all = sources.values.joined(separator: "\n")
+        let index = declarationIndex(in: sources)
         func anchor(_ link: String?, prefix: String) -> String? {
             guard let link, link.hasPrefix(prefix + "#") else { return nil }
             return String(link.dropFirst(prefix.count + 1))
@@ -184,14 +251,14 @@ struct DesignSystemManifestTests {
             let source = sources[component.file]
             if source == nil { findings.append("\(component.name): file \(component.file) does not exist") }
             if let type = component.swiftType {
-                if !declares(type, in: source ?? "") { findings.append("\(component.name): \(type) is not declared in \(component.file)") }
+                if !index.declares(type, inFile: component.file) { findings.append("\(component.name): \(type) is not declared in \(component.file)") }
             } else {
                 findings.append("\(component.name): no Root view yet")
             }
-            for part in component.parts where !declares(part.swiftType, in: all) {
+            for part in component.parts where !index.declares(part.swiftType) {
                 findings.append("\(component.name): part \(part.swiftType) is not declared")
             }
-            for model in component.model where !declares(model, in: all) {
+            for model in component.model where !index.declares(model) {
                 findings.append("\(component.name): model \(model) is not declared")
             }
             if component.tier == 2 && component.model.isEmpty {
@@ -199,7 +266,7 @@ struct DesignSystemManifestTests {
             }
             for axis in component.axes {
                 if let swiftEnum = axis.swiftEnum {
-                    guard let cases = enumCases(swiftEnum, in: all) else {
+                    guard let cases = enumCases(swiftEnum, in: index) else {
                         findings.append("\(component.name): axis \(axis.property) names \(swiftEnum), which is not declared")
                         continue
                     }
@@ -332,7 +399,7 @@ struct DesignSystemManifestTests {
         let bar = try #require(byName["Action bar"])
         #expect(bar.axes.first(where: { $0.property == "style" })?.values == ["list", "setup"])
         let segmented = try #require(byName["Segmented control"])
-        #expect(segmented.axes.first(where: { $0.property == "size" })?.values == ["regular", "compact", "setup"])
+        #expect(segmented.axes.first(where: { $0.property == "size" })?.values == ["regular", "compact", "control"])
     }
 
     @Test("the checkers find what they are built to find")

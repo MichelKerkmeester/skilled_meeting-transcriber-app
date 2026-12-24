@@ -273,30 +273,29 @@ enum AudioFileImportController {
         try Task.checkCancellation()
 
         // Persist the converted WAV as a saved recording so retranscription works
-        let savedRecordingPath = try persistRecording(wavURL: wavURL, title: generatedTitle)
+        let meetingID = try await savingRecording(of: wavURL, title: generatedTitle) { savedRecordingPath in
+            progress("Saving...")
+            return try await controller.persistImportedAudioMeeting(
+                title: generatedTitle,
+                calendarEventID: nil,
+                startTime: startTime,
+                endTime: now,
+                rawTranscript: diarizedTranscript,
+                formattedNotes: formattedNotes,
+                micAudioPath: nil,
+                systemAudioPath: nil,
+                savedRecordingPath: savedRecordingPath,
+                selectedTemplateID: templateSnapshot.id,
+                selectedTemplateName: templateSnapshot.name,
+                selectedTemplateKind: templateSnapshot.kind,
+                selectedTemplatePrompt: templateSnapshot.prompt,
+                selectedTemplateSkeleton: templateSnapshot.skeleton,
+                folderID: folderID,
+                speakerRoutes: speakerRoutePrints
+            )
+        }
 
-        progress("Saving...")
-        let meetingID = try await controller.persistImportedAudioMeeting(
-            title: generatedTitle,
-            calendarEventID: nil,
-            startTime: startTime,
-            endTime: now,
-            rawTranscript: diarizedTranscript,
-            formattedNotes: formattedNotes,
-            micAudioPath: nil,
-            systemAudioPath: nil,
-            savedRecordingPath: savedRecordingPath,
-            selectedTemplateID: templateSnapshot.id,
-            selectedTemplateName: templateSnapshot.name,
-            selectedTemplateKind: templateSnapshot.kind,
-            selectedTemplatePrompt: templateSnapshot.prompt,
-            selectedTemplateSkeleton: templateSnapshot.skeleton,
-            folderID: folderID
-        )
-
-        await controller.captureSpeakerIdentity(
-            meetingID: meetingID, transcript: diarizedTranscript, routes: speakerRoutePrints
-        )
+        await controller.recordTranscriptModel(meetingID: meetingID, model: MeetingFinalModel.id(for: context.backend))
 
         return ImportResult(
             meetingID: meetingID,
@@ -310,9 +309,15 @@ enum AudioFileImportController {
 
     // MARK: - 4. HELPERS
 
+    /// The folder of the converted copy while an import runs, swept at launch after a crash. It carries
+    /// the app identity, so the launch of one variant never takes the file of another one's import.
+    static let temporaryDirectoryName = "transcriber-import-\(Bundle.main.bundleIdentifier ?? "unknown")"
+    /// The shared name that earlier builds used.
+    static let earlierTemporaryDirectoryName = "transcriber-import"
+
     private static func temporaryWAVURL() throws -> URL {
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("transcriber-import", isDirectory: true)
+            .appendingPathComponent(temporaryDirectoryName, isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         return directory.appendingPathComponent("import_\(UUID().uuidString).wav")
     }
@@ -417,10 +422,27 @@ enum AudioFileImportController {
         return (wavURL, Double(frameCount) / 16_000)
     }
 
+    /// Saves the recording and hands its path to `insert`. A meeting that could not be stored takes the
+    /// copy with it, because no row would name that file and no cleanup would find it.
+    static func savingRecording(
+        of wavURL: URL,
+        title: String,
+        in supportDirectory: URL = AppIdentity.supportDirectoryURL,
+        insert: (String) async throws -> Int64
+    ) async throws -> Int64 {
+        let path = try persistRecording(wavURL: wavURL, title: title, supportDirectory: supportDirectory)
+        do {
+            return try await insert(path)
+        } catch {
+            try? FileManager.default.removeItem(atPath: path)
+            throw error
+        }
+    }
+
     /// Copies the converted WAV to the meeting-recordings directory so the imported
     /// meeting can be retranscribed later.
-    private static func persistRecording(wavURL: URL, title: String) throws -> String {
-        let recordingsDirectory = AppIdentity.supportDirectoryURL
+    private static func persistRecording(wavURL: URL, title: String, supportDirectory: URL) throws -> String {
+        let recordingsDirectory = supportDirectory
             .appendingPathComponent("meeting-recordings", isDirectory: true)
         try FileManager.default.createDirectory(
             at: recordingsDirectory,
@@ -434,7 +456,13 @@ enum AudioFileImportController {
         let filename = "\(datePrefix)_\(safeTitle)_\(UUID().uuidString.prefix(8)).wav"
         let destinationURL = recordingsDirectory.appendingPathComponent(filename)
 
-        try FileManager.default.copyItem(at: wavURL, to: destinationURL)
+        do {
+            try FileManager.default.copyItem(at: wavURL, to: destinationURL)
+        } catch {
+            // A full disk can leave half of the copy.
+            try? FileManager.default.removeItem(at: destinationURL)
+            throw error
+        }
         return destinationURL.path
     }
 

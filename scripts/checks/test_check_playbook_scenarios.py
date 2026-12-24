@@ -512,6 +512,15 @@ class CheckPlaybookScenariosTest(unittest.TestCase):
         case_id_gap(self.base)
         self.assert_violation(self.base, "playbook", "id gap")
 
+    def test_retired_id_is_no_gap_and_cannot_come_back(self) -> None:
+        case_id_gap(self.base)
+        root = self.base / PLAYBOOK_FOLDER / ROOT_NAME
+        text = root.read_text(encoding="utf-8")
+        root.write_text(text + "\nRetired ids, never given to another scenario: `MUE-001`.\n", encoding="utf-8")
+        self.assertFalse([line for line in run_checker(*checker_args(self.base))[1] if "id gap" in line])
+        replace_every(scenario_path(self.base, "tags"), "MUE-003", "MUE-001")
+        self.assert_violation(self.base, f"{CATEGORY}/tags.md", "retired id")
+
     def test_missing_catalog_link_is_reported(self) -> None:
         case_missing_catalog_link(self.base)
         self.assert_violation(self.base, f"{CATEGORY}/tags.md", "missing catalog link")

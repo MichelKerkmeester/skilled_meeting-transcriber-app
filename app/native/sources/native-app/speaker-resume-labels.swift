@@ -64,8 +64,22 @@ enum SpeakerResumeLabels {
             visualContext: session.visualContext,
             speakerRoutePrints: relabelled,
             captureMode: session.captureMode,
-            captureModeSegments: session.captureModeSegments
+            captureModeSegments: session.captureModeSegments,
+            pausedSession: session.pausedSession
         )
+    }
+
+    /// Joins the transcript a final pass made of a resumed session with the earlier one. The
+    /// new labels move past the numbers the earlier transcript shows, and the routes follow.
+    static func join(prior: String, new: String, routes: inout [SpeakerRoutePrints]) -> String {
+        let mapping = labelMapping(priorLabels: SpeakerIdentityCapture.transcriptLabels(in: prior),
+                                   newLabels: SpeakerIdentityCapture.transcriptLabels(in: new), sameVoice: [:])
+        routes = routes.map { route in
+            var route = route
+            route.relabels = mapping
+            return route
+        }
+        return MeetingResumePolicy.combinedResumeTranscript(prior: prior, new: rewritten(new, mapping: mapping))
     }
 
     // MARK: - 4. STORED ROWS
@@ -267,6 +281,68 @@ enum SpeakerResumeLabels {
             return String(line[line.startIndex..<range.lowerBound]) + label + String(line[range.upperBound...])
         }
         return mapped.joined(separator: "\n")
+    }
+
+    // MARK: - 9. ONE SESSION TRANSCRIBED AGAIN
+    /// Puts the new text of one recording in the place of the session it holds. The other sessions
+    /// of a resumed meeting keep their text, because no recording of them is read. The new labels
+    /// move past the numbers those sessions show, and the routes follow. A voice that matches the
+    /// stored print of a kept label takes that label, as it does when a resumed meeting stops, so one
+    /// person keeps one label and name.
+    /// - Parameters:
+    ///   - prints: The stored prints of the meeting, empty when voice memory is off.
+    ///   - limits: The match limits, nil when voice memory is off.
+    /// - Returns: The whole transcript, the place of the new text in it, the labels of the sessions
+    ///   that kept their text, and a notice for the person when the text was added for want of a place.
+    static func replacingSession(
+        in stored: String,
+        with new: String,
+        recorded: RecordedSession,
+        prints: [SpeakerVoiceprint] = [],
+        limits: SpeakerVoiceprintMatcher.Thresholds? = nil,
+        routes: inout [SpeakerRoutePrints]
+    ) -> (transcript: String, session: Int, keptLabels: Set<String>, notice: String?) {
+        var sessions = RecordedSession.count(in: stored) == 0 ? [] : TranscriptTimeBase.sessions(of: stored)
+        let index = MeetingResumePolicy.sessionIndex(of: new, in: sessions, recorded: recorded)
+        let kept = sessions.indices.filter { $0 != index }.map { sessions[$0] }
+        guard !kept.isEmpty else { return (new, 0, [], nil) }
+
+        let keptLabels = SpeakerIdentityCapture.transcriptLabels(in: kept.joined(separator: "\n"))
+        let shown = SpeakerIdentityCapture.shownRoutes(routes, in: new)
+        let sameVoice = limits.map {
+            matchedLabels(routes: shown, prints: prints.filter { keptLabels.contains($0.speakerLabel) }, limits: $0)
+        } ?? [:]
+        let mapping = labelMapping(
+            priorLabels: keptLabels,
+            newLabels: SpeakerIdentityCapture.transcriptLabels(in: new),
+            sameVoice: sameVoice
+        )
+        // A voice without a line here could otherwise land on the same number of another session.
+        routes = shown.map { route in
+            var route = route
+            route.relabels = mapping
+            return route
+        }
+        let text = rewritten(new, mapping: mapping)
+        if let index { sessions[index] = text } else { sessions.append(text) }
+        return (
+            sessions.joined(separator: MeetingResumePolicy.resumeSeparator), index ?? sessions.count - 1, keptLabels,
+            index == nil && recorded != .missing ? MeetingResumePolicy.unknownSessionNotice : nil
+        )
+    }
+
+    /// The stored pauses of the sessions that kept their text. The new text counts its own recording,
+    /// where a pause takes no time, so the pauses of the session it replaces go. The last one listed
+    /// can only be the first when no other session paused. A session in the middle cannot be told from
+    /// the others, because only sessions with a pause are listed, so then all of them stay.
+    static func keptPauses(
+        _ stored: MeetingPauses, replacing session: Int, of count: Int, meetingStart: Date?
+    ) -> MeetingPauses {
+        guard let meetingStart else { return MeetingPauses() }
+        let withoutFirst = stored.removing(sessionStartingAt: meetingStart)
+        if session == 0 { return withoutFirst }
+        guard session == count - 1, let last = withoutFirst.sessions.last else { return stored }
+        return stored.removing(sessionStartingAt: last.start)
     }
 
     /// The label span of a "[time] Label: text" line, the shape the label reader

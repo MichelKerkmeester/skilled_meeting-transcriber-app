@@ -1017,7 +1017,8 @@ final class RouteAwareMeetingMicRecorder: MeetingMicRecording {
                 // itself emit another configuration-change notification and
                 // create an unbounded aggregate-device rebuild loop.
                 observesInputConfigurationChanges: false,
-                usesVoiceProcessing: ProcessInfo.processInfo.environment["TRANSCRIBER_VOICE_PROCESSING"] == "1"
+                usesVoiceProcessing: ProcessInfo.processInfo.environment["TRANSCRIBER_VOICE_PROCESSING"] == "1",
+                keepsCapturingWithoutFile: true
             ),
             kind: .systemDefaultStreaming
         )
@@ -1026,11 +1027,14 @@ final class RouteAwareMeetingMicRecorder: MeetingMicRecording {
     private static func makeAppScopedRecorder() -> MeetingMicRecording {
         StreamingMeetingMicRecorderAdapter(
             recorder: FallbackStreamingDictationRecorder(
-                primary: AudioQueueInputRecorder(directoryName: MeetingSession.audioQueueMicDirectoryName),
+                primary: AudioQueueInputRecorder(
+                    directoryName: MeetingSession.audioQueueMicDirectoryName, keepsCapturingWithoutFile: true
+                ),
                 fallback: StreamingMicRecorder(
                     directoryName: MeetingSession.appScopedFallbackMicDirectoryName,
                     recoversFromInputConfigurationChanges: true,
-                    observesInputConfigurationChanges: false
+                    observesInputConfigurationChanges: false,
+                    keepsCapturingWithoutFile: true
                 )
             ),
             kind: .appScopedAudioQueue

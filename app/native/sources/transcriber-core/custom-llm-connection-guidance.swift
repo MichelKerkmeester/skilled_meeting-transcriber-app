@@ -6,7 +6,7 @@ import Foundation
 
 /// Explains transport failures without including endpoint URLs or credentials.
 public enum CustomLLMConnectionGuidance {
-    public static let endpointHelp = "Use HTTPS for LAN/remote servers; HTTP is for localhost."
+    public static let endpointHelp = "Use HTTPS for LAN and remote servers. HTTP is for localhost only."
 
     public static func message(for error: Error) -> String? {
         guard let error = error as? URLError else { return nil }

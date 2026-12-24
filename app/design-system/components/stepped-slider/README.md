@@ -6,16 +6,16 @@ A slider that picks one of a small list of named steps, with an optional unset s
 
 **Variants and sizes.** No variant axis. Steps carry a value and title, `unsetTitle` names the default state, and `disabledReason` disables the control with its explanation. One width from the form column. In the chat settings inspector the creativity control shows Provider default as the unset state and reveals the slider only under Custom.
 
-**States.** Rest, hover, pressed, focused, disabled and unset. Dragging moves the thumb and selects a step. Arrow keys step. Provider default draws the hollow thumb at the middle step with the Provider default title, and choosing it again after an adjustment is the way back to the provider's own sampling.
+**States.** Rest, dragged, focused, disabled and unset. Dragging moves the thumb and selects a step. Keyboard navigation draws the accent focus ring on the thumb, and a mouse drag leaves none. Arrow keys step. Provider default draws the hollow thumb at the middle step with the Provider default title, and choosing it again after an adjustment is the way back to the provider's own sampling.
 
-**Keyboard and accessibility.** Native slider semantics with the adjustable action. Left and Right move between steps, VoiceOver reads the label, the current step title and the disabled reason. The marks are named to assistive technology.
+**Keyboard and accessibility.** Native slider semantics with the adjustable action. Left and Right move between steps. VoiceOver reads the label and the current step title. When the slider cannot move it reads Off with the disabled reason. The marks are hidden from assistive technology.
 
 **Usage.**
 
 - Use it for a small ordered choice such as model capability or creativity.
 - Use `TranscriberSlider` for a continuous value.
 
-Swift: `TranscriberSteppedSlider(label:steps:selection:unsetTitle:disabledReason:)` in `stepped-slider.swift`.
+Swift: `TranscriberSteppedSlider(label:steps:selection:unsetTitle:disabledReason:showsHeading:)` in `stepped-slider.swift`.
 
 ---
 
@@ -26,3 +26,5 @@ Swift: `TranscriberSteppedSlider(label:steps:selection:unsetTitle:disabledReason
 ## Source
 
 - [`stepped-slider.swift`](../../../native/sources/native-app/design-system/molecules/stepped-slider.swift)
+
+`showsHeading: false` draws the track alone for a form row whose label and value stand beside it.

@@ -14,11 +14,11 @@ enum SidebarOrder {
     /// The saved order. Chat keeps its place here so saved orders stay valid, and draws in the
     /// App section, which the saved order does not arrange.
     static let defaults: [DashboardTab] = [
-        .dictations, .insights, .meetings, .templates, .people, .meetingChat, .dictionary
+        .dictations, .insights, .meetings, .templates, .people, .meetingChat, .dictionary, .widgets
     ]
 
-    /// A saved order may name a destination that is gone, such as the Timeline that folded into
-    /// Meetings; it drops out and the rest keep their order.
+    /// A saved order may name a destination that is gone, such as the Board or the Timeline that
+    /// folded into Meetings; it drops out and the rest keep their order.
     static func tabs(from saved: String) -> [DashboardTab] {
         var seen = Set<String>()
         let known = saved.split(separator: ",").compactMap { DashboardTab(rawValue: String($0)) }
@@ -49,8 +49,8 @@ enum SidebarOrder {
     }
 
     /// The fixed rows of the App section, after Capture: Chat, which opens the chat window, and the
-    /// Settings row at the foot, which opens the Settings window. Models, Shortcuts and About moved
-    /// into that window, so they have no row, but their tabs still resolve for a saved or scripted name.
+    /// Settings row at the foot, which opens the Settings page. Models, Shortcuts and About moved
+    /// into that page, so they have no row, but their tabs still resolve for a saved or scripted name.
     static let footer: [DashboardTab] = [.meetingChat, .settings]
 
     /// The saved destinations under their section headers, each section in the saved order.
@@ -86,6 +86,10 @@ enum SidebarOrder {
 /// The numbers of the sidebar column: Raycast's 28 point rows.
 enum SidebarMetrics {
     static let rowHeight: CGFloat = 28
+    /// The line that shows where a dragged destination would land, and how far it reaches past
+    /// the row's edge to stand between two rows.
+    static let dropMarkerHeight: CGFloat = 3
+    static let dropMarkerReach: CGFloat = 2
 }
 
 /// The groups of the sidebar, each under a small gray header: what the library holds, what Transcriber
@@ -103,7 +107,7 @@ enum SidebarSection: String, CaseIterable {
 
     static func of(_ tab: DashboardTab) -> SidebarSection {
         switch tab {
-        case .meetings, .templates, .people, .dictionary: return .library
+        case .meetings, .templates, .widgets, .people, .dictionary: return .library
         case .dictations, .insights: return .capture
         case .meetingChat, .models, .shortcuts, .settings, .about: return .app
         }
@@ -117,13 +121,30 @@ enum SidebarSection: String, CaseIterable {
 /// no number.
 enum SidebarShortcuts {
     static let search = TranscriberShortcut("f", .command)
+
+    /// Whether the Find key goes to the settings field, which the Settings header advertises,
+    /// rather than to the global search of the sidebar's Search row.
+    static func findsInSettings(on tab: DashboardTab) -> Bool { tab == .settings }
+
+    /// The key the sidebar's Search row shows: none on Settings, where the key finds a setting.
+    static func search(on tab: DashboardTab) -> TranscriberShortcut? {
+        findsInSettings(on: tab) ? nil : search
+    }
+
+    /// The tooltip of the icon rail's Search button, which has no room for the key cap.
+    static func searchHelp(on tab: DashboardTab) -> String {
+        search(on: tab).map { "\(searchLabel) (\($0.label))" } ?? searchLabel
+    }
+
+    static let searchLabel = "Search all history"
+
     /// The Settings row's key, the app menu's Settings item.
     static let settings = TranscriberShortcut(",", .command)
 
     /// The App rows that take a number, in the order the footer draws them.
     static let numberedFooter: [DashboardTab] = SidebarOrder.footer.filter { $0 != .settings }
 
-    /// Every numbered row from the top of the sidebar, Command-1 to Command-9, for a saved order.
+    /// Every numbered row from the top of the sidebar, Command-1 to Command-8, for a saved order.
     static func destinations(in saved: String) -> [(tab: DashboardTab, shortcut: TranscriberShortcut)] {
         let rows = SidebarOrder.displayOrder(from: saved) + numberedFooter
         return zip(rows.prefix(9), 1...9).map { ($0, TranscriberShortcut(String($1), .command)) }
@@ -230,6 +251,8 @@ struct SidebarReorderModifier: ViewModifier {
     @Binding var savedOrder: String
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var acceptsDrop = true
+    /// How far the drop marker stands in from the sides, so it follows the row's plate.
+    var markerInset: CGFloat = 0
 
     /// Moves stay inside the row's section, so the neighbours are those of its section.
     private var neighbors: (above: DashboardTab?, below: DashboardTab?) {
@@ -238,9 +261,9 @@ struct SidebarReorderModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .modifier(SidebarDropModifier(tab: tab, savedOrder: $savedOrder, enabled: acceptsDrop))
+            .modifier(SidebarDropModifier(tab: tab, savedOrder: $savedOrder, enabled: acceptsDrop, markerInset: markerInset))
             .transcriberItemContextMenu(
-                itemID: "sidebar-tab-\(tab.rawValue)",
+                itemID: SidebarItemMenu.itemID(tab: tab),
                 title: label,
                 sections: [
                     TranscriberActionSection(id: "tab", title: label, actions: [
@@ -281,6 +304,7 @@ struct SidebarDropModifier: ViewModifier {
     let tab: DashboardTab
     @Binding var savedOrder: String
     var enabled = true
+    var markerInset: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var insertionAfter: Bool?
     // Placeholder until the GeometryReader reports the measured row height, which already
@@ -309,8 +333,9 @@ struct SidebarDropModifier: ViewModifier {
                 if insertionAfter != nil {
                     Capsule()
                         .fill(TranscriberTheme.accentText)
-                        .frame(height: rem(3))
-                        .offset(y: insertionAfter == true ? rem(2) : rem(-2))
+                        .frame(height: rem(SidebarMetrics.dropMarkerHeight))
+                        .padding(.horizontal, markerInset)
+                        .offset(y: rem(insertionAfter == true ? SidebarMetrics.dropMarkerReach : -SidebarMetrics.dropMarkerReach))
                         .allowsHitTesting(false)
                 }
             }
@@ -389,6 +414,7 @@ extension DashboardTab {
         case .dictations: "Dictations"
         case .meetings: "Meetings"
         case .templates: "Templates"
+        case .widgets: "Widgets"
         case .meetingChat: "Chat"
         case .people: "People"
         case .insights: "Insights"
@@ -402,9 +428,10 @@ extension DashboardTab {
 
     var sidebarIcon: String {
         switch self {
-        case .dictations: "waveform"
-        case .meetings: "person.2"
+        case .dictations: "mic"
+        case .meetings: "person.wave.2"
         case .templates: "doc.text"
+        case .widgets: "square.grid.2x2"
         case .meetingChat: "bubble.left.and.bubble.right"
         case .people: "person.text.rectangle"
         case .insights: "chart.bar.xaxis"
@@ -422,10 +449,11 @@ struct OptionalSidebarReorderModifier: ViewModifier {
     let tab: DashboardTab
     let label: String
     @Binding var savedOrder: String
+    var markerInset: CGFloat = 0
 
     func body(content: Content) -> some View {
         if SidebarOrder.defaults.contains(tab), SidebarSection.of(tab) != .app {
-            content.modifier(SidebarReorderModifier(tab: tab, label: label, savedOrder: $savedOrder))
+            content.modifier(SidebarReorderModifier(tab: tab, label: label, savedOrder: $savedOrder, markerInset: markerInset))
         } else {
             content
         }

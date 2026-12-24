@@ -3,6 +3,7 @@
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
 import Foundation
+import TranscriberCore
 
 struct HostedDictationResult: Equatable, Sendable {
     let text: String
@@ -60,6 +61,8 @@ enum HostedDictationActivationPolicy {
     static func blockingMessage(
         provider: DictationProvider,
         openAIAPIKey: String,
+        mistralAPIKey: String = "",
+        isPrivateMode: Bool = false,
         requiresTranscript: Bool = true
     ) -> String? {
         // Direct-audio Quill can answer without its optional question transcript.
@@ -70,6 +73,11 @@ enum HostedDictationActivationPolicy {
         case .openAI:
             return openAIAPIKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                 ? "OpenAI API key not configured. Add one in Settings → Dictation."
+                : nil
+        case .mistral:
+            if isPrivateMode { return MistralAccess.privateModeReason }
+            return mistralAPIKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                ? MistralTranscriptionError.missingKey.errorDescription
                 : nil
         }
     }

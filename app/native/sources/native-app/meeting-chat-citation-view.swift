@@ -31,6 +31,11 @@ struct MeetingChatDocumentTarget {
 }
 
 struct MeetingChatCitationView: View {
+    /// The popover over an answer, the room for its excerpt and the excerpt's line gap.
+    private static let popoverWidth: CGFloat = 440
+    private static let excerptMaximumHeight: CGFloat = 300
+    private static let excerptLineSpacing: CGFloat = 5
+
     let citation: MeetingChatCitation
     let coordinator: MeetingChatCoordinator
     let onOpen: () -> Void
@@ -47,19 +52,18 @@ struct MeetingChatCitationView: View {
             Text("\(citation.startDate.formatted(date: .abbreviated, time: .shortened)) · \(citation.kind.label)\(citation.timestamp.map { " · \($0)" } ?? "")")
                 .font(TranscriberTheme.caption()).foregroundStyle(TranscriberTheme.textSecondary)
             ScrollView {
-                Text(shownExcerpt ?? citation.excerpt).font(TranscriberTheme.reading()).lineSpacing(rem(5)).textSelection(.enabled)
+                Text(shownExcerpt ?? citation.excerpt).font(TranscriberTheme.reading()).lineSpacing(rem(Self.excerptLineSpacing)).textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading).padding(TranscriberTheme.spacing12)
-            }.frame(maxHeight: rem(300)).background(TranscriberTheme.backgroundDeep, in: RoundedRectangle(cornerRadius: MeetingChatCitationMetrics.excerptCorner))
+            }.frame(maxHeight: rem(Self.excerptMaximumHeight)).background(TranscriberTheme.backgroundDeep, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
             if changed { Text("This source changed since the answer was written.").font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.warningText) }
             if checked && !available { Text("This source is no longer available.").font(TranscriberTheme.font(.caption)) }
             Button(action: onOpen) {
                 Label { Text("Open in meeting") } icon: { TranscriberIcon(.arrowUpRight, size: TranscriberTheme.glyphSmall) }
-                    .font(TranscriberTheme.captionSemibold())
-                    .padding(.horizontal, TranscriberTheme.spacing12)
-                    .frame(minHeight: rem(28))
-            }.buttonStyle(.transcriber(.primary)).disabled(!available).accessibilityIdentifier("meeting-chat-open-source")
+                    .font(TranscriberTheme.captionMedium())
+                    .padding(.horizontal, rem(TranscriberControlSize.regular.sidePadding))
+            }.buttonStyle(.transcriber(.primary, size: .regular)).disabled(!available).accessibilityIdentifier("meeting-chat-open-source")
         }
-        .padding(TranscriberTheme.spacing20).frame(width: rem(440))
+        .padding(TranscriberTheme.spacing20).frame(width: rem(Self.popoverWidth))
         .task(id: "\(citation.id)|\(coordinator.sourceMutationVersion)") {
             let source = await coordinator.source(citation.meetingID)
             available = source != nil; changed = source?.revision != citation.revision; checked = true
@@ -147,11 +151,4 @@ struct MeetingChatSourcesView: View {
                 }
         }
     }
-}
-
-// MARK: - 5. MEETING CHAT CITATION METRICS
-/// The excerpt corner beside the shared theme spacing roles. The theme applies the window zoom
-/// when it reads a length.
-private enum MeetingChatCitationMetrics {
-    static var excerptCorner: CGFloat { rem(10) }
 }

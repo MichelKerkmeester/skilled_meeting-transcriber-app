@@ -22,11 +22,9 @@ public enum ModelSourceTable {
     public static let gemma4E2BBaseMLX = "mlx-community/gemma-4-e2b-4bit"
     public static let gemma4E2BAssistant = "mlx-community/gemma-4-E2B-it-assistant-bf16"
     public static let gemma4E4BAssistant = "mlx-community/gemma-4-E4B-it-assistant-bf16"
-    public static let gemma4CleanupLiteRT = "Muesli-HQ/gemma4-e2b-muesli-cleanup-v12-litert"
-    public static let gemma4CleanupLiteRTFile = "gemma4-e2b-muesli-v12-mtp.litertlm"
     public static let gemma4CleanupMLX = "Muesli-HQ/gemma4-e2b-muesli-cleanup-v12-mlx-4bit"
+    /// Retired, never downloaded. The first launch recognizes its earlier download by this id.
     public static let lfm25CleanupGGUF = "Muesli-HQ/lfm25-1.2b-muesli-cleanup-v12-gguf"
-    public static let lfm25CleanupGGUFFile = "lfm25-muesli-v12-Q4_K_M.gguf"
     public static let lfm25CleanupMLX = "Muesli-HQ/lfm25-1.2b-muesli-cleanup-v12-mlx-8bit"
     public static let bodhanCore = "Muesli-HQ/indic-transcribe-core-coreml"
     public static let bodhanCoreInt8 = "Muesli-HQ/indic-transcribe-core-coreml-int8"
@@ -71,12 +69,6 @@ public enum ModelSourceTable {
 
     public static func isMirrored(_ repository: String) -> Bool {
         repository.hasPrefix(mirrorOwner + "/")
-    }
-
-    /// Repositories a signed cleanup catalog may name: the project's own mirror and the one LFM
-    /// cleanup repository that stays with its publisher.
-    public static func isTrustedCleanupRepository(_ repository: String) -> Bool {
-        isMirrored(repository) || repository == lfm25CleanupGGUF
     }
 
     public static func mirrorSlug(_ name: String) -> String {

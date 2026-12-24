@@ -66,7 +66,7 @@ If you used an AI coding tool or agent, you remain responsible for every contrib
 
 ### Checks
 
-CI runs the test shards and the conversion checker tests. The documentation check verifies that README screenshots match the screenshot library. A DCO check verifies the `Signed-off-by` trailer on every non-merge commit. The local app gate runs on a Mac through `bash scripts/app.sh build` from the repository root.
+CI runs the conversion checker tests, the convention check and the README screenshot check, which verifies that the README screenshots match the screenshot library. The Swift test shards run only in the local Mac gate. A DCO check verifies the `Signed-off-by` trailer on every non-merge commit. The local app gate runs on a Mac through `bash scripts/app.sh build` from the repository root.
 
 ### What Reviewers Look For
 

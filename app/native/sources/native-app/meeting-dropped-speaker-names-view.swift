@@ -132,57 +132,67 @@ final class MeetingDroppedSpeakerNamesModel {
 
 // MARK: - 3. MEETING DROPPED SPEAKER NAMES LIST
 
-/// The people a re-transcription lost, each waiting for a label or a dismissal.
+/// The people a re-transcription lost, each waiting for a label or a dismissal. It wears the
+/// warning colors of a notice, because a confirmed name is work that would otherwise be gone.
 struct MeetingDroppedSpeakerNamesList: View {
     let model: MeetingDroppedSpeakerNamesModel
     let speakerNames: MeetingSpeakerNamesModel
 
+    static let title = "Not matched after re-transcription"
+
     var body: some View {
-        if model.entries.isEmpty && model.errorMessage == nil {
-            EmptyView()
-        } else {
-            VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
-                Text("Not matched after re-transcription")
-                    .font(TranscriberTheme.callout())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
-                // One person appears once, because the store keys a dropped name on the person.
-                ForEach(model.entries, id: \.personID) { entry in
-                    row(for: entry)
+        if !model.entries.isEmpty || model.errorMessage != nil {
+            TranscriberCard(style: .inset, inset: TranscriberTheme.spacing12,
+                            fill: TranscriberTheme.warningText.opacity(TranscriberTheme.warningTintRest),
+                            border: TranscriberTheme.warningBorder) {
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
+                    HStack(spacing: TranscriberTheme.spacing8) {
+                        TranscriberIcon(.warning, size: TranscriberTheme.glyphSmall, weight: .state)
+                            .foregroundStyle(TranscriberTheme.warningText)
+                            .accessibilityHidden(true)
+                        Text(Self.title)
+                            .font(TranscriberTheme.captionSemibold())
+                            .foregroundStyle(TranscriberTheme.textPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityAddTraits(.isHeader)
+                    }
+                    // One person appears once, because the store keys a dropped name on the person.
+                    ForEach(model.entries, id: \.personID) { row(for: $0) }
+                    if let message = model.errorMessage {
+                        Text(message)
+                            .font(TranscriberTheme.caption())
+                            .foregroundStyle(TranscriberTheme.destructiveText)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
-                if let message = model.errorMessage {
-                    Text(message)
-                        .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.destructiveText)
-                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.vertical, TranscriberTheme.spacing8)
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
     private func row(for entry: DroppedSpeakerName) -> some View {
         let name = entry.displayName
-        let labels = model.offeredLabels(using: speakerNames)
         return HStack(spacing: TranscriberTheme.spacing8) {
+            TranscriberAvatar(name: name)
+                .accessibilityHidden(true)
             Text(name)
-                .font(TranscriberTheme.body())
+                .font(TranscriberTheme.callout())
                 .foregroundStyle(TranscriberTheme.textPrimary)
-                .lineLimit(1)
+                .lineLimit(2)
                 .truncationMode(.tail)
-            Spacer()
-            assignMenu(for: entry, name: name, labels: labels)
+            Spacer(minLength: 0)
+            assignMenu(for: entry, name: name, labels: model.offeredLabels(using: speakerNames))
             Button {
                 Task { await model.dismiss(personID: entry.personID) }
             } label: {
-                TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
-                    .frame(width: rem(28), height: rem(28))
-                    .contentShape(Rectangle())
+                TranscriberIcon(.x, size: TranscriberTheme.glyphMedium)
             }
-            .buttonStyle(.transcriber(.quiet))
+            .buttonStyle(.transcriberIcon())
             .help("Dismiss")
             .accessibilityLabel("Dismiss \(name)")
         }
-        .frame(minHeight: rem(28))
+        .frame(minHeight: TranscriberTheme.controlHeight)
     }
 
     /// The Assign to… pull-down: a speaker list with a filter field once it passes eight names.
@@ -199,13 +209,10 @@ struct MeetingDroppedSpeakerNamesList: View {
                                  title: "Assign \(name) to a speaker", sections: sections,
                                  keepsSectionTitles: true,
                                  placeholder: usesField ? "Search speakers…" : "Search actions…",
-                                 variant: usesField ? .listWithField : .list, kind: .quiet) {
-            HStack(spacing: TranscriberTheme.spacing6) {
-                Text("Assign to…")
-                    .font(TranscriberTheme.callout())
-                TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.textTertiary)
-            }
+                                 help: labels.isEmpty ? "Every speaker already has a name" : "Choose which speaker is \(name)",
+                                 variant: usesField ? .listWithField : .list) {
+            TranscriberButtonLabel("Assign to…", size: .compact, trailing: .caretDown)
+                .transcriberTriggerChrome(.chip, size: .compact)
         }
         .fixedSize()
         .disabled(labels.isEmpty)

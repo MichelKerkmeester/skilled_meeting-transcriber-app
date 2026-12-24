@@ -4,9 +4,9 @@ A text-only secondary action with a 28 point target. Tier 1, a single component.
 
 **Anatomy.** One slot, the title text, with a foreground colour and font role passed by the caller. Inline padding and a minimum height of 28 points keep the clickable area larger than the glyphs.
 
-**Variants and sizes.** No variant axis. The caller passes `font` from the type ramp and `color` from a semantic text role. The default is `caption()` in `textSecondary`. The height is fixed at the regular control height.
+**Variants and sizes.** No variant axis. The caller passes `font` from the type ramp and `color` from a semantic text role. The default is `captionMedium()` in `textSecondary`. The height is fixed at the regular control height.
 
-**States.** Rest, hover, pressed, focused and disabled through the underlying quiet button style. Hover and press add a neutral fill. Focus draws the shared two point ring.
+**States.** Rest, hover, pressed, focused and disabled through the underlying quiet button style. Hover and press add a neutral fill. Keyboard navigation draws the shared `transcriberFocusRing`, and a mouse click leaves none.
 
 **Keyboard and accessibility.** Native `Button` semantics with Space and Return activation. VoiceOver reads the title as a button label. The control stays fixed size so a long title does not wrap into a row height.
 

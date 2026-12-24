@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import FluidAudio
 import Testing
+import TranscriberCore
 @testable import TranscriberApp
 
 @Suite("MeetingTranscriptHealthMonitor")
@@ -32,6 +33,59 @@ struct MeetingTranscriptHealthMonitorTests {
 
         #expect(snapshot.action == .accept)
         #expect(snapshot.speechCoverageRatio > 0.9)
+    }
+
+    @Test("call, in person, call: the second call part is found where it was said")
+    func switchedMeetingComparesOnOneClock() {
+        var trace = MeetingCaptureModeTrace(mode: .call)
+        trace.start()
+        trace.switchTo(.inPerson, at: 600)
+        trace.switchTo(.call, at: 1200)
+        trace.finish(at: 1800)
+        let lines = [
+            SpeechSegment(start: 100, end: 109, text: "before"),
+            SpeechSegment(start: 1300, end: 1309, text: "after"),
+        ]
+        // In the file the second call part follows the first one directly.
+        let file = [
+            VadSegment(startTime: 100, endTime: 109), VadSegment(startTime: 700, endTime: 709),
+            VadSegment(startTime: 598, endTime: 600),
+        ]
+        let heard = MeetingSession.speechOnMeetingClock(file, trace: trace)
+        #expect(heard.map(\.startTime) == [100, 1300, 598])
+        // It ends with the call and does not reach over the in-person stretch.
+        #expect(heard.map(\.endTime) == [109, 1309, 600])
+        let health = MeetingTranscriptHealthMonitor.evaluate(
+            existingSegments: lines, offlineSpeechSegments: Array(heard.prefix(2)),
+            chunkHealth: .init(successfulChunkCount: 2, emptyChunkCount: 0, failedChunkCount: 0)
+        )
+        #expect(health.action == .accept)
+
+        let fallback = MeetingSession.linesOnMeetingClock(
+            [SpeechSegment(start: 100, end: 109, text: "before"), SpeechSegment(start: 700, end: 709, text: "after")],
+            trace: trace
+        )
+        #expect(fallback.map(\.start) == [100, 1300])
+        #expect(fallback.map(\.end) == [109, 1309])
+        // A meeting that never switched keeps its times, also past its own end.
+        let call = MeetingCaptureModeTrace(mode: .call)
+        #expect(MeetingSession.speechOnMeetingClock(file, trace: call).map(\.startTime) == [100, 700, 598])
+    }
+
+    // Fails when the text of a file that broke off replaces lines it never held.
+    @Test("a system file that broke off replaces only the time it covers")
+    func shortFileKeepsLaterLines() {
+        let lines = [
+            SpeechSegment(start: 100, end: 109, text: "live before"),
+            SpeechSegment(start: 1_195, end: 1_225, text: "across the end"),
+            SpeechSegment(start: 2_000, end: 2_009, text: "live after"),
+        ]
+        let file = [SpeechSegment(start: 100, end: 109, text: "from the file")]
+        #expect(MeetingSession.replacement(for: lines, with: file, fileEnd: 1_200)?.map(\.text)
+            == ["from the file", "across the end", "live after"])
+        // A whole file replaces every line, and no answer replaces none.
+        #expect(MeetingSession.replacement(for: lines, with: file, fileEnd: 2_100)?.map(\.text) == ["from the file"])
+        #expect(MeetingSession.replacement(for: lines, with: [], fileEnd: 1_200) == nil)
     }
 
     @Test("returns selective repair for isolated uncovered speech")

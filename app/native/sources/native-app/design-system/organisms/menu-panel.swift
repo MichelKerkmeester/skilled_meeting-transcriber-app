@@ -58,13 +58,20 @@ struct TranscriberMenuPanelRequest: Identifiable {
     /// panel names the item with its first header and drops the later ones.
     var keepsSectionTitles: Bool = true
     var header: AnyView? = nil
+    /// True for a menu that opens from a floating surface, such as a call notice. It keeps the size
+    /// of 100 percent like the surface it hangs from, whatever the zoom of the window.
+    var staysActualSize = false
     var onClose: (() -> Void)? = nil
+
+    /// The scale the panel is drawn, measured and placed at.
+    @MainActor var metrics: TranscriberMetrics { staysActualSize ? .fixed : .live }
 }
 
 /// Where a hosted panel attaches.
 enum TranscriberMenuPanelAnchor: Equatable {
     /// A pull-down: below the trigger, left edges aligned, flipping above when there is no room.
-    case list(trigger: CGRect)
+    /// `alignsTrailing` lines up the right edges instead, for a trigger at the end of its row.
+    case list(trigger: CGRect, alignsTrailing: Bool = false)
     /// A pop-up: the chosen row sits over the trigger and its title lines up with the trigger's.
     case popUp(trigger: CGRect, chosenRowOffsetFromTop: CGFloat, titleInset: CGFloat)
     /// A context menu: top-left corner at the pointer, in screen coordinates.
@@ -73,12 +80,27 @@ enum TranscriberMenuPanelAnchor: Equatable {
     case statusButton(button: CGRect)
 }
 
+extension TranscriberElevation {
+    /// The clear rim a window keeps around a panel that floats at the overlay step. It is as far as
+    /// the shadow reaches, blur and drop together, so the shadow fades out inside the window instead
+    /// of ending on its edge. Every host of a floating panel reads it, and one that opens from a
+    /// floating surface passes `.fixed`, as its shadow does.
+    static func windowMargin(_ metrics: TranscriberMetrics) -> CGFloat {
+        metrics.rem(overlay.radius + overlay.y)
+    }
+}
+
 /// Where a panel landed, and whether it flipped to stay inside the visible frame.
 struct TranscriberMenuPanelFrame: Equatable {
     let origin: CGPoint
     let size: CGSize
     let flippedAbove: Bool
     let flippedLeft: Bool
+
+    /// The window around the panel, with the clear rim its shadow needs.
+    func windowFrame(shadowMargin: CGFloat) -> CGRect {
+        CGRect(origin: origin, size: size).insetBy(dx: -shadowMargin, dy: -shadowMargin)
+    }
 }
 
 // MARK: - 3. PLACEMENT
@@ -91,13 +113,24 @@ enum TranscriberMenuPanelLayout {
     static let listMinWidth: CGFloat = 220
     static let listMaxWidth: CGFloat = 330
     static let listWithFieldWidth: CGFloat = 260
+    /// The most a panel grows to for a long name. A description wraps at 330, a name is one line.
+    static let listNameMaxWidth: CGFloat = TranscriberListMetrics.describedPanelWidth
+
+    /// These sections and every page under them, whose rows the panel shows at the same width.
+    static func withPages(_ sections: [TranscriberActionSection]) -> [TranscriberActionSection] {
+        sections + TranscriberActionPanelLogic.flattened(sections).flatMap { action in
+            withPages(action.detail?.sections ?? []) + withPages(action.children ?? [])
+        }
+    }
 
     /// The fitted width of a list: content estimate clamped to 220 and 330, never narrower than
-    /// its trigger, or the caller's fixed width when it gives one.
+    /// its trigger, or the caller's fixed width when it gives one. Only a long name takes it past
+    /// 330, up to 440.
     static func listWidth(sections: [TranscriberActionSection], width: CGFloat?, triggerWidth: CGFloat) -> CGFloat {
         if let width, width > 0 { return width }
         let showsMark = TranscriberActionPanelLogic.showsMarkColumn(sections)
         var widest: CGFloat = 0
+        var widestName: CGFloat = 0
         for action in TranscriberActionPanelLogic.flattened(sections) {
             let title = CGFloat(action.title.count) * 7.2
             let value = CGFloat(action.valueText?.count ?? 0) * 6.6
@@ -110,8 +143,13 @@ enum TranscriberMenuPanelLayout {
                 trailing = 0
             }
             let icon: CGFloat = action.symbol.isEmpty ? 0 : 15 + 10
-            let row = 10 + 10 + (showsMark ? 20 : 0) + icon + title + (value > 0 ? value + 10 : 0) + trailing + 12
-            widest = max(widest, row)
+            let edges = 10 + 10 + (showsMark ? 20 : 0) + icon + 12
+            // A described row draws its value on the title line, behind a spacer and an accessory slot.
+            let gap: CGFloat = action.subtitle == nil ? 10 : 38
+            let detail = CGFloat(action.subtitle?.count ?? 0) * 6.2
+            let name = edges + title + (value > 0 ? value + gap : 0) + trailing
+            widestName = max(widestName, name)
+            widest = max(widest, name, edges + detail)
         }
         for section in sections {
             if let title = section.title, !title.isEmpty {
@@ -119,23 +157,19 @@ enum TranscriberMenuPanelLayout {
             }
         }
         let floor = max(listMinWidth, min(triggerWidth, listMaxWidth))
-        return min(max(widest, floor), listMaxWidth)
+        return max(min(max(widest, floor), listMaxWidth), min(widestName, listNameMaxWidth))
     }
 
     /// The estimated height of a panel before it is measured, so the first placement is right.
     static func estimatedHeight(sections: [TranscriberActionSection], variant: TranscriberMenuPanelVariant,
-                                pageTitle: String? = nil, hasNotice: Bool = false) -> CGFloat {
+                                pageTitle: String? = nil, hasNotice: Bool = false,
+                                roomCap: CGFloat? = nil) -> CGFloat {
         let actions = TranscriberActionPanelLogic.flattened(sections)
-        let described = CGFloat(actions.filter { $0.subtitle != nil }.count)
-        let plain = CGFloat(actions.count) - described
-        let headers = CGFloat(sections.filter { !($0.title ?? "").isEmpty }.count)
-        let dividers = CGFloat(max(sections.count - 1, 0))
-        let list = plain * TranscriberListMetrics.actionPanelRowHeight
-            + described * TranscriberListMetrics.actionPanelTwoLineRowHeight
-            + headers * TranscriberContextMenuLayout.headerHeight
-            + dividers * (TranscriberListMetrics.actionPanelHairline + 2 * TranscriberContextMenuLayout.dividerPadding)
-            + 2 * TranscriberListMetrics.actionPanelPadding
-        let scroll = min(list, TranscriberListMetrics.actionPanelScrollCap)
+        let cap = TranscriberActionPanelLogic.listHeight(
+            maximumHeight: nil, roomCap: roomCap, showsFilterField: variant.hasFilterField,
+            hasBackRow: pageTitle != nil, hasPreview: actions.contains { $0.preview != nil }, footerReserved: 0,
+            noticeReserved: hasNotice ? TranscriberListMetrics.actionPanelNoticeHeight : 0)
+        let scroll = TranscriberActionPanelLogic.estimatedListHeight(of: sections, cap: cap)
         let field = variant.hasFilterField ? TranscriberListMetrics.actionPanelSearchHeight + TranscriberListMetrics.actionPanelHairline : 0
         let back = pageTitle == nil ? 0 : TranscriberListMetrics.menuBackRowHeight
         let extra = (hasNotice ? TranscriberListMetrics.actionPanelNoticeHeight : 0)
@@ -143,10 +177,61 @@ enum TranscriberMenuPanelLayout {
         return field + back + scroll + extra
     }
 
+    /// The room a panel leaves to the edge, in unzoomed points. A menu at the pointer is a context
+    /// menu and keeps the wider room of one.
+    private static func edge(for anchor: TranscriberMenuPanelAnchor) -> CGFloat {
+        if case .pointer = anchor { return TranscriberContextMenuLayout.margin }
+        return margin
+    }
+
+    /// The height a hosted panel may take in unzoomed points: the room between its anchor and
+    /// the edge of the window that opened it, on screen. A panel at the pointer or over its
+    /// trigger slides along the edge, so it has the window's whole height.
+    static func room(for anchor: TranscriberMenuPanelAnchor, visibleFrame: CGRect, parentFrame: CGRect?,
+                     zoom: CGFloat = 1) -> CGFloat {
+        let scale = max(zoom, 0.01)
+        var bounds = visibleFrame
+        if let parentFrame, parentFrame.intersects(visibleFrame) { bounds = parentFrame.intersection(visibleFrame) }
+        let height: CGFloat
+        switch anchor {
+        case .list(let trigger, _):
+            height = max(trigger.minY - bounds.minY, bounds.maxY - trigger.maxY) - (gap + margin) * scale
+        case .popUp, .pointer:
+            height = bounds.height - 2 * edge(for: anchor) * scale
+        case .statusButton(let button):
+            height = button.minY - bounds.minY - (statusGap + margin) * scale
+        }
+        return max(height, 0) / scale
+    }
+
+    /// The part of the screen's visible frame a menu keeps inside: its window, where the window
+    /// has room for a list worth reading. Nil for a smaller one, such as a floating card, whose
+    /// menu takes the screen as a native one does.
+    static func windowBounds(for anchor: TranscriberMenuPanelAnchor, visibleFrame: CGRect, parentFrame: CGRect?,
+                             zoom: CGFloat = 1) -> CGRect? {
+        guard let parentFrame, parentFrame.intersects(visibleFrame) else { return nil }
+        let bounds = parentFrame.intersection(visibleFrame)
+        let inside = room(for: anchor, visibleFrame: bounds, parentFrame: nil, zoom: zoom)
+        return inside >= TranscriberPagePanelLayout.usefulHeight ? bounds : nil
+    }
+
+    /// The room the list of a hosted panel is cut to, in unzoomed points. A panel that leaves its
+    /// window keeps the shared list height, so it passes nil unless even the screen is short of it.
+    static func roomCap(for anchor: TranscriberMenuPanelAnchor, visibleFrame: CGRect, parentFrame: CGRect?,
+                        windowBounds: CGRect?, zoom: CGFloat = 1) -> CGFloat? {
+        if let windowBounds {
+            return room(for: anchor, visibleFrame: visibleFrame, parentFrame: windowBounds, zoom: zoom)
+        }
+        let screen = room(for: anchor, visibleFrame: visibleFrame, parentFrame: nil, zoom: zoom)
+        let tallestShared = TranscriberListMetrics.actionPanelSearchHeight + TranscriberListMetrics.actionPanelHairline
+            + TranscriberListMetrics.actionPanelBackRowHeight + TranscriberListMetrics.actionPanelScrollCap
+        return parentFrame != nil && screen >= tallestShared ? nil : screen
+    }
+
     /// The rectangle an anchor attaches to in screen coordinates, used to choose its screen.
     static func anchorRect(_ anchor: TranscriberMenuPanelAnchor) -> CGRect {
         switch anchor {
-        case .list(let trigger), .popUp(let trigger, _, _): return trigger
+        case .list(let trigger, _), .popUp(let trigger, _, _): return trigger
         case .pointer(let point): return CGRect(origin: point, size: .zero)
         case .statusButton(let button): return button
         }
@@ -170,14 +255,16 @@ enum TranscriberMenuPanelLayout {
             ?? CGRect(x: 0, y: 0, width: 1440, height: 900)
     }
 
-    /// Places a panel of `panelSize` against its anchor inside the screen's visible frame. The
-    /// gap, margin and pop-up row offsets are unzoomed points, scaled by `zoom` so the rows line
-    /// up with the trigger at every zoom step.
+    /// Places a panel of `panelSize` against its anchor inside `visibleFrame`, which is the screen's
+    /// visible frame or the part of it a menu keeps to. A list goes below its trigger if it fits,
+    /// else above if it fits there, else on the side with more room. The gap, margin and pop-up
+    /// row offsets are unzoomed points, scaled by `zoom` so the rows line up with the trigger at
+    /// every zoom step.
     static func place(anchor: TranscriberMenuPanelAnchor, panelSize: CGSize, visibleFrame: CGRect,
                       zoom: CGFloat = 1) -> TranscriberMenuPanelFrame {
         let scale = max(zoom, 0.01)
         let gap = Self.gap * scale
-        let margin = Self.margin * scale
+        let margin = edge(for: anchor) * scale
         let statusGap = Self.statusGap * scale
         let width = panelSize.width
         let height = panelSize.height
@@ -189,17 +276,18 @@ enum TranscriberMenuPanelLayout {
         var flippedAbove = false
         var flippedLeft = false
         switch anchor {
-        case .list(let trigger):
-            let below = trigger.minY - gap - height
-            if below >= minY {
-                origin.y = below
+        case .list(let trigger, let alignsTrailing):
+            let above = trigger.maxY + gap
+            let roomBelow = trigger.minY - gap - minY
+            let roomAbove = visibleFrame.maxY - margin - above
+            if height <= roomBelow || (height > roomAbove && roomBelow >= roomAbove) {
+                origin.y = trigger.minY - gap - height
             } else {
-                let above = trigger.maxY + gap
-                origin.y = min(above, maxY)
+                origin.y = above
                 flippedAbove = true
             }
             origin.y = min(max(origin.y, minY), maxY)
-            origin.x = trigger.minX
+            origin.x = alignsTrailing ? trigger.maxX - width : trigger.minX
             if origin.x > maxX { origin.x = maxX; flippedLeft = true }
             if origin.x < minX { origin.x = minX }
         case .popUp(let trigger, let offset, let titleInset):
@@ -230,6 +318,35 @@ enum TranscriberMenuPanelLayout {
             if origin.x < minX { origin.x = minX }
         }
         return TranscriberMenuPanelFrame(origin: origin, size: panelSize, flippedAbove: flippedAbove, flippedLeft: flippedLeft)
+    }
+
+    /// The same panel at another height, after a filter, a page or new rows changed its list. The
+    /// edge at the trigger stays where it is, so a panel above its trigger shrinks from the top.
+    /// One that would leave the screen moves along the edge.
+    static func resized(_ frame: TranscriberMenuPanelFrame, to height: CGFloat, anchor: TranscriberMenuPanelAnchor,
+                        visibleFrame: CGRect, zoom: CGFloat = 1) -> TranscriberMenuPanelFrame {
+        let margin = edge(for: anchor) * max(zoom, 0.01)
+        var hangsAbove = false
+        if case .list = anchor { hangsAbove = frame.flippedAbove }
+        let minY = visibleFrame.minY + margin
+        let maxY = max(minY, visibleFrame.maxY - margin - height)
+        let wanted = hangsAbove ? frame.origin.y : frame.origin.y + frame.size.height - height
+        return TranscriberMenuPanelFrame(origin: CGPoint(x: frame.origin.x, y: min(max(wanted, minY), maxY)),
+                                         size: CGSize(width: frame.size.width, height: height),
+                                         flippedAbove: frame.flippedAbove, flippedLeft: frame.flippedLeft)
+    }
+
+    /// Where the chosen row of a pop-up shows once its list scrolled to it, from the top of the
+    /// panel. A row that ends above the fold keeps its place. The list centers any other one, so
+    /// the panel still opens with that row over its trigger.
+    static func shownRowOffset(_ offset: CGFloat, sections: [TranscriberActionSection], cap: CGFloat) -> CGFloat {
+        let edges = TranscriberActionPanelLogic.rowEdges(of: sections)
+        let fit = TranscriberActionPanelLogic.listFit(edges: edges, cap: cap)
+        guard fit.continues, let last = edges.last, let bottom = edges.first(where: { $0 >= offset }),
+              bottom > fit.rowsHeight else { return offset }
+        // At the end of the list the rows also take the More below line's place.
+        let end = max(last + TranscriberListMetrics.actionPanelPadding - TranscriberActionPanelLogic.viewportHeight(fit, showsListEnd: true), 0)
+        return offset - min(max(offset - fit.rowsHeight / 2, 0), end)
     }
 
     /// The trigger's title inset, which a pop-up panel's row title lines up with.
@@ -306,6 +423,10 @@ enum TranscriberMenuPanelKeyboard {
         }
         if shortcut.key == .rightArrow, plainModifiers {
             return (!variant.hasFilterField || !fieldFocused || queryIsEmpty) ? .openPage : nil
+        }
+        // The key a row shows, such as Delete, runs that row until a field edits text with it.
+        if shortcut.key == .delete, plainModifiers {
+            return fieldFocused ? nil : .keyEquivalent(shortcut)
         }
         if shortcut.key == .leftArrow, plainModifiers {
             return (!variant.hasFilterField || !fieldFocused || queryIsEmpty) ? .back : nil
@@ -485,32 +606,42 @@ final class TranscriberMenuPanelModel {
     var state = TranscriberActionPanelState()
     var typeToSelect = TranscriberTypeToSelect()
     var contextFieldRevealed = false
-    var measuredHeight: CGFloat = 0
+    /// The room the host found for this panel, in unzoomed points.
+    var roomCap: CGFloat?
     var onLeaf: (TranscriberAction) -> Void = { _ in }
     var onClose: () -> Void = {}
     var onTreeChange: () -> Void = {}
+    /// The drawn height of the panel in points, whenever a page, a filter or new rows change it.
+    var onHeightChange: (CGFloat) -> Void = { _ in }
+
+    /// The panel's width in unzoomed points. The window keeps the one it opens with, so it is wide
+    /// enough for the names of every page and does not follow a later change of the rows.
+    let panelWidth: CGFloat
 
     init(request: TranscriberMenuPanelRequest) {
         self.request = request
+        panelWidth = Self.width(of: request)
     }
 
     var variant: TranscriberMenuPanelVariant { request.variant }
 
     var showsField: Bool {
+        // A page that needs no filter shows the field only while something is typed in it.
+        if let page = state.pages.last, !page.filtersPage, state.query.isEmpty { return false }
         switch request.variant {
         case .list: return false
         case .listWithField, .commandK: return true
-        case .context: return contextFieldRevealed || !state.query.isEmpty
+        case .context:
+            return contextFieldRevealed || !state.query.isEmpty || currentSections.contains(where: \.isSearchable)
         }
     }
 
-    var panelWidth: CGFloat {
+    private static func width(of request: TranscriberMenuPanelRequest) -> CGFloat {
         if let width = request.width { return width }
-        switch request.variant {
-        case .list: return TranscriberMenuPanelLayout.listWidth(sections: request.sections, width: nil, triggerWidth: request.triggerWidth)
-        case .listWithField: return TranscriberMenuPanelLayout.listWithFieldWidth
-        case .context, .commandK: return TranscriberListMetrics.actionPanelWidth
-        }
+        if request.variant == .listWithField { return TranscriberMenuPanelLayout.listWithFieldWidth }
+        let list = TranscriberMenuPanelLayout.listWidth(sections: TranscriberMenuPanelLayout.withPages(request.sections),
+                                                        width: nil, triggerWidth: request.triggerWidth)
+        return request.variant == .list ? list : max(list, TranscriberListMetrics.actionPanelWidth)
     }
 
     var pageTitle: String? { state.pageTitle }
@@ -523,13 +654,7 @@ final class TranscriberMenuPanelModel {
     }
 
     var currentSections: [TranscriberActionSection] {
-        if state.pages.isEmpty, !request.keepsSectionTitles, let first = request.sections.first {
-            var sections = request.sections
-            sections[0] = TranscriberActionSection(id: first.id, title: request.title, actions: first.actions,
-                                              note: first.note, kind: first.kind, staysOpen: first.staysOpen)
-            for index in sections.indices.dropFirst() { sections[index].title = nil }
-        }
-        return state.currentSections(root: request.sections)
+        state.currentSections(root: request.sections)
     }
 
     var visibleSections: [TranscriberActionSection] {
@@ -542,12 +667,12 @@ final class TranscriberMenuPanelModel {
            TranscriberActionPanelLogic.flattened(sections).contains(where: { $0.id == selection && $0.isEnabled }) {
             return selection
         }
-        return TranscriberActionPanelLogic.firstEnabledID(in: sections)
+        return TranscriberActionPanelLogic.startID(in: sections, isPage: !state.pages.isEmpty, query: state.query)
     }
 
     func open() {
         state.open()
-        state.selection = request.selectedID ?? TranscriberActionPanelLogic.firstEnabledID(in: request.sections)
+        state.selection = request.selectedID ?? TranscriberActionPanelLogic.startID(in: request.sections, query: "")
         onTreeChange()
     }
 
@@ -576,8 +701,10 @@ final class TranscriberMenuPanelModel {
             onTreeChange()
             return
         }
-        if let section, section.kind == .checkbox, section.staysOpen {
-            toggleMark(action.id)
+        // A row of a staying-open section runs and leaves the menu up: a check box flips first,
+        // and a plain row, such as a voice sample, only runs.
+        if let section, section.staysOpen {
+            if section.kind == .checkbox { toggleMark(action.id) }
             action.perform()
             onTreeChange()
             return
@@ -643,7 +770,8 @@ final class TranscriberMenuPanelModel {
             if let detail = action.detail {
                 state.openPage(title: detail.title, sections: detail.sections)
             } else if let children = action.children {
-                state.openPage(title: action.title.replacingOccurrences(of: "…", with: ""), sections: children)
+                state.openPage(title: action.title.replacingOccurrences(of: "…", with: ""), sections: children,
+                               filtersPage: action.filtersPage)
             }
             onTreeChange()
             return true
@@ -671,8 +799,8 @@ final class TranscriberMenuPanelModel {
             }
             return false
         case .typeCharacter(let character):
-            if request.variant == .context, !showsField {
-                contextFieldRevealed = true
+            if request.variant != .list, !showsField {
+                if state.pages.isEmpty { contextFieldRevealed = true }
                 setQuery(character)
                 return true
             }
@@ -755,8 +883,6 @@ final class TranscriberMenuPanelWindow: NSPanel {
 @MainActor
 final class TranscriberMenuPanelHost {
     static let shared = TranscriberMenuPanelHost()
-    /// The transparent rim inside the window that leaves room for the panel's shadow.
-    static let shadowMargin: CGFloat = 32
 
     private(set) var window: TranscriberMenuPanelWindow?
     private var model: TranscriberMenuPanelModel?
@@ -765,6 +891,8 @@ final class TranscriberMenuPanelHost {
     private var parentWindow: NSWindow?
     private var parentWasKey = false
     private var closeCallback: (() -> Void)?
+    /// Where the open panel stands and what it hangs from, so a new height keeps the edge there.
+    private var placement: (frame: TranscriberMenuPanelFrame, anchor: TranscriberMenuPanelAnchor, visibleFrame: CGRect)?
     private var localMonitor: Any?
     private var globalMonitor: Any?
     private var keyMonitor: Any?
@@ -773,6 +901,14 @@ final class TranscriberMenuPanelHost {
 
     var isOpen: Bool { window != nil }
     var currentRequestID: UUID? { model?.request.id }
+
+    /// Runs the open panel's row with this id as a click would. False when no such row shows.
+    func run(actionID: String) -> Bool {
+        guard let model, let action = TranscriberActionPanelLogic.flattened(model.visibleSections)
+            .first(where: { $0.id == actionID }) else { return false }
+        model.run(action)
+        return true
+    }
 
     /// Shows a panel for `request` anchored at `anchor` in screen coordinates. Opens in a child
     /// window of `parent` when given.
@@ -790,34 +926,60 @@ final class TranscriberMenuPanelHost {
         model.onTreeChange = {
             host.refreshAccessibility()
         }
+        model.onHeightChange = { [weak model] height in
+            guard let model else { return }
+            // The height arrives while the panel lays out, and a window may not change there.
+            Task { @MainActor in
+                guard host.model === model else { return }
+                host.fit(height: height)
+            }
+        }
         model.open()
-        self.model = model
-        self.parentWindow = parent
-        self.parentWasKey = parent?.isKeyWindow ?? false
-        self.closeCallback = request.onClose
-
-        let width = rem(model.panelWidth)
-        let root = TranscriberMenuPanelHostedView(model: model)
-        let hosting = NSHostingView(rootView: root)
-        hosting.layoutSubtreeIfNeeded()
-        let fitted = hosting.fittingSize
-        let margin = Self.shadowMargin
-        let estimated = rem(TranscriberMenuPanelLayout.estimatedHeight(
-            sections: model.visibleSections, variant: request.variant,
-            pageTitle: model.pageTitle, hasNotice: request.notice != nil))
-        let panelHeight = max((fitted.height.isFinite && fitted.height > 0 ? fitted.height : 0) - 2 * margin, estimated)
-        let panelSize = CGSize(width: width, height: panelHeight)
+        let metrics = request.metrics
         let visible = TranscriberMenuPanelLayout.visibleFrame(
             for: anchor,
             screens: NSScreen.screens.map { ($0.frame, $0.visibleFrame) },
             parentVisibleFrame: parent?.screen?.visibleFrame
         )
-        let frame = TranscriberMenuPanelLayout.place(anchor: anchor, panelSize: panelSize,
-                                                visibleFrame: visible, zoom: TranscriberTheme.zoom.factor)
+        // A menu of a floating surface hangs off a card too small to hold it, so it keeps to the screen.
+        let windowBounds = request.staysActualSize ? nil : TranscriberMenuPanelLayout.windowBounds(
+            for: anchor, visibleFrame: visible, parentFrame: parent?.frame, zoom: metrics.factor)
+        let roomCap = TranscriberMenuPanelLayout.roomCap(for: anchor, visibleFrame: visible, parentFrame: parent?.frame,
+                                                       windowBounds: windowBounds, zoom: metrics.factor)
+        model.roomCap = roomCap
+        var target = anchor
+        if case .popUp(let trigger, let offset, let titleInset) = anchor {
+            let cap = TranscriberActionPanelLogic.listHeight(maximumHeight: nil, roomCap: roomCap, showsFilterField: false,
+                                                             hasBackRow: false, hasPreview: false, footerReserved: 0)
+            let shown = TranscriberMenuPanelLayout.shownRowOffset(offset, sections: model.visibleSections, cap: cap)
+            target = .popUp(trigger: trigger, chosenRowOffsetFromTop: shown, titleInset: titleInset)
+        }
+        self.model = model
+        self.parentWindow = parent
+        self.parentWasKey = parent?.isKeyWindow ?? false
+        self.closeCallback = request.onClose
+
+        let width = metrics.rem(model.panelWidth)
+        let root = TranscriberMenuPanelHostedView(model: model)
+        let hosting = NSHostingView(rootView: root)
+        hosting.layoutSubtreeIfNeeded()
+        let fitted = hosting.fittingSize
+        let margin = TranscriberElevation.windowMargin(metrics)
+        let estimated = metrics.rem(TranscriberMenuPanelLayout.estimatedHeight(
+            sections: model.visibleSections, variant: request.variant,
+            pageTitle: model.pageTitle, hasNotice: request.notice != nil, roomCap: roomCap))
+        let panelHeight = max((fitted.height.isFinite && fitted.height > 0 ? fitted.height : 0) - 2 * margin, estimated)
+        let panelSize = CGSize(width: width, height: panelHeight)
+        // A pull-down stays inside its window. A pop-up and a context menu may cross its edge, as
+        // native ones do.
+        var bounds = visible
+        if case .list = target, let windowBounds { bounds = windowBounds }
+        let frame = TranscriberMenuPanelLayout.place(anchor: target, panelSize: panelSize,
+                                                visibleFrame: bounds, zoom: metrics.factor)
+        placement = (frame, target, bounds)
 
         let panelWindow = TranscriberMenuPanelWindow()
-        let windowFrame = NSRect(x: frame.origin.x - margin, y: frame.origin.y - margin,
-                                 width: panelSize.width + 2 * margin, height: panelSize.height + 2 * margin)
+        let windowFrame = frame.windowFrame(shadowMargin: margin)
         panelWindow.setFrame(windowFrame, display: false)
         let accessibility = TranscriberMenuPanelAccessibilityView(frame: NSRect(origin: .zero, size: windowFrame.size))
         accessibility.autoresizingMask = [.width, .height]
@@ -900,39 +1062,47 @@ final class TranscriberMenuPanelHost {
 
     /// Replaces the open panel's root sections, keeping its page and selection when possible.
     func replaceRootSections(_ sections: [TranscriberActionSection]) {
-        guard let model, let window else { return }
+        guard let model else { return }
         model.replaceRootSections(sections)
-        resize(window: window)
+        resize()
     }
 
     /// Replaces the open panel's current page sections.
     func replaceCurrentSections(_ sections: [TranscriberActionSection]) {
-        guard let model, let window else { return }
+        guard let model else { return }
         model.replaceCurrentSections(sections)
-        resize(window: window)
+        resize()
     }
 
     /// Shows a page in the open panel, replacing it when it is already on top.
     func showPage(title: String, sections: [TranscriberActionSection]) {
-        guard let model, let window else { return }
+        guard let model else { return }
         model.showPage(title: title, sections: sections)
-        resize(window: window)
+        resize()
     }
 
     /// The title of the page the open panel shows, or nil on its root page.
     var currentPageTitle: String? { model?.pageTitle }
 
-    private func resize(window: NSWindow) {
-        guard let hostingView else { return }
+    private func resize() {
+        guard let hostingView, let model else { return }
         hostingView.layoutSubtreeIfNeeded()
         let fitted = hostingView.fittingSize
         guard fitted.height.isFinite, fitted.height > 0 else { return }
-        var frame = window.frame
-        let newHeight = fitted.height
-        let top = frame.maxY
-        frame.size.height = newHeight
-        frame.origin.y = top - newHeight
-        window.setFrame(frame, display: true)
+        fit(height: fitted.height - 2 * TranscriberElevation.windowMargin(model.request.metrics))
+    }
+
+    /// Gives the window the height its panel draws, so a longer page is never cut and a shorter
+    /// one leaves no empty glass that swallows a click.
+    private func fit(height: CGFloat) {
+        guard let window, let model, let placement, height > 0,
+              abs(placement.frame.size.height - height) > 0.5 else { return }
+        let frame = TranscriberMenuPanelLayout.resized(placement.frame, to: height, anchor: placement.anchor,
+                                                       visibleFrame: placement.visibleFrame,
+                                                       zoom: model.request.metrics.factor)
+        self.placement?.frame = frame
+        let margin = TranscriberElevation.windowMargin(model.request.metrics)
+        window.setFrame(frame.windowFrame(shadowMargin: margin), display: true)
     }
 
     /// Routes one key press in the panel window. Tab is swallowed so focus never leaves.
@@ -940,6 +1110,9 @@ final class TranscriberMenuPanelHost {
         guard let model else { return false }
         guard let shortcut = TranscriberShortcut(keyCode: event.keyCode, characters: event.charactersIgnoringModifiers,
                                             flags: event.modifierFlags) else { return false }
+        // Words an input method still composes keep their keys, and a held Delete never runs a row.
+        if TranscriberSearchFieldLogic.isComposing(in: panelWindow) { return false }
+        if shortcut.key == .delete, event.isARepeat { return false }
         let focused = (panelWindow.firstResponder as? NSTextView)?.isFieldEditor == true
         guard let key = TranscriberMenuPanelKeyboard.interpret(shortcut: shortcut, variant: model.variant,
                                                           fieldFocused: focused, queryIsEmpty: model.state.query.isEmpty) else {
@@ -974,6 +1147,7 @@ final class TranscriberMenuPanelHost {
         let restoreParent = parentWindow
         let shouldRestore = parentWasKey && restoreParent?.isVisible == true && !(restoreParent?.isKeyWindow ?? true)
         window = nil
+        placement = nil
         model = nil
         hostingView = nil
         accessibilityView = nil
@@ -998,28 +1172,38 @@ struct TranscriberMenuPanelHostedView: View {
     let model: TranscriberMenuPanelModel
 
     var body: some View {
-        let width = model.panelWidth
+        let margin = TranscriberElevation.windowMargin(model.request.metrics)
+        let search = model.pageTitle == nil ? nil : model.currentSections.first?.pageSearch
         TranscriberActionPanel(
             pageTitle: model.pageTitle,
             sections: model.visibleSections,
             selectedID: model.selectedID,
             query: Binding(get: { model.state.query }, set: { model.setQuery($0) }),
             placeholder: model.request.placeholder,
+            pagePlaceholder: search?.placeholder ?? "Search…",
             footer: model.request.footer,
             footerActions: model.request.footerActions,
-            width: width,
+            width: model.panelWidth,
             notice: model.request.notice,
             header: model.request.header,
             queryLabel: model.request.queryLabel,
-            emptyMessage: model.request.emptyMessage,
+            pageQueryLabel: search?.label,
+            emptyMessage: search?.emptyMessage ?? model.request.emptyMessage,
             showsFilterField: model.showsField,
             onBack: { model.back() },
             drawsSurface: true,
+            roomCap: model.roomCap,
             onHover: { model.hover($0) },
             onRun: { model.run($0) }
         )
-        .padding(TranscriberMenuPanelHost.shadowMargin)
-        .frame(width: width + 2 * TranscriberMenuPanelHost.shadowMargin, alignment: .topLeading)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { model.onHeightChange($0) }
+        .padding(margin)
+        // The panel draws its width zoomed. An unzoomed frame centred it past its window's edge.
+        .frame(width: model.request.metrics.rem(model.panelWidth) + 2 * margin,
+               alignment: .topLeading)
+        // The panel holds the top of its window until the window has taken a new height.
+        .frame(maxHeight: .infinity, alignment: .top)
+        .environment(\.transcriberZoomExempt, model.request.staysActualSize)
     }
 }
 
@@ -1197,7 +1381,7 @@ enum TranscriberMenuTriggerLayout {
     static let popUpCorner: CGFloat = 7
     static let popUpTitlePadding: CGFloat = 10
     static let popUpIndicatorPadding: CGFloat = 8
-    static let popUpIndicatorSize: CGFloat = 9
+    static let popUpIndicatorSize: CGFloat = 12
 
     static func popUpWidth(choices: [TranscriberAction], width: CGFloat?) -> CGFloat {
         if let width, width > 0 { return width }
@@ -1277,6 +1461,12 @@ enum TranscriberMenuTriggerLogic {
         return ClosedState(title: chosen.title, isEnabled: enabled, dimsTitle: !enabled || !chosen.isEnabled)
     }
 
+    /// The edge of a closed pop-up. A form field wears the strong field edge only while it can be
+    /// opened, so a locked field never reads as one that waits for a choice.
+    static func popUpEdge(isFormField: Bool, looksEnabled: Bool) -> Color {
+        isFormField && looksEnabled ? TranscriberTheme.borderStrong : TranscriberTheme.surfaceBorder
+    }
+
     static func selectedID(choices: [TranscriberAction], selectedIndex: Int?) -> String? {
         guard let selectedIndex, choices.indices.contains(selectedIndex) else { return nil }
         return choices[selectedIndex].id
@@ -1294,6 +1484,12 @@ enum TranscriberMenuTriggerLogic {
             ]
         }
         return [TranscriberActionSection(id: id + ".choices", actions: actions, kind: .radio)]
+    }
+
+    /// How much further down the chosen row sits because rows above it carry a description line.
+    static func describedRowsHeight(choices: [TranscriberAction], upTo index: Int) -> CGFloat {
+        let extra = TranscriberListMetrics.actionPanelTwoLineRowHeight - TranscriberListMetrics.actionPanelRowHeight
+        return CGFloat(choices.prefix(max(index, 0)).filter { $0.subtitle != nil }.count) * extra
     }
 
     /// How much taller rows below a section separator sit than a plain row offset assumes.
@@ -1377,6 +1573,8 @@ struct TranscriberPopUpButton: View {
     let choices: [TranscriberAction]
     /// The index of the chosen row in `choices`, which the closed control shows.
     let selectedIndex: Int?
+    /// What the closed control reads instead of the chosen row's title. Menu rows and VoiceOver keep the title.
+    var closedTitle: String? = nil
     /// A fixed width in unzoomed points. Nil fits the widest choice.
     var width: CGFloat? = nil
     var isEnabled = true
@@ -1384,6 +1582,11 @@ struct TranscriberPopUpButton: View {
     var dividerBeforeIndex: Int? = nil
     /// Whether the rows open in the floating Menu panel or in the shared language contract.
     var menuContract: MenuContract = .standard
+    /// Opens the list under the control instead of over it, for one in a page header where the
+    /// rows above the chosen one would cover the title and path.
+    var opensBelow = false
+    /// Wears the edge of a form field, for a pop-up in one column with fields.
+    var isFormField = false
     let onSelect: (Int) -> Void
     @State private var anchorModel = TranscriberMenuAnchorModel()
     @State private var isOpen = false
@@ -1391,8 +1594,11 @@ struct TranscriberPopUpButton: View {
     @State private var languageState: TranscriberLanguageMenuState?
     @FocusState private var isFocused: Bool
     @FocusState private var languagePanelFocused: Bool
+    @State private var focusModality = TranscriberFocusModality.shared
     /// An ancestor's `.disabled` must dim the control too, not only block its clicks.
-    @Environment(\.isEnabled) private var environmentEnabled
+    @Environment(\.transcriberLooksEnabled) private var environmentEnabled
+    @Environment(\.transcriberForcedInteractionState) private var forced
+    @Environment(\.transcriberZoomExempt) private var exempt
 
     private var closed: TranscriberMenuTriggerLogic.ClosedState {
         TranscriberMenuTriggerLogic.closedState(choices: choices, selectedIndex: selectedIndex,
@@ -1401,22 +1607,26 @@ struct TranscriberPopUpButton: View {
 
     private var currentTitle: String { closed.title }
 
+    private var showsKeyboardFocus: Bool {
+        isFocused && focusModality.lastInput == .keyboard
+    }
+
     var body: some View {
         let closed = self.closed
         let frameWidth = TranscriberMenuTriggerLayout.popUpFrameWidth(width: width)
+        let looksEnabled = closed.isEnabled && forced != .disabled
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
             Button(action: open) {
                 HStack(spacing: TranscriberTheme.spacing6) {
-                    Text(closed.title)
+                    Text(closedTitle ?? closed.title)
                         .font(TranscriberTheme.callout())
-                        .foregroundStyle(closed.dimsTitle ? TranscriberTheme.textTertiary : TranscriberTheme.textPrimary)
+                        .foregroundStyle(closed.dimsTitle || !looksEnabled ? TranscriberTheme.textTertiary : TranscriberTheme.textPrimary)
                         .lineLimit(1)
                         .truncationMode(.tail)
                         .layoutPriority(1)
                     Spacer(minLength: 0)
                     TranscriberIcon(.caretUpDown, size: rem(TranscriberMenuTriggerLayout.popUpIndicatorSize))
-                        .foregroundStyle(closed.isEnabled && (isOpen || isFocused) ? TranscriberTheme.textSecondary
-                                         : TranscriberTheme.textTertiary)
+                        .foregroundStyle(looksEnabled ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
                         .accessibilityHidden(true)
                 }
                 .padding(.leading, rem(TranscriberMenuTriggerLayout.popUpTitlePadding))
@@ -1425,21 +1635,13 @@ struct TranscriberPopUpButton: View {
                 .frame(maxWidth: frameWidth == nil ? .infinity : nil, alignment: .leading)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(TranscriberTriggerButtonStyle(isOpen: isOpen, isFocused: isFocused, isHovering: isHovering,
-                                                  height: TranscriberMenuTriggerLayout.popUpHeight,
-                                                  corner: TranscriberMenuTriggerLayout.popUpCorner,
+            // The shared trigger style takes the control height and radius and draws the ring.
+            .buttonStyle(TranscriberTriggerButtonStyle(isOpen: isOpen, isFocused: showsKeyboardFocus, isHovering: isHovering,
                                                   isEnabled: closed.isEnabled))
             .overlay {
-                RoundedRectangle(cornerRadius: rem(TranscriberMenuTriggerLayout.popUpCorner))
-                    .strokeBorder(TranscriberTheme.listBorder, lineWidth: 1)
-                    .allowsHitTesting(false)
-            }
-            .overlay(alignment: .top) {
-                // The 7 percent top highlight every raised control carries.
-                RoundedRectangle(cornerRadius: rem(TranscriberMenuTriggerLayout.popUpCorner))
-                    .fill(TranscriberTheme.textPrimary.opacity(TranscriberListMetrics.topHighlightOpacity))
-                    .frame(height: 1)
-                    .padding(.horizontal, TranscriberMenuPanelMetrics.highlightHorizontalInset)
+                RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
+                    .strokeBorder(TranscriberMenuTriggerLogic.popUpEdge(isFormField: isFormField, looksEnabled: looksEnabled),
+                                  lineWidth: 1)
                     .allowsHitTesting(false)
             }
             .transcriberMenuAnchor(anchorModel, itemID: itemID, onOpen: open)
@@ -1474,22 +1676,24 @@ struct TranscriberPopUpButton: View {
         let triggerFrame = anchorModel.screenFrame
         // The list fits its rows between the List minimum and maximum and is never narrower than
         // the trigger as drawn, which a filling pop-up only knows once it is laid out.
-        let measured = TranscriberMenuTriggerLayout.unzoomedWidth(of: triggerFrame)
+        let measured = TranscriberMenuTriggerLayout.unzoomedWidth(of: triggerFrame, zoom: (exempt ? TranscriberMetrics.fixed : .live).factor)
         let drawn = measured > 0 ? measured : TranscriberMenuTriggerLayout.popUpWidth(choices: choices, width: width)
         let titleInset = TranscriberMenuPanelLayout.popUpTitleOffset(showsMarkColumn: true,
                                                                 showsIcons: TranscriberMenuPanelLayout.showsIcons(sections))
         let triggerWidth = TranscriberMenuTriggerLayout.popUpListFloor(triggerWidth: drawn, titleInset: titleInset)
         let request = TranscriberMenuPanelRequest(
             title: label ?? currentTitle, sections: sections, variant: .list, selectedID: selectedID,
-            triggerWidth: triggerWidth, keepsSectionTitles: true,
+            triggerWidth: triggerWidth, keepsSectionTitles: true, staysActualSize: exempt,
             onClose: { isOpen = false }
         )
         let extra = TranscriberMenuTriggerLogic.separatorHeight(forRowIndex: selectedIndex ?? 0,
                                                            dividerBeforeIndex: dividerBeforeIndex)
+            + TranscriberMenuTriggerLogic.describedRowsHeight(choices: choices, upTo: selectedIndex ?? 0)
         let offset = TranscriberMenuPanelLayout.chosenRowOffsetFromTop(rowIndex: max(selectedIndex ?? 0, 0),
                                                                  showsMarkColumn: true, extraHeight: extra)
-        let anchor = TranscriberMenuPanelAnchor.popUp(trigger: triggerFrame, chosenRowOffsetFromTop: offset,
-                                                 titleInset: titleInset)
+        let anchor: TranscriberMenuPanelAnchor = opensBelow
+            ? .list(trigger: triggerFrame)
+            : .popUp(trigger: triggerFrame, chosenRowOffsetFromTop: offset, titleInset: titleInset)
         isOpen = true
         TranscriberMenuPanelHost.shared.present(request, anchor: anchor, parent: anchorModel.window)
     }
@@ -1563,12 +1767,8 @@ struct TranscriberPopUpButton: View {
     private func closeLanguageMenu() {
         isOpen = false
         languageState = nil
-        isFocused = true
+        // Without Keyboard navigation a button takes no focus, and SwiftUI would select the first
+        // text field of the page instead.
+        isFocused = NSApp.isFullKeyboardAccessEnabled
     }
-}
-
-// MARK: - TRANSCRIBER MENU PANEL METRICS
-/// The one point side inset of the closed trigger's top highlight, held at actual size.
-private enum TranscriberMenuPanelMetrics {
-    static let highlightHorizontalInset: CGFloat = 1
 }

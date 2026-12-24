@@ -16,6 +16,58 @@ enum TranscriptCleanupPromptsManagerLogic {
     static let detail = "Create reusable prompts for local and cloud dictation cleanup."
     static let emptyGuidance = "Duplicate a built-in preset or start blank. New preset opens a prompt you can write from scratch."
 
+    /// A list shows this much of each prompt until it is asked for more.
+    static let clippedLineCount = 3
+    static let showFullPrompt = "Show full prompt"
+    static let showLess = "Show less"
+
+    /// The errors the form shows, pinned here so a picture passes the same words the app sets.
+    static let nameRequiredError = "Enter a preset name."
+    static let nameTakenError = "Use a unique preset name."
+    static let promptRequiredError = "Enter cleanup instructions for this preset."
+
+    /// Drops blank lines so the collapsed preview spends all its lines on words.
+    static func collapsedPreview(_ prompt: String) -> String {
+        prompt.split(whereSeparator: \.isNewline)
+            .map { String($0).trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+            .joined(separator: "\n")
+    }
+
+    /// The sheet names the form while it is open, so the name stands once.
+    static func heading(creating: Bool, editing: Bool) -> String {
+        if creating { return "New preset" }
+        return editing ? "Edit preset" : title
+    }
+
+    static func saveTitle(creating: Bool) -> String {
+        creating ? "Create preset" : "Save changes"
+    }
+
+    /// Whether the form's main button may act. A preset needs a free name and a prompt, and an
+    /// edit also needs something that differs from what is saved.
+    static func canSave(name: String, prompt: String, nameIsTaken: Bool,
+                        original: CustomTranscriptCleanupPrompt?) -> Bool {
+        let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let prompt = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty, !prompt.isEmpty, !nameIsTaken else { return false }
+        guard let original else { return true }
+        return name != original.name.trimmingCharacters(in: .whitespacesAndNewlines)
+            || prompt != original.prompt.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// The sentence under the name field. A taken name says so while it is typed, because the
+    /// resting button cannot be pressed to ask for the reason.
+    static func nameError(nameIsTaken: Bool, raised: String?) -> String? {
+        nameIsTaken ? nameTakenError : raised
+    }
+
+    /// Only a field that had text and lost it asks for text. One nobody has filled yet stays calm.
+    static func wasEmptied(from old: String, to new: String) -> Bool {
+        !old.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && new.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
     /// Active keeps its badge and loses the dim Use control. Duplicate leads the built-in row so a
     /// copy stays near the original, and Use is offered only on inactive presets.
     static func actions(builtIn: Bool, isActive: Bool) -> [CleanupPresetRowAction] {
@@ -27,20 +79,46 @@ enum TranscriptCleanupPromptsManagerLogic {
 }
 
 // MARK: - 2. TRANSCRIPT CLEANUP PROMPTS MANAGER VIEW
+/// The editor state a picture of the sheet opens in. Nil in the app, which opens on the list and
+/// fills the editor from the row actions, so a picture passes the form, its draft and its errors.
+struct CleanupPromptsEditorPreviewState {
+    var isCreating = false
+    var editingPromptID: String? = nil
+    var draftName = ""
+    var draftPrompt = ""
+    var nameValidationMessage: String? = nil
+    var showsPromptValidationError = false
+}
+
 struct TranscriptCleanupPromptsManagerView: View {
     let appState: AppState
     let controller: TranscriberController
     let onClose: () -> Void
     @Environment(\.zoomPresentingContentSize) private var presentingContentSize
 
-    @State private var isCreatingPrompt = false
+    @State private var isCreatingPrompt: Bool
     @State private var editingPromptID: String?
-    @State private var draftPromptName = ""
-    @State private var draftPrompt = ""
+    @State private var draftPromptName: String
+    @State private var draftPrompt: String
     @State private var nameValidationMessage: String?
-    @State private var showPromptValidationError = false
+    @State private var showPromptValidationError: Bool
     @State private var promptToDelete: CustomTranscriptCleanupPrompt?
     @FocusState private var nameFocused: Bool
+    @FocusState private var promptFocused: Bool
+
+    init(appState: AppState, controller: TranscriberController, onClose: @escaping () -> Void,
+         previewState: CleanupPromptsEditorPreviewState? = nil) {
+        self.appState = appState
+        self.controller = controller
+        self.onClose = onClose
+        _isCreatingPrompt = State(initialValue: previewState?.isCreating ?? false)
+        _editingPromptID = State(initialValue: previewState?.editingPromptID)
+        _draftPromptName = State(initialValue: previewState?.draftName ?? "")
+        _draftPrompt = State(initialValue: previewState?.draftPrompt ?? "")
+        _nameValidationMessage = State(initialValue: previewState?.nameValidationMessage)
+        _showPromptValidationError = State(initialValue: previewState?.showsPromptValidationError ?? false)
+        _promptToDelete = State(initialValue: nil)
+    }
 
     private var activePromptID: String {
         appState.config.activeTranscriptCleanupPromptId
@@ -55,41 +133,42 @@ struct TranscriptCleanupPromptsManagerView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: TranscriberTheme.spacing20) {
-            header
+        VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing20) {
+                header
 
-            ScrollView {
-                VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
-                    presetSection(title: "Built-in presets") {
-                        VStack(spacing: TranscriberTheme.spacing8) {
-                            ForEach(builtInPresets) { preset in
-                                builtInPresetRow(preset)
-                            }
-                        }
-                    }
-
-                    presetSection(title: "Custom presets") {
-                        if customPresets.isEmpty {
-                            emptyState
-                        } else {
-                            VStack(spacing: TranscriberTheme.spacing8) {
-                                ForEach(customPresets) { preset in
-                                    customPresetRow(preset)
-                                }
-                            }
-                        }
-                    }
-
-                    if isCreatingPrompt || editingPromptID != nil {
-                        promptEditor
+                // The form takes the lists' place, so it is never below the fold.
+                if isEditingPromptInProgress {
+                    promptEditor
+                } else {
+                    // Header and footer stay, and a band says when presets wait below. The cards
+                    // are tall, so a cut one fades instead of hiding and leaving a hole.
+                    SidebarFadingScroll(surface: TranscriberTheme.backgroundBase,
+                                        keepsSystemScroller: true,
+                                        bottomInset: TranscriberTheme.spacing4) {
+                        presetLists
                     }
                 }
-                .padding(.bottom, TranscriberTheme.spacing4)
             }
+            .padding([.top, .horizontal], TranscriberTheme.spacing24)
+            // The list's cue band already keeps the last card off the footer.
+            .padding(.bottom, isEditingPromptInProgress ? TranscriberTheme.spacing24 : TranscriberTheme.spacing8)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+
+            footer
         }
-        .padding(TranscriberTheme.spacing24)
         .frame(minWidth: sheetMinimum.width, minHeight: sheetMinimum.height)
         .background(TranscriberTheme.backgroundBase)
+        .background {
+            // Escape closes the list. In the form, Escape belongs to Cancel.
+            if !isEditingPromptInProgress {
+                Button("Close", action: onClose)
+                    .keyboardShortcut(.cancelAction)
+                    .opacity(0)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+        }
         .alert(
             "Delete \"\(promptToDelete?.name ?? "")\"?",
             isPresented: Binding(
@@ -125,7 +204,7 @@ struct TranscriptCleanupPromptsManagerView: View {
     private var header: some View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
-                Text(TranscriptCleanupPromptsManagerLogic.title)
+                Text(TranscriptCleanupPromptsManagerLogic.heading(creating: isCreatingPrompt, editing: editingPromptID != nil))
                     .font(TranscriberTheme.title2())
                     .foregroundStyle(TranscriberTheme.textPrimary)
                 Text(TranscriptCleanupPromptsManagerLogic.detail)
@@ -135,22 +214,58 @@ struct TranscriptCleanupPromptsManagerView: View {
 
             Spacer()
 
-            HStack(spacing: TranscriberTheme.spacing8) {
-                if isCreatingPrompt || editingPromptID != nil {
-                    actionButton("Cancel", systemImage: "xmark") {
-                        resetPromptEditor()
-                    }
-                } else {
-                    actionButton("New preset", systemImage: "plus", kind: .primary) {
-                        beginCreatingPrompt()
-                    }
+            if !isEditingPromptInProgress {
+                actionButton("New preset", systemImage: "plus") {
+                    beginCreatingPrompt()
                 }
+            }
+        }
+    }
 
-                actionButton("Done", systemImage: "checkmark") {
-                    onClose()
+    private var presetLists: some View {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
+            presetSection(title: "Built-in presets") {
+                VStack(spacing: TranscriberTheme.spacing8) {
+                    ForEach(builtInPresets) { preset in
+                        builtInPresetRow(preset)
+                    }
                 }
-                .disabled(isEditingPromptInProgress)
-                .help(isEditingPromptInProgress ? "Finish or cancel prompt editing before closing." : "Close prompt manager")
+            }
+
+            presetSection(title: "Custom presets") {
+                if customPresets.isEmpty {
+                    emptyState
+                } else {
+                    VStack(spacing: TranscriberTheme.spacing8) {
+                        ForEach(customPresets) { preset in
+                            customPresetRow(preset)
+                        }
+                    }
+                }
+            }
+        }
+        .padding(.bottom, TranscriberTheme.spacing4)
+    }
+
+    private var footer: some View {
+        TranscriberSheetFooter(height: 60) {
+            Spacer(minLength: TranscriberTheme.spacing8)
+            if isEditingPromptInProgress {
+                Button { resetPromptEditor() } label: { TranscriberSheetActionLabel("Cancel") }
+                    .buttonStyle(.transcriber(.secondary))
+                    .keyboardShortcut(.cancelAction)
+                Button { savePromptEditor() } label: {
+                    TranscriberSheetActionLabel(TranscriptCleanupPromptsManagerLogic.saveTitle(creating: isCreatingPrompt))
+                }
+                .buttonStyle(.transcriber(.primary))
+                // Return starts a new line while the prompt is being written.
+                .keyboardShortcut(promptFocused ? nil : .defaultAction)
+                .disabled(!canSaveDraft)
+            } else {
+                Button { onClose() } label: { TranscriberSheetActionLabel("Done") }
+                    .buttonStyle(.transcriber(.primary))
+                    .keyboardShortcut(.defaultAction)
+                    .help("Close prompt manager")
             }
         }
     }
@@ -258,28 +373,19 @@ struct TranscriptCleanupPromptsManagerView: View {
                     actions()
                 }
             }
-            Text(prompt)
-                .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: TranscriberTheme.metrics.readingWidth, alignment: .leading)
-                .textSelection(.enabled)
+            CleanupPresetPromptText(prompt: prompt)
         }
         .padding(TranscriberTheme.spacing12)
         .background(TranscriberTheme.backgroundRaised)
         .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
         .overlay(
             RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
-                .strokeBorder(isActive ? TranscriberTheme.accent.opacity(TranscriberTheme.opacityMedium) : TranscriberTheme.surfaceBorder, lineWidth: 1)
+                .strokeBorder(isActive ? TranscriberTheme.accent : TranscriberTheme.surfaceBorder, lineWidth: 1)
         )
     }
 
     private var promptEditor: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
-            Text(isCreatingPrompt ? "New preset" : "Edit preset")
-                .font(TranscriberTheme.captionMedium())
-                .foregroundStyle(TranscriberTheme.textPrimary)
-
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
                 Text("Name")
                     .font(TranscriberTheme.caption())
@@ -287,15 +393,18 @@ struct TranscriptCleanupPromptsManagerView: View {
                 TextField("", text: $draftPromptName)
                     .textFieldStyle(.plain)
                     .focused($nameFocused)
+                    .onAppear { nameFocused = true }
                     .transcriberField("Context-aware cleanup", value: draftPromptName, isFocused: nameFocused,
-                                  isInvalid: nameValidationMessage != nil, accessibilityLabel: "Prompt name")
-                    .onChange(of: draftPromptName) { _, newValue in
-                        if !newValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                                  isInvalid: shownNameError != nil, accessibilityLabel: "Prompt name")
+                    .onChange(of: draftPromptName) { oldValue, newValue in
+                        if TranscriptCleanupPromptsManagerLogic.wasEmptied(from: oldValue, to: newValue) {
+                            nameValidationMessage = TranscriptCleanupPromptsManagerLogic.nameRequiredError
+                        } else if !newValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                             nameValidationMessage = nil
                         }
                     }
-                if let nameValidationMessage {
-                    Text(nameValidationMessage)
+                if let shownNameError {
+                    Text(shownNameError)
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.destructiveText)
                 }
@@ -306,49 +415,25 @@ struct TranscriptCleanupPromptsManagerView: View {
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
                 TextEditor(text: $draftPrompt)
-                    .font(TranscriberTheme.font(size: TranscriptCleanupPromptsMetrics.promptEditorFontSize, design: .monospaced))
-                    .foregroundStyle(TranscriberTheme.textPrimary)
-                    .scrollContentBackground(.hidden)
-                    .frame(minHeight: rem(180))
-                    .padding(TranscriberTheme.spacing8)
-                    .background(TranscriberTheme.backgroundBase)
-                    .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
-                            .strokeBorder(
-                                showPromptValidationError ? TranscriberTheme.recording.opacity(TranscriberTheme.opacityHeavy) : TranscriberTheme.surfaceBorder,
-                                lineWidth: 1
-                            )
-                    )
-                    .onChange(of: draftPrompt) { _, newValue in
-                        if !newValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    .focused($promptFocused)
+                    .transcriberEditor(isFocused: promptFocused, isInvalid: showPromptValidationError)
+                    // The prompt takes the free height, eight lines at the least.
+                    .frame(minHeight: rem(TranscriptCleanupPromptsMetrics.promptMinHeight), maxHeight: .infinity)
+                    .onChange(of: draftPrompt) { oldValue, newValue in
+                        if TranscriptCleanupPromptsManagerLogic.wasEmptied(from: oldValue, to: newValue) {
+                            showPromptValidationError = true
+                        } else if !newValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                             showPromptValidationError = false
                         }
                     }
                 if showPromptValidationError {
-                    Text("Enter cleanup instructions for this preset.")
+                    Text(TranscriptCleanupPromptsManagerLogic.promptRequiredError)
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.destructiveText)
                 }
             }
-
-            HStack {
-                Spacer()
-                actionButton(
-                    isCreatingPrompt ? "Create preset" : "Save changes",
-                    systemImage: isCreatingPrompt ? "plus.circle" : "checkmark.circle"
-                ) {
-                    savePromptEditor()
-                }
-            }
         }
-        .padding(TranscriberTheme.spacing12)
-        .background(TranscriberTheme.surfacePrimary.opacity(TranscriberTheme.opacityMedium))
-        .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
-        .overlay(
-            RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1)
-        )
+        .frame(maxHeight: .infinity, alignment: .top)
     }
 
     private func beginCreatingPrompt() {
@@ -389,9 +474,9 @@ struct TranscriptCleanupPromptsManagerView: View {
         nameValidationMessage = nil
         showPromptValidationError = trimmedPrompt.isEmpty
         if trimmedName.isEmpty {
-            nameValidationMessage = "Enter a preset name."
+            nameValidationMessage = TranscriptCleanupPromptsManagerLogic.nameRequiredError
         } else if presetNameExists(trimmedName, excludingID: editingPromptID) {
-            nameValidationMessage = "Use a unique preset name."
+            nameValidationMessage = TranscriptCleanupPromptsManagerLogic.nameTakenError
         }
         guard nameValidationMessage == nil, !trimmedPrompt.isEmpty else { return }
 
@@ -412,6 +497,20 @@ struct TranscriptCleanupPromptsManagerView: View {
 
     private var isEditingPromptInProgress: Bool {
         isCreatingPrompt || editingPromptID != nil
+    }
+
+    private var draftNameIsTaken: Bool {
+        presetNameExists(draftPromptName, excludingID: editingPromptID)
+    }
+
+    private var shownNameError: String? {
+        TranscriptCleanupPromptsManagerLogic.nameError(nameIsTaken: draftNameIsTaken, raised: nameValidationMessage)
+    }
+
+    private var canSaveDraft: Bool {
+        TranscriptCleanupPromptsManagerLogic.canSave(
+            name: draftPromptName, prompt: draftPrompt, nameIsTaken: draftNameIsTaken,
+            original: customPresets.first { $0.id == editingPromptID })
     }
 
     private func clearValidationErrors() {
@@ -464,19 +563,68 @@ struct TranscriptCleanupPromptsManagerView: View {
                     TranscriberStoredIcon(symbol: systemImage, size: TranscriberTheme.glyphSmall)
                 }
                 Text(title)
-                    .font(TranscriberTheme.captionSemibold())
+                    .font(TranscriberTheme.captionMedium())
             }
-            .padding(.horizontal, TranscriberTheme.spacing12)
-            .frame(height: rem(28))
+            .padding(.horizontal, TranscriberTheme.spacing10)
+            .frame(height: TranscriberTheme.controlHeight)
         }
         .buttonStyle(.transcriber(style))
+    }
+}
+
+// MARK: - 3. CLIPPED PROMPT
+/// A preset's prompt, clipped to three lines. The button shows only when something is cut off.
+private struct CleanupPresetPromptText: View {
+    let prompt: String
+
+    @State private var isExpanded = false
+    @State private var clippedHeight: CGFloat = 0
+    @State private var fullHeight: CGFloat = 0
+
+    private var lineCount: Int { TranscriptCleanupPromptsManagerLogic.clippedLineCount }
+    private var previewPrompt: String {
+        TranscriptCleanupPromptsManagerLogic.collapsedPreview(prompt)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
+            text(isExpanded ? prompt : previewPrompt, lineLimit: isExpanded ? nil : lineCount)
+                .textSelection(.enabled)
+                // Two unseen copies at the same width say whether three lines hold the whole prompt.
+                .background(alignment: .topLeading) {
+                    ZStack(alignment: .topLeading) {
+                        text(previewPrompt, lineLimit: lineCount)
+                            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { clippedHeight = $0 }
+                        text(previewPrompt, lineLimit: nil)
+                            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fullHeight = $0 }
+                    }
+                    .hidden()
+                    .accessibilityHidden(true)
+                }
+            if fullHeight > clippedHeight {
+                Button { isExpanded.toggle() } label: {
+                    TranscriberButtonLabel(isExpanded ? TranscriptCleanupPromptsManagerLogic.showLess
+                        : TranscriptCleanupPromptsManagerLogic.showFullPrompt, size: .compact)
+                }
+                .buttonStyle(.transcriber(.quiet, size: .compact, extendsHitArea: true))
+            }
+        }
+    }
+
+    private func text(_ string: String, lineLimit: Int?) -> some View {
+        Text(string)
+            .font(TranscriberTheme.caption())
+            .foregroundStyle(TranscriberTheme.textSecondary)
+            .lineLimit(lineLimit)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: TranscriberTheme.metrics.readingWidth, alignment: .leading)
     }
 }
 
 // MARK: - 4. TRANSCRIPT CLEANUP PROMPTS MANAGER METRICS
 /// The prompt editor's monospaced size and badge spacing, in unzoomed points for the theme to scale.
 private enum TranscriptCleanupPromptsMetrics {
-    static let promptEditorFontSize: CGFloat = 12
+    static let promptMinHeight: CGFloat = 160
 
     static var activeBadgeVerticalInset: CGFloat { rem(2) }
 }

@@ -29,6 +29,28 @@ struct ChatPageModeTests {
         #expect(ChatPageMode.allCases.map(\.label) == ["Chat", "Terminal"])
     }
 
+    // Fails when a cut conversation looks complete, or the line stays with the end in sight.
+    @Test("The conversation says more follows only while words lie below the visible edge")
+    func moreBelow() {
+        #expect(MeetingChatConversationFade.continues(contentMaxY: 900, viewportHeight: 600))
+        #expect(!MeetingChatConversationFade.continues(contentMaxY: 600, viewportHeight: 600))
+        #expect(!MeetingChatConversationFade.continues(contentMaxY: 300, viewportHeight: 600))
+        #expect(!MeetingChatConversationFade.continues(contentMaxY: 900, viewportHeight: 0))
+    }
+
+    // Fails when the context field draws a calendar beside the name of one meeting.
+    @Test("The context field draws the waveform for one meeting and the calendar for every other scope")
+    func contextGlyph() {
+        func glyph(_ selection: MeetingChatSelection) -> String {
+            MeetingChatScopePresentation.fieldGlyph(MeetingChatScope(selection: selection))
+        }
+        #expect(glyph(.meetings([7])) == "waveform")
+        #expect(glyph(.meetings([])) == "calendar")
+        #expect(glyph(.meetings([7, 8])) == "calendar")
+        #expect(glyph(.folder(3)) == "calendar")
+        #expect(glyph(.all) == "calendar")
+    }
+
     @Test("The chosen mode survives a trip to another page and back")
     func modeSurvivesPageChange() {
         let state = AppState()

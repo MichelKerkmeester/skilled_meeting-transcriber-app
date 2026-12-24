@@ -8,7 +8,7 @@ Native Markdown responses with headings, nested and task lists, quotes that hold
 
 **States.** One rest state per block. A streamed answer parses once per new piece of text, since each piece makes a new document.
 
-**Keyboard and accessibility.** The whole answer is selectable text. Task marks read Done or Not done as static text and stay out of the tab order. Quote bars and list marks are hidden from VoiceOver.
+**Keyboard and accessibility.** The whole answer is selectable text. Task marks are 11 point squares with a strong edge at every depth, done ones filled with a check. Bullets, tasks and one digit numbers share one mark column, so every item's text starts in one line, and a list that reaches two digits widens it for all its numbers. They read Done or Not done as static text and stay out of the tab order. Quote bars and list marks are hidden from VoiceOver.
 
 **Usage.**
 

@@ -331,20 +331,35 @@ struct MeetingRecordingPlayerView: View {
     private let sharedPlayback: MeetingPlaybackModel?
     private let showsChrome: Bool
     private let showsControls: Bool
+    private let keepsOneRow: Bool
+    private let waveHeight: CGFloat
+    private let isMissing: Bool
+    private let onRead: (String, Bool) -> Void
 
     @StateObject private var ownPlayback = MeetingPlaybackModel()
 
+    /// `keepsOneRow` holds the controls on one line at every width, for a card that has no room to
+    /// grow. `isMissing` draws the unavailable player without reading a file. `waveHeight` is in
+    /// unzoomed points. `onRead` hears after each read of the file whether it can be played.
     init(recordingPath: String, playback: MeetingPlaybackModel? = nil, showsChrome: Bool = true,
-         showsControls: Bool = true) {
+         showsControls: Bool = true, keepsOneRow: Bool = false, isMissing: Bool = false,
+         waveHeight: CGFloat = MeetingPageMetrics.playerWaveHeight,
+         onRead: @escaping (String, Bool) -> Void = { _, _ in }) {
         self.recordingPath = recordingPath
         self.sharedPlayback = playback
         self.showsChrome = showsChrome
         self.showsControls = showsControls
+        self.keepsOneRow = keepsOneRow
+        self.isMissing = isMissing
+        self.waveHeight = waveHeight
+        self.onRead = onRead
     }
 
     var body: some View {
         MeetingRecordingPlayerContent(recordingPath: recordingPath, playback: sharedPlayback ?? ownPlayback,
-                                      showsChrome: showsChrome, showsControls: showsControls)
+                                      showsChrome: showsChrome, showsControls: showsControls,
+                                      keepsOneRow: keepsOneRow, isMissing: isMissing, waveHeight: waveHeight,
+                                      onRead: onRead)
     }
 }
 
@@ -353,7 +368,11 @@ private struct MeetingRecordingPlayerContent: View {
     @ObservedObject var playback: MeetingPlaybackModel
     let showsChrome: Bool
     var showsControls = true
-    @Environment(\.meetingPlayerRenderPreview) private var preview: MeetingPlayerRenderPreview?
+    let keepsOneRow: Bool
+    let isMissing: Bool
+    let waveHeight: CGFloat
+    let onRead: (String, Bool) -> Void
+    @Environment(\.meetingPlayerRenderPreview) private var pinned: MeetingPlayerRenderPreview?
 
     @State private var waveform: RecordingWaveformData?
     @State private var loadFailed = false
@@ -361,87 +380,30 @@ private struct MeetingRecordingPlayerContent: View {
 
     private let timer = Timer.publish(every: 0.1, on: .main, in: .common).autoconnect()
 
+    /// A missing recording has no position to pin.
+    private var preview: MeetingPlayerRenderPreview? { isMissing ? nil : pinned }
     private var shownIsPlaying: Bool { preview?.isPlaying ?? playback.isPlaying }
-    private var shownIsEnabled: Bool { preview != nil || playback.isLoaded }
+    private var shownIsEnabled: Bool { !isMissing && (preview != nil || playback.isLoaded) }
     private var shownCurrentTime: TimeInterval { preview?.currentTime ?? playback.currentTime }
     private var shownRate: Float { preview?.rate ?? playback.rate }
     private var shownDuration: TimeInterval { preview?.duration ?? duration }
     private var shownPeaks: [UInt8] { preview?.peaks ?? waveform?.peaks ?? [] }
-    private var showsWaveform: Bool { preview != nil || waveform != nil }
+    private var showsWaveform: Bool { !isMissing && (preview != nil || waveform != nil) }
 
     var body: some View {
-        HStack(spacing: TranscriberTheme.spacing12) {
-            if showsControls {
-                TranscriberPlayerControls(
-                    isPlaying: shownIsPlaying,
-                    isEnabled: shownIsEnabled,
-                    onTogglePlayback: { playback.toggle() },
-                    onSkipBack: { playback.skip(by: -15) },
-                    onSkipForward: { playback.skip(by: 15) }
-                )
-            }
-
-            Group {
-                if showsWaveform {
-                    RecordingWaveformView(
-                        peaks: shownPeaks,
-                        progress: progress,
-                        duration: shownDuration,
-                        onSeek: seek(to:)
-                    )
-                } else if loadFailed {
-                    Text("Recording unavailable")
-                        .font(TranscriberTheme.captionMedium())
-                        .foregroundStyle(TranscriberTheme.textTertiary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                } else {
-                    HStack(spacing: TranscriberTheme.spacing8) {
-                        ProgressView()
-                            .controlSize(TranscriberTheme.controlSize(.small))
-                        Text("Loading recording")
-                            .font(TranscriberTheme.captionMedium())
-                            .foregroundStyle(TranscriberTheme.textTertiary)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-            }
-            .frame(height: rem(44))
-
-            // The time where the playhead is, in white, and the length behind it in gray. A hidden
-            // copy at the full length reserves the widest readout, so the waveform never shifts
-            // when the current time gains a digit.
-            ZStack(alignment: .trailing) {
-                HStack(spacing: TranscriberTheme.spacing4) {
-                    Text(MeetingPlayerLayout.paddedTime(shownDuration))
-                        .font(TranscriberTheme.font(size: MeetingPageMetrics.playerTimeSize, weight: .semibold))
-                    Text("/ \(MeetingPlayerLayout.paddedTime(shownDuration))")
-                        .font(TranscriberTheme.font(size: MeetingPageMetrics.playerTimeSize, weight: .medium))
-                }
-                .hidden()
-                .accessibilityHidden(true)
-                HStack(spacing: TranscriberTheme.spacing4) {
-                    Text(MeetingPlayerLayout.paddedTime(shownCurrentTime))
-                        .font(TranscriberTheme.font(size: MeetingPageMetrics.playerTimeSize, weight: .semibold))
-                        .foregroundStyle(TranscriberTheme.textPrimary)
-                    Text("/ \(MeetingPlayerLayout.paddedTime(shownDuration))")
-                        .font(TranscriberTheme.font(size: MeetingPageMetrics.playerTimeSize, weight: .medium))
-                        .foregroundStyle(TranscriberTheme.textTertiary)
-                }
-            }
-                .monospacedDigit()
-                .lineLimit(1)
-                .fixedSize()
-
-            speedMenu
-
-            // Space plays and pauses while no text field holds the keyboard.
-            TranscriberKeyCap(glyph: "space")
-                .help("Space plays or pauses the recording")
-                .accessibilityHidden(true)
+        // The row never leaves its card.
+        Group {
+            if keepsOneRow { oneRow } else { wrappingRow }
         }
         .playerChrome(showsChrome)
-        .task(id: recordingPath) {
+        .task(id: "\(isMissing)|\(recordingPath)") {
             guard preview == nil else { return }
+            guard !isMissing else {
+                playback.unload()
+                waveform = nil
+                loadFailed = true
+                return
+            }
             await loadRecording()
         }
         .onReceive(timer) { _ in
@@ -459,6 +421,145 @@ private struct MeetingRecordingPlayerContent: View {
         }
     }
 
+    /// The waveform gives way first and the Space key cap after it. The controls never leave
+    /// their line, and an unavailable player gives up its empty times before its words are cut.
+    private var oneRow: some View {
+        ViewThatFits(in: .horizontal) {
+            playerRow(spacing: TranscriberTheme.spacing12, showsKeyCap: true,
+                      waveMinimum: MeetingPageMetrics.recordingWaveformWidth)
+            playerRow(spacing: TranscriberTheme.spacing8, showsKeyCap: true,
+                      waveMinimum: MeetingPlayerLayout.waveFloorWidth)
+            playerRow(spacing: TranscriberTheme.spacing8, showsKeyCap: false,
+                      waveMinimum: MeetingPlayerLayout.waveFloorWidth)
+            if loadFailed || isMissing {
+                playerRow(spacing: TranscriberTheme.spacing8, showsKeyCap: false,
+                          waveMinimum: MeetingPlayerLayout.waveFloorWidth, showsTime: false)
+            } else {
+                playerRow(spacing: TranscriberTheme.spacing4, showsKeyCap: false, waveMinimum: 0)
+            }
+        }
+    }
+
+    /// Drops the Space key cap first, and a place still too narrow gives the waveform a line of
+    /// its own above the controls.
+    private var wrappingRow: some View {
+        ViewThatFits(in: .horizontal) {
+            playerRow(spacing: TranscriberTheme.spacing12, showsKeyCap: true)
+            playerRow(spacing: TranscriberTheme.spacing8, showsKeyCap: false)
+            VStack(spacing: TranscriberTheme.spacing4) {
+                waveArea()
+                ViewThatFits(in: .horizontal) {
+                    transportRow(showsKeyCap: true)
+                    transportRow(showsKeyCap: false)
+                }
+            }
+            .padding(.vertical, TranscriberTheme.spacing8)
+        }
+    }
+
+    private func playerRow(spacing: CGFloat, showsKeyCap: Bool,
+                           waveMinimum: CGFloat = MeetingPlayerLayout.waveMinimumWidth,
+                           showsTime: Bool = true) -> some View {
+        HStack(spacing: spacing) {
+            if showsControls { transport }
+            waveArea(minimum: waveMinimum)
+            if showsTime { timeReadout }
+            speedMenu
+            if showsKeyCap { spaceKeyCap }
+        }
+    }
+
+    /// The controls on their own line under the waveform.
+    private func transportRow(showsKeyCap: Bool) -> some View {
+        HStack(spacing: TranscriberTheme.spacing8) {
+            if showsControls { transport }
+            Spacer(minLength: 0)
+            timeReadout
+            speedMenu
+            if showsKeyCap { spaceKeyCap }
+        }
+    }
+
+    private var transport: some View {
+        TranscriberPlayerControls(
+            isPlaying: shownIsPlaying,
+            isEnabled: shownIsEnabled,
+            onTogglePlayback: { playback.toggle() },
+            onSkipBack: { playback.skip(by: -15) },
+            onSkipForward: { playback.skip(by: 15) }
+        )
+    }
+
+    private func waveArea(minimum: CGFloat = MeetingPlayerLayout.waveMinimumWidth) -> some View {
+        Group {
+            if showsWaveform {
+                RecordingWaveformView(
+                    peaks: shownPeaks,
+                    progress: progress,
+                    duration: shownDuration,
+                    onSeek: seek(to:)
+                )
+                // The ideal width is what a row asks for before it takes its next form.
+                .frame(minWidth: rem(minimum), idealWidth: rem(minimum), maxWidth: .infinity)
+            } else if loadFailed || isMissing {
+                // The words ask for their whole width, so a row changes its form before it cuts them.
+                Text("Recording unavailable")
+                    .font(TranscriberTheme.captionMedium())
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .lineLimit(1)
+                    .fixedSize()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                HStack(spacing: TranscriberTheme.spacing8) {
+                    ProgressView()
+                        .transcriberSpinner()
+                    Text("Loading recording")
+                        .font(TranscriberTheme.captionMedium())
+                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .lineLimit(1)
+                }
+                .frame(minWidth: rem(minimum), idealWidth: rem(minimum), maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .frame(height: rem(waveHeight))
+    }
+
+    /// The time where the playhead is, in white, and the length behind it in gray. A hidden copy at
+    /// the full length reserves the widest readout, so the waveform never shifts when the current
+    /// time gains a digit.
+    private var timeReadout: some View {
+        ZStack(alignment: .trailing) {
+            HStack(spacing: TranscriberTheme.spacing4) {
+                Text(MeetingPlayerLayout.paddedTime(shownDuration))
+                    .font(TranscriberTheme.font(size: MeetingPageMetrics.playerTimeSize, weight: .semibold))
+                Text("/ \(MeetingPlayerLayout.paddedTime(shownDuration))")
+                    .font(TranscriberTheme.font(size: MeetingPageMetrics.playerTimeSize, weight: .medium))
+            }
+            .hidden()
+            .accessibilityHidden(true)
+            HStack(spacing: TranscriberTheme.spacing4) {
+                Text(MeetingPlayerLayout.paddedTime(shownCurrentTime))
+                    .font(TranscriberTheme.font(size: MeetingPageMetrics.playerTimeSize, weight: .semibold))
+                    .foregroundStyle(shownIsEnabled ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
+                Text("/ \(MeetingPlayerLayout.paddedTime(shownDuration))")
+                    .font(TranscriberTheme.font(size: MeetingPageMetrics.playerTimeSize, weight: .medium))
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+            }
+        }
+        .monospacedDigit()
+        .lineLimit(1)
+        .fixedSize()
+    }
+
+    /// Space plays and pauses while no text field holds the keyboard. A tight player leaves the
+    /// cap out and the play button's help still names the key.
+    private var spaceKeyCap: some View {
+        TranscriberKeyCap(glyph: "space")
+            .help("Space plays or pauses the recording")
+            .accessibilityHidden(true)
+            .disabled(!shownIsEnabled)
+    }
+
     private var speedMenu: some View {
         let sections = [TranscriberActionSection(id: "playback-speed", actions: MeetingPlaybackModel.rates.map { value in
             TranscriberAction(id: "rate-\(value)", title: MeetingPlaybackModel.rateLabel(value), symbol: "gauge",
@@ -470,8 +571,9 @@ private struct MeetingRecordingPlayerContent: View {
                                  keepsSectionTitles: true, help: "Playback speed", variant: .list) {
             TranscriberScopeChipLabel(title: MeetingPlaybackModel.rateLabel(shownRate))
                 .monospacedDigit()
-                .transcriberScopeChip()
+                .transcriberScopeChip(size: .compact)
         }
+        .disabled(!shownIsEnabled)
         .accessibilityLabel("Playback speed")
     }
 
@@ -497,8 +599,11 @@ private struct MeetingRecordingPlayerContent: View {
             }.value
             try playback.load(url: url)
             waveform = loadedWaveform
+            onRead(recordingPath, true)
         } catch {
             loadFailed = true
+            // A read given up for another recording says nothing about this one.
+            if !Task.isCancelled { onRead(recordingPath, false) }
         }
     }
 
@@ -562,6 +667,10 @@ private extension View {
 /// The numbers and colors of the player row, kept out of the view so the tests read them.
 enum MeetingPlayerLayout {
     static let playSize: CGFloat = 30
+    /// The least width of the waveform beside controls that must stay on their line.
+    static let waveFloorWidth: CGFloat = 32
+    /// The least width of the waveform that still reads as one.
+    static let waveMinimumWidth: CGFloat = 96
     /// Half the width of the hover time label, so it stays inside the waveform at either end.
     static let hoverLabelHalfWidth: CGFloat = 22
 
@@ -631,8 +740,8 @@ struct RecordingWaveformView: View {
             Canvas { context, size in
                 let sourceCount = peaks.count
                 guard sourceCount > 0, size.width > 0, size.height > 0 else { return }
-                let spacing: CGFloat = m.rem(2)
-                let barCount = min(sourceCount, max(48, Int(size.width / m.rem(4))))
+                let spacing: CGFloat = m.spacing2
+                let barCount = min(sourceCount, max(48, Int(size.width / m.rem(MeetingRecordingPlayerMetrics.barSlotWidth))))
                 let barWidth = max(1, (size.width - spacing * CGFloat(barCount - 1)) / CGFloat(barCount))
                 let playedX = size.width * progress
                 let hoverX = shownHover.map { size.width * $0 }
@@ -640,7 +749,7 @@ struct RecordingWaveformView: View {
                 for index in 0..<barCount {
                     let x = CGFloat(index) * (barWidth + spacing)
                     let peak = peakForVisibleBar(index, visibleCount: barCount, sourceCount: sourceCount)
-                    let height = max(m.rem(4), size.height * peak)
+                    let height = max(m.rem(MeetingRecordingPlayerMetrics.shortestBar), size.height * peak)
                     let y = (size.height - height) / 2
                     let rect = CGRect(x: x, y: y, width: barWidth, height: height)
                     let played = MeetingPlayerLayout.isPlayed(barX: x, width: size.width, progress: progress)
@@ -654,9 +763,11 @@ struct RecordingWaveformView: View {
                     )
                 }
 
-                let playhead = CGRect(x: max(0, min(playedX - m.rem(1), size.width - m.rem(2))), y: 0, width: m.rem(2), height: size.height)
+                let playheadWidth = m.rem(MeetingRecordingPlayerMetrics.playheadWidth)
+                let playhead = CGRect(x: max(0, min(playedX - playheadWidth / 2, size.width - playheadWidth)), y: 0,
+                                      width: playheadWidth, height: size.height)
                 context.fill(
-                    Path(roundedRect: playhead, cornerRadius: m.rem(1)),
+                    Path(roundedRect: playhead, cornerRadius: playheadWidth / 2),
                     with: .color(MeetingPlayerLayout.playedInk)
                 )
                 if let hoverX {
@@ -668,17 +779,17 @@ struct RecordingWaveformView: View {
                 if let shownHover, duration > 0 {
                     // The time under the pointer, kept inside the waveform at either end.
                     let half = m.rem(MeetingPlayerLayout.hoverLabelHalfWidth)
-                    Text(MeetingPlayerLayout.formatTime(duration * shownHover))
+                    Text(MeetingPlayerLayout.paddedTime(duration * shownHover))
                         .font(TranscriberTheme.metadata())
                         .monospacedDigit()
                         .foregroundStyle(TranscriberTheme.textPrimary)
                         .padding(.horizontal, MeetingRecordingPlayerMetrics.timeLabelHorizontalInset)
                         .padding(.vertical, MeetingRecordingPlayerMetrics.timeLabelVerticalInset)
                         .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: MeetingRecordingPlayerMetrics.timeLabelCorner))
-                        .overlay(RoundedRectangle(cornerRadius: MeetingRecordingPlayerMetrics.timeLabelCorner).strokeBorder(TranscriberTheme.listBorder, lineWidth: 1))
+                        .overlay(RoundedRectangle(cornerRadius: MeetingRecordingPlayerMetrics.timeLabelCorner).strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1))
                         .fixedSize()
                         .position(x: min(max(proxy.size.width * shownHover, half), max(half, proxy.size.width - half)),
-                                  y: m.rem(8))
+                                  y: m.rem(MeetingRecordingPlayerMetrics.timeLabelCentre))
                         .allowsHitTesting(false)
                 }
             }
@@ -697,7 +808,7 @@ struct RecordingWaveformView: View {
                     }
             )
         }
-        .frame(minHeight: rem(36))
+        .frame(minHeight: TranscriberTheme.largeControlHeight)
         .accessibilityLabel("Recording waveform")
     }
 
@@ -714,6 +825,12 @@ struct RecordingWaveformView: View {
 /// applies the window zoom when it reads a length.
 private enum MeetingRecordingPlayerMetrics {
     static let hoverLineOpacity: Double = 0.5
+    /// The width one bar and its gap take before the waveform draws fewer of them.
+    static let barSlotWidth: CGFloat = 4
+    static let shortestBar: CGFloat = 4
+    static let playheadWidth: CGFloat = 2
+    /// From the top of the waveform to the middle of the hover time label.
+    static let timeLabelCentre: CGFloat = 8
 
     static var timeLabelHorizontalInset: CGFloat { rem(5) }
     static var timeLabelVerticalInset: CGFloat { rem(1) }

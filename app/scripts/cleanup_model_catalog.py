@@ -32,10 +32,6 @@ SLOTS = {
     "qwen35-postproc-v4": ("mlx-qwen3.5", "model.safetensors"),
     "qwen35-2b-cleanup-v12": ("mlx-qwen3.5", "model.safetensors"),
 }
-# The publisher keeps this file under its own name, which only the app's model source table holds.
-TABLE = (ROOT / "native/sources/transcriber-core/model-source-table.swift").read_text(encoding="utf-8")
-LFM_REPO, LFM_FILE = (re.search(rf'let {name} = "([^"]+)"', TABLE).group(1) for name in ("lfm25CleanupGGUF", "lfm25CleanupGGUFFile"))
-SLOTS["lfm25-cleanup-v12"] = ("gguf-lfm2.5", LFM_FILE)
 SKIPPED_FILES = {".gitattributes", "README.md"}
 SAFE_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 
@@ -91,7 +87,7 @@ def validate(release: dict) -> list[str]:
     if release.get("notes") is not None and not isinstance(release["notes"], str):
         problems.append(f"{name}: notes must be a string")
     repo = text(release.get("repo"))
-    if repo != LFM_REPO and not re.fullmatch(r"skilled-transcriber/[A-Za-z0-9][A-Za-z0-9._-]*", repo):
+    if not re.fullmatch(r"skilled-transcriber/[A-Za-z0-9][A-Za-z0-9._-]*", repo):
         problems.append(f"{name}: repo must be under skilled-transcriber/")
     if not re.fullmatch(r"[0-9a-f]{40}", text(release.get("revision"))):
         problems.append(f"{name}: revision must be a full commit hash")

@@ -26,12 +26,15 @@ struct ChatSettingsInspector: View {
     /// Unique per surface, so the panel and the window each anchor their own picker.
     let surfaceID: String
     let scopeLabel: String
+    var scopeGlyph = "calendar"
     let docks: Bool
     let onChange: (MeetingChatSettings?) -> Void
     let onSaveDefault: (MeetingChatSettings?) -> Void
     let onChooseScope: () -> Void
     let onPickerOpenChange: (Bool) -> Void
     let onClose: () -> Void
+
+    private static let instructionsHeight: CGFloat = 86
 
     @State private var instructions = ""
     @State private var loadedInstructions: String?
@@ -55,7 +58,7 @@ struct ChatSettingsInspector: View {
         TranscriberSidePanel(title: ChatPopoverCopy.inspectorTitle,
                         closeLabel: ChatPopoverCopy.inspectorCloseLabel,
                         badge: ChatPopoverCopy.inspectorThisChatBadge,
-                        keyCap: "Esc",
+                        keyCap: "esc",
                         docks: docks,
                         onClose: onClose) {
             contextBlock
@@ -86,7 +89,7 @@ struct ChatSettingsInspector: View {
     private var contextBlock: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
             TranscriberFormSectionHeader("Meeting context")
-            Button(action: onChooseScope) { TranscriberMenuFieldLabel(glyph: "calendar", text: scopeLabel) }
+            Button(action: onChooseScope) { TranscriberMenuFieldLabel(glyph: scopeGlyph, text: scopeLabel) }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier(ChatPopoverIdentifiers.scope)
                 .accessibilityLabel("Meeting context, " + scopeLabel)
@@ -107,7 +110,6 @@ struct ChatSettingsInspector: View {
                 ))
                 .labelsHidden()
                 .toggleStyle(.transcriberSwitch)
-                .controlSize(.mini)
                 .accessibilityLabel(ChatPopoverCopy.searchSavedMeetings)
             }
             Text(ChatPopoverCopy.searchSavedMeetingsHelp)
@@ -200,7 +202,7 @@ struct ChatSettingsInspector: View {
 
     private var instructionsBlock: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-            TranscriberFormSectionHeader("Instructions", tag: "Optional", help: ChatPopoverCopy.inspectorInstructionsHelp)
+            TranscriberFormSectionHeader("Instructions", help: ChatPopoverCopy.inspectorInstructionsHelp, note: "Optional")
             ZStack(alignment: .topLeading) {
                 if instructions.isEmpty {
                     Text(ChatPopoverCopy.inspectorInstructionsPlaceholder)
@@ -220,7 +222,7 @@ struct ChatSettingsInspector: View {
                     .accessibilityLabel("Instructions for this chat")
                     .onChange(of: instructionsFocused) { _, focused in if !focused { commitInstructions() } }
             }
-            .frame(height: rem(86))
+            .frame(height: rem(Self.instructionsHeight))
             .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
             .overlay {
                 RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
@@ -242,9 +244,9 @@ struct ChatSettingsInspector: View {
                 loadedInstructions = instructions
                 onChange(nil)
             } label: {
-                actionLabel(ChatPopoverCopy.resetLabel)
+                TranscriberButtonLabel(ChatPopoverCopy.resetLabel)
             }
-            .buttonStyle(.transcriber(.quiet))
+            .buttonStyle(.transcriber(.quiet, size: .regular))
             .disabled(settings == nil && instructions == loadedInstructions)
             .help("Follow the chat default again")
             Spacer(minLength: 0)
@@ -252,20 +254,13 @@ struct ChatSettingsInspector: View {
                 commitInstructions()
                 onSaveDefault(settingsWithInstructions)
             } label: {
-                actionLabel(ChatPopoverCopy.saveDefaultLabel)
+                TranscriberButtonLabel(ChatPopoverCopy.saveDefaultLabel)
             }
-            .buttonStyle(.transcriber(.secondary))
+            // Bordered and dim until this chat differs from the default, then filled, as Save is.
+            .buttonStyle(.transcriber(canSaveDefault ? .primary : .secondary, size: .regular))
+            .disabled(!canSaveDefault)
             .help("New chats start with these settings")
         }
-    }
-
-    private func actionLabel(_ title: String) -> some View {
-        Text(title)
-            .font(TranscriberTheme.callout())
-            .lineLimit(1)
-            .padding(.horizontal, TranscriberTheme.spacing8)
-            .frame(height: TranscriberTheme.controlHeight)
-            .contentShape(Rectangle())
     }
 
     // MARK: - 4. CHANGES
@@ -273,6 +268,18 @@ struct ChatSettingsInspector: View {
         var next = settings ?? MeetingChatSettings()
         change(&next)
         onChange(next)
+    }
+
+    /// Whether this chat holds something new chats would not start with.
+    private var canSaveDefault: Bool {
+        Self.canSaveDefault(settings: settingsWithInstructions, chatDefault: requestConfig.chatDefault,
+                            provider: provider, model: model)
+    }
+
+    static func canSaveDefault(settings: MeetingChatSettings?, chatDefault: MeetingChatSettings?,
+                               provider: MeetingSummaryBackendOption, model: String) -> Bool {
+        settings != nil && chatDefault != ChatRequestOverlay.defaultForNewChats(
+            session: settings, chatDefault: chatDefault, provider: provider, model: model)
     }
 
     private func loadInstructions() {

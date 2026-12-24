@@ -111,7 +111,7 @@ enum TranscriptCleanupDebugLogger {
                let fh = try? FileHandle(forWritingTo: logURL) {
                 defer { try? fh.close() }
                 fh.seekToEndOfFile()
-                fh.write(data)
+                try? fh.write(contentsOf: data)
             } else {
                 try? data.write(to: logURL, options: .atomic)
             }

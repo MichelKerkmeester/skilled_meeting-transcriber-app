@@ -14,6 +14,14 @@
 import SwiftUI
 
 // MARK: - 2. MARK
+/// The slider's own lengths, outside the generic view, which cannot hold stored statics.
+private enum TranscriberSliderMetrics {
+    /// The dots at the two ends of a track, small for the low end and large for the high one.
+    static let lowDotSide: CGFloat = 4
+    static let highDotSide: CGFloat = 8
+    static let thumbSide: CGFloat = 14
+}
+
 /// A named point on a range slider, such as the Loose, Default and Strict presets of the
 /// matching threshold. The mark draws at its value along the track, and the title is for callers
 /// that list the presets beside it.
@@ -76,12 +84,12 @@ struct TranscriberSlider<Value: Hashable>: View {
         HStack(spacing: TranscriberTheme.spacing8) {
             Circle()
                 .fill(TranscriberTheme.textTertiary)
-                .frame(width: rem(4), height: rem(4))
+                .frame(width: rem(TranscriberSliderMetrics.lowDotSide), height: rem(TranscriberSliderMetrics.lowDotSide))
                 .accessibilityHidden(true)
             TranscriberSliderTrack(count: values.count, index: index, isFocused: isFocused) { picked in
                 if values[picked] != selection.wrappedValue { selection.wrappedValue = values[picked] }
             }
-            .frame(width: rem(trackWidth), height: rem(22))
+            .frame(width: rem(trackWidth), height: TranscriberTheme.compactControlHeight)
             .focusable()
             .focused($isFocused)
             .onKeyPress(.leftArrow) { step(-1, values: values, selection: selection) }
@@ -94,7 +102,7 @@ struct TranscriberSlider<Value: Hashable>: View {
             .onDisappear { onFocusChange?(false) }
             Circle()
                 .fill(TranscriberTheme.textTertiary)
-                .frame(width: rem(8), height: rem(8))
+                .frame(width: rem(TranscriberSliderMetrics.highDotSide), height: rem(TranscriberSliderMetrics.highDotSide))
                 .accessibilityHidden(true)
         }
         .accessibilityElement(children: .ignore)
@@ -130,14 +138,14 @@ struct TranscriberSlider<Value: Hashable>: View {
         HStack(spacing: TranscriberTheme.spacing8) {
             Circle()
                 .fill(TranscriberTheme.textTertiary)
-                .frame(width: rem(4), height: rem(4))
+                .frame(width: rem(TranscriberSliderMetrics.lowDotSide), height: rem(TranscriberSliderMetrics.lowDotSide))
                 .accessibilityHidden(true)
-            RangeSliderTrack(fraction: fraction,
-                             marks: marks.map { mark in span > 0 ? (mark.value - bounds.lowerBound) / span : 0 },
-                             isFocused: isFocused) { picked in
+            TranscriberRangeSliderTrack(fraction: fraction,
+                                        marks: marks.map { mark in span > 0 ? (mark.value - bounds.lowerBound) / span : 0 },
+                                        isFocused: isFocused) { picked in
                 setRangeValue(bounds.lowerBound + picked * span, in: bounds, value: value, step: step)
             }
-            .frame(width: rem(trackWidth), height: rem(22))
+            .frame(width: rem(trackWidth), height: TranscriberTheme.compactControlHeight)
             .focusable()
             .focused($isFocused)
             .onKeyPress(.leftArrow) { stepRange(-step, in: bounds, value: value, step: step) }
@@ -156,7 +164,7 @@ struct TranscriberSlider<Value: Hashable>: View {
             .onDisappear { onFocusChange?(false) }
             Circle()
                 .fill(TranscriberTheme.textTertiary)
-                .frame(width: rem(8), height: rem(8))
+                .frame(width: rem(TranscriberSliderMetrics.highDotSide), height: rem(TranscriberSliderMetrics.highDotSide))
                 .accessibilityHidden(true)
         }
         .accessibilityElement(children: .ignore)
@@ -221,7 +229,7 @@ extension TranscriberSlider where Value == Double {
 /// the value between bounds and draws the `accentText` focus ring while the slider holds the
 /// keyboard. Reference: React Aria's SliderTrack and SliderThumb with Marks, as Untitled UI
 /// styles them.
-private struct RangeSliderTrack: View {
+struct TranscriberRangeSliderTrack: View {
     /// From 0 to 1.
     let fraction: CGFloat
     /// The mark positions, each from 0 to 1.
@@ -231,7 +239,7 @@ private struct RangeSliderTrack: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let thumb = rem(14)
+            let thumb = rem(TranscriberSliderMetrics.thumbSide)
             let usable = max(0, proxy.size.width - thumb)
             let clamped = min(max(fraction, 0), 1)
             let position = usable * clamped
@@ -253,9 +261,9 @@ private struct RangeSliderTrack: View {
                 Circle()
                     .fill(TranscriberTheme.textPrimary)
                     .overlay {
-                        Circle().strokeBorder(isFocused ? TranscriberTheme.accentText : TranscriberTheme.borderStrong,
-                                              lineWidth: isFocused ? rem(2) : TranscriberTheme.hairline)
+                        Circle().strokeBorder(TranscriberTheme.borderStrong, lineWidth: TranscriberTheme.hairline)
                     }
+                    .transcriberFocusRing(Circle(), isFocused: isFocused)
                     .frame(width: thumb, height: thumb)
                     .offset(x: position)
             }

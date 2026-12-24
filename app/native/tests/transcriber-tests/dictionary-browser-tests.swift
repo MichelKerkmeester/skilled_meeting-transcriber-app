@@ -213,6 +213,8 @@ extension DictionaryBrowserTests {
         #expect(DictionaryListLogic.matchTermExplanation.contains("Write as"))
         #expect(DictionaryListLogic.matchColumnHelp == DictionaryListLogic.matchTermExplanation)
         #expect(DictionaryListLogic.createRowMatchHelp == DictionaryListLogic.matchTermExplanation)
+        // Fails when the menu's line grows long enough to end in dots again.
+        #expect(DictionaryListLogic.matchMenuSubtitle == "How close the heard word must sound.")
         let word = CustomWord(word: "fenkaru", replacement: "Fen-Karu", tags: ["Product", "Team", "Clients"])
         let spec = DictionaryTable.matchSpec(threshold: word.matchingThreshold, columnWidth: rem(DictionaryTable.matchWidth))
         #expect(spec.percent == DictionaryListLogic.percentLabel(word.matchingThreshold))
@@ -235,7 +237,7 @@ extension DictionaryBrowserTests {
     @MainActor
     func dictionaryPanelScrollsSelectedRowWhole() async throws {
         try await expectRenderedActionPanelCentersSelection()
-        #expect(DictionaryListLogic.editingBarDetail(word: "fenkaru", column: .replacement) == "Editing fenkaru · Write as")
+        #expect(DictionaryListLogic.editingBarDetail(word: "fenkaru", column: .replacement) == "fenkaru · Write as")
     }
 
     @Test("Bulk threshold and tag commands name the affected count the way Delete does")
@@ -286,27 +288,27 @@ extension DictionaryBrowserTests {
         #expect(DictionaryListLogic.scopeLabel(hiding, tagCounts: []) == "All words" || !notice.isEmpty)
     }
 
-    @Test("At the narrow width the Dictionary bar drops Add word first and keeps the actions")
+    @Test("At the narrow width the Dictionary bar drops Edit word first and keeps Add word and the actions")
     @MainActor
-    func narrowBarDropsAddWordFirst() async throws {
+    func narrowBarDropsEditWordFirst() async throws {
         let bar = TranscriberActionBar(
             title: "Dictionary",
             detail: "1 word",
-            secondaryLabel: "Add word",
-            secondaryShortcut: DictionaryShortcuts.add,
+            secondaryLabel: "Edit word",
+            secondaryShortcut: DictionaryShortcuts.primary,
             onSecondary: {},
-            primaryLabel: "Edit word",
+            primaryLabel: "Add word",
             onPrimary: {},
-            dropsSecondaryWhenTight: true,
+            primaryShortcut: DictionaryShortcuts.add,
             onActions: {}
         )
         let narrow = RenderedViewProbe(bar, width: 300, height: 60)
         await narrow.settle()
         let narrowText = narrow.strings.joined(separator: "\n")
         narrow.close()
-        #expect(narrowText.contains("Edit word"))
+        #expect(narrowText.contains("Add word"))
         #expect(narrowText.contains("Actions"))
-        #expect(!narrowText.contains("Add word"))
+        #expect(!narrowText.contains("Edit word"))
 
         let wide = RenderedViewProbe(bar, width: 700, height: 60)
         await wide.settle()

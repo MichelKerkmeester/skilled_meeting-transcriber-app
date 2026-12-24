@@ -3,6 +3,7 @@
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
 import Foundation
+import Security
 import Testing
 import TranscriberCore
 @testable import TranscriberApp
@@ -96,9 +97,14 @@ struct CredentialMigrationTests {
         unavailable.openAIModel = "synthetic-model"
         if replaceKey { unavailable.openAIAPIKey = "synthetic-replacement" }
         #expect(!store.save(unavailable))
-        #expect(store.credentialStorageError != nil)
+        #expect(store.credentialStorageError != nil && store.credentialFailure != nil)
         #expect(try vault.read(ConfigCredentials.account) == stored)
-        #expect(try Data(contentsOf: path) == persisted)
+        // The keys stay as they were, and the other settings still reach the file.
+        let written = try Data(contentsOf: path)
+        #expect(written != persisted)
+        #expect(try JSONDecoder().decode(AppConfig.self, from: written).openAIModel == "synthetic-model")
+        #expect(!String(decoding: written, as: UTF8.self).contains("synthetic-openai"))
+        #expect(!String(decoding: written, as: UTF8.self).contains("synthetic-replacement"))
 
         var hydrated = store.load()
         #expect(store.credentialStorageError == nil)
@@ -249,6 +255,16 @@ struct CredentialMigrationTests {
         #expect(try storage.load() == data)
         vault.failDeletes = false; try storage.delete()
         #expect(try storage.load() == nil)
+    }
+
+    @Test func refusalSaysKeychainsReasonWithoutItsNumber() {
+        let error = CredentialVaultError.refused(errSecInteractionNotAllowed)
+        let number = String(errSecInteractionNotAllowed)
+        #expect(error.localizedDescription.hasPrefix("Keychain refused: "))
+        #expect(!error.localizedDescription.contains(number))
+        #expect(!error.localizedDescription.contains(".."))
+        // A log that prints the value still names the status.
+        #expect(String(describing: error).contains(number))
     }
 
     @Test func namespacesAreStableAndSeparateAcrossLanes() {

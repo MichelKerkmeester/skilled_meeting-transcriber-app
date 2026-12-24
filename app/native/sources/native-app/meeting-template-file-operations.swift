@@ -16,8 +16,8 @@ extension TranscriberController {
     @discardableResult
     func importTemplates(
         from url: URL,
-        read: @escaping @Sendable (URL) throws -> [CustomMeetingTemplate] = {
-            try CustomMeetingTemplateCodec.decode(Data(contentsOf: $0))
+        read: @escaping @Sendable (URL) throws -> CustomMeetingTemplateCodec.DecodedFile = {
+            try CustomMeetingTemplateCodec.decodeFile(Data(contentsOf: $0))
         },
         completion: @escaping @MainActor (String) -> Void
     ) -> Task<Void, Never>? {
@@ -30,7 +30,7 @@ extension TranscriberController {
             defer { Self.runningImports.remove(id) }
             do {
                 let imported = try await Task.detached(priority: .userInitiated) { try read(url) }.value
-                let result = CustomMeetingTemplateCodec.merge(imported, into: config.customMeetingTemplates)
+                let result = CustomMeetingTemplateCodec.merge(imported.templates, into: config.customMeetingTemplates, namesWithoutIcon: imported.namesWithoutIcon)
                 let saved = updateConfig { $0.customMeetingTemplates = result.templates }
                 if !saved {
                     completion("Could not save the imported templates to config.json. They stay active until \(AppIdentity.displayName) quits.")
@@ -38,11 +38,12 @@ extension TranscriberController {
                 }
                 let message: String
                 if result.addedCount + result.updatedCount == 0 && result.firstInvalidSkeletonReason == nil {
-                    message = imported.isEmpty
+                    message = imported.templates.isEmpty
                         ? "The selected file did not contain any templates."
                         : "All templates were already present."
                 } else {
-                    var summary = "Imported \(result.addedCount) new, updated \(result.updatedCount), skipped \(result.skippedCount) templates."
+                    var summary = Self.importSummary(added: result.addedCount, updated: result.updatedCount,
+                                                     skipped: result.skippedCount)
                         + Self.replacedNamesSentence(result.updatedNames)
                     if let reason = result.firstInvalidSkeletonReason {
                         summary += " Skipped an invalid skeleton: \(reason)"
@@ -56,13 +57,18 @@ extension TranscriberController {
         }
     }
 
+    /// The first sentence of an import's notice, made from the counts of its result.
+    nonisolated static func importSummary(added: Int, updated: Int, skipped: Int) -> String {
+        "Imported \(added) new, updated \(updated), skipped \(skipped) templates."
+    }
+
     private static func replacedNamesSentence(_ names: [String]) -> String {
         guard !names.isEmpty else { return "" }
         var list = names.prefix(5).joined(separator: ", ")
         if names.count > 5 {
             list += " and \(names.count - 5) more"
         }
-        return " Replaced the prompt, skeleton or icon of: \(list)."
+        return " Replaced the prompt, skeleton, icon or description of: \(list)."
     }
 
     @discardableResult

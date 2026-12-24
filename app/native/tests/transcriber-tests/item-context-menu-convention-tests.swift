@@ -34,7 +34,7 @@ struct ItemContextMenuConventionTests {
         .init(name: "Browser folder", files: ["meetings-view.swift"], hasItemActions: true, reason: nil),
         .init(name: "Sidebar tab", files: ["sidebar-order.swift"], hasItemActions: true, reason: nil),
         .init(name: "Meeting page", files: ["meeting-detail-view.swift"], hasItemActions: true, reason: nil),
-        .init(name: "Transcript bubble", files: ["live-transcript-view.swift", "meeting-detail-view.swift"], hasItemActions: true, reason: nil),
+        .init(name: "Transcript bubble", files: ["live-transcript-view.swift", "meeting-transcript-view.swift"], hasItemActions: true, reason: nil),
         .init(name: "Speaker chip", files: ["meeting-speaker-assignment-view.swift"], hasItemActions: true, reason: nil),
         .init(name: "Search result row", files: ["global-search-panel.swift"], hasItemActions: true, reason: nil),
         .init(name: "Insights", files: ["insights-view.swift"], hasItemActions: false,

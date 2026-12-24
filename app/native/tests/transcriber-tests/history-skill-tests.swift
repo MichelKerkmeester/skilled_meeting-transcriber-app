@@ -48,6 +48,20 @@ struct TranscriberHistorySkillTests {
         #expect(try HistorySample.date("2026-11-04T12:00:00+05:30") == HistorySample.date("2026-11-04T06:30:00Z"))
     }
 
+    @Test func historySampleSpecRequiresASource() throws {
+        let spec = try #require(TranscriberCLI.specPayload().commands.first { $0.name == "history sample" })
+        #expect(spec.usage.contains(" --sources <meetings,dictations,commands,quill,cotypist,chat>"))
+        #expect(spec.usage.contains("[--query <topic>]"))
+        // Without a source the command says so. An empty packet would read as an empty history.
+        let parsed = try HistorySample.parse(["--from", "2026-11-04T00:00:00Z", "--until", "2026-11-05T00:00:00Z"])
+        do {
+            try parsed.run()
+            Issue.record("A sample without a source should fail")
+        } catch let error as CLIError {
+            #expect(error.errorBody.message.contains("--sources"))
+        }
+    }
+
     @Test func malformedSkillPreferencesReturnStructuredCLIError() throws {
         let (root, _, _) = try fixture()
         defer { try? FileManager.default.removeItem(at: root) }

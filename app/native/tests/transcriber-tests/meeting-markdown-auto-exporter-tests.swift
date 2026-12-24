@@ -2,6 +2,7 @@
 // MODULE: Meeting Markdown Auto Exporter Tests
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+import CryptoKit
 import Foundation
 import PDFKit
 import Testing
@@ -317,8 +318,8 @@ struct MeetingMarkdownAutoExporterTests {
         #expect(index["1.md"] != nil)
     }
 
-    @Test("the index holds the meeting id and the path only")
-    func indexRecordsIDAndPathOnly() async throws {
+    @Test("the index holds the meeting id, its start and what tells the file, and no title or text")
+    func indexRecordsNoTitleOrText() async throws {
         let support = makeTemporaryDirectory()
         let destination = makeTemporaryDirectory()
         let exporter = MeetingMarkdownAutoExporter(supportDirectory: support)
@@ -335,8 +336,12 @@ struct MeetingMarkdownAutoExporterTests {
 
         #expect(object.count == 1)
         let value = try #require(object["7.md"] as? [String: Any])
-        #expect(Set(value.keys) == ["path", "kind", "size", "modified"])
+        #expect(Set(value.keys) == ["path", "kind", "size", "modified", "sha256", "start"])
         #expect(value["path"] as? String == url.path)
+        // The export script knows the file by these two, so they are of the exact bytes on disk.
+        let digest = SHA256.hash(data: try Data(contentsOf: url)).map { String(format: "%02x", $0) }.joined()
+        #expect(value["sha256"] as? String == digest)
+        #expect(value["start"] as? String == "2026-04-14T10:00:00")
         #expect(raw.contains("Ship export feature") == false)
         #expect(raw.contains("Hello everyone") == false)
         #expect(raw.contains("Weekly Standup") == false)
@@ -517,8 +522,8 @@ struct MeetingMarkdownAutoExporterTests {
         #expect(log == "[2023-11-14T22:13:20Z] export failed: persisted meeting not found id=1\n")
     }
 
-    @Test("the index drops entries whose file is gone and never touches files")
-    func indexDropsEntriesWhoseFilesAreGone() async throws {
+    @Test("the index keeps the hash of a file that is gone and never touches files")
+    func indexKeepsTheHashOfAFileThatIsGone() async throws {
         let support = makeTemporaryDirectory()
         let destination = makeTemporaryDirectory()
         let exporter = MeetingMarkdownAutoExporter(supportDirectory: support)
@@ -533,13 +538,17 @@ struct MeetingMarkdownAutoExporterTests {
         try FileManager.default.moveItem(at: first, to: moved)
 
         let movedBytes = try Data(contentsOf: moved)
+        // An entry from before the hash proves nothing, so it still goes.
+        try editIndexEntry(exporter, key: "1.md", copiedTo: "3.md", removing: ["sha256", "start"])
 
         let second = try #require(
             await exporter.performExport(meeting: makeMeeting(id: 2, title: "Other Meeting"), config: config)?.first
         )
 
         let index = try readIndex(exporter)
-        #expect(index.count == 1)
+        #expect(Set(index.keys) == ["1.md", "2.md"])
+        #expect(index["1.md"]?.sha256 == hash(of: movedBytes))
+        #expect(index["1.md"]?.retired == nil)
         #expect(index["2.md"]?.path == second.path)
 
         #expect(FileManager.default.fileExists(atPath: moved.path))
@@ -1527,6 +1536,32 @@ struct MeetingMarkdownAutoExporterTests {
         #expect(entry.kind == nil)
         #expect(entry.size == nil)
         #expect(entry.modified == nil)
+        #expect(entry.sha256 == nil)
+        #expect(entry.start == nil)
+    }
+
+    @Test("a replaced export has the hash of its new text in the index")
+    func replacedExportHasTheHashOfItsNewText() async throws {
+        let destination = makeTemporaryDirectory()
+        let exporter = MeetingMarkdownAutoExporter(supportDirectory: makeTemporaryDirectory())
+        var config = AppConfig()
+        config.autoExportMarkdownEnabled = true
+        config.autoExportMarkdownFolderPath = destination.path
+
+        _ = try #require(await exporter.performExport(meeting: makeMeeting(id: 1), config: config)?.first)
+        let first = try readIndex(exporter)["1.md"]?.sha256
+        let url = try #require(
+            await exporter.performExport(
+                meeting: makeMeeting(id: 1, formattedNotes: "## Key Points\n\n- Second notes"),
+                config: config
+            )?.first
+        )
+
+        #expect(try entryNames(in: destination).count == 1)
+        let digest = SHA256.hash(data: try Data(contentsOf: url)).map { String(format: "%02x", $0) }.joined()
+        #expect(first != nil)
+        #expect(try readIndex(exporter)["1.md"]?.sha256 == digest)
+        #expect(digest != first)
     }
 
     @Test("a moved file is followed by a clean replace in place")
@@ -1711,6 +1746,132 @@ struct MeetingMarkdownAutoExporterTests {
         #expect(entries.contains { $0.hasPrefix(".transcriber-export-") } == false)
     }
 
+    /// What the app stores as the notes of a meeting whose summary it could not make.
+    private static let pagesWithoutSummary = [
+        "## Summary failed\n\nNo answer.\n\n## Raw Transcript\n\n[00:00:05] You: Hello everyone",
+        "## Raw Transcript\n\n[00:00:05] You: Hello everyone",
+        "No transcript available",
+        ""
+    ]
+
+    @Test(
+        "a page without a summary never replaces the last export that has one",
+        arguments: [MeetingExportContent.notes, .fullMeeting], [MeetingAutoExportFileFormat.markdown, .pdf]
+    )
+    func pageWithoutSummaryNeverReplacesASummary(
+        content: MeetingExportContent, format: MeetingAutoExportFileFormat
+    ) async throws {
+        for page in Self.pagesWithoutSummary {
+            let destination = makeTemporaryDirectory()
+            let exporter = MeetingMarkdownAutoExporter(supportDirectory: makeTemporaryDirectory())
+            var config = AppConfig()
+            config.autoExportMarkdownEnabled = true
+            config.autoExportMarkdownFolderPath = destination.path
+            config.autoExportMarkdownContent = content.rawValue
+            config.autoExportFileFormat = format.rawValue
+
+            let good = try #require(await exporter.performExport(meeting: makeMeeting(), config: config)?.first)
+            let goodBytes = try Data(contentsOf: good)
+            let failed = try #require(
+                await exporter.performExport(meeting: makeMeeting(formattedNotes: page), config: config)?.first
+            )
+            #expect(failed.path != good.path)
+            #expect(try Data(contentsOf: good) == goodBytes)
+
+            // The next page replaces the first one, and the next summary the earlier summary.
+            let failedAgain = try #require(
+                await exporter.performExport(meeting: makeMeeting(formattedNotes: page), config: config)?.first
+            )
+            #expect(failedAgain.path == failed.path)
+            #expect(try Data(contentsOf: good) == goodBytes)
+            let next = try #require(
+                await exporter.performExport(
+                    meeting: makeMeeting(formattedNotes: "## Key Points\n\n- Second notes"),
+                    config: config
+                )?.first
+            )
+            #expect(next.path == good.path)
+            #expect(try Data(contentsOf: good) != goodBytes)
+            #expect(try entryNames(in: destination).count == 2)
+            let index = try readIndex(exporter)
+            #expect(Set(index.keys) == ["1.\(good.pathExtension)", "1.page.\(good.pathExtension)"])
+        }
+    }
+
+    @Test("a summary replaces the page of a meeting that has no earlier summary")
+    func summaryReplacesThePageWhenThereIsNoEarlierSummary() async throws {
+        let destination = makeTemporaryDirectory()
+        let exporter = MeetingMarkdownAutoExporter(supportDirectory: makeTemporaryDirectory())
+        var config = AppConfig()
+        config.autoExportMarkdownEnabled = true
+        config.autoExportMarkdownFolderPath = destination.path
+
+        let page = try #require(
+            await exporter.performExport(
+                meeting: makeMeeting(formattedNotes: Self.pagesWithoutSummary[0]),
+                config: config
+            )?.first
+        )
+        let pageHash = hash(of: try Data(contentsOf: page))
+        let good = try #require(await exporter.performExport(meeting: makeMeeting(), config: config)?.first)
+
+        #expect(good.path == page.path)
+        #expect(try entryNames(in: destination).count == 1)
+        let index = try readIndex(exporter)
+        #expect(Set(index.keys) == ["1.md"])
+        #expect(index["1.md"]?.earlier == [pageHash])
+    }
+
+    @Test("an export lacks a summary only when the text it shows has none")
+    func lacksSummaryFollowsTheShownText() {
+        for page in Self.pagesWithoutSummary {
+            #expect(MeetingExporter.lacksSummary(meeting: makeMeeting(formattedNotes: page), content: .notes))
+            #expect(MeetingExporter.lacksSummary(meeting: makeMeeting(formattedNotes: page), content: .fullMeeting))
+            #expect(!MeetingExporter.lacksSummary(meeting: makeMeeting(formattedNotes: page), content: .transcript))
+        }
+        for notes in ["## Key Points\n\n- One", "## Summary failed twice\n\n- A topic", "Plain notes",
+                      "## Key Points\n\n- One\n\n## Raw Transcript\n\nquoted"] {
+            #expect(!MeetingExporter.lacksSummary(meeting: makeMeeting(formattedNotes: notes), content: .notes))
+        }
+    }
+
+    @Test("the index knows every version the app wrote over, also after its file or its path is gone")
+    func indexKnowsTheVersionsTheAppWroteOver() async throws {
+        let destination = makeTemporaryDirectory()
+        let exporter = MeetingMarkdownAutoExporter(supportDirectory: makeTemporaryDirectory())
+        var config = AppConfig()
+        config.autoExportMarkdownEnabled = true
+        config.autoExportMarkdownFolderPath = destination.path
+        func export(_ id: Int64, _ notes: String) async throws -> (url: URL, hash: String) {
+            let meeting = makeMeeting(id: id, formattedNotes: "## Key Points\n\n- \(notes)")
+            let url = try #require(await exporter.performExport(meeting: meeting, config: config)?.first)
+            return (url, hash(of: try Data(contentsOf: url)))
+        }
+
+        let first = try await export(1, "First notes")
+        let second = try await export(1, "Second notes")
+        #expect(second.url.path == first.url.path)
+        #expect(try readIndex(exporter)["1.md"]?.earlier == [first.hash])
+
+        // The operator moves the file away and another meeting gets its name.
+        try FileManager.default.moveItem(
+            at: second.url, to: makeTemporaryDirectory().appendingPathComponent("moved.md"))
+        let other = try await export(2, "Other notes")
+        #expect(other.url.path == second.url.path)
+        let kept = try #require(try readIndex(exporter)["1.md"])
+        #expect(kept.sha256 == second.hash)
+        #expect(kept.earlier == [first.hash])
+        #expect(kept.retired == true)
+
+        let third = try await export(1, "Third notes")
+        #expect(third.url.path != other.url.path)
+        #expect(hash(of: try Data(contentsOf: other.url)) == other.hash)
+        let entry = try #require(try readIndex(exporter)["1.md"])
+        #expect(entry.sha256 == third.hash)
+        #expect(entry.earlier == [first.hash])
+        #expect(entry.retired == nil)
+    }
+
     // MARK: - Helpers
 
     private func makeMeeting(
@@ -1749,11 +1910,17 @@ struct MeetingMarkdownAutoExporterTests {
     private func entryNames(in folder: URL) throws -> [String] {
         try FileManager.default.contentsOfDirectory(atPath: folder.path).sorted()
     }
+
+    private func hash(of data: Data) -> String {
+        SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+    }
+
     /// Rewrites a single index entry on disk so a test can put one recorded field out
     /// of line while the exported file itself stays untouched.
     private func editIndexEntry(
         _ exporter: MeetingMarkdownAutoExporter,
         key: String,
+        copiedTo copy: String? = nil,
         removing removedFields: [String] = [],
         setting fields: [String: Any] = [:]
     ) throws {
@@ -1767,7 +1934,7 @@ struct MeetingMarkdownAutoExporterTests {
         for (field, value) in fields {
             entry[field] = value
         }
-        object[key] = entry
+        object[copy ?? key] = entry
         try JSONSerialization.data(withJSONObject: object).write(to: exporter.indexURL, options: .atomic)
     }
 

@@ -230,11 +230,17 @@ extension PeopleListLayoutTests {
         let named = person("a", "Avery Quinn")
         #expect(PeopleListLogic.primaryLabel(for: .person(named)) == "Rename")
         #expect(PeopleListLogic.primaryLabel(for: .voice(voice(3, "Speaker 3", meeting: "m"))) == "Name voice")
-        #expect(PeopleTable.renameSubtitle.contains("Contacts"))
+        // Fails when a Contacts person is told the name changes here, or a line is long enough to end in dots.
+        let local = person("a", "Avery Quinn")
+        #expect(PeopleTable.renameSubtitle(for: local) == "Changes the local name on this Mac.")
+        #expect(PeopleTable.contactsRenameSubtitle == "Contacts sets this name.")
+        #expect(PeopleTable.editEmailSubtitle == "Keeps the address separate from Contacts.")
+        #expect(PeopleTable.mergeDisabledReason(candidateCount: 0) == "No matching duplicate found.")
         #expect(PeopleTable.mergeDisabledReason(candidateCount: 0) != nil)
         #expect(PeopleTable.mergeDisabledReason(candidateCount: 1) == nil)
         #expect(PeopleTable.deleteSampleTitle != PeopleTable.forgetVoiceTitle)
-        #expect(PeopleTable.deleteSampleTitle.contains("sample"))
+        // Fails when the row that opens a page says it twice, with an ellipsis beside its caret.
+        #expect(PeopleTable.deleteSampleTitle == "Delete a sample")
         #expect(PeopleTable.forgetVoiceTitle.contains("Forget voice"))
     }
 
@@ -247,6 +253,41 @@ extension PeopleListLayoutTests {
         #expect(PeopleListLogic.emptyStateHelp.contains("transcriber-cli speakers assign"))
     }
 
+    @Test("Return goes to the address of a person Contacts names, and the label, the button and the second action agree")
+    func returnEditsTheEmailContactsCannotName() {
+        var fromContacts = person("c", "Robin Sample")
+        fromContacts.namedByContacts = true
+        // Fails when Return offers to rename a name that cannot be typed here.
+        #expect(PeopleListLogic.primaryLabel(for: .person(fromContacts)) == "Edit email")
+        #expect(PeopleListLogic.secondaryLabel(for: .person(fromContacts)) == nil)
+        let local = person("a", "Avery Quinn")
+        #expect(PeopleListLogic.primaryLabel(for: .person(local)) == "Rename")
+        #expect(PeopleListLogic.secondaryLabel(for: .person(local)) == "Edit email")
+        let unnamed = PeopleListItem.voice(voice(3, "Speaker 3", meeting: "Planning"))
+        #expect(PeopleListLogic.primaryLabel(for: unnamed) == "Name voice")
+        #expect(PeopleListLogic.secondaryLabel(for: unnamed) == nil)
+        #expect(PeopleListLogic.secondaryLabel(for: nil) == nil)
+    }
+
+    @Test("The lit range is the actual filter match in the displayed name and address")
+    func highlightAgreesWithTheFilter() {
+        let person = person("a", "Avery Quinn")
+        var withEmail = person
+        withEmail.email = "avery.quinn@velvet.example"
+        let sections = PeopleListLogic.sections(people: [withEmail], unnamed: [], query: "ve", scope: .everyone)
+        #expect(PeopleListLogic.order(sections) == ["person:a"])
+        let name = "Avery Quinn"
+        let nameRanges = PeopleListLogic.matchRanges(in: name, query: "ve")
+        #expect(nameRanges.map { String(name[$0]).lowercased() } == ["ve"])
+        let lit = PeopleListLogic.highlighted(name, query: "ve")
+        #expect(lit.runs.contains { $0.backgroundColor == TranscriberTheme.searchHighlight })
+        let email = withEmail.email ?? ""
+        let emailRanges = PeopleListLogic.matchRanges(in: email, query: "ve")
+        #expect(!emailRanges.isEmpty)
+        #expect(emailRanges.allSatisfy { email[$0].lowercased() == "ve" })
+        #expect(PeopleListLogic.matchRanges(in: name, query: "zz").isEmpty)
+    }
+
     @Test("The compact People bar keeps the unnamed split instead of a bare voice total")
     func compactCountKeepsUnnamedSplit() {
         #expect(PeopleListLogic.compactBarDetail(people: 12, unnamed: 2) == "12 people · 2 unnamed")
@@ -257,8 +298,21 @@ extension PeopleListLayoutTests {
 
     @Test("While a name edits the bar shows the editing context with an Escape hint beside Save")
     func peopleEditingBarShowsContextAndEscape() {
-        #expect(PeopleListLogic.editingContext(name: "Jordan Vale") == "Editing name of Jordan Vale")
-        #expect(PeopleListLogic.editingContext(name: nil) == "Editing name")
+        #expect(PeopleListLogic.editingContext(name: "Jordan Vale", email: false) == "Jordan Vale · Name")
+        #expect(PeopleListLogic.editingContext(name: "Jordan Vale", email: true) == "Jordan Vale · Email")
+        #expect(PeopleListLogic.editingContext(name: nil, email: true) == "Email")
         #expect(PeopleShortcuts.primary == .returnKey)
+    }
+
+    @Test("A search counts the people it leaves, and nothing found names the search and the way back")
+    func filteredWords() {
+        #expect(PeopleListLogic.filteredBarDetail(shownPeople: 1, people: 3, shownUnnamed: 0) == "1 of 3 people")
+        #expect(PeopleListLogic.filteredBarDetail(shownPeople: 0, people: 1, shownUnnamed: 2) == "0 of 1 person · 2 unnamed")
+        let search = PeopleListLogic.nothingFound(query: " moonlit ", scope: .everyone)
+        #expect(search.title == "No people match “moonlit”")
+        #expect(search.action == "Clear search")
+        #expect(PeopleListLogic.nothingFound(query: "moonlit", scope: .named).action == "Show everyone")
+        #expect(PeopleListLogic.nothingFound(query: "", scope: .named).title == "No named voices")
+        #expect(PeopleListLogic.nothingFound(query: "", scope: .unnamed).title == "No unnamed voices")
     }
 }

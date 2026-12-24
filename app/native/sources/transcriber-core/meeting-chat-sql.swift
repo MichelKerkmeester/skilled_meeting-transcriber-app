@@ -17,11 +17,10 @@ enum MeetingChatSQL {
         var statement: OpaquePointer?
         guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else { throw error(db) }
         defer { sqlite3_finalize(statement) }
-        let transient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
         for (offset, value) in values.enumerated() {
             let index = Int32(offset + 1)
             switch value {
-            case .text(let text): sqlite3_bind_text(statement, index, text, -1, transient)
+            case .text(let text): SQLiteText.bind(text, at: index, in: statement)
             case .integer(let integer): sqlite3_bind_int64(statement, index, integer)
             case .real(let real): sqlite3_bind_double(statement, index, real)
             case .null: sqlite3_bind_null(statement, index)
@@ -58,11 +57,6 @@ enum MeetingChatSQL {
     }
 
     static func migrate(db: OpaquePointer?) throws {
-        // An outer SQLite UPSERT conflict policy can override a trigger's OR IGNORE.
-        // Guard insertion with NOT EXISTS instead, including upgrades from earlier trigger definitions.
-        for name in ["meeting_chat_index_source_inserted", "meeting_chat_index_source_edited", "meeting_chat_participant_inserted", "meeting_chat_participant_edited", "meeting_chat_participant_removed"] {
-            try execute("DROP TRIGGER IF EXISTS \(name)", db: db)
-        }
         let statements = [
             "CREATE TABLE IF NOT EXISTS meeting_chat_sessions (id TEXT PRIMARY KEY, body TEXT NOT NULL, updated_at REAL NOT NULL)",
             "CREATE TABLE IF NOT EXISTS meeting_chat_session_meetings (session_id TEXT NOT NULL REFERENCES meeting_chat_sessions(id) ON DELETE CASCADE, meeting_id INTEGER NOT NULL REFERENCES meetings(id) ON DELETE CASCADE, role TEXT NOT NULL CHECK(role IN ('anchor','selected')), PRIMARY KEY(session_id,meeting_id,role))",
@@ -85,17 +79,6 @@ enum MeetingChatSQL {
             """
             CREATE TRIGGER IF NOT EXISTS meeting_chat_version_inserted AFTER INSERT ON meetings
             BEGIN UPDATE meeting_chat_source_version SET version=version+1 WHERE id=1; END
-            """,
-            """
-            CREATE TRIGGER IF NOT EXISTS meeting_chat_index_source_inserted AFTER INSERT ON meetings
-            WHEN NEW.deleted_at IS NULL BEGIN INSERT INTO meeting_chat_dirty_sources SELECT NEW.id
-              WHERE NOT EXISTS (SELECT 1 FROM meeting_chat_dirty_sources WHERE meeting_id=NEW.id); END
-            """,
-            """
-            CREATE TRIGGER IF NOT EXISTS meeting_chat_index_source_edited
-            AFTER UPDATE OF title,start_time,folder_id,raw_transcript,manual_notes,formatted_notes,meeting_status,source ON meetings
-            WHEN NEW.deleted_at IS NULL BEGIN INSERT INTO meeting_chat_dirty_sources SELECT NEW.id
-              WHERE NOT EXISTS (SELECT 1 FROM meeting_chat_dirty_sources WHERE meeting_id=NEW.id); END
             """,
             """
             CREATE TRIGGER IF NOT EXISTS meeting_chat_index_source_deleted AFTER UPDATE OF deleted_at ON meetings
@@ -224,16 +207,7 @@ enum MeetingChatSQL {
             BEGIN UPDATE meeting_chat_sessions SET body=json_remove(body,'$.rollingSummary') WHERE EXISTS
               (SELECT 1 FROM json_each(body,'$.rollingSummary.coveredTurnFingerprints') WHERE key=OLD.id); END
             """, db: db)
-        for (name, event, owner) in [("inserted", "INSERT", "NEW"), ("edited", "UPDATE", "NEW"), ("removed", "DELETE", "OLD")] {
-            try execute("""
-                CREATE TRIGGER IF NOT EXISTS meeting_chat_participant_\(name) AFTER \(event) ON meeting_participants
-                BEGIN INSERT INTO meeting_chat_dirty_sources
-                  SELECT id FROM meetings WHERE id=\(owner).meeting_id AND deleted_at IS NULL
-                    AND NOT EXISTS (SELECT 1 FROM meeting_chat_dirty_sources WHERE meeting_id=\(owner).meeting_id);
-                  UPDATE meeting_chat_source_version SET version=version+1 WHERE id=1;
-                  \(invalidateGeneratedTitlesSQL(sourceExpression: "\(owner).meeting_id")); END
-                """, db: db)
-        }
+        try replaceIndexTriggers(db: db)
         // Separate names install summary invalidation even on databases that already
         // have participant/index triggers. A reassignment invalidates both meetings.
         for (name, event, owner) in [("inserted", "INSERT", "NEW"), ("removed", "DELETE", "OLD")] {
@@ -253,6 +227,58 @@ enum MeetingChatSQL {
             """, db: db)
         try execute("INSERT OR IGNORE INTO local_migrations VALUES('meeting_chat_incremental_index_v1',strftime('%s','now'))", db: db)
         try migrateContentRevisions(db: db)
+        try reindexTypedFallbackNotes(db: db)
+    }
+
+    /// Notes typed below the text that stands in for a summary were left out of the passages. Their text
+    /// did not change since, so no edit marks them, and they are marked here once.
+    private static func reindexTypedFallbackNotes(db: OpaquePointer?) throws {
+        try transaction(db: db) {
+            if !(try rows("SELECT 1 FROM local_migrations WHERE identifier='meeting_chat_typed_fallback_notes_v1'", db: db) { _ in true }).isEmpty { return }
+            try execute("""
+                INSERT OR IGNORE INTO meeting_chat_dirty_sources SELECT id FROM meetings WHERE deleted_at IS NULL
+                  AND (formatted_notes GLOB '## Summary failed*' OR lower(substr(formatted_notes,1,17))='## raw transcript')
+                """, db: db)
+            try execute("INSERT INTO local_migrations VALUES('meeting_chat_typed_fallback_notes_v1',strftime('%s','now'))", db: db)
+        }
+    }
+
+    /// Installs the triggers that mark a meeting for the chat index, once per version of their text.
+    /// An outer SQLite UPSERT conflict policy can override a trigger's OR IGNORE, so insertion is
+    /// guarded with NOT EXISTS. Old and new swap under the writer lock: this runs at every launch
+    /// and command, and an edit another process makes between a DROP and its CREATE is never indexed.
+    private static func replaceIndexTriggers(db: OpaquePointer?) throws {
+        try transaction(db: db) {
+            guard try rows("SELECT 1 FROM local_migrations WHERE identifier='meeting_chat_index_triggers_v2'", db: db, map: { _ in true }).isEmpty else { return }
+            let source = """
+                BEGIN INSERT INTO meeting_chat_dirty_sources SELECT NEW.id
+                  WHERE NOT EXISTS (SELECT 1 FROM meeting_chat_dirty_sources WHERE meeting_id=NEW.id); END
+                """
+            var triggers = [
+                ("meeting_chat_index_source_inserted", "AFTER INSERT ON meetings WHEN NEW.deleted_at IS NULL \(source)"),
+                ("meeting_chat_index_source_edited", """
+                    AFTER UPDATE OF title,start_time,folder_id,raw_transcript,manual_notes,formatted_notes,meeting_status,source ON meetings
+                    WHEN NEW.deleted_at IS NULL \(source)
+                    """)
+            ]
+            for (name, event, owner) in [("inserted", "INSERT", "NEW"), ("edited", "UPDATE", "NEW"), ("removed", "DELETE", "OLD")] {
+                triggers.append(("meeting_chat_participant_\(name)", """
+                    AFTER \(event) ON meeting_participants
+                    BEGIN INSERT INTO meeting_chat_dirty_sources
+                      SELECT id FROM meetings WHERE id=\(owner).meeting_id AND deleted_at IS NULL
+                        AND NOT EXISTS (SELECT 1 FROM meeting_chat_dirty_sources WHERE meeting_id=\(owner).meeting_id);
+                      UPDATE meeting_chat_source_version SET version=version+1 WHERE id=1;
+                      \(invalidateGeneratedTitlesSQL(sourceExpression: "\(owner).meeting_id")); END
+                    """))
+            }
+            for (name, body) in triggers {
+                try execute("DROP TRIGGER IF EXISTS \(name)", db: db)
+                try execute("CREATE TRIGGER \(name) \(body)", db: db)
+            }
+            // Edits missed in such a gap left no mark, so every meeting is read once more.
+            try execute("INSERT OR IGNORE INTO meeting_chat_dirty_sources SELECT id FROM meetings WHERE deleted_at IS NULL", db: db)
+            try execute("INSERT INTO local_migrations VALUES('meeting_chat_index_triggers_v2',strftime('%s','now'))", db: db)
+        }
     }
 
     /// Upgrade only revisions that still match the source exactly. Stale or
@@ -354,7 +380,7 @@ enum MeetingChatSQL {
             let fields = (1...9).map { text(s, Int32($0)) }
             let date = parseDate(fields[1]) ?? .distantPast
             let transcript = fields[3]
-            let notes = fields[5].hasPrefix("## Summary failed") || fields[5].hasPrefix("## Raw Transcript") ? "" : fields[5]
+            let notes = MeetingRecord.quotableNotes(formattedNotes: fields[5], manualNotes: fields[4], rawTranscript: transcript)
             // Folder membership changes retrieval scope, never source content.
             var contentFields = fields
             if !includesFolderInRevision { contentFields[2] = "" }

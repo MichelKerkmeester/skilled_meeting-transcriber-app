@@ -48,6 +48,8 @@ struct ChatSkillsManagerView: View {
 
     @State private var selectedID: String?
     @State private var query = ""
+    /// A button of the header or the detail holds the keyboard.
+    @FocusState private var buttonsFocused: Bool
     @FocusState private var queryFocused: Bool
     @State private var editor: SkillEditorDraft?
     @State private var deleting: TranscriberHistoryTask?
@@ -69,13 +71,14 @@ struct ChatSkillsManagerView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            header
+            header.focused($buttonsFocused)
             Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberTheme.hairline)
             HStack(spacing: 0) {
                 list
                     .frame(width: rem(ChatSkillsManagerMetrics.listWidth))
                 Rectangle().fill(TranscriberTheme.listHairline).frame(width: TranscriberTheme.hairline)
                 detail
+                    .focused($buttonsFocused)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             }
         }
@@ -85,6 +88,8 @@ struct ChatSkillsManagerView: View {
         .transcriberKeyMonitor(isActive: editor == nil && deleting == nil && editorError == nil) { command, focus in
             handle(command, focus: focus)
         }
+        // A focused row keeps Space for its In menu switch. The buttons around the list press.
+        .environment(\.transcriberControlHoldsFocus, buttonsFocused)
         .sheet(item: $editor) { draft in
             MeetingTemplatesManagerView(appState: appState, controller: controller, onClose: { editor = nil },
                                         initialDraft: draft, onSaved: { id in
@@ -145,6 +150,8 @@ struct ChatSkillsManagerView: View {
                     .accessibilityAddTraits(.isHeader)
             }
             .padding(TranscriberTheme.spacing8)
+            // The caption's middle stands over the boxes, as on the approved board.
+            .padding(.trailing, TranscriberTheme.spacing6)
             Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberTheme.hairline)
             ScrollViewReader { proxy in
                 ScrollView {
@@ -158,7 +165,7 @@ struct ChatSkillsManagerView: View {
                                 listRow(skill, in: group).id(skill.id)
                             }
                             // The end of a group takes a drop too, so a skill can move to the last place.
-                            Color.clear.frame(height: rem(6))
+                            Color.clear.frame(height: rem(ChatSkillsManagerMetrics.groupEndDropHeight))
                                 .dropDestination(for: String.self) { ids, _ in
                                     drop(ids.first, in: group, before: nil)
                                 }
@@ -181,7 +188,8 @@ struct ChatSkillsManagerView: View {
                                     isChecked: Binding(get: { isShown }, set: { setShown(skill, $0) }),
                                     checkLabel: "In menu, \(skill.title)",
                                     handleHelp: "Drag to reorder. Option-Command-Up and Down move the selected skill.",
-                                    highlightTerms: terms)
+                                    highlightTerms: terms,
+                                    checkboxTrails: true)
         .focusable()
         .onKeyPress(.return) {
             selectedID = skill.id
@@ -213,7 +221,7 @@ struct ChatSkillsManagerView: View {
                     HStack(spacing: TranscriberTheme.spacing8 + TranscriberTheme.spacing2) {
                         TranscriberStoredIcon(symbol: skill.icon, size: TranscriberTheme.glyphMedium)
                             .foregroundStyle(TranscriberTheme.accentText)
-                            .frame(width: rem(28), height: rem(28))
+                            .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
                             .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
                             .accessibilityHidden(true)
                         Text(skill.title)
@@ -253,10 +261,16 @@ struct ChatSkillsManagerView: View {
                                 .textSelection(.enabled)
                         }
                     }
-                    Text("Instructions")
-                        .font(TranscriberTheme.captionMedium())
-                        .foregroundStyle(TranscriberTheme.textPrimary)
-                        .accessibilityAddTraits(.isHeader)
+                    HStack(spacing: TranscriberTheme.spacing8) {
+                        Text("Instructions")
+                            .font(TranscriberTheme.captionMedium())
+                            .foregroundStyle(TranscriberTheme.textPrimary)
+                            .accessibilityAddTraits(.isHeader)
+                        Spacer(minLength: 0)
+                        Text("Read only")
+                            .font(TranscriberTheme.metadata())
+                            .foregroundStyle(TranscriberTheme.textSecondary)
+                    }
                     // A fixed box that scrolls, so long instructions can be read to the end without
                     // pushing the actions below out of the pane.
                     ScrollView {
@@ -275,7 +289,8 @@ struct ChatSkillsManagerView: View {
                         // A visible scroll cue shows that the read-only instructions continue below.
                         Capsule()
                             .fill(TranscriberTheme.borderStrong)
-                            .frame(width: rem(3), height: rem(ChatSkillsManagerMetrics.scrollCueHeight))
+                            .frame(width: rem(ChatSkillsManagerMetrics.scrollCueWidth),
+                                   height: rem(ChatSkillsManagerMetrics.scrollCueHeight))
                             .padding(.trailing, TranscriberTheme.spacing4)
                             .allowsHitTesting(false)
                             .accessibilityHidden(true)
@@ -337,13 +352,9 @@ struct ChatSkillsManagerView: View {
     /// A labelled button: the label carries the padding and height, the style the fills.
     private func button(_ title: String, kind: TranscriberButtonStyle.Kind, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title)
-                .font(TranscriberTheme.captionMedium())
-                .lineLimit(1)
-                .padding(.horizontal, TranscriberTheme.spacing8 + TranscriberTheme.spacing2)
-                .frame(minHeight: TranscriberTheme.controlHeight)
+            TranscriberButtonLabel(title)
         }
-        .buttonStyle(.transcriber(kind))
+        .buttonStyle(.transcriber(kind, size: .regular))
         .fixedSize()
     }
 
@@ -426,7 +437,10 @@ enum ChatSkillsManagerMetrics {
     static let factLabelWidth: CGFloat = 100
     /// The instructions box: a taller read-only preview that scrolls its long instructions.
     static let instructionsHeight: CGFloat = 206
+    static let scrollCueWidth: CGFloat = 3
     static let scrollCueHeight: CGFloat = 36
+    /// The room under a group that takes a dropped skill.
+    static let groupEndDropHeight: CGFloat = 6
     static let detailTitleSize: CGFloat = 17
     static let codeSize: CGFloat = 12
 }

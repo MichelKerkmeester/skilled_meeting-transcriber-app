@@ -27,6 +27,9 @@ struct TranscriberAction: Identifiable {
     let title: String
     /// The row's icon. Empty leaves the icon slot out, for a list of plain values.
     var symbol: String
+    /// True for the one command under a list of switches, such as Add tag: where the panel draws
+    /// its mark column the symbol stands there, under the ticks, instead of in a second column.
+    var symbolInMarkColumn = false
     var shortcut: TranscriberShortcut? = nil
     var role: Role = .normal
     var isEnabled = true
@@ -34,6 +37,9 @@ struct TranscriberAction: Identifiable {
     var shortcutIsMenuOwned = false
     /// A second page the action opens instead of running, such as the folder list of a move.
     var children: [TranscriberActionSection]? = nil
+    /// False when the children page is a short choice that needs no filter, so a hosted menu
+    /// shows the field there only once a letter is typed.
+    var filtersPage: Bool = true
     /// Whether this row is the current pick of a single-choice group, such as View or Sort
     /// order. VoiceOver hears it as the row's value; the checkmark symbol is only the picture.
     var isChosen = false
@@ -52,6 +58,9 @@ struct TranscriberAction: Identifiable {
     var identifier: String? = nil
     /// One line under the title that says what the row does. The filter matches it too.
     var subtitle: String? = nil
+    /// The hue of the state a row reports, such as Interrupted. Its word and glyph keep it,
+    /// undimmed, although nothing runs the row.
+    var stateTone: TranscriberStatusTone? = nil
     /// What the highlighted row will read and insert, shown in the panel's preview part.
     var preview: String? = nil
     /// Listed only while the filter has text, such as a skill the person hid from the menu,
@@ -62,10 +71,15 @@ struct TranscriberAction: Identifiable {
     var mark: TranscriberActionMark = .none
     /// The current value shown on the right of a row that opens a choice page, before its chevron.
     var valueText: String? = nil
+    /// True when the value names the step the whole row runs, such as Download, so the row draws
+    /// it as an outlined button rather than a bare word.
+    var valueIsStep = false
     /// Words to mark in the row title and subtitle with the shared search highlight.
     var highlightTerms: [String] = []
     /// Whether the row marks the panel's typed filter query, as searchable skill rows do.
     var highlightsQuery = false
+    /// The person a row stands for. Their initials take the place of the symbol.
+    var avatarName: String? = nil
     var perform: () -> Void = {}
 }
 
@@ -108,6 +122,13 @@ extension View {
     }
 }
 
+/// How the filter field of an opened page asks, is named and answers a word that finds nothing.
+struct TranscriberPageSearch: Equatable {
+    let placeholder: String
+    let label: String
+    let emptyMessage: String
+}
+
 struct TranscriberActionSection: Identifiable {
     let id: String
     var title: String? = nil
@@ -118,24 +139,166 @@ struct TranscriberActionSection: Identifiable {
     var kind: TranscriberActionGroupKind = .plain
     /// Whether a checkbox section stays open while the person flips several of its rows.
     var staysOpen: Bool = false
+    /// A list long enough to search from the start, such as every folder path, so its panel shows
+    /// the filter field at once instead of after the first typed letter.
+    var isSearchable: Bool = false
+    /// The search words of the page this section opens, when they differ from the shared ones. The
+    /// panel reads them from the page's first section, before a typed word filters the rows.
+    var pageSearch: TranscriberPageSearch? = nil
+}
+
+/// The part of a panel list that shows at once: the height of its whole rows in unzoomed points,
+/// and whether more rows follow below them.
+struct TranscriberActionPanelListFit: Equatable {
+    let rowsHeight: CGFloat
+    let continues: Bool
+}
+
+/// The bottom edge of one drawn row, in points from the top of the list.
+struct TranscriberActionPanelRowEdge: Equatable {
+    let id: String
+    let maxY: CGFloat
 }
 
 enum TranscriberActionPanelLogic {
+    /// The longest value of a row that is never shortened. A longer one, such as a model or a
+    /// device name, gives way to the title in a tight row.
+    static let wholeValueLength = 10
+
+    static func keepsValueWhole(_ value: String) -> Bool { value.count <= wholeValueLength }
+
     /// Centers the selected row in the panel's scroll view, so keyboard movement always brings
     /// a whole row into view and never leaves the next command as a sliver at the edge.
     static let selectedRowScrollAnchor: UnitPoint = .center
+    /// The room a panel has under or over its bar, in unzoomed points, from the height on screen
+    /// of the surface it hangs over. `covered` is the part of that height, from the top and in
+    /// drawn points, that the panel has to leave in sight.
+    static func room(surfaceHeight: CGFloat, covered: CGFloat = 0, metrics: TranscriberMetrics = .live) -> CGFloat {
+        (surfaceHeight - covered - metrics.spacing6 - metrics.rem(TranscriberMenuPanelLayout.margin)) / metrics.rem(1)
+    }
+
+    /// How far down from the top of its surface a panel starts so a bar stays in sight, such as the
+    /// recording bar with its Stop button. Both frames are in the window's coordinates.
+    static func covered(by bar: CGRect?, surface: CGRect) -> CGFloat {
+        guard let bar, bar.maxY > surface.minY, bar.minY < surface.maxY else { return 0 }
+        return min(bar.maxY, surface.maxY) - surface.minY
+    }
+
     /// The list viewport height in unzoomed points. Without a cap it keeps the shared 340 point
     /// scroll cap, less any footer reserve. A host that bounds the whole panel passes its height so
     /// the filter field, back row, preview and footer stay visible while only the list scrolls.
-    static func listHeight(maximumHeight: CGFloat?, showsFilterField: Bool, hasBackRow: Bool,
-                           hasPreview: Bool, footerReserved: CGFloat) -> CGFloat {
+    /// A host that only knows the room between the anchor and the window edge passes `roomCap`:
+    /// the list then grows into it, up to 560 points, or is cut to it where it is short of the
+    /// shared cap, so a menu never runs past the edge it was measured against.
+    /// A panel drawn inside the window cannot pass the window's edge, so its host also passes
+    /// `limit`, the height the whole panel really has, and the list is cut to it.
+    static func listHeight(maximumHeight: CGFloat?, roomCap: CGFloat? = nil, limit: CGFloat? = nil,
+                           showsFilterField: Bool, hasBackRow: Bool, hasPreview: Bool, footerReserved: CGFloat,
+                           noticeReserved: CGFloat = 0) -> CGFloat {
         let sharedCap = TranscriberListMetrics.actionPanelScrollCap - footerReserved
-        guard let maximumHeight else { return sharedCap }
         var chrome = footerReserved
         if showsFilterField { chrome += TranscriberListMetrics.actionPanelSearchHeight + TranscriberListMetrics.actionPanelHairline }
         if hasBackRow { chrome += TranscriberListMetrics.actionPanelBackRowHeight }
         if hasPreview { chrome += TranscriberListMetrics.actionPanelPreviewHeight }
-        return max(TranscriberListMetrics.minimumActionPanelListHeight, maximumHeight - chrome)
+        let height: CGFloat
+        if let maximumHeight {
+            height = max(TranscriberListMetrics.minimumActionPanelListHeight, maximumHeight - chrome)
+        } else if let roomCap {
+            height = max(TranscriberListMetrics.minimumActionPanelListHeight,
+                         min(roomCap - chrome - noticeReserved, TranscriberListMetrics.actionPanelRoomCap))
+        } else {
+            height = sharedCap
+        }
+        guard let limit else { return height }
+        return min(height, max(TranscriberListMetrics.minimumActionPanelListHeight, limit - chrome - noticeReserved))
+    }
+
+    /// Whether the rest of a longer list fits once the list also takes the More below line's place.
+    static func listEndIsInView(end: CGFloat, rowsHeight: CGFloat) -> Bool {
+        // A point of slack, so rounding at the very end does not bring the line back.
+        end <= rowsHeight + TranscriberListMetrics.actionPanelMoreHeight + TranscriberListMetrics.actionPanelHairline
+    }
+
+    /// Whether a list whose content ends at `end` has nothing left below. It is asked of the fit of
+    /// this moment: the first fit of a panel is an estimate, and an answer kept from it would cut
+    /// the last row once the drawn rows are known. A list that does not continue has no line to drop.
+    static func showsListEnd(end: CGFloat, fit: TranscriberActionPanelListFit) -> Bool {
+        fit.continues && listEndIsInView(end: end, rowsHeight: fit.rowsHeight)
+    }
+
+    /// The height of the list's viewport. A longer list stands on whole rows over its More below
+    /// line. Once its end is in view there is nothing more to say, so the rows take the line's
+    /// place and the panel keeps its height without an empty band under the last row.
+    static func viewportHeight(_ fit: TranscriberActionPanelListFit, showsListEnd: Bool) -> CGFloat {
+        fit.continues && showsListEnd ? fit.rowsHeight + TranscriberListMetrics.actionPanelMoreHeight : fit.rowsHeight
+    }
+
+    /// A child page is already headed by its own name, so a group that repeats it draws no title.
+    static func withoutRepeatedTitle(_ sections: [TranscriberActionSection],
+                                     pageTitle: String) -> [TranscriberActionSection] {
+        sections.map { section in
+            guard section.title == pageTitle else { return section }
+            var untitled = section
+            untitled.title = nil
+            return untitled
+        }
+    }
+
+    /// The expected bottom edge of every row in unzoomed points from the top of the list, counted
+    /// from the shared row, title and divider heights before the panel has drawn them.
+    static func rowEdges(of sections: [TranscriberActionSection]) -> [CGFloat] {
+        var y = TranscriberListMetrics.actionPanelPadding
+        var edges: [CGFloat] = []
+        for (index, section) in sections.enumerated() {
+            if index > 0 { y += TranscriberListMetrics.actionPanelHairline + 2 * TranscriberContextMenuLayout.dividerPadding }
+            if !(section.title ?? "").isEmpty { y += TranscriberContextMenuLayout.headerHeight }
+            for action in section.actions {
+                y += action.subtitle == nil ? TranscriberListMetrics.actionPanelRowHeight : TranscriberListMetrics.actionPanelTwoLineRowHeight
+                edges.append(y)
+            }
+        }
+        return edges
+    }
+
+    /// How rows with these bottom edges fit under `cap`. A list whose last row is whole keeps the
+    /// cap and shows no cue. A longer one stops on the last whole row that leaves room for the More
+    /// below line, so the panel never opens on a sliced row and always says that the list goes on.
+    static func listFit(edges: [CGFloat], cap: CGFloat) -> TranscriberActionPanelListFit {
+        guard let last = edges.last, last > cap else {
+            return TranscriberActionPanelListFit(rowsHeight: cap, continues: false)
+        }
+        let room = cap - TranscriberListMetrics.actionPanelMoreHeight
+        return TranscriberActionPanelListFit(rowsHeight: edges.last { $0 <= room } ?? room, continues: true)
+    }
+
+    /// The edges to fit: the drawn ones once they belong to these rows, else the expected ones.
+    /// Titles and wrapped descriptions make a drawn row taller than its shared height.
+    static func edges(of sections: [TranscriberActionSection], measured: [TranscriberActionPanelRowEdge]) -> [CGFloat] {
+        measured.map(\.id) == flattened(sections).map(\.id) ? measured.map(\.maxY) : rowEdges(of: sections)
+    }
+
+    /// Whether a list that opens has to scroll to show its selected row: that row ends below the
+    /// rows that show at the top.
+    static func endsBelowFold(_ id: String?, in sections: [TranscriberActionSection], edges: [CGFloat],
+                              rowsHeight: CGFloat) -> Bool {
+        guard let id, let index = flattened(sections).firstIndex(where: { $0.id == id }),
+              edges.indices.contains(index) else { return false }
+        return edges[index] > rowsHeight
+    }
+
+    /// The height the list part takes before it is measured, for the hosts that place a panel.
+    static func estimatedListHeight(of sections: [TranscriberActionSection],
+                                    cap: CGFloat = TranscriberListMetrics.actionPanelScrollCap) -> CGFloat {
+        let edges = rowEdges(of: sections)
+        let fit = listFit(edges: edges, cap: cap)
+        if fit.continues { return fit.rowsHeight + TranscriberListMetrics.actionPanelMoreHeight }
+        return min((edges.last ?? TranscriberListMetrics.actionPanelPadding) + TranscriberListMetrics.actionPanelPadding, cap)
+    }
+
+    /// Whether a list drawn `contentHeight` tall goes on below the edge it is cut at. Half a
+    /// point of rounding is not a row.
+    static func hasRowsBelow(contentHeight: CGFloat, visibleBottom: CGFloat) -> Bool {
+        contentHeight - visibleBottom > 1
     }
 
     /// The sections whose actions match every word of the query, in their own order. An empty
@@ -168,6 +331,21 @@ enum TranscriberActionPanelLogic {
         sections.flatMap(\.actions)
     }
 
+    /// The width a panel takes under a host's cap and the visible width, in unzoomed points. The
+    /// cap wins, and the panel also stays 16 u inside the visible width it is given in drawn
+    /// points, so no word or key cap is cut at the window edge. A nil cap keeps the shared width.
+    static func cappedWidth(maximum: CGFloat?, visibleWidth: CGFloat, metrics: TranscriberMetrics = .live) -> CGFloat {
+        guard let maximum else { return TranscriberListMetrics.actionPanelWidth }
+        let room = max(visibleWidth - 2 * metrics.rem(TranscriberActionPanelMetrics.windowEdgeRoom), 0)
+        return min(metrics.rem(maximum), room) / metrics.rem(1)
+    }
+
+    /// A list of everyone in People can run to many hundreds of rows. Past a hundred only the rows in
+    /// view are built, and such a list always fills the panel, so its height needs no exact count.
+    static func drawsLazily(_ sections: [TranscriberActionSection]) -> Bool {
+        sections.reduce(0) { $0 + $1.actions.count } > 100
+    }
+
     /// The enabled action that answers a shortcut. A shortcut a menu item owns is left to the menu.
     static func action(for shortcut: TranscriberShortcut, in sections: [TranscriberActionSection]) -> TranscriberAction? {
         flattened(sections).first { $0.shortcut == shortcut && $0.isEnabled && !$0.shortcutIsMenuOwned }
@@ -178,16 +356,55 @@ enum TranscriberActionPanelLogic {
         flattened(sections).first(where: \.isEnabled)?.id
     }
 
-    /// The row a choice menu marks as current, so a menu opened on a checked value starts its
-    /// keyboard focus there and accepting with Return keeps the current choice.
+    /// The row that holds the current pick of a choice, so a menu opened on it starts its keyboard
+    /// focus there and accepting with Return keeps the current choice. Only a radio section or a
+    /// chosen row says that. A check mark anywhere else is a switch, which Return would turn off.
     static func checkedID(in sections: [TranscriberActionSection]) -> String? {
-        flattened(sections).first { mark(of: $0) == .on }?.id
+        for section in sections {
+            if let current = section.actions.first(where: {
+                $0.isEnabled && ($0.isChosen || (section.kind == .radio && $0.mark == .on))
+            }) { return current.id }
+        }
+        return nil
+    }
+
+    /// The row a list highlights before anyone moved in it. A page of choices starts at its
+    /// current one, so Return never changes a pick that was only looked at. A first list does so
+    /// only when nothing but groups of choices stands before that row: a list that opens with
+    /// commands, such as Command-K, keeps Return on its first command although a view or period
+    /// further down is marked. Switches have no current one and start at the top, as a list with
+    /// a typed filter does.
+    static func startID(in sections: [TranscriberActionSection], isPage: Bool = false, query: String) -> String? {
+        guard query.isEmpty, let current = checkedID(in: sections),
+              isPage || onlyChoicesBefore(current, in: sections) else { return firstEnabledID(in: sections) }
+        return current
+    }
+
+    /// Whether every group before the one that holds `id` is a group of choices: a radio or check
+    /// box group, or one with a chosen row.
+    static func onlyChoicesBefore(_ id: String, in sections: [TranscriberActionSection]) -> Bool {
+        sections.prefix { section in !section.actions.contains { $0.id == id } }
+            .allSatisfy { $0.kind != .plain || $0.actions.contains(where: \.isChosen) }
+    }
+
+    /// The ink of a row's word or glyph: the hue of the state it reports, else dimmed while it
+    /// is off, else coral for a destructive command and `resting` for any other.
+    static func ink(of action: TranscriberAction, resting: Color) -> Color {
+        if let tone = action.stateTone { return tone.ink }
+        guard action.isEnabled else { return TranscriberTheme.textTertiary }
+        return action.role == .destructive ? TranscriberTheme.destructiveText : resting
     }
 
     /// The effective mark of a row: the explicit mark, or a chosen flag on panels written
     /// before the mark column existed.
     static func mark(of action: TranscriberAction) -> TranscriberActionMark {
         action.mark == .none && action.isChosen ? .on : action.mark
+    }
+
+    /// Whether a row draws its symbol in the mark column. A row that carries a mark keeps it, and
+    /// a panel without the column draws the symbol as any other row does.
+    static func drawsSymbolInMarkColumn(_ action: TranscriberAction, showsMarkColumn: Bool) -> Bool {
+        showsMarkColumn && action.symbolInMarkColumn && !action.symbol.isEmpty && mark(of: action) == .none
     }
 
     /// Whether a panel draws its mark column: as soon as one row in it can carry a mark.
@@ -274,6 +491,7 @@ struct TranscriberActionPanelState {
         let title: String
         var sections: [TranscriberActionSection]
         var parentSelection: String? = nil
+        var filtersPage = true
     }
 
     var isOpen = false
@@ -303,20 +521,21 @@ struct TranscriberActionPanelState {
     }
 
     func currentSections(root: [TranscriberActionSection]) -> [TranscriberActionSection] {
-        pages.last?.sections ?? root
+        guard let page = pages.last else { return root }
+        return TranscriberActionPanelLogic.withoutRepeatedTitle(page.sections, pageTitle: page.title)
     }
 
     func visibleSections(root: [TranscriberActionSection]) -> [TranscriberActionSection] {
         TranscriberActionPanelLogic.filtered(currentSections(root: root), query: query)
     }
 
-    /// The highlighted action: the stored one while it is shown and enabled, else the first that can run.
+    /// The highlighted action: the stored one while it is shown and enabled, else where the list starts.
     func selectedID(root: [TranscriberActionSection]) -> String? {
         let sections = visibleSections(root: root)
         if let selection, TranscriberActionPanelLogic.flattened(sections).contains(where: { $0.id == selection && $0.isEnabled }) {
             return selection
         }
-        return TranscriberActionPanelLogic.firstEnabledID(in: sections)
+        return TranscriberActionPanelLogic.startID(in: sections, isPage: !pages.isEmpty, query: query)
     }
 
     mutating func move(by offset: Int, root: [TranscriberActionSection]) {
@@ -335,13 +554,13 @@ struct TranscriberActionPanelState {
         selection = TranscriberActionPanelLogic.pageMoved(selectedID(root: root), in: visibleSections(root: root), by: pages)
     }
 
-    /// Chooses a row inside its section. A row that opens a page keeps the panel open, a
-    /// checkbox row in a staying-open section flips and keeps the panel open, and any other
-    /// leaf row closes the panel and comes back for the screen to perform.
+    /// Chooses a row inside its section. A row that opens a page keeps the panel open, a row of
+    /// a staying-open section runs and keeps it open, such as a check box or a voice sample, and
+    /// any other leaf row closes the panel and comes back for the screen to perform.
     mutating func choose(_ action: TranscriberAction, in section: TranscriberActionSection?) -> TranscriberAction? {
         guard action.isEnabled else { return nil }
         if action.children != nil { return run(action) }
-        if let section, section.kind == .checkbox, section.staysOpen {
+        if let section, section.staysOpen {
             action.perform()
             return nil
         }
@@ -353,7 +572,8 @@ struct TranscriberActionPanelState {
     mutating func run(_ action: TranscriberAction) -> TranscriberAction? {
         guard action.isEnabled else { return nil }
         if let children = action.children {
-            pages.append(Page(title: action.title.replacingOccurrences(of: "…", with: ""), sections: children))
+            pages.append(Page(title: action.title.replacingOccurrences(of: "…", with: ""), sections: children,
+                              filtersPage: action.filtersPage))
             query = ""
             selection = nil
             isOpen = true
@@ -364,11 +584,69 @@ struct TranscriberActionPanelState {
     }
 
     /// Opens a page without running anything, as the Right arrow does for a row's detail.
-    mutating func openPage(title: String, sections: [TranscriberActionSection]) {
-        pages.append(Page(title: title, sections: sections, parentSelection: selection))
+    mutating func openPage(title: String, sections: [TranscriberActionSection], filtersPage: Bool = true) {
+        pages.append(Page(title: title, sections: sections, parentSelection: selection, filtersPage: filtersPage))
         query = ""
         selection = nil
         isOpen = true
+    }
+
+    /// What a list key did to an open panel. The screen performs what comes back with it.
+    enum KeyOutcome {
+        case ignored, used
+        case run(TranscriberAction)
+        case alternate(TranscriberActionAlternate)
+    }
+
+    /// Routes one list key of a panel drawn inside its page: the arrows move the mark, Return and
+    /// Space run it, Right opens its page, Left and Escape step back, Command-K closes, and the
+    /// key a row shows runs that row.
+    mutating func handle(_ command: TranscriberListCommand, root: [TranscriberActionSection]) -> KeyOutcome {
+        guard isOpen else { return .ignored }
+        let visible = visibleSections(root: root)
+        let current = selectedID(root: root)
+        let selected = TranscriberActionPanelLogic.flattened(visible).first { $0.id == current }
+        switch command {
+        case .moveUp, .shortcut(.upArrow):
+            move(by: -1, root: root)
+            return .used
+        case .moveDown, .shortcut(.downArrow):
+            move(by: 1, root: root)
+            return .used
+        case .activate, .shortcut(.returnKey), .shortcut(TranscriberShortcut(" ")):
+            guard let selected else { return .used }
+            let section = visible.first { section in section.actions.contains { $0.id == selected.id } }
+            return choose(selected, in: section).map(KeyOutcome.run) ?? .used
+        case .escape:
+            back()
+            return .used
+        case .itemMenu:
+            return .used
+        case .shortcut(MeetingsBottomEdge.actionsShortcut):
+            close()
+            return .used
+        case .shortcut(TranscriberShortcut(key: .returnKey, [.command])):
+            guard let selected, selected.isEnabled, let alternate = selected.alternate else { return .used }
+            close()
+            return .alternate(alternate)
+        case .shortcut(.rightArrow):
+            guard let selected, selected.isEnabled else { return .used }
+            if let detail = selected.detail {
+                openPage(title: detail.title, sections: detail.sections)
+            } else if let children = selected.children {
+                openPage(title: selected.title.replacingOccurrences(of: "…", with: ""), sections: children,
+                         filtersPage: selected.filtersPage)
+            }
+            return .used
+        case .shortcut(.leftArrow):
+            if !pages.isEmpty { back() }
+            return .used
+        case .shortcut(let shortcut):
+            guard let action = TranscriberActionPanelLogic.action(for: shortcut, in: currentSections(root: root)) else {
+                return .ignored
+            }
+            return run(action).map(KeyOutcome.run) ?? .used
+        }
     }
 
     /// Escape: a page steps back to the one before it; the first page closes the panel.
@@ -388,7 +666,8 @@ extension TranscriberActionPanelState {
     /// `run` so a chooser page stays open and a leaf closes the panel before performing.
     @MainActor
     static func overlay(root: [TranscriberActionSection],
-                        panel: Binding<TranscriberActionPanelState>) -> TranscriberActionPanelOverlay {
+                        panel: Binding<TranscriberActionPanelState>,
+                        trailingInset: CGFloat? = nil) -> TranscriberActionPanelOverlay {
         TranscriberActionPanelOverlay(
             pageTitle: panel.wrappedValue.pageTitle,
             sections: panel.wrappedValue.visibleSections(root: root),
@@ -401,17 +680,29 @@ extension TranscriberActionPanelState {
                 panel.wrappedValue = current
                 resolved?.perform()
             },
-            onDismiss: { panel.wrappedValue.close() }
+            onDismiss: { panel.wrappedValue.close() },
+            trailingInset: trailingInset
         )
     }
 }
 
 // MARK: - 7. ACTION PANEL
+/// The panel's own lengths in unzoomed points.
+private enum TranscriberActionPanelMetrics {
+    static let markColumnWidth: CGFloat = 14
+    static let iconColumnWidth: CGFloat = 15
+    static let mixedMarkWidth: CGFloat = 8
+    static let mixedMarkHeight: CGFloat = 2
+    static let dismissBoxSide: CGFloat = 18
+    /// What a capped panel keeps free on each side of the visible width.
+    static let windowEdgeRoom: CGFloat = 16
+}
+
 extension TranscriberListMetrics {
-    /// The floating shadow the action panel casts, the documented 25 point radius and 18 point
-    /// vertical offset shared by the Menu panel family.
-    static let actionPanelShadowRadius: CGFloat = 25
-    static let actionPanelShadowOffsetY: CGFloat = 18
+    /// The most a list grows to where its panel has the room, and the fade at an edge that cuts
+    /// a scrolled list.
+    static let actionPanelRoomCap: CGFloat = 560
+    static let actionPanelFadeHeight: CGFloat = 24
 }
 
 /// The list of every action for the selected item: sections, icons and shortcuts, filtered by
@@ -423,6 +714,8 @@ struct TranscriberActionPanel: View {
     @Binding var query: String
     /// The field's prompt on the first page, such as "Search models…".
     var placeholder: String = "Search actions…"
+    /// The field's prompt on an opened page, for a menu that names its field alike on every page.
+    var pagePlaceholder: String = "Search…"
     /// One line under the list that names the panel's keys, as a command menu's footer does.
     var footer: String? = nil
     /// A fixed footer of clickable actions, such as the slash list's New, Import and Manage controls.
@@ -437,11 +730,16 @@ struct TranscriberActionPanel: View {
     var header: AnyView? = nil
     /// The field's VoiceOver name, such as "Search skills".
     var queryLabel: String = "Search for actions"
+    /// The field's VoiceOver name on an opened page. Nil names it after the page.
+    var pageQueryLabel: String? = nil
     /// What the empty list says, naming what was searched, such as "No matching skills".
     var emptyMessage: String = TranscriberActionPanelEmpty.defaultMessage
     /// False for the List variant, which has no filter field, and for a context panel before
     /// the first typed character reveals it.
     var showsFilterField: Bool = true
+    /// False for a list that opens while someone types in a text, such as the slash inserter, so the
+    /// keys stay in that text and narrow the list from there.
+    var focusesFilterField: Bool = true
     /// Where the back row goes when a page is open.
     var onBack: (() -> Void)? = nil
     /// Drawn by the floating host, which supplies the AppKit menu roles itself.
@@ -452,42 +750,122 @@ struct TranscriberActionPanel: View {
     /// The most height the whole panel may take in unzoomed points, or nil for the shared list cap.
     /// A bounded panel keeps its filter field and footer and scrolls only its command list.
     var maximumHeight: CGFloat? = nil
+    /// The height the whole panel may take where its host has the room, in unzoomed points. The
+    /// list grows into it up to 560 points, and `maximumHeight` still wins. Nil takes the room
+    /// that `transcriberActionPanelInset` measured.
+    var roomCap: CGFloat? = nil
     /// Called when the pointer enters a row, so the pointer and the keyboard share one highlight.
     var onHover: ((String) -> Void)? = nil
     let onRun: (TranscriberAction) -> Void
+    @Environment(\.transcriberActionPanelRoom) private var insetRoom
+    @Environment(\.transcriberActionPanelLimit) private var insetLimit
+    @Environment(\.transcriberZoomExempt) private var exempt
+    /// Actual size in a menu of a floating surface, the main window zoom elsewhere.
+    private var m: TranscriberMetrics { exempt ? .fixed : .live }
     @FocusState private var queryFocused: Bool
     @State private var noticeDismissed = false
+    /// Where the list's content ends against its viewport, in unzoomed points.
+    @State private var listEnd: CGFloat = .greatestFiniteMagnitude
+    @State private var isScrolled = false
+    /// The drawn row edges in unzoomed points, kept from the first drawing of a set of rows, so the
+    /// panel holds its height while the selection moves and a selected description wraps.
+    @State private var measuredEdges: [TranscriberActionPanelRowEdge] = []
+    /// True while rows lie below the cut edge of two columns taller than their room. A single list
+    /// says so with its More line.
+    @State private var hasRowsBelow = false
+    /// What the empty filter field asks for on the page that is open.
+    var fieldPrompt: String { pageTitle == nil ? placeholder : pagePlaceholder }
+
+    /// The rows the panel draws: the sections it is handed, filtered by the typed query. The
+    /// overlay path filters before it hands them over; a direct draw filters here, so every
+    /// picture of the panel proves the same filtering. A page is already headed by its own name,
+    /// so a group that repeats it draws no title, whichever path hands the sections over.
+    private var drawnSections: [TranscriberActionSection] {
+        let filtered = TranscriberActionPanelLogic.filtered(sections, query: query)
+        guard let pageTitle else { return filtered }
+        return TranscriberActionPanelLogic.withoutRepeatedTitle(filtered, pageTitle: pageTitle)
+    }
 
     /// The highlighted row's preview, shown while any listed row carries one.
     private var preview: (title: String, text: String)? {
-        let rows = TranscriberActionPanelLogic.flattened(sections)
+        let rows = TranscriberActionPanelLogic.flattened(drawnSections)
         guard rows.contains(where: { $0.preview != nil }),
               let selected = rows.first(where: { $0.id == selectedID }), let text = selected.preview else { return nil }
         return (selected.title, text)
     }
 
     // Reserve the footer inside the same height the anchored presenter uses for placement.
-    private var listHeight: CGFloat {
+    private var listCap: CGFloat {
         let hasFooter = footer != nil || footerActions != nil
         let reserved = hasFooter ? TranscriberListMetrics.actionPanelFooterHeight + TranscriberListMetrics.actionPanelHairline : 0
-        return rem(TranscriberActionPanelLogic.listHeight(
-            maximumHeight: maximumHeight, showsFilterField: showsFilterField,
-            hasBackRow: pageTitle != nil, hasPreview: preview != nil, footerReserved: reserved))
+        let showsNotice = notice != nil && !noticeDismissed && pageTitle == nil
+        // A tip and a header slot stand above the list, so a list that grows leaves them room.
+        let above = (showsNotice ? TranscriberListMetrics.actionPanelNoticeHeight : 0)
+            + (header != nil && pageTitle == nil ? TranscriberContextMenuLayout.headerHeight : 0)
+        return TranscriberActionPanelLogic.listHeight(
+            maximumHeight: maximumHeight, roomCap: roomCap ?? insetRoom, limit: insetLimit,
+            showsFilterField: showsFilterField,
+            hasBackRow: pageTitle != nil, hasPreview: preview != nil, footerReserved: reserved,
+            noticeReserved: above)
+    }
+
+    /// The rows that show at once. The two columns of the slash inserter end their rows at
+    /// different heights, so that page keeps the plain cap.
+    private var listFit: TranscriberActionPanelListFit {
+        guard columnSections == nil else { return TranscriberActionPanelListFit(rowsHeight: listCap, continues: false) }
+        return TranscriberActionPanelLogic.listFit(
+            edges: TranscriberActionPanelLogic.edges(of: drawnSections, measured: measuredEdges), cap: listCap)
     }
 
     private func keyHint(_ footer: String) -> String {
-        if sections.isEmpty { return "Clear the search to see all choices" }
+        if drawnSections.isEmpty { return "Clear the search to see all choices" }
         if pageTitle != nil { return query.isEmpty ? "← Back   ↵ Choose" : "↵ Choose" }
         guard !query.isEmpty else { return footer }
-        let selected = TranscriberActionPanelLogic.flattened(sections).first { $0.id == selectedID }
+        let selected = TranscriberActionPanelLogic.flattened(drawnSections).first { $0.id == selectedID }
         return selected?.alternate.map { "↵ Choose   ⌘↵ " + $0.title } ?? "↵ Choose"
     }
 
     private var showsMarkColumn: Bool {
-        TranscriberActionPanelLogic.showsMarkColumn(sections)
+        TranscriberActionPanelLogic.showsMarkColumn(drawnSections)
+    }
+
+    @ViewBuilder
+    private var sectionRows: some View {
+        if drawnSections.isEmpty {
+            TranscriberActionPanelEmpty(message: emptyMessage)
+        }
+        ForEach(Array(drawnSections.enumerated()), id: \.element.id) { index, section in
+            if index > 0 {
+                Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberListMetrics.actionPanelHairline)
+                    .padding(.vertical, m.rem(TranscriberListMetrics.actionPanelPadding))
+                    .accessibilityHidden(true)
+            }
+            if let title = section.title, !title.isEmpty {
+                TranscriberActionSectionHeader(title: title, note: section.note)
+            }
+            ForEach(section.actions) { action in
+                TranscriberActionRow(action: action, isSelected: action.id == selectedID,
+                                showsMarkColumn: showsMarkColumn,
+                                highlightQuery: query,
+                                showsReturnHint: showsRowReturnHint,
+                                onHover: onHover.map { hover in { hover(action.id) } }) { onRun(action) }
+                    .id(action.id)
+                    .background {
+                        GeometryReader { row in
+                            Color.clear.preference(
+                                key: TranscriberActionPanelRowEdgesKey.self,
+                                value: [TranscriberActionPanelRowEdge(
+                                    id: action.id,
+                                    maxY: row.frame(in: .named(TranscriberActionPanelRowEdgesKey.space)).maxY)])
+                        }
+                    }
+            }
+        }
     }
 
     var body: some View {
+        let fit = listFit
+        let showsListEnd = TranscriberActionPanelLogic.showsListEnd(end: listEnd, fit: fit)
         VStack(spacing: 0) {
             if let pageTitle {
                 TranscriberActionPanelBackRow(title: pageTitle) { onBack?() }
@@ -496,11 +874,13 @@ struct TranscriberActionPanel: View {
                 TextField("", text: $query)
                     .textFieldStyle(.plain)
                     .focused($queryFocused)
-                    .transcriberField(pageTitle.map { "\($0)…" } ?? placeholder, value: query,
-                                 isFocused: queryFocused, font: TranscriberTheme.callout(),
-                                 accessibilityLabel: pageTitle ?? queryLabel, chrome: .bare)
-                    .padding(.horizontal, TranscriberTheme.spacing10)
-                    .frame(height: rem(TranscriberListMetrics.actionPanelSearchHeight))
+                    .transcriberField(fieldPrompt, value: query,
+                                 isFocused: queryFocused, font: m.callout(),
+                                 accessibilityLabel: pageTitle.map { pageQueryLabel ?? $0 } ?? queryLabel, chrome: .bare,
+                                 // The field scales its own height by the window, which the line below sets.
+                                 minHeight: exempt ? 0 : nil)
+                    .padding(.horizontal, m.spacing10)
+                    .frame(height: m.rem(TranscriberListMetrics.actionPanelSearchHeight))
                     .accessibilityIdentifier("actionPanel.query")
                 Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberListMetrics.actionPanelHairline)
             }
@@ -515,7 +895,9 @@ struct TranscriberActionPanel: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     if let columnSections {
-                        HStack(alignment: .top, spacing: 0) {
+                        // Each column keeps the same room to the hairline as to the panel's edge, so
+                        // a highlight never runs into the line between them.
+                        HStack(alignment: .top, spacing: m.rem(TranscriberListMetrics.actionPanelPadding)) {
                             ForEach(Array(columnSections.enumerated()), id: \.offset) { index, column in
                                 if index > 0 {
                                     Rectangle()
@@ -533,7 +915,7 @@ struct TranscriberActionPanel: View {
                                         if sectionIndex > 0 {
                                             Rectangle().fill(TranscriberTheme.listHairline)
                                                 .frame(height: TranscriberListMetrics.actionPanelHairline)
-                                                .padding(.vertical, rem(TranscriberListMetrics.actionPanelPadding))
+                                                .padding(.vertical, m.rem(TranscriberListMetrics.actionPanelPadding))
                                                 .accessibilityHidden(true)
                                         }
                                         if let title = section.title, !title.isEmpty {
@@ -552,40 +934,80 @@ struct TranscriberActionPanel: View {
                                 .frame(maxWidth: .infinity, alignment: .leading)
                             }
                         }
-                        .padding(rem(TranscriberListMetrics.actionPanelPadding))
+                        .padding(m.rem(TranscriberListMetrics.actionPanelPadding))
+                        .onRowsBelowChange { hasRowsBelow = $0 }
                     } else {
-                        VStack(alignment: .leading, spacing: 0) {
-                            if sections.isEmpty {
-                                TranscriberActionPanelEmpty(message: emptyMessage)
-                            }
-                            ForEach(Array(sections.enumerated()), id: \.element.id) { index, section in
-                                if index > 0 {
-                                    Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberListMetrics.actionPanelHairline)
-                                        .padding(.vertical, rem(TranscriberListMetrics.actionPanelPadding))
-                                        .accessibilityHidden(true)
-                                }
-                                if let title = section.title, !title.isEmpty {
-                                    TranscriberActionSectionHeader(title: title, note: section.note)
-                                }
-                                ForEach(section.actions) { action in
-                                    TranscriberActionRow(action: action, isSelected: action.id == selectedID,
-                                                    showsMarkColumn: showsMarkColumn,
-                                                    highlightQuery: query,
-                                                    showsReturnHint: showsRowReturnHint,
-                                                    onHover: onHover.map { hover in { hover(action.id) } }) { onRun(action) }
-                                        .id(action.id)
-                                }
+                        // Every row is measured, except in a list so long that only the rows in view are built.
+                        Group {
+                            if TranscriberActionPanelLogic.drawsLazily(drawnSections) {
+                                LazyVStack(alignment: .leading, spacing: 0) { sectionRows }
+                            } else {
+                                VStack(alignment: .leading, spacing: 0) { sectionRows }
                             }
                         }
-                        .padding(rem(TranscriberListMetrics.actionPanelPadding))
+                        .padding(m.rem(TranscriberListMetrics.actionPanelPadding))
+                        .coordinateSpace(name: TranscriberActionPanelRowEdgesKey.space)
+                        .background {
+                            GeometryReader { content in
+                                let frame = content.frame(in: .named(TranscriberActionPanelListEndKey.space))
+                                Color.clear
+                                    .preference(key: TranscriberActionPanelListEndKey.self, value: frame.maxY)
+                                    .preference(key: TranscriberActionPanelListStartKey.self, value: frame.minY)
+                            }
+                        }
                     }
                 }
-                .frame(maxHeight: listHeight)
+                .coordinateSpace(name: TranscriberActionPanelListEndKey.space)
+                .onPreferenceChange(TranscriberActionPanelListEndKey.self) { end in
+                    // An end further off than any list is tall reads the same everywhere, so a long
+                    // list scrolls without drawing the panel anew on every step.
+                    let farthest = max(listCap, TranscriberListMetrics.actionPanelRoomCap) * 2
+                    let unzoomed = min(end / m.rem(1), farthest)
+                    if unzoomed != listEnd { listEnd = unzoomed }
+                }
+                .onPreferenceChange(TranscriberActionPanelListStartKey.self) { start in
+                    let scrolled = start < -TranscriberListMetrics.actionPanelHairline
+                    if scrolled != isScrolled { isScrolled = scrolled }
+                }
+                .onPreferenceChange(TranscriberActionPanelRowEdgesKey.self) { rows in
+                    guard !TranscriberActionPanelLogic.drawsLazily(drawnSections),
+                          rows.map(\.id) != measuredEdges.map(\.id) else { return }
+                    measuredEdges = rows.map { TranscriberActionPanelRowEdge(id: $0.id, maxY: $0.maxY / m.rem(1)) }
+                }
+                .frame(maxHeight: m.rem(TranscriberActionPanelLogic.viewportHeight(fit, showsListEnd: showsListEnd)))
                 .fixedSize(horizontal: false, vertical: true)
+                // At rest the list ends on a whole row under the fade, which says that rows remain. Once
+                // it moves, both edges can cut one. Two columns carry their More below line in here.
+                .overlay(alignment: .top) {
+                    if isScrolled { TranscriberActionPanelFade(edge: .top) }
+                }
+                .overlay(alignment: .bottom) {
+                    if fit.continues, !showsListEnd {
+                        TranscriberActionPanelFade(edge: .bottom)
+                    } else if columnSections != nil, hasRowsBelow {
+                        TranscriberActionPanelMoreBelow()
+                    }
+                }
+                .onAppear {
+                    // A list can open on a row far down, such as the chosen language. The change
+                    // below does not fire for that first value, which is set before the view exists.
+                    // Two columns have no single row order to measure, so only their page scrolls.
+                    let below = columnSections == nil
+                        ? TranscriberActionPanelLogic.endsBelowFold(
+                            selectedID, in: drawnSections,
+                            edges: TranscriberActionPanelLogic.edges(of: drawnSections, measured: measuredEdges),
+                            rowsHeight: fit.rowsHeight)
+                        : pageTitle != nil
+                    guard below, let selectedID else { return }
+                    proxy.scrollTo(selectedID, anchor: TranscriberActionPanelLogic.selectedRowScrollAnchor)
+                }
                 .onChange(of: selectedID) { _, id in
                     guard let id else { return }
                     proxy.scrollTo(id, anchor: TranscriberActionPanelLogic.selectedRowScrollAnchor)
                 }
+            }
+            if fit.continues, !showsListEnd {
+                TranscriberActionPanelMore()
             }
             if let preview {
                 TranscriberActionPanelPreview(title: preview.title, text: preview.text)
@@ -593,24 +1015,24 @@ struct TranscriberActionPanel: View {
             if let footerActions {
                 Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberListMetrics.actionPanelHairline)
                 footerActions
-                    .frame(maxWidth: .infinity, minHeight: rem(TranscriberListMetrics.actionPanelFooterHeight), alignment: .leading)
+                    .frame(maxWidth: .infinity, minHeight: m.rem(TranscriberListMetrics.actionPanelFooterHeight), alignment: .leading)
             } else if let footer {
                 Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberListMetrics.actionPanelHairline)
                 Text(keyHint(footer))
-                    .font(TranscriberTheme.metadata())
+                    .font(m.metadata())
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .lineLimit(1)
                     .truncationMode(.tail)
-                    .padding(.horizontal, TranscriberTheme.spacing10)
-                    .frame(maxWidth: .infinity, minHeight: rem(TranscriberListMetrics.actionPanelFooterHeight), alignment: .leading)
+                    .padding(.horizontal, m.spacing10)
+                    .frame(maxWidth: .infinity, minHeight: m.rem(TranscriberListMetrics.actionPanelFooterHeight), alignment: .leading)
             }
         }
-        .frame(width: rem(width))
+        .frame(width: m.rem(width))
         .background(drawsSurface ? AnyShapeStyle(TranscriberTheme.backgroundRaised) : AnyShapeStyle(Color.clear),
-                    in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerPanel))
+                    in: RoundedRectangle(cornerRadius: m.cornerPanel))
         .overlay {
             if drawsSurface {
-                RoundedRectangle(cornerRadius: TranscriberTheme.cornerPanel)
+                RoundedRectangle(cornerRadius: m.cornerPanel)
                     .strokeBorder(TranscriberTheme.listBorder, lineWidth: 1)
                     .allowsHitTesting(false)
             }
@@ -621,16 +1043,27 @@ struct TranscriberActionPanel: View {
                 Rectangle()
                     .fill(TranscriberTheme.textPrimary.opacity(TranscriberListMetrics.topHighlightOpacity))
                     .frame(height: 1)
-                    .padding(.top, TranscriberTheme.hairline)
-                    .padding(.horizontal, TranscriberTheme.spacing12)
+                    .padding(.top, m.hairline)
+                    .padding(.horizontal, m.spacing12)
                     .allowsHitTesting(false)
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerPanel))
-        .shadow(color: drawsSurface ? TranscriberTheme.shadow.opacity(TranscriberTheme.opacityHeavy) : .clear,
-                radius: rem(TranscriberListMetrics.actionPanelShadowRadius),
-                y: rem(TranscriberListMetrics.actionPanelShadowOffsetY))
-        .onAppear { queryFocused = showsFilterField }
+        .clipShape(RoundedRectangle(cornerRadius: m.cornerPanel))
+        .transcriberElevation(drawsSurface ? .overlay : nil)
+        .onAppear { queryFocused = showsFilterField && focusesFilterField }
+        .task {
+            // While VoiceOver or another reader follows the window, the first request of a panel
+            // that opens again goes nowhere, and typing would miss the field. Ask until it has it.
+            // A field somebody went to in the meantime keeps the keyboard.
+            guard showsFilterField, focusesFilterField else { return }
+            let editorAtOpening = NSApp.keyWindow?.firstResponder as? NSText
+            for _ in 0..<5 {
+                try? await Task.sleep(for: .milliseconds(30))
+                guard !Task.isCancelled, !queryFocused else { return }
+                if let editor = NSApp.keyWindow?.firstResponder as? NSText, editor !== editorAtOpening { return }
+                queryFocused = true
+            }
+        }
         .onChange(of: showsFilterField) { _, show in
             if show { queryFocused = true }
         }
@@ -639,27 +1072,41 @@ struct TranscriberActionPanel: View {
     }
 }
 
+private extension View {
+    /// Reports whether this scrolled list goes on below the edge of its scroll view.
+    func onRowsBelowChange(_ action: @escaping (Bool) -> Void) -> some View {
+        onGeometryChange(for: Bool.self) { proxy in
+            guard let visible = proxy.bounds(of: .scrollView) else { return false }
+            return TranscriberActionPanelLogic.hasRowsBelow(contentHeight: proxy.size.height,
+                                                            visibleBottom: visible.maxY)
+        } action: { action($0) }
+    }
+}
+
 /// The top row of a page inside the Menu panel: a back chevron and the page title.
 struct TranscriberActionPanelBackRow: View {
     let title: String
     let onBack: () -> Void
     @State private var isHovering = false
+    @Environment(\.transcriberZoomExempt) private var exempt
+    /// Actual size in a menu of a floating surface, the main window zoom elsewhere.
+    private var m: TranscriberMetrics { exempt ? .fixed : .live }
 
     var body: some View {
         Button(action: onBack) {
-            HStack(spacing: TranscriberTheme.spacing6) {
-                TranscriberIcon(.caretLeft, size: rem(10))
+            HStack(spacing: m.spacing6) {
+                TranscriberIcon(.caretLeft, size: m.glyphMicro)
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .accessibilityHidden(true)
                 Text(title)
-                    .font(TranscriberTheme.metadata())
+                    .font(m.metadata())
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .lineLimit(1)
                     .truncationMode(.tail)
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, TranscriberTheme.spacing10)
-            .frame(maxWidth: .infinity, minHeight: rem(28), alignment: .leading)
+            .padding(.horizontal, m.spacing10)
+            .frame(maxWidth: .infinity, minHeight: m.rem(TranscriberListMetrics.actionPanelBackRowHeight), alignment: .leading)
             .background(isHovering ? TranscriberTheme.backgroundHover : Color.clear)
             .contentShape(Rectangle())
         }
@@ -670,6 +1117,21 @@ struct TranscriberActionPanelBackRow: View {
 }
 
 // MARK: - 7a. MENU PANEL PARTS
+/// The foot of two columns taller than their room: the fade and the More below line of a one-column
+/// list, laid over the end of the columns, since their rows end at different heights and the line
+/// cannot take the place of whole rows. It goes once the end is in view.
+struct TranscriberActionPanelMoreBelow: View {
+    var body: some View {
+        VStack(spacing: 0) {
+            TranscriberActionPanelFade(edge: .bottom)
+            TranscriberActionPanelMore()
+                .background(TranscriberTheme.backgroundRaised)
+        }
+        // The wheel and the pointer reach the list under it.
+        .allowsHitTesting(false)
+    }
+}
+
 /// One row of the Menu panel: the mark column, the icon slot, the title with its badges, an
 /// optional description line under it, the current value and the trailing key, return key or
 /// chevron. Lists that show Menu panel rows outside the panel, such as the chat's "/"
@@ -682,6 +1144,9 @@ struct TranscriberActionRow: View {
     var showsReturnHint = true
     var onHover: (() -> Void)? = nil
     let onRun: () -> Void
+    @Environment(\.transcriberZoomExempt) private var exempt
+    /// Actual size in a menu of a floating surface, the main window zoom elsewhere.
+    private var m: TranscriberMetrics { exempt ? .fixed : .live }
 
     private var effectiveMark: TranscriberActionMark {
         TranscriberActionPanelLogic.mark(of: action)
@@ -692,77 +1157,31 @@ struct TranscriberActionRow: View {
         return action.highlightsQuery ? TranscriberSearchHighlightLogic.terms(in: highlightQuery) : []
     }
 
+    /// The words in the font of their line. Only the runs that match a search differ.
     private func styledText(_ text: String, font: Font) -> Text {
         let terms = highlightTerms
-        guard !terms.isEmpty else { return Text(text) }
-        return Text(TranscriberSearchHighlightLogic.attributed(text, terms: terms, font: font))
+        guard !terms.isEmpty else { return Text(text).font(font) }
+        return Text(TranscriberSearchHighlightLogic.attributed(text, terms: terms, font: font)).font(font)
     }
 
     var body: some View {
-        let ink: Color = !action.isEnabled
-            ? TranscriberTheme.textTertiary
-            : (action.role == .destructive ? TranscriberTheme.destructiveText : TranscriberTheme.textPrimary)
-        let iconInk: Color = !action.isEnabled
-            ? TranscriberTheme.textTertiary
-            : (action.role == .destructive ? TranscriberTheme.destructiveText : TranscriberTheme.textSecondary)
+        let ink = TranscriberActionPanelLogic.ink(of: action, resting: TranscriberTheme.textPrimary)
+        let iconInk = TranscriberActionPanelLogic.ink(of: action, resting: TranscriberTheme.textSecondary)
         return Button(action: onRun) {
-            HStack(alignment: action.subtitle == nil ? .center : .top, spacing: TranscriberTheme.spacing10) {
-                if showsMarkColumn {
-                    markView
-                        .frame(width: rem(14))
-                        .padding(.trailing, -TranscriberTheme.spacing4)
-                        .padding(.top, action.subtitle == nil ? 0 : rem(6))
-                }
-                // The mark column carries the choice, so a chosen row keeps its own icon.
-                if !action.symbol.isEmpty {
-                    TranscriberStoredIcon(symbol: action.symbol, size: TranscriberTheme.glyphSmall)
-                        .foregroundStyle(iconInk)
-                        .frame(width: rem(15))
-                        .padding(.top, action.subtitle == nil ? 0 : rem(2))
-                        .accessibilityHidden(true)
-                }
-                VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
-                    HStack(spacing: TranscriberTheme.spacing10) {
-                        styledText(action.title, font: TranscriberTheme.calloutMedium())
-                            .foregroundStyle(ink)
-                            .lineLimit(1)
-                            .layoutPriority(2)
-                        if action.subtitle != nil {
-                            ForEach(action.badges, id: \.self) { badge in
-                                TranscriberBadge(text: badge.text, tone: .neutral, symbol: badge.symbol, neutralInk: TranscriberTheme.textSecondary)
-                                    .fixedSize()
-                            }
-                            Spacer(minLength: rem(8))
-                            valueLabel
-                            accessory
-                        }
-                    }
-                    if let subtitle = action.subtitle {
-                        styledText(subtitle, font: TranscriberTheme.caption())
-                            .foregroundStyle(TranscriberTheme.textTertiary)
-                            .lineLimit(isSelected ? 2 : 1)
-                            .truncationMode(.tail)
-                    }
-                }
-                if action.subtitle == nil {
-                    Spacer(minLength: rem(8))
-                    ForEach(action.badges, id: \.self) { badge in
-                        TranscriberBadge(text: badge.text, tone: .neutral, symbol: badge.symbol, neutralInk: TranscriberTheme.textSecondary)
-                            .fixedSize()
-                    }
-                    valueLabel
-                    accessory
-                }
-            }
-            .padding(.horizontal, TranscriberTheme.spacing10)
-            .padding(.vertical, action.subtitle == nil ? 0 : rem(6))
+            // A one-line row competes with its key cap as a whole. A described row only does so
+            // on its title line, since its description wraps under it.
+            keyCapFitting(when: action.subtitle == nil, line(ink: ink, iconInk: iconInk))
+            .padding(.horizontal, m.spacing10)
+            .padding(.vertical, action.subtitle == nil ? 0 : m.spacing6)
             .frame(maxWidth: .infinity,
-                   minHeight: rem(action.subtitle == nil ? TranscriberListMetrics.actionPanelRowHeight : TranscriberListMetrics.actionPanelTwoLineRowHeight),
+                   minHeight: m.rem(action.subtitle == nil ? TranscriberListMetrics.actionPanelRowHeight : TranscriberListMetrics.actionPanelTwoLineRowHeight),
                    alignment: .leading)
-            .background(TranscriberSelectionPlate(isSelected: isSelected, radius: TranscriberTheme.cornerSelection))
+            .background(TranscriberSelectionPlate(isSelected: isSelected, radius: m.cornerSmall))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        // The system's plain style dims a disabled label once more, under the ink the row already
+        // takes, so the row wears the press style that draws nothing.
+        .transcriberTriggerPress()
         .disabled(!action.isEnabled)
         .onHover { hovering in
             if hovering { onHover?() }
@@ -773,22 +1192,141 @@ struct TranscriberActionRow: View {
         .chatAccessibilityIdentifier(action.identifier)
     }
 
+    /// The mark column, icon, title, description and what trails them.
+    private func line(ink: Color, iconInk: Color) -> some View {
+        let symbolIsMark = TranscriberActionPanelLogic.drawsSymbolInMarkColumn(action, showsMarkColumn: showsMarkColumn)
+        return HStack(alignment: action.subtitle == nil ? .center : .top, spacing: m.spacing10) {
+            if showsMarkColumn {
+                Group {
+                    if symbolIsMark {
+                        TranscriberStoredIcon(symbol: action.symbol, size: m.glyphMicro)
+                            .foregroundStyle(iconInk)
+                            .accessibilityHidden(true)
+                    } else {
+                        markView
+                    }
+                }
+                    .frame(width: m.rem(TranscriberActionPanelMetrics.markColumnWidth))
+                    .padding(.trailing, -m.spacing4)
+                    .padding(.top, action.subtitle == nil ? 0 : m.spacing6)
+            }
+            // The mark column carries the choice, so a chosen row keeps its own icon.
+            if let person = action.avatarName {
+                // Wider than the icon slot on both sides, so the titles stay in one line with
+                // the rows that carry an icon.
+                TranscriberAvatar(name: person, size: TranscriberListMetrics.actionPanelAvatarSize,
+                                  fontSize: TranscriberListMetrics.actionPanelAvatarFontSize)
+                    .opacity(action.isEnabled ? 1 : TranscriberTheme.disabledGraphic)
+                    .frame(width: m.rem(TranscriberActionPanelMetrics.iconColumnWidth))
+            } else if !action.symbol.isEmpty, !symbolIsMark {
+                TranscriberStoredIcon(symbol: action.symbol, size: m.glyphSmall)
+                    .foregroundStyle(iconInk)
+                    .frame(width: m.rem(TranscriberActionPanelMetrics.iconColumnWidth))
+                    .padding(.top, action.subtitle == nil ? 0 : m.spacing2)
+                    .accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: m.spacing2) {
+                keyCapFitting(when: action.subtitle != nil, titleLine(ink: ink))
+                if let subtitle = action.subtitle {
+                    styledText(subtitle, font: m.caption())
+                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .lineLimit(2)
+                        .truncationMode(.tail)
+                }
+            }
+            // The name is asked for its width first, and the badges take what it leaves.
+            .layoutPriority(action.subtitle == nil ? 1 : 0)
+            if action.subtitle == nil {
+                // The spacer stands in a stack without gaps, so the empty room has no width and no
+                // second gap. Either one costs a row its key cap while the name has room.
+                HStack(spacing: 0) {
+                    Spacer(minLength: 0)
+                    HStack(spacing: m.spacing10) {
+                        fittingBadges
+                        valueLabel
+                        accessory
+                    }
+                }
+            }
+        }
+    }
+
+    /// The title, and on a described row its badges, value and key cap beside it.
+    private func titleLine(ink: Color) -> some View {
+        HStack(spacing: m.spacing10) {
+            styledText(action.title, font: m.calloutMedium())
+                .foregroundStyle(ink)
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .layoutPriority(2)
+                // A name cut to an ellipsis keeps its whole text on hover.
+                .help(action.title)
+            if action.subtitle != nil {
+                ForEach(action.badges, id: \.self) { badge in
+                    TranscriberBadge(text: badge.text, tone: .neutral, symbol: badge.symbol, neutralInk: TranscriberTheme.textSecondary)
+                        .fixedSize()
+                }
+                Spacer(minLength: 0)
+                valueLabel
+                accessory
+            }
+        }
+    }
+
+    /// Draws `row` whole where it fits. A tighter row drops its key cap and lets its value give
+    /// way, so the word and the caret stay whole, and only then is the word cut. The key still
+    /// runs the row.
+    @ViewBuilder
+    private func keyCapFitting<Row: View>(when fits: Bool, _ row: Row) -> some View {
+        let hasKeyCap = isSelected ? showsReturnHint : action.shortcut != nil
+        if fits, hasKeyCap || action.valueText?.isEmpty == false {
+            ViewThatFits(in: .horizontal) {
+                row
+                row.environment(\.transcriberActionRowIsTight, true)
+            }
+        } else {
+            row
+        }
+    }
+
     /// The trailing key, return key or chevron. A described row keeps it on the title line, so
     /// the description keeps the row's full width and moving the highlight never cuts it shorter.
     @ViewBuilder
     private var accessory: some View {
-        HStack(spacing: TranscriberTheme.spacing4) {
+        HStack(spacing: m.spacing4) {
             // Return runs the highlighted row, so it shows the return key, as Raycast does.
             if isSelected, showsReturnHint {
-                TranscriberShortcutHint(shortcut: .returnKey)
+                TranscriberActionRowKeyCap(shortcut: .returnKey)
             } else if !isSelected, let shortcut = action.shortcut {
-                TranscriberShortcutHint(shortcut: shortcut)
+                TranscriberActionRowKeyCap(shortcut: shortcut)
             }
             // A row with a settings page keeps its disclosure chevron even while focused.
             if action.children != nil || action.detail != nil {
-                TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall)
+                TranscriberIcon(.caretRight, size: m.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .accessibilityHidden(true)
+            }
+        }
+    }
+
+    /// The badges of a row without a description line: all of them, else the first, such as
+    /// Default, else none. A name is never cut to keep a badge.
+    @ViewBuilder
+    private var fittingBadges: some View {
+        if !action.badges.isEmpty {
+            ViewThatFits(in: .horizontal) {
+                badgeRow(action.badges)
+                badgeRow(Array(action.badges.prefix(1)))
+                Color.clear.frame(width: 0, height: 0)
+            }
+        }
+    }
+
+    private func badgeRow(_ badges: [TranscriberActionBadge]) -> some View {
+        HStack(spacing: m.spacing10) {
+            ForEach(badges, id: \.self) { badge in
+                TranscriberBadge(text: badge.text, tone: .neutral, symbol: badge.symbol, neutralInk: TranscriberTheme.textSecondary)
+                    .fixedSize()
             }
         }
     }
@@ -797,13 +1335,29 @@ struct TranscriberActionRow: View {
     @ViewBuilder
     private var valueLabel: some View {
         if let valueText = action.valueText, !valueText.isEmpty {
-            Text(valueText)
-                .font(TranscriberTheme.callout())
-                .foregroundStyle(TranscriberTheme.textTertiary)
-                .lineLimit(1)
-                .truncationMode(.tail)
-                .layoutPriority(0)
-                .accessibilityHidden(true)
+            if action.valueIsStep {
+                // A step the whole row runs, such as Download, wears the outlined regular button,
+                // so it never reads as a bare word beside a badged row. It takes its own width,
+                // so the title gives way first and the word is never cut.
+                TranscriberButtonLabel(valueText, size: .regular)
+                    .foregroundStyle(TranscriberTheme.textPrimary)
+                    .frame(minHeight: m.rem(TranscriberControlSize.regular.height))
+                    .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: m.cornerSmall))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: m.cornerSmall)
+                            .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
+                    }
+                    .fixedSize()
+                    .accessibilityHidden(true)
+            } else {
+                Text(valueText)
+                    .font(m.callout())
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                    .modifier(TranscriberActionRowValueWidth(isShort: TranscriberActionPanelLogic.keepsValueWhole(valueText)))
+                    .accessibilityHidden(true)
+            }
         }
     }
 
@@ -811,19 +1365,57 @@ struct TranscriberActionRow: View {
     private var markView: some View {
         switch effectiveMark {
         case .on:
-            TranscriberIcon(.check, size: rem(10))
+            TranscriberIcon(.check, size: m.glyphMicro)
                 .foregroundStyle(TranscriberTheme.accentText)
                 .accessibilityHidden(true)
         case .mixed:
-            RoundedRectangle(cornerRadius: TranscriberTheme.cornerMicro)
+            RoundedRectangle(cornerRadius: m.cornerMicro)
                 .fill(TranscriberTheme.accentText)
-                .frame(width: rem(8), height: rem(2))
+                .frame(width: m.rem(TranscriberActionPanelMetrics.mixedMarkWidth),
+                       height: m.rem(TranscriberActionPanelMetrics.mixedMarkHeight))
                 .accessibilityHidden(true)
         case .off, .none:
             Color.clear
-                .frame(width: rem(10), height: rem(10))
+                .frame(width: m.glyphMicro, height: m.glyphMicro)
                 .accessibilityHidden(true)
         }
+    }
+}
+
+/// Set on the variant of a row that has no room for everything it carries.
+private struct TranscriberActionRowTightKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+private extension EnvironmentValues {
+    var transcriberActionRowIsTight: Bool {
+        get { self[TranscriberActionRowTightKey.self] }
+        set { self[TranscriberActionRowTightKey.self] = newValue }
+    }
+}
+
+/// The key cap of a row, which leaves a tight row before the row's word is cut.
+private struct TranscriberActionRowKeyCap: View {
+    let shortcut: TranscriberShortcut
+    @Environment(\.transcriberActionRowIsTight) private var isTight
+
+    var body: some View {
+        if !isTight {
+            TranscriberShortcutHint(shortcut: shortcut)
+        }
+    }
+}
+
+/// A short value, such as a day, stays whole in every row and the title shortens at its end, with
+/// the whole title in its help. A long value stays in a tight row only as far as the title leaves room.
+private struct TranscriberActionRowValueWidth: ViewModifier {
+    let isShort: Bool
+    @Environment(\.transcriberActionRowIsTight) private var isTight
+
+    func body(content: Content) -> some View {
+        content
+            .layoutPriority(isShort || !isTight ? 1 : 0)
+            .fixedSize(horizontal: isShort, vertical: false)
     }
 }
 
@@ -832,14 +1424,85 @@ struct TranscriberActionRow: View {
 struct TranscriberActionPanelEmpty: View {
     static let defaultMessage = "No matching actions"
     var message: String = defaultMessage
+    @Environment(\.transcriberZoomExempt) private var exempt
+    /// Actual size in a menu of a floating surface, the main window zoom elsewhere.
+    private var m: TranscriberMetrics { exempt ? .fixed : .live }
 
     var body: some View {
         Text(message)
-            .font(TranscriberTheme.callout())
+            .font(m.callout())
             .foregroundStyle(TranscriberTheme.textTertiary)
-            .padding(TranscriberTheme.spacing10)
+            .padding(m.spacing10)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityIdentifier("actionPanel.empty")
+    }
+}
+
+/// Where the end of the list sits against its viewport, so the More below line knows when the
+/// last row is in view.
+private struct TranscriberActionPanelListEndKey: PreferenceKey {
+    static let space = "actionPanel.list"
+    static let defaultValue: CGFloat = .greatestFiniteMagnitude
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = min(value, nextValue()) }
+}
+
+/// Where the top of the list sits against its viewport, so a scrolled list fades its cut edges.
+private struct TranscriberActionPanelListStartKey: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = min(value, nextValue()) }
+}
+
+/// The fade into the panel fill at an edge that cuts a scrolled list.
+private struct TranscriberActionPanelFade: View {
+    let edge: VerticalEdge
+    @Environment(\.transcriberZoomExempt) private var exempt
+    /// Actual size in a menu of a floating surface, the main window zoom elsewhere.
+    private var m: TranscriberMetrics { exempt ? .fixed : .live }
+
+    var body: some View {
+        LinearGradient(colors: [TranscriberTheme.backgroundRaised, TranscriberTheme.backgroundRaised.opacity(0)],
+                       startPoint: edge == .top ? .top : .bottom,
+                       endPoint: edge == .top ? .bottom : .top)
+            .frame(height: m.rem(TranscriberListMetrics.actionPanelFadeHeight))
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
+/// The drawn bottom edge of every row, measured in the list's own space, so scrolling never moves it.
+private struct TranscriberActionPanelRowEdgesKey: PreferenceKey {
+    static let space = "actionPanel.rows"
+    static var defaultValue: [TranscriberActionPanelRowEdge] { [] }
+    static func reduce(value: inout [TranscriberActionPanelRowEdge], nextValue: () -> [TranscriberActionPanelRowEdge]) {
+        value += nextValue()
+    }
+}
+
+/// The line under a list that is longer than its panel. It goes once the last row is in view, and
+/// the list takes its place, so the panel never changes height while the list scrolls. A list that
+/// a panel cuts at its top says so with the same line over it.
+struct TranscriberActionPanelMore: View {
+    var edge: VerticalEdge = .bottom
+    @Environment(\.transcriberZoomExempt) private var exempt
+    /// Actual size in a menu of a floating surface, the main window zoom elsewhere.
+    private var m: TranscriberMetrics { exempt ? .fixed : .live }
+
+    var body: some View {
+        HStack(spacing: m.spacing4) {
+            Text(edge == .top ? "More above" : "More below")
+                .font(m.metadata())
+            TranscriberIcon(edge == .top ? .caretUp : .caretDown, size: m.glyphSmall)
+        }
+        .foregroundStyle(TranscriberTheme.textTertiary)
+        .frame(maxWidth: .infinity)
+        .frame(height: m.rem(TranscriberListMetrics.actionPanelMoreHeight))
+        // The hairline stands between the line and the list.
+        .overlay(alignment: edge == .top ? .bottom : .top) {
+            Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberListMetrics.actionPanelHairline)
+        }
+        .allowsHitTesting(false)
+        // VoiceOver reads every row of the list, so the cue would only repeat what it finds.
+        .accessibilityHidden(true)
     }
 }
 
@@ -847,25 +1510,28 @@ struct TranscriberActionPanelEmpty: View {
 struct TranscriberActionSectionHeader: View {
     let title: String
     var note: String? = nil
+    @Environment(\.transcriberZoomExempt) private var exempt
+    /// Actual size in a menu of a floating surface, the main window zoom elsewhere.
+    private var m: TranscriberMetrics { exempt ? .fixed : .live }
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing8) {
+        HStack(alignment: .firstTextBaseline, spacing: m.spacing8) {
             // A title with a note reads one step brighter so the two words stay apart. A plain
             // title keeps the Menu panel's quiet header ink.
             Text(title)
-                .font(TranscriberTheme.metadata())
+                .font(m.metadata())
                 .foregroundStyle(note == nil ? TranscriberTheme.textTertiary : TranscriberTheme.textSecondary)
             if let note {
                 Text(note)
-                    .font(TranscriberTheme.metadataRegular())
+                    .font(m.metadataRegular())
                     .foregroundStyle(TranscriberTheme.textTertiary)
             }
         }
         .lineLimit(1)
         .truncationMode(.tail)
-        .padding(.horizontal, TranscriberTheme.spacing10)
-        .padding(.top, TranscriberTheme.spacing6)
-        .padding(.bottom, TranscriberTheme.spacing3)
+        .padding(.horizontal, m.spacing10)
+        .padding(.top, m.spacing6)
+        .padding(.bottom, m.spacing3)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
@@ -877,28 +1543,32 @@ struct TranscriberActionSectionHeader: View {
 struct TranscriberActionPanelNoticeView: View {
     let notice: TranscriberActionPanelNotice
     let onDismiss: () -> Void
+    @Environment(\.transcriberZoomExempt) private var exempt
+    /// Actual size in a menu of a floating surface, the main window zoom elsewhere.
+    private var m: TranscriberMetrics { exempt ? .fixed : .live }
 
     var body: some View {
-        HStack(alignment: .top, spacing: TranscriberTheme.spacing10) {
+        HStack(alignment: .top, spacing: m.spacing10) {
             (Text(notice.title).foregroundStyle(TranscriberTheme.textPrimary).fontWeight(.semibold)
                 + Text(" " + notice.message).foregroundStyle(TranscriberTheme.textSecondary))
-                .font(TranscriberTheme.caption())
+                .font(m.caption())
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button(action: onDismiss) {
-                TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
+                TranscriberIcon(.x, size: m.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                    .frame(width: rem(18), height: rem(18))
+                    .frame(width: m.rem(TranscriberActionPanelMetrics.dismissBoxSide),
+                           height: m.rem(TranscriberActionPanelMetrics.dismissBoxSide))
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .help("Dismiss tip")
             .accessibilityLabel("Dismiss tip")
         }
-        .padding(TranscriberTheme.spacing10)
-        .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
-        .padding(.horizontal, rem(TranscriberListMetrics.actionPanelPadding + 2))
-        .padding(.top, rem(TranscriberListMetrics.actionPanelPadding + 2))
+        .padding(m.spacing10)
+        .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: m.cornerMedium))
+        .padding(.horizontal, m.rem(TranscriberListMetrics.actionPanelPadding) + m.spacing2)
+        .padding(.top, m.rem(TranscriberListMetrics.actionPanelPadding) + m.spacing2)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("actionPanel.notice")
     }
@@ -909,17 +1579,20 @@ struct TranscriberActionPanelNoticeView: View {
 struct TranscriberActionPanelPreview: View {
     let title: String
     let text: String
+    @Environment(\.transcriberZoomExempt) private var exempt
+    /// Actual size in a menu of a floating surface, the main window zoom elsewhere.
+    private var m: TranscriberMetrics { exempt ? .fixed : .live }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberListMetrics.actionPanelHairline)
             Text(text)
-                .font(TranscriberTheme.caption())
+                .font(m.caption())
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .lineLimit(3)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, TranscriberTheme.spacing14)
-                .padding(.vertical, TranscriberTheme.spacing10)
+                .padding(.horizontal, m.spacing14)
+                .padding(.vertical, m.spacing10)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(TranscriberTheme.backgroundHover)
         }
@@ -935,12 +1608,76 @@ extension TranscriberActionBarPlacement {
     var panelAlignment: Alignment { isHeader ? .topTrailing : .bottomTrailing }
 }
 
+private struct TranscriberActionPanelRoomKey: EnvironmentKey {
+    static let defaultValue: CGFloat? = nil
+}
+
+private struct TranscriberActionPanelLimitKey: EnvironmentKey {
+    static let defaultValue: CGFloat? = nil
+}
+
+private struct TranscriberActionPanelKeptClearKey: EnvironmentKey {
+    static let defaultValue: CGRect? = nil
+}
+
+extension EnvironmentValues {
+    /// The room of the surface a Command-K panel hangs over, in unzoomed points, or nil where
+    /// nothing measured it.
+    var transcriberActionPanelRoom: CGFloat? {
+        get { self[TranscriberActionPanelRoomKey.self] }
+        set { self[TranscriberActionPanelRoomKey.self] = newValue }
+    }
+
+    /// A bar the Command-K panel of an in-page host must not cover, in the window's coordinates,
+    /// as `.global` reports it. The panel starts under it and takes what is left of the surface.
+    /// A screen sets it on its panel layer while the bar holds a control that has to stay in sight.
+    var transcriberActionPanelKeptClear: CGRect? {
+        get { self[TranscriberActionPanelKeptClearKey.self] }
+        set { self[TranscriberActionPanelKeptClearKey.self] = newValue }
+    }
+
+    /// The height a panel drawn inside the window may not pass, in unzoomed points. Only the inset
+    /// of an in-page panel sets it: a floating panel may reach past its window.
+    fileprivate var transcriberActionPanelLimit: CGFloat? {
+        get { self[TranscriberActionPanelLimitKey.self] }
+        set { self[TranscriberActionPanelLimitKey.self] = newValue }
+    }
+}
+
+/// Insets a Command-K panel beside its bar and tells it how much room its surface has, so a
+/// screen that places its own panel needs no arithmetic for the list to grow.
+private struct TranscriberActionPanelInsetModifier: ViewModifier {
+    let placement: TranscriberActionBarPlacement
+    var trailingInset: CGFloat? = nil
+    @State private var surface: CGRect = .zero
+    @Environment(\.transcriberActionPanelKeptClear) private var keptClear
+    @Environment(\.transcriberZoomExempt) private var exempt
+    /// Actual size in a menu of a floating surface, the main window zoom elsewhere.
+    private var m: TranscriberMetrics { exempt ? .fixed : .live }
+
+    func body(content: Content) -> some View {
+        let covered = TranscriberActionPanelLogic.covered(by: keptClear, surface: surface)
+        let room = surface.height > 0
+            ? TranscriberActionPanelLogic.room(surfaceHeight: surface.height, covered: covered, metrics: m) : nil
+        return content
+            .environment(\.transcriberActionPanelRoom, room)
+            .environment(\.transcriberActionPanelLimit, room)
+            .padding(.trailing, trailingInset ?? m.spacing8)
+            .padding(.top, placement.isHeader ? covered + m.spacing6 : 0)
+            .padding(.bottom, placement.isHeader ? 0 : m.spacing6)
+            // The frame takes the surface's height whatever the panel needs, and adds no hit area,
+            // so a click beside the panel still reaches the layer that closes it.
+            .frame(maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: placement.panelAlignment)
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { surface = $0 }
+    }
+}
+
 extension View {
-    /// The panel's inset from the screen edges beside the bar that opened it.
-    func transcriberActionPanelInset(_ placement: TranscriberActionBarPlacement = .header) -> some View {
-        self
-            .padding(.trailing, TranscriberTheme.spacing8)
-            .padding(placement.isHeader ? .top : .bottom, TranscriberTheme.spacing6)
+    /// The panel's inset from the screen edges beside the bar that opened it. Put it on the
+    /// panel inside the layer that covers the surface, which the list then grows into.
+    func transcriberActionPanelInset(_ placement: TranscriberActionBarPlacement = .header,
+                                     trailingInset: CGFloat? = nil) -> some View {
+        modifier(TranscriberActionPanelInsetModifier(placement: placement, trailingInset: trailingInset))
     }
 }
 
@@ -957,21 +1694,45 @@ struct TranscriberActionPanelOverlay: View {
     var onDismiss: () -> Void = {}
     /// The bar that opened the panel, which decides the corner it opens from.
     var placement: TranscriberActionBarPlacement = .header
+    /// The most height the panel may take in unzoomed points, or nil for the shared list cap.
+    var maximumHeight: CGFloat? = nil
+    /// The most width the panel may take in unzoomed points, or nil for the shared width. A host
+    /// that must keep the panel inside a narrow window passes its cap, and the overlay then also
+    /// holds the panel 16 u inside the visible width it measures, so no word or key cap is cut
+    /// at the window edge.
+    var maximumWidth: CGFloat? = nil
+    /// The distance the panel's trailing edge keeps from the surface's trailing edge, in drawn
+    /// points, or nil for the shared inset. A page whose content stands inside a grid gutter
+    /// passes that gutter, so the panel ends on the content's right line and not on the window's.
+    var trailingInset: CGFloat? = nil
+    @Environment(\.transcriberZoomExempt) private var exempt
+    /// Actual size in a menu of a floating surface, the main window zoom elsewhere.
+    private var m: TranscriberMetrics { exempt ? .fixed : .live }
 
     var body: some View {
-        ZStack(alignment: placement.panelAlignment) {
-            Color.clear
-                .contentShape(Rectangle())
-                .onTapGesture { onDismiss() }
-                .accessibilityHidden(true)
-            TranscriberActionPanel(
-                pageTitle: pageTitle,
-                sections: sections,
-                selectedID: selectedID,
-                query: $query,
-                onRun: onRun
-            )
-            .transcriberActionPanelInset(placement)
+        // The reader says how much room the surface under the bar has for the list.
+        GeometryReader { surface in
+            // The visible width less 16 u on each side caps the panel, so a narrow window cuts
+            // no word or key cap at the window edge.
+            let width = TranscriberActionPanelLogic.cappedWidth(maximum: maximumWidth,
+                                                                visibleWidth: surface.size.width, metrics: m)
+            ZStack(alignment: placement.panelAlignment) {
+                Color.clear
+                    .contentShape(Rectangle())
+                    .onTapGesture { onDismiss() }
+                    .accessibilityHidden(true)
+                TranscriberActionPanel(
+                    pageTitle: pageTitle,
+                    sections: sections,
+                    selectedID: selectedID,
+                    query: $query,
+                    width: width,
+                    maximumHeight: maximumHeight,
+                    roomCap: TranscriberActionPanelLogic.room(surfaceHeight: surface.size.height),
+                    onRun: onRun
+                )
+                .transcriberActionPanelInset(placement, trailingInset: trailingInset)
+            }
         }
         .onChange(of: query) { _, _ in onQueryChanged() }
     }
@@ -1076,8 +1837,11 @@ enum TranscriberBlockActionMenu {
         let third = TranscriberActionSection(id: "block.ask", actions: [
             TranscriberAction(id: askID, title: "Ask about this block", symbol: "bubble.left",
                          shortcut: TranscriberShortcut("j", .command), isEnabled: canAsk) { perform(askID) },
-            TranscriberAction(id: improveID, title: "Improve", symbol: "sparkle",
-                         shortcut: TranscriberShortcut("i", [.option, .command]), isEnabled: canImprove) { perform(improveID) },
+            // The one name of the skill, as the skill enum and the selection bar read it. No key
+            // cap: no command of the app owns Option-Command-I, so the cap would advertise a key
+            // that runs nothing outside this open menu.
+            TranscriberAction(id: improveID, title: "Improve writing", symbol: "sparkle",
+                         isEnabled: canImprove) { perform(improveID) },
         ])
         return [first, second, third]
     }
@@ -1114,7 +1878,7 @@ enum TranscriberSlashInserterModel {
                          children: transcriptChildren) { perform(transcriptID) },
         ])
         let text = TranscriberActionSection(id: "slash.text", title: "Text", actions: [
-            TranscriberAction(id: "slash-text", title: "Text", symbol: "text") { perform("slash-text") },
+            TranscriberAction(id: "slash-text", title: "Text", symbol: NotesToolbarBlockType.text.symbol ?? "") { perform("slash-text") },
             TranscriberAction(id: "slash-h1", title: "H1 Heading 1", symbol: "", badges: [TranscriberActionBadge(text: "#")]) { perform("slash-h1") },
             TranscriberAction(id: "slash-h2", title: "H2 Heading 2", symbol: "", badges: [TranscriberActionBadge(text: "##")]) { perform("slash-h2") },
             TranscriberAction(id: "slash-h3", title: "H3 Heading 3", symbol: "", badges: [TranscriberActionBadge(text: "###")]) { perform("slash-h3") },

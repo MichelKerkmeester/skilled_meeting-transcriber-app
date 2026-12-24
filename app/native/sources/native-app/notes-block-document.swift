@@ -16,6 +16,18 @@ struct NotesInlineStyle: OptionSet, Equatable, Hashable, Sendable {
     static let underline = NotesInlineStyle(rawValue: 1 << 2)
     static let strikethrough = NotesInlineStyle(rawValue: 1 << 3)
     static let inlineCode = NotesInlineStyle(rawValue: 1 << 4)
+
+    /// The name of a single mark.
+    var title: String {
+        switch self {
+        case .bold: return "Bold"
+        case .italic: return "Italic"
+        case .underline: return "Underline"
+        case .strikethrough: return "Strikethrough"
+        case .inlineCode: return "Inline code"
+        default: return "Style"
+        }
+    }
 }
 
 struct NotesInlineRun: Equatable, Sendable {
@@ -23,6 +35,24 @@ struct NotesInlineRun: Equatable, Sendable {
     var styles: NotesInlineStyle
     var link: String?
     var color: String?
+}
+
+extension NotesInlineRun {
+    /// Whether a character is one of the signs that write this run's marks or its link.
+    func reads(_ sign: Character) -> Bool { withoutMarks(readBy: sign) != self }
+
+    /// The run without the marks a character is a sign of.
+    func withoutMarks(readBy sign: Character) -> NotesInlineRun {
+        var plain = self
+        switch sign {
+        case "[", "]", "(", ")": plain.link = nil
+        case "*": plain.styles.subtract([.bold, .italic])
+        case "~": plain.styles.remove(.strikethrough)
+        case "`": plain.styles.remove(.inlineCode)
+        default: break
+        }
+        return plain
+    }
 }
 
 struct NotesInlineSpan: Equatable, Sendable {
@@ -63,6 +93,34 @@ struct NotesInlineContent: Equatable, Sendable {
 
         func render(_ text: String, like run: NotesInlineRun) -> String {
             guard !text.isEmpty else { return "" }
+            if let sign = text.firstIndex(where: { run.reads($0) }) {
+                // A sign that is part of the text can end the mark or link early, and what follows it
+                // would show the signs that close it or leave the page as an address. So they stand
+                // around it on both sides, unless the text reads back as it is.
+                let whole = NotesInlineRun(text: text, styles: run.styles, link: run.link, color: run.color)
+                let markdown = markup(text, like: run)
+                if NotesInlineParser.parse(markdown).runs == [whole] { return markdown }
+                return render(String(text[..<sign]), like: run) + render(String(text[sign]), like: run.withoutMarks(readBy: text[sign]))
+                    + render(String(text[text.index(after: sign)...]), like: run)
+            }
+            if !run.styles.contains(.inlineCode), !run.styles.isDisjoint(with: [.bold, .italic, .strikethrough]) {
+                // These delimiters do not open or close beside a space, so a space at either end
+                // of the run moves outside them. Inside, the mark would read back as typed stars.
+                let core = text.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !core.isEmpty else {
+                    // A link or color on spaces alone still holds its address or name.
+                    var plainer = run
+                    plainer.styles.subtract([.bold, .italic, .strikethrough])
+                    return markup(text, like: plainer)
+                }
+                if core != text, let range = text.range(of: core) {
+                    return String(text[..<range.lowerBound]) + render(core, like: run) + String(text[range.upperBound...])
+                }
+            }
+            return markup(text, like: run)
+        }
+
+        func markup(_ text: String, like run: NotesInlineRun) -> String {
             var rendered = text
             if run.styles.contains(.inlineCode) {
                 rendered = "`\(rendered)`"
@@ -95,7 +153,9 @@ struct NotesInlineContent: Equatable, Sendable {
             let runLength = runString.length
             var segmentStart = 0
             while anchorIndex < orderedAnchors.count, orderedAnchors[anchorIndex].offset <= cursor + runLength {
-                let anchorOffset = max(segmentStart, min(runLength, orderedAnchors[anchorIndex].offset - cursor))
+                var anchorOffset = max(segmentStart, min(runLength, orderedAnchors[anchorIndex].offset - cursor))
+                // An anchor never stands inside a character, because both halves of it would be lost.
+                if anchorOffset < runLength { anchorOffset = max(segmentStart, runString.rangeOfComposedCharacterSequence(at: anchorOffset).location) }
                 if anchorOffset > segmentStart {
                     let piece = runString.substring(with: NSRange(location: segmentStart, length: anchorOffset - segmentStart))
                     output += render(piece, like: run)
@@ -127,6 +187,28 @@ enum NotesInlineParser {
         var content = NotesInlineContent()
         let text = source as NSString
         parse(text, range: NSRange(location: 0, length: text.length), styles: [], link: nil, color: nil, into: &content)
+        return content
+    }
+
+    /// The parsed text, or nil when it holds syntax the editor does not model and so has to show
+    /// and save as it stands.
+    static func parseModeled(_ source: String) -> NotesInlineContent? {
+        let content = parse(source)
+        return content.containsUnmodeledSyntax ? nil : content
+    }
+
+    /// The parsed text in a form that saves and loads back as itself, with every mark closed on the
+    /// line it opened on. Loose signs beside a mark can pair up another way once the marks are
+    /// written out, so the text is read until it holds.
+    static func parseSettled(_ source: String) -> NotesInlineContent {
+        var content = parse(source).closingMarksAtLineEnds
+        var markdown = source
+        for _ in 0..<4 {
+            let written = content.canonicalMarkdown
+            guard written != markdown else { break }
+            markdown = written
+            content = parse(written).closingMarksAtLineEnds
+        }
         return content
     }
 
@@ -179,9 +261,9 @@ enum NotesInlineParser {
             if unit == 60 {
                 if hasPrefix("<a id=\"", in: source, at: index, limit: limit),
                    let close = find("\"></a>", in: source, from: index + 7, limit: limit),
-                   close.location > index + 7 {
+                   case let identifier = source.substring(with: NSRange(location: index + 7, length: close.location - (index + 7))),
+                   isAttributeValue(identifier) {
                     flush()
-                    let identifier = source.substring(with: NSRange(location: index + 7, length: close.location - (index + 7)))
                     content.anchors.append(NotesInlineAnchor(offset: utf16Length(of: content.runs), id: identifier))
                     index = NSMaxRange(close)
                     continue
@@ -198,12 +280,10 @@ enum NotesInlineParser {
                 }
                 if hasPrefix(colorPrefix, in: source, at: index, limit: limit),
                    let quoteClose = find("\">", in: source, from: index + (colorPrefix as NSString).length, limit: limit),
-                   let spanClose = find("</span>", in: source, from: NSMaxRange(quoteClose), limit: limit) {
-                    let nameRange = NSRange(
-                        location: index + (colorPrefix as NSString).length,
-                        length: quoteClose.location - (index + (colorPrefix as NSString).length)
-                    )
-                    let colorName = source.substring(with: nameRange)
+                   let spanClose = find("</span>", in: source, from: NSMaxRange(quoteClose), limit: limit),
+                   case let nameStart = index + (colorPrefix as NSString).length,
+                   case let colorName = source.substring(with: NSRange(location: nameStart, length: quoteClose.location - nameStart)),
+                   isAttributeValue(colorName) {
                     let inner = NSRange(location: NSMaxRange(quoteClose), length: spanClose.location - NSMaxRange(quoteClose))
                     flush()
                     content.spans.append(NotesInlineSpan(contentRange: inner, styles: styles, link: link, color: colorName))
@@ -296,16 +376,18 @@ enum NotesInlineParser {
 
             // A link label parses recursively while the destination stays raw text.
             if unit == 91 {
+                // The bracket next to the text opens the link, so a loose one before it stays text.
                 if let closeBracket = find("]", in: source, from: index + 1, limit: limit),
-                   closeBracket.location + 1 < limit,
+                   closeBracket.location + 1 < limit, find("[", in: source, from: index + 1, limit: closeBracket.location) == nil,
                    source.character(at: closeBracket.location + 1) == 40,
                    let closeParen = find(")", in: source, from: closeBracket.location + 2, limit: limit) {
                     let destination = source.substring(
                         with: NSRange(location: closeBracket.location + 2, length: closeParen.location - (closeBracket.location + 2))
                     )
-                    if !destination.isEmpty {
+                    let labelRange = NSRange(location: index + 1, length: closeBracket.location - (index + 1))
+                    // A link without a text to click would leave the page with its address.
+                    if isAddress(destination), !parse(source.substring(with: labelRange)).runs.isEmpty {
                         flush()
-                        let labelRange = NSRange(location: index + 1, length: closeBracket.location - (index + 1))
                         content.spans.append(NotesInlineSpan(contentRange: labelRange, styles: styles, link: destination, color: color))
                         parse(source, range: labelRange, styles: styles, link: destination, color: color, into: &content)
                         index = NSMaxRange(closeParen)
@@ -379,6 +461,21 @@ enum NotesInlineParser {
         (unit >= 65 && unit <= 90) || (unit >= 97 && unit <= 122) || unit == 47 || unit == 33 || unit == 63
     }
 
+    /// Whether the text between the quotes of a tag is its value. A tag left open further up would
+    /// otherwise take in all the text up to the next one, which then leaves the page.
+    private static func isAttributeValue(_ text: String) -> Bool {
+        !text.isEmpty && !text.contains { "\"<>".contains($0) || $0.isWhitespace }
+    }
+
+    /// Whether the text in a link's brackets is an address. One never runs over a line break, into
+    /// the next link or past a space, except for a title in quotes behind it. Anything else would
+    /// leave the page as part of a link nobody made.
+    private static func isAddress(_ text: String) -> Bool {
+        guard !text.isEmpty, !text.utf16.contains(10), !text.contains("](") else { return false }
+        guard !text.hasPrefix("<"), let space = text.firstIndex(where: \.isWhitespace) else { return true }
+        return text[space...].first { !$0.isWhitespace }.map { "\"'".contains($0) } ?? false
+    }
+
     private static func imageEnd(_ source: NSString, from start: Int, limit: Int) -> Int? {
         guard let bracketClose = find("](", in: source, from: start + 2, limit: limit),
               let closeParen = find(")", in: source, from: NSMaxRange(bracketClose), limit: limit) else { return nil }
@@ -387,6 +484,25 @@ enum NotesInlineParser {
 }
 
 // MARK: - 3. TASK METADATA
+
+enum NotesClock {
+    /// The seconds of a clock such as 03:45 or 1:02:05, or nil when the text is no clock.
+    static func seconds(_ token: String) -> TimeInterval? {
+        let parts = token.split(separator: ":", omittingEmptySubsequences: false)
+        guard parts.count == 2 || parts.count == 3 else { return nil }
+        var values: [Int] = []
+        for part in parts {
+            guard part.count <= 2, part.allSatisfy(\.isNumber), let value = Int(part) else { return nil }
+            values.append(value)
+        }
+        if values.count == 2 {
+            guard values[1] < 60 else { return nil }
+            return TimeInterval(values[0] * 60 + values[1])
+        }
+        guard values[1] < 60, values[2] < 60 else { return nil }
+        return TimeInterval(values[0] * 3600 + values[1] * 60 + values[2])
+    }
+}
 
 struct NotesTimestampLink: Equatable, Sendable {
     let seconds: Int
@@ -452,56 +568,49 @@ struct NotesTaskMetadata: Equatable, Sendable {
     }
 
     /// Splits trailing metadata tokens from the visible task body. Tokens in the middle of the
-    /// text are left alone because they are ordinary prose.
+    /// text are left alone because they are ordinary prose. So is a token the task has no place
+    /// for, such as a second owner or a date that is no date, because a detail that is neither
+    /// kept nor shown would be lost with the next edit.
     static func parseTaskContent(_ rawContent: String) -> (body: String, metadata: NotesTaskMetadata) {
         var remaining = rawContent.trimmingCharacters(in: .whitespaces)
         var metadata = NotesTaskMetadata()
-        var changed = true
-        while changed {
-            changed = false
-            if let slug = stripTrailing(prefix: "@owner(", suffix: ")", from: &remaining), isValidOwnerSlug(slug) {
-                metadata.ownerSlug = slug
-                changed = true
-            } else if let date = stripTrailing(prefix: "@due(", suffix: ")", from: &remaining), isValidDueDate(date) {
-                metadata.dueDate = date
-                changed = true
-            } else if let timestamp = stripTrailingTimestamp(from: &remaining) {
-                metadata.timestamp = timestamp
-                changed = true
+        while true {
+            if metadata.ownerSlug == nil, let owner = trailingToken("@owner(", in: remaining), isValidOwnerSlug(owner.value) {
+                metadata.ownerSlug = owner.value
+                remaining = owner.before
+            } else if metadata.dueDate == nil, let due = trailingToken("@due(", in: remaining), isValidDueDate(due.value) {
+                metadata.dueDate = due.value
+                remaining = due.before
+            } else if metadata.timestamp == nil, let time = trailingTimestamp(in: remaining) {
+                metadata.timestamp = time.link
+                remaining = time.before
+            } else {
+                return (remaining, metadata)
             }
         }
-        return (remaining.trimmingCharacters(in: .whitespaces), metadata)
     }
 
-    private static func stripTrailing(prefix: String, suffix: String, from text: inout String) -> String? {
-        let trimmed = text.trimmingCharacters(in: .whitespaces)
-        guard trimmed.hasSuffix(suffix), let start = trimmed.range(of: prefix, options: .backwards) else { return nil }
-        let valueStart = start.upperBound
-        let valueEnd = trimmed.index(trimmed.endIndex, offsetBy: -suffix.count)
-        guard valueStart <= valueEnd else { return nil }
-        let before = trimmed[..<start.lowerBound]
+    private static func trailingToken(_ prefix: String, in text: String) -> (value: String, before: String)? {
+        guard text.hasSuffix(")"), let start = text.range(of: prefix, options: .backwards) else { return nil }
+        let before = text[..<start.lowerBound]
         guard before.isEmpty || before.last?.isWhitespace == true else { return nil }
-        let value = String(trimmed[valueStart..<valueEnd])
+        let value = String(text[start.upperBound...].dropLast())
         guard !value.isEmpty, !value.contains(where: \.isWhitespace) else { return nil }
-        text = String(before).trimmingCharacters(in: .whitespaces)
-        return value
+        return (value, String(before).trimmingCharacters(in: .whitespaces))
     }
 
-    private static func stripTrailingTimestamp(from text: inout String) -> NotesTimestampLink? {
-        let trimmed = text.trimmingCharacters(in: .whitespaces)
-        guard trimmed.hasSuffix(")"), let marker = trimmed.range(of: "](#t=", options: .backwards) else { return nil }
-        guard let openBracket = trimmed[..<marker.lowerBound].lastIndex(of: "[") else { return nil }
-        let label = String(trimmed[trimmed.index(after: openBracket)..<marker.lowerBound])
-        let digitsStart = marker.upperBound
-        let digitsEnd = trimmed.index(before: trimmed.endIndex)
-        guard digitsStart <= digitsEnd else { return nil }
-        let digits = String(trimmed[digitsStart..<digitsEnd])
+    private static func trailingTimestamp(in text: String) -> (link: NotesTimestampLink, before: String)? {
+        guard text.hasSuffix(")"), let marker = text.range(of: "](#t=", options: .backwards),
+              let openBracket = text[..<marker.lowerBound].lastIndex(of: "[") else { return nil }
+        let label = String(text[text.index(after: openBracket)..<marker.lowerBound])
+        let digits = String(text[marker.upperBound...].dropLast())
         guard !digits.isEmpty, digits.allSatisfy(\.isNumber) else { return nil }
-        let before = trimmed[..<openBracket]
-        guard before.isEmpty || before.last?.isWhitespace == true else { return nil }
-        guard let link = NotesTimestampLink.parse(label: label, destination: "#t=\(digits)") else { return nil }
-        text = String(before).trimmingCharacters(in: .whitespaces)
-        return link
+        let before = text[..<openBracket]
+        // The link is written back from its parts, so it is a detail only when that gives the same text.
+        guard before.isEmpty || before.last?.isWhitespace == true,
+              let link = NotesTimestampLink.parse(label: label, destination: "#t=\(digits)"),
+              String(link.seconds) == digits else { return nil }
+        return (link, String(before).trimmingCharacters(in: .whitespaces))
     }
 }
 
@@ -578,11 +687,35 @@ struct NotesCodePayload: Equatable, Sendable {
     var closingFenceLine: String?
 
     var bodyText: String { bodyLines.joined(separator: "\n") }
+
+    mutating func close() { closingFenceLine = closingFenceLine ?? fence }
+
+    /// Closes a fence that a line of text opened. What stands beside its signs is text and no
+    /// language, so it becomes the first line of the code and stays on the page.
+    mutating func closeAroundText() {
+        close()
+        let beside = info.trimmingCharacters(in: .whitespaces)
+        info = ""
+        if !beside.isEmpty || bodyLines.isEmpty { bodyLines.insert(beside, at: 0) }
+    }
 }
 
+/// A toggle always stands open on the page: its summary is the first line and its body the lines
+/// below it, so no edit can reach text the reader does not see.
 struct NotesTogglePayload: Equatable, Sendable {
+    /// The `<details>` line as it was read, with any attribute it holds.
+    var opening = "<details>"
     var summary: String
-    var body: String
+    var bodyLines: [String]
+
+    var body: String { bodyLines.joined(separator: "\n") }
+    var displayText: String { ([summary] + bodyLines).joined(separator: "\n") }
+
+    mutating func setDisplayText(_ text: String) {
+        let lines = text.components(separatedBy: "\n")
+        summary = lines[0]
+        bodyLines = Array(lines.dropFirst())
+    }
 }
 
 struct NotesBlock: Equatable, Sendable, Identifiable {
@@ -619,7 +752,7 @@ struct NotesBlock: Equatable, Sendable, Identifiable {
         case .task:
             return task == nil ? text : text
         case .toggle:
-            return toggle?.summary ?? text
+            return toggle?.displayText ?? text
         default:
             return inline?.plainText ?? text
         }
@@ -672,8 +805,58 @@ struct NotesBlock: Equatable, Sendable, Identifiable {
         case .codeBlock:
             return code?.bodyText ?? ""
         case .toggle, .opaque:
-            return String(source.dropLast(trailingTerminator.count))
+            return sourceLines
         }
+    }
+
+    /// The source without its line ending, with line feeds between its lines. The text view and
+    /// every edit read lines by line feeds alone, whatever ending the notes were stored with.
+    var sourceLines: String {
+        String(source.dropLast(trailingTerminator.count)).withLineEnding("\n")
+    }
+
+    /// Takes edited text as the source, written with the line ending the notes are stored with. The
+    /// other fields are read from it again, so none of them still holds the text from the load.
+    mutating func setSourceLines(_ lines: String, lineEnding: String) {
+        source = lines.withLineEnding(lineEnding) + trailingTerminator
+        isDirty = false
+        let own = NotesBlockDocument.parse(lines).blocks
+        text = own.count == 1 ? own[0].text : lines
+        if case .opaque = kind {
+            kind = .opaque(.unmodeledInline)
+            if own.count == 1, case .opaque = own[0].kind { kind = own[0].kind }
+        }
+        task = own.count == 1 ? own[0].task : nil
+        inline = nil
+    }
+
+    /// Whether a load goes on reading plain lines below this block as part of it.
+    var runsOn: Bool {
+        switch kind {
+        case .paragraph, .opaque: return true
+        // Another tag in a toggle leaves it open, and its lines then run on like any other tag.
+        case .toggle: return renderedText.lowercased().contains("details")
+        // Only the first line belongs to the marker, and a tag can stand on a line under it.
+        case .heading, .bulletedList, .numberedList, .task: return renderedText.contains("\n")
+        default: return false
+        }
+    }
+
+    /// The lines a load reads for the block, each with its line ending.
+    fileprivate var loadedSource: String {
+        let source = serializedSource(lineEnding: "\n").withLineEnding("\n")
+        return source.endsWithLineFeed ? source : source + "\n"
+    }
+
+    /// A list item or heading on one line. It ends with its line and never belongs to the block
+    /// above it, so two of them always load apart.
+    fileprivate var isMarkedLine: Bool {
+        let source = loadedSource
+        return source.firstIndex(of: "\n") == source.index(before: source.endIndex) && NotesBlockDocument.beginsMarkedLine(String(source.dropLast()))
+    }
+
+    fileprivate var isOpenToggle: Bool {
+        kind == .opaque(.rawHTML) && source.trimmingCharacters(in: .whitespaces).lowercased().hasPrefix("<details")
     }
 
     func serializedSource(lineEnding: String) -> String {
@@ -693,8 +876,11 @@ struct NotesBlock: Equatable, Sendable, Identifiable {
             let content = inline?.canonicalMarkdown ?? text
             lines = content.components(separatedBy: "\n")
         case .heading(let level):
-            let content = (inline?.canonicalMarkdown ?? text).replacingOccurrences(of: "\n", with: lineEnding)
-            lines = [String(repeating: "#", count: max(1, min(level, 3))) + " " + content]
+            var content = (inline?.canonicalMarkdown ?? text).components(separatedBy: "\n")
+            // Signs at the end of a heading line close it and are not text, so a heading that ends
+            // in them gets a closing sign of its own.
+            if content[0].range(of: #"\s#+\s*$"#, options: .regularExpression) != nil { content[0] += " #" }
+            lines = [String(repeating: "#", count: max(1, min(level, 3))) + " " + content[0]] + content.dropFirst()
         case .bulletedList:
             let marker: Character = {
                 if case .bullet(let character) = listMarker { return character }
@@ -708,47 +894,42 @@ struct NotesBlock: Equatable, Sendable, Identifiable {
                 number = value
                 delimiter = mark
             }
-            lines = ["\(number)\(delimiter) \(inline?.canonicalMarkdown ?? text)"]
+            // A number written as 007 keeps its form while it is the same number.
+            let written = String(source.prefix { $0.isASCII && $0.isNumber })
+            let label = Int(written) == number ? written : String(number)
+            lines = ["\(label)\(delimiter) \(inline?.canonicalMarkdown ?? text)"]
         case .task:
             var marker: Character = "-"
             if case .bullet(let character) = listMarker { marker = character }
             let state = (task?.isChecked ?? false) ? "x" : " "
-            let content = inline?.canonicalMarkdown ?? text
-            var line = "\(marker) [\(state)] "
-            if !content.isEmpty { line += content }
-            if let suffix = task?.suffix, !suffix.isEmpty {
-                line += content.isEmpty ? suffix : " " + suffix
-            }
-            lines = [line]
+            lines = ["\(marker) [\(state)] \(taskMarkdown)"]
         case .quote:
-            if text.isEmpty {
-                lines = [">"]
-            } else {
-                lines = text.components(separatedBy: "\n").map { $0.isEmpty ? ">" : "> \($0)" }
-            }
+            lines = contentMarkdown.components(separatedBy: "\n").map { $0.isEmpty ? ">" : "> \($0)" }
         case .callout:
             lines = ["> [!\(calloutKind ?? "NOTE")]"]
-            if !text.isEmpty {
-                lines += text.components(separatedBy: "\n").map { $0.isEmpty ? ">" : "> \($0)" }
+            if !contentMarkdown.isEmpty {
+                lines += contentMarkdown.components(separatedBy: "\n").map { $0.isEmpty ? ">" : "> \($0)" }
             }
         case .divider:
             lines = [text.isEmpty ? "---" : text]
         case .codeBlock:
             guard let payload = code else { return source }
-            lines = [payload.fence + payload.info] + payload.bodyLines
-            if let closing = payload.closingFenceLine { lines.append(closing) }
+            // A line of code that looks like the fence would end the block early, so the fence grows.
+            var fence = payload.fence
+            while let sign = fence.first, payload.bodyLines.contains(where: { NotesBlockDocument.isClosingFence($0, marker: fence) }) {
+                fence.append(sign)
+            }
+            lines = [fence + payload.info] + payload.bodyLines
+            if let closing = payload.closingFenceLine { lines.append(fence == payload.fence ? closing : fence) }
         case .toggle:
             guard let payload = toggle else { return source }
-            lines = ["<details>", "<summary>\(payload.summary)</summary>"]
-            if !payload.body.isEmpty {
-                lines.append("")
-                lines += payload.body.components(separatedBy: "\n")
-            }
+            lines = [payload.opening, "<summary>\(payload.summary)</summary>"]
+            if !payload.bodyLines.allSatisfy(\.isEmpty) { lines += [""] + payload.bodyLines }
             lines.append("</details>")
         case .opaque:
             return source
         }
-        return lines.joined(separator: lineEnding) + trailingTerminator
+        return lines.joined(separator: "\n").withLineEnding(lineEnding) + trailingTerminator
     }
 }
 
@@ -883,7 +1064,8 @@ struct NotesBlockDocument: Equatable, Sendable {
         }
     }
 
-    static func parse(_ source: String) -> NotesBlockDocument {
+    static func parse(_ loaded: String) -> NotesBlockDocument {
+        let source = loaded.droppingNullCharacters
         let ns = source as NSString
         let lines = SourceLine.split(ns)
         guard !lines.isEmpty else {
@@ -924,6 +1106,145 @@ struct NotesBlockDocument: Equatable, Sendable {
         let suffixLength = ns.length - ends[blocks.count - 1]
         let suffix = ns.substring(with: NSRange(location: ends[blocks.count - 1], length: max(0, suffixLength)))
         return NotesBlockDocument(blocks: blocks, prefix: prefix, gaps: gaps, suffix: suffix, lineEnding: lineEnding)
+    }
+
+    /// Puts a blank line between blocks that an edit brought together and a load would read as other
+    /// blocks: two quotes, a table beside a line of text, or a tag above a task.
+    ///
+    /// One pass goes down the lines without a gap. `above` holds what can still take in the next
+    /// line, most often nothing, so a long list costs one look at each line and not a new reading of
+    /// all lines above it.
+    mutating func separateMergingBlocks(in indices: Range<Int>? = nil) {
+        let first = max(0, indices?.lowerBound ?? 0)
+        var end = min(indices?.upperBound ?? gaps.count, gaps.count)
+        // A tag above lines of text reaches as far down as those lines go.
+        while end < gaps.count, end > 0, gaps[end - 1].isEmpty, blocks[end].runsOn { end += 1 }
+        end = min(end, blocks.count - 1)
+        guard first < end else { return }
+        var start = first
+        while start > 0, gaps[start - 1].isEmpty, blocks[start - 1].runsOn, blocks[start].runsOn { start -= 1 }
+        var above: OpenText?
+        for index in start..<end {
+            let upper = blocks[index], lower = blocks[index + 1]
+            if above != nil, !(upper.runsOn && blocks[index - 1].runsOn) { above = nil }
+            guard gaps[index].isEmpty else {
+                above = nil
+                continue
+            }
+            if above == nil, upper.isMarkedLine, lower.isMarkedLine { continue }
+            let open = above ?? OpenText(text: upper.loadedSource)
+            let other = lower.loadedSource
+            let one = open.text(beside: other)
+            let joined = Self.parse(one + other)
+            if index >= first, Self.merges(upper, lower, one: one, other: other, joined: joined) {
+                gaps[index] = lineEnding
+                above = nil
+            } else {
+                above = open.adding(other, joined: joined)
+            }
+        }
+    }
+
+    private static func merges(_ upper: NotesBlock, _ lower: NotesBlock, one: String, other: String, joined: NotesBlockDocument) -> Bool {
+        guard !upper.loadedSource.isBlankText, !other.isBlankText else { return false }
+        switch (upper.kind, lower.kind) {
+        case (.quote, .quote), (.quote, .callout), (.callout, .quote), (.callout, .callout):
+            return true
+        case (.opaque(.table), .paragraph), (.opaque(.table), .opaque(.unmodeledInline)):
+            if other.components(separatedBy: "\n")[0].contains("|") { return true }
+        default:
+            break
+        }
+        let apart = parse(one).loadedLines + parse(other).loadedLines
+        return joined.loadedLines != apart && parse(one + "\n" + other).loadedLines == apart
+    }
+
+    /// The end of a run of lines without a gap, from the last block a load reads there. A load goes
+    /// from top to bottom, so only that block can take in the line that comes next.
+    private struct OpenText {
+        let text: String
+        /// Whether all of it is one tag, which takes in every line down to the next gap.
+        var isTag = false
+
+        /// The part a load has to see to read `other` below it. What stands under a tag does not
+        /// matter, unless the end of a toggle turns up.
+        func text(beside other: String) -> String {
+            guard isTag, !other.lowercased().contains("</details>"), let lineEnd = text.firstIndex(of: "\n") else { return text }
+            return String(text[...lineEnd])
+        }
+
+        /// What is open once `other` stands below as well, or nothing when only `other` itself is.
+        func adding(_ other: String, joined: NotesBlockDocument) -> OpenText? {
+            let whole = text + other
+            if joined.blocks.count == 1, joined.blocks[0].kind == .opaque(.rawHTML), joined.prefix.isEmpty, joined.suffix.isEmpty,
+               !other.lowercased().contains("</details>") {
+                return OpenText(text: whole, isTag: true)
+            }
+            let loaded = isTag ? NotesBlockDocument.parse(whole) : joined
+            // A toggle without its end can still find it further down.
+            guard let first = loaded.blocks.firstIndex(where: \.isOpenToggle) ?? loaded.blocks.indices.last else { return OpenText(text: whole) }
+            let open = loaded.blocks.indices[first...].map { loaded.blocks[$0].source + (loaded.gaps.indices.contains($0) ? loaded.gaps[$0] : "") }
+            let left = open.joined() + loaded.suffix
+            return left == other ? nil : OpenText(text: left)
+        }
+    }
+
+    /// What a load draws, one entry for each line. Lines of plain text and lines kept as their
+    /// source read the same, whichever block holds them.
+    private var loadedLines: [String] {
+        blocks.flatMap { block -> [String] in
+            let kind: String
+            switch block.kind {
+            case .paragraph: kind = block.isChapterMarker ? "chapter" : "text"
+            case .opaque(.table): kind = "table"
+            case .opaque: kind = "text"
+            default: kind = block.kind.identifier
+            }
+            return (block.kind == .divider ? block.displayText : block.renderedText).components(separatedBy: "\n").map { "\(kind) \($0)" }
+        }
+    }
+
+    // MARK: Settling an edit
+
+    /// The notes after a command, with every block the command changed in the form a load of the
+    /// saved notes gives it. A command describes the blocks it wants. This is the one place that
+    /// turns them into blocks, so the page never shows a state that saving cannot hold. `pieces`
+    /// names the blocks a changed block became, in order.
+    func settled(from old: NotesBlockDocument) -> (document: NotesBlockDocument, pieces: [UUID: [UUID]]) {
+        let known = Dictionary(old.blocks.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        var result = NotesBlockDocument(blocks: [], prefix: prefix, gaps: [], suffix: suffix, lineEnding: lineEnding)
+        var pieces: [UUID: [UUID]] = [:]
+        var pending = ""
+        for (index, original) in blocks.enumerated() {
+            var block = original
+            // A code block that never closed takes in every block below it.
+            if index < blocks.count - 1, block.code != nil, block.code?.closingFenceLine == nil {
+                block.code?.close()
+                block.isDirty = true
+            }
+            // The last block may gain or lose its line ending without any change to what it holds.
+            var loaded = known[block.id]?.ending(with: block.trailingTerminator) == block ? nil : Self.parse(block.serializedSource(lineEnding: lineEnding))
+            if block.code == nil, let last = loaded?.blocks.indices.last, var code = loaded?.blocks[last].code, code.closingFenceLine == nil {
+                code.closeAroundText()
+                loaded?.blocks[last].code = code
+                loaded?.blocks[last].text = code.bodyText
+                loaded?.blocks[last].isDirty = true
+            }
+            let parts: NotesBlockDocument
+            if let loaded, !loaded.blocks.isEmpty {
+                parts = loaded
+            } else {
+                parts = NotesBlockDocument(blocks: [block], prefix: "", gaps: [], suffix: "", lineEnding: lineEnding)
+            }
+            if index == 0 { result.prefix += parts.prefix } else { result.gaps.append(pending + parts.prefix) }
+            result.gaps += parts.gaps
+            for (position, part) in parts.blocks.enumerated() { result.blocks.append(position == 0 ? part.identified(as: block.id) : part) }
+            pieces[block.id] = [block.id] + parts.blocks.dropFirst().map(\.id)
+            pending = parts.suffix + (gaps.indices.contains(index) ? gaps[index] : "")
+        }
+        result.suffix = pending + suffix
+        result.separateMergingBlocks()
+        return (result, pieces)
     }
 
     // MARK: Block building
@@ -1046,49 +1367,38 @@ struct NotesBlockDocument: Equatable, Sendable {
             var closeIndex: Int?
             var cursor = start + 1
             while cursor < lines.count {
-                if lines[cursor].content.lowercased().contains("</details>") {
+                let line = lines[cursor].content.lowercased()
+                if line.contains("</details>") {
                     closeIndex = cursor
                     break
                 }
+                // Another toggle starts before this one ends, so the closing tag is not its own.
+                if line.contains("<details") { break }
                 cursor += 1
             }
-            if let closeIndex {
-                let end = closeIndex + 1
-                let inner = (start + 1..<closeIndex).map { lines[$0].content }
-                var summary = ""
-                var summaryLineIndex: Int?
-                for (offset, value) in inner.enumerated() {
-                    let trimmedValue = value.trimmingCharacters(in: .whitespaces)
-                    if trimmedValue.lowercased().hasPrefix("<summary>"), trimmedValue.lowercased().hasSuffix("</summary>") {
-                        summary = String(trimmedValue.dropFirst(9).dropLast(10))
-                        summaryLineIndex = offset
-                        break
-                    }
-                }
-                var bodyLines: [String] = []
-                if let summaryLineIndex {
-                    bodyLines = Array(inner[(summaryLineIndex + 1)...])
-                } else {
-                    bodyLines = inner
-                }
-                while bodyLines.first?.trimmingCharacters(in: .whitespaces).isEmpty == true { bodyLines.removeFirst() }
-                while bodyLines.last?.trimmingCharacters(in: .whitespaces).isEmpty == true { bodyLines.removeLast() }
-                let payload = NotesTogglePayload(summary: summary, body: bodyLines.joined(separator: "\n"))
-                return makeBlock(kind: .toggle, lines: lines, start: start, end: end, text: summary, toggle: payload)
+            // Only the plain form is a toggle. Any other one, such as one with text beside a tag, holds
+            // text the model has no place for and shows as its source, down to the next blank line as
+            // other tags do. So an edit of its tags never takes in the blocks below it.
+            if let closeIndex, let payload = togglePayload(lines[start...closeIndex].map(\.content)) {
+                return makeBlock(kind: .toggle, lines: lines, start: start, end: closeIndex + 1, text: payload.displayText, toggle: payload)
             }
-            let end = consumeHTMLBlock(lines: lines, at: start)
+            let end = min(consumeHTMLBlock(lines: lines, at: start), closeIndex.map { $0 + 1 } ?? lines.count)
             return makeBlock(kind: .opaque(.rawHTML), lines: lines, start: start, end: end, text: trimmed)
         }
 
         // GFM table: header line plus delimiter row plus pipe rows.
-        if content.contains("|"), start + 1 < lines.count, isTableDelimiter(lines[start + 1].content) {
+        // A bare dash run under a line that holds a pipe is a divider, never a one-cell delimiter.
+        // A heading, list item or quote never heads a table, even when its text holds a pipe.
+        if content.contains("|"), !startsBlockConstruct(content), start + 1 < lines.count, isTableDelimiter(lines[start + 1].content),
+           !isDividerLine(lines[start + 1].content) {
             var end = start + 2
             while end < lines.count, !lines[end].isBlank, lines[end].content.contains("|") { end += 1 }
             return makeBlock(kind: .opaque(.table), lines: lines, start: start, end: end, text: trimmed)
         }
 
-        // Setext heading: a plain line followed by an equals or dash underline.
-        if start + 1 < lines.count, isSetextUnderline(lines[start + 1].content), !startsBlockConstruct(content) {
+        // Setext heading: a plain line followed by an equals or dash underline. A dash run of
+        // three or more is a divider line, so it never underlines the line above it.
+        if start + 1 < lines.count, isSetextUnderline(lines[start + 1].content), !isDividerLine(lines[start + 1].content), !startsBlockConstruct(content) {
             return makeBlock(kind: .opaque(.setextHeading), lines: lines, start: start, end: start + 2, text: content)
         }
 
@@ -1106,16 +1416,20 @@ struct NotesBlockDocument: Equatable, Sendable {
                     contentLines.append(callout.remainder.trimmingCharacters(in: .whitespaces))
                 }
                 if stripped.count > 1 { contentLines += stripped.dropFirst() }
+                let text = contentLines.joined(separator: "\n")
                 return makeBlock(
                     kind: .callout,
                     lines: lines,
                     start: start,
                     end: end,
-                    text: contentLines.joined(separator: "\n"),
+                    text: text,
+                    inline: NotesInlineParser.parseModeled(text),
                     calloutKind: callout.kind
                 )
             }
-            return makeBlock(kind: .quote, lines: lines, start: start, end: end, text: stripped.joined(separator: "\n"))
+            let text = stripped.joined(separator: "\n")
+            return makeBlock(kind: .quote, lines: lines, start: start, end: end, text: text,
+                             inline: NotesInlineParser.parseModeled(text))
         }
 
         // A chapter marker line starts its own block so the editor can hide it from the prose
@@ -1159,12 +1473,12 @@ struct NotesBlockDocument: Equatable, Sendable {
 
         // Tasks before plain bullets because the checkbox marker follows the bullet marker.
         if let parsed = taskInfo(content) {
-            let inline = NotesInlineParser.parse(parsed.body)
-            if inline.containsUnmodeledSyntax {
-                return makeBlock(kind: .opaque(.unmodeledInline), lines: lines, start: start, end: start + 1, text: parsed.body)
-            }
             var metadata = parsed.metadata
             metadata.isChecked = parsed.checked
+            let inline = NotesInlineParser.parse(parsed.body)
+            if inline.containsUnmodeledSyntax {
+                return makeBlock(kind: .opaque(.unmodeledInline), lines: lines, start: start, end: start + 1, text: parsed.body, task: metadata)
+            }
             return makeBlock(
                 kind: .task,
                 lines: lines,
@@ -1237,6 +1551,21 @@ struct NotesBlockDocument: Equatable, Sendable {
 
     // MARK: Line classification helpers
 
+    private static func togglePayload(_ lines: [String]) -> NotesTogglePayload? {
+        let opening = lines[0].trimmingCharacters(in: .whitespaces)
+        guard opening.lowercased() == "<details>" || opening.lowercased().hasPrefix("<details "),
+              opening.firstIndex(of: ">") == opening.index(before: opening.endIndex),
+              lines[lines.count - 1].trimmingCharacters(in: .whitespaces).lowercased() == "</details>" else { return nil }
+        var inner = Array(lines[1..<(lines.count - 1)])
+        while inner.first?.isBlankText == true { inner.removeFirst() }
+        while inner.last?.isBlankText == true { inner.removeLast() }
+        guard let first = inner.first?.trimmingCharacters(in: .whitespaces), first.lowercased().hasPrefix("<summary>"),
+              first.lowercased().hasSuffix("</summary>"), first.count >= 19 else { return nil }
+        var body = Array(inner.dropFirst())
+        while body.first?.isBlankText == true { body.removeFirst() }
+        return NotesTogglePayload(opening: lines[0], summary: String(first.dropFirst(9).dropLast(10)), bodyLines: body)
+    }
+
     private static func fenceMarker(in content: String) -> String? {
         guard let first = content.first, first == "`" || first == "~" else { return nil }
         var count = 0
@@ -1250,7 +1579,7 @@ struct NotesBlockDocument: Equatable, Sendable {
         return marker
     }
 
-    private static func isClosingFence(_ content: String, marker: String) -> Bool {
+    fileprivate static func isClosingFence(_ content: String, marker: String) -> Bool {
         let trimmed = content.trimmingCharacters(in: .whitespaces)
         guard let first = marker.first, let trimmedFirst = trimmed.first, trimmedFirst == first else { return false }
         let count = trimmed.prefix { $0 == first }.count
@@ -1276,7 +1605,9 @@ struct NotesBlockDocument: Equatable, Sendable {
 
     private static func isSetextUnderline(_ content: String) -> Bool {
         let trimmed = content.trimmingCharacters(in: .whitespaces)
-        guard !trimmed.isEmpty else { return false }
+        // A lone dash with a space after it is a list item without text, the form an emptied item
+        // saves in, and stays one under a line of text too.
+        guard !trimmed.isEmpty, !(trimmed == "-" && beginsListItem(content)) else { return false }
         let first = trimmed.first!
         guard first == "=" || first == "-" else { return false }
         return trimmed.allSatisfy { $0 == first }
@@ -1286,7 +1617,7 @@ struct NotesBlockDocument: Equatable, Sendable {
         let trimmed = content.trimmingCharacters(in: .whitespaces)
         guard let space = trimmed.firstIndex(where: { $0 == " " || $0 == "\t" }) else { return false }
         let token = String(trimmed[..<space])
-        guard ContextRailModel.clockSeconds(token) != nil else { return false }
+        guard NotesClock.seconds(token) != nil else { return false }
         return !trimmed[trimmed.index(after: space)...].trimmingCharacters(in: .whitespaces).isEmpty
     }
 
@@ -1321,14 +1652,19 @@ struct NotesBlockDocument: Equatable, Sendable {
         return (kind, remainder)
     }
 
-    private static func isDividerLine(_ content: String) -> Bool {
-        guard content.allSatisfy({ $0 == "-" }) else { return false }
-        return content.count >= 3
+    /// A line of three or more of the same marker. Spaces after the run never show, so they do not
+    /// change what the line is.
+    static func isDividerLine(_ content: String) -> Bool {
+        let run = content.trimmingCharacters(in: .whitespaces)
+        guard let marker = run.first, content.first == marker, "*-_".contains(marker) else { return false }
+        return run.count >= 3 && run.allSatisfy { $0 == marker }
     }
 
     private static func isOpaqueThematicBreak(_ content: String) -> Bool {
         let trimmed = content.trimmingCharacters(in: .whitespaces)
-        guard !trimmed.isEmpty else { return false }
+        guard let marker = content.first, !trimmed.isEmpty else { return false }
+        // One marker, a space and text with an unbroken run is a list item that holds that text.
+        if "-*".contains(marker), beginsListItem(content), content.contains(String([marker, marker])) { return false }
         let compact = trimmed.filter { $0 != " " && $0 != "\t" }
         guard compact.count >= 3, let first = compact.first, first == "*" || first == "_" || first == "-" else { return false }
         return compact.allSatisfy { $0 == first }
@@ -1366,6 +1702,10 @@ struct NotesBlockDocument: Equatable, Sendable {
         return after.first == " " || after.first == "\t"
     }
 
+    fileprivate static func beginsMarkedLine(_ content: String) -> Bool {
+        beginsListItem(content) || headingInfo(content) != nil
+    }
+
     private static func taskInfo(_ content: String) -> (marker: Character, checked: Bool, body: String, metadata: NotesTaskMetadata)? {
         guard let marker = content.first, "-*+".contains(marker) else { return nil }
         var cursor = content.index(after: content.startIndex)
@@ -1401,7 +1741,7 @@ struct NotesBlockDocument: Equatable, Sendable {
     private static func numberedInfo(_ content: String) -> (number: Int, delimiter: Character, text: String)? {
         var digits = 0
         for character in content {
-            if character.isNumber { digits += 1 } else { break }
+            if character.isASCII, character.isNumber { digits += 1 } else { break }
         }
         guard digits > 0, digits <= 9 else { return nil }
         let afterDigits = content.index(content.startIndex, offsetBy: digits)
@@ -1433,7 +1773,7 @@ struct NotesBlockDocument: Equatable, Sendable {
 
     private static func consumeHTMLBlock(lines: [SourceLine], at start: Int) -> Int {
         var end = start + 1
-        while end < lines.count, !lines[end].isBlank { end += 1 }
+        while end < lines.count, !lines[end].isBlank, !isDividerLine(lines[end].content) { end += 1 }
         return end
     }
 }
@@ -1474,42 +1814,418 @@ extension NotesBlock {
     }
 
     /// A chapter marker line starts with a clock and a title. The editor keeps it in the stored
-    /// notes for the context rail while hiding it from the editable prose.
+    /// notes for the context rail while hiding it from the editable prose. The rail reads plain and
+    /// heading lines alone, so a list item or quote that starts with a clock always stays in view.
     var isChapterMarker: Bool {
+        switch kind {
+        case .paragraph, .heading: break
+        default: return false
+        }
         let plain = (inline?.plainText ?? text).trimmingCharacters(in: .whitespaces)
         guard let space = plain.firstIndex(where: { $0 == " " || $0 == "\t" }) else { return false }
         let token = String(plain[..<space])
-        guard ContextRailModel.clockSeconds(token) != nil else { return false }
+        guard NotesClock.seconds(token) != nil else { return false }
         return !plain[plain.index(after: space)...].trimmingCharacters(in: .whitespaces).isEmpty
+    }
+
+    /// A task's text with its owner, due date and time at the end of the first line, the only place
+    /// a load reads them from.
+    private var taskMarkdown: String {
+        let content = inline?.canonicalMarkdown ?? text
+        let lineEnd = content.firstIndex(of: "\n") ?? content.endIndex
+        let line = [String(content[..<lineEnd]), task?.suffix ?? ""].filter { !$0.isEmpty }.joined(separator: " ")
+        return line + content[lineEnd...]
+    }
+
+    /// Gives the block edited text in the form a load of its saved lines gives it. Every edit of a
+    /// block that shows marks ends here, so its text, its marks and its task details have one source.
+    mutating func setInline(_ content: NotesInlineContent) {
+        isDirty = true
+        let markdown = content.closingMarksAtLineEnds.canonicalMarkdown
+        switch kind {
+        case .heading, .bulletedList, .numberedList, .task:
+            // A second line saves as a line of its own, so each part reads its marks alone.
+            let lineEnd = markdown.firstIndex(of: "\n") ?? markdown.endIndex
+            var line = String(markdown[..<lineEnd])
+            if let metadata = task {
+                // Two parts of a time that meet are one time, which can end the line as a detail.
+                line = NotesInlineParser.parseSettled(line).canonicalMarkdown
+                // Task details at the end of the line are details again once the notes load. One the
+                // task has no place left for stays in the text.
+                let parsed = NotesTaskMetadata.parseTaskContent([line, metadata.suffix].filter { !$0.isEmpty }.joined(separator: " "))
+                if parsed.metadata.suffix != metadata.suffix {
+                    line = parsed.body
+                    task = parsed.metadata
+                    task?.isChecked = metadata.isChecked
+                }
+            }
+            var parsed = NotesInlineParser.parseSettled(line)
+            if lineEnd < markdown.endIndex {
+                parsed.append(NotesInlineParser.parseSettled(String(markdown[lineEnd...])))
+            }
+            inline = parsed
+            text = parsed.canonicalMarkdown
+        case .quote, .callout:
+            text = NotesInlineParser.parseSettled(markdown).canonicalMarkdown
+            inline = NotesInlineParser.parseModeled(text)
+        default:
+            let parsed = NotesInlineParser.parseSettled(markdown)
+            text = parsed.canonicalMarkdown
+            inline = parsed
+        }
+    }
+
+    /// Whether the block's text can hold marks, links and colors.
+    var takesMarks: Bool {
+        switch kind {
+        case .paragraph, .heading, .bulletedList, .numberedList, .task, .quote, .callout: return true
+        case .divider, .codeBlock, .toggle, .opaque: return false
+        }
+    }
+
+    /// The block with other text on the page. Marks stay on their characters, and a line that turns
+    /// into a divider or stops being one changes its kind. `edited` is that text with its marks, for
+    /// an edit that knows which characters it left alone.
+    func settingRenderedText(_ display: String, lineEnding: String, edited: NotesInlineContent? = nil) -> NotesBlock {
+        var updated = self
+        switch kind {
+        case .paragraph, .opaque, .divider:
+            // The address of a linked dash has no place in a divider.
+            if NotesBlockDocument.isDividerLine(display), !(edited ?? drawnInline.edited(to: display)).runs.contains(where: { $0.link != nil }) {
+                updated.kind = .divider
+                updated.text = display
+                updated.inline = nil
+                updated.task = nil
+                updated.isDirty = true
+                return updated
+            }
+        default:
+            break
+        }
+        switch kind {
+        case .paragraph, .heading, .bulletedList, .numberedList, .quote, .callout, .task:
+            // The edit is measured against the drawn text, so marks and the chip's time stay put.
+            let edited = edited ?? drawnInline.edited(to: display)
+            updated.setInline(NotesInlineContent(runs: restoringChipTime(to: edited.runs), anchors: edited.anchors))
+        case .codeBlock:
+            updated.code?.bodyLines = display.components(separatedBy: "\n")
+            updated.text = display
+            updated.isDirty = true
+        case .toggle:
+            updated.toggle?.setDisplayText(display)
+            updated.text = display
+            updated.isDirty = true
+        case .divider:
+            updated.kind = .paragraph
+            updated.setInline(NotesInlineParser.parse(display))
+        case .opaque:
+            updated.setSourceLines(display, lineEnding: lineEnding)
+        }
+        return updated
+    }
+
+    /// The same block under another identity.
+    func identified(as id: UUID) -> NotesBlock {
+        NotesBlock(id: id, kind: kind, source: source, trailingTerminator: trailingTerminator, text: text, inline: inline,
+                   task: task, listMarker: listMarker, calloutKind: calloutKind, code: code, toggle: toggle, isDirty: isDirty)
+    }
+
+    /// The block with another line ending, in the source it saves as well.
+    func ending(with terminator: String) -> NotesBlock {
+        guard terminator != trailingTerminator else { return self }
+        var updated = self
+        updated.source = source.dropLast(trailingTerminator.count) + terminator
+        updated.trailingTerminator = terminator
+        return updated
+    }
+
+    /// The block's text as Markdown without its block marker, for text that moves to another block.
+    var contentMarkdown: String {
+        switch kind {
+        case .task:
+            return taskMarkdown
+        case .paragraph, .heading, .bulletedList, .numberedList, .quote, .callout:
+            return inline?.canonicalMarkdown ?? text
+        case .codeBlock:
+            return code?.bodyText ?? text
+        case .toggle:
+            return toggle?.displayText ?? text
+        case .divider:
+            return text
+        case .opaque:
+            return sourceLines
+        }
+    }
+
+    /// What a block of another kind takes over: all of the text as Markdown, without the marker that
+    /// makes the block its kind, and the task details beside it. A block kept as its source is read
+    /// from that source now, never from what it held when the notes loaded.
+    var transfer: (markdown: String, task: NotesTaskMetadata?) {
+        switch kind {
+        case .divider, .opaque(.thematicBreak):
+            return ("", nil)
+        case .task:
+            return (inline?.canonicalMarkdown ?? text, task)
+        case .opaque:
+            let own = NotesBlockDocument.parse(sourceLines).blocks
+            guard own.count == 1 else { return (sourceLines, nil) }
+            switch own[0].kind {
+            case .opaque(.unmodeledInline), .opaque(.deepHeading), .opaque(.setextHeading): return (own[0].text, own[0].task)
+            case .opaque: return (sourceLines, nil)
+            default: return own[0].transfer
+            }
+        default:
+            return (contentMarkdown, nil)
+        }
+    }
+
+    /// The inline content the text view draws. A block that never parsed its marks draws its text
+    /// as it stands, and a numbered line leaves out the time its chip shows.
+    var drawnInline: NotesInlineContent {
+        guard let inline else {
+            return NotesInlineContent(runs: text.isEmpty ? [] : [NotesInlineRun(text: text, styles: [], link: nil, color: nil)])
+        }
+        guard let index = chipTimeRunIndex else { return inline }
+        var drawn = inline
+        drawn.runs.remove(at: index)
+        if index > 0, drawn.runs[index - 1].text.hasSuffix(" ") {
+            drawn.runs[index - 1].text.removeLast()
+        }
+        drawn.spans = drawn.derivedSpans
+        return drawn
+    }
+
+    /// The seek link drawn as a chip beside a numbered line. Every other kind has no chip, so its
+    /// time stays in the text.
+    var chipTime: NotesTimestampLink? {
+        guard let inline, let index = chipTimeRunIndex else { return nil }
+        return NotesTimestampLink.parse(label: inline.runs[index].text, destination: inline.runs[index].link ?? "")
+    }
+
+    /// The run of a seek link that ends the first line of a numbered item.
+    private var chipTimeRunIndex: Int? {
+        guard kind == .numberedList, let runs = inline?.runs,
+              let index = runs.indices.first(where: { runs[$0].text.contains("\n") || runs[$0].link?.hasPrefix("#t=") == true }),
+              !runs[index].text.contains("\n"), let link = runs[index].link,
+              NotesTimestampLink.parse(label: runs[index].text, destination: link) != nil,
+              runs.index(after: index) == runs.endIndex || runs[index + 1].text.hasPrefix("\n") else { return nil }
+        return index
+    }
+
+    /// The inline content after the drawn runs were edited, with the chip's time back at the end
+    /// of the first line. An emptied line keeps its time, as an emptied task keeps its details.
+    func restoringChipTime(to runs: [NotesInlineRun]) -> [NotesInlineRun] {
+        guard let inline, let index = chipTimeRunIndex else { return runs }
+        let time = inline.runs[index]
+        var result: [NotesInlineRun] = []
+        var isPlaced = false
+        for run in runs {
+            guard !isPlaced, let lineEnd = run.text.firstIndex(of: "\n") else {
+                result.append(run)
+                continue
+            }
+            var before = run
+            before.text = String(run.text[..<lineEnd])
+            var after = run
+            after.text = String(run.text[lineEnd...])
+            result += before.text.isEmpty ? [] : [before]
+            result += Self.spacedTime(time, after: result) + [after]
+            isPlaced = true
+        }
+        return isPlaced ? result : result + Self.spacedTime(time, after: result)
+    }
+
+    private static func spacedTime(_ time: NotesInlineRun, after runs: [NotesInlineRun]) -> [NotesInlineRun] {
+        runs.allSatisfy(\.text.isEmpty) ? [time] : [NotesInlineRun(text: " ", styles: [], link: nil, color: nil), time]
+    }
+
+    /// A range of the drawn text as a range of the full plain text, which still holds the time.
+    func plainRange(forDrawn range: NSRange) -> NSRange {
+        guard let index = chipTimeRunIndex, let inline else { return range }
+        let hidden = inline.plainUTF16Length - drawnInline.plainUTF16Length
+        let lineEnd = inline.runs[...index].reduce(0) { $0 + ($1.text as NSString).length } - hidden
+        func shifted(_ offset: Int) -> Int { offset > lineEnd ? offset + hidden : offset }
+        let start = shifted(range.location)
+        return NSRange(location: start, length: shifted(NSMaxRange(range)) - start)
     }
 
     /// The plain rendered text the editor's text view draws for this block. Inline delimiters are
     /// presentation, so the view draws styled runs without them. Task metadata, block markers and
-    /// trailing seek links are drawn as chips beside the text.
+    /// the time of a numbered line are drawn beside the text.
     var renderedText: String {
         switch kind {
-        case .task:
-            return inline?.plainText ?? text
-        case .paragraph, .heading, .bulletedList, .numberedList, .quote, .callout:
-            var plain = inline?.plainText ?? text
-            if let timestamp = timestampLink, let range = plain.range(of: timestamp.display, options: .backwards) {
-                plain.removeSubrange(range)
-                plain = plain.trimmingCharacters(in: .whitespaces)
-            }
-            return plain
+        case .task, .paragraph, .heading, .bulletedList, .numberedList, .quote, .callout:
+            return drawnInline.plainText
         case .codeBlock:
             return code?.bodyText ?? text
         case .toggle:
-            return toggle?.summary ?? text
+            return toggle?.displayText ?? text
         case .divider:
             return ""
         case .opaque:
-            return String(source.dropLast(trailingTerminator.count))
+            return sourceLines
         }
     }
 }
 
+extension String {
+    /// Whether two texts are the same characters in the same form. The plain comparison also takes an
+    /// accented letter for a letter with a loose accent, which has another length on the page.
+    func isIdentical(to other: String) -> Bool { utf16.elementsEqual(other.utf16) }
+
+    /// The text with every carriage return and line feed pair or lone line feed as one ending.
+    func withLineEnding(_ ending: String) -> String {
+        let lines = replacingOccurrences(of: "\r\n", with: "\n", options: .literal)
+        return ending == "\n" ? lines : lines.replacingOccurrences(of: "\n", with: ending, options: .literal)
+    }
+
+    /// Whether the text ends with a line feed, also one that follows a carriage return and so
+    /// belongs to the same character.
+    var endsWithLineFeed: Bool { utf16.last == 10 }
+
+    var isBlankText: Bool { trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+    var droppingLineFeed: String { (self as NSString).substring(to: utf16.count - 1) }
+
+    /// The text without null characters. They have no sign on the page, and a store that reads a text
+    /// up to the first one would lose everything behind it.
+    var droppingNullCharacters: String {
+        guard utf8.contains(0) else { return self }
+        var text = self
+        text.unicodeScalars.removeAll { $0.value == 0 }
+        return text
+    }
+}
+
+/// How many characters an edit left alone at the start and at the end of a text. The two texts alone
+/// do not tell it: of two equal letters, only one of them linked, either can be the one that went.
+struct NotesKeptText: Equatable, Sendable {
+    let start: Int
+    let end: Int
+}
+
 extension NotesInlineContent {
+    /// The content with every mark closed at the end of a line, for blocks whose second line saves
+    /// as a line of its own. A mark that ran on would leave half of its signs on each line.
+    var closingMarksAtLineEnds: NotesInlineContent {
+        guard runs.contains(where: { $0.text.contains("\n") && ($0.link != nil || $0.color != nil || !$0.styles.isEmpty) }) else { return self }
+        var closed = self
+        closed.runs = runs.flatMap { run -> [NotesInlineRun] in
+            let lines = run.text.components(separatedBy: "\n")
+            return lines.enumerated().flatMap { index, line -> [NotesInlineRun] in
+                var part = run
+                part.text = line
+                let lineBreak = NotesInlineRun(text: "\n", styles: [], link: nil, color: nil)
+                return (index == 0 ? [] : [lineBreak]) + (line.isEmpty ? [] : [part])
+            }
+        }
+        closed.spans = closed.derivedSpans
+        return closed
+    }
+
+    /// How much of the text an edit left alone at its start and at its end.
+    private func unchangedEnds(editedTo newText: NSString, keeping kept: NotesKeptText?) -> (prefix: Int, suffix: Int) {
+        let oldText = plainText as NSString
+        let shared = min(oldText.length, newText.length)
+        if let kept {
+            let prefix = min(kept.start, shared)
+            return (prefix, min(kept.end, shared - prefix))
+        }
+        var prefix = 0
+        while prefix < shared, oldText.character(at: prefix) == newText.character(at: prefix) { prefix += 1 }
+        // Two emoji can share the first half of their code, and a mark that began between the
+        // halves would break both.
+        if prefix > 0, UTF16.isLeadSurrogate(newText.character(at: prefix - 1)) { prefix -= 1 }
+        var suffix = 0
+        while suffix < shared - prefix,
+              oldText.character(at: oldText.length - suffix - 1) == newText.character(at: newText.length - suffix - 1) {
+            suffix += 1
+        }
+        if suffix > 0, UTF16.isTrailSurrogate(newText.character(at: newText.length - suffix)) { suffix -= 1 }
+        return (prefix, suffix)
+    }
+
+    /// The marks and block links after an edit of the text, before they are read as a load would.
+    func edited(to newText: String, keeping kept: NotesKeptText? = nil) -> NotesInlineContent {
+        let ends = unchangedEnds(editedTo: newText as NSString, keeping: kept)
+        return NotesInlineContent(runs: runs(editedTo: newText, ends), anchors: anchors(editedTo: newText, ends))
+    }
+
+    /// The block links after an edit of the text, each beside the characters it stood beside.
+    private func anchors(editedTo newText: String, _ ends: (prefix: Int, suffix: Int)) -> [NotesInlineAnchor] {
+        let new = newText as NSString
+        let (prefix, suffix) = ends
+        let oldLength = plainUTF16Length
+        return anchors.map { anchor in
+            if anchor.offset <= prefix { return anchor }
+            let moved = anchor.offset >= oldLength - suffix ? anchor.offset + new.length - oldLength : prefix
+            return NotesInlineAnchor(offset: moved, id: anchor.id)
+        }
+    }
+
+    /// Keeps existing inline mark ranges when rendered text is edited, shifting each span by the
+    /// edit delta so marks stay on their characters and typing inside styled text keeps them.
+    private func runs(editedTo newText: String, _ ends: (prefix: Int, suffix: Int)) -> [NotesInlineRun] {
+        let ns = newText as NSString
+        let length = ns.length
+        let spans = derivedSpans.filter { $0.contentRange.length > 0 }
+        guard !spans.isEmpty, length > 0 else {
+            return [NotesInlineRun(text: newText, styles: [], link: nil, color: nil)]
+        }
+        let oldLength = plainUTF16Length
+        let (prefix, suffix) = ends
+        let oldTailStart = oldLength - suffix
+        // A mark that started or ended inside the replaced text keeps only what is left of it, so
+        // new text takes a mark only when the mark stood on both sides. Text typed right before a
+        // mark follows the text before it. At the start of a line it takes the mark, but never a link.
+        let followsPlainText = prefix == oldTailStart && prefix > 0 && ns.character(at: prefix - 1) != 10
+        func shifted(_ offset: Int, isStart: Bool) -> Int {
+            if offset <= prefix { return offset }
+            if offset >= oldTailStart { return offset + (length - oldLength) }
+            return isStart ? length - suffix : prefix
+        }
+        let mappedSpans = spans.map { span -> NotesInlineSpan in
+            var mapped = span
+            var start = shifted(span.contentRange.location, isStart: true)
+            if start == prefix, followsPlainText || (prefix == oldTailStart && span.link != nil) { start = length - suffix }
+            let end = shifted(NSMaxRange(span.contentRange), isStart: false)
+            mapped.contentRange = NSRange(location: start, length: max(0, end - start))
+            return mapped
+        }.filter { $0.contentRange.length > 0 }
+        var boundaries = Set<Int>([0, length])
+        for span in mappedSpans {
+            boundaries.insert(min(max(0, span.contentRange.location), length))
+            boundaries.insert(min(max(0, span.contentRange.location + span.contentRange.length), length))
+        }
+        let sorted = boundaries.sorted()
+        var runs: [NotesInlineRun] = []
+        for index in 0..<(sorted.count - 1) {
+            let start = sorted[index]
+            let end = sorted[index + 1]
+            guard end > start else { continue }
+            var styles: NotesInlineStyle = []
+            var link: String?
+            var color: String?
+            for span in mappedSpans where span.contentRange.location < end && span.contentRange.location + span.contentRange.length > start {
+                styles.formUnion(span.styles)
+                if let spanLink = span.link, link == nil { link = spanLink }
+                if let spanColor = span.color, color == nil { color = spanColor }
+            }
+            runs.append(NotesInlineRun(text: ns.substring(with: NSRange(location: start, length: end - start)),
+                                       styles: styles, link: link, color: color))
+        }
+        return runs
+    }
+
+    /// Puts other content after this one.
+    mutating func append(_ other: NotesInlineContent) {
+        let length = plainUTF16Length
+        anchors += other.anchors.map { NotesInlineAnchor(offset: $0.offset + length, id: $0.id) }
+        runs += other.runs
+        containsUnmodeledSyntax = containsUnmodeledSyntax || other.containsUnmodeledSyntax
+        spans = derivedSpans
+    }
+
     /// Rebuilds spans from runs when a block edit produced runs without parser spans.
     var derivedSpans: [NotesInlineSpan] {
         var offset = 0

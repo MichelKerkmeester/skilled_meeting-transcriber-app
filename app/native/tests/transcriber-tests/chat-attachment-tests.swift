@@ -6,6 +6,7 @@ import AppKit
 import Foundation
 import CoreText
 import PDFKit
+import Security
 import Testing
 @testable import TranscriberCore
 @testable import TranscriberApp
@@ -158,7 +159,16 @@ struct ChatAttachmentTests {
         #expect(throws: ChatFileError.tooLarge) { try ChatFileReader.references(urls: [original], existing: []) }
     }
 
-    @Test func originalBookmarksFollowRenamesAndReadLegacyScopedRecords() throws {
+    /// Security-scoped bookmarks require the app-scope entitlement, which an unsigned test host
+    /// does not carry. The test runs only where that entitlement is present.
+    private static var hasAppScopeBookmarkEntitlement: Bool {
+        guard let task = SecTaskCreateFromSelf(nil) else { return false }
+        return (SecTaskCopyValueForEntitlement(task, "com.apple.security.files.bookmarks.app-scope" as CFString, nil) as? Bool) == true
+    }
+
+    @Test(.enabled(if: hasAppScopeBookmarkEntitlement,
+                   "requires the com.apple.security.files.bookmarks.app-scope entitlement, which an unsigned test host does not carry"))
+    func originalBookmarksFollowRenamesAndReadLegacyScopedRecords() throws {
         let root = try fixture(); defer { try? FileManager.default.removeItem(at: root) }
         let original = root.appendingPathComponent("image.png"); try image(at: original)
         let file = try #require(ChatFileReader.references(urls: [original], existing: []).first)

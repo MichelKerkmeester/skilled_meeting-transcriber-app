@@ -11,7 +11,8 @@
 // replaces NSWindow's ordering methods before any test runs, so no test can
 // forget to opt in and the running app never sees the change. Ordering in
 // becomes a no-op that records the window as visible, ordering out clears
-// that record, and isVisible answers from it, so code and tests that read
+// that record (an attached sheet also leaves its window for real), and
+// isVisible answers from it, so code and tests that read
 // visibility state keep working without a window reaching the WindowServer.
 
 #import "HeadlessPresentation.h"
@@ -80,13 +81,24 @@ __attribute__((constructor)) static void TranscriberInstallHeadlessPresentation(
         return ^(NSWindow *window, NSWindowOrderingMode place, NSInteger otherWindow) {
             if (place == NSWindowOut) {
                 TranscriberRecordVisible(window, NO);
+                if (window.sheetParent != nil) {
+                    ((void (*)(id, SEL, NSWindowOrderingMode, NSInteger))original)(
+                        window, @selector(orderWindow:relativeTo:), place, otherWindow);
+                }
             } else {
                 TranscriberAbsorbOrderIn(window);
             }
         };
     });
     TranscriberReplace(@selector(orderOut:), ^id(IMP original) {
-        return ^(NSWindow *window, id sender) { TranscriberRecordVisible(window, NO); };
+        return ^(NSWindow *window, id sender) {
+            TranscriberRecordVisible(window, NO);
+            // AppKit detaches a sheet from its window only when the sheet is
+            // ordered out. Absorbed, an ended sheet stayed attached for good.
+            if (window.sheetParent != nil) {
+                ((void (*)(id, SEL, id))original)(window, @selector(orderOut:), sender);
+            }
+        };
     });
     TranscriberReplace(@selector(setIsVisible:), ^id(IMP original) {
         return ^(NSWindow *window, BOOL visible) {

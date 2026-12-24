@@ -69,10 +69,12 @@ enum ComputerUseToolExecutor {
         "zoom": "us.zoom.xos",
     ]
 
+    /// The plus is the key of the number pad. It gives the sign by itself on nearly every layout,
+    /// while the equals key next to delete needs Shift for it and gives another sign on many.
     private static let keyCodes: [String: CGKeyCode] = [
         "a": 0, "s": 1, "d": 2, "f": 3, "h": 4, "g": 5, "z": 6, "x": 7, "c": 8, "v": 9,
         "b": 11, "q": 12, "w": 13, "e": 14, "r": 15, "y": 16, "t": 17, "1": 18, "2": 19,
-        "3": 20, "4": 21, "6": 22, "5": 23, "=": 24, "equal": 24, "9": 25, "7": 26,
+        "3": 20, "4": 21, "6": 22, "5": 23, "=": 24, "equal": 24, "+": 69, "plus": 69, "9": 25, "7": 26,
         "-": 27, "minus": 27, "8": 28, "0": 29, "]": 30, "right bracket": 30, "o": 31,
         "u": 32, "[": 33, "left bracket": 33, "i": 34, "p": 35, "l": 37, "j": 38,
         "'": 39, "quote": 39, "k": 40, ";": 41, "semicolon": 41, "\\": 42, "backslash": 42,
@@ -82,6 +84,9 @@ enum ComputerUseToolExecutor {
         "left arrow": 123, "right arrow": 124, "down arrow": 125, "up arrow": 126,
         "left": 123, "right": 124, "down": 125, "up": 126,
     ]
+
+    /// Stands in for the controls on the screen, so a test needs no Accessibility permission.
+    static var controlChainsForTests: ((ComputerUseToolCall) -> [[ComputerUseActionRisk.Control]])?
 
     static func execute(
         _ toolCall: ComputerUseToolCall,
@@ -93,6 +98,10 @@ enum ComputerUseToolExecutor {
         }
         guard !toolCall.requiresConfirmation else {
             return .needsConfirmation("Confirm: \(toolCall.summary)")
+        }
+        let controls = controlChainsForTests?(toolCall) ?? controlChains(for: toolCall, registry: registry)
+        if let text = controls.lazy.compactMap(ComputerUseActionRisk.riskyText).first {
+            return .needsConfirmation("Confirm: \(toolCall.summary) (\(text))")
         }
 
         switch toolCall.tool {
@@ -180,7 +189,9 @@ enum ComputerUseToolExecutor {
     }
 
     static func keyCode(for key: String) -> CGKeyCode? {
-        keyCodes[canonicalKeyName(key)]
+        // A sign is looked up as it is, because the spoken form turns every sign into a space.
+        let written = key.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        return keyCodes[written] ?? keyCodes[canonicalKeyName(key)]
     }
 
     private static func listApps() -> ComputerUseExecutionResult {
@@ -389,13 +400,111 @@ enum ComputerUseToolExecutor {
             case .failure(let message):
                 return .failed(message)
             case .success(let element):
-                return clickElement(element, fallbackLabel: toolCall.label ?? elementTargetLabel(toolCall))
+                return clickElement(
+                    element,
+                    fallbackLabel: toolCall.label ?? elementTargetLabel(toolCall),
+                    route: clickRoute(for: toolCall)
+                )
             }
         }
         if toolCall.x != nil, toolCall.y != nil {
             return clickPoint(toolCall, registry: registry)
         }
         return .needsConfirmation("Confirm: unknown click target")
+    }
+
+    /// Accessibility knows one press only, so two clicks or the right button go through the mouse.
+    enum ClickRoute: Equatable {
+        case press
+        case mouse(CGMouseButton, count: Int)
+    }
+
+    static func clickRoute(for toolCall: ComputerUseToolCall) -> ClickRoute {
+        let button = mouseButton(from: toolCall.button)
+        let count = clickCount(of: toolCall)
+        return button == .left && count == 1 ? .press : .mouse(button, count: count)
+    }
+
+    private static func clickCount(of toolCall: ComputerUseToolCall) -> Int {
+        max(1, min(toolCall.clicks ?? 1, 2))
+    }
+
+    /// The controls this call would press, each with its parents. A target that cannot be
+    /// resolved gives nothing here, and the action itself then reports it as stale.
+    private static func controlChains(
+        for toolCall: ComputerUseToolCall,
+        registry: ComputerUseElementRegistry?
+    ) -> [[ComputerUseActionRisk.Control]] {
+        switch toolCall.tool {
+        case .click, .clickElement, .clickPoint, .performSecondaryAction, .typeText, .pasteText:
+            break
+        default:
+            return []
+        }
+        if toolCall.tool != .clickPoint, let target = elementTarget(toolCall, registry: registry) {
+            guard case .success(let element) = target else { return [] }
+            var chains = [controlChain(of: element)]
+            // A mouse click goes to the middle, where another control can lie. That is the way for
+            // two clicks, the right button and an element without a press action.
+            // Text entry clicks there too, but only once its app is in front. `enterText` looks then.
+            let clicksMiddle = switch toolCall.tool {
+            case .typeText, .pasteText, .performSecondaryAction: false
+            default: clickRoute(for: toolCall) != .press || actionNames(of: element)?.contains(kAXPressAction) != true
+            }
+            if clicksMiddle { chains.append(controlChainInMiddle(of: element)) }
+            return chains
+        }
+        // Text entry without an element clicks nothing, so there is no place to look at.
+        if toolCall.tool == .typeText || toolCall.tool == .pasteText { return [] }
+        guard let point = screenPoint(for: toolCall, registry: registry),
+              let hit = elementOnScreen(at: point) else { return [] }
+        return [controlChain(of: hit)]
+    }
+
+    /// What a mouse click in the middle of this element reaches at this moment.
+    private static func controlChainInMiddle(of element: AXUIElement) -> [ComputerUseActionRisk.Control] {
+        guard let rect = rect(of: element),
+              let hit = elementOnScreen(at: CGPoint(x: rect.midX, y: rect.midY)) else { return [] }
+        return controlChain(of: hit)
+    }
+
+    private static func controlChain(of element: AXUIElement) -> [ComputerUseActionRisk.Control] {
+        var chain: [ComputerUseActionRisk.Control] = []
+        var current: AXUIElement? = element
+        while let element = current, chain.count < 6 {
+            let role = axString(element, kAXRoleAttribute)
+            chain.append(.init(
+                role: role,
+                title: axString(element, kAXTitleAttribute),
+                description: axString(element, kAXDescriptionAttribute),
+                help: axString(element, kAXHelpAttribute)
+            ))
+            if ComputerUseActionRisk.pressedRoles.contains(role) { break }
+            current = axElement(element, kAXParentAttribute)
+        }
+        return chain
+    }
+
+    /// The element a click at this point reaches. The app's own cursor ring lets clicks through
+    /// but can still answer here, so the front app is then asked instead.
+    private static func elementOnScreen(at point: CGPoint) -> AXUIElement? {
+        func hit(in root: AXUIElement) -> AXUIElement? {
+            var element: AXUIElement?
+            guard AXUIElementCopyElementAtPosition(root, Float(point.x), Float(point.y), &element) == .success else { return nil }
+            return element
+        }
+        let found = hit(in: AXUIElementCreateSystemWide())
+        guard let front = NSWorkspace.shared.frontmostApplication?.processIdentifier,
+              front != getpid(), let found, processID(of: found) == getpid() else { return found }
+        return hit(in: AXUIElementCreateApplication(front))
+    }
+
+    private static func axElement(_ element: AXUIElement, _ attribute: String) -> AXUIElement? {
+        var value: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(element, attribute as CFString, &value) == .success,
+              let value, CFGetTypeID(value) == AXUIElementGetTypeID()
+        else { return nil }
+        return (value as! AXUIElement)
     }
 
     private static func performSecondaryAction(
@@ -452,11 +561,14 @@ enum ComputerUseToolExecutor {
         return .unsupported("Element does not support set_value")
     }
 
-    private static func elementTarget(
+    /// The one place that finds the element a call names, so the check before a press and the
+    /// press itself never look at two different ones. Planners send index 0 for "no index", so
+    /// only a positive index counts.
+    static func elementTarget(
         _ toolCall: ComputerUseToolCall,
         registry: ComputerUseElementRegistry?
     ) -> ElementTargetResult? {
-        if let index = toolCall.elementIndex {
+        if let index = toolCall.elementIndex, index > 0 {
             guard let element = registry?.element(for: index) else {
                 return .failure("Stale or unknown element_index \(index). Run get_app_state again and use an element from the fresh snapshot.")
             }
@@ -503,29 +615,54 @@ enum ComputerUseToolExecutor {
         }
     }
 
+    /// The steps of a text entry before its first key, or the result that ends it there. What lies
+    /// over the middle of the field is known only once its app is in front, because until then the
+    /// window of another app can cover it. So the look comes after that and right before the click.
+    static func reachTextField(
+        summary: String,
+        bringForward: @MainActor () async -> ComputerUseExecutionResult?,
+        controlsUnderClick: @MainActor () -> [ComputerUseActionRisk.Control],
+        click: @MainActor () async -> ComputerUseExecutionResult?
+    ) async -> ComputerUseExecutionResult? {
+        if let stop = await bringForward() { return stop }
+        if let text = ComputerUseActionRisk.riskyText(in: controlsUnderClick()) {
+            return .needsConfirmation("Confirm: \(summary) (\(text))")
+        }
+        return await click()
+    }
+
     private static func enterText(
         _ toolCall: ComputerUseToolCall,
         registry: ComputerUseElementRegistry?,
         mode: TextEntryMode,
         pasteShortcut: PasteShortcut = .automatic
     ) async -> ComputerUseExecutionResult {
-        let targetApp = await prepareTextEntryApp(toolCall)
-        if case let .failure(message) = targetApp {
-            return .failed(message)
-        }
-        if case .cancelled = targetApp {
-            return .cancelled()
-        }
-        let app = targetApp.app
-
-        if let elementResult = await focusTextEntryElement(toolCall, registry: registry) {
-            if case let .failure(message) = elementResult {
-                return .failed(message)
+        var app: NSRunningApplication?
+        var field: AXUIElement?
+        let stop = await reachTextField(
+            summary: toolCall.summary,
+            bringForward: {
+                switch await prepareTextEntryApp(toolCall) {
+                case .success(let found): app = found
+                case .failure(let message): return .failed(message)
+                case .cancelled: return .cancelled()
+                }
+                switch elementTarget(toolCall, registry: registry) {
+                case nil: break
+                case .failure(let message): return .failed(message)
+                case .success(let element):
+                    field = element
+                    _ = AXUIElementSetAttributeValue(element, kAXFocusedAttribute as CFString, true as CFTypeRef)
+                }
+                return nil
+            },
+            controlsUnderClick: { field.map { controlChainInMiddle(of: $0) } ?? [] },
+            click: {
+                guard let field else { return nil }
+                return await clickTextField(field, label: toolCall.label)
             }
-            if case .cancelled = elementResult {
-                return .cancelled()
-            }
-        }
+        )
+        if let stop { return stop }
 
         guard focusedEditableTextTarget(requiredApp: app) != nil else {
             let target = textEntryTargetDescription(app: app, toolCall: toolCall)
@@ -605,20 +742,9 @@ enum ComputerUseToolExecutor {
         case success(NSRunningApplication?)
         case failure(String)
         case cancelled
-
-        var app: NSRunningApplication? {
-            if case let .success(app) = self { return app }
-            return nil
-        }
     }
 
-    private enum ElementFocusResult {
-        case success
-        case failure(String)
-        case cancelled
-    }
-
-    private enum ElementTargetResult {
+    enum ElementTargetResult {
         case success(AXUIElement)
         case failure(String)
     }
@@ -649,39 +775,20 @@ enum ComputerUseToolExecutor {
         return ""
     }
 
-    private static func focusTextEntryElement(
-        _ toolCall: ComputerUseToolCall,
-        registry: ComputerUseElementRegistry?
-    ) async -> ElementFocusResult? {
-        let element: AXUIElement?
-        if let index = toolCall.elementIndex, index > 0 {
-            guard let resolved = registry?.element(for: index) else {
-                return .failure("Stale or unknown element_index \(index). Run get_app_state again and use an element from the fresh snapshot.")
-            }
-            element = resolved
-        } else if let elementID = toolCall.elementID, !elementID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            guard let resolved = registry?.element(for: elementID) else {
-                return .failure("Stale or unknown element_id \(elementID). Run get_app_state again and use an element from the fresh snapshot.")
-            }
-            element = resolved
-        } else {
-            element = nil
-        }
-        guard let element else { return nil }
-
-        _ = AXUIElementSetAttributeValue(element, kAXFocusedAttribute as CFString, true as CFTypeRef)
+    /// Moves the caret into the field with a click in its middle. Nil when the entry can go on.
+    private static func clickTextField(_ element: AXUIElement, label: String?) async -> ComputerUseExecutionResult? {
         if let rect = rect(of: element) {
-            ComputerUseCursorOverlay.shared.show(at: CGPoint(x: rect.midX, y: rect.midY), label: toolCall.label)
+            ComputerUseCursorOverlay.shared.show(at: CGPoint(x: rect.midX, y: rect.midY), label: label)
         }
         _ = clickCenter(of: element)
         do {
             try await Task.sleep(nanoseconds: 250_000_000)
         } catch is CancellationError {
-            return .cancelled
+            return .cancelled()
         } catch {
-            return .failure(error.localizedDescription)
+            return .failed(error.localizedDescription)
         }
-        return .success
+        return nil
     }
 
     private static func clickElement(labeled rawLabel: String) -> ComputerUseExecutionResult {
@@ -708,7 +815,11 @@ enum ComputerUseToolExecutor {
         return .failed("Could not click \(rawLabel)")
     }
 
-    private static func clickElement(_ element: AXUIElement, fallbackLabel: String) -> ComputerUseExecutionResult {
+    private static func clickElement(
+        _ element: AXUIElement,
+        fallbackLabel: String,
+        route: ClickRoute
+    ) -> ComputerUseExecutionResult {
         if let rect = rect(of: element) {
             ComputerUseCursorOverlay.shared.show(
                 at: CGPoint(x: rect.midX, y: rect.midY),
@@ -717,6 +828,15 @@ enum ComputerUseToolExecutor {
         }
         if axBool(element, kAXEnabledAttribute) == false {
             return .failed("\(fallbackLabel) is disabled; click would likely be a no-op")
+        }
+        if case .mouse(let button, let count) = route {
+            guard let rect = rect(of: element) else {
+                return .failed("\(fallbackLabel) has no place on the screen for a double or right click")
+            }
+            guard postMouseClicks(at: CGPoint(x: rect.midX, y: rect.midY), button: button, count: count) else {
+                return .failed("Could not create mouse event")
+            }
+            return .executed("Clicked \(fallbackLabel)\(button == .right ? " with the right button" : "")\(count == 2 ? " twice" : "")")
         }
 
         let advertisedActions = actionNames(of: element)
@@ -744,17 +864,20 @@ enum ComputerUseToolExecutor {
         guard let point = screenPoint(for: toolCall, registry: registry) else {
             return .failed("No current screenshot for point click")
         }
-        guard let source = CGEventSource(stateID: .combinedSessionState) else {
+        ComputerUseCursorOverlay.shared.show(at: point, label: toolCall.label)
+        guard postMouseClicks(at: point, button: mouseButton(from: toolCall.button), count: clickCount(of: toolCall)) else {
             return .failed("Could not create mouse event")
         }
+        let label = toolCall.label?.trimmingCharacters(in: .whitespacesAndNewlines)
+        return .executed("Clicked \(label?.isEmpty == false ? label! : "point")")
+    }
 
-        ComputerUseCursorOverlay.shared.show(at: point, label: toolCall.label)
+    private static func postMouseClicks(at point: CGPoint, button: CGMouseButton, count: Int) -> Bool {
+        guard let source = CGEventSource(stateID: .combinedSessionState) else { return false }
         CGWarpMouseCursorPosition(point)
-        let button = mouseButton(from: toolCall.button)
         let downType: CGEventType = button == .right ? .rightMouseDown : .leftMouseDown
         let upType: CGEventType = button == .right ? .rightMouseUp : .leftMouseUp
-        let clickCount = max(1, min(toolCall.clicks ?? 1, 2))
-        for clickIndex in 1...clickCount {
+        for clickIndex in 1...count {
             guard let mouseDown = CGEvent(
                 mouseEventSource: source,
                 mouseType: downType,
@@ -767,15 +890,14 @@ enum ComputerUseToolExecutor {
                 mouseCursorPosition: point,
                 mouseButton: button
             ) else {
-                return .failed("Could not create mouse event")
+                return false
             }
             mouseDown.setIntegerValueField(.mouseEventClickState, value: Int64(clickIndex))
             mouseUp.setIntegerValueField(.mouseEventClickState, value: Int64(clickIndex))
             mouseDown.post(tap: .cghidEventTap)
             mouseUp.post(tap: .cghidEventTap)
         }
-        let label = toolCall.label?.trimmingCharacters(in: .whitespacesAndNewlines)
-        return .executed("Clicked \(label?.isEmpty == false ? label! : "point")")
+        return true
     }
 
     private static func moveCursor(

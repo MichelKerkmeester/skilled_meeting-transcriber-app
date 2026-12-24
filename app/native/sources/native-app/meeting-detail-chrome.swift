@@ -2,8 +2,8 @@
 // MODULE: Meeting Detail Chrome
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
-// The keyboard chrome of a meeting page: the slim header's meta line, the Return action the
-// bottom bar names, the Command-K actions the page lists for each state, and which keys the
+// The keyboard chrome of a meeting page: the slim header's meta line, the Copy action the
+// action bar names, the Command-K actions the page lists for each state, and which keys the
 // page answers itself.
 // MARK: - 1. IMPORTS
 import Foundation
@@ -34,12 +34,15 @@ enum MeetingDetailShortcuts {
     static let discard = MeetingsBottomEdge.discardShortcut
     /// Switches a live meeting between Live meeting and In person, the key the list uses too.
     static let captureMode = MeetingCaptureModeControl.shortcut
+    /// The rows above and below in the list. The notes editor keeps both keys while it is typed in.
+    static let previousMeeting = TranscriberShortcut(key: .upArrow, [.command, .option])
+    static let nextMeeting = TranscriberShortcut(key: .downArrow, [.command, .option])
 
     /// The keys the page itself matches, which a test holds free of the app menu.
     static let pageShortcuts: [TranscriberShortcut] = [
         MeetingsBottomEdge.askShortcut, MeetingsBottomEdge.actionsShortcut,
         notes, transcript, copy, resume, export, regenerate, template, move, people, playPause, edit, delete,
-        captureMode,
+        captureMode, previousMeeting, nextMeeting,
     ]
 }
 
@@ -70,24 +73,35 @@ struct MeetingDetailChromeState: Equatable {
     var isSummarizing = false
     var isRetranscribing = false
     var isSplitting = false
+    /// The meeting was resumed, so its one recording does not hold the whole transcript.
+    var holdsSeveralSessions = false
     var isEditing = false
     /// A confirmed Stop of this meeting is still processing and has saved no notes yet.
     var canDiscardProcessing = false
+    /// False while the shown document has no words to copy.
+    var canCopy = true
+    /// A live meeting shows its transcript and no notes, so Copy takes the transcript.
+    var showsOnlyLiveTranscript = false
+    /// Whether the notes on screen have a step to take back, nil while no notes editor is open.
+    var canUndoNotes: Bool? = nil
+    var canRedoNotes = false
+    /// Whether a meeting stands above or below this one, for the two steps through the list.
+    var hasPreviousMeeting = false
+    var hasNextMeeting = false
 
     /// The notes editor replaces the document while a meeting is live, being processed, a note
     /// or failed, so only a finished meeting has the Notes and Transcript switch.
     var showsDocument: Bool { status == .completed }
-    /// A meeting being processed shows the Notes and Transcript tabs too, so their keys and panel
-    /// actions follow the tabs rather than the finished document.
+    /// The keys and panel rows of the two documents follow the tabs.
     var showsDocumentTabs: Bool { MeetingDocumentTabsPolicy.showsTabs(status: status) }
     var isLive: Bool { status == .recording }
     var isBusy: Bool { isSummarizing || isRetranscribing || isSplitting || isEditing }
 }
 
 // MARK: - 4. PRIMARY ACTION
-/// The action Return runs and the bottom bar names. Return always copies what the page shows:
-/// the transcript while the Transcript switch is on, the notes otherwise. Starting a recording
-/// takes its own key, so a stray Return never resumes one.
+/// The action the bar names, on Shift-Command-C in every state. It copies what the page shows:
+/// the transcript while it is the open document or the only open pane of a live meeting, the notes
+/// otherwise. Return runs nothing.
 enum MeetingDetailPrimaryAction: Equatable {
     case copyNotes
     case copyTranscript
@@ -107,7 +121,8 @@ enum MeetingDetailPrimaryAction: Equatable {
     }
 
     static func resolve(_ state: MeetingDetailChromeState) -> MeetingDetailPrimaryAction {
-        state.showsDocument && state.documentMode == .transcript ? .copyTranscript : .copyNotes
+        if state.isLive { return state.showsOnlyLiveTranscript ? .copyTranscript : .copyNotes }
+        return state.showsDocument && state.documentMode == .transcript ? .copyTranscript : .copyNotes
     }
 }
 
@@ -119,7 +134,9 @@ struct MeetingDetailActionItem: Equatable {
         case copy, notes, transcript, ask
         case resume, followUp, pauseRecording, switchCaptureMode, stopRecording, markMoment, recordScreen
         case playPause, export, regenerate, regenerateWith, applyRestore, template, retranscribe, repairTranscript, edit
+        case undoNotes, redoNotes
         case rename, move, people, showRecording, splitRecording
+        case previousMeeting, nextMeeting
         case discardRecording, discardProcessing, delete
     }
 
@@ -130,6 +147,8 @@ struct MeetingDetailActionItem: Equatable {
     var isDestructive = false
     var isEnabled = true
     var shortcutIsMenuOwned = false
+    /// The second line of the row, which says why a dimmed action cannot run.
+    var subtitle: String? = nil
     /// The action opens a second page of choices instead of running.
     var opensPage = false
 }
@@ -151,7 +170,7 @@ enum MeetingDetailActionLogic {
         if !recording.isEmpty {
             groups.append(MeetingDetailActionGroup(id: "recording", title: "Recording", items: recording))
         }
-        let notes = notesItems(state)
+        let notes = notesItems(state) + historyItems(state)
         if !notes.isEmpty {
             groups.append(MeetingDetailActionGroup(id: "notes", title: "Notes", items: notes))
         }
@@ -168,7 +187,7 @@ enum MeetingDetailActionLogic {
         let primary = MeetingDetailPrimaryAction.resolve(state)
         var items = [
             MeetingDetailActionItem(id: .copy, title: primary.label, symbol: "doc.on.doc",
-                                    shortcut: MeetingDetailShortcuts.copy),
+                                    shortcut: MeetingDetailShortcuts.copy, isEnabled: state.canCopy),
         ]
         if state.showsDocumentTabs {
             items.append(MeetingDetailActionItem(id: .notes, title: "Show notes", symbol: "doc.text",
@@ -225,7 +244,8 @@ enum MeetingDetailActionLogic {
                 id: .splitRecording,
                 title: state.isSplitting ? "Splitting recording…" : "Split recording",
                 symbol: "scissors",
-                isEnabled: !state.isSplitting
+                isEnabled: !state.isBusy && !state.holdsSeveralSessions,
+                subtitle: state.holdsSeveralSessions ? "A resumed meeting has one recording per session" : nil
             ))
         }
         return items
@@ -263,7 +283,7 @@ enum MeetingDetailActionLogic {
         if state.showsDocument && !state.isGranolaImport {
             let canRun = !state.isBusy && state.canSummarize
             items.append(MeetingDetailActionItem(id: .regenerate,
-                                                 title: state.hasPendingTemplate ? "Apply template" : "Regenerate notes",
+                                                 title: state.hasPendingTemplate ? "Apply template" : "Regenerate summary",
                                                  symbol: "arrow.clockwise", shortcut: MeetingDetailShortcuts.regenerate,
                                                  isEnabled: canRun))
             items.append(MeetingDetailActionItem(id: .regenerateWith, title: "Regenerate with", symbol: "sparkles",
@@ -272,10 +292,12 @@ enum MeetingDetailActionLogic {
             items.append(MeetingDetailActionItem(id: .template, title: "Change template", symbol: "square.and.pencil",
                                                  shortcut: MeetingDetailShortcuts.template,
                                                  isEnabled: !state.isSummarizing, opensPage: true))
-            if state.hasRestorableNotes && !state.isSummarizing {
-                items.append(MeetingDetailActionItem(id: .applyRestore, title: "Restore previous notes",
-                                                     symbol: "arrow.uturn.backward"))
-            }
+        }
+        // The row beside the tabs writes new notes for an import too, so the way back stands apart from
+        // the actions an import leaves out.
+        if state.showsDocument && state.hasRestorableNotes && !state.isSummarizing {
+            items.append(MeetingDetailActionItem(id: .applyRestore, title: "Restore previous notes",
+                                                 symbol: "arrow.uturn.backward"))
         }
         if state.canRetranscribe {
             items.append(MeetingDetailActionItem(id: .retranscribe, title: "Re-transcribe", symbol: "waveform",
@@ -289,9 +311,24 @@ enum MeetingDetailActionLogic {
             items.append(MeetingDetailActionItem(id: .edit,
                                                  title: state.isEditing ? "Done editing" : "Edit transcript",
                                                  symbol: state.isEditing ? "checkmark.circle" : "pencil",
-                                                 shortcut: MeetingDetailShortcuts.edit, isEnabled: !state.isRetranscribing))
+                                                 shortcut: MeetingDetailShortcuts.edit,
+                                                 isEnabled: state.isEditing || (!state.isRetranscribing && !state.isSplitting)))
         }
         return items
+    }
+
+    /// The steps of the notes editor. The Edit menu owns both keys, and a title or a search field that
+    /// holds the keyboard keeps them for its own text.
+    private static func historyItems(_ state: MeetingDetailChromeState) -> [MeetingDetailActionItem] {
+        guard let canUndo = state.canUndoNotes else { return [] }
+        return [
+            MeetingDetailActionItem(id: .undoNotes, title: "Undo", symbol: "arrow.uturn.backward",
+                                    shortcut: TranscriberActionBarHistory.undoShortcut, isEnabled: canUndo,
+                                    shortcutIsMenuOwned: true),
+            MeetingDetailActionItem(id: .redoNotes, title: "Redo", symbol: "arrow.clockwise",
+                                    shortcut: TranscriberActionBarHistory.redoShortcut, isEnabled: state.canRedoNotes,
+                                    shortcutIsMenuOwned: true),
+        ]
     }
 
     private static func libraryItems(_ state: MeetingDetailChromeState) -> [MeetingDetailActionItem] {
@@ -306,6 +343,15 @@ enum MeetingDetailActionLogic {
         if state.hasSavedRecording && !state.isLive {
             items.append(MeetingDetailActionItem(id: .showRecording, title: "Show recording in Finder", symbol: "folder.badge.gearshape"))
         }
+        // A running recording is not left by a stray key, so the steps wait until it stopped.
+        if !state.isLive, state.hasPreviousMeeting || state.hasNextMeeting {
+            items.append(MeetingDetailActionItem(id: .previousMeeting, title: "Previous meeting", symbol: "chevron.up",
+                                                 shortcut: MeetingDetailShortcuts.previousMeeting,
+                                                 isEnabled: state.hasPreviousMeeting && !state.isEditing))
+            items.append(MeetingDetailActionItem(id: .nextMeeting, title: "Next meeting", symbol: "chevron.down",
+                                                 shortcut: MeetingDetailShortcuts.nextMeeting,
+                                                 isEnabled: state.hasNextMeeting && !state.isEditing))
+        }
         return items
     }
 }
@@ -318,7 +364,6 @@ enum MeetingDetailKeyOutcome: Equatable {
     case toggleChat
     case toggleActions
     case itemMenu
-    case runPrimary
     case action(TranscriberShortcut)
     case ignore
 }
@@ -331,8 +376,8 @@ enum MeetingDetailKeyLogic {
     }
 
     /// The page's answer to a routed key while no panel is open. Escape closes the composer
-    /// first and goes back only when no text input holds the keyboard; Return copies only from
-    /// the page itself, never from a field.
+    /// first and goes back only when no text input holds the keyboard. Return does nothing,
+    /// because Copy has one key.
     static func outcome(
         for command: TranscriberListCommand,
         focus: TranscriberKeyRouting.Focus,
@@ -345,7 +390,7 @@ enum MeetingDetailKeyLogic {
             if chatOpen { return .closeChat }
             return focus == .none && canGoBack ? .back : .ignore
         case .activate:
-            return focus == .none ? .runPrimary : .ignore
+            return .ignore
         case .moveUp, .moveDown:
             // A document scrolls with the arrows; the page keeps no selection.
             return .ignore
@@ -355,6 +400,9 @@ enum MeetingDetailKeyLogic {
             if shortcut == MeetingsBottomEdge.askShortcut { return .toggleChat }
             if focus == .multiLineEditor { return editorShortcuts.contains(shortcut) ? .action(shortcut) : .ignore }
             if shortcut == MeetingsBottomEdge.actionsShortcut { return .toggleActions }
+            // A field keeps the arrows it moves its caret with.
+            if focus == .singleLineField,
+               [MeetingDetailShortcuts.previousMeeting, MeetingDetailShortcuts.nextMeeting].contains(shortcut) { return .ignore }
             return .action(shortcut)
         }
     }

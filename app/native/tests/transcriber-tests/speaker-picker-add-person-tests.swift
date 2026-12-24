@@ -5,6 +5,7 @@
 import AppKit
 import Foundation
 import HeadlessPresentationTestSupport
+import SQLite3
 import TranscriberCore
 import SwiftUI
 import Testing
@@ -315,6 +316,209 @@ struct SpeakerPickerAddPersonTests {
         #expect(try people(fixture) == before)
         #expect(try fixture.store.speakerDisplayNames(meetingID: fixture.meetingID)["Speaker 1"] == nil)
         #expect(try fixture.store.speakerAssignments(meetingID: fixture.meetingID).isEmpty)
+    }
+
+    // MARK: - The picker of a transcript row
+
+    /// Stores enough people that a list cut at 100 loses the later ones. The numbers sort by themselves.
+    private func addCrowd(_ fixture: Fixture, count: Int = 130) throws {
+        for index in 0..<count {
+            try fixture.store.attachMeetingParticipant(
+                meetingID: fixture.meetingID,
+                participant: MeetingParticipantDraft(participantIdentifier: "crowd-\(index)",
+                                                     displayName: "Crowd member \(1_000 + index)", emailAddress: nil)
+            )
+        }
+    }
+
+    /// Makes every write of a speaker name fail, as a full or locked disk does.
+    private func refuseNames(_ fixture: Fixture) throws {
+        var db: OpaquePointer?
+        #expect(sqlite3_open(fixture.databaseURL.path, &db) == SQLITE_OK)
+        defer { sqlite3_close(db) }
+        for event in ["INSERT", "UPDATE", "DELETE"] {
+            #expect(sqlite3_exec(db, """
+                CREATE TRIGGER refuse_\(event.lowercased()) BEFORE \(event) ON meeting_speaker_assignments
+                BEGIN SELECT RAISE(ABORT, 'refused'); END
+                """, nil, nil, nil) == SQLITE_OK)
+        }
+    }
+
+    private func pick(_ target: TranscriptSpeakerPick.Target, line: Int? = nil) -> TranscriptSpeakerPick {
+        TranscriptSpeakerPick(label: "Speaker 1", shownName: "Speaker 1", sourceLine: line,
+                              scope: line == nil ? .speaker : .line, target: target)
+    }
+
+    @Test("the picker lists everyone, and typing finds a person far past the first hundred")
+    func pickerFindsEveryone() async throws {
+        let fixture = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: fixture.directory) }
+        try addCrowd(fixture)
+        let model = MeetingSpeakerNamesModel(meetingID: fixture.meetingID, databaseURL: fixture.databaseURL)
+        await model.reload()
+        #expect(model.people.count == 132)
+        var chosen: [TranscriptSpeakerPick.Target] = []
+        let sections = TranscriptSpeakerPicker.sections(label: "Speaker 1", sourceLine: 0, people: model.people,
+                                                        currentPersonID: nil, perform: { chosen.append($0.target) })
+        let found = TranscriberActionPanelLogic.flattened(TranscriberActionPanelLogic.filtered(sections, query: "zed telodo"))
+        #expect(found.map(\.title) == ["Zéd Telodo"])
+        found.first?.perform()
+        let zed = try #require(try fixture.store.searchMeetingPeople(query: "Telodo").first?.personID)
+        #expect(chosen == [.person(id: zed, name: "Zéd Telodo")])
+        // The page of one line filters the same people.
+        let line = sections.flatMap(\.actions).last?.children ?? []
+        #expect(TranscriberActionPanelLogic.flattened(TranscriberActionPanelLogic.filtered(line, query: "1129")).count == 1)
+        // A caller that names a number still gets the bounded read.
+        #expect(try fixture.store.searchMeetingPeople(query: "", limit: 500).count == 100)
+    }
+
+    @Test("a list of everyone builds only the rows in view and stands as high as a shorter full one")
+    func longListKeepsItsHeight() {
+        func panel(_ count: Int) -> (lazy: Bool, height: CGFloat) {
+            let people = (0..<count).map { TranscriptSpeakerPerson(personID: "p\($0)", displayName: "Crowd member \($0)") }
+            let sections = TranscriptSpeakerPicker.sections(label: "Speaker 1", sourceLine: nil, people: people,
+                                                            currentPersonID: nil, perform: { _ in })
+            let host = NSHostingView(rootView: TranscriberActionPanel(sections: sections, selectedID: nil,
+                                                                      query: .constant(""), onRun: { _ in }))
+            return (TranscriberActionPanelLogic.drawsLazily(sections), host.fittingSize.height)
+        }
+        let short = panel(60), long = panel(900)
+        #expect(!short.lazy && long.lazy)
+        #expect(short.height > 0 && short.height == long.height)
+    }
+
+    @Test("New person with a name someone has chooses that person, listed or not")
+    func newPersonChoosesTheNamesake() async throws {
+        let fixture = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: fixture.directory) }
+        try addCrowd(fixture)
+        // This person's one meeting is deleted, so no list shows them while the name stays taken.
+        let start = Date(timeIntervalSince1970: 1_774_100_000)
+        let gone = try fixture.store.insertMeeting(
+            title: "Synthetic deleted meeting", calendarEventID: nil, startTime: start, endTime: start.addingTimeInterval(80),
+            rawTranscript: "", formattedNotes: "", micAudioPath: nil, systemAudioPath: nil, savedRecordingPath: nil)
+        try fixture.store.attachMeetingParticipant(meetingID: gone, participant: MeetingParticipantDraft(
+            participantIdentifier: "synthetic-gone", displayName: "Orla Fenwick", emailAddress: nil))
+        try fixture.store.deleteMeeting(id: gone)
+        let model = MeetingSpeakerNamesModel(meetingID: fixture.meetingID, databaseURL: fixture.databaseURL)
+        await model.reload()
+        #expect(!model.people.contains { $0.displayName == "Orla Fenwick" })
+        for (typed, name) in [("ZED telodo ", "Zéd Telodo"), ("Orla Fenwick", "Orla Fenwick")] {
+            let before = try fixture.store.meetingPeople(named: name).count
+            let writer = TranscriptSpeakerPickWriter(model: model, transcript: "") { _ in true }
+            let saved = try await writer.save(pick(.newPerson), newName: typed)
+            #expect(saved.message == "Every line of Speaker 1 is now \(name)")
+            #expect(model.displayName(for: "Speaker 1") == name)
+            #expect(try fixture.store.meetingPeople(named: name).count == before)
+        }
+    }
+
+    @Test("a name the store refuses is never reported as saved, and a split line gets its speaker back")
+    func failedSaveSaysSo() async throws {
+        let fixture = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: fixture.directory) }
+        let model = MeetingSpeakerNamesModel(meetingID: fixture.meetingID, databaseURL: fixture.databaseURL)
+        await model.reload()
+        let original = "[10:00:00] Speaker 1: Hello.\n[10:00:05] Speaker 1: Agenda."
+        var stored = original
+        let writer = TranscriptSpeakerPickWriter(model: model, transcript: original) { stored = $0; return true }
+        let mira = TranscriptSpeakerPick.Target.person(id: fixture.miraID, name: "Mira Quillet")
+        // While the store works, both scopes save and Undo takes them back.
+        let whole = try await writer.save(pick(mira))
+        #expect(whole.message == "Every line of Speaker 1 is now Mira Quillet")
+        // Clear name takes the person off, and its Undo assigns the same person again.
+        let cleared = try await writer.save(pick(.clear))
+        #expect(cleared.message == TranscriptSpeakerPicker.clearedMessage)
+        #expect(model.assignedPersonID(for: "Speaker 1") == nil)
+        #expect(await writer.undo(cleared))
+        #expect(model.displayName(for: "Speaker 1") == "Mira Quillet")
+        let line = try await writer.save(pick(mira, line: 1))
+        #expect(line.label == "Speaker 2" && stored.hasSuffix("Speaker 2: Agenda."))
+        // A meeting that records again refuses the text, and the line then keeps its name too.
+        let refused = TranscriptSpeakerPickWriter(model: model, transcript: original) { _ in false }
+        #expect(await !refused.undo(line))
+        #expect(model.displayName(for: "Speaker 2") == "Mira Quillet")
+        #expect(TranscriptSpeakerPickWriter.undoFailure(status: .recording) == TranscriptSpeakerPickWriter.undoWhileRecordingMessage)
+        #expect(TranscriptSpeakerPickWriter.undoFailure(status: .completed) == TranscriptSpeakerPickWriter.undoFailedMessage)
+        #expect(await writer.undo(line))
+        #expect(stored == original)
+        // A word corrected before Undo stays, and only the label goes back.
+        let careful = TranscriptSpeakerPickWriter(model: model, transcript: original, storedTranscript: { stored }) { stored = $0; return true }
+        let corrected = try await careful.save(pick(mira, line: 1))
+        stored = stored.replacingOccurrences(of: "Agenda.", with: "The agenda.")
+        #expect(await careful.undo(corrected))
+        #expect(stored == original.replacingOccurrences(of: "Agenda.", with: "The agenda."))
+        // Without the split line there is nothing to take back, and the page says so.
+        let gone = try await careful.save(pick(mira, line: 1))
+        stored = "[10:00:00] Speaker 1: Hello."
+        #expect(await !careful.undo(gone))
+        #expect(stored == "[10:00:00] Speaker 1: Hello.")
+        #expect(await model.clear(label: gone.label))
+        stored = original
+        // The store refuses the text while the meeting records again. The line keeps its name then.
+        let running = try await careful.save(pick(mira, line: 1))
+        let busy = TranscriptSpeakerPickWriter(model: model, transcript: original, storedTranscript: { stored }) { _ in false }
+        #expect(await !busy.undo(running))
+        #expect(model.displayName(for: running.label) == "Mira Quillet")
+        #expect(await careful.undo(running))
+        #expect(stored == original)
+        // A pick from before a resume keeps the part recorded since. Another line in its place is left alone.
+        let resumed = original + "\n\n— Resumed —\n\n[11:00:00] Speaker 1: Later."
+        stored = resumed
+        let late = try await careful.save(pick(mira, line: 1))
+        #expect(stored == resumed.replacingOccurrences(of: "Speaker 1: Agenda.", with: "Speaker 2: Agenda."))
+        #expect(await careful.undo(late))
+        stored = "[10:00:00] Speaker 1: Hello.\n[10:00:09] Speaker 1: Other."
+        do throws(TranscriptSpeakerPickWriter.Failure) {
+            _ = try await careful.save(pick(mira, line: 1))
+            Issue.record("another line got the name")
+        } catch {
+            #expect(error == .lineNotFound)
+        }
+        stored = original
+        try refuseNames(fixture)
+        // A refused Undo says so and the name stays.
+        #expect(await !writer.undo(whole))
+        #expect(model.displayName(for: "Speaker 1") == "Mira Quillet")
+        for target in [mira, .newPerson, .clear] {
+            for row in target == .clear ? [nil] : [nil, 1] {
+                do throws(TranscriptSpeakerPickWriter.Failure) {
+                    let saved = try await writer.save(pick(target, line: row), newName: "Mira Quillet")
+                    Issue.record("reported: \(saved.message)")
+                } catch {
+                    #expect(error == .notSaved)
+                }
+                #expect(stored == original, "the line kept its new label without a name")
+            }
+        }
+        // A transcript that could not be stored names nobody either.
+        let stuck = TranscriptSpeakerPickWriter(model: model, transcript: original) { _ in false }
+        do throws(TranscriptSpeakerPickWriter.Failure) {
+            _ = try await stuck.save(pick(mira, line: 1))
+            Issue.record("a split that was not stored was reported as saved")
+        } catch {
+            #expect(error == .notSaved)
+        }
+    }
+
+    @Test("two people with one name ask for a choice in the list")
+    func newPersonWithTwoNamesakes() async throws {
+        let fixture = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: fixture.directory) }
+        for index in 0..<2 {
+            try fixture.store.attachMeetingParticipant(meetingID: fixture.meetingID, participant: MeetingParticipantDraft(
+                participantIdentifier: "twin-\(index)", displayName: "Nova Quilt", emailAddress: "nova\(index)@example.test"))
+        }
+        let model = MeetingSpeakerNamesModel(meetingID: fixture.meetingID, databaseURL: fixture.databaseURL)
+        await model.reload()
+        try #require(try fixture.store.meetingPeople(named: "nova quilt").count == 2)
+        let writer = TranscriptSpeakerPickWriter(model: model, transcript: "") { _ in true }
+        do throws(TranscriptSpeakerPickWriter.Failure) {
+            _ = try await writer.save(pick(.newPerson), newName: "nova quilt")
+            Issue.record("one of two namesakes was chosen without asking")
+        } catch {
+            #expect(error == .severalNamesakes)
+        }
     }
 
     @Test("an address, a number or a speaker label is refused before any write")

@@ -62,6 +62,7 @@ enum ShortcutsScope {
     static let inApp = "In app"
     static let lists = "In lists"
     static let meetingPage = "On a meeting"
+    static let chat = "In chat"
 }
 
 extension ShortcutAssignment {
@@ -236,6 +237,61 @@ enum ShortcutsTableLogic {
         ("↵", "return enter"), ("esc", "escape"), ("↑", "up arrow"), ("↓", "down arrow"),
     ]
 
+    // MARK: Column headings
+
+    /// How far the column headings move down to stay at the top of the scrolled page. `blockTop`
+    /// is the top of the headings and their rows as seen from the top of the scroll view, negative
+    /// once it has scrolled past. The headings stop at the end of the rows and leave with them.
+    static func pinnedHeaderOffset(blockTop: CGFloat, blockHeight: CGFloat, headerHeight: CGFloat) -> CGFloat {
+        min(max(-blockTop, 0), max(blockHeight - headerHeight, 0))
+    }
+
+    // MARK: Page bar
+
+    /// How many rows the table lists, and out of how many while a search filters it, worded as
+    /// the Models count is.
+    static func countLabel(_ count: Int, of total: Int? = nil) -> String {
+        if let total { return "\(count) of \(total) \(total == 1 ? "shortcut" : "shortcuts")" }
+        return count == 1 ? "1 shortcut" : "\(count) shortcuts"
+    }
+
+    /// The bar the Settings page draws for Shortcuts. While a key is being recorded every key
+    /// belongs to the capture, so the count gives way to the instruction and Cancel shows.
+    @MainActor
+    static func sectionBar(count: Int, total: Int? = nil, isRecording: Bool, offersClear: Bool, primaryLabel: String?,
+                           toast: String?,
+                           perform: @escaping @MainActor (SettingsSectionBar.Command) -> Void) -> SettingsSectionBar {
+        SettingsSectionBar(
+            title: "Shortcuts",
+            count: isRecording ? "Recording: press the new keys" : countLabel(count, of: total),
+            primary: primaryLabel.map { SettingsSectionBar.Button(label: $0, shortcut: .returnKey) },
+            secondary: offersClear
+                ? SettingsSectionBar.Button(label: "Clear", shortcut: TranscriberShortcut(key: .delete))
+                : nil,
+            toast: toast,
+            isRecordingKeys: isRecording,
+            perform: perform
+        )
+    }
+
+    // MARK: Page numbers
+
+    /// The line under the Navigation heading, which tells a person why a page number moved.
+    static let pageNumberNote = "Page numbers follow the order of the sidebar."
+
+    /// Whether a row opens a sidebar page by its number, Command-1 to Command-8. The View menu
+    /// lists these together and in number order.
+    static func isPageRow(_ entry: ShortcutsTableEntry) -> Bool {
+        guard entry.area == .navigation, case .fixed(let shortcut) = entry.binding,
+              shortcut.modifiers == .command, case .character(let key) = shortcut.key else { return false }
+        return key.count == 1 && "123456789".contains(key)
+    }
+
+    /// The note shows only while the listed rows hold a page number.
+    static func showsPageNumberNote(_ section: ShortcutsTableSection) -> Bool {
+        section.entries.contains(where: isPageRow)
+    }
+
     // MARK: Menu bar
 
     /// The key equivalents of the menu bar, one row each, named by their menu item. Hidden
@@ -325,11 +381,12 @@ enum ShortcutsTableLogic {
             row(.recording, "Mark this moment", MeetingDetailShortcuts.mark, ShortcutsScope.meetingPage),
             row(.recording, "Switch Live meeting or In person", MeetingDetailShortcuts.captureMode, ShortcutsScope.meetingPage),
             row(.chat, "Ask about meetings", MeetingsBottomEdge.askShortcut),
-            row(.chat, "Find in chat", ChatPopoverKeys.find),
-            row(.chat, "Choose the chat model", ChatPopoverKeys.modelPicker),
-            row(.chat, "Show chat settings", ChatPopoverKeys.chatSettings),
-            row(.meetings, "New meeting", MeetingsBottomEdge.newMeetingShortcut),
-            row(.meetings, "Next meeting", MeetingsBottomEdge.todayShortcut),
+            row(.chat, "Find in chat", ChatPopoverKeys.find, ShortcutsScope.chat),
+            row(.chat, "Choose the chat model", ChatPopoverKeys.modelPicker, ShortcutsScope.chat),
+            row(.chat, "Show chat settings", ChatPopoverKeys.chatSettings, ShortcutsScope.chat),
+            // The window owns this key, so it answers on every page.
+            row(.meetings, TranscriberCreationActions.newMeetingTitle, MeetingsBottomEdge.newMeetingShortcut, ShortcutsScope.inApp),
+            row(.meetings, "Join next meeting", MeetingsBottomEdge.todayShortcut),
             row(.meetings, "Switch Live meeting or In person", MeetingsBottomEdge.captureModeShortcut),
             row(.meetings, "Rename", MeetingsBottomEdge.renameShortcut),
             row(.meetings, "Move to folder", MeetingsBottomEdge.moveShortcut),
@@ -339,7 +396,7 @@ enum ShortcutsTableLogic {
             row(.meetingPage, "Show transcript", MeetingDetailShortcuts.transcript, ShortcutsScope.meetingPage),
             row(.meetingPage, "Copy notes", MeetingDetailShortcuts.copy, ShortcutsScope.meetingPage),
             row(.meetingPage, "Edit transcript", MeetingDetailShortcuts.edit, ShortcutsScope.meetingPage),
-            row(.meetingPage, "Regenerate notes", MeetingDetailShortcuts.regenerate, ShortcutsScope.meetingPage),
+            row(.meetingPage, "Regenerate summary", MeetingDetailShortcuts.regenerate, ShortcutsScope.meetingPage),
             row(.meetingPage, "Change template", MeetingDetailShortcuts.template, ShortcutsScope.meetingPage),
             row(.meetingPage, "Export", MeetingDetailShortcuts.export, ShortcutsScope.meetingPage),
             row(.meetingPage, "Edit people", MeetingDetailShortcuts.people, ShortcutsScope.meetingPage),
@@ -352,7 +409,7 @@ enum ShortcutsTableLogic {
             row(.lists, "Close a panel or clear the search", .escape),
             row(.lists, "Paste to front app", ActivityShortcuts.paste),
             row(.lists, "Show details", ActivityShortcuts.details),
-            row(.people, "Edit the selected name", PeopleShortcuts.primary),
+            row(.people, "Edit the selected name or email", PeopleShortcuts.primary),
             row(.people, "Play a voice sample", PeopleShortcuts.play),
             row(.people, "Show a person's meetings", .rightArrow),
             row(.people, "Hide a person's meetings", .leftArrow),
@@ -397,6 +454,27 @@ enum ShortcutConflictLogic {
     }
 
     /// The global shortcuts with a note, in table order, for the count in the search bar.
+    /// The whole reason under the row, for a clash with another global shortcut, Spotlight or the
+    /// common keys of other apps. A fixed key of this app names itself in `fixedCompetitor`.
+    static func sentence(for assignment: ShortcutAssignment, config: AppConfig, menu: NSMenu?,
+                         screenEntries: [ShortcutsTableEntry] = ShortcutsTableLogic.screenEntries) -> String? {
+        guard let note = note(for: assignment, config: config, menu: menu, screenEntries: screenEntries) else { return nil }
+        let hotkey = config[keyPath: assignment.keyPath]
+        let keys = hotkey.capText
+        for other in ShortcutAssignment.tableOrder where other != assignment && config[keyPath: other.enableKeyPath] {
+            if ShortcutHotkeyPolicy.hotkeysConflict(hotkey, config[keyPath: other.keyPath]) {
+                let title = other.tableTitle(dictationToggles: config.isDictationCombinationToggle)
+                return "\(keys) clashes with the keys of “\(title)”. Record other keys for one of them."
+            }
+        }
+        if let competitor = fixedCompetitor(for: assignment, config: config, menu: menu, screenEntries: screenEntries) {
+            return competitor.sentence
+        }
+        return note == "Conflicts with Spotlight"
+            ? "\(keys) opens Spotlight. Record other keys, or change Spotlight in System Settings."
+            : "\(keys) is often used by other apps. Record other keys if it does not respond."
+    }
+
     static func conflicting(config: AppConfig, menu: NSMenu?) -> [ShortcutAssignment] {
         ShortcutAssignment.tableOrder.filter { note(for: $0, config: config, menu: menu) != nil }
     }
@@ -571,13 +649,6 @@ extension ShortcutsTableLogic {
                             availabilityKind: row.kind,
                             keyCap: keyCapText(for: entry, config: config))
     }
-
-    /// The filtered row count shown beside the shortcut search field while a query is active,
-    /// formatted through the shared match count style.
-    static func filteredCountLabel(_ count: Int, hasQuery: Bool) -> String? {
-        guard hasQuery else { return nil }
-        return TranscriberMatchCount.total([count])
-    }
 }
 
 // MARK: - 10. METRICS
@@ -586,7 +657,7 @@ extension ShortcutsTableLogic {
 enum ShortcutsTableMetrics {
     static let rowHeight: CGFloat = TranscriberListMetrics.rowHeight
     static let headerHeight: CGFloat = 28
-    static let recorderHeight: CGFloat = 24
+    static let recorderHeight: CGFloat = TranscriberControlSize.regular.height
     /// The row's text inset from the page edge: the list's 6 point margin and the row's 10.
     static let horizontalInset: CGFloat = 16
     static let columnGap: CGFloat = 10
@@ -597,4 +668,48 @@ enum ShortcutsTableMetrics {
     static let shortcutWidth: CGFloat = 116
     /// The scope column keeps space for the longest scope word without crowding availability.
     static let scopeWidth: CGFloat = 148
+    /// The action column of a page under the narrow breakpoint, where the scope column also takes
+    /// only its word, so availability keeps enough room to say why a key is blocked.
+    static let narrowActionWidth: CGFloat = 220
+    /// Under this width the scope moves under the action and three columns stay.
+    static let compactBreakpoint: CGFloat = 560
+    static let compactAvailabilityWidth: CGFloat = 76
+    /// Under this width the key and availability columns close up to the cap with its caret and
+    /// to the switch, so an action keeps whole words.
+    static let tightBreakpoint: CGFloat = 360
+    static let tightShortcutWidth: CGFloat = 96
+    static let tightAvailabilityWidth: CGFloat = 40
+    /// The room the action column takes on a compact page of this unzoomed width: what the two
+    /// fixed columns, their gaps and the page's insets leave.
+    static func compactActionWidth(pageWidth: CGFloat, tight: Bool) -> CGFloat {
+        pageWidth - 2 * horizontalInset - 2 * columnGap
+            - (tight ? tightShortcutWidth : shortcutWidth)
+            - (tight ? tightAvailabilityWidth : compactAvailabilityWidth)
+    }
+    static let optionRowHeight: CGFloat = 46
+    static let optionControlWidth: CGFloat = 200
+}
+
+// MARK: - 4. WIDTH DECISIONS
+/// What the Shortcuts table decides from the width of its page: the three width classes and the
+/// width itself, rounded down to a whole point for the one length drawn from it. The classes are
+/// read from the exact width, so a step that stays inside one class and one whole point decides
+/// nothing new and writes nothing, and the rows are not built again for it.
+struct ShortcutsTableWidthDecisions: Equatable {
+    let narrow: Bool
+    let compact: Bool
+    let tight: Bool
+    let width: CGFloat
+
+    /// An unmeasured width holds the wide classes and the wide column, as the page's fluid
+    /// lengths do before their first measure.
+    static func decided(width: CGFloat, factor: CGFloat = TranscriberTheme.zoom.factor) -> Self {
+        guard width > 0 else {
+            return Self(narrow: false, compact: false, tight: false, width: TranscriberPageGrid.wideColumn * factor)
+        }
+        return Self(narrow: TranscriberPageGrid.isBelow(TranscriberPageGrid.narrowBreakpoint, width: width, factor: factor),
+                    compact: TranscriberPageGrid.isBelow(ShortcutsTableMetrics.compactBreakpoint, width: width, factor: factor),
+                    tight: TranscriberPageGrid.isBelow(ShortcutsTableMetrics.tightBreakpoint, width: width, factor: factor),
+                    width: width.rounded(.down))
+    }
 }

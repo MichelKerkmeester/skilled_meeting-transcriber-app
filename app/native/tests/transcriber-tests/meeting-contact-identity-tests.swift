@@ -149,6 +149,16 @@ struct MeetingContactIdentityTests {
         #expect(lastOnly.canSave)
     }
 
+    @Test("The new contact sheet ends in the shared footer and repeats no label as a placeholder")
+    func newContactSheetFooter() throws {
+        let source = try String(contentsOf: URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("sources/native-app/new-meeting-contact-view.swift"), encoding: .utf8)
+        #expect(source.contains("TranscriberSheetFooter(height: 60)"))
+        #expect(source.contains("TranscriberSheetActionLabel(NewMeetingContactCopy.cancel)"))
+        #expect(source.contains(".transcriberField(nil,"))
+    }
+
     @Test("email-only attendees use a compact local-part fallback")
     func compactEmailFallback() {
         #expect(

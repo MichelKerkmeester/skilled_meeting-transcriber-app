@@ -3,12 +3,15 @@
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
 import Foundation
+import HeadlessPresentationTestSupport
 import Testing
 import MLX
 @testable import TranscriberApp
 
 /// Opt-in inference benchmark. Never executes generated OS actions or writes settings.
-/// TRANSCRIBER_CUA_BENCHMARK=1 [TRANSCRIBER_CUA_BENCHMARK_MODEL=<planner ID>] swift test --filter ComputerUseLocalPlannerBenchmarkTests
+/// The home has to hold clones of the downloaded models, because a test host starts with an empty one. The README
+/// of headless-presentation-test-support shows how to make it.
+/// CFFIXED_USER_HOME=<home with cloned models> TRANSCRIBER_CUA_BENCHMARK=1 [TRANSCRIBER_CUA_BENCHMARK_MODEL=<planner ID>] swift test --filter ComputerUseLocalPlannerBenchmarkTests
 @Suite(.serialized)
 @MainActor
 struct ComputerUseLocalPlannerBenchmarkTests {
@@ -19,7 +22,7 @@ struct ComputerUseLocalPlannerBenchmarkTests {
     func settingsRoundTripWithoutChatGPT() async throws {
         let selected = ProcessInfo.processInfo.environment["TRANSCRIBER_CUA_BENCHMARK_MODEL"]
         guard let model = ComputerUseLocalPlanner.models.first(where: { $0.available && (selected == nil || selected == $0.id) }) else {
-            Issue.record("Download a supported local model first")
+            Issue.record("No supported local model found. \(TranscriberTestHostModelsHint)")
             return
         }
         var config = AppConfig()
@@ -42,7 +45,7 @@ struct ComputerUseLocalPlannerBenchmarkTests {
     func fixedPlannerPrompts() async throws {
         let selected = ProcessInfo.processInfo.environment["TRANSCRIBER_CUA_BENCHMARK_MODEL"]
         let models = ComputerUseLocalPlanner.models.filter { $0.available && (selected == nil || selected == $0.id) }
-        #expect(!models.isEmpty, "Download a supported local model before benchmarking.")
+        #expect(!models.isEmpty, "No supported local model found. \(TranscriberTestHostModelsHint)")
         for model in models {
             let cases: [(String, String, String, [[String: Any]], String)] = [
                 ("settings-discovery", ComputerUseSettings.instructions,
@@ -90,7 +93,8 @@ struct ComputerUseLocalPlannerBenchmarkTests {
     @Test(.enabled(if: ProcessInfo.processInfo.environment["TRANSCRIBER_CUA_BENCHMARK"] == "1"))
     func writingDelegationWithGemma() async throws {
         let selected = ProcessInfo.processInfo.environment["TRANSCRIBER_CUA_BENCHMARK_MODEL"]
-        let model = try #require(ComputerUseLocalPlanner.models.first { $0.available && (selected == nil || selected == $0.id) })
+        let model = try #require(ComputerUseLocalPlanner.models.first { $0.available && (selected == nil || selected == $0.id) },
+            "No supported local model found. \(TranscriberTestHostModelsHint)")
         let call = try await ComputerUseLocalPlanner.callTool(systemPrompt: ComputerUsePlannerClient.instructions,
             userPrompt: #"{"command":"Rewrite the entire text field to be shorter","latest_window_state":{"app_name":"TextEdit","elements":[{"element_id":"e1","element_index":1,"role":"AXTextArea","value":"Please send the report when you have time."}]},"prior_steps":[]}"#,
             model: model.id, tools: ComputerUseToolRegistry.nativeToolDefinitions())
@@ -105,7 +109,8 @@ struct ComputerUseLocalPlannerBenchmarkTests {
     @Test(.enabled(if: ProcessInfo.processInfo.environment["TRANSCRIBER_CUA_BENCHMARK"] == "1"))
     func writingGenerationWithGemma() async throws {
         let selected = ProcessInfo.processInfo.environment["TRANSCRIBER_CUA_BENCHMARK_MODEL"]
-        let model = try #require(ComputerUseLocalPlanner.models.first { $0.available && (selected == nil || selected == $0.id) })
+        let model = try #require(ComputerUseLocalPlanner.models.first { $0.available && (selected == nil || selected == $0.id) },
+            "No supported local model found. \(TranscriberTestHostModelsHint)")
         var config = AppConfig()
         config.quilBackend = TranscriptCleanupBackendOption.gemma4LiteRT.backend
         config.quilModel = String(model.id.dropFirst("local:gemma4-litert:".count))
@@ -129,7 +134,8 @@ struct ComputerUseLocalPlannerBenchmarkTests {
     @Test(.enabled(if: ProcessInfo.processInfo.environment["TRANSCRIBER_CUA_SETTINGS_MATRIX"] == "1"))
     func settingsLatencyMatrix() async throws {
         let selected = ProcessInfo.processInfo.environment["TRANSCRIBER_CUA_BENCHMARK_MODEL"]
-        let model = try #require(ComputerUseLocalPlanner.models.first { $0.available && (selected == nil || selected == $0.id) })
+        let model = try #require(ComputerUseLocalPlanner.models.first { $0.available && (selected == nil || selected == $0.id) },
+            "No supported local model found. \(TranscriberTestHostModelsHint)")
         let cases = [
             ("sound", "Turn sound effects off.", "off"),
             ("mute_system_audio", "Turn mute system audio during dictation on.", "on"),
@@ -140,7 +146,8 @@ struct ComputerUseLocalPlannerBenchmarkTests {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let reportPath = ProcessInfo.processInfo.environment["TRANSCRIBER_CUA_MATRIX_REPORT"] ?? "/tmp/cua-settings-matrix-results.json"
+        let reportPath = ProcessInfo.processInfo.environment["TRANSCRIBER_CUA_MATRIX_REPORT"]
+            ?? TranscriberTestHostKeptFolder().appendingPathComponent("cua-settings-matrix-results.json").path
         var records: [[String: Any]] = []
         if #available(macOS 15, *) { await Gemma4LiteRTTranscriber.shared.shutdown() }
         func values(_ c: AppConfig) -> [String: String] {

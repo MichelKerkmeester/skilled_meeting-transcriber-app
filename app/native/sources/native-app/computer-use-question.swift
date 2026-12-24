@@ -83,14 +83,66 @@ final class ComputerUseQuestionPresenter {
 }
 
 enum ComputerUseQuestionLayout {
+    static let width: CGFloat = 440
+    static let maximumHeight: CGFloat = 360
+    static let padding = TranscriberTheme.fixed.spacing16
+    static let gap = TranscriberTheme.fixed.spacing12
+    static let headerHeight = TranscriberTheme.fixed.compactControlHeight
+
+    /// The largest the panel may grow to on this screen.
     static func size(in available: CGRect) -> CGSize {
-        CGSize(width: min(440, available.width), height: min(360, available.height))
+        CGSize(width: min(width, available.width), height: min(maximumHeight, available.height))
     }
-    static func floatingFrame(anchor: CGRect, in available: CGRect) -> CGRect {
-        let size = size(in: available)
+
+    /// As high as the question and its answers, so two short answers leave no empty band. Longer
+    /// ones scroll between the header and the field.
+    @MainActor
+    static func size(for question: ComputerUseQuestion, in available: CGRect) -> CGSize {
+        let limit = size(in: available)
+        let content = NSHostingView(rootView: ComputerUseQuestionContent(question: question, onAnswer: { _ in })
+            .frame(width: max(1, limit.width - 2 * padding))
+            .fixedSize(horizontal: false, vertical: true))
+        // Padding, header, the answers, the field, the actions and the three gaps between them.
+        let chrome = 2 * padding + headerHeight + 3 * gap + 2 * TranscriberTheme.fixed.controlHeight
+        return CGSize(width: limit.width, height: min(limit.height, ceil(chrome + content.fittingSize.height)))
+    }
+
+    @MainActor
+    static func floatingFrame(anchor: CGRect, in available: CGRect, question: ComputerUseQuestion? = nil) -> CGRect {
+        let size = question.map { size(for: $0, in: available) } ?? size(in: available)
         return CGRect(x: min(max(anchor.midX - size.width / 2, available.minX), available.maxX - size.width),
                       y: min(max(anchor.midY - size.height / 2, available.minY), available.maxY - size.height),
                       width: size.width, height: size.height)
+    }
+}
+
+/// The question and its answers as full-width rows. The panel measures the same content it draws.
+struct ComputerUseQuestionContent: View {
+    let question: ComputerUseQuestion
+    let onAnswer: (String) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: TranscriberTheme.fixed.spacing8) {
+            Text(question.question).font(TranscriberTheme.fixed.headline())
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            ForEach(Array(question.options.enumerated()), id: \.offset) { _, option in
+                Button { onAnswer(option) } label: {
+                    Text(option)
+                        .font(TranscriberTheme.fixed.captionMedium())
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, TranscriberTheme.fixed.spacing10)
+                        .padding(.vertical, TranscriberTheme.fixed.spacing6)
+                }
+                .buttonStyle(.transcriber(.secondary, size: .regular))
+            }
+        }
+        // Room for a focus ring, which the scroll area would otherwise cut.
+        .padding(TranscriberTheme.fixed.spacing4)
+        .padding(-TranscriberTheme.fixed.spacing4)
+        .environment(\.transcriberZoomExempt, true)
     }
 }
 
@@ -99,56 +151,87 @@ struct ComputerUseQuestionView: View {
     var notch = false
     var onCollapse: (() -> Void)? = nil
     let accent: Color
+    @FocusState private var answerFocused: Bool
+
+    private var isEmpty: Bool { session.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Label { Text("Your answer") } icon: { TranscriberIcon(.question, size: TranscriberTheme.glyphSmall, badge: .chat) }
-                    .font(TranscriberTheme.fixed.caption()).foregroundStyle(.white.opacity(0.65))
+        VStack(alignment: .leading, spacing: ComputerUseQuestionLayout.gap) {
+            HStack(spacing: TranscriberTheme.fixed.spacing6) {
+                TranscriberIcon(.question, size: TranscriberTheme.fixed.glyphSmall, badge: .chat)
+                    .accessibilityHidden(true)
+                Text("Your answer")
+                    .font(TranscriberTheme.fixed.caption())
                 Spacer()
                 if let onCollapse {
-                    Button(action: onCollapse) { TranscriberIcon(.caretUp, size: TranscriberTheme.glyphSmall) }
-                        .accessibilityLabel("Collapse question")
-                }
-            }
-            ScrollView {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text(session.question.question).font(TranscriberTheme.fixed.headline())
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    ForEach(Array(session.question.options.enumerated()), id: \.offset) { _, option in
-                        Button { session.answer(option) } label: {
-                            Text(option).frame(maxWidth: .infinity, alignment: .leading)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }.buttonStyle(.bordered)
+                    Button(action: onCollapse) {
+                        TranscriberIcon(.caretUp, size: TranscriberTheme.fixed.glyphSmall)
+                            .frame(width: TranscriberTheme.fixed.compactControlHeight,
+                                   height: TranscriberTheme.fixed.compactControlHeight)
                     }
+                    .buttonStyle(.transcriber(.quiet, size: .compact))
+                    .accessibilityLabel("Collapse question")
+                    .help("Collapse question")
                 }
             }
-            TextField("Or type your answer", text: $session.text)
-                .textFieldStyle(.roundedBorder).onSubmit { session.answer(session.text) }
-            HStack {
-                Button("Cancel") { session.cancel() }.keyboardShortcut(.cancelAction)
+            .foregroundStyle(TranscriberTheme.textSecondary)
+            .frame(height: ComputerUseQuestionLayout.headerHeight)
+            ScrollView {
+                ComputerUseQuestionContent(question: session.question) { session.answer($0) }
+                    .padding(TranscriberTheme.fixed.spacing4)
+            }
+            .padding(-TranscriberTheme.fixed.spacing4)
+            TextField("", text: $session.text)
+                .textFieldStyle(.plain)
+                .focused($answerFocused)
+                .onSubmit { session.answer(session.text) }
+                .transcriberField("Or type your answer", value: session.text, isFocused: answerFocused)
+            HStack(spacing: TranscriberTheme.fixed.spacing8) {
                 Spacer()
-                Button("Submit") { session.answer(session.text) }
-                    .disabled(session.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                Button { session.cancel() } label: { TranscriberButtonLabel("Cancel") }
+                    .buttonStyle(.transcriber(.quiet, size: .regular))
+                    .keyboardShortcut(.cancelAction)
+                Button { session.answer(session.text) } label: { TranscriberButtonLabel("Submit") }
+                    .buttonStyle(.transcriber(.primary, size: .regular))
+                    .disabled(isEmpty)
             }
         }
-        .padding(18).frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(ComputerUseQuestionLayout.padding)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(Self.surface(notch: notch))
-        .clipShape(shape)
-        .overlay { shape.strokeBorder(accent.opacity(0.5), lineWidth: 0.75).allowsHitTesting(false) }
+        .modifier(ComputerUseQuestionEdge(underNotch: notch, accent: accent))
         .font(TranscriberTheme.fixed.body())
-        .foregroundStyle(.white).tint(accent).preferredColorScheme(.dark)
+        .foregroundStyle(TranscriberTheme.textPrimary).tint(accent).preferredColorScheme(.dark)
+        // Shared types inside the card read this to stay at actual size.
+        .environment(\.transcriberZoomExempt, true)
     }
 
-    /// Under the notch the card stays black so it merges with the cutout; floating, it is a
-    /// raised surface like the other floating cards. The notch gray stays below the page step.
+    /// Under the notch the card is the hardware black of the camera, so the two are one shape.
+    /// Floating, it is a raised surface like the other floating cards.
     static func surface(notch: Bool) -> Color {
-        notch ? Color(white: 0.047) : TranscriberTheme.backgroundRaised
+        notch ? TranscriberTheme.hardwareBlack : TranscriberTheme.backgroundRaised
     }
+}
 
-    private var shape: UnevenRoundedRectangle {
-        UnevenRoundedRectangle(topLeadingRadius: notch ? 0 : 22, bottomLeadingRadius: 22,
-                               bottomTrailingRadius: 22, topTrailingRadius: notch ? 0 : 22)
+/// Under the notch the card takes the shape every panel there shares. Floating, it is a card
+/// with a fine edge all round.
+private struct ComputerUseQuestionEdge: ViewModifier {
+    let underNotch: Bool
+    let accent: Color
+
+    func body(content: Content) -> some View {
+        if underNotch {
+            content.notchPanel(radius: NotchInstructionMetrics.panelRadius, accent: accent)
+        } else {
+            let radius = TranscriberTheme.fixed.cornerPanel
+            let shape = UnevenRoundedRectangle(topLeadingRadius: radius, bottomLeadingRadius: radius,
+                                               bottomTrailingRadius: radius, topTrailingRadius: radius)
+            content
+                .clipShape(shape)
+                .overlay {
+                    shape.strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.fixed.hairline)
+                        .allowsHitTesting(false)
+                }
+        }
     }
 }

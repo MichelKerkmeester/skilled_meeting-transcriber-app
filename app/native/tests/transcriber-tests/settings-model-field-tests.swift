@@ -212,6 +212,36 @@ struct SettingsModelFieldTests {
         #expect(saved == ["source"])
     }
 
+    // Fails when an address or identifier field saves on every key again, so each letter
+    // rescans the model folders and redraws the window.
+    @Test("eight letters in an address field save once, when the field is left")
+    func addressFieldSavesOnce() throws {
+        var saved: [String] = []
+        let field = EditableNSTextField()
+        let coordinator = PastableTextField(text: "", placeholder: "http://localhost:11434",
+                                           commitsOnEndEditing: true) { saved.append($0) }.makeCoordinator()
+        coordinator.controlTextDidBeginEditing(Notification(name: NSControl.textDidBeginEditingNotification, object: field))
+        for length in 1...8 {
+            field.stringValue = String("abcdefgh".prefix(length))
+            coordinator.controlTextDidChange(Notification(name: NSControl.textDidChangeNotification, object: field))
+        }
+        #expect(saved.isEmpty)
+        coordinator.controlTextDidEndEditing(Notification(name: NSControl.textDidEndEditingNotification, object: field))
+        #expect(saved == ["abcdefgh"])
+
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("sources/native-app/settings-view.swift")
+        let view = try String(contentsOf: url, encoding: .utf8)
+        for setting in ["$0.ollamaURL = ", "$0.lmStudioURL = ", "$0.customLLMURL = ",
+                        "$0.anthropicWorkspaceID = ", "$0.claudeCodeExecutablePath = "] {
+            for call in view.components(separatedBy: setting).dropLast() {
+                let field = call.components(separatedBy: "PastableTextField(").last ?? ""
+                #expect(field.contains("commitsOnEndEditing: true"), "\(setting) saves on every key")
+            }
+        }
+    }
+
     @Test("removing an active model field saves its draft once")
     func navigationCommitsDraft() async throws {
         _ = NSApplication.shared
@@ -294,6 +324,15 @@ struct SettingsModelFieldTests {
         #expect(configuredCommand == replacement)
         #expect(saves == 1)
         #expect(field.toolTip == help)
+    }
+
+    // Fails when a settings field draws the system bezel inside the form's own field face.
+    @Test("A model ID field leaves its box to the form")
+    func modelFieldHasNoBezel() throws {
+        _ = NSApplication.shared
+        let (window, _, field) = try makeField(text: "model-id", onChange: { _ in })
+        defer { window.close() }
+        #expect(!field.isBezeled && !field.drawsBackground)
     }
 
     private func makeField(text: String, onChange: @escaping (String) -> Void) throws

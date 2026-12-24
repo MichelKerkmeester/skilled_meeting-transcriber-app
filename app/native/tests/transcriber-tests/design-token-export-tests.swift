@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import AppKit
 import Foundation
+import HeadlessPresentationTestSupport
 import SwiftUI
 import Testing
 @testable import TranscriberApp
@@ -83,6 +84,10 @@ struct DesignTokenExportTests {
         ("infoBlue", TranscriberPalette.infoBlueHex), ("progressBlue", TranscriberPalette.progressBlueHex),
         ("claudeBrand", TranscriberPalette.claudeBrandHex),
         ("voidBlack", TranscriberPalette.voidBlackHex),
+        ("deepTeal", TranscriberPalette.deepTealHex), ("midTeal", TranscriberPalette.midTealHex),
+        ("meadow", TranscriberPalette.meadowHex), ("teal", TranscriberPalette.tealHex),
+        ("lime", TranscriberPalette.limeHex), ("violet", TranscriberPalette.violetHex),
+        ("rose", TranscriberPalette.roseHex),
     ]
 
     /// Every color role a screen reads, in the theme's order. Each one is resolved the way the
@@ -97,16 +102,25 @@ struct DesignTokenExportTests {
             ("listIron", TranscriberTheme.listIron), ("listAsh", TranscriberTheme.listAsh),
             ("textPrimary", TranscriberTheme.textPrimary), ("textSecondary", TranscriberTheme.textSecondary),
             ("textTertiary", TranscriberTheme.textTertiary), ("textPlaceholder", TranscriberTheme.textPlaceholder),
+            ("textReading", TranscriberTheme.textReading), ("textRow", TranscriberTheme.textRow),
+            ("textSelection", TranscriberTheme.textSelection),
             ("defaultAccent", TranscriberTheme.defaultAccent), ("accent", TranscriberTheme.accent),
             ("toggleAccent", TranscriberTheme.toggleAccent), ("onAccent", TranscriberTheme.onAccent),
             ("accentText", TranscriberTheme.accentText), ("accentStateShade", TranscriberTheme.accentStateShade),
             ("accentSubtle", TranscriberTheme.accentSubtle), ("searchHighlight", TranscriberTheme.searchHighlight),
-            ("chatScrim", TranscriberTheme.chatScrim),
+            ("chatScrim", TranscriberTheme.chatScrim), ("scrim", TranscriberTheme.scrim),
+            ("topHighlight", TranscriberTheme.topHighlight),
             ("chartGrid", TranscriberTheme.chartGrid), ("chartAxisLabel", TranscriberTheme.chartAxisLabel),
             ("chartCrosshair", TranscriberTheme.chartCrosshair), ("chartSeries", TranscriberTheme.chartSeries),
+            ("chartTrack", TranscriberTheme.chartTrack),
             ("chartSequential1", TranscriberTheme.chartSequential1), ("chartSequential2", TranscriberTheme.chartSequential2),
             ("chartSequential3", TranscriberTheme.chartSequential3), ("chartSequential4", TranscriberTheme.chartSequential4),
             ("chartSequential5", TranscriberTheme.chartSequential5),
+            ("chartCategory1", TranscriberTheme.chartCategory1), ("chartCategory2", TranscriberTheme.chartCategory2),
+            ("chartCategory3", TranscriberTheme.chartCategory3), ("chartCategory4", TranscriberTheme.chartCategory4),
+            ("chartCategory5", TranscriberTheme.chartCategory5), ("chartCategory6", TranscriberTheme.chartCategory6),
+            ("chartCategory7", TranscriberTheme.chartCategory7),
+            ("chartCategoryRest", TranscriberTheme.chartCategoryRest),
             ("recording", TranscriberTheme.recording), ("transcribing", TranscriberTheme.transcribing),
             ("success", TranscriberTheme.success), ("info", TranscriberTheme.info),
             ("claudeBrand", TranscriberTheme.claudeBrand),
@@ -117,7 +131,7 @@ struct DesignTokenExportTests {
             ("joinActionSecondary", TranscriberTheme.joinActionSecondary), ("onJoinAction", TranscriberTheme.onJoinAction),
             ("destructiveText", TranscriberTheme.destructiveText), ("successText", TranscriberTheme.successText),
             ("warningText", TranscriberTheme.warningText), ("warningBorder", TranscriberTheme.warningBorder),
-            ("shadow", TranscriberTheme.shadow),
+            ("shadow", TranscriberTheme.shadow), ("hardwareBlack", TranscriberTheme.hardwareBlack),
         ]
     }
 
@@ -130,8 +144,14 @@ struct DesignTokenExportTests {
         ("accentShadePressed", TranscriberTheme.accentShadePressed),
         ("stateOverlayHover", TranscriberTheme.stateOverlayHover),
         ("stateOverlayPressed", TranscriberTheme.stateOverlayPressed),
+        ("disabledGraphic", TranscriberTheme.disabledGraphic),
         ("searchHighlightOpacity", TranscriberTheme.searchHighlightOpacity),
         ("chatScrimOpacity", TranscriberTheme.chatScrimOpacity),
+        ("scrimOpacity", TranscriberTheme.scrimOpacity), ("topHighlightOpacity", TranscriberTheme.topHighlightOpacity),
+        ("floatingPausedMarkAlpha", TranscriberTheme.floatingPausedMarkAlpha),
+        ("floatingPillStrokeAlpha", TranscriberTheme.floatingPillStrokeAlpha),
+        ("floatingBarFillAlpha", TranscriberTheme.floatingBarFillAlpha),
+        ("statusFill", TranscriberTheme.statusFill), ("statusBorder", TranscriberTheme.statusBorder),
         ("warningTintRest", TranscriberTheme.warningTintRest),
         ("destructiveTintRest", TranscriberTheme.destructiveTintRest), ("destructiveTintHover", TranscriberTheme.destructiveTintHover),
         ("destructiveTintPressed", TranscriberTheme.destructiveTintPressed),
@@ -143,7 +163,7 @@ struct DesignTokenExportTests {
     /// Lengths at actual size. Figma has no zoom, so the export is the 100 percent scale.
     static var lengths: [(group: String, name: String, value: CGFloat)] {
         let m = TranscriberMetrics.fixed
-        return [
+        let theme: [(group: String, name: String, value: CGFloat)] = [
             ("spacing", "spacing2", m.spacing2), ("spacing", "spacing3", m.spacing3),
             ("spacing", "spacing4", m.spacing4), ("spacing", "spacing5", m.spacing5),
             ("spacing", "spacing6", m.spacing6),
@@ -158,8 +178,10 @@ struct DesignTokenExportTests {
             ("radius", "cornerMedium", m.cornerMedium), ("radius", "cornerPanel", m.cornerPanel),
             ("radius", "cornerLarge", m.cornerLarge), ("radius", "cornerXL", m.cornerXL),
             ("size", "controlHeight", m.controlHeight), ("size", "compactControlHeight", m.compactControlHeight),
+            ("size", "largeControlHeight", m.largeControlHeight),
             ("size", "hairline", m.hairline), ("size", "focusRingWidth", m.focusRingWidth),
-            ("size", "focusRingGap", m.focusRingGap), ("size", "glyphSmall", m.glyphSmall),
+            ("size", "focusRingGap", m.focusRingGap), ("size", "glyphMicro", m.glyphMicro),
+            ("size", "glyphSmall", m.glyphSmall),
             ("size", "glyphMedium", m.glyphMedium), ("size", "glyphLarge", m.glyphLarge),
             ("size", "glyphDisplay", m.glyphDisplay),
             ("layout", "pageTop", m.pageTop), ("layout", "pageInset", m.pageInset),
@@ -198,6 +220,13 @@ struct DesignTokenExportTests {
             ("markdown", "markdownHeadingTop5", m.markdownHeadingTop5),
             ("markdown", "markdownHeadingTop6", m.markdownHeadingTop6),
         ]
+        let rows: [(group: String, name: String, value: CGFloat)] = TranscriberRowHeight.allCases.map {
+            (group: "ladder", name: "rowHeight\(named($0))", value: $0.height)
+        }
+        let faces: [(group: String, name: String, value: CGFloat)] = TranscriberAvatarSize.allCases.map {
+            (group: "ladder", name: "avatar\(named($0))", value: $0.side)
+        }
+        return theme + rows + faces
     }
 
     /// The chart motion and chart geometry roles, exported as one Motion collection so a designer
@@ -256,12 +285,140 @@ struct DesignTokenExportTests {
             ("chartLegendSwatchSize", Double(TranscriberChartMetrics.legendSwatchSize)),
             ("chartLegendSwatchRadius", Double(TranscriberChartMetrics.legendSwatchRadius)),
             ("chartLegendGap", Double(TranscriberChartMetrics.legendGap)),
+            ("chartBarGradientFloor", TranscriberChartMetrics.barGradientFloor),
+            ("chartSparklineWidth", Double(TranscriberChartMetrics.sparklineWidth)),
+            ("chartSparklineWidthNarrow", Double(TranscriberChartMetrics.sparklineWidthNarrow)),
+            ("chartSparklineHeight", Double(TranscriberChartMetrics.sparklineHeight)),
+            ("chartSparklineLineWidth", Double(TranscriberChartMetrics.sparklineLineWidth)),
+            ("chartSparklineFillOpacity", TranscriberChartMetrics.sparklineFillOpacity),
+            ("chartSparklineFloor", TranscriberChartMetrics.sparklineFloor),
+            ("chartSparklineDotSize", Double(TranscriberChartMetrics.sparklineDotSize)),
+            ("chartDonutSize", Double(TranscriberChartMetrics.donutSize)),
+            ("chartDonutSizeNarrow", Double(TranscriberChartMetrics.donutSizeNarrow)),
+            ("chartDonutThickness", Double(TranscriberChartMetrics.donutThickness)),
+            ("chartDonutSliceGap", TranscriberChartMetrics.donutSliceGap),
+            ("chartDonutHoverGrowth", Double(TranscriberChartMetrics.donutHoverGrowth)),
+            ("chartLegendDotSize", Double(TranscriberChartMetrics.legendDotSize)),
+            ("chartBadgeSize", Double(TranscriberChartMetrics.badgeSize)),
+            ("chartBadgeSizeLarge", Double(TranscriberChartMetrics.badgeSizeLarge)),
+            ("chartBadgeRingWidth", Double(TranscriberChartMetrics.badgeRingWidth)),
+            ("chartAchievementCardWidth", Double(TranscriberChartMetrics.achievementCardWidth)),
+            ("chartAchievementTileMinWidth", Double(TranscriberChartMetrics.achievementTileMinWidth)),
+            ("chartTierPipSize", Double(TranscriberChartMetrics.tierPipSize)),
         ]
     }
+
+    /// The fluid page lengths: the two limits and the share of the container width.
+    static var fluid: [(name: String, value: Double)] {
+        let roles: [(String, TranscriberFluidLength)] = [
+            ("pageGutter", .pageGutter), ("cardGap", .cardGap), ("columnGap", .columnGap),
+            ("sideColumn", .sideColumn), ("sidePanel", .sidePanel),
+        ]
+        return roles.flatMap { role, length -> [(name: String, value: Double)] in
+            [(name: "\(role)Minimum", value: Double(length.minimum)),
+             (name: "\(role)Share", value: Double(length.share)),
+             (name: "\(role)Maximum", value: Double(length.maximum))]
+        }
+    }
+
+    /// A case name with its first letter raised, to follow the group word of a token name.
+    private static func named(_ value: Any) -> String {
+        let name = String(describing: value)
+        return name.prefix(1).uppercased() + name.dropFirst()
+    }
+
+    /// The motion of the app's chrome, in seconds, and the scale of a pressed control.
+    static let chromeMotion: [(name: String, value: Double)] = [
+        ("feedbackDuration", TranscriberMotion.feedbackDuration),
+        ("navigationDuration", TranscriberMotion.navigationDuration),
+        ("revealDuration", TranscriberMotion.revealDuration),
+        ("pressInDuration", TranscriberMotion.pressInDuration),
+        ("pressReleaseDuration", TranscriberMotion.pressReleaseDuration),
+        ("pressedScale", Double(TranscriberMotion.pressedScale)),
+    ]
+
+    /// The black shadow of each elevation: its opacity, radius and downward offset.
+    static let elevations: [(name: String, level: TranscriberElevation)] = [
+        ("drag", .drag), ("floating", .floating), ("overlay", .overlay), ("spotlight", .spotlight),
+    ]
+
+    /// The page grid in plain points.
+    static let grid: [(name: String, value: Double)] = [
+        ("barHeight", Double(TranscriberPageGrid.barHeight)),
+        ("barTitleInset", Double(TranscriberPageGrid.barTitleInset)),
+        ("pathRowHeight", Double(TranscriberPageGrid.pathRowHeight)),
+        ("actionsRowHeight", Double(TranscriberPageGrid.actionsRowHeight)),
+        ("searchRowHeight", Double(TranscriberPageGrid.searchRowHeight)),
+        ("gutter", Double(TranscriberPageGrid.gutter)),
+        ("listPlateInset", Double(TranscriberPageGrid.listPlateInset)),
+        ("listTextInset", Double(TranscriberPageGrid.listTextInset)),
+        ("sideListInset", Double(TranscriberPageGrid.sideListInset)),
+        ("contentTop", Double(TranscriberPageGrid.contentTop)),
+        ("cardGap", Double(TranscriberPageGrid.cardGap)),
+        ("readingColumn", Double(TranscriberPageGrid.readingColumn)),
+        ("readingText", Double(TranscriberPageGrid.readingText)),
+        ("formColumn", Double(TranscriberPageGrid.formColumn)),
+        ("wideColumn", Double(TranscriberPageGrid.wideColumn)),
+        ("mainListMinimum", Double(TranscriberPageGrid.mainListMinimum)),
+        ("previewCompact", Double(TranscriberPageGrid.previewCompact)),
+        ("preview", Double(TranscriberPageGrid.preview)),
+        ("previewMaximum", Double(TranscriberPageGrid.previewMaximum)),
+        ("previewGrowthStart", Double(TranscriberPageGrid.previewGrowthStart)),
+        ("previewGrowth", Double(TranscriberPageGrid.previewGrowth)),
+        ("narrowBreakpoint", Double(TranscriberPageGrid.narrowBreakpoint)),
+        ("twoColumnBreakpoint", Double(TranscriberPageGrid.twoColumnBreakpoint)),
+        ("widgetTilesBreakpoint", Double(TranscriberPageGrid.widgetTilesBreakpoint)),
+    ]
 
     /// The exported key of a chart metric role: its Swift name with the `chart` prefix.
     static func metricExportName(_ name: String) -> String {
         name.hasPrefix("chart") ? name : "chart" + name.prefix(1).uppercased() + String(name.dropFirst())
+    }
+
+    /// Motion tokens for the ported overlay artwork, in seconds or unitless. Every static let in
+    /// the theme's motion and artwork section must appear in one of these three lists.
+    static let motionTokens: [(name: String, value: Double)] = [
+        ("popIn", TranscriberTheme.MotionTokens.popIn),
+        ("popScale", TranscriberTheme.MotionTokens.popScale),
+        ("riseDuration", TranscriberTheme.MotionTokens.riseDuration), ("bloomDuration", TranscriberTheme.MotionTokens.bloomDuration),
+        ("driftDuration", TranscriberTheme.MotionTokens.driftDuration), ("dropDuration", TranscriberTheme.MotionTokens.dropDuration),
+        ("typewriterDuration", TranscriberTheme.MotionTokens.typewriterDuration), ("entranceDelay", TranscriberTheme.MotionTokens.entranceDelay),
+        ("driftDelay", TranscriberTheme.MotionTokens.driftDelay), ("riseBounce", TranscriberTheme.MotionTokens.riseBounce),
+        ("bloomBounce", TranscriberTheme.MotionTokens.bloomBounce), ("dropBounce", TranscriberTheme.MotionTokens.dropBounce),
+        ("urgencyWindow", TranscriberTheme.MotionTokens.urgencyWindow), ("goMoment", TranscriberTheme.MotionTokens.goMoment),
+        ("urgencySweep", TranscriberTheme.MotionTokens.urgencySweep), ("settleAfterStart", TranscriberTheme.MotionTokens.settleAfterStart),
+    ]
+
+    /// The easing curves, as cubic bezier control points.
+    static let easingTokens: [(name: String, curve: [Double])] = [
+        ("standard", curveValues(TranscriberTheme.EasingTokens.standard)),
+        ("soft", curveValues(TranscriberTheme.EasingTokens.soft)),
+        ("linear", curveValues(TranscriberTheme.EasingTokens.linear)),
+    ]
+
+    /// Glow, glass and shader quality tokens for the ported overlay artwork.
+    static let artworkTokens: [(name: String, value: Double)] = [
+        ("glassTintOpacity", TranscriberTheme.ArtworkTokens.glassTintOpacity),
+        ("glassFillOpacity", TranscriberTheme.ArtworkTokens.glassFillOpacity),
+        ("glassBorderOpacity", TranscriberTheme.ArtworkTokens.glassBorderOpacity),
+        ("desktopDimFloor", TranscriberTheme.ArtworkTokens.desktopDimFloor),
+        ("glowRestOpacity", TranscriberTheme.ArtworkTokens.glowRestOpacity),
+        ("glowBoost", TranscriberTheme.ArtworkTokens.glowBoost),
+        ("glowRadius", Double(TranscriberTheme.ArtworkTokens.glowRadius)),
+        ("glowRadiusGrowth", TranscriberTheme.ArtworkTokens.glowRadiusGrowth),
+        ("sunGlowRadius", Double(TranscriberTheme.ArtworkTokens.sunGlowRadius)),
+        ("sunGlowBuildUpGrowth", Double(TranscriberTheme.ArtworkTokens.sunGlowBuildUpGrowth)),
+        ("sunGlowFlareGrowth", Double(TranscriberTheme.ArtworkTokens.sunGlowFlareGrowth)),
+        ("gridGlowRadius", Double(TranscriberTheme.ArtworkTokens.gridGlowRadius)),
+        ("shaderScaleFloor", TranscriberTheme.ArtworkTokens.shaderScaleFloor),
+        ("shaderScaleStandard", TranscriberTheme.ArtworkTokens.shaderScaleStandard),
+        ("shaderScaleFull", TranscriberTheme.ArtworkTokens.shaderScaleFull),
+        ("shaderSlowFrameMs", TranscriberTheme.ArtworkTokens.shaderSlowFrameMs),
+        ("shaderCheapFrameMs", TranscriberTheme.ArtworkTokens.shaderCheapFrameMs),
+    ]
+
+    private static func curveValues(_ curve: TranscriberTheme.EasingTokens.Curve) -> [Double] {
+        [curve.x1, curve.y1, curve.x2, curve.y2]
     }
 
     /// Colors that resolve through the app but stay outside the export, with the reason.
@@ -386,10 +543,31 @@ struct DesignTokenExportTests {
         let opacityTokens: [(String, Node)] = opacities.map { ($0.name, .object([("$type", .string("number")), ("$value", .number($0.value))])) }
 
         var lengthGroups: [(String, Node)] = []
-        for group in ["spacing", "radius", "size", "layout", "setup", "chat", "markdown"] {
+        for group in ["spacing", "radius", "size", "layout", "setup", "chat", "markdown", "ladder"] {
             let items = lengths.filter { $0.group == group }
                 .map { ($0.name, Node.object([("$type", .string("number")), ("$value", .number(Double($0.value)))])) }
             lengthGroups.append((group, .object(items)))
+        }
+
+        func numbers(_ items: [(name: String, value: Double)]) -> Node {
+            .object(items.map { ($0.name, .object([("$type", .string("number")), ("$value", .number($0.value))])) })
+        }
+        let elevationGroup: [(String, Node)] = elevations.map { item in
+            (item.name, numbers([("opacity", item.level.opacity), ("radius", Double(item.level.radius)),
+                                 ("y", Double(item.level.y))]))
+        }
+
+        let motionGroup: [(String, Node)] = motionTokens.map {
+            ($0.name, Node.object([("$type", .string("number")), ("$value", .number($0.value))]))
+        }
+        let easingGroup: [(String, Node)] = easingTokens.map {
+            ($0.name, Node.object([
+                ("$type", .string("cubicBezier")),
+                ("$value", .array($0.curve.map { .number($0) })),
+            ]))
+        }
+        let artworkGroup: [(String, Node)] = artworkTokens.map {
+            ($0.name, Node.object([("$type", .string("number")), ("$value", .number($0.value))]))
         }
 
         let styles = textStyles(in: themeSource)
@@ -404,7 +582,7 @@ struct DesignTokenExportTests {
                 }
                 return (style.name, .object(fields))
             }
-        let motionTokens: [(String, Node)] = motion.map { item in
+        let chartMotionTokens: [(String, Node)] = motion.map { item in
             (item.name, .object([("$type", .string("number")), ("$value", .number(item.value))]))
         }
 
@@ -412,8 +590,16 @@ struct DesignTokenExportTests {
             ("$description", .string("Exported from app/native/sources/native-app/design-system/tokens by DesignTokenExportTests. Do not edit by hand: change the Swift theme and run the regenerate command the test prints.")),
             ("Primitives", .object([("color", .object(primitiveTokens))])),
             ("Roles", .object([("color", .object(roleTokens)), ("opacity", .object(opacityTokens))])),
-            ("Metrics", .object(lengthGroups + [("type", .object(typeTokens))])),
-            ("Motion", .object([("chart", .object(motionTokens))])),
+            ("Metrics", .object(lengthGroups + [
+                ("fluid", numbers(fluid)),
+                ("grid", numbers(grid)),
+                ("elevation", .object(elevationGroup)),
+                ("motion", .object(motionGroup)),
+                ("easing", .object(easingGroup)),
+                ("artwork", .object(artworkGroup)),
+                ("type", .object(typeTokens)),
+            ])),
+            ("Motion", .object([("chrome", numbers(chromeMotion)), ("chart", .object(chartMotionTokens))])),
         ])
     }
 
@@ -445,7 +631,7 @@ struct DesignTokenExportTests {
         }
         let committed = (try? String(contentsOf: Self.tokensURL, encoding: .utf8)) ?? ""
         if committed != expected {
-            let scratch = FileManager.default.temporaryDirectory.appendingPathComponent("transcriber-tokens.expected.json")
+            let scratch = TranscriberTestHostKeptFolder().appendingPathComponent("transcriber-tokens.expected.json")
             try? expected.write(to: scratch, atomically: true, encoding: .utf8)
             Issue.record("""
             app/design-system/tokens/tokens.json differs from the Swift theme. Regenerate it with:
@@ -499,6 +685,33 @@ struct DesignTokenExportTests {
                 "the type scale reader found \(styles.map(\.name)), the theme declares \(fontFunctions)")
         #expect(styles.first(where: { $0.name == "inlineCode" })?.design == "monospaced",
                 "inline code exports its monospaced design beside its size and weight")
+    }
+
+    @Test("every motion, easing and artwork token in the theme is exported")
+    func everyMotionAndArtworkTokenIsExported() throws {
+        let theme = try String(contentsOf: Self.themeURL, encoding: .utf8)
+        let marker = "// MARK: - 9. MOTION AND ARTWORK"
+        let range = try #require(theme.range(of: marker), "the motion and artwork section is missing from the theme")
+        let tail = String(theme[range.lowerBound...])
+        let declared = Self.declaredNames(#"^\s*static let (\w+)(?:: TimeInterval)? = "#, in: tail)
+        let exported = Set(Self.motionTokens.map(\.name) + Self.easingTokens.map(\.name) + Self.artworkTokens.map(\.name))
+        for name in declared {
+            #expect(exported.contains(name), "TranscriberTheme.\(name) is a motion or artwork token missing from the export")
+        }
+        #expect(declared.count == exported.count,
+                "the section declares \(declared.count) tokens, the export lists \(exported.count)")
+    }
+
+    @Test("every chrome duration, elevation and grid line is exported")
+    func everyFoundationTokenIsExported() throws {
+        let folder = Self.themeURL.deletingLastPathComponent()
+        let motion = try String(contentsOf: folder.appendingPathComponent("motion.swift"), encoding: .utf8)
+        let durations = Self.declaredNames(#"^\s*static let (\w+): (?:TimeInterval|CGFloat) = "#, in: motion)
+        #expect(!durations.isEmpty && Set(durations) == Set(Self.chromeMotion.map(\.name)))
+        let grid = try String(contentsOf: folder.appendingPathComponent("page-grid.swift"), encoding: .utf8)
+        let lines = Self.declaredNames(#"^\s*static let (\w+): CGFloat = "#, in: grid)
+        #expect(!lines.isEmpty && lines == Self.grid.map(\.name))
+        #expect(Self.elevations.map(\.level) == TranscriberElevation.allCases)
     }
 
     @Test("roles alias their primitive and translucent roles keep their alpha")

@@ -15,9 +15,9 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-`scripts/checks/` holds five Python checkers and their tests. The checkers guard the app tree in `app/` and the records in `app/maintenance/`, which `app/maintenance/README.md` describes. The build wrapper `scripts/app.sh` runs `check_readme_images.py` before every build, and `scripts/gate-config.sh` holds the shared package path and suite filter the gate runs. `convention_check.py` counts header and comment violations in the source tree. `check_catalog_anchors.py` checks that the feature catalog names files, lines and symbols the source holds. `check_playbook_scenarios.py` checks that the manual testing playbook has one well-formed scenario for every catalog entry. `check_readme_images.py` checks that every README image resolves directly inside the screenshot library, is listed in its index and is not moving or stale. `check_notice_lines.py` checks that no third-party copyright line credits this product and that every path in `THIRD-PARTY-NOTICES` exists. `scripts/check_licenses.sh` runs it. Each checker runs on its own from the command line. `convention_check.py` reads comments with its own small tokenizer.
+`scripts/checks/` holds five Python checkers with their tests, and one shell checker for the notes page. The checkers guard the app tree in `app/` and the records in `app/maintenance/`, which `app/maintenance/README.md` describes. The build wrapper `scripts/app.sh` runs `check_readme_images.py` before every build, and `scripts/gate-config.sh` holds the shared package path and suite filter the gate runs. `convention_check.py` counts header and comment violations in the source tree. `check_catalog_anchors.py` checks that the feature catalog names files, lines and symbols the source holds. `check_playbook_scenarios.py` checks that the manual testing playbook has one well-formed scenario for every catalog entry. `check_readme_images.py` checks that every README image resolves directly inside the screenshot library, is listed in its index and is not moving or stale. `check_notice_lines.py` checks that no third-party copyright line credits this product and that every path in `THIRD-PARTY-NOTICES` exists. `scripts/check_licenses.sh` runs it. Each checker runs on its own from the command line. `convention_check.py` reads comments with its own small tokenizer.
 
-`exclusions.txt` holds the paths that `convention_check.py` leaves out. Every checker runs with `python3 -I` from the repository root.
+`exclusions.txt` holds the paths that `convention_check.py` leaves out. Every Python checker runs with `python3 -I` from the repository root.
 
 ---
 
@@ -30,6 +30,7 @@ version: 1.0.0.0
 | `check_playbook_scenarios.py` | Checks that the manual testing playbook holds one well-formed scenario per catalog entry. |
 | `check_readme_images.py` | Checks README image paths, index rows, moving marks and the index `Head:` commit against the newest UI commit. |
 | `check_notice_lines.py` | Checks the copyright lines, paths and section references of the licence notices. |
+| `check_notes_page.sh` | Compiles the notes page without the app and runs its named cases, seeded random edits over every command and a time limit for a long list. |
 | `test_convention_check.py` | Unit tests for `convention_check.py`, built with `unittest`. |
 | `test_check_catalog_anchors.py` | Unit tests for `check_catalog_anchors.py`, built with `unittest`. |
 | `test_check_playbook_scenarios.py` | Unit tests for `check_playbook_scenarios.py`, built with `unittest`. |
@@ -41,7 +42,7 @@ version: 1.0.0.0
 
 ## 3. USAGE
 
-All commands run from the repository root with `python3 -I`. Each block gives the exact command lines. The last output line follows the block.
+All commands run from the repository root, the Python ones with `python3 -I`. Each block gives the exact command lines. The last output line follows the block.
 
 **`convention_check.py`**
 
@@ -53,7 +54,7 @@ python3 -I scripts/checks/convention_check.py <root> --scope <file list> --verbo
 
 The last line is `violations=<n>`.
 
-Only real comments count. A `//` inside a string literal, a raw string, a multi-line string or a regex literal is not a comment. The rules are `header-missing`, `comment-lowercase`, `comment-trailing` and `comment-issue-id`. `comment-issue-id` also rejects task, requirement and check ids, packet ids and `specs/` paths. `comment-history` is printed as advice and is not counted. An exempt comment starts with an identifier, a URL or a directive. It can also continue a sentence from the line above. A trailing comment that starts with a directive, such as `// swiftlint:disable:this`, is not counted as `comment-trailing`. A trailing `#` comment in a Python file is not counted either. `--verbose` prints `<path>:<line>: <rule>` before the totals.
+Only real comments count. A `//` inside a string literal, a raw string, a multi-line string or a regex literal is not a comment. The rules are `header-missing`, `spdx-missing`, `comment-lowercase`, `comment-trailing` and `comment-issue-id`. `spdx-missing` reports a file with no SPDX-License-Identifier comment line, with more than one or with one whose identifier is not the expected one for its path. It is counted in `violations=<n>`. `comment-issue-id` also rejects task, requirement and check ids, packet ids and `specs/` paths. `comment-history` is printed as advice and is not counted. An exempt comment starts with an identifier, a URL or a directive. It can also continue a sentence from the line above. A trailing comment that starts with a directive, such as `// swiftlint:disable:this`, is not counted as `comment-trailing`. A trailing `#` comment in a Python file is not counted either. `--verbose` prints `<path>:<line>: <rule>` before the totals.
 
 Without `--scope` the tool walks `<root>` and takes `.swift`, `.m`, `.h`, `.c`, `.sh` and `.py` files, never under `.git/`, `.build/` or `fork/`. Paths in `exclusions.txt` are skipped. A shell file is checked for its header only. A shell file whose line 1 does not start with `#` is reported as `skipped <path>: line 1 is code`.
 
@@ -76,7 +77,7 @@ python3 -I scripts/checks/check_playbook_scenarios.py --playbook app/manual-test
 
 The last line is `scenarios=<n> entries=<n> violations=<n>`.
 
-It prints one line per finding before the totals. It pairs every catalog entry with one scenario in the same folder and file name, and reports an entry without a scenario, a scenario without an entry, two scenarios with one id and a gap in the ids. In each scenario it checks the five sections in order, a known `Needs:` value, a preconditions list, the required fields, at least one numbered step, a `FAIL when` sentence, the link back to its catalog entry, an undo line and every relative link. It also reports an email address, a key, a home folder path, a banned word or a leftover placeholder. Run it after a change to the playbook or the catalog. It never writes a file.
+It prints one line per finding before the totals. It pairs every catalog entry with one scenario in the same folder and file name, and reports an entry without a scenario, a scenario without an entry, two scenarios with one id and a gap in the ids. The root file of the playbook names the ids of removed scenarios, which leave no gap and may not come back. In each scenario it checks the five sections in order, a known `Needs:` value, a preconditions list, the required fields, at least one numbered step, a `FAIL when` sentence, the link back to its catalog entry, an undo line and every relative link. It also reports an email address, a key, a home folder path, a banned word or a leftover placeholder. Run it after a change to the playbook or the catalog. It never writes a file.
 
 **`check_readme_images.py`**
 
@@ -85,6 +86,17 @@ python3 -I scripts/checks/check_readme_images.py --root .
 ```
 
 It prints one `readme_images=<n> missing=<n> unlisted=<n> moving=<n> stale=<n>` line and `RESULT: PASS` or `RESULT: FAIL`. A `stale` failure means the index `Head:` commit is older than the newest commit touching `app/native/sources/native-app`, so a UI change landed without a re-render.
+
+**`check_notes_page.sh`**
+
+```bash
+scripts/checks/check_notes_page.sh
+scripts/checks/check_notes_page.sh 50 20000 1000
+```
+
+The last line is `cases=<n> failed=<n> steps=<n> exact=<n>/<n> seeds_failed=<n> slow=<n> slash_menus=<n>`.
+
+The arguments are the number of seeds, the steps for each seed and the first seed. Without them it runs 60 seeds of 80 steps, the same set the app tests run. It compiles `notes-block-document.swift`, `notes-block-interactions.swift` and `notes-block-page.swift` with `notes-page-run.swift` and `notes-page-cases.swift` in a temporary folder, so it needs no app build, no package and no window. A failure prints its seed, its step, the notes before the step and what they became. A command that never ran fails the check as well, and so does a key or a Duplicate that takes more than 50 milliseconds in 300 lines kept as their source. A pass covers the page alone. The text view and its menus are checked by the app tests.
 
 ---
 
@@ -96,6 +108,7 @@ It prints one `readme_images=<n> missing=<n> unlisted=<n> moving=<n> stale=<n>` 
 | `check_catalog_anchors.py` | `violations=0`. | One or more findings. | The catalog or root is no folder, or the inventory or feature table cannot be read or lacks its columns. |
 | `check_playbook_scenarios.py` | `violations=0`. | One or more findings. | The playbook or catalog is no folder, or an argument is missing. |
 | `check_notice_lines.py` | `notice_faults=0`. | One or more faults. | None. A missing notices file stops it with an error. |
+| `check_notes_page.sh` | No case and no seed failed, every command and the slash menu ran and nothing was slow. | A failure, a command that never ran, a slow key or command, or a compile error. | None. |
 | `check_readme_images.py` | `RESULT: PASS`. | One or more of `missing`, `unlisted`, `moving` or `stale` is nonzero. | None; a missing root fails the summary. |
 
 ---

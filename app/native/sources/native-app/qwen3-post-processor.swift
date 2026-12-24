@@ -41,6 +41,21 @@ enum Qwen3DeletionCueDetector {
     }
 }
 
+enum Qwen3PostProcessorError: LocalizedError {
+    /// The model ran out of room or was stopped before the end of its reply.
+    case incompleteReply
+    case rejectedReply
+
+    var errorDescription: String? {
+        switch self {
+        case .incompleteReply:
+            return "The model on this Mac stopped before the text was finished. Try a shorter text."
+        case .rejectedReply:
+            return "The cleaned text was rejected by transcript safety checks."
+        }
+    }
+}
+
 // MARK: - 4. QWEN3 POST PROCESSOR OUTPUT CLEANER
 enum Qwen3PostProcessorOutputCleaner {
     static func clean(_ text: String) -> String {
@@ -152,8 +167,25 @@ enum Qwen3PostProcessorOutputCleaner {
         return expansion > 2.0 && trimmed.count > 200
     }
 
-    /// LLM.swift represents a genuinely empty generation as `...`; S1-mini
-    /// documents an empty result as the correct normalization for noise-only input.
+    /// Turns a finished reply into the text to use. A reply that ended anywhere
+    /// but at its own end misses words, and a refused input looks like an empty
+    /// reply, so both throw and the dictation keeps its raw words.
+    static func acceptedText(
+        raw: String,
+        input: String,
+        inputFormat: PostProcessorOption.InputFormat,
+        stopReason: CompletionStopReason
+    ) throws -> String {
+        guard stopReason == .endOfSequence else { throw Qwen3PostProcessorError.incompleteReply }
+        let cleaned = clean(raw)
+        if inputFormat == .s1Mini, cleaned.isEmpty || isS1MiniEmptyOutput(cleaned) { return "" }
+        guard !shouldFallbackToInput(cleaned: cleaned, input: input) else {
+            throw Qwen3PostProcessorError.rejectedReply
+        }
+        return cleaned
+    }
+
+    /// An empty generation can reach us as `...`; S1-mini documents an empty result as the correct normalization for noise-only input.
     static func isS1MiniEmptyOutput(_ cleaned: String) -> Bool {
         let normalized = normalizedPlaceholderOutput(cleaned)
         return normalized == "..." || normalized == ". . ."
@@ -182,10 +214,16 @@ enum Qwen3PostProcessorConfig {
     // Local development override — takes precedence over the UI-selected model when set.
     static let envOverride = "TRANSCRIBER_QWEN3_POSTPROC_GGUF"
     static let legacyDirectoryEnvOverride = "TRANSCRIBER_QWEN3_POSTPROC_DIR"
-    // Dictation-only cleanup cap. Keep bounded to avoid slow local inference; long dictations may be truncated by LLM.swift.
-    static let maxContextTokens: Int32 = 1024
+    // Prompt, dictation and reply share this window. A dictation that does not fit keeps its raw words.
+    static let maxContextTokens: Int32 = 4096
     static let quilMaxContextTokens: Int32 = 4096
     static let defaultAppContextCharacterLimit = 1_200
+
+    /// Longer replies are refused as invented text, so more room only makes the
+    /// person wait for a reply that is thrown away.
+    static func outputTokenBudget(inputTokens: Int) -> Int {
+        max(256, inputTokens * 2)
+    }
 
     static func formatInput(
         _ text: String,
@@ -407,7 +445,6 @@ private actor Qwen3PostProcessorManager {
                 return Qwen3PostProcessor.Result(text: result.output, rawOutput: result.raw, didFallback: result.didFallback)
             }
             let bot = try loadBot()
-            defer { if !inputFormat.isTrainedV12 { bot.reset() } }
             let formattedInput: String
             switch inputFormat {
             case .configurable:
@@ -429,23 +466,21 @@ private actor Qwen3PostProcessorManager {
                 await inferenceGate.release()
                 return Qwen3PostProcessor.Result(text: cleaned, rawOutput: raw, didFallback: guarded.didFallback)
             }
-            await bot.respond(to: formattedInput, thinking: .suppressed)
-
-            let raw = bot.output
-            let cleaned = Qwen3PostProcessorOutputCleaner.clean(raw)
-            Qwen3PostProcessorLogging.logVerbose("Qwen3 GGUF prompt chars=\(bot.preprocess(formattedInput, [], .suppressed).count)")
-            let result: String
-            let acceptsS1MiniEmptyOutput = inputFormat == .s1Mini && (
-                cleaned.isEmpty || Qwen3PostProcessorOutputCleaner.isS1MiniEmptyOutput(cleaned)
+            // A raw completion keeps no history and pairs the text with its stop reason.
+            let prompt = bot.preprocess(formattedInput, [], .suppressed)
+            Qwen3PostProcessorLogging.logVerbose("Qwen3 GGUF prompt chars=\(prompt.count)")
+            let inputTokens = await bot.encode(text).count
+            let completion = await bot.getCompletionResult(
+                from: prompt,
+                thinking: .suppressed,
+                maxNewTokens: Qwen3PostProcessorConfig.outputTokenBudget(inputTokens: inputTokens)
             )
-            if !acceptsS1MiniEmptyOutput && Qwen3PostProcessorOutputCleaner.shouldFallbackToInput(cleaned: cleaned, input: text) {
-                Qwen3PostProcessorLogging.logVerbose("Qwen3 GGUF output rejected; falling back to deterministic cleanup")
-                throw NSError(domain: "Qwen3PostProcessor", code: 4, userInfo: [
-                    NSLocalizedDescriptionKey: "Qwen3 GGUF output was rejected by transcript safety checks",
-                ])
-            } else {
-                result = acceptsS1MiniEmptyOutput ? "" : cleaned
-            }
+            try Task.checkCancellation()
+            Qwen3PostProcessorLogging.logVerbose("Qwen3 GGUF stop reason: \(completion.stopReason)")
+            let raw = completion.text
+            let result = try Qwen3PostProcessorOutputCleaner.acceptedText(
+                raw: raw, input: text, inputFormat: inputFormat, stopReason: completion.stopReason
+            )
             await inferenceGate.release()
             return Qwen3PostProcessor.Result(text: result, rawOutput: raw)
         } catch {
@@ -459,11 +494,14 @@ private actor Qwen3PostProcessorManager {
         do {
             try Task.checkCancellation()
             let bot = try loadBot()
-            defer { bot.reset() }
-            await bot.respond(to: userPrompt, thinking: .suppressed)
-            let raw = bot.output
+            let completion = await bot.getCompletionResult(
+                from: bot.preprocess(userPrompt, [], .suppressed), thinking: .suppressed
+            )
+            try Task.checkCancellation()
+            // A cut rewrite would replace the selected text with its first part.
+            guard completion.stopReason == .endOfSequence else { throw Qwen3PostProcessorError.incompleteReply }
             await inferenceGate.release()
-            return raw
+            return completion.text
         } catch {
             await inferenceGate.release()
             throw error
@@ -472,15 +510,13 @@ private actor Qwen3PostProcessorManager {
 
     private func loadBot() throws -> LLM {
         if let bot { return bot }
-        let lfmSlot = CleanupModelSlot.slot(id: CleanupModelSlot.proLFMID)!
-        let descriptor: ManagedCleanupModel? = switch inputFormat {
-        case .transcriberTrainedV12LFM: (CleanupModelInstallation.installedRelease(
-            for: lfmSlot, in: modelURL.deletingLastPathComponent()) ?? lfmSlot.bundled).artifact
-        case .transcriberTrainedV12Qwen: .qwen
-        case .transcriberTrainedV12Qwen08: .qwen08
-        default: nil
+        let builds: [ManagedCleanupModel] = switch inputFormat {
+        case .transcriberTrainedV12Qwen: [.qwen]
+        case .transcriberTrainedV12Qwen08: [.qwen08]
+        // A file from the development override belongs to no option and is not checked.
+        default: PostProcessorOption.all.first { $0.modelURL.path == modelURL.path }?.pinnedBuilds ?? []
         }
-        try descriptor?.validate(modelURL: modelURL)
+        if !builds.isEmpty { try ManagedCleanupModel.validate(modelURL: modelURL, anyOf: builds) }
         guard let loaded = LLM(
             from: modelURL,
             stopSequence: inputFormat.isTrainedV12 ? "<|im_end|>" : nil,

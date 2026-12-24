@@ -29,10 +29,10 @@ enum SpeakerBackfillReviewCopy {
     }
 
     static func durationLabel(_ seconds: Double) -> String {
-        "\(max(0, Int((seconds / 60).rounded()))) min"
+        MeetingsListFormatting.recordingLength(seconds) ?? "0s"
     }
 
-    /// A recording's date and length, such as "8 Oct 2026 · 32 min".
+    /// A recording's date and length, such as "8 Oct 2026 · 32m".
     static func meetingDetail(startTime: String, durationSeconds: Double,
                               locale: Locale = .current, timeZone: TimeZone = .current) -> String {
         let standard = ISO8601DateFormatter()
@@ -46,10 +46,23 @@ enum SpeakerBackfillReviewCopy {
         return dateText + " · " + durationLabel(durationSeconds)
     }
 
-    /// The host shows its own Done only once a finished report needs a clear exit, never in the
-    /// idle state where the view already offers Cancel and Start review.
-    static func showsHostDone(_ phase: SpeakerBackfillReviewModel.Phase) -> Bool {
-        phase == .finished
+    /// Every detail padded in front to the width of the widest one. A list column sizes itself to
+    /// its own value, and one width for all rows lets every long title end at the same place.
+    @MainActor
+    static func columnDetails(_ details: [String]) -> [String] {
+        // The hair space is the narrowest space, so the widths differ by less than a reader sees.
+        let pad = "\u{200A}"
+        let widths = details.map { TranscriberListColumn.tabularWidth($0) }
+        let widest = widths.max() ?? 0
+        // A width is rounded up to a whole point and a hair space is narrower than one, so many are
+        // measured together.
+        let sample = 50
+        let room = TranscriberListColumn.tabularWidth(String(repeating: pad, count: sample) + "0")
+            - TranscriberListColumn.tabularWidth("0")
+        let step = max(room / CGFloat(sample), 0.1)
+        return zip(details, widths).map { detail, width in
+            String(repeating: pad, count: Int(((widest - width) / step).rounded())) + detail
+        }
     }
 }
 
@@ -184,6 +197,8 @@ final class SpeakerBackfillReviewModel {
     private let diarize: (@Sendable (URL) async throws -> SpeakerBackfillDiarization)?
     /// Holds a finished review past its sheet, so the page can still undo what it wrote.
     private let lastReviews: SpeakerBackfillLastReviews
+    /// Set once a render pinned the state, so the sheet's own load leaves it alone.
+    private var isPinned = false
 
     init(
         controller: TranscriberController,
@@ -214,6 +229,22 @@ final class SpeakerBackfillReviewModel {
     /// overlaps the rows that undo removes.
     var canStart: Bool { (candidateCount ?? 0) > 0 && !isWorking }
 
+    /// Holds the sheet in one fixed state for a render, which is drawn at once and cannot wait
+    /// for a run to get there. Only renders call it.
+    func pinForRender(
+        phase: Phase,
+        meetings: [SpeakerBackfillIdleMeeting] = [],
+        report: SpeakerBackfillReport? = nil,
+        decisions: [String: Bool] = [:]
+    ) {
+        self.phase = phase
+        candidateCount = meetings.count
+        idleMeetings = meetings
+        self.report = report
+        self.decisions = decisions
+        isPinned = true
+    }
+
     /// A skipped meeting may lack a recording or a readable start time, and its transcript
     /// may hold no time stamps, so the line names both the recording and the transcript.
     static func skippedSummary(_ count: Int) -> String {
@@ -229,6 +260,7 @@ final class SpeakerBackfillReviewModel {
     /// The idle state keeps each eligible recording's title, date and length, so the reader sees
     /// what will run before processing starts.
     func loadCandidates() async {
+        guard !isPinned else { return }
         let databaseURL = controller.speakerIdentityStore.resolvedDatabaseURL
         let config = controller.config
         do {
@@ -465,25 +497,21 @@ final class SpeakerBackfillReviewModel {
 struct SpeakerBackfillReviewView: View {
     @State private var model: SpeakerBackfillReviewModel
     private let onCancel: (() -> Void)?
-    private let onPhaseChange: ((SpeakerBackfillReviewModel.Phase) -> Void)?
 
-    init(controller: TranscriberController, onCancel: (() -> Void)? = nil,
-         onPhaseChange: ((SpeakerBackfillReviewModel.Phase) -> Void)? = nil) {
+    init(controller: TranscriberController, onCancel: (() -> Void)? = nil) {
         _model = State(initialValue: SpeakerBackfillReviewModel(controller: controller))
         self.onCancel = onCancel
-        self.onPhaseChange = onPhaseChange
     }
 
     /// Tests supply a model built with fixed diarization and undo closures.
-    init(model: SpeakerBackfillReviewModel, onCancel: (() -> Void)? = nil,
-         onPhaseChange: ((SpeakerBackfillReviewModel.Phase) -> Void)? = nil) {
+    init(model: SpeakerBackfillReviewModel, onCancel: (() -> Void)? = nil) {
         _model = State(initialValue: model)
         self.onCancel = onCancel
-        self.onPhaseChange = onPhaseChange
     }
 
     var body: some View {
         VStack(spacing: 0) {
+            // Header and actions stay; only the list scrolls, so no length of review pushes them out.
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing8) {
                     Text(SpeakerBackfillReviewCopy.title)
@@ -502,33 +530,45 @@ struct SpeakerBackfillReviewView: View {
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, TranscriberTheme.spacing4)
-                if model.voiceMemoryEnabled {
-                    phaseContent
-                        .padding(.top, TranscriberTheme.spacing4)
-                } else {
-                    Text("Voice memory is off. Turn it on to review older meetings.")
-                        .font(TranscriberTheme.callout())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, TranscriberTheme.spacing12)
+                if model.voiceMemoryEnabled, model.phase == .finished, let report = model.report {
+                    footer(report)
+                        .padding(.top, TranscriberTheme.spacing8)
                 }
                 if let errorMessage = model.errorMessage {
                     Text(errorMessage)
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.destructiveText)
                         .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, TranscriberTheme.spacing8)
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, TranscriberTheme.spacing20)
             .padding(.top, TranscriberTheme.spacing12)
-            .padding(.bottom, TranscriberTheme.spacing12)
-            Spacer(minLength: 0)
+            // Rows rest whole above the fixed footer, and a band says when more wait below.
+            SidebarFadingScroll(surface: TranscriberTheme.backgroundBase,
+                                cue: .words(leadingInset: TranscriberTheme.spacing20),
+                                keepsSystemScroller: true) {
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+                    if model.voiceMemoryEnabled {
+                        phaseContent
+                    } else {
+                        Text("Voice memory is off. Turn it on to review older meetings.")
+                            .font(TranscriberTheme.callout())
+                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, TranscriberTheme.spacing20)
+                .padding(.vertical, TranscriberTheme.spacing8)
+            }
+            .scrollBounceBehavior(.basedOnSize)
             bottomBar
         }
         .background(TranscriberTheme.backgroundBase)
         .task { await model.loadCandidates() }
         .onDisappear { model.sheetClosed() }
-        .onChange(of: model.phase, initial: true) { _, phase in onPhaseChange?(phase) }
     }
 
     @ViewBuilder
@@ -552,59 +592,66 @@ struct SpeakerBackfillReviewView: View {
                     .foregroundStyle(TranscriberTheme.textSecondary)
             }
         } else {
+            let details = SpeakerBackfillReviewCopy.columnDetails(model.idleMeetings.map {
+                SpeakerBackfillReviewCopy.meetingDetail(startTime: $0.startTime, durationSeconds: $0.durationSeconds)
+            })
             VStack(alignment: .leading, spacing: 0) {
-                ForEach(model.idleMeetings, id: \.id) { meeting in
+                ForEach(Array(model.idleMeetings.enumerated()), id: \.element.id) { index, meeting in
                     TranscriberListRow(
                         icon: .symbol("waveform"),
                         title: meeting.title,
-                        subtitle: SpeakerBackfillReviewCopy.meetingDetail(
-                            startTime: meeting.startTime, durationSeconds: meeting.durationSeconds),
+                        // The growing column, because a date with its year is wider than the date column.
+                        accessories: [.column(details[index], .length)],
                         isSelected: false,
                         isInteractive: false,
                         onSelect: {},
                         onActivate: {}
                     )
+                    // The row's own side inset would stand the glyph right of the title.
+                    .padding(.horizontal, -rem(TranscriberListMetrics.rowInset))
+                    .modifier(SidebarWholeRow())
                 }
             }
         }
     }
 
-    @ViewBuilder
     private var bottomBar: some View {
-        switch model.phase {
-        case .idle:
-            TranscriberSheetFooter(height: 50, horizontalPadding: TranscriberTheme.spacing20) {
-                Spacer(minLength: 0)
-                Button { onCancel?() } label: {
-                    actionLabel("Cancel")
-                }
-                .buttonStyle(.transcriber(.secondary))
-                Button {
-                    model.start()
-                } label: {
-                    actionLabel("Start review")
-                }
-                .buttonStyle(.transcriber(.primary))
-                .disabled(!model.canStart || !model.voiceMemoryEnabled)
+        TranscriberSheetFooter(height: 50, horizontalPadding: TranscriberTheme.spacing20) {
+            Spacer(minLength: 0)
+            switch model.phase {
+            case .idle:
+                Button { onCancel?() } label: { TranscriberSheetActionLabel("Cancel") }
+                    .buttonStyle(.transcriber(.secondary))
+                    .keyboardShortcut(.cancelAction)
+                Button { model.start() } label: { TranscriberSheetActionLabel("Start review") }
+                    .buttonStyle(.transcriber(.primary))
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(!model.canStart || !model.voiceMemoryEnabled)
+            case .running:
+                Button { model.cancel() } label: { TranscriberSheetActionLabel("Cancel") }
+                    .buttonStyle(.transcriber(.secondary))
+                    .keyboardShortcut(.cancelAction)
+            case .finished:
+                Button { onCancel?() } label: { TranscriberSheetActionLabel("Done") }
+                    .buttonStyle(.transcriber(.primary))
+                    .keyboardShortcut(.defaultAction)
             }
-        case .running:
-            TranscriberSheetFooter(height: 50, horizontalPadding: TranscriberTheme.spacing20) {
-                Spacer(minLength: 0)
-                Button {
-                    model.cancel()
-                } label: {
-                    actionLabel("Cancel")
-                }
-                .buttonStyle(.transcriber(.secondary))
+        }
+        // Return runs Done once the review has finished, and Escape closes it the same way.
+        .background {
+            if model.phase == .finished {
+                Button("Close") { onCancel?() }
+                    .keyboardShortcut(.cancelAction)
+                    .opacity(0)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
             }
-        case .finished:
-            EmptyView()
         }
     }
 
     @ViewBuilder
     private func runningControls(done: Int, total: Int) -> some View {
-        ProgressView(value: Double(done), total: Double(max(total, 1)))
+        TranscriberProgressBar(fraction: Double(done) / Double(max(total, 1)))
 
         Text("Meeting \(min(done + 1, total)) of \(total)")
             .font(TranscriberTheme.caption())
@@ -623,6 +670,7 @@ struct SpeakerBackfillReviewView: View {
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
                     ForEach(report.suggestions) { suggestion in
                         row(suggestion)
+                            .modifier(SidebarWholeRow())
                     }
                 }
             }
@@ -633,8 +681,6 @@ struct SpeakerBackfillReviewView: View {
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-
-            footer(report)
         }
     }
 
@@ -688,7 +734,7 @@ struct SpeakerBackfillReviewView: View {
         Button {
             Task { await model.accept(suggestion) }
         } label: {
-            actionLabel("Accept")
+            TranscriberButtonLabel("Accept")
         }
         .buttonStyle(.transcriber(.tinted))
         .disabled(model.isWorking)
@@ -696,7 +742,7 @@ struct SpeakerBackfillReviewView: View {
         Button {
             Task { await model.reject(suggestion) }
         } label: {
-            actionLabel("Not this person")
+            TranscriberButtonLabel("Not this person")
         }
         .buttonStyle(.transcriber(.quiet))
         .disabled(model.isWorking)
@@ -709,7 +755,7 @@ struct SpeakerBackfillReviewView: View {
                 Button {
                     Task { await model.acceptAll() }
                 } label: {
-                    actionLabel("Accept all")
+                    TranscriberButtonLabel("Accept all")
                 }
                 .buttonStyle(.transcriber(.secondary))
                 .disabled(allDecided || model.isWorking)
@@ -719,7 +765,7 @@ struct SpeakerBackfillReviewView: View {
                 Button {
                     Task { await model.undo() }
                 } label: {
-                    actionLabel("Undo this review")
+                    TranscriberButtonLabel("Undo this review")
                 }
                 .buttonStyle(.transcriber(.destructiveTinted))
                 .disabled(model.isWorking)
@@ -730,15 +776,6 @@ struct SpeakerBackfillReviewView: View {
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-    }
-
-    /// Geometry belongs to the label, as in every other Transcriber button.
-    private func actionLabel(_ title: String) -> some View {
-        Text(title)
-            .font(TranscriberTheme.callout())
-            .lineLimit(1)
-            .padding(.horizontal, TranscriberTheme.spacing12)
-            .frame(minHeight: rem(28))
     }
 }
 

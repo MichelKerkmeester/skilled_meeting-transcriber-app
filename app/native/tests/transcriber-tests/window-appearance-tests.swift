@@ -27,8 +27,8 @@ struct WindowAppearanceTests {
     func insightsSidebarRestoration() {
         let legacy = "meetingChat,timeline,dictations,meetings,dictionary"
         let restored = SidebarOrder.tabs(from: legacy)
-        #expect(Array(restored.suffix(3)) == [.insights, .templates, .people])
-        #expect(SidebarOrder.encode(Array(restored.dropLast(3))) == "meetingChat,dictations,meetings,dictionary")
+        #expect(Array(restored.suffix(4)) == [.insights, .templates, .people, .widgets])
+        #expect(SidebarOrder.encode(Array(restored.dropLast(4))) == "meetingChat,dictations,meetings,dictionary")
         #expect(restored.contains(.insights))
         let moved = SidebarOrder.inserting(.insights, relativeTo: .dictations, after: false, in: legacy)
         #expect(Array(SidebarOrder.tabs(from: moved).prefix(3)) == [.meetingChat, .insights, .dictations])
@@ -40,7 +40,7 @@ struct WindowAppearanceTests {
         let first = SidebarOrder.moving(.dictionary, to: .dictations, in: "")
         #expect(SidebarOrder.tabs(from: first).first == .dictionary)
         let last = SidebarOrder.moving(.dictionary, to: .meetingChat, in: first)
-        #expect(SidebarOrder.tabs(from: last).last == .dictionary)
+        #expect(SidebarOrder.tabs(from: last).last == .widgets)
         #expect(SidebarOrder.tabs(from: last) == SidebarOrder.defaults)
         #expect(SidebarOrder.moving(.meetings, to: .meetings, in: last) == last)
     }
@@ -452,14 +452,16 @@ struct WindowAppearanceTests {
         // Window widths a person moves through, the inline column and the rail, and content wider
         // than the column: a row that will not shrink once pushed a centered column 72 points off
         // the window's left edge.
-        let steps: [(window: CGFloat, style: DashboardSidebarPresentationStyle, content: CGFloat)] = [
-            (1516, .inline, 196), (1516, .inline, 384), (1225, .inline, 196), (1516, .rail, 68),
-            (1100, .rail, 68), (1516, .inline, 444), (1516, .rail, 120), (1516, .inline, 196),
-            (2200, .inline, 384),
+        // A page that is wider than its column, as a tool bar was at 150 percent, comes with them.
+        let steps: [(window: CGFloat, style: DashboardSidebarPresentationStyle, content: CGFloat, detail: CGFloat?)] = [
+            (1516, .inline, 196, nil), (1516, .inline, 384, nil), (1225, .inline, 196, nil), (1516, .rail, 68, nil),
+            (1100, .rail, 68, nil), (1516, .inline, 444, nil), (1516, .rail, 120, nil), (1516, .inline, 196, nil),
+            (2200, .inline, 384, nil), (1225, .inline, 196, 1500), (1225, .rail, 68, 1500), (1225, .inline, 384, 1500),
         ]
         for step in steps {
             if (step.style == .rail) != sidebar.isCollapsed { sidebar.toggle() }
             presentation.contentWidth = step.content
+            presentation.detailWidth = step.detail
             hostingView.setFrameSize(NSSize(width: step.window, height: 800))
             window.setContentSize(NSSize(width: step.window, height: 800))
             for _ in 0..<10 {
@@ -710,6 +712,8 @@ private struct DashboardLayoutIdentityHarness: View {
 @Observable
 private final class SidebarWidthPresentation {
     var contentWidth: CGFloat = 240
+    /// The least width of the page beside the sidebar, nil for a page that takes any.
+    var detailWidth: CGFloat?
 }
 
 @MainActor
@@ -732,6 +736,7 @@ private struct SidebarWidthHarness: View {
                 .frame(width: presentation.contentWidth)
         } detail: {
             Color.clear
+                .frame(minWidth: presentation.detailWidth)
                 .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minX } action: { recorder.detailMinX = $0 }
         }
     }

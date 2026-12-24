@@ -782,6 +782,27 @@ struct ComputerUsePlannerRuntimeTests {
         #expect(result.message == "Confirm: click Send")
     }
 
+    @Test("a stop found while acting shows Confirm like a stop found in the call")
+    @MainActor
+    func stopFoundWhileActingShowsConfirm() async {
+        var statuses: [String] = []
+        let runtime = ComputerUsePlannerRuntime(
+            config: AppConfig(),
+            onStatus: { statuses.append($0) },
+            observe: { _, _, _ in Self.observation() },
+            plan: { _ in
+                ComputerUsePlannerResponse(toolCall: ComputerUseToolCall(tool: .clickElement, elementIndex: 3))
+            },
+            execute: { _, _ in .needsConfirmation("Confirm: click element e3 (Send)") }
+        )
+
+        let result = await runtime.run(command: "answer the mail")
+
+        #expect(result.status == ComputerUsePlannerRuntimeResult.Status.needsConfirmation)
+        #expect(result.message == "Confirm: click element e3 (Send)")
+        #expect(statuses.last == "Confirm")
+    }
+
     @Test("fails when planner is unavailable")
     @MainActor
     func failsWhenPlannerUnavailable() async {
@@ -1122,6 +1143,33 @@ struct ComputerUsePlannerRuntimeTests {
         #expect(result.status == ComputerUsePlannerRuntimeResult.Status.done)
         #expect(result.message == "used screen fallback")
         #expect(observeCount == 2)
+        #expect(result.traceEvents.contains { $0.title == "Screen fallback" })
+    }
+
+    @Test("a page read that fails for another reason also continues with the screen", arguments: [
+        ComputerUseToolName.pageGetText, .pageQueryDOM, .listBrowserTabs,
+    ])
+    @MainActor
+    func otherPageReadFailuresContinueWithScreenFallback(tool: ComputerUseToolName) async {
+        let runtime = ComputerUsePlannerRuntime(
+            config: AppConfig(),
+            observe: { _, _, _ in Self.observation(appName: "Google Chrome", bundleID: "com.google.Chrome") },
+            plan: { request in
+                guard request.step > 1 else {
+                    return ComputerUsePlannerResponse(toolCall: ComputerUseToolCall(
+                        tool: tool, appBundleID: "com.google.Chrome", selector: "a"))
+                }
+                let message = request.priorOutcomes.last?.message ?? ""
+                #expect(message.contains("Continue with get_app_state plus AX/screenshot tools"))
+                #expect(!message.contains("JavaScript permission"))
+                return ComputerUsePlannerResponse(toolCall: ComputerUseToolCall(tool: .finish, reason: "read the screen"))
+            },
+            execute: { _, _ in .failed("Google Chrome got an error: Access not allowed. (-1723)") }
+        )
+
+        let result = await runtime.run(command: "read the page")
+
+        #expect(result.status == ComputerUsePlannerRuntimeResult.Status.done)
         #expect(result.traceEvents.contains { $0.title == "Screen fallback" })
     }
 

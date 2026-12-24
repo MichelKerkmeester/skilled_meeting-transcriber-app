@@ -84,9 +84,9 @@ enum AgentTerminalScreenFace: Equatable, CaseIterable {
 /// What the screen and the sidebar consult, decided before any view draws.
 enum AgentTerminalScreenPolicy {
     /// The lead of the private-mode face: private mode is on and the app never turns it off by itself.
-    static let disabledTitle = "Private mode is on"
-    /// The second line: Terminal is unavailable and where the setting can be reviewed.
-    static let disabledDetail = "Terminal is unavailable. Review Private mode in Settings."
+    static let disabledTitle = "Privacy mode is on"
+    /// The second line: Terminal is unavailable and where private mode is turned off.
+    static let disabledDetail = "Terminal is unavailable. Turn Privacy mode off with the switch on Meetings."
     /// What the screen shows instead of the terminal while private mode is on. It names
     /// private mode first, so the reason is never ambiguous.
     static let disabledMessage = disabledTitle + ". " + disabledDetail

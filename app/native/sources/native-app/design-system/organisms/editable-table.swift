@@ -5,7 +5,7 @@
 // The parts of an editable table, as Finder's list view and the Mac's Text Replacements table
 // draw one: a 28 point header whose names sort the table, a sort chip for the keyboard, and
 // cells that are plain text at rest, show a hairline when the pointer is on their row and a
-// field well while they hold the keyboard. The rules behind them are in
+// field well with the focus ring while they hold the keyboard. The rules behind them are in
 // inline-table-layout.swift.
 // MARK: - 1. IMPORTS
 import SwiftUI
@@ -17,7 +17,7 @@ enum TranscriberInlineCellState: Equatable {
     case rest
     /// The pointer is on the row: a Slate hairline says the cell can be edited.
     case hover
-    /// The cell holds the keyboard: the raised field well with the strong field edge.
+    /// The cell holds the keyboard: the raised field well with the focus ring inside it.
     case focus
 
     init(isFocused: Bool, isRowHovered: Bool) {
@@ -27,35 +27,47 @@ enum TranscriberInlineCellState: Equatable {
     /// The fill behind the cell, or nil for none.
     var fill: Color? { self == .focus ? TranscriberTheme.backgroundRaised : nil }
 
-    /// The edge of the cell, or nil for none.
+    /// The edge of the cell, or nil for none. A focused cell draws the focus ring instead.
     var edge: Color? {
         switch self {
-        case .rest: return nil
         case .hover: return TranscriberTheme.listBorder
-        case .focus: return TranscriberTheme.borderStrong
+        case .rest, .focus: return nil
         }
     }
 }
 
 extension View {
-    /// The box of one table cell: the cell inset on both sides, the 28 point height, and the
-    /// fill and edge of its state. The inset is the same in every state, so text never moves.
-    func transcriberInlineCell(_ state: TranscriberInlineCellState) -> some View {
-        padding(.horizontal, rem(TranscriberInlineTableMetrics.cellInset))
-            .frame(minHeight: rem(TranscriberInlineTableMetrics.cellHeight))
+    /// The box of one table cell: the cell inset on both sides, the 28 point height unless a
+    /// shorter row asks for less, and the fill and edge of its state. The inset is the same in
+    /// every state, so text never moves. An invalid cell adds the destructive field edge, inside
+    /// the ring while it is focused so both stay visible. A cell is a text field, so a click shows
+    /// the ring too.
+    func transcriberInlineCell(_ state: TranscriberInlineCellState, isInvalid: Bool = false,
+                               height: CGFloat = TranscriberInlineTableMetrics.cellHeight) -> some View {
+        let shape = RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
+        let isFocused = state == .focus
+        let invalidEdges = isInvalid
+            ? TranscriberFieldStyle.edges(chrome: .boxed, isFocused: false, isInvalid: true) : []
+        return padding(.horizontal, rem(TranscriberInlineTableMetrics.cellInset))
+            .frame(minHeight: rem(height))
             .background {
                 if let fill = state.fill {
-                    RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium).fill(fill)
+                    shape.fill(fill)
                 }
             }
             .overlay {
-                if let edge = state.edge {
-                    RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                        .strokeBorder(edge, lineWidth: 1)
+                if invalidEdges.isEmpty, let edge = state.edge {
+                    shape.strokeBorder(edge, lineWidth: 1)
+                        .allowsHitTesting(false)
+                }
+                ForEach(Array(invalidEdges.enumerated()), id: \.offset) { _, edge in
+                    shape.inset(by: isFocused ? TranscriberTheme.focusRingWidth : 0)
+                        .strokeBorder(edge.color, lineWidth: edge.width)
                         .allowsHitTesting(false)
                 }
             }
-            .contentShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
+            .transcriberFocusRing(shape, isFocused: isFocused, placement: .inside, showsForPointer: true)
+            .contentShape(shape)
     }
 }
 
@@ -72,9 +84,14 @@ struct TranscriberInlineTextCell<Focus: Hashable>: View {
     /// has taken the keyboard, as a screenshot of an edit shows it.
     var isEditing = false
     var isRowHovered = false
+    /// True while the typed value cannot be saved, which the page also says in words.
+    var isInvalid = false
+    /// The least height of the cell, unzoomed, for a row with less room than a table's.
+    var height: CGFloat = TranscriberInlineTableMetrics.cellHeight
     var font: Font = TranscriberTheme.font(size: TranscriberListMetrics.titleSize)
     /// The resting value as it should look, such as a search match built with the shared
     /// `TranscriberSearchHighlightLogic.attributed` or a softer ink. Nil draws it plain in the primary ink.
+    /// A cell being edited draws the typed text instead, so an open edit never shows the stored value.
     var restingText: AttributedString? = nil
     var accessibilityLabel: String
     var onSubmit: () -> Void = {}
@@ -88,9 +105,10 @@ struct TranscriberInlineTextCell<Focus: Hashable>: View {
             .textFieldStyle(.plain)
             .focused(focus, equals: focusValue)
             .transcriberField(placeholder, value: text, isFocused: isFocused,
-                         font: font, accessibilityLabel: accessibilityLabel, chrome: .bare,
-                         restingText: restingText)
-            .transcriberInlineCell(TranscriberInlineCellState(isFocused: isFocused || isEditing, isRowHovered: isRowHovered))
+                         isInvalid: isInvalid, font: font, accessibilityLabel: accessibilityLabel, chrome: .bare,
+                         restingText: isEditing ? nil : restingText)
+            .transcriberInlineCell(TranscriberInlineCellState(isFocused: isFocused || isEditing, isRowHovered: isRowHovered),
+                                   isInvalid: isInvalid, height: height)
             .onSubmit(onSubmit)
             .onKeyPress(keys: [.tab, KeyEquivalent("\u{19}")]) { press in
                 guard !TranscriberSearchFieldLogic.isComposing(in: NSApp.keyWindow) else { return .ignored }
@@ -179,6 +197,7 @@ struct TranscriberTableHeader<Key: Hashable>: View {
         .font(TranscriberTheme.font(size: TranscriberInlineTableMetrics.headerLabelSize, weight: .medium))
         .foregroundStyle(isActive ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
         .padding(.horizontal, rem(TranscriberInlineTableMetrics.cellInset))
+        .padding(.leading, rem(column.headerInset))
         .frame(maxWidth: .infinity, minHeight: rem(TranscriberInlineTableMetrics.headerHeight), alignment: column.alignment)
         .contentShape(Rectangle())
 
@@ -203,7 +222,7 @@ struct TranscriberTableSortChip<Key: Hashable>: View {
     let columns: [TranscriberTableColumn<Key>]
     let activeKey: Key
     let ascending: Bool
-    /// A narrow page shows only the column and an arrow, so the search field keeps its room.
+    /// Kept for the pages that pass it. The chip has one short form at every width.
     var compact = false
     let onSelect: (Key, Bool) -> Void
 
@@ -230,17 +249,11 @@ struct TranscriberTableSortChip<Key: Hashable>: View {
     }
 
     var body: some View {
-        TranscriberMenuTrigger(itemID: "table-sort-" + label, title: label, sections: sections,
-                          keepsSectionTitles: true, help: "Sort the table. \(label)", variant: .list) {
-            TranscriberScopeChipLabel(title: compact ? compactLabel : label)
-                .transcriberScopeChip()
-        }
-        .accessibilityLabel(label)
-    }
-
-    private var compactLabel: String {
-        guard let active, active.isSortable else { return "Sort" }
-        return TranscriberInlineTableLayout.compactSortChipLabel(columnTitle: active.title, ascending: ascending)
+        // The chip shows the short words at every width. The whole sentence is its help and name.
+        TranscriberSortChip(itemID: "table-sort-" + label, title: active?.title ?? "Sort", ascending: ascending,
+                       sections: sections, width: nil, variant: .list,
+                       spoken: label, tooltip: "Sort the table. \(label)")
+            .accessibilityLabel(label)
     }
 
     private var label: String {
@@ -251,6 +264,15 @@ struct TranscriberTableSortChip<Key: Hashable>: View {
 }
 
 // MARK: - 6. METER
+/// The lengths of the small marks a table draws, the value meter and the dot of a waiting group.
+private enum TranscriberTableMarkMetrics {
+    static var meterWidth: CGFloat { rem(36) }
+    static var meterHeight: CGFloat { rem(4) }
+    /// A value above zero still shows as a fill.
+    static var meterMinimumFill: CGFloat { rem(3) }
+    static var dotSide: CGFloat { rem(6) }
+}
+
 /// A small horizontal bar for a value in a cell, such as a match threshold: a chip-surface track
 /// and a secondary-ink fill. It carries no hue, because a plain value is not a state.
 struct TranscriberInlineMeter: View {
@@ -263,10 +285,10 @@ struct TranscriberInlineMeter: View {
                 Capsule().fill(TranscriberTheme.surfacePrimary)
                 Capsule()
                     .fill(TranscriberTheme.textSecondary)
-                    .frame(width: max(proxy.size.width * min(max(progress, 0), 1), rem(3)))
+                    .frame(width: max(proxy.size.width * min(max(progress, 0), 1), TranscriberTableMarkMetrics.meterMinimumFill))
             }
         }
-        .frame(width: rem(36), height: rem(4))
+        .frame(width: TranscriberTableMarkMetrics.meterWidth, height: TranscriberTableMarkMetrics.meterHeight)
         .accessibilityHidden(true)
     }
 }
@@ -281,12 +303,14 @@ struct TranscriberTableGroupHeader: View {
     var needsAction = false
     /// A short line after the count, such as "Name voices in meetings".
     var note: String? = nil
+    /// False for a group after the first, which takes room above it.
+    var isFirst = true
 
     var body: some View {
         HStack(spacing: TranscriberTheme.spacing6) {
             if needsAction {
                 Circle().fill(TranscriberTheme.warningText)
-                    .frame(width: rem(6), height: rem(6))
+                    .frame(width: TranscriberTableMarkMetrics.dotSide, height: TranscriberTableMarkMetrics.dotSide)
                     .accessibilityHidden(true)
             }
             Text(title.uppercased())
@@ -301,15 +325,12 @@ struct TranscriberTableGroupHeader: View {
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .lineLimit(1)
             }
-            Spacer(minLength: 0)
         }
         .foregroundStyle(needsAction ? TranscriberTheme.warningText : TranscriberTheme.textTertiary)
         .padding(.horizontal, rem(TranscriberInlineTableMetrics.horizontalInset + TranscriberInlineTableMetrics.cellInset))
         .frame(height: rem(TranscriberInlineTableMetrics.headerHeight))
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(alignment: .bottom) {
-            Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1).allowsHitTesting(false)
-        }
+        .padding(.top, isFirst ? 0 : TranscriberTheme.spacing12)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(TranscriberTablePinnedGroup.title(title, count: count))
         .accessibilityHint(note ?? "")
@@ -324,6 +345,8 @@ struct TranscriberTableDisclosure: View {
     let isExpanded: Bool
     let label: String
     let onToggle: () -> Void
+    @State private var isHovered = false
+    @FocusState private var isFocused: Bool
 
     var body: some View {
         Button(action: onToggle) {
@@ -331,15 +354,28 @@ struct TranscriberTableDisclosure: View {
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .rotationEffect(.degrees(isExpanded ? 90 : 0))
                 .frame(width: TranscriberTableDisclosure.width, height: rem(TranscriberInlineTableMetrics.cellHeight))
-                .contentShape(Rectangle())
+                .background {
+                    if isHovered {
+                        RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
+                            .fill(TranscriberTheme.textPrimary.opacity(TranscriberTheme.stateOverlayHover))
+                            .padding(.horizontal, -Self.outset)
+                    }
+                }
+                // The hit area reaches past the caret on both sides, so the column keeps its width.
+                .contentShape(Rectangle().inset(by: -Self.outset))
         }
         .buttonStyle(.plain)
+        .focused($isFocused)
+        .transcriberFocusRing(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall), isFocused: isFocused)
+        .onHover { isHovered = $0 }
         .help(isExpanded ? "Hide \(label)" : "Show \(label)")
         .accessibilityLabel(label)
         .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
     }
 
     static var width: CGFloat { rem(16) }
+    /// Half of what the 24 point hit area has beyond the column.
+    private static var outset: CGFloat { rem(4) }
 }
 
 // MARK: - 9. CHILD ROW
@@ -435,7 +471,6 @@ struct TranscriberTableChildRow: View {
             if let hint, isHovered {
                 hintLabel(hint)
             }
-            Spacer(minLength: 0)
         }
         .padding(.horizontal, rowInset)
     }
@@ -443,7 +478,7 @@ struct TranscriberTableChildRow: View {
     private var trailingLine: some View {
         HStack(spacing: gap) {
             titleLabel
-            Spacer(minLength: rem(8))
+            Spacer(minLength: TranscriberTheme.spacing8)
             if let detail {
                 detailLabel(detail)
                     .frame(width: detailWidth, alignment: detailWidth == nil ? .trailing : .leading)
@@ -483,7 +518,7 @@ struct TranscriberTableChildRow: View {
             .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
             .overlay {
                 RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
-                    .strokeBorder(TranscriberTheme.listBorder, lineWidth: TranscriberTheme.hairline)
+                    .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
             }
         }
     }

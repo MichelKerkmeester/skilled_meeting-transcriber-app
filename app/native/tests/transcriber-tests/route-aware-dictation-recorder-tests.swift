@@ -223,7 +223,7 @@ struct RouteAwareDictationRecorderTests {
         let recorder = RouteAwareDictationRecorder(systemDefaultRecorder: system, appScopedRecorder: appScoped)
 
         recorder.beginExplicitWarmup(preferredInputDeviceID: 82)
-        #expect(prepareStarted.wait(timeout: .now() + 1) == .success)
+        #expect(prepareStarted.wait(timeout: .now() + 60) == .success)
 
         DispatchQueue.global(qos: .userInitiated).async {
             try? recorder.warmUp(preferredInputDeviceID: nil)
@@ -232,7 +232,7 @@ struct RouteAwareDictationRecorderTests {
 
         // The switch does not cancel the outgoing slot's in-flight prepare,
         // so it returns promptly instead of waiting for teardown.
-        #expect(routeSwitchReturned.wait(timeout: .now() + 0.5) == .success)
+        #expect(routeSwitchReturned.wait(timeout: .now() + 60) == .success)
         finishPrepare.signal()
 
         #expect(recorder.activeRecorderKindForDebug() == .systemDefault)

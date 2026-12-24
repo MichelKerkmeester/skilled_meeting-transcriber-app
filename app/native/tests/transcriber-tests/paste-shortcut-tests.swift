@@ -246,6 +246,51 @@ struct PasteShortcutTests {
         }
     }
 
+    @Test("a click in a text field ends the recording and still reaches the field, and a click elsewhere does neither")
+    func clickInFieldEndsRecording() throws {
+        var handler: ((NSEvent) -> NSEvent?)?
+        var released = 0
+        let window = windowWithField()
+        defer { window.close() }
+        let recorder = PasteShortcutRecorder(addMonitor: { handler = $0; return NSObject() }, removeMonitor: { _ in })
+        recorder.start(acquire: { true }, release: { released += 1 }, conflicts: { _ in false }, commit: { _ in })
+        #expect(handler?(try click(onField: false, in: window)) != nil)
+        #expect(recorder.isRecording)
+        #expect(handler?(try click(onField: true, in: window)) != nil)
+        #expect(!recorder.isRecording)
+        #expect(released == 1)
+    }
+
+    @Test("a search or panel that needs the keyboard ends the recording through the controller")
+    func controllerEndsRecording() {
+        let library = SampleLibrary.preview()
+        defer { try? FileManager.default.removeItem(at: library.support) }
+        let recorder = PasteShortcutRecorder(addMonitor: { _ in NSObject() }, removeMonitor: { _ in })
+        recorder.start(controller: library.controller)
+        #expect(recorder.isRecording && library.controller.isCapturingShortcut)
+        library.controller.cancelShortcutCapture()
+        #expect(!recorder.isRecording && !library.controller.isCapturingShortcut)
+        library.controller.cancelShortcutCapture()
+        #expect(library.controller.beginShortcutCapture())
+        library.controller.endShortcutCapture()
+    }
+
+    /// A mouse-down event over a text field, or beside it, in a window that is never shown.
+    private func click(onField: Bool, in window: NSWindow) throws -> NSEvent {
+        try #require(NSEvent.mouseEvent(with: .leftMouseDown, location: NSPoint(x: onField ? 100 : 20, y: 20),
+            modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber, context: nil,
+            eventNumber: 0, clickCount: 1, pressure: 1))
+    }
+
+    private func windowWithField() -> NSWindow {
+        _ = NSApplication.shared
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 200, height: 40), styleMask: [.borderless],
+                              backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentView?.addSubview(NSTextField(frame: NSRect(x: 60, y: 0, width: 140, height: 40)))
+        return window
+    }
+
     @Test("recorder cancellation/teardown is idempotent and restores the pause")
     func recorderCancellation() throws {
         var handler: ((NSEvent) -> NSEvent?)?

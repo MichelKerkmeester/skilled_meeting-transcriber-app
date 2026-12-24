@@ -8,15 +8,28 @@ import ScreenCaptureKit
 import TranscriberCore
 import os
 
-final class SystemAudioRecorder: NSObject, SCStreamOutput, SystemAudioCapturing, SystemAudioDiagnosticsProviding {
+final class SystemAudioRecorder: NSObject, SCStreamOutput, SCStreamDelegate, SystemAudioCapturing, SystemAudioDiagnosticsProviding {
     var onPCMSamples: (([Int16]) -> Void)?
+    var onCaptureGap: ((Int) -> Void)?
+    /// Resume starts it over. The session has filled what was missing at the pause, and the time a
+    /// new stream takes to start counts from there.
+    private let captureGap = OSAllocatedUnfairLock(initialState: MeetingCaptureGap())
 
     private var stream: SCStream?
-    private var outputFile: FileHandle?
-    private var outputURL: URL?
-    private var totalBytesWritten = 0
+    /// Written on outputQueue. Start and stop touch it while no stream runs.
+    private var outputFile: WavRecordingFile?
+    private let outputQueue = DispatchQueue(label: "com.skilled.transcriber.system-audio")
     private(set) var isRecording = false
     private(set) var isPaused = false
+    /// Fired when macOS ended the stream. Resume, or a new switch to Live meeting, starts another.
+    var onCaptureFailure: ((Error) -> Void)?
+    private let streamEnded = OSAllocatedUnfairLock(initialState: false)
+    var captureIsDead: Bool { streamEnded.withLock { $0 } }
+    /// Stands in for ScreenCaptureKit in tests.
+    var startStreamForTesting: (() async throws -> Void)?
+
+    /// This way of capturing falls under Screen Recording. A stream that runs was allowed.
+    var access: SystemAudioAccess { isRecording || CGPreflightScreenCaptureAccess() ? .allowed : .refused }
 
     private static let sampleRate: Double = 16_000
     private static let channels: Int = 1
@@ -60,21 +73,8 @@ final class SystemAudioRecorder: NSObject, SCStreamOutput, SystemAudioCapturing,
     func start() async throws {
         guard !isRecording else { return }
 
-        // Create output WAV file
-        let outputDirectory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("transcriber-system-audio", isDirectory: true)
-        try FileManager.default.createDirectory(at: outputDirectory, withIntermediateDirectories: true)
-        let url = outputDirectory.appendingPathComponent(UUID().uuidString).appendingPathExtension("wav")
-        FileManager.default.createFile(atPath: url.path, contents: nil)
-        guard let file = FileHandle(forWritingAtPath: url.path) else {
-            throw NSError(domain: "SystemAudio", code: 1, userInfo: [
-                NSLocalizedDescriptionKey: "Could not open output file",
-            ])
-        }
-        file.write(WavWriter.header(dataSize: 0))
-        outputFile = file
-        outputURL = url
-        totalBytesWritten = 0
+        outputFile = try WavRecordingFile(temporaryDirectory: "transcriber-system-audio")
+        captureGap.withLock { $0.restart() }
         isRecording = true
         isPaused = false
 
@@ -107,10 +107,12 @@ final class SystemAudioRecorder: NSObject, SCStreamOutput, SystemAudioCapturing,
     }
 
     func stop() -> URL? {
-        guard isRecording || outputFile != nil || outputURL != nil else { return nil }
+        guard isRecording || outputFile != nil else { return nil }
         isRecording = false
         isPaused = false
+        streamEnded.withLock { $0 = false }
         onPCMSamples = nil
+        onCaptureGap = nil
 
         if let stream {
             let semaphore = DispatchSemaphore(value: 0)
@@ -122,20 +124,13 @@ final class SystemAudioRecorder: NSObject, SCStreamOutput, SystemAudioCapturing,
         }
         stream = nil
 
-        // Finalize WAV
-        if let outputFile {
-            let header = WavWriter.header(dataSize: totalBytesWritten)
-            outputFile.seek(toFileOffset: 0)
-            outputFile.write(header)
-            outputFile.closeFile()
+        // Silence for a pause can still wait here.
+        let file = outputQueue.sync { () -> WavRecordingFile? in
+            defer { outputFile = nil }
+            return outputFile
         }
-        outputFile = nil
-        let writtenBytes = totalBytesWritten
-        let completedURL = outputURL
-        outputURL = nil
-        totalBytesWritten = 0
-
-        fputs("[system-audio] capture stopped, \(writtenBytes) bytes written\n", stderr)
+        let completedURL = file?.finish().url
+        fputs("[system-audio] capture stopped, \(file?.dataBytes ?? 0) bytes written\n", stderr)
         return completedURL
     }
 
@@ -146,12 +141,82 @@ final class SystemAudioRecorder: NSObject, SCStreamOutput, SystemAudioCapturing,
 
     func resume() {
         guard isRecording else { return }
+        captureGap.withLock { $0.restart(at: MicrophoneCaptureAudio.frame(atHostTime: mach_absolute_time())) }
         isPaused = false
+        let ended = streamEnded.withLock { ended -> Bool in
+            defer { ended = false }
+            return ended
+        }
+        if ended { restartStream() }
+    }
+
+    func beginTimeline() {
+        captureGap.withLock { $0.beginIfNew(at: MicrophoneCaptureAudio.frame(atHostTime: mach_absolute_time())) }
+    }
+
+    func fillFile(to frames: Int) {
+        outputQueue.async { [weak self] in
+            guard let self, let file = self.outputFile else { return }
+            // A block that still waits behind this one has no gap left to fill.
+            captureGap.withLock { $0.begin(at: MicrophoneCaptureAudio.frame(atHostTime: mach_absolute_time())) }
+            let missing = frames - file.dataBytes / MemoryLayout<Int16>.size
+            guard let error = file.appendSilence(frames: missing) else { return }
+            fputs("[system-audio] stopped writing the system track, live capture goes on: \(error)\n", stderr)
+        }
+    }
+
+    /// Fills the time ScreenCaptureKit did not deliver, before a block that starts at `time`.
+    private func fillGap(before time: CMTime, count: Int) {
+        // A time ahead of now is on another clock and says nothing about a gap.
+        let now = MicrophoneCaptureAudio.frame(atHostTime: mach_absolute_time())
+        let frame = time.isNumeric ? Int64((time.seconds * Self.sampleRate).rounded()) : now + 1
+        let startFrame = frame <= now ? frame : nil
+        let missing = captureGap.withLock { $0.frames(before: startFrame, count: count) }
+        guard missing > 0 else { return }
+        fputs("[system-audio] filling a gap of \(missing) frames\n", stderr)
+        outputFile?.appendSilence(frames: missing)
+        onCaptureGap?(missing)
+    }
+
+    /// macOS ends a stream when its display goes away or when the person stops sharing. The file
+    /// stays open, so a restarted stream goes on in it.
+    func stream(_ stream: SCStream, didStopWithError error: Error) {
+        guard self.stream === stream else { return }
+        noteStreamEnded(error)
+    }
+
+    func noteStreamEnded(_ error: Error) {
+        guard isRecording else { return }
+        stream = nil
+        streamEnded.withLock { $0 = true }
+        fputs("[system-audio] SCStream ended: \(error)\n", stderr)
+        onCaptureFailure?(error)
+    }
+
+    private func restartStream() {
+        Task { [weak self] in
+            guard let self, isRecording else { return }
+            do {
+                try await startStream()
+                guard !isRecording, let late = stream else { return }
+                // Stop came while the new stream started.
+                stream = nil
+                try? await late.stopCapture()
+            } catch {
+                noteStreamEnded(error)
+            }
+        }
+    }
+
+    /// Test-only: drive the recording flag without a real stream.
+    func testing_setRecording(_ value: Bool) {
+        isRecording = value
     }
 
     // MARK: - 1. SC STREAM SETUP
 
     private func startStream() async throws {
+        if let startStreamForTesting { return try await startStreamForTesting() }
         // Get shareable content (required to create a filter)
         let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: false)
 
@@ -178,8 +243,8 @@ final class SystemAudioRecorder: NSObject, SCStreamOutput, SystemAudioCapturing,
         config.channelCount = Self.channels
         config.excludesCurrentProcessAudio = true
 
-        let stream = SCStream(filter: filter, configuration: config, delegate: nil)
-        try stream.addStreamOutput(self, type: .audio, sampleHandlerQueue: DispatchQueue(label: "com.skilled.transcriber.system-audio"))
+        let stream = SCStream(filter: filter, configuration: config, delegate: self)
+        try stream.addStreamOutput(self, type: .audio, sampleHandlerQueue: outputQueue)
         try await stream.startCapture()
         self.stream = stream
     }
@@ -258,8 +323,8 @@ final class SystemAudioRecorder: NSObject, SCStreamOutput, SystemAudioCapturing,
             let bytesToWrite = int16Data.count
             let preConversionSamples = preConversion
 
-            outputFile?.write(int16Data)
-            totalBytesWritten += bytesToWrite
+            fillGap(before: CMSampleBufferGetPresentationTimeStamp(sampleBuffer), count: int16Samples.count)
+            appendToFile(int16Data)
             diagnosticsLock.withLock { state in
                 state.bytesWritten += bytesToWrite
                 state.preConversion.addFloats(preConversionSamples)
@@ -296,8 +361,8 @@ final class SystemAudioRecorder: NSObject, SCStreamOutput, SystemAudioCapturing,
                 }
             }
             let int16Data = int16Samples.withUnsafeBufferPointer { Data(buffer: $0) }
-            outputFile?.write(int16Data)
-            totalBytesWritten += int16Data.count
+            fillGap(before: CMSampleBufferGetPresentationTimeStamp(sampleBuffer), count: int16Samples.count)
+            appendToFile(int16Data)
             diagnosticsLock.withLock { state in
                 state.bytesWritten += int16Data.count
                 state.preConversion.addInt16(interleavedSamples)
@@ -307,21 +372,19 @@ final class SystemAudioRecorder: NSObject, SCStreamOutput, SystemAudioCapturing,
         }
     }
 
+    /// A disk that is full ends the file only. The live transcript goes on without it.
+    private func appendToFile(_ pcm: Data) {
+        guard let error = outputFile?.append(pcm) else { return }
+        fputs("[system-audio] stopped writing the system track, live capture goes on: \(error)\n", stderr)
+    }
+
     private func cleanupFailedStart() {
+        // The receiver stays connected: the same recorder is started again when the person retries.
         isRecording = false
         isPaused = false
         stream = nil
-        onPCMSamples = nil
 
-        if let outputFile {
-            outputFile.closeFile()
-        }
+        outputFile?.discard()
         outputFile = nil
-
-        if let outputURL {
-            try? FileManager.default.removeItem(at: outputURL)
-        }
-        outputURL = nil
-        totalBytesWritten = 0
     }
 }

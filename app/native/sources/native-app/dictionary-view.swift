@@ -10,12 +10,25 @@ import UniformTypeIdentifiers
 
 // MARK: - 2. DICTIONARY ROW METRICS
 private enum DictionaryRowMetrics {
-    /// Allow the count, key caps and all direct actions to fit before expanding each bar.
+    /// Narrower than this, the filter chip shows its glyph alone.
     static let compactBarWidth: CGFloat = 420
-    static let fullBulkBarWidth: CGFloat = 620
+    /// A chip that holds only a glyph and its caret.
+    static let iconChipWidth: CGFloat = 52
     static var tagPlusSize: CGFloat { rem(18) }
-    /// The Tags count panel offset below the search row and from the trailing edge.
-    static var tagsPanelTopInset: CGFloat { rem(120) }
+    static var panelMargins: CGFloat { rem(12) }
+    static var iconBoxSize: CGFloat { rem(15) }
+    static var percentColumnWidth: CGFloat { rem(48) }
+    static let percentTextSize: CGFloat = 12
+}
+
+extension DictionaryListLogic {
+    /// The placeholder that fits `room` points whole: the sentence, else its first word, else none.
+    static func fittingPlaceholder(_ full: String, room: CGFloat) -> String {
+        let size = TranscriberTextFont.body.size
+        if TranscriberTableMeasurement.textWidth(full, size: size) <= room { return full }
+        let word = "Search"
+        return TranscriberTableMeasurement.textWidth(word, size: size) <= room ? word : ""
+    }
 }
 
 // MARK: - 2b. SUGGESTIONS AND EMPTY COPY
@@ -23,7 +36,7 @@ private enum DictionaryRowMetrics {
 /// VoiceOver the label, the switch value and the hint together as one control.
 enum DictionarySuggestionCopy {
     static let label = "Dictionary suggestions"
-    static let description = "Fix words that dictation gets wrong as you type."
+    static let description = "Suggest corrections for words that dictation gets wrong."
     static let hint = "Briefly reads focused app text after dictation to detect corrections."
 
     static func accessibilityValue(isOn: Bool) -> String {
@@ -34,7 +47,7 @@ enum DictionarySuggestionCopy {
 /// The empty Dictionary page copy its controls draw.
 enum DictionaryEmptyCopy {
     static let title = "No custom words yet"
-    static let detail = "Add names, brands and terms that transcription gets wrong."
+    static let detail = "Add a name or phrase to improve local transcription."
     static let addTitle = "Add word"
     static let importTitle = "Import dictionary…"
 }
@@ -59,7 +72,10 @@ struct DictionaryView: View {
     @State private var selection: UUID?
     @State private var marked: Set<UUID> = []
     @State private var anchor: UUID?
+    @State private var searchRowWidth: CGFloat = 0
     @State private var scrollTarget: UUID?
+    /// The measured cells of the table, kept between the steps of a window resize.
+    @State private var tableWidthMemory = DictionaryTableWidthMemory()
     @State private var panel = TranscriberActionPanelState()
     /// The text of the one stored cell being edited.
     @State private var edit: TranscriberInlineEdit<DictionaryCell>?
@@ -76,6 +92,8 @@ struct DictionaryView: View {
     @State private var bulkTagAnchor = TranscriberMenuAnchorModel()
     @State private var deleteTargets: Set<UUID> = []
     @State private var isShowingAccessibilityPrompt = false
+    /// The height of the Suggestions part, so a page without rows centres its group in the rest.
+    @State private var suggestionsHeight: CGFloat = 0
     @State private var suggestionLimit = DictionaryListLogic.suggestionPageSize
     /// The copy a Duplicate just made and the word it copies. Leaving the copy unchanged removes
     /// it again, so a cancelled duplicate never leaves a twin behind.
@@ -88,12 +106,7 @@ struct DictionaryView: View {
     @FocusState private var cellFocus: DictionaryCell?
     @FocusState private var searchFocused: Bool
     /// The empty page's own control that takes focus back when a cancelled file panel returns.
-    @FocusState private var emptyActionFocused: DictionaryEmptyAction?
-
-    private enum DictionaryEmptyAction: Hashable {
-        case add
-        case importFile
-    }
+    @FocusState private var emptyImportFocused: Bool
 
     /// Everything the keyboard, the panel, the rows and the bar read from one render.
     private struct ListState {
@@ -122,7 +135,8 @@ struct DictionaryView: View {
     /// The cell holding the keyboard, or the one an edit was opened on before its field focused.
     private var activeCell: DictionaryCell? { cellFocus ?? edit?.cell }
 
-    private var showsNewRow: Bool { !appState.config.customWords.isEmpty || isAdding }
+    /// The insertion row shows only after Add word, so an idle list holds no empty input wells.
+    private var showsNewRow: Bool { isAdding }
 
     var body: some View {
         let state = listState
@@ -140,65 +154,66 @@ struct DictionaryView: View {
         let bar = VStack(spacing: 0) {
             // The action bar is the page's first row, joined to the search row under it.
             if !state.marked.isEmpty {
-                bulkBar(state, compact: width < rem(DictionaryRowMetrics.fullBulkBarWidth))
+                bulkBar(state)
             } else {
                 TranscriberActionBar(
                     title: "Dictionary",
-                    detail: barDetail(state),
+                    context: barDetail(state),
+                    titleSymbol: DashboardTab.dictionary.barSymbol,
                     toast: toast,
-                    secondaryLabel: activeCell == nil ? "Add word" : nil,
-                    secondaryShortcut: activeCell == nil ? DictionaryShortcuts.add : nil,
-                    onSecondary: startAdding,
-                    primaryLabel: activeCell != nil ? "Save" : (state.item == nil ? nil : "Edit word"),
-                    onPrimary: {
-                        if activeCell != nil {
-                            commitCell(state)
-                        } else if let item = state.item {
+                    // Add word is the page's main action and Edit word its second, so a narrow
+                    // bar gives up Edit word first and never the way in.
+                    secondaryLabel: activeCell == nil && state.item != nil ? "Edit word" : nil,
+                    secondaryShortcut: activeCell == nil && state.item != nil ? DictionaryShortcuts.primary : nil,
+                    onSecondary: {
+                        if let item = state.item {
                             focusCell(DictionaryCell(row: item.id, column: .word))
                         }
                     },
+                    primaryLabel: primaryLabel,
+                    onPrimary: {
+                        if activeCell != nil {
+                            commitCell(state)
+                        } else {
+                            startAdding()
+                        }
+                    },
+                    primaryShortcut: activeCell == nil ? DictionaryShortcuts.add : .returnKey,
                     primaryEscapeHint: activeCell != nil,
-                    dropsSecondaryWhenTight: true,
-                    onActions: togglePanel
+                    onAsk: { controller.showMeetingChatWindow() },
+                    onActions: togglePanel,
+                    editSession: editSession(state),
+                    onSave: { commitCell(state) },
+                    onCancel: cancelCell,
+                    onShowError: { if let cell = activeCell { cellFocus = cell } }
                 )
             }
-            searchRow(state, compact: compact)
-            listArea(state)
-                .overlay(alignment: .bottomTrailing) {
-                    if panel.isOpen { panelOverlay(state.root) }
-                }
-                .overlay(alignment: .topTrailing) {
-                    if let id = tagsPanelWordID, let word = state.words.first(where: { $0.id == id }) {
-                        DictionaryTagsPanelOverlay(
-                            word: word,
-                            allTags: state.tagCounts.map(\.tag),
-                            onToggle: { tag in
-                                if word.tags.contains(tag) {
-                                    controller.removeTag(tag, fromCustomWords: [word.id])
-                                } else {
-                                    controller.addTag(tag, toCustomWords: [word.id])
-                                }
-                            },
-                            onAddTag: {
-                                tagsPanelWordID = nil
-                                selection = word.id
-                                tagEditorTarget = word.id
-                            },
-                            onDismiss: { tagsPanelWordID = nil }
-                        )
-                        .padding(.top, DictionaryRowMetrics.tagsPanelTopInset)
-                        .padding(.trailing, TranscriberTheme.spacing24)
-                    }
-                }
+            // The panel covers the search row and the list, so it hangs under the Actions button.
+            VStack(spacing: 0) {
+                searchRow(state, compact: compact)
+                    .transcriberPinnedPageColumn(maxWidth: TranscriberPageGrid.wideColumn, gutter: 0)
+                listArea(state)
+            }
+            .overlay(alignment: .bottomTrailing) {
+                if panel.isOpen { panelOverlay(state.root) }
+            }
         }
         .background(TranscriberTheme.backgroundBase)
         return bar
     }
 
+    /// The header's lead action: Save in an open cell and Add word otherwise, the page's main
+    /// way in. Edit word on the selected word is the second action beside it.
+    private var primaryLabel: String? {
+        activeCell != nil ? "Save" : DictionaryEmptyCopy.addTitle
+    }
+
     private func behaviors(_ view: some View, state: ListState) -> some View {
         view
             .transcriberKeyMonitor(isActive: deleteTargets.isEmpty && !isShowingAccessibilityPrompt
-                              && tagEditorTarget == nil && !isAddingTagToMarked && thresholdTarget == nil) { command, _ in
+                              && tagEditorTarget == nil && !isAddingTagToMarked && thresholdTarget == nil
+                              && tagsPanelWordID == nil,
+                              editorShortcuts: [TranscriberEditSession.saveShortcut, MeetingsBottomEdge.askShortcut]) { command, _ in
                 handle(command, state: state)
             }
             .background(
@@ -251,6 +266,10 @@ struct DictionaryView: View {
             edit = TranscriberInlineEdit(cell: cell, original: original, text: text)
             selection = cell.row
             focusCell(cell)
+        case .adding(let word, let replacement):
+            newDraft.word = word
+            newDraft.replacement = replacement
+            startAdding()
         case .marked(let ids):
             marked = ids
             selection = state.order.first { ids.contains($0) }
@@ -258,6 +277,11 @@ struct DictionaryView: View {
         case .tagsPanel(let id):
             selection = id
             tagsPanelWordID = id
+        case .matchPanel(let id):
+            selection = id
+            thresholdTarget = id
+        case .hovered(let id):
+            hoveredRow = id
         }
     }
 
@@ -265,7 +289,7 @@ struct DictionaryView: View {
 
     private func searchRow(_ state: ListState, compact: Bool) -> some View {
         let scope = DictionaryListLogic.scopeLabel(browser.query, tagCounts: state.tagCounts)
-        return TranscriberSearchBar(DictionaryListLogic.searchPlaceholder(total: state.words.count), text: $browser.query.search,
+        return TranscriberSearchBar(searchPlaceholder(compact: compact), text: $browser.query.search,
                         isFocused: $searchFocused, accessibilityLabel: "Search words and replacements",
                         accessibilityIdentifier: "dictionary.search") {
             TranscriberMenuTrigger(itemID: "dictionary.scope", title: "Filter words, \(scope)",
@@ -285,19 +309,40 @@ struct DictionaryView: View {
                 } label: {
                     TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
                         .foregroundStyle(TranscriberTheme.textSecondary)
-                        .frame(width: rem(22), height: rem(22))
+                        .frame(width: TranscriberTheme.compactControlHeight, height: TranscriberTheme.compactControlHeight)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.transcriber(.quiet))
                 .help("Clear filters")
                 .accessibilityLabel("Clear filters")
             }
-            // The full chip where the bar has room for it, the column and an arrow where it has not.
-            ViewThatFits(in: .horizontal) {
-                if !compact { sortChip(compact: false) }
-                sortChip(compact: true)
+            // The words where the bar has room for them, else the direction arrow alone, so the
+            // field keeps its own words.
+            if compact {
+                TranscriberMenuTrigger(itemID: "dictionary.sort", title: "Sort words",
+                                  sections: sortChip(compact: true).sections, keepsSectionTitles: true,
+                                  help: "Sort the table", variant: .list) {
+                    TranscriberIcon(browser.query.sort.ascending ? .arrowUp : .arrowDown, size: TranscriberTheme.glyphSmall)
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .transcriberScopeChip()
+                }
+            } else {
+                sortChip(compact: false)
             }
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { searchRowWidth = $0 }
+    }
+
+    /// The full placeholder where the row has room for it, one whole word where only that fits and
+    /// none below that, so the field never cuts a word in half.
+    private func searchPlaceholder(compact: Bool) -> String {
+        let full = DictionaryListLogic.searchPlaceholder
+        guard compact, searchRowWidth > 0 else { return full }
+        // Beside the field stand the glyph, the two icon chips and, with a filter on, its clear button.
+        let taken = 2 * TranscriberTheme.spacing16 + 3 * TranscriberTheme.spacing10 + TranscriberTheme.glyphMedium
+            + 2 * rem(DictionaryRowMetrics.iconChipWidth)
+            + (DictionaryListLogic.hasFilters(browser.query) ? rem(DictionaryRowMetrics.iconChipWidth) : 0)
+        return DictionaryListLogic.fittingPlaceholder(full, room: searchRowWidth - taken)
     }
 
     private func sortChip(compact: Bool) -> TranscriberTableSortChip<DictionarySortKey> {
@@ -357,15 +402,22 @@ struct DictionaryView: View {
             // The check gutter is reserved in every row and the header, so entering bulk
             // selection never shifts the first two columns.
             let marksWidth = DictionaryTable.selectionGutter
-            let layout = TranscriberInlineTableLayout.layout(
-                DictionaryTable.columns,
-                tableWidth: max(proxy.size.width - rem(12) - marksWidth, 0),
-                scale: rem(1),
-                measuredWidths: DictionaryTable.measuredWidths(for: state.shown))
+            // Rows stop before an always visible scroll bar and at the page column.
+            let margins = DictionaryRowMetrics.panelMargins
+            let rows = min(TranscriberInlineTableLayout.rowWidth(scrollWidth: proxy.size.width, margins: margins),
+                           TranscriberTheme.pageWideMaxWidth - margins)
+            let tableWidth = max(rows - marksWidth, 0)
+            // Widths come from the full word set, never the filtered result, so typing a search
+            // never shifts a column.
+            let layout = tableWidthMemory.layout(for: state.words, tableWidth: tableWidth, scale: rem(1))
+            let isStacked = DictionaryTable.stacksRows(tableWidth: tableWidth, scale: rem(1))
+            let isNarrow = TranscriberPageGrid.isBelow(TranscriberPageGrid.narrowBreakpoint, width: proxy.size.width)
+            let free = proxy.size.height - suggestionsHeight - TranscriberTheme.spacing4 - TranscriberTheme.spacing12
             ScrollViewReader { scroller in
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
-                        suggestionsSection
+                        VStack(alignment: .leading, spacing: 0) { suggestionsSection }
+                            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { suggestionsHeight = $0 }
                         if let addFilterNotice {
                             HStack(spacing: TranscriberTheme.spacing8) {
                                 Text(addFilterNotice)
@@ -376,37 +428,40 @@ struct DictionaryView: View {
                                     browser.query.search = ""
                                     self.addFilterNotice = nil
                                 } label: {
-                                    Text("Clear filters")
-                                        .font(TranscriberTheme.captionMedium())
+                                    TranscriberButtonLabel("Clear filters", size: .compact)
                                         .foregroundStyle(TranscriberTheme.accentText)
                                 }
-                                .buttonStyle(.transcriber(.quiet))
+                                .buttonStyle(.transcriber(.quiet, size: .compact))
                             }
                             .padding(.horizontal, TranscriberTheme.spacing12)
                             .padding(.vertical, TranscriberTheme.spacing6)
                         }
                         if state.words.isEmpty && !isAdding {
-                            emptyState(minHeight: max(proxy.size.height - rem(64), rem(220)))
+                            emptyState
+                                .dictionaryEmptyPlacement(free: free)
+                        } else if state.shown.isEmpty && !isAdding {
+                            nothingFound(state)
+                                .dictionaryEmptyPlacement(free: free)
                         } else {
                             Section {
-                                if state.shown.isEmpty && !state.words.isEmpty {
-                                    DictionaryFilterEmptyState { browser.query.clearFilters() }
-                                }
                                 ForEach(state.shown) { word in
-                                    wordRow(word, state: state, layout: layout)
+                                    wordRow(word, state: state, layout: layout, isStacked: isStacked)
                                         .id(word.id)
+                                        .background(alignment: .bottom) { scrollAnchor(for: word.id) }
                                 }
                             } header: {
                                 VStack(spacing: 0) {
-                                    TranscriberTableHeader(layout: layout, leadingInset: marksWidth, activeKey: browser.query.sort.key,
-                                                      ascending: browser.query.sort.ascending) { key in
-                                        guard let column = DictionaryTable.columns.first(where: { $0.key == key }) else { return }
-                                        let next = TranscriberInlineTableLayout.headerClick(column, activeKey: browser.query.sort.key,
-                                                                                       ascending: browser.query.sort.ascending)
-                                        browser.query.sort = DictionarySort(key: next.key, ascending: next.ascending)
+                                    if !isStacked {
+                                        TranscriberTableHeader(layout: layout, leadingInset: marksWidth, activeKey: browser.query.sort.key,
+                                                          ascending: browser.query.sort.ascending) { key in
+                                            guard let column = DictionaryTable.columns.first(where: { $0.key == key }) else { return }
+                                            let next = TranscriberInlineTableLayout.headerClick(column, activeKey: browser.query.sort.key,
+                                                                                           ascending: browser.query.sort.ascending)
+                                            browser.query.sort = DictionarySort(key: next.key, ascending: next.ascending)
+                                        }
                                     }
                                     if showsNewRow {
-                                        newWordRow(layout: layout, marksWidth: marksWidth)
+                                        newWordBlock(layout: layout, marksWidth: marksWidth, isStacked: isNarrow, state: state)
                                             .id(DictionaryTable.newRowID)
                                     }
                                 }
@@ -417,75 +472,119 @@ struct DictionaryView: View {
                     .padding(.horizontal, TranscriberTheme.spacing6)
                     .padding(.top, TranscriberTheme.spacing4)
                     .padding(.bottom, TranscriberTheme.spacing12)
+                    .transcriberPageColumn()
+                    .keepsPlaceThroughZoom()
                 }
                 .onChange(of: scrollTarget) { _, target in
                     guard let target else { return }
                     scroller.scrollTo(target)
+                    // A row above the view stops behind the pinned headings, so its taller anchor
+                    // comes into view after it.
+                    DispatchQueue.main.async { scroller.scrollTo(DictionaryScrollAnchor(row: target)) }
                 }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    /// The empty group centers in the room left under the Suggestions row, so it reads as the
-    /// page's answer instead of hanging just below the top controls. Add word is the primary
-    /// control and Import is a bordered secondary button with the same focus ring as any button.
-    private func emptyState(minHeight: CGFloat) -> some View {
+    /// A row's place with the height of the pinned headings above it.
+    private func scrollAnchor(for id: UUID) -> some View {
+        Color.clear
+            .frame(height: rem(TranscriberInlineTableMetrics.rowHeight + TranscriberInlineTableMetrics.headerHeight))
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+            .id(DictionaryScrollAnchor(row: id))
+    }
+
+    /// A search or filter with no hits, with the one button that brings every word back.
+    private func nothingFound(_ state: ListState) -> some View {
+        let copy = DictionaryListLogic.nothingFound(query: browser.query, total: state.words.count)
+        let isSearch = !browser.query.search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        return TranscriberEmptyState(symbol: isSearch ? "magnifyingglass" : "line.3.horizontal.decrease",
+                                     title: copy.title, detail: copy.detail) {
+            Button {
+                browser.query.clearFilters()
+                browser.query.search = ""
+                searchFocused = true
+            } label: { TranscriberButtonLabel(copy.action) }
+                .buttonStyle(.transcriber(.secondary))
+        }
+    }
+
+    /// The empty group stands in the room left under the Suggestions row, so it reads as the
+    /// page's answer instead of hanging just below the top controls. Add word leads in the
+    /// header, so the group offers only the other route, a bordered Import.
+    private var emptyState: some View {
         TranscriberEmptyState(symbol: "character.book.closed", title: DictionaryEmptyCopy.title,
                          detail: DictionaryEmptyCopy.detail) {
-            VStack(spacing: TranscriberTheme.spacing12) {
-                Button(action: startAdding) {
-                    HStack(spacing: TranscriberTheme.spacing6) {
-                        Text(DictionaryEmptyCopy.addTitle)
-                        TranscriberShortcutHint(shortcut: DictionaryShortcuts.add)
-                    }
-                    .font(TranscriberTheme.caption().weight(.semibold))
-                    .padding(.horizontal, TranscriberTheme.spacing12)
-                    .frame(height: rem(28))
+            Button(action: importDictionary) {
+                HStack(spacing: 0) {
+                    TranscriberButtonLabel(DictionaryEmptyCopy.importTitle)
+                    TranscriberShortcutHint(shortcut: DictionaryShortcuts.importFile)
+                        .padding(.trailing, TranscriberTheme.spacing6)
                 }
-                .buttonStyle(.transcriber(.primary))
-                .focused($emptyActionFocused, equals: .add)
-                Button(action: importDictionary) {
-                    HStack(spacing: TranscriberTheme.spacing6) {
-                        Text(DictionaryEmptyCopy.importTitle)
-                        TranscriberShortcutHint(shortcut: DictionaryShortcuts.importFile)
-                    }
-                    .font(TranscriberTheme.caption())
-                    .padding(.horizontal, TranscriberTheme.spacing12)
-                    .frame(height: rem(28))
-                }
-                .buttonStyle(.transcriber(.secondary))
-                .focused($emptyActionFocused, equals: .importFile)
-                .disabled(appState.dictionaryFileOperation != nil)
             }
+            .buttonStyle(.transcriber(.secondary))
+            .focused($emptyImportFocused)
+            .disabled(appState.dictionaryFileOperation != nil)
         }
-        .frame(maxWidth: .infinity, minHeight: minHeight)
         .accessibilityIdentifier("dictionary.empty")
     }
 
-    private func newWordRow(layout: TranscriberTableColumnLayout<DictionarySortKey>, marksWidth: CGFloat) -> some View {
-        DictionaryNewWordRow(
-            layout: layout,
-            leadingInset: marksWidth,
-            draft: $newDraft,
-            focus: $cellFocus,
-            onSubmit: addNewWord,
-            onTab: { cell, backwards in moveFocus(from: cell, backwards: backwards) }
-        )
+    /// The new word's fields, what a blank Write as means and why a taken name cannot be saved.
+    /// One lit plate holds all of it, so no word row is lit while it shows.
+    private func newWordBlock(layout: TranscriberTableColumnLayout<DictionarySortKey>, marksWidth: CGFloat,
+                              isStacked: Bool, state: ListState) -> some View {
+        let taken = takenNewWord(in: state.words)
+        // Stacked fields start at the plate's own text line, a row's fields after the check boxes.
+        let leading = isStacked ? 0 : marksWidth
+        return VStack(spacing: 0) {
+            DictionaryNewWordRow(
+                layout: layout,
+                leadingInset: marksWidth,
+                draft: $newDraft,
+                focus: $cellFocus,
+                onSubmit: addNewWord,
+                onTab: { cell, backwards in moveFocus(from: cell, backwards: backwards) },
+                isWordInvalid: taken != nil,
+                allTags: state.tagCounts.map(\.tag),
+                isStacked: isStacked
+            )
+            Text(DictionaryListLogic.blankReplacementHint)
+                .font(TranscriberTheme.caption())
+                .foregroundStyle(TranscriberTheme.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.leading, leading + rem(TranscriberInlineTableMetrics.horizontalInset)
+                    + rem(TranscriberInlineTableMetrics.cellInset))
+                .padding(.top, TranscriberTheme.spacing4)
+                .padding(.trailing, rem(TranscriberInlineTableMetrics.horizontalInset))
+                .padding(.bottom, TranscriberTheme.spacing8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if let taken {
+                DictionaryDuplicateLine(word: taken.word, leadingInset: leading) {
+                    openStoredWord(taken, closingNewRow: true)
+                }
+            }
+        }
+        .background(TranscriberSelectionPlate(isSelected: true, radius: rem(TranscriberInlineTableMetrics.rowRadius)))
     }
 
     @ViewBuilder
-    private func wordRow(_ word: CustomWord, state: ListState, layout: TranscriberTableColumnLayout<DictionarySortKey>) -> some View {
+    private func wordRow(_ word: CustomWord, state: ListState, layout: TranscriberTableColumnLayout<DictionarySortKey>,
+                         isStacked: Bool) -> some View {
+        let taken = takenRename(of: word.id, in: state.words)
         DictionaryTableRow(
             word: word,
             layout: layout,
-            isSelected: state.selection == word.id,
+            isStacked: isStacked,
+            isSelected: state.selection == word.id && !showsNewRow,
             isMarked: state.marked.contains(word.id),
-            showsMarks: !state.marked.isEmpty,
             isHovered: hoveredRow == word.id,
             searchTerms: TranscriberSearchHighlightLogic.terms(in: browser.query.search),
             focus: $cellFocus,
             editingCell: edit?.cell.row == word.id ? edit?.cell.column : nil,
+            takenWord: taken?.word,
+            onOpenTaken: { if let taken { openStoredWord(taken, closingNewRow: false) } },
             text: { column in cellText(column, of: word) },
             isTagEditorPresented: Binding(
                 get: { tagEditorTarget == word.id },
@@ -508,6 +607,9 @@ struct DictionaryView: View {
             },
             onSetThreshold: { setThreshold($0, for: word) },
             onOpenThreshold: { openThreshold(word.id) },
+            showsTagsPanel: tagsPanelWordID == word.id,
+            tagsPanelSections: { tagPanelSections(for: word) },
+            onTagsPanelClose: { if tagsPanelWordID == word.id { tagsPanelWordID = nil } },
             onTags: {
                 selection = word.id
                 tagsPanelWordID = word.id
@@ -553,26 +655,21 @@ struct DictionaryView: View {
     private var suggestionsSection: some View {
         let suggestions = appState.config.dictionarySuggestions
         // The section is one quiet line until Transcriber has a correction to offer.
-        if !suggestions.isEmpty {
-            TranscriberListSectionHeader(title: "Suggestions")
-        }
         HStack(spacing: DictionaryViewMetrics.rowSpacing) {
-            TranscriberIcon(.listChecks, size: TranscriberTheme.glyphSmall, badge: .check)
-                .foregroundStyle(TranscriberTheme.textTertiary)
-                .frame(width: rem(15), height: rem(15))
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
                 Text(DictionarySuggestionCopy.label)
-                    .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .font(TranscriberTheme.calloutSemibold())
+                    .foregroundStyle(TranscriberTheme.textPrimary)
                     .lineLimit(1)
+                // A narrow or zoomed page wraps the sentence, which would otherwise stop mid word.
                 Text(DictionarySuggestionCopy.description)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textTertiary)
-                    .lineLimit(1)
+                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .accessibilityHidden(true)
-            Spacer(minLength: rem(8))
+            Spacer(minLength: TranscriberTheme.spacing8)
             Toggle(
                 DictionarySuggestionCopy.label,
                 isOn: Binding(
@@ -582,7 +679,6 @@ struct DictionaryView: View {
             )
             .toggleStyle(.transcriberSwitch)
             .labelsHidden()
-            .controlSize(TranscriberTheme.controlSize(.mini))
             .accessibilityLabel(DictionarySuggestionCopy.label)
             .accessibilityValue(DictionarySuggestionCopy.accessibilityValue(
                 isOn: appState.config.enableDictionaryCorrectionPrompts))
@@ -591,7 +687,12 @@ struct DictionaryView: View {
             .featureTourTarget(.dictionarySuggestions)
         }
         .padding(.horizontal, DictionaryViewMetrics.rowHorizontalInset)
+        .padding(.vertical, TranscriberTheme.spacing12)
         .frame(maxWidth: .infinity, minHeight: rem(TranscriberListMetrics.rowHeight), alignment: .leading)
+        .overlay(alignment: .bottom) {
+            Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberTheme.hairline)
+                .accessibilityHidden(true)
+        }
         .help(DictionarySuggestionCopy.hint)
         ForEach(Array(suggestions.prefix(suggestionLimit)), id: \.id) { suggestion in
             DictionarySuggestionRow(suggestion: suggestion, controller: controller)
@@ -604,7 +705,7 @@ struct DictionaryView: View {
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .padding(.horizontal, DictionaryViewMetrics.rowHorizontalInset)
-                    .frame(minHeight: rem(28))
+                    .frame(minHeight: TranscriberTheme.controlHeight)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -676,6 +777,39 @@ struct DictionaryView: View {
         }
     }
 
+    // MARK: Duplicates
+
+    /// The stored word the new word row would repeat.
+    private func takenNewWord(in words: [CustomWord]) -> CustomWord? {
+        showsNewRow ? DictionaryListLogic.duplicate(of: newDraft.word, in: words) : nil
+    }
+
+    /// The stored word an open rename of this word would repeat. Text left as it was is no rename.
+    private func takenRename(of id: UUID, in words: [CustomWord]) -> CustomWord? {
+        guard let edit, edit.cell == DictionaryCell(row: id, column: .word), edit.text != edit.original else { return nil }
+        return DictionaryListLogic.duplicate(of: edit.text, in: words, excluding: id)
+    }
+
+    /// Closes the row that repeated a word and takes the selection to the stored one.
+    private func openStoredWord(_ word: CustomWord, closingNewRow: Bool) {
+        if closingNewRow {
+            newDraft = DictionaryEditDraft(threshold: newDraft.threshold)
+            isAdding = false
+        }
+        edit = nil
+        cellFocus = nil
+        searchFocused = true
+        if !DictionaryBrowser.matches(word, query: browser.query) {
+            browser.query.clearFilters()
+            browser.query.search = ""
+        }
+        // A turn later, after a cleared search has reset the selection.
+        DispatchQueue.main.async {
+            selection = word.id
+            scrollTarget = word.id
+        }
+    }
+
     /// Saves one cell's edit through the controller, or says why it cannot.
     private func commit(_ open: TranscriberInlineEdit<DictionaryCell>) {
         edit = nil
@@ -686,6 +820,12 @@ struct DictionaryView: View {
         case .refuse:
             showToast("A word can't be empty")
         case .save(let value):
+            // The keyboard has left the cell, so the typed name goes back and the bar says why.
+            if open.cell.column == .word,
+               let taken = DictionaryListLogic.duplicate(of: value, in: appState.config.customWords, excluding: word.id) {
+                showToast("\(taken.word) already exists")
+                return
+            }
             guard let updated = DictionaryTable.applying(value, to: open.cell.column, of: word) else { return }
             controller.updateCustomWord(updated)
             showToast("Saved \(updated.word)")
@@ -704,6 +844,13 @@ struct DictionaryView: View {
             openThreshold(cell.row)
             return
         }
+        // A repeated name keeps its cell, with the reason under the row.
+        if takenRename(of: cell.row, in: state.words) != nil { return }
+        // An emptied word keeps its cell too, so Return never throws the edit away.
+        if let open = edit, open.commit(allowsEmpty: cell.column == .replacement) == .refuse {
+            showToast("A word can't be empty")
+            return
+        }
         if let open = edit { commit(open) }
         cellFocus = nil
         searchFocused = true
@@ -714,11 +861,11 @@ struct DictionaryView: View {
     private func escapeCell() {
         guard let cell = activeCell else { return }
         if cell.row == DictionaryTable.newRowID {
-            if !newDraft.word.isEmpty || !newDraft.replacement.isEmpty {
+            if !newDraft.word.isEmpty || !newDraft.replacement.isEmpty || !newDraft.tags.isEmpty {
                 newDraft = DictionaryEditDraft(threshold: newDraft.threshold)
                 return
             }
-            if appState.config.customWords.isEmpty { isAdding = false }
+            isAdding = false
             leaveCell()
             return
         }
@@ -728,6 +875,40 @@ struct DictionaryView: View {
         }
         edit = nil
         leaveCell()
+    }
+
+    /// The bar's Cancel: the open cell gets its saved text back and the keyboard returns to the
+    /// search field in one step. The insertion row clears and closes.
+    private func cancelCell() {
+        guard let cell = activeCell else { return }
+        if cell.row == DictionaryTable.newRowID {
+            newDraft = DictionaryEditDraft(threshold: newDraft.threshold)
+            isAdding = false
+        }
+        edit = nil
+        leaveCell()
+    }
+
+    /// The header's draft while a text cell or the insertion row holds the keyboard. The Match
+    /// cell opens its own slider and has no draft here.
+    private func editSession(_ state: ListState) -> TranscriberEditSession? {
+        guard let cell = activeCell, cell.column != .threshold else { return nil }
+        if cell.row == DictionaryTable.newRowID {
+            // An open dictionary edit always carries the amber Unsaved mark, while Save stays dim until
+            // the draft holds a word that is not a duplicate.
+            let duplicate = takenNewWord(in: state.words) != nil
+            return .draft(context: "New word", isDirty: true,
+                          errorCount: duplicate ? 1 : 0, isValid: newDraft.canSave && !duplicate)
+        }
+        let name = state.words.first { $0.id == cell.row }?.word ?? ""
+        let open = edit.flatMap { $0.cell == cell ? $0 : nil }
+        let isBlankWord = cell.column == .word
+            && open?.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == true
+        let duplicate = takenRename(of: cell.row, in: state.words) != nil
+        let canSave = (open?.isChanged ?? false) && !isBlankWord && !duplicate
+        return .draft(context: DictionaryListLogic.editingBarDetail(word: name, column: cell.column),
+                      isDirty: true,
+                      errorCount: duplicate ? 1 : 0, isValid: canSave)
     }
 
     private func leaveCell() {
@@ -764,6 +945,10 @@ struct DictionaryView: View {
             showToast("Type a word first")
             return
         }
+        if let taken = DictionaryListLogic.duplicate(of: newDraft.word, in: appState.config.customWords) {
+            AccessibilityNotification.Announcement(DictionaryListLogic.duplicateMessage(for: taken.word)).post()
+            return
+        }
         guard let word = newDraft.committed(original: nil, now: Date()) else { return }
         controller.addCustomWord(word)
         switch DictionaryBrowser.revealAfterAdd(word: word, query: browser.query,
@@ -787,7 +972,9 @@ struct DictionaryView: View {
     }
 
     private func setThreshold(_ value: Double, for word: CustomWord) {
-        guard let updated = DictionaryTable.applying(threshold: value, to: word) else { return }
+        // An open match panel holds the word it was opened with, so the stored one decides.
+        let stored = appState.config.customWords.first { $0.id == word.id } ?? word
+        guard let updated = DictionaryTable.applying(threshold: value, to: stored) else { return }
         controller.updateCustomWord(updated)
     }
 
@@ -825,6 +1012,15 @@ struct DictionaryView: View {
             return false
         }
         if panel.isOpen { return handlePanel(command, root: state.root) }
+        if case .shortcut(let shortcut) = command, shortcut == TranscriberEditSession.saveShortcut {
+            guard activeCell != nil else { return false }
+            commitCell(state)
+            return true
+        }
+        if case .shortcut(let shortcut) = command, shortcut == MeetingsBottomEdge.askShortcut {
+            controller.showMeetingChatWindow()
+            return true
+        }
         let outcome = DictionaryListLogic.outcome(for: command, cellFocused: cellFocus != nil,
                                                   hasMarked: !state.marked.isEmpty,
                                                   hasQuery: !browser.query.search.isEmpty, hasRows: !state.order.isEmpty)
@@ -852,6 +1048,14 @@ struct DictionaryView: View {
             return true
         case .toggleActions:
             togglePanel()
+            return true
+        case .openMatch:
+            // The bar's Set match button opens its own choices. A bar that is not drawn leaves the
+            // key to the actions, which hold the same choices.
+            let itemID = "action-bar.\(DictionaryListLogic.bulkThresholdItemID)"
+            if !TranscriberMenuTriggerRegistry.shared.open(matching: { $0 == itemID }, in: NSApp.keyWindow) {
+                togglePanel()
+            }
             return true
         case .toggleMark:
             guard let current = state.selection else { return false }
@@ -976,12 +1180,11 @@ struct DictionaryView: View {
             },
             TranscriberAction(id: "tags", title: DictionaryListLogic.tagsActionTitle, symbol: "tag",
                          shortcut: DictionaryShortcuts.tags,
-                         children: tagPanelSections(for: word),
-                         subtitle: DictionaryListLogic.tagsPanelTitle(for: word)) {},
+                         children: tagPanelSections(for: word)) {},
             TranscriberAction(id: "threshold", title: DictionaryListLogic.matchTerm,
                          symbol: "gauge.with.dots.needle.50percent",
                          shortcut: DictionaryShortcuts.threshold, children: threshold,
-                         subtitle: DictionaryListLogic.matchTermExplanation) {},
+                         subtitle: DictionaryListLogic.matchMenuSubtitle) {},
             TranscriberAction(id: "duplicate", title: "Duplicate", symbol: "plus.square.on.square", shortcut: DictionaryShortcuts.duplicate) {
                 guard let copyID = controller.duplicateCustomWord(id: word.id) else { return }
                 duplicateID = copyID
@@ -1001,24 +1204,18 @@ struct DictionaryView: View {
     /// The Tags submenu page: every existing tag with a check mark, then New tag / the tag
     /// editor, so one entry reaches every tag action.
     private func tagPanelSections(for word: CustomWord) -> [TranscriberActionSection] {
-        let rows = DictionaryListLogic.tagsPanelRows(tags: word.tags, allTags: allTagNames())
-        let actions = rows.map { row -> TranscriberAction in
-            if row.isAdd {
-                return TranscriberAction(id: "tags-panel-add", title: row.title, symbol: "plus") {
-                    selection = word.id
-                    tagEditorTarget = word.id
-                }
+        DictionaryListLogic.tagsPanelSections(for: word, allTags: allTagNames(), id: "tags-panel", onToggle: { row in
+            // A panel that stays open is switched more than once, so the stored word answers.
+            let tags = appState.config.customWords.first { $0.id == word.id }?.tags ?? []
+            if tags.contains(where: { $0.lowercased() == row.title.lowercased() }) {
+                controller.removeTag(row.title, fromCustomWords: [word.id])
+            } else {
+                controller.addTag(row.title, toCustomWords: [word.id])
             }
-            return TranscriberAction(id: "tags-panel-\(row.title)", title: row.title, symbol: "tag",
-                                mark: row.isOn ? .on : .off) {
-                if row.isOn {
-                    controller.removeTag(row.title, fromCustomWords: [word.id])
-                } else {
-                    controller.addTag(row.title, toCustomWords: [word.id])
-                }
-            }
-        }
-        return [TranscriberActionSection(id: "tags-panel", actions: actions)]
+        }, onAdd: {
+            selection = word.id
+            tagEditorTarget = word.id
+        })
     }
 
     private func markedActions(_ ids: Set<UUID>, cursor: CustomWord?, shown: [UUID]) -> [TranscriberAction] {
@@ -1040,7 +1237,7 @@ struct DictionaryView: View {
                          symbol: "gauge.with.dots.needle.50percent",
                          shortcut: DictionaryShortcuts.threshold,
                          children: presetActions(current: nil) { controller.setThreshold($0, forCustomWords: ids) },
-                         subtitle: DictionaryListLogic.matchTermExplanation) {},
+                         subtitle: DictionaryListLogic.matchMenuSubtitle) {},
             TranscriberAction(id: "marked-tag", title: DictionaryListLogic.bulkTagLabel(count: ids.count), symbol: "tag",
                          shortcut: DictionaryShortcuts.tags,
                          children: addTagSections(existing: allTagNames(), excluding: []) { tag in
@@ -1124,6 +1321,7 @@ struct DictionaryView: View {
         let tagCounts = DictionaryBrowser.tagCounts(in: appState.config.customWords)
         var main: [TranscriberAction] = [
             TranscriberAction(id: "add", title: "Add word", symbol: "plus", shortcut: DictionaryShortcuts.add, perform: startAdding),
+            MeetingsActivityActions.ask(scope: .meetings) { controller.showMeetingChatWindow() },
         ]
         main.append(contentsOf: filterActions(tagCounts: tagCounts))
         if marked.isEmpty {
@@ -1157,8 +1355,7 @@ struct DictionaryView: View {
     // MARK: - 10. BARS
 
     private func barDetail(_ state: ListState) -> String {
-        if let cell = activeCell {
-            guard cell.row != DictionaryTable.newRowID else { return "New word" }
+        if let cell = activeCell, cell.column == .threshold {
             let name = state.words.first { $0.id == cell.row }?.word ?? ""
             return DictionaryListLogic.editingBarDetail(word: name, column: cell.column)
         }
@@ -1169,81 +1366,43 @@ struct DictionaryView: View {
         }
     }
 
-    /// The action bar while words are marked: what applies to all of them, as Raycast's bulk
-    /// bar reads, with Escape to clear and Command-K for the rest.
-    private func bulkBar(_ state: ListState, compact: Bool) -> some View {
-        HStack(spacing: DictionaryViewMetrics.rowSpacing) {
-            Text("\(state.marked.count) selected")
-                .font(TranscriberTheme.captionMedium())
-                .foregroundStyle(TranscriberTheme.textPrimary)
-                .lineLimit(1)
-            bulkButton("Clear", shortcut: .escape, ink: TranscriberTheme.textTertiary) { marked = [] }
-            Spacer(minLength: rem(8))
-            if !compact {
-                // A bar action like its neighbours, which opens the preset choices below it.
-                TranscriberMenuTrigger(itemID: "dictionary.bulk-threshold",
-                                  title: DictionaryListLogic.bulkThresholdLabel(count: state.marked.count),
-                                  sections: presetActions(current: nil) {
-                                      controller.setThreshold($0, forCustomWords: state.marked)
-                                  },
-                                  keepsSectionTitles: true, help: DictionaryListLogic.matchTermExplanation,
-                                  variant: .list) {
-                    bulkLabel(DictionaryListLogic.bulkThresholdLabel(count: state.marked.count),
-                              ink: TranscriberTheme.textPrimary)
-                }
-                .fixedSize()
-                barDivider
-                bulkButton(DictionaryListLogic.bulkTagLabel(count: state.marked.count), ink: TranscriberTheme.textPrimary) {
-                    isAddingTagToMarked = true
-                }
-                barDivider
-                bulkButton(DictionaryListLogic.bulkDeleteLabel(count: state.marked.count), ink: TranscriberTheme.destructiveText) {
+    /// The page's bar while words are marked: the same glyph and name, how many are marked, then what
+    /// applies to all of them. A narrow window gives the actions a line of their own.
+    private func bulkBar(_ state: ListState) -> some View {
+        let count = state.marked.count
+        return TranscriberActionBar(
+            title: "Dictionary",
+            context: "\(count) selected",
+            titleSymbol: DashboardTab.dictionary.barSymbol,
+            itemActions: [
+                TranscriberActionBarItem(id: "dictionary.clear", label: "Clear", kind: .quiet, shortcut: .escape) {
+                    marked = []
+                },
+                TranscriberActionBarItem(id: "dictionary.delete", label: "Delete…", kind: .destructive,
+                                         spoken: DictionaryListLogic.bulkDeleteLabel(count: count)) {
                     deleteTargets = state.marked
-                }
-                barDivider
-            }
-            bulkButton("Actions", shortcut: DictionaryShortcuts.actions, ink: TranscriberTheme.textTertiary, action: togglePanel)
-        }
-        // On the bar rather than the Add tag button, so Command-K's Add tag opens it on a
-        // narrow window too, where the button is hidden.
-        .transcriberTagPicker(isPresented: $isAddingTagToMarked, anchor: bulkTagAnchor, tags: [],
+                },
+                TranscriberActionBarItem(id: "dictionary.tag", label: DictionaryListLogic.addTagTitle,
+                                         spoken: DictionaryListLogic.bulkTagLabel(count: count)) {
+                    isAddingTagToMarked = true
+                },
+                TranscriberActionBarItem(id: DictionaryListLogic.bulkThresholdItemID, label: DictionaryListLogic.setMatchTitle,
+                                         shortcut: .returnKey,
+                                         spoken: DictionaryListLogic.bulkThresholdLabel(count: count),
+                                         help: DictionaryListLogic.matchTermExplanation,
+                                         choices: presetActions(current: nil) {
+                                             controller.setThreshold($0, forCustomWords: state.marked)
+                                         }),
+            ],
+            onAsk: { controller.showMeetingChatWindow() },
+            onActions: togglePanel,
+            actionsShortcut: DictionaryShortcuts.actions
+        )
+        // On the bar rather than the Add tag button, so Command-K's Add tag opens it too.
+        .transcriberTagPicker(isPresented: $isAddingTagToMarked, anchor: bulkTagAnchor, alignsTrailing: true, tags: [],
                          allTags: state.tagCounts.map(\.tag),
                          onAdd: { tag in controller.addTag(tag, toCustomWords: state.marked) },
                          onRemove: { _ in })
-        .padding(.leading, TranscriberTheme.spacing12)
-        .padding(.trailing, TranscriberTheme.spacing6)
-        .frame(height: rem(TranscriberActionBar.height))
-        .frame(maxWidth: .infinity)
-        .background(TranscriberTheme.surfacePrimary)
-    }
-
-    private var barDivider: some View {
-        Rectangle()
-            .fill(TranscriberTheme.listBorder)
-            .frame(width: 1, height: rem(16))
-            .accessibilityHidden(true)
-    }
-
-    private func bulkButton(_ label: String, shortcut: TranscriberShortcut? = nil, ink: Color, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            bulkLabel(label, shortcut: shortcut, ink: ink)
-        }
-        .buttonStyle(.transcriber(.quiet))
-        .fixedSize()
-        .accessibilityLabel(shortcut.map { "\(label), \($0.label)" } ?? label)
-    }
-
-    private func bulkLabel(_ label: String, shortcut: TranscriberShortcut? = nil, ink: Color) -> some View {
-        HStack(spacing: TranscriberTheme.spacing6) {
-            Text(label)
-                .font(TranscriberTheme.caption())
-                .foregroundStyle(ink)
-                .lineLimit(1)
-            if let shortcut { TranscriberShortcutHint(shortcut: shortcut) }
-        }
-        .padding(.horizontal, TranscriberTheme.spacing4)
-        .frame(minHeight: rem(28))
-        .contentShape(Rectangle())
     }
 
     // MARK: - 11. DIALOGS AND FILES
@@ -1302,7 +1461,7 @@ struct DictionaryView: View {
 
         presentFilePanel(panel, onCancel: {
             if appState.config.customWords.isEmpty {
-                emptyActionFocused = .importFile
+                emptyImportFocused = true
             } else {
                 searchFocused = true
             }
@@ -1348,15 +1507,20 @@ struct DictionaryView: View {
 struct DictionaryTableRow: View {
     let word: CustomWord
     let layout: TranscriberTableColumnLayout<DictionarySortKey>
+    /// True when the table cannot hold its three editable columns even with Match at its percent
+    /// alone, so the row stacks Heard as above Write as and the whole Match percent.
+    var isStacked = false
     let isSelected: Bool
     let isMarked: Bool
-    let showsMarks: Bool
     let isHovered: Bool
     /// The search text, tinted wherever it appears in the word and its replacement.
     var searchTerms: [String] = []
     let focus: FocusState<DictionaryCell?>.Binding
     /// The column being edited in this row, drawn with its well even before its field focuses.
     let editingCell: DictionarySortKey?
+    /// The stored word a rename would repeat, said inside this row's own plate.
+    var takenWord: String? = nil
+    var onOpenTaken: () -> Void = {}
     let text: (DictionarySortKey) -> Binding<String>
     @Binding var isTagEditorPresented: Bool
     @Binding var isThresholdPresented: Bool
@@ -1369,33 +1533,45 @@ struct DictionaryTableRow: View {
     let onStepThreshold: (Int) -> Void
     let onSetThreshold: (Double) -> Void
     let onOpenThreshold: () -> Void
+    var showsTagsPanel = false
+    var tagsPanelSections: () -> [TranscriberActionSection] = { [] }
+    var onTagsPanelClose: () -> Void = {}
     let onTags: () -> Void
     let onMore: () -> Void
     let onAddTag: (String) -> Void
     let onRemoveTag: (String) -> Void
     @State private var tagAnchor = TranscriberMenuAnchorModel()
+    /// The panel's anchor while a narrow window draws no Tags column.
+    @State private var rowAnchor = TranscriberMenuAnchorModel()
 
     private func cell(_ column: DictionarySortKey) -> DictionaryCell {
         DictionaryCell(row: word.id, column: column)
     }
 
+    /// Where the row's tag panels open: the Tags cell, or the row while no Tags column is drawn.
+    private var tagsAnchor: TranscriberMenuAnchorModel {
+        layout.shows(.tags) ? tagAnchor : rowAnchor
+    }
+
+    /// The word's tags on the shared Menu panel, under the trigger that asked for them, with the
+    /// word's name at the left. The host gives the keyboard back as it closes.
+    private func presentTagsPanel() {
+        var sections = tagsPanelSections()
+        if !sections.isEmpty { sections[0].title = DictionaryListLogic.tagsPanelTitle(for: word) }
+        let anchor = tagsAnchor
+        TranscriberMenuPanelHost.shared.present(
+            TranscriberMenuPanelRequest(title: DictionaryListLogic.tagsPanelTitle(for: word), sections: sections,
+                                        variant: .list, onClose: onTagsPanelClose),
+            anchor: .list(trigger: anchor.screenFrame), parent: anchor.window)
+    }
+
     var body: some View {
-        HStack(spacing: rem(TranscriberInlineTableMetrics.columnGap)) {
-            if showsMarks {
-                // The row's own click reads the box, see hitsMark, so the box draws only.
-                DictionarySelectionToggle(isOn: isMarked, label: "Select \(word.word)", action: onToggleMark)
-                    .allowsHitTesting(false)
-            } else {
-                // The reserved check gutter keeps every column still when bulk selection starts.
-                Color.clear.frame(width: DictionaryBrowserMetrics.selectionWidth, height: 1)
-            }
-            ForEach(layout.columns) { column in
-                cellView(column.key)
-                    .frame(width: layout.width(column.key), alignment: .leading)
+        VStack(alignment: .leading, spacing: 0) {
+            fields
+            if let takenWord {
+                DictionaryDuplicateLine(word: takenWord, leadingInset: isStacked ? 0 : DictionaryTable.selectionGutter, onOpen: onOpenTaken)
             }
         }
-        .padding(.horizontal, rem(TranscriberInlineTableMetrics.horizontalInset))
-        .frame(maxWidth: .infinity, minHeight: rem(TranscriberInlineTableMetrics.rowHeight), alignment: .leading)
         // The cursor takes the selected plate; a marked word the lighter hover plate with its check
         // box, so the two read apart in bulk mode.
         .background(TranscriberSelectionPlate(isSelected: isSelected, isHovering: isHovered || isMarked,
@@ -1403,19 +1579,74 @@ struct DictionaryTableRow: View {
         .contentShape(Rectangle())
         .simultaneousGesture(SpatialTapGesture().onEnded { if hitsMark($0.location) { onToggleMark() } else { onClick() } })
         .onHover(perform: onHover)
+        .transcriberMenuAnchor(rowAnchor)
+        // On the row, not the Tags cell: a narrow window draws no cell, and an Add tag nothing
+        // answers would leave the page's keys off.
+        .transcriberTagPicker(isPresented: $isTagEditorPresented, anchor: tagsAnchor, attachesAnchor: false,
+                         tags: word.tags, allTags: allTags, onAdd: onAddTag, onRemove: onRemoveTag)
+        // A turn later the anchors have their frames, also for a page that opens on the panel.
+        .onChange(of: showsTagsPanel, initial: true) { _, shows in
+            if shows { DispatchQueue.main.async { presentTagsPanel() } }
+        }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(DictionaryTable.accessibilityLabel(word))
         .accessibilityValue(isMarked ? "Marked" : (isSelected ? "Focused" : ""))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityAction(named: "Edit tags", onTags)
-        .accessibilityAction(named: showsMarks && isMarked ? "Deselect" : "Select", onToggleMark)
+        .accessibilityAction(named: isMarked ? "Deselect" : "Select", onToggleMark)
         .accessibilityAction(named: "More actions", onMore)
+    }
+
+    /// The box and the cells of both forms in one container, so a zoom or a narrower window moves
+    /// each field instead of building it anew. Stacked, Heard as takes the first line, then Write
+    /// as and the whole Match percent, so nothing is cut in squeezed columns.
+    private var fields: some View {
+        let columns: [DictionarySortKey] = isStacked ? [.word, .replacement, .threshold] : layout.columns.map(\.key)
+        return TranscriberTableRowLayout(spacing: rem(TranscriberInlineTableMetrics.columnGap)) {
+            // Every row shows its box at rest, so marking needs no modifier key. The row's own
+            // click reads it, see hitsMark, so the box draws only.
+            DictionarySelectionToggle(isOn: isMarked, label: "Select \(word.word)", action: onToggleMark)
+                .allowsHitTesting(false)
+            ForEach(columns, id: \.self) { column in
+                let place = rowPlace(of: column)
+                cellView(column)
+                    .frame(width: cellWidth(column), alignment: .leading)
+                    .frame(maxWidth: place.fills ? .infinity : nil, alignment: .leading)
+                    .transcriberTableRowPlace(place)
+            }
+        }
+        .padding(.horizontal, rem(TranscriberInlineTableMetrics.horizontalInset))
+        .padding(.vertical, isStacked ? TranscriberTheme.spacing8 : 0)
+        .frame(maxWidth: .infinity, minHeight: isStacked ? nil : rem(TranscriberInlineTableMetrics.rowHeight),
+               alignment: .leading)
+    }
+
+    private func cellWidth(_ column: DictionarySortKey) -> CGFloat? {
+        guard isStacked else { return layout.width(column) }
+        return column == .threshold ? rem(DictionaryTable.percentMatchWidth) : nil
+    }
+
+    private func rowPlace(of column: DictionarySortKey) -> TranscriberTableRowPlace {
+        guard isStacked else { return TranscriberTableRowPlace() }
+        switch column {
+        case .word:
+            return TranscriberTableRowPlace(fills: true)
+        case .replacement:
+            // Write as starts under Heard as, past the check box.
+            return TranscriberTableRowPlace(
+                line: 1,
+                leading: DictionaryBrowserMetrics.selectionWidth + rem(TranscriberInlineTableMetrics.columnGap),
+                fills: true,
+                above: TranscriberTheme.spacing8)
+        case .threshold, .tags, .addedAt:
+            return TranscriberTableRowPlace(line: 1)
+        }
     }
 
     /// A check box that were its own button would also fire the row's simultaneous click, a plain
     /// click that clears every other mark, so the row decides from where the click landed.
     private func hitsMark(_ location: CGPoint) -> Bool {
-        DictionaryListLogic.clickHitsMark(x: location.x, showsMarks: showsMarks,
+        DictionaryListLogic.clickHitsMark(x: location.x, showsMarks: true,
                                           inset: rem(TranscriberInlineTableMetrics.horizontalInset),
                                           boxWidth: DictionaryBrowserMetrics.selectionWidth,
                                           spacing: rem(TranscriberInlineTableMetrics.columnGap))
@@ -1432,12 +1663,14 @@ struct DictionaryTableRow: View {
                 focusValue: cell(.word),
                 isEditing: editingCell == .word,
                 isRowHovered: isHovered,
+                isInvalid: takenWord != nil,
                 font: TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: .medium),
                 restingText: TranscriberSearchHighlightLogic.attributed(word.word, terms: searchTerms),
                 accessibilityLabel: "Heard as",
                 onSubmit: onSubmit,
                 onTab: { onTab(cell(.word), $0) }
             )
+            .help(word.word)
         case .replacement:
             HStack(spacing: 0) {
                 TranscriberIcon(.arrowRight, size: TranscriberTheme.glyphSmall)
@@ -1445,7 +1678,7 @@ struct DictionaryTableRow: View {
                     .frame(width: DictionaryBrowserMetrics.arrowGutterWidth, alignment: .leading)
                     .accessibilityHidden(true)
                 TranscriberInlineTextCell(
-                    placeholder: "Same as heard",
+                    placeholder: DictionaryTable.sameAsHeard,
                     text: text(.replacement),
                     focus: focus,
                     focusValue: cell(.replacement),
@@ -1456,10 +1689,12 @@ struct DictionaryTableRow: View {
                     onSubmit: onSubmit,
                     onTab: { onTab(cell(.replacement), $0) }
                 )
+                .help(word.replacement.flatMap { $0.isEmpty ? nil : $0 } ?? DictionaryTable.sameAsHeard)
             }
         case .threshold:
             DictionaryMatchCell(
-                showsMeter: (layout.width(.threshold) ?? 0) >= rem(DictionaryTable.matchWidth),
+                showsMeter: !isStacked && DictionaryTable.fits(.meter, columnWidth: layout.width(.threshold)),
+                showsBand: !isStacked && DictionaryTable.fits(.band, columnWidth: layout.width(.threshold)),
                 threshold: word.matchingThreshold,
                 focus: focus,
                 focusValue: cell(.threshold),
@@ -1471,10 +1706,9 @@ struct DictionaryTableRow: View {
                 onTab: { onTab(cell(.threshold), $0) }
             )
         case .tags:
-            DictionaryTagsCell(tags: word.tags, showsAdd: isHovered || isSelected, onOpen: onTags,
+            DictionaryTagsCell(tags: word.tags, columnWidth: layout.width(.tags), showsAdd: isHovered || isSelected, onOpen: onTags,
                                onRemove: onRemoveTag)
-                .transcriberTagPicker(isPresented: $isTagEditorPresented, anchor: tagAnchor, tags: word.tags,
-                                 allTags: allTags, onAdd: onAddTag, onRemove: onRemoveTag)
+                .transcriberMenuAnchor(tagAnchor)
         case .addedAt:
             Text(DictionaryTable.addedLabel(word.addedAt))
                 .font(TranscriberTheme.metadata())
@@ -1503,6 +1737,7 @@ struct DictionaryTableRow: View {
 /// threshold by one point.
 struct DictionaryMatchCell: View {
     let showsMeter: Bool
+    var showsBand = true
     let threshold: Double
     let focus: FocusState<DictionaryCell?>.Binding
     let focusValue: DictionaryCell
@@ -1512,8 +1747,15 @@ struct DictionaryMatchCell: View {
     let onSet: (Double) -> Void
     let onOpen: () -> Void
     let onTab: (Bool) -> Bool
+    @State private var focusModality = TranscriberFocusModality.shared
 
     private var isFocused: Bool { focus.wrappedValue == focusValue }
+    private var showsKeyboardFocus: Bool {
+        TranscriberFocusModalityLogic.showsFocusRing(
+            isFocused: isFocused,
+            keyboardNavigation: focusModality.lastInput == .keyboard
+        )
+    }
 
     var body: some View {
         let spec = DictionaryTable.matchSpec(threshold: threshold, showsMeter: showsMeter)
@@ -1523,15 +1765,28 @@ struct DictionaryMatchCell: View {
             }
             Text(spec.percent)
                 .font(TranscriberTheme.captionMedium())
-                .foregroundStyle(TranscriberTheme.textPrimary)
+                .foregroundStyle(TranscriberTheme.textSecondary)
                 .monospacedDigit()
-            Text(spec.band)
-                .font(TranscriberTheme.metadata())
-                .foregroundStyle(TranscriberTheme.textTertiary)
                 .lineLimit(1)
+                .fixedSize()
+            HStack(spacing: TranscriberTheme.spacing4) {
+                if showsBand {
+                    // Never cut: the column drops the meter and then the word before it runs short.
+                    // Left to share the line, a short word gets half of it and ends in dots.
+                    Text(spec.band)
+                        .font(TranscriberTheme.metadata())
+                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .lineLimit(1)
+                        .fixedSize()
+                }
+                // The value opens its panel, and the caret says so at rest.
+                TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .accessibilityHidden(true)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .transcriberInlineCell(TranscriberInlineCellState(isFocused: isFocused, isRowHovered: isRowHovered))
+        .transcriberInlineCell(TranscriberInlineCellState(isFocused: showsKeyboardFocus, isRowHovered: isRowHovered))
         .focusable()
         .focusEffectDisabled()
         .focused(focus, equals: focusValue)
@@ -1548,10 +1803,10 @@ struct DictionaryMatchCell: View {
             let backwards = press.key == KeyEquivalent("\u{19}") || press.modifiers.contains(.shift)
             return onTab(backwards) ? .handled : .ignored
         }
-        .popover(isPresented: $isPresented, arrowEdge: .bottom) {
-            DictionaryThresholdPopover(initial: threshold, onCommit: onSet)
-        }
-        .help(DictionaryListLogic.matchTermExplanation)
+        .modifier(DictionaryMatchPanelHost(isPresented: $isPresented, threshold: threshold, onCommit: onSet))
+        // A narrow column draws the percent alone, so the help names the band with it.
+        .help(showsBand ? DictionaryListLogic.matchTermExplanation
+              : "\(spec.percent), \(spec.band). \(DictionaryListLogic.matchTermExplanation)")
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Match")
         .accessibilityValue("\(spec.percent), \(spec.band)")
@@ -1567,19 +1822,22 @@ struct DictionaryMatchCell: View {
 }
 
 // MARK: - 12c. TAGS CELL
-/// A word's Tags cell: one count trigger when three or more tags would clip, opening the full
-/// names in the keyboard-accessible panel, otherwise removable chips with a trailing add.
+/// A word's Tags cell: removable chips with a trailing add while they stand whole in the column,
+/// otherwise one count trigger that opens the full names in the keyboard-accessible panel.
 struct DictionaryTagsCell: View {
     let tags: [String]
+    /// The room of the column, or nil for a cell that is not in a table.
+    var columnWidth: CGFloat? = nil
     let showsAdd: Bool
     let onOpen: () -> Void
     var onRemove: (String) -> Void = { _ in }
 
     var body: some View {
         Group {
-            switch DictionaryListLogic.tagCell(tags: tags) {
+            switch DictionaryListLogic.tagCell(tags: tags, columnWidth: columnWidth) {
             case .countButton:
                 TranscriberTagGroup(tags: tags.map { TranscriberTagGroup.Tag(id: $0, label: $0) }, onOpen: onOpen)
+                    .help(tags.joined(separator: ", "))
             case .chips(let shown):
                 TranscriberTagGroup(
                     title: tags.isEmpty ? "No tags" : "Tags \(tags.joined(separator: ", "))",
@@ -1600,7 +1858,7 @@ struct DictionaryTagsCell: View {
 
 // MARK: - 13. NEW WORD ROW
 /// The row pinned above the first word: an always-ready field for the next word and its
-/// replacement. Return adds the word and keeps the row ready, Command-N focuses it.
+/// replacement. Return adds the word and keeps the row ready, Shift-Command-N focuses it.
 struct DictionaryNewWordRow: View {
     let layout: TranscriberTableColumnLayout<DictionarySortKey>
     let leadingInset: CGFloat
@@ -1608,74 +1866,206 @@ struct DictionaryNewWordRow: View {
     let focus: FocusState<DictionaryCell?>.Binding
     let onSubmit: () -> Void
     let onTab: (DictionaryCell, Bool) -> Bool
+    var isWordInvalid = false
+    var allTags: [String] = []
+    /// True on a narrow page, where each field takes the full width under its own label.
+    var isStacked = false
+    @State private var isMatchPresented = false
 
     private func cell(_ column: DictionarySortKey) -> DictionaryCell {
         DictionaryCell(row: DictionaryTable.newRowID, column: column)
     }
 
     var body: some View {
-        HStack(spacing: rem(TranscriberInlineTableMetrics.columnGap)) {
-            if leadingInset > 0 {
-                Color.clear.frame(width: max(leadingInset - rem(TranscriberInlineTableMetrics.columnGap), 0), height: 1)
+        fields
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("New word")
+    }
+
+    /// The fields of both forms in one container, so a zoom or a narrower window moves each field
+    /// instead of building it anew. Only the stacked form names its fields, only a row's columns
+    /// hold the date badge.
+    private var fields: some View {
+        let gap = rem(TranscriberInlineTableMetrics.columnGap)
+        let columns: [DictionarySortKey] = isStacked ? [.word, .replacement, .threshold, .tags]
+            : layout.columns.map(\.key)
+        // Stacked fields start at the plate's own text line.
+        let inset = isStacked ? TranscriberInlineTableMetrics.horizontalInset + TranscriberInlineTableMetrics.cellInset
+            : TranscriberInlineTableMetrics.horizontalInset
+        return TranscriberTableRowLayout(spacing: gap) {
+            if !isStacked && leadingInset > 0 {
+                Color.clear.frame(width: max(leadingInset - gap, 0), height: 1)
             }
-            ForEach(layout.columns) { column in
-                cellView(column.key)
-                    .frame(width: layout.width(column.key), alignment: .leading)
+            ForEach(columns, id: \.self) { column in
+                if isStacked, column == .word || column == .replacement {
+                    stackedLabel(column.title)
+                        .transcriberTableRowPlace(labelPlace(of: column))
+                }
+                let place = rowPlace(of: column)
+                cellView(column)
+                    .frame(width: isStacked ? nil : layout.width(column), alignment: .leading)
+                    .frame(maxWidth: place.fills ? .infinity : nil, alignment: .leading)
+                    .transcriberTableRowPlace(place)
             }
         }
-        .padding(.horizontal, rem(TranscriberInlineTableMetrics.horizontalInset))
-        .frame(maxWidth: .infinity, minHeight: rem(TranscriberInlineTableMetrics.rowHeight), alignment: .leading)
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("New word")
+        .padding(.horizontal, rem(inset))
+        .padding(.top, isStacked ? TranscriberTheme.spacing12 : 0)
+        .padding(.bottom, isStacked ? TranscriberTheme.spacing4 : 0)
+        .frame(maxWidth: .infinity, minHeight: isStacked ? nil : rem(TranscriberInlineTableMetrics.rowHeight),
+               alignment: .leading)
+    }
+
+    private func labelPlace(of column: DictionarySortKey) -> TranscriberTableRowPlace {
+        column == .word ? TranscriberTableRowPlace(line: 0)
+            : TranscriberTableRowPlace(line: 2, above: TranscriberTheme.spacing8)
+    }
+
+    /// Stacked, each text field takes a whole line under its label, and Match and Tags share the last.
+    private func rowPlace(of column: DictionarySortKey) -> TranscriberTableRowPlace {
+        guard isStacked else { return TranscriberTableRowPlace() }
+        switch column {
+        case .word:
+            return TranscriberTableRowPlace(line: 1, fills: true, above: TranscriberTheme.spacing4)
+        case .replacement:
+            return TranscriberTableRowPlace(line: 3, fills: true, above: TranscriberTheme.spacing4)
+        case .threshold:
+            return TranscriberTableRowPlace(line: 4, above: TranscriberTheme.spacing8)
+        case .tags, .addedAt:
+            return TranscriberTableRowPlace(line: 4, fills: true)
+        }
+    }
+
+    private func stackedLabel(_ title: String) -> some View {
+        Text(title)
+            .font(TranscriberTheme.caption())
+            .foregroundStyle(TranscriberTheme.textSecondary)
+            .accessibilityHidden(true)
+    }
+
+    // The empty row keeps its fields' hairline and dark well at rest, so it reads as fields to type
+    // into on the lit plate.
+    private var wordField: some View {
+        TranscriberInlineTextCell(placeholder: "New word", text: $draft.word, focus: focus, focusValue: cell(.word),
+                             isRowHovered: true, isInvalid: isWordInvalid,
+                             font: TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: .medium),
+                             accessibilityLabel: "New word, heard as",
+                             onSubmit: onSubmit, onTab: { onTab(cell(.word), $0) })
+            .background(TranscriberTheme.backgroundBase, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
+    }
+
+    private var replacementField: some View {
+        TranscriberInlineTextCell(placeholder: "Write as", text: $draft.replacement, focus: focus,
+                             focusValue: cell(.replacement), isRowHovered: true,
+                             accessibilityLabel: "New word, write as",
+                             onSubmit: onSubmit, onTab: { onTab(cell(.replacement), $0) })
+            .background(TranscriberTheme.backgroundBase, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
+    }
+
+    /// The new word's match, with the same panel as the words below it.
+    private func matchButton(showsBand: Bool) -> some View {
+        let spec = DictionaryTable.matchSpec(threshold: draft.threshold, showsMeter: false)
+        return Button { isMatchPresented = true } label: {
+            TranscriberButtonLabel(showsBand ? "\(spec.percent) \(spec.band)" : spec.percent, size: .compact,
+                                   trailing: .caretDown)
+        }
+        .buttonStyle(.transcriber(.secondary, size: .compact))
+        .fixedSize()
+        .modifier(DictionaryMatchPanelHost(isPresented: $isMatchPresented, threshold: draft.threshold,
+                                           onCommit: { draft.threshold = $0 }))
+        .help(DictionaryListLogic.createRowMatchHelp)
+        .accessibilityLabel("Match \(spec.percent), \(spec.band)")
     }
 
     @ViewBuilder
     private func cellView(_ column: DictionarySortKey) -> some View {
         switch column {
         case .word:
-            // The empty row keeps its hairline at rest, so it reads as a field to type into.
-            TranscriberInlineTextCell(placeholder: "New word", text: $draft.word, focus: focus, focusValue: cell(.word),
-                                 isRowHovered: true,
-                                 font: TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: .medium),
-                                 accessibilityLabel: "New word, heard as",
-                                 onSubmit: onSubmit, onTab: { onTab(cell(.word), $0) })
+            wordField
         case .replacement:
             HStack(spacing: 0) {
-                TranscriberIcon(.arrowRight, size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.textTertiary)
-                    .frame(width: DictionaryBrowserMetrics.arrowGutterWidth, alignment: .leading)
-                    .accessibilityHidden(true)
-                TranscriberInlineTextCell(placeholder: "Write as", text: $draft.replacement, focus: focus,
-                                     focusValue: cell(.replacement), isRowHovered: true,
-                                     accessibilityLabel: "New word, write as",
-                                     onSubmit: onSubmit, onTab: { onTab(cell(.replacement), $0) })
+                if !isStacked {
+                    TranscriberIcon(.arrowRight, size: TranscriberTheme.glyphSmall)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .frame(width: DictionaryBrowserMetrics.arrowGutterWidth, alignment: .leading)
+                        .accessibilityHidden(true)
+                }
+                replacementField
             }
         case .threshold:
-            let spec = DictionaryTable.matchSpec(threshold: draft.threshold, columnWidth: layout.width(.threshold))
-            HStack(spacing: TranscriberTheme.spacing6) {
-                if spec.showsMeter {
-                    TranscriberInlineMeter(progress: DictionaryTable.meterProgress(draft.threshold))
-                }
-                Text(spec.percent)
-                    .font(TranscriberTheme.captionMedium())
-                    .foregroundStyle(TranscriberTheme.textPrimary)
-                    .monospacedDigit()
-                Text(spec.band)
-                    .font(TranscriberTheme.metadata())
-                    .foregroundStyle(TranscriberTheme.textTertiary)
-                    .lineLimit(1)
-            }
-            .padding(.horizontal, rem(TranscriberInlineTableMetrics.cellInset))
-            .help(DictionaryListLogic.createRowMatchHelp)
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel("Match \(spec.percent), \(spec.band)")
+            matchButton(showsBand: isStacked || DictionaryTable.fits(.band, columnWidth: layout.width(.threshold)))
         case .tags:
-            Color.clear.frame(height: 1)
+            DictionaryDraftTagsCell(tags: $draft.tags, allTags: allTags)
         case .addedAt:
-            TranscriberShortcutHint(shortcut: DictionaryShortcuts.add)
+            TranscriberBadge(text: DictionaryListLogic.newRowBadge)
                 .padding(.horizontal, rem(TranscriberInlineTableMetrics.cellInset))
-                .accessibilityHidden(true)
         }
+    }
+}
+
+/// The new word's tags, held in the draft until the word is added.
+private struct DictionaryDraftTagsCell: View {
+    @Binding var tags: [String]
+    let allTags: [String]
+    @State private var isAdding = false
+    @State private var anchor = TranscriberMenuAnchorModel()
+
+    var body: some View {
+        Group {
+            if tags.isEmpty {
+                Button {
+                    isAdding = true
+                } label: {
+                    HStack(spacing: TranscriberTheme.spacing4) {
+                        TranscriberIcon(.plus, size: TranscriberTheme.glyphSmall)
+                            .accessibilityHidden(true)
+                        Text(DictionaryListLogic.addTagTitle)
+                    }
+                    .font(TranscriberTheme.captionMedium())
+                    .padding(.horizontal, TranscriberTheme.spacing8)
+                }
+                .buttonStyle(.transcriber(.quiet, size: .compact))
+                .fixedSize()
+            } else {
+                DictionaryTagsCell(tags: tags, showsAdd: true, onOpen: { isAdding = true },
+                                   onRemove: { tag in tags.removeAll { $0 == tag } })
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .transcriberTagPicker(isPresented: $isAdding, anchor: anchor, tags: tags, allTags: allTags,
+                         onAdd: { tag in
+                             if !tags.contains(where: { $0.lowercased() == tag.lowercased() }) { tags.append(tag) }
+                         },
+                         onRemove: { tag in tags.removeAll { $0 == tag } })
+    }
+}
+
+// MARK: - 13b. DUPLICATE LINE
+/// Why a new or renamed word cannot be saved, under its row, with the way to the stored one.
+private struct DictionaryDuplicateLine: View {
+    let word: String
+    let leadingInset: CGFloat
+    let onOpen: () -> Void
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing8) {
+            TranscriberIcon(.warning, size: TranscriberTheme.glyphSmall)
+                .foregroundStyle(TranscriberTheme.destructiveText)
+                .accessibilityHidden(true)
+            Text(DictionaryListLogic.duplicateMessage(for: word))
+                .font(TranscriberTheme.caption())
+                .foregroundStyle(TranscriberTheme.destructiveText)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(action: onOpen) {
+                TranscriberButtonLabel(DictionaryListLogic.openWordTitle, size: .compact)
+            }
+            .buttonStyle(.transcriber(.secondary, size: .compact))
+            .fixedSize()
+        }
+        .padding(.leading, leadingInset + rem(TranscriberInlineTableMetrics.horizontalInset)
+            + rem(TranscriberInlineTableMetrics.cellInset))
+        .padding(.trailing, rem(TranscriberInlineTableMetrics.horizontalInset))
+        .padding(.bottom, TranscriberTheme.spacing6)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -1690,18 +2080,19 @@ private struct DictionarySuggestionRow: View {
         HStack(spacing: DictionaryViewMetrics.rowSpacing) {
             TranscriberIcon(.magicWand, size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(TranscriberTheme.textSecondary)
-                .frame(width: rem(15), height: rem(15))
+                .frame(width: DictionaryRowMetrics.iconBoxSize, height: DictionaryRowMetrics.iconBoxSize)
                 .accessibilityHidden(true)
             HStack(spacing: DictionaryViewMetrics.rowSpacing) {
+                // The pair reads as a table row does: what was heard leads, what gets written follows.
                 Text(suggestion.observed)
-                    .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize))
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: .medium))
+                    .foregroundStyle(TranscriberTheme.textPrimary)
                     .lineLimit(1)
                 TranscriberIcon(.arrowRight, size: TranscriberTheme.glyphSmall, label: "becomes")
                     .foregroundStyle(TranscriberTheme.textTertiary)
                 Text(suggestion.replacement)
-                    .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: .medium))
-                    .foregroundStyle(TranscriberTheme.textPrimary)
+                    .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize))
+                    .foregroundStyle(TranscriberTheme.textSecondary)
                     .lineLimit(1)
                 Text(detailText)
                     .font(TranscriberTheme.metadata())
@@ -1709,33 +2100,26 @@ private struct DictionarySuggestionRow: View {
                     .lineLimit(1)
             }
             .accessibilityElement(children: .combine)
-            Spacer(minLength: rem(8))
+            Spacer(minLength: TranscriberTheme.spacing8)
             Button {
                 controller.acceptDictionarySuggestion(id: suggestion.id)
             } label: {
-                actionLabel("Add")
+                TranscriberButtonLabel("Add", size: .compact)
             }
-            .buttonStyle(.transcriber(.tinted))
+            .buttonStyle(.transcriber(.secondary, size: .compact))
             .help("Add correction")
             .accessibilityLabel("Add correction")
             Button {
                 controller.dismissDictionarySuggestion(id: suggestion.id)
             } label: {
-                actionLabel("Dismiss")
+                TranscriberButtonLabel("Dismiss", size: .compact)
             }
-            .buttonStyle(.transcriber(.quiet))
+            .buttonStyle(.transcriber(.quiet, size: .compact))
             .help("Dismiss correction")
             .accessibilityLabel("Dismiss correction")
         }
         .padding(.horizontal, DictionaryViewMetrics.rowHorizontalInset)
         .frame(maxWidth: .infinity, minHeight: rem(TranscriberListMetrics.rowHeight), alignment: .leading)
-    }
-
-    private func actionLabel(_ title: String) -> some View {
-        Text(title)
-            .font(TranscriberTheme.captionMedium())
-            .padding(.horizontal, TranscriberTheme.spacing8)
-            .frame(height: rem(22))
     }
 
     private var detailText: String {
@@ -1747,33 +2131,93 @@ private struct DictionarySuggestionRow: View {
     }
 }
 
-// MARK: - 15. THRESHOLD POPOVER
-/// The Match cell's popover: the exact percent as a field, the slider and the three presets. It
-/// holds its own value while open and saves once as it closes, or at once on a preset, so a drag
-/// is one change to the dictionary instead of one per step.
-private struct DictionaryThresholdPopover: View {
-    let initial: Double
-    let onCommit: (Double) -> Void
+// MARK: - 15. MATCH PANEL
+/// The value a match panel holds while it is open. It is saved once as the panel closes, or at once
+/// on a preset, so a drag is one change to the dictionary instead of one per step.
+@MainActor
+@Observable
+final class DictionaryMatchDraft {
+    private(set) var value: Double
+    var percentText: String
 
-    @State private var value: Double
-    @State private var draftPercent = ""
-    @FocusState private var percentFocused: Bool
+    init(_ value: Double) {
+        let clamped = Self.clamp(value)
+        self.value = clamped
+        percentText = Self.percentString(for: clamped)
+    }
 
-    private static let bounds = CustomWord.thresholdRange
+    func set(_ value: Double) {
+        self.value = Self.clamp(value)
+        percentText = Self.percentString(for: self.value)
+    }
 
-    init(initial: Double, onCommit: @escaping (Double) -> Void) {
-        self.initial = initial
-        self.onCommit = onCommit
-        _value = State(initialValue: Self.clamp(initial))
+    /// Reads a percent typed but not yet submitted. Text that is no number goes back to the value.
+    @discardableResult
+    func settle() -> Double {
+        let typed = percentText
+            .replacingOccurrences(of: "%", with: "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        set(Double(typed).map { $0 / 100 } ?? value)
+        return value
+    }
+
+    static func clamp(_ value: Double) -> Double {
+        min(max(value, CustomWord.thresholdRange.lowerBound), CustomWord.thresholdRange.upperBound)
     }
 
     private static func percentString(for value: Double) -> String {
-        "\(Int(round(clamp(value) * 100)))"
+        "\(Int((value * 100).rounded()))"
+    }
+}
+
+/// Opens the match panel on the app's floating panel surface under the view it is attached to.
+private struct DictionaryMatchPanelHost: ViewModifier {
+    @Binding var isPresented: Bool
+    let threshold: Double
+    let onCommit: (Double) -> Void
+    @State private var anchor = TranscriberMenuAnchorModel()
+    @State private var draft: DictionaryMatchDraft?
+
+    func body(content: Content) -> some View {
+        content
+            .transcriberMenuAnchor(anchor)
+            .onChange(of: isPresented, initial: true) { _, show in
+                if show {
+                    // A turn later the anchor has its frame, also for a row that was just scrolled in.
+                    DispatchQueue.main.async { present() }
+                } else if let draft {
+                    self.draft = nil
+                    onCommit(draft.settle())
+                    TranscriberCustomPanelHost.shared.close(notify: false)
+                }
+            }
     }
 
-    private static func clamp(_ value: Double) -> Double {
-        min(max(value, bounds.lowerBound), bounds.upperBound)
+    private func present() {
+        guard isPresented, draft == nil else { return }
+        let draft = DictionaryMatchDraft(threshold)
+        self.draft = draft
+        TranscriberCustomPanelHost.shared.present(width: DictionaryMatchPanel.width,
+                                                  anchor: .list(trigger: anchor.screenFrame), parent: anchor.window,
+                                                  onDismiss: {
+            // Saved here as well, for a row that scrolled out of the list under its open panel.
+            self.draft = nil
+            onCommit(draft.settle())
+            isPresented = false
+        }) {
+            DictionaryMatchPanel(draft: draft, onCommit: onCommit)
+        }
     }
+}
+
+/// The match panel: the exact percent as a field, the slider and the three presets.
+private struct DictionaryMatchPanel: View {
+    /// In points at 100 percent. The panel surface applies the zoom.
+    static let width: CGFloat = 260
+
+    @Bindable var draft: DictionaryMatchDraft
+    let onCommit: (Double) -> Void
+    @FocusState private var percentFocused: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
@@ -1783,15 +2227,15 @@ private struct DictionaryThresholdPopover: View {
                     .foregroundStyle(TranscriberTheme.textTertiary)
                 Spacer()
                 HStack(spacing: TranscriberTheme.spacing4) {
-                    TextField("", text: $draftPercent)
+                    TextField("", text: $draft.percentText)
                         .textFieldStyle(.plain)
                         .focused($percentFocused)
-                        .transcriberField("85", value: draftPercent, isFocused: percentFocused,
-                                     font: .system(size: rem(12), weight: .medium, design: .monospaced),
+                        .transcriberField("85", value: draft.percentText, isFocused: percentFocused,
+                                     font: .system(size: TranscriberTheme.textSize(DictionaryRowMetrics.percentTextSize), weight: .medium, design: .monospaced),
                                      accessibilityLabel: "Threshold percent", chrome: .bare)
                         .dictionaryFieldWell()
-                        .frame(width: rem(48))
-                        .onSubmit(commitDraftPercent)
+                        .frame(width: DictionaryRowMetrics.percentColumnWidth)
+                        .onSubmit { onCommit(draft.settle()) }
                     Text("%")
                         .font(TranscriberTheme.captionMedium())
                         .foregroundStyle(TranscriberTheme.textSecondary)
@@ -1800,13 +2244,10 @@ private struct DictionaryThresholdPopover: View {
 
             TranscriberSlider(
                 value: Binding(
-                    get: { Self.clamp(value) },
-                    set: { newValue in
-                        value = Self.clamp(newValue)
-                        draftPercent = Self.percentString(for: value)
-                    }
+                    get: { draft.value },
+                    set: { draft.set($0) }
                 ),
-                in: Self.bounds,
+                in: CustomWord.thresholdRange,
                 marks: DictionaryThresholdPreset.allCases.map { TranscriberSliderMark(value: $0.value, title: $0.name) },
                 label: "Matching threshold",
                 valueLabel: { "\(DictionaryListLogic.percentLabel($0)), \(DictionaryListLogic.bandChip(for: $0))" },
@@ -1816,18 +2257,14 @@ private struct DictionaryThresholdPopover: View {
 
             HStack(spacing: TranscriberTheme.spacing6) {
                 ForEach(DictionaryThresholdPreset.allCases.reversed()) { preset in
-                    let isOn = DictionaryThresholdPreset.matches(value) == preset
+                    let isOn = DictionaryThresholdPreset.matches(draft.value) == preset
                     Button {
-                        value = preset.value
-                        draftPercent = Self.percentString(for: value)
-                        onCommit(value)
+                        draft.set(preset.value)
+                        onCommit(draft.value)
                     } label: {
-                        Text("\(preset.name) \(Int((preset.value * 100).rounded()))")
-                            .font(TranscriberTheme.metadata())
-                            .padding(.horizontal, TranscriberTheme.spacing8)
-                            .frame(height: rem(22))
+                        TranscriberButtonLabel("\(preset.name) \(Int((preset.value * 100).rounded()))", size: .compact)
                     }
-                    .buttonStyle(.transcriber(isOn ? .primary : .secondary))
+                    .buttonStyle(.transcriber(isOn ? .primary : .secondary, size: .compact))
                     .accessibilityAddTraits(isOn ? .isSelected : [])
                 }
             }
@@ -1838,25 +2275,27 @@ private struct DictionaryThresholdPopover: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(TranscriberTheme.spacing16)
-        .frame(width: rem(260))
-        .onAppear {
-            draftPercent = Self.percentString(for: value)
-        }
-        .onDisappear {
-            commitDraftPercent()
-            onCommit(value)
-        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
+}
 
-    private func commitDraftPercent() {
-        let normalized = draftPercent.trimmingCharacters(in: .whitespacesAndNewlines)
-            .replacingOccurrences(of: "%", with: "")
-        guard let percent = Double(normalized) else {
-            draftPercent = Self.percentString(for: value)
-            return
-        }
-        value = Self.clamp(percent / 100)
-        draftPercent = Self.percentString(for: value)
+// MARK: - 16. PLACE OF A PAGE WITHOUT ROWS
+/// What the list scrolls to so that a row clears the pinned headings.
+private struct DictionaryScrollAnchor: Hashable {
+    let row: UUID
+}
+
+private extension View {
+    /// The place `transcriberEmptyPlacement` gives a block, for one that shares its scroll view with
+    /// the Suggestions part above it: the middle at 45 percent of the `free` height under that part
+    /// and at least 48 points above it. A lower window scrolls.
+    func dictionaryEmptyPlacement(free: CGFloat) -> some View {
+        let height = max(free, 0).rounded(.down)
+        let share = 2 * TranscriberEmptyPlacementLogic.centre
+        return padding(.horizontal, TranscriberTheme.spacing24)
+            .padding(.vertical, rem(TranscriberEmptyPlacementLogic.minimumTop))
+            .frame(maxWidth: .infinity, minHeight: height * share)
+            .padding(.bottom, height * (1 - share))
     }
 }
 
@@ -1867,7 +2306,7 @@ extension View {
     /// caret alone, so a bare field gets this box instead of the boxed chrome's focus ring.
     func dictionaryFieldWell() -> some View {
         padding(.horizontal, TranscriberTheme.spacing8)
-            .frame(minHeight: rem(28))
+            .frame(minHeight: TranscriberTheme.controlHeight)
             .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
             .overlay {
                 RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
@@ -1945,10 +2384,9 @@ struct DictionarySelectAllMonitor: NSViewRepresentable {
 #endif
 
 // MARK: - DICTIONARY VIEW METRICS
-/// Unzoomed lengths for the dictionary page's empty state and row rhythm. The theme applies the
+/// Unzoomed lengths for the dictionary page's row rhythm. The theme applies the
 /// window zoom when it reads a length.
 private enum DictionaryViewMetrics {
-    static var emptyStateTopInset: CGFloat { rem(64) }
     static var rowSpacing: CGFloat { rem(10) }
     static var rowHorizontalInset: CGFloat { rem(10) }
 }

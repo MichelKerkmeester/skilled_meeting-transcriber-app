@@ -102,6 +102,24 @@ struct MeetingExporter {
         ]
     }
 
+    /// The Export page every meeting menu opens: the current document, then the full meeting, each
+    /// as PDF and Markdown. The caller exports, since only it knows which notes text is on screen.
+    static func exportSections(currentContent: MeetingExportContent = .notes,
+                               export: @escaping (MeetingExportChoice) -> Void) -> [TranscriberActionSection] {
+        let choices = exportChoices(currentContent: currentContent)
+        func rows(_ content: MeetingExportContent, prefix: String) -> [TranscriberAction] {
+            choices.filter { $0.content == content }.map { choice in
+                TranscriberAction(id: "\(prefix)-\(choice.format.rawValue)", title: choice.title,
+                             symbol: choice.format == .pdf ? "doc.richtext" : "doc.text") { export(choice) }
+            }
+        }
+        return [
+            TranscriberActionSection(id: "export-current", title: currentContent.displayName,
+                                actions: rows(currentContent, prefix: "export-\(currentContent.rawValue)")),
+            TranscriberActionSection(id: "export-full", title: "Full meeting", actions: rows(.fullMeeting, prefix: "export-full")),
+        ]
+    }
+
     static func export(meeting: MeetingRecord, content: MeetingExportContent, format: MeetingExportFormat = .pdf,
                        notesOverride: String? = nil, speakerNames: [String: String] = [:]) {
         DispatchQueue.main.async {
@@ -166,6 +184,9 @@ struct MeetingExporter {
                 parts.append(notesOverride)
             } else if meeting.usesImportedManualNotes {
                 parts.append(meeting.manualNotes)
+            } else if meeting.source != .granolaImport, meeting.notesState == .structuredNotes, startsWithTranscript(meeting.formattedNotes) {
+                parts += notesTypedInTranscript(SpeakerNameLayer.resolve(transcript: meeting.formattedNotes, names: speakerNames),
+                                                transcript: transcript)
             } else if meeting.source == .granolaImport || meeting.notesState == .structuredNotes {
                 parts.append(meeting.formattedNotes)
             } else {
@@ -199,6 +220,34 @@ struct MeetingExporter {
         }
 
         return parts.joined(separator: "\n") + MeetingExportBranding.markdownFooter
+    }
+
+    private static func startsWithTranscript(_ notes: String) -> Bool {
+        notes.trimmingCharacters(in: .whitespacesAndNewlines).lowercased().hasPrefix("## raw transcript")
+    }
+
+    /// Notes a person typed into the transcript that stood in for a summary. Their copy of the
+    /// transcript can be older or cut, so the whole transcript follows unless the notes hold every line.
+    private static func notesTypedInTranscript(_ notes: String, transcript: String) -> [String] {
+        func lines(_ text: String) -> [String] {
+            text.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        }
+        guard !Set(lines(transcript)).isSubset(of: Set(lines(notes))) else { return [notes] }
+        return [notes, "", "---", "", "## Raw Transcript", "", transcript]
+    }
+
+    /// Whether an export of this meeting would hold no summary, only what the app stores or writes
+    /// when it could not make one: a failure page, the raw transcript, the empty-recording line or
+    /// nothing. The library no longer has the summary from before by then, so an earlier export
+    /// can be its last copy. `NO_SUMMARY` in the notes export script is the same rule.
+    static func lacksSummary(meeting: MeetingRecord, content: MeetingExportContent) -> Bool {
+        // A transcript export never shows a summary, so it cannot take the place of one.
+        guard content != .transcript else { return false }
+        let shown = content == .notes && meeting.usesImportedManualNotes ? meeting.manualNotes : meeting.formattedNotes
+        let notes = shown.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !notes.isEmpty, notes != MeetingSummaryClient.emptyRecordingNotes.lowercased() else { return true }
+        let heading = notes.prefix { !$0.isNewline }.trimmingCharacters(in: .whitespaces)
+        return heading == "## summary failed" || heading == "## raw transcript"
     }
 
     // MARK: - 2. WRITE FILES
@@ -308,7 +357,7 @@ struct MeetingExporter {
             if trimmed.isEmpty {
                 result.append(NSAttributedString(string: "\n", attributes: [.font: bodyFont]))
             } else if trimmed == "---" {
-                let rule = NSMutableAttributedString(string: "\n", attributes: [.font: NSFont.systemFont(ofSize: 4)])
+                let rule = NSMutableAttributedString(string: "\n", attributes: [.font: NSFont.systemFont(ofSize: MeetingExportPageMetrics.ruleGapSize)])
                 let para = NSMutableParagraphStyle()
                 para.paragraphSpacingBefore = 6
                 para.paragraphSpacing = 6
@@ -513,4 +562,11 @@ struct MeetingExporter {
         alert.alertStyle = .warning
         alert.runModal()
     }
+}
+
+// MARK: - PRINTED PAGE METRICS
+/// Lengths of the printed page, which no zoom reaches.
+private enum MeetingExportPageMetrics {
+    /// The type size of the empty line that stands for a horizontal rule.
+    static let ruleGapSize: CGFloat = 4
 }

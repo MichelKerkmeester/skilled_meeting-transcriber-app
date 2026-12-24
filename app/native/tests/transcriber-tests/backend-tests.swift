@@ -481,6 +481,7 @@ struct Gemma4LiteRTTranscriberTests {
               let samplePath = environment["TRANSCRIBER_GEMMA4_LITERT_SAMPLE_WAV"] else {
             return
         }
+        try requireLastingModelHome()
 
         let transcriber = Gemma4LiteRTTranscriber()
         let result = try await transcriber.transcribe(

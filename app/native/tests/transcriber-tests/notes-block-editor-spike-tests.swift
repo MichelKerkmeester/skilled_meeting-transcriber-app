@@ -200,13 +200,11 @@ struct NotesBlockEditorSpikeTests {
         let harness = makeHarness(source: source)
         defer { harness.tearDown() }
         let controller = harness.controller
-        let manager = controller.activeUndoManager
+        let manager = controller.notesUndoManager
         let selection = NSRange(location: 7, length: 4)
         controller.textView.setSelectedRange(selection)
 
-        controller.performBlockEdit(actionName: "Move Block") {
-            NotesBlockInteractions.movingBlock(in: $0, from: 0, to: 2)
-        }
+        controller.moveBlock(blockID: controller.document.blocks[0].id, to: .init(title: "Position 3", index: 2, ownerSlug: nil))
         #expect(controller.document.serialized() == "Beta.\n\nGamma.\n\nAlpha.\n")
         #expect(controller.textView.string == "Beta.\nGamma.\nAlpha.")
         #expect(manager.canUndo)
@@ -232,17 +230,10 @@ struct NotesBlockEditorSpikeTests {
         let harness = makeHarness(source: source)
         defer { harness.tearDown() }
         let controller = harness.controller
-        let manager = controller.activeUndoManager
+        let manager = controller.notesUndoManager
         let first = try #require(controller.document.taskItems().first)
 
-        controller.performBlockEdit(actionName: "Move Task") {
-            NotesBlockInteractions.crossOwnerTaskDrop(
-                in: $0,
-                taskID: first.blockID,
-                targetOwnerSlug: "jordan-vale",
-                insertionIndex: 1
-            )
-        }
+        controller.crossOwnerDrop(taskID: first.blockID, targetOwnerSlug: "jordan-vale", insertionIndex: 1)
         let moved = """
         - [ ] Check dictionary import @owner(jordan-vale) @due(2025-10-10) [09:12](#t=552)
         - [ ] Draft release note @owner(jordan-vale) @due(2025-10-09) [08:41](#t=521)
@@ -265,7 +256,7 @@ struct NotesBlockEditorSpikeTests {
         let harness = makeHarness(source: source)
         defer { harness.tearDown() }
         let controller = harness.controller
-        let manager = controller.activeUndoManager
+        let manager = controller.notesUndoManager
         let textView = controller.textView
 
         controller.placeCaret(inBlockAt: 0, atEnd: true)
@@ -276,9 +267,7 @@ struct NotesBlockEditorSpikeTests {
         controller.handleTextChange()
         #expect(controller.document.serialized() == "First. More\n\nSecond.\n")
 
-        controller.performBlockEdit(actionName: "Move Block") {
-            NotesBlockInteractions.movingBlock(in: $0, from: 0, to: 1)
-        }
+        controller.moveBlock(blockID: controller.document.blocks[0].id, to: .init(title: "Position 2", index: 1, ownerSlug: nil))
         #expect(controller.document.serialized() == "Second.\n\nFirst. More\n")
 
         manager.undo()

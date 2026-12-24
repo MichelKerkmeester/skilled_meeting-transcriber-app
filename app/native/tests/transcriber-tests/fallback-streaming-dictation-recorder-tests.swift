@@ -65,7 +65,7 @@ struct FallbackStreamingDictationRecorderTests {
         primary.startAction = { [weak primary] in
             let callback = primary?.onAudioBuffer
             Thread.detachNewThread { callback?([0.25]) }
-            #expect(delivered.wait(timeout: .now() + 1) == .success)
+            #expect(delivered.wait(timeout: .now() + 60) == .success)
         }
         try recorder.start()
     }

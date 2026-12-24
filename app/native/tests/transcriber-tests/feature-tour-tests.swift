@@ -11,6 +11,16 @@ import SwiftUI
 struct FeatureTourTests {
     private let tour = FeatureTourCatalog.latest
 
+    @Test("The tour card and its spotlight take the overlay elevation and a named, reducible motion")
+    func sharedElevationAndMotion() throws {
+        let source = try String(contentsOf: URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("sources/native-app/feature-tour-view.swift"), encoding: .utf8)
+        #expect(source.components(separatedBy: ".transcriberElevation(.overlay)").count == 4)
+        #expect(!source.contains(".shadow("))
+        #expect(source.contains("TranscriberMotion.animation(TranscriberMotion.reveal, reduceMotion: reduceMotion)"))
+    }
+
     @MainActor @Test("new badges dismiss individually and remain dismissed across relaunches")
     func featureDiscoveryPersistence() throws {
         let suite = "transcriber.feature-discovery.tests.\(UUID().uuidString)"
@@ -118,6 +128,78 @@ struct FeatureTourTests {
         )
         #expect(importPosition.y - callout.height / 2 > importButton.maxY)
         #expect(importPosition.x + callout.width / 2 <= container.width - 20)
+    }
+
+    // The lengths are those of 150 percent, passed in so the live zoom is never moved. The height
+    // stands for wrapped words: the fewer lines a wider card needs, the lower it is.
+    private func placedOverCleanupRow(
+        in container: CGSize, spotlight: CGRect, height: (CGFloat) -> CGFloat
+    ) -> FeatureTourCalloutPlacement {
+        FeatureTourCalloutLayout.placement(
+            spotlight: spotlight, containerSize: container, target: .cleanupModels, cardWidth: 570,
+            margin: 30, gap: 36, minimumRoom: CGSize(width: 420, height: 300), naturalHeight: height
+        )
+    }
+
+    private func wrappedCardHeight(_ width: CGFloat) -> CGFloat {
+        234 + 29 * (3_000 / (width - 60)).rounded(.up)
+    }
+
+    @Test("A card that no edge holds widens beside the spotlight, and keeps the gap to it")
+    func calloutWidensForLowWindow() {
+        let spot = CGRect(x: 293, y: 425, width: 692, height: 78)
+        let placed = placedOverCleanupRow(in: CGSize(width: 1410, height: 690), spotlight: spot,
+                                          height: wrappedCardHeight)
+        #expect(!placed.isCapped)
+        #expect(placed.frame.width > 570)
+        #expect(placed.frame.width <= 1350)
+        #expect(placed.frame.height == wrappedCardHeight(placed.frame.width))
+        #expect(wrappedCardHeight(placed.frame.width - 2) > spot.minY - 36 - 30, "no narrower card fits")
+        #expect(placed.frame.minX >= 30 && placed.frame.maxX <= 1380)
+        #expect(placed.frame.minY >= 30)
+        #expect(abs(placed.frame.maxY - (spot.minY - 36)) < 0.001)
+        #expect(!placed.frame.intersects(spot))
+    }
+
+    @Test("A card no width makes low enough is capped to the room, so its words scroll")
+    func calloutCapsItsHeight() {
+        let spot = CGRect(x: 293, y: 425, width: 692, height: 78)
+        let placed = placedOverCleanupRow(in: CGSize(width: 1410, height: 690), spotlight: spot,
+                                          height: { _ in 408 })
+        #expect(placed.isCapped)
+        #expect(placed.frame.width == 1350)
+        #expect(placed.frame.height == spot.minY - 36 - 30)
+        #expect(placed.frame.minY == 30)
+        #expect(!placed.frame.intersects(spot))
+    }
+
+    @Test("A card that an edge holds keeps its size and place")
+    func calloutKeepsItsShapeWhereItFits() {
+        let spot = CGRect(x: 293, y: 480, width: 928, height: 78)
+        let placed = placedOverCleanupRow(in: CGSize(width: 1225, height: 800), spotlight: spot,
+                                          height: { _ in 408 })
+        #expect(!placed.isCapped)
+        #expect(placed.frame == CGRect(x: spot.midX - 285, y: spot.minY - 36 - 408, width: 570, height: 408))
+    }
+
+    @Test("The expanded spotlight stays inside the window at a sidebar edge")
+    func spotlightStaysInsideWindow() throws {
+        let container = CGSize(width: 1225, height: 800)
+        let sidebar = CGRect(x: 0, y: 600, width: 195, height: 40)
+        let clamped = try #require(FeatureTourSpotlightGeometry.expanded(sidebar, in: container))
+        #expect(clamped.minX >= rem(4) - 0.001)
+        #expect(clamped.maxX <= container.width - rem(4) + 0.001)
+        #expect(clamped.minY >= rem(4) - 0.001)
+        #expect(clamped.maxY <= container.height - rem(4) + 0.001)
+        // The ring stays four points inside the window, so it covers the sidebar where that inset leaves it.
+        let insideWindow = CGRect(origin: .zero, size: container).insetBy(dx: rem(4), dy: rem(4))
+        #expect(clamped == sidebar.insetBy(dx: -rem(4), dy: -rem(4)).intersection(insideWindow))
+        #expect(clamped.contains(sidebar.intersection(insideWindow)))
+        let inside = CGRect(x: 200, y: 100, width: 100, height: 40)
+        let grown = try #require(FeatureTourSpotlightGeometry.expanded(inside, in: container))
+        #expect(grown == inside.insetBy(dx: -rem(4), dy: -rem(4)))
+        #expect(FeatureTourSpotlightGeometry.expanded(CGRect(x: -500, y: -500, width: 10, height: 10),
+                                                     in: container) == nil)
     }
 
     @Test("tour background hit region leaves the real control interactive")
@@ -283,8 +365,40 @@ struct FeatureTourTests {
     func sidebarTargets() {
         #expect(DashboardTab.meetingChat.sidebarFeatureTourTarget == .chatSidebar)
         #expect(DashboardTab.meetings.sidebarFeatureTourTarget == .meetingsSidebar)
+        // The figures above the lists may be off, so the Insights step points at the row that is
+        // always there. Meetings is the page behind it.
+        #expect(DashboardTab.insights.sidebarFeatureTourTarget == .insightsEntry)
         #expect(DashboardTab.dictations.sidebarFeatureTourTarget == nil)
         #expect(DashboardTab.settings.sidebarFeatureTourTarget == nil)
+    }
+
+    /// Fails when the wide row or the rail glyph stops publishing its frame, which leaves the
+    /// Insights step without a spotlight, or when something on the page publishes it instead.
+    @Test("the Insights step finds its sidebar row on Meetings, wide and on the rail",
+          arguments: [CGFloat(1225), 740])
+    @MainActor
+    func insightsStepFindsItsRow(windowWidth: CGFloat) async throws {
+        @MainActor final class Log { var frame: CGRect? }
+        let log = Log()
+        let library = SampleLibrary.preview { library in library.controller.showMeetingsHome(folderID: nil) }
+        defer { try? FileManager.default.removeItem(at: library.support) }
+        let size = NSSize(width: rem(windowWidth), height: rem(800))
+        let onRail = DashboardWindowLayout.usesCompactSidebar(width: size.width)
+        #expect(onRail == (windowWidth == 740))
+        let column = CGRect(x: 0, y: 0, width: DashboardWindowLayout.inlineWidth(for: onRail ? .rail : .inline),
+                            height: size.height)
+        let window = OffscreenFocusWindow(NSHostingView(rootView:
+            DashboardRootView(appState: library.controller.appState, controller: library.controller)
+                .onPreferenceChange(FeatureTourTargetPreferenceKey.self) { log.frame = $0[.insightsEntry] }), size: size)
+        defer { window.orderOut(nil) }
+        var isInColumn: Bool {
+            guard let frame = log.frame, !frame.isEmpty else { return false }
+            return column.insetBy(dx: -0.5, dy: -0.5).contains(frame)
+        }
+        // The first pass can still draw the wide column in a narrow window.
+        try await window.settle { isInColumn }
+        #expect(library.controller.appState.selectedTab == .meetings)
+        #expect(isInColumn, "Insights frame: \(String(describing: log.frame)), column: \(column)")
     }
 
     @Test("settings targets follow their current settings sections")

@@ -144,21 +144,30 @@ enum TodayCardHitRouting {
 enum StopRecordingConfirmation: Equatable {
     case cancel
     case confirm
-    /// Throw the recording away instead of processing it: the discard sheet asks next.
+    /// Throw the recording away instead of processing it. The Stop question was the question,
+    /// so nothing asks again.
     case discard
 }
 
 /// The warning before a stop: the title, the meeting it names and the consequence.
 struct StopRecordingWarning: Equatable {
     let meetingTitle: String
+    /// Notes typed during the meeting outlive a discard from here, which has no box to ask about them.
+    var hasWrittenNotes = false
 
     static let title = "Stop recording?"
     static let confirmTitle = "Stop and process"
     static let cancelTitle = "Cancel"
-    static let discardTitle = "Discard instead…"
-    static let discardHint = "Opens a separate confirmation"
+    static let discardTitle = "Discard recording"
+    static let discardHint = "Deletes the audio and the live transcript."
+    static let keptNotesHint = "Your written notes stay in Meetings."
     static let bodyLine = "Recording will end and processing will begin."
     static let resumeNote = "You can\u{2019}t resume this recording."
+
+    /// What the discard button deletes, and that typed notes stay.
+    var discardOutcome: String {
+        hasWrittenNotes ? "\(Self.discardHint) \(Self.keptNotesHint)" : Self.discardHint
+    }
 
     var message: String {
         "\(meetingTitle)\n\n\(Self.bodyLine) \(Self.resumeNote)"
@@ -166,7 +175,7 @@ struct StopRecordingWarning: Equatable {
 }
 
 /// Answers a stop warning: a cancel changes nothing, a confirm stops the recording once and
-/// a discard hands over to the discard sheet once.
+/// a discard throws it away once.
 struct StopRecordingWarningPresenter {
     let stopMeetingRecording: () -> Void
     var discardMeetingRecording: () -> Void = {}

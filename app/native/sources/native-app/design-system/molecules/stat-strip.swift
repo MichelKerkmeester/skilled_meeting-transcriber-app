@@ -12,38 +12,45 @@ struct TranscriberStatStripItem: Identifiable, Equatable {
     let label: String
     let value: String
     let caption: String
+    /// The optional daily trend drawn as a sparkline beside the figure, and its chart colour.
+    let trend: [TranscriberSparklinePoint]
+    let trendColor: Color
 
-    init(id: String, symbol: TranscriberPhosphorName, label: String, value: String, caption: String) {
+    init(id: String, symbol: TranscriberPhosphorName, label: String, value: String, caption: String,
+         trend: [TranscriberSparklinePoint] = [], trendColor: Color = TranscriberTheme.chartSeries) {
         self.id = id
         self.symbol = symbol
         self.label = label
         self.value = value
         self.caption = caption
+        self.trend = trend
+        self.trendColor = trendColor
+    }
+
+    /// A sparkline needs two samples to draw a line.
+    var showsTrend: Bool { trend.count > 1 }
+}
+
+/// The columns the strip chose for its cells, for a caller that draws shapes over a hidden strip.
+struct TranscriberStatStripColumnsKey: PreferenceKey {
+    static let defaultValue = 1
+    static func reduce(value: inout Int, nextValue: () -> Int) {
+        value = max(value, nextValue())
     }
 }
 
 // MARK: - 2. STAT STRIP METRICS
 /// The geometry of the stat strip at actual size: one raised card whose cells share the width
-/// above a hairline divider, or one inline row that names the span and lists its figures.
+/// above a hairline divider, or one card that names the span above its figures.
 enum TranscriberStatStripMetrics {
-    static var radius: CGFloat { TranscriberTheme.cornerMedium }
-    static var cellsHeight: CGFloat { rem(136) }
-    static var compactCellsHeight: CGFloat { rem(112) }
-    static var regularGap: CGFloat { rem(8) }
-    static var compactGap: CGFloat { rem(6) }
-    static var regularLeading: CGFloat { rem(24) }
-    static var compactLeading: CGFloat { rem(12) }
-    static var regularLabelSize: CGFloat { rem(13) }
-    static var compactLabelSize: CGFloat { rem(12) }
-    static var regularValueSize: CGFloat { rem(32) }
-    static var compactValueSize: CGFloat { rem(24) }
-    static var regularCaptionSize: CGFloat { rem(12) }
-    static var compactCaptionSize: CGFloat { rem(11) }
-    static var inlineValueSize: CGFloat { rem(15) }
-    static var inlineLabelSize: CGFloat { rem(12) }
-    static var inlineTitleSize: CGFloat { rem(15) }
-    static var inlineGap: CGFloat { rem(16) }
-    static var inlineItemGap: CGFloat { rem(8) }
+    static var radius: CGFloat { TranscriberTheme.cornerLarge }
+    /// Label, figure and caption between two card insets.
+    static var cellsHeight: CGFloat { rem(116) }
+    static var compactCellsHeight: CGFloat { cellsHeight }
+    static var regularGap: CGFloat { TranscriberTheme.spacing8 }
+    static var compactGap: CGFloat { TranscriberTheme.spacing6 }
+    static var inlineItemGap: CGFloat { TranscriberTheme.spacing8 }
+    /// The one card inset, on every side of a cell and of the inline card.
     static var cardPadding: CGFloat { TranscriberTheme.spacing20 }
     static var dividerWidth: CGFloat { rem(1) }
     static let valueTracking: CGFloat = -0.8
@@ -70,6 +77,8 @@ struct TranscriberStatStrip: View {
     var title: String? = nil
     var titleSymbol: TranscriberPhosphorName? = nil
     var accessibilityLabel: String = "Totals"
+    /// The trend sample a reference render shows as hovered: the item and its sample index.
+    var restingTrend: (id: String, index: Int)? = nil
 
     var body: some View {
         switch layout {
@@ -78,44 +87,108 @@ struct TranscriberStatStrip: View {
         }
     }
 
+    /// A strip shows its icons in every cell or in none. They stand only where the whole strip
+    /// draws no sparkline, so a cell without a trend of its own gets no icon beside lines.
+    static func showsIcons(sparklineWidth: CGFloat?) -> Bool {
+        sparklineWidth == nil
+    }
+
     // MARK: - 3a. CELLS
+    /// Every cell takes one trend width, the widest the narrowest cell has room for, so the lines
+    /// match across the strip. A strip too narrow for any drops them all before a label truncates,
+    /// then takes fewer columns, down to one.
     private var cellsBody: some View {
-        HStack(spacing: 0) {
+        let columns = isGrid ? 2 : max(1, items.count)
+        let hasTrend = items.contains(where: \.showsTrend)
+        return ViewThatFits(in: .horizontal) {
+            if hasTrend {
+                cells(columns: columns, sparklineWidth: TranscriberChartMetrics.sparklineWidth)
+                cells(columns: columns, sparklineWidth: TranscriberChartMetrics.sparklineWidthNarrow)
+            }
+            cells(columns: columns, sparklineWidth: nil)
+            if columns > 2 {
+                cells(columns: 2, sparklineWidth: nil)
+            }
+            if hasTrend {
+                cells(columns: 1, sparklineWidth: TranscriberChartMetrics.sparklineWidthNarrow)
+            }
+            cells(columns: 1, sparklineWidth: nil)
+        }
+        .frame(maxWidth: .infinity)
+        .background(card)
+        .coordinateSpace(.named(TranscriberChartTooltip.bounds))
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(accessibilityLabel)
+    }
+
+    /// The compact layout with trends takes two rows of two cells, so each sparkline keeps room
+    /// beside its figure in a narrow window.
+    private var isGrid: Bool {
+        size == .compact && items.count == 4 && items.contains(where: \.showsTrend)
+    }
+
+    @ViewBuilder
+    private func cells(columns: Int, sparklineWidth: CGFloat?) -> some View {
+        let isStacked = columns < items.count
+        let layout = EqualCells(columns: columns, columnSpacing: 0, rowSpacing: TranscriberTheme.spacing16) {
             ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
-                cell(item)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                cell(item, sparklineWidth: sparklineWidth)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                     .overlay(alignment: .leading) {
-                        if index > 0 {
+                        if !index.isMultiple(of: columns) {
                             Rectangle()
                                 .fill(TranscriberTheme.listBorder)
                                 .frame(width: TranscriberStatStripMetrics.dividerWidth)
+                                // A grid's row gap already parts its rules.
+                                .padding(.vertical, isStacked ? 0 : TranscriberStatStripMetrics.cardPadding)
                                 .accessibilityHidden(true)
                         }
                     }
             }
         }
-        .frame(height: size == .compact ? TranscriberStatStripMetrics.compactCellsHeight : TranscriberStatStripMetrics.cellsHeight)
-        .background(card)
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(accessibilityLabel)
+        Group {
+            if isStacked {
+                layout.padding(.vertical, TranscriberStatStripMetrics.cardPadding)
+            } else {
+                layout.frame(height: size == .compact ? TranscriberStatStripMetrics.compactCellsHeight : TranscriberStatStripMetrics.cellsHeight)
+            }
+        }
+        .preference(key: TranscriberStatStripColumnsKey.self, value: columns)
     }
 
-    private func cell(_ item: TranscriberStatStripItem) -> some View {
+    @ViewBuilder
+    private func cell(_ item: TranscriberStatStripItem, sparklineWidth: CGFloat?) -> some View {
+        if let sparklineWidth, item.showsTrend {
+            HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
+                figure(item, showsIcon: false)
+                Spacer(minLength: 0)
+                TranscriberSparkline(points: item.trend, color: item.trendColor, accessibilityLabel: "\(item.label) trend",
+                                     restingIndex: restingTrend?.id == item.id ? restingTrend?.index : nil, width: sparklineWidth,
+                                     // Above, it would cover the label of its own cell.
+                                     tooltipSide: .below)
+            }
+            .padding(.trailing, TranscriberStatStripMetrics.cardPadding)
+        } else {
+            figure(item, showsIcon: Self.showsIcons(sparklineWidth: sparklineWidth))
+                .padding(.trailing, TranscriberStatStripMetrics.cardPadding)
+        }
+    }
+
+    private func figure(_ item: TranscriberStatStripItem, showsIcon: Bool) -> some View {
         let compact = size == .compact
         return VStack(alignment: .leading, spacing: compact ? TranscriberStatStripMetrics.compactGap : TranscriberStatStripMetrics.regularGap) {
             HStack(spacing: TranscriberStatStripMetrics.inlineItemGap) {
-                if !compact {
+                if !compact && showsIcon {
                     TranscriberIcon(item.symbol, size: TranscriberTheme.glyphSmall)
                         .foregroundStyle(TranscriberTheme.textSecondary)
                 }
                 Text(item.label)
-                    .font(TranscriberTheme.font(size: compact ? TranscriberStatStripMetrics.compactLabelSize : TranscriberStatStripMetrics.regularLabelSize,
-                                          weight: .medium))
+                    .font(TranscriberTheme.calloutMedium())
                     .foregroundStyle(TranscriberTheme.textSecondary)
+                    .lineLimit(1)
             }
             Text(item.value)
-                .font(TranscriberTheme.font(size: compact ? TranscriberStatStripMetrics.compactValueSize : TranscriberStatStripMetrics.regularValueSize,
-                                      weight: .semibold))
+                .font(TranscriberTheme.title1())
                 .tracking(TranscriberStatStripMetrics.valueTracking)
                 .monospacedDigit()
                 .contentTransition(.numericText())
@@ -123,39 +196,41 @@ struct TranscriberStatStrip: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             Text(item.caption)
-                .font(TranscriberTheme.font(size: compact ? TranscriberStatStripMetrics.compactCaptionSize : TranscriberStatStripMetrics.regularCaptionSize,
-                                      weight: .medium))
+                .font(TranscriberTheme.captionMedium())
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .lineLimit(1)
         }
-        .padding(.leading, compact ? TranscriberStatStripMetrics.compactLeading : TranscriberStatStripMetrics.regularLeading)
+        .padding(.leading, TranscriberStatStripMetrics.cardPadding)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(item.label), \(item.value), \(item.caption)")
     }
 
     // MARK: - 3b. INLINE
+    /// The span's name on its own line, then the figures in the columns of the cells layout above,
+    /// so both strips share their text lines. A compact strip takes two columns, and puts each
+    /// figure over its words before it gives up the second column the strip above still holds.
     private var inlineBody: some View {
-        ViewThatFits(in: .horizontal) {
-            inlineRow
-            VStack(alignment: .leading, spacing: TranscriberStatStripMetrics.regularGap) {
-                titleBlock
-                HStack(alignment: .firstTextBaseline, spacing: TranscriberStatStripMetrics.inlineGap) {
-                    ForEach(items) { item in
-                        inlineItem(item)
-                    }
-                }
+        VStack(alignment: .leading, spacing: TranscriberStatStripMetrics.regularGap) {
+            titleBlock
+                .padding(.leading, TranscriberStatStripMetrics.cardPadding)
+            ViewThatFits(in: .horizontal) {
+                if size == .regular { inlineCells(columns: max(1, items.count)) }
+                inlineCells(columns: 2)
+                inlineCells(columns: 2, isStacked: true)
+                inlineCells(columns: 1)
             }
         }
-        .padding(TranscriberStatStripMetrics.cardPadding)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, TranscriberStatStripMetrics.cardPadding)
         .background(card)
         .accessibilityElement(children: .combine)
     }
 
-    private var inlineRow: some View {
-        HStack(spacing: TranscriberStatStripMetrics.inlineGap) {
-            titleBlock
+    private func inlineCells(columns: Int, isStacked: Bool = false) -> some View {
+        EqualCells(columns: columns, columnSpacing: 0, rowSpacing: TranscriberStatStripMetrics.regularGap) {
             ForEach(items) { item in
-                inlineItem(item)
+                inlineItem(item, isStacked: isStacked)
+                    .padding(.horizontal, TranscriberStatStripMetrics.cardPadding)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
@@ -169,22 +244,27 @@ struct TranscriberStatStrip: View {
             }
             if let title {
                 Text(title)
-                    .font(TranscriberTheme.font(size: TranscriberStatStripMetrics.inlineTitleSize, weight: .semibold))
+                    .font(TranscriberTheme.paneTitle())
                     .foregroundStyle(TranscriberTheme.textPrimary)
             }
         }
         .fixedSize()
     }
 
-    private func inlineItem(_ item: TranscriberStatStripItem) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: TranscriberStatStripMetrics.inlineItemGap) {
+    private func inlineItem(_ item: TranscriberStatStripItem, isStacked: Bool) -> some View {
+        let layout = isStacked
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: TranscriberStatStripMetrics.inlineItemGap))
+        return layout {
             Text(item.value)
-                .font(TranscriberTheme.font(size: TranscriberStatStripMetrics.inlineValueSize, weight: .semibold))
+                .font(TranscriberTheme.bodyMedium())
                 .monospacedDigit()
                 .contentTransition(.numericText())
                 .foregroundStyle(TranscriberTheme.textPrimary)
+                .lineLimit(1)
+                .fixedSize()
             Text(item.caption.isEmpty ? item.label : item.caption)
-                .font(TranscriberTheme.font(size: TranscriberStatStripMetrics.inlineLabelSize, weight: .medium))
+                .font(TranscriberTheme.captionMedium())
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .lineLimit(1)
         }
@@ -200,5 +280,47 @@ struct TranscriberStatStrip: View {
                     .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
                     .allowsHitTesting(false)
             }
+    }
+}
+
+// MARK: - 4. EQUAL CELLS
+/// Rows of equally wide cells whose ideal width is the widest cell times the columns, so a fit
+/// test sees the room the tightest cell needs rather than the sum of uneven ones.
+struct EqualCells: Layout {
+    let columns: Int
+    let columnSpacing: CGFloat
+    let rowSpacing: CGFloat
+
+    private func cellWidth(_ width: CGFloat) -> CGFloat {
+        max(0, (width - columnSpacing * CGFloat(columns - 1)) / CGFloat(columns))
+    }
+
+    private func rowHeights(width: CGFloat, subviews: Subviews) -> [CGFloat] {
+        stride(from: 0, to: subviews.count, by: columns).map { start in
+            subviews[start..<min(start + columns, subviews.count)]
+                .map { $0.sizeThatFits(ProposedViewSize(width: width, height: nil)).height }.max() ?? 0
+        }
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let ideal = (subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0) * CGFloat(columns) + columnSpacing * CGFloat(columns - 1)
+        let width = proposal.width.map { $0.isFinite ? $0 : ideal } ?? ideal
+        let rows = rowHeights(width: cellWidth(width), subviews: subviews)
+        let height = rows.reduce(0, +) + rowSpacing * CGFloat(max(0, rows.count - 1))
+        return CGSize(width: width, height: rows.count == 1 ? max(height, proposal.height ?? 0) : height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let width = cellWidth(bounds.width)
+        var rows = rowHeights(width: width, subviews: subviews)
+        if rows.count == 1 { rows[0] = bounds.height }
+        var y = bounds.minY
+        for (row, height) in rows.enumerated() {
+            for column in 0..<columns where row * columns + column < subviews.count {
+                subviews[row * columns + column].place(at: CGPoint(x: bounds.minX + CGFloat(column) * (width + columnSpacing), y: y),
+                                                       proposal: ProposedViewSize(width: width, height: height))
+            }
+            y += height + rowSpacing
+        }
     }
 }

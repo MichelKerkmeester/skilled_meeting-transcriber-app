@@ -93,29 +93,32 @@ final class CotypistSetupGuideController {
 }
 
 @MainActor
-private final class CotypistSetupGuideModel: ObservableObject {
+final class CotypistSetupGuideModel: ObservableObject {
     @Published var inputSourceName = ""
     @Published var suggestsRelogin = false
 }
 
-private struct CotypistSetupGuideView: View {
+struct CotypistSetupGuideView: View {
     @ObservedObject var model: CotypistSetupGuideModel
+    /// The icon of the app the guide names. The running app draws its own; a picture passes the
+    /// icon built from its assets, so the row shows what macOS would list.
+    var appIcon: NSImage = NSApplication.shared.applicationIconImage
     let onClose: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.fixed.spacing12) {
             HStack {
                 Text("Turn on Cotypist")
-                    .font(TranscriberTheme.fixed.font(size: 14, weight: .semibold))
-                    .foregroundStyle(TranscriberTheme.textPrimary.opacity(0.94))
+                    .font(TranscriberTheme.fixed.font(size: CotypistGuideTextSize.body, weight: .semibold))
+                    .foregroundStyle(TranscriberTheme.textPrimary)
                 Spacer()
                 Button(action: onClose) {
-                    TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
-                        .foregroundStyle(TranscriberTheme.textPrimary.opacity(0.55))
-                        .frame(width: 28, height: 28)
+                    TranscriberIcon(.x, size: TranscriberTheme.fixed.glyphSmall)
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .frame(width: TranscriberTheme.fixed.controlHeight, height: TranscriberTheme.fixed.controlHeight)
                 }
                 .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.fixed.cornerSmall)))
-                .help("Cancel")
+                .help("Close")
                 .accessibilityLabel("Close Cotypist setup guide")
             }
 
@@ -124,16 +127,16 @@ private struct CotypistSetupGuideView: View {
             // A macOS quirk: the first time English is chosen, its list of input sources can be empty.
             Text("List empty? Click another language, then English again.")
                 .font(TranscriberTheme.fixed.captionMedium())
-                .foregroundStyle(TranscriberTheme.textPrimary.opacity(0.55))
+                .foregroundStyle(TranscriberTheme.textSecondary)
                 .padding(.leading, CotypistSetupGuideMetrics.noteLeadingInset)
-                .padding(.top, -6)
+                .padding(.top, -TranscriberTheme.fixed.spacing6)
                 .fixedSize(horizontal: false, vertical: true)
             step(3, "Choose this, then click **Add**:")
 
-            PermissionGuideAppRow(appName: model.inputSourceName, appIcon: NSApplication.shared.applicationIconImage)
-                .frame(height: 46)
+            PermissionGuideAppRow(appName: model.inputSourceName, appIcon: appIcon)
+                .frame(height: CotypistSetupGuideMetrics.rowHeight)
                 .overlay(
-                    RoundedRectangle(cornerRadius: CotypistSetupGuideMetrics.accentOutlineCorner)
+                    RoundedRectangle(cornerRadius: TranscriberTheme.fixed.cornerMedium)
                         .stroke(TranscriberTheme.accent, style: StrokeStyle(lineWidth: 1.5, dash: [6, 4]))
                 )
 
@@ -144,19 +147,21 @@ private struct CotypistSetupGuideView: View {
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 HStack(spacing: TranscriberTheme.fixed.spacing6) {
-                    ProgressView().controlSize(.small)
+                    ProgressView()
+                        .transcriberSpinner()
                     Text("Cotypist turns on as soon as it's added")
                         .font(TranscriberTheme.fixed.captionMedium())
-                        .foregroundStyle(TranscriberTheme.textPrimary.opacity(0.55))
+                        .foregroundStyle(TranscriberTheme.textSecondary)
                 }
             }
         }
         .padding(TranscriberTheme.fixed.spacing16)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(TranscriberTheme.backgroundRaised.opacity(0.94))
-        .clipShape(RoundedRectangle(cornerRadius: CotypistSetupGuideMetrics.panelCorner))
-        .overlay(RoundedRectangle(cornerRadius: CotypistSetupGuideMetrics.panelCorner).stroke(TranscriberTheme.textPrimary.opacity(TranscriberTheme.opacitySubtle), lineWidth: 1))
-        .shadow(color: .black.opacity(0.18), radius: 12, y: 4)
+        .background(TranscriberTheme.backgroundRaised)
+        .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.fixed.cornerPanel))
+        .overlay(RoundedRectangle(cornerRadius: TranscriberTheme.fixed.cornerPanel).stroke(TranscriberTheme.surfaceBorder, lineWidth: 1))
+        .shadow(color: TranscriberTheme.shadow.opacity(TranscriberTheme.accentShadePressed),
+                radius: TranscriberTheme.fixed.spacing12, y: TranscriberTheme.fixed.spacing4)
         .padding(CotypistSetupGuideMetrics.panelOuterInset)
         // The shared button style reads this to keep its focus ring at actual size.
         .environment(\.transcriberZoomExempt, true)
@@ -165,13 +170,13 @@ private struct CotypistSetupGuideView: View {
     private func step(_ number: Int, _ text: LocalizedStringKey) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.fixed.spacing8) {
             Text("\(number)")
-                .font(TranscriberTheme.fixed.font(size: 11, weight: .bold))
+                .font(TranscriberTheme.fixed.font(size: CotypistGuideTextSize.metadata, weight: .bold))
                 .foregroundStyle(TranscriberTheme.accentText)
-                .frame(width: 18, height: 18)
-                .background(Circle().fill(TranscriberTheme.accent.opacity(0.18)))
+                .frame(width: CotypistSetupGuideMetrics.stepBadgeSide, height: CotypistSetupGuideMetrics.stepBadgeSide)
+                .background(Circle().fill(TranscriberTheme.accentSubtle))
             Text(text)
-                .font(TranscriberTheme.fixed.font(size: 12, weight: .medium))
-                .foregroundStyle(TranscriberTheme.textPrimary.opacity(TranscriberTheme.opacityHeavy))
+                .font(TranscriberTheme.fixed.font(size: CotypistGuideTextSize.caption, weight: .medium))
+                .foregroundStyle(TranscriberTheme.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -181,7 +186,14 @@ private struct CotypistSetupGuideView: View {
 /// Actual-size lengths for the Cotypist setup guide, which stays fixed under the window zoom.
 private enum CotypistSetupGuideMetrics {
     static let noteLeadingInset: CGFloat = 26
-    static let accentOutlineCorner: CGFloat = 10
-    static let panelCorner: CGFloat = 18
+    static let rowHeight: CGFloat = 46
+    static let stepBadgeSide: CGFloat = 18
     static let panelOuterInset: CGFloat = 2
+}
+
+// MARK: - TEXT SIZES
+private enum CotypistGuideTextSize {
+    static let metadata: CGFloat = 11
+    static let caption: CGFloat = 12
+    static let body: CGFloat = 14
 }

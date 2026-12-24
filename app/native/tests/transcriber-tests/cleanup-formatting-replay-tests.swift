@@ -10,10 +10,11 @@ import Testing
 struct CleanupFormattingReplayTests {
     @Test func replay() async throws {
         guard #available(macOS 15, *), let path = ProcessInfo.processInfo.environment["TRANSCRIBER_FORMATTING_REPLAY"] else { return }
+        try requireLastingModelHome()
         struct Row: Decodable { let rawASRText: String; let appContextText: String }
         let rows = try String(contentsOfFile: path).split(separator: "\n").map { try JSONDecoder().decode(Row.self, from: Data($0.utf8)) }.suffix(4)
         func log(_ text: String) { FileHandle.standardError.write(Data((text + "\n").utf8)) }
-        for option in [PostProcessorOption.lfmV12, .qwenV12] {
+        for option in [PostProcessorOption.finetunedV4, .qwenV12] {
             let processor = Qwen3PostProcessor(modelURL: option.modelURL, systemPrompt: "ignored", inputFormat: option.inputFormat)
             let config = Qwen3PostProcessor.Configuration(modelURL: option.modelURL, systemPrompt: "ignored", inputFormat: option.inputFormat)
             try await processor.prepare()

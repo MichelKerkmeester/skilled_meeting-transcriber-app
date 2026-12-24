@@ -121,7 +121,24 @@ extension HotkeyConfig {
     }
 }
 
-// MARK: - 3. HOTKEY SHORTCUT RECORDER
+// MARK: - 3. CLICKS WHILE RECORDING
+/// A recorder takes every key press, so a click that puts the caret in a text field ends the
+/// recording and the field gets what is typed next.
+@MainActor
+enum ShortcutCaptureClick {
+    static func landsInTextField(_ event: NSEvent) -> Bool {
+        guard let content = event.window?.contentView else { return false }
+        return isTextField(at: event.locationInWindow, in: content)
+    }
+
+    /// `point` is in window coordinates.
+    static func isTextField(at point: NSPoint, in content: NSView) -> Bool {
+        let hit = content.hitTest(content.superview?.convert(point, from: nil) ?? point)
+        return (hit as? NSTextField)?.isEditable == true || (hit as? NSTextView)?.isEditable == true
+    }
+}
+
+// MARK: - 4. HOTKEY SHORTCUT RECORDER
 /// Owns one Shortcuts-page capture: global hotkey monitors stay suspended from
 /// start until commit, Escape, or teardown, and are resumed before saving.
 @MainActor @Observable
@@ -148,7 +165,7 @@ final class HotkeyShortcutRecorder {
 
     init(
         addMonitor: @escaping (@escaping (NSEvent) -> NSEvent?) -> Any? = {
-            NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp, .flagsChanged], handler: $0)
+            NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp, .flagsChanged, .leftMouseDown], handler: $0)
         },
         removeMonitor: @escaping (Any) -> Void = { NSEvent.removeMonitor($0) },
         keyWindow: @escaping @MainActor () -> NSWindow? = { NSApp?.keyWindow },
@@ -237,6 +254,9 @@ final class HotkeyShortcutRecorder {
             state.keyUp(keyCode: event.keyCode, flags: event.modifierFlags)
         case .flagsChanged:
             state.flagsChanged(keyCode: event.keyCode, flags: event.modifierFlags)
+        case .leftMouseDown:
+            if ShortcutCaptureClick.landsInTextField(event) { cancel() }
+            return false
         default:
             return false
         }

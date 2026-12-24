@@ -5,11 +5,13 @@
 import AVFoundation
 import Foundation
 import os
+import TranscriberCore
 
 /// Shares dictation recognition, but owns no text target or partial-text UI.
 /// Final reuse requires complete coverage of the recorder's authoritative WAV.
 final class QuillQuestionRecognition: @unchecked Sendable {
     private let cancelled = OSAllocatedUnfairLock(initialState: false)
+    private let stoppedSending = OSAllocatedUnfairLock(initialState: false)
     let session: BufferedTranscriptionSession?
     private let hostedSession: (any HostedDictationSession)?
     private let finalizeBuffered: @Sendable (String) async -> String
@@ -22,16 +24,17 @@ final class QuillQuestionRecognition: @unchecked Sendable {
         self.transcribeFile = transcribeFile
     }
 
-    init(hostedSession: any HostedDictationSession) {
+    /// `transcribeFile` writes the question on this Mac when the hosted session had to stop or failed.
+    init(hostedSession: any HostedDictationSession,
+         transcribeFile: @escaping @Sendable (URL) async throws -> String = { _ in throw CancellationError() }) {
         self.finalizeBuffered = { $0 }
         self.hostedSession = hostedSession
         session = nil
-        // Hosted finalization uses the existing dictation session below.
-        transcribeFile = { _ in throw CancellationError() }
+        self.transcribeFile = transcribeFile
     }
 
     func append(_ samples: [Float]) {
-        guard !cancelled.withLock({ $0 }) else { return }
+        guard !cancelled.withLock({ $0 }), !stoppedSending.withLock({ $0 }) else { return }
         session?.enqueue(samples)
         if let hostedSession, hostedSession.acceptsLiveAudio { hostedSession.append(samples) }
     }
@@ -40,6 +43,13 @@ final class QuillQuestionRecognition: @unchecked Sendable {
         session?.cancel()
         hostedSession?.cancel()
     }
+    /// Ends a question that is being sent to Mistral. The recording goes on, so the person can
+    /// finish the question and it is written on this Mac.
+    func stopSendingToMistral() {
+        guard let mistral = hostedSession as? MistralHostedDictationSession else { return }
+        stoppedSending.withLock { $0 = true }
+        mistral.cancelForLocalFallback()
+    }
     private func checkCancellation() throws {
         try Task.checkCancellation()
         if cancelled.withLock({ $0 }) { throw CancellationError() }
@@ -47,13 +57,29 @@ final class QuillQuestionRecognition: @unchecked Sendable {
 
     func finish(recordedURL: URL) async throws -> String {
         try checkCancellation()
-        if let hostedSession {
-            return try await withTaskCancellationHandler {
-                let result = try await hostedSession.finish(recordedWAVURL: recordedURL)
+        if let hostedSession, !stoppedSending.withLock({ $0 }) {
+            do {
+                return try await withTaskCancellationHandler {
+                    let result = try await hostedSession.finish(recordedWAVURL: recordedURL)
+                    try checkCancellation()
+                    return result.text
+                } onCancel: {
+                    self.cancel()
+                }
+            } catch {
                 try checkCancellation()
-                return result.text
-            } onCancel: {
-                self.cancel()
+                if !stoppedSending.withLock({ $0 }) {
+                    guard HostedDictationFallbackPolicy.shouldFallback(after: error) else { throw error }
+                    fputs("[quill] hosted transcription failed; writing the question locally: \(ContentPrivacy.shared.logDescription(error))\n", stderr)
+                    do {
+                        return try await transcribeFile(recordedURL)
+                    } catch let localError {
+                        // What went wrong with the service is what the person can act on.
+                        try checkCancellation()
+                        fputs("[quill] local transcription failed: \(ContentPrivacy.shared.logDescription(localError))\n", stderr)
+                        throw error
+                    }
+                }
             }
         }
         if let session {

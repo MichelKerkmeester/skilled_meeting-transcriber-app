@@ -23,7 +23,8 @@ public final class ContentPrivacy: @unchecked Sendable {
     public var isEnabled: Bool { lock.withLock { enabled } }
     public var mayLogContent: Bool { lock.withLock { !redactsLogs } }
     public func logDescription(_ error: Error) -> String {
-        mayLogContent ? String(describing: error) : String(describing: type(of: error))
+        guard mayLogContent else { return String(describing: type(of: error)) }
+        return (error as? any ServiceAnswerError)?.logReason ?? String(describing: error)
     }
     public func capture() -> Session { lock.withLock { Session(epoch: epoch, ephemeral: enabled) } }
     public func permits(_ session: Session?) -> Bool {
@@ -61,4 +62,11 @@ public final class ContentPrivacy: @unchecked Sendable {
     public func endWrite() {
         lock.withLock { activeWrites -= 1; if activeWrites == 0 { lock.broadcast() } }
     }
+}
+
+/// An error that can hold what a service wrote back, for the person to read in the app. That text
+/// can repeat what was sent, so it stays out of every log line.
+public protocol ServiceAnswerError: Error {
+    /// What a log line says in place of the error when it holds text of the service, or nil.
+    var logReason: String? { get }
 }

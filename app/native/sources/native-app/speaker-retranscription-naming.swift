@@ -32,10 +32,13 @@ enum SpeakerRetranscriptionNaming {
     /// re-transcription, and does only local database reads and vector math.
     /// Every route of the pass can contribute prints, because one full pass may
     /// diarize both channels and the transcript shows both sets of labels.
+    /// `keptLabels` are the labels of the sessions of a resumed meeting the pass did not read. Their
+    /// rows stay as they are, because no voice of those sessions was heard again.
     static func prepare(
         meetingID: Int64,
         transcript: String,
         routes: [SpeakerRoutePrints],
+        keptLabels: Set<String> = [],
         config: AppConfig,
         store: DictationStore,
         now: Date = Date()
@@ -63,7 +66,7 @@ enum SpeakerRetranscriptionNaming {
                 meetingID: meetingID,
                 transcript: transcript,
                 routes: routes.filter { !$0.prints.isEmpty },
-                skippingLabels: [],
+                skippingLabels: keptLabels,
                 batchID: batchID,
                 now: now
             )
@@ -76,17 +79,25 @@ enum SpeakerRetranscriptionNaming {
                 return Prepared(summaryTranscript: transcript, step: .clearNames)
             }
 
-            let plan = SpeakerRetranscriptionRemap.plan(
+            var plan = SpeakerRetranscriptionRemap.plan(
                 meetingID: meetingID,
                 newPrints: newPrints,
-                oldPrints: storedPrints,
-                oldAssignments: assignments,
-                oldRejections: rejections,
+                oldPrints: storedPrints.filter { !keptLabels.contains($0.speakerLabel) },
+                oldAssignments: assignments.filter { !keptLabels.contains($0.speakerLabel) },
+                oldRejections: rejections.filter { !keptLabels.contains($0.key) },
                 people: people,
                 thresholds: limits,
                 autoNamingEnabled: config.speakerAutoNamingEnabled,
                 voiceMemoryEnabled: config.speakerVoiceMemoryEnabled,
-                batchID: batchID
+                batchID: batchID,
+                keptPrints: storedPrints.filter { keptLabels.contains($0.speakerLabel) },
+                keptRejections: rejections.filter { keptLabels.contains($0.key) }
+            )
+            plan.keep(
+                keptLabels,
+                prints: config.speakerVoiceMemoryEnabled ? storedPrints : [],
+                assignments: assignments,
+                rejections: rejections
             )
 
             fputs(
@@ -174,6 +185,7 @@ enum SpeakerRetranscriptionNaming {
         meetingID: Int64,
         transcript: String,
         routes: [SpeakerRoutePrints],
+        keptLabels: Set<String> = [],
         config: AppConfig,
         store: DictationStore
     ) {
@@ -181,6 +193,7 @@ enum SpeakerRetranscriptionNaming {
             meetingID: meetingID,
             transcript: transcript,
             routes: routes,
+            keptLabels: keptLabels,
             config: config,
             store: store
         )

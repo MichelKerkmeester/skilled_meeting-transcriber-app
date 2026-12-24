@@ -6,7 +6,7 @@ A button that opens the Menu panel List variant below itself on click, Return or
 
 **Variants and sizes.** One axis, `kind`, with the eight button kinds, default quiet. `title` names the panel and VoiceOver, `sections` holds the commands, `keepsSectionTitles` keeps group headings.
 
-**States.** Rest, hover, pressed, focused, open and disabled through the shared button style and the panel. Down opens the panel while focused.
+**States.** Rest, hover, pressed, focused, open and disabled. The quiet kind draws only its chip face, which stays filled while the panel is open, and the other kinds draw their button style. Down opens the panel while focused.
 
 **Keyboard and accessibility.** Native button with the hint that it opens a menu. Space, Return or Down opens the panel, Escape closes it. VoiceOver reads the title and the menu panel exposes the menu role tree.
 

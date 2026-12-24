@@ -35,7 +35,7 @@ enum ChatPageMode: String, CaseIterable, Identifiable {
     }
 }
 
-/// Which surface hosts MeetingChatView: the floating panel over the action bar or the separate
+/// Which surface hosts MeetingChatView: the floating panel in the lower corner or the separate
 /// chat window.
 enum ChatPresentationSurface: Equatable {
     case panel
@@ -144,7 +144,7 @@ struct ChatWindowContent: View {
                         onOpenChat: { model.mode = .chat },
                         onToggleWindow: onToggle
                     )
-                    .frame(width: metrics.sidebarWidth)
+                    .frame(width: metrics.historyWidth(window: proxy.size.width))
                     Rectangle()
                         .fill(TranscriberTheme.listHairline)
                         .frame(width: TranscriberTheme.hairline)
@@ -229,13 +229,19 @@ final class ChatWindowController: NSObject, NSWindowDelegate {
         super.init()
     }
 
+    /// Builds the window without showing it.
+    func loadWindow() {
+        if window == nil { buildWindow() }
+    }
+
     func show(mode: ChatPageMode = .chat, sidebar: Bool? = nil) {
         _ = NSApplication.shared
-        if window == nil { buildWindow() }
+        loadWindow()
         guard let window else { return }
         model.mode = mode
         if let sidebar { model.showsSidebar = sidebar }
         controller.appState.chatPageMode = mode
+        if mode == .chat { controller.meetingChatCoordinator.prepareSearch() }
         window.title = mode == .terminal ? "Terminal" : "Chat"
         window.appearance = NSAppearance(named: TranscriberTheme.appKitAppearanceName)
         window.backgroundColor = TranscriberTheme.backgroundDeepNSColor
@@ -293,7 +299,9 @@ final class ChatWindowController: NSObject, NSWindowDelegate {
         window.collectionBehavior = [.fullScreenNone]
         window.backgroundColor = TranscriberTheme.backgroundDeepNSColor
         window.appearance = NSAppearance(named: TranscriberTheme.appKitAppearanceName)
-        window.contentMinSize = NSSize(width: metrics.minimumWindowSize.width, height: metrics.minimumWindowSize.height)
+        // A window minimum takes the operator's step alone, never the scale the main window's width adds.
+        let minimum = ChatPopoverMetrics(scale: TranscriberTheme.zoom.step.factor).minimumWindowSize
+        window.contentMinSize = NSSize(width: minimum.width, height: minimum.height)
         let content = ChatWindowContent(
             controller: controller,
             model: model,

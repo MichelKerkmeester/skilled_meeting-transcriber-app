@@ -102,6 +102,17 @@ struct TranscriberSearchHighlightTests {
         #expect(run?.font != nil)
     }
 
+    @Test("The attributed content route sets a medium font when one is given")
+    func highlightedFontWeightIsApplied() {
+        let content = AttributedString("Read the beta notes")
+        let highlighted = TranscriberSearchHighlightLogic.highlighted(content, terms: ["beta"], font: TranscriberTheme.callout())
+        let run = highlighted.runs.first { $0.backgroundColor != nil }
+        #expect(run?.font != nil)
+        #expect(String(highlighted[run!.range].characters) == "beta")
+        let without = TranscriberSearchHighlightLogic.highlighted(content, terms: ["beta"])
+        #expect(without.runs.first { $0.backgroundColor != nil }?.font == nil)
+    }
+
     @Test("Existing attributed content keeps its links, inline styles and other attributes")
     func attributedContentPreservesLinksAndStyles() {
         var content = AttributedString("Read the beta notes")
@@ -184,7 +195,7 @@ struct TranscriberSearchHighlightTests {
     func singularAndPluralCountWording() {
         #expect(TranscriberMatchCount.label(1) == "1 match")
         #expect(TranscriberMatchCount.label(2) == "2 matches")
-        #expect(TranscriberMatchCount.accessory(1) == .text("1 match"))
+        #expect(TranscriberMatchCount.accessory(1) == .column("1 match", .matchCount))
         #expect(TranscriberMatchCount.accessory(0) == nil)
         #expect(TranscriberMatchCount.total([1, 1, 1]) == "3 matches")
         #expect(TranscriberMatchCount.total([Int]()) == nil)

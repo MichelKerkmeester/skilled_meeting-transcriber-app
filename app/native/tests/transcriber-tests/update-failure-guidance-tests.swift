@@ -117,7 +117,7 @@ struct UpdateActionRoutingTests {
     func aboutPageUsesMenuBarGuidanceOnly() throws {
         let text = try source("about-view.swift")
 
-        #expect(text.contains("Use the menu bar icon > Check for Updates..."))
+        #expect(text.contains("Use Check for Updates in the menu bar icon to try again."))
         #expect(!text.contains("let controller: TranscriberController"))
         #expect(!text.contains("controller.checkForUpdates()"))
         #expect(!text.contains("Install Update"))
@@ -295,7 +295,7 @@ struct SidebarHitAreaTests {
         #expect(sidebar.contains("ForEach(folderTree.visibleFolders)"))
         #expect(sidebar.contains("controller.openFolderBrowser(.folder(folder.id))"))
         #expect(sidebar.contains("FolderDropDelegate("))
-        #expect(sidebar.contains(".dropDestination(for: String.self)"))
+        #expect(sidebar.contains(".onDrop(of: [FolderDragSession.type]"))
         let browser = try source("meetings-view.swift")
         #expect(browser.contains("func pinnedScopes("))
     }

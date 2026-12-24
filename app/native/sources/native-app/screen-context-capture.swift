@@ -82,7 +82,7 @@ enum DictationContextCapture {
             allowTitleFallback: allowTitleFallback
         )
 
-        fputs("[transcriber-native] dictation context: app=\(appName) docContext=\(docContext.count) chars selectedText=\(selectedText.count) chars url=\(url ?? "none")\n", stderr)
+        fputs("[transcriber-native] dictation context: app=\(appName) docContext=\(docContext.count) chars selectedText=\(selectedText.count) chars url=\(url == nil ? "none" : "present")\n", stderr)
 
         return DictationContext(
             appName: appName,

@@ -8,6 +8,9 @@ import SwiftUI
 /// next row when the next item does not fit, with every row as tall as its tallest item. Shared
 /// by the Models page and the Insights word chip rows.
 struct TranscriberWordFlowLayout: Layout {
+    /// The width the chips wrap at when the parent proposes none.
+    private static let unboundedWidth: CGFloat = 420
+
     let spacing: CGFloat
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
@@ -41,6 +44,6 @@ struct TranscriberWordFlowLayout: Layout {
     }
 
     private func layout(proposal: ProposedViewSize, subviews: Subviews) -> (size: CGSize, points: [CGPoint]) {
-        layout(sizes: subviews.map { $0.sizeThatFits(.unspecified) }, width: proposal.width ?? rem(420))
+        layout(sizes: subviews.map { $0.sizeThatFits(.unspecified) }, width: proposal.width ?? rem(Self.unboundedWidth))
     }
 }

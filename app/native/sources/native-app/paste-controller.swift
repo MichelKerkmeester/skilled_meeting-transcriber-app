@@ -32,7 +32,7 @@ enum PasteController {
 
     /// How long to wait after simulating Cmd+V before restoring the clipboard.
     /// The receiving app must have consumed the paste data within this window.
-    private static let clipboardRestoreDelay: TimeInterval = 0.5
+    static let clipboardRestoreDelay: TimeInterval = 0.5
     /// Accessibility calls cross a process boundary and can block their caller while
     /// the target app is busy. Keep both each request and the full menu walk bounded;
     /// an unavailable command falls back to leaving Quill output on the clipboard.
@@ -286,7 +286,8 @@ enum PasteController {
     /// Type text directly via CGEvent keyboard simulation without touching the clipboard.
     /// Common ASCII is posted as physical keydown+keyup events. Other text falls
     /// back to Unicode CGEvents so non-ASCII dictation still works.
-    static func typeText(_ text: String) {
+    /// A test passes its own `post`, because a posted event reaches whatever app is in front.
+    static func typeText(_ text: String, post: (CGEvent) -> Void = { $0.post(tap: .cghidEventTap) }) {
         guard !text.isEmpty else { return }
         guard let source = CGEventSource(stateID: .combinedSessionState) else {
             fputs("[transcriber-native] failed to create event source for typeText\n", stderr)
@@ -294,9 +295,9 @@ enum PasteController {
         }
         for char in text {
             if let (keyCode, flags) = physicalKeyMap[char] {
-                postPhysicalKey(source: source, keyCode: keyCode, flags: flags)
+                postPhysicalKey(source: source, keyCode: keyCode, flags: flags, post: post)
             } else {
-                postUnicodeCharacter(source: source, char: char)
+                postUnicodeCharacter(source: source, char: char, post: post)
             }
         }
     }
@@ -531,7 +532,9 @@ enum PasteController {
         return number.intValue
     }
 
-    private static func postPhysicalKey(source: CGEventSource, keyCode: CGKeyCode, flags: CGEventFlags) {
+    private static func postPhysicalKey(
+        source: CGEventSource, keyCode: CGKeyCode, flags: CGEventFlags, post: (CGEvent) -> Void
+    ) {
         guard let keyDown = CGEvent(keyboardEventSource: source, virtualKey: keyCode, keyDown: true),
               let keyUp = CGEvent(keyboardEventSource: source, virtualKey: keyCode, keyDown: false)
         else { return }
@@ -539,11 +542,11 @@ enum PasteController {
         TranscriberSyntheticKeyboardEvent.mark(keyUp)
         keyDown.flags = flags
         keyUp.flags = flags
-        keyDown.post(tap: .cghidEventTap)
-        keyUp.post(tap: .cghidEventTap)
+        post(keyDown)
+        post(keyUp)
     }
 
-    private static func postUnicodeCharacter(source: CGEventSource, char: Character) {
+    private static func postUnicodeCharacter(source: CGEventSource, char: Character, post: (CGEvent) -> Void) {
         var utf16 = Array(char.utf16)
         utf16.withUnsafeMutableBufferPointer { buf in
             guard let keyDown = CGEvent(keyboardEventSource: source, virtualKey: 0, keyDown: true),
@@ -553,8 +556,8 @@ enum PasteController {
             TranscriberSyntheticKeyboardEvent.mark(keyUp)
             keyDown.keyboardSetUnicodeString(stringLength: buf.count, unicodeString: buf.baseAddress)
             keyUp.keyboardSetUnicodeString(stringLength: buf.count, unicodeString: buf.baseAddress)
-            keyDown.post(tap: .cghidEventTap)
-            keyUp.post(tap: .cghidEventTap)
+            post(keyDown)
+            post(keyUp)
         }
     }
 

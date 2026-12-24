@@ -108,7 +108,7 @@ final class ChatHistorySQL {
         defer { sqlite3_finalize(statement) }
         for (i, value) in values.enumerated() {
             guard
-                sqlite3_bind_text(statement, Int32(i + 1), value, -1, unsafeBitCast(-1, to: sqlite3_destructor_type.self)) == SQLITE_OK
+                SQLiteText.bind(value, at: Int32(i + 1), in: statement) == SQLITE_OK
             else { throw failure }
         }
         guard sqlite3_step(statement) == SQLITE_DONE else { throw failure }

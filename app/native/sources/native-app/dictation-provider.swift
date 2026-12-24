@@ -3,6 +3,7 @@
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
 import Foundation
+import TranscriberCore
 
 /// Selects which transcription engine handles dictation. Local models run on
 /// device via CoreML; hosted providers use the user's own provider credential.
@@ -11,6 +12,7 @@ import Foundation
 enum DictationProvider: String, CaseIterable, Codable, Sendable {
     case local
     case openAI
+    case mistral
 
     static let defaultProvider: Self = .local
 
@@ -20,6 +22,8 @@ enum DictationProvider: String, CaseIterable, Codable, Sendable {
             return "Local"
         case .openAI:
             return "OpenAI"
+        case .mistral:
+            return MistralTranscription.providerLabel
         }
     }
 
@@ -44,11 +48,15 @@ struct HostedDictationModelVisibility: Equatable {
     let visibleProviders: [DictationProvider]
 
     static func resolve(
-        openAIAPIKey: String
+        openAIAPIKey: String,
+        mistralAPIKey: String = ""
     ) -> Self {
         var providers: [DictationProvider] = []
         if !openAIAPIKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             providers.append(.openAI)
+        }
+        if !mistralAPIKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            providers.append(.mistral)
         }
         return Self(visibleProviders: providers)
     }

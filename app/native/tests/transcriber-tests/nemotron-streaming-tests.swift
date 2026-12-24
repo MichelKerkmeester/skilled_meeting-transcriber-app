@@ -7,6 +7,7 @@ import Testing
 import WhisperKit
 import Foundation
 import CoreAudio
+import TranscriberCore
 @testable import TranscriberApp
 
 @Suite("StreamingDictationController")
@@ -338,6 +339,138 @@ struct StreamingDictationControllerTests {
         #expect(recorder.onRecordingFailed == nil)
         #expect(controller.start() == true)
         controller.cancel()
+    }
+
+    @available(macOS 15, *)
+    @Test("a microphone that fails hands over what was said, with or without text", arguments: [false, true])
+    func recorderFailureKeepsTheTake(hasText: Bool) async throws {
+        let transcriber = DelayedStreamingTranscriber()
+        let recorder = InspectableStreamingDictationRecorder()
+        let failures = FailureCounter(), texts = FailureCounter()
+        let silent = StreamingDictationController(transcriber: ImmediateStreamingTranscriber(), recorder: recorder)
+        var takes: [DictationInterruptedTake] = []
+        silent.onInterruptedTake = { takes.append($0) }
+        silent.onFailure = { _ in failures.increment() }
+        let wavURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString)
+            .appendingPathExtension("wav")
+        try Data([1, 2, 3]).write(to: wavURL)
+        defer { try? FileManager.default.removeItem(at: wavURL) }
+        recorder.stopURL = wavURL
+
+        // Nothing recorded yet, so there is nothing to keep.
+        #expect(silent.start())
+        recorder.onRecordingFailed?(NSError(domain: "StreamingDictationControllerTests", code: 3))
+        #expect(takes.isEmpty)
+        #expect(recorder.stopCalls == 0)
+        #expect(failures.value == 1)
+
+        let controller = StreamingDictationController(transcriber: transcriber, recorder: recorder, chunkSamples: 8)
+        controller.onInterruptedTake = { take in
+            // The failure comes after it, so the receiver still knows the session.
+            #expect(failures.value == 1)
+            takes.append(take)
+        }
+        controller.onFailure = { _ in failures.increment() }
+        controller.onPartialText = { _ in texts.increment() }
+        #expect(controller.start())
+        let begin = Date()
+        // Text for the first chunk at most, the rest is still unfinished.
+        recorder.emit(samples: [Float](repeating: 0.2, count: 11))
+        if hasText {
+            await transcriber.releaseState()
+            #expect(await waitUntil { texts.value == 1 })
+        }
+        recorder.onRecordingFailed?(NSError(domain: "StreamingDictationControllerTests", code: 4))
+        let take = try #require(takes.first)
+        #expect(takes.count == 1)
+        #expect(take.wavURL == wavURL)
+        #expect(FileManager.default.fileExists(atPath: wavURL.path))
+        #expect(take.partialTranscript == (hasText ? " hello" : nil))
+        #expect(take.startedAt >= begin)
+        #expect(failures.value == 2)
+        #expect((take.error as NSError).code == 4)
+        #expect(recorder.stopCalls == 1)
+        await transcriber.releaseState()
+    }
+
+    /// Finish deleted the recording before it knew whether the model could write the text.
+    @available(macOS 15, *)
+    @Test("Finish without a complete text keeps the take, and never a private one",
+          .timeLimit(.minutes(1)), arguments: ["no-model", "chunk-failure"], [false, true])
+    func finishKeepsAnUnfinishedTake(cause: String, isPrivate: Bool) async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let wavURL = root.appendingPathComponent("take.wav")
+        try (WavWriter.header(dataSize: 32_000) + Data(count: 32_000)).write(to: wavURL)
+        let recorder = InspectableStreamingDictationRecorder()
+        recorder.stopURL = wavURL
+        let release = AsyncStream<Void>.makeStream()
+        defer { release.continuation.finish() }
+        let throwing = ThrowingChunkStreamingTranscriber(release: release.stream)
+        let transcriber: NemotronStreamingTranscribing = cause == "no-model" ? HangingStreamingTranscriber() : throwing
+        let privacy = isPrivate ? ContentPrivacy(enabled: false).capture() : ContentPrivacy.shared.capture()
+        let controller = StreamingDictationController(
+            transcriber: transcriber, recorder: recorder,
+            stopStreamStateTimeout: cause == "no-model" ? 0.05 : 1, chunkSamples: 8, privacy: privacy
+        )
+        var takes: [DictationInterruptedTake] = []
+        let failures = FailureCounter()
+        controller.onInterruptedTake = { takes.append($0) }
+        controller.onFailure = { _ in failures.increment() }
+
+        #expect(controller.start())
+        recorder.emit(samples: [Float](repeating: 0.2, count: 11))
+        if cause == "chunk-failure" {
+            for _ in 0..<200 where await throwing.transcribeCalls == 0 { try await Task.sleep(for: .milliseconds(5)) }
+            #expect(await throwing.transcribeCalls == 1)
+        }
+        let text = await withCheckedContinuation { continuation in
+            controller.stop { continuation.resume(returning: $0) }
+            // The chunk that was running when Finish came fails only now.
+            release.continuation.finish()
+        }
+
+        #expect(text.isEmpty)
+        #expect(failures.value == 0, "Finish ends the session itself")
+        let take = try #require(takes.first)
+        #expect(takes.count == 1)
+        #expect(take.wavURL == wavURL)
+        #expect(take.partialTranscript == nil)
+        #expect((take.error is StreamingDictationStopError) == (cause == "no-model"))
+
+        let store = DictationRecoveryStore(directory: root.appendingPathComponent("recovery"))
+        let record = try store.save(take, modelName: "Local model")
+        #expect((record == nil) == isPrivate)
+        #expect(try store.recordings().count == (isPrivate ? 0 : 1))
+        #expect(!FileManager.default.fileExists(atPath: wavURL.path))
+    }
+
+    @available(macOS 15, *)
+    @Test("a complete text and a cancel after Finish both delete the recording", arguments: [false, true])
+    func finishedTakeIsDeleted(cancels: Bool) async throws {
+        let wavURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString)
+            .appendingPathExtension("wav")
+        try Data([1, 2, 3]).write(to: wavURL)
+        defer { try? FileManager.default.removeItem(at: wavURL) }
+        let transcriber = DelayedStreamingTranscriber()
+        let recorder = InspectableStreamingDictationRecorder()
+        recorder.stopURL = wavURL
+        let controller = StreamingDictationController(transcriber: transcriber, recorder: recorder, chunkSamples: 8)
+        let takes = FailureCounter()
+        controller.onInterruptedTake = { _ in takes.increment() }
+        #expect(controller.start())
+        recorder.emit(samples: [Float](repeating: 0.2, count: 11))
+        let completion = AsyncStream<String>.makeStream()
+        controller.stop { completion.continuation.yield($0); completion.continuation.finish() }
+        #expect(FileManager.default.fileExists(atPath: wavURL.path), "The recording stays until the text is complete")
+        if cancels { controller.cancel() }
+        await transcriber.releaseState()
+        for await text in completion.stream { #expect(text == (cancels ? "" : " hello hello")) }
+        #expect(!FileManager.default.fileExists(atPath: wavURL.path))
+        #expect(takes.value == 0)
     }
 
     @available(macOS 15, *)

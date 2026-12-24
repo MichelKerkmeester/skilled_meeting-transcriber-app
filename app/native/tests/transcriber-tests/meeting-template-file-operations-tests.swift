@@ -60,7 +60,7 @@ struct MeetingTemplateFileOperationsTests {
         let box = MessageBox()
         let first = try #require(controller.importTemplates(from: url, completion: { box.text = $0 }))
         await first.value
-        #expect(box.text == "Imported 1 new, updated 1, skipped 0 templates. Replaced the prompt, skeleton or icon of: Weekly.")
+        #expect(box.text == "Imported 1 new, updated 1, skipped 0 templates. Replaced the prompt, skeleton, icon or description of: Weekly.")
         #expect(controller.config.customMeetingTemplates.count == 2)
         let weekly = try #require(controller.config.customMeetingTemplates.first { $0.id == "keep-me" })
         #expect(weekly.name == "Weekly")
@@ -212,7 +212,7 @@ struct MeetingTemplateFileOperationsTests {
         let box = MessageBox()
         let replaced = try #require(controller.importTemplates(from: url, completion: { box.text = $0 }))
         await replaced.value
-        #expect(box.text == "Imported 0 new, updated 1, skipped 0 templates. Replaced the prompt, skeleton or icon of: Standup.")
+        #expect(box.text == "Imported 0 new, updated 1, skipped 0 templates. Replaced the prompt, skeleton, icon or description of: Standup.")
 
         let names = ["One", "Two", "Three", "Four", "Five", "Six"]
         controller.updateConfig {
@@ -228,7 +228,7 @@ struct MeetingTemplateFileOperationsTests {
         await six.value
         let message = try #require(box.text)
         #expect(message.hasPrefix("Imported 0 new, updated 6, skipped 0 templates."))
-        #expect(message.hasSuffix("Replaced the prompt, skeleton or icon of: One, Two, Three, Four, Five and 1 more."))
+        #expect(message.hasSuffix("Replaced the prompt, skeleton, icon or description of: One, Two, Three, Four, Five and 1 more."))
         #expect(!message.contains("Six"))
     }
 
@@ -250,7 +250,7 @@ struct MeetingTemplateFileOperationsTests {
             read: { url in
                 started.withLock { $0 = true }
                 _ = release.wait(timeout: .now() + 30)
-                return try CustomMeetingTemplateCodec.decode(Data(contentsOf: url))
+                return try CustomMeetingTemplateCodec.decodeFile(Data(contentsOf: url))
             },
             completion: { firstBox.text = $0 }
         )
@@ -300,7 +300,7 @@ struct MeetingTemplateFileOperationsTests {
         #expect(controller.config.customMeetingTemplates.map(\.name) == ["Weekly"])
     }
 
-    @Test("Import names skeleton changes and the replaced prompt, skeleton or icon wording")
+    @Test("Import names skeleton changes and the replaced prompt, skeleton, icon or description wording")
     func importNamesSkeletonChanges() async throws {
         let (controller, root) = try fixture()
         defer { try? FileManager.default.removeItem(at: root) }
@@ -327,7 +327,7 @@ struct MeetingTemplateFileOperationsTests {
         let box = MessageBox()
         let task = try #require(controller.importTemplates(from: url, completion: { box.text = $0 }))
         await task.value
-        #expect(box.text == "Imported 0 new, updated 1, skipped 0 templates. Replaced the prompt, skeleton or icon of: Structured.")
+        #expect(box.text == "Imported 0 new, updated 1, skipped 0 templates. Replaced the prompt, skeleton, icon or description of: Structured.")
         #expect(controller.config.customMeetingTemplates.first?.skeleton == "# {{title}}\n{{summary}}\n{{decisions}}")
     }
 

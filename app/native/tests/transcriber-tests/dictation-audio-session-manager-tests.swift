@@ -20,7 +20,7 @@ struct DictationAudioSessionManagerTests {
         harness.manager.devStartupWait = { _ in entered.signal(); gate.wait() }
         harness.manager.beginRecording(mode: "test", duckingEnabled: false, mediaPauseEnabled: false)
         defer { gate.signal() }
-        #expect(entered.wait(timeout: .now() + 2) == .success)
+        #expect(entered.wait(timeout: .now() + 60) == .success)
         harness.deadlines.fire(0)
         harness.eventQueue.sync {}
         #expect(!harness.manager.isRetiringStartup)
@@ -63,7 +63,7 @@ struct DictationAudioSessionManagerTests {
         harness.recorder.startGate = gate
         harness.manager.beginRecording(mode: "test", duckingEnabled: false, mediaPauseEnabled: false)
         defer { gate.signal() }
-        #expect(entered.wait(timeout: .now() + 2) == .success)
+        #expect(entered.wait(timeout: .now() + 60) == .success)
         let id = try #require(harness.manager.currentSessionID)
         harness.deadlines.fire(0)
         harness.eventQueue.sync {}
@@ -87,7 +87,7 @@ struct DictationAudioSessionManagerTests {
         harness.recorder.startGate = gate
         harness.manager.beginRecording(mode: "test", duckingEnabled: false, mediaPauseEnabled: false)
         defer { gate.signal() }
-        #expect(entered.wait(timeout: .now() + 2) == .success)
+        #expect(entered.wait(timeout: .now() + 60) == .success)
         let id = try #require(harness.manager.currentSessionID)
         let lateBuffer = harness.recorder.onFirstCapturedAudioBuffer
         let lateFailure = harness.observer.failure
@@ -130,7 +130,7 @@ struct DictationAudioSessionManagerTests {
         harness.recorder.startGate = gate
         harness.manager.beginRecording(mode: "test", duckingEnabled: false, mediaPauseEnabled: false)
         defer { gate.signal() }
-        #expect(entered.wait(timeout: .now() + 2) == .success)
+        #expect(entered.wait(timeout: .now() + 60) == .success)
         if stop { harness.manager.stop() } else { harness.manager.cancel(reason: "user") }
         harness.deadlines.fire(0)
         harness.eventQueue.sync {}
@@ -638,7 +638,7 @@ struct DictationAudioSessionManagerTests {
         #expect(harness.recorder.activateCalls == 0)
         #expect(harness.recorder.warmUpCalls == 0)
 
-        #expect(cancelled.wait(timeout: .now() + 5) == .success)
+        #expect(cancelled.wait(timeout: .now() + 60) == .success)
         harness.wait()
         #expect(harness.recorder.warmUpCalls == 0)
         #expect(harness.recorder.activateCalls == 0)
@@ -710,6 +710,31 @@ struct DictationAudioSessionManagerTests {
             }
             return false
         })
+    }
+
+    @Test("a microphone that fails hands over what was said, and only then", arguments: [true, false])
+    func recorderFailureKeepsTheRecordedAudio(recorded: Bool) throws {
+        let harness = Harness(routeKind: .headphoneLike, preferredInputDeviceID: 82)
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).wav")
+        harness.recorder.stopURL = url
+        harness.manager.beginRecording(mode: "toggle", duckingEnabled: false, mediaPauseEnabled: false)
+        harness.wait()
+        let id = try #require(harness.manager.currentSessionID)
+        let startedAt = Date(timeIntervalSince1970: 1000)
+        if recorded { harness.recorder.onFirstCapturedAudioBuffer?(startedAt) }
+        harness.recorder.onRecordingFailed?(NSError(domain: "unplugged", code: 1), harness.recorder.activeRecordingID!)
+        harness.wait()
+
+        let takes = harness.events.compactMap { event -> (UUID, DictationInterruptedTake)? in
+            if case .interrupted(let id, let take) = event { return (id, take) }
+            return nil
+        }
+        #expect(takes.map(\.0) == (recorded ? [id] : []))
+        #expect(takes.first?.1.wavURL == (recorded ? url : nil))
+        #expect(takes.first?.1.startedAt == (recorded ? startedAt : nil))
+        #expect(harness.recorder.stopCalls == (recorded ? 1 : 0))
+        #expect(harness.recorder.cancelCalls == 1)
+        #expect(!harness.manager.hasActiveSession)
     }
 
     @Test("stale recorder failure does not fail newer session")

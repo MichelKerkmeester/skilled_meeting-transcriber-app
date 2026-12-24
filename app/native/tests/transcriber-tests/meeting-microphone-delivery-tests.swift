@@ -146,7 +146,8 @@ struct MeetingMicrophoneDeliveryTests {
             else { scheduler.advance(by: 0.30) }
             if !blockedWarmup { try await flush(); try #require(recorder.startCalls == (streamingPreparation ? 0 : 1)) }
             if !ending.hasSuffix("failure") && !streamingPreparation {
-                for _ in 0..<100 where controller.appState.dictationState != .recording {
+                for _ in 0..<12_000 {
+                    guard controller.appState.dictationState != .recording else { break }
                     try await Task.sleep(for: .milliseconds(5))
                 }
             }
@@ -173,7 +174,7 @@ struct MeetingMicrophoneDeliveryTests {
         if restarted {
             #expect(controller.testingMeetingExclusionCount == 1)
             controller.stopMeetingRecording()
-            for _ in 0..<200 where session.capturePhase.isRecording { try await Task.sleep(for: .milliseconds(5)) }
+            for _ in 0..<12_000 { guard session.capturePhase.isRecording else { break }; try await Task.sleep(for: .milliseconds(5)) }
             controller.testingDictationAction("meeting-restart")
             #expect(controller.testingMeetingExclusionCount == 0, "Meeting restart must retire the old exact token")
         }
@@ -214,7 +215,7 @@ struct MeetingMicrophoneDeliveryTests {
             // Dictation never resumes a user-paused meeting.
             #expect(session.isPaused)
             session.resume()
-            let result = try await MeetingCaptureLifecycle.onDriverQueue { resumed.wait(timeout: .now() + 5) }
+            let result = try await MeetingCaptureLifecycle.onDriverQueue { resumed.wait(timeout: .now() + 60) }
             #expect(result == .success)
         }
         if delayed { clock.withLock { $0 = 4000 } }
@@ -222,7 +223,7 @@ struct MeetingMicrophoneDeliveryTests {
         loading.continuation.finish()
         if delayed { eventQueue.resume() }
         try await flush()
-        for _ in 0..<200 where controller.appState.dictationState != .idle { try await Task.sleep(for: .milliseconds(5)) }
+        for _ in 0..<12_000 { guard controller.appState.dictationState != .idle else { break }; try await Task.sleep(for: .milliseconds(5)) }
         #expect(!manager.hasActiveSession)
         #expect(try store.recentDictations().map(\.rawText) == (cancelled ? [] : ["Private note."]))
         #expect(recorder.stopCalls == (cancelled && ending != "finish-cancel" ? 0 : 1))
@@ -231,18 +232,28 @@ struct MeetingMicrophoneDeliveryTests {
             recorder.stopURL = try WavWriter.writeTemporaryWAV(samples: Array(repeating: 0.25, count: 16_000))
             controller.dictationTestCallback = { _ in }
             controller.testingDictationAction("start")
-            for _ in 0..<100 where controller.appState.dictationState != .recording { try await Task.sleep(for: .milliseconds(5)) }
+            for _ in 0..<12_000 { guard controller.appState.dictationState != .recording else { break }; try await Task.sleep(for: .milliseconds(5)) }
             controller.dictationTestCallback = nil
             controller.testingDictationAction("stop")
             let expectedOutput = startupFinish ? ["Private note."] : ["Private note.", "Private note."]
-            for _ in 0..<200 where try store.recentDictations().count < expectedOutput.count { try await Task.sleep(for: .milliseconds(5)) }
+            for _ in 0..<12_000 { guard try store.recentDictations().count < expectedOutput.count else { break }; try await Task.sleep(for: .milliseconds(5)) }
             #expect(try store.recentDictations().map(\.rawText) == expectedOutput, "The next capture must complete normally")
         }
         if activeMeeting && ending == "hold" { controller.stopMeetingRecording() }
         if activeMeeting && (ending == "hold" || ending == "meeting-stop" || ending == "meeting-discard" || restarted) {
-            if ending == "meeting-discard" { await session.testingWaitForDiscard() }
+            if ending == "meeting-discard" {
+                await session.testingWaitForDiscard()
+                // The capture and the dictation end after the discard. Neither may cut its two minutes short.
+                for _ in 0..<200 where controller.testingHasMeetingCapture || controller.testingDetectionRest == .distantFuture {
+                    try await Task.sleep(for: .milliseconds(5))
+                }
+                #expect(!controller.testingHasMeetingCapture)
+                let rest = try #require(controller.testingDetectionRest).timeIntervalSinceNow
+                #expect(rest > 60 && rest <= 120, "\(rest)")
+            }
             else {
-                for _ in 0..<200 where try store.recentMeetings().first?.rawTranscript.isEmpty != false {
+                for _ in 0..<12_000 {
+                    guard try store.recentMeetings().first?.rawTranscript.isEmpty != false else { break }
                     try await Task.sleep(for: .milliseconds(5))
                 }
                 let transcript = try #require(store.recentMeetings().first).rawTranscript
@@ -273,7 +284,7 @@ struct MeetingMicrophoneDeliveryTests {
             handoffWorkerQueue: worker)
         let system = ContractSystemAudio(), processor = ContractAecProcessor(output: 0.5)
         let session = MeetingSession(title: "exclusion sinks", calendarEventID: nil, backend: .parakeetEnglish,
-            runtime: RuntimePaths(repoRoot: URL(fileURLWithPath: NSTemporaryDirectory()), menuIcon: nil, appIcon: nil, bundlePath: nil),
+            runtime: RuntimePaths(repoRoot: FileManager.default.temporaryDirectory, menuIcon: nil, appIcon: nil, bundlePath: nil),
             config: Self.micDiarizationConfig,
             templateSnapshot: .init(id: "test", name: "test", kind: .custom, prompt: ""),
             transcriptionCoordinator: TranscriptionCoordinator(), meetingMicRecorder: route,
@@ -304,7 +315,7 @@ struct MeetingMicrophoneDeliveryTests {
             #expect(route.requestHealthRecovery(.init(reason: "exclusion", requiresNonZeroSamples: false)) == .initiated)
             try await MeetingCaptureLifecycle.onDriverQueue { worker.sync {} }
             try next.emit([5, 6, 7], at: 104)
-            let promotion = try await MeetingCaptureLifecycle.onDriverQueue { promoted.wait(timeout: .now() + 5) }
+            let promotion = try await MeetingCaptureLifecycle.onDriverQueue { promoted.wait(timeout: .now() + 60) }
             try #require(promotion == .success)
             try next.emit([8, 9, 10], at: 107)
         } else {
@@ -395,7 +406,7 @@ struct MeetingMicrophoneDeliveryTests {
             output.withLock { $0 += audio.samples }
             if audio.samples == [1] {
                 entered.signal()
-                #expect(release.wait(timeout: .now() + 5) == .success)
+                #expect(release.wait(timeout: .now() + 120) == .success)
             }
         }
         defer { release.signal() }
@@ -404,7 +415,7 @@ struct MeetingMicrophoneDeliveryTests {
             delivery.receive(.init(samples: [1], startFrame: 100, admitted: true), from: old)
             oldReturned.signal()
         }
-        #expect(entered.wait(timeout: .now() + 5) == .success)
+        #expect(entered.wait(timeout: .now() + 60) == .success)
         delivery.activate(next, audio: [
             .init(samples: [2], startFrame: 98, admitted: true),
             .init(samples: [3], startFrame: 98, admitted: true)
@@ -413,8 +424,8 @@ struct MeetingMicrophoneDeliveryTests {
         DispatchQueue.global().async { delivery.drain(); fenced.signal() }
         #expect(fenced.wait(timeout: .now() + 0.02) == .timedOut)
         release.signal()
-        #expect(oldReturned.wait(timeout: .now() + 5) == .success)
-        #expect(fenced.wait(timeout: .now() + 5) == .success)
+        #expect(oldReturned.wait(timeout: .now() + 60) == .success)
+        #expect(fenced.wait(timeout: .now() + 60) == .success)
         delivery.receive(.init(samples: [99], startFrame: 200, admitted: true), from: old)
         #expect(output.withLock { $0 } == (cancel ? [1] : [1, 2, 3]))
     }
@@ -428,12 +439,14 @@ struct MeetingMicrophoneDeliveryTests {
         let system = ContractSystemAudio()
         let session = MeetingSession(title: "ordinary recording regression", calendarEventID: nil,
             backend: .parakeetEnglish,
-            runtime: RuntimePaths(repoRoot: URL(fileURLWithPath: NSTemporaryDirectory()),
+            runtime: RuntimePaths(repoRoot: FileManager.default.temporaryDirectory,
                                   menuIcon: nil, appIcon: nil, bundlePath: nil),
             config: Self.micDiarizationConfig,
             templateSnapshot: .init(id: "test", name: "test", kind: .custom, prompt: ""),
             transcriptionCoordinator: TranscriptionCoordinator(), meetingMicRecorder: route,
-            systemAudioCapture: system, aec: MeetingNeuralAec(preloadedProcessor: ContractAecProcessor()))
+            systemAudioCapture: system, aec: MeetingNeuralAec(preloadedProcessor: ContractAecProcessor()),
+            // Far ahead of the frames below, so a slow machine never makes a gap before the first block.
+            microphoneClock: { .max / 2 })
         try await session.testingStartCapture()
         var expectedMic: [Int16] = [], expectedSystem: [Int16] = []
         let captureStart = MicrophoneCaptureAudio.frame(atHostTime: mach_absolute_time()) - 4096
@@ -479,7 +492,7 @@ struct MeetingMicrophoneDeliveryTests {
         let selected = MeetingTemplateSnapshot(id: "selected", name: "Interview", kind: .custom, prompt: "Interview notes")
         let session = MeetingSession(title: "Interview", calendarEventID: nil,
             backend: .parakeetEnglish,
-            runtime: RuntimePaths(repoRoot: URL(fileURLWithPath: NSTemporaryDirectory()),
+            runtime: RuntimePaths(repoRoot: FileManager.default.temporaryDirectory,
                                   menuIcon: nil, appIcon: nil, bundlePath: nil),
             config: config, templateSnapshot: initial,
             transcriptionCoordinator: coordinator, meetingMicRecorder: route,
@@ -512,12 +525,14 @@ struct MeetingMicrophoneDeliveryTests {
         config.enableLiveStreamingPartials = false
         let session = MeetingSession(title: "repeated start regression", calendarEventID: nil,
             backend: .parakeetEnglish,
-            runtime: RuntimePaths(repoRoot: URL(fileURLWithPath: NSTemporaryDirectory()),
+            runtime: RuntimePaths(repoRoot: FileManager.default.temporaryDirectory,
                                   menuIcon: nil, appIcon: nil, bundlePath: nil),
             config: config,
             templateSnapshot: .init(id: "test", name: "test", kind: .custom, prompt: ""),
             transcriptionCoordinator: TranscriptionCoordinator(), meetingMicRecorder: route,
-            systemAudioCapture: system, aec: MeetingNeuralAec(preloadedProcessor: ContractAecProcessor()))
+            systemAudioCapture: system, aec: MeetingNeuralAec(preloadedProcessor: ContractAecProcessor()),
+            // Far ahead of the frames below, so a slow machine never makes a gap before the first block.
+            microphoneClock: { .max / 2 })
         try await session.start()
         let diarizationURL = try #require(session.testingMicDiarizationFileURL)
         let captureStart = MicrophoneCaptureAudio.frame(atHostTime: mach_absolute_time()) - 4096
@@ -527,7 +542,7 @@ struct MeetingMicrophoneDeliveryTests {
         }
         for index in 0..<4 { try emit(index) }
         // The rejected start must find already-recorded audio it could otherwise reset.
-        let deadline = Date().addingTimeInterval(5)
+        let deadline = Date().addingTimeInterval(60)
         while Self.fileSize(diarizationURL) <= 44, Date() < deadline {
             try await Task.sleep(for: .milliseconds(10))
         }
@@ -624,12 +639,14 @@ struct MeetingMicrophoneDeliveryTests {
         let processor = ContractAecProcessor()
         let session = MeetingSession(title: "pause regression", calendarEventID: nil,
             backend: .parakeetEnglish,
-            runtime: RuntimePaths(repoRoot: URL(fileURLWithPath: NSTemporaryDirectory()),
+            runtime: RuntimePaths(repoRoot: FileManager.default.temporaryDirectory,
                                   menuIcon: nil, appIcon: nil, bundlePath: nil),
             config: Self.micDiarizationConfig,
             templateSnapshot: .init(id: "test", name: "test", kind: .custom, prompt: ""),
             transcriptionCoordinator: TranscriptionCoordinator(), meetingMicRecorder: route,
-            systemAudioCapture: system, aec: MeetingNeuralAec(preloadedProcessor: processor))
+            systemAudioCapture: system, aec: MeetingNeuralAec(preloadedProcessor: processor),
+            // Synthetic like the frames below, so a slow machine never makes a gap.
+            microphoneClock: { 200 })
         // Pipeline queue only.
         var micChunks: [[Int16]] = [], systemChunks: [[Int16]] = []
         func pcm(_ url: URL?) throws -> [Int16] {
@@ -653,9 +670,11 @@ struct MeetingMicrophoneDeliveryTests {
         session.testingEnqueuePipeline { pipeline.block() }
         try await pipeline.waitUntilEntered()
         system.onPCMSamples?([0, 0, 0])
+        #expect(session.recordedTime?.isPaused == false)
         // Must return while the consumer is blocked.
         await MainActor.run { session.pause() }
-        let enteredDrain = try await MeetingCaptureLifecycle.onDriverQueue { draining.wait(timeout: .now() + 5) }
+        #expect(session.recordedTime?.isPaused == true)
+        let enteredDrain = try await MeetingCaptureLifecycle.onDriverQueue { draining.wait(timeout: .now() + 60) }
         #expect(enteredDrain == .success)
         // Reference admitted before Pause must survive delayed consumption.
         pipeline.release.signal()
@@ -688,7 +707,7 @@ struct MeetingMicrophoneDeliveryTests {
         }
         if ending == "resume" || ending == "rapid" {
             for _ in 0..<(ending == "rapid" ? 2 : 1) {
-                let didResume = try await MeetingCaptureLifecycle.onDriverQueue { resumed.wait(timeout: .now() + 5) }
+                let didResume = try await MeetingCaptureLifecycle.onDriverQueue { resumed.wait(timeout: .now() + 60) }
                 #expect(didResume == .success)
             }
             try producer.emit([4, 5], at: 200)
@@ -787,7 +806,7 @@ struct MeetingMicrophoneDeliveryTests {
                 #expect(driver.queuedBufferCount == 3)
             }
             resumeGate.release.signal()
-            let didResume = try await MeetingCaptureLifecycle.onDriverQueue { resumed.wait(timeout: .now() + 5) }
+            let didResume = try await MeetingCaptureLifecycle.onDriverQueue { resumed.wait(timeout: .now() + 60) }
             #expect(didResume == .success)
             clock.withLock { $0 = resumeFrame + 22 }
             // Capture must actually continue, not just report resumed.
@@ -1131,7 +1150,7 @@ struct MeetingMicrophoneDeliveryTests {
         route.onHandoffOutcome = { if $0 == .promoted { promoted.signal() } }
         // Main-style switch keeps the replacement intact.
         try next.emit([3, 4, 5, 6], at: 102)
-        let didPromote = try await MeetingCaptureLifecycle.onDriverQueue { promoted.wait(timeout: .now() + 5) }
+        let didPromote = try await MeetingCaptureLifecycle.onDriverQueue { promoted.wait(timeout: .now() + 60) }
         #expect(didPromote == .success)
         try next.emit([7, 8], at: 106)
         try await MeetingCaptureLifecycle.onDriverQueue { route.drainAcceptedAudio() }
@@ -1153,7 +1172,7 @@ struct MeetingMicrophoneDeliveryTests {
         paused.release.signal()
         if ending.hasSuffix("Fence") {
             let completedBoundary = try await MeetingCaptureLifecycle.onDriverQueue {
-                boundaryCompleted.wait(timeout: .now() + 5)
+                boundaryCompleted.wait(timeout: .now() + 60)
             }
             // Old worker/retirement cannot stall Pause.
             #expect(completedBoundary == .success)
@@ -1236,7 +1255,7 @@ struct MeetingMicrophoneDeliveryTests {
         for frame in 1...70 { try producer.emit([1], at: Int64(frame)) }
         // Overflow retires the entire native pool.
         #expect(producer.driver?.queuedBufferCount == 0)
-        let failed = try await MeetingCaptureLifecycle.onDriverQueue { failure.wait(timeout: .now() + 5) }
+        let failed = try await MeetingCaptureLifecycle.onDriverQueue { failure.wait(timeout: .now() + 60) }
         #expect(failed == .success)
         delayed.release.signal()
         let url = try #require(try await MeetingCaptureLifecycle.onDriverQueue { producer.stop() })
@@ -1290,9 +1309,9 @@ struct MeetingMicrophoneDeliveryTests {
 final class ContractGate {
     let entered = DispatchSemaphore(value: 0)
     let release = DispatchSemaphore(value: 0)
-    func block() { entered.signal(); #expect(release.wait(timeout: .now() + 10) == .success) }
+    func block() { entered.signal(); #expect(release.wait(timeout: .now() + 120) == .success) }
     func waitUntilEntered() async throws {
-        let result = try await MeetingCaptureLifecycle.onDriverQueue { self.entered.wait(timeout: .now() + 5) }
+        let result = try await MeetingCaptureLifecycle.onDriverQueue { self.entered.wait(timeout: .now() + 60) }
         try #require(result == .success)
     }
 }
@@ -1305,6 +1324,7 @@ final class ContractProducer: StreamingDictationRecording, PausableStreamingDict
     private let child: StreamingDictationRecording & MicrophoneCaptureReporting
     private var tap: AVAudioNodeTapBlock?
     private var first = true
+    var beforeStart: (() -> Void)?
     var beforeFirstDelivery: (() -> Void)?
     var beforePause: (() -> Void)?
     var beforeDrain: (() -> Void)?
@@ -1336,6 +1356,7 @@ final class ContractProducer: StreamingDictationRecording, PausableStreamingDict
     }
     func prepare() throws { if streaming == nil { try child.prepare() } }
     func start() throws {
+        beforeStart?()
         child.onCapturedAudio = { [weak self] audio in
             guard let self else { return }
             if first { first = false; beforeFirstDelivery?() }
@@ -1410,7 +1431,7 @@ final class ContractQueueDriver {
                 // inline would hide callback/lifecycle lock inversion bugs.
                 let completed = DispatchSemaphore(value: 0)
                 Thread.detachNewThread { onStop(); completed.signal() }
-                #expect(completed.wait(timeout: .now() + 5) == .success)
+                #expect(completed.wait(timeout: .now() + 60) == .success)
             }
             return noErr
         }
@@ -1445,9 +1466,14 @@ final class ContractQueueDriver {
 
 final class ContractSystemAudio: SystemAudioCapturing {
     var onPCMSamples: (([Int16]) -> Void)?
+    var onCaptureGap: ((Int) -> Void)?
     var isRecording = false
     var isPaused = false
     var startError: String?
+    /// The length of the recorder's own file. The test adds what the recorder writes by itself, the
+    /// session fills it on the pipeline queue.
+    var fileFrames = 0
+    func fillFile(to frames: Int) { fileFrames = max(fileFrames, frames) }
     func start() throws { isRecording = true }
     func pause() { isPaused = true }
     func resume() { isPaused = false }

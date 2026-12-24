@@ -119,6 +119,24 @@ struct DesignSystemComponentsTests {
         #expect(TranscriberUnderlineTabsLogic.moved(from: 2, count: 0, key: .next) == 0)
     }
 
+    // MARK: - Notice message and tone
+
+    @Test("a one-word notice message draws on one line, and several words wrap")
+    func noticeMessageWordRule() {
+        #expect(TranscriberNoticeMessageLogic.isSingleWord("Rindfleischetikettierungsüberwachungsaufgabenübertragungsgesetz"))
+        #expect(TranscriberNoticeMessageLogic.isSingleWord("Undo"))
+        #expect(!TranscriberNoticeMessageLogic.isSingleWord("Try again or choose another model."))
+        #expect(!TranscriberNoticeMessageLogic.isSingleWord("Two  spaces"))
+        #expect(!TranscriberNoticeMessageLogic.isSingleWord(""))
+    }
+
+    @Test("a neutral notice panel takes no tone, so no hue inks the question")
+    func neutralNoticeTakesNoTone() {
+        #expect(TranscriberNotice.panelTone(.neutral) == nil)
+        #expect(TranscriberNotice.panelGlyph(.neutral) == .info)
+        #expect(TranscriberNotice.panelTone(.info) == .info)
+    }
+
     // MARK: - Table measurement
 
     @Test("Table text measurement grows with the text and includes the cell inset")

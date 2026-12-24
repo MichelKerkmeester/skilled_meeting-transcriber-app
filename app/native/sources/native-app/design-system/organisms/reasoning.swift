@@ -21,6 +21,9 @@ public enum TranscriberReasoningState: Equatable, Sendable {
 /// or runs a timer. Elapsed duration is optional and supplied by the host.
 /// Manual disclosure state survives text/state updates with a stable view identity.
 public struct TranscriberReasoning: View {
+    /// The column of the elapsed time, sized for its widest form.
+    private static let durationColumnWidth: CGFloat = 48
+
     private let summary: String
     private let state: TranscriberReasoningState
     private let elapsedSeconds: TimeInterval?
@@ -42,27 +45,29 @@ public struct TranscriberReasoning: View {
     public var body: some View {
         DisclosureGroup(isExpanded: $isExpanded) {
             if !summary.isEmpty {
-                TranscriberMarkdownResponse(summary, inlineContent: Self.summaryInlineContent).font(theme.font(size: 12))
+                TranscriberMarkdownResponse(summary, inlineContent: Self.summaryInlineContent).font(theme.caption())
                     .foregroundStyle(theme.muted)
                     .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, theme.metric(10))
+                    .padding(.top, theme.spacing10)
             }
         } label: {
-            HStack(spacing: theme.metric(8)) {
-                TranscriberPhosphorIcon(.brain, size: 16).accessibilityHidden(true)
+            HStack(spacing: theme.spacing8) {
+                TranscriberPhosphorIcon(.brain, size: theme.glyphMedium).accessibilityHidden(true)
                 Group {
                     if state == .completed {
                         Text(state.label)
                     } else {
                         TranscriberShimmer(state.label)
                     }
-                }.font(theme.font(size: 12, weight: .medium))
-                Spacer(minLength: 8)
+                }.font(theme.caption(.medium))
+                Spacer(minLength: theme.spacing8)
                 if let duration = Self.durationLabel(elapsedSeconds) {
-                    Text(duration).font(theme.font(size: 11).monospacedDigit())
+                    // The settled clock form, right aligned in a fixed column sized for its widest form.
+                    Text(duration).font(theme.metadata().monospacedDigit())
                         .foregroundStyle(theme.muted)
+                        .frame(width: theme.metric(Self.durationColumnWidth), alignment: .trailing)
                         .accessibilityLabel("Elapsed \(duration)")
                 }
             }
@@ -79,10 +84,17 @@ public struct TranscriberReasoning: View {
         return result
     }
 
+    /// The settled duration form: mm:ss under an hour, h:mm:ss above it, as every clock reads.
     static func durationLabel(_ seconds: TimeInterval?) -> String? {
         guard let seconds, seconds.isFinite, seconds >= 0 else { return nil }
         // Avoid overflow for erroneous host durations while preserving useful values.
         let total = Int(min(seconds.rounded(.down), 31_536_000))
-        return total < 60 ? "\(total)s" : "\(total / 60)m \(total % 60)s"
+        let hours = total / 3600
+        let minutes = (total % 3600) / 60
+        let remainder = total % 60
+        if hours > 0 {
+            return String(format: "%d:%02d:%02d", hours, minutes, remainder)
+        }
+        return String(format: "%02d:%02d", minutes, remainder)
     }
 }

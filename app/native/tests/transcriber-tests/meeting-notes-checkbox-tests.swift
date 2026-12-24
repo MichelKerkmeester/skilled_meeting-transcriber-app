@@ -109,11 +109,9 @@ struct MeetingNotesCheckboxTests {
         #expect(rhythm.spacing(at: 0, kinds: headingAfterList).bottom == rhythm.lineBoxPadding)
         #expect(MeetingNotesRhythm.kind(.listItem(TranscriberMarkdownListItem(depth: 0, marker: .ordered("12."), text: "Numbered"))) == .list)
         #expect(MeetingNotesRhythm.kind(.paragraph("2025 was busy")) == .body)
-        // List text starts 40 points in, after the 14 point marker column, for a bullet and a number.
-        #expect(rhythm.listLeadingInset + rhythm.markerColumnWidth + rhythm.listMarkerSpacing == 40)
-        #expect(rhythm.numberedLeadingInset + rhythm.numberColumnWidth + 8 == 40)
-        // In a narrow pane a number's text starts where a bullet's does too.
-        #expect(rhythm.compactNumberColumnWidth == rhythm.compactListLeadingInset + rhythm.markerColumnWidth)
+        // List text starts one sign column in, and a bullet, a number and a task share that column,
+        // in a narrow pane too: the column is the editor's task text inset, so both views agree.
+        #expect(NotesListSign.column == rem(NotesEditorMetrics.taskTextInset))
     }
 
     @Test("A list of another kind after a blank line stands apart from the list before it")
@@ -163,7 +161,5 @@ struct MeetingNotesCheckboxTests {
         #expect(document.continuesQuote(after: 0))
         #expect(!document.continuesQuote(after: 1))
         #expect(!document.continuesQuote(after: 2))
-        // A narrow pane keeps the marker column but drops the document margin.
-        #expect(MeetingNotesRhythm.compactListLeadingInset < MeetingNotesRhythm.listLeadingInset)
     }
 }

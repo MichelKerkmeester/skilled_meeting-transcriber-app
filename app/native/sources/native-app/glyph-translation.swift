@@ -189,7 +189,7 @@ enum TranscriberGlyphTranslation {
         "pencil.tip": TranscriberGlyphDescriptor(name: .penNib, weight: .line),
         "person.2": TranscriberGlyphDescriptor(name: .users, weight: .line),
         "person.2.fill": TranscriberGlyphDescriptor(name: .users, weight: .state),
-        "person.2.wave.2": TranscriberGlyphDescriptor(name: .usersThree, weight: .line, badge: .waveform),
+        "person.2.wave.2": TranscriberGlyphDescriptor(name: .userSound, weight: .line),
         "person.3.fill": TranscriberGlyphDescriptor(name: .usersThree, weight: .state),
         "person.badge.plus": TranscriberGlyphDescriptor(name: .userPlus, weight: .line),
         "person.crop.circle": TranscriberGlyphDescriptor(name: .userCircle, weight: .line),

@@ -11,6 +11,10 @@ enum TranscriptCleanupError: LocalizedError {
     case missingConfiguration(String)
     case rejectedOutput
     case emptyResponse(String)
+    /// The provider stopped before the end of the text, so the reply misses words.
+    case incompleteOutput(String)
+    /// The selected model has no room for the text and a useful reply, so nothing was sent.
+    case textTooLong(String)
     case backendFailed(String)
 
     var errorDescription: String? {
@@ -21,8 +25,28 @@ enum TranscriptCleanupError: LocalizedError {
             return "Transcript cleanup output was rejected by safety checks."
         case let .emptyResponse(backend):
             return "\(backend) returned an empty transcript cleanup response."
+        case let .incompleteOutput(backend):
+            return "\(backend) stopped before the text was finished, so the reply was not used."
+        case let .textTooLong(backend):
+            return "The text is too long for the selected \(backend) model, so it was not sent."
         case let .backendFailed(message):
             return message
+        }
+    }
+
+    /// Shown after a dictation whose cleanup was cut. The words are safe, but they are not cleaned.
+    static let cutReplyNotice = "Cleanup stopped early. Your original words were used."
+
+    /// True when a model began its reply and stopped before the end. A model that
+    /// could not be reached or refused the request never had a reply to cut.
+    static func isCutReply(_ error: any Error) -> Bool {
+        switch error {
+        case TranscriptCleanupError.incompleteOutput, Qwen3PostProcessorError.incompleteReply,
+             ChatGPTResponsesError.incompleteReply, ChatGPTResponsesError.streamEnded, ChatGPTResponsesError.connectionLost,
+             ChatGPTResponsesError.replyFailed:
+            return true
+        default:
+            return false
         }
     }
 }
@@ -36,11 +60,16 @@ struct TranscriptCleanupResult {
 
 // MARK: - 4. TRANSCRIPT CLEANUP CLIENT
 enum TranscriptCleanupClient {
+    typealias Send = (URLRequest) async throws -> (Data, URLResponse)
+
     private static let openAIResponsesURL = URL(string: "https://api.openai.com/v1/responses")!
     private static let anthropicURL = URL(string: "https://api.anthropic.com/v1/messages")!
     private static let defaultOllamaBaseURL = URL(string: "http://localhost:11434")!
     private static let requestTimeout: TimeInterval = 120
     private static let defaultMaxOutputTokens = 1000
+    /// Room that common endpoints still accept. A longer reply ends with a
+    /// length stop, and the dictation then keeps its raw words.
+    private static let maximumCleanupOutputTokens = 16_000
     private static let hostedAppContextCharacterLimit = 5_000
 
     static func defaultModel(for backend: TranscriptCleanupBackendOption) -> String {
@@ -128,12 +157,26 @@ enum TranscriptCleanupClient {
         }
     }
 
+    /// Room for a reply as long as the dictation. Two bytes per token is
+    /// generous for Latin text, and it still fits other scripts.
+    static func cleanupOutputTokenLimit(for text: String, backend: TranscriptCleanupBackendOption) -> Int {
+        let reserve: Int
+        switch backend.llmBackend {
+        case .some(.anthropic): reserve = AnthropicModelPolicy.cleanupMaxOutputTokens
+        // OpenAI counts the chosen Thinking level toward the same limit.
+        case .some(.openAI): reserve = 4_000
+        default: reserve = defaultMaxOutputTokens
+        }
+        return min(reserve + text.utf8.count / 2, maximumCleanupOutputTokens)
+    }
+
     static func clean(
         text: String,
         systemPrompt: String,
         appContext: String?,
         backend: TranscriptCleanupBackendOption,
-        config: AppConfig
+        config: AppConfig,
+        send: Send = { try await URLSession.shared.data(for: $0) }
     ) async throws -> TranscriptCleanupResult {
         let model = configuredModel(for: backend, config: config)
         let userPrompt = Qwen3PostProcessorConfig.formatInput(
@@ -148,9 +191,14 @@ enum TranscriptCleanupClient {
             backend: backend,
             model: model,
             config: config,
-            maxOutputTokens: backend.llmBackend == .anthropic ? AnthropicModelPolicy.cleanupMaxOutputTokens : nil,
+            // ChatGPT takes no limit, so it is not sent one.
+            maxOutputTokens: backend.llmBackend == .chatGPT
+                ? nil : cleanupOutputTokenLimit(for: text, backend: backend),
+            // A cleaned dictation is about as long as the dictation.
+            minimumOutputTokens: OllamaContextPolicy.estimatedTokens(utf8Bytes: text.utf8.count),
             reasoningEffort: config.transcriptCleanupReasoningEffort,
-            logCategory: "postproc"
+            logCategory: "postproc",
+            send: send
         )
 
         let cleaned = cleanOutput(raw)
@@ -164,6 +212,8 @@ enum TranscriptCleanupClient {
         return TranscriptCleanupResult(rawOutput: raw, cleanedOutput: trimmed, model: model)
     }
 
+    /// `minimumOutputTokens` is the shortest reply that is still useful. Only Ollama reads it,
+    /// where a small model may not hold `maxOutputTokens`. Without it a part of the model counts.
     static func generate(
         systemPrompt: String,
         userPrompt: String,
@@ -171,11 +221,13 @@ enum TranscriptCleanupClient {
         model: String,
         config: AppConfig,
         maxOutputTokens: Int? = nil,
+        minimumOutputTokens: Int? = nil,
         reasoningEffort: ReasoningEffort? = nil,
-        logCategory: String = "generation"
+        logCategory: String = "generation",
+        send: Send = { try await URLSession.shared.data(for: $0) }
     ) async throws -> String {
         guard let llmBackend = backend.llmBackend else {
-            throw TranscriptCleanupError.missingConfiguration("Local generation is handled on device.")
+            throw TranscriptCleanupError.missingConfiguration("Local generation is handled on this Mac.")
         }
         switch llmBackend {
         case .chatGPT:
@@ -194,7 +246,8 @@ enum TranscriptCleanupClient {
                 model: model,
                 config: config,
                 maxOutputTokens: maxOutputTokens ?? defaultMaxOutputTokens,
-                reasoningEffort: reasoningEffort
+                reasoningEffort: reasoningEffort,
+                send: send
             )
         case .anthropic:
             let apiKey = MeetingSummaryClient.resolvedAnthropicAPIKey(config: config)
@@ -209,10 +262,11 @@ enum TranscriptCleanupClient {
                 model: model,
                 maxOutputTokens: maxOutputTokens ?? defaultMaxOutputTokens,
                 backend: "Anthropic",
-                workspaceID: MeetingSummaryClient.resolvedAnthropicWorkspaceID(config: config)
+                workspaceID: MeetingSummaryClient.resolvedAnthropicWorkspaceID(config: config),
+                send: send
             )
         case .ollama:
-            return try await cleanWithOllama(systemPrompt: systemPrompt, userPrompt: userPrompt, model: model, config: config, maxOutputTokens: maxOutputTokens ?? defaultMaxOutputTokens)
+            return try await cleanWithOllama(systemPrompt: systemPrompt, userPrompt: userPrompt, model: model, config: config, maxOutputTokens: maxOutputTokens ?? defaultMaxOutputTokens, minimumOutputTokens: minimumOutputTokens, send: send)
         case .lmStudio:
             guard let requestURL = MeetingSummaryClient.resolveLMStudioURL(config: cleanupConfig(config, model: model)) else {
                 throw TranscriptCleanupError.missingConfiguration("Invalid LM Studio URL: \(config.lmStudioURL)")
@@ -224,7 +278,8 @@ enum TranscriptCleanupClient {
                 systemPrompt: systemPrompt,
                 userPrompt: userPrompt,
                 model: model,
-                maxOutputTokens: maxOutputTokens ?? defaultMaxOutputTokens
+                maxOutputTokens: maxOutputTokens ?? defaultMaxOutputTokens,
+                send: send
             )
         case .customLLM:
             let format = CustomLLMFormat(rawValue: config.customLLMFormat) ?? .openAI
@@ -264,7 +319,8 @@ enum TranscriptCleanupClient {
                     userPrompt: userPrompt,
                     model: configuredModel,
                     maxOutputTokens: maxOutputTokens ?? defaultMaxOutputTokens,
-                    extraHeaders: extraHeaders
+                    extraHeaders: extraHeaders,
+                    send: send
                 )
             case .anthropic:
                 return try await cleanWithAnthropic(
@@ -274,7 +330,8 @@ enum TranscriptCleanupClient {
                     userPrompt: userPrompt,
                     model: configuredModel,
                     maxOutputTokens: maxOutputTokens ?? defaultMaxOutputTokens,
-                    extraHeaders: extraHeaders
+                    extraHeaders: extraHeaders,
+                    send: send
                 )
             }
         default:
@@ -323,7 +380,8 @@ enum TranscriptCleanupClient {
         model: String,
         config: AppConfig,
         maxOutputTokens: Int = defaultMaxOutputTokens,
-        reasoningEffort: ReasoningEffort? = nil
+        reasoningEffort: ReasoningEffort? = nil,
+        send: Send
     ) async throws -> String {
         let apiKey = MeetingSummaryClient.resolvedOpenAIAPIKey(config: config)
         guard !apiKey.isEmpty else {
@@ -343,13 +401,11 @@ enum TranscriptCleanupClient {
         request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
 
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await send(request)
         try validateHTTPResponse(response, data: data, backend: "OpenAI")
-        guard
-            let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
-            let text = extractResponsesText(from: json),
-            !text.isEmpty
-        else {
+        let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] ?? [:]
+        try requireFinished(.openAIResponses(json), backend: "OpenAI")
+        guard let text = extractResponsesText(from: json), !text.isEmpty else {
             throw TranscriptCleanupError.emptyResponse("OpenAI")
         }
         return text
@@ -379,13 +435,32 @@ enum TranscriptCleanupClient {
         userPrompt: String,
         model: String,
         config: AppConfig,
-        maxOutputTokens: Int = defaultMaxOutputTokens
+        maxOutputTokens: Int = defaultMaxOutputTokens,
+        minimumOutputTokens: Int? = nil,
+        send: Send
     ) async throws -> String {
         let baseURL = resolveConfiguredOllamaURL(config: config)
         guard let baseURL else {
             throw TranscriptCleanupError.missingConfiguration("Invalid Ollama URL: \(config.ollamaURL)")
         }
         let chatURL = baseURL.appendingPathComponent("api/chat")
+        var options = ["num_predict": maxOutputTokens]
+        let promptBytes = systemPrompt.utf8.count + userPrompt.utf8.count
+        let needed = OllamaContextPolicy.contextTokens(promptBytes: promptBytes, outputTokens: maxOutputTokens, limits: .init())
+        if let needed, needed > OllamaContextPolicy.smallestServerDefault {
+            // The server drops the start of a longer text without a word.
+            let limits = try await OllamaContextPolicy.limits(model: model, chatURL: chatURL, send: send)
+            // The wanted limit is generous, so a model that cannot hold it still gets the request.
+            guard let room = OllamaContextPolicy.room(
+                promptBytes: promptBytes,
+                wantedOutput: maxOutputTokens,
+                minimumOutput: minimumOutputTokens
+                    ?? OllamaContextPolicy.outputReserve(requested: maxOutputTokens, limits: limits),
+                limits: limits
+            ) else { throw TranscriptCleanupError.textTooLong("Ollama") }
+            options["num_ctx"] = room.contextTokens
+            options["num_predict"] = room.outputTokens
+        }
         let body: [String: Any] = [
             "model": model,
             "messages": [
@@ -393,7 +468,7 @@ enum TranscriptCleanupClient {
                 ["role": "user", "content": userPrompt],
             ],
             "stream": false,
-            "options": ["num_predict": maxOutputTokens],
+            "options": options,
         ]
         var request = URLRequest(url: chatURL)
         request.timeoutInterval = requestTimeout
@@ -401,10 +476,11 @@ enum TranscriptCleanupClient {
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
 
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await send(request)
         try validateHTTPResponse(response, data: data, backend: "Ollama")
+        let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] ?? [:]
+        try requireFinished(.ollama(json), backend: "Ollama")
         guard
-            let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
             let message = json["message"] as? [String: Any],
             let text = message["content"] as? String,
             !text.isEmpty
@@ -438,7 +514,8 @@ enum TranscriptCleanupClient {
         userPrompt: String,
         model: String,
         maxOutputTokens: Int = defaultMaxOutputTokens,
-        extraHeaders: [String: String] = [:]
+        extraHeaders: [String: String] = [:],
+        send: Send
     ) async throws -> String {
         var body: [String: Any] = [
             "model": model,
@@ -462,13 +539,11 @@ enum TranscriptCleanupClient {
         }
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
 
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await send(request)
         try validateHTTPResponse(response, data: data, backend: backend)
-        guard
-            let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
-            let text = extractChatCompletionsText(from: json),
-            !text.isEmpty
-        else {
+        let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] ?? [:]
+        try requireFinished(.chatCompletions(json), backend: backend)
+        guard let text = extractChatCompletionsText(from: json), !text.isEmpty else {
             throw TranscriptCleanupError.emptyResponse(backend)
         }
         return text
@@ -483,7 +558,8 @@ enum TranscriptCleanupClient {
         maxOutputTokens: Int = defaultMaxOutputTokens,
         backend: String = "Custom LLM",
         workspaceID: String = "",
-        extraHeaders: [String: String] = [:]
+        extraHeaders: [String: String] = [:],
+        send: Send
     ) async throws -> String {
         var body: [String: Any] = [
             "model": model,
@@ -505,16 +581,20 @@ enum TranscriptCleanupClient {
             request.setValue(value, forHTTPHeaderField: name)
         }
 
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await send(request)
         try validateHTTPResponse(response, data: data, backend: backend)
-        guard
-            let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
-            let text = extractAnthropicText(from: json),
-            !text.isEmpty
-        else {
+        let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] ?? [:]
+        try requireFinished(.anthropicMessages(json), backend: backend)
+        guard let text = extractAnthropicText(from: json), !text.isEmpty else {
             throw TranscriptCleanupError.emptyResponse(backend)
         }
         return text
+    }
+
+    /// A reply that stopped early looks like a finished one, only shorter. Using
+    /// it would drop the end of what the person said.
+    private static func requireFinished(_ reason: ProviderStopReason, backend: String) throws {
+        guard reason == .finished else { throw TranscriptCleanupError.incompleteOutput(backend) }
     }
 
     private static func validateHTTPResponse(_ response: URLResponse, data: Data, backend: String) throws {

@@ -136,6 +136,37 @@ struct ChatGPTAuthTests {
         #expect(auth.extractCode(from: request) == "mycode")
     }
 
+    // MARK: - Token refresh
+
+    @Test("two requests at the end of a token share one refresh, also across managers")
+    @MainActor
+    func concurrentRequestsShareOneRefresh() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let vault = TestCredentialVault()
+        try vault.write(JSONSerialization.data(withJSONObject: [
+            "access_token": "synthetic-old", "refresh_token": "synthetic-refresh", "expires_at": "0",
+        ]), account: "chatgpt-auth")
+        var refreshes = 0
+        // The second use of a refresh token is refused, as a strict service would.
+        let load: (URLRequest) async throws -> (Data, URLResponse) = { request in
+            refreshes += 1
+            let isFirst = refreshes == 1
+            try await Task.sleep(for: .milliseconds(50))
+            return (Data(#"{"access_token":"synthetic-new","refresh_token":"synthetic-rotated","expires_in":3600}"#.utf8),
+                    HTTPURLResponse(url: request.url!, statusCode: isFirst ? 200 : 400, httpVersion: nil, headerFields: nil)!)
+        }
+        let summary = ChatGPTAuthManager(supportDirectory: root, vault: vault, load: load)
+        let settings = ChatGPTAuthManager(supportDirectory: root, vault: vault, load: load)
+        async let first = summary.validAccessToken().token
+        async let second = summary.validAccessToken().token
+        async let third = settings.validAccessToken().token
+        let tokens = try await [first, second, third]
+        #expect(tokens == ["synthetic-new", "synthetic-new", "synthetic-new"])
+        #expect(refreshes == 1)
+        #expect(try await settings.validAccessToken().token == "synthetic-new")
+        #expect(refreshes == 1)
+    }
+
     // MARK: - JWT Account ID Extraction
 
     @Test("extracts chatgpt_account_id from top-level claim")

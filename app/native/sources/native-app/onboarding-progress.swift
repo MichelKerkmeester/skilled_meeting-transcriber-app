@@ -77,7 +77,8 @@ enum OnboardingPermissionGate {
         dictationTestStep: Int,
         useCoreAudioTap: Bool = true
     ) -> Int {
-        let gatedStep = useCase.includesPushToTalk ? dictationTestStep : OnboardingFlow.finishStep
+        // Without a shortcut to try, the first page past the access view is Calendar.
+        let gatedStep = useCase.includesPushToTalk ? dictationTestStep : OnboardingFlow.calendarStep
         if requestedStep >= gatedStep
             && !hasRequiredPermissions(permissions, for: useCase, useCoreAudioTap: useCoreAudioTap) {
             return permissionsStep

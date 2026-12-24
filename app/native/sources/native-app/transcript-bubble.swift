@@ -28,7 +28,8 @@ enum TranscriptBubbleStyle {
 
     /// The room left on the far side of a bubble, so a long line never runs the full width and
     /// your lines and theirs stay on their own sides.
-    static func gutter(_ m: TranscriberMetrics) -> CGFloat { m.rem(40) }
+    static func gutter(_ m: TranscriberMetrics) -> CGFloat { m.rem(gutterWidth) }
+    private static let gutterWidth: CGFloat = 40
 }
 
 // MARK: - 3. BUBBLE SURFACE
@@ -42,8 +43,8 @@ extension View {
         @ViewBuilder fill: () -> Fill
     ) -> some View {
         self
-            .padding(.horizontal, m.rem(8))
-            .padding(.vertical, m.rem(6))
+            .padding(.horizontal, m.spacing8)
+            .padding(.vertical, m.spacing6)
             .background(fill())
             .clipShape(RoundedRectangle(cornerRadius: m.cornerSmall))
             .overlay {
@@ -77,7 +78,7 @@ struct TranscriptBubbleCopyButton: View {
         Button(action: copy) {
             TranscriberIcon((didCopy) ? .check : .copy, size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(didCopy ? TranscriberTheme.successText : TranscriberTheme.textSecondary)
-                .frame(width: metrics.rem(28), height: metrics.rem(28))
+                .frame(width: metrics.controlHeight, height: metrics.controlHeight)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

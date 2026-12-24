@@ -40,6 +40,26 @@ enum FloatingMeetingTranscriptPlacement {
     }
 }
 
+/// The measures of the transcript panel under the notch, so a picture hangs it under the bar the
+/// way the controller places it. The panel view frames itself to this size.
+enum FloatingMeetingTranscriptLayout {
+    /// The size the controller gives the panel under the cutout: the placement's own panel size.
+    static func panelSize() -> CGSize {
+        CGSize(width: FloatingMeetingTranscriptPlacement.panelSize.width,
+               height: FloatingMeetingTranscriptPlacement.panelSize.height)
+    }
+
+    /// The height the controller gives the panel under the cutout.
+    static func height() -> CGFloat {
+        panelSize().height
+    }
+
+    /// The header's height, which the view draws and the click zones read.
+    static let headerHeight: CGFloat = 42
+    /// The dot beside the capture mode.
+    static let captureDotSide: CGFloat = 6
+}
+
 // MARK: - 3. FLOATING MEETING TRANSCRIPT INTERACTION
 enum FloatingMeetingTranscriptInteraction: Equatable {
     case dismiss
@@ -54,7 +74,7 @@ enum FloatingMeetingTranscriptInteraction: Equatable {
 
     static func action(at point: NSPoint, in panelFrame: NSRect, showsCaptureMode: Bool = false) -> Self? {
         guard panelFrame.contains(point) else { return nil }
-        let headerMinY = panelFrame.maxY - 42
+        let headerMinY = panelFrame.maxY - FloatingMeetingTranscriptLayout.headerHeight
         guard point.y >= headerMinY else { return nil }
 
         // Match header below: 16pt trailing padding, 24pt buttons, 8pt
@@ -90,7 +110,13 @@ enum FloatingMeetingTranscriptInteraction: Equatable {
 final class FloatingMeetingTranscriptModel {
     let presentation = LiveTranscriptPresentationModel()
     var isPaused = false
+    /// The indicator's color, which inks the edge of the panel under the camera.
+    var accent = TranscriberTheme.accent
     var captureMode = MeetingCaptureModePresentation()
+    /// Reads the running meeting's models while the panel draws, so a change shows at once.
+    var models: () -> FloatingMeetingModels? = { nil }
+    /// Reads where the running meeting stands, for the times beside its lines.
+    var timeline: () -> LiveTranscriptTimeline? = { nil }
     var isPresented = false
     var didCopy = false
 
@@ -149,6 +175,11 @@ final class FloatingMeetingTranscriptPanelController {
     private let onTogglePause: () -> Void
     private let onSetCaptureMode: (MeetingCaptureMode) -> Void
     private let onRetryCaptureMode: () -> Void
+    /// The request id of the model menu this panel's own trigger presented. Only that menu keeps
+    /// the panel drawn while the pointer is outside its frame. Tests set it directly.
+    var modelMenuRequestID: UUID?
+    private let onOwnMenuClosed: () -> Void
+    private var menuCloseObserver: NSObjectProtocol?
     private var hostingView: FirstMouseHostingView<FloatingMeetingTranscriptPanelView>?
 
     init(
@@ -158,7 +189,8 @@ final class FloatingMeetingTranscriptPanelController {
         onDismiss: @escaping () -> Void,
         onTogglePause: @escaping () -> Void,
         onSetCaptureMode: @escaping (MeetingCaptureMode) -> Void = { _ in },
-        onRetryCaptureMode: @escaping () -> Void = {}
+        onRetryCaptureMode: @escaping () -> Void = {},
+        onOwnMenuClosed: @escaping () -> Void = {}
     ) {
         self.usesNotchBackground = usesNotchBackground
         self.onHoverChanged = onHoverChanged
@@ -167,6 +199,16 @@ final class FloatingMeetingTranscriptPanelController {
         self.onTogglePause = onTogglePause
         self.onSetCaptureMode = onSetCaptureMode
         self.onRetryCaptureMode = onRetryCaptureMode
+        self.onOwnMenuClosed = onOwnMenuClosed
+        menuCloseObserver = NotificationCenter.default.addObserver(
+            forName: .transcriberMenuPanelDidClose, object: nil, queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in self?.menuPanelDidClose() }
+        }
+    }
+
+    deinit {
+        if let menuCloseObserver { NotificationCenter.default.removeObserver(menuCloseObserver) }
     }
 
     var isVisible: Bool {
@@ -185,9 +227,17 @@ final class FloatingMeetingTranscriptPanelController {
         model.isPaused = paused
     }
 
+    func setAccent(_ accent: Color) {
+        model.accent = accent
+    }
+
     func setCaptureMode(_ presentation: MeetingCaptureModePresentation) {
         model.captureMode = presentation
     }
+
+    func setModels(_ models: @escaping () -> FloatingMeetingModels?) { model.models = models }
+
+    func setTimeline(_ timeline: @escaping () -> LiveTranscriptTimeline?) { model.timeline = timeline }
 
     func show(in containerView: NSView, frame: NSRect) {
         let hostingView = hostingView ?? makeHostingView()
@@ -218,8 +268,21 @@ final class FloatingMeetingTranscriptPanelController {
         hostingView = nil
     }
 
-    func containsMouseLocation() -> Bool {
-        screenFrame?.contains(NSEvent.mouseLocation) == true
+    /// Whether the pointer is inside the panel, or on the model menu this panel opened itself.
+    /// Any other menu leaves the hover exit free to hide the panel.
+    func containsMouseLocation(at location: NSPoint) -> Bool {
+        if screenFrame?.contains(location) == true { return true }
+        guard isVisible, let requestID = modelMenuRequestID else { return false }
+        return TranscriberMenuPanelHost.shared.currentRequestID == requestID
+    }
+
+    /// A menu closed. When it was this panel's own, however it closed, the exemption lapses and
+    /// the surface asks the hover exit again, so a hide the open menu held back is not dropped.
+    private func menuPanelDidClose() {
+        guard let requestID = modelMenuRequestID,
+              TranscriberMenuPanelHost.shared.currentRequestID != requestID else { return }
+        modelMenuRequestID = nil
+        onOwnMenuClosed()
     }
 
     private var screenFrame: NSRect? {
@@ -275,6 +338,7 @@ final class FloatingMeetingTranscriptPanelController {
                 model: model,
                 usesNotchBackground: usesNotchBackground,
                 onHoverChanged: onHoverChanged,
+                onModelMenuPresent: { [weak self] id in self?.modelMenuRequestID = id },
                 onOpenNotes: onOpenNotes,
                 onDismiss: onDismiss,
                 onTogglePause: onTogglePause,
@@ -294,6 +358,8 @@ struct FloatingMeetingTranscriptPanelView: View {
     let model: FloatingMeetingTranscriptModel
     let usesNotchBackground: Bool
     let onHoverChanged: (Bool) -> Void
+    /// Runs with the request id when the panel's own model menu opens.
+    var onModelMenuPresent: (UUID) -> Void = { _ in }
     let onOpenNotes: () -> Void
     let onDismiss: () -> Void
     let onTogglePause: () -> Void
@@ -326,6 +392,9 @@ struct FloatingMeetingTranscriptPanelView: View {
                 header
                 Divider().background(TranscriberTheme.surfaceBorder)
                 captureModeSection
+                if let models = model.models() {
+                    FloatingMeetingModelRow(models: models, onPresent: onModelMenuPresent) { onHoverChanged(false) }
+                }
                 transcript
             }
             .frame(
@@ -334,18 +403,14 @@ struct FloatingMeetingTranscriptPanelView: View {
             )
             .background {
                 if usesNotchBackground {
-                    Color.black
+                    TranscriberTheme.hardwareBlack
                 } else {
                     Rectangle()
                         .fill(.ultraThinMaterial)
                         .background(TranscriberTheme.backgroundRaised.opacity(0.94))
                 }
             }
-            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1)
-            }
+            .modifier(FloatingTranscriptEdge(underNotch: usesNotchBackground, accent: model.accent))
             .font(TranscriberTheme.fixed.body())
             .onHover(perform: onHoverChanged)
             // The shared live transcript feed reads this to stay at actual size.
@@ -359,8 +424,11 @@ struct FloatingMeetingTranscriptPanelView: View {
                 Text("Live transcript")
                     .font(TranscriberTheme.fixed.callout().weight(.semibold))
                     .foregroundStyle(TranscriberTheme.textPrimary)
+                    .padding(.horizontal, TranscriberTheme.fixed.spacing6)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.transcriber(.quiet, size: .compact))
+            // The words stay on the panel's left line while the hover plate has room around them.
+            .padding(.leading, -TranscriberTheme.fixed.spacing6)
             .help("Open meeting notes")
             Spacer(minLength: 0)
             status
@@ -370,34 +438,36 @@ struct FloatingMeetingTranscriptPanelView: View {
                     .disabled(model.captureMode.isSwitching)
             }
             Button(action: onTogglePause) {
-                TranscriberIcon((model.isPaused) ? .play : .pause, size: TranscriberTheme.glyphSmall, weight: .state)
+                TranscriberIcon((model.isPaused) ? .play : .pause, size: TranscriberTheme.fixed.glyphSmall, weight: .state)
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                    .frame(width: 24, height: 24)
+                    .frame(width: TranscriberTheme.fixed.spacing24, height: TranscriberTheme.fixed.spacing24)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.transcriber(.quiet, size: .compact))
             .accessibilityLabel(model.isPaused ? "Resume meeting" : "Pause meeting")
             .help(model.isPaused ? "Resume meeting" : "Pause meeting")
             Button(action: onDismiss) {
-                TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
+                TranscriberIcon(.caretDown, size: TranscriberTheme.fixed.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textSecondary)
-                    .frame(width: 24, height: 24)
+                    .frame(width: TranscriberTheme.fixed.spacing24, height: TranscriberTheme.fixed.spacing24)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.transcriber(.quiet, size: .compact))
+            .accessibilityLabel("Hide live transcript")
             .help("Hide live transcript")
             Button(action: copyTranscript) {
-                TranscriberIcon((model.didCopy) ? .check : .copy, size: TranscriberTheme.glyphSmall)
+                TranscriberIcon((model.didCopy) ? .check : .copy, size: TranscriberTheme.fixed.glyphSmall)
                     .foregroundStyle(model.didCopy ? TranscriberTheme.success : TranscriberTheme.textSecondary)
-                    .frame(width: 24, height: 24)
+                    .frame(width: TranscriberTheme.fixed.spacing24, height: TranscriberTheme.fixed.spacing24)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.transcriber(.quiet, size: .compact))
+            .accessibilityLabel(model.didCopy ? "Copied" : "Copy transcript")
             .disabled(copyText.isEmpty)
             .help("Copy transcript")
         }
         .padding(.horizontal, TranscriberTheme.fixed.spacing16)
-        .frame(height: 42)
+        .frame(height: FloatingMeetingTranscriptLayout.headerHeight)
     }
 
     /// The confirmed mode and recording source, the pending progress notice and the refusal
@@ -410,8 +480,9 @@ struct FloatingMeetingTranscriptPanelView: View {
                 HStack(spacing: TranscriberTheme.fixed.spacing6) {
                     if capture.notice == nil {
                         Circle()
-                            .fill(capture.isSwitching ? TranscriberTheme.textTertiary : TranscriberTheme.success)
-                            .frame(width: TranscriberTheme.fixed.rem(6), height: TranscriberTheme.fixed.rem(6))
+                            .fill(capture.isSwitching || model.isPaused ? TranscriberTheme.textTertiary : TranscriberTheme.success)
+                            .frame(width: TranscriberTheme.fixed.rem(FloatingMeetingTranscriptLayout.captureDotSide),
+                                   height: TranscriberTheme.fixed.rem(FloatingMeetingTranscriptLayout.captureDotSide))
                             .accessibilityHidden(true)
                     }
                     Text(mode.label)
@@ -428,14 +499,14 @@ struct FloatingMeetingTranscriptPanelView: View {
                 if capture.isSwitching {
                     TranscriberNotice(style: .progress, presentation: .panel,
                                  title: capture.pendingTitle, message: capture.pendingMessage)
-                        .padding(.horizontal, TranscriberTheme.fixed.spacing12)
+                        .padding(.horizontal, TranscriberTheme.fixed.spacing16)
                         .padding(.bottom, TranscriberTheme.fixed.spacing8)
                 } else if let notice = capture.notice {
                     TranscriberNotice(style: .warning, presentation: .panel,
                                  title: notice, message: capture.refusalMessage ?? MeetingCaptureModeControl.refusalMessage,
                                  actionTitle: MeetingCaptureModeControl.retryTitle, action: retryCaptureMode,
                                  help: MeetingCaptureModeControl.refusalHelp)
-                        .padding(.horizontal, TranscriberTheme.fixed.spacing12)
+                        .padding(.horizontal, TranscriberTheme.fixed.spacing16)
                         .padding(.bottom, TranscriberTheme.fixed.spacing8)
                 }
             }
@@ -455,10 +526,12 @@ struct FloatingMeetingTranscriptPanelView: View {
                 messages: messages,
                 partialYou: partialYou,
                 partialOthers: partialOthers,
-                horizontalPadding: TranscriberTheme.fixed.spacing12,
+                horizontalPadding: TranscriberTheme.fixed.spacing16,
                 topPadding: TranscriberTheme.fixed.spacing8,
                 bottomPadding: TranscriberTheme.fixed.spacing8,
-                onOpen: onOpenNotes
+                onOpen: onOpenNotes,
+                timeline: model.timeline(),
+                isPaused: model.isPaused
             )
         }
         .defaultScrollAnchor(.bottom)
@@ -468,17 +541,18 @@ struct FloatingMeetingTranscriptPanelView: View {
         model.copyToPasteboard()
     }
 
-    /// The dot and its word. With the capture mode control beside it the header has no room for
-    /// both words, so a live meeting keeps the dot and the mode control names how it listens;
-    /// Paused keeps its word. A refused switch shows an amber mark for a few seconds, and the
-    /// control reads the old mode back.
+    /// The dot and its word. With a capture mode the line under the header carries the one dot, so
+    /// the header keeps only the word Paused. A refused switch shows an amber mark for a few
+    /// seconds, and the control reads the old mode back.
     private var status: some View {
         let showsWord = model.isPaused || model.captureMode.mode == nil
         let word = model.isPaused ? "Paused" : "Live"
-        return HStack(spacing: 4) {
-            Circle()
-                .fill(model.isPaused ? TranscriberTheme.textTertiary : TranscriberTheme.success)
-                .frame(width: 6, height: 6)
+        return HStack(spacing: TranscriberTheme.fixed.spacing4) {
+            if model.captureMode.mode == nil {
+                Circle()
+                    .fill(model.isPaused ? TranscriberTheme.textTertiary : TranscriberTheme.success)
+                    .frame(width: TranscriberTheme.fixed.spacing6, height: TranscriberTheme.fixed.spacing6)
+            }
             if showsWord {
                 Text(word)
                     .font(TranscriberTheme.fixed.caption())
@@ -486,7 +560,7 @@ struct FloatingMeetingTranscriptPanelView: View {
                     .lineLimit(1)
             }
             if let notice = model.captureMode.notice {
-                TranscriberIcon(.warning, size: TranscriberTheme.glyphSmall, weight: .state, label: notice)
+                TranscriberIcon(.warning, size: TranscriberTheme.fixed.glyphSmall, weight: .state, label: notice)
                     .foregroundStyle(TranscriberTheme.warningText)
                     .help(notice)
             }
@@ -504,4 +578,28 @@ struct FloatingMeetingTranscriptPanelView: View {
         return parts.joined(separator: ", ")
     }
 
+}
+
+// MARK: - 8. PANEL EDGE
+/// Under the notch the panel takes the shape every panel there shares. Floating, it is a card
+/// with a fine edge all round.
+private struct FloatingTranscriptEdge: ViewModifier {
+    let underNotch: Bool
+    let accent: Color
+
+    func body(content: Content) -> some View {
+        if underNotch {
+            content.notchPanel(radius: TranscriberTheme.fixed.cornerPanel, accent: accent)
+        } else {
+            let radius = TranscriberTheme.fixed.cornerPanel
+            let shape = UnevenRoundedRectangle(topLeadingRadius: radius, bottomLeadingRadius: radius,
+                                               bottomTrailingRadius: radius, topTrailingRadius: radius)
+            content
+                .clipShape(shape)
+                .overlay {
+                    shape.strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.fixed.hairline)
+                        .allowsHitTesting(false)
+                }
+        }
+    }
 }

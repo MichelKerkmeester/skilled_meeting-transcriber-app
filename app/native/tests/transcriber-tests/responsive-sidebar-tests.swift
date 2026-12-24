@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import AppKit
 import Foundation
+import SwiftUI
 import Testing
 @testable import TranscriberApp
 
@@ -139,6 +140,221 @@ struct ResponsiveSidebarTests {
         #expect(!presentation.isOverlayOpen)
         #expect(presentation.style == .rail)
         #expect(!presentation.isWideCollapsed)
+    }
+
+    @Test("only an overlay closed without a choice gives the keyboard back to the toggle")
+    func focusReturnsUnlessADestinationWasChosen() {
+        let presentation = DashboardSidebarPresentation()
+        presentation.update(isCompact: true)
+        for close in [presentation.closeOverlay, presentation.escapePressed, presentation.outsideInteraction, presentation.toggle] {
+            presentation.openOverlay()
+            close()
+            #expect(!presentation.isOverlayOpen)
+            #expect(presentation.returnsFocusToToggle)
+        }
+        #expect(presentation.takesFocusReturn())
+        #expect(!presentation.takesFocusReturn())
+        presentation.openOverlay()
+        #expect(!presentation.takesFocusReturn())
+        presentation.destinationChosen()
+        #expect(!presentation.takesFocusReturn())
+        // A window that widens or hides the sidebar has no rail to give the keyboard to.
+        presentation.openOverlay()
+        presentation.update(isCompact: false)
+        presentation.update(isCompact: true)
+        #expect(!presentation.takesFocusReturn())
+        presentation.openOverlay()
+        presentation.update(isHidden: true)
+        presentation.update(isHidden: false)
+        #expect(!presentation.takesFocusReturn())
+    }
+
+    @Test("an open overlay takes the page out of reach of the keyboard and gives it back on close")
+    @MainActor
+    func overlayContainsTheKeyboard() async throws {
+        @MainActor final class Log {
+            var railReturns = 0
+            var overlayRow = false, pageEnabled = true, pageLooksEnabled = true, pageSuspended = false, railEnabled = true
+        }
+        struct Column: View {
+            let log: Log
+            let style: DashboardSidebarPresentationStyle
+            let toggle: FocusState<DashboardSidebarFocus?>.Binding
+            @Environment(\.isEnabled) private var isEnabled
+            @FocusState private var row: Bool
+            var body: some View {
+                VStack {
+                    Text("Toggle").focusable(interactions: .edit)
+                        .focused(toggle, equals: style == .overlay ? .overlayToggle : .railToggle)
+                    Text("Row").focusable(interactions: .edit).focused($row)
+                }
+                .onAppear { if style == .overlay { row = true } }
+                // A focus that is there at the first draw is no change, so the probes read the first value too.
+                .onChange(of: row, initial: true) { _, focused in if style == .overlay { log.overlayRow = focused } }
+                .onChange(of: toggle.wrappedValue, initial: true) { _, focus in if style == .rail, focus == .railToggle { log.railReturns += 1 } }
+                .onChange(of: isEnabled, initial: true) { _, enabled in if style != .overlay { log.railEnabled = enabled } }
+            }
+        }
+        struct Page: View {
+            let log: Log
+            @Environment(\.isEnabled) private var isEnabled
+            @Environment(\.transcriberLooksEnabled) private var looksEnabled
+            @Environment(\.transcriberKeyMonitorsSuspended) private var suspended
+            @State private var text = ""
+            var body: some View {
+                TextField("Search", text: $text)
+                    .onChange(of: isEnabled) { _, enabled in log.pageEnabled = enabled }
+                    .onChange(of: looksEnabled) { _, looksEnabled in log.pageLooksEnabled = looksEnabled }
+                    .onChange(of: suspended) { _, suspended in log.pageSuspended = suspended }
+            }
+        }
+        let presentation = DashboardSidebarPresentation()
+        presentation.update(isCompact: true)
+        let log = Log()
+        let window = OffscreenFocusWindow(NSHostingView(rootView:
+            // The stand-in toggle takes the keyboard without Keyboard navigation, which a button does not.
+            DashboardContentLayout(presentation: presentation, usesCompactQuickNotes: false,
+                                   toggleTakesKeyboard: true) { style, focus in
+                Column(log: log, style: style, toggle: focus)
+            } detail: {
+                Page(log: log)
+            }))
+        defer { window.orderOut(nil) }
+        // The responder is what receives the typing, so it is read rather than the page's own focus state.
+        // A new window can pick its first focus itself, so the field takes it as a click would give it.
+        var pageTypes: Bool { window.firstResponder is NSTextView }
+        try await window.settle {
+            if !pageTypes, let field = window.textField { window.makeFirstResponder(field) }
+            return pageTypes
+        }
+        #expect(pageTypes, "first responder: \(String(describing: window.firstResponder))")
+
+        presentation.openOverlay()
+        try await window.settle { log.overlayRow && !pageTypes && !log.pageEnabled }
+        #expect(log.overlayRow)
+        #expect(!pageTypes)
+        #expect(!log.pageEnabled && !log.railEnabled)
+        #expect(log.pageSuspended)
+        // The scrim dims the page. Its controls do not change their look under it.
+        #expect(log.pageLooksEnabled)
+
+        let returnsBefore = log.railReturns
+        presentation.escapePressed()
+        // With Keyboard navigation the toggle takes the keyboard. Without it no button can, so the
+        // field goes on typing.
+        let toggleTakesFocus = NSApplication.shared.isFullKeyboardAccessEnabled
+        try await window.settle { (toggleTakesFocus ? log.railReturns > returnsBefore : pageTypes) && log.pageEnabled }
+        #expect(toggleTakesFocus ? log.railReturns > returnsBefore : pageTypes)
+        #expect(log.pageEnabled && log.railEnabled)
+        #expect(!log.pageSuspended)
+
+        log.overlayRow = false
+        presentation.openOverlay()
+        try await window.settle { log.overlayRow }
+        #expect(log.overlayRow)
+        let returnsBeforeChoice = log.railReturns
+        presentation.destinationChosen()
+        try await window.settle { log.pageEnabled }
+        // A return to the toggle would come one turn after the close, so let several pass.
+        var turns = 0
+        try await window.settle { turns += 1; return turns > 20 }
+        #expect(!presentation.isOverlayOpen && log.pageEnabled)
+        #expect(log.railReturns == returnsBeforeChoice)
+    }
+
+    /// Fails when the text a page types in keeps the keyboard under the scrim, when it is lost after
+    /// the close, or when the caret comes back at another place.
+    @Test("the covered page's text gives up the keyboard and takes it back at the same place")
+    @MainActor
+    func coveredPageText() throws {
+        let content = NSView(frame: NSRect(x: 0, y: 0, width: 400, height: 300))
+        let notes = NSTextView(frame: NSRect(x: 0, y: 100, width: 400, height: 200))
+        notes.string = "Budget and next steps"
+        let search = NSTextField(string: "planning")
+        search.frame = NSRect(x: 0, y: 0, width: 200, height: 24)
+        content.addSubview(notes)
+        content.addSubview(search)
+        let window = OffscreenFocusWindow(content)
+        defer { window.orderOut(nil) }
+        let keyboard = CoveredPageKeyboard()
+        keyboard.window = window
+
+        try #require(window.makeFirstResponder(notes))
+        notes.setSelectedRange(NSRange(location: 6, length: 3))
+        keyboard.suspend()
+        #expect(window.firstResponder !== notes)
+        #expect(keyboard.holdsEditor)
+        #expect(keyboard.resume())
+        #expect(window.firstResponder === notes)
+        #expect(notes.selectedRange() == NSRange(location: 6, length: 3))
+        #expect(!keyboard.resume(), "one close gave the keyboard back twice")
+
+        try #require(window.makeFirstResponder(search))
+        (search.currentEditor() as? NSTextView)?.setSelectedRange(NSRange(location: 4, length: 0))
+        keyboard.suspend()
+        #expect(!(window.firstResponder is NSTextView))
+        // A field on a disabled page cannot take it yet.
+        search.isEnabled = false
+        #expect(!keyboard.resume())
+        search.isEnabled = true
+        #expect(keyboard.resume())
+        #expect((search.currentEditor() as? NSTextView)?.selectedRange() == NSRange(location: 4, length: 0))
+
+        // A page that is gone gets nothing back.
+        keyboard.suspend()
+        search.removeFromSuperview()
+        #expect(!keyboard.resume())
+    }
+
+    /// Fails when the hook runs after the change, when the page has already lost the keyboard, or
+    /// when folds live in the column, which is drawn anew with each change of form.
+    @Test("the model asks for the keyboard before it opens and keeps the folds through every form")
+    func openingHookAndFolds() {
+        let presentation = DashboardSidebarPresentation()
+        presentation.foldedFolderIDs = [7]
+        presentation.showsMeetingFolders = false
+        var openAtHook: [Bool] = []
+        presentation.overlayWillOpen = { openAtHook.append(presentation.isOverlayOpen) }
+        presentation.openOverlay()
+        #expect(openAtHook.isEmpty)
+        presentation.update(isCompact: true)
+        presentation.openOverlay()
+        presentation.openOverlay()
+        presentation.escapePressed()
+        presentation.update(isCompact: false)
+        #expect(openAtHook == [false])
+        #expect(presentation.foldedFolderIDs == [7])
+        #expect(!presentation.showsMeetingFolders)
+    }
+
+    @Test("closing the overlay leaves the text field of the page alone")
+    @MainActor
+    func overlayCloseLeavesTheTextFieldAlone() async throws {
+        struct Page: View {
+            @State private var text = "Weekly planning"
+            var body: some View { TextField("Meeting Title", text: $text) }
+        }
+        let presentation = DashboardSidebarPresentation()
+        presentation.update(isCompact: true)
+        let window = OffscreenFocusWindow(NSHostingView(rootView:
+            DashboardContentLayout(presentation: presentation, usesCompactQuickNotes: false) { style, focus in
+                Button("Toggle") {}.focused(focus, equals: style == .overlay ? .overlayToggle : .railToggle)
+            } detail: {
+                Page()
+            }))
+        defer { window.orderOut(nil) }
+        try await window.settle { window.textField != nil }
+        // A new window can pick its first focus itself, so the keyboard starts nowhere.
+        window.makeFirstResponder(nil)
+        presentation.openOverlay()
+        try await window.settle { window.textField?.isEnabled == false }
+        presentation.escapePressed()
+        try await window.settle { window.textField?.isEnabled == true }
+        // The return to the toggle repeats for twenty turns, so let them all pass.
+        var turns = 0
+        try await window.settle { turns += 1; return turns > 60 }
+        #expect((window.firstResponder as? NSTextView)?.isFieldEditor != true,
+                "first responder: \(String(describing: window.firstResponder))")
     }
 
     @Test("the window growing past the breakpoint closes the overlay")
@@ -366,5 +582,23 @@ extension ResponsiveSidebarTests {
         #expect(SidebarSection.of(.insights) == .capture)
         #expect(DashboardWindowLayout.usesCompactSidebar(width: 740, factor: 2))
         #expect(SidebarRailLogic.scrollTarget(selected: .dictionary, in: []) == nil)
+    }
+
+    @Test("the pinned Settings row survives 1410 by 690 and 520 by 600 at 150 percent")
+    func pinnedFooterSurvivesShortWindowsAt150() throws {
+        TranscriberTheme.zoom.set(.percent150)
+        defer {
+            TranscriberTheme.zoom.set(.actualSize)
+            UserDefaults.standard.removeObject(forKey: TranscriberZoom.preferenceKey)
+        }
+        // rem(360) at 150 percent is 540 drawn points, inside both window heights, so the column
+        // keeps the pinned footer form and Settings stays at its foot while the rows scroll.
+        // The old 480 took 720 drawn points and pushed the row out of a 690 point window.
+        #expect(rem(360) == 540)
+        #expect(rem(360) <= 690 && rem(360) <= 600)
+        let source = try String(contentsOf: URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("sources/native-app/design-system/organisms/sidebar-view.swift"), encoding: .utf8)
+        #expect(source.contains("private var pinnedFooterMinimumHeight: CGFloat { rem(360) }"))
     }
 }

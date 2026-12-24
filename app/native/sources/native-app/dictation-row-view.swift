@@ -44,7 +44,7 @@ struct DictationDetailView: View {
             Text(record.rawText)
                 .font(TranscriberTheme.reading())
                 .foregroundStyle(TranscriberTheme.textPrimary)
-                .lineSpacing(rem(3))
+                .lineSpacing(rem(DictationDetailMetrics.readingLineSpacing))
                 .textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -59,7 +59,7 @@ struct DictationDetailView: View {
                                         .font(TranscriberTheme.metadata())
                                         .monospacedDigit()
                                         .foregroundStyle(TranscriberTheme.textTertiary)
-                                        .frame(width: rem(48), alignment: .leading)
+                                        .frame(width: rem(DictationDetailMetrics.stepColumnWidth), alignment: .leading)
                                 }
                                 Text(event.title)
                                     .font(TranscriberTheme.captionMedium())
@@ -71,20 +71,28 @@ struct DictationDetailView: View {
                                 }
                             }
                             Text(event.body)
-                                .font(TranscriberTheme.font(
-                                    size: 12,
-                                    weight: .regular,
-                                    design: ["model_output", "quil_model"].contains(event.kind) ? .monospaced : .default
-                                ))
+                                .font(["model_output", "quil_model"].contains(event.kind)
+                                      ? TranscriberTheme.font(size: DictationDetailMetrics.monoSize, design: .monospaced)
+                                      : TranscriberTheme.caption())
                                 .foregroundStyle(TranscriberTheme.textPrimary)
                                 .textSelection(.enabled)
                                 .fixedSize(horizontal: false, vertical: true)
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(.leading, isQuill ? 0 : rem(56))
+                                // A step's text starts past the step column.
+                                .padding(.leading, isQuill ? 0 : rem(DictationDetailMetrics.stepColumnWidth)
+                                         + TranscriberTheme.spacing8)
                         }
                     }
                 }
             }
         }
     }
+}
+
+// MARK: - 3. DICTATION DETAIL METRICS
+/// Unzoomed lengths of the open row. The theme applies the window zoom when it reads one.
+private enum DictationDetailMetrics {
+    static let readingLineSpacing: CGFloat = 3
+    static let stepColumnWidth: CGFloat = 48
+    static let monoSize: CGFloat = 12
 }

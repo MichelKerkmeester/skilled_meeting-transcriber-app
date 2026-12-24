@@ -13,6 +13,7 @@ enum DashboardTab: String, CaseIterable {
     case insights
     case meetings
     case templates
+    case widgets
     case meetingChat
     case people
     case dictionary
@@ -21,10 +22,10 @@ enum DashboardTab: String, CaseIterable {
     case settings
     case about
 
-    /// Reads a destination from a stored or typed name. The Timeline page folded into Meetings,
-    /// so a name saved or scripted for it opens Meetings.
+    /// Reads a destination from a stored or typed name. The Timeline page folded into Meetings and
+    /// the Board is gone, so a name saved or scripted for either opens Meetings.
     static func restored(_ raw: String) -> DashboardTab? {
-        raw == "timeline" ? .meetings : DashboardTab(rawValue: raw)
+        ["timeline", "board"].contains(raw) ? .meetings : DashboardTab(rawValue: raw)
     }
 }
 
@@ -39,6 +40,7 @@ enum InsightsSection: String, CaseIterable, Sendable {
     case words
     case pace
     case meetings
+    case achievements
 }
 
 // MARK: - 5. SETTINGS PANE
@@ -74,7 +76,8 @@ enum ModelsCategory: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .dictation: return "Dictation"
+        // Models for whole recordings: dictations and the final transcript of a meeting.
+        case .dictation: return "Transcription"
         case .streaming: return "Live meetings"
         case .postProcessing: return "Cleanup"
         case .quill: return "Quill"
@@ -193,12 +196,36 @@ final class AppState {
     var directMeetingCountsByFolder: [Int64: Int] = [:]
     var selectedMeetingID: Int64?
     var selectedMeetingRecord: MeetingRecord?
+    let folderDrag = FolderDragSession()
+    /// The sidebars whose controls hold the keyboard. The rail and the overlay that covers it are
+    /// two views, and one leaves the window after the other took the keyboard, so each answers
+    /// only for itself.
+    var sidebarKeyHolders: Set<UUID> = []
+    /// True while a sidebar control holds the keyboard, so the page beside it leaves the list keys
+    /// alone.
+    var sidebarHoldsKeys: Bool { !sidebarKeyHolders.isEmpty }
+    var filingNotice: FilingNotice?
     var folders: [MeetingFolder] = []
     // A nil value means "All Meetings"
     var selectedFolderID: Int64?
     /// The folder browser's place in Folder mode, with its back and forward history. Unfiled is a
     /// place without a folder id, so the browser keeps it here beside the sidebar's selection.
     var folderBrowserHistory = FolderBrowserHistory()
+    var pageVisits = DashboardVisits()
+    var pageVisit: DashboardVisit {
+        DashboardVisit(tab: selectedTab, location: folderBrowserLocation, page: meetingsNavigationState)
+    }
+    /// True while the window shows a meeting page, whichever screen opened it.
+    var showsMeetingDocument: Bool {
+        guard case .document = meetingsNavigationState else { return false }
+        return isSearchActive || selectedTab == .meetings
+    }
+    /// Back has somewhere to go. A meeting page always does: the chat it was opened from, the page
+    /// before it, or Meetings.
+    var canStepBack: Bool { !pageVisits.back.isEmpty || showsMeetingDocument }
+    /// True while search or the meeting reminder covers the page, so no key may act on what lies
+    /// underneath.
+    var isPageCovered: Bool { globalSearchPresented || dashboardIsBehindMeetingNow }
     /// Every live meeting as the folder browser reads it, loaded once per sync.
     var folderBrowserMeetings: [FolderMeetingRow] = []
     /// Each meeting's people by meeting id, with their person ids, for the avatar stacks, the
@@ -235,6 +262,13 @@ final class AppState {
     var settingsModelAvailability = SettingsModelAvailability()
     // Successful scans also reconcile newly mounted Models views when facts are unchanged.
     var settingsModelAvailabilityRevision = 0
+    /// True while a model availability scan runs. Before the first scan lands, the Settings form
+    /// shows its loading placeholder instead of rows whose availability is not known yet.
+    var settingsAvailabilityScanInFlight = false
+    /// Whether the first scan is still running, when the form would only guess at availability.
+    var awaitsFirstAvailabilityScan: Bool {
+        settingsModelAvailabilityRevision == 0 && settingsAvailabilityScanInFlight
+    }
     var config: AppConfig = AppConfig()
     var launchAtLoginRegistrationState: LaunchAtLoginRegistrationState = .disabled
     var interactionPermissionSnapshot: InteractionPermissionSnapshot?
@@ -242,23 +276,45 @@ final class AppState {
     // Live status
     var isMeetingRecording: Bool = false
     var isMeetingRecordingPaused: Bool = false
+    /// How long the live meeting has recorded without its pauses, nil when nothing records.
+    var meetingRecordedTime: MeetingRecordedTime?
+    /// How loud the live meeting's microphone is. A view that shows it asks for the readings.
+    var meetingLevel = MeetingLevelMeter()
     var isMeetingStarting: Bool = false
+    /// The capture is closing its devices, after Stop or a start that failed. Nothing is recorded
+    /// any more, and no new meeting can start before it is done.
+    var isMeetingCaptureEnding: Bool = false
     /// Meetings whose confirmed Stop is still processing and has not saved notes yet, so a
     /// discard can still stop it. A meeting leaves the set once its notes are saved.
     var discardableStopMeetingIDs: Set<Int64> = []
-    /// Capture mode picked on an upcoming event, keyed by event id.
+    /// Capture mode picked on an upcoming event, under `MeetingCaptureModeControl.choiceKey`.
     var eventCaptureModes: [String: MeetingCaptureMode] = [:]
+    /// Which models write the running meeting, and how the Mistral connection stands.
+    var meetingModels = MeetingModelsState()
     /// The mode the live meeting records in, nil when nothing records.
     var activeMeetingCaptureMode: MeetingCaptureMode?
     /// The meeting that capture mode belongs to, so a page shows the control only on that meeting.
     var activeMeetingCaptureID: Int64?
+    /// The meeting that really records, nil when nothing does. A row or card with a left-over
+    /// recording status is not this meeting and must not steer it.
+    var recordingMeetingID: Int64? { isMeetingRecording ? activeMeetingCaptureID : nil }
     /// A live switch in flight or just refused; the mode itself stays the engine's.
     var meetingCaptureModeSwitch = MeetingCaptureModeSwitchState()
     var meetingStartStatus: String?
+    /// What the current capture waits for and how its call side stands.
+    var meetingCaptureStatus = MeetingCaptureStatus()
+    /// The last start that did not become a recording, until the next start or its dismissal.
+    var meetingStartFailure: MeetingStartFailure?
+    /// Typed text that was not saved because its meeting changed meanwhile, until the person takes it.
+    var supersededMeetingEdits: [SupersededMeetingEdit] = []
     /// Why the post-meeting script did not do its work, until a run goes well or the setting changes.
     var meetingHookProblem: String?
+    /// Goes up when a recording leaves the list of a resumed meeting, which its row does not show.
+    var sessionRecordingsRevision = 0
     var liveMeetingTranscript: String = ""
     var meetingRetranscriptions: [Int64: MeetingRetranscriptionProgress] = [:]
+    /// The AI notes a new summary took the place of, for Restore previous notes.
+    var regenerateUndo = MeetingRegenerateUndo()
     /// The stage of a confirmed Stop's processing run per meeting while it is in flight, so the
     /// processing page reads the real summary stage. A meeting with no entry is not in a stop.
     var meetingProcessingStageByMeeting: [Int64: MeetingProcessingStage] = [:]
@@ -274,18 +330,50 @@ final class AppState {
     /// source; owner-gated by `liveMeetingTranscriptOwnerID` like the transcript.
     var liveMeetingPartialYou: String = ""
     var liveMeetingPartialOthers: String = ""
-    var activeMeetingAudioWarning: ActiveMeetingAudioWarning?
+    var activeMeetingAudioWarning: ActiveMeetingAudioWarning? {
+        didSet {
+            if let words = MeetingAudioWarningRules.announcement(from: oldValue, to: activeMeetingAudioWarning) {
+                speakMeetingAudioWarning(words)
+            }
+        }
+    }
+    /// Said from the state, not from a view, so it is heard once whichever page shows it.
+    @ObservationIgnored var speakMeetingAudioWarning: @MainActor (String) -> Void = MeetingAudioWarningRules.speak
     var dictationState: DictationState = .idle
     var isVoiceNoteRecording: Bool = false
     var isChatGPTAuthenticated: Bool = false
     var upcomingCalendarEvents: [UnifiedCalendarEvent] = []
+    /// What the last calendar read could reach. Nil until the first read, so nothing is claimed
+    /// about the calendar before it was looked at.
+    var calendarAccess: CalendarAccessSnapshot?
+    /// Events past the upcoming window, within the three days the calendars are read. Only the
+    /// Today band reads them, so reminders keep the window the person chose.
+    var laterCalendarEvents: [UnifiedCalendarEvent] = []
+    /// The calendar row of the Today band, for people who use meetings and have not closed it.
+    var calendarAccessNotice: CalendarAccessNotice? {
+        guard config.showCalendarAccessRow, config.resolvedOnboardingUseCase.includesMeetings else { return nil }
+        return calendarAccess?.notice
+    }
+    /// The whole of today and the days after it, also past a window of six or twelve hours, so
+    /// the band never calls a day over that still has a meeting.
+    var todayBandEvents: [UnifiedCalendarEvent] {
+        visibleUpcomingCalendarEvents + visible(laterCalendarEvents)
+    }
+    /// All that each listed meeting is known by on every calendar, under the key of its listed event.
+    var calendarMeetingNames: [String: Set<String>] = [:]
     var hiddenCalendarEventIDs: Set<String> = []
     /// The meeting the full-window overlay shows right now, nil when none is due.
     var meetingNowOverlay: MeetingNowCandidate?
+    /// Whether the display it covers holds the dashboard, which stays in use on another display.
+    var meetingNowCoversDashboard = true
+    var dashboardIsBehindMeetingNow: Bool { meetingNowOverlay != nil && meetingNowCoversDashboard }
     /// Keep the complete cache for attendee reconciliation and hidden-event pruning.
     /// Calendar presentation and passive detection share this filtered view.
     var visibleUpcomingCalendarEvents: [UnifiedCalendarEvent] {
-        upcomingCalendarEvents.filter {
+        visible(upcomingCalendarEvents)
+    }
+    private func visible(_ events: [UnifiedCalendarEvent]) -> [UnifiedCalendarEvent] {
+        events.filter {
             !$0.isAllDay && !hiddenCalendarEventIDs.contains($0.id)
                 && (!config.calendarMeetingLinksOnly || $0.meetingURL != nil)
         }
@@ -330,7 +418,12 @@ final class AppState {
     }
     var iCloudLastSyncSummary: String?
     var iCloudLastSyncedAt: Date?
-    var contributionMilestonePrompt: ContributionMilestonePrompt?
+    /// The one achievement celebration this launch may show, the highest newly unlocked tier.
+    var achievementCelebration: Achievement?
+    /// One badge per achievement track, refreshed with the library stats.
+    var achievements: [Achievement] = []
+    /// The badge whose detail card Insights shows.
+    var achievementDetail: Achievement?
     var pendingDiagnosticIncident: DiagnosticIncident?
     var modelPreparationTitle: String?
     var modelPreparationDetail: String?
@@ -368,18 +461,25 @@ final class AppState {
     var searchQuery: String = ""
     var searchResultDictations: [DictationRecord] = []
     var searchResultMeetings: [MeetingRecord] = []
-    var focusSearchField: Bool = false
     /// Bumped when Command F should focus the open meeting's transcript find field.
     var transcriptFindRequest = 0
     var isSearchActive: Bool { !searchQuery.isEmpty }
 
     // Navigation
-    var selectedTab: DashboardTab = .meetings
+    var selectedTab: DashboardTab = .meetings {
+        didSet {
+            // Every way in counts, the sidebar row included.
+            if selectedTab == .insights, oldValue != .insights { insightsReturnTab = oldValue }
+        }
+    }
     // The face of the separate chat window the operator left, so reopening the window finds it again.
     var chatPageMode: ChatPageMode = .chat
     var meetingChatDocumentTarget: MeetingChatDocumentTarget?
     /// Set when global search opens a meeting, so the meeting shows the match.
     var meetingSearchTarget: MeetingSearchTarget?
+    /// The board the Widgets page shows, for as long as the app runs.
+    var widgetsPageScreen: WidgetScreen = .widgets
+    /// The page Insights was opened from, where Escape goes back to.
     var insightsReturnTab: DashboardTab = .meetings
     /// What the Meetings page lists: its meetings, or the activity feed of one kind or every kind.
     var meetingsActivity: MeetingsActivityScope = .meetings
@@ -430,6 +530,11 @@ final class AppState {
     var pendingFeatureTourInvitation: FeatureTour?
     var activeFeatureTour: FeatureTour?
     var featureTourStepIndex: Int = 0
+    var calendarProviderRequests = 0
+    var calendarAccounts: [CalendarAccount] = []
+    var calendarAccountWriteConsent: [String: Bool] = [:]
+    var microsoftCalendarConfigured = false
+    var microsoftCalendarClientID = ""
 
     // Computed
     var selectedMeeting: MeetingRecord? {
@@ -439,5 +544,74 @@ final class AppState {
         }
         guard selectedMeetingRecord?.id == id else { return nil }
         return selectedMeetingRecord
+    }
+}
+
+struct DashboardVisit: Equatable {
+    let tab: DashboardTab
+    let location: MeetingsFolderLocation
+    let page: MeetingsNavigationState
+}
+
+/// The one page history of the window. Every way back and forward walks it.
+struct DashboardVisits: Equatable {
+    private(set) var back: [DashboardVisit] = []
+    private(set) var forward: [DashboardVisit] = []
+    private var current: DashboardVisit?
+
+    mutating func record(_ visit: DashboardVisit) {
+        guard current != visit else { return }
+        if let current { back.append(current) }
+        // The page that was open is gone, so landing on the page before it is no second visit.
+        while back.last == visit { back.removeLast() }
+        current = visit
+        forward.removeAll()
+    }
+
+    /// Steps one visit. With nothing earlier, Back opens `start` as if it had come first, so
+    /// Forward still returns to the page left behind.
+    mutating func step(forward advancing: Bool, start: DashboardVisit? = nil) -> DashboardVisit? {
+        guard let next = advancing ? forward.popLast() : back.popLast() ?? start else { return nil }
+        if let current {
+            if advancing { back.append(current) } else { forward.append(current) }
+        }
+        current = next
+        return next
+    }
+
+    /// Every visit the history holds, the open page included.
+    var all: [DashboardVisit] { back + forward + (current.map { [$0] } ?? []) }
+
+    /// Drops or rewrites visits whose page is gone. Two visits that then name one page become one,
+    /// so no press of Back or Forward lands where the person already is.
+    mutating func keep(_ surviving: (DashboardVisit) -> DashboardVisit?) {
+        current = current.flatMap(surviving)
+        func kept(_ visits: [DashboardVisit]) -> [DashboardVisit] {
+            var result: [DashboardVisit] = []
+            for visit in visits.compactMap(surviving) where visit != result.last { result.append(visit) }
+            if let current, result.last == current { result.removeLast() }
+            return result
+        }
+        back = kept(back)
+        forward = kept(forward)
+    }
+}
+
+extension DashboardVisit {
+    /// The visit without a meeting or folder that is gone, or nil when that was the page itself. A
+    /// page such as People keeps its place in the history when only the folder behind it went.
+    func surviving(goneMeetings: Set<Int64>, goneFolders: Set<Int64>) -> DashboardVisit? {
+        let showsLibrary = tab == .meetings || tab == .meetingChat
+        var location = location
+        var page = page
+        if case .document(let id) = page, goneMeetings.contains(id) {
+            guard !showsLibrary else { return nil }
+            page = .browser
+        }
+        if let folderID = location.folderID, goneFolders.contains(folderID) {
+            guard !showsLibrary || page != .browser else { return nil }
+            location = .library
+        }
+        return DashboardVisit(tab: tab, location: location, page: page)
     }
 }

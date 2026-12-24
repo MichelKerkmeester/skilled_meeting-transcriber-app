@@ -23,9 +23,7 @@ private struct TranscriberFloatingGlassChrome: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.isFocused) private var isFocused
-    @Environment(\.isEnabled) private var isEnabled
-    @Environment(\.transcriberZoomExempt) private var exempt
-    private var m: TranscriberMetrics { exempt ? .fixed : .live }
+    @Environment(\.transcriberLooksEnabled) private var isEnabled
 
     var body: some View {
         if #available(macOS 26.0, *),
@@ -34,23 +32,11 @@ private struct TranscriberFloatingGlassChrome: View {
             configuration.label
                 // Keep state feedback even when Reduce Motion disables glass interactivity.
                 .background {
-                    shape.fill(TranscriberTheme.textPrimary.opacity(configuration.isPressed ? 0.11 : 0))
+                    shape.fill(TranscriberTheme.textPrimary.opacity(configuration.isPressed ? TranscriberTheme.stateOverlayPressed : 0))
                         .allowsHitTesting(false)
                 }
                 .glassEffect(.regular.interactive(!reduceMotion), in: shape)
-                .overlay {
-                    if isFocused {
-                        let width = m.focusRingWidth
-                        let gap = m.focusRingGap
-                        ZStack {
-                            shape.inset(by: -gap / 2)
-                                .stroke(TranscriberTheme.backgroundBase, lineWidth: gap)
-                            shape.inset(by: -(gap + width / 2))
-                                .stroke(TranscriberTheme.accentText, lineWidth: width)
-                        }
-                        .allowsHitTesting(false)
-                    }
-                }
+                .transcriberFocusRing(shape, isFocused: isFocused)
                 .contentShape(shape)
         } else {
             TranscriberButtonStyle(kind: .raised, shape: shape)

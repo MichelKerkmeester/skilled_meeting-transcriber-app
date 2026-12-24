@@ -28,6 +28,11 @@ struct TranscriberBlockHandle: View {
     var blockName: String = ""
     var isVisible = true
     var isActive = false
+    /// Off where the margin holds the grip alone.
+    var showsInsert = true
+    /// True beside the block with the caret, where the handle stands all the time and stays in the
+    /// background. Under the pointer it is one step brighter.
+    var isQuiet = false
     let onInsert: () -> Void
     let onActions: () -> Void
     var onGripDragChanged: ((CGSize) -> Void)? = nil
@@ -35,6 +40,7 @@ struct TranscriberBlockHandle: View {
     var reduceMotion: Bool = false
 
     init(blockName: String = "", isVisible: Bool = true, isActive: Bool = false,
+         showsInsert: Bool = true, isQuiet: Bool = false,
          onInsert: @escaping () -> Void, onActions: @escaping () -> Void,
          onGripDragChanged: ((CGSize) -> Void)? = nil,
          onGripDragEnded: ((CGSize) -> Void)? = nil,
@@ -42,6 +48,8 @@ struct TranscriberBlockHandle: View {
         self.blockName = blockName
         self.isVisible = isVisible
         self.isActive = isActive
+        self.showsInsert = showsInsert
+        self.isQuiet = isQuiet
         self.onInsert = onInsert
         self.onActions = onActions
         self.onGripDragChanged = onGripDragChanged
@@ -51,21 +59,23 @@ struct TranscriberBlockHandle: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            insertButton
+            if showsInsert { insertButton }
             gripButton
         }
         .padding(.vertical, rem(NotesEditorMetrics.handlePaddingY))
-        .frame(width: rem(NotesEditorMetrics.handleStripWidth))
+        .frame(width: rem(showsInsert ? NotesEditorMetrics.handleStripWidth : NotesEditorMetrics.handleGripWidth))
         .opacity(isVisible ? 1 : 0)
         .allowsHitTesting(isVisible)
         .animation(.easeOut(duration: NotesBlockMotion.revealDuration(reduceMotion: reduceMotion)), value: isVisible)
         .accessibilityElement(children: .contain)
     }
 
+    private var restInk: Color { isQuiet ? TranscriberTheme.textTertiary : TranscriberTheme.textSecondary }
+
     private var insertButton: some View {
         Button(action: onInsert) {
             TranscriberIcon(.plus, size: rem(NotesEditorMetrics.handleIconSize))
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(restInk)
                 .frame(width: rem(NotesEditorMetrics.handleStripWidth / 2),
                        height: rem(NotesEditorMetrics.handleControlSize))
                 .contentShape(Rectangle())
@@ -78,9 +88,9 @@ struct TranscriberBlockHandle: View {
 
     private var gripButton: some View {
         Button(action: onActions) {
-            gripGlyph
-                .foregroundStyle(isActive ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
-                .frame(width: rem(NotesEditorMetrics.handleStripWidth / 2),
+            TranscriberGripDots()
+                .foregroundStyle(isActive ? TranscriberTheme.textPrimary : restInk)
+                .frame(width: rem(showsInsert ? NotesEditorMetrics.handleStripWidth / 2 : NotesEditorMetrics.handleGripWidth),
                        height: rem(NotesEditorMetrics.handleControlSize))
                 .background(isActive ? TranscriberTheme.surfaceSelected : Color.clear,
                             in: RoundedRectangle(cornerRadius: rem(NotesEditorMetrics.handleCorner)))
@@ -96,8 +106,13 @@ struct TranscriberBlockHandle: View {
                 .onEnded { value in onGripDragEnded?(value.translation) }
         )
     }
+}
 
-    private var gripGlyph: some View {
+// MARK: - 3. GRIP GLYPH
+
+/// The six dots that say a thing can be dragged, on a notes block and on a widget tile.
+struct TranscriberGripDots: View {
+    var body: some View {
         VStack(spacing: rem(NotesEditorMetrics.handleGripDotSize)) {
             ForEach(0..<3, id: \.self) { _ in
                 HStack(spacing: rem(NotesEditorMetrics.handleGripDotSize)) {

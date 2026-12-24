@@ -4,6 +4,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import AppKit
 import Foundation
+import Observation
+import SwiftUI
 import TranscriberCore
 import Testing
 @testable import TranscriberApp
@@ -360,9 +362,43 @@ extension PeopleTableTests {
         let wideRow = PeopleTable.unnamedVoicePresentation(voice, layout: wide)
         #expect(narrow.columns.map(\.key) == [.name, .voice])
         #expect(narrowRow.showsMeetingLine && narrowRow.showsPlay)
-        #expect(!narrowRow.showsDecorativeBars)
+        // The bars stay whenever the play button renders, also when Meetings has given way.
+        #expect(narrowRow.showsDecorativeBars)
         #expect(wideRow.showsDecorativeBars)
         #expect(PeopleShortcuts.play.label == "Space")
+    }
+
+    @Test("The Meetings column leaves before an unnamed voice's meeting title is cut, at any width")
+    func meetingsYieldsToTheMeetingTitle() {
+        func voice(_ title: String) -> [PeopleListItem] {
+            [.voice(UnnamedVoiceRow(id: 3, meetingID: 7, meetingTitle: title, speakerLabel: "Speaker 3", createdAt: now))]
+        }
+        let width = 470 * TranscriberTheme.zoom.factor
+        let scale = TranscriberTheme.zoom.factor
+        let short = PeopleTable.layout(for: voice("Sync"), tableWidth: width, scale: scale)
+        let long = PeopleTable.layout(for: voice("Zorvane quarterly planning with every regional partner"),
+                                      tableWidth: width, scale: scale)
+        #expect(short.shows(.meetings))
+        #expect(!long.shows(.meetings))
+        #expect(long.shows(.name) && long.shows(.voice))
+    }
+
+    @Test("A table wide enough for every column still gives up Meetings to a cut meeting title")
+    func meetingsYieldsOnAWideTable() throws {
+        let scale = TranscriberTheme.zoom.factor
+        let width = 900 * scale
+        func voice(_ title: String) -> [PeopleListItem] {
+            [.voice(UnnamedVoiceRow(id: 3, meetingID: 7, meetingTitle: title, speakerLabel: "Speaker 3", createdAt: now))]
+        }
+        let short = PeopleTable.layout(for: voice("Sync"), tableWidth: width, scale: scale)
+        let name = try #require(short.width(.name))
+        #expect(short.shows(.meetings))
+        // Grown until the Name column of the full table can no longer hold it.
+        var title = "Zorvane quarterly planning"
+        while PeopleTable.meetingLineWidth(title) <= name { title += " with partners" }
+        let long = PeopleTable.layout(for: voice(title), tableWidth: width, scale: scale)
+        #expect(!long.shows(.meetings))
+        #expect(try #require(long.width(.name)) > name)
     }
 
     @Test("A folded-out meeting date starts at the person's Last met x, measured from the leading edge")
@@ -395,13 +431,21 @@ extension PeopleTableTests {
         #expect(few[.voice] == many[.voice])
     }
 
-    @Test("The row layout leaves the always-visible scroller out of the table width")
-    func tableWidthLeavesTheScroller() {
-        let overlay = PeopleTable.tableWidth(scrollWidth: 800, margins: 12, scrollerStyle: .overlay)
-        let legacy = PeopleTable.tableWidth(scrollWidth: 800, margins: 12, scrollerStyle: .legacy)
-        #expect(overlay == 788)
-        #expect(legacy == 788 - NSScroller.scrollerWidth(for: .regular, scrollerStyle: .legacy))
-        #expect(PeopleTable.tableWidth(scrollWidth: 4, margins: 12, scrollerStyle: .overlay) == 0)
+    @Test("A person with several voice samples gets a row for each to play, named apart")
+    func everySampleCanPlay() {
+        func sample(_ id: Int64, seconds: Double, path: String?) -> PersonVoiceSample {
+            PersonVoiceSample(id: id, meetingID: 1, meetingTitle: "Planning", speakerLabel: "Speaker 1", speechSeconds: seconds,
+                              sampleStart: nil, sampleEnd: nil, recordingPath: path, createdAt: now)
+        }
+        let samples = [sample(1, seconds: 6, path: "/tmp/a.wav"), sample(2, seconds: 75, path: "/tmp/a.wav"),
+                       sample(3, seconds: 9, path: nil)]
+        let rows = PeopleListLogic.sampleRows(samples, playingID: 2, locale: gb, timeZone: utc)
+        // Fails when only the newest sample can be heard, or two of one meeting read the same.
+        #expect(rows.count == 3 && Set(rows.map(\.title)).count == 3)
+        #expect(rows[0].title.hasPrefix("Planning, ") && rows[0].title.hasSuffix("· 0:06"))
+        #expect(rows[1].isPlaying && rows[1].title.hasPrefix("Stop Planning, "))
+        #expect(rows[0].note == nil && rows[2].note == "The recording is not kept")
+        #expect(PeopleListLogic.sampleRows([samples[0]], playingID: nil).isEmpty)
     }
 
     @Test("Last met is the newest of the last voice and the newest meeting the person folds out")
@@ -459,5 +503,355 @@ extension PeopleTableTests {
         #expect(row.id == PeopleListLogic.personItemID("jordan"))
         #expect(PeopleListLogic.effectiveSelection(PeopleListLogic.personItemID("jordan"), order: [row.id]) == row.id)
         #expect(PeopleListLogic.primaryLabel(for: row) == "Rename")
+    }
+
+    // MARK: - Faces as one view
+
+    @Test("A point on the faces belongs to the person drawn on top there")
+    func faceFromPosition() {
+        // Fails when a shared strip opens the person underneath, or the space beside the faces opens anyone.
+        func index(_ x: CGFloat) -> Int? { TranscriberAvatarStackLogic.face(at: x, face: 24, overlap: 4, count: 3) }
+        #expect([0, 19.9, 20, 39.9, 40, 64].map(index) == [0, 0, 1, 1, 2, 2])
+        #expect(index(-0.5) == nil)
+        #expect(index(64.5) == nil)
+        #expect(TranscriberAvatarStackLogic.face(at: 1, face: 24, overlap: 4, count: 0) == nil)
+        let faces = CGRect(x: 100, y: 50, width: 64, height: 24)
+        #expect(TranscriberAvatarStackLogic.faceFrame(2, in: faces, face: 24, overlap: 4)
+            == CGRect(x: 140, y: 50, width: 24, height: 24))
+    }
+
+    @MainActor
+    @Test("The keyboard still reaches every shown person, and VoiceOver hears the same names")
+    func facesByKeyboardAndVoiceOver() {
+        // Fails when a press without a pointer always opens the first of several people.
+        func press(_ x: CGFloat?, _ count: Int) -> TranscriberAvatarStackLogic.Activation {
+            TranscriberAvatarStackLogic.activation(pointerX: x, face: 24, overlap: 4, count: count)
+        }
+        #expect(press(nil, 1) == .open(0))
+        #expect(press(nil, 3) == .choose)
+        #expect(press(45, 3) == .open(2))
+
+        var opened: [String] = []
+        let links = ["Avery Quinn", "Jordan Vale"].map { name in
+            TranscriberPersonLink(person: MeetingParticipantDraft(participantIdentifier: name, displayName: name),
+                                  card: { TranscriberPersonCard(name: name, count: 1, last: nil, folders: []) },
+                                  open: { opened.append(name) }, filter: {}, rename: {})
+        }
+        let choices = TranscriberAvatarStackLogic.chooserSections(links).flatMap(\.actions)
+        #expect(choices.map(\.title) == ["Open Avery Quinn in People", "Open Jordan Vale in People"])
+        choices.last?.perform()
+        #expect(opened == ["Jordan Vale"])
+        #expect(TranscriberAvatarStackLogic.cardActionName == "Show person card")
+        #expect(TranscriberAvatarStack.triggerID(meetingID: 7, index: 0) == "avatar-7-0")
+    }
+
+    // MARK: - The address in a narrow table
+
+    @Test("A hidden Email column gives the field its own line, and a Contacts person is told what it does")
+    func emailInNarrowTable() {
+        // Fails when Edit email aims the caret at a cell the narrow table does not draw.
+        func layout(_ width: CGFloat) -> TranscriberTableColumnLayout<PeopleSortKey> {
+            TranscriberInlineTableLayout.layout(PeopleTable.columns, tableWidth: width, scale: 1, measuredWidths: [:])
+        }
+        let narrow = layout(320)
+        let wide = layout(1200)
+        #expect(!narrow.shows(.email))
+        #expect(wide.shows(.email))
+        #expect(PeopleTable.showsEmailLine(layout: narrow, editing: true))
+        #expect(!PeopleTable.showsEmailLine(layout: narrow, editing: false))
+        #expect(!PeopleTable.showsEmailLine(layout: wide, editing: true))
+
+        let contact = person("a", "Avery Quinn", source: .contacts, contacts: true)
+        let local = person("b", "Jordan Vale")
+        #expect(PeopleTable.emailNote(for: contact, editing: true)
+            == "Only this Mac uses the new address. Contacts stays unchanged. Clear the field to remove the override.")
+        #expect(PeopleTable.emailNote(for: contact, editing: false) == nil)
+        #expect(PeopleTable.emailNote(for: local, editing: true) == nil)
+    }
+
+    @Test("The own email line starts at the row's edge, and the wide form keeps the Email column")
+    func emailLineStart() {
+        // Fails when the own line starts at the name again and leaves a gap at the left of the row.
+        func layout(_ width: CGFloat) -> TranscriberTableColumnLayout<PeopleSortKey> {
+            TranscriberInlineTableLayout.layout(PeopleTable.columns, tableWidth: width, scale: 1, measuredWidths: [:])
+        }
+        #expect(PeopleTable.emailLinesLeading(layout: layout(320)) == 0)
+        let wide = layout(1200)
+        let nameWidth = wide.width(.name) ?? 0
+        #expect(PeopleTable.emailLinesLeading(layout: wide) >= nameWidth)
+    }
+
+    @Test("A long edited address drops the Email column so the field edits on the full line under the name")
+    func longEditedAddressDropsEmailColumn() {
+        let person = person("a", "Mira Lind", email: "mira@example.com", contacts: true)
+        func layout(_ width: CGFloat, editing: String?) -> TranscriberTableColumnLayout<PeopleSortKey> {
+            let edit = editing.map { (personID: person.personID, text: $0) }
+            return PeopleTable.layout(for: [.person(person)], tableWidth: width, scale: 1, editingEmail: edit)
+        }
+        let wide = layout(1200, editing: nil)
+        #expect(wide.shows(.email))
+        if let width = wide.width(.email) {
+            #expect(width >= PeopleTable.emailWholeWidth)
+        }
+        // A column under 180 points gives way, and the field then edits on the full line under
+        // the name instead of ellipsizing the address.
+        let under = layout(650, editing: nil)
+        #expect(!under.shows(.email))
+        #expect(PeopleTable.showsEmailLine(layout: under, editing: true))
+        // The long typed address is never drawn cut in its column.
+        let addressNeed = TranscriberTableMeasurement.preferredWidth(
+            header: PeopleSortKey.email.title, values: ["mira.lind@example.com"],
+            cellSize: TranscriberListMetrics.titleSize, sortable: true)
+        for width in [CGFloat(1200), 800, 700, 650] {
+            let typed = layout(width, editing: "mira.lind@example.com")
+            if typed.shows(.email) {
+                #expect((typed.width(.email) ?? 0) >= max(addressNeed, PeopleTable.emailWholeWidth).rounded(.down), "\(width)")
+            } else {
+                #expect(PeopleTable.showsEmailLine(layout: typed, editing: true), "\(width)")
+            }
+        }
+    }
+
+    @Test("The address is one field in its column and on the line under the name, so it keeps the keyboard")
+    @MainActor
+    func emailFieldKeepsKeyboardAcrossForms() async throws {
+        _ = NSApplication.shared
+        let person = person("a", "Mira Lind", email: "mira@example.com")
+        func layout(_ width: CGFloat) -> TranscriberTableColumnLayout<PeopleSortKey> {
+            TranscriberInlineTableLayout.layout(PeopleTable.columns, tableWidth: width, scale: 1, measuredWidths: [:])
+        }
+        let model = EmailRowModel(layout: layout(1200), email: "mira@example.com")
+        let host = NSHostingView(rootView: EmailRowProbe(person: person, model: model))
+        host.sizingOptions = []
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1200, height: 160),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentView = host
+        defer { window.contentView = nil; window.close() }
+        func settle() async {
+            for _ in 0..<10 {
+                host.layoutSubtreeIfNeeded()
+                await Task.yield()
+                try? await Task.sleep(for: .milliseconds(25))
+            }
+        }
+        func fields(in view: NSView) -> [NSTextField] {
+            ((view as? NSTextField).map { $0.isEditable ? [$0] : [] } ?? []) + view.subviews.flatMap { fields(in: $0) }
+        }
+        func middle(_ field: NSTextField) -> CGFloat { field.convert(field.bounds, to: nil).midY }
+        await settle()
+
+        let name = try #require(fields(in: host).first { $0.stringValue == "Mira Lind" })
+        let email = try #require(fields(in: host).first { $0.stringValue == "mira@example.com" })
+        #expect(window.makeFirstResponder(email))
+        let editor = try #require(email.currentEditor() as? NSTextView)
+        editor.insertText("mira.lind@example.com", replacementRange: editor.selectedRange())
+        let caret = NSRange(location: 4, length: 0)
+        editor.setSelectedRange(caret)
+        await settle()
+
+        // The column goes, then comes back.
+        for width in [CGFloat(320), 1200] {
+            model.layout = layout(width)
+            await settle()
+            #expect(model.layout.shows(.email) == (width == 1200))
+            #expect((abs(middle(name) - middle(email)) > 4) == (width == 320), "the field's place at \(width)")
+            #expect(fields(in: host).contains { $0 === email }, "the address field was replaced at \(width)")
+            #expect(email.currentEditor() === editor, "the keyboard left the address at \(width)")
+            #expect(window.firstResponder === editor)
+            #expect(editor.selectedRange() == caret)
+            #expect(email.stringValue == "mira.lind@example.com")
+        }
+    }
+
+    // MARK: - A save that fails
+
+    private func edit(_ text: String, original: String = "Avery Quinn", column: PeopleSortKey = .name) -> PeopleEditFlow {
+        var flow = PeopleEditFlow()
+        flow.begin(PeopleCell(row: "a", column: column), original: original)
+        flow.type(text)
+        return flow
+    }
+
+    @Test("A refused save keeps the typed text open with its reason, and only a stored value closes the field")
+    func refusedSaveKeepsTheText() throws {
+        // Fails when the field closes before the store has answered.
+        var flow = edit("Jordan Vale")
+        let open = try #require(flow.edit)
+        #expect(flow.submit() == .save("Jordan Vale"))
+        #expect(flow.isSaving && flow.edit == open)
+        // Return and the focus that leaves with it store once.
+        #expect(flow.submit() == .saving)
+
+        let taken1 = flow.failed(open, message: PeopleTable.saveFailedMessage)
+        #expect(taken1)
+        #expect(flow.edit?.text == "Jordan Vale")
+        #expect(!flow.isSaving)
+        #expect(flow.message(for: open.cell) == PeopleTable.saveFailedMessage)
+        #expect(flow.refusal?.canRetry == true)
+
+        #expect(flow.submit() == .save("Jordan Vale"))
+        #expect(flow.message(for: open.cell) == nil)
+        let taken2 = flow.stored(open, value: "Jordan Vale")
+        #expect(taken2)
+        #expect(flow.edit == nil)
+    }
+
+    @Test("An empty name and a malformed address are refused in the field, and typing clears the reason")
+    func invalidValuesStayOpen() {
+        var name = edit("  ")
+        #expect(name.submit() == .refused(PeopleTable.emptyNameMessage))
+        #expect(name.edit?.text == "  ")
+        #expect(name.refusal?.canRetry == false)
+        name.type("Avery")
+        #expect(name.refusal == nil)
+
+        var email = edit("avery@example", original: "", column: .email)
+        #expect(email.submit() == .refused(MeetingPersonEmail.formatMessage))
+        email.type("avery@example.com")
+        #expect(email.submit() == .save("avery@example.com"))
+
+        var same = edit("Avery Quinn")
+        #expect(same.submit() == .closed)
+        #expect(same.edit == nil)
+    }
+
+    @Test("Text typed while a save runs stays, and a late refusal waits for the field that is open")
+    func lateAnswers() throws {
+        var flow = edit("Jordan Vale")
+        let first = try #require(flow.edit)
+        _ = flow.submit()
+        flow.type("Jordan Vale-Stone")
+        let taken3 = flow.stored(first, value: "Jordan Vale")
+        #expect(!taken3)
+        #expect(flow.edit?.original == "Jordan Vale")
+        #expect(flow.edit?.text == "Jordan Vale-Stone")
+
+        var moved = edit("Jordan Vale")
+        let left = try #require(moved.edit)
+        _ = moved.submit()
+        moved.begin(PeopleCell(row: "b", column: .name), original: "Sam Ortega")
+        moved.type("Sam")
+        let taken4 = moved.failed(left, message: PeopleTable.saveFailedMessage)
+        #expect(!taken4)
+        #expect(moved.edit?.cell.row == "b")
+        moved.close()
+        // The refused name opens again with its text once the other field is done.
+        #expect(moved.edit == left)
+        #expect(moved.message(for: left.cell) == PeopleTable.saveFailedMessage)
+    }
+
+    @Test("The review sheet is as high as its content between its two heights, and fits a small window")
+    func reviewSheetHeight() {
+        #expect(PeopleReviewSheetLayout.height(content: 90, minimum: 156, maximum: 520) == 156)
+        #expect(PeopleReviewSheetLayout.height(content: 300, minimum: 156, maximum: 520) == 300)
+        #expect(PeopleReviewSheetLayout.height(content: 900, minimum: 156, maximum: 520) == 520)
+        let ideal = CGSize(width: 560, height: 520)
+        #expect(PeopleReviewSheetLayout.largest(ideal: ideal, presenting: nil) == ideal)
+        #expect(PeopleReviewSheetLayout.largest(ideal: ideal, presenting: CGSize(width: 500, height: 430))
+            == CGSize(width: 500, height: 430))
+        #expect(PeopleReviewSheetLayout.largest(ideal: ideal, presenting: CGSize(width: 1200, height: 900)) == ideal)
+    }
+}
+
+extension PeopleFactsReadTests {
+    @Test("A name another person has comes back with the store's reason, and any other failure asks to try again")
+    @MainActor
+    func storeRefusal() async throws {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("transcriber-people-rename-\(UUID().uuidString).db")
+        let store = try makeStore(at: url)
+        let first = try meeting(store, offset: 0)
+        let avery = try attach(store, meeting: first, identifier: "manual:fixture-21", name: "Avery Quinn", email: nil)
+        _ = try attach(store, meeting: first, identifier: "manual:fixture-22", name: "Jordan Vale", email: nil)
+        let model = PeopleViewModel(databaseURL: url)
+        #expect(await model.rename(personID: avery, to: "Jordan Vale") == DictationStoreError.personRenameTaken.errorDescription)
+
+        struct DiskFull: Error {}
+        #expect(PeopleViewModel.saveFailure(DiskFull()) == PeopleTable.saveFailedMessage)
+        #expect(!PeopleTable.marksField(PeopleTable.saveFailedMessage))
+        #expect(PeopleTable.marksField(MeetingPersonEmail.formatMessage))
+    }
+}
+
+// MARK: - 4. WIDTH MEMORY
+extension PeopleTableTests {
+    private var memoryNow: Date { Date(timeIntervalSince1970: 1_765_447_200) }
+
+    private func memoryPerson(_ id: String, _ name: String) -> PeopleListItem {
+        .person(PersonWithVoice(personID: id, displayName: name, sampleCount: 1,
+                                lastHeardAt: memoryNow, meetingCount: 2, namedByContacts: false,
+                                email: "\(id)@example.com", source: .local))
+    }
+
+    private var memoryItems: [PeopleListItem] {
+        [memoryPerson("a", "Avery Quinn"), memoryPerson("b", "Jordan Vale"),
+         .voice(UnnamedVoiceRow(id: 3, meetingID: 7, meetingTitle: "Invented sync",
+                                speakerLabel: "Speaker 3", createdAt: memoryNow))]
+    }
+
+    @Test("96 widths that change no row measure the cells once")
+    @MainActor
+    func measuresOnceOver96Widths() {
+        let memory = PeopleTableWidthMemory()
+        let factor = TranscriberTheme.zoom.factor
+        for step in 0..<96 {
+            _ = memory.layout(for: memoryItems, tableWidth: 1_500 - CGFloat(step * 4), scale: factor, factor: factor)
+        }
+        #expect(memory.measurementsMade == 1)
+    }
+
+    @Test("the kept cells lay out every width as a fresh measure does, and a changed input measures again")
+    @MainActor
+    func keptCellsLayOutAsFreshOnes() {
+        let memory = PeopleTableWidthMemory()
+        let factor = TranscriberTheme.zoom.factor
+        let width = 900 * factor
+        for tableWidth in [width, 700 * factor, 1_200 * factor] {
+            let kept = memory.layout(for: memoryItems, tableWidth: tableWidth, scale: factor, factor: factor)
+            let fresh = PeopleTable.layout(for: memoryItems, tableWidth: tableWidth, scale: factor)
+            #expect(kept == fresh)
+        }
+        #expect(memory.measurementsMade == 1)
+        // A changed row measures again.
+        _ = memory.layout(for: memoryItems + [memoryPerson("c", "Cleo Invented")],
+                          tableWidth: width, scale: factor, factor: factor)
+        #expect(memory.measurementsMade == 2)
+        // An open address edit measures again.
+        _ = memory.layout(for: memoryItems, tableWidth: width, scale: factor, factor: factor,
+                          editingEmail: (personID: "a", text: "avery@example.com"))
+        #expect(memory.measurementsMade == 3)
+        // Another zoom measures again.
+        _ = memory.layout(for: memoryItems, tableWidth: width, scale: factor, factor: factor * 2)
+        #expect(memory.measurementsMade == 4)
+    }
+}
+
+// MARK: - 5. ROW PROBE
+@MainActor
+@Observable
+private final class EmailRowModel {
+    var layout: TranscriberTableColumnLayout<PeopleSortKey>
+    var email: String
+
+    init(layout: TranscriberTableColumnLayout<PeopleSortKey>, email: String) {
+        self.layout = layout
+        self.email = email
+    }
+}
+
+/// One person's row with its address open, over the columns the test hands it.
+private struct EmailRowProbe: View {
+    let person: PersonWithVoice
+    let model: EmailRowModel
+    @FocusState private var focus: PeopleCell?
+
+    var body: some View {
+        PeopleTableRow(person: person, layout: model.layout, isSelected: true, isHovered: false, isExpanded: false,
+                       isPlaying: false, focus: $focus, isEditing: false, name: .constant(person.displayName),
+                       isEditingEmail: true,
+                       email: Binding(get: { model.email }, set: { model.email = $0 }),
+                       onHover: { _ in }, onClick: {}, onToggleFold: {}, onPlay: {}, onLockedName: {},
+                       onSubmit: {}, onTab: { _, _ in false })
     }
 }

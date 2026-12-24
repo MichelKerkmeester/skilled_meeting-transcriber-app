@@ -16,7 +16,7 @@ struct MirrorHostTests {
     private static let pinned: [(group: String, ids: [String])] = [
         ("MedASR", [ModelSourceTable.medASR]),
         ("Cohere Transcribe conversion", [ModelSourceTable.cohereTranscribe]),
-        ("Gemma 4", [ModelSourceTable.gemma4E2BLiteRT, ModelSourceTable.gemma4CleanupLiteRT, ModelSourceTable.gemma4CleanupMLX]),
+        ("Gemma 4", [ModelSourceTable.gemma4E2BLiteRT, ModelSourceTable.gemma4CleanupMLX]),
         ("LFM 2.5", [ModelSourceTable.lfm25CleanupGGUF, ModelSourceTable.lfm25CleanupMLX]),
         ("Bodhan", [ModelSourceTable.bodhanCore, ModelSourceTable.bodhanFlex, ModelSourceTable.bodhanCoreInt8, ModelSourceTable.bodhanFlexInt8]),
         ("SenseVoice Small", [ModelSourceTable.senseVoiceSmall]),

@@ -14,9 +14,11 @@ trigger_phrases:
 
 ## 1. OVERVIEW
 
-Each app release gets one file named after its version, such as `v0.1.0.0.md`. The file lists the app changes that landed on `main` since the last entry. The skill in `sk-cli--skilled-transcriber/` keeps its own notes in [`../../sk-cli--skilled-transcriber/changelog/`](../../sk-cli--skilled-transcriber/changelog/).
+Each app release gets one file named after its version, such as `v0.1.0.0.md`. The file lists the app changes since the last entry. The skill in `sk-cli--skilled-transcriber/` keeps its own notes in [`../../sk-cli--skilled-transcriber/changelog/`](../../sk-cli--skilled-transcriber/changelog/).
 
 The files follow the format of `sk-create-changelog` in the Skilled repository. A small release uses the compact shape: a short summary, `What's New at a Glance` and `Upgrade`. A large one uses the expanded shape, with topical sections, `How It Was Checked` and `Upgrade Notes`.
+
+`v0.1.0.0.md` closes with `How It Was Checked` and `Upgrade Notes`. The newest entry, `v0.1.1.0.md`, is written before its packet build. It carries the topical sections and the glance list and ends in `Upgrade`. Its `How It Was Checked` section is still owed.
 
 The upstream project keeps its own release history. These files cover only what the app changes.
 
@@ -37,7 +39,7 @@ The app builds on upstream `v0.8.6` as its historical base, noted here once. The
 | File | Release |
 | --- | --- |
 | [`v0.1.0.0.md`](./v0.1.0.0.md) | Skilled Transcriber v0.1.0.0, the Raycast redesign: Dark only, keyboard-first lists, an action panel on every screen and a new sidebar |
-| [`v0.1.1.0.md`](./v0.1.1.0.md) | Skilled Transcriber v0.1.1.0, public README and docs marketing, microphone bleed filtering and transcript repair, Models row fields, the Meeting now overlay, Today card action buttons, one merged meetings browser with people on every row, the chat in a compact separate window and call-end detection, split recording, item context menus, finished meetings folded in the Today band and a structured templates page: the root front page, screenshot library wiring, the stale-image check, rebranded docs, and the status column and Language and Precision chips on each Models row, and the full-window meeting prompt, plus the design system foundation: the shared search highlight, chart roles and warning tokens, `DESIGN.md`, one component folder per component and the extended catalog tests, and the Insights redesign with the bklit chart components and motion tokens, and the approved onboarding redesign: seven steps in six views at 800 by 560 with the Setup rail, model compare cards and download progress, shortcut keyboard preview, shared Permissions and Meetings view, live practice and Finish quick reference, and the sheets and global search wave: Granola export steps, All history and Search filters in global search, Meeting templates empty state, speaker cues, older meeting review identity and the cleanup, contact and pairing polish, and the meetings area design review: role-aware browser columns, title-first rows, the shared search highlight adoption, recording ownership, the shared Stats line and Privacy explanation, the empty library and the global search route, and the chat window redesign: fresh draft identity, docked and overlay settings, ranked slash search, Manage skills, the Terminal faces and the shared search highlight in chat |
+| [`v0.1.1.0.md`](./v0.1.1.0.md) | Skilled Transcriber v0.1.1.0, public README and docs marketing, microphone bleed filtering and transcript repair, Models row fields, the Meeting now overlay, Today card action buttons, one merged meetings browser with people on every row, the chat in a compact separate window and call-end detection, split recording, item context menus, finished meetings folded in the Today band and a structured templates page: the root front page, screenshot library wiring, the stale-image check, rebranded docs, and the status column and Language and Precision chips on each Models row, and the full-window meeting prompt, plus the design system foundation: the shared search highlight, chart roles and warning tokens, `DESIGN.md`, one component folder per component and the extended catalog tests, and the Insights redesign with the bklit chart components and motion tokens, and the approved onboarding redesign: eight steps in seven views at 800 by 560 with the Setup rail, model compare cards and download progress, shortcut keyboard preview, shared Permissions and Meetings view, live practice and Finish quick reference, and the sheets and global search wave: Granola export steps, All history and Search filters in global search, Meeting templates empty state, speaker cues, older meeting review identity and the cleanup, contact and pairing polish, and the meetings area design review: role-aware browser columns, title-first rows, the shared search highlight adoption, recording ownership, the shared Stats line and Privacy explanation, the empty library and the global search route, and the chat window redesign: fresh draft identity, docked and overlay settings, ranked slash search, Manage skills, the Terminal faces and the shared search highlight in chat |
 
 Changes from before the Raycast redesign are not listed here. They live in the history table of [`../maintenance/README.md`](../maintenance/README.md) and in the git log.
 
@@ -51,7 +53,7 @@ Add a file for each app release, with the frontmatter block first. Check the sha
 python3 .skilled/skills/sk-doc/sk-create-changelog/scripts/check_changelog_shape.py "<path to this folder>"/*.md
 ```
 
-Expected output: one `PASS` line per file and `fail=0` in the summary.
+The check reports `FAIL` for `README.md`, `v0.1.0.0.md` and `v0.1.1.0.md`, with `SUMMARY files=3 pass=0 fail=3`. Every file breaks at least one shape rule, so no file passes yet.
 
 ---
 

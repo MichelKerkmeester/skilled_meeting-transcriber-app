@@ -6,7 +6,7 @@ A small gray section heading for a keyboard list, with an optional count and fol
 
 **Variants and sizes.** No variant axis. `count` and `countLabel` add the trailing figure, `isCollapsed` and `onToggle` turn the header into a disclosure button. One size from the metadata role.
 
-**States.** Rest and collapsed or expanded. A foldable header is a button with hover and pressed fills and the shared two point focus ring. A plain header has no interaction state.
+**States.** Rest and collapsed or expanded. A foldable header is a plain button that draws no hover, pressed or focus-ring chrome of its own. A plain header has no interaction state.
 
 **Keyboard and accessibility.** A foldable header reads its title and count as one heading button with the value Collapsed or Expanded and a hint that names what toggling does. A plain header reads its title and count as one header element. The count label can spell the unit for VoiceOver.
 

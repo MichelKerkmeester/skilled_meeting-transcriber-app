@@ -108,7 +108,7 @@ def main() -> int:
 
     pubdate_re = re.compile(r"(\n[ \t]*<pubDate>.*?</pubDate>\n)", re.S)
     if pubdate_re.search(block_without_description):
-        updated_block = pubdate_re.sub(r"\1" + description, block_without_description, count=1)
+        updated_block = pubdate_re.sub(lambda match: match.group(1) + description, block_without_description, count=1)
     else:
         updated_block = block_without_description.replace(
             f"{indent}<item>\n", f"{indent}<item>\n{description}", 1

@@ -152,6 +152,11 @@ public struct TranscriberMarkdownNumberMark: View {
         self.minWidth = minWidth
     }
 
+    /// Whether a list's numbers stay in the mark column that bullets and tasks share: a list of
+    /// one digit does, even where its glyphs are a point wider, so every item's text starts in
+    /// one line. A list that reaches two digits widens the column for all its numbers.
+    public static func keepsMarkColumn(widest: String) -> Bool { widest.count <= 2 }
+
     public var body: some View {
         ZStack(alignment: .trailing) {
             if let widest, widest != number {
@@ -161,6 +166,9 @@ public struct TranscriberMarkdownNumberMark: View {
         }
         .monospacedDigit()
         .fixedSize()
+        // The column's own width lets a number that is a point too wide reach out to the left
+        // instead of pushing the text.
+        .frame(width: Self.keepsMarkColumn(widest: widest ?? number) ? minWidth : nil, alignment: .trailing)
         .frame(minWidth: minWidth, alignment: .trailing)
     }
 }
@@ -289,10 +297,11 @@ public struct TranscriberMarkdownBox<Content: View>: View {
 /// (`TranscriberMarkdownTable.probeWords`), so the probe is as wide as the widest word as drawn.
 ///
 /// A column takes its widest cell's width up to `maxColumnWidth`. When the columns are wider
-/// together than the width offered, the one column of long text narrows first, and when more
-/// have to narrow each gives up room in proportion to how far it can, never below
-/// `minColumnWidth` or the column's widest word, so a long cell wraps inside the pane instead
-/// of being cut at its edge, and no word breaks in two (`columnWidths(natural:...)`).
+/// together than the width offered, each keeps its widest word and, where the width holds it,
+/// its whole header. The one column of long text narrows first, and when more have to narrow
+/// each gives up room in proportion to how far it can, never below `minColumnWidth` or the
+/// column's widest word, so a long cell wraps inside the pane instead of being cut at its edge,
+/// and no word breaks in two (`columnWidths(natural:...)`).
 ///
 /// The widths each cell and probe ask for are measured once per set of subviews and kept in the
 /// layout's cache, and the row heights are kept for the last column widths, so the passes that
@@ -301,6 +310,9 @@ public struct TranscriberMarkdownBox<Content: View>: View {
 /// Asked for its size with no width offered, as `ViewThatFits` and a sideways scroll view ask,
 /// the table reports every column at its floor: the box picks the copy that wraps whenever the
 /// floors fit, and when they do not, the copy that scrolls is as narrow as the words allow.
+/// A host that scrolls a wide table sideways passes `prefersNaturalWidth`, and the copy asked
+/// with no width offered reports every column at its natural width instead, so the scroller
+/// reveals each column at its readable width rather than one word to a line.
 ///
 /// Each cell is placed at its column's width and its row's height, so a cell that fills what
 /// it is given can draw its row's divider along its top edge.
@@ -308,11 +320,20 @@ public struct TranscriberMarkdownTableLayout: Layout {
     public var columns: Int
     public var maxColumnWidth: CGFloat
     public var minColumnWidth: CGFloat
+    /// True for a host that scrolls the table sideways: asked with no width offered, the table
+    /// reports its natural column widths instead of its floors.
+    public var prefersNaturalWidth: Bool
+    /// The least the column of long text keeps while a short column still has room above its
+    /// widest word. Zero keeps the plain sharing.
+    public var longColumnFloor: CGFloat
 
-    public init(columns: Int, maxColumnWidth: CGFloat, minColumnWidth: CGFloat) {
+    public init(columns: Int, maxColumnWidth: CGFloat, minColumnWidth: CGFloat, prefersNaturalWidth: Bool = false,
+                longColumnFloor: CGFloat = 0) {
         self.columns = columns
         self.maxColumnWidth = maxColumnWidth
         self.minColumnWidth = minColumnWidth
+        self.prefersNaturalWidth = prefersNaturalWidth
+        self.longColumnFloor = longColumnFloor
     }
 
     public struct Cache {
@@ -320,17 +341,23 @@ public struct TranscriberMarkdownTableLayout: Layout {
         var natural: [CGFloat]
         /// The width of each column's widest word.
         var words: [CGFloat]
+        /// The width each column's header cell asks for on one line, up to the cap.
+        var headers: [CGFloat]
         var heights: (widths: [CGFloat], heights: [CGFloat])?
     }
 
     public func makeCache(subviews: Subviews) -> Cache {
-        guard columns > 0 else { return Cache(natural: [], words: [], heights: nil) }
+        guard columns > 0 else { return Cache(natural: [], words: [], headers: [], heights: nil) }
         var natural = [CGFloat](repeating: 0, count: columns)
         for index in 0..<cellCount(subviews) {
             natural[index % columns] = max(natural[index % columns], min(subviews[index].sizeThatFits(.unspecified).width, maxColumnWidth))
         }
         let words = subviews.suffix(probeCount(subviews)).map { $0.sizeThatFits(.unspecified).width }
-        return Cache(natural: natural, words: words, heights: nil)
+        // The header cells are the first row of cells.
+        let headers = (0..<min(columns, cellCount(subviews))).map { index in
+            min(subviews[index].sizeThatFits(.unspecified).width, maxColumnWidth)
+        }
+        return Cache(natural: natural, words: words, headers: headers, heights: nil)
     }
 
     public func updateCache(_ cache: inout Cache, subviews: Subviews) {
@@ -374,26 +401,68 @@ public struct TranscriberMarkdownTableLayout: Layout {
 
     private func columnWidths(offered: CGFloat?, cache: Cache) -> [CGFloat] {
         guard columns > 0 else { return [] }
-        return Self.columnWidths(natural: cache.natural, longestWords: cache.words, minColumnWidth: minColumnWidth, offered: offered)
+        // With no width offered, a natural-width host gets the readable columns, not the floors.
+        if prefersNaturalWidth, offered == nil || offered?.isFinite == false {
+            return cache.natural
+        }
+        return Self.columnWidths(natural: cache.natural, longestWords: cache.words, headers: cache.headers,
+                                 minColumnWidth: minColumnWidth, offered: offered, longColumnFloor: longColumnFloor)
     }
 
-    /// The width of each column, given the width each column's widest cell asks for and the
-    /// width of its widest word. Columns that fit keep their widths. When they do not fit and
+    /// The width of each column, given the width each column's widest cell asks for, the width
+    /// of its widest word and that of its header. Columns that fit keep their widths. When they
+    /// do not fit, every column first gets a floor, `minColumnWidth` or its widest word,
+    /// whichever is wider, and then its whole header where the room left holds it, the cheapest
+    /// header first, so a header wraps before the table has to scroll. The rest is shared by how
+    /// much of its content each column still lacks, so a short column stops at its content. When
     /// one column alone can give up the room, the others keep their widths and that column takes
-    /// what is left. When more columns have to narrow, each gives up room in proportion to how
-    /// far it can narrow, so a short header wraps before the column of long text runs one word
-    /// to a line. A floor is `minColumnWidth` or the widest word, whichever is wider. With no
-    /// width offered, or when even the floors do not fit, every column takes its floor, so a
-    /// table that has to scroll overflows by as little as its words allow.
-    public static func columnWidths(natural: [CGFloat], longestWords: [CGFloat], minColumnWidth: CGFloat,
-                                    offered: CGFloat?) -> [CGFloat] {
-        let floors = natural.indices.map { column in
+    /// what is left. With no width offered, or when even the words do not fit, every column takes
+    /// its widest word, so a table that has to scroll overflows by as little as its words allow.
+    /// Where that sharing would leave the column of long text under `longColumnFloor`, the short
+    /// columns give it their room above their widest words first, and their headers may wrap,
+    /// since a long cell that stacks one word to a line reads worse than a header on two.
+    public static func columnWidths(natural: [CGFloat], longestWords: [CGFloat], headers: [CGFloat] = [],
+                                    minColumnWidth: CGFloat, offered: CGFloat?,
+                                    longColumnFloor: CGFloat = 0) -> [CGFloat] {
+        let shared = sharedWidths(natural: natural, longestWords: longestWords, headers: headers,
+                                  minColumnWidth: minColumnWidth, offered: offered)
+        guard longColumnFloor > 0, offered?.isFinite == true,
+              let long = natural.indices.max(by: { natural[$0] < natural[$1] }) else { return shared }
+        let need = min(natural[long], longColumnFloor) - shared[long]
+        // Short is at most two thirds of the long column's content, so two columns of long text
+        // never take from each other.
+        let spare = natural.indices.map { column -> CGFloat in
+            guard column != long, natural[column] <= natural[long] * 2 / 3 else { return 0 }
+            let word = longestWords.indices.contains(column) ? longestWords[column] : 0
+            return max(0, shared[column] - min(natural[column], max(minColumnWidth, word)))
+        }
+        let total = spare.reduce(0, +)
+        guard need > 0, total > 0 else { return shared }
+        let taken = min(need, total)
+        return natural.indices.map { column in
+            column == long ? shared[column] + taken : shared[column] - taken * spare[column] / total
+        }
+    }
+
+    private static func sharedWidths(natural: [CGFloat], longestWords: [CGFloat], headers: [CGFloat],
+                                     minColumnWidth: CGFloat, offered: CGFloat?) -> [CGFloat] {
+        let wordFloors = natural.indices.map { column in
             min(natural[column], max(minColumnWidth, longestWords.indices.contains(column) ? longestWords[column] : 0))
         }
-        guard let offered, offered.isFinite else { return floors }
+        guard let offered, offered.isFinite else { return wordFloors }
         let naturalTotal = natural.reduce(0, +)
-        let floorTotal = floors.reduce(0, +)
         if naturalTotal <= offered { return natural }
+        let headerFloors = natural.indices.map { column in
+            max(wordFloors[column], min(natural[column], headers.indices.contains(column) ? headers[column] : 0))
+        }
+        var floors = wordFloors
+        var spare = offered - wordFloors.reduce(0, +)
+        for column in natural.indices.sorted(by: { headerFloors[$0] - wordFloors[$0] < headerFloors[$1] - wordFloors[$1] })
+        where headerFloors[column] - wordFloors[column] <= spare {
+            spare -= headerFloors[column] - wordFloors[column]
+            floors[column] = headerFloors[column]
+        }
+        let floorTotal = floors.reduce(0, +)
         if floorTotal >= offered { return floors }
         // The level one shared cap would stop at, found by halving: the total only grows with
         // it, from the floors, which fit, to the natural widths, which do not.

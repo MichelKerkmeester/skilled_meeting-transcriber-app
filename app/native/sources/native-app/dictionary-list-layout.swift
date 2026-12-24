@@ -13,7 +13,7 @@ import TranscriberCore
 enum DictionaryShortcuts {
     /// Return puts the caret in the selected word's first cell, and Return again saves the cell.
     static let primary = TranscriberShortcut.returnKey
-    static let add = MeetingsBottomEdge.newMeetingShortcut
+    static let add = TranscriberShortcut("n", [.command, .shift])
     static let actions = MeetingsBottomEdge.actionsShortcut
     static let threshold = TranscriberShortcut("m", [.command, .shift])
     static let tags = TranscriberShortcut("t", .command)
@@ -78,13 +78,8 @@ enum DictionaryListLogic {
     static let visibleTagLimit = 3
     static let suggestionPageSize = 10
 
-    static func searchPlaceholder(total: Int) -> String {
-        switch total {
-        case 0: return "Search words…"
-        case 1: return "Search 1 word…"
-        default: return "Search \(total) words…"
-        }
-    }
+    /// The page bar already counts the words, so the field never repeats the total.
+    static let searchPlaceholder = "Search words…"
 
     /// The one threshold term and its explanation, used by the column, the create row, the
     /// Match help and the Actions panel: Match sets how close the heard word must sound before
@@ -93,16 +88,53 @@ enum DictionaryListLogic {
     static let matchTermExplanation = "Match is how close the heard word must sound before Write as replaces it."
     static let matchColumnHelp = matchTermExplanation
     static let createRowMatchHelp = matchTermExplanation
+    /// The line under the Match rows of a menu, short enough to show whole.
+    static let matchMenuSubtitle = "How close the heard word must sound."
 
-    /// How a row's Tags cell draws: chips when two or fewer, the shared count trigger when three
-    /// or more so a clipped chip never replaces the full name panel.
+    /// How a row's Tags cell draws: chips while they all stand whole in the column beside the add
+    /// button, else the shared count trigger, so a clipped chip never replaces the full names. Three
+    /// or more always count. The width is the column's, so hover and selection change nothing.
     enum TagCell: Equatable {
         case chips([String])
         case countButton
     }
 
-    static func tagCell(tags: [String]) -> TagCell {
-        TranscriberTagGroupLogic.collapsesToCountTrigger(count: tags.count) ? .countButton : .chips(tags)
+    static func tagCell(tags: [String], columnWidth: CGFloat? = nil) -> TagCell {
+        if tags.isEmpty { return .chips(tags) }
+        if let columnWidth {
+            return DictionaryTable.chipsWidth(tags) <= columnWidth ? .chips(tags) : .countButton
+        }
+        if TranscriberTagGroupLogic.collapsesToCountTrigger(count: tags.count) { return .countButton }
+        return .chips(tags)
+    }
+
+    /// What the page says when a search, a filter or both leave no word, and the button that
+    /// brings every word back.
+    struct NothingFound: Equatable {
+        let title: String
+        let detail: String
+        let action: String
+    }
+
+    static func nothingFound(query: DictionaryQuery, total: Int) -> NothingFound {
+        let words = query.search.trimmingCharacters(in: .whitespacesAndNewlines)
+        let all = total == 1 ? "the one word" : "all \(spelledOut(total)) words"
+        if words.isEmpty {
+            return NothingFound(title: "No words match the filters", detail: "Clear the filters to see \(all).",
+                                action: "Clear filters")
+        }
+        if hasFilters(query) {
+            return NothingFound(title: "No words match “\(words)”", detail: "Clear the search and the filters to see \(all).",
+                                action: "Show all words")
+        }
+        return NothingFound(title: "No words match “\(words)”", detail: "Clear the search to see \(all).",
+                            action: "Clear search")
+    }
+
+    /// A small count as a word, as a sentence writes it. The app speaks English in every region.
+    private static func spelledOut(_ count: Int) -> String {
+        let names = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
+        return names.indices.contains(count) ? names[count] : "\(count)"
     }
 
     /// One row of the keyboard-accessible tags panel: an existing tag with its check mark, or
@@ -139,10 +171,28 @@ enum DictionaryListLogic {
         return rows
     }
 
-    /// The editing bar names the word and the column being edited, show beside Save with its
-    /// Escape cancel hint.
+    /// The tags panel's rows as switches, for the overlay and the Tags page of a word's actions.
+    static func tagsPanelSections(for word: CustomWord, allTags: [String], id: String,
+                                  onToggle: @escaping (TagPanelRow) -> Void,
+                                  onAdd: @escaping () -> Void) -> [TranscriberActionSection] {
+        let rows = tagsPanelRows(tags: word.tags, allTags: allTags)
+        let switches = rows.filter { !$0.isAdd }.map { row in
+            TranscriberAction(id: "\(id)-\(row.title)", title: row.title, symbol: "",
+                              mark: row.isOn ? .on : .off) { onToggle(row) }
+        }
+        let add = rows.filter(\.isAdd).map { row in
+            TranscriberAction(id: "\(id)-add", title: row.title, symbol: "plus", symbolInMarkColumn: true, perform: onAdd)
+        }
+        // Switches keep the panel open. Add tag stands apart, since it closes it for the editor.
+        return [
+            TranscriberActionSection(id: "tags-panel", actions: switches, kind: .checkbox, staysOpen: true),
+            TranscriberActionSection(id: "tags-panel-add", actions: add),
+        ].filter { !$0.actions.isEmpty }
+    }
+
+    /// The edit session's context names the word and the column Save will write.
     static func editingBarDetail(word: String, column: DictionarySortKey) -> String {
-        "Editing \(word) · \(column.title)"
+        "\(word) · \(column.title)"
     }
 
     /// The action labels of bulk threshold and tag commands name the affected count the way
@@ -252,6 +302,31 @@ enum DictionaryListLogic {
         }
     }
 
+    /// The stored word that already is `text`, compared without case or outer spaces. A word
+    /// passes its own id, so it keeps its name while its capitals change.
+    static func duplicate(of text: String, in words: [CustomWord], excluding id: UUID? = nil) -> CustomWord? {
+        let name = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty else { return nil }
+        return words.first { word in
+            word.id != id
+                && word.word.trimmingCharacters(in: .whitespacesAndNewlines).compare(name, options: .caseInsensitive) == .orderedSame
+        }
+    }
+
+    static func duplicateMessage(for word: String) -> String {
+        "\(word) already exists. Enter a different spelling or open the existing word."
+    }
+
+    static let openWordTitle = "Open word"
+
+    /// The new word row's own words.
+    static let newRowBadge = "New"
+    static let blankReplacementHint = "Leave Write as blank to keep the spoken spelling."
+    static let addTagTitle = "Add tag"
+    static let setMatchTitle = "Set match"
+    /// The bar item Return opens while words are marked.
+    static let bulkThresholdItemID = "dictionary.bulk-threshold"
+
     static func deleteLabel(count: Int) -> String {
         "Delete \(count)"
     }
@@ -264,7 +339,7 @@ enum DictionaryListLogic {
     }
 
     enum Outcome: Equatable {
-        case moveUp, moveDown, edit, commitCell, escapeCell, clearMarked, clearQuery, toggleActions, toggleMark, itemMenu
+        case moveUp, moveDown, edit, commitCell, escapeCell, clearMarked, clearQuery, toggleActions, openMatch, toggleMark, itemMenu
         case action(TranscriberShortcut)
         case ignore
     }
@@ -273,7 +348,8 @@ enum DictionaryListLogic {
     /// key but Return, which saves the cell, Escape, which reverts it and then leaves it, and
     /// Command-K, which saves and opens the panel. The arrows stay with its caret.
     /// Escape on the table clears the marked words first, then the search. With words marked,
-    /// Return opens the actions for them instead of editing one and dropping the marks.
+    /// Return opens the Set match choices for them, as the key cap on that button says, instead of
+    /// editing one and dropping the marks.
     /// Shift-Command-Return marks or unmarks the cursor word whether or not others are marked.
     static func outcome(
         for command: TranscriberListCommand,
@@ -296,7 +372,7 @@ enum DictionaryListLogic {
         case .moveDown: return hasRows ? .moveDown : .ignore
         case .activate:
             guard hasRows else { return .ignore }
-            return hasMarked ? .toggleActions : .edit
+            return hasMarked ? .openMatch : .edit
         case .escape:
             if hasMarked { return .clearMarked }
             return hasQuery ? .clearQuery : .ignore
@@ -318,7 +394,34 @@ typealias DictionaryCell = TranscriberTableCell<UUID, DictionarySortKey>
 /// The Dictionary as a table: Heard as, Write as, Match, Tags and Added, under headers that sort.
 /// Tags and then Added give way in a narrow window, so the three cells that edit always show.
 enum DictionaryTable {
-    static let matchWidth: CGFloat = 128
+    /// The caret after a match value, which says that it opens, with the gap before it.
+    static let matchCaretRoom: CGFloat = 18
+    static let matchWidth: CGFloat = 132 + matchCaretRoom
+    /// The Match column without its meter, and with the percent alone.
+    static let bandMatchWidth: CGFloat = 96 + matchCaretRoom
+    static let percentMatchWidth: CGFloat = 56 + matchCaretRoom
+    /// The widest chips a Tags column makes room for. Longer ones show their count instead.
+    static let widestChips: CGFloat = 220
+    /// The room a long word keeps before the date and then the tags give way to it.
+    static let wordRoom: CGFloat = 120
+    /// The room of the arrow that leads Write as, in points at 100 percent zoom.
+    static let arrowGutter: CGFloat = 22
+    /// What Write as says for a word that is written as heard.
+    static let sameAsHeard = "Same as heard"
+
+    /// How much of a match the column draws. A narrow page gives up the meter first and then the
+    /// band's word, which the help and VoiceOver keep, before "Same as heard" is cut.
+    enum MatchForm: CaseIterable, Equatable {
+        case meter, band, percent
+
+        var minWidth: CGFloat {
+            switch self {
+            case .meter: return DictionaryTable.matchWidth
+            case .band: return DictionaryTable.bandMatchWidth
+            case .percent: return DictionaryTable.percentMatchWidth
+            }
+        }
+    }
     /// The leading check gutter every body row and header reserves, independent of whether
     /// checks are drawn, so bulk selection keeps every column still.
     static var selectionGutter: CGFloat {
@@ -326,7 +429,9 @@ enum DictionaryTable {
     }
     static let columns: [TranscriberTableColumn<DictionarySortKey>] = [
         TranscriberTableColumn(key: .word, title: DictionarySortKey.word.title, minWidth: 96),
-        TranscriberTableColumn(key: .replacement, title: DictionarySortKey.replacement.title, minWidth: 96),
+        // The header name stands over the words, which start after the arrow.
+        TranscriberTableColumn(key: .replacement, title: DictionarySortKey.replacement.title, minWidth: 96,
+                          headerInset: arrowGutter),
         TranscriberTableColumn(key: .threshold, title: DictionarySortKey.threshold.title, minWidth: matchWidth,
                           sortStyle: .number),
         TranscriberTableColumn(key: .tags, title: DictionarySortKey.tags.title, minWidth: 96, dropOrder: 2),
@@ -339,7 +444,7 @@ enum DictionaryTable {
 
     /// The preferred width of each column in points at the current zoom, measured from the
     /// header and every word in the current list, not only the rows a lazy stack has drawn.
-    static func measuredWidths(for words: [CustomWord]) -> [DictionarySortKey: CGFloat] {
+    static func measuredWidths(for words: [CustomWord], match: MatchForm = .meter) -> [DictionarySortKey: CGFloat] {
         let sortable: (DictionarySortKey) -> Bool = { key in
             columns.first { $0.key == key }?.isSortable ?? false
         }
@@ -348,20 +453,174 @@ enum DictionaryTable {
                 header: DictionarySortKey.word.title, values: words.map(\.word),
                 cellSize: TranscriberListMetrics.titleSize, cellWeight: .medium, sortable: sortable(.word)),
             .replacement: TranscriberTableMeasurement.preferredWidth(
-                header: DictionarySortKey.replacement.title, values: words.map { $0.replacement ?? "" },
-                cellSize: TranscriberListMetrics.titleSize, sortable: sortable(.replacement), extra: 12),
-            .threshold: TranscriberTableMeasurement.preferredWidth(
-                header: DictionarySortKey.threshold.title,
-                values: words.map { "\(DictionaryListLogic.percentLabel($0.matchingThreshold)) \(DictionaryListLogic.bandChip(for: $0.matchingThreshold))" },
-                cellSize: 12, cellWeight: .medium, sortable: sortable(.threshold), extra: 48),
-            .tags: TranscriberTableMeasurement.preferredWidth(
-                header: DictionarySortKey.tags.title,
-                values: words.map { DictionaryListLogic.tagChips($0.tags).shown.joined(separator: " ") },
-                cellSize: 11, cellWeight: .medium, sortable: sortable(.tags), extra: 42),
+                header: DictionarySortKey.replacement.title,
+                values: words.map { $0.replacement.flatMap { $0.isEmpty ? nil : $0 } ?? sameAsHeard },
+                cellSize: TranscriberListMetrics.titleSize, sortable: sortable(.replacement), extra: arrowGutter),
+            .threshold: matchColumnWidth(for: words, match: match),
+            .tags: max(TranscriberTableMeasurement.preferredWidth(
+                header: DictionarySortKey.tags.title, values: [], sortable: sortable(.tags)),
+                       words.map { tagsWidth($0.tags) }.max() ?? 0),
             .addedAt: TranscriberTableMeasurement.preferredWidth(
                 header: DictionarySortKey.addedAt.title, values: words.map { addedLabel($0.addedAt) },
                 cellSize: 11, cellWeight: .medium, sortable: sortable(.addedAt)),
         ]
+    }
+
+    /// Room for every band name beside each percent, whichever bands the words are in now, so a
+    /// threshold stepped into a longer one still has its word whole.
+    private static func matchColumnWidth(for words: [CustomWord], match: MatchForm) -> CGFloat {
+        let percents = Set(words.map { DictionaryListLogic.percentLabel($0.matchingThreshold) })
+        let values = percents.flatMap { percent in
+            match == .percent ? [percent] : DictionaryThresholdPreset.allCases.map { "\(percent) \($0.name)" }
+        }
+        return TranscriberTableMeasurement.preferredWidth(
+            header: DictionarySortKey.threshold.title, values: values, cellSize: 12, cellWeight: .medium,
+            sortable: true, extra: (match == .meter ? 48 : 6) + matchCaretRoom)
+    }
+
+    /// The width a Tags cell needs for these tags as chips, with the add button a lit row shows
+    /// after them, at the current zoom.
+    static func chipsWidth(_ tags: [String]) -> CGFloat {
+        let chips = tags.reduce(CGFloat(0)) { width, tag in
+            width + TranscriberTableMeasurement.textWidth(tag, size: 11, weight: .medium)
+                + 2 * TranscriberTheme.spacing6 + TranscriberTheme.spacing4
+        }
+        return chips + rem(tagAddSide) + 2 * rem(TranscriberInlineTableMetrics.cellInset)
+    }
+
+    /// The width of the "2 tags" button in its cell, at the current zoom.
+    static func countButtonWidth(_ count: Int) -> CGFloat {
+        TranscriberTableMeasurement.textWidth(TranscriberTagGroupLogic.countTriggerLabel(count), size: 12, weight: .medium)
+            + TranscriberTheme.spacing4 + TranscriberTheme.glyphSmall + 2 * TranscriberTheme.spacing6
+            + 2 * rem(TranscriberInlineTableMetrics.cellInset)
+    }
+
+    private static let tagAddSide: CGFloat = 18
+
+    private static func tagsWidth(_ tags: [String]) -> CGFloat {
+        guard !tags.isEmpty else { return 0 }
+        let chips = chipsWidth(tags)
+        return chips <= rem(widestChips) ? chips : countButtonWidth(tags.count)
+    }
+
+    /// Whether every column has given way and the rows still cannot hold their three editable
+    /// fields, so the page stacks each row on two lines instead of cutting any value.
+    static func stacksRows(tableWidth: CGFloat, scale: CGFloat) -> Bool {
+        let columns = self.columns.filter { [.word, .replacement, .threshold].contains($0.key) }.map { column in
+            var column = column
+            if column.key == .threshold { column.minWidth = MatchForm.percent.minWidth }
+            return column
+        }
+        let required = TranscriberInlineTableLayout.fixedWidth(columns, scale: scale)
+            + columns.reduce(0) { $0 + $1.minWidth * scale }
+        return tableWidth < required
+    }
+
+    /// The measured cells of one word set: every column's preferred width, the match column at
+    /// each form it can take, and the needs the layout checks against. Measuring sets every word
+    /// in type, so these are kept between the steps of a resize and measured again only when the
+    /// words, the zoom or the font change.
+    struct Measurements: Equatable {
+        let widths: [DictionarySortKey: CGFloat]
+        let bandMatchWidth: CGFloat
+        let percentMatchWidth: CGFloat
+        let replacementNeed: CGFloat
+        let tagsNeed: CGFloat
+    }
+
+    /// The cells these words need, measured once.
+    static func measure(for words: [CustomWord], scale: CGFloat) -> Measurements {
+        Measurements(widths: measuredWidths(for: words),
+                     bandMatchWidth: matchColumnWidth(for: words, match: .band),
+                     percentMatchWidth: matchColumnWidth(for: words, match: .percent),
+                     replacementNeed: replacementNeed(scale: scale),
+                     tagsNeed: words.map { $0.tags.isEmpty ? 0 : countButtonWidth($0.tags.count) }.max() ?? 0)
+    }
+
+    /// The columns at `tableWidth` from cells measured earlier. What has no room gives way in one
+    /// order, so no value is cut: the meter, the band's word, Added and then Tags. A column with
+    /// room to spare lends it first to one that is short. A word or replacement longer than
+    /// `wordRoom` is cut in its cell instead and takes no column with it.
+    /// Sharing the width out is plain arithmetic, so a resize step re-runs only this and never
+    /// sets a word in type again.
+    static func layout(measurements: Measurements, tableWidth: CGFloat, scale: CGFloat)
+        -> TranscriberTableColumnLayout<DictionarySortKey> {
+        var measured = measurements.widths
+        let needs: [DictionarySortKey: CGFloat] = [
+            .word: min(measured[.word] ?? 0, wordRoom * scale),
+            // As much room for the words as Heard as gets, after the arrow that leads them.
+            .replacement: min(measured[.replacement] ?? 0,
+                              max(measurements.replacementNeed, (wordRoom + arrowGutter) * scale)),
+            .tags: measurements.tagsNeed,
+            .addedAt: measured[.addedAt] ?? 0,
+        ]
+        // The meter leaves first, then the band word, and only then Added and Tags, so a narrow
+        // page reads "85% ⌄" before it loses a whole column.
+        let attempts: [(Set<DictionarySortKey>, MatchForm, CGFloat)] = [
+            ([], .meter, measured[.threshold] ?? 0),
+            ([], .band, measurements.bandMatchWidth),
+            ([], .percent, measurements.percentMatchWidth),
+            ([.addedAt], .percent, measurements.percentMatchWidth),
+            ([.addedAt, .tags], .percent, measurements.percentMatchWidth),
+        ]
+        var result = TranscriberTableColumnLayout<DictionarySortKey>(columns: [], widths: [:])
+        for (dropped, form, matchWidth) in attempts {
+            let kept = self.columns.filter { !dropped.contains($0.key) }
+            let columns = kept.map { column in
+                var column = column
+                if column.key == .threshold { column.minWidth = form.minWidth }
+                return column
+            }
+            measured[.threshold] = matchWidth
+            result = TranscriberInlineTableLayout.layout(columns, tableWidth: tableWidth, scale: scale,
+                                                    measuredWidths: measured)
+            result = lendingSpareRoom(result, needs: needs, scale: scale)
+            let holds = result.columns.count == kept.count && kept.allSatisfy { column in
+                (result.width(column.key) ?? 0) >= (needs[column.key] ?? 0).rounded(.down)
+            }
+            if holds { return result }
+        }
+        return result
+    }
+
+    /// The same columns with every text column at its need, taken from those that have more than
+    /// theirs. The shared layout leaves one long word the room a shorter column is missing. A table
+    /// too narrow for all the needs is returned as it is.
+    private static func lendingSpareRoom(_ layout: TranscriberTableColumnLayout<DictionarySortKey>,
+                                         needs: [DictionarySortKey: CGFloat], scale: CGFloat)
+        -> TranscriberTableColumnLayout<DictionarySortKey> {
+        var widths = layout.widths
+        let text = layout.columns.filter { [.word, .replacement, .tags].contains($0.key) }
+        var shortfall: CGFloat = 0
+        var spare: [DictionarySortKey: CGFloat] = [:]
+        for column in text {
+            let width = widths[column.key] ?? 0
+            let need = (needs[column.key] ?? 0).rounded(.down)
+            shortfall += max(need - width, 0)
+            spare[column.key] = max(width - max(need, (column.minWidth * scale).rounded(.down)), 0)
+        }
+        guard shortfall > 0, spare.values.reduce(0, +) >= shortfall else { return layout }
+        for column in text {
+            widths[column.key] = max(widths[column.key] ?? 0, (needs[column.key] ?? 0).rounded(.down))
+        }
+        for column in text.sorted(by: { (spare[$0.key] ?? 0) > (spare[$1.key] ?? 0) }) {
+            let take = min(shortfall, spare[column.key] ?? 0)
+            widths[column.key] = (widths[column.key] ?? 0) - take
+            shortfall -= take
+        }
+        return TranscriberTableColumnLayout(columns: layout.columns, widths: widths)
+    }
+
+    /// The columns at `tableWidth`, measured from these words.
+    static func layout(for words: [CustomWord], tableWidth: CGFloat, scale: CGFloat)
+        -> TranscriberTableColumnLayout<DictionarySortKey> {
+        layout(measurements: measure(for: words, scale: scale), tableWidth: tableWidth, scale: scale)
+    }
+
+    /// The width "Same as heard" takes after its arrow, at the current zoom.
+    static func replacementNeed(scale: CGFloat) -> CGFloat {
+        TranscriberTableMeasurement.textWidth(sameAsHeard, size: TranscriberListMetrics.titleSize)
+            + (arrowGutter + 2 * TranscriberInlineTableMetrics.cellInset) * scale
     }
 
     /// The labels one Match cell draws: the exact percent and the band, shown after the meter
@@ -380,7 +639,14 @@ enum DictionaryTable {
     }
 
     static func matchSpec(threshold: Double, columnWidth: CGFloat?) -> MatchSpec {
-        matchSpec(threshold: threshold, showsMeter: (columnWidth ?? 0) >= rem(matchWidth))
+        matchSpec(threshold: threshold, showsMeter: fits(.meter, columnWidth: columnWidth))
+    }
+
+    /// Whether a Match column of this width holds `form`. The layout rounds widths down, so a
+    /// column at its floor is up to a point short of the zoomed floor, as 105 is of 105.6 at 110
+    /// percent, and the floor is rounded the same way here.
+    static func fits(_ form: MatchForm, columnWidth: CGFloat?, scale: CGFloat = rem(1)) -> Bool {
+        (columnWidth ?? 0) >= (form.minWidth * scale).rounded(.down)
     }
 
     /// The row id of the new word row pinned above the first word.
@@ -456,6 +722,38 @@ enum DictionaryTable {
     }
 }
 
+/// The measured cells of the Dictionary table, kept until the words, the zoom or the font change.
+/// A window resize changes none of them, so each step shares the new table width out over the
+/// cells already measured instead of setting every word in type again.
+@MainActor
+final class DictionaryTableWidthMemory {
+    private struct Key: Equatable {
+        let words: [CustomWord]
+        let factor: CGFloat
+        let font: String
+    }
+
+    private var key: Key?
+    private var kept: DictionaryTable.Measurements?
+    /// How often the cells were measured. A resize that changes no word measures nothing new.
+    private(set) var measurementsMade = 0
+
+    func layout(for words: [CustomWord], tableWidth: CGFloat, scale: CGFloat,
+                factor: CGFloat = TranscriberTheme.zoom.factor) -> TranscriberTableColumnLayout<DictionarySortKey> {
+        let next = Key(words: words, factor: factor, font: AppFonts.family)
+        let measurements: DictionaryTable.Measurements
+        if next == key, let existing = kept {
+            measurements = existing
+        } else {
+            measurements = DictionaryTable.measure(for: words, scale: scale)
+            key = next
+            kept = measurements
+            measurementsMade += 1
+        }
+        return DictionaryTable.layout(measurements: measurements, tableWidth: tableWidth, scale: scale)
+    }
+}
+
 // MARK: - 5. EDIT DRAFT
 /// The fields of one word as an edit changes them, or a new one when `id` is nil.
 struct DictionaryEditDraft: Equatable {
@@ -463,17 +761,21 @@ struct DictionaryEditDraft: Equatable {
     var word: String
     var replacement: String
     var threshold: Double
+    /// Tags set on the new word row, stored as the word is added.
+    var tags: [String] = []
 
     init(id: UUID? = nil, word: String = "", replacement: String = "",
-         threshold: Double = Double(DictionaryBrowser.defaultThresholdPercent) / 100) {
+         threshold: Double = Double(DictionaryBrowser.defaultThresholdPercent) / 100, tags: [String] = []) {
         self.id = id
         self.word = word
         self.replacement = replacement
         self.threshold = threshold
+        self.tags = tags
     }
 
     init(editing word: CustomWord) {
-        self.init(id: word.id, word: word.word, replacement: word.replacement ?? "", threshold: word.matchingThreshold)
+        self.init(id: word.id, word: word.word, replacement: word.replacement ?? "", threshold: word.matchingThreshold,
+                  tags: word.tags)
     }
 
     var isNew: Bool { id == nil }
@@ -497,7 +799,8 @@ struct DictionaryEditDraft: Equatable {
             return CustomWord(id: original.id, word: trimmedWord, replacement: trimmedReplacement,
                               matchingThreshold: threshold, addedAt: original.addedAt, tags: original.tags)
         }
-        return CustomWord(word: trimmedWord, replacement: trimmedReplacement, matchingThreshold: threshold, addedAt: now)
+        return CustomWord(word: trimmedWord, replacement: trimmedReplacement, matchingThreshold: threshold, addedAt: now,
+                          tags: tags)
     }
 }
 
@@ -507,8 +810,14 @@ struct DictionaryEditDraft: Equatable {
 enum DictionaryOpenState: Equatable {
     case none
     case editing(DictionaryCell, text: String?)
+    /// The insertion row open after Add word, holding the typed spellings.
+    case adding(word: String, replacement: String)
     case marked(Set<UUID>)
     case tagsPanel(UUID)
+    /// The match panel open under a word's Match cell.
+    case matchPanel(UUID)
+    /// The pointer resting on a word's row.
+    case hovered(UUID)
 }
 
 // MARK: - 7. ACTION IDS

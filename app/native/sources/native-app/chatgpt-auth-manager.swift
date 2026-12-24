@@ -51,10 +51,20 @@ final class ChatGPTAuthManager {
     // The controller and request client can own separate managers for one lane.
     // A successful sign-out/sign-in must invalidate both managers' pending work.
     private static var credentialGenerations: [String: Int] = [:]
-    private var credentialGeneration: Int { Self.credentialGenerations[supportDirectory.standardizedFileURL.path, default: 0] }
+    private var lane: String { supportDirectory.standardizedFileURL.path }
+    private var credentialGeneration: Int { Self.credentialGenerations[lane, default: 0] }
     private func advanceCredentialGeneration() {
-        Self.credentialGenerations[supportDirectory.standardizedFileURL.path] = credentialGeneration + 1
+        Self.credentialGenerations[lane] = credentialGeneration + 1
+        Self.refreshes[lane] = nil
     }
+
+    /// A refresh token can be valid for one use, so all requests of one lane
+    /// share the refresh that is running.
+    private struct Refresh {
+        let id = UUID()
+        let task: Task<(tokens: TokenResponse, isSaved: Bool), Error>
+    }
+    private static var refreshes: [String: Refresh] = [:]
 
     init(supportDirectory: URL = AppIdentity.supportDirectoryURL, vault: (any CredentialVault)? = nil,
          load: @escaping (URLRequest) async throws -> (Data, URLResponse) = { try await URLSession.shared.data(for: $0) }) {
@@ -113,9 +123,9 @@ final class ChatGPTAuthManager {
                 throw ChatGPTAuthError.notAuthenticated
             }
             let generation = credentialGeneration
-            let tokens = try await refreshAccessToken(refreshToken: refreshToken)
+            let (tokens, isSaved) = try await sharedRefresh(refreshToken: refreshToken)
             guard generation == credentialGeneration else { throw ChatGPTAuthError.notAuthenticated }
-            do { try saveTokens(tokens) } catch {
+            if !isSaved {
                 // Rotation can invalidate the old refresh token. Keep the new
                 // session in memory and retry Keychain persistence on next use.
                 pendingTokens = (generation, tokens)
@@ -126,6 +136,31 @@ final class ChatGPTAuthManager {
 
         // No expiry info — use token as-is
         return (accessToken, accountId)
+    }
+
+    /// Joins the refresh that is running, or starts one. A request that is
+    /// cancelled does not stop it, because the old token may be used up already.
+    private func sharedRefresh(refreshToken: String) async throws -> (tokens: TokenResponse, isSaved: Bool) {
+        let refresh: Refresh
+        if let running = Self.refreshes[lane] {
+            refresh = running
+        } else {
+            let generation = credentialGeneration
+            refresh = Refresh(task: Task {
+                let tokens = try await self.refreshAccessToken(refreshToken: refreshToken)
+                // A sign-out during the request must not be undone by its answer.
+                guard generation == self.credentialGeneration else { throw ChatGPTAuthError.notAuthenticated }
+                do {
+                    try self.saveTokens(tokens)
+                    return (tokens: tokens, isSaved: true)
+                } catch {
+                    return (tokens: tokens, isSaved: false)
+                }
+            })
+            Self.refreshes[lane] = refresh
+        }
+        defer { if Self.refreshes[lane]?.id == refresh.id { Self.refreshes[lane] = nil } }
+        return try await refresh.task.value
     }
 
     // MARK: - 2. PKCE
@@ -447,5 +482,17 @@ extension Data {
             .replacingOccurrences(of: "+", with: "-")
             .replacingOccurrences(of: "/", with: "_")
             .replacingOccurrences(of: "=", with: "")
+    }
+}
+
+// MARK: - 8. LOG TEXT
+extension ChatGPTAuthError: ServiceAnswerError {
+    /// The answer to a token request can hold a code, a token or an account address.
+    var logReason: String? {
+        switch self {
+        case .tokenExchangeFailed: return "ChatGPT token exchange failed"
+        case .refreshFailed: return "ChatGPT token refresh failed"
+        default: return nil
+        }
     }
 }

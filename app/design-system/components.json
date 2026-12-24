@@ -46,7 +46,7 @@
     },
     {
      "property": "size",
-     "swiftEnum": "TranscriberButtonStyle.Size",
+     "swiftEnum": "TranscriberControlSize",
      "values": [
       "compact",
       "regular",
@@ -58,7 +58,12 @@
     "label",
     "leading icon"
    ],
-   "parts": [],
+   "parts": [
+    {
+     "slot": "label",
+     "swiftType": "TranscriberButtonLabel"
+    }
+   ],
    "model": [],
    "readme": "README.md#button",
    "html": "design-system.html#button",
@@ -115,10 +120,11 @@
    "axes": [
     {
      "property": "tone",
-     "swiftEnum": "TranscriberBadgeTone",
+     "swiftEnum": "TranscriberStatusTone",
      "values": [
       "accent",
       "success",
+      "info",
       "warning",
       "destructive",
       "neutral"
@@ -286,7 +292,8 @@
      "values": [
       "symbol",
       "avatar",
-      "swatch"
+      "swatch",
+      "status"
      ]
     },
     {
@@ -302,6 +309,7 @@
       "dot",
       "ring",
       "meter",
+      "tintedMeter",
       "stat",
       "percent",
       "status",
@@ -334,7 +342,9 @@
     "secondary meta line",
     "title highlights",
     "subtitle highlights",
-    "title weight"
+    "title weight",
+    "detail",
+    "horizontal inset"
    ],
    "parts": [],
    "model": [],
@@ -418,21 +428,39 @@
      ]
     },
     {
+     "property": "primaryProminence",
+     "swiftEnum": "TranscriberActionBar.PrimaryProminence",
+     "values": [
+      "quiet",
+      "filled"
+     ]
+    },
+    {
      "property": "barHeight",
      "swiftType": "CGFloat",
      "values": [
       "38",
       "36"
      ]
+    },
+    {
+     "property": "showsActions",
+     "swiftType": "Bool",
+     "values": [
+      "true",
+      "false"
+     ]
     }
    ],
    "slots": [
     "title",
     "detail",
+    "context",
     "toast",
     "notice",
     "hint",
     "secondary",
+    "page action",
     "primary",
     "ask",
     "actions",
@@ -440,10 +468,21 @@
     "detail glyph",
     "setup leading",
     "setup quiet",
-    "setup primary"
+    "setup primary",
+    "edit status",
+    "error count",
+    "cancel",
+    "save",
+    "title glyph",
+    "saved status",
+    "undo and redo",
+    "item actions"
    ],
    "parts": [],
-   "model": [],
+   "model": [
+    "TranscriberActionBarItem",
+    "TranscriberActionBarHistory"
+   ],
    "readme": "README.md#action-bar",
    "html": "design-system.html#action-bar",
    "page": "components/action-bar/README.md",
@@ -573,7 +612,7 @@
      "values": [
       "regular",
       "compact",
-      "setup"
+      "control"
      ]
     },
     {
@@ -588,6 +627,14 @@
       "destructive",
       "destructiveTinted",
       "quiet"
+     ]
+    },
+    {
+     "property": "fillsWidth",
+     "swiftType": "Bool",
+     "values": [
+      "false",
+      "true"
      ]
     }
    ],
@@ -620,7 +667,20 @@
     "key cap",
     "indicator"
    ],
-   "parts": [],
+   "parts": [
+    {
+     "slot": "tab",
+     "swiftType": "TranscriberUnderlineTab"
+    },
+    {
+     "slot": "scroller",
+     "swiftType": "TranscriberTabScroller"
+    },
+    {
+     "slot": "tabs with actions",
+     "swiftType": "TranscriberUnderlineTabsBlock"
+    }
+   ],
    "model": [
     "TranscriberUnderlineTabsLogic"
    ],
@@ -642,6 +702,30 @@
       "count",
       "dot"
      ]
+    },
+    {
+     "property": "distributesWidth",
+     "swiftType": "Bool",
+     "values": [
+      "false",
+      "true"
+     ]
+    },
+    {
+     "property": "showsSelection",
+     "swiftType": "Bool",
+     "values": [
+      "true",
+      "false"
+     ]
+    },
+    {
+     "property": "scrolls",
+     "swiftType": "Bool",
+     "values": [
+      "false",
+      "true"
+     ]
     }
    ],
    "slots": [
@@ -657,7 +741,8 @@
     }
    ],
    "model": [
-    "TranscriberToolbarTabsKeys"
+    "TranscriberToolbarTabsKeys",
+    "TranscriberToolbarTabsLogic"
    ],
    "readme": "README.md#toolbar-tabs",
    "html": "design-system.html#toolbar-tabs",
@@ -744,6 +829,14 @@
       "true",
       "false"
      ]
+    },
+    {
+     "property": "layout",
+     "swiftType": "TranscriberEmptyState.Layout",
+     "values": [
+      "stacked",
+      "inline"
+     ]
     }
    ],
    "slots": [
@@ -807,6 +900,25 @@
    "gallery": "setting-control"
   },
   {
+   "name": "Settings form skeleton",
+   "tier": 1,
+   "swiftType": "SettingsFormSkeleton",
+   "file": "design-system/organisms/setting-row.swift",
+   "axes": [],
+   "slots": [
+    "heading bar",
+    "card",
+    "row bar",
+    "trailing bar"
+   ],
+   "parts": [],
+   "model": [],
+   "readme": "README.md#settings-form-skeleton",
+   "html": "design-system.html#settings-form-skeleton",
+   "page": "components/settings-form-skeleton/README.md",
+   "gallery": "settings-form-skeleton"
+  },
+  {
    "name": "Action panel",
    "tier": 2,
    "swiftType": "TranscriberActionPanel",
@@ -867,6 +979,7 @@
     "key cap",
     "chevron",
     "empty",
+    "more below",
     "footer",
     "preview",
     "bounded height",
@@ -903,12 +1016,20 @@
      "swiftType": "TranscriberActionPanelEmpty"
     },
     {
+     "slot": "more below",
+     "swiftType": "TranscriberActionPanelMoreBelow"
+    },
+    {
      "slot": "reorderable row",
      "swiftType": "TranscriberReorderableRow"
     },
     {
      "slot": "overlay",
      "swiftType": "TranscriberActionPanelOverlay"
+    },
+    {
+     "slot": "more below",
+     "swiftType": "TranscriberActionPanelMore"
     }
    ],
    "model": [
@@ -964,6 +1085,39 @@
    "html": "design-system.html#pull-down-button",
    "page": "components/pull-down-button/README.md",
    "gallery": "pull-down-button"
+  },
+  {
+   "name": "Meeting model control",
+   "tier": 2,
+   "swiftType": "MeetingModelControl",
+   "file": "design-system/organisms/meeting-model-control.swift",
+   "axes": [
+    {
+     "property": "size",
+     "swiftEnum": "MeetingModelControl.Size",
+     "values": [
+      "full",
+      "compact",
+      "fitting",
+      "wholeName",
+      "crowded"
+     ]
+    }
+   ],
+   "slots": [
+    "glyph",
+    "model names",
+    "caret",
+    "model list"
+   ],
+   "parts": [],
+   "model": [
+    "MeetingModelMenu"
+   ],
+   "readme": "README.md#meeting-model-control",
+   "html": "design-system.html#meeting-model-control",
+   "page": "components/meeting-model-control/README.md",
+   "gallery": "meeting-model-control"
   },
   {
    "name": "Menu trigger",
@@ -1277,13 +1431,14 @@
    "name": "Path bar",
    "tier": 1,
    "swiftType": "TranscriberPathBar",
-   "file": "design-system/organisms/meetings-folder-browser.swift",
+   "file": "design-system/organisms/path-bar.swift",
    "axes": [],
    "slots": [
     "back",
     "forward",
     "trail",
     "crumb",
+    "caret",
     "separator",
     "meta",
     "controls"
@@ -1320,6 +1475,10 @@
     {
      "slot": "reading",
      "swiftType": "TranscriberDecorativeAvatarStack"
+    },
+    {
+     "slot": "faces",
+     "swiftType": "TranscriberAvatarFaces"
     }
    ],
    "model": [],
@@ -1395,7 +1554,16 @@
    "tier": 2,
    "swiftType": "TranscriberDateField",
    "file": "design-system/organisms/date-field.swift",
-   "axes": [],
+   "axes": [
+    {
+     "property": "fillsWidth",
+     "swiftType": "Bool",
+     "values": [
+      "false",
+      "true"
+     ]
+    }
+   ],
    "slots": [
     "date text",
     "calendar button",
@@ -1471,6 +1639,7 @@
     "brand mark",
     "title",
     "toggle",
+    "capture control",
     "search",
     "section header",
     "row",
@@ -1480,7 +1649,8 @@
     "update badge",
     "settings row",
     "folder row",
-    "folder disclosure"
+    "folder disclosure",
+    "rename field"
    ],
    "parts": [
     {
@@ -1636,7 +1806,7 @@
    "axes": [
     {
      "property": "size",
-     "swiftEnum": "TranscriberIconButtonStyle.Size",
+     "swiftEnum": "TranscriberControlSize",
      "values": [
       "compact",
       "regular",
@@ -1681,7 +1851,7 @@
    "axes": [
     {
      "property": "size",
-     "swiftEnum": "TranscriberIconButtonStyle.Size",
+     "swiftEnum": "TranscriberControlSize",
      "values": [
       "compact",
       "regular",
@@ -1805,7 +1975,8 @@
       "success",
       "failure",
       "warning",
-      "progress"
+      "progress",
+      "neutral"
      ]
     },
     {
@@ -1815,9 +1986,11 @@
       "panel",
       "bar",
       "banner",
+      "outcome",
       "toast",
       "progressBanner",
-      "blocker"
+      "blocker",
+      "compact"
      ]
     }
    ],
@@ -1829,7 +2002,8 @@
     "dismiss",
     "detail",
     "progress",
-    "status rows"
+    "status rows",
+    "second action"
    ],
    "parts": [],
    "model": [],
@@ -1854,10 +2028,11 @@
     },
     {
      "property": "size",
-     "swiftEnum": "TranscriberMenuLabel.Size",
+     "swiftEnum": "TranscriberControlSize",
      "values": [
       "compact",
-      "regular"
+      "regular",
+      "large"
      ]
     }
    ],
@@ -1926,7 +2101,12 @@
     "content",
     "footer"
    ],
-   "parts": [],
+   "parts": [
+    {
+     "slot": "content",
+     "swiftType": "TranscriberPageScroll"
+    }
+   ],
    "model": [],
    "readme": "README.md#component-pages",
    "html": "design-system.html#list-screen",
@@ -2046,7 +2226,8 @@
     "avatar",
     "message",
     "highlight",
-    "partial indicator"
+    "partial indicator",
+    "speaker trigger"
    ],
    "parts": [],
    "model": [],
@@ -2059,7 +2240,7 @@
    "name": "Recording bar",
    "tier": 1,
    "swiftType": "TranscriberRecordingBar",
-   "file": "design-system/molecules/recording-bar.swift",
+   "file": "design-system/organisms/recording-bar.swift",
    "axes": [],
    "slots": [
     "recording state",
@@ -2069,7 +2250,12 @@
     "pause",
     "stop"
    ],
-   "parts": [],
+   "parts": [
+    {
+     "slot": "starting",
+     "swiftType": "TranscriberStartingBar"
+    }
+   ],
    "model": [
     "TranscriberRecordingBarLogic"
    ],
@@ -2108,14 +2294,12 @@
    "file": "design-system/organisms/notes-toolbar.swift",
    "axes": [],
    "slots": [
-    "undo",
-    "redo",
-    "block type",
-    "marks",
-    "block commands",
-    "overflow",
     "improve",
-    "ask"
+    "ask",
+    "block type",
+    "lists",
+    "marks",
+    "overflow"
    ],
    "parts": [],
    "model": [
@@ -2156,12 +2340,26 @@
    "tier": 1,
    "swiftType": "TranscriberBlockHandle",
    "file": "design-system/molecules/block-handle.swift",
-   "axes": [],
+   "axes": [
+    {
+     "property": "showsInsert",
+     "swiftType": "Bool",
+     "values": [
+      "true",
+      "false"
+     ]
+    }
+   ],
    "slots": [
     "insert",
     "block actions"
    ],
-   "parts": [],
+   "parts": [
+    {
+     "slot": "grip dots",
+     "swiftType": "TranscriberGripDots"
+    }
+   ],
    "model": [
     "NotesBlockHandleLogic"
    ],
@@ -2194,15 +2392,26 @@
    "tier": 2,
    "swiftType": "TranscriberBarChart",
    "file": "design-system/organisms/bar-chart.swift",
-   "axes": [],
+   "axes": [
+    {
+     "property": "ramp",
+     "swiftEnum": "TranscriberBarChartRamp",
+     "values": [
+      "heat",
+      "cool"
+     ]
+    }
+   ],
    "slots": [
     "points",
     "plot height",
-    "empty state",
+    "grid",
+    "bars",
     "crosshair",
+    "date pill",
     "tooltip",
     "axis labels",
-    "peak bar"
+    "empty state"
    ],
    "parts": [],
    "model": [
@@ -2239,6 +2448,10 @@
     {
      "slot": "legend",
      "swiftType": "TranscriberCalendarHeatmapLegend"
+    },
+    {
+     "slot": "month pager",
+     "swiftType": "TranscriberHeatmapPager"
     }
    ],
    "model": [
@@ -2248,6 +2461,142 @@
    "html": "design-system.html#calendar-heatmap",
    "page": "components/calendar-heatmap/README.md",
    "gallery": "calendar-heatmap"
+  },
+  {
+   "name": "Sparkline",
+   "tier": 2,
+   "swiftType": "TranscriberSparkline",
+   "file": "design-system/molecules/sparkline.swift",
+   "axes": [],
+   "slots": [
+    "points",
+    "line",
+    "area fill",
+    "crosshair",
+    "hover dot",
+    "tooltip"
+   ],
+   "parts": [],
+   "model": [
+    "TranscriberSparklineLogic"
+   ],
+   "readme": "README.md#sparkline",
+   "html": "design-system.html#sparkline",
+   "page": "components/sparkline/README.md",
+   "gallery": "sparkline"
+  },
+  {
+   "name": "Donut chart",
+   "tier": 2,
+   "swiftType": "TranscriberDonutChart",
+   "file": "design-system/organisms/donut-chart.swift",
+   "axes": [],
+   "slots": [
+    "tick ring",
+    "slices",
+    "centre figure",
+    "legend rows"
+   ],
+   "parts": [],
+   "model": [
+    "TranscriberDonutLogic"
+   ],
+   "readme": "README.md#donut-chart",
+   "html": "design-system.html#donut-chart",
+   "page": "components/donut-chart/README.md",
+   "gallery": "donut-chart"
+  },
+  {
+   "name": "Achievement badge",
+   "tier": 1,
+   "swiftType": "AchievementBadge",
+   "file": "design-system/organisms/achievement-card.swift",
+   "axes": [
+    {
+     "property": "large",
+     "swiftType": "Bool",
+     "values": [
+      "true",
+      "false"
+     ]
+    }
+   ],
+   "slots": [
+    "disc",
+    "track glyph",
+    "ring"
+   ],
+   "parts": [],
+   "model": [
+    "AchievementPresentation"
+   ],
+   "readme": "README.md#achievement-badge",
+   "html": "design-system.html#achievement-badge",
+   "page": "components/achievement-badge/README.md",
+   "gallery": "achievement-badge"
+  },
+  {
+   "name": "Achievement card",
+   "tier": 1,
+   "swiftType": "AchievementCard",
+   "file": "design-system/organisms/achievement-card.swift",
+   "axes": [
+    {
+     "property": "celebration",
+     "swiftType": "Bool",
+     "values": [
+      "true",
+      "false"
+     ]
+    }
+   ],
+   "slots": [
+    "badge",
+    "eyebrow",
+    "title",
+    "next tier line",
+    "progress bar",
+    "tier steps",
+    "support asks",
+    "buttons"
+   ],
+   "parts": [],
+   "model": [
+    "AchievementPresentation"
+   ],
+   "readme": "README.md#achievement-card",
+   "html": "design-system.html#achievement-card",
+   "page": "components/achievement-card/README.md",
+   "gallery": "achievement-card"
+  },
+  {
+   "name": "Achievement gallery",
+   "tier": 1,
+   "swiftType": "AchievementGallery",
+   "file": "design-system/organisms/achievement-card.swift",
+   "axes": [
+    {
+     "property": "narrow",
+     "swiftType": "Bool",
+     "values": [
+      "true",
+      "false"
+     ]
+    }
+   ],
+   "slots": [
+    "title",
+    "unlocked count",
+    "tiles"
+   ],
+   "parts": [],
+   "model": [
+    "AchievementPresentation"
+   ],
+   "readme": "README.md#achievement-gallery",
+   "html": "design-system.html#achievement-gallery",
+   "page": "components/achievement-gallery/README.md",
+   "gallery": "achievement-gallery"
   },
   {
    "name": "Stat strip",
@@ -2309,6 +2658,8 @@
    "file": "design-system/molecules/sample-notes-preview.swift",
    "axes": [],
    "slots": [
+    "caption",
+    "sample switch",
     "title",
     "date",
     "attendees",
@@ -2334,7 +2685,12 @@
     "height",
     "horizontal inset"
    ],
-   "parts": [],
+   "parts": [
+    {
+     "slot": "action label",
+     "swiftType": "TranscriberSheetActionLabel"
+    }
+   ],
    "model": [],
    "readme": "README.md#sheet-footer",
    "html": "design-system.html#sheet-footer",
@@ -2353,14 +2709,15 @@
      "values": [
       "countdown",
       "undo",
-      "advisory"
+      "advisory",
+      "prompt"
      ]
     }
    ],
    "slots": [
     "card",
-    "source glyph",
     "title",
+    "state word",
     "message",
     "remaining time",
     "primary action",
@@ -2371,7 +2728,8 @@
    "parts": [],
    "model": [
     "TranscriberCallNoticeLogic",
-    "TranscriberCallNoticeModel"
+    "TranscriberCallNoticeModel",
+    "TranscriberCallNoticeState"
    ],
    "readme": "README.md#call-notice",
    "html": "design-system.html#call-notice",
@@ -2423,16 +2781,20 @@
    "axes": [],
    "slots": [
     "status line",
+    "no link badge",
     "title",
     "platform row",
     "avatar stack",
     "attendee names",
     "divider",
     "capture block",
+    "capture label",
     "capture switch",
     "source explanation",
+    "microphone notice",
     "action group",
     "primary split action",
+    "options panel",
     "snooze action",
     "dismiss action"
    ],
@@ -2445,6 +2807,58 @@
    "html": "design-system.html#meeting-now-overlay",
    "page": "components/meeting-now-overlay/README.md",
    "gallery": "meeting-now-overlay"
+  },
+  {
+   "name": "Bluetooth audio panel",
+   "tier": 2,
+   "swiftType": "TranscriberBluetoothAudioPanel",
+   "file": "design-system/organisms/bluetooth-audio-panel.swift",
+   "axes": [
+    {
+     "property": "body",
+     "swiftEnum": "TranscriberBluetoothAudioLogic.Body",
+     "values": [
+      "loading",
+      "empty",
+      "devices"
+     ]
+    },
+    {
+     "property": "rowAction",
+     "swiftEnum": "TranscriberBluetoothAudioLogic.RowAction",
+     "values": [
+      "output",
+      "useAsOutput",
+      "connect",
+      "cancel"
+     ]
+    }
+   ],
+   "slots": [
+    "header",
+    "refresh action",
+    "divider",
+    "device row",
+    "device glyph",
+    "name",
+    "status",
+    "row action",
+    "output check",
+    "problem notice",
+    "loading placeholder",
+    "empty state",
+    "footnote"
+   ],
+   "parts": [],
+   "model": [
+    "TranscriberBluetoothAudioLogic",
+    "TranscriberBluetoothAudioMetrics",
+    "TranscriberBluetoothAudioRow"
+   ],
+   "readme": "README.md#bluetooth-audio-panel",
+   "html": "design-system.html#bluetooth-audio-panel",
+   "page": "components/bluetooth-audio-panel/README.md",
+   "gallery": "bluetooth-audio-panel"
   },
   {
    "name": "Notch instruction",
@@ -2718,7 +3132,12 @@
    "slots": [
     "label"
    ],
-   "parts": [],
+   "parts": [
+    {
+     "slot": "placeholder block",
+     "swiftType": "TranscriberShimmerBlock"
+    }
+   ],
    "model": [],
    "readme": "README.md#shimmer",
    "html": "design-system.html#shimmer",
@@ -2937,7 +3356,12 @@
    "slots": [
     "blocks"
    ],
-   "parts": [],
+   "parts": [
+    {
+     "slot": "table",
+     "swiftType": "TranscriberMarkdownTableContent"
+    }
+   ],
    "model": [],
    "readme": "README.md#markdown-response",
    "html": "design-system.html#markdown-response",
@@ -2946,6 +3370,11 @@
   }
  ],
  "internals": [
+  {
+   "swiftType": "TranscriberOverlayScroller",
+   "file": "sidebar-view.swift",
+   "reason": "Keeps the scroll bar of the list or page around it over the content, with nothing drawn."
+  },
   {
    "swiftType": "TranscriberControlShape",
    "file": "control-styles.swift",
@@ -3037,6 +3466,21 @@
    "reason": "screen chrome style for underline tabs"
   },
   {
+   "swiftType": "TranscriberToolbarTabButtonStyle",
+   "file": "design-system/molecules/toolbar-tabs.swift",
+   "reason": "screen chrome style for toolbar tabs"
+  },
+  {
+   "swiftType": "TranscriberPrivacyControlChrome",
+   "file": "design-system/molecules/stats-line.swift",
+   "reason": "focus and explanation chrome of the Privacy control"
+  },
+  {
+   "swiftType": "TranscriberRangeSliderTrack",
+   "file": "design-system/molecules/slider.swift",
+   "reason": "focus ring track chrome for the continuous range slider"
+  },
+  {
    "swiftType": "TranscriberTriggerButtonStyle",
    "file": "design-system/atoms/screen-control-styles.swift",
    "reason": "screen chrome style for menu panel triggers"
@@ -3115,6 +3559,71 @@
    "swiftType": "TranscriberMarkdownQuoteBars",
    "file": "markdown-layout.swift",
    "reason": "The quote bars beside a quoted Markdown block, a rendering piece of Markdown response."
+  },
+  {
+   "swiftType": "TranscriberConfirmationCard",
+   "file": "recording-confirmation.swift",
+   "reason": "The one card the stop and discard dialogs draw inside their alert window, built only by TranscriberConfirmationAlert."
+  },
+  {
+   "swiftType": "TranscriberPagePanel",
+   "file": "custom-panel.swift",
+   "reason": "The place of a panel drawn inside its page: side, room, keys and focus. Its content draws the surface."
+  },
+  {
+   "swiftType": "TranscriberPageMenu",
+   "file": "custom-panel.swift",
+   "reason": "The Action panel placed by TranscriberPagePanel with the keys of a menu, not a component of its own."
+  },
+  {
+   "swiftType": "TranscriberOverlayFocusKeeper",
+   "file": "overlay-dismiss-layer.swift",
+   "reason": "Remembers and returns the keyboard focus of an overlay, with nothing drawn."
+  },
+  {
+   "swiftType": "TranscriberButtonHitShape",
+   "file": "button-style.swift",
+   "reason": "The hit area a Button adds around its plate. It draws nothing of its own."
+  },
+  {
+   "swiftType": "TranscriberTaskChips",
+   "file": "action-item-row.swift",
+   "reason": "The owner and date chips of an action item, drawn inside Action item row and shared with the notes and Templates."
+  },
+  {
+   "swiftType": "TranscriberDropLine",
+   "file": "list-row.swift",
+   "reason": "The line that shows where a dragged row lands, drawn inside List row."
+  },
+  {
+   "swiftType": "TranscriberProgressBar",
+   "file": "progress-bar.swift",
+   "reason": "The 6 point progress bar of the loading state. Its own catalogue page comes with the forms node of packet 129."
+  },
+  {
+   "swiftType": "TranscriberSelectableCardStyle",
+   "file": "selectable-card.swift",
+   "reason": "The card that can be chosen in the setup window and Settings. Its own catalogue page comes with the controls node of packet 129."
+  },
+  {
+   "swiftType": "TranscriberSkeletonRows",
+   "file": "skeleton-row.swift",
+   "reason": "The skeleton rows of the loading state. Its own catalogue page comes with the forms node of packet 129."
+  },
+  {
+   "swiftType": "TranscriberSplitButton",
+   "file": "meeting-now-overlay.swift",
+   "reason": "The split action of Meeting now, filled, and of the floating notices, neutral, described on both component pages."
+  },
+  {
+   "swiftType": "TranscriberLineNumber",
+   "file": "line-numbered-editor.swift",
+   "reason": "One number of the gutter, drawn inside Line-numbered editor and beside the drawn layout of Templates."
+  },
+  {
+   "swiftType": "TranscriberDateFieldStateGallery",
+   "file": "date-field.swift",
+   "reason": "The gallery picture of the date field focused and with a wrong date, used by no screen."
   }
  ]
 }

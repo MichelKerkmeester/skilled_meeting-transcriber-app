@@ -371,28 +371,28 @@ package struct MeetingTemplatePreviewFixture: Identifiable, Equatable, Sendable 
 
 // MARK: - 9. RENDERER
 package enum MeetingTemplateSkeleton {
-    package static let skeletonInstruction = "Use this output skeleton exactly. Keep every heading, list marker and literal line in order. Do not add headings outside the skeleton. Replace each model placeholder with the meeting content; do not output its braces. If a model placeholder has no content, write \"None noted.\""
+    package static let skeletonInstruction = "Use this output skeleton exactly. Keep every heading, list marker and literal line in order. Do not add headings outside the skeleton. Replace each model placeholder with the meeting content. Do not output its braces. If a model placeholder has no content, write \"None noted.\""
 
-    package static let previewSampleNotice = "Model placeholders show sample content from an invented fixture."
+    package static let previewSampleNotice = "Model placeholders show sample content from an invented meeting."
 
     package static let fixturePlanningSession = MeetingTemplatePreviewFixture(
         id: "fixture-planning-session",
-        title: "Fixture Planning Session",
+        title: "Planning session",
         date: "2026-10-14",
-        attendees: ["Fixture Owner", "Fixture Reviewer"],
-        summary: "The fixture team agreed on the launch checklist and split the remaining review work between the two owners.",
-        actionItems: "- [ ] Fixture Owner: review the launch checklist\n- [ ] Fixture Reviewer: confirm the fixture date",
-        decisions: "- Launch checklist approved (Fixture Owner)\n- Fixture date set to 2026-10-14 (Fixture Reviewer)"
+        attendees: ["Nila Venn", "Tomi Dax"],
+        summary: "The team agreed on the launch checklist and split the remaining review work between Nila and Tomi.",
+        actionItems: "- [ ] Nila Venn: Review the launch checklist\n- [ ] Tomi Dax: Confirm the launch date",
+        decisions: "- Launch checklist approved (Nila Venn)\n- Launch date set to 14 October (Tomi Dax)"
     )
 
     package static let fixtureCustomerCall = MeetingTemplatePreviewFixture(
         id: "fixture-customer-call",
-        title: "Fixture Customer Call",
+        title: "Customer call",
         date: nil,
-        attendees: ["Fixture Owner"],
-        summary: "The fixture customer asked for a follow-up on the sample rollout and confirmed the current setup works.",
-        actionItems: "- [ ] Fixture Owner: send the follow-up summary",
-        decisions: "- Keep the sample rollout plan unchanged (Fixture Customer)"
+        attendees: ["Nila Venn", "Oda Lund"],
+        summary: "The customer confirmed that the current setup works and asked for a follow-up on the pilot.",
+        actionItems: "- [ ] Nila Venn: Send the follow-up summary",
+        decisions: "- Keep the pilot plan unchanged (Oda Lund)"
     )
 
     package static let fixtures: [MeetingTemplatePreviewFixture] = [

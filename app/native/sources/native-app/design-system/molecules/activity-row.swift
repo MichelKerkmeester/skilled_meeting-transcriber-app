@@ -35,7 +35,7 @@ public struct TranscriberActivityRow: View {
 
     public var body: some View {
         HStack(alignment: .top, spacing: theme.metric(8)) {
-            stateIndicator.frame(width: 16, height: 16).accessibilityHidden(true)
+            stateIndicator.frame(width: theme.metric(16), height: theme.metric(16)).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: theme.metric(3)) {
                 Text(title).font(theme.font(size: 12, weight: .medium))
                 if let detail, !detail.isEmpty {

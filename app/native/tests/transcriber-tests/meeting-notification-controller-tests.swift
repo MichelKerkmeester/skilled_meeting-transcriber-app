@@ -162,21 +162,6 @@ struct MeetingNotificationControllerTests {
         #expect(!MeetingNotificationController.firesAutoDismissCallbackAfterFade(wasDismissPaused: true))
     }
 
-    @Test("Single-action prompts use available text width")
-    @MainActor
-    func singleActionPromptsUseAvailableTextWidth() {
-        let subtitle = "Still transcribing. Stop if the meeting ended." as NSString
-        let subtitleWidth = subtitle.size(withAttributes: [.font: AppFonts.regular(11)]).width
-        let cardWidth = MeetingNotificationController.singleActionCardWidth(
-            requiredTextWidth: subtitleWidth,
-            textX: 14
-        )
-        let textWidth = MeetingNotificationController.singleActionTextWidth(cardWidth: cardWidth, textX: 14)
-
-        #expect(cardWidth > 344)
-        #expect(textWidth >= subtitleWidth)
-    }
-
     @Test("Default join action arms the matching primary button")
     func defaultJoinActionArmsMatchingPrimaryButton() {
         #expect(MeetingJoinDefaultAction.joinAndRecord
@@ -242,20 +227,6 @@ struct MeetingNotificationControllerTests {
         #expect(MeetingJoinDefaultAction.joinAndRecord.buttonLabel == "Join & transcribe")
         #expect(MeetingJoinDefaultAction.joinOnly.buttonLabel == "Join only")
         #expect(MeetingJoinDefaultAction.recordOnly.buttonLabel == "Transcribe only")
-    }
-
-    @Test("Every join action label fits the split button")
-    @MainActor
-    func everyJoinActionLabelFitsSplitButton() {
-        for action in MeetingJoinDefaultAction.allCases {
-            #expect(
-                MeetingNotificationController.splitButtonLabelFits(action.buttonLabel),
-                "\(action.buttonLabel) overflows the \(MeetingNotificationController.splitButtonWidth)pt split button"
-            )
-        }
-        for label in ["Stop & Transcribe", "Stop, Join, Record"] {
-            #expect(MeetingNotificationController.splitButtonLabelFits(label), "\(label) overflows the split button")
-        }
     }
 
     @Test("Completion notification can show during recording but not over prompts")
@@ -715,14 +686,713 @@ struct MeetingNotificationControllerTests {
         let insidePromptWindow = unifiedCalendarEvent(
             id: "inside-window", startDate: now.addingTimeInterval(-60), meetingURL: meetingURL
         )
-        controller.appState.upcomingCalendarEvents = [late, insidePromptWindow]
+        let question = controller.calendarAnswers.ask(CalendarAnswers.macID, at: now, upTo: now.addingTimeInterval(3600))
+        controller.calendarAnswers.settle(question, CalendarAccountFetchResult(events: [late, insidePromptWindow]))
 
         controller.markLateAutoRecordEventsHandled(now: now)
 
-        let lateKey = "\(late.id)|\(Int(late.startDate.timeIntervalSince1970))"
-        let insideKey = "\(insidePromptWindow.id)|\(Int(insidePromptWindow.startDate.timeIntervalSince1970))"
-        #expect(controller.autoRecordedCalendarEventIDs.contains(lateKey))
-        #expect(!controller.autoRecordedCalendarEventIDs.contains(insideKey))
+        #expect(controller.calendarKeys.contains(late, in: \.handled))
+        #expect(!controller.calendarKeys.contains(insidePromptWindow, in: \.handled))
+    }
+
+    // MARK: Recordings that count for a calendar meeting
+
+    /// A controller that may record by itself, with these events just read from the calendar.
+    @MainActor
+    private func makeRecordingController(_ directory: URL, _ events: [UnifiedCalendarEvent]) throws -> TranscriberController {
+        let store = DictationStore(databaseURL: directory.appendingPathComponent("test.db"))
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try store.migrateIfNeeded()
+        var config = AppConfig()
+        config.hasCompletedOnboarding = true
+        config.autoRecordMeetings = true
+        config.autoRecordDetectedMeetingPlatforms = [MeetingCandidate.Platform.zoom.rawValue]
+        config.soundEnabled = false
+        let configStore = makeTestConfigStore(supportDirectory: directory)
+        configStore.save(config)
+        let controller = TranscriberController(
+            runtime: RuntimePaths(repoRoot: directory, menuIcon: nil, appIcon: nil, bundlePath: nil),
+            dictationStore: store, configStore: configStore, downloadedBackendOptions: { [.parakeetEnglish] }
+        )
+        controller.testingPermissionSnapshot = .init(microphone: true, accessibility: true,
+            inputMonitoring: true, systemAudio: true, screenRecording: true)
+        controller.testingIndicator.presentsWindows = false
+        answerCalendar(controller, events)
+        return controller
+    }
+
+    @MainActor
+    private func answerCalendar(_ controller: TranscriberController, _ events: [UnifiedCalendarEvent], at now: Date = Date()) {
+        let question = controller.calendarAnswers.ask(CalendarAnswers.macID, at: now, upTo: now.addingTimeInterval(7200))
+        controller.calendarAnswers.settle(question, CalendarAccountFetchResult(events: events))
+    }
+
+    /// Ends a recording before it opens a microphone. It must follow the start without a suspension.
+    /// `countRecordedCall` before it stands for a capture that has begun, else the start was cancelled.
+    @MainActor
+    private func endRecording(_ controller: TranscriberController) async throws {
+        controller.cancelMeetingPreparation()
+        for _ in 0..<500 where controller.isMeetingRecording() { try await Task.sleep(for: .milliseconds(10)) }
+        try #require(!controller.isMeetingRecording())
+    }
+
+    private func zoomCall(_ id: String, room: String? = nil) -> MeetingCandidate {
+        MeetingCandidate(id: id, platform: .zoom, appName: "Zoom", url: room.map { "zoom.us/j/\($0)" },
+                         evidence: [.audioInputProcess, .micActive], startedAt: Date(), meetingTitle: nil,
+                         sourceBundleID: room == nil ? "us.zoom.xos" : "com.google.Chrome")
+    }
+
+    private func zoomMeeting(_ id: String, in seconds: TimeInterval, room: String) -> UnifiedCalendarEvent {
+        unifiedCalendarEvent(id: id, startDate: Date().addingTimeInterval(seconds), meetingURL: URL(string: "https://zoom.us/j/\(room)"))
+    }
+
+    @Test("a recorded call without a link leaves no question to switch to its own meeting, and one for the next")
+    @MainActor
+    func recordedCallAsksNoSwitchToItsMeeting() async throws {
+        for isBackToBack in [false, true] {
+            let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            defer { try? FileManager.default.removeItem(at: directory) }
+            let running = zoomMeeting("running", in: -1560, room: "111"), next = zoomMeeting("next", in: 240, room: "222")
+            let controller = try makeRecordingController(directory, isBackToBack ? [running, next] : [next])
+            // Nothing or another call was seen last. The meeting is that of the call that is recorded.
+            if isBackToBack { controller.testingCacheMeetingCandidate(zoomCall("another", room: "999")) }
+            let didStart = controller.testingAutoRecord(zoomCall("call"))
+            #expect(didStart)
+            controller.countRecordedCall()
+            let own = isBackToBack ? running : next
+            // `handled` is what the switch question at the start of a meeting looks at.
+            #expect(controller.calendarKeys.contains(own, in: \.handled) && controller.calendarKeys.contains(own, in: \.recorded))
+            #expect(controller.calendarKeys.contains(next, in: \.handled) == !isBackToBack)
+            #expect(controller.calendarKeys.contains(next, in: \.recorded) == !isBackToBack)
+            try await endRecording(controller)
+        }
+    }
+
+    @Test("a meeting recorded by hand does not record again by itself while its call goes on")
+    @MainActor
+    func manualRecordingCountsForItsMeeting() async throws {
+        for room in ["111", nil] {
+            // Detection may have seen the call before the recording, or first sees it afterwards.
+            for isSeenBefore in [true, false] {
+                let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+                defer { try? FileManager.default.removeItem(at: directory) }
+                let meeting = zoomMeeting("meeting", in: -300, room: "111")
+                let controller = try makeRecordingController(directory, [meeting])
+                if isSeenBefore { controller.testingCacheMeetingCandidate(zoomCall("before", room: room)) }
+                let didStart = controller.startMeetingRecordingForShortcuts()
+                #expect(didStart)
+                controller.countRecordedCall()
+                #expect(controller.calendarKeys.contains(meeting, in: \.recorded) == isSeenBefore)
+                #expect(controller.calendarKeys.contains(meeting, in: \.handled) == isSeenBefore)
+                try await endRecording(controller)
+                // The call goes on, and after a longer recording it has a new session.
+                for session in ["after", "after a pause"] {
+                    controller.testingMeetingActivity(zoomCall(session, room: room))
+                    let recordsAgain = controller.testingAutoRecord(zoomCall(session, room: room))
+                    #expect(!recordsAgain, "room \(room ?? "none"), seen before \(isSeenBefore), \(session)")
+                }
+                #expect(controller.calendarKeys.contains(meeting, in: \.recorded))
+            }
+        }
+    }
+
+    @Test("a call right after a recording by hand asks, and keeps a meeting that starts later unrecorded")
+    @MainActor
+    func callAfterManualRecordingAsks() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let next = zoomMeeting("next", in: 240, room: "222")
+        let controller = try makeRecordingController(directory, [next])
+        #expect(controller.startMeetingRecordingForShortcuts())
+        controller.countRecordedCall()
+        try await endRecording(controller)
+        controller.testingMeetingActivity(zoomCall("call", room: "222"))
+        let recordsByItself = controller.testingAutoRecord(zoomCall("call", room: "222"))
+        #expect(!recordsByItself)
+        #expect(!controller.calendarKeys.contains(next, in: \.recorded))
+    }
+
+    @Test("a different call after a recording by hand still records by itself")
+    @MainActor
+    func otherCallAfterManualRecordingRecords() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let meeting = zoomMeeting("meeting", in: -60, room: "111")
+        let controller = try makeRecordingController(directory, [meeting])
+        // A call in a room that no calendar knows.
+        controller.testingCacheMeetingCandidate(zoomCall("other", room: "999"))
+        #expect(controller.startMeetingRecordingForShortcuts())
+        controller.countRecordedCall()
+        #expect(!controller.calendarKeys.contains(meeting, in: \.recorded))
+        try await endRecording(controller)
+        controller.testingMeetingActivity(zoomCall("own", room: "111"))
+        let didStart = controller.testingAutoRecord(zoomCall("own", room: "111"))
+        controller.countRecordedCall()
+        #expect(didStart && controller.calendarKeys.contains(meeting, in: \.recorded))
+        try await endRecording(controller)
+    }
+
+    @Test("a call that goes on past the end of its recorded meeting starts nothing, also when the next one has begun")
+    @MainActor
+    func overrunningCallAfterManualRecordingAsks() async throws {
+        for hasNext in [false, true] {
+            let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            defer { try? FileManager.default.removeItem(at: directory) }
+            // It ended ten minutes ago, and the recording that runs is still its own.
+            let over = zoomMeeting("over", in: -2400, room: "111"), next = zoomMeeting("next", in: -60, room: "222")
+            let controller = try makeRecordingController(directory, hasNext ? [over, next] : [over])
+            let didStart = controller.startMeetingRecording(title: "over", calendarOccurrence: over.resolvedCalendarOccurrence)
+            #expect(didStart)
+            controller.countRecordedCall()
+            #expect(controller.calendarKeys.contains(over, in: \.recorded))
+            try await endRecording(controller)
+            for session in hasNext ? ["after"] : ["after", "after a pause"] {
+                controller.testingMeetingActivity(zoomCall(session))
+                let recordsAgain = controller.testingAutoRecord(zoomCall(session))
+                #expect(!recordsAgain, "next \(hasNext), \(session)")
+            }
+            #expect(!controller.calendarKeys.contains(next, in: \.recorded))
+        }
+    }
+
+    @Test("a meeting recorded by hand twice starts nothing by itself while its call runs past its end")
+    @MainActor
+    func secondRecordingByHandKeepsItsMeetingOn() async throws {
+        // The second recording is a new one, or the finished meeting is resumed.
+        for isResumed in [false, true] {
+            let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            defer { try? FileManager.default.removeItem(at: directory) }
+            let meeting = zoomMeeting("meeting", in: -1200, room: "111")
+            let controller = try makeRecordingController(directory, [meeting])
+            controller.appState.upcomingCalendarEvents = controller.calendarEventsToActOn()
+            controller.testingCacheMeetingCandidate(zoomCall("before"))
+            let didStart = controller.startMeetingRecordingForShortcuts()
+            #expect(didStart)
+            controller.countRecordedCall()
+            #expect(controller.calendarKeys.contains(meeting, in: \.recorded))
+            try await endRecording(controller)
+
+            controller.testingCacheMeetingCandidate(zoomCall("before"))
+            if isResumed {
+                let store = DictationStore(databaseURL: directory.appendingPathComponent("test.db"))
+                let id = try store.insertMeeting(title: "meeting", calendarEventID: meeting.id, startTime: meeting.startDate, endTime: Date(),
+                                                 rawTranscript: "First part", formattedNotes: "", micAudioPath: nil, systemAudioPath: nil,
+                                                 calendarOccurrence: meeting.resolvedCalendarOccurrence)
+                controller.resumeFinishedMeeting(meetingID: id)
+            } else {
+                #expect(controller.startMeetingRecordingForShortcuts())
+            }
+            #expect(controller.testingHasMeetingCapture)
+            controller.countRecordedCall()
+            // The recording still runs ten minutes past the end, long after any call was seen.
+            let later = meeting.endDate.addingTimeInterval(600)
+            answerCalendar(controller, [], at: later)
+            controller.countRecordedCall(now: later)
+            try await endRecording(controller)
+            controller.testingMeetingActivity(zoomCall("after"))
+            let recordsAgain = controller.testingAutoRecord(zoomCall("after"))
+            #expect(!recordsAgain, "resumed \(isResumed)")
+            // Later the call has a new session, which the question right after the stop no longer covers.
+            let recordsTheNextSession = controller.testingAutoRecord(zoomCall("after a pause"))
+            #expect(!recordsTheNextSession, "resumed \(isResumed)")
+        }
+    }
+
+    @Test("a desktop call goes on after a recording that was started for its link: it asks, and a call elsewhere records")
+    @MainActor
+    func desktopCallAfterALinkedRecordingAsks() async throws {
+        for hasNext in [false, true] {
+            let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            defer { try? FileManager.default.removeItem(at: directory) }
+            // It ended ten minutes ago, and its call in the desktop app never matched the link.
+            let over = zoomMeeting("over", in: -2400, room: "111"), next = zoomMeeting("next", in: -60, room: "222")
+            let controller = try makeRecordingController(directory, hasNext ? [over, next] : [over])
+            let link = try #require(over.meetingURL)
+            let source = MeetingAutoStopSource(meetingURL: link, requiresExactRoomMatch: true)
+            let didStart = controller.startMeetingRecording(title: "over", calendarOccurrence: over.resolvedCalendarOccurrence,
+                                                            autoStopSource: source, startOrigin: .calendarRecordingSwitch)
+            #expect(didStart)
+            controller.countRecordedCall()
+            #expect(controller.calendarKeys.contains(over, in: \.recorded))
+            try await endRecording(controller)
+            for session in hasNext ? ["after"] : ["after", "after a pause"] {
+                controller.testingMeetingActivity(zoomCall(session))
+                let recordsAgain = controller.testingAutoRecord(zoomCall(session))
+                #expect(!recordsAgain, "next \(hasNext), \(session)")
+            }
+            #expect(!controller.calendarKeys.contains(next, in: \.recorded))
+            controller.testingMeetingActivity(zoomCall("elsewhere", room: "999"))
+            let recordsElsewhere = controller.testingAutoRecord(zoomCall("elsewhere", room: "999"))
+            #expect(recordsElsewhere)
+            try await endRecording(controller)
+        }
+    }
+
+    @Test("a start that is cancelled before it captures leaves its meeting free to record")
+    @MainActor
+    func cancelledStartLeavesNoMarks() async throws {
+        for isDetected in [false, true] {
+            let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            defer { try? FileManager.default.removeItem(at: directory) }
+            let meeting = zoomMeeting("meeting", in: 240, room: "111")
+            let controller = try makeRecordingController(directory, [meeting])
+            controller.testingCacheMeetingCandidate(zoomCall("call"))
+            let didStart = isDetected ? controller.testingAutoRecord(zoomCall("call")) : controller.startMeetingRecordingForShortcuts()
+            #expect(didStart)
+            try await endRecording(controller)
+            #expect(!controller.calendarKeys.contains(meeting, in: \.recorded))
+            #expect(!controller.calendarKeys.contains(meeting, in: \.handled))
+            controller.testingMeetingActivity(zoomCall("next session"))
+            let recordsByItself = controller.testingAutoRecord(zoomCall("next session"))
+            #expect(recordsByItself)
+            try await endRecording(controller)
+        }
+    }
+
+    /// One meeting that a connected account showed first, before the Mac has it as well.
+    private func accountCopy(_ id: String, of event: UnifiedCalendarEvent, start: Date? = nil) -> UnifiedCalendarEvent {
+        let start = start ?? event.startDate
+        return UnifiedCalendarEvent(id: id, title: event.title, startDate: start, endDate: start.addingTimeInterval(30 * 60),
+                                    isAllDay: false, source: .googleCalendar, calendarID: "primary",
+                                    meetingURL: event.meetingURL, accountID: "google")
+    }
+
+    @MainActor
+    private func answerAccount(_ controller: TranscriberController, _ events: [UnifiedCalendarEvent], at now: Date = Date()) {
+        let question = controller.calendarAnswers.ask("google", at: now, upTo: now.addingTimeInterval(7200))
+        controller.calendarAnswers.settle(question, CalendarAccountFetchResult(events: events))
+    }
+
+    @Test("a meeting that an account showed first is recorded with the guests of the Mac's copy")
+    @MainActor
+    func accountMeetingKeepsItsGuests() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        func guest(_ name: String) throws -> CalendarAttendee {
+            try #require(CalendarAttendee(identifier: "\(name)@example.test", displayName: name, emailAddress: "\(name)@example.test"))
+        }
+        var mac = zoomMeeting("meeting", in: 240, room: "111")
+        mac.attendees = [try guest("alice"), try guest("bob")]
+        let account = accountCopy("account", of: mac)
+        let controller = try makeRecordingController(directory, [])
+        controller.calendarAnswers.keep(["google"])
+        answerAccount(controller, [account])
+        controller.appState.upcomingCalendarEvents = controller.calendarEventsToActOn()
+        answerCalendar(controller, [mac])
+        let listed = try #require(controller.calendarEventsToActOn().first)
+        #expect(listed.id == "account")
+
+        // A page made from the Mac's copy, before it had guests, follows the listed meeting until it starts.
+        var early = mac
+        early.attendees = []
+        controller.createMeetingFromCalendarEvent(early, folderID: nil)
+        let store = DictationStore(databaseURL: directory.appendingPathComponent("test.db"))
+        let page = try #require(try store.meetingByCalendarOccurrence(mac.resolvedCalendarOccurrence))
+        await controller.reconcilePendingCalendarAttendees(events: [listed])
+        let invited = try await controller.meetingParticipants(meetingID: page.id)
+        #expect(Set(invited.map(\.displayName)) == ["alice", "bob"])
+
+        let didStart = controller.startMeetingRecording(title: listed.title, calendarOccurrence: listed.resolvedCalendarOccurrence)
+        #expect(didStart)
+        let recording = try #require(try store.meetingByCalendarOccurrence(listed.resolvedCalendarOccurrence))
+        // Its notes keep the row when the start is cancelled.
+        controller.updateMeetingManualNotes(id: recording.id, notes: "Agenda")
+        try await endRecording(controller)
+        let people = try await controller.meetingParticipants(meetingID: recording.id)
+        #expect(Set(people.map(\.displayName)) == ["alice", "bob"])
+    }
+
+    @Test("a page made from an account's copy keeps its guests when the Mac's copy without any is listed")
+    @MainActor
+    func accountPageKeepsItsGuests() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let mac = zoomMeeting("meeting", in: 240, room: "111")
+        var account = accountCopy("account", of: mac)
+        account.attendees = [try #require(CalendarAttendee(identifier: "alice@example.test", displayName: "alice",
+                                                           emailAddress: "alice@example.test"))]
+        // The page is from before a restart. After that the Mac answers first, so its copy is the listed one.
+        let controller = try makeRecordingController(directory, [mac])
+        controller.createMeetingFromCalendarEvent(account, folderID: nil)
+        controller.appState.upcomingCalendarEvents = controller.calendarEventsToActOn()
+        controller.calendarAnswers.keep(["google"])
+        answerAccount(controller, [account])
+        let listed = try #require(controller.calendarEventsToActOn().first)
+        #expect(listed.id == "meeting" && listed.attendees == account.attendees)
+
+        await controller.reconcilePendingCalendarAttendees(events: [listed])
+        let store = DictationStore(databaseURL: directory.appendingPathComponent("test.db"))
+        let page = try #require(try store.meetingByCalendarOccurrence(account.resolvedCalendarOccurrence))
+        #expect(try await controller.meetingParticipants(meetingID: page.id).map(\.displayName) == ["alice"])
+
+        let didStart = controller.startMeetingRecording(title: listed.title, calendarOccurrence: listed.resolvedCalendarOccurrence)
+        #expect(didStart)
+        let recording = try #require(try store.meetingByCalendarOccurrence(listed.resolvedCalendarOccurrence))
+        controller.updateMeetingManualNotes(id: recording.id, notes: "Agenda")
+        try await endRecording(controller)
+        #expect(try await controller.meetingParticipants(meetingID: recording.id).map(\.displayName) == ["alice"])
+    }
+
+    private func guest(_ name: String) throws -> CalendarAttendee {
+        try #require(CalendarAttendee(identifier: "\(name)@example.test", displayName: name, emailAddress: "\(name)@example.test"))
+    }
+
+    @Test("a start without the account takes no guests off a page, and the account's first answer does")
+    @MainActor
+    func pageKeepsItsGuestsUntilTheAccountAnswers() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let mac = zoomMeeting("meeting", in: 240, room: "111")
+        let controller = try makeRecordingController(directory, [mac])
+        // The page is from the Mac's copy, with the guest that only the account names.
+        var listed = mac
+        listed.attendees = [try guest("alice")]
+        controller.createMeetingFromCalendarEvent(listed, folderID: nil)
+        let store = DictationStore(databaseURL: directory.appendingPathComponent("test.db"))
+        let page = try #require(try store.meetingByCalendarOccurrence(mac.resolvedCalendarOccurrence))
+        func people() async throws -> [String] { try await controller.meetingParticipants(meetingID: page.id).map(\.displayName) }
+        #expect(try await people() == ["alice"])
+
+        // After a restart no calendar has said anything yet, and the account cannot be read.
+        controller.calendarAnswers = CalendarAnswers()
+        let google = CalendarAccount(id: "google", email: "me@example.test", provider: .google)
+        controller.calendarAccountStore = CalendarAccountStore(defaults: nil, initialAccounts: [google])
+        controller.calendarReader = CalendarReader(availableCalendars: { [] }, upcomingEvents: { _, _, _, _ in [mac] })
+        controller.calendarAccountFetcher = { _, _, _ in throw URLError(.notConnectedToInternet) }
+        let didRefresh = await controller.refreshUpcomingCalendarEvents {
+            await controller.reconcilePendingCalendarAttendees(events: controller.appState.upcomingCalendarEvents)
+        }
+        #expect(didRefresh)
+        #expect(controller.appState.upcomingCalendarEvents.map(\.id) == ["meeting"])
+        #expect(try await people() == ["alice"])
+
+        // The read of a later minute brings its answer. Meanwhile someone else was invited instead.
+        var account = accountCopy("account", of: mac)
+        account.attendees = [try guest("bob")]
+        let answer = account
+        controller.calendarAccountFetcher = { _, _, _ in CalendarAccountFetchResult(events: [answer]) }
+        #expect(await controller.refreshUpcomingCalendarEvents())
+        #expect(try await people() == ["bob"])
+    }
+
+    @Test("the page of one meeting in a series on the Mac follows its guests under another event ID or time")
+    @MainActor
+    func seriesPageFollowsItsGuests() async throws {
+        for isMoved in [false, true] {
+            let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            defer { try? FileManager.default.removeItem(at: directory) }
+            let start = Date().addingTimeInterval(900)
+            func meeting(_ id: String, at start: Date, guests: [String]) throws -> UnifiedCalendarEvent {
+                var event = UnifiedCalendarEvent(id: id, title: "Standup", startDate: start, endDate: start.addingTimeInterval(1800),
+                                                 isAllDay: false, source: .eventKit, calendarID: "mac")
+                event.calendarOccurrence = CalendarOccurrenceReference(provider: .eventKit, calendarID: "mac", eventID: id,
+                                                                       seriesID: "s", originalStartTime: start)
+                event.attendees = try guests.map(guest)
+                return event
+            }
+            let first = try meeting("one", at: start, guests: ["alice"])
+            let controller = try makeRecordingController(directory, [first])
+            controller.createMeetingFromCalendarEvent(first, folderID: nil)
+            let store = DictationStore(databaseURL: directory.appendingPathComponent("test.db"))
+            let page = try #require(try store.meetingByCalendarOccurrence(first.resolvedCalendarOccurrence))
+
+            answerCalendar(controller, [try meeting("two", at: isMoved ? start.addingTimeInterval(900) : start, guests: ["alice", "bob"])])
+            let listed = try #require(controller.calendarEventsToActOn().first)
+            #expect(listed.id == "two")
+            await controller.reconcilePendingCalendarAttendees(events: [listed])
+            #expect(try await controller.meetingParticipants(meetingID: page.id).map(\.displayName) == ["alice", "bob"])
+            controller.createMeetingFromCalendarEvent(listed, folderID: nil)
+            #expect(try store.recentMeetings(limit: 10).count == 1)
+        }
+    }
+
+    @Test("the page of a series that moved on the Mac is stored under its new time and stays the only one")
+    @MainActor
+    func movedSeriesPageIsStoredAnew() async throws {
+        // The series moves while the app is closed, or while it runs.
+        for isRestarted in [true, false] {
+            let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            defer { try? FileManager.default.removeItem(at: directory) }
+            func meeting(at start: Date) -> UnifiedCalendarEvent {
+                var event = UnifiedCalendarEvent(id: "series", title: "Standup", startDate: start, endDate: start.addingTimeInterval(1800),
+                                                 isAllDay: false, source: .eventKit, calendarID: "mac")
+                event.calendarOccurrence = CalendarOccurrenceReference(provider: .eventKit, calendarID: "mac", eventID: "series",
+                                                                       seriesID: "s", originalStartTime: start)
+                return event
+            }
+            // Both times lie on one day, also when the test runs around midnight.
+            let start = Date(timeIntervalSince1970: Date().timeIntervalSince1970.rounded(.down) + 5)
+            let later = start.addingTimeInterval(600)
+            let old = meeting(at: start)
+            let moved = meeting(at: Calendar.current.isDate(later, inSameDayAs: start) ? later : start.addingTimeInterval(-600))
+            let controller = try makeRecordingController(directory, [old])
+            controller.calendarAccountStore = CalendarAccountStore(defaults: nil, initialAccounts: [])
+            controller.createMeetingFromCalendarEvent(old, folderID: nil)
+            let store = DictationStore(databaseURL: directory.appendingPathComponent("test.db"))
+            let page = try #require(try store.meetingByCalendarOccurrence(old.resolvedCalendarOccurrence))
+
+            if isRestarted {
+                let next = try makeRecordingController(directory, [])
+                next.calendarAccountStore = CalendarAccountStore(defaults: nil, initialAccounts: [])
+                next.calendarAnswers = CalendarAnswers()
+                try await expectPage(page.id, movesTo: moved, on: next, in: store)
+            } else {
+                try await expectPage(page.id, movesTo: moved, on: controller, in: store)
+            }
+        }
+    }
+
+    @MainActor
+    private func expectPage(_ id: Int64, movesTo event: UnifiedCalendarEvent, on controller: TranscriberController,
+                            in store: DictationStore) async throws {
+        controller.calendarReader = CalendarReader(availableCalendars: { [] }, upcomingEvents: { _, _, _, _ in [event] })
+        #expect(await controller.refreshUpcomingCalendarEvents())
+        // Nothing but the stored time is left to know it by once the old time is over.
+        #expect(try store.meeting(id: id)?.calendarOccurrence == event.resolvedCalendarOccurrence)
+        controller.createMeetingFromCalendarEvent(event, folderID: nil)
+        #expect(try store.recentMeetings(limit: 10).map(\.id) == [id])
+    }
+
+    @Test("the models picked for a meeting of a series on the Mac follow the series, with a page and without")
+    @MainActor
+    func movedSeriesKeepsItsModels() async throws {
+        for (isRestarted, hasPage) in [(false, false), (false, true), (true, false), (true, true)] {
+            let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            defer { try? FileManager.default.removeItem(at: directory) }
+            func meeting(at start: Date) -> UnifiedCalendarEvent {
+                var event = UnifiedCalendarEvent(id: "series", title: "Standup", startDate: start, endDate: start.addingTimeInterval(1800),
+                                                 isAllDay: false, source: .eventKit, calendarID: "mac")
+                event.calendarOccurrence = CalendarOccurrenceReference(provider: .eventKit, calendarID: "mac", eventID: "series",
+                                                                       seriesID: "s", originalStartTime: start)
+                return event
+            }
+            // Both times lie on one day, also when the test runs around midnight.
+            let start = Date(timeIntervalSince1970: Date().timeIntervalSince1970.rounded(.down) + 5)
+            let later = start.addingTimeInterval(600)
+            let old = meeting(at: start)
+            let moved = meeting(at: Calendar.current.isDate(later, inSameDayAs: start) ? later : start.addingTimeInterval(-600))
+            var controller = try makeRecordingController(directory, [old])
+            controller.calendarAccountStore = CalendarAccountStore(defaults: nil, initialAccounts: [])
+            let pick = MeetingModelChoice(finalID: MeetingFinalModel.local(.parakeetEnglish).id)
+            controller.storeMeetingModelChoice(pick, for: .event(old))
+            if hasPage { controller.createMeetingFromCalendarEvent(old, folderID: nil) }
+            let store = DictationStore(databaseURL: directory.appendingPathComponent("test.db"))
+            let page = try store.meetingByCalendarOccurrence(old.resolvedCalendarOccurrence)
+            #expect((page != nil) == hasPage)
+
+            if isRestarted {
+                // The helper writes new settings, so the stored pick is handed over.
+                let choices = controller.config.meetingModelChoices
+                controller = try makeRecordingController(directory, [])
+                controller.calendarAccountStore = CalendarAccountStore(defaults: nil, initialAccounts: [])
+                controller.calendarAnswers = CalendarAnswers()
+                controller.updateConfig { $0.meetingModelChoices = choices }
+            }
+            controller.calendarReader = CalendarReader(availableCalendars: { [] }, upcomingEvents: { _, _, _, _ in [moved] })
+            // A prompt or automatic recording acts on the first answer, so the pick is there by then.
+            var atFirstAnswer: MeetingModelChoice?
+            let didRefresh = await controller.refreshUpcomingCalendarEvents {
+                atFirstAnswer = atFirstAnswer ?? controller.config.meetingModelChoices.choice(for: .event(moved))
+            }
+            #expect(didRefresh && atFirstAnswer == pick)
+
+            #expect(controller.meetingModelMenu(for: .event(moved)).hasOwnChoice)
+            _ = controller.beginMeetingModels(occurrence: moved.resolvedCalendarOccurrence, eventID: moved.id)
+            #expect(controller.meetingModels.stored == pick)
+            if let page {
+                let stored = try #require(try store.meeting(id: page.id))
+                _ = controller.beginMeetingModels(occurrence: stored.calendarOccurrence, eventID: stored.calendarEventID, resuming: page.id)
+                #expect(controller.meetingModels.stored == pick)
+            }
+
+            // Back at the default, the next answer does not bring the pick back.
+            controller.storeMeetingModelChoice(nil, for: .event(moved))
+            #expect(await controller.refreshUpcomingCalendarEvents())
+            #expect(controller.config.meetingModelChoices.entries.isEmpty)
+        }
+    }
+
+    /// The menu read its choice under the copy that was gone, so a pick for the live text dropped the final model.
+    @Test("a model menu that is still open on another copy changes one side and keeps the other")
+    @MainActor
+    func openModelMenuKeepsBothSides() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let mac = zoomMeeting("meeting", in: 900, room: "111")
+        let controller = try makeRecordingController(directory, [mac])
+        controller.calendarAnswers.keep(["google"])
+        answerAccount(controller, [accountCopy("account", of: mac)])
+        controller.appState.upcomingCalendarEvents = controller.calendarEventsToActOn()
+        let menu = controller.meetingModelMenu(for: .event(mac))
+        let final = MeetingFinalModel.local(.parakeetEnglish)
+        menu.onFinal(final)
+
+        let moved = accountCopy("account", of: mac, start: mac.startDate.addingTimeInterval(3600))
+        answerAccount(controller, [moved])
+        #expect(controller.calendarEventsToActOn().map(\.id) == ["account"])
+        menu.onLive(.off)
+        let both = MeetingModelChoice(finalID: final.id, liveID: MeetingLiveModel.offID)
+        #expect(controller.config.meetingModelChoices.choice(for: .event(moved)) == both)
+        #expect(controller.config.meetingModelChoices.entries.count == 1)
+        // Either copy starts with it, also for a meeting that was stored with the event's ID alone.
+        _ = controller.beginMeetingModels(occurrence: mac.resolvedCalendarOccurrence, eventID: mac.id)
+        #expect(controller.meetingModels.stored == both)
+        _ = controller.beginMeetingModels(occurrence: nil, eventID: moved.id)
+        #expect(controller.meetingModels.stored == both)
+    }
+
+    @Test("a page from the Mac's copy is the only one after an account reports a move first")
+    @MainActor
+    func movedMeetingGetsNoSecondPage() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let mac = zoomMeeting("meeting", in: 900, room: "111")
+        let controller = try makeRecordingController(directory, [mac])
+        controller.calendarAnswers.keep(["google"])
+        answerAccount(controller, [accountCopy("account", of: mac)])
+        controller.appState.upcomingCalendarEvents = controller.calendarEventsToActOn()
+        controller.createMeetingFromCalendarEvent(mac, folderID: nil)
+
+        let store = DictationStore(databaseURL: directory.appendingPathComponent("test.db"))
+        let folderID = try store.createFolder(name: "Filed")
+        let later = mac.startDate.addingTimeInterval(3600)
+        answerAccount(controller, [accountCopy("account", of: mac, start: later)])
+        // The Mac may still have the old time, or have caught up.
+        for hasMacFollowed in [false, true] {
+            if hasMacFollowed { answerCalendar(controller, [unifiedCalendarEvent(id: "meeting", startDate: later, meetingURL: mac.meetingURL)]) }
+            let listed = try #require(controller.calendarEventsToActOn().first)
+            controller.appState.upcomingCalendarEvents = [listed]
+            #expect(listed.id == "account" && listed.startDate == later)
+            controller.createMeetingFromCalendarEvent(listed, folderID: hasMacFollowed ? folderID : nil)
+            #expect(try store.recentMeetings(limit: 10).count == 1)
+        }
+        #expect(try store.recentMeetings(limit: 10).first?.folderID == folderID)
+        // Another meeting still gets its own page.
+        controller.createMeetingFromCalendarEvent(zoomMeeting("other", in: 900, room: "222"), folderID: nil)
+        #expect(try store.recentMeetings(limit: 10).count == 2)
+    }
+
+    @Test("a meeting set to In person starts that way after an account reports its move first")
+    @MainActor
+    func chosenCaptureModeSurvivesAMove() async throws {
+        // The Mac may still have the old time when the recording starts, or have caught up.
+        for hasMacFollowed in [false, true] {
+            let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            defer { try? FileManager.default.removeItem(at: directory) }
+            let mac = zoomMeeting("meeting", in: 240, room: "111")
+            let controller = try makeRecordingController(directory, [mac])
+            controller.calendarAnswers.keep(["google"])
+            answerAccount(controller, [accountCopy("account", of: mac)])
+            controller.appState.upcomingCalendarEvents = controller.calendarEventsToActOn()
+            #expect(controller.appState.upcomingCalendarEvents.map(\.id) == ["meeting"])
+            controller.setCaptureMode(.inPerson, forEventID: MeetingCaptureModeControl.choiceKey(for: mac))
+
+            let later = mac.startDate.addingTimeInterval(900)
+            answerAccount(controller, [accountCopy("account", of: mac, start: later)])
+            controller.appState.upcomingCalendarEvents = controller.calendarEventsToActOn()
+            if hasMacFollowed { answerCalendar(controller, [unifiedCalendarEvent(id: "meeting", startDate: later, meetingURL: mac.meetingURL)]) }
+            let listed = try #require(controller.calendarEventsToActOn().first)
+            #expect(listed.id == "account" && listed.startDate == later)
+            // A prompt that opened before the move still names the Mac's copy.
+            for event in [mac, listed] {
+                #expect(controller.captureMode(forEventID: MeetingCaptureModeControl.choiceKey(for: event), hasMeetingLink: true) == .inPerson)
+            }
+            let didStart = controller.startMeetingRecording(title: listed.title, calendarOccurrence: listed.resolvedCalendarOccurrence,
+                                                            hasMeetingLink: true)
+            #expect(didStart)
+            let store = DictationStore(databaseURL: directory.appendingPathComponent("test.db"))
+            #expect(try store.meetingByCalendarOccurrence(listed.resolvedCalendarOccurrence)?.captureMode == .inPerson)
+            // The choice goes once the capture runs, so a start that is cancelled keeps it for the next one.
+            try await endRecording(controller)
+            #expect(controller.captureMode(forEventID: MeetingCaptureModeControl.choiceKey(for: listed), hasMeetingLink: true) == .inPerson)
+        }
+    }
+
+    @Test("a call recorded eight minutes early counts for the meeting in its room once that starts")
+    @MainActor
+    func earlyRecordedCallCountsForItsMeeting() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let meeting = zoomMeeting("meeting", in: 480, room: "111"), other = zoomMeeting("other", in: 480, room: "222")
+        let controller = try makeRecordingController(directory, [meeting, other])
+        let didStart = controller.testingAutoRecord(zoomCall("early", room: "111"))
+        #expect(didStart)
+        controller.countRecordedCall()
+        #expect(!controller.calendarKeys.contains(meeting, in: \.recorded))
+        let later = Date().addingTimeInterval(485)
+        answerCalendar(controller, [meeting, other], at: later)
+        controller.countRecordedCall(now: later)
+        #expect(controller.calendarKeys.contains(meeting, in: \.recorded) && controller.calendarKeys.contains(meeting, in: \.handled))
+        #expect(!controller.calendarKeys.contains(other, in: \.recorded))
+        try await endRecording(controller)
+    }
+
+    @Test("detection says until when it rests")
+    @MainActor
+    func detectionSaysHowLongItRests() {
+        let monitor = MeetingMonitor()
+        var rests: [Date] = []
+        monitor.onRestChanged = { rests.append($0) }
+        let now = Date()
+        monitor.suppressWhileActive()
+        monitor.resumeAfterCooldown()
+        monitor.resumeAfterDiscard(suppressingFor: 120)
+        monitor.suppress(for: 600)
+        #expect(rests.count == 4 && rests.first == .distantFuture)
+        for (rest, seconds) in zip(rests.dropFirst(), [15, 120, 600] as [TimeInterval]) {
+            #expect(abs(rest.timeIntervalSince(now) - seconds) < 5)
+        }
+    }
+
+    @Test("a discard rests for its own event, and never until the next one in its series has ended")
+    @MainActor
+    func discardRestsForItsOwnEvent() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let now = Date()
+        func occurrence(_ seconds: TimeInterval) -> UnifiedCalendarEvent {
+            var event = unifiedCalendarEvent(id: "series", startDate: now.addingTimeInterval(seconds), meetingURL: URL(string: "https://zoom.us/j/111"))
+            event.calendarOccurrence = CalendarOccurrenceReference(provider: .eventKit, calendarID: "mac", eventID: "series",
+                                                                   seriesID: "s", originalStartTime: event.startDate)
+            return event
+        }
+        let first = occurrence(-600), next = occurrence(86_400)
+        let controller = try makeRecordingController(directory, [first, next])
+        controller.appState.upcomingCalendarEvents = controller.calendarEventsToActOn()
+        controller.createMeetingFromCalendarEvent(first, folderID: nil)
+        controller.createMeetingFromCalendarEvent(next, folderID: nil)
+        let store = DictationStore(databaseURL: directory.appendingPathComponent("test.db"))
+        let own = try #require(try store.meetingByCalendarOccurrence(first.resolvedCalendarOccurrence)).id
+        // While it is on, the rest lasts until its end.
+        #expect(abs(controller.detectionQuietAfterDiscard(ofMeeting: own, now: now) - 1200) < 1)
+        // It overran and has left the calendar, which still has tomorrow's.
+        let late = now.addingTimeInterval(1500)
+        controller.appState.upcomingCalendarEvents = [next]
+        #expect(controller.detectionQuietAfterDiscard(ofMeeting: own, now: late) == 120)
+        // One that starts tomorrow says nothing about a call that is on now.
+        let tomorrow = try #require(try store.meetingByCalendarOccurrence(next.resolvedCalendarOccurrence)).id
+        #expect(controller.detectionQuietAfterDiscard(ofMeeting: tomorrow, now: late) == 120)
+    }
+
+    @Test("the end of the capture and a dictation do not cut the rest after a discard short, and the next recording ends it")
+    @MainActor
+    func discardRestOutlastsWhatEndsAfterIt() throws {
+        let monitor = MeetingMonitor()
+        monitor.resumeAfterDiscard(suppressingFor: 120)
+        let end = try #require(monitor.restsUntil)
+        #expect(abs(end.timeIntervalSinceNow - 120) < 5)
+        // The capture has ended.
+        monitor.resumeAfterCooldown()
+        #expect(monitor.restsUntil == end)
+        // A dictation starts and ends.
+        monitor.suppressWhileActive()
+        #expect(monitor.restsUntil == .distantFuture)
+        monitor.resumeAfterCooldown()
+        #expect(monitor.restsUntil == end)
+        monitor.endDiscardRest()
+        monitor.resumeAfterCooldown()
+        let usual = try #require(monitor.restsUntil)
+        #expect(abs(usual.timeIntervalSinceNow - 15) < 5)
     }
 
     @Test("Starting now scheduled prompts require a join link")
@@ -741,38 +1411,48 @@ struct MeetingNotificationControllerTests {
         let hidden = unifiedCalendarEvent(id: "meeting", startDate: startDate, meetingURL: meetingURL)
         let noLink = unifiedCalendarEvent(id: "meeting", startDate: startDate, meetingURL: nil)
         let allDay = unifiedCalendarEvent(id: "meeting", startDate: startDate, isAllDay: true, meetingURL: meetingURL)
-        let rescheduled = unifiedCalendarEvent(id: "meeting", startDate: startDate.addingTimeInterval(60), meetingURL: meetingURL)
+        let shifted = unifiedCalendarEvent(id: "meeting", startDate: startDate.addingTimeInterval(60), meetingURL: meetingURL)
+        let rescheduled = unifiedCalendarEvent(id: "meeting", startDate: startDate.addingTimeInterval(600), meetingURL: meetingURL)
 
         #expect(ScheduledMeetingNotificationPolicy.startingNowCandidate(
             from: [joinable],
             eventID: "meeting",
+            title: "Another copy",
             startDate: startDate,
             hiddenEventIDs: []
         ) == joinable)
         #expect(ScheduledMeetingNotificationPolicy.startingNowCandidate(
             from: [hidden],
             eventID: "meeting",
+            title: "Another copy",
             startDate: startDate,
             hiddenEventIDs: ["meeting"]
         ) == nil)
         #expect(ScheduledMeetingNotificationPolicy.startingNowCandidate(
             from: [noLink],
             eventID: "meeting",
+            title: "Another copy",
             startDate: startDate,
             hiddenEventIDs: []
         ) == nil)
         #expect(ScheduledMeetingNotificationPolicy.startingNowCandidate(
             from: [allDay],
             eventID: "meeting",
+            title: "Another copy",
             startDate: startDate,
             hiddenEventIDs: []
         ) == nil)
         #expect(ScheduledMeetingNotificationPolicy.startingNowCandidate(
             from: [rescheduled],
             eventID: "meeting",
+            title: "Another copy",
             startDate: startDate,
             hiddenEventIDs: []
         ) == nil)
+        // A prompt set for one copy finds the meeting when another copy stands for it.
+        #expect(ScheduledMeetingNotificationPolicy.startingNowCandidate(
+            from: [rescheduled, shifted], eventID: "gone", title: shifted.title, startDate: startDate, hiddenEventIDs: []
+        ) == shifted)
     }
 
     @Test("the countdown shows a live count each second and offers Keep recording")
@@ -905,6 +1585,30 @@ struct MeetingNotificationControllerTests {
         #expect(controller.callNoticeModel?.primaryActionLabel == "Stop recording")
     }
 
+    /// Fails when the question about a quiet meeting offers only Stop, so that Close is the one way
+    /// to say that it goes on.
+    @Test("the inactivity question offers Keep recording beside Stop recording")
+    @MainActor
+    func inactivityQuestionHasBothAnswers() {
+        let controller = MeetingNotificationController()
+        defer { controller.close() }
+        let shown = controller.show(
+            title: TranscriberCallNoticeLogic.transcriptInactivityTitle,
+            subtitle: TranscriberCallNoticeLogic.transcriptInactivityMessage,
+            actionLabel: TranscriberCallNoticeLogic.stopRecordingLabel,
+            dismissAfter: 45,
+            onStartRecording: {},
+            secondaryActionLabel: TranscriberCallNoticeLogic.keepRecordingLabel,
+            onSecondaryAction: {},
+            noticeKind: .advisory
+        )
+        #expect(shown)
+        #expect(controller.callNoticeModel?.line == "Recording · no speech for a while")
+        #expect(controller.callNoticeModel?.primaryActionLabel == "Stop recording")
+        #expect(controller.callNoticeModel?.secondaryActionLabel == "Keep recording")
+        #expect(controller.callNoticeModel?.showsClose == true)
+    }
+
     @Test("a countdown or Undo notice without its model is rejected rather than drawn as advisory")
     @MainActor
     func kindWithoutModelIsRejected() {
@@ -925,31 +1629,78 @@ struct MeetingNotificationControllerTests {
         }
     }
 
-    @Test("the two-action notice stays within the single-action width and stacks its buttons")
+    @Test("a prompt with a join link is drawn by the notice card with its split button and the Record as menu")
     @MainActor
-    func twoActionNoticeStaysWithinSingleActionWidth() {
-        let width = MeetingNotificationController.twoActionCardWidth(
-            requiredTextWidth: 260,
-            textX: 49,
-            primaryLabel: "Keep recording",
-            secondaryLabel: "Stop now"
+    func meetingPromptIsANotice() throws {
+        let controller = MeetingNotificationController()
+        defer { controller.close() }
+        let shown = controller.show(
+            title: "Meeting starting now",
+            subtitle: "Quillet design review",
+            meetingURL: URL(string: "https://meet.google.com/abc-defg-hij"),
+            onStartRecording: {},
+            onJoinAndRecord: {},
+            onJoinOnly: {},
+            captureMode: .call,
+            onCaptureModeChange: { _ in }
         )
-        #expect(width >= 344)
-        #expect(width <= 420)
-        let wide = MeetingNotificationController.twoActionCardWidth(
-            requiredTextWidth: 700,
-            textX: 49,
-            primaryLabel: "Keep recording",
-            secondaryLabel: "Stop now"
-        )
-        #expect(wide == 420)
-        let buttonWidth = MeetingNotificationController.twoActionButtonWidth(
-            primaryLabel: "Keep recording",
-            secondaryLabel: "Stop now"
-        )
-        #expect(buttonWidth >= 84)
-        #expect(2 * buttonWidth + TranscriberTheme.spacing8 <= 420 - 2 * TranscriberTheme.spacing12)
-        #expect(MeetingNotificationController.twoActionCardHeight > 60)
+        #expect(shown)
+        let prompt = try #require(controller.prompt)
+        #expect(prompt.model.kind == .prompt)
+        #expect(prompt.model.primaryActionLabel == "Join & transcribe")
+        #expect(prompt.model.secondaryActionLabel == nil)
+        #expect(prompt.armedAction == .joinAndRecord)
+        #expect(prompt.model.showsClose)
+        #expect(!TranscriberCallNoticeLogic.showsTimedStrip(.prompt))
+        #expect(controller.callNoticeModel == nil)
+    }
+
+    @Test("a meeting prompt shows the meeting, its state and time, and a join that names the platform")
+    @MainActor
+    func meetingPromptWords() throws {
+        let controller = MeetingNotificationController()
+        defer { controller.close() }
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        let time = TranscriberCallNoticeLogic.timeLabel(start: start, end: start.addingTimeInterval(1_500))
+        #expect(controller.show(
+            title: "Quillet design review",
+            subtitle: time,
+            state: TranscriberCallNoticeLogic.startState(start: start, now: start),
+            meetingURL: URL(string: "https://meet.google.com/abc-defg-hij"),
+            defaultAction: .joinOnly,
+            onStartRecording: {},
+            onJoinAndRecord: {},
+            onJoinOnly: {}
+        ))
+        let prompt = try #require(controller.prompt)
+        #expect(prompt.model.title == "Quillet design review")
+        #expect(prompt.model.line == "now · \(time)")
+        #expect(prompt.model.primaryActionLabel == "Join Google Meet")
+        #expect(prompt.armedAction == .joinOnly)
+    }
+
+    @Test("a prompt without a link keeps its one or two answers and no split button")
+    @MainActor
+    func promptWithoutALinkHasPlainAnswers() throws {
+        let controller = MeetingNotificationController()
+        defer { controller.close() }
+        #expect(controller.show(title: "Meeting detected", subtitle: "Zoom call", onStartRecording: {}))
+        #expect(controller.prompt?.armedAction == nil)
+        #expect(controller.prompt?.model.primaryActionLabel == "Start transcribing")
+        #expect(controller.show(title: "Switch recording?", subtitle: "Weekly sync", actionLabel: "Switch",
+                                onStartRecording: {}, secondaryActionLabel: "Keep current",
+                                onSecondaryAction: {}))
+        #expect(controller.prompt?.model.secondaryActionLabel == "Keep current")
+    }
+
+    @Test("Keep recording stands last in every notice that has it")
+    func keepRecordingStandsLast() {
+        let inactivity = TranscriberCallNoticeLogic.advisoryModel(
+            secondaryActionLabel: TranscriberCallNoticeLogic.keepRecordingLabel)
+        #expect(inactivity.drawsPrimaryFirst)
+        let countdown = TranscriberCallNoticeLogic.countdownModel(remainingSeconds: 10, totalSeconds: 10)
+        #expect(!countdown.drawsPrimaryFirst)
+        #expect(countdown.primaryActionLabel == TranscriberCallNoticeLogic.keepRecordingLabel)
     }
 
     @Test("call-end notices map the tracked source to its platform icon")
@@ -986,6 +1737,27 @@ struct MeetingNotificationControllerTests {
         #expect(!notice.wasShownBeforeStop)
         #expect(notice.isAvailable(at: stopAt.addingTimeInterval(1)))
         #expect(!notice.isAvailable(at: stopAt.addingTimeInterval(30)))
+    }
+
+    @Test("holding the Undo notice holds its clock, and letting go runs it from there")
+    @MainActor
+    func undoClockStopsWhileHeld() {
+        let controller = MeetingNotificationController()
+        defer { controller.close() }
+        var now = Date(timeIntervalSinceReferenceDate: 1_000)
+        controller.now = { now }
+        #expect(controller.showPostStopUndo(dismissAfter: 15, onUndo: {}))
+        now += 6
+        controller.refreshUndoRemaining()
+        #expect(controller.callNoticeModel?.remainingLabel == "9 s left")
+        controller.pauseDismissCountdown()
+        now += 5
+        controller.refreshUndoRemaining()
+        #expect(controller.callNoticeModel?.remainingLabel == "9 s left")
+        controller.resumeDismissCountdown()
+        now += 2
+        controller.refreshUndoRemaining()
+        #expect(controller.callNoticeModel?.remainingLabel == "7 s left")
     }
 
     @Test("the post-stop undo never delays the stop and keeps the stop timestamp first")

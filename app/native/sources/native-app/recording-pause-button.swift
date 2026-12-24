@@ -4,7 +4,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import SwiftUI
 
-/// Shared recording control for meetings and their screen recording.
+/// Shared recording control for meetings and their screen recording. Both faces are bordered:
+/// Stop is the one filled action on a recording surface, so Resume never draws filled beside it.
 struct RecordingPauseButton: View {
     let isPaused: Bool
     let action: () -> Void
@@ -16,7 +17,7 @@ struct RecordingPauseButton: View {
                 systemImage: isPaused ? "play.fill" : "pause.fill"
             )
         }
-        .buttonStyle(.transcriber(isPaused ? .primary : .secondary))
+        .buttonStyle(.transcriber(.secondary))
     }
 }
 

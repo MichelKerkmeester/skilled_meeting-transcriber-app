@@ -309,6 +309,19 @@ struct AboutAcknowledgementsTests {
         #expect(sections.filter(\.drawsCompactRows).map(\.group) == [.packages])
     }
 
+    @Test("The notices sheet opens its third-party list on a third-party component")
+    func noticeSheetListsOwnCodeLast() {
+        let listed = AboutAcknowledgements.noticeSheetEntries().map(\.id)
+        let all = AboutAcknowledgements.acknowledgements.map(\.id)
+        let own = AboutAcknowledgements.licensesCardIDs
+
+        // Both keep their row, and every other entry keeps its place in the catalog order.
+        #expect(listed.count == all.count)
+        #expect(Array(listed.suffix(own.count)) == all.filter(own.contains))
+        #expect(Array(listed.prefix(all.count - own.count)) == all.filter { !own.contains($0) })
+        #expect(listed.first.map(own.contains) == false)
+    }
+
     @Test("license text joins its 80 column breaks and keeps its paragraphs")
     func licenseTextReflowsForTheSheet() {
         let shown = AboutAcknowledgements.reflowedForDisplay(AboutAcknowledgements.appLicenseText)
@@ -406,6 +419,122 @@ struct AboutNoticesViewTests {
         #expect(!anchors.contains(AboutAcknowledgements.modelTermsSectionID))
     }
 
+    @Test("a scroll frame writes its measurements outside view state")
+    func scrollingDoesNotRedrawTheSheet() throws {
+        let model = try Self.source("about-acknowledgements.swift")
+        // Fails when a measurement is view state again, so each frame draws both licenses and every row.
+        #expect(model.contains("@State private var scroll = AboutNoticesScroll()"))
+        #expect(!model.contains("var sectionTops"))
+        #expect(!model.contains("@State private var contentBottom"))
+        #expect(!model.contains("@State private var viewportHeight"))
+        #expect(!model.contains("Text(AboutAcknowledgements.reflowedForDisplay"))
+
+        let scroll = AboutNoticesScroll()
+        #expect(scroll.visibleSectionID(lead: 32) == nil)
+        scroll.tops = ["app-license": -300, "upstream-license": 10]
+        scroll.contentBottom = 900
+        scroll.viewportHeight = 400
+        #expect(scroll.visibleSectionID(lead: 32) == "upstream-license")
+    }
+
+    @Test("each license is reflowed once, when its document is made")
+    func licensesHoldTheirDisplayText() {
+        for document in [AboutAcknowledgements.appLicense, AboutAcknowledgements.upstreamLicense] {
+            #expect(document.displayBody == AboutAcknowledgements.reflowedForDisplay(document.body))
+            #expect(document.displayBody != document.body)
+        }
+    }
+
+    @Test("About is built from the Settings groups, rows and column")
+    func aboutIsASettingsPage() throws {
+        let view = try Self.source("about-view.swift")
+        // Fails when About draws a private card again and the page shifts beside General.
+        #expect(view.contains("SettingsGroup(title: \"Support\")"))
+        #expect(view.contains("SettingsRow(label: \"App data\""))
+        #expect(view.contains("SettingsPageMetrics.formWidth"))
+        #expect(!view.contains("transcriberPage()"))
+        #expect(!view.contains("Divider().background"))
+    }
+
+    @Test("the Third-party notices row opens the sheet at those notices")
+    func thirdPartyRowOpensItsSection() throws {
+        #expect(AboutNoticesFocus.thirdParty.scrollID == "third-party")
+        #expect(AboutNoticesLayout.currentSection(anchor: AboutNoticesFocus.thirdParty.scrollID).title
+                == AboutAcknowledgements.thirdPartySectionTitle)
+        let view = try Self.source("about-view.swift")
+        // Fails when the row sends .top and the sheet opens at the app license.
+        #expect(view.contains("noticesFocus = .thirdParty"))
+    }
+
+    @Test("the sheet's title follows the section in view, and the last one at the end of the list")
+    func titleFollowsTheVisibleSection() {
+        let tops: [String: CGFloat] = ["app-license": -900, "upstream-license": -400,
+                                       "third-party": 20, "model-terms": 300]
+        #expect(AboutNoticesLayout.visibleSectionID(tops: tops, contentBottom: 900, viewportHeight: 400, lead: 32)
+                == "third-party")
+        // Fails when a short last section can never be named because it cannot reach the top.
+        #expect(AboutNoticesLayout.visibleSectionID(tops: tops, contentBottom: 400, viewportHeight: 400, lead: 32)
+                == "model-terms")
+        #expect(AboutNoticesLayout.visibleSectionID(tops: ["app-license": 40], contentBottom: 900,
+                                                    viewportHeight: 400, lead: 32) == "app-license")
+        #expect(AboutNoticesLayout.visibleSectionID(tops: [:], contentBottom: 0, viewportHeight: 0, lead: 32) == nil)
+    }
+
+    @Test("the notices sheet shows its introduction once and keeps Done in the footer")
+    func noticesSheetFollowsItsBoard() throws {
+        let model = try Self.source("about-acknowledgements.swift")
+        // Fails when the introduction is pinned above every section again.
+        #expect(model.components(separatedBy: "Text(AboutAcknowledgements.noticeIntro)").count == 2)
+        #expect(model.contains("TranscriberSheetFooter(height: 56)"))
+        #expect(AboutNoticesLayout.footerTitle == "Bundled notices")
+        #expect(model.contains("TranscriberDivider(tone: .list)"))
+    }
+
+    @Test("the opening scroll is asked again until the loaded texts have laid out")
+    func openingScrollRepeatsUntilLayout() throws {
+        let model = try Self.source("about-acknowledgements.swift")
+        // Fails when the one scrollTo fires before the preloaded texts have laid out, so the
+        // sheet stays at the top instead of opening at the entry it names.
+        #expect(model.contains("for attempt in 0..<5"))
+        #expect(model.contains("Double(attempt) * 0.05"))
+        #expect(model.contains("proxy.scrollTo(anchor, anchor: .top)"))
+    }
+
+    @Test("the sheet never grows past its window, so the footer with Done stays in sight")
+    func sheetFitsItsWindow() {
+        // 1410 by 690 at 150 percent, where the sheet wanted 780.
+        let small = AboutNoticesLayout.sheetSize(window: CGSize(width: 1410, height: 690), factor: 1.5)
+        #expect(small == CGSize(width: 930, height: 642))
+        #expect(AboutNoticesLayout.sheetSize(window: CGSize(width: 1225, height: 800), factor: 1) == CGSize(width: 620, height: 520))
+        #expect(AboutNoticesLayout.sheetSize(window: nil, factor: 1) == CGSize(width: 620, height: 520))
+    }
+
+    @Test("the jump menu checks the open section and the version card says one thing")
+    @MainActor
+    func jumpMarkAndVersionLine() {
+        let actions = AboutNoticesLayout.jumpSections(current: AboutAcknowledgements.thirdPartySectionID).flatMap(\.actions)
+        #expect(actions.filter { $0.mark == .on }.map(\.id) == [AboutAcknowledgements.thirdPartySectionID])
+        let ready = AboutVersionLogic.block(installedVersion: "0.2.0", status: .downloaded(version: "9.9.9"))
+        // Fails when the line repeats the title of the button beside it.
+        #expect(AboutView.versionLine(ready) == "Installed on this Mac · 0.2.0")
+        #expect(AboutView.reasonLine(ready) == nil)
+        let checking = AboutVersionLogic.block(installedVersion: "0.2.0", status: .checking)
+        #expect(!AboutView.versionLine(checking).contains("appcast"))
+        #expect(AboutView.versionLine(checking).hasSuffix("· 0.2.0"))
+        // The reason takes its own one line and the installed version keeps the line under the
+        // title, so two update states never jump the cards below by more than one line.
+        let failed = AboutVersionLogic.block(installedVersion: "0.2.0", status: .failed(message: "The feed could not be read."))
+        #expect(AboutView.reasonLine(failed) == "The feed could not be read. Use Check for Updates in the menu bar icon to try again.")
+        #expect(AboutView.versionLine(failed).hasSuffix("Installed on this Mac · 0.2.0"))
+        // A disabled or failed check carries the amber warning tone; the installed state keeps green.
+        #expect(failed.showsWarningTone)
+        let disabled = AboutVersionLogic.block(installedVersion: "0.2.0", status: .disabled(message: "No feed."))
+        #expect(disabled.showsWarningTone)
+        let current = AboutVersionLogic.block(installedVersion: "0.2.0", status: .upToDate)
+        #expect(!current.showsWarningTone)
+        #expect(!ready.showsWarningTone)
+    }
+
     @Test("bundled license texts load once, keyed by resource path, with no duplicates")
     func bundledNoticeTextsLoadEveryResource() {
         let texts = AboutAcknowledgements.bundledNoticeTexts()
@@ -413,6 +542,33 @@ struct AboutNoticesViewTests {
         #expect(Set(texts.keys) == paths)
         #expect(texts["fonts/OFL.txt"]?.contains("SIL Open Font License") == true)
         #expect(texts.values.allSatisfy { !$0.isEmpty })
+    }
+
+    @Test("every row with a notice carries a non-empty text the app reads")
+    func everyNoticeRowCarriesItsText() {
+        let texts = AboutAcknowledgements.bundledNoticeTexts()
+        for entry in AboutAcknowledgements.acknowledgements {
+            let hasNotice = entry.noticePath != nil || !entry.bundledNotices.isEmpty
+            guard hasNotice else { continue }
+            let loaded = entry.bundledNotices.filter { texts[$0.resourcePath]?.isEmpty == false }
+            #expect(!loaded.isEmpty, "row \(entry.id) has a notice but no loadable text")
+        }
+    }
+
+    @Test("both rows of the app and upstream group offer a license to show")
+    func appAndUpstreamRowsShowALicense() {
+        let rows = AboutAcknowledgements.acknowledgements(in: .appAndUpstream)
+        #expect(rows.allSatisfy { !$0.bundledNotices.isEmpty || $0.inlineLicense != nil })
+        #expect(rows.first?.inlineLicense == AboutAcknowledgements.appLicense)
+    }
+
+    @Test("the Whisper row opens the license of Whisper, not the general app notice")
+    func whisperRowOpensItsOwnLicense() throws {
+        let texts = AboutAcknowledgements.bundledNoticeTexts()
+        let entry = try #require(AboutAcknowledgements.acknowledgements.first { $0.id == "whisper" })
+        let opened = entry.bundledNotices.compactMap { texts[$0.resourcePath] }.joined()
+        #expect(opened.contains("Copyright (c) 2022 OpenAI"))
+        #expect(opened.contains("Copyright (c) 2024 argmax, inc."))
     }
 
     @Test("notices sheet lists the bundled license documents")

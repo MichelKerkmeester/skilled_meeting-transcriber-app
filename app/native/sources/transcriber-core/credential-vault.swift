@@ -12,6 +12,11 @@ public protocol CredentialVault: Sendable {
     func remove(_ account: String) throws
 }
 
+/// The vault entry with the tokens of one connected Microsoft calendar.
+public enum MicrosoftCalendarCredential {
+    public static func account(for accountID: String) -> String { "microsoft-calendar-auth." + accountID }
+}
+
 /// Stored only in Keychain. AppConfig remains the in-memory runtime snapshot.
 public struct ConfigCredentials: Codable, Equatable, Sendable {
     public var openAI: String = ""
@@ -19,17 +24,47 @@ public struct ConfigCredentials: Codable, Equatable, Sendable {
     public var custom: String = ""
     public var customCommand: String = ""
     public var customHeaders: [CustomLLMRequestHeader] = []
+    public var mistral: String = ""
     public init() {}
     public static let account = "provider-config"
     public var isEmpty: Bool {
         openAI.isEmpty && anthropic.isEmpty && custom.isEmpty && customCommand.isEmpty && customHeaders.isEmpty
+            && mistral.isEmpty
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case openAI, anthropic, custom, customCommand, customHeaders, mistral
+    }
+
+    /// The fields every stored item has carried stay required, so a damaged item still fails
+    /// loudly. Only the later Mistral field may be absent, because an item saved before it
+    /// existed must keep opening with its other credentials intact.
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        openAI = try values.decode(String.self, forKey: .openAI)
+        anthropic = try values.decode(String.self, forKey: .anthropic)
+        custom = try values.decode(String.self, forKey: .custom)
+        customCommand = try values.decode(String.self, forKey: .customCommand)
+        customHeaders = try values.decode([CustomLLMRequestHeader].self, forKey: .customHeaders)
+        mistral = try values.decodeIfPresent(String.self, forKey: .mistral) ?? ""
     }
 }
 
 public enum CredentialVaultError: Error, LocalizedError {
     case unavailable, verificationFailed
+    /// Keychain answered with a status of its own, which tells a locked keychain from a denied item.
+    /// The number stays in the value for logs. The person reads only Keychain's words for it.
+    case refused(OSStatus)
+
     public var errorDescription: String? {
-        "Credentials could not be saved or read in Keychain. Unlock your login keychain and try again."
+        let general = "Credentials could not be saved or read in Keychain. Unlock your login keychain and try again."
+        guard case .refused(let status) = self,
+              let message = SecCopyErrorMessageString(status, nil) as String? else { return general }
+        // Keychain ends some messages with a period of its own, and answers a status it has no
+        // words for with the number.
+        let words = message.trimmingCharacters(in: CharacterSet(charactersIn: ". "))
+        guard !words.contains(String(status)) else { return general }
+        return "Keychain refused: \(words). Unlock your login keychain and try again."
     }
 }
 
@@ -66,17 +101,20 @@ public struct KeychainCredentialVault: CredentialVault {
     }
 
     public func read(_ account: String) throws -> Data? {
+        guard TranscriberPaths.isPackagedProcess else { return UnpackagedCredentials.shared[service, account] }
         var query = query(account)
         query[kSecReturnData as String] = true
         query[kSecMatchLimit as String] = kSecMatchLimitOne
         var result: CFTypeRef?
         let status = SecItemCopyMatching(query as CFDictionary, &result)
         if status == errSecItemNotFound { return nil }
-        guard status == errSecSuccess, let data = result as? Data else { throw CredentialVaultError.unavailable }
+        guard status == errSecSuccess else { throw CredentialVaultError.refused(status) }
+        guard let data = result as? Data else { throw CredentialVaultError.unavailable }
         return data
     }
 
     public func write(_ data: Data, account: String) throws {
+        guard TranscriberPaths.isPackagedProcess else { return UnpackagedCredentials.shared[service, account] = data }
         let query = query(account)
         let values = [kSecValueData as String: data]
         var status = SecItemUpdate(query as CFDictionary, values as CFDictionary)
@@ -92,27 +130,40 @@ public struct KeychainCredentialVault: CredentialVault {
                 var applications: [SecTrustedApplication] = []
                 for path in paths where FileManager.default.fileExists(atPath: path) {
                     var application: SecTrustedApplication?
-                    guard SecTrustedApplicationCreateFromPath(path, &application) == errSecSuccess,
-                          let application else { throw CredentialVaultError.unavailable }
+                    let trusted = SecTrustedApplicationCreateFromPath(path, &application)
+                    guard trusted == errSecSuccess, let application else { throw CredentialVaultError.refused(trusted) }
                     applications.append(application)
                 }
                 var access: SecAccess?
-                guard !applications.isEmpty,
-                      SecAccessCreate("Skilled Transcriber credentials" as CFString, applications as CFArray, &access) == errSecSuccess,
-                      let access else { throw CredentialVaultError.unavailable }
+                guard !applications.isEmpty else { throw CredentialVaultError.unavailable }
+                let created = SecAccessCreate("Skilled Transcriber credentials" as CFString, applications as CFArray, &access)
+                guard created == errSecSuccess, let access else { throw CredentialVaultError.refused(created) }
                 item[kSecAttrAccess as String] = access
             }
             status = SecItemAdd(item as CFDictionary, nil)
         }
-        guard status == errSecSuccess else { throw CredentialVaultError.unavailable }
+        guard status == errSecSuccess else { throw CredentialVaultError.refused(status) }
         guard try read(account) == data else { throw CredentialVaultError.verificationFailed }
     }
 
     public func remove(_ account: String) throws {
+        guard TranscriberPaths.isPackagedProcess else { return UnpackagedCredentials.shared[service, account] = nil }
         let status = SecItemDelete(query(account) as CFDictionary)
-        guard status == errSecSuccess || status == errSecItemNotFound else { throw CredentialVaultError.unavailable }
+        guard status == errSecSuccess || status == errSecItemNotFound else { throw CredentialVaultError.refused(status) }
         // A credential the person removes must not come back from an earlier build's item.
         IdentityBootstrap.noteCredentialRemoved(account, service: service)
+    }
+}
+
+/// Stands in for the Keychain in a test host or a loose build, and ends with the process.
+private final class UnpackagedCredentials: @unchecked Sendable {
+    static let shared = UnpackagedCredentials()
+    private let lock = NSLock()
+    private var items: [[String]: Data] = [:]
+
+    subscript(service: String, account: String) -> Data? {
+        get { lock.withLock { items[[service, account]] } }
+        set { lock.withLock { items[[service, account]] = newValue } }
     }
 }
 

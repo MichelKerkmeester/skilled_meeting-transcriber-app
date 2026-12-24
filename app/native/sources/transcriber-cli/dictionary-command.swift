@@ -142,7 +142,7 @@ enum DictionaryCLI {
         case .absentKey:
             return ["config.json has no custom_words, so these are Skilled Transcriber's built-in default words. The first dictionary write stores them with its change."]
         case .undecodable:
-            return ["The custom_words value in config.json cannot be read, so these are Skilled Transcriber's built-in default words, as the app shows them. Every dictionary write is refused until the value is restored."]
+            return ["The custom_words value in config.json cannot be read in full, so these are Skilled Transcriber's built-in default words. The app keeps the entries it can read. Every dictionary write is refused until the value is restored."]
         }
     }
 

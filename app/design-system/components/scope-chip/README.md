@@ -2,11 +2,11 @@
 
 The label and chrome of a scope menu or pull-down trigger in a search bar. Tier 1, a single component. Follows Raycast's dropdown chip and Untitled UI's Dropdown trigger.
 
-**Anatomy.** `TranscriberScopeChipLabel` is the one-line `callout` label in `textSecondary`. The `.transcriberScopeChip()` modifier draws the raised chip: `backgroundRaised` fill, `listBorder` edge, 6 point radius, a compact 22 point height and a trailing down chevron. `.transcriberPanelChip()` adds the three point label inset a borderless menu needs so both chip styles keep one size and gap.
+**Anatomy.** `TranscriberScopeChipLabel` is the one-line 12 medium value in `textPrimary`. The `.transcriberScopeChip()` modifier adds the insets and the trailing down chevron inside the `chip` face of `transcriberTriggerChrome`: `surfacePrimary` fill, `surfaceBorder` edge, 6 point radius and a 28 point height, with 10 point sides and a 12 point chevron 6 points clear of the label. It goes on the trigger's label. `.transcriberPanelChip()` is the same chip for a panel button label.
 
-**Variants and sizes.** No variant axis. One compact height from `compactControlHeight`. A plain label and a panel button label share one look through the two modifier entry points.
+**Variants and sizes.** One axis, `size`: regular by default, and compact, 22 points, only inside a dense panel or row. A plain label and a panel button label share one look through the two modifier entry points.
 
-**States.** Rest and open through the enclosing menu trigger. Hover and press belong to the trigger's button style. A disabled trigger dims its label through `isEnabled` in the enclosing control.
+**States.** The chip face answers the pointer, stays filled while its panel is open, which the trigger reports through `transcriberTriggerIsOpen`, and draws the keyboard ring. A disabled trigger draws label and chevron in `textTertiary`.
 
 **Keyboard and accessibility.** The enclosing menu button or trigger carries the accessibility label and the hint that it opens choices. The chevron is hidden. Space, Return or Down opens the Menu panel. The chip never handles keys itself.
 

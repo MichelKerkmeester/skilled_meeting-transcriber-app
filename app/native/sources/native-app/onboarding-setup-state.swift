@@ -130,7 +130,7 @@ struct OnboardingModelDownloadPresentation: Equatable {
 // MARK: - 5. SHORTCUT PREVIEW
 struct OnboardingShortcutCap: Equatable {
     enum Kind: String, Equatable {
-        case commandLeft, space, commandRight, option, control
+        case commandLeft, space, commandRight, option, control, function, shift
     }
 
     let kind: Kind
@@ -150,6 +150,25 @@ struct OnboardingShortcutPreviewState: Equatable {
     var pressedKeyName: String? {
         OnboardingSetupState.shortcutKeyName(for: pressedKeyCode)
     }
+}
+
+/// The three faces of the shortcut panel. Only a held key is being recorded, so only that face
+/// shows the live dot and offers Escape.
+struct OnboardingShortcutFace: Equatable {
+    enum Phase: Equatable {
+        case waiting, holding, saved
+    }
+
+    let phase: Phase
+    let title: String
+    let keyName: String
+    let detail: String
+
+    var showsRecordingDot: Bool { phase == .holding }
+    var showsCheck: Bool { phase == .saved }
+    var showsEscapeHint: Bool { phase == .holding }
+    /// What VoiceOver hears once a key is stored.
+    var announcement: String? { phase == .saved ? "\(title), \(keyName)" : nil }
 }
 
 // MARK: - 6. PERMISSIONS AND MEETING SETUP
@@ -182,6 +201,13 @@ struct OnboardingPermissionRowModel: Equatable, Identifiable {
     }
 }
 
+/// The calendar access row of the Calendar step: what it says and what its button does.
+struct OnboardingCalendarAccessRow: Equatable {
+    let statusText: String
+    let granted: Bool
+    let actionTitle: String?
+}
+
 // MARK: - 7. PRACTICE
 enum OnboardingPracticePhase: Equatable {
     case idle
@@ -205,6 +231,13 @@ struct OnboardingPracticePresentation: Equatable {
     let canSkip: Bool
     let discardNotice: String
     let waveformActive: Bool
+}
+
+/// The one button that leaves the Try it step, so a test that has not begun is never offered as
+/// finished.
+struct OnboardingPracticeFooter: Equatable {
+    let label: String
+    let kind: TranscriberButtonStyle.Kind
 }
 
 // MARK: - 8. FINISH
@@ -254,12 +287,16 @@ struct OnboardingRenderFixture {
     var isModelPaused = false
     var modelReady = true
     var pressedShortcutKeyCode: UInt16? = nil
+    var shortcutCaptured = false
     var practicePhase: OnboardingPracticePhase? = nil
     var practiceElapsedSeconds = 0
     var practiceTranscript = ""
     var microphoneDeviceName = "MacBook Pro Microphone"
+    var calendarGranted = false
     var waveformLevels: [Double]? = nil
     var isWaitingForPermission: OnboardingPermissionRowModel.Kind? = nil
+    /// The macOS version the speech model step answers to, so it can be drawn on an older Mac.
+    var osVersion: OperatingSystemVersion = BackendOption.currentOSVersion
 }
 
 // MARK: - 10. STATE RULES
@@ -272,13 +309,29 @@ enum OnboardingSetupState {
         !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
+    /// A name stored by an earlier run wins. A first run takes the Mac user's first name.
+    static func initialName(stored: String, macFullName: String) -> String {
+        let kept = stored.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !kept.isEmpty { return kept }
+        return macFullName.split(whereSeparator: \.isWhitespace).first.map(String.init) ?? ""
+    }
+
+    /// Return runs the main button on every step. The shortcut step gives it up while a key is
+    /// held, because that step is listening to key presses.
+    static func returnRunsPrimary(view: OnboardingFlow.ViewKind, holdingShortcutKey: Bool) -> Bool {
+        view != .hotkey || !holdingShortcutKey
+    }
+
     static let onboardingModels: [BackendOption] = [.parakeetUnified, .parakeetMultilingual]
 
     static func resolvedOnboardingModel(_ backend: BackendOption) -> BackendOption {
         onboardingModels.contains(backend) ? backend : BackendOption.onboardingDefault
     }
 
-    static func modelCards(selected: BackendOption) -> [OnboardingModelCardPresentation] {
+    static func modelCards(
+        selected: BackendOption,
+        currentOSVersion: OperatingSystemVersion = BackendOption.currentOSVersion
+    ) -> [OnboardingModelCardPresentation] {
         onboardingModels.map { option in
             let features: [OnboardingModelFeature]
             let badge: String?
@@ -306,7 +359,7 @@ enum OnboardingSetupState {
                 badge: badge,
                 footnote: footnote,
                 isSelected: option == selected,
-                incompatibilityReason: option.incompatibilityReason()
+                incompatibilityReason: option.incompatibilityReason(currentOSVersion: currentOSVersion)
             )
         }
     }
@@ -331,7 +384,7 @@ enum OnboardingSetupState {
                 byteProgressLine: nil,
                 timeLeftLine: nil,
                 detailLine: error,
-                primaryActionTitle: "Retry",
+                primaryActionTitle: "Try again",
                 showsPauseControl: false,
                 isPaused: false
             )
@@ -433,8 +486,16 @@ enum OnboardingSetupState {
         if let snapshot, let total = snapshot.totalBytes, total > 0 {
             byteLine = byteProgressLine(completedBytes: snapshot.completedBytes, totalBytes: total)
         }
-        let timeLeft = snapshot?.estimatedSecondsRemaining.flatMap(timeLeftLabel)
-        let defaultDetail = isPaused ? "Download paused" : OnboardingModelDownloadPresentation.downloadContinuation
+        let timeLeft = isPaused ? nil : snapshot?.estimatedSecondsRemaining.flatMap(timeLeftLabel)
+        let pausedStatus = fallbackStatus?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let pausedDetail: String
+        if let pausedStatus, !pausedStatus.isEmpty,
+           pausedStatus.caseInsensitiveCompare("Download paused") != .orderedSame {
+            pausedDetail = pausedStatus
+        } else {
+            pausedDetail = "Resume to continue."
+        }
+        let detail = isPaused ? pausedDetail : (fallbackStatus ?? OnboardingModelDownloadPresentation.downloadContinuation)
         return OnboardingModelDownloadPresentation(
             phase: isPaused ? .paused : .downloading,
             modelName: modelName,
@@ -443,7 +504,7 @@ enum OnboardingSetupState {
             fraction: fraction,
             byteProgressLine: byteLine,
             timeLeftLine: timeLeft,
-            detailLine: fallbackStatus ?? defaultDetail,
+            detailLine: detail,
             primaryActionTitle: isPaused ? "Resume" : nil,
             showsPauseControl: true,
             isPaused: isPaused
@@ -507,6 +568,26 @@ enum OnboardingSetupState {
         OnboardingShortcutCap(kind: .control, glyph: "⌃", name: "control", width: 60),
     ]
 
+    /// The same five caps and the same width for the left side of the keyboard.
+    static let leftShortcutCaps: [OnboardingShortcutCap] = [
+        OnboardingShortcutCap(kind: .function, glyph: "fn", name: "", width: 60),
+        OnboardingShortcutCap(kind: .control, glyph: "⌃", name: "control", width: 64),
+        OnboardingShortcutCap(kind: .option, glyph: "⌥", name: "option", width: 76),
+        OnboardingShortcutCap(kind: .commandLeft, glyph: "⌘", name: "command", width: 76),
+        OnboardingShortcutCap(kind: .space, glyph: "", name: "", width: 188),
+    ]
+
+    /// The row that holds the key: its side decides the set, and a Shift key takes the outer cap.
+    static func shortcutCaps(for keyCode: UInt16?) -> [OnboardingShortcutCap] {
+        guard let keyCode else { return shortcutCaps }
+        var caps = [55, 56, 58, 59, 63].contains(keyCode) ? leftShortcutCaps : shortcutCaps
+        if keyCode == 56 || keyCode == 60 {
+            let outer = keyCode == 56 ? 0 : caps.count - 1
+            caps[outer] = OnboardingShortcutCap(kind: .shift, glyph: "⇧", name: "shift", width: caps[outer].width)
+        }
+        return caps
+    }
+
     static let supportedKeyChips = ["fn", "⌃ Control", "⌥ Option", "⇧ Shift", "⌘ Command"]
 
     /// Prefers a modifier that fills a preview cap, falling back to the first held key.
@@ -529,26 +610,64 @@ enum OnboardingSetupState {
         return (pressed, preferredPreviewKeyCode(in: pressed))
     }
 
+    /// The cap of the key in the set `shortcutCaps(for:)` draws for it.
     static func pressedCapIndex(for keyCode: UInt16?) -> Int? {
-        guard let keyCode,
-              let label = HotkeyConfig.label(for: keyCode),
-              let symbol = HotkeyConfig.symbolLabel(for: keyCode) else { return nil }
-        let glyph = symbol.split(separator: " ").last.map(String.init) ?? ""
-        switch glyph {
-        case "⌘": return label.hasPrefix("Left") ? 0 : 2
-        case "⌥": return 3
-        case "⌃": return 4
+        switch keyCode {
+        case 63, 56: return 0
+        case 59: return 1
+        case 58, 54: return 2
+        case 55, 61: return 3
+        case 62, 60: return 4
         default: return nil
         }
     }
 
     static func shortcutKeyName(for keyCode: UInt16?) -> String? {
         guard let keyCode else { return nil }
+        // The fn key is written here as its cap and chip write it.
+        if keyCode == 63 { return HotkeyConfig.symbolLabel(for: keyCode) }
         return HotkeyConfig.label(for: keyCode)
+    }
+
+    /// The name of the current or saved key. A combination and any other key keep their stored label.
+    static func shortcutName(of hotkey: HotkeyConfig) -> String {
+        guard !hotkey.isCombination, hotkey.keyCode == 63 else { return hotkey.label }
+        return shortcutKeyName(for: hotkey.keyCode) ?? hotkey.label
+    }
+
+    /// A held key wins over a stored one, so changing the key shows what is being pressed.
+    static func shortcutFace(
+        previewKeyCode: UInt16?,
+        hasCapturedShortcut: Bool,
+        hotkey: HotkeyConfig
+    ) -> OnboardingShortcutFace {
+        if let previewKeyCode {
+            return OnboardingShortcutFace(
+                phase: .holding,
+                title: "Recording shortcut",
+                keyName: shortcutKeyName(for: previewKeyCode) ?? hotkey.label,
+                detail: "Release to set this key"
+            )
+        }
+        if hasCapturedShortcut {
+            return OnboardingShortcutFace(
+                phase: .saved,
+                title: "Shortcut set",
+                keyName: shortcutName(of: hotkey),
+                detail: "Press another key to change it"
+            )
+        }
+        return OnboardingShortcutFace(
+            phase: .waiting,
+            title: "Press the key you want",
+            keyName: shortcutName(of: hotkey),
+            detail: "Current key"
+        )
     }
 
     static func shortcutCapLabel(for hotkey: HotkeyConfig) -> String {
         if hotkey.isCombination { return hotkey.label }
+        if hotkey.keyCode == 63 { return shortcutName(of: hotkey) }
         guard let label = HotkeyConfig.label(for: hotkey.keyCode),
               let symbol = HotkeyConfig.symbolLabel(for: hotkey.keyCode),
               let glyph = symbol.split(separator: " ").last.map(String.init),
@@ -562,7 +681,13 @@ enum OnboardingSetupState {
         if hotkey.isCombination {
             return "Press \(hotkey.label) and say a sentence. Release to finish."
         }
-        return "Hold \(hotkey.label) and say a sentence. Release the key to finish."
+        return "Hold \(shortcutName(of: hotkey)) and say a sentence. Release the key to finish."
+    }
+
+    /// The access step takes the shorter gaps only where the usual ones would push a row under
+    /// the fold. Nothing is measured yet on the first pass, which keeps the usual ones.
+    static func accessTakesCompactRhythm(regularHeight: CGFloat, availableHeight: CGFloat) -> Bool {
+        availableHeight > 0 && regularHeight > availableHeight + 0.5
     }
 
     static func permissionRows(
@@ -643,6 +768,21 @@ enum OnboardingSetupState {
         }
     }
 
+    static let calendarTitle = "Bring in your calendar"
+    static let calendarSubtitle = "See upcoming meetings and get a reminder before they start."
+
+    /// macOS asks only once. After a refusal the row leads to System Settings.
+    static func calendarAccessRow(granted: Bool, canRequest: Bool, requesting: Bool) -> OnboardingCalendarAccessRow {
+        if granted {
+            return OnboardingCalendarAccessRow(statusText: "Allowed", granted: true, actionTitle: nil)
+        }
+        if requesting {
+            return OnboardingCalendarAccessRow(statusText: "Waiting for macOS", granted: false, actionTitle: nil)
+        }
+        return OnboardingCalendarAccessRow(statusText: "Off", granted: false,
+                                           actionTitle: canRequest ? "Allow access" : "Open Settings")
+    }
+
     static let meetingSetupOptions = OnboardingMeetingStartChoice.allCases
     static let meetingSetupTitle = "Meeting setup"
     static let meetingSetupRowTitle = "When a call starts"
@@ -707,7 +847,7 @@ enum OnboardingSetupState {
             let resolved = text.isEmpty ? finalTranscript : text
             return OnboardingPracticePresentation(
                 phase: phase,
-                statusLabel: "Success",
+                statusLabel: "It works",
                 elapsedText: elapsed,
                 transcript: resolved,
                 heldKeyLabel: capLabel,
@@ -754,6 +894,33 @@ enum OnboardingSetupState {
 
     static let discardNotice = "This practice recording and transcript won’t be saved."
 
+    static func practiceFooter(for phase: OnboardingPracticePhase) -> OnboardingPracticeFooter {
+        switch phase {
+        case .idle, .unavailable(_), .failure(_):
+            return OnboardingPracticeFooter(label: "Skip test", kind: .secondary)
+        case .listening, .processing:
+            return OnboardingPracticeFooter(label: "Finish test", kind: .primary)
+        case .success(_):
+            return OnboardingPracticeFooter(label: "Continue", kind: .primary)
+        }
+    }
+
+    /// Calendar is optional, so its one forward button is a quiet Skip until access is allowed.
+    static func calendarFooter(granted: Bool) -> OnboardingPracticeFooter {
+        granted ? OnboardingPracticeFooter(label: "Continue", kind: .primary)
+            : OnboardingPracticeFooter(label: "Skip", kind: .secondary)
+    }
+
+    /// Whether the Try it card shows the model's download, so its wait has a visible end.
+    static func practiceShowsDownload(
+        phase: OnboardingPracticePhase,
+        modelReady: Bool,
+        download: OnboardingModelDownloadPresentation.Phase
+    ) -> Bool {
+        guard case .unavailable(_) = phase, !modelReady else { return false }
+        return download == .downloading || download == .paused
+    }
+
     static func formatElapsed(_ seconds: Int) -> String {
         let clamped = max(seconds, 0)
         return String(format: "%02d:%02d", clamped / 60, clamped % 60)
@@ -781,9 +948,27 @@ enum OnboardingSetupState {
         return trimmed.isEmpty ? "You’re ready" : "You’re ready, \(trimmed)"
     }
 
-    static let finishSubtitle = "Open Meetings to take notes, or switch to another app and start dictating."
+    /// The closing sentence names the page the main button opens.
+    static func finishSubtitle(for useCase: OnboardingUseCase) -> String {
+        if useCase.includesMeetings {
+            // Only a setup that turned dictation on invites the person to dictate.
+            return useCase.includesDictation
+                ? "Open Meetings to take notes, or switch to another app and start dictating."
+                : "Open Meetings to take notes."
+        }
+        if useCase.includesDictation {
+            return "Switch to any app and start dictating. Your dictations are kept in Dictations."
+        }
+        return "Record a thought in Dictations."
+    }
     static let quickReferenceHeader = "Quick reference"
     static let quickReferenceTrailing = "Shortcuts"
+
+    static func summaryLine(serviceName: String) -> String {
+        "\(serviceName) writes summaries"
+    }
+
+    static let summaryHint = "Sign in or choose another service in Settings."
 
     static func modelReadyLine(for option: BackendOption) -> String {
         "\(option.label) is ready on this Mac."
@@ -795,11 +980,13 @@ enum OnboardingSetupState {
     ) -> [OnboardingQuickReferenceRow] {
         var rows: [OnboardingQuickReferenceRow] = []
         if useCase.includesPushToTalk {
+            // Without dictation the same key records a note and pastes nothing.
+            let pastes = useCase.includesDictation
             rows.append(OnboardingQuickReferenceRow(
                 kind: .dictate,
                 icon: "keyboard",
-                title: "Dictate into any app",
-                detail: "Hold to speak, then release to paste.",
+                title: pastes ? "Dictate into any app" : "Record a thought",
+                detail: pastes ? "Hold to speak, then release to paste." : "Hold to speak, then find it in Dictations.",
                 hint: "Hold",
                 capLabel: shortcutCapLabel(for: hotkey),
                 shortcut: nil

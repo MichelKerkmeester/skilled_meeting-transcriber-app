@@ -328,7 +328,8 @@ struct SpeakerPeoplePageTests {
         #expect(!people.isEmpty)
         #expect(!meetings.isEmpty)
         #expect(people != meetings)
-        // The Meetings row draws this symbol itself and never reads the destination's icon.
+        // The rail reads the destination's icon, which is the glyph the full Meetings row draws.
+        #expect(meetings == "person.wave.2")
         #expect(people != "person.wave.2")
         #expect(DashboardTab.people.sidebarLabel != DashboardTab.meetings.sidebarLabel)
     }

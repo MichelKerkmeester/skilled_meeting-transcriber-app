@@ -165,3 +165,70 @@ final class OverlayDismissView: NSView {
         isActive = false
     }
 }
+
+// MARK: - 5. FOCUS KEEPER
+/// Remembers what held the keyboard when an overlay inside a window opened and gives it back when
+/// the overlay goes, with the caret where it stood. Something that took the keyboard in between,
+/// such as the block a menu made, keeps it.
+struct TranscriberOverlayFocusKeeper: NSViewRepresentable {
+    /// True for an overlay without a field: the text behind it lets go of the keyboard, so typing
+    /// does not change it unseen.
+    var releasesFocus = false
+
+    func makeNSView(context: Context) -> KeeperView {
+        let view = KeeperView()
+        view.releasesFocus = releasesFocus
+        return view
+    }
+
+    func updateNSView(_ view: KeeperView, context: Context) {}
+
+    static func dismantleNSView(_ view: KeeperView, coordinator: ()) {
+        view.giveBack()
+    }
+
+    /// Whether nothing useful holds the keyboard, so the overlay may return it.
+    @MainActor
+    static func isFree(_ responder: NSResponder?, in window: NSWindow) -> Bool {
+        guard let responder, responder !== window else { return true }
+        if let editor = responder as? NSTextView, editor.isFieldEditor {
+            return (editor.delegate as? NSView)?.window !== window
+        }
+        return (responder as? NSView)?.window !== window
+    }
+
+    @MainActor
+    final class KeeperView: NSView {
+        var releasesFocus = false
+        private weak var heldWindow: NSWindow?
+        private weak var held: NSView?
+        private var selection: NSRange?
+
+        override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            guard let window, heldWindow == nil else { return }
+            heldWindow = window
+            let editor = window.firstResponder as? NSTextView
+            held = editor?.isFieldEditor == true ? editor?.delegate as? NSView : window.firstResponder as? NSView
+            selection = editor?.selectedRange()
+            guard releasesFocus, held != nil else { return }
+            // Ending an edit may change what the page shows, which has to wait for this update.
+            Task { @MainActor [weak window] in _ = window?.makeFirstResponder(nil) }
+        }
+
+        func giveBack() {
+            guard let window = heldWindow, let held else { return }
+            let selection = self.selection
+            heldWindow = nil
+            Task { @MainActor in
+                guard held.window === window, TranscriberOverlayFocusKeeper.isFree(window.firstResponder, in: window),
+                      window.makeFirstResponder(held), let selection,
+                      let text = window.firstResponder as? NSTextView,
+                      NSMaxRange(selection) <= (text.string as NSString).length else { return }
+                text.setSelectedRange(selection)
+            }
+        }
+    }
+}

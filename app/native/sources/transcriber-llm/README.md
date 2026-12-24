@@ -33,15 +33,16 @@ The core generation loop counts sampling steps after prefill and stops before
 sampling beyond that budget, flushing pending text and closing both streams.
 EOS/stop-sequence handling remains in place. Zero/negative budgets emit no
 new tokens. Nil preserves the existing behavior. Input tokens are excluded.
-Only v12 cleanup calls set the budget (1024). Production Qwen uses the existing
-respond/template path with the default nil budget.
+Every cleanup call sets a budget: 1024 for v12, and twice the dictation for
+S1-mini and Qwen Basic Cleanup. A Quill rewrite sets none and may fill the context.
 
 ---
 
 ## 3. COMPLETION RESULT AND FAILURE HANDLING
 
 `getCompletionResult` pairs text with its stop reason before releasing the
-request gate. Cleanup preserves the original transcript when generation hits
+request gate. All cleanup and Quill calls use it, because `respond` hides both
+a cut reply and a refused input. Cleanup preserves the original transcript when generation hits
 the token/context limit or otherwise fails to complete normally. The wrapper
 awaits initial stop-sequence setup before inference, including the first call.
 Decode errors and a missing sampler report interruption rather than successful

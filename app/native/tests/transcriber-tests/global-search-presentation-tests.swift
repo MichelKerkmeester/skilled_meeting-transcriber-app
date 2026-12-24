@@ -202,6 +202,59 @@ struct GlobalSearchPresentationTests {
         #expect(model.selection == model.results.first?.id)
     }
 
+    /// Guards a list that blanks on every keystroke, and Return opening a row that answers the
+    /// words typed before.
+    @Test("Typing keeps the listed rows until the next answer, and another kind drops them")
+    @MainActor func rowsStayWhileLoading() async {
+        let model = GlobalSearchPresentation()
+        let first = GlobalSearchResult(kind: .meeting, sourceID: "1", date: Date(), title: "Orchid", excerpt: "", appName: "", bundleID: "", mediaAvailable: false)
+        await model.refreshResponse(.init(text: "orc"), debounce: true) { _ in .init(results: [first]) }
+        #expect(model.results == [first] && !model.answersEarlierQuery)
+        await model.refreshResponse(.init(text: "orch"), debounce: true) { _ in
+            await MainActor.run {
+                #expect(model.results == [first])
+                #expect(model.answersEarlierQuery)
+            }
+            return .init()
+        }
+        #expect(model.results.isEmpty && !model.answersEarlierQuery)
+        await model.refreshResponse(.init(text: "orc"), debounce: true) { _ in .init(results: [first]) }
+        await model.refreshResponse(.init(text: "orc", kind: .chat), debounce: true) { _ in
+            await MainActor.run { #expect(model.results.isEmpty && !model.answersEarlierQuery) }
+            return .init()
+        }
+    }
+
+    /// Guards Return opening the row an earlier query selected, after more words moved the best hit.
+    @Test("A typed answer selects its best hit, and a live refresh keeps the choice")
+    @MainActor func typedAnswerSelectsTheBestHit() async {
+        let model = GlobalSearchPresentation()
+        let first = GlobalSearchResult(kind: .meeting, sourceID: "a", date: Date(), title: "Orchid", excerpt: "", appName: "", bundleID: "", mediaAvailable: false)
+        let second = GlobalSearchResult(kind: .meeting, sourceID: "b", date: Date(), title: "Orchid budget", excerpt: "", appName: "", bundleID: "", mediaAvailable: false)
+        await model.refreshResponse(.init(text: "orchid"), debounce: true) { _ in .init(results: [first]) }
+        #expect(model.selection == first.id && model.typedAnswers == 1)
+        await model.refreshResponse(.init(text: "orchid budget"), debounce: true) { _ in .init(results: [second, first]) }
+        #expect(model.selection == second.id && model.typedAnswers == 2)
+        model.move(1)
+        await model.refreshResponse(.init(text: "orchid budget"), debounce: false) { _ in .init(results: [second, first]) }
+        #expect(model.selection == first.id && model.typedAnswers == 2)
+    }
+
+    /// The same fault in the People list.
+    @Test("A typed People answer selects its first match, and a live refresh keeps the choice")
+    @MainActor func typedPeopleAnswerSelectsTheFirstMatch() async {
+        let model = GlobalSearchPresentation()
+        let alice = MeetingParticipantDraft(participantIdentifier: "contact:alice", displayName: "Alice")
+        let bob = MeetingParticipantDraft(participantIdentifier: "contact:bob", displayName: "Bob")
+        await model.refreshPeople(debounce: true) { [alice] }
+        #expect(model.selection == alice.participantIdentifier && model.typedAnswers == 1)
+        await model.refreshPeople(debounce: true) { [bob, alice] }
+        #expect(model.selection == bob.participantIdentifier && model.typedAnswers == 2)
+        model.move(1)
+        await model.refreshPeople(debounce: false) { [bob, alice] }
+        #expect(model.selection == alice.participantIdentifier && model.typedAnswers == 2)
+    }
+
     @Test("Blank search clears selection and does not query a store")
     @MainActor func emptyQuery() async {
         let model = GlobalSearchPresentation()
@@ -229,6 +282,26 @@ struct GlobalSearchPresentationTests {
                                                hasCompleted: model.hasCompletedSearch) == "0 results")
         await model.refresh(.init(text: " "), debounce: false) { _ in [] }
         #expect(!model.hasCompletedSearch)
+    }
+
+    /// Guards a foot that says 0 results under an error, and one that counts the rows before.
+    @Test("A count is settled only while its rows answer what is typed")
+    @MainActor func countsSettle() async {
+        struct Failure: Error {}
+        let model = GlobalSearchPresentation()
+        #expect(model.isSettled)
+        let hit = GlobalSearchResult(kind: .meeting, sourceID: "a", date: Date(), title: "A", excerpt: "",
+                                     appName: "", bundleID: "", mediaAvailable: false)
+        await model.refresh(.init(text: "orchid"), debounce: false) { _ in [hit] }
+        #expect(model.isSettled)
+        model.isLoading = true
+        #expect(model.isSettled, "a live refresh of the same rows keeps the count")
+        model.isLoading = false
+        await model.refresh(.init(text: "orchids"), debounce: false) { _ in throw Failure() }
+        #expect(model.error == "Search couldn’t load.")
+        #expect(!model.isSettled)
+        model.draw(GlobalSearchRenderState(results: [hit], isLoading: true))
+        #expect(!model.isSettled, "old rows under a running search")
     }
 
     @Test("Selection follows the record ID when results reorder by sort")

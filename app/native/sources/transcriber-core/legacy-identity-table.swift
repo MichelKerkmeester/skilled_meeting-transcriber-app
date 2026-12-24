@@ -101,7 +101,7 @@ public enum LegacyIdentityTable {
         }
         let pinned = [ModelSourceTable.medASR, ModelSourceTable.cohereTranscribe, ModelSourceTable.bodhanCore,
                       ModelSourceTable.bodhanCoreInt8, ModelSourceTable.bodhanFlex, ModelSourceTable.bodhanFlexInt8,
-                      ModelSourceTable.lfm25CleanupGGUF, ModelSourceTable.gemma4CleanupLiteRT]
+                      ModelSourceTable.lfm25CleanupGGUF]
         for id in pinned { map[modelOwners[1] + id.dropFirst(modelOwners[0].count)] = id }
         return map
     }

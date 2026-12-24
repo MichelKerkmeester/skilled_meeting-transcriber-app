@@ -99,7 +99,7 @@ public struct CustomWordMatcher {
         }
 
         private static func normalizedTokens(in text: String) -> [String] {
-            text.components(separatedBy: " ")
+            CustomWordMatcher.spacedWords(in: text).words
                 .compactMap { CustomWordMatcher.tokenParts(for: $0)?.core.lowercased() }
         }
     }
@@ -121,31 +121,53 @@ public struct CustomWordMatcher {
 
         let entriesByTokenCount = Dictionary(grouping: entries, by: { $0.tokens.count })
         let tokenCounts = entriesByTokenCount.keys.sorted(by: >)
-        let words = text.components(separatedBy: " ")
-        var result: [String] = []
+        let (words, separators) = spacedWords(in: text)
+        var result = ""
         var replacements: [CustomWordReplacement] = []
         var index = 0
 
         while index < words.count {
-            guard let match = bestMatch(in: words, startingAt: index, tokenCounts: tokenCounts, entriesByTokenCount: entriesByTokenCount) else {
-                result.append(words[index])
+            guard let match = bestMatch(in: words, separators: separators, startingAt: index, tokenCounts: tokenCounts, entriesByTokenCount: entriesByTokenCount) else {
+                result += words[index]
+                if index < separators.count { result.append(separators[index]) }
                 index += 1
                 continue
             }
 
-            result.append(match.text)
+            result += match.text
+            let last = index + match.consumed - 1
+            let heard = (index..<last).reduce(into: "") { heard, word in
+                heard += words[word]
+                heard.append(separators[word])
+            } + words[last]
             replacements.append(CustomWordReplacement(
-                heard: words[index..<(index + match.consumed)].joined(separator: " "),
+                heard: heard,
                 entryID: match.entry.id,
                 entry: match.entry.word,
                 written: match.text,
                 similarity: match.similarity,
                 kind: match.kind
             ))
-            index += match.consumed
+            if last < separators.count { result.append(separators[last]) }
+            index = last + 1
         }
 
-        return CustomWordReport(text: result.joined(separator: " "), replacements: replacements)
+        return CustomWordReport(text: result, replacements: replacements)
+    }
+
+    /// The words of a text and the white space between them, one character for each gap. A line break
+    /// or a tab ends a word as a space does, and stays in the text whatever happens to the words.
+    private static func spacedWords(in text: String) -> (words: [String], separators: [Character]) {
+        var words: [String] = []
+        var separators: [Character] = []
+        var start = text.startIndex
+        for index in text.indices where text[index].isWhitespace {
+            words.append(String(text[start..<index]))
+            separators.append(text[index])
+            start = text.index(after: index)
+        }
+        words.append(String(text[start...]))
+        return (words, separators)
     }
 
     private struct TokenParts {
@@ -166,12 +188,15 @@ public struct CustomWordMatcher {
 
     private static func bestMatch(
         in words: [String],
+        separators: [Character],
         startingAt index: Int,
         tokenCounts: [Int],
         entriesByTokenCount: [Int: [Entry]]
     ) -> Match? {
         for count in tokenCounts {
             guard count > 0, index + count <= words.count, let entries = entriesByTokenCount[count] else { continue }
+            // A phrase stands on one line. A match over the end of a line would join two lines.
+            guard !separators[index..<(index + count - 1)].contains(where: \.isNewline) else { continue }
             let window = Array(words[index..<(index + count)])
             let parts = window.compactMap(tokenParts)
             guard parts.count == count else { continue }

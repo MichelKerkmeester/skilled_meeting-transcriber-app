@@ -25,6 +25,13 @@ protocol NemotronStreamingTranscribing: AnyObject {
     ) async throws -> String
 }
 
+/// Finish came while the model was still away, so the recording has no complete text.
+enum StreamingDictationStopError: LocalizedError {
+    case modelNotReady
+
+    var errorDescription: String? { "The speech model was not ready when the dictation ended." }
+}
+
 @available(macOS 15, *)
 final class StreamingDictationController {
     private enum DrainResult {
@@ -41,6 +48,9 @@ final class StreamingDictationController {
     /// Called with the full accumulated transcript so far (on a background thread).
     var onPartialText: ((String) -> Void)?
     var onFailure: ((Error) -> Void)?
+    /// Comes when something was recorded and not all of it became text: right before `onFailure` while
+    /// the person speaks, or right before the stop completions. The receiver owns the file.
+    var onInterruptedTake: ((DictationInterruptedTake) -> Void)?
 
     private let transcriber: NemotronStreamingTranscribing
     private let recorder: StreamingDictationRecording
@@ -60,6 +70,18 @@ final class StreamingDictationController {
     private let stopLock = OSAllocatedUnfairLock()
     private var fullTranscript = ""
     private var isActive = false
+    /// When the running take got its first audio. Guarded by bufferLock.
+    private var firstAudioAt: Date?
+    private struct StoppedTake {
+        let sessionID: UUID
+        let wavURL: URL
+        let startedAt: Date?
+    }
+    /// The recording of a take that Finish closed, until its text is complete. Guarded by bufferLock.
+    private var stoppedTake: StoppedTake?
+    /// The model failure that came after Finish. Guarded by bufferLock.
+    private var stopFailure: Error?
+    private let privacy: ContentPrivacy.Session
     private var activeSessionID: UUID?
     private var stoppingSessionID: UUID?
     /// Capture delivery closes when recorder.stop() returns, before the longer
@@ -78,13 +100,15 @@ final class StreamingDictationController {
             fallback: StreamingMicRecorder(directoryName: "transcriber-native-dictation-streaming")
         ),
         stopStreamStateTimeout: TimeInterval = 1.0,
-        chunkSamples: Int = 8960
+        chunkSamples: Int = 8960,
+        privacy: ContentPrivacy.Session = ContentPrivacy.shared.capture()
     ) {
         precondition(chunkSamples > 0, "StreamingDictationController chunkSamples must be positive")
         self.transcriber = transcriber
         self.recorder = recorder
         self.stopStreamStateTimeout = stopStreamStateTimeout
         self.chunkSamples = chunkSamples
+        self.privacy = privacy
         recorder.preferredInputDeviceID = preferredInputDeviceID
     }
 
@@ -113,6 +137,8 @@ final class StreamingDictationController {
             guard !isActive else { return false }
             isActive = true
             activeSessionID = sessionID
+            firstAudioAt = nil
+            stopFailure = nil
             sampleBuffer.removeAll()
             return true
         }
@@ -212,8 +238,11 @@ final class StreamingDictationController {
             return
         }
 
+        // The file is all that is left of the take when the model cannot finish it.
         if let wavURL = recorder.stop() {
-            try? FileManager.default.removeItem(at: wavURL)
+            bufferLock.withLock {
+                stoppedTake = StoppedTake(sessionID: sessionID, wavURL: wavURL, startedAt: firstAudioAt)
+            }
         }
         recorder.onAudioBuffer = nil
         recorder.onRecordingFailed = nil
@@ -245,18 +274,16 @@ final class StreamingDictationController {
                 sessionID: sessionID,
                 timeout: self.stopStreamStateTimeout
             )
-            guard self.isCurrentSession(sessionID) else {
-                self.completeStop(sessionID: sessionID, with: self.currentTranscript())
-                return
+            if self.isCurrentSession(sessionID), streamStateReady || self.hasStreamState() {
+                self.startDrainIfNeeded(sessionID: sessionID)
+                await self.waitForDrain(sessionID: sessionID)
             }
-            guard streamStateReady || self.hasStreamState() else {
-                let transcript = self.finishStoppedSession(sessionID: sessionID)
-                self.completeStop(sessionID: sessionID, with: transcript)
-                return
-            }
-            self.startDrainIfNeeded(sessionID: sessionID)
-            await self.waitForDrain(sessionID: sessionID)
+            // A failed prediction clears the state, so a state with an empty queue means that every
+            // chunk became text.
+            let isComplete = self.isCurrentSession(sessionID) && self.hasStreamState()
+                && self.queueLock.withLock { self.chunkQueue.isEmpty }
             let transcript = self.finishStoppedSession(sessionID: sessionID)
+            self.releaseStoppedTake(sessionID: sessionID, transcript: transcript, isComplete: isComplete)
             self.completeStop(sessionID: sessionID, with: transcript)
         }
     }
@@ -269,21 +296,64 @@ final class StreamingDictationController {
         recorder.currentPower()
     }
 
+    /// Deletes the recording once its text is complete, and hands it over otherwise. Nothing is left
+    /// here after a cancel.
+    private func releaseStoppedTake(sessionID: UUID, transcript: String, isComplete: Bool) {
+        let (take, failure) = bufferLock.withLock { () -> (StoppedTake?, Error?) in
+            guard let take = stoppedTake, take.sessionID == sessionID else { return (nil, nil) }
+            stoppedTake = nil
+            return (take, stopFailure)
+        }
+        guard let take else { return }
+        guard !isComplete, let startedAt = take.startedAt, let onInterruptedTake else {
+            try? FileManager.default.removeItem(at: take.wavURL)
+            return
+        }
+        onInterruptedTake(.init(wavURL: take.wavURL, startedAt: startedAt, privacy: privacy,
+                                error: failure ?? StreamingDictationStopError.modelNotReady,
+                                partialTranscript: transcript.allSatisfy(\.isWhitespace) ? nil : transcript))
+    }
+
     private func failActiveSession(sessionID: UUID, error: Error) {
-        guard isActiveSession(sessionID) else { return }
-        resetActiveSession(cancelRecorder: true, sessionID: sessionID)
+        guard isActiveSession(sessionID) else {
+            // After Finish the stop task ends the take. It needs only the reason.
+            bufferLock.withLock {
+                if stoppingSessionID == sessionID { stopFailure = error }
+            }
+            return
+        }
+        let startedAt = bufferLock.withLock { firstAudioAt }
+        resetActiveSession(cancelRecorder: false, sessionID: sessionID)
+        // Stop hands over what was said, also the part that has no text yet. Cancel then releases the
+        // recorder, and is all that is left to do when nothing was recorded.
+        if let startedAt, let wavURL = recorder.stop() {
+            let text = currentTranscript()
+            if let onInterruptedTake {
+                onInterruptedTake(.init(wavURL: wavURL, startedAt: startedAt, privacy: privacy, error: error,
+                                        partialTranscript: text.allSatisfy(\.isWhitespace) ? nil : text))
+            } else {
+                try? FileManager.default.removeItem(at: wavURL)
+            }
+        }
+        recorder.cancel()
         onFailure?(error)
     }
 
     private func resetActiveSession(cancelRecorder: Bool, sessionID expectedSessionID: UUID? = nil) {
-        let completionSessionID = bufferLock.withLock { () -> UUID? in
+        let (completionSessionID, discardedTake) = bufferLock.withLock { () -> (UUID?, StoppedTake?) in
             let sessionID = expectedSessionID ?? activeSessionID ?? stoppingSessionID
             isActive = false
             activeSessionID = nil
             stoppingSessionID = nil
             drainingRecorderSessionID = nil
             sampleBuffer.removeAll()
-            return sessionID
+            // Only a cancel throws a finished recording away. A failure leaves it to the stop task.
+            let take = cancelRecorder ? stoppedTake : nil
+            if cancelRecorder { stoppedTake = nil }
+            return (sessionID, take)
+        }
+        if let discardedTake {
+            try? FileManager.default.removeItem(at: discardedTake.wavURL)
         }
         streamStateTask?.cancel()
         streamStateTask = nil
@@ -331,6 +401,7 @@ final class StreamingDictationController {
             let acceptsTail = stoppingSessionID == expectedSessionID
                 && drainingRecorderSessionID == expectedSessionID
             guard acceptsLive || acceptsTail else { return (nil, []) }
+            if firstAudioAt == nil { firstAudioAt = Date() }
             var chunks: [[Float]] = []
             sampleBuffer.append(contentsOf: samples)
             while sampleBuffer.count >= chunkSamples {
@@ -410,6 +481,8 @@ final class StreamingDictationController {
             // A failed prediction clears stream state before its drain unwinds.
             // Its queued tail cannot run, but must not keep Finish pending forever.
             if !currentlyDraining && (!hasStreamState() || queueLock.withLock { chunkQueue.isEmpty }) { return }
+            // The last chunk can arrive just as a drain ends, which then does not see it.
+            startDrainIfNeeded(sessionID: sessionID)
             try? await Task.sleep(nanoseconds: 10_000_000)
         }
     }

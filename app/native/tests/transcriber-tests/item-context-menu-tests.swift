@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import AppKit
 import Foundation
+import SwiftUI
 import Testing
 @testable import TranscriberApp
 
@@ -61,9 +62,26 @@ struct ItemContextMenuTests {
         let placement = TranscriberContextMenuLayout.place(anchor: anchor, container: container,
                                                       pointX: 30, measuredHeight: nil)
         #expect(placement.x == TranscriberContextMenuLayout.margin)
-        #expect(placement.y == TranscriberContextMenuLayout.margin)
+        #expect(placement.y == anchor.maxY + TranscriberContextMenuLayout.gap)
         #expect(placement.width == 330)
-        #expect(placement.height == TranscriberListMetrics.actionPanelMaxHeight)
+        let roomBelow = container.maxY - TranscriberContextMenuLayout.margin - placement.y
+        #expect(placement.height == roomBelow)
+    }
+
+    @Test("placement: a panel taller than both sides is cut to the larger one")
+    func placementLargerSide() {
+        let container = CGRect(x: 0, y: 0, width: 800, height: 600)
+        let anchor = CGRect(x: 100, y: 400, width: 300, height: 36)
+        let placement = TranscriberContextMenuLayout.place(anchor: anchor, container: container,
+                                                      pointX: 150, measuredHeight: 500, panelMaxHeight: 500)
+        #expect(placement.isFlipped)
+        #expect(placement.y == TranscriberContextMenuLayout.margin)
+        #expect(placement.height == anchor.minY - TranscriberContextMenuLayout.gap - TranscriberContextMenuLayout.margin)
+    }
+
+    @Test("placement: an anchored menu keeps the room to the edge that a page menu keeps")
+    func placementMargin() {
+        #expect(TranscriberContextMenuLayout.margin == TranscriberPagePanelLayout.margin)
     }
 
     // MARK: - REGISTRY
@@ -204,7 +222,11 @@ struct ItemContextMenuTests {
         let short = TranscriberContextMenuLayout.estimatedHeight(of: actions(3))
         #expect(short < TranscriberListMetrics.actionPanelMaxHeight)
         #expect(short >= TranscriberListMetrics.actionPanelSearchHeight + 3 * TranscriberListMetrics.actionPanelRowHeight)
-        #expect(TranscriberContextMenuLayout.estimatedHeight(of: actions(40)) == TranscriberListMetrics.actionPanelMaxHeight)
+        // A long menu ends on a whole row above its More below line, within the cap and close to it.
+        let long = TranscriberContextMenuLayout.estimatedHeight(of: actions(40))
+        #expect(long == TranscriberContextMenuLayout.estimatedHeight(of: actions(80)))
+        #expect(long <= TranscriberListMetrics.actionPanelMaxHeight)
+        #expect(long > TranscriberListMetrics.actionPanelMaxHeight - TranscriberListMetrics.actionPanelRowHeight)
     }
 
     @Test("estimate: a short menu on a low row opens below on the first placement")
@@ -271,5 +293,22 @@ struct ItemContextMenuTests {
         #expect(TranscriberKeyRouting.command(for: menuKey, focus: .none, menuOwnsShortcut: false) == .itemMenu)
         #expect(TranscriberKeyRouting.command(for: shiftF10, focus: .multiLineEditor, menuOwnsShortcut: false) == nil)
         #expect(TranscriberKeyRouting.command(for: shiftF10, focus: .none, menuOwnsShortcut: true) == nil)
+    }
+
+    // MARK: - TRIGGER LABELS
+
+    /// Guards the chat composer's plus, the one control that showed no keyboard focus.
+    @Test("the bare menu trigger label draws the shared ring under keyboard focus")
+    func menuIconLabelDrawsTheFocusRing() throws {
+        func pixels(_ state: TranscriberPictureState?) throws -> Data {
+            let label = TranscriberMenuIconLabel(size: 32, icon: .plus)
+                .padding(8)
+                .transcriberPictureState(state)
+            let image = try #require(ImageRenderer(content: label).cgImage)
+            return try #require(NSBitmapImageRep(cgImage: image).tiffRepresentation)
+        }
+        let rest = try pixels(nil)
+        let focused = try pixels(.focused)
+        #expect(focused != rest, "the focused label draws as at rest")
     }
 }

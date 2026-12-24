@@ -40,7 +40,7 @@ final class PasteShortcutRecorder {
 
     init(
         addMonitor: @escaping (@escaping (NSEvent) -> NSEvent?) -> Any? = {
-            NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp, .flagsChanged], handler: $0)
+            NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp, .flagsChanged, .leftMouseDown], handler: $0)
         },
         removeMonitor: @escaping (Any) -> Void = { NSEvent.removeMonitor($0) }
     ) {
@@ -49,7 +49,7 @@ final class PasteShortcutRecorder {
     }
 
     func start(controller: TranscriberController) {
-        start(acquire: { controller.beginShortcutCapture() },
+        start(acquire: { [weak self] in controller.beginShortcutCapture(onCancel: { self?.cancel() }) },
               release: { controller.endShortcutCapture() },
               conflicts: { controller.pasteShortcutConflict($0) },
               commit: { [weak self] chord in self?.message = controller.updatePasteShortcut(.custom(chord)).message })
@@ -68,6 +68,10 @@ final class PasteShortcutRecorder {
         message = "Press a modifier + key. Escape cancels."
         monitor = addMonitor { [weak self] event in
             guard let self, self.isRecording else { return event }
+            if event.type == .leftMouseDown {
+                if ShortcutCaptureClick.landsInTextField(event) { self.cancel() }
+                return event
+            }
             if event.type == .keyDown, event.keyCode == 53 {
                 self.cancel()
                 return nil
@@ -153,7 +157,8 @@ struct PasteShortcutControl: View {
                 }
             )
             if recorder.isRecording {
-                Button("Cancel") { recorder.cancel() }
+                Button { recorder.cancel() } label: { TranscriberButtonLabel("Cancel") }
+                    .buttonStyle(.transcriber(.secondary, size: .compact))
             }
             if let message = recorder.message {
                 Text(message)
@@ -163,6 +168,7 @@ struct PasteShortcutControl: View {
                     .accessibilityLabel(message)
             }
         }
+        .settingsSectionActions([], capturesKeys: recorder.isRecording)
         .onDisappear { recorder.cancel() }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didResignActiveNotification)) { _ in recorder.cancel() }
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didResignKeyNotification)) { _ in recorder.cancel() }

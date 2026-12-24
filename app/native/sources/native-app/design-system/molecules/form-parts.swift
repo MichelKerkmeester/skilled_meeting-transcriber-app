@@ -20,6 +20,8 @@ struct TranscriberFormSectionHeader<Trailing: View>: View {
     var tag: String? = nil
     var caption: String? = nil
     var help: String? = nil
+    /// A plain word beside the title, such as "Optional", quieter than a badge.
+    var note: String? = nil
     let trailing: Trailing
 
     init(
@@ -27,12 +29,14 @@ struct TranscriberFormSectionHeader<Trailing: View>: View {
         tag: String? = nil,
         caption: String? = nil,
         help: String? = nil,
+        note: String? = nil,
         @ViewBuilder trailing: () -> Trailing
     ) {
         self.title = title
         self.tag = tag
         self.caption = caption
         self.help = help
+        self.note = note
         self.trailing = trailing()
     }
 
@@ -52,6 +56,12 @@ struct TranscriberFormSectionHeader<Trailing: View>: View {
                         .foregroundStyle(TranscriberTheme.textTertiary)
                         .lineLimit(1)
                 }
+                if let note {
+                    Text(note)
+                        .font(TranscriberTheme.caption())
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .lineLimit(1)
+                }
                 Spacer(minLength: 0)
                 trailing
             }
@@ -67,8 +77,8 @@ struct TranscriberFormSectionHeader<Trailing: View>: View {
 }
 
 extension TranscriberFormSectionHeader where Trailing == EmptyView {
-    init(_ title: String, tag: String? = nil, caption: String? = nil, help: String? = nil) {
-        self.init(title, tag: tag, caption: caption, help: help) { EmptyView() }
+    init(_ title: String, tag: String? = nil, caption: String? = nil, help: String? = nil, note: String? = nil) {
+        self.init(title, tag: tag, caption: caption, help: help, note: note) { EmptyView() }
     }
 }
 
@@ -275,7 +285,7 @@ struct TranscriberTagGroup: View {
                     TranscriberTheme.menuLabelSymbol("chevron.down", ink: TranscriberTheme.textSecondary)
                 }
                 .padding(.horizontal, TranscriberTheme.spacing6)
-                .frame(minHeight: rem(22))
+                .frame(minHeight: TranscriberTheme.compactControlHeight)
                 .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
                 .overlay {
                     RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
@@ -345,7 +355,8 @@ struct TranscriberTagGroup: View {
                 Button(action: onAdd) {
                     TranscriberIcon(.plus, size: TranscriberTheme.glyphSmall)
                         .foregroundStyle(TranscriberTheme.textSecondary)
-                        .frame(width: rem(18), height: rem(18))
+                        .frame(width: rem(TranscriberFormPartsMetrics.addTagSide),
+                               height: rem(TranscriberFormPartsMetrics.addTagSide))
                         .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
                         .contentShape(Rectangle())
                 }
@@ -399,9 +410,12 @@ struct TranscriberRemovableTag: View {
         .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
         .overlay {
             RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
-                .strokeBorder(isFocused ? TranscriberTheme.accentText : TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
+                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
                 .allowsHitTesting(false)
         }
+        // Tags stand close together, so the ring stays inside its own chip.
+        .transcriberFocusRing(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall),
+                              isFocused: isFocused, placement: .inside)
     }
 }
 
@@ -469,34 +483,40 @@ struct TranscriberPopoverTitle: View {
 }
 
 // MARK: - 6. TEXT AREA
-/// The well of a multi-line field and of read-only text shown in its place: the base surface
+/// The well of a multi-line field and of read-only text shown in its place: the raised surface
 /// with the field radius and the edge of `TranscriberFieldStyle`, so an editor, its preview and the
 /// read-only copy of a starter read as the same kind of box as a one-line field. The edge
-/// follows the field's states: the resting edge, the focus ring and the invalid edge.
+/// follows the field's states: the resting edge, the invalid edge and the shared focus ring.
 struct TranscriberTextAreaChrome: ViewModifier {
     var isFocused = false
     var isInvalid = false
+    /// The surface inside the edge. A page form raises the well above its own colour; a surface
+    /// that already draws raised passes its own fill.
+    var fill: Color = TranscriberTheme.backgroundRaised
 
     func body(content: Content) -> some View {
         content
-            .background(TranscriberTheme.backgroundBase)
+            .background(fill)
             .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
             .overlay {
-                // Every edge the field style draws at once, so a focused invalid well keeps its
-                // destructive edge together with the focus ring, as the single-line editor does.
-                ForEach(Array(TranscriberFieldStyle.edges(chrome: .boxed, isFocused: isFocused, isInvalid: isInvalid).enumerated()), id: \.offset) { _, edge in
+                // The resting or invalid edge stays under the shared ring, as on a one-line field.
+                if let edge = TranscriberFieldStyle.edge(chrome: .boxed, isFocused: false, isInvalid: isInvalid) {
                     RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
                         .strokeBorder(edge.color, lineWidth: edge.width)
                         .allowsHitTesting(false)
                 }
             }
+            // The ring shows after keys only; a click places the caret, and the caret is enough.
+            .transcriberFocusRing(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium),
+                                  isFocused: isFocused, placement: .outside)
     }
 }
 
 extension View {
     /// Draws the text-area well around a multi-line editor or a block of read-only text.
-    func transcriberTextArea(isFocused: Bool = false, isInvalid: Bool = false) -> some View {
-        modifier(TranscriberTextAreaChrome(isFocused: isFocused, isInvalid: isInvalid))
+    func transcriberTextArea(isFocused: Bool = false, isInvalid: Bool = false,
+                             fill: Color = TranscriberTheme.backgroundRaised) -> some View {
+        modifier(TranscriberTextAreaChrome(isFocused: isFocused, isInvalid: isInvalid, fill: fill))
     }
 }
 
@@ -504,7 +524,9 @@ extension View {
 /// Local metrics for the guided editing form parts. The theme applies the window zoom when it
 /// reads a length.
 private enum TranscriberFormPartsMetrics {
+    /// The square of the button that adds a tag.
+    static let addTagSide: CGFloat = 18
     static let insertTagFontSize: CGFloat = 11
 
-    static var tagContentSpacing: CGFloat { rem(3) }
+    static var tagContentSpacing: CGFloat { TranscriberTheme.spacing3 }
 }

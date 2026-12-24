@@ -8,6 +8,8 @@ The one card chrome of the main window: a rounded surface with a hairline edge a
 
 **States.** Rest only by default. An interactive card that sits inside a `Button`, such as a stat card, passes `backgroundHover` and `textSecondary` as its fill and border while hovered. The card itself never changes.
 
+A card that can be chosen, such as a use or a model in setup, is a `Button` with `TranscriberSelectableCardStyle(isSelected:)` from `design-system/molecules/selectable-card.swift`. It draws rest, hover, pressed, focused and selected, and the caller adds the selected trait.
+
 **Keyboard and accessibility.** No widget pattern, static content. An interactive card keeps the native `Button` around its content so keyboard and VoiceOver semantics stay with the control. The card adds no traits and no focus ring of its own.
 
 **Usage.**
@@ -16,7 +18,7 @@ The one card chrome of the main window: a rounded surface with a hairline edge a
 - Use `TranscriberCard(style: .inset)` for a Settings group, a People card or a clickable stat tile.
 - Never paint a raised fill and a `strokeBorder` in a rounded rectangle in a screen. Add a card style or a parameter instead.
 
-Swift: `TranscriberCard(style:inset:fill:border:showsBorder:content:)` and `TranscriberCardStyle` in `design-system/organisms/card.swift`.
+Swift: `TranscriberCard(style:inset:fill:border:showsBorder:accentSheen:content:)` and `TranscriberCardStyle` in `design-system/organisms/card.swift`.
 
 ---
 

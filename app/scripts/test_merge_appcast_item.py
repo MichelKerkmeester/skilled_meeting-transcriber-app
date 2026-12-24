@@ -3,6 +3,8 @@
 # MODULE: Test Merge Appcast Item
 # ───────────────────────────────────────────────────────────────
 # SPDX-License-Identifier: Apache-2.0
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -92,6 +94,22 @@ class MergeAppcastItemTests(unittest.TestCase):
 
             with self.assertRaisesRegex(ValueError, "canonical GitHub Release URL"):
                 merge_appcast_item(existing, generated, "0.8.2", output)
+
+
+
+class ReleaseNotesTests(unittest.TestCase):
+    def test_notes_with_backslashes_are_written_as_they_are(self):
+        with tempfile.TemporaryDirectory() as folder:
+            appcast = Path(folder) / "appcast.xml"
+            appcast.write_text(
+                "<channel>\n    <item>\n        <pubDate>now</pubDate>\n        <sparkle:version>1.0.0</sparkle:version>\n"
+                "        <sparkle:shortVersionString>1.0.0</sparkle:shortVersionString>\n    </item>\n</channel>\n")
+            script = Path(__file__).with_name("update_appcast_release_notes.py")
+            done = subprocess.run(
+                [sys.executable, str(script), str(appcast), "--sparkle-version", "1.0.0", "--short-version", "1.0.0"],
+                input="- Matches `\\d+` and \\1 in C:\\new", capture_output=True, text=True)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            self.assertIn("<li>Matches <code>\\d+</code> and \\1 in C:\\new</li>", appcast.read_text())
 
 
 if __name__ == "__main__":

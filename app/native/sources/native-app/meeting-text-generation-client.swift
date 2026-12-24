@@ -16,12 +16,15 @@ struct MeetingTextGenerationRequest {
     var onReasoningSummary: (@Sendable (String) async -> Void)? = nil
     var outputTokenLimit: Int? = nil
     var images: [ChatImageInput] = []
+    /// For text that takes the place of other text. No provider hands over an answer it cut, and ChatGPT
+    /// then also has to say that the whole reply is finished.
+    var needsWholeAnswer = false
 
     /// Every chat request passes through here, so a chat's standing instructions reach the
     /// compatibility path and the native tool path alike. A summary config never carries any.
     init(system: String, user: String, config: AppConfig, maxOutputTokens: Int = 1_500, sessionID: UUID = UUID(),
          onReasoningSummary: (@Sendable (String) async -> Void)? = nil, outputTokenLimit: Int? = nil,
-         images: [ChatImageInput] = []) {
+         images: [ChatImageInput] = [], needsWholeAnswer: Bool = false) {
         self.system = ChatRequestOverlay.system(system, instructions: config.chatInstructions)
         self.user = user
         self.config = config
@@ -30,6 +33,7 @@ struct MeetingTextGenerationRequest {
         self.onReasoningSummary = onReasoningSummary
         self.outputTokenLimit = outputTokenLimit
         self.images = images
+        self.needsWholeAnswer = needsWholeAnswer
     }
 }
 
@@ -58,12 +62,18 @@ extension MeetingTextGenerating {
 // MARK: - 5. MEETING TEXT GENERATION ERROR
 enum MeetingTextGenerationError: Error, LocalizedError {
     case missingConnection, invalidEndpoint, failed(Int), emptyResponse
+    /// The reply ended at a token limit, so its end is missing.
+    case lengthLimit
+    /// A content filter or a refusal ended the reply before its own end.
+    case stoppedEarly
     var errorDescription: String? {
         switch self {
         case .missingConnection: "Configure your meeting AI connection and model in Settings."
         case .invalidEndpoint: "Check the meeting AI endpoint in Settings."
         case .failed(let code): "Meeting AI returned HTTP \(code). Retry or check your connection settings."
         case .emptyResponse: "Meeting AI returned an empty or incomplete response. Please retry."
+        case .lengthLimit: "Meeting AI reached its length limit before the text was finished, so it was not used. Ask for a shorter text or choose another model."
+        case .stoppedEarly: "Meeting AI stopped before the text was finished, because of a content filter or a refusal, so it was not used. Rephrase the request or choose another model."
         }
     }
 }
@@ -106,7 +116,7 @@ struct MeetingTextGenerationClient: MeetingTextGenerating {
     var chatGPT: @Sendable (MeetingTextGenerationRequest) async throws -> String = { request in
         try await ChatGPTResponsesClient.respond(systemPrompt: request.system, userPrompt: request.user,
             model: Self.model(request.config), maxOutputTokens: request.maxOutputTokens,
-            reasoningEffort: request.config.meetingSummaryReasoningEffort, sessionID: request.sessionID, onReasoningSummary: request.onReasoningSummary, images: request.images, logCategory: "meeting-chat")
+            reasoningEffort: request.config.meetingSummaryReasoningEffort, sessionID: request.sessionID, onReasoningSummary: request.onReasoningSummary, images: request.images, needsWholeAnswer: request.needsWholeAnswer, logCategory: "meeting-chat")
     }
     var claudeCode: @Sendable (MeetingTextGenerationRequest) async throws -> String = { request in
         try await ClaudeCodeSummarizer.run(instructions: request.system, input: request.user,
@@ -181,13 +191,31 @@ struct MeetingTextGenerationClient: MeetingTextGenerating {
         guard (200..<300).contains(http.statusCode) else { throw MeetingTextGenerationError.failed(http.statusCode) }
         guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { throw MeetingTextGenerationError.emptyResponse }
         let text: String?
+        let stopReason: ProviderStopReason
         switch MeetingSummaryBackendOption.resolved(request.config.meetingSummaryBackend) {
-        case .openAI: text = MeetingSummaryClient.extractOpenAIText(from: json)
-        case .ollama: text = (json["message"] as? [String: Any])?["content"] as? String
-        case .anthropic: text = MeetingSummaryClient.extractAnthropicText(from: json)
+        case .openAI:
+            text = MeetingSummaryClient.extractOpenAIText(from: json)
+            stopReason = .openAIResponses(json)
+        case .ollama:
+            text = (json["message"] as? [String: Any])?["content"] as? String
+            stopReason = .ollama(json)
+        case .anthropic:
+            text = MeetingSummaryClient.extractAnthropicText(from: json)
+            stopReason = .anthropicMessages(json)
         case .customLLM where request.config.customLLMFormat == CustomLLMFormat.anthropic.rawValue:
             text = MeetingSummaryClient.extractAnthropicText(from: json)
-        default: text = MeetingSummaryClient.extractChatCompletionsText(from: json)
+            stopReason = .anthropicMessages(json)
+        default:
+            text = MeetingSummaryClient.extractChatCompletionsText(from: json)
+            stopReason = .chatCompletions(json)
+        }
+        // A cut reply looks like a finished one, only shorter. It comes before the
+        // empty check, because a model can spend the whole limit on thinking.
+        switch stopReason {
+        case .finished: break
+        case .lengthLimit: throw MeetingTextGenerationError.lengthLimit
+        case .interrupted: throw MeetingTextGenerationError.stoppedEarly
+        case .failed: throw MeetingTextGenerationError.emptyResponse
         }
         guard let text, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw MeetingTextGenerationError.emptyResponse }
         return text

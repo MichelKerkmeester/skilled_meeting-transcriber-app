@@ -4,9 +4,9 @@ The closed value control that opens the Menu panel List variant with the chosen 
 
 **Anatomy.** Slots: label, up-down indicator, mark column, row and scroll indicator. The closed state shows the current value and indicator. The open panel lists choices with a check mark on the current row. A long language list draws its scroll indicator line under the rows when it shows fewer than all choices.
 
-**Variants and sizes.** No variant axis. `choices` supplies the rows, `selectedIndex` picks the current one, `label` names the control, `width` sets a fixed unzoomed width and `isEnabled` disables it. `menuContract` chooses `.standard` for the floating Menu panel or `.language` for the shared language menu contract. The language contract opens focused on the checked value, shows eight whole rows, reports when more rows scroll and keeps focus inside until a choice or Escape. `TranscriberMenuTriggerLayout` and `TranscriberMenuTriggerLogic` hold the trigger and section rules, and `TranscriberLanguageMenuLogic` holds the language viewport and focus rules.
+**Variants and sizes.** No variant axis. `choices` supplies the rows, `selectedIndex` picks the current one, `label` names the control, `width` sets a fixed unzoomed width and `isEnabled` disables it. `closedTitle` sets what the closed control reads instead of the chosen row's title, while the menu rows and VoiceOver keep the title. `isFormField` gives it the stronger edge of a field, for a form where it stands in one column with fields. `menuContract` chooses `.standard` for the floating Menu panel or `.language` for the shared language menu contract. The language contract opens focused on the checked value, shows eight whole rows, reports when more rows scroll and keeps focus inside until a choice or Escape. `TranscriberMenuTriggerLayout` and `TranscriberMenuTriggerLogic` hold the trigger and section rules, and `TranscriberLanguageMenuLogic` holds the language viewport and focus rules.
 
-**States.** Rest, hover, pressed, focused, open and disabled. Hover and open take the raised fill, focus draws the ring and the panel shares every Menu panel state. An unavailable choice keeps its row disabled and a chosen value that cannot be picked again keeps its tertiary title.
+**States.** Rest, hover, pressed, focused, open and disabled, at the shared control height and radius. Hover and open take the raised fill, keyboard focus draws the shared `transcriberFocusRing` and a mouse click leaves none, and the panel shares every Menu panel state. An unavailable choice keeps its row disabled and a chosen value that cannot be picked again keeps its tertiary title.
 
 **Keyboard and accessibility.** The trigger carries the label and the button role with the hint that it opens choices. Space, Return or Down opens the panel, arrows move, Return chooses, Escape closes. A language menu also traps Tab inside its open panel and returns focus to the trigger on Escape. VoiceOver reads the current value and the menu role tree.
 
@@ -17,7 +17,7 @@ The closed value control that opens the Menu panel List variant with the chosen 
 - Use `TranscriberMenuButton` for a command menu and `TranscriberMenuTrigger` for a custom label.
 - Never use a native `Picker` pop-up or `NSPopUpButton`.
 
-Swift: `TranscriberPopUpButton(itemID:label:choices:selectedIndex:width:isEnabled:dividerBeforeIndex:menuContract:onSelect:)` in `menu-panel.swift`.
+Swift: `TranscriberPopUpButton(itemID:label:choices:selectedIndex:closedTitle:width:isEnabled:dividerBeforeIndex:menuContract:opensBelow:isFormField:onSelect:)` in `menu-panel.swift`.
 
 ---
 

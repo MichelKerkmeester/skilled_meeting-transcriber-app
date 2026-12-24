@@ -63,7 +63,7 @@ enum PeopleTable {
     /// that plays stay at every width.
     static let columns: [TranscriberTableColumn<PeopleSortKey>] = [
         TranscriberTableColumn(key: .name, title: PeopleSortKey.name.title, minWidth: 170),
-        TranscriberTableColumn(key: .email, title: PeopleSortKey.email.title, minWidth: 120, dropOrder: 2),
+        TranscriberTableColumn(key: .email, title: PeopleSortKey.email.title, minWidth: 120, dropOrder: 2, wholeWidth: 180),
         TranscriberTableColumn(key: .source, title: PeopleSortKey.source.title, minWidth: 76, dropOrder: 1),
         TranscriberTableColumn(key: .meetings, title: PeopleSortKey.meetings.title, minWidth: 72,
                           dropOrder: 4, sortStyle: .number, alignsTrailing: true),
@@ -72,6 +72,13 @@ enum PeopleTable {
         TranscriberTableColumn(key: .voice, title: PeopleSortKey.voice.title, minWidth: 104,
                           sortStyle: .number),
     ]
+
+    /// The room the Email column keeps for its address in points before the zoom, so a short
+    /// address shows whole even in a narrower column.
+    static let emailWholeWidth: CGFloat = 180
+    /// The width the Voice column's play button and bars need, in points before the zoom, so the
+    /// bars stay whenever the play button draws.
+    static let voiceBarsWidth: CGFloat = 104
 
     /// The cells Tab walks: a person's name, then their email.
     static let editableColumns: [PeopleSortKey] = [.name, .email]
@@ -82,19 +89,12 @@ enum PeopleTable {
     static let meetingsWidthSample = "9999"
     static let voiceWidthSamples = ["99 samples", "No voice yet"]
 
-    /// The width the rows lay their columns out in: the scroll view less the list's margins and
-    /// the scroller when the system draws an always-visible one, which takes room inside the
-    /// scroll view, so a selected row never runs under the scroller past the list's edge.
-    static func tableWidth(scrollWidth: CGFloat, margins: CGFloat,
-                           scrollerStyle: NSScroller.Style = NSScroller.preferredScrollerStyle) -> CGFloat {
-        let scroller = scrollerStyle == .legacy
-            ? NSScroller.scrollerWidth(for: .regular, scrollerStyle: .legacy) : 0
-        return max(scrollWidth - margins - scroller, 0)
-    }
-
     /// The preferred width of each column in points at the current zoom, measured from the
     /// header and every row in the current sections, not only the rows a lazy stack has drawn.
-    static func measuredWidths(for items: [PeopleListItem]) -> [PeopleSortKey: CGFloat] {
+    /// While an address is being typed its typed text is the longest address the Email column must
+    /// hold whole, so a longer edit drops the column and edits on the line under the name.
+    static func measuredWidths(for items: [PeopleListItem],
+                               editingEmail: (personID: String, text: String)? = nil) -> [PeopleSortKey: CGFloat] {
         let sortable: (PeopleSortKey) -> Bool = { key in
             columns.first { $0.key == key }?.isSortable ?? false
         }
@@ -108,7 +108,11 @@ enum PeopleTable {
             switch item {
             case .person(let person):
                 names.append(person.displayName)
-                emails.append(person.email?.isEmpty == false ? (person.email ?? "") : "No email")
+                if let editingEmail, editingEmail.personID == person.personID {
+                    emails.append(editingEmail.text.isEmpty ? "No email" : editingEmail.text)
+                } else {
+                    emails.append(person.email?.isEmpty == false ? (person.email ?? "") : "No email")
+                }
                 sources.append(sourceLabel(for: person))
                 meetings.append("\(person.meetingCount)")
                 lastMets.append(lastMetLabel(person.lastMetAt))
@@ -142,6 +146,99 @@ enum PeopleTable {
                 header: PeopleSortKey.voice.title, values: voices,
                 cellSize: 11, cellWeight: .medium, sortable: sortable(.voice), extra: 64),
         ]
+    }
+
+    /// The width the Name column needs to draw an unnamed voice's meeting title whole, in points at
+    /// the current zoom: the disclosure slot, the monogram and the calendar glyph, then the title.
+    static func meetingLineWidth(_ title: String) -> CGFloat {
+        rem(disclosureSlotWidth) + rem(monogramSlotWidth) + TranscriberTheme.glyphSmall
+            + 3 * TranscriberTheme.spacing4 + TranscriberTheme.spacing2
+            + rem(TranscriberInlineTableMetrics.cellInset)
+            + TranscriberTableMeasurement.textWidth(title, size: meetingLineTextSize)
+    }
+
+    private static let meetingLineTextSize: CGFloat = 11
+    /// The widths the row gives its disclosure and monogram. A row is a view on the main actor,
+    /// so this plain arithmetic keeps its own copy of the two.
+    private static let disclosureSlotWidth: CGFloat = 16
+    private static let monogramSlotWidth: CGFloat = 22
+
+    /// The measured cells of one set of rows: the preferred width of every column and the widest
+    /// meeting title an unnamed voice draws in the Name column. Measuring sets every cell in type,
+    /// so these are kept between the steps of a resize and measured again only when the rows, the
+    /// open edit, the day, the zoom or the font change.
+    struct Measurements: Equatable {
+        let widths: [PeopleSortKey: CGFloat]
+        let titleWidth: CGFloat
+    }
+
+    /// The cells these rows need, measured once.
+    static func measure(for items: [PeopleListItem],
+                        editingEmail: (personID: String, text: String)? = nil) -> Measurements {
+        let titleWidth = items.compactMap { item -> CGFloat? in
+            if case .voice(let voice) = item { return meetingLineWidth(voice.meetingTitle) }
+            return nil
+        }.max() ?? 0
+        return Measurements(widths: measuredWidths(for: items, editingEmail: editingEmail), titleWidth: titleWidth)
+    }
+
+    /// The People columns at `tableWidth` from cells measured earlier. The Meetings column leaves
+    /// whenever the Name column is too narrow for an unnamed voice's meeting title: a count is
+    /// worth less than a whole title, and the columns can squeeze the name at widths where they
+    /// all still fit. Sharing the width out is plain arithmetic, so a resize step re-runs only
+    /// this and never sets a cell in type again.
+    static func layout(measurements: Measurements, tableWidth: CGFloat, scale: CGFloat)
+        -> TranscriberTableColumnLayout<PeopleSortKey> {
+        let result = fittedLayout(measurements: measurements, tableWidth: tableWidth, scale: scale)
+        guard result.shows(.meetings),
+              let name = result.width(.name), name < measurements.titleWidth else { return result }
+        return TranscriberInlineTableLayout.layout(
+            columns.filter { $0.key != .meetings && result.shows($0.key) }, tableWidth: tableWidth, scale: scale,
+            measuredWidths: measurements.widths)
+    }
+
+    /// The People columns at `tableWidth`, measured from these rows.
+    static func layout(for items: [PeopleListItem], tableWidth: CGFloat, scale: CGFloat,
+                       editingEmail: (personID: String, text: String)? = nil)
+        -> TranscriberTableColumnLayout<PeopleSortKey> {
+        layout(measurements: measure(for: items, editingEmail: editingEmail),
+               tableWidth: tableWidth, scale: scale)
+    }
+
+    /// The Email column shows only when the longest address fits whole and the column holds 180
+    /// points, otherwise it leaves its value to the full line under the name. A typed address counts
+    /// as a value even before it is stored and is never cut.
+    private static func fittedLayout(measurements: Measurements, tableWidth: CGFloat, scale: CGFloat)
+        -> TranscriberTableColumnLayout<PeopleSortKey> {
+        let measured = measurements.widths
+        let result = TranscriberInlineTableLayout.layout(columns, tableWidth: tableWidth, scale: scale,
+                                                     measuredWidths: measured)
+        if let width = result.width(.email) {
+            let whole = (measured[.email] ?? 0).rounded(.down)
+            let need = max(whole, (emailWholeWidth * scale).rounded(.down))
+            if width < need {
+                return TranscriberInlineTableLayout.layout(columns.filter { $0.key != .email },
+                                                       tableWidth: tableWidth, scale: scale,
+                                                       measuredWidths: measured)
+            }
+        }
+        return result
+    }
+
+    /// The spare room the Needs a name hint keeps after its words.
+    private static let groupHintSlack: CGFloat = 6
+
+    /// The width the column heading and count need before the Needs a name hint can fit whole.
+    static func groupHintFits(note: String, title: String, count: Int, width: CGFloat) -> Bool {
+        let zoom = TranscriberTheme.zoom.factor
+        let titleWidth = TranscriberTableMeasurement.textWidth(title.uppercased(), size: TranscriberInlineTableMetrics.headerLabelSize,
+                                                           weight: .semibold)
+            + CGFloat(title.count) * 0.6 * zoom
+        let countWidth = TranscriberTableMeasurement.textWidth("\(count)", size: TranscriberInlineTableMetrics.headerLabelSize, weight: .medium)
+        let noteWidth = TranscriberTableMeasurement.textWidth(note, size: TranscriberInlineTableMetrics.headerLabelSize)
+        let chrome = (2 * TranscriberInlineTableMetrics.horizontalInset + 2 * TranscriberInlineTableMetrics.cellInset) * zoom
+            + 2 * rem(TranscriberInlineTableMetrics.columnGap) + rem(groupHintSlack)
+        return width >= titleWidth + countWidth + noteWidth + chrome
     }
 
     /// The rows of people in the chosen order. Names compare without case or accents, an empty
@@ -236,9 +333,40 @@ enum PeopleTable {
 
     /// The resting email cell and its placeholder while it edits.
     static let noEmailLabel = "No email"
-    static let emailPlaceholder = "name@example.com"
+    static let emailPlaceholder = "name@example.org"
     static let editEmailTitle = "Edit email"
-    static let editEmailSubtitle = "Typed here, kept on this Mac and never replaced by calendar sync."
+    static let editEmailSubtitle = "Keeps the address separate from Contacts."
+
+    /// Said under the address field of a person Contacts knows, where a typed address is easy to
+    /// take for a change to the contact.
+    static let contactsEmailNote = "Only this Mac uses the new address. Contacts stays unchanged. Clear the field to remove the override."
+
+    static func emailNote(for person: PersonWithVoice, editing: Bool) -> String? {
+        editing && person.namedByContacts ? contactsEmailNote : nil
+    }
+
+    /// A narrow table has no Email column, so the field takes its own line while it is edited.
+    static func showsEmailLine(layout: TranscriberTableColumnLayout<PeopleSortKey>, editing: Bool) -> Bool {
+        editing && !layout.shows(.email)
+    }
+
+    /// Where the email field, its correction and its note start. They stand under the Email column.
+    /// A table without one starts them at the row's own edge, so the field spans the lit row and
+    /// leaves no gap under the disclosure and the initials.
+    static func emailLinesLeading(layout: TranscriberTableColumnLayout<PeopleSortKey>) -> CGFloat {
+        guard layout.shows(.email) else { return 0 }
+        return layout.columns.prefix { $0.key != .email }
+            .reduce(CGFloat(0)) { $0 + (layout.width($1.key) ?? 0) + rem(TranscriberInlineTableMetrics.columnGap) }
+    }
+
+    /// Under a field whose value the store could not write. The text is fine, so Save stays live.
+    static let saveFailedMessage = "Couldn't save on this Mac. Try Save again."
+    static let emptyNameMessage = "A name can't be empty"
+
+    /// The red edge belongs to a value that has to change, not to a save that can be tried again.
+    static func marksField(_ message: String?) -> Bool {
+        message != nil && message != saveFailedMessage
+    }
 
     /// What saving a typed email does: nothing for the stored value, a clear for an empty field,
     /// a save for a well formed address, or the inline correction to show under the cell.
@@ -307,21 +435,27 @@ enum PeopleTable {
             speakerLabel: voice.speakerLabel,
             meetingLine: voice.meetingTitle,
             showsMeetingLine: true,
-            showsDecorativeBars: layout.shows(.meetings),
+            showsDecorativeBars: layout.shows(.voice),
             showsPlay: layout.shows(.voice)
         )
     }
 
-    /// The card's editing-context subtitle: which name changes and where a Contacts name lives.
-    static let renameSubtitle = "Changes the local name this Mac stores. A Contacts name changes in Contacts."
+    /// What Rename does, or why it cannot: a name Contacts owns is set there.
+    static let renameSubtitle = "Changes the local name on this Mac."
+    static let contactsRenameSubtitle = "Contacts sets this name."
+
+    static func renameSubtitle(for person: PersonWithVoice) -> String {
+        person.namedByContacts ? contactsRenameSubtitle : renameSubtitle
+    }
 
     /// Why Merge stays dimmed when no duplicate person shares a contact or email.
     static func mergeDisabledReason(candidateCount: Int) -> String? {
-        candidateCount > 0 ? nil : "No duplicate person with a shared contact or email."
+        candidateCount > 0 ? nil : "No matching duplicate found."
     }
 
-    /// The separate destructive labels for a sample and for a voice.
-    static let deleteSampleTitle = "Delete a sample…"
+    /// The separate destructive labels for a sample and for a voice. The sample row opens a page,
+    /// so its caret says more follows and it takes no ellipsis.
+    static let deleteSampleTitle = "Delete a sample"
     static let forgetVoiceTitle = "Forget voice…"
 
     /// The column a folded-out meeting date aligns under: Last met when the table shows it,
@@ -456,5 +590,43 @@ enum PeopleTable {
     /// be typed, and the arrows fold only then, so they still move the caret in a query.
     static func takesBareKeys(query: String, cellFocused: Bool) -> Bool {
         query.isEmpty && !cellFocused
+    }
+}
+
+/// The measured cells of the People table, kept until the rows, the open edit, the day, the zoom
+/// or the font change. A window resize changes none of them, so each step shares the new table
+/// width out over the cells already measured instead of setting every cell of every row in type
+/// again. The day is part of the key because a Last met label reads "Today" only on its day.
+@MainActor
+final class PeopleTableWidthMemory {
+    private struct Key: Equatable {
+        let items: [PeopleListItem]
+        let editingPersonID: String?
+        let editingText: String?
+        let factor: CGFloat
+        let day: Date
+        let font: String
+    }
+
+    private var key: Key?
+    private var kept: PeopleTable.Measurements?
+    /// How often the cells were measured. A resize that changes no row measures nothing new.
+    private(set) var measurementsMade = 0
+
+    func layout(for items: [PeopleListItem], tableWidth: CGFloat, scale: CGFloat,
+                factor: CGFloat = TranscriberTheme.zoom.factor, now: Date = Date(),
+                editingEmail: (personID: String, text: String)? = nil) -> TranscriberTableColumnLayout<PeopleSortKey> {
+        let next = Key(items: items, editingPersonID: editingEmail?.personID, editingText: editingEmail?.text,
+                       factor: factor, day: Calendar.current.startOfDay(for: now), font: AppFonts.family)
+        let measurements: PeopleTable.Measurements
+        if next == key, let existing = kept {
+            measurements = existing
+        } else {
+            measurements = PeopleTable.measure(for: items, editingEmail: editingEmail)
+            key = next
+            kept = measurements
+            measurementsMade += 1
+        }
+        return PeopleTable.layout(measurements: measurements, tableWidth: tableWidth, scale: scale)
     }
 }

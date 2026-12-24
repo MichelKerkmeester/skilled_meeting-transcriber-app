@@ -166,7 +166,7 @@ enum FeatureTourCatalog {
         FeatureTour(version: "0.8.6", steps: [
             FeatureTourStep(
                 id: "granola-import",
-                eyebrow: "GRANOLA IMPORT",
+                eyebrow: "Granola import",
                 title: "Import your Granola conversations",
                 message: "Bring meeting notes, summaries and transcripts from a Granola ZIP or CSV export into \(AppIdentity.displayName). Open Meetings → Import → Granola… to preview your meetings before importing.",
                 icon: .symbol("square.and.arrow.down"),
@@ -174,7 +174,7 @@ enum FeatureTourCatalog {
             ),
             FeatureTourStep(
                 id: "ask-meetings",
-                eyebrow: "CHAT",
+                eyebrow: "Chat",
                 title: "Ask your meetings",
                 message: "Chat with saved meetings and referenced documents. Use on-device Gemma 4 or your preferred AI provider, attach meetings with @, and follow meeting citations to their source.",
                 icon: .symbol("bubble.left.and.bubble.right"),
@@ -182,23 +182,23 @@ enum FeatureTourCatalog {
             ),
             FeatureTourStep(
                 id: "live-dictation",
-                eyebrow: "HANDS-FREE DICTATION",
+                eyebrow: "Hands-free dictation",
                 title: "Words as you speak",
-                message: "With a supported local model, turn on “Watch text appear during hands-free mode” in Settings → Dictations. See words appear as you speak; enabled cleanup runs when you stop.",
+                message: "With a supported local model, turn on “Watch text appear during hands-free mode” in Settings → Dictations. See words appear as you speak. Enabled cleanup runs when you stop.",
                 icon: .symbol("waveform"),
                 target: .liveDictation
             ),
             FeatureTourStep(
                 id: "quill-assistant",
-                eyebrow: "QUILL",
+                eyebrow: "Quill",
                 title: "Your spoken assistant",
-                message: "Ask a question, follow up, or ask Quill to rewrite selected text. Answers appear in the notch; explicit editing requests can update your text. Configure Quill in Settings → Experimental. Hosted models receive the context needed for your request.",
+                message: "Ask a question, follow up, or ask Quill to rewrite selected text. Answers appear in the notch. Explicit editing requests can update your text. Configure Quill in Settings → Experimental. Hosted models receive the context needed for your request.",
                 icon: .quill,
                 target: .quillSettings
             ),
             FeatureTourStep(
                 id: "cotypist",
-                eyebrow: "EXPERIMENTAL",
+                eyebrow: "Experimental",
                 title: "A little help with your next words",
                 message: "Cotypist suggests text as you type, using an on-device model. Set it up in Settings → Experimental, then use Tab to accept a suggestion or Option + Right Arrow to accept one word.",
                 icon: .symbol("text.cursor"),
@@ -206,7 +206,7 @@ enum FeatureTourCatalog {
             ),
             FeatureTourStep(
                 id: "app-formatting",
-                eyebrow: "APP FORMATTING",
+                eyebrow: "App formatting",
                 title: "Dictation that fits each app",
                 message: "Choose a writing style for each app in Settings → Dictations → App Formatting. Customize capitalization and the final period, or reuse a saved template. Your rules apply when you dictate into that app.",
                 icon: .symbol("textformat"),
@@ -214,15 +214,15 @@ enum FeatureTourCatalog {
             ),
             FeatureTourStep(
                 id: "meeting-screen-recording",
-                eyebrow: "MEETINGS",
+                eyebrow: "Meetings",
                 title: "Keep the screen with your meeting",
-                message: "During a meeting, open the recording controls and choose Record Screen… Select a window or display and confirm. The video is saved locally with the meeting; recording starts only when you choose it.",
+                message: "During a meeting, open the recording controls and choose Record screen… Select a window or display and confirm. The video is saved locally with the meeting. Recording starts only when you choose it.",
                 icon: .symbol("record.circle"),
                 target: .meetingsSidebar
             ),
             FeatureTourStep(
                 id: "global-search",
-                eyebrow: "SEARCH",
+                eyebrow: "Search",
                 title: "One search across \(AppIdentity.displayName)",
                 message: "Use Search in the sidebar or press ⌘F to find saved dictations, meetings, chats and writing history. Filter by type, date or app, then open a result at its source.",
                 icon: .symbol("magnifyingglass"),
@@ -230,17 +230,17 @@ enum FeatureTourCatalog {
             ),
             FeatureTourStep(
                 id: "asr-models",
-                eyebrow: "LOCAL TRANSCRIPTION",
+                eyebrow: "Local transcription",
                 title: "More models to try",
-                message: "Explore Parakeet Redux and Phonon-2.5 for multilingual transcription, or try MedASR for English medical dictation. Download and compare them in Models → Dictation. MedASR requires acceptance of Google’s model terms.",
+                message: "Explore Parakeet Redux and Phonon-2.5 for multilingual transcription, or try MedASR for English medical dictation. Download and compare them in Models → Transcription. MedASR requires acceptance of Google’s model terms.",
                 icon: .symbol("cpu"),
                 target: .modelLibrary
             ),
             FeatureTourStep(
                 id: "cleanup-updates",
-                eyebrow: "CLEANUP MODELS",
+                eyebrow: "Cleanup models",
                 title: "Better cleanup, easier updates",
-                message: "Try the updated \(AppIdentity.displayName) Cleanup Lite and Pro Cleanup: Qwen 3.5 models. In Models → Cleanup, an Update button appears when an installed model has a newer release. Choose when to download it; your current model stays available until the update finishes.",
+                message: "Try the updated \(AppIdentity.displayName) Cleanup Lite and Pro Cleanup: Qwen 3.5 models. In Models → Cleanup, an Update button appears when an installed model has a newer release. Choose when to download it. Your current model stays available until the update finishes.",
                 icon: .symbol("sparkles"),
                 target: .cleanupModels
             )
@@ -363,6 +363,7 @@ extension DashboardTab {
         switch self {
         case .meetings: .meetingsSidebar
         case .meetingChat: .chatSidebar
+        case .insights: .insightsEntry
         default: nil
         }
     }

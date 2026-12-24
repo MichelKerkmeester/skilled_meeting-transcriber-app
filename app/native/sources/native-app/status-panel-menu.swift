@@ -33,12 +33,16 @@ enum StatusPanelMenu {
     static let recentTitle = "Recent dictations"
     static let dictationModelTitle = "Dictation model"
     static let cleanupModelTitle = "Cleanup model"
-    static let meetingBackendTitle = "Meeting summary backend"
+    static let meetingBackendTitle = "Meeting summary provider"
     static let settingsTitle = "Settings…"
-    static let whatsNewTitle = "What's New in \(AppIdentity.displayName)"
+    static let whatsNewTitle = "What's new in \(AppIdentity.displayName)"
     static let checkForUpdatesTitle = "Check for updates…"
     static let quitTitle = "Quit \(AppIdentity.displayName)"
     static let noDictationsTitle = "No dictations yet"
+
+    /// The key caps of the two app rows that also carry a key in the app menu.
+    static let settingsShortcut = TranscriberShortcut(",", .command)
+    static let quitShortcut = TranscriberShortcut("q", .command)
 
     static func sections(_ content: StatusPanelMenuContent) -> [TranscriberActionSection] {
         var root: [TranscriberActionSection] = []
@@ -73,13 +77,15 @@ enum StatusPanelMenu {
         ]))
 
         root.append(TranscriberActionSection(id: "app", actions: [
-            TranscriberAction(id: "settings", title: settingsTitle, symbol: "gearshape", perform: content.settings),
+            TranscriberAction(id: "settings", title: settingsTitle, symbol: "gearshape",
+                         shortcut: settingsShortcut, perform: content.settings),
             TranscriberAction(id: "whats-new", title: whatsNewTitle, symbol: "sparkle", perform: content.whatsNew),
             TranscriberAction(id: "check-updates", title: checkForUpdatesTitle, symbol: "arrow.triangle.2.circlepath",
                          isEnabled: content.checkForUpdates != nil, perform: content.checkForUpdates ?? {}),
         ]))
         root.append(TranscriberActionSection(id: "quit", actions: [
-            TranscriberAction(id: "quit-app", title: quitTitle, symbol: "power", perform: content.quit),
+            TranscriberAction(id: "quit-app", title: quitTitle, symbol: "power", shortcut: quitShortcut,
+                         perform: content.quit),
         ]))
         return root
     }

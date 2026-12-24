@@ -270,6 +270,24 @@ final class MeetingSystemAudioWatchdog {
         }
     }
 
+    /// Call audio arrived, or the meeting left the call. An episode that ran out stays open so that
+    /// its own rebuild errors cannot restart it. From here a failure is a new one and is reported.
+    func endEpisode(recovered: Bool) {
+        var eventToEmit: MeetingSystemAudioHealthEvent?
+        lock.withLock {
+            if let active = episode, !active.terminalReported {
+                eventToEmit = MeetingSystemAudioHealthEvent(
+                    kind: recovered ? .recovered : .unrecovered,
+                    reason: active.initialReason,
+                    durationSeconds: now().timeIntervalSince(active.startedAt),
+                    recoveryAttempts: active.recoveryAttempts
+                )
+            }
+            episode = nil
+        }
+        if let eventToEmit { onEpisodeEvent?(eventToEmit) }
+    }
+
     /// Call when the meeting stops or is discarded. An open episode is the
     /// terminal (error-level) condition.
     func finishMeeting() {

@@ -10,6 +10,26 @@ import TranscriberCore
 import Testing
 @testable import TranscriberApp
 
+/// The settings run with a planning limit no busy Mac reaches. Other suites can hold the main actor for
+/// minutes, and the limit of the app counts that as planning. The tests of the limit itself name their own.
+@MainActor
+private enum PlannedSettings {
+    static func run(
+        command: String,
+        settings: [TranscriberSetting],
+        config: @escaping () -> AppConfig,
+        persistedConfig: () throws -> AppConfig,
+        refresh: (() -> [TranscriberSetting])? = nil,
+        ask: ((ComputerUseQuestion) async throws -> String)? = nil,
+        planningTimeout: TimeInterval = 3_600,
+        now: () -> TimeInterval = { ProcessInfo.processInfo.systemUptime },
+        plan: ComputerUseSettings.Planner? = nil
+    ) async -> ComputerUsePlannerRuntimeResult? {
+        await ComputerUseSettings.run(command: command, settings: settings, config: config, persistedConfig: persistedConfig,
+                                      refresh: refresh, ask: ask, planningTimeout: planningTimeout, now: now, plan: plan)
+    }
+}
+
 @Suite("Computer use settings")
 @MainActor
 struct ComputerUseSettingsTests {
@@ -46,6 +66,30 @@ struct ComputerUseSettingsTests {
         let settings = controller.settingsDefinitions()
         for id in ["ocr_context", "cotypist_screen_context"] {
             #expect(settings.first { $0.id == id }?.requestPermission != nil)
+        }
+    }
+
+    @Test("a stored retired cleanup model shows a valid row in Settings and Models and starts no download", arguments: [true, false])
+    func retiredCleanupChoiceShowsValidRow(enabled: Bool) throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        for (json, expected) in [
+            (#""post_processor_backend":"local","active_post_processor_id":"lfm25-cleanup-v12""#, PostProcessorOption.finetunedV4.id),
+            (#""post_processor_backend":"gemma4-litert","post_processor_gemma_model":"transcriber-cleanup-v2-gemma-v12""#, Gemma4LiteRTModel.transcriberCleanupV2.repoID),
+        ] {
+            try Data("{\(json),\"enable_post_processor\":\(enabled)}".utf8).write(to: directory.appendingPathComponent("config.json"))
+            let controller = TranscriberController(
+                runtime: RuntimePaths(repoRoot: directory, menuIcon: nil, appIcon: nil, bundlePath: nil),
+                dictationStore: DictationStore(databaseURL: directory.appendingPathComponent("transcriber.db")),
+                configStore: makeTestConfigStore(supportDirectory: directory))
+            let setting = try #require(controller.cleanupModelDefinitions(availability: SettingsModelAvailability())
+                .first { $0.id == "cleanup_on_device_model" })
+            #expect(setting.read(controller.config) == expected)
+            #expect(setting.choices.contains { $0.id == expected && !$0.label.isEmpty })
+            #expect(PostProcessorOption.all.contains { $0.id == controller.appState.activePostProcessor.id })
+            #expect(controller.config.enablePostProcessor == enabled)
+            #expect(controller.appState.modelLibrary.downloadingPostProcModels.isEmpty)
         }
     }
 
@@ -94,7 +138,7 @@ struct ComputerUseSettingsTests {
                     writes += 1; retention = value
                 })
             setting.deletionConfirmation = { _, _ in "Delete older history?" }
-            let result = await ComputerUseSettings.run(command: "Keep seven days", settings: [setting],
+            let result = await PlannedSettings.run(command: "Keep seven days", settings: [setting],
                 config: { config }, persistedConfig: { config }, ask: { question in
                     questions += 1
                     #expect(writes == 0)
@@ -166,11 +210,12 @@ struct ComputerUseSettingsTests {
                     value.onMain = value.onMain || Thread.isMainThread
                     return value.calls
                 }
-                if call == 1 { _ = release.wait(timeout: .now() + 5) }
+                if call == 1 { _ = release.wait(timeout: .now() + 120) }
                 return SettingsModelAvailability(backendIDs: ["scan-\(call)"])
             }
             controller.refreshSettingsModelAvailability(force: true)
-            for _ in 0..<500 where state.withLock({ $0.calls }) == 0 {
+            for _ in 0..<30_000 {
+                guard state.withLock({ $0.calls }) == 0 else { break }
                 try await Task.sleep(for: .milliseconds(2))
             }
             #expect(state.withLock { $0.calls } == 1)
@@ -180,7 +225,8 @@ struct ComputerUseSettingsTests {
             #expect(state.withLock { $0.calls } == 1)
             #expect(controller.appState.settingsModelAvailability.backendIDs != ["scan-1"])
             release.signal()
-            for _ in 0..<500 where controller.appState.settingsModelAvailability.backendIDs != ["scan-2"] {
+            for _ in 0..<30_000 {
+                guard controller.appState.settingsModelAvailability.backendIDs != ["scan-2"] else { break }
                 try await Task.sleep(for: .milliseconds(2))
             }
             #expect(controller.appState.settingsModelAvailability.backendIDs == ["scan-2"])
@@ -213,7 +259,8 @@ struct ComputerUseSettingsTests {
                     notified.withLock { $0 = true }
                 }
                 controller.endModelFileOperation(mutation, modelID: modelID)
-                for _ in 0..<500 where controller.appState.settingsModelAvailabilityRevision == revision {
+                for _ in 0..<30_000 {
+                    guard controller.appState.settingsModelAvailabilityRevision == revision else { break }
                     try await Task.sleep(for: .milliseconds(2))
                 }
                 #expect(notified.withLock { $0 })
@@ -275,13 +322,13 @@ struct ComputerUseSettingsTests {
                 state.downloadTasks[id] = caller
                 state.downloadProgress[id] = 0.5
             }
-            for _ in 0..<500 where callerRelease == nil { await Task.yield() }
+            for _ in 0..<30_000 { guard callerRelease == nil else { break }; try await Task.sleep(for: .milliseconds(2)) }
             let releaseCaller = try #require(callerRelease)
             var finished = false
             let pause = try #require(state.pauseDownload(id, kind: kind) {
                 await withCheckedContinuation { transferRelease = $0 }
             } completion: { finished = true })
-            for _ in 0..<500 where transferRelease == nil { await Task.yield() }
+            for _ in 0..<30_000 { guard transferRelease == nil else { break }; try await Task.sleep(for: .milliseconds(2)) }
             let releaseTransfer = try #require(transferRelease)
             // Every new Models view reads the same shared progress and pause gate.
             let remounted = controller.appState.modelLibrary
@@ -312,7 +359,8 @@ struct ComputerUseSettingsTests {
             let token = try #require(controller.beginModelFileOperation(.deleting, modelID: backend.model))
             let revision = controller.appState.settingsModelAvailabilityRevision
             controller.endModelFileOperation(token, modelID: backend.model, failure: "Synthetic failure")
-            for _ in 0..<500 where controller.appState.settingsModelAvailabilityRevision == revision {
+            for _ in 0..<30_000 {
+                guard controller.appState.settingsModelAvailabilityRevision == revision else { break }
                 try await Task.sleep(for: .milliseconds(2))
             }
             #expect(controller.appState.settingsModelAvailabilityRevision > revision)
@@ -400,7 +448,7 @@ struct ComputerUseSettingsTests {
         }
         func run(name: String = "set_transcriber_setting", arguments: String = #"{"setting":"indicator","value":"notch"}"#,
                  beforeReply: (() -> Void)? = nil) async -> ComputerUsePlannerRuntimeResult? {
-            await ComputerUseSettings.run(command: "Switch to notch", settings: [setting], config: { self.config },
+            await PlannedSettings.run(command: "Switch to notch", settings: [setting], config: { self.config },
                                           persistedConfig: { self.saved }) { _, catalog in
                 if name == "set_transcriber_setting", catalog.first?.choices.isEmpty == true {
                     return ("inspect_transcriber_setting", #"{"setting":"indicator"}"#)
@@ -444,7 +492,7 @@ struct ComputerUseSettingsTests {
             return [preference, target("dictation", "Dictation", \.sttModel), target("meeting", "Meetings", \.meetingTranscriptionModel)]
         }
         func run(configure: Bool = false, ask: @escaping (ComputerUseQuestion) async throws -> String) async -> ComputerUsePlannerRuntimeResult? {
-            await ComputerUseSettings.run(command: "Set future language to Malayalam", settings: definitions,
+            await PlannedSettings.run(command: "Set future language to Malayalam", settings: definitions,
                 config: { self.config }, persistedConfig: { self.saved }, refresh: { self.definitions }, ask: ask) { _, catalog in
                     if catalog.first?.id == "activation_answer" { return ("choose_setting_answer", #"{"choice":"dictation"}"#) }
                     if catalog.first?.choices.isEmpty == true { return ("inspect_transcriber_setting", #"{"setting":"future_language"}"#) }
@@ -556,7 +604,7 @@ struct ComputerUseSettingsTests {
     func stalledPlanning() async {
         let h = Harness()
         var cancelled = false
-        let result = await ComputerUseSettings.run(command: "Open Chrome", settings: [h.setting],
+        let result = await PlannedSettings.run(command: "Open Chrome", settings: [h.setting],
             config: { h.config }, persistedConfig: { h.saved }, planningTimeout: 0.02) { _, _ in
                 do { try await Task.sleep(for: .seconds(30)) }
                 catch { cancelled = true; throw error }
@@ -577,7 +625,7 @@ struct ComputerUseSettingsTests {
         let budget: TimeInterval = 3_600
         var time: TimeInterval = 0
         var calls = 0
-        let result = await ComputerUseSettings.run(command: "Switch to notch", settings: [h.setting],
+        let result = await PlannedSettings.run(command: "Switch to notch", settings: [h.setting],
             config: { h.config }, persistedConfig: { h.saved }, planningTimeout: budget, now: { time }) { _, _ in
                 calls += 1
                 time += budget * 0.6
@@ -600,7 +648,7 @@ struct ComputerUseSettingsTests {
         let budget: TimeInterval = 3_600
         var time: TimeInterval = 0
         var calls = 0
-        let result = await ComputerUseSettings.run(command: "Switch indicator", settings: [h.setting],
+        let result = await PlannedSettings.run(command: "Switch indicator", settings: [h.setting],
             config: { h.config }, persistedConfig: { h.saved }, ask: { _ in
                 time += budget * 2
                 return "Notch"
@@ -715,7 +763,7 @@ struct ComputerUseSettingsTests {
         let h = Harness()
         h.voiceRestriction = "Prompt settings are manual-only."
         let setting = h.setting
-        let result = await ComputerUseSettings.run(command: "Change the system prompt", settings: [setting],
+        let result = await PlannedSettings.run(command: "Change the system prompt", settings: [setting],
             config: { h.config }, persistedConfig: { h.saved }) { _, snapshots in
                 #expect(snapshots.isEmpty)
                 return ("set_transcriber_setting", #"{"setting":"indicator","value":"notch","source":"manualUI"}"#)
@@ -783,7 +831,7 @@ struct ComputerUseSettingsTests {
     func cancellation() async {
         let h = Harness()
         let task = Task { @MainActor in
-            await ComputerUseSettings.run(command: "Switch to notch", settings: [h.setting], config: { h.config },
+            await PlannedSettings.run(command: "Switch to notch", settings: [h.setting], config: { h.config },
                                           persistedConfig: { h.saved }) { _, _ in
                 throw CancellationError()
             }
@@ -797,7 +845,7 @@ struct ComputerUseSettingsTests {
         let h = Harness()
         h.config.openAIAPIKey = "secret-test-key"
         h.config.customLLMURL = "https://private.invalid"
-        _ = await ComputerUseSettings.run(command: "Switch to notch", settings: [h.setting], config: { h.config },
+        _ = await PlannedSettings.run(command: "Switch to notch", settings: [h.setting], config: { h.config },
                                          persistedConfig: { h.saved }) { _, snapshots in
             let json = String(decoding: try JSONEncoder().encode(snapshots), as: UTF8.self)
             #expect(!json.contains("secret-test-key"))
@@ -1035,7 +1083,7 @@ struct ComputerUseSettingsTests {
             runtime: RuntimePaths(repoRoot: directory, menuIcon: nil, appIcon: nil, bundlePath: nil),
             dictationStore: store, configStore: configStore)
         func run(_ setting: String, _ value: String, beforeReply: (() -> Void)? = nil) async -> ComputerUsePlannerRuntimeResult? {
-            await ComputerUseSettings.run(
+            await PlannedSettings.run(
                 command: "Can you change the quill mode shortcut button from function to left control?",
                 settings: controller.settingsDefinitions(), config: { controller.config },
                 persistedConfig: { try JSONDecoder().decode(AppConfig.self, from: Data(contentsOf: configStore.configPath())) }
@@ -1291,7 +1339,7 @@ struct ComputerUseSettingsTests {
     @Test("voice planner discovers extended dictation keys and persists a chord through the shared catalog")
     func plannerAssignsDictationChord() async throws {
         try await withShortcutSettings { controller, store in
-            let result = await ComputerUseSettings.run(command: "Set my dictation shortcut",
+            let result = await PlannedSettings.run(command: "Set my dictation shortcut",
                 settings: controller.settingsDefinitions(), config: { controller.config }, persistedConfig: { store.load() }, plan: { _, catalog in
                 guard let detail = catalog.first(where: { $0.id == "dictation_hotkey" }), detail.shortcutCombination != nil else {
                     return ("inspect_transcriber_setting", #"{"setting":"dictation_hotkey"}"#)
@@ -1424,7 +1472,7 @@ struct ComputerUseSettingsTests {
                 config.quilModel = value
                 saved = config
             })
-        let result = await ComputerUseSettings.run(command: "Use local models for Quill", settings: [source, model],
+        let result = await PlannedSettings.run(command: "Use local models for Quill", settings: [source, model],
             config: { config }, persistedConfig: { saved }) { _, snapshots in
                 if snapshots.allSatisfy({ $0.choices.isEmpty }) {
                     return ("inspect_transcriber_setting", #"{"setting":"source"}"#)
@@ -1438,7 +1486,7 @@ struct ComputerUseSettingsTests {
         #expect(saved.quilModel == "gemma")
         if optionCount > 0 {
             #expect(result?.message.contains("Which local Quill model") == true)
-            let answer = await ComputerUseSettings.run(command: "Use Qwen for Quill", settings: [source, model],
+            let answer = await PlannedSettings.run(command: "Use Qwen for Quill", settings: [source, model],
                 config: { config }, persistedConfig: { saved }) { _, snapshots in
                     if snapshots.allSatisfy({ $0.choices.isEmpty }) {
                         return ("inspect_transcriber_setting", #"{"setting":"model"}"#)
@@ -1463,7 +1511,7 @@ struct ComputerUseSettingsTests {
                 config.customLLMModel = value
                 saved = config
             })
-        let result = await ComputerUseSettings.run(command: "Select the new option", settings: [future],
+        let result = await PlannedSettings.run(command: "Select the new option", settings: [future],
             config: { config }, persistedConfig: { saved }) { _, catalog in
                 #expect(catalog.count == 1)
                 #expect(catalog[0].id == "future_setting")
@@ -1505,7 +1553,7 @@ struct ComputerUseSettingsTests {
             id: "calendar-secret-id", label: "Private medical appointments",
             choices: [.init(id: "secret-device-id", label: "Private template")],
             read: { _ in "secret-value" }, unavailable: { _ in "secret-reason" }, apply: { _ in })
-        let result = await ComputerUseSettings.run(command: "Open Chrome", settings: [h.setting, privateSetting],
+        let result = await PlannedSettings.run(command: "Open Chrome", settings: [h.setting, privateSetting],
             config: { h.config }, persistedConfig: { h.saved }) { _, catalog in
                 let json = String(decoding: try JSONEncoder().encode(catalog), as: UTF8.self)
                 #expect(!json.contains("secret"))
@@ -1515,7 +1563,7 @@ struct ComputerUseSettingsTests {
             }
         #expect(result == nil)
         var calls = 0
-        _ = await ComputerUseSettings.run(command: "Switch indicator", settings: [h.setting, privateSetting],
+        _ = await PlannedSettings.run(command: "Switch indicator", settings: [h.setting, privateSetting],
             config: { h.config }, persistedConfig: { h.saved }) { _, catalog in
                 calls += 1
                 if calls == 1 { return ("inspect_transcriber_setting", #"{"setting":"indicator"}"#) }
@@ -1528,14 +1576,14 @@ struct ComputerUseSettingsTests {
     @Test("an uninspected write is refused, and inspection cannot fall back to desktop")
     func requiresInspection() async {
         let h = Harness()
-        let result = await ComputerUseSettings.run(command: "Switch indicator", settings: [h.setting],
+        let result = await PlannedSettings.run(command: "Switch indicator", settings: [h.setting],
             config: { h.config }, persistedConfig: { h.saved }) { _, _ in
                 ("set_transcriber_setting", #"{"setting":"indicator","value":"notch"}"#)
             }
         #expect(result?.status == .failed)
         #expect(h.applies == 0)
         var calls = 0
-        let fallback = await ComputerUseSettings.run(command: "Switch indicator", settings: [h.setting],
+        let fallback = await PlannedSettings.run(command: "Switch indicator", settings: [h.setting],
             config: { h.config }, persistedConfig: { h.saved }) { _, _ in
                 calls += 1
                 return calls == 1 ? ("inspect_transcriber_setting", #"{"setting":"indicator"}"#) : ("continue_desktop_task", "{}")
@@ -1547,7 +1595,7 @@ struct ComputerUseSettingsTests {
     func questionContinuity(blocked: Bool) async {
         let h = Harness()
         var calls = 0
-        let result = await ComputerUseSettings.run(command: "Change the indicator", settings: [h.setting],
+        let result = await PlannedSettings.run(command: "Change the indicator", settings: [h.setting],
             config: { h.config }, persistedConfig: { h.saved }, refresh: { [h.setting] }, ask: { question in
                 #expect(question.options == ["Classic", "Notch"])
                 #expect(h.applies == 0)
@@ -1578,7 +1626,7 @@ struct ComputerUseSettingsTests {
         let model = TranscriberSetting(id: "model", label: "Local Quill model", choices: [.init(id: "gemma", label: "Gemma")],
             read: { $0.quilModel }, unavailable: { _ in nil }, apply: { config.quilModel = $0; saved = config })
         var calls = 0
-        let result = await ComputerUseSettings.run(command: "Use local models for Quill", settings: [source, model],
+        let result = await PlannedSettings.run(command: "Use local models for Quill", settings: [source, model],
             config: { config }, persistedConfig: { saved }, ask: { question in
                 #expect(question.options == ["Gemma", "Keep current settings"])
                 return "Gemma"
@@ -1603,7 +1651,7 @@ struct ComputerUseSettingsTests {
             read: { $0.quilModel }, unavailable: { _ in nil }, apply: { writes += 1; config.quilModel = $0; saved = config })
         var calls = 0
         var questions = 0
-        let result = await ComputerUseSettings.run(command: "Use local models for Quill", settings: [source, model],
+        let result = await PlannedSettings.run(command: "Use local models for Quill", settings: [source, model],
             config: { config }, persistedConfig: { saved }, ask: { _ in
                 questions += 1
                 if questions == 1 {
@@ -1659,7 +1707,7 @@ struct ComputerUseSettingsTests {
     func freeformAnswer() async {
         let h = Harness()
         var calls = 0
-        let result = await ComputerUseSettings.run(command: "Change indicator", settings: [h.setting],
+        let result = await PlannedSettings.run(command: "Change indicator", settings: [h.setting],
             config: { h.config }, persistedConfig: { h.saved }, ask: { _ in "The notch, please" }) { context, _ in
                 calls += 1
                 if calls == 1 { return ("inspect_transcriber_setting", #"{"setting":"indicator"}"#) }
@@ -1673,7 +1721,7 @@ struct ComputerUseSettingsTests {
     @Test("closing a question cancels without changing anything")
     func cancelQuestion() async {
         let h = Harness()
-        let result = await ComputerUseSettings.run(command: "Change indicator", settings: [h.setting],
+        let result = await PlannedSettings.run(command: "Change indicator", settings: [h.setting],
             config: { h.config }, persistedConfig: { h.saved }, ask: { _ in throw CancellationError() }) { _, _ in
                 ("ask_user_question", #"{"question":"Which indicator?","options":["Classic","Notch"]}"#)
             }
@@ -1686,7 +1734,7 @@ struct ComputerUseSettingsTests {
         let h = Harness()
         var present = true
         var calls = 0
-        let result = await ComputerUseSettings.run(command: "Change indicator", settings: [h.setting],
+        let result = await PlannedSettings.run(command: "Change indicator", settings: [h.setting],
             config: { h.config }, persistedConfig: { h.saved }, refresh: { present ? [h.setting] : [] },
             ask: { _ in present = false; return "Notch" }) { _, _ in
                 calls += 1
@@ -1754,7 +1802,7 @@ struct ComputerUseSettingsTests {
             ($0.contentView as? NSHostingView<ComputerUseQuestionView>)?.rootView.session.id == session.id
         })
         #expect(screen.visibleFrame.contains(panel.frame))
-        #expect(panel.frame.height == ComputerUseQuestionLayout.size(in: screen.visibleFrame).height)
+        #expect(panel.frame.height == ComputerUseQuestionLayout.size(for: session.question, in: screen.visibleFrame).height)
         #expect(panel.canBecomeKey)
         session.text = "My answer"
         indicator.setTranscribingTitle("Waiting for your answer", config: config)

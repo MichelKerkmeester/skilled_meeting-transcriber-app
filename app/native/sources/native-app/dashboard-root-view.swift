@@ -87,6 +87,23 @@ private struct WindowContentSizePreferenceKey: PreferenceKey {
     }
 }
 
+/// The window's content size as its sheets read it. It lives in an object of its own, so a resize
+/// step reaches only what reads it. Stored in the root view, each step described the window twice.
+@MainActor
+@Observable
+final class PresentingContentSize {
+    var size: CGSize?
+}
+
+/// Hands the size to the views inside, and is the one part of the root that follows it.
+private struct PresentingContentSizeModifier: ViewModifier {
+    let model: PresentingContentSize
+
+    func body(content: Content) -> some View {
+        content.environment(\.zoomPresentingContentSize, model.size)
+    }
+}
+
 // MARK: - 4. ENVIRONMENT VALUES
 extension EnvironmentValues {
     var usesCompactQuickNotes: Bool {
@@ -114,23 +131,48 @@ extension EnvironmentValues {
 struct DashboardContentLayout<SidebarContent: View, DetailContent: View>: View {
     var presentation: DashboardSidebarPresentation = DashboardSidebarPresentation()
     let usesCompactQuickNotes: Bool
+    /// Whether the rail's toggle can take the keyboard. Nil reads macOS Keyboard navigation, the only
+    /// time a button takes it. Without it SwiftUI hands the request to the first text field of the
+    /// page, such as the meeting title, and selects all its text.
+    var toggleTakesKeyboard: Bool?
     @ViewBuilder let sidebar: (DashboardSidebarPresentationStyle, FocusState<DashboardSidebarFocus?>.Binding) -> SidebarContent
     @ViewBuilder let detail: () -> DetailContent
     @State private var detailAsksForTopEdge = false
     @State private var windowButtonsMaxX: CGFloat = 0
     @FocusState private var sidebarFocus: DashboardSidebarFocus?
+    @FocusState private var detailHoldsFocus: Bool
+    @State private var pageKeyboard = CoveredPageKeyboard()
 
     var body: some View {
         GeometryReader { proxy in
             columns(titlebarHeight: proxy.safeAreaInsets.top)
         }
+        .onAppear { presentation.overlayWillOpen = { [pageKeyboard] in MainActor.assumeIsolated { pageKeyboard.suspend() } } }
+        .background(CoveredPageWindowReader(keyboard: pageKeyboard))
         .background(WindowButtonsEdgeReader(maxX: $windowButtonsMaxX))
-        .onChange(of: presentation.isOverlayOpen) { wasOpen, isOpen in
-            if isOpen {
-                sidebarFocus = .overlayToggle
-            } else if wasOpen {
-                sidebarFocus = presentation.style == .rail ? .railToggle : nil
+    }
+
+    /// Gives the keyboard back after a close. With Keyboard navigation the rail's toggle takes it,
+    /// where the reader opened the overlay. A Mac without it lets no button take the focus, so the
+    /// text the page was typing in goes on where it stopped.
+    private func returnKeyboard() async {
+        if !NSApplication.shared.isFullKeyboardAccessEnabled {
+            for _ in 0..<20 where presentation.style == .rail && pageKeyboard.holdsEditor {
+                if pageKeyboard.resume() { return }
+                try? await Task.sleep(for: .milliseconds(16))
             }
+        }
+        await focusRailToggle()
+    }
+
+    /// Gives the rail's toggle the keyboard after a close. The leaving overlay can still hold the
+    /// focus when the rail appears, and a request made then is dropped, so it is repeated for a
+    /// moment until it holds.
+    private func focusRailToggle() async {
+        guard toggleTakesKeyboard ?? NSApp.isFullKeyboardAccessEnabled else { return }
+        for _ in 0..<20 where presentation.style == .rail && sidebarFocus != .railToggle {
+            sidebarFocus = .railToggle
+            try? await Task.sleep(for: .milliseconds(16))
         }
     }
 
@@ -149,7 +191,7 @@ struct DashboardContentLayout<SidebarContent: View, DetailContent: View>: View {
             requested: detailAsksForTopEdge,
             hasSidebar: showsSidebar,
             sidebarWidth: inlineWidth,
-            barInset: rem(16),
+            barInset: DashboardRootViewMetrics.barInset,
             windowButtonsMaxX: windowButtonsMaxX
         )
         return ZStack(alignment: .leading) {
@@ -162,6 +204,15 @@ struct DashboardContentLayout<SidebarContent: View, DetailContent: View>: View {
                         .clipped()
                         .accessibilityHidden(showsOverlay)
                         .allowsHitTesting(!showsOverlay)
+                        .disabled(showsOverlay)
+                        .environment(\.transcriberCoveredByPanel, showsOverlay)
+                        // A view that was disabled drops the first focus it is given, so the rail
+                        // comes back as a new one.
+                        .onAppear {
+                            guard presentation.takesFocusReturn() else { return }
+                            Task { await returnKeyboard() }
+                        }
+                        .id(showsOverlay)
                     Rectangle()
                         .fill(TranscriberTheme.listHairline)
                         .frame(width: 1)
@@ -176,9 +227,19 @@ struct DashboardContentLayout<SidebarContent: View, DetailContent: View>: View {
                     }
                     .padding(.top, reachesTop ? 0 : titlebarHeight)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    // Never wider than its column and pinned to its start: a page that cannot get
+                    // narrow enough runs off the window's end and can move or cover no sidebar.
+                    .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
                     .background(TranscriberTheme.backgroundBase)
                     .accessibilityHidden(showsOverlay)
                     .allowsHitTesting(!showsOverlay)
+                    // The overlay is modal. A disabled page gives up its focus and leaves the key
+                    // loop, so Tab stays in the panel, and its key monitors leave every key alone.
+                    .disabled(showsOverlay)
+                    .environment(\.transcriberCoveredByPanel, showsOverlay)
+                    .transformEnvironment(\.transcriberKeyMonitorsSuspended) { if showsOverlay { $0 = true } }
+                    .focused($detailHoldsFocus)
+                    .environment(\.transcriberControlHoldsFocus, detailHoldsFocus)
             }
 
             if showsSidebar {
@@ -196,6 +257,7 @@ struct DashboardContentLayout<SidebarContent: View, DetailContent: View>: View {
                     }
                 ) {
                     sidebar(.overlay, $sidebarFocus)
+                        .id(presentation.overlayOpenings)
                 }
                 .zIndex(2)
                 .allowsHitTesting(showsOverlay)
@@ -309,6 +371,14 @@ private struct WindowButtonsEdgeReader: NSViewRepresentable {
     }
 }
 
+// MARK: - 6. PAGE GLYPH
+extension DashboardTab {
+    /// The glyph before a page's name in its bar, the same one its sidebar row draws.
+    var barSymbol: TranscriberPhosphorName? {
+        TranscriberGlyphTranslation.descriptor(for: sidebarIcon)?.name
+    }
+}
+
 // MARK: - 7. DASHBOARD ROOT VIEW
 struct DashboardRootView: View {
     let appState: AppState
@@ -316,7 +386,8 @@ struct DashboardRootView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var featureTourTargetFrames: [FeatureTourTarget: CGRect] = [:]
     @State private var sidebarPresentation: DashboardSidebarPresentation
-    @State private var windowContentSize: CGSize?
+    @State private var calendarPermission = CalendarPermissionState()
+    @State private var presentingContentSize = PresentingContentSize()
     @State private var meetingsChrome = MeetingsListChrome()
 
     init(
@@ -341,6 +412,7 @@ struct DashboardRootView: View {
             appState: appState,
             controller: controller,
             isCollapsed: style == .rail,
+            isOverlay: style == .overlay,
             onToggleCollapsed: toggleSidebar,
             onDestinationChosen: { sidebarPresentation.destinationChosen() },
             surface: style == .overlay ? TranscriberTheme.backgroundRaised : TranscriberTheme.backgroundBase,
@@ -351,6 +423,24 @@ struct DashboardRootView: View {
 
     private func toggleSidebar() {
         DashboardSidebarCommand.perform(sidebarPresentation)
+    }
+
+    /// Command-N for the whole window. It hangs here rather than on the sidebar button, because a
+    /// narrow window with an open meeting hides the sidebar and would take the key with it.
+    private var startMeetingShortcut: some View {
+        Button("") {
+            sidebarPresentation.destinationChosen()
+            controller.startMeetingFromCurrentPage()
+        }
+        .keyboardShortcut("n", modifiers: .command)
+        .disabled(appState.isMeetingRecording || appState.isMeetingStarting || appState.isPageCovered)
+        .frame(width: 0, height: 0)
+        .opacity(0)
+        .accessibilityHidden(true)
+    }
+
+    private var coveredByMeetingNow: Bool {
+        appState.dashboardIsBehindMeetingNow
     }
 
     var body: some View {
@@ -369,12 +459,20 @@ struct DashboardRootView: View {
             } detail: {
                 VStack(spacing: 0) {
                     detailContent.frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .environment(\.settingsWindowWidth, proxy.size.width)
                 }
                     .safeAreaInset(edge: .top, spacing: 0) {
-                        headerBar
+                        VStack(spacing: 0) {
+                            headerBar
+                            // The meeting browser draws the notice under its own search rows.
+                            if !showsMeetingBrowser { FilingNoticeBar(appState: appState) }
+                            MeetingAudioWarningPageHeadNotice(
+                                appState: appState,
+                                widthWithoutSidebar: usesCompactQuickNotes ? proxy.size.width : nil)
+                        }
                     }
                     .safeAreaInset(edge: .bottom, spacing: 0) {
-                        bottomEdge
+                        bottomEdge(windowWidth: proxy.size.width)
                     }
             }
             .onChange(of: usesCompactSidebar, initial: true) { _, isCompact in
@@ -387,6 +485,7 @@ struct DashboardRootView: View {
             // travels up to the sheets that present outside this reader.
             .preference(key: WindowContentSizePreferenceKey.self, value: proxy.size)
         }
+        .background { startMeetingShortcut }
         .tint(TranscriberTheme.accent)
         // The pages' Command-K panels read the window's sidebar model from here.
         .environment(sidebarPresentation)
@@ -402,8 +501,11 @@ struct DashboardRootView: View {
             featureTourTargetFrames = frames
         }
         .onPreferenceChange(WindowContentSizePreferenceKey.self) { size in
-            guard windowContentSize != size else { return }
-            windowContentSize = size
+            guard presentingContentSize.size != size else { return }
+            presentingContentSize.size = size
+        }
+        .overlayPreferenceValue(FolderDragTargetKey.self) { anchor in
+            FolderDragFeedbackOverlay(appState: appState, anchor: anchor)
         }
         .overlay {
             GeometryReader { proxy in
@@ -444,95 +546,63 @@ struct DashboardRootView: View {
         }
         // Global search floats over the window instead of a sheet, so it can fade in place. The
         // screens beneath leave their keys and VoiceOver to it while it is open. The meeting
-        // overlay covers the whole window and takes the same keys and accessibility focus.
-        .environment(\.transcriberKeyMonitorsSuspended, appState.globalSearchPresented || appState.meetingNowOverlay != nil)
-        .accessibilityHidden(appState.globalSearchPresented || appState.meetingNowOverlay != nil)
+        // overlay takes the same keys and accessibility focus while it covers this window.
+        .environment(\.transcriberKeyMonitorsSuspended, appState.isPageCovered)
+        .environment(\.transcriberListKeysSuspended, appState.sidebarHoldsKeys)
+        .accessibilityHidden(appState.isPageCovered)
         .overlay {
             GlobalSearchOverlay(controller: controller, appState: appState)
         }
         .overlay {
-            ZStack {
-                if let candidate = appState.meetingNowOverlay {
-                    MeetingNowOverlay(
-                        candidate: candidate,
-                        defaultAction: appState.config.meetingJoinDefaultAction,
-                        captureMode: MeetingCaptureModeControl.eventMode(
-                            choices: appState.eventCaptureModes,
-                            eventID: candidate.event.resolvedCalendarOccurrence.eventID,
-                            hasMeetingLink: candidate.event.meetingURL != nil,
-                            fallback: appState.config.meetingCaptureModeDefault
-                        ),
-                        onAction: { action in controller.meetingNowOverlayDidAct(action) },
-                        onSelectCaptureMode: { mode in
-                            controller.setCaptureMode(
-                                mode,
-                                forEventID: candidate.event.resolvedCalendarOccurrence.eventID
-                            )
-                        },
-                        onDismiss: { controller.dismissMeetingNowOverlay() },
-                        onSnooze: { controller.snoozeMeetingNowOverlay() }
-                    )
-                    .transition(.opacity)
-                    .zIndex(102)
-                }
-            }
-            .animation(
-                TranscriberMotion.animation(.easeOut(duration: 0.16), reduceMotion: reduceMotion),
-                value: appState.meetingNowOverlay != nil
-            )
-        }
-        .overlay {
             TranscriberItemContextMenuPresenter()
+        }
+        .onChange(of: appState.pageVisit, initial: true) { _, visit in
+            appState.pageVisits.record(visit)
+        }
+        .background {
+            // Command-[ and Command-] walk the same page history as the header chevrons on every
+            // page. The buttons only carry the shortcuts, so they draw nothing and take no clicks.
+            Group {
+                Button("Back") { controller.stepPage(forward: false) }
+                    .keyboardShortcut("[", modifiers: .command)
+                    .disabled(!appState.canStepBack)
+                Button("Forward") { controller.stepPage(forward: true) }
+                    .keyboardShortcut("]", modifiers: .command)
+                    .disabled(appState.pageVisits.forward.isEmpty)
+            }
+            .disabled(appState.isPageCovered)
+            .opacity(0)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
         }
         .onChange(of: appState.selectedTab) { _, tab in
             if appState.activeFeatureTour == nil, let feature = NewFeature.sidebar(tab) {
                 NewFeatureDiscovery.shared.markUsed(feature)
             }
         }
-        .onChange(of: appState.focusSearchField) { _, focus in
-            if focus {
-                appState.focusSearchField = false
-                appState.globalSearchPresented = true
-            }
+        .onChange(of: meetingsChrome.chatPanelOpen) { _, isOpen in
+            if isOpen { controller.meetingChatCoordinator.prepareSearch() }
         }
-        .alert(
-            appState.contributionMilestonePrompt?.title ?? "\(AppIdentity.displayName) milestone",
-            isPresented: Binding(
-                get: { appState.contributionMilestonePrompt != nil },
-                set: { if !$0 { controller.dismissContributionMilestonePrompt() } }
+        .sheet(item: Binding(
+            get: { appState.achievementCelebration },
+            set: { if $0 == nil { controller.dismissAchievementCelebration() } }
+        )) { badge in
+            AchievementCard(
+                badge: badge,
+                supportActions: AchievementPresentation.supportActions(
+                    starClicked: appState.config.contributionGitHubStarClicked,
+                    coffeeClicked: appState.config.contributionBuyMeCoffeeClicked),
+                onSupport: controller.openAchievementSupport,
+                onDismiss: controller.dismissAchievementCelebration,
+                onPrimary: { controller.openAchievementInInsights(badge) },
+                celebration: true
             )
-        ) {
-            if appState.contributionMilestonePrompt?.showGitHubStar == true {
-                Button("Star on GitHub") {
-                    controller.openContributionMilestoneAction(.githubStar)
-                }
-            }
-            if appState.contributionMilestonePrompt?.showBuyMeCoffee == true {
-                Button("Buy Me a Coffee") {
-                    controller.openContributionMilestoneAction(.buyMeCoffee)
-                }
-            }
-            if appState.contributionMilestonePrompt?.showTweetAboutTranscriber == true {
-                Button("Tweet about \(AppIdentity.displayName)") {
-                    controller.openContributionMilestoneAction(.tweetAboutTranscriber)
-                }
-            }
-            if appState.contributionMilestonePrompt?.showPostOnLinkedIn == true {
-                Button("Post about \(AppIdentity.displayName) on LinkedIn") {
-                    controller.openContributionMilestoneAction(.postOnLinkedIn)
-                }
-            }
-            Button("Later", role: .cancel) {
-                controller.dismissContributionMilestonePrompt()
-            }
-        } message: {
-            Text(appState.contributionMilestonePrompt?.message ?? "")
         }
         .onAppear {
-            controller.recordContributionMilestonePromptSeen()
+            controller.recordAchievementCelebrationSeen()
         }
-        .onChange(of: appState.contributionMilestonePrompt?.id) { _, _ in
-            controller.recordContributionMilestonePromptSeen()
+        .onChange(of: appState.achievementCelebration?.id) { _, _ in
+            controller.recordAchievementCelebrationSeen()
         }
         .sheet(
             item: Binding<DiagnosticIncident?>(
@@ -546,12 +616,19 @@ struct DashboardRootView: View {
                 onDismiss: { controller.dismissDiagnosticIncidentPrompt() }
             )
         }
+        .supersededMeetingEditAlert(appState: appState, copy: { controller.copyToClipboard($0) },
+                                    onAnswered: { id in controller.removeSupersededEdits { $0.id == id } })
         .font(TranscriberTheme.body())
         // At actual size this is `.regular`, the environment default, so nothing changes there.
         .controlSize(TranscriberTheme.controlSize(.regular))
         // Applied last so every sheet in the window sees it, including those presented outside the
         // layout reader that measures the window.
-        .environment(\.zoomPresentingContentSize, windowContentSize)
+        .modifier(PresentingContentSizeModifier(model: presentingContentSize))
+    }
+
+    private var showsMeetingBrowser: Bool {
+        appState.selectedTab == .meetings && !showsMeetingDocument
+            && !meetingsChrome.showsPeople && !appState.meetingsActivity.showsFeed
     }
 
     private var bottomEdgeLayout: (composer: MeetingsBottomEdge.Composer, showsActionBar: Bool) {
@@ -569,19 +646,18 @@ struct DashboardRootView: View {
     /// and its hairline. The column itself can lay out wider than the window at the minimum
     /// size, so the floating panel measures against this rather than the column it sits in.
     /// The compact overlay sits above the detail, so its width is the same as the closed rail.
-    private var visibleDetailWidth: CGFloat? {
-        guard let width = windowContentSize?.width else { return nil }
+    private func visibleDetailWidth(windowWidth width: CGFloat) -> CGFloat {
         if DashboardWindowLayout.usesCompactQuickNotes(width: width, hasOpenMeeting: hasOpenMeeting) { return width }
         return DashboardWindowLayout.detailWidth(windowWidth: width, style: sidebarPresentation.style, hairline: TranscriberTheme.hairline)
     }
 
     /// The composer along the bottom edge. The list screens' action bar is the page header.
     @ViewBuilder
-    private var bottomEdge: some View {
+    private func bottomEdge(windowWidth: CGFloat) -> some View {
         let layout = bottomEdgeLayout
         let collapsed = layout.composer == .collapsed
         let floats = layout.composer.floats
-        let visibleColumn = visibleDetailWidth
+        let visibleColumn = visibleDetailWidth(windowWidth: windowWidth)
         let panelWidth = ChatPopoverMetrics.live.panelWidth(visibleColumn: visibleColumn)
         VStack(spacing: 0) {
             // One structural location across every destination preserves the native editor,
@@ -600,24 +676,24 @@ struct DashboardRootView: View {
                     // The page's fill behind the docked composer, so list rows never scroll under it.
                     .background(TranscriberTheme.backgroundBase.opacity(
                         ChatPopoverMetrics.dockedComposerFillOpacity(floats: floats, collapsed: collapsed)))
-                    .padding(floats ? rem(6) : 0)
+                    .padding(floats ? TranscriberTheme.spacing6 : 0)
                     .background(TranscriberTheme.backgroundRaised.opacity(floats ? 1 : 0),
-                                in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerLarge))
+                                in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerPanel))
                     .overlay {
-                        RoundedRectangle(cornerRadius: TranscriberTheme.cornerLarge)
+                        RoundedRectangle(cornerRadius: TranscriberTheme.cornerPanel)
                             .strokeBorder(TranscriberTheme.borderStrong.opacity(floats ? 1 : 0), lineWidth: 1)
                             .allowsHitTesting(false)
                     }
-                    .shadow(color: .black.opacity(floats ? 0.45 : 0), radius: rem(18), y: rem(8))
+                    .transcriberElevation(floats ? .floating : nil)
                     .frame(maxWidth: floats ? panelWidth : .infinity)
                     .fixedSize(horizontal: false, vertical: floats)
-                    .padding(.trailing, floats ? rem(8) : 0)
-                    .padding(.bottom, floats ? rem(6) + (showsMeetingDocument ? rem(TranscriberActionBar.height) : 0) : 0)
+                    .padding(.trailing, floats ? TranscriberTheme.spacing8 : 0)
+                    .padding(.bottom, floats ? TranscriberTheme.spacing16 + (showsMeetingDocument ? rem(TranscriberActionBar.height) : 0) : 0)
                     // Trailing inside the part of the column the window shows, so the panel's
                     // trailing edge and Send stay on screen even when the column runs wider.
-                    .frame(maxWidth: floats ? (visibleColumn ?? .infinity) : .infinity, alignment: .trailing)
+                    .frame(maxWidth: floats ? visibleColumn : .infinity, alignment: .trailing)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    // Zero height in the inset, drawn upward from the bar: the panel floats over
+                    // Zero height in the inset, drawn upward from the page's foot: the panel floats over
                     // the page instead of taking room from it.
                     .frame(height: floats ? 0 : nil, alignment: .bottom)
                     .allowsHitTesting(!collapsed)
@@ -635,6 +711,8 @@ struct DashboardRootView: View {
             TranscriberActionBar(
                 title: bar.title,
                 detail: bar.detail,
+                context: bar.context,
+                titleSymbol: appState.selectedTab.barSymbol,
                 toast: bar.toast,
                 toastActionLabel: bar.toastActionLabel,
                 onToastAction: { meetingsChrome.toastActionRequest &+= 1 },
@@ -644,15 +722,26 @@ struct DashboardRootView: View {
                 onHint: { meetingsChrome.hintRequest &+= 1 },
                 secondaryLabel: bar.secondaryLabel,
                 secondaryShortcut: bar.secondaryShortcut,
+                secondaryEnabled: bar.secondaryEnabled,
                 onSecondary: { meetingsChrome.secondaryRequest &+= 1 },
                 primaryLabel: bar.primaryLabel,
                 onPrimary: { meetingsChrome.primaryRequest &+= 1 },
+                primaryEnabled: bar.primaryEnabled,
+                primaryShortcut: bar.primaryShortcut,
                 primaryEscapeHint: bar.primaryEscapeHint,
-                dropsSecondaryWhenTight: bar.dropsSecondaryWhenTight,
-                onAsk: { meetingsChrome.toggleChatPanel() },
+                onAsk: bar.showsAsk ? {
+                    // The same window Command-J opens on the page that asks in a window.
+                    if bar.asksInWindow { controller.showMeetingChatWindow() } else { meetingsChrome.toggleChatPanel() }
+                } : nil,
                 onActions: { meetingsChrome.actionsRequest &+= 1 },
-                allowsCompactActions: appState.selectedTab == .people
+                editSession: bar.editSession,
+                onSave: { meetingsChrome.primaryRequest &+= 1 },
+                onCancel: { meetingsChrome.cancelRequest &+= 1 },
+                onShowError: { meetingsChrome.showErrorRequest &+= 1 }
             )
+            // The bar hangs in a safe area inset, so without this a click between two buttons
+            // would reach the row that has scrolled under it.
+            .transcriberWindowDragArea()
         }
     }
 
@@ -670,9 +759,7 @@ struct DashboardRootView: View {
 
     /// True while the window shows a meeting page, whichever screen opened it.
     private var showsMeetingDocument: Bool {
-        guard case .document = appState.meetingsNavigationState else { return false }
-        if appState.isSearchActive { return true }
-        return appState.selectedTab == .meetings
+        appState.showsMeetingDocument
     }
 
     private var hasOpenMeeting: Bool {
@@ -682,23 +769,39 @@ struct DashboardRootView: View {
         return false
     }
 
+    /// Asks for calendar access, or opens System Settings once macOS will not ask again.
+    private func reviewCalendarPermission() {
+        calendarPermission.refresh()
+        guard calendarPermission.canRequest else {
+            CalendarIntegration.openPrivacy()
+            return
+        }
+        Task { @MainActor in
+            await calendarPermission.requestAccess()
+            if calendarPermission.granted { await controller.calendarAccessDidChange() }
+        }
+    }
+
     @ViewBuilder
     private var detailContent: some View {
         if appState.isSearchActive,
            case .document(let id) = appState.meetingsNavigationState {
-            MeetingDetailView(
-                meeting: appState.selectedMeeting,
-                controller: controller,
-                appState: appState,
-                onBack: {
-                    appState.meetingsNavigationState = .browser
-                    appState.selectedMeetingID = nil
-                    appState.selectedMeetingRecord = nil
-                },
-                backLabel: "Back to Search",
-                chrome: meetingsChrome
-            )
-            .id(id)
+            GeometryReader { proxy in
+                MeetingDetailView(
+                    meeting: appState.selectedMeeting,
+                    controller: controller,
+                    appState: appState,
+                    onBack: {
+                        appState.meetingsNavigationState = .browser
+                        appState.selectedMeetingID = nil
+                        appState.selectedMeetingRecord = nil
+                    },
+                    backLabel: "Back to Search",
+                    chrome: meetingsChrome,
+                    initialPageSize: proxy.size
+                )
+                .id(id)
+            }
         } else {
             switch appState.selectedTab {
             case .dictations:
@@ -706,15 +809,25 @@ struct DashboardRootView: View {
             case .insights:
                 InsightsView(
                     initialSection: appState.insightsInitialSection,
+                    achievements: appState.achievements,
+                    detail: Binding(get: { appState.achievementDetail }, set: { appState.achievementDetail = $0 }),
+                    supportActions: AchievementPresentation.supportActions(
+                        starClicked: appState.config.contributionGitHubStarClicked,
+                        coffeeClicked: appState.config.contributionBuyMeCoffeeClicked),
+                    onSupport: controller.openAchievementSupport,
                     loadSnapshot: { range in
                         if let rendered = controller.insightsRenderSnapshot { return rendered }
                         return try await controller.insightsSnapshot(range: range)
+                    },
+                    loadFigures: { range in
+                        if let rendered = controller.insightsRenderSnapshot { return InsightsSnapshotLoader.fixed(rendered) }
+                        return InsightsSnapshotLoader(databaseURL: controller.speakerIdentityStore.resolvedDatabaseURL)
+                            .figures(range: range)
                     },
                     loadCuriosity: { range, now in
                         try await controller.insightsWordsBeforeCodeSwitch(range: range, now: now)
                     },
                     onBack: { controller.closeInsights() },
-                    originTab: appState.insightsReturnTab,
                     onAsk: { controller.showMeetingChatWindow() },
                     onOpenDictations: {
                         appState.meetingsNavigationState = .browser
@@ -726,6 +839,21 @@ struct DashboardRootView: View {
                 MeetingsView(appState: appState, controller: controller, chrome: meetingsChrome)
             case .templates:
                 TemplatesPage(appState: appState, controller: controller)
+            case .widgets:
+                WidgetsPage(
+                    screen: Binding(get: { appState.widgetsPageScreen }, set: { appState.widgetsPageScreen = $0 }),
+                    events: appState.upcomingCalendarEvents,
+                    calendarAllowed: CalendarAccountsPresentation.suppliesMeetings(
+                        macAccess: calendarPermission.granted, accounts: appState.calendarAccounts),
+                    onReviewCalendar: reviewCalendarPermission,
+                    onEdit: { controller.openSettings(.pane(.appearance), anchor: SettingsSearchIndex.anchor("Widgets")) },
+                    onAsk: { controller.showMeetingChatWindow() }
+                )
+                .onAppear { calendarPermission.refresh() }
+                // Access can change in System Settings while the page is open.
+                .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+                    calendarPermission.refresh()
+                }
             case .meetingChat:
                 MeetingsView(appState: appState, controller: controller, chrome: meetingsChrome)
             case .people:
@@ -737,4 +865,12 @@ struct DashboardRootView: View {
             }
         }
     }
+}
+
+// MARK: - DASHBOARD ROOT VIEW METRICS
+/// Local lengths of the dashboard root. The theme applies the window zoom when it reads a length.
+private enum DashboardRootViewMetrics {
+    /// The side inset of a page's bar, which the window buttons must clear when the page reaches
+    /// the top edge.
+    static var barInset: CGFloat { rem(16) }
 }

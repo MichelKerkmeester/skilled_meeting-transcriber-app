@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import Foundation
 import FluidAudio
+import HeadlessPresentationTestSupport
 import TranscriberCore
 import Testing
 import WhisperKit
@@ -15,7 +16,7 @@ struct BufferedTranscriptionBackendIntegrationTests {
                    && ProcessInfo.processInfo.environment["TRANSCRIBER_BUFFERED_SOAK_FIXTURE_DIR"] != nil))
     func parakeetV3ProgressesAcrossMultipleSpeechWindows() async throws {
         let directory = try #require(ProcessInfo.processInfo.environment["TRANSCRIBER_BUFFERED_SOAK_FIXTURE_DIR"])
-        try #require(ManagedASRModelPlans.parakeetV3().isComplete(), "A validated local v3 installation is required; this test must not download or repair models")
+        try #require(ManagedASRModelPlans.parakeetV3().isComplete(), "A validated local v3 installation is required; this test must not download or repair models. \(TranscriberTestHostModelsHint)")
         let converter = AudioConverter()
         var samples: [Float] = []
         for name in ["01-validation-request-21.4s.wav", "02-release-readiness-19.8s.wav", "03-diff-explanation-16.9s.wav"] {
@@ -70,7 +71,7 @@ struct BufferedTranscriptionBackendIntegrationTests {
         let samples = try AudioConverter().resampleAudioFile(
             URL(fileURLWithPath: directory).appendingPathComponent(fixture))
         if backend == "parakeet" {
-            try #require(ManagedASRModelPlans.parakeetV3().isComplete())
+            try #require(ManagedASRModelPlans.parakeetV3().isComplete(), "\(TranscriberTestHostModelsHint)")
             let transcriber = FluidAudioTranscriber()
             try await transcriber.loadModels(version: .v3)
             do {
@@ -81,7 +82,7 @@ struct BufferedTranscriptionBackendIntegrationTests {
             } catch { await transcriber.shutdown(); throw error }
         } else {
             let model = ProcessInfo.processInfo.environment["TRANSCRIBER_BUFFERED_WHISPER_MODEL"] ?? "large-v3-v20240930_626MB"
-            try #require(ManagedASRModelPlans.whisperKit(modelName: model).isComplete())
+            try #require(ManagedASRModelPlans.whisperKit(modelName: model).isComplete(), "\(TranscriberTestHostModelsHint)")
             let transcriber = WhisperKitTranscriber()
             try await transcriber.loadModel(modelName: model)
             do {
@@ -100,7 +101,7 @@ struct BufferedTranscriptionBackendIntegrationTests {
                    && ProcessInfo.processInfo.environment["TRANSCRIBER_BUFFERED_SPEECH_FIXTURE"] != nil))
     func parakeetV3RealAudioProducesTimedPreviews() async throws {
         let fixture = try #require(ProcessInfo.processInfo.environment["TRANSCRIBER_BUFFERED_SPEECH_FIXTURE"])
-        try #require(ManagedASRModelPlans.parakeetV3().isComplete(), "A validated local v3 installation is required; this test must not download or repair models")
+        try #require(ManagedASRModelPlans.parakeetV3().isComplete(), "A validated local v3 installation is required; this test must not download or repair models. \(TranscriberTestHostModelsHint)")
         let samples = try AudioConverter().resampleAudioFile(URL(fileURLWithPath: fixture))
         #expect(samples.count >= 15 * 16_000)
         let transcriber = FluidAudioTranscriber()
@@ -164,7 +165,7 @@ struct BufferedTranscriptionBackendIntegrationTests {
                    && ProcessInfo.processInfo.environment["TRANSCRIBER_BUFFERED_SPEECH_FIXTURE"] != nil),
           arguments: FamilyModel.allCases)
     func parakeetFamilyRealAudioProducesProgressivePreviews(model: FamilyModel) async throws {
-        try #require(model.plan.isComplete(), "Install and validate \(model.rawValue) locally before opting into this no-download smoke test")
+        try #require(model.plan.isComplete(), "Install and validate \(model.rawValue) locally before opting into this no-download smoke test. \(TranscriberTestHostModelsHint)")
         let fixture = try #require(ProcessInfo.processInfo.environment["TRANSCRIBER_BUFFERED_SPEECH_FIXTURE"])
         let fixtureURL = URL(fileURLWithPath: fixture)
         let samples = try AudioConverter().resampleAudioFile(fixtureURL)
@@ -211,7 +212,7 @@ struct BufferedTranscriptionBackendIntegrationTests {
     func whisperRealAudioProducesTimedProgressivePreviews() async throws {
         let model = ProcessInfo.processInfo.environment["TRANSCRIBER_BUFFERED_WHISPER_MODEL"] ?? "tiny"
         let plan = ManagedASRModelPlans.whisperKit(modelName: model)
-        try #require(plan.isComplete(), "A validated local Whisper installation is required; this test must not download or repair models")
+        try #require(plan.isComplete(), "A validated local Whisper installation is required; this test must not download or repair models. \(TranscriberTestHostModelsHint)")
         let fixture = try #require(ProcessInfo.processInfo.environment["TRANSCRIBER_BUFFERED_SPEECH_FIXTURE"])
         let fixtureURL = URL(fileURLWithPath: fixture)
         let samples = try AudioConverter().resampleAudioFile(fixtureURL)
@@ -297,7 +298,7 @@ struct BufferedTranscriptionBackendIntegrationTests {
         let directory = try #require(ProcessInfo.processInfo.environment["TRANSCRIBER_BUFFERED_SOAK_FIXTURE_DIR"])
         let model = ProcessInfo.processInfo.environment["TRANSCRIBER_BUFFERED_WHISPER_MODEL"] ?? "tiny"
         try #require(ManagedASRModelPlans.whisperKit(modelName: model).isComplete(),
-            "Requires an installed validated model; no downloads or repairs")
+            "Requires an installed validated model; no downloads or repairs. \(TranscriberTestHostModelsHint)")
         let converter = AudioConverter()
         var samples: [Float] = []
         for name in ["01-validation-request-21.4s.wav", "02-release-readiness-19.8s.wav", "03-diff-explanation-16.9s.wav"] {
@@ -329,7 +330,7 @@ struct BufferedTranscriptionBackendIntegrationTests {
     func whisperSustainsFiveMinutesWithLongPauses() async throws {
         let directory = try #require(ProcessInfo.processInfo.environment["TRANSCRIBER_BUFFERED_SOAK_FIXTURE_DIR"])
         let model = ProcessInfo.processInfo.environment["TRANSCRIBER_BUFFERED_WHISPER_MODEL"] ?? "large-v3-v20240930_626MB"
-        try #require(ManagedASRModelPlans.whisperKit(modelName: model).isComplete(), "Requires an installed model; no downloads")
+        try #require(ManagedASRModelPlans.whisperKit(modelName: model).isComplete(), "Requires an installed model; no downloads. \(TranscriberTestHostModelsHint)")
         let converter = AudioConverter()
         let names = ["01-validation-request-21.4s.wav", "02-release-readiness-19.8s.wav", "03-diff-explanation-16.9s.wav"]
         let recordings = try names.map { try converter.resampleAudioFile(URL(fileURLWithPath: directory).appendingPathComponent($0)) }
@@ -430,7 +431,7 @@ struct BufferedTranscriptionBackendIntegrationTests {
     func whisperTinySyntheticTamilProgressivePreview(language: WhisperKitLanguage) async throws {
         let model = "tiny"
         try #require(ManagedASRModelPlans.whisperKit(modelName: model).isComplete(),
-            "Whisper Tiny must already be validated locally; no model download or repair is permitted")
+            "Whisper Tiny must already be validated locally; no model download or repair is permitted. \(TranscriberTestHostModelsHint)")
         let fixture = try #require(ProcessInfo.processInfo.environment["TRANSCRIBER_BUFFERED_WHISPER_TAMIL_FIXTURE"])
         let fixtureURL = URL(fileURLWithPath: fixture)
         let samples = try AudioConverter().resampleAudioFile(fixtureURL)

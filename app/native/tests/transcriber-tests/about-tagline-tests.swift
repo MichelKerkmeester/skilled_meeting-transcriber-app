@@ -28,7 +28,9 @@ struct AboutTaglineTests {
                 .appendingPathComponent("about-view.swift"),
             encoding: .utf8
         )
-        #expect(about.contains("TranscriberPaneHeader(title: \"About \\(appName)\", subtitle: Self.tagline)"))
+        // The heading is the one every Settings section wears, with the tagline under it.
+        #expect(about.contains("SettingsPaneTitle(title: \"About \\(appName)\")"))
+        #expect(about.contains("Text(Self.tagline)"))
     }
 
     @Test("onboarding welcome shows the approved setup subtitle")

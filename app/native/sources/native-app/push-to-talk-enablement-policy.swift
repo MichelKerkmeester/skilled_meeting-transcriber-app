@@ -53,10 +53,26 @@ enum PushToTalkEnablementPolicy {
             self == .paste
         }
 
-        var missingPermissionsMessage: String {
-            requiresAccessibility
-                ? "Grant Microphone, Accessibility, and Input Monitoring to use Push to Talk."
-                : "Grant Microphone and Input Monitoring to use Push to Talk."
+        private static let messageStart = "Grant "
+        private static let messageEnd = " to use Push to Talk."
+
+        /// The sentence for the grants that are missing and no others, so it agrees with the word a
+        /// blocked row reads. Without a snapshot it names every grant this profile needs.
+        func missingPermissionsMessage(for permissions: OnboardingPermissionSnapshot?) -> String {
+            var needed: [(name: String, isHeld: Bool)] = [("Microphone", permissions?.microphone ?? false)]
+            if requiresAccessibility { needed.append(("Accessibility", permissions?.accessibility ?? false)) }
+            needed.append(("Input Monitoring", permissions?.inputMonitoring ?? false))
+            let missing = needed.filter { !$0.isHeld }.map(\.name)
+            let names = missing.isEmpty ? needed.map(\.name) : missing
+            let list = names.count > 1
+                ? names.dropLast().joined(separator: ", ") + " and " + names[names.count - 1]
+                : names[0]
+            return Self.messageStart + list + Self.messageEnd
+        }
+
+        /// Whether a message is one of these sentences, so a later grant can replace or clear it.
+        static func isMissingPermissionsMessage(_ message: String) -> Bool {
+            message.hasPrefix(messageStart) && message.hasSuffix(messageEnd)
         }
     }
 

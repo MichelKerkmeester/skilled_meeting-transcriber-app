@@ -10,12 +10,13 @@ struct AboutView: View {
     let onShare: (ContributionMilestoneAction) -> Void
     let onOpenManualDiagnosticReport: () -> Void
     let onSetAutomaticDiagnosticIssuePrompts: (Bool) -> Void
-    /// Invokes the app's existing updater. The settings window wires the controller's own update
+    /// Invokes the app's existing updater. The Settings page wires the controller's own update
     /// check here, so the version block opens the updater directly instead of naming a path.
     var onOpenUpdater: (() -> Void)? = nil
 
     static let tagline = AppIdentity.tagline
 
+    @Environment(\.transcriberPageWidth) private var pageWidth
     @State private var noticesFocus: AboutNoticesFocus?
     @State private var showsAcknowledgements = false
     private let githubURL = "https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app"
@@ -36,40 +37,49 @@ struct AboutView: View {
 
     /// The fallback guidance the version block shows when an update check fails, naming the menu
     /// bar path the installed updater still answers to.
-    static let menuBarUpdateGuidance = "Use the menu bar icon > Check for Updates..."
+    static let menuBarUpdateGuidance = "Use Check for Updates in the menu bar icon to try again."
 
     var body: some View {
+        // The same column, insets and grouped cards as the other Settings sections, so switching
+        // from General to About shifts nothing.
         ScrollView {
-            VStack(alignment: .leading, spacing: TranscriberTheme.spacing20) {
-                // The pane header names the app and shows the tagline under it.
-                TranscriberPaneHeader(title: "About \(appName)", subtitle: Self.tagline)
+            VStack(alignment: .leading, spacing: 0) {
+                // The heading is the one every section wears, at their height, with the tagline
+                // under it.
+                SettingsPaneTitle(title: "About \(appName)")
+                    .padding(.top, TranscriberTheme.spacing16)
+                Text(Self.tagline)
+                    .font(TranscriberTheme.caption())
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
 
                 versionCard
+                    .padding(.top, TranscriberTheme.spacing16)
 
                 // MARK: - 1. SUPPORT
-                aboutSection("Support") {
-                    aboutRow("Support development") {
+                SettingsGroup(title: "Support") {
+                    SettingsRow(label: "Support development", controlWidth: nil) {
                         HStack(spacing: TranscriberTheme.spacing8) {
-                            actionButton("Coffee", icon: "cup.and.saucer") {
+                            actionButton("Coffee", trailing: .arrowUpRight) {
                                 if let url = URL(string: coffeeURL) { NSWorkspace.shared.open(url) }
                             }
-                            actionButton("Source code", icon: "arrow.up.right.square") {
+                            actionButton("Source code", trailing: .arrowUpRight) {
                                 if let url = URL(string: githubURL) { NSWorkspace.shared.open(url) }
                             }
                         }
                     }
 
-                    Divider().background(TranscriberTheme.surfaceBorder)
+                    SettingsDivider()
 
-                    aboutRow("Report a problem") {
-                        actionButton("Open report", icon: "exclamationmark.bubble") {
+                    SettingsRow(label: "Report a problem", controlWidth: nil) {
+                        actionButton("Open report") {
                             onOpenManualDiagnosticReport()
                         }
                     }
 
-                    Divider().background(TranscriberTheme.surfaceBorder)
+                    SettingsDivider()
 
-                    aboutRow("Automatic issue reporting prompts") {
+                    SettingsRow(label: "Automatic issue reporting prompts", controlWidth: nil) {
                         Toggle("Auto reporting", isOn: Binding(
                             get: { appState.config.enableAutomaticDiagnosticIssuePrompts },
                             set: onSetAutomaticDiagnosticIssuePrompts
@@ -82,116 +92,83 @@ struct AboutView: View {
                 }
 
                 // MARK: - 2. LOCAL DATA AND LICENSES
-                aboutSection("Local data and licenses") {
-                    aboutRow("App data") {
-                        actionButton("Open data folder", icon: "folder") {
-                            NSWorkspace.shared.selectFile(nil, inFileViewerRootedAtPath: appDataPath)
-                        }
+                SettingsGroup(title: "Local data and licenses") {
+                    SettingsRow(label: "App data", controlWidth: nil) {
+                        openDataFolderButton
                     }
 
-                    Divider().background(TranscriberTheme.surfaceBorder)
+                    SettingsDivider()
 
-                    aboutRow("App licenses") {
-                        Button {
-                            noticesFocus = .top
-                        } label: {
-                            HStack(spacing: TranscriberTheme.spacing8) {
-                                Text("Apache License 2.0 · Based on work by Pranav Hari, MIT")
-                                    .font(TranscriberTheme.callout())
-                                    .foregroundStyle(TranscriberTheme.textSecondary)
-                                TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall)
-                                    .foregroundStyle(TranscriberTheme.textTertiary)
-                            }
-                        }
-                        .buttonStyle(.transcriber(.quiet, compresses: false))
-                        .help("Open the license documents and third-party notices")
-                        .accessibilityLabel("App licenses, Apache 2.0 and inherited code MIT")
+                    aboutLinkRow("App licenses", detail: "Apache License 2.0 · Based on work by Pranav Hari, MIT",
+                                 help: "Open the license documents and third-party notices") {
+                        noticesFocus = .top
                     }
 
-                    Divider().background(TranscriberTheme.surfaceBorder)
+                    SettingsDivider()
 
-                    aboutRow("Third-party notices") {
-                        Button {
-                            noticesFocus = .top
-                        } label: {
-                            HStack(spacing: TranscriberTheme.spacing8) {
-                                Text("Libraries and fonts")
-                                    .font(TranscriberTheme.callout())
-                                    .foregroundStyle(TranscriberTheme.textSecondary)
-                                TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall)
-                                    .foregroundStyle(TranscriberTheme.textTertiary)
-                            }
-                        }
-                        .buttonStyle(.transcriber(.quiet, compresses: false))
-                        .help("Open third-party notices and the bundled licenses")
-                        .accessibilityLabel("Third-party notices, libraries and fonts")
+                    aboutLinkRow("Third-party notices", detail: "Libraries and fonts",
+                                 help: "Open third-party notices and the bundled licenses") {
+                        noticesFocus = .thirdParty
                     }
 
-                    Divider().background(TranscriberTheme.surfaceBorder)
+                    SettingsDivider()
 
-                    aboutRow("Model terms") {
-                        Button {
-                            noticesFocus = .modelTerms
-                        } label: {
-                            HStack(spacing: TranscriberTheme.spacing8) {
-                                Text("Model terms")
-                                    .font(TranscriberTheme.callout())
-                                    .foregroundStyle(TranscriberTheme.textSecondary)
-                                TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall)
-                                    .foregroundStyle(TranscriberTheme.textTertiary)
-                            }
-                        }
-                        .buttonStyle(.transcriber(.quiet, compresses: false))
-                        .accessibilityLabel("Model terms")
+                    aboutLinkRow("Model terms", detail: "Licenses and usage policies",
+                                 help: "Open the model licenses and usage policies") {
+                        noticesFocus = .modelTerms
                     }
 
-                    Divider().background(TranscriberTheme.surfaceBorder)
+                    SettingsDivider()
 
-                    aboutRow("Acknowledgements") {
-                        Button {
-                            showsAcknowledgements.toggle()
-                        } label: {
+                    // The whole row opens the credits, as the link rows above it do.
+                    Button {
+                        showsAcknowledgements.toggle()
+                    } label: {
+                        SettingsRow(label: "Acknowledgements", controlWidth: nil) {
                             HStack(spacing: TranscriberTheme.spacing8) {
                                 Text("\(AboutAcknowledgements.acknowledgements.count) libraries and models")
-                                    .font(TranscriberTheme.callout())
+                                    .font(TranscriberTheme.caption())
                                     .foregroundStyle(TranscriberTheme.textSecondary)
                                 TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
                                     .foregroundStyle(TranscriberTheme.textTertiary)
                                     .rotationEffect(.degrees(showsAcknowledgements ? 180 : 0))
                             }
                         }
-                        .buttonStyle(.transcriber(.quiet, compresses: false))
-                        .accessibilityLabel("Acknowledgements")
-                        .accessibilityValue(showsAcknowledgements ? "Expanded" : "Collapsed")
+                        .contentShape(Rectangle())
                     }
+                    .buttonStyle(.transcriber(.quiet, compresses: false))
+                    .accessibilityLabel("Acknowledgements")
+                    .accessibilityValue(showsAcknowledgements ? "Expanded" : "Collapsed")
                 }
 
                 if showsAcknowledgements {
-                    aboutSection("Acknowledgements") {
-                        ForEach(Array(AboutAcknowledgements.aboutPageSections().enumerated()), id: \.element.id) { item in
-                            acknowledgementGroup(item.element, isFirst: item.offset == 0)
+                    SettingsGroup(title: "Acknowledgements") {
+                        VStack(alignment: .leading, spacing: 0) {
+                            ForEach(Array(AboutAcknowledgements.aboutPageSections().enumerated()), id: \.element.id) { item in
+                                acknowledgementGroup(item.element, isFirst: item.offset == 0)
+                            }
                         }
+                        .padding(.vertical, TranscriberTheme.spacing12)
                     }
                 }
 
                 if ContributionSocialShare.completedWordMilestone(totalWords: appState.dictationStats.totalWords) != nil {
-                    aboutSection("Spread the word") {
-                        aboutRow("Share \(appName)") {
-                            HStack(spacing: TranscriberTheme.spacing12) {
-                                Button("Post on X") { onShare(.tweetAboutTranscriber) }
-                                Button("LinkedIn") { onShare(.postOnLinkedIn) }
+                    SettingsGroup(title: "Spread the word") {
+                        SettingsRow(label: "Share \(appName)", controlWidth: nil) {
+                            HStack(spacing: TranscriberTheme.spacing8) {
+                                actionButton("Post on X", trailing: .arrowUpRight) { onShare(.tweetAboutTranscriber) }
+                                actionButton("LinkedIn", trailing: .arrowUpRight) { onShare(.postOnLinkedIn) }
                             }
-                            .buttonStyle(.transcriber(.quiet, compresses: false))
-                            .font(TranscriberTheme.callout())
-                            .foregroundStyle(TranscriberTheme.accentText)
                         }
                     }
                 }
-
-                Spacer(minLength: TranscriberTheme.spacing24)
             }
-            .transcriberPage()
+            .environment(\.settingsGroupStyle, .formCard)
+            .frame(maxWidth: SettingsPageMetrics.formWidth)
+            .padding(.horizontal, TranscriberFluidLength.pageGutter.points(width: pageWidth))
+            .padding(.top, rem(SettingsFormMetrics.formTopInset))
             .padding(.bottom, TranscriberTheme.spacing32)
+            .frame(maxWidth: .infinity)
         }
         .background(TranscriberTheme.backgroundBase)
         .sheet(item: $noticesFocus) { focus in
@@ -201,50 +178,48 @@ struct AboutView: View {
 
     // MARK: - VERSION BLOCK
 
-    /// One version card naming the available and installed versions together, with the one
-    /// Open updater action that invokes the app's existing updater directly.
+    /// One version card: an icon, a title and one line, with the one Open updater action that
+    /// invokes the app's existing updater directly. The line is the installed version, or the
+    /// updater's reason when it has one, and the version then joins the title.
     @ViewBuilder
     private var versionCard: some View {
         let block = versionBlock
-        TranscriberCard(inset: TranscriberTheme.spacing16) {
+        TranscriberCard(style: .raised, inset: rem(SettingsFormMetrics.cardRowInset)) {
             HStack(alignment: .center, spacing: TranscriberTheme.spacing12) {
                 TranscriberStoredIcon(symbol: block.systemImage, size: TranscriberTheme.glyphLarge)
-                    .foregroundStyle(block.updateAvailable ? TranscriberTheme.info : TranscriberTheme.successText)
-                    .frame(width: rem(32), height: rem(32))
+                    .foregroundStyle(block.updateAvailable ? TranscriberTheme.info
+                        : (block.showsWarningTone ? TranscriberStatusTone.warning.ink : TranscriberTheme.successText))
+                    .frame(width: TranscriberTheme.glyphDisplay, height: TranscriberTheme.glyphDisplay)
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
-                    Text(block.title)
-                        .font(TranscriberTheme.headline())
-                        .foregroundStyle(TranscriberTheme.textPrimary)
-                    if let message = block.message {
-                        Text(message)
+                    // The reason names the way out, so it wraps to two lines and is never cut. The
+                    // installed version moves up to the title then, so the cards below jump one
+                    // line at most between two update states.
+                    if let reason = Self.reasonLine(block) {
+                        ViewThatFits(in: .horizontal) {
+                            HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing8) {
+                                versionTitle(block)
+                                installedText(block)
+                            }
+                            VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
+                                versionTitle(block)
+                                installedText(block)
+                            }
+                        }
+                        Text(reason)
                             .font(TranscriberTheme.callout())
                             .foregroundStyle(TranscriberTheme.textSecondary)
+                            .lineLimit(2)
                             .fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        versionTitle(block)
+                        installedText(block)
                     }
-                    if block.showsUpdateFallback {
-                        Text("\(Self.menuBarUpdateGuidance) to try again.")
-                            .font(TranscriberTheme.caption())
-                            .foregroundStyle(TranscriberTheme.textSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Text(block.installedLine)
-                        .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
                 }
                 Spacer(minLength: TranscriberTheme.spacing12)
                 if let updaterTitle = block.updaterTitle {
-                    Button {
+                    actionButton(updaterTitle, trailing: .arrowRight) {
                         if let onOpenUpdater { onOpenUpdater() }
-                    } label: {
-                        HStack(spacing: TranscriberTheme.spacing6) {
-                            Text(updaterTitle)
-                                .font(TranscriberTheme.calloutMedium())
-                            TranscriberIcon(.arrowRight, size: TranscriberTheme.glyphSmall)
-                        }
-                        .padding(.horizontal, TranscriberTheme.spacing12)
-                        .frame(minHeight: TranscriberTheme.controlHeight)
                     }
-                    .buttonStyle(.transcriber(.secondary))
                     .fixedSize()
                     .help("Open the updater")
                 }
@@ -253,43 +228,53 @@ struct AboutView: View {
         }
     }
 
+    private func versionTitle(_ block: AboutVersionBlock) -> some View {
+        Text(block.title)
+            .font(TranscriberTheme.headline())
+            .foregroundStyle(TranscriberTheme.textPrimary)
+    }
+
+    private func installedText(_ block: AboutVersionBlock) -> some View {
+        Text(block.installedLine)
+            .font(TranscriberTheme.callout())
+            .foregroundStyle(TranscriberTheme.textSecondary)
+            .lineLimit(1)
+    }
+
+    /// The reason line: what the updater says and the way to try again when a check failed. Nil
+    /// when the state has nothing to add, so the installed line stands alone under the title.
+    static func reasonLine(_ block: AboutVersionBlock) -> String? {
+        var parts: [String] = []
+        if let message = block.message { parts.append(message) }
+        if block.showsUpdateFallback { parts.append(menuBarUpdateGuidance) }
+        return parts.isEmpty ? nil : parts.joined(separator: " ")
+    }
+
+    /// The one line under the title: what the updater says, the way to try again when a check
+    /// failed, and the version that is installed.
+    static func versionLine(_ block: AboutVersionBlock) -> String {
+        var parts: [String] = []
+        if let reason = reasonLine(block) { parts.append(reason) }
+        parts.append(block.installedLine)
+        return parts.joined(separator: " ")
+    }
+
     // MARK: - COMPONENTS
 
-    /// A group heading in sentence case at the 11 point semibold of every Settings group heading,
-    /// held close to the card it names so the gap between groups stays larger than the one inside.
-    @ViewBuilder
-    private func aboutSection(_ title: String, @ViewBuilder content: () -> some View) -> some View {
-        VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-            Text(title)
-                .font(TranscriberTheme.sectionHeading())
-                .foregroundStyle(TranscriberTheme.textTertiary)
-                .padding(.leading, TranscriberTheme.spacing2)
-                .accessibilityAddTraits(.isHeader)
-            aboutCard(content: content)
-        }
-    }
-
-    @ViewBuilder
-    private func aboutCard(@ViewBuilder content: () -> some View) -> some View {
-        TranscriberCard(inset: TranscriberTheme.spacing16) {
-            VStack(alignment: .leading, spacing: 0) {
-                content()
+    /// A row that opens the notices sheet: the whole settings row is the button, its name with the
+    /// supporting line beneath it and a trailing chevron.
+    private func aboutLinkRow(_ label: String, detail: String, help: String,
+                              action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            SettingsRow(label: label, description: detail, controlWidth: nil) {
+                TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
             }
+            .contentShape(Rectangle())
         }
-    }
-
-    @ViewBuilder
-    private func aboutRow(_ label: String, @ViewBuilder control: () -> some View) -> some View {
-        HStack {
-            // The label keeps its width so a long trailing value wraps instead of the label.
-            Text(label)
-                .font(TranscriberTheme.body())
-                .foregroundStyle(TranscriberTheme.textPrimary)
-                .layoutPriority(1)
-            Spacer()
-            control()
-        }
-        .padding(.vertical, TranscriberTheme.spacing6)
+        .buttonStyle(.transcriber(.quiet, compresses: false))
+        .help(help)
+        .accessibilityLabel("\(label), \(detail)")
     }
 
     /// One acknowledgement group inside the card: its heading, then its rows split by dividers.
@@ -303,7 +288,7 @@ struct AboutView: View {
             .accessibilityAddTraits(.isHeader)
         ForEach(Array(section.entries.enumerated()), id: \.element.id) { item in
             if item.offset > 0 {
-                Divider().background(TranscriberTheme.surfaceBorder)
+                SettingsDivider()
             }
             if section.drawsCompactRows {
                 compactAcknowledgement(item.element)
@@ -351,21 +336,27 @@ struct AboutView: View {
         .accessibilityElement(children: .combine)
     }
 
-    @ViewBuilder
-    private func actionButton(_ title: String, icon: String? = nil, action: @escaping () -> Void) -> some View {
+    private func actionButton(_ title: String, trailing: TranscriberPhosphorName? = nil,
+                              action: @escaping () -> Void) -> some View {
         Button(action: action) {
+            TranscriberButtonLabel(title, trailing: trailing)
+        }
+        .buttonStyle(.transcriber(.secondary, size: .regular))
+    }
+
+    /// The one button with a glyph before its words, on the padded label's own measures.
+    private var openDataFolderButton: some View {
+        Button {
+            NSWorkspace.shared.selectFile(nil, inFileViewerRootedAtPath: appDataPath)
+        } label: {
             HStack(spacing: TranscriberTheme.spacing6) {
-                if let icon {
-                    TranscriberStoredIcon(symbol: icon, size: TranscriberTheme.glyphSmall)
-                }
-                Text(title)
-                    .font(TranscriberTheme.calloutMedium())
+                TranscriberStoredIcon(symbol: "folder", size: TranscriberTheme.glyphSmall)
+                Text("Open data folder")
+                    .font(TranscriberTheme.captionMedium())
             }
-            .padding(.horizontal, TranscriberTheme.spacing12)
-            .padding(.vertical, TranscriberTheme.spacing6)
-            .frame(minWidth: rem(84))
+            .padding(.horizontal, TranscriberTheme.spacing10)
             .frame(minHeight: TranscriberTheme.controlHeight)
         }
-        .buttonStyle(.transcriber(.secondary))
+        .buttonStyle(.transcriber(.secondary, size: .regular))
     }
 }

@@ -265,8 +265,14 @@ enum MeetingChatClient {
             let system = fitted.prompt.system; let user = fitted.prompt.user
             progress(correction?.progressLabel ?? "Preparing answer")
             try await validateContext()
-            let raw = try await generator.generate(.init(system: system, user: user, config: config, sessionID: sessionID,
-                onReasoningSummary: { summary in await reasoningSummary(iteration, summary) }, outputTokenLimit: budget.maximumOutputTokens, images: images))
+            let raw: String
+            do {
+                raw = try await generator.generate(.init(system: system, user: user, config: config, sessionID: sessionID,
+                    onReasoningSummary: { summary in await reasoningSummary(iteration, summary) }, outputTokenLimit: budget.maximumOutputTokens, images: images))
+            } catch MeetingTextGenerationError.lengthLimit {
+                // The one repair pass asks for a concise answer, which can still fit.
+                throw MeetingChatHarnessError.oversizedResponse
+            }
             try Task.checkCancellation()
             try await validateContext()
             let issue: MeetingChatHarnessError

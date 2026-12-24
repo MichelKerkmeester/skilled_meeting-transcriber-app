@@ -3,6 +3,7 @@
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
 import AppKit
+import SwiftUI
 import Foundation
 
 private final class PostInstallSafetyTimer: @unchecked Sendable {
@@ -294,45 +295,16 @@ enum PostInstallChecker {
     }
 
     private static func showInstallProgress(appName: String) -> NSWindow {
-        let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 360, height: 116),
-            styleMask: [.titled],
-            backing: .buffered,
-            defer: false
-        )
+        let view = LaunchProgressView(headline: String(format: NSLocalizedString(
+            "Copying %@ to Applications…",
+            comment: "Install progress label"), appName))
+        let window = NSWindow(contentViewController: NSHostingController(rootView: view))
+        window.styleMask = [.titled]
         window.title = String(format: NSLocalizedString("Installing %@",
             comment: "Install progress window title"), appName)
         window.isReleasedWhenClosed = false
         window.level = .floating
-
-        let content = NSView(frame: window.contentView?.bounds ?? .zero)
-        content.translatesAutoresizingMaskIntoConstraints = false
-
-        let label = NSTextField(labelWithString: String(format: NSLocalizedString(
-            "Copying %@ to Applications...",
-            comment: "Install progress label"), appName))
-        label.font = AppFonts.font(size: 13)
-        label.alignment = .center
-        label.translatesAutoresizingMaskIntoConstraints = false
-
-        let spinner = NSProgressIndicator()
-        spinner.style = .spinning
-        spinner.controlSize = .regular
-        spinner.isIndeterminate = true
-        spinner.translatesAutoresizingMaskIntoConstraints = false
-        spinner.startAnimation(nil)
-
-        content.addSubview(spinner)
-        content.addSubview(label)
-        window.contentView = content
-
-        NSLayoutConstraint.activate([
-            spinner.centerXAnchor.constraint(equalTo: content.centerXAnchor),
-            spinner.topAnchor.constraint(equalTo: content.topAnchor, constant: 22),
-            label.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 24),
-            label.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -24),
-            label.topAnchor.constraint(equalTo: spinner.bottomAnchor, constant: 16),
-        ])
+        window.appearance = NSAppearance(named: .darkAqua)
 
         window.center()
         window.makeKeyAndOrderFront(nil)

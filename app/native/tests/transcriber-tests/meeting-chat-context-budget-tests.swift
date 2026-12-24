@@ -93,6 +93,21 @@ struct MeetingChatContextBudgetTests {
         } catch { Issue.record("Unexpected error: \(error)") }
     }
 
+    @Test func summaryCutAtTheLimitGetsOneShorterTry() async throws {
+        let policy = MeetingChatContextBudget(config: AppConfig(), contextWindowTokens: 8_192)
+        let recovering = SummaryBudgetProbe(outputs: [nil, "Short summary"])
+        #expect(try await policy.summarize(olderTurns: [], previousSummary: "Context", config: AppConfig(),
+            sessionID: UUID(), generator: recovering) == "Short summary")
+        #expect(await recovering.requests.last?.system.contains("Regenerate a substantially shorter") == true)
+        let failing = SummaryBudgetProbe(outputs: [nil, nil])
+        do {
+            _ = try await policy.summarize(olderTurns: [], previousSummary: "Context", config: AppConfig(), sessionID: UUID(), generator: failing)
+            Issue.record("A cut summary must not become the chat's memory")
+        } catch MeetingChatContextBudget.SummaryError.outputTooLarge {
+            #expect(await failing.requests.count == 2)
+        }
+    }
+
     @Test func invalidatedContextStopsBeforeRetry() async {
         let generator = SummaryBudgetProbe(outputs: [String(repeating: "x", count: 10_000)])
         let validation = SummaryContextValidationProbe()
@@ -160,11 +175,13 @@ struct MeetingChatContextBudgetTests {
 
 private actor SummaryBudgetProbe: MeetingTextGenerating {
     var requests: [MeetingTextGenerationRequest] = []
-    private var outputs: [String]
-    init(outputs: [String] = ["Compressed context"]) { self.outputs = outputs }
+    /// A missing text stands for a reply that was cut at the length limit.
+    private var outputs: [String?]
+    init(outputs: [String?] = ["Compressed context"]) { self.outputs = outputs }
     func generate(_ request: MeetingTextGenerationRequest) async throws -> String {
         requests.append(request)
-        return outputs.removeFirst()
+        guard let output = outputs.removeFirst() else { throw MeetingTextGenerationError.lengthLimit }
+        return output
     }
 }
 

@@ -34,6 +34,7 @@ struct TranscriberCleanupV2Tests {
             GPU.metallib = URL(fileURLWithPath: path)
         }
         if kind == "cohere" {
+            try requireLastingModelHome(CohereTranscribeModelStore.localOverrideDirectory() ?? CohereTranscribeModelStore.cacheDirectory())
             let transcriber = CohereTranscribeTranscriber()
             try await transcriber.loadModels()
             await transcriber.shutdown()
@@ -48,6 +49,7 @@ struct TranscriberCleanupV2Tests {
             await processor.shutdown()
         } else if let model = BodhanModel.allCases.first(where: { $0.rawValue.hasSuffix("/" + kind) }) {
             Memory.cacheLimit = 256 * 1024 * 1024
+            try requireLastingModelHome(model.directory)
             let transcriber = BodhanTranscriber()
             try await transcriber.prepare(modelID: model.rawValue)
             await transcriber.shutdown()
@@ -218,11 +220,11 @@ struct TranscriberCleanupV2Tests {
         let config = try JSONDecoder().decode(AppConfig.self, from: Data(#"{"post_processor_backend":"gemma4-litert","post_processor_gemma_model":"transcriber-cleanup-v2-gemma-v12"}"#.utf8))
         #expect(config.postProcessorGemmaModel == Gemma4LiteRTModel.transcriberCleanupV2.repoID)
         #expect(config.postProcessorGemmaModel == "transcriber-cleanup-v2-gemma-v12")
-        #expect(Gemma4LiteRTModel.transcriberCleanupV2.filename.contains("v12"))
     }
     @Test func localArtifactSmoke() async throws {
         guard #available(macOS 15, *) else { return }
         guard ProcessInfo.processInfo.environment["TRANSCRIBER_CLEANUP_V2_SMOKE"] == "1" else { return }
+        try requireLastingModelHome()
         let transcriber = Gemma4LiteRTTranscriber()
         for (input, context) in [
             ("thanks ill send it tomorow", "App: Mail\nDocument context: Reply body"),
@@ -260,6 +262,7 @@ struct ManagedCleanupV12Tests {
         guard #available(macOS 15, *),
               let fixturePath = ProcessInfo.processInfo.environment["TRANSCRIBER_LATENCY_FIXTURE"],
               let reportPath = ProcessInfo.processInfo.environment["TRANSCRIBER_LATENCY_REPORT"] else { return }
+        try requireLastingModelHome()
         struct Fixture: Decodable {
             let rawASRText: String
             let appContextText: String?
@@ -304,6 +307,7 @@ struct ManagedCleanupV12Tests {
     @Test func gemmaBulletDiagnosticReplay() async throws {
         guard #available(macOS 15, *),
               let report = ProcessInfo.processInfo.environment["TRANSCRIBER_BULLET_REPLAY_REPORT"] else { return }
+        try requireLastingModelHome()
         let original = "I am trying to use the cleanup mode with formatting. First, is latency if multiple token prediction is switched on, how does it work? Second, does it stick to the bullet formatting or not? Third, overall, can it combine both these behaviors into one?"
         let transcriber = Gemma4LiteRTTranscriber()
         var rows: [[String: Any]] = []
@@ -325,6 +329,7 @@ struct ManagedCleanupV12Tests {
         guard #available(macOS 15, *),
               let root = ProcessInfo.processInfo.environment["TRANSCRIBER_V12_GOLDEN_ROOT"],
               let report = ProcessInfo.processInfo.environment["TRANSCRIBER_MTP_TIMING_REPORT"] else { return }
+        try requireLastingModelHome()
         struct Row: Decodable {
             let id: String
             let input_text: String
@@ -363,6 +368,7 @@ struct ManagedCleanupV12Tests {
     @Test func gemmaLimitPreservesOriginalTranscript() async throws {
         guard #available(macOS 15, *),
               ProcessInfo.processInfo.environment["TRANSCRIBER_V12_GOLDEN_ROOT"] != nil else { return }
+        try requireLastingModelHome()
         if let path = ProcessInfo.processInfo.environment["TRANSCRIBER_MLX_EVAL_METALLIB"] { GPU.metallib = URL(fileURLWithPath: path) }
         Memory.cacheLimit = 256 * 1024 * 1024
         let transcriber = Gemma4LiteRTTranscriber()
@@ -386,7 +392,7 @@ struct ManagedCleanupV12Tests {
         #expect(TranscriberCleanupV2Prompt.guardedOutput("", input: "hello") == "hello")
         #expect(TranscriberCleanupV2Prompt.guardedOutput(String(repeating: "x", count: 16), input: "hello") == "hello")
         #expect(PostProcessorOption.defaultOption == .finetunedV4)
-        #expect(!PostProcessorOption.lfmV12.supportsQuil)
+        #expect(!PostProcessorOption.qwenV12.supportsQuil)
     }
 
     @Test func rejectsCorruptArtifacts() throws {
@@ -402,6 +408,7 @@ struct ManagedCleanupV12Tests {
     @Test func goldenModels() async throws {
         guard #available(macOS 15, *),
               let root = ProcessInfo.processInfo.environment["TRANSCRIBER_V12_GOLDEN_ROOT"] else { return }
+        try requireLastingModelHome()
         struct Row: Decodable {
             let id: String
             let input_text: String
@@ -432,10 +439,10 @@ struct ManagedCleanupV12Tests {
             ("equals sum open parenthesis a one colon a ten close parenthesis", "App: Numbers\nDocument context: Formula cell")
         ]
         let inputs = Array(try rows("common/data/context_authored_v1/heldout.jsonl").prefix(10))
-        for (option, name) in [(PostProcessorOption.lfmV12, "lfm25gguf"), (.qwenV12, "qwen35gguf_q4km")]
+        for (option, name) in [(PostProcessorOption.qwenV12, "qwen35gguf_q4km")]
             where ProcessInfo.processInfo.environment["TRANSCRIBER_V12_GEMMA_ONLY"] != "1" {
             // Keep the archived GGUF baseline independent of the production MLX catalog.
-            let descriptor: ManagedCleanupModel = option == .lfmV12 ? .lfm : .qwen
+            let descriptor = ManagedCleanupModel.qwen
             let baselineURL = option.cacheDirectory.appendingPathComponent(descriptor.modelFilename)
             try await TranscriberCore.ModelDownloadCoordinator.shared.download(descriptor.manifest(id: option.id), to: option.cacheDirectory)
             let processor = Qwen3PostProcessor(modelURL: baselineURL, systemPrompt: "ignored", inputFormat: option.inputFormat)

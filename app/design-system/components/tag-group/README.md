@@ -4,17 +4,17 @@ A titled group of tags in insert, removable or count-trigger style, from the ins
 
 **Anatomy.** Slots: optional title, row of `TranscriberInsertTag` caps, optional trailing insert control, removable chips with an optional trailing add button, or one count trigger. Each tag is a small rounded chip with a glyph and label. The count trigger is one button labelled `3 tags` in `captionMedium` with a trailing chevron, on `surfacePrimary` at `cornerSmall` with a `surfaceBorder` hairline.
 
-**Variants and sizes.** One axis, `style`, with `insert`, `removable` and `countTrigger`. In the insert style `tags` carries the ids, labels and optional symbols, and `onInsert` receives the chosen tag. In the removable style tags walk with the arrow keys, Delete removes them and `visibleLimit` folds the rest into the overflow count. A removable group with three or more tags collapses to one count trigger such as `3 tags` through `TranscriberTagGroupLogic.collapsesToCountTrigger` and `countTriggerLabel`. The count trigger opens the full tag names in the shared Action panel through `onOpen`, so truncated chips never replace names.
+**Variants and sizes.** One axis, `style`, with `insert`, `removable` and `countTrigger`. In the insert style `tags` carries the ids, labels and optional symbols, and `onInsert` receives the chosen tag. In the removable style tags walk with the arrow keys, Delete removes them and `visibleLimit` folds the rest into the overflow count. In a table two tags collapse as well when their chips and the add button are wider than the column. A removable group with three or more tags collapses to one count trigger such as `3 tags` through `TranscriberTagGroupLogic.collapsesToCountTrigger` and `countTriggerLabel`. The count trigger opens the full tag names in the shared Action panel through `onOpen`, so truncated chips never replace names.
 
 **States.** Rest, hover, pressed, focused and disabled on each tag through the button style. The count trigger is a quiet button with the shared hover and pressed feedback. The group is static.
 
-**Keyboard and accessibility.** Each insert tag is a native button with its label and an Insert hint. Removable tags move focus with Left and Right, remove with Delete and offer a VoiceOver remove action. The count trigger is one button labelled "3 tags" with the hint "Opens the full tag names", so Tab and VoiceOver reach the panel from the Tags cell. VoiceOver reads the group title then each tag. The insertion caret stays in the editor after insert.
+**Keyboard and accessibility.** Each insert tag is a native button labelled "Insert <tag>", with the tag's help as its hint. Removable tags move focus with Left and Right, remove with Delete and offer a VoiceOver remove action. The count trigger is one button labelled "3 tags" with the hint "Opens the full tag names", so Tab and VoiceOver reach the panel from the Tags cell. VoiceOver reads the group title then each tag. The insertion caret stays in the editor after insert.
 
 **Usage.**
 
 - Use it for the placeholder groups of the Templates editor.
 - Use the removable style for the Dictionary tags cell and any later tag set with an add button.
-- Use the count trigger style when three or more tags would clip at a narrow or zoomed width.
+- Use the count trigger style for three or more tags, and for fewer when their chips do not fit the column whole.
 - Use `TranscriberBadge` for a static tag and a filter chip for a toggled filter.
 
 Swift: `TranscriberTagGroup(title:tags:onInsert:)`, `TranscriberTagGroup(title:tags:style:onRemove:onAdd:showsAdd:visibleLimit:)` or `TranscriberTagGroup(tags:onOpen:)` in `form-parts.swift`.

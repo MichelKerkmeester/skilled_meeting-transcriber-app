@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import Foundation
 import ApplicationServices
+import HeadlessPresentationTestSupport
 import Testing
 @testable import TranscriberApp
 
@@ -385,9 +386,21 @@ extension ComputerUseLocalPlannerTests {
         }
     }
 
+    @Test func plannerLabelReadsAsAWordForKnownAndUnknownIds() {
+        for model in ComputerUseLocalPlanner.models {
+            #expect(ComputerUseLocalPlanner.label(for: model.id) == model.label)
+        }
+        for preset in SummaryModelPreset.computerUsePlannerModels {
+            #expect(ComputerUseLocalPlanner.label(for: preset.id) == preset.label)
+        }
+        #expect(ComputerUseLocalPlanner.label(for: "local:gemma4-litert:unknown-repo") == "On-device model")
+        #expect(ComputerUseLocalPlanner.label(for: "gpt-9-unknown") == "Custom model")
+    }
+
     @Test(.enabled(if: ProcessInfo.processInfo.environment["TRANSCRIBER_CUA_CONTEXT_PROBE"] == "1"))
     func reviewRealGemmaRejectsOversizedPromptBeforeGeneration() async throws {
-        let model = try #require(ComputerUseLocalPlanner.models.first { $0.available })
+        let model = try #require(ComputerUseLocalPlanner.models.first { $0.available },
+            "No supported local model found. \(TranscriberTestHostModelsHint)")
         do {
             _ = try await model.backend.generate(systemPrompt: "Select one tool.",
                 userPrompt: String(repeating: "This is a deliberately oversized observation. ", count: 6000),

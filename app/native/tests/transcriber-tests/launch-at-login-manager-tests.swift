@@ -22,6 +22,27 @@ struct LaunchAtLoginManagerTests {
         #expect(manager.requests.isEmpty)
     }
 
+    @Test("a normal start asks macOS for the login item once", arguments: [
+        LaunchAtLoginRegistrationState.enabled, .requiresApproval, .disabled,
+    ])
+    func startupAsksOnce(state: LaunchAtLoginRegistrationState) {
+        var config = AppConfig()
+        config.launchAtLogin = state.isRequested
+        let manager = FakeLaunchAtLoginManager(registrationState: state)
+        let result = LaunchAtLoginCoordinator(manager: manager).reconcileOnStartup(config: config)
+        #expect(manager.statusQuestions == 1)
+        #expect(result.registrationState == state)
+        #expect(result.config.launchAtLogin == state.isRequested)
+        #expect(manager.requests.isEmpty)
+    }
+
+    @Test("the start line names each part and rounds its time")
+    func startLine() {
+        let parts = [(name: "database", milliseconds: 12.4), (name: "start", milliseconds: 99.6)]
+        #expect(LaunchProfiling.summary(parts, sinceLaunch: 1.2345) == "start ready after 1235 ms, database 12, start 100")
+        #expect(LaunchProfiling.summary([], sinceLaunch: nil) == "start ready")
+    }
+
     @Test("startup reconciliation applies legacy saved enabled setting")
     func startupReconciliationAppliesLegacySavedEnabledSetting() {
         var config = AppConfig()
@@ -142,14 +163,22 @@ private enum TestLaunchAtLoginError: Error {
 }
 
 private final class FakeLaunchAtLoginManager: LaunchAtLoginManaging {
-    var registrationState: LaunchAtLoginRegistrationState
+    private var storedState: LaunchAtLoginRegistrationState
+    private(set) var statusQuestions = 0
+    var registrationState: LaunchAtLoginRegistrationState {
+        get {
+            statusQuestions += 1
+            return storedState
+        }
+        set { storedState = newValue }
+    }
     var requests: [Bool] = []
     var errorToThrow: Error?
     var openedSettings = false
     var stateAfterSuccessfulSet: LaunchAtLoginRegistrationState?
 
     init(registrationState: LaunchAtLoginRegistrationState) {
-        self.registrationState = registrationState
+        storedState = registrationState
     }
 
     func setEnabled(_ enabled: Bool) throws {

@@ -73,14 +73,14 @@ struct ComponentsScreen: View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
             sectionTitle("Atoms")
             sampleRow("Buttons") {
-                Button {} label: { Text("Primary").padding(.horizontal, TranscriberTheme.spacing12).frame(minHeight: rem(28)) }
-                    .buttonStyle(.transcriber(.primary))
-                Button {} label: { Text("Secondary").padding(.horizontal, TranscriberTheme.spacing12).frame(minHeight: rem(28)) }
-                    .buttonStyle(.transcriber(.secondary))
-                Button {} label: { Text("Quiet").padding(.horizontal, TranscriberTheme.spacing12).frame(minHeight: rem(28)) }
-                    .buttonStyle(.transcriber(.quiet))
-                Button {} label: { Text("Destructive").padding(.horizontal, TranscriberTheme.spacing12).frame(minHeight: rem(28)) }
-                    .buttonStyle(.transcriber(.destructive))
+                Button {} label: { TranscriberButtonLabel("Primary") }
+                    .buttonStyle(.transcriber(.primary, size: .regular))
+                Button {} label: { TranscriberButtonLabel("Secondary") }
+                    .buttonStyle(.transcriber(.secondary, size: .regular))
+                Button {} label: { TranscriberButtonLabel("Quiet") }
+                    .buttonStyle(.transcriber(.quiet, size: .regular))
+                Button {} label: { TranscriberButtonLabel("Destructive") }
+                    .buttonStyle(.transcriber(.destructive, size: .regular))
             }
             sampleRow("Icon buttons") {
                 Button {} label: { TranscriberIcon(.plus, size: TranscriberTheme.glyphMedium) }.buttonStyle(.transcriberIcon(size: .regular))
@@ -93,11 +93,18 @@ struct ComponentsScreen: View {
                 TranscriberBadge(text: "Ready", tone: .success)
                 TranscriberBadge(text: "Needs review", tone: .warning)
             }
-            sampleRow("Field") {
+            sampleRow("Fields") {
                 TextField("", text: .constant("Quillet"))
                     .textFieldStyle(.plain)
-                    .transcriberField("Word", value: "Quillet", isFocused: state == .focused, isInvalid: state == .disabled)
-                    .frame(width: 220)
+                    .transcriberField("Word", value: "Quillet", isFocused: state == .focused)
+                    .frame(width: rem(220))
+                    .disabled(state == .disabled)
+                // The same states over a wrong value, where the edge and the ring have to stay apart.
+                TextField("", text: .constant("1.25x"))
+                    .textFieldStyle(.plain)
+                    .transcriberField("Playback speed", value: "1.25x", isFocused: state == .focused, isInvalid: true)
+                    .frame(width: rem(220))
+                    .disabled(state == .disabled)
             }
         }
     }
@@ -112,12 +119,12 @@ struct ComponentsScreen: View {
             }
             sampleRow("Notice") {
                 TranscriberNotice(style: .info, message: "Update available: an improved version of this model.")
-                    .frame(maxWidth: 360)
+                    .frame(maxWidth: rem(360))
             }
             sampleRow("List row") {
                 TranscriberListRow(icon: .symbol("waveform"), title: "Fixture standup",
                               accessories: [.tag("Recorded", .neutral)], isSelected: true, onSelect: {}, onActivate: {})
-                    .frame(maxWidth: 360)
+                    .frame(maxWidth: rem(360))
             }
         }
     }
@@ -137,8 +144,9 @@ struct ComponentsScreen: View {
                 TranscriberPlayerControls(isPlaying: true, isEnabled: true, onTogglePlayback: {}, onSkipBack: {}, onSkipForward: {})
             }
             sampleRow("Action bar") {
-                TranscriberActionBar(title: "Meetings", detail: "8 meetings", primaryLabel: "Open meeting", onAsk: {}, onActions: {})
-                    .frame(maxWidth: 520)
+                TranscriberActionBar(title: "Meetings", detail: "8 meetings", titleSymbol: DashboardTab.meetings.barSymbol,
+                                     primaryLabel: "Open meeting", onAsk: {}, onActions: {})
+                    .frame(maxWidth: rem(520))
             }
         }
     }
@@ -155,7 +163,7 @@ struct ComponentsScreen: View {
             Text(label)
                 .font(TranscriberTheme.metadata())
                 .foregroundStyle(TranscriberTheme.textTertiary)
-                .frame(width: 140, alignment: .leading)
+                .frame(width: rem(140), alignment: .leading)
             content()
         }
     }

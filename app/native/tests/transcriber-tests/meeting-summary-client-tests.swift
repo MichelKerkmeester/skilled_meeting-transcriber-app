@@ -153,7 +153,7 @@ struct MeetingSummaryClientTests {
     }
 
     @Test("Anthropic JSON and SSE distinguish token truncation from natural completion",
-          arguments: ["end_turn", "stop_sequence", "max_tokens", "model_context_window_exceeded"], ["\n", "\r\n"])
+          arguments: ["end_turn", "stop_sequence", "max_tokens", "model_context_window_exceeded", "refusal"], ["\n", "\r\n"])
     func anthropicStopReasons(reason: String, newline: String) throws {
         let json = #"{"stop_reason":"\#(reason)","content":[{"type":"text","text":"Notes"}]}"#
         let stream = [
@@ -162,7 +162,7 @@ struct MeetingSummaryClientTests {
             #"{"type":"message_stop"}"#,
         ].map { "data: " + $0 + newline + newline }.joined()
         for payload in [json, stream] {
-            if reason == "max_tokens" || reason == "model_context_window_exceeded" {
+            if ["max_tokens", "model_context_window_exceeded", "refusal"].contains(reason) {
                 do {
                     _ = try MeetingSummaryOutputPolicy.anthropicText(from: Data(payload.utf8))
                     Issue.record("Truncated notes must not be treated as a complete summary")
@@ -171,6 +171,8 @@ struct MeetingSummaryClientTests {
                     // Expected even when the stream includes its terminal message_stop.
                 } catch MeetingSummaryOutputPolicy.OutputError.contextWindowExceeded {
                     #expect(reason == "model_context_window_exceeded")
+                } catch MeetingSummaryOutputPolicy.OutputError.stoppedEarly {
+                    #expect(reason == "refusal")
                 }
             } else {
                 #expect(try MeetingSummaryOutputPolicy.anthropicText(from: Data(payload.utf8)) == "Notes")
@@ -1246,6 +1248,25 @@ struct MeetingSummaryClientTests {
         #expect(attempts == 3)
     }
 
+    @Test("a timeout is retried once, other transport failures keep the chosen count",
+          arguments: ["OpenAI", "Anthropic", "ChatGPT", "Custom LLM"])
+    func summaryTimeoutRetriesOnce(backend: String) async throws {
+        let timeout = MeetingSummaryError.requestFailed(backend: backend, underlying: URLError(.timedOut))
+        #expect(MeetingSummaryRetryPolicy.effectiveRetryCount(configuredCount: 3, after: timeout) == 1)
+        #expect(MeetingSummaryRetryPolicy.effectiveRetryCount(configuredCount: 0, after: timeout) == 0)
+        let lost = MeetingSummaryError.requestFailed(backend: backend, underlying: URLError(.networkConnectionLost))
+        #expect(MeetingSummaryRetryPolicy.effectiveRetryCount(configuredCount: 3, after: lost) == 3)
+
+        var attempts = 0
+        await #expect(throws: MeetingSummaryError.self) {
+            try await MeetingSummaryClient.withSummaryRetries(maxRetries: 3, sleep: { _ in }) { _ in
+                attempts += 1
+                throw timeout
+            }
+        }
+        #expect(attempts == 2)
+    }
+
     @Test("truncation failures stop automatic retries, while incomplete streams can recover", arguments: [false, true])
     func summaryOutputRetryPolicy(contextWindow: Bool) async throws {
         let outputError: MeetingSummaryOutputPolicy.OutputError = contextWindow ? .contextWindowExceeded : .outputLimitReached
@@ -1275,6 +1296,65 @@ struct MeetingSummaryClientTests {
             return "Complete notes"
         }
         #expect(recovered == "Complete notes")
+        #expect(attempts == 2)
+    }
+
+    @Test("a summary cut by a filter or a refusal is refused, explained and not tried again")
+    func filteredSummaryIsRefused() async throws {
+        for reason in [
+            ProviderStopReason.openAIResponses(["status": "incomplete", "incomplete_details": ["reason": "content_filter"], "output_text": "First half"]),
+            .chatCompletions(["choices": [["finish_reason": "content_filter", "message": ["content": "First half"]]]]),
+            .anthropicMessages(["stop_reason": "refusal"]),
+        ] {
+            do {
+                try MeetingSummaryOutputPolicy.requireFinished(reason, else: .outputLimitReached)
+                Issue.record("Half a summary must not be saved as a complete one")
+            } catch MeetingSummaryOutputPolicy.OutputError.stoppedEarly {
+                // Expected: the limit is not to blame, so the message must not name it.
+            }
+        }
+        try MeetingSummaryOutputPolicy.requireFinished(.finished, else: .outputLimitReached)
+
+        let stopped = MeetingSummaryClient.summaryRequestError(
+            backend: "OpenAI", error: MeetingSummaryOutputPolicy.OutputError.stoppedEarly)
+        #expect(stopped.localizedDescription.contains("content filter"))
+        #expect(stopped.localizedDescription.contains("not saved"))
+        var attempts = 0
+        await #expect(throws: MeetingSummaryError.self) {
+            try await MeetingSummaryClient.withSummaryRetries(maxRetries: 3, sleep: { _ in }) { _ in
+                attempts += 1
+                throw stopped
+            }
+        }
+        #expect(attempts == 1)
+    }
+
+    @Test("a summary that the provider broke off is refused and tried again")
+    func brokenSummaryIsTriedAgain() async throws {
+        func summary(_ payload: [String: Any]) throws -> String {
+            do {
+                try MeetingSummaryOutputPolicy.requireFinished(.chatCompletions(payload), else: .outputLimitReached)
+            } catch {
+                throw MeetingSummaryClient.summaryRequestError(backend: "Custom LLM", error: error)
+            }
+            return try #require(MeetingSummaryClient.extractChatCompletionsText(from: payload))
+        }
+        let broken: [String: Any] = ["choices": [["finish_reason": "error", "message": ["content": "First half"],
+                                                  "error": ["code": 502, "message": "Provider disconnected"]]]]
+        let whole: [String: Any] = ["choices": [["finish_reason": "stop", "message": ["content": "Complete notes"]]]]
+        do {
+            _ = try summary(broken)
+            Issue.record("Half a summary must not be saved as a complete one")
+        } catch {
+            // Neither a filter nor a limit is to blame, so the message names neither.
+            #expect(error.localizedDescription.contains("ended before the model finished"))
+        }
+        var attempts = 0
+        let notes = try await MeetingSummaryClient.withSummaryRetries(maxRetries: 3, sleep: { _ in }) { _ in
+            attempts += 1
+            return try summary(attempts == 1 ? broken : whole)
+        }
+        #expect(notes == "Complete notes")
         #expect(attempts == 2)
     }
 
@@ -1537,6 +1617,62 @@ struct MeetingSummaryClientTests {
         )
 
         #expect(title == nil)
+    }
+
+    /// The part that arrived before a limit or a break used to become the meeting title.
+    @Test("a chat completions title is used only when its reply is finished")
+    func chatCompletionsTitleNeedsAFinishedReply() {
+        func title(_ choice: [String: Any]) -> String? {
+            MeetingSummaryClient.title(from: ["choices": [choice]], format: .chatCompletions)
+        }
+        let fragment = ["content": "Let me think about what this meeting"]
+        #expect(title(["finish_reason": "length", "message": fragment]) == nil)
+        #expect(title(["finish_reason": "content_filter", "message": fragment]) == nil)
+        #expect(title(["finish_reason": "error", "message": fragment]) == nil)
+        #expect(title(["finish_reason": "stop", "message": fragment, "error": ["code": 502]]) == nil)
+        #expect(title(["finish_reason": "stop", "message": ["content": "\"Quarterly Review\"\n"]]) == "Quarterly Review")
+        // Many compatible servers name no reason.
+        #expect(title(["message": ["content": "Quarterly Review"]]) == "Quarterly Review")
+        #expect(title(["finish_reason": "stop", "message": ["content": "\"\""]]) == nil)
+    }
+
+    @Test("a title in the Responses format is used only when its reply is finished")
+    func responsesTitleNeedsAFinishedReply() {
+        func title(_ status: String, reason: String? = nil) -> String? {
+            var payload: [String: Any] = ["status": status, "output_text": "Quarterly Review"]
+            if let reason { payload["incomplete_details"] = ["reason": reason] }
+            return MeetingSummaryClient.title(from: payload, format: .chatCompletions)
+        }
+        #expect(title("incomplete", reason: "max_output_tokens") == nil)
+        #expect(title("failed") == nil)
+        #expect(title("completed") == "Quarterly Review")
+    }
+
+    @Test("an Anthropic title is used only when its reply is finished")
+    func anthropicTitleNeedsAFinishedReply() {
+        func title(_ stopReason: String, _ text: String = "Quarterly Review") -> String? {
+            MeetingSummaryClient.title(
+                from: ["stop_reason": stopReason, "content": [["type": "text", "text": text]]],
+                format: .anthropicMessages
+            )
+        }
+        #expect(title("max_tokens") == nil)
+        #expect(title("refusal") == nil)
+        #expect(title("end_turn") == "Quarterly Review")
+        #expect(title("end_turn", "\"\"") == nil)
+    }
+
+    @Test("an Ollama title is used only when its reply is finished")
+    func ollamaTitleNeedsAFinishedReply() {
+        func title(_ doneReason: String, _ content: String = "\"Quarterly Review\"") -> String? {
+            MeetingSummaryClient.title(
+                from: ["done_reason": doneReason, "message": ["content": content]],
+                format: .ollama
+            )
+        }
+        #expect(title("length") == nil)
+        #expect(title("stop") == "Quarterly Review")
+        #expect(title("stop", "") == nil)
     }
 
     @Test("title excerpt samples opening middle and closing transcript")
@@ -2249,6 +2385,64 @@ struct MeetingSummaryCapNoticeTests {
             Issue.record("The stubbed custom LLM backend did not return notes")
         case .deadlinePassed:
             Issue.record("The stubbed summary did not finish within its deadline")
+        }
+    }
+}
+
+// MARK: - The message of a stop at the model's own output maximum
+
+/// Answers the OpenAI Responses request with a reply that stopped at the model's own output
+/// maximum, the stop a request without a chosen limit can see.
+private final class OpenAIIncompleteURLProtocol: URLProtocol {
+    override class func canInit(with request: URLRequest) -> Bool {
+        request.url?.host == "api.openai.com" && request.url?.path == "/v1/responses"
+    }
+
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+
+    override func startLoading() {
+        guard let url = request.url else {
+            client?.urlProtocol(self, didFailWithError: URLError(.badURL))
+            return
+        }
+        let body = Data(#"{"status":"incomplete","incomplete_details":{"reason":"max_output_tokens"},"output":[{"type":"message","content":[{"type":"output_text","text":"Cut summary"}]}]}"#.utf8)
+        let response = HTTPURLResponse(
+            url: url,
+            statusCode: 200,
+            httpVersion: "HTTP/1.1",
+            headerFields: ["Content-Type": "application/json"]
+        )!
+        client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocol(self, didLoad: body)
+        client?.urlProtocolDidFinishLoading(self)
+    }
+
+    override func stopLoading() {}
+}
+
+@Suite("Meeting summary OpenAI output limit message", .serialized)
+struct MeetingSummaryOpenAILimitMessageTests {
+    @Test("a stop at the model's own maximum with no limit requested names the context window")
+    func noLimitStopNamesTheContextWindow() async {
+        URLProtocol.registerClass(OpenAIIncompleteURLProtocol.self)
+        defer { URLProtocol.unregisterClass(OpenAIIncompleteURLProtocol.self) }
+
+        var config = AppConfig()
+        config.meetingSummaryBackend = MeetingSummaryBackendOption.openAI.backend
+        config.openAIAPIKey = "test-key"
+        config.meetingSummaryMaxOutputTokens = nil
+        config.meetingSummaryRetryCount = 0
+
+        do {
+            _ = try await MeetingSummaryClient.summarize(
+                transcript: "Made up transcript text", meetingTitle: "Made up", config: config
+            )
+            Issue.record("The cut summary was accepted as complete")
+        } catch {
+            let description = error.localizedDescription
+            #expect(description.contains("context window"), "unexpected message: \(description)")
+            #expect(!description.contains("Increase or remove the output token limit"),
+                    "unexpected message: \(description)")
         }
     }
 }

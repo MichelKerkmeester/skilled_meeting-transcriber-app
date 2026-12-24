@@ -4,11 +4,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import SwiftUI
 
-/// The one update badge of the app: a compact text capsule on the accent fill beside the Settings
-/// row. It carries no glyph, so the Settings label keeps one line when the badge appears, and
-/// pressing it opens the destination its update lives in: About for an app update, the cleanup
-/// models for a model update. The label and indicator sizes let the row give the badge less room
-/// before its own label could truncate.
+/// The one update badge of the app: a compact 6 point rounded text tag on the accent fill beside
+/// the Settings row. It carries no glyph, so the Settings label keeps one line when the badge
+/// appears, and pressing it opens the destination its update lives in: About for an app update,
+/// the cleanup models for a model update. The label and indicator sizes let the row give the
+/// badge less room before its own label could truncate.
 struct TranscriberUpdateBadge: View {
     enum Size: Equatable {
         case label
@@ -50,7 +50,7 @@ struct TranscriberUpdateBadge: View {
     }
 
     /// The compatibility initializer for callers that hand the badge its word and accessibility
-    /// text directly. It draws the same text-only capsule as the state-driven badge.
+    /// text directly. It draws the same text-only 6 point tag as the state-driven badge.
     init(label: String, symbol: String = "arrow.down", size: Size = .label,
          accessibilityLabel: String, accessibilityValue: String = "") {
         self.modernState = nil
@@ -120,7 +120,7 @@ struct TranscriberUpdateBadge: View {
         var accessibleName: String { TranscriberUpdateBadge.accessibleName(state: state, destination: destination) }
         var help: String { TranscriberUpdateBadge.help(state: state, destination: destination) }
 
-        /// The Settings window page the badge opens for this update.
+        /// The Settings section the badge opens for this update.
         var settingsDestination: SettingsDestination {
             switch destination {
             case .about: return .about
@@ -156,7 +156,7 @@ struct TranscriberUpdateBadge: View {
                 Button(action: action) {
                     capsule
                 }
-                .buttonStyle(.transcriber(.quiet, compresses: false))
+                .buttonStyle(.transcriber(.quiet, compresses: false, extendsHitArea: true))
                 .help(help)
                 .accessibilityLabel(accessibilityLabel)
             } else {
@@ -172,13 +172,14 @@ struct TranscriberUpdateBadge: View {
     private var capsule: some View {
         Text(label)
             .font(TranscriberTheme.metadata())
-            .fontWeight(.bold)
+            .fontWeight(.medium)
             .lineLimit(1)
             .foregroundStyle(TranscriberTheme.onAccent)
             .padding(.horizontal, size == .indicator ? TranscriberTheme.spacing6 : TranscriberTheme.spacing8)
             .padding(.vertical, TranscriberTheme.spacing4)
-            .background(TranscriberTheme.accent, in: Capsule())
-            .contentShape(Capsule())
+            .background(TranscriberTheme.accent,
+                        in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
+            .contentShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
     }
 }
 

@@ -29,7 +29,8 @@ enum CotypistModel: String, Codable, CaseIterable, Identifiable, Sendable {
         switch self {
         case .qwen35_0_8b: "Qwen 3.5 0.8B"
         case .qwen35_2b: "Qwen 3.5 2B"
-        case .gemma4E2B: "Gemma 4 E2B"
+        // The base weights are another file and size than the Gemma 4 E2B of dictation.
+        case .gemma4E2B: "Gemma 4 E2B Base"
         }
     }
 

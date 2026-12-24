@@ -5,6 +5,15 @@
 import AppKit
 import TranscriberCore
 
+/// One row of an answer's Export menu: which text is saved and in which format.
+struct MeetingChatExportChoice: Equatable {
+    let useEditedDraft: Bool
+    let format: MeetingExportFormat
+
+    var id: String { "chat-export-\(useEditedDraft ? "edited-draft" : "answer")-\(format.rawValue)" }
+    var title: String { "Export \(useEditedDraft ? "edited draft" : "answer") as \(format.label)" }
+}
+
 enum MeetingChatExporter {
     /// Clipboard content is just the response; provenance belongs to the full export.
     static func answerText(turn: MeetingChatTurn, useEditedDraft: Bool = false) -> String {
@@ -56,12 +65,27 @@ enum MeetingChatExporter {
         }
         return markdown(turn: turn, session: session, useEditedDraft: useEditedDraft, databaseURL: databaseURL, shownExcerpts: shown)
     }
-    @MainActor static func export(turn: MeetingChatTurn, session: MeetingChatSession, useEditedDraft: Bool, databaseURL: URL? = nil) {
+    /// The Export menu's rows: the answer, then the edited draft when there is one, each as PDF
+    /// and Markdown. The format is chosen in the menu, as on the meeting page, because the save
+    /// panel belongs to the system and no app pop-up can float over it.
+    static func exportChoices(hasEditedDraft: Bool) -> [MeetingChatExportChoice] {
+        (hasEditedDraft ? [false, true] : [false]).flatMap { useEditedDraft in
+            MeetingExportFormat.allCases.map { MeetingChatExportChoice(useEditedDraft: useEditedDraft, format: $0) }
+        }
+    }
+    /// The save panel of one format, with its file name and the only type it may write.
+    @MainActor static func savePanel(format: MeetingExportFormat) -> NSSavePanel {
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = "Meeting answer." + format.fileExtension
+        panel.allowedContentTypes = [format.contentType]
+        return panel
+    }
+    @MainActor static func export(turn: MeetingChatTurn, session: MeetingChatSession, useEditedDraft: Bool, format: MeetingExportFormat, databaseURL: URL? = nil) {
         Task { @MainActor in
             let content = await exportContent(turn: turn, session: session, useEditedDraft: useEditedDraft, databaseURL: databaseURL)
-            let panel = NSSavePanel(); panel.nameFieldStringValue = "Meeting answer.md"; panel.allowedContentTypes = [MeetingExporter.mdType]
+            let panel = savePanel(format: format)
             MeetingExporter.presentSavePanel(panel) { destination in
-                do { try save(markdown: content, destination: destination, pdf: false); ProductAnalytics.event(.chat, .result_action, fields: [.action: .export]); NSWorkspace.shared.open(destination) }
+                do { try save(markdown: content, destination: destination, pdf: format == .pdf); ProductAnalytics.event(.chat, .result_action, fields: [.action: .export]); NSWorkspace.shared.open(destination) }
                 catch { let alert = NSAlert(); alert.messageText = "Export failed"; alert.informativeText = error.localizedDescription; alert.runModal() }
             }
         }

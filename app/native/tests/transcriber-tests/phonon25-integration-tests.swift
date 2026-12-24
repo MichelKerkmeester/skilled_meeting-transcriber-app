@@ -14,6 +14,7 @@ struct Phonon25IntegrationTests {
     @Test("GPU model loads in the app and CLI, with language hints and independent unloading",
           .enabled(if: ProcessInfo.processInfo.environment["TRANSCRIBER_PHONON_FIXTURE_DIR"] != nil))
     func appAndCLI() async throws {
+        try requireLastingModelHome()
         let directory = try #require(ProcessInfo.processInfo.environment["TRANSCRIBER_PHONON_FIXTURE_DIR"])
         let root = URL(fileURLWithPath: directory)
         let app = FluidAudioTranscriber()

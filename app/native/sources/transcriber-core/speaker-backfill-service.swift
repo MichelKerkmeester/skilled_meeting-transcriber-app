@@ -155,11 +155,12 @@ public final class SpeakerBackfillService {
     // MARK: - 8. TRANSCRIPT LINES
 
     /// Label and start time of every transcript line that carries a time stamp,
-    /// in transcript order. Reserved labels stay, because the alignment uses them
+    /// in transcript order. The start is the place in the recording, which holds no pause. Reserved labels stay, because the alignment uses them
     /// to close the span of the line before them.
     public static func labelLines(
         transcript: String,
         timelineStart: Date,
+        pauses: MeetingPauses = MeetingPauses(),
         timeZone: TimeZone = .current
     ) -> [(label: String, start: Double)] {
         let offset = secondsOfDay(timelineStart, in: timeZone)
@@ -173,7 +174,7 @@ public final class SpeakerBackfillService {
             }
             // A stamp counts from the timeline start, and a stamp earlier than
             // that start belongs to the day before, so the difference wraps.
-            let start = Double((stamped.seconds - offset + 86_400) % 86_400)
+            let start = pauses.recordedSeconds(forClock: Double((stamped.seconds - offset + 86_400) % 86_400), from: timelineStart)
             let label = stamped.rest[stamped.rest.startIndex..<colon].trimmingCharacters(in: .whitespaces)
             lines.append((label: label, start: start))
         }
@@ -208,18 +209,27 @@ public final class SpeakerBackfillService {
     // MARK: - 9. RUN
 
     /// The meeting and timed lines of a candidate the run would read, or nil when it would
-    /// skip it: the recording is gone, the meeting row is gone, its start cannot be read or
-    /// its transcript has no timed line. A dry run counts audio through this same check, so
-    /// what it reports cannot drift from what a run listens to.
+    /// skip it: the recording is gone, the meeting row is gone, the meeting was resumed, its
+    /// start cannot be read, its transcript has no timed line or its times do not fit the recording.
+    /// A dry run counts audio through this same check, so what it reports cannot drift from what a
+    /// run listens to.
     public func readable(
         _ candidate: SpeakerBackfillCandidate
     ) throws -> (meeting: MeetingRecord, lines: [(label: String, start: Double)])? {
         guard fileExists(candidate.recordingURL) else { return nil }
+        // The recording of a resumed meeting holds one session, and its voices would be laid over
+        // the lines of another.
         guard let meeting = try store.meeting(id: candidate.meetingID),
-              let start = Self.startDate(from: meeting.startTime) else { return nil }
+              try store.recordingHoldsTranscript(of: meeting),
+              let start = Self.startDate(from: meeting.startTime),
+              // Lines at the wrong place would give a voice the label of somebody else.
+              TranscriptTimeBase.fitsRecording(meeting, start: start) else { return nil }
+        // Lines that count from 00:00:00 are places in the recording already, so no pause belongs to them.
+        let fromZero = TranscriptTimeBase.countsFromZero(meeting, start: start)
         let lines = Self.labelLines(
             transcript: meeting.rawTranscript,
-            timelineStart: Self.timelineStart(of: meeting, start: start)
+            timelineStart: fromZero ? Self.startOfDay(start) : start,
+            pauses: fromZero ? MeetingPauses() : meeting.pauses
         )
         guard !lines.isEmpty else { return nil }
         return (meeting, lines)
@@ -471,10 +481,8 @@ public final class SpeakerBackfillService {
         return formatter.date(from: startTime)
     }
 
-    /// An imported file has no wall clock start, so its transcript counts from
-    /// midnight; every other meeting counts from its own start.
-    private static func timelineStart(of meeting: MeetingRecord, start: Date) -> Date {
-        guard meeting.source == .audioImport else { return start }
+    /// Where a transcript that counts from 00:00:00 begins, such as that of an imported file.
+    private static func startOfDay(_ start: Date) -> Date {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = .current
         return calendar.startOfDay(for: start)

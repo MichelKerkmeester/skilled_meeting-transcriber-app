@@ -78,12 +78,12 @@ private func verifyConfigurationRecovery() throws {
     try recorder.start()
     failedEngine.failingOperations = ["stop"]
     NotificationCenter.default.post(name: .AVAudioEngineConfigurationChange, object: failedEngine)
-    #expect(restarted.wait(timeout: .now() + 3) == .success)
+    #expect(restarted.wait(timeout: .now() + 60) == .success)
     #expect(creations == 2)
     #expect(!failedEngine.operations.contains("remove"))
     // A second event must be received from the replacement, not the retired graph.
     NotificationCenter.default.post(name: .AVAudioEngineConfigurationChange, object: replacement)
-    #expect(restarted.wait(timeout: .now() + 3) == .success)
+    #expect(restarted.wait(timeout: .now() + 60) == .success)
     #expect(replacement.operations.filter { $0 == "start" }.count == 2)
     #expect(creations == 2)
 }

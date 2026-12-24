@@ -50,6 +50,45 @@ struct ShortcutFeatureEnablementPolicyTests {
         ) == .waitForPermissions)
     }
 
+    @Test("the permission sentence names the missing grants and no others")
+    func messageNamesMissingGrantsOnly() {
+        var permissions = allShortcutPermissions
+        #expect(ShortcutFeatureEnablementPolicy.missingPermissionsMessage(for: permissions) == nil)
+
+        permissions.microphone = false
+        #expect(ShortcutFeatureEnablementPolicy.missingPermissionsMessage(for: permissions)
+                == "Allow microphone access to use this shortcut.")
+
+        permissions.inputMonitoring = false
+        #expect(ShortcutFeatureEnablementPolicy.missingPermissionsMessage(for: permissions)
+                == "Allow microphone access and Input Monitoring access to use this shortcut.")
+
+        permissions.accessibility = false
+        #expect(ShortcutFeatureEnablementPolicy.missingPermissionsMessage(for: permissions)
+                == ShortcutFeatureEnablementPolicy.missingPermissionsMessage)
+        #expect(ShortcutFeatureEnablementPolicy.missingPermissionsMessage
+                == "Allow microphone access, Accessibility access and Input Monitoring access to use this shortcut.")
+    }
+
+    @Test("a row that needs fewer grants is told of its own alone")
+    func messageFollowsTheRowsGrants() {
+        var permissions = allShortcutPermissions
+        permissions.accessibility = false
+        permissions.inputMonitoring = false
+        let grants = ShortcutPermissionGate.pushToTalk(feature: "Push to Talk", profile: .voiceNote).grants
+        #expect(ShortcutFeatureEnablementPolicy.missingPermissionsMessage(for: permissions, grants: grants)
+                == "Allow Input Monitoring access to use this shortcut.")
+    }
+
+    @Test("a permission sentence is told apart from another message on a row")
+    func messageIsRecognised() {
+        var permissions = allShortcutPermissions
+        permissions.accessibility = false
+        let message = ShortcutFeatureEnablementPolicy.missingPermissionsMessage(for: permissions) ?? ""
+        #expect(ShortcutFeatureEnablementPolicy.isMissingPermissionsMessage(message))
+        #expect(!ShortcutFeatureEnablementPolicy.isMissingPermissionsMessage("Complete Quill setup before enabling it."))
+    }
+
     @Test("shortcuts remain inactive until onboarding completes")
     func incompleteOnboardingDoesNotStartShortcuts() {
         #expect(ShortcutFeatureEnablementPolicy.outcome(

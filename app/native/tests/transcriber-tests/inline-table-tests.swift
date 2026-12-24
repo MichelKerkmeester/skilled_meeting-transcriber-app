@@ -233,7 +233,7 @@ struct TranscriberInlineTableTests {
         let focus = TranscriberInlineCellState(isFocused: true, isRowHovered: true)
         #expect(rest == .rest && rest.fill == nil && rest.edge == nil)
         #expect(hover == .hover && hover.fill == nil && hover.edge == TranscriberTheme.listBorder)
-        #expect(focus == .focus && focus.fill == TranscriberTheme.backgroundRaised && focus.edge == TranscriberTheme.borderStrong)
+        #expect(focus == .focus && focus.fill == TranscriberTheme.backgroundRaised && focus.edge == nil)
         // The table keeps the Raycast list numbers, so it lines up with every other list.
         #expect(TranscriberInlineTableMetrics.rowHeight == TranscriberListMetrics.rowHeight)
         #expect(TranscriberInlineTableMetrics.headerHeight == 28)
@@ -252,5 +252,27 @@ struct TranscriberInlineTableTests {
         let other: (key: DictionarySortKey, ascending: Bool) = TranscriberTableSortMemory(page: "dictionary", defaults: defaults)
             .load(fallback: .word, fallbackAscending: true)
         #expect(other.key == .word && other.ascending)
+    }
+
+    @Test("rows end before an always visible scroll bar and use the whole width beside an overlay one")
+    func rowWidthKeepsScrollBarRoom() {
+        let overlay = TranscriberInlineTableLayout.rowWidth(scrollWidth: 800, margins: 12, scrollerStyle: .overlay)
+        let legacy = TranscriberInlineTableLayout.rowWidth(scrollWidth: 800, margins: 12, scrollerStyle: .legacy)
+        #expect(overlay == 788)
+        #expect(legacy == overlay - TranscriberInlineTableLayout.scrollerRoom(scrollerStyle: .legacy))
+        #expect(legacy < overlay)
+        #expect(TranscriberInlineTableLayout.rowWidth(scrollWidth: 4, margins: 12, scrollerStyle: .overlay) == 0)
+    }
+
+    @Test("an open cell draws the shared ring in place of its old edge, and an invalid one keeps its edge")
+    func openCellDrawsTheRing() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+        let table = try String(contentsOf: root.appendingPathComponent(
+            "native/sources/native-app/design-system/organisms/editable-table.swift"), encoding: .utf8)
+        #expect(table.contains(".transcriberFocusRing(shape, isFocused: isFocused, placement: .inside, showsForPointer: true)"))
+        #expect(table.contains("TranscriberFieldStyle.edges(chrome: .boxed, isFocused: false, isInvalid: true)"))
+        #expect(TranscriberTableColumn(key: "name", title: "Name").headerInset == 0)
     }
 }

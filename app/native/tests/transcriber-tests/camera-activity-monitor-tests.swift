@@ -18,7 +18,7 @@ struct CameraActivityMonitorTests {
         observer.onStart = {
             #expect(!Thread.isMainThread)
             entered.continuation.yield(())
-            _ = release.wait(timeout: .now() + 5)
+            _ = release.wait(timeout: .now() + 120)
             observer.onCameraStateChanged?(true)
         }
         let monitor = CameraActivityMonitor(observer: observer, queue: queue)

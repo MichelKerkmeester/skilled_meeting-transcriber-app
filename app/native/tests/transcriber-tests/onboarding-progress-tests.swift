@@ -291,6 +291,22 @@ struct OnboardingProgressTests {
         #expect(step == OnboardingFlow.permissionsStep)
     }
 
+    @Test("a meetings-only resume on Calendar returns to permissions without them")
+    func meetingsOnlyCalendarResumeIsGated() {
+        let permissions = OnboardingPermissionSnapshot(
+            microphone: true, accessibility: false, inputMonitoring: false,
+            systemAudio: false, screenRecording: false
+        )
+        let step = OnboardingPermissionGate.resumeStep(
+            requestedStep: OnboardingFlow.calendarStep,
+            permissions: permissions,
+            useCase: .meetings,
+            permissionsStep: OnboardingFlow.permissionsStep,
+            dictationTestStep: OnboardingFlow.dictationTestStep
+        )
+        #expect(step == OnboardingFlow.permissionsStep)
+    }
+
     @Test("meetings-only requires system audio but not input monitoring")
     func meetingsOnlyRequiresSystemAudioButNotInputMonitoring() {
         let permissions = OnboardingPermissionSnapshot(

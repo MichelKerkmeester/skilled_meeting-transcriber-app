@@ -64,7 +64,7 @@ public enum MeetingCaptureModeDefault: String, Codable, CaseIterable, Sendable {
     public var detail: String {
         switch self {
         case .automatic:
-            return "Events with a meeting link record the call and your mic; events without one record the mic only."
+            return "Events with a meeting link record the call and your mic. Other events record your mic only."
         case .call:
             return "Every meeting records the call and your mic, speakers split."
         case .inPerson:
@@ -124,6 +124,9 @@ public struct MeetingCaptureModeTrace: Equatable, Sendable {
     /// The mode in force now: the open segment's, or the initial one before any switch.
     public var mode: MeetingCaptureMode { currentMode }
 
+    /// Where the stretch that is recording now began, nil before start and after finish.
+    public var openSegmentStart: TimeInterval? { openStart }
+
     /// Opens the first segment. A later call is ignored, so a repeated start
     /// cannot reset the clock and leave the earlier audio unattributed.
     public mutating func start(at offset: TimeInterval = 0) {
@@ -151,6 +154,14 @@ public struct MeetingCaptureModeTrace: Equatable, Sendable {
         openStart = nil
         guard end > start else { return }
         segments.append(MeetingCaptureModeSegment(mode: currentMode, start: start, end: end))
+    }
+
+    /// Seconds recorded as a call before `time`. A call tap that first delivers at `time` missed
+    /// exactly these, while a stretch in the room is left out of the system track anyway.
+    public func callDuration(before time: TimeInterval) -> TimeInterval {
+        var ranges = segments.filter { $0.mode == .call }.map { ($0.start, $0.end) }
+        if currentMode == .call, let openStart { ranges.append((openStart, max(openStart, time))) }
+        return ranges.reduce(0) { $0 + max(0, min($1.1, time) - $1.0) }
     }
 
     /// Segments worth storing: zero-length ones are dropped and neighbours in

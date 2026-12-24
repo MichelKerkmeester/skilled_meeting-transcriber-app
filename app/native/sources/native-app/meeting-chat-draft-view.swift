@@ -23,9 +23,10 @@ struct MeetingChatDraftView: View {
                 .accessibilityLabel("Editable answer draft")
             HStack {
                 Spacer()
-                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
+                Button { dismiss() } label: { TranscriberButtonLabel("Cancel") }
+                    .buttonStyle(.transcriber(.quiet, size: .regular)).keyboardShortcut(.cancelAction)
                 Button { onSave(text); dismiss() } label: {
-                    Text("Save draft").font(TranscriberTheme.captionSemibold()).padding(.horizontal, TranscriberTheme.spacing12).frame(minHeight: rem(28))
+                    Text("Save draft").font(TranscriberTheme.captionSemibold()).padding(.horizontal, TranscriberTheme.spacing12).frame(minHeight: TranscriberTheme.controlHeight)
                 }.buttonStyle(.transcriber(.primary)).keyboardShortcut("s", modifiers: .command)
             }
         }.padding(TranscriberTheme.spacing24).frame(width: rem(650))

@@ -1,12 +1,12 @@
 #### Menu trigger
 
-The anchored Menu panel trigger around any custom label, such as a scope chip, an icon or a settings row. Tier 1, a single component. Follows Untitled UI's Dropdown trigger and React Aria's MenuTrigger.
+The anchored Menu panel trigger around any custom label, such as a scope chip, an icon or a settings row. Tier 2, a behaviour model and a Root with named slots. Follows Untitled UI's Dropdown trigger and React Aria's MenuTrigger.
 
-**Anatomy.** Slots: the `label`, any view the caller supplies such as a value chip, an icon button, a field label or a scope chip, an optional `indicator` (`caretDown` in `textTertiary`) when the label has no glyph of its own, an optional `header` above the panel list such as the model picker's pinned current model, the optional `selected row` highlighted when the panel opens, and optional `footer actions` of clickable buttons fixed in the panel footer. The trigger registers a unique item id and opens the panel in its variant below itself or at the pointer.
+**Anatomy.** Slots: the `label`, any view the caller supplies such as a value chip, an icon button, a field label or a scope chip, an optional `header` above the panel list such as the model picker's pinned current model, the optional `selected row` highlighted when the panel opens, and optional `footer actions` of clickable buttons fixed in the panel footer. The trigger registers a unique item id and opens the panel in its variant below itself or at the pointer.
 
-**Variants and sizes.** No visual axis. `variant` picks the panel variant, `width` widens it, `notice` adds a first-run tip, `footer` adds a key hint, `footerActions` adds the fixed clickable footer, `selectedID` names the row highlighted on open, `header` draws the content above the list and `kind` wraps the label in a button style. `placeholder`, `queryLabel` and `emptyMessage` configure the filter.
+**Variants and sizes.** No visual axis. `variant` picks the panel variant, `width` widens it, `notice` adds a first-run tip, `footer` adds a key hint, `footerActions` adds the fixed clickable footer, `selectedID` names the row highlighted on open, `header` draws the content above the list and `kind` wraps the label in a button style. `face` draws the shared trigger chrome (`field`, `chip` or `bare`) behind a label that has none, and nil keeps a label's own. `alignsTrailing` ends the panel on the trigger's right edge, for a trigger at the end of its row. `placeholder`, `queryLabel` and `emptyMessage` configure the filter.
 
-**States.** Rest, hover, pressed, focused, open and disabled through the label chrome and the panel. `onOpen` and `onClose` let the host keep its surface drawn while open.
+**States.** Rest, hover, pressed, focused, open and disabled through the label chrome and the panel. The trigger tells its label while the panel is open and adds no dimming of its own: a label that is off draws its inks in `textTertiary`, once, so a page behind a panel keeps its look. `onOpen` and `onClose` let the host keep its surface drawn while open.
 
 **Keyboard and accessibility.** The trigger carries the title, the button role and the hint that it opens choices. Click, Return or Space opens, Down opens a pull-down. The panel exposes the full menu keyboard and VoiceOver tree.
 
@@ -16,7 +16,7 @@ The anchored Menu panel trigger around any custom label, such as a scope chip, a
 - Use `TranscriberMenuButton` when the fixed button label is enough.
 - Apply `.transcriberMenuLabel` to its label where the shared label treatment fits.
 
-Swift: `TranscriberMenuTrigger(itemID:title:sections:keepsSectionTitles:placeholder:footer:footerActions:width:notice:selectedID:header:queryLabel:emptyMessage:help:variant:onOpen:onClose:kind:label:)` in `item-context-menu.swift`.
+Swift: `TranscriberMenuTrigger(itemID:title:sections:keepsSectionTitles:placeholder:footer:footerActions:width:notice:selectedID:header:queryLabel:emptyMessage:help:variant:onOpen:onClose:onPresent:kind:face:alignsTrailing:label:)` in `item-context-menu.swift`.
 
 ---
 

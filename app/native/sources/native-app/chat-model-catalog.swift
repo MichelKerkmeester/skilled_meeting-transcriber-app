@@ -168,10 +168,25 @@ enum ChatModelCatalog {
         return "\(tokens / 1_000)K"
     }
 
+    /// Whether a provider answers on this Mac. The address of Ollama and LM Studio is a setting and can name
+    /// another computer, so it is read the way the request reads it.
+    static func runsOnThisMac(_ provider: MeetingSummaryBackendOption, config: AppConfig) -> Bool {
+        let address: URL?
+        switch provider {
+        case .gemmaMLX: return true
+        case .ollama: address = URL(string: config.ollamaURL.isEmpty ? "http://localhost:11434" : config.ollamaURL)
+        case .lmStudio: address = MeetingSummaryClient.resolveLMStudioURL(config: config)
+        default: return false
+        }
+        guard let host = address?.host?.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "[]")) else { return false }
+        return ["localhost", "127.0.0.1", "::1"].contains(host)
+    }
+
     /// What a model can do. Thinking comes from the reasoning policy, tools from the providers
     /// whose chat runs native tool calls, vision from the providers that take images, and the
     /// context window from the preset when it is known.
-    static func badges(provider: MeetingSummaryBackendOption, model: String, contextTokens: Int?) -> [ChatModelBadge] {
+    static func badges(provider: MeetingSummaryBackendOption, model: String, contextTokens: Int?,
+                       config: AppConfig = AppConfig()) -> [ChatModelBadge] {
         var result: [ChatModelBadge] = []
         if [.chatGPT, .openAI].contains(provider), !ReasoningEffortPolicy.selectableEfforts(for: model).isEmpty {
             result.append(.thinking)
@@ -180,7 +195,7 @@ enum ChatModelCatalog {
             result.append(.tools)
         }
         if [.chatGPT, .openAI, .anthropic].contains(provider) { result.append(.vision) }
-        if [.gemmaMLX, .ollama, .lmStudio].contains(provider) { result.append(.onThisMac) }
+        if runsOnThisMac(provider, config: config) { result.append(.onThisMac) }
         if let contextTokens, contextTokens > 0 { result.append(.context(contextTokens)) }
         return result
     }
@@ -191,7 +206,7 @@ enum ChatModelCatalog {
         providerOrder.filter(isConnected).map { provider in
             let choices = models(provider: provider, config: config).map { preset in
                 ChatModelChoice(provider: provider, modelID: preset.id, name: cleaned(preset.label),
-                                badges: badges(provider: provider, model: preset.id, contextTokens: preset.contextWindowTokens))
+                                badges: badges(provider: provider, model: preset.id, contextTokens: preset.contextWindowTokens, config: config))
             }
             return ChatModelGroup(provider: provider, choices: choices)
         }.filter { !$0.choices.isEmpty }
@@ -295,9 +310,9 @@ enum ChatRequestOverlay {
 }
 
 // MARK: - 5. SETTINGS ROW
-/// The Settings row that names the chat default, under the meeting summary backend.
+/// The Settings row that names the chat default, under the meeting summary provider.
 enum ChatDefaultSettingsCopy {
-    static let description = "New chats start with this model. Change it from a chat: Command-Return in the model picker, or Use for new chats. Meeting summaries keep the backend above."
+    static let description = "New chats start with this model. Change it from a chat: Command-Return in the model picker, or Use for new chats. Meeting summaries keep the provider above."
     static let resetLabel = "Use summary model"
     static let sameAsSummaries = "Same as meeting summaries"
 

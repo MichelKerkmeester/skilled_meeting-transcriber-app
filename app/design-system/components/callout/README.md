@@ -2,7 +2,7 @@
 
 An informational or suggestion callout inside a guided form, with optional actions. Tier 1, a single component. Follows Untitled UI's Alert boxes.
 
-**Anatomy.** Three slots: a leading info or suggestion glyph, the message text and optional actions. The info tone draws a raised surface with a surface border. The suggestion tone draws the accent-subtle fill and border.
+**Anatomy.** Three slots: a leading info or suggestion glyph, the message text and optional actions. Both tones draw the raised surface with a surface border. The suggestion tone carries a lightbulb glyph instead of the info glyph.
 
 **Variants and sizes.** One axis, `tone`, with `info` and `suggestion`. The message takes plain text or an attributed lead line. Actions are any trailing view. One size from the body and callout roles.
 

@@ -232,15 +232,90 @@ extension DictionaryTableTests {
         #expect(layoutReserved.width(.threshold) != nil)
     }
 
-    @Test("Three or more tags collapse to a count button that opens the full names")
+    @Test("Tags draw as chips when all fit with the add button, and as a count button only otherwise")
+    @MainActor
     func tagsCollapseToCountButton() {
-        #expect(DictionaryListLogic.tagCell(tags: ["Clients", "Product", "Team"]) == .countButton)
+        let three = ["Clients", "Product", "Team"]
+        #expect(DictionaryListLogic.tagCell(tags: three) == .countButton)
+        let fits = DictionaryTable.chipsWidth(three)
+        #expect(DictionaryListLogic.tagCell(tags: three, columnWidth: fits) == .chips(three))
+        #expect(DictionaryListLogic.tagCell(tags: three, columnWidth: fits - 1) == .countButton)
         #expect(DictionaryListLogic.tagCell(tags: ["Clients", "Product"]) == .chips(["Clients", "Product"]))
         #expect(DictionaryListLogic.tagCell(tags: []) == .chips([]))
         #expect(TranscriberTagGroupLogic.collapsesToCountTrigger(count: 3))
         #expect(!TranscriberTagGroupLogic.collapsesToCountTrigger(count: 2))
         #expect(TranscriberTagGroupLogic.countTriggerLabel(1) == "1 tag")
         #expect(TranscriberTagGroupLogic.countTriggerLabel(3) == "3 tags")
+    }
+
+    @Test("The Match meter and band word give way before Added leaves the narrow table")
+    @MainActor
+    func matchFormGivesWayBeforeColumns() {
+        let words = SampleLibrary.dictionaryWords
+        for width in [CGFloat(578), 508, 480, 430, 389] {
+            let layout = DictionaryTable.layout(for: words, tableWidth: width, scale: 1)
+            // Once Added has left, Match can only read its percent alone: the meter and the band
+            // word were already given up before any whole column left.
+            if !layout.shows(.addedAt), layout.shows(.threshold) {
+                #expect((layout.width(.threshold) ?? 0) < rem(DictionaryTable.bandMatchWidth), "\(width)")
+            }
+        }
+        let wide = DictionaryTable.layout(for: words, tableWidth: 900, scale: 1)
+        #expect(wide.shows(.addedAt) && wide.shows(.tags))
+        #expect((wide.width(.threshold) ?? 0) >= rem(DictionaryTable.matchWidth))
+    }
+
+    @Test("The Match column has room for every band name, whichever bands its words are in")
+    @MainActor
+    func matchColumnHoldsEveryBandName() {
+        func width(_ threshold: Double) -> CGFloat {
+            let word = CustomWord(id: UUID(), word: "Zorvane", replacement: nil, matchingThreshold: threshold)
+            return DictionaryTable.measuredWidths(for: [word], match: .band)[.threshold] ?? 0
+        }
+        // "Default" is the longest name, so words that are all Strict or Loose measure for it too.
+        // What is left between them is the width of their digits.
+        #expect(abs(width(0.95) - width(0.85)) <= 3)
+        #expect(abs(width(0.75) - width(0.85)) <= 3)
+    }
+
+    @Test("A Match cell draws the same in its column as with room to spare, so no band word is cut")
+    @MainActor
+    func matchCellCutsNoWord() throws {
+        let column = try #require(DictionaryTable.measuredWidths(for: SampleLibrary.dictionaryWords)[.threshold])
+        for threshold in [0.75, 0.85, 0.92, 0.95] {
+            for width in [column.rounded(.down), rem(DictionaryTable.matchWidth)] {
+                let probe = MatchCellProbe(showsMeter: true, threshold: threshold)
+                let held = try renderedPixels(probe, width: width, compared: width)
+                let roomy = try renderedPixels(probe, width: width + 200, compared: width)
+                #expect(held == roomy, "\(threshold) at \(width)")
+            }
+        }
+    }
+
+    @Test("At the narrowest table the rows stack instead of cutting their editable fields")
+    func narrowestTableStacksRows() {
+        // 520 by 760 at 150 percent is below the three percent columns' own minimum.
+        let words = SampleLibrary.dictionaryWords
+        let stacked = DictionaryTable.stacksRows(tableWidth: 389, scale: 1.5)
+        #expect(stacked)
+        #expect(!DictionaryTable.stacksRows(tableWidth: 790, scale: 1.5))
+        let narrowLayout = DictionaryTable.layout(for: words, tableWidth: 389, scale: 1.5)
+        #expect(narrowLayout.columns.map(\.key) == [.word, .replacement, .threshold])
+    }
+
+    @Test("Dictionary columns take their widths from the full word set, not the filtered result")
+    @MainActor
+    func columnsIgnoreTheFilter() {
+        let words = SampleLibrary.dictionaryWords
+        let full = DictionaryTable.layout(for: words, tableWidth: 620, scale: 1)
+        let filtered = DictionaryTable.layout(for: Array(words.prefix(1)), tableWidth: 620, scale: 1)
+        // The view passes the full set to layout whichever rows a search shows.
+        let repeated = DictionaryTable.layout(for: words, tableWidth: 620, scale: 1)
+        #expect(full.width(.replacement) == repeated.width(.replacement))
+        #expect(full.width(.threshold) == repeated.width(.threshold))
+        #expect(full.width(.tags) == repeated.width(.tags))
+        #expect(full.width(.addedAt) == repeated.width(.addedAt))
+        #expect(filtered.columns.count > 0)
     }
 }
 
@@ -282,6 +357,33 @@ private struct NewWordRowProbe: View {
     }
 }
 
+/// Draws a view `width` points wide in a hidden window and returns the pixels of its leading
+/// `compared` points.
+@MainActor
+private func renderedPixels<V: View>(_ view: V, width: CGFloat, compared: CGFloat,
+                                     height: CGFloat = 48) throws -> [NSColor] {
+    _ = NSApplication.shared
+    let host = NSHostingView(rootView: view.frame(width: width, height: height))
+    host.sizingOptions = []
+    let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: width, height: height),
+                          styleMask: [.borderless], backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false
+    window.appearance = NSAppearance(named: .darkAqua)
+    window.contentView = host
+    host.frame = NSRect(x: 0, y: 0, width: width, height: height)
+    host.layoutSubtreeIfNeeded()
+    defer {
+        window.contentView = nil
+        window.close()
+    }
+    let bitmap = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+    host.cacheDisplay(in: host.bounds, to: bitmap)
+    let columns = Int(compared / width * CGFloat(bitmap.pixelsWide))
+    return (0..<columns).flatMap { x in
+        (0..<bitmap.pixelsHigh).compactMap { y in bitmap.colorAt(x: x, y: y) }
+    }
+}
+
 /// Renders a view in a hidden window and returns the labels and values its accessibility tree
 /// exposes, so a test reads the text the view draws.
 @MainActor
@@ -317,4 +419,82 @@ private func renderedText<V: View>(_ view: V, width: CGFloat = 260, height: CGFl
         return found + children.flatMap(strings(from:))
     }
     return strings(from: host)
+}
+
+extension DictionaryTableTests {
+    @Test("Two tags show as chips while they fit their column, and as their count when they do not")
+    @MainActor
+    func tagsCountWhenAPairDoesNotFit() {
+        let tags = ["Product", "Clients"]
+        let need = DictionaryTable.chipsWidth(tags)
+        #expect(DictionaryListLogic.tagCell(tags: tags, columnWidth: need) == .chips(tags))
+        #expect(DictionaryListLogic.tagCell(tags: tags, columnWidth: need - 1) == .countButton)
+        // An empty cell only offers the add button, whatever its width.
+        #expect(DictionaryListLogic.tagCell(tags: [], columnWidth: 10) == .chips([]))
+    }
+
+    @Test("The match panel holds one value: a typed percent is clamped and text that is no number goes back")
+    @MainActor
+    func matchPanelValue() {
+        let draft = DictionaryMatchDraft(0.85)
+        #expect(draft.percentText == "85")
+        draft.percentText = "92 %"
+        #expect(draft.settle() == 0.92)
+        draft.percentText = "120"
+        #expect(draft.settle() == CustomWord.thresholdRange.upperBound)
+        #expect(draft.percentText == "95")
+        draft.percentText = "strict"
+        #expect(draft.settle() == CustomWord.thresholdRange.upperBound)
+        draft.set(0.7)
+        #expect(draft.percentText == "70")
+    }
+}
+
+// MARK: - WIDTH MEMORY
+extension DictionaryTableTests {
+    private var memoryBase: Date { Date(timeIntervalSince1970: 1_765_447_200) }
+
+    private var memoryWords: [CustomWord] {
+        [
+            CustomWord(id: UUID(), word: "Zorvane", replacement: nil, addedAt: memoryBase, tags: ["Clients"]),
+            CustomWord(id: UUID(), word: "quillet", replacement: "Quillet", matchingThreshold: 0.92,
+                       addedAt: memoryBase.addingTimeInterval(10), tags: ["Product", "Clients"]),
+            CustomWord(id: UUID(), word: "brenix labs", replacement: "Brennix Labs",
+                       addedAt: memoryBase.addingTimeInterval(20)),
+        ]
+    }
+
+    @Test("96 widths that change no word measure the cells once")
+    @MainActor
+    func measuresOnceOver96Widths() {
+        let memory = DictionaryTableWidthMemory()
+        let words = memoryWords
+        let factor = TranscriberTheme.zoom.factor
+        for step in 0..<96 {
+            _ = memory.layout(for: words, tableWidth: 1_500 - CGFloat(step * 4), scale: factor, factor: factor)
+        }
+        #expect(memory.measurementsMade == 1)
+    }
+
+    @Test("the kept cells lay out every width as a fresh measure does, and a changed input measures again")
+    @MainActor
+    func keptCellsLayOutAsFreshOnes() {
+        let memory = DictionaryTableWidthMemory()
+        let words = memoryWords
+        let factor = TranscriberTheme.zoom.factor
+        let width = 900 * factor
+        for tableWidth in [width, 520 * factor, 1_200 * factor] {
+            let kept = memory.layout(for: words, tableWidth: tableWidth, scale: factor, factor: factor)
+            let fresh = DictionaryTable.layout(for: words, tableWidth: tableWidth, scale: factor)
+            #expect(kept == fresh)
+        }
+        #expect(memory.measurementsMade == 1)
+        // A changed word set measures again.
+        _ = memory.layout(for: words + [CustomWord(id: UUID(), word: "Telodo", replacement: nil)],
+                          tableWidth: width, scale: factor, factor: factor)
+        #expect(memory.measurementsMade == 2)
+        // Another zoom measures again.
+        _ = memory.layout(for: words, tableWidth: width, scale: factor, factor: factor * 2)
+        #expect(memory.measurementsMade == 3)
+    }
 }

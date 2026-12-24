@@ -16,7 +16,7 @@ enum ComputerUseLocalPlanner {
     }
     static var models: [Model] {
         Gemma4LiteRTModel.generalPurpose.map {
-            Model(id: "local:gemma4-litert:" + $0.repoID, label: $0.label + " (on device)",
+            Model(id: "local:gemma4-litert:" + $0.repoID, label: $0.label + " (on this Mac)",
                   backend: GemmaComputerUseInference(model: $0))
         }
     }
@@ -36,6 +36,14 @@ enum ComputerUseLocalPlanner {
     }
 
     static func isLocal(_ id: String) -> Bool { id.hasPrefix("local:") }
+
+    /// A word for any planner id, so a stored value the menu does not list
+    /// still reads as a name instead of a raw identifier.
+    static func label(for id: String) -> String {
+        if let model = models.first(where: { $0.id == id }) { return model.label }
+        if let preset = SummaryModelPreset.computerUsePlannerModels.first(where: { $0.id == id }) { return preset.label }
+        return isLocal(id) ? "On-device model" : "Custom model"
+    }
     typealias Generate = (_ system: String, _ input: String) async throws -> String
 
     static func callTool(systemPrompt: String, userPrompt: String, model: String,

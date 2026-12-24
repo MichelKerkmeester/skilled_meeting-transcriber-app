@@ -54,6 +54,15 @@ enum GlobalSearchScope: Hashable {
         }
     }
 
+    /// The kind inside a sentence. Quill and Cotypist are names and keep their capital.
+    var sentenceName: String {
+        switch self {
+        case .all: return "everything"
+        case .kind(.quill), .kind(.cotypist): return label
+        case .kind, .people: return label.lowercased()
+        }
+    }
+
     var symbol: String {
         switch self {
         case .all: return "square.grid.2x2"
@@ -129,9 +138,10 @@ enum GlobalSearchRowLogic {
         let title = result.title.isEmpty ? result.kind.searchLabel : result.title
         return GlobalSearchRow(
             id: result.id,
-            icon: .symbol(result.kind.listSymbol),
+            icon: .symbol(result.kind.rowSymbol),
             title: title,
-            subtitle: subtitle(excerpt: result.excerpt, title: title),
+            subtitle: subtitle(excerpt: result.excerpt, title: title,
+                               titleIsText: result.kind == .dictation || result.kind == .command),
             accessories: accessories
         )
     }
@@ -148,38 +158,130 @@ enum GlobalSearchRowLogic {
         return date.formatted(style)
     }
 
-    /// The flattened excerpt without the title it repeats: nothing when the excerpt is the title
-    /// or already shown inside it, only what follows when it begins with the whole title.
-    static func subtitle(excerpt: String, title: String) -> String {
-        let flat = excerpt.replacingOccurrences(of: "\n", with: " ").trimmingCharacters(in: .whitespaces)
-        let plainTitle = title.trimmingCharacters(in: .whitespaces)
-        guard !plainTitle.isEmpty else { return flat }
-        let options: String.CompareOptions = [.caseInsensitive, .diacriticInsensitive, .anchored]
-        if plainTitle.range(of: flat, options: [.caseInsensitive, .diacriticInsensitive]) != nil { return "" }
-        if let range = flat.range(of: plainTitle, options: options) {
-            return flat[range.upperBound...].trimmingCharacters(in: .whitespaces.union(.punctuationCharacters))
+    /// The flattened excerpt without the title it repeats: nothing when the excerpt is the title,
+    /// stands inside it or is mostly the title again, only what follows when it begins with the
+    /// whole title. Ellipses of a cut excerpt or title do not count in the comparison.
+    /// `titleIsText` marks a result whose title is the first words of its own text, such as a
+    /// dictation, so an excerpt that opens where the title ends repeats it too.
+    static func subtitle(excerpt: String, title: String, titleIsText: Bool = false) -> String {
+        let flat = flattened(excerpt)
+        let shown = withoutEllipses(flat), plain = withoutEllipses(flattened(title))
+        guard !shown.isEmpty else { return "" }
+        guard !plain.isEmpty else { return flat }
+        let loose: String.CompareOptions = [.caseInsensitive, .diacriticInsensitive]
+        if plain.range(of: shown, options: loose) != nil { return "" }
+        if let range = shown.range(of: plain, options: loose) {
+            let rest = shown[range.upperBound...]
+            if range.lowerBound == shown.startIndex, let next = rest.first, !next.isLetter, !next.isNumber {
+                return rest.trimmingCharacters(in: .whitespaces.union(.punctuationCharacters))
+            }
+            // A title that is most of the excerpt is repeated by it. A title a longer sentence only
+            // mentions is not.
+            return plain.count * 2 >= shown.count ? "" : flat
         }
-        return flat
+        return titleIsText && opensOnEnd(of: plain, shown) ? "" : flat
+    }
+
+    /// The shortest run of shared words that counts as the title's end said again.
+    static let shortestRepeat = 12
+
+    private static func flattened(_ text: String) -> String {
+        text.replacingOccurrences(of: "\n", with: " ").trimmingCharacters(in: .whitespaces)
+    }
+
+    private static func withoutEllipses(_ text: String) -> String {
+        var text = text[...]
+        while true {
+            if text.hasPrefix("…") || text.hasPrefix(" ") { text = text.dropFirst() }
+            else if text.hasSuffix("…") || text.hasSuffix(" ") { text = text.dropLast() }
+            else if text.hasPrefix("...") { text = text.dropFirst(3) }
+            else if text.hasSuffix("...") { text = text.dropLast(3) }
+            else { return String(text) }
+        }
+    }
+
+    /// Whether `excerpt` opens with the words `title` ends on, in a run long enough to read as the
+    /// same sentence: at least half of the excerpt, from the start of a word.
+    private static func opensOnEnd(of title: String, _ excerpt: String) -> Bool {
+        let shortest = max(shortestRepeat, excerpt.count / 2)
+        var start = title.startIndex
+        while start < title.endIndex, title[start...].count >= shortest {
+            if start == title.startIndex || title[title.index(before: start)].isWhitespace,
+               excerpt.range(of: String(title[start...]),
+                             options: [.caseInsensitive, .diacriticInsensitive, .anchored]) != nil {
+                return true
+            }
+            start = title.index(after: start)
+        }
+        return false
+    }
+
+    /// A section's title with its count, such as "Meetings · 6", with a plus while more can load.
+    static func sectionTitle(kind: GlobalSearchKind, count: Int, hasMore: Bool) -> String {
+        "\(kind.searchLabel) · \(count)" + (hasMore ? "+" : "")
+    }
+
+    /// The most results one search without a person lists.
+    static let resultLimit = 100
+
+    /// Whether more results exist than the list holds, so every section count is a lower bound.
+    static func isCut(count: Int, hasPerson: Bool, hasMore: Bool) -> Bool {
+        hasMore || (!hasPerson && count >= resultLimit)
     }
 
     /// The bar's left side: how many rows the list holds and whether there are more. Until the
-    /// first search completes the bar names the library instead of announcing zero results.
+    /// first search completes the bar names what the search covers instead of announcing zero
+    /// results. While the rows do not answer what is typed, and after an error, it counts nothing.
     static func countLine(count: Int, showsPeopleList: Bool, hasPerson: Bool, hasMore: Bool,
-                          hasCompleted: Bool = true) -> String {
-        guard hasCompleted else { return "All history" }
+                          hasCompleted: Bool = true, scope: GlobalSearchScope = .all, isSettled: Bool = true) -> String {
+        guard isSettled else { return "Search" }
+        guard hasCompleted else { return scope == .all ? "All history" : "All " + scope.sentenceName }
         if hasPerson && hasMore { return "\(count) meetings · more available" }
-        if !showsPeopleList && !hasPerson && count == 100 { return "Top 100 results · narrow your search for more" }
+        if !showsPeopleList && !hasPerson && count >= resultLimit { return "Top 100 results · narrow your search for more" }
         if showsPeopleList { return count == 1 ? "1 person" : "\(count) people" }
         return count == 1 ? "1 result" : "\(count) results"
     }
 
-    /// Copy shown before a query is typed, teaching that People can be browsed without one.
-    static let preSearchMessage = "Search your words, meetings, chats and writing history, or choose People to browse people without typing."
-    /// Copy shown when a complete search returned nothing and no filter narrows it.
-    static let noMatchUnfilteredMessage = "No matches. Try a shorter word."
-    /// Copy shown when a complete search returned nothing while a filter narrows it.
-    static let noMatchFilteredMessage = "No matches with these filters."
+    /// Copy shown before a query is typed, above the kinds the search can start with.
+    static let preSearchMessage = "Search everything, or start with"
+    /// The field's placeholder, following the chosen kind so the words never contradict the scope.
+    static func searchPlaceholder(for scope: GlobalSearchScope) -> String {
+        scope == .all ? "Search all history…" : "Search \(scope.sentenceName)…"
+    }
+    /// The same sentence once a kind is chosen, so it never promises more than the search covers.
+    static func preSearchMessage(for scope: GlobalSearchScope) -> String {
+        scope == .all ? preSearchMessage : "Search \(scope.sentenceName), or start with"
+    }
+    /// The kinds offered before a query is typed. All is what the field already searches.
+    static var startScopes: [GlobalSearchScope] { GlobalSearchScope.options.filter { $0 != .all } }
+    /// The kinds in their two rows, four and three, so none stands alone on a line of its own.
+    static let startRowLength = 4
+    static var startRows: [[GlobalSearchScope]] {
+        let scopes = startScopes
+        return stride(from: 0, to: scopes.count, by: startRowLength).map {
+            Array(scopes[$0..<min($0 + startRowLength, scopes.count)])
+        }
+    }
+    /// Copy of a search that is running, and of the error and no-match states' way on.
+    static let searchingMessage = "Searching…"
+    static let openingMessage = "Opening…"
+    static let loadingMoreTitle = "Loading more…"
+    static let unavailableMessage = "No matches in what could be searched"
+    static let retryTitle = "Try again"
     static let clearFiltersTitle = "Clear filters"
+    static let clearSearchTitle = "Clear search"
+    /// The one sentence under each empty title, saying what the button is for.
+    static let noMatchDetail = "Try other words."
+    static let noMatchFilteredDetail = "Clear the filters to search everything."
+    static let errorDetail = "Your library is unchanged."
+    static let noPeopleTitle = "No people found"
+    static let noPeopleDetail = "People appear here once a meeting lists them."
+    static let unavailableTitle = "Nothing found"
+
+    /// The error as a title, without the full stop it carries as a sentence.
+    static func errorTitle(_ reason: String) -> String {
+        reason.hasSuffix(".") ? String(reason.dropLast()) : reason
+    }
 
     /// Whether a kind, date or app filter narrows the search, which decides whether a no-match
     /// state offers Clear filters.
@@ -189,10 +291,11 @@ enum GlobalSearchRowLogic {
         return !app.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
-    /// The no-match sentence for a complete response: a shorter term when nothing narrows the
-    /// search, and the filter notice when something does.
-    static func noMatchMessage(hasFilters: Bool) -> String {
-        hasFilters ? noMatchFilteredMessage : noMatchUnfilteredMessage
+    /// The no-match sentence for a complete response, naming the words that found nothing. A list
+    /// of one person's meetings has no typed words to name.
+    static func noMatchMessage(query: String) -> String {
+        let query = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        return query.isEmpty ? "No matches" : "No matches for “\(query)”"
     }
 
     /// The results with each kind kept together, the kinds in the fixed section order and each
@@ -292,7 +395,7 @@ enum GlobalSearchActionLogic {
         }
         var items: [GlobalSearchActionItem] = []
         if context.showsPeopleList {
-            items.append(GlobalSearchActionItem(id: .showMeetings, title: "Show meetings", symbol: "person.2",
+            items.append(GlobalSearchActionItem(id: .showMeetings, title: "Show meetings", symbol: "person.wave.2",
                                                 shortcut: GlobalSearchShortcuts.primary, isEnabled: context.hasSelection))
         } else {
             items.append(GlobalSearchActionItem(id: .open, title: "Open", symbol: "arrow.up.right.square",
@@ -372,7 +475,7 @@ enum GlobalSearchKeyLogic {
 /// How the panel comes and goes: an opacity fade only, no slide and no scale, quick enough to
 /// read as instant, and no animation at all with Reduce Motion on.
 enum GlobalSearchTransition {
-    static let duration: TimeInterval = 0.14
+    static let duration: TimeInterval = TranscriberMotion.navigationDuration
 
     static func animation(reduceMotion: Bool) -> Animation? {
         reduceMotion ? nil : .easeOut(duration: duration)
@@ -382,17 +485,21 @@ enum GlobalSearchTransition {
 
     /// The dimmed window behind the panel, as the approved mockup draws it: black at 60 percent.
     static let scrimOpacity: Double = 0.6
-    /// The panel's distance from the top of the window and from its sides, its corner radius and
-    /// its shadow, the mockup's 30 point drop with an 80 point blur in black at 90 percent.
+    /// The panel's distance from the top of the window and from its sides and its corner radius. Its
+    /// shadow is the spotlight elevation.
     static let topInset: CGFloat = 70
     static let sideInset: CGFloat = 24
     static let cornerRadius: CGFloat = 14
-    static let shadowRadius: CGFloat = 40
-    static let shadowOffset: CGFloat = 30
-    static let shadowOpacity: Double = 0.9
 }
 
 // MARK: - 6. PANEL SIZE
+/// A cut list in unzoomed points: the whole rows it shows and the panel that holds them over the
+/// More below line.
+struct GlobalSearchListFit: Equatable {
+    let rows: CGFloat
+    let panel: CGFloat
+}
+
 /// The panel's size in unzoomed points: Raycast's 620 point floating window, as tall as what it
 /// lists. The search line, the action bar, the section headers and the 36 point rows add up, from
 /// three rows' room at the least to the 580 point cap.
@@ -404,12 +511,24 @@ enum GlobalSearchPanelLayout {
     static let sectionHeaderHeight: CGFloat = 27
     static let listBottomPadding: CGFloat = 8
     static let showMoreHeight: CGFloat = 44
+    /// The room over the first person, in a list without section titles.
+    static let peopleListTopPadding: CGFloat = 6
+    /// The app filter row and a line that says something is unavailable.
+    static let filterRowHeight: CGFloat = 44
+    static let messageRowHeight: CGFloat = 44
     static let minimumRows = 3
+    /// How long a search may run before the word Searching shimmers, so a quick answer never
+    /// flashes it.
+    static let shimmerDelay: Duration = .milliseconds(300)
 
     static var minimumHeight: CGFloat {
         searchLineHeight + actionBarHeight + sectionHeaderHeight
             + CGFloat(minimumRows) * TranscriberListMetrics.rowHeight + listBottomPadding
     }
+
+    /// The list area of an empty, no match or error block: that of the shortest list, so these
+    /// states and the start stand in a panel of one height.
+    static var emptyStateHeight: CGFloat { minimumHeight - searchLineHeight - actionBarHeight }
 
     /// Room between the search line and the top of an open action panel, and between the
     /// panel and the action bar.
@@ -419,6 +538,56 @@ enum GlobalSearchPanelLayout {
     /// The root action panel's height estimate before its first layout measure, so the sheet grows
     /// to its 283 point open state instead of clamping the panel on the first frame.
     static let rootActionPanelHeight: CGFloat = 184
+
+    /// The panel with its list area set to the empty, no match or error block.
+    static func emptyHeight(extraLines: CGFloat = 0) -> CGFloat {
+        min(maximumHeight, searchLineHeight + actionBarHeight + extraLines + emptyStateHeight)
+    }
+
+    /// The bottom edge of every row from the top of a list: the results in sections of these
+    /// sizes, each under its title, or `people` in one run under the top padding.
+    static func rowEdges(sections: [Int] = [], people: Int = 0) -> [CGFloat] {
+        var y: CGFloat = people > 0 ? peopleListTopPadding : 0
+        var edges: [CGFloat] = []
+        for rows in sections {
+            y += sectionHeaderHeight
+            for _ in 0..<rows {
+                y += TranscriberListMetrics.rowHeight
+                edges.append(y)
+            }
+        }
+        for _ in 0..<people {
+            y += TranscriberListMetrics.rowHeight
+            edges.append(y)
+        }
+        return edges
+    }
+
+    /// How a list longer than a panel of `panel` points is cut: on the last whole row that leaves
+    /// room for the More below line, with the panel drawn exactly that high. `chrome` is what the
+    /// panel holds beside the list and `trailing` what the list holds under its last row. Nil
+    /// when every row shows.
+    static func listFit(panel: CGFloat, chrome: CGFloat, edges: [CGFloat], trailing: CGFloat = 0) -> GlobalSearchListFit? {
+        let room = panel - chrome
+        // Half a point of slack, so a height that was scaled and divided again is not a cut.
+        guard let last = edges.last, last + trailing > room + 0.5,
+              let rows = edges.last(where: { $0 <= room - TranscriberListMetrics.actionPanelMoreHeight }) else { return nil }
+        return GlobalSearchListFit(rows: rows, panel: chrome + rows + TranscriberListMetrics.actionPanelMoreHeight)
+    }
+
+    /// Which sections, of these row counts, a cut after `shownRows` points goes through: their
+    /// head is drawn over fewer rows than it counts. A section wholly under the cut shows no head
+    /// at rest and all its rows once scrolled to, so it is not one of them.
+    static func sectionsCut(sections: [Int], shownRows: CGFloat?) -> [Bool] {
+        var y: CGFloat = 0
+        return sections.map { rows in
+            y += sectionHeaderHeight
+            let first = y
+            y += CGFloat(rows) * TranscriberListMetrics.rowHeight
+            guard let shownRows else { return false }
+            return shownRows > first && shownRows < y - 0.5
+        }
+    }
 
     /// The height with an action panel of `panelHeight` open above the bar: the fitted height
     /// when the panel already fits, otherwise just enough, never past the cap.
@@ -433,8 +602,14 @@ enum GlobalSearchPanelLayout {
         max(120, panelHeight - searchLineHeight - actionPanelTopGap - actionBarHeight - actionPanelBottomGap)
     }
 
-    /// `fillsCap` is for content with no row count to fit, such as a preview, an error or the
-    /// people list, which takes the full height.
+    /// The drawn height of the panel. Over the window it never grows past the room it has, so its
+    /// last row and its foot stay inside. Over a bare screen it keeps its height at 100 percent.
+    static func drawnHeight(content: CGFloat, zoom: CGFloat, available: CGFloat, inWindow: Bool) -> CGFloat {
+        min(content * zoom, inWindow ? max(0, available) : max(content, available))
+    }
+
+    /// `fillsCap` is for content with no row count to fit, such as a preview, which takes the full
+    /// height.
     static func height(sections: Int, rows: Int, hasMore: Bool = false, extraLines: CGFloat = 0, fillsCap: Bool = false) -> CGFloat {
         if fillsCap { return maximumHeight }
         let list = CGFloat(sections) * sectionHeaderHeight + CGFloat(rows) * TranscriberListMetrics.rowHeight

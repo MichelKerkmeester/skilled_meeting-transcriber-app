@@ -20,6 +20,13 @@ struct TranscriberSetting {
         let id: String
         let label: String
     }
+    /// What a row says and does beyond its name: where audio goes, or the one step that makes a
+    /// choice usable. The control draws it, and voice tools never see it.
+    struct ChoiceHint {
+        var detail: String? = nil
+        var fixTitle: String? = nil
+        var fix: (() -> Void)? = nil
+    }
     struct Snapshot: Codable {
         let id: String
         let label: String
@@ -58,6 +65,7 @@ struct TranscriberSetting {
     var permissionGate: ((AppConfig) -> ShortcutPermissionGate?)? = nil
     /// The model value destination a model-bearing setting links to in settings search.
     var modelLink: TranscriberSettingModelLink? = nil
+    var choiceHint: (String) -> ChoiceHint? = { _ in nil }
 
     func choice(for value: String) -> Choice? {
         if let choice = choices.first(where: { $0.id == value }) { return choice }

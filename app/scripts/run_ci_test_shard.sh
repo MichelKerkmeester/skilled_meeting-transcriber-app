@@ -39,6 +39,7 @@ case "${shard}" in
       ComputerUseSettingsTests
       ComputerUseLocalPlannerTests
       ComputerUseLocalPlannerBenchmarkTests
+      ComputerUseActionRiskTests
       ComputerUseExecutorTests
       ComputerUseObservationCaptureTests
       ComputerUseObservationTests
@@ -77,19 +78,18 @@ case "${shard}" in
       TranscriberActionPanelTests
       ZoomMenuTests
       ZoomDashboardWindowTests
-      GranolaGuideZoomTests
       TranscriberBubbleZoomTests
-      MarkdownBlockTests
-      IconGeometryTests
-      ReasoningDurationTests
       ZoomSheetFitTests
       SpeakerPickerKeyboardTests
       SpeakerPickerAddPersonTests
       TranscriberZoomStepTests
       TranscriberZoomPersistenceTests
       TranscriberMetricsTests
-      MarkdownEditorZoomTests
       TranscriberZoomGlobalTests
+      MeetingLiveLayoutZoomTests
+      MeetingAudioWarningZoomTests
+      MeetingPageScrollZoomTests
+      ShortcutsScrollZoomTests
       LocalStorageUsageTests
       MeetingVideoStoreTests
       MeetingVideoAudioTests
@@ -101,6 +101,7 @@ case "${shard}" in
       WordCountTests
       DictationWordAnalyticsTests
       ContentPrivacyTests
+      LogContentTests
       ProductAnalyticsTests
       ProductAnalyticsModelTests
       DictionaryFileOperationsTests
@@ -207,7 +208,6 @@ case "${shard}" in
       PushToTalkEnablementPolicyTests
       ShortcutFeatureEnablementPolicyTests
       InteractiveAudioSessionOwnershipTests
-      DictationStateTests
       HotkeyConfigTests
       HotkeyShortcutRecorderTests
       DictationStateIdleTests
@@ -215,6 +215,49 @@ case "${shard}" in
       DictionaryCorrectionSubstitutionTests
       Nemotron35ModelStoreTests
       NemotronWavLoaderTests
+      CleanupLengthStopTests
+      LocalCleanupStopTests
+      DictationAudioWindowTests
+      PinnedCleanupModelTests
+      CohereTranscribeModelStoreTests
+      AudioProcessAttributionCollectorTests
+      CleanupPresetRowTests
+      CohereChunkScheduleTests
+      CustomWordCorpusTests
+      CustomWordMetadataTests
+      DictionaryApplyReportTests
+      DictionaryBrowserTests
+      DictionaryCLIBinaryTests
+      DictionaryCLIReadTests
+      DictionaryCLIWriteTests
+      DictionaryConfigFileTests
+      DictionaryExternalChangeTests
+      DictionaryTableTests
+      FailedDictationsBandTests
+      FailedDictationsLayoutTests
+      MLXSpeechBackendTests
+      MLXSpeechWiringTests
+      MistralCLITests
+      MistralConnectionTests
+      MistralRealtimeTests
+      MistralRecordedTranscriptionTests
+      MistralTranscriptionTests
+      ModelAvailabilityFoldersTests
+      ModelAvailabilityReturnTests
+      ModelIdleKeeperTests
+      ModelMakerTests
+      ModelsHostedRowTests
+      ModelsListLayoutTests
+      ModelsListRowAccessibilityTests
+      ModelsListRowLayoutTests
+      ModelsRowChipActionTests
+      ModelsRowChipResolverTests
+      StereoRecordingFullPassTests
+      SystemChunkPurityTests
+      SystemRepairRangeReaderTests
+      TranscriptionCoordinatorIdleTests
+      WavRecordingFileTests
+      WavWriterChannelTests
     )
     ;;
   meetings)
@@ -256,6 +299,7 @@ case "${shard}" in
       MeetingRecordingWriterTests
       MeetingRecordingTranscriberTests
       MeetingResumePolicyTests
+      MeetingPausesTests
       MeetingStreamingPartialSessionTests
       MeetingFollowUpPolicyTests
       MeetingFollowUpThreadTests
@@ -304,6 +348,299 @@ case "${shard}" in
       DisabledCalendarFilterTests
       GoogleCalendarTests
       MeetingTitleLayoutTests
+      MeetingPageScrollTests
+      OllamaContextPolicyTests
+      AchievementTests
+      ActionBarHeaderTests
+      ActionCopyOrderTests
+      ActivityActionTests
+      ActivityHeaderTests
+      ActivityKeyTests
+      ActivityRowTests
+      AgentTerminalFolderPreparerTests
+      AgentTerminalGuardrailTests
+      AgentTerminalLaunchPlanTests
+      BluetoothAudioTests
+      CalendarAccountLoopTests
+      CalendarMeetingsTests
+      CalendarReaderTests
+      ChatAnswerMarkdownTests
+      ChatComposerRowTests
+      ChatModelPickerTests
+      ChatModelSettingsTests
+      ChatPageModeTests
+      ChatPopoverKeyTests
+      ChatPopoverLayoutTests
+      ChatPopoverNavigationTests
+      ChatSkillsCatalogTests
+      ChatSkillsPanelTests
+      ChatSkillsSlashTests
+      ChatWindowControllerTests
+      ConnectorProtocolTests
+      ConnectorToolTests
+      CustomMeetingTemplateCodecTests
+      DateFieldCalendarTests
+      DesignReviewExperimentalTests
+      DesignSystemAtomTests
+      DesignSystemCatalogTests
+      DesignSystemComponentsTests
+      DesignSystemConventionTests
+      DesignSystemManifestTests
+      DesignSystemMoleculeTests
+      DesignSystemOrganismTests
+      DesignTokenExportTests
+      DesignTokenRoleTests
+      ExportFormatTests
+      FloatingSurfacesTests
+      FolderBrowserTests
+      FolderMeetingRowsStoreTests
+      FolderSectionsTests
+      FolderSummaryTests
+      ForkQueryPlanTests
+      FormPartsStateTests
+      GlobalSearchActionTests
+      GlobalSearchMatchTextTests
+      GlobalSearchRowTests
+      GlobalSearchScopeTests
+      IPhoneBridgeLinksTests
+      IdentityMigrationTests
+      ImportedRecordingCopyTests
+      InsightsBklitChartTests
+      InsightsLayoutTests
+      ItemContextMenuConventionTests
+      ItemContextMenuTests
+      LateWriteAndMigrationTests
+      LibraryRefreshTests
+      LiveSpeakerGrouperTests
+      LiveSpeakerNamingTests
+      MainThreadReadsTests
+      MeetingAudioWarningTests
+      MeetingAudioWarningViewTests
+      MeetingCallBoundaryPolicyTests
+      MeetingCallEndControllerTests
+      MeetingCallEndPolicyTests
+      MeetingCallEndReplayTests
+      MeetingCaptureModeChoicesTests
+      MeetingCaptureModeControlTests
+      MeetingCaptureModeTests
+      MeetingCaptureModeTraceTests
+      MeetingConfirmationCardTests
+      MeetingCrashRecoveryTests
+      MeetingDetailActionPanelTests
+      MeetingDetailHeaderTests
+      MeetingDetailKeyTests
+      MeetingDetailPrimaryActionTests
+      MeetingDetectionServiceTests
+      MeetingDiscardOrderTests
+      MeetingDiscardSheetTests
+      MeetingEditGuardTests
+      MeetingEndSignalReaderIntegrationTests
+      MeetingEndSignalReaderTests
+      MeetingFullPassPolicyTests
+      MeetingJoinLinkTests
+      MeetingLiveLayoutTests
+      MeetingLiveNoticesTests
+      MeetingMarkMomentTests
+      MeetingMicrophoneArrivalTests
+      MeetingModeSwitchClockTests
+      MeetingModelChoiceTests
+      MeetingModelControllerTests
+      MeetingModelMenuTests
+      MeetingNotesCheckboxTests
+      MeetingNotesMarkdownBlockTests
+      MeetingNotesPageTests
+      MeetingNotesSwitchTests
+      MeetingNowOverlayLifecycleTests
+      MeetingNowOverlayLogicTests
+      MeetingNowOverlayTimerTests
+      MeetingPageTests
+      MeetingPlaybackModelTests
+      MeetingRecordingAACBitrateTests
+      MeetingRecordingChannelTests
+      MeetingRecordingFormatDefaultTests
+      MeetingRecordingStereoWriterTests
+      MeetingRegenerateUndoTests
+      MeetingSearchTargetTests
+      MeetingSignalProbeTests
+      MeetingSilenceAutoStopTests
+      MeetingSplitServiceTests
+      MeetingStartSourceTests
+      MeetingStartTests
+      MeetingStopAbandonGateTests
+      MeetingStopPhaseTests
+      MeetingSummaryCapNoticeTests
+      MeetingSummaryOpenAILimitMessageTests
+      MeetingTemplateFileOperationsTests
+      MeetingTemplatePlaceholderTests
+      MeetingTemplateSnapshotStoreTests
+      MeetingTemplatesGuidedStackTests
+      MeetingTemplatesPageTests
+      MeetingTemporaryAudioCleanupTests
+      MeetingTranscriptRepairTests
+      MeetingVocabularyCorpusTests
+      MeetingVocabularyTests
+      MeetingsActivityActionTests
+      MeetingsActivityScopeTests
+      MeetingsAreaDesignTests
+      MeetingsComposerPanelTests
+      MeetingsFiguresLineTests
+      MeetingsListGapTests
+      MeetingsPreviewCopyTests
+      MeetingsShortPageTests
+      MenuContextV2Tests
+      MenuPanelTriggerTests
+      MenuPanelV2Tests
+      MergedMeetingsBrowserTests
+      MicrophoneBleedFilterTests
+      MicrosoftCalendarClientTests
+      MirrorHostTests
+      MusicControlTests
+      NativeDropdownGuardTests
+      NotesBlockEditorRandomTests
+      NotesBlockEditorSpikeTests
+      NotesBlockEditorTests
+      NotesMarkdownCorpusTests
+      NotesTemplateLayoutTests
+      NotificationChevronMenuTests
+      OnboardingRedesignTests
+      OverlayArtworkTests
+      OverlayDismissLayerTests
+      OverlaySoundsTests
+      OverlayThemeCodecTests
+      OverlayThemeConformanceTests
+      PageHistoryRoutingTests
+      PathBarNavigationTests
+      PeopleFactsReadTests
+      PeopleListLayoutTests
+      PeopleSidebarOrderTests
+      PeopleStoreTests
+      PeopleTableTests
+      PeopleViewModelTests
+      PerformanceBudgetTests
+      PhosphorIconTests
+      PlaceMemoryTests
+      PlacesColumnHeadingTests
+      RecordingBarOrderTests
+      RecordingSideBySideTests
+      ResponsiveSidebarTests
+      RestingRowTests
+      ScreenshotPictureHostTests
+      ScreenshotReferenceRenderTests
+      SettingsActionsPanelTests
+      SettingsDefinitionOrderTests
+      SettingsFormStyleTests
+      SettingsPageRenderedTests
+      SettingsReviewTests
+      SettingsSectionListTests
+      SettingsWindowRoutingTests
+      SettingsWindowSearchTests
+      SettingsWindowTabsTests
+      ShortcutsTableTests
+      SidebarSectionTests
+      SidebarShortcutTests
+      SidebarToggleShortcutTests
+      SidebarTreeAndRailTests
+      SizeLadderTests
+      SpeakerAssignmentServiceTests
+      SpeakerBackfillAlignmentTests
+      SpeakerBackfillLastReviewTests
+      SpeakerBackfillReviewBusyTests
+      SpeakerBackfillReviewStartTests
+      SpeakerBackfillServiceTests
+      SpeakerBackfillWriteTests
+      SpeakerCLIBinaryTests
+      SpeakerCLIReadTests
+      SpeakerCLIReviewTests
+      SpeakerCLIWriteTests
+      SpeakerCaptureConfirmedSampleTests
+      SpeakerChatExportThreadTests
+      SpeakerCitationSurfaceTests
+      SpeakerCrossProcessTests
+      SpeakerDetailWiringTests
+      SpeakerDroppedNameOptionTests
+      SpeakerDroppedNameRecordTests
+      SpeakerForgetMergeTests
+      SpeakerIdentifierNameTests
+      SpeakerIdentityCaptureTests
+      SpeakerIdentityPrivacyTests
+      SpeakerIdentitySettingsTests
+      SpeakerIdentityStoreTests
+      SpeakerJournalPruneTests
+      SpeakerMeetingViewTests
+      SpeakerMergeConfirmUndoTests
+      SpeakerMergeDroppedUndoTests
+      SpeakerMergeRetranscriptionTests
+      SpeakerNameCLITests
+      SpeakerNameChangeThreadTests
+      SpeakerNameChatInputTests
+      SpeakerNameCitationTests
+      SpeakerNameExportTests
+      SpeakerNameHistoryBatchTests
+      SpeakerNameHistorySQLTests
+      SpeakerNameLayerTests
+      SpeakerNameSummaryInputTests
+      SpeakerNameSurfaceTests
+      SpeakerNamingRuleTests
+      SpeakerPeopleFailedReadTests
+      SpeakerPeoplePageTests
+      SpeakerPlaybackExportTests
+      SpeakerPrintAccumulatorTests
+      SpeakerResumeEmptyNotesTests
+      SpeakerResumeLabelTests
+      SpeakerResumeStopSummaryTests
+      SpeakerRetranscriptionNamingTests
+      SpeakerRetranscriptionRecordTests
+      SpeakerRetranscriptionRemapTests
+      SpeakerRetranscriptionRoutesTests
+      SpeakerReviewFixStoreTests
+      SpeakerReviewFixViewTests
+      SpeakerReviewStoreReadTests
+      SpeakerRosterTests
+      SpeakerSamplePlayerTests
+      SpeakerSampleRemovalAtomicTests
+      SpeakerSampleRemovalMemoryOffTests
+      SpeakerSampleRemovalTests
+      SpeakerSourcesRefreshTests
+      SpeakerStopNamingTests
+      SpeakerStopSaveFailureTests
+      SpeakerStoreRuleTests
+      SpeakerSurfaceStateTests
+      SpeakerThresholdCalibrationTests
+      SpeakerViewRenderTests
+      SpeakerViewWiringTests
+      SpeakerVoiceprintMatcherTests
+      StatusPanelMenuTests
+      SupportFolderGuardTests
+      TimelineRedirectTests
+      TodayBandCalendarTests
+      TodayBandPageTests
+      TodayInterruptedCardTests
+      TranscriberActionPanelStateTests
+      TranscriberFluidScaleTests
+      TranscriberInlineTableTests
+      TranscriberRowPartTests
+      TranscriberSearchBarTests
+      TranscriberSearchHighlightTests
+      TranscriberTileGridTests
+      TranscriberTokenTierTests
+      TranscriberToolbarTabsKeysTests
+      TranscriberZoomScrollPlaceTests
+      TranscriptFindTests
+      TranscriptPlayFromLineTests
+      TranscriptProcessingTabsTests
+      TranscriptSpeakerRowTests
+      TranscriptTimeBaseTests
+      TranscriptTurnsTests
+      UIInspectionTests
+      UIPolishConventionTests
+      VeilProvenanceTests
+      WidgetDataTests
+      WidgetLayoutTests
+      WidgetPageClockTests
+      WidgetsMoveModeTests
+      WidgetsPageTests
+      WindowResizeRepairTests
+      WindowResizeTests
     )
     ;;
   *)
@@ -359,8 +696,12 @@ if [[ "${shard}" == core ]]; then
   # pages scan folders under the home directory, so they run against an empty synthetic home.
   zoom_home="$(mktemp -d)"
   zoom_status=0
-  CFFIXED_USER_HOME="${zoom_home}" TRANSCRIBER_ZOOM_GLOBAL_TESTS=1 \
-    swift test "${build_args[@]}" --skip-build --filter TranscriberZoomGlobalTests || zoom_status=$?
+  # One process per suite: suites in one process run side by side and would share the zoom.
+  for zoom_suite in TranscriberZoomGlobalTests MeetingLiveLayoutZoomTests MeetingAudioWarningZoomTests \
+    MeetingPageScrollZoomTests ShortcutsScrollZoomTests; do
+    CFFIXED_USER_HOME="${zoom_home}" TRANSCRIBER_ZOOM_GLOBAL_TESTS=1 \
+      swift test "${build_args[@]}" --skip-build --filter "${zoom_suite}" || zoom_status=$?
+  done
   # The folder goes whether the run passed or failed; set -e would otherwise leave it behind.
   rm -rf "${zoom_home}"
   if [[ "${zoom_status}" -ne 0 ]]; then

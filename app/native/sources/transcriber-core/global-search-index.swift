@@ -66,7 +66,6 @@ public final class GlobalSearchIndex: @unchecked Sendable {
     private var db: OpaquePointer?
     private let lock = NSRecursiveLock()
     private var installedSchemaVersion: Int64 = -1
-    private let transient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
     private let readOnly: Bool
 
     public init(databaseURL: URL, readOnly: Bool = false) throws {
@@ -125,7 +124,7 @@ public final class GlobalSearchIndex: @unchecked Sendable {
         return statement
     }
     private func bind(_ value: String, _ statement: OpaquePointer?, _ slot: Int32) {
-        sqlite3_bind_text(statement, slot, value, -1, transient)
+        SQLiteText.bind(value, at: slot, in: statement)
     }
     /// Whether the full-text table exists, so a read-only reader knows the index was built.
     public var isInstalled: Bool {

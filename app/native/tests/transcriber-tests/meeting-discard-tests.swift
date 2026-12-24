@@ -57,7 +57,7 @@ struct MeetingDiscardSheetTests {
     func processingSheet() {
         let sheet = MeetingDiscardSheet(kind: .processing, meetingTitle: "Fixture standup")
         #expect(sheet.title == "Discard \u{201C}Fixture standup\u{201D}?")
-        #expect(sheet.message.contains("Processing stops before notes are saved."))
+        #expect(sheet.message.contains("Processing will stop before notes are saved."))
         #expect(sheet.message.contains("Audio and transcript will be deleted permanently."))
         #expect(sheet.buttonTitles == ["Cancel", "Discard and stop processing"])
         #expect(sheet.answer(for: .alertFirstButtonReturn) == .cancel)
@@ -119,16 +119,16 @@ struct MeetingDiscardSheetTests {
             == .discardProcessing(keepWrittenNotes: true))
     }
 
-    @Test("The Stop warning gains a plain Discard instead button that hands over to the discard sheet once")
+    @Test("The Stop warning's plain Discard button names what it deletes and discards once")
     func stopWarningDiscardInstead() {
         let alert = TranscriberController.stopRecordingAlert(for: StopRecordingWarning(meetingTitle: "Fixture standup"))
-        #expect(alert.buttons.map(\.title) == ["Cancel", "Stop and process", "Discard instead…"])
+        #expect(alert.buttons.map(\.title) == ["Cancel", "Stop and process", "Discard recording"])
         #expect(alert.buttons[1].keyEquivalent == "\u{8}")
         #expect(alert.buttons[1].keyEquivalentModifierMask == [.command])
         #expect(alert.buttons[1].hasDestructiveAction == true)
         #expect(alert.buttons[2].keyEquivalent.isEmpty)
         #expect(alert.buttons[2].hasDestructiveAction == false)
-        #expect(alert.buttons[2].toolTip == "Opens a separate confirmation")
+        #expect(alert.buttons[2].toolTip == "Deletes the audio and the live transcript.")
         #expect(TranscriberController.stopWarningConfirmation(for: .alertThirdButtonReturn) == .discard)
         var stops = 0
         var discards = 0
@@ -140,6 +140,108 @@ struct MeetingDiscardSheetTests {
         #expect(stops == 0 && discards == 1)
         presenter.respond(.confirm)
         #expect(stops == 1 && discards == 1)
+    }
+}
+
+// MARK: - CARD
+@Suite("Meeting confirmation card")
+@MainActor
+struct MeetingConfirmationCardTests {
+    private func content(_ alert: NSAlert) throws -> TranscriberConfirmationContent {
+        try #require((alert as? TranscriberConfirmationAlert)?.content)
+    }
+
+    @Test("The Stop card splits the meeting's name from the sentence and keeps the alert's answers")
+    func stopCard() throws {
+        let warning = StopRecordingWarning(meetingTitle: "Fixture standup")
+        let card = try content(TranscriberController.stopRecordingAlert(for: warning))
+        #expect(card.glyph == .stop && !card.sideBySide && !card.offersKeepNotes)
+        #expect(card.title == "Stop recording?")
+        #expect(card.meetingName == "Fixture standup")
+        #expect(card.message == "Recording will end and processing will begin. You can’t resume this recording.")
+        #expect(card.choices.map(\.title) == ["Cancel", "Stop and process", "Discard recording"])
+        #expect(card.choices.map(\.response) == [.alertFirstButtonReturn, .alertSecondButtonReturn, .alertThirdButtonReturn])
+        #expect(card.choices.map(\.role) == [.cancel, .destructive, .quiet])
+        #expect(card.choices.last?.hint == "Deletes the audio and the live transcript.")
+        #expect(TranscriberConfirmationContent.Role.cancel.keyLabel == "↵")
+        #expect(TranscriberConfirmationContent.Role.destructive.keyLabel == "⌘⌫")
+    }
+
+    @Test("The Stop card says that written notes outlive a discard")
+    func stopCardKeepsWrittenNotes() throws {
+        let warning = StopRecordingWarning(meetingTitle: "Fixture standup", hasWrittenNotes: true)
+        let card = try content(TranscriberController.stopRecordingAlert(for: warning))
+        #expect(card.choices.last?.hint
+            == "Deletes the audio and the live transcript. Your written notes stay in Meetings.")
+        #expect(TranscriberController.liveDiscardAction(for: .discard, keepWrittenNotes: true, isRecording: true)
+            == .discardLive(.keepManualNotes))
+    }
+
+    @Test("The live and processing discard cards offer the sheet's choices in its order")
+    func discardCards() throws {
+        for kind in [MeetingDiscardSheet.Kind.live, .processing] {
+            let sheet = MeetingDiscardSheet(kind: kind, meetingTitle: "Fixture standup", hasWrittenNotes: true)
+            let card = try content(TranscriberController.discardAlert(for: sheet).alert)
+            #expect(card.title == sheet.title)
+            #expect(card.choices.map(\.title) == sheet.buttonTitles)
+            #expect(card.choices.map { sheet.answer(for: $0.response) }
+                == (kind == .live ? [.cancel, .processInstead, .discard] : [.cancel, .discard]))
+            #expect(card.offersKeepNotes == (kind == .live))
+            #expect(card.sideBySide == (kind == .processing))
+            #expect(card.meetingName == (kind == .live ? "Fixture standup" : nil))
+        }
+        #expect(TranscriberConfirmationContent.keepNotesOutcome(checked: false)
+            == ["Unchecked, your written notes will also be deleted."])
+        #expect(TranscriberConfirmationContent.keepNotesOutcome(checked: true).count == 2)
+    }
+
+    @Test("The card opens as the alert's own window sheet and ends with the answer it was given")
+    func sheetHost() async throws {
+        _ = NSApplication.shared
+        let parent = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 800, height: 560),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        parent.isReleasedWhenClosed = false
+        defer { parent.close() }
+        let alert = TranscriberController.stopRecordingAlert(for: StopRecordingWarning(meetingTitle: "Fixture"))
+        var responses: [NSApplication.ModalResponse] = []
+        alert.beginSheetModal(for: parent) { responses.append($0) }
+        // The controller's Escape monitor relies on this link.
+        #expect(alert.window.sheetParent === parent)
+        parent.endSheet(alert.window, returnCode: .alertFirstButtonReturn)
+        for _ in 0..<50 where responses.isEmpty {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        #expect(responses == [.alertFirstButtonReturn])
+    }
+
+    // Guards a card as narrow as its host: 44 points on the recording pill, unreadable and unclickable.
+    @Test("The card keeps its full width on a host as narrow as the recording pill")
+    func pillHost() throws {
+        _ = NSApplication.shared
+        let pill = InteractiveFloatingPanel(contentRect: NSRect(x: 0, y: 0, width: 76, height: 22),
+                                            styleMask: [.borderless, .nonactivatingPanel],
+                                            backing: .buffered, defer: false)
+        pill.isReleasedWhenClosed = false
+        defer { pill.close() }
+        let alert = TranscriberController.stopRecordingAlert(for: StopRecordingWarning(meetingTitle: "Fixture"))
+        alert.beginSheetModal(for: pill) { _ in }
+        defer { pill.endSheet(alert.window) }
+        let screen = try #require(pill.screen ?? NSScreen.main)
+        #expect(alert.window.contentView?.frame.width
+            == min(rem(520), screen.visibleFrame.width - TranscriberTheme.spacing32))
+    }
+
+    @Test("Only a normal window at least as wide as the window minimum holds the card in")
+    func cardWidth() {
+        func width(_ host: CGFloat, panel: Bool = false, screen: CGFloat = 4000) -> CGFloat {
+            TranscriberConfirmationAlert.cardWidth(hostWidth: host, hostIsPanel: panel, screenWidth: screen)
+        }
+        #expect(width(rem(1120)) == rem(520))
+        #expect(width(rem(520)) == rem(520) - TranscriberTheme.spacing32)
+        #expect(width(rem(520), panel: true) == rem(520))
+        #expect(width(rem(519)) == rem(520))
+        #expect(width(76) == rem(520))
+        #expect(width(76, screen: rem(400)) == rem(400) - TranscriberTheme.spacing32)
     }
 }
 
@@ -482,6 +584,7 @@ struct MeetingTemporaryAudioCleanupTests {
         #expect(MeetingSession.systemChunkDirectoryName.hasSuffix(suffix))
         #expect(MeetingSession.micRepairDirectoryName.hasSuffix(suffix))
         #expect(MeetingSession.micDiarizationDirectoryName.hasSuffix(suffix))
+        #expect(AudioFileImportController.temporaryDirectoryName.hasSuffix(suffix))
     }
 
     @Test("Launch cleanup sweeps the raw streaming microphone folders")
@@ -528,6 +631,8 @@ struct MeetingTemporaryAudioCleanupTests {
             MeetingSession.streamingMicDirectoryName,
             MeetingSession.audioQueueMicDirectoryName,
             MeetingSession.appScopedFallbackMicDirectoryName,
+            AudioFileImportController.temporaryDirectoryName,
+            AudioFileImportController.earlierTemporaryDirectoryName,
         ])
         #expect(required.isSubset(of: Set(names)))
         for name in names {

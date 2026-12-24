@@ -91,6 +91,27 @@ struct CustomMeetingTemplateCodecTests {
         #expect(promptOnlyObjects.first?["skeleton"] == nil)
     }
 
+    // Guards a description that got lost on the way to another library, and a chosen icon that a file
+    // without icons replaced with the fallback.
+    @Test("a file carries the description, and an entry without an icon keeps the chosen one")
+    func descriptionTravelsAndIconStays() throws {
+        let own = CustomMeetingTemplate(name: "Weekly", prompt: "Review", icon: "calendar", summary: "For the Friday review")
+        let moved = CustomMeetingTemplateCodec.merge(try CustomMeetingTemplateCodec.decode(CustomMeetingTemplateCodec.encode([own])), into: [])
+        #expect(moved.templates.first?.summary == "For the Friday review")
+        #expect(moved.templates.first?.icon == "calendar")
+
+        let file = try CustomMeetingTemplateCodec.decodeFile(Data(#"[{"name":" weekly ","prompt":"Review","description":7}]"#.utf8))
+        let same = CustomMeetingTemplateCodec.merge(file.templates, into: [own], namesWithoutIcon: file.namesWithoutIcon)
+        #expect(same.templates == [own])
+        #expect(same.updatedCount == 0)
+
+        let changed = try CustomMeetingTemplateCodec.decodeFile(Data(#"[{"name":"Weekly","prompt":"New"},{"name":"Other","prompt":"P"}]"#.utf8))
+        let merged = CustomMeetingTemplateCodec.merge(changed.templates, into: [own], namesWithoutIcon: changed.namesWithoutIcon)
+        #expect(merged.templates.map(\.icon) == ["calendar", MeetingTemplates.customIconFallback])
+        #expect(merged.templates.map(\.prompt) == ["New", "P"])
+        #expect(merged.templates.first?.summary == "For the Friday review")
+    }
+
     @Test("decode accepts a legacy v1 bare array")
     func decodeAcceptsLegacyV1Array() throws {
         let legacy = Data(

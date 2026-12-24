@@ -23,13 +23,24 @@ GATE_PACKAGE_PATH="app/native"
 # name never matches a suite name.
 GATE_TEST_FILTERS=(
   AppConfigTests
+  ConfigStoreTests
   AppConfigAppearanceTests
   MeetingAutoStopPolicyTests
   MeetingCallEndPolicyTests
+  MeetingEndSignalReaderTests
+  MeetingEndSignalReaderIntegrationTests
+  BrowserMeetingActivityCollectorTests
+  AudioProcessAttributionCollectorTests
   MeetingCallBoundaryPolicyTests
   MeetingSilenceAutoStopTests
   MeetingSplitServiceTests
+  TranscriptTimeBaseTests
+  LateWriteAndMigrationTests
   MeetingSignalProbeTests
+  MeetingSignalRefreshPolicyTests
+  MeetingMonitoringModePolicyTests
+  AudioAttributionServiceTests
+  MeetingDetectionServiceTests
   MeetingSummaryBackendTests
   MeetingResummarizationPolicyTests
   MeetingTemplateResolutionTests
@@ -65,10 +76,13 @@ GATE_TEST_FILTERS=(
   TranscriptFormatterTests
   MicrophoneBleedFilterTests
   MeetingNeuralAecTests
+  MeetingResumePolicyTests
   MeetingTranscriptRepairTests
   StreamingVadControllerTests
   MeetingChatRetrievalTests
+  MeetingChatStoreTests
   MeetingChatContextBudgetTests
+  MeetingChatExporterTests
   ChatModelSettingsTests
   ChatModelPickerTests
   ChatComposerRowTests
@@ -78,6 +92,8 @@ GATE_TEST_FILTERS=(
   ChatAnswerMarkdownTests
   InsightsTests
   InsightsBklitChartTests
+  InsightsLayoutTests
+  AchievementTests
   MeetingVocabularyTests
   TranscriptReconcilerTests
   MeetingRecordingTranscriberTests
@@ -88,8 +104,28 @@ GATE_TEST_FILTERS=(
   CustomWordCorpusTests
   MeetingVocabularyCorpusTests
   ComputerUseSettingsTests
+  ComputerUseActionRiskTests
+  ComputerUseExecutorTests
+  ComputerUsePlannerRuntimeTests
   UpdateFailureGuidanceTests
   MeetingRecordingWriterTests
+  PCMChunkRecorderTests
+  AudioQueueInputRecorderTests
+  WavRecordingFileTests
+  CoreAudioSystemRecorderTests
+  MeetingSystemAudioWatchdogTests
+  MeetingCaptureLifecycleTests
+  MeetingTranscriptHealthMonitorTests
+  SystemRepairRangeReaderTests
+  MeetingModeSwitchClockTests
+  DictationAudioSessionManagerTests
+  DictationRecoveryTests
+  StreamingDictationControllerTests
+  MeetingCaptureShutdownTests
+  MeetingStartSourceTests
+  MeetingStartTests
+  MeetingCrashRecoveryTests
+  MeetingMicrophoneArrivalTests
   MeetingCaptureModeTests
   MeetingCaptureModeTraceTests
   MeetingCaptureModeChoicesTests
@@ -97,6 +133,7 @@ GATE_TEST_FILTERS=(
   JaroWinklerTests
   CustomWordMatcherApplyTests
   MeetingSummaryCapNoticeTests
+  MeetingSummaryOpenAILimitMessageTests
   UpdateActionRoutingTests
   SidebarHitAreaTests
   SpeakerVoiceprintMatcherTests
@@ -133,6 +170,7 @@ GATE_TEST_FILTERS=(
   AgentTerminalLaunchPlanTests
   AgentTerminalFolderPreparerTests
   AgentTerminalGuardrailTests
+  LogContentTests
   ChatPageModeTests
   ChatPopoverLayoutTests
   ChatPopoverKeyTests
@@ -190,6 +228,8 @@ GATE_TEST_FILTERS=(
   DictionaryCLIBinaryTests
   TranscriberZoomStepTests
   TranscriberZoomPersistenceTests
+  TranscriberZoomScrollPlaceTests
+  TranscriberFluidScaleTests
   ZoomMenuTests
   TranscriberBubbleZoomTests
   MarkdownBlockTests
@@ -215,6 +255,7 @@ GATE_TEST_FILTERS=(
   TranscriberNeutralAccentTests
   NotesBlockEditorSpikeTests
   NotesBlockEditorTests
+  NotesBlockEditorRandomTests
   NotesMarkdownCorpusTests
   ZoomDashboardWindowTests
   ZoomSheetFitTests
@@ -228,13 +269,24 @@ GATE_TEST_FILTERS=(
   StereoRecordingFullPassTests
   SpeakerRetranscriptionRoutesTests
   MeetingFullPassPolicyTests
+  MeetingPausesTests
+  LibraryRefreshTests
+  MainThreadReadsTests
+  LaunchAtLoginManagerTests
   MeetingMicrophoneDeliveryTests
   MLXSpeechBackendTests
   MLXSpeechWiringTests
   UIPolishConventionTests
   MeetingNotesSwitchTests
+  MeetingNotesPageTests
+  MeetingEditGuardTests
   MeetingRegenerateUndoTests
   MeetingPlaybackModelTests
+  PerformanceBudgetTests
+  WindowResizeTests
+  WindowResizeRepairTests
+  ModelIdleKeeperTests
+  TranscriptionCoordinatorIdleTests
   TranscriberSearchHighlightTests
   MeetingMarkMomentTests
   RecordingSideBySideTests
@@ -251,6 +303,9 @@ GATE_TEST_FILTERS=(
   TranscriberKeyRoutingTests
   TranscriberActionPanelTests
   TodayOverviewTests
+  TodayBandCalendarTests
+  TodayBandPageTests
+  UpcomingMeetingsWindowTests
   MeetingsBottomEdgeTests
   MergedMeetingsBrowserTests
   MeetingsAreaDesignTests
@@ -259,6 +314,7 @@ GATE_TEST_FILTERS=(
   TranscriberTileGridTests
   FolderMeetingRowsStoreTests
   MeetingsNavigationTests
+  PathBarNavigationTests
   MeetingBrowserLogicTests
   MeetingDetailPrimaryActionTests
   MeetingDetailActionPanelTests
@@ -269,6 +325,10 @@ GATE_TEST_FILTERS=(
   MeetingsListGapTests
   MeetingsPreviewCopyTests
   MeetingPageTests
+  MeetingAudioWarningTests
+  MeetingAudioWarningViewTests
+  MeetingLiveLayoutTests
+  MeetingLiveNoticesTests
   MeetingsFiguresLineTests
   MeetingsActivityScopeTests
   MeetingsActivityActionTests
@@ -284,6 +344,7 @@ GATE_TEST_FILTERS=(
   TranscriberSearchBarTests
   SidebarSectionTests
   SidebarShortcutTests
+  SidebarTreeAndRailTests
   PeopleListLayoutTests
   PeopleTableTests
   PeopleFactsReadTests
@@ -293,6 +354,8 @@ GATE_TEST_FILTERS=(
   SettingsWindowTabsTests
   SettingsWindowRoutingTests
   SettingsWindowSearchTests
+  SettingsActionsPanelTests
+  SettingsPageRenderedTests
   TranscriberToolbarTabsKeysTests
   SettingsFormStyleTests
   ShortcutsTableTests
@@ -302,6 +365,7 @@ GATE_TEST_FILTERS=(
   ForkBrandingTests
   IdentityMigrationTests
   SupportFolderGuardTests
+  SoundControllerTests
   MirrorHostTests
   IPhoneBridgeLinksTests
   ModelDownloadCoordinatorTests
@@ -318,20 +382,28 @@ GATE_TEST_FILTERS=(
   ModelsListRowLayoutTests
   ModelsRowChipActionTests
   ModelsListRowAccessibilityTests
+  ModelMakerTests
+  ModelsHostedRowTests
+  ModelAvailabilityReturnTests
+  ModelAvailabilityFoldersTests
   ItemContextMenuTests
   ItemContextMenuConventionTests
   AboutAcknowledgementsTests
   AboutNoticesViewTests
   DictationStoreTests
   MeetingDiscardSheetTests
+  MeetingConfirmationCardTests
   MeetingStopPhaseTests
   MeetingDiscardOrderTests
   MeetingStopAbandonGateTests
+  MeetingTemporaryAudioCleanupTests
+  ImportedRecordingCopyTests
   PhosphorIconTests
   MenuPanelV2Tests
   NativeDropdownGuardTests
   MenuPanelTriggerTests
   PageHistoryRoutingTests
+  RestingRowTests
   MenuContextV2Tests
   StatusPanelMenuTests
   NotificationChevronMenuTests
@@ -350,7 +422,41 @@ GATE_TEST_FILTERS=(
   PasteShortcutTests
   SidebarToggleShortcutTests
   SettingsReviewTests
+  VeilProvenanceTests
+  DesignTokenRoleTests
+  OverlayThemeConformanceTests
+  OverlayThemeCodecTests
+  OverlayArtworkTests
+  MicrosoftCalendarClientTests
+  CalendarAccountLoopTests
+  CalendarMeetingsTests
+  WidgetDataTests
+  WidgetLayoutTests
+  WidgetsPageTests
+  WidgetPageClockTests
+  OverlaySoundsTests
+  MusicControlTests
+  ConnectorProtocolTests
+  ConnectorToolTests
+  BluetoothAudioTests
   RetiredFeatureCleanupTests
+  MistralTranscriptionTests
+  MistralRecordedTranscriptionTests
+  MistralRealtimeTests
+  MistralCLITests
+  MistralConnectionTests
+  PlaceMemoryTests
+  MeetingModelChoiceTests
+  MeetingModelMenuTests
+  MeetingModelControllerTests
+  CleanupLengthStopTests
+  LocalCleanupStopTests
+  DictationAudioWindowTests
+  CustomLLMHeaderPropagationTests
+  OllamaContextPolicyTests
+  PinnedCleanupModelTests
+  CohereTranscribeModelStoreTests
+  CohereChunkScheduleTests
 )
 
 # Fail closed on an empty filter.

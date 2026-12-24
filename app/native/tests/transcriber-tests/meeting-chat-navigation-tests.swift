@@ -159,6 +159,32 @@ struct MeetingChatNavigationTests {
         #expect(chat.scope.selection == .meetings([citation.meetingID]))
     }
 
+    /// Fails when Ask in the notes opens Chat without the words it was pressed on, or when a plain
+    /// Ask drops a quote that is still waiting for its question.
+    @Test func askingFromNotesBringsTheQuoteAndItsMeeting() async throws {
+        let (controller, _, citation) = try controllerFixture()
+        defer { controller.closeMeetingChatWindow() }
+        let chat = controller.meetingChatCoordinator
+        let quote = try #require(MeetingChatQuote(meetingID: citation.meetingID, text: "Launch Friday."))
+        controller.showMeetingChatWindow(quote: quote)
+        #expect(chat.composerQuote == quote)
+        #expect(chat.scope.selection == .meetings([citation.meetingID]))
+        controller.showMeetingChatWindow()
+        #expect(chat.composerQuote == quote)
+        chat.startDraft()
+        #expect(chat.composerQuote == nil)
+        #expect(MeetingChatQuote(meetingID: citation.meetingID, text: " \n ") == nil)
+    }
+
+    /// Fails when the block's Ask hands on only its id, as it did before.
+    @Test func blockAskHandsOnItsText() throws {
+        let session = NotesBlockEditorSession(markdown: "One.\n\nTwo.\n", width: 720)
+        var asked: [NotesAskQuote] = []
+        session.onAskBlock = { asked.append($0) }
+        session.runBlockMenuAction(TranscriberBlockActionMenu.askID, blockID: try #require(session.document.blocks.last?.id))
+        #expect(asked == [NotesAskQuote(text: "Two.")])
+    }
+
     @Test func browsingMeetingsPreservesDraftAndEstablishedScope() async throws {
         let (controller, _, citation) = try controllerFixture()
         let chat = controller.meetingChatCoordinator

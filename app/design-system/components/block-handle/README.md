@@ -6,17 +6,20 @@ Tier 1, a single molecule in `design-system/molecules/block-handle.swift`. Follo
 
 **Anatomy.** The hover and keyboard-focus strip at the left of a notes block with a 28 point Insert block control and a grip that opens block actions or starts a drag. The component reads its sizes from `NotesEditorMetrics` and the semantic roles from `TranscriberTheme`.
 
-**Variants and sizes.** One shared component with the variants named in `components.json`. Its sizes follow the notes editor metrics and scale through `rem()`.
+**Variants and sizes.** The full strip is 46 points wide and needs a margin of 44. With `showsInsert: false` only the 24 point grip is drawn, for a margin that is too small for both, and the block menu then starts with Insert below. The strip stands on the middle of the block's first text line. Its sizes follow the notes editor metrics and scale through `rem()`.
 
-**States.** Rest, hover, pressed, focused, disabled, selected and active as the shared Button and surface roles provide. Reduce Motion snaps every reveal.
+**States.** Hidden for a block that has neither the pointer nor the caret. With `isQuiet` the grip and the plus are drawn one step quieter, for the block with the caret while the pointer is elsewhere. A block whose menu is open or that is dragged shows it active. Rest, hover, pressed, focused, disabled, selected and active as the shared Button and surface roles provide. Reduce Motion snaps every reveal.
 
-**Keyboard and accessibility.** Every control is a Button with a spoken label and tooltip. The component is operable by click and keyboard and never hides a common action only behind a shortcut menu.
+**Keyboard and accessibility.** The grip opens the block menu. While the notes have the keyboard, Command-D duplicates the block with the caret and Option-Command-L copies its link. A template layout leaves both keys to its page. Every control is a Button with a spoken label and tooltip. The component is operable by click and keyboard and never hides a common action only behind a shortcut menu.
 
 **Usage.**
 
+- Use `TranscriberGripDots` for the six dots of any other drag grip, such as the one on a widget in edit mode.
 - Use `TranscriberBlockHandle` for its notes editor surface and keep page-local copies out of screens.
 - Read the sizes from `NotesEditorMetrics` and the tokens from `TranscriberTheme`.
 - Update `components.json`, this page, the README entry and the gallery together with the code.
+
+Swift: `TranscriberBlockHandle` and `TranscriberGripDots` in `design-system/molecules/block-handle.swift`.
 
 ---
 

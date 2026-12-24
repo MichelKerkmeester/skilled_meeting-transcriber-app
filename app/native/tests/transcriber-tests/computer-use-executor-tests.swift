@@ -150,6 +150,18 @@ struct ComputerUseExecutorTests {
         #expect(ComputerUseExecutor.keyCode(for: "left arrow") == 123)
     }
 
+    @Test("a punctuation key is found by its sign and by its name", arguments: [
+        ("=", "equal", 24), ("+", "plus", 69), ("-", "minus", 27), ("]", "right bracket", 30), ("[", "left bracket", 33),
+        ("'", "quote", 39), (";", "semicolon", 41), ("\\", "backslash", 42), (",", "comma", 43),
+        ("/", "slash", 44), (".", "period", 47), ("`", "grave", 50),
+    ] as [(String, String, CGKeyCode)])
+    @MainActor
+    func punctuationKeys(sign: String, name: String, code: CGKeyCode) {
+        #expect(ComputerUseExecutor.keyCode(for: sign) == code)
+        #expect(ComputerUseExecutor.keyCode(for: " \(sign) ") == code)
+        #expect(ComputerUseExecutor.keyCode(for: name) == code)
+    }
+
     @Test("maps scroll directions to CG wheel deltas")
     @MainActor
     func scrollDirectionDeltas() {
@@ -157,6 +169,20 @@ struct ComputerUseExecutorTests {
         #expect(ComputerUseToolExecutor.scrollDeltas(direction: .down, pages: 1).vertical < 0)
         #expect(ComputerUseToolExecutor.scrollDeltas(direction: .left, pages: 1).horizontal < 0)
         #expect(ComputerUseToolExecutor.scrollDeltas(direction: .right, pages: 1).horizontal > 0)
+    }
+
+    @Test("two clicks or the right button on an element go through the mouse and one click is a press")
+    @MainActor
+    func elementClickRoute() throws {
+        func route(_ arguments: String) throws -> ComputerUseToolExecutor.ClickRoute {
+            let call = try ComputerUsePlannerResponse.decodeNativeToolCall(name: "click_element", arguments: arguments).toolCall
+            return ComputerUseToolExecutor.clickRoute(for: call)
+        }
+        #expect(try route(#"{"element_index":3}"#) == .press)
+        #expect(try route(#"{"element_index":3,"clicks":1,"button":"left"}"#) == .press)
+        #expect(try route(#"{"element_index":3,"clicks":2}"#) == .mouse(.left, count: 2))
+        #expect(try route(#"{"element_index":3,"button":"right"}"#) == .mouse(.right, count: 1))
+        #expect(try route(#"{"element_index":3,"clicks":9}"#) == .mouse(.left, count: 2))
     }
 
     @Test("element click fails stale snapshot instead of falling through")
@@ -170,6 +196,81 @@ struct ComputerUseExecutorTests {
 
         #expect(result.status == .failed)
         #expect(result.message.contains("Stale or unknown element_index 9"))
+    }
+
+    @Test("text entry with element_index 0 is checked and clicked by its element_id", arguments: [
+        ComputerUseToolCall(tool: .typeText, elementID: " e7 ", elementIndex: 0, text: "Velmoor"),
+        ComputerUseToolCall(tool: .pasteText, elementID: "e7", elementIndex: 0, text: "Velmoor"),
+    ])
+    @MainActor
+    func textEntryResolvesOneElement(call: ComputerUseToolCall) async {
+        // The registry is empty, so each way names the target it looked for and nothing is typed.
+        let registry = ComputerUseElementRegistry()
+        guard case .failure(let checked) = ComputerUseToolExecutor.elementTarget(call, registry: registry) else {
+            Issue.record("The check before the press found no target")
+            return
+        }
+        #expect(checked.contains("Stale or unknown element_id e7."))
+        let result = await ComputerUseToolExecutor.execute(call, registry: registry)
+        #expect(result.status == .failed)
+        #expect(result.message == checked)
+    }
+
+    /// Runs the steps of a text entry with one control over the field while its app is behind another
+    /// window and one once it is in front. Nothing is clicked.
+    @MainActor
+    private func reachField(
+        behind: String, inFront: String, bringForward: ComputerUseExecutionResult? = nil
+    ) async -> (stop: ComputerUseExecutionResult?, steps: [String]) {
+        var steps: [String] = []
+        var isInFront = false
+        let stop = await ComputerUseToolExecutor.reachTextField(
+            summary: "type text",
+            bringForward: {
+                steps.append("front")
+                isInFront = true
+                return bringForward
+            },
+            controlsUnderClick: {
+                steps.append("look")
+                return [.init(role: "AXButton", title: isInFront ? inFront : behind)]
+            },
+            click: {
+                steps.append("click")
+                return nil
+            }
+        )
+        return (stop, steps)
+    }
+
+    @Test("a text entry judges what lies over its field once its app is in front")
+    @MainActor
+    func textEntryLooksAfterTheAppIsInFront() async {
+        // A Send button of the window in front goes away with that window and must not stop the run.
+        let covered = await reachField(behind: "Send", inFront: "Draft")
+        #expect(covered.stop == nil)
+        #expect(covered.steps == ["front", "look", "click"])
+        // One that shows only once the app is in front would be pressed by the click.
+        let uncovered = await reachField(behind: "Draft", inFront: "Send")
+        #expect(uncovered.stop == .needsConfirmation("Confirm: type text (Send)"))
+        #expect(uncovered.steps == ["front", "look"])
+    }
+
+    @Test("a text entry whose app does not come to the front looks at nothing and clicks nothing")
+    @MainActor
+    func textEntryStopsWithoutItsApp() async {
+        let missing = await reachField(behind: "Draft", inFront: "Draft", bringForward: .failed("Could not find Velmoor"))
+        #expect(missing.stop == .failed("Could not find Velmoor"))
+        #expect(missing.steps == ["front"])
+    }
+
+    @Test("element_index 0 without an element_id names no element")
+    @MainActor
+    func zeroIndexNamesNoElement() {
+        let call = ComputerUseToolCall(tool: .typeText, elementID: "", elementIndex: 0, text: "Velmoor")
+        let target = ComputerUseToolExecutor.elementTarget(call, registry: ComputerUseElementRegistry())
+        let namesNone = target == nil
+        #expect(namesNone)
     }
 
     @Test("secondary action rejects stale snapshot")
@@ -216,6 +317,9 @@ struct ComputerUseExecutorTests {
     func listsBrowserTabs() async {
         ComputerUseBrowserAutomation.runAppleScriptForTests = { script in
             #expect(script.contains("application id \"com.google.Chrome\""))
+            // The word `tab` is a class inside the Chrome block and gives the letters, no tab character.
+            #expect(script.contains("set fieldSeparator to character id 9"))
+            #expect(!script.contains("& tab &"))
             return "1\t1\ttrue\tHacker News\thttps://news.ycombinator.com/\n"
         }
         defer { ComputerUseBrowserAutomation.runAppleScriptForTests = nil }
@@ -330,7 +434,71 @@ struct ComputerUseExecutorTests {
 
         #expect(text.status == .executed)
         #expect(dom.status == .executed)
-        #expect(scripts.allSatisfy { $0.contains("execute javascript") })
+        // Chrome takes the tab first. The other order does not compile, error -1723.
+        #expect(scripts.allSatisfy { $0.contains("execute tab 1 of window 1 javascript \"") })
+        #expect(scripts.allSatisfy { !$0.contains("execute javascript") })
         #expect(scripts[1].contains("querySelectorAll"))
+    }
+
+    @Test("a selector with slashes and quotes stays valid AppleScript text")
+    func selectorIsEscapedForAppleScript() async {
+        var captured = ""
+        ComputerUseBrowserAutomation.runAppleScriptForTests = { script in
+            captured = script
+            return "[]"
+        }
+        defer { ComputerUseBrowserAutomation.runAppleScriptForTests = nil }
+
+        _ = await ComputerUseBrowserAutomation.queryDOM(
+            appBundleID: "com.google.Chrome", windowIndex: nil, tabIndex: nil,
+            selector: #"a[href="https://example.com/"]"#, attributes: [])
+
+        #expect(captured.contains("execute active tab of front window javascript \""))
+        // A lone backslash before a slash is no AppleScript escape, error -2741.
+        let withoutPairs = captured.replacingOccurrences(of: #"\\"#, with: "")
+        #expect(!withoutPairs.contains(#"\/"#))
+    }
+
+    @Test("only Chrome's own refusal is shown as a missing JavaScript permission")
+    func namesTheMissingPermissionOnlyWhenItIsMissing() async {
+        func message(for text: String) async -> String {
+            ComputerUseBrowserAutomation.runAppleScriptForTests = { _ in
+                throw NSError(domain: "fixture", code: 1, userInfo: [NSLocalizedDescriptionKey: text])
+            }
+            defer { ComputerUseBrowserAutomation.runAppleScriptForTests = nil }
+            let result = await ComputerUseBrowserAutomation.pageText(appBundleID: "com.google.Chrome", windowIndex: nil, tabIndex: nil)
+            #expect(result.status == .failed)
+            return result.message
+        }
+        let permission = "Chrome Apple Events JavaScript permission is required for browser page tools"
+        #expect(await message(for: "execution error: Google Chrome got an error: Executing JavaScript through AppleScript is turned off. (12)") == permission)
+        let refusal = "execution error: Google Chrome got an error: Access not allowed. (-1723)"
+        #expect(await message(for: refusal) == refusal)
+    }
+
+    @Test("a page script that throws is a failure and not page text")
+    func missingValueIsAFailure() async {
+        ComputerUseBrowserAutomation.runAppleScriptForTests = { _ in "missing value" }
+        defer { ComputerUseBrowserAutomation.runAppleScriptForTests = nil }
+        let result = await ComputerUseBrowserAutomation.pageText(appBundleID: "com.google.Chrome", windowIndex: nil, tabIndex: nil)
+        #expect(result.status == .failed)
+    }
+
+    @Test("a long answer on both pipes does not hang the run", .timeLimit(.minutes(1)))
+    func readsBothPipesWhileTheProgramRuns() async throws {
+        let output = try await ComputerUseBrowserAutomation.runProcess(
+            URL(fileURLWithPath: "/bin/sh"),
+            arguments: ["-c", "head -c 300000 /dev/zero | tr '\\0' e >&2; head -c 300000 /dev/zero | tr '\\0' o"])
+        #expect(output.count == 300_000)
+    }
+
+    @Test("a stop ends the running program", .timeLimit(.minutes(1)))
+    func stopEndsTheProgram() async {
+        let task = Task {
+            try await ComputerUseBrowserAutomation.runProcess(URL(fileURLWithPath: "/bin/sleep"), arguments: ["600"])
+        }
+        try? await Task.sleep(for: .milliseconds(200))
+        task.cancel()
+        await #expect(throws: CancellationError.self) { try await task.value }
     }
 }

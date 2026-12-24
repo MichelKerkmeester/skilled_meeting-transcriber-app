@@ -27,6 +27,8 @@ The package manifest sets the target path to `sources/transcriber-core`, depends
 transcriber-core/
 +-- storage-models.swift              # Records shared by stores and views
 +-- dictation-store.swift             # Schema and reads/writes for transcriber.db
++-- main-thread-reads.swift           # The one connection kept for main thread reads
++-- sqlite-text.swift                 # Binds a whole text to a statement
 +-- meeting-chat-sql.swift            # Chat tables and triggers
 +-- meeting-chat-store.swift          # Sessions, turns and history context
 +-- meeting-chat-retrieval.swift      # Passage search for chat answers
@@ -48,9 +50,12 @@ The tree shows the main entries. The folder holds more files than it lists.
 | File | Responsibility |
 |---|---|
 | `dictation-store.swift` | `DictationStore` creates the database schema and reads and writes dictations, meetings, folders, participants, Quill conversations and sync rows. |
+| `main-thread-reads.swift` | `MainThreadReads` keeps one connection open for the reads the main thread repeats on every click. The app names its library with `keep` and calls `stop` at quit, and must call `stop` before anything moves, restores, deletes or replaces that library. |
+| `performance-counters.swift` | `PerformanceCounters` counts rare work in a debug build, so a test can prove that it did not happen. |
+| `sqlite-text.swift` | `SQLiteText.bind` puts a text in a statement with its length and without null characters. Every store binds its text through it, because SQLite ends a text of unknown length at the first null character. |
 | `storage-models.swift` | Records and enums shared by the stores and the app, including `MeetingRecord`, `DictationRecord`, `TimelineEntry`, `SyncTextRecord` and `InsightsSnapshot`. |
 | `paths.swift` | `TranscriberPaths` builds the default support directory and database URLs. `TranscriberNotifications` posts `dataDidChange`. |
-| `content-privacy.swift` | `ContentPrivacy` holds the private mode flag and admits or refuses content writes through `beginWrite`. |
+| `content-privacy.swift` | `ContentPrivacy` holds the private mode flag and admits or refuses content writes through `beginWrite`. `ServiceAnswerError` keeps the text of a service out of the log. |
 | `meeting-chat-sql.swift` | `MeetingChatSQL` creates the chat tables and triggers and provides row, transaction and JSON helpers. |
 | `meeting-chat-store.swift` | `MeetingChatStore` saves sessions and turns and builds `historyContext` from completed turns. |
 | `meeting-chat-retrieval.swift` | `MeetingChatRetrieval` refreshes dirty passages and returns `MeetingChatEvidence` for a question and scope. |

@@ -33,6 +33,8 @@ struct TranscriberContextMenuRequest: Identifiable {
     var queryLabel: String = "Search for actions"
     /// What the list says when the filter matches nothing.
     var emptyMessage: String = TranscriberActionPanelEmpty.defaultMessage
+    /// True for an item of a floating surface, whose menu keeps the size of 100 percent.
+    var staysActualSize = false
 }
 
 /// Where the anchored panel sits and whether it flipped above its item.
@@ -44,11 +46,11 @@ struct TranscriberContextMenuPlacement: Equatable {
     let isFlipped: Bool
 }
 
-/// The anchored panel placement: below the item with a small gap, flipped above when the
-/// bottom edge leaves no room, and clamped inside the window at both edges.
+/// The anchored panel placement: below the item with a small gap, flipped above when only there
+/// is room, else cut to the larger side, and always inside the window.
 enum TranscriberContextMenuLayout {
     static let gap: CGFloat = 2
-    static let margin: CGFloat = 8
+    static let margin: CGFloat = 12
 
     static func place(
         anchor: CGRect,
@@ -63,27 +65,26 @@ enum TranscriberContextMenuLayout {
         let maxX = max(minX, container.maxX - margin - panelWidth)
         let x = min(max(pointX, minX), maxX)
         let below = anchor.maxY + gap
-        let bottomLimit = container.maxY - margin
-        let fitsBelow = below + height <= bottomLimit
-        let above = anchor.minY - gap - height
-        let y = fitsBelow ? below : max(container.minY + margin, above)
-        return TranscriberContextMenuPlacement(x: x, y: y, width: panelWidth, height: height, isFlipped: !fitsBelow)
+        let top = container.minY + margin
+        let roomBelow = container.maxY - margin - below
+        let roomAbove = anchor.minY - gap - top
+        func placed(_ y: CGFloat, _ height: CGFloat, flipped: Bool) -> TranscriberContextMenuPlacement {
+            TranscriberContextMenuPlacement(x: x, y: y, width: panelWidth, height: height, isFlipped: flipped)
+        }
+        if height <= roomBelow { return placed(below, height, flipped: false) }
+        if height <= roomAbove { return placed(anchor.minY - gap - height, height, flipped: true) }
+        // Neither side holds it, so the list scrolls on the larger one and leaves its item free.
+        if max(roomBelow, roomAbove) >= TranscriberListMetrics.minimumActionPanelListHeight {
+            return roomBelow >= roomAbove ? placed(below, roomBelow, flipped: false)
+                : placed(top, roomAbove, flipped: true)
+        }
+        return placed(top, max(min(height, container.height - 2 * margin), 0), flipped: true)
     }
 
     /// The panel's height before it is measured, from its rows, headers and dividers, so the first
     /// placement already knows whether a short menu fits below and never flips and then drops back.
     static func estimatedHeight(of sections: [TranscriberActionSection], hasNotice: Bool = false) -> CGFloat {
-        let actions = sections.flatMap(\.actions)
-        let described = CGFloat(actions.filter { $0.subtitle != nil }.count)
-        let plain = CGFloat(actions.count) - described
-        let headers = CGFloat(sections.filter { !($0.title ?? "").isEmpty }.count)
-        let dividers = CGFloat(max(sections.count - 1, 0))
-        let list = plain * TranscriberListMetrics.actionPanelRowHeight
-            + described * TranscriberListMetrics.actionPanelTwoLineRowHeight
-            + headers * headerHeight
-            + dividers * (TranscriberListMetrics.actionPanelHairline + 2 * dividerPadding)
-            + 2 * TranscriberListMetrics.actionPanelPadding
-        let scroll = min(list, TranscriberListMetrics.actionPanelScrollCap)
+        let scroll = TranscriberActionPanelLogic.estimatedListHeight(of: sections)
         return TranscriberListMetrics.actionPanelSearchHeight + TranscriberListMetrics.actionPanelHairline + scroll
             + extraHeight(of: sections, hasNotice: hasNotice)
     }
@@ -98,7 +99,8 @@ enum TranscriberContextMenuLayout {
 
     /// A group header line: metadata text with its top and bottom padding.
     static let headerHeight: CGFloat = 23
-    static let dividerPadding: CGFloat = 4
+    /// The padding the panel draws above and below a hairline, so expected row edges match drawn ones.
+    static let dividerPadding: CGFloat = TranscriberListMetrics.actionPanelPadding
 
     /// A scroll closes the menu unless it lands on the panel itself, whose own list scrolls.
     static func scrollDismisses(at point: CGPoint, panelFrame: CGRect?) -> Bool {
@@ -384,8 +386,7 @@ final class TranscriberContextMenuCoordinator {
         }
         request = newRequest
         panel.open()
-        panel.selection = TranscriberActionPanelLogic.checkedID(in: newRequest.sections)
-            ?? TranscriberActionPanelLogic.firstEnabledID(in: newRequest.sections)
+        panel.selection = TranscriberActionPanelLogic.startID(in: newRequest.sections, query: "")
     }
 
     func close() {
@@ -463,7 +464,8 @@ final class TranscriberContextMenuCoordinator {
                 if let detail = selected.detail {
                     panel.openPage(title: detail.title, sections: detail.sections)
                 } else if let children = selected.children {
-                    panel.openPage(title: selected.title.replacingOccurrences(of: "…", with: ""), sections: children)
+                    panel.openPage(title: selected.title.replacingOccurrences(of: "…", with: ""), sections: children,
+                                   filtersPage: selected.filtersPage)
                 }
                 return true
             }
@@ -654,6 +656,7 @@ private struct TranscriberContextMenuHostBridge: View {
             emptyMessage: request.emptyMessage,
             notice: request.notice,
             keepsSectionTitles: true,
+            staysActualSize: request.staysActualSize,
             onClose: { [weak coordinator] in coordinator?.close() }
         )
         let point = request.screenPointer(in: window)
@@ -715,6 +718,7 @@ extension View {
         placeholder: String = "Search actions…",
         footer: String? = nil,
         width: CGFloat? = nil,
+        cornerRadius: CGFloat? = nil,
         notice: TranscriberActionPanelNotice? = nil,
         queryLabel: String = "Search for actions",
         emptyMessage: String = TranscriberActionPanelEmpty.defaultMessage,
@@ -722,10 +726,32 @@ extension View {
         onClose: (() -> Void)? = nil
     ) -> some View {
         if isEnabled, !sections.isEmpty {
-            modifier(TranscriberItemContextMenuModifier(itemID: itemID, title: title, sections: sections,
+            modifier(TranscriberItemContextMenuModifier(itemID: itemID, title: title, sections: { sections },
                                                    keepsSectionTitles: keepsSectionTitles, placeholder: placeholder,
-                                                   footer: footer, width: width, notice: notice, queryLabel: queryLabel,
+                                                   footer: footer, width: width, cornerRadius: cornerRadius, notice: notice, queryLabel: queryLabel,
                                                    emptyMessage: emptyMessage, onSelect: onSelect, onClose: onClose))
+        } else {
+            self
+        }
+    }
+
+    /// The same menu with its sections built only when the menu opens, for rows and headers whose
+    /// actions are expensive to assemble and unused until a secondary click.
+    @ViewBuilder
+    func transcriberItemContextMenu(
+        itemID: String,
+        title: String,
+        lazySections: @escaping () -> [TranscriberActionSection],
+        isEnabled: Bool = true,
+        keepsSectionTitles: Bool = false,
+        cornerRadius: CGFloat? = nil,
+        onSelect: (() -> Void)? = nil,
+        onClose: (() -> Void)? = nil
+    ) -> some View {
+        if isEnabled {
+            modifier(TranscriberItemContextMenuModifier(itemID: itemID, title: title, sections: lazySections,
+                                                   keepsSectionTitles: keepsSectionTitles, cornerRadius: cornerRadius,
+                                                   onSelect: onSelect, onClose: onClose))
         } else {
             self
         }
@@ -735,21 +761,25 @@ extension View {
 private struct TranscriberItemContextMenuModifier: ViewModifier {
     let itemID: String
     let title: String
-    let sections: [TranscriberActionSection]
+    let sections: () -> [TranscriberActionSection]
     var keepsSectionTitles = false
     var placeholder = "Search actions…"
     var footer: String? = nil
     var width: CGFloat? = nil
+    /// The item's own corner, where it is a card and not a list row.
+    var cornerRadius: CGFloat? = nil
     var notice: TranscriberActionPanelNotice? = nil
     var queryLabel = "Search for actions"
     var emptyMessage = TranscriberActionPanelEmpty.defaultMessage
     let onSelect: (() -> Void)?
     let onClose: (() -> Void)?
     @State private var isMenuOpen = false
+    @Environment(\.transcriberZoomExempt) private var exempt
 
     /// The anchored menu uses the item title as its first group header, unless its groups are
     /// named lists of their own, such as a model picker's providers.
-    private var anchoredSections: [TranscriberActionSection] {
+    private func anchoredSections() -> [TranscriberActionSection] {
+        let sections = sections()
         if keepsSectionTitles { return sections }
         guard let first = sections.first else { return sections }
         var updated = sections
@@ -766,24 +796,30 @@ private struct TranscriberItemContextMenuModifier: ViewModifier {
             .overlay {
                 if isMenuOpen {
                     // A 1 point Mist outline shows which item the open menu acts on, as Finder does.
-                    RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
+                    RoundedRectangle(cornerRadius: cornerRadius ?? TranscriberTheme.cornerSmall)
                         .strokeBorder(TranscriberTheme.defaultAccent, lineWidth: 1)
                         .allowsHitTesting(false)
                         .accessibilityHidden(true)
                 }
             }
             .background(TranscriberSecondaryClickRegion(itemID: itemID) { anchor, point, window in
+                let resolved = anchoredSections()
+                guard !resolved.isEmpty else {
+                    onClose?()
+                    return
+                }
                 onSelect?()
                 isMenuOpen = true
                 TranscriberContextMenuCoordinator.coordinator(for: window).open(
-                    TranscriberContextMenuRequest(itemID: itemID, title: title, sections: anchoredSections,
+                    TranscriberContextMenuRequest(itemID: itemID, title: title, sections: resolved,
                                              anchor: anchor, pointX: point.x,
                                              onClose: {
                                                  isMenuOpen = false
                                                  onClose?()
                                              },
                                              placeholder: placeholder, footer: footer, width: width,
-                                             notice: notice, queryLabel: queryLabel, emptyMessage: emptyMessage)
+                                             notice: notice, queryLabel: queryLabel, emptyMessage: emptyMessage,
+                                             staysActualSize: exempt)
                 )
             })
             .accessibilityAction(.showMenu) {
@@ -802,15 +838,17 @@ struct TranscriberPanelButton<Label: View>: View {
     /// Nil keeps the label's own chrome, as a scope chip draws. A bar action passes its kind so
     /// it hovers and presses like the plain buttons beside it.
     var kind: TranscriberButtonStyle.Kind? = nil
+    /// The face drawn behind a label that has none. It wins over `kind`.
+    var face: TranscriberTriggerFace? = nil
     @ViewBuilder let label: () -> Label
     @State private var itemID = "panel-button-" + UUID().uuidString
+    @State private var isOpen = false
+    @Environment(\.transcriberZoomExempt) private var exempt
 
     var body: some View {
-        styled(Button {
+        TranscriberTriggerButton(face: face, kind: kind, isOpen: isOpen, action: {
             _ = TranscriberSecondaryClickRegistry.shared.trigger(itemID: itemID)
-        } label: {
-            label().contentShape(Rectangle())
-        })
+        }, label: label)
         .accessibilityLabel(title)
         // A plain button reads as a button only, so say that it opens choices, as the
         // native pop-up button it replaces did.
@@ -818,18 +856,46 @@ struct TranscriberPanelButton<Label: View>: View {
         .background(TranscriberSecondaryClickRegion(itemID: itemID) { anchor, point, window in
             TranscriberContextMenuCoordinator.coordinator(for: window).open(
                 TranscriberContextMenuRequest(itemID: itemID, title: title, sections: sections,
-                                         anchor: anchor, pointX: point.x, onClose: nil)
+                                         anchor: anchor, pointX: point.x, onClose: { isOpen = false },
+                                         staysActualSize: exempt)
             )
+            // After the open, which closes a panel this same trigger may already show.
+            isOpen = true
         })
     }
+}
 
-    @ViewBuilder
-    private func styled(_ button: some View) -> some View {
-        if let kind {
-            button.buttonStyle(.transcriber(kind))
+/// The button under a menu or panel trigger. It draws the face the caller asks for, or the
+/// button style of a bar action, or nothing around a label with chrome of its own, and tells the
+/// label while the panel is open.
+private struct TranscriberTriggerButton<Label: View>: View {
+    var face: TranscriberTriggerFace?
+    var kind: TranscriberButtonStyle.Kind?
+    var isOpen: Bool
+    let action: () -> Void
+    @ViewBuilder let label: () -> Label
+
+    var body: some View {
+        if let kind, face == nil {
+            Button(action: action) { openAwareLabel }
+                .buttonStyle(.transcriber(kind))
         } else {
-            button.buttonStyle(.plain)
+            // The press style draws nothing and, unlike the system's plain style, dims nothing: a
+            // label that is off mutes its own inks, once, and a page behind a panel keeps its look.
+            Button(action: action) { openAwareLabel }
+                .transcriberTriggerPress()
         }
+    }
+
+    private var openAwareLabel: some View {
+        Group {
+            if let face {
+                label().transcriberTriggerChrome(face)
+            } else {
+                label().contentShape(Rectangle())
+            }
+        }
+        .environment(\.transcriberTriggerIsOpen, isOpen)
     }
 }
 
@@ -846,13 +912,17 @@ struct TranscriberMenuButton: View {
     var kind: TranscriberButtonStyle.Kind = .quiet
     var keepsSectionTitles = true
     @State private var anchorModel = TranscriberMenuAnchorModel()
+    @State private var isOpen = false
+    /// A trigger on a floating surface opens its panel at actual size too.
+    @Environment(\.transcriberZoomExempt) private var exempt
 
     var body: some View {
-        Button(action: open) {
+        // The chip face answers the pointer itself, so a quiet style would add a second hover
+        // and ring on top of it.
+        TranscriberTriggerButton(face: nil, kind: kind == .quiet ? nil : kind, isOpen: isOpen, action: open) {
             Text(title)
                 .transcriberMenuLabel(variant: .chip)
         }
-        .buttonStyle(.transcriber(kind))
         .fixedSize()
         .transcriberMenuAnchor(anchorModel, itemID: itemID, onOpen: open)
         // Down opens a pull-down, as on the native control.
@@ -865,10 +935,13 @@ struct TranscriberMenuButton: View {
     private func open() {
         let triggerFrame = anchorModel.screenFrame
         let request = TranscriberMenuPanelRequest(title: title, sections: sections, variant: .list,
-                                             triggerWidth: TranscriberMenuTriggerLayout.unzoomedWidth(of: triggerFrame),
-                                             keepsSectionTitles: keepsSectionTitles)
+                                             triggerWidth: TranscriberMenuTriggerLayout.unzoomedWidth(of: triggerFrame, zoom: (exempt ? TranscriberMetrics.fixed : .live).factor),
+                                             keepsSectionTitles: keepsSectionTitles,
+                                             staysActualSize: exempt,
+                                             onClose: { isOpen = false })
         TranscriberMenuPanelHost.shared.present(request, anchor: .list(trigger: triggerFrame),
                                            parent: anchorModel.window)
+        isOpen = true
     }
 }
 
@@ -904,31 +977,39 @@ struct TranscriberMenuTrigger<Label: View>: View {
     var variant: TranscriberMenuPanelVariant? = nil
     var onOpen: (() -> Void)? = nil
     var onClose: (() -> Void)? = nil
+    /// Runs with the presented request's id once the panel is up, so a surface can tell the menu
+    /// it opened itself from any other menu the app shows.
+    var onPresent: ((UUID) -> Void)? = nil
     /// A Transcriber button style around the trigger when the label draws no chrome of its own.
     var kind: TranscriberButtonStyle.Kind? = nil
+    /// The face drawn behind a label that has none. It wins over `kind`.
+    var face: TranscriberTriggerFace? = nil
+    /// True lines the panel up with the trigger's right edge, for a trigger at the end of its row.
+    var alignsTrailing = false
     @ViewBuilder let label: () -> Label
     @State private var anchorModel = TranscriberMenuAnchorModel()
+    @State private var isOpen = false
+    /// A trigger on a floating surface opens its panel at actual size too.
+    @Environment(\.transcriberZoomExempt) private var exempt
 
     private var resolvedVariant: TranscriberMenuPanelVariant {
         variant ?? TranscriberMenuPanelVariant.resolved(placeholder: placeholder, footer: footer, notice: notice != nil)
     }
 
     var body: some View {
-        Group {
-            if let kind {
-                Button(action: open) { label() }
-                    .buttonStyle(.transcriber(kind))
-            } else {
-                Button(action: open) { label() }
-                    .buttonStyle(.plain)
-            }
-        }
+        TranscriberTriggerButton(face: face, kind: kind, isOpen: isOpen, action: open, label: label)
         .transcriberMenuAnchor(anchorModel, itemID: itemID, onOpen: open)
         // Down opens a pull-down, as on the native control.
         .onKeyPress(.downArrow) { open(); return .handled }
         .help(help ?? title)
         .accessibilityLabel(title)
-        .accessibilityHint("Opens a menu")
+        .accessibilityHint(spokenHint)
+    }
+
+    /// A hint replaces the tooltip for VoiceOver, so what the trigger does is said in it too.
+    private var spokenHint: String {
+        guard let help, help != title else { return "Opens a menu" }
+        return "\(help). Opens a menu"
     }
 
     private func open() {
@@ -938,15 +1019,21 @@ struct TranscriberMenuTrigger<Label: View>: View {
         var request = TranscriberMenuPanelRequest(title: title, sections: sections, variant: variant,
                                              selectedID: selectedID,
                                              placeholder: placeholder, footer: footer, width: width,
-                                             triggerWidth: TranscriberMenuTriggerLayout.unzoomedWidth(of: triggerFrame),
+                                             triggerWidth: TranscriberMenuTriggerLayout.unzoomedWidth(of: triggerFrame, zoom: (exempt ? TranscriberMetrics.fixed : .live).factor),
                                              queryLabel: queryLabel, emptyMessage: emptyMessage,
                                              notice: notice, footerActions: footerActions,
                                              keepsSectionTitles: keepsSectionTitles,
                                              header: header,
-                                             onClose: onClose)
+                                             staysActualSize: exempt,
+                                             onClose: {
+                                                 isOpen = false
+                                                 onClose?()
+                                             })
         if let width { request.width = width }
-        TranscriberMenuPanelHost.shared.present(request, anchor: .list(trigger: triggerFrame),
+        TranscriberMenuPanelHost.shared.present(request, anchor: .list(trigger: triggerFrame, alignsTrailing: alignsTrailing),
                                            parent: anchorModel.window)
+        onPresent?(request.id)
+        isOpen = true
     }
 }
 
@@ -973,34 +1060,27 @@ extension View {
 struct TranscriberMenuFieldLabel: View {
     let glyph: String
     let text: String
-    @State private var hovering = false
+    @Environment(\.transcriberLooksEnabled) private var isEnabled
 
     var body: some View {
         HStack(spacing: TranscriberTheme.spacing8) {
             TranscriberStoredIcon(symbol: glyph, size: TranscriberTheme.glyphSmall)
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(isEnabled ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
                 .accessibilityHidden(true)
             Text(text)
                 .font(TranscriberTheme.callout())
-                .foregroundStyle(TranscriberTheme.textPrimary)
+                .foregroundStyle(isEnabled ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
                 .lineLimit(1)
                 .truncationMode(.tail)
             Spacer(minLength: TranscriberTheme.spacing4)
-            TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
+            TranscriberIcon(.caretUpDown, size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .accessibilityHidden(true)
         }
         .padding(.horizontal, TranscriberTheme.spacing8)
-        .frame(height: TranscriberTheme.controlHeight)
         .frame(maxWidth: .infinity)
-        .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
-        .overlay {
-            RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                .strokeBorder(hovering ? TranscriberTheme.borderStrong : TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
-                .allowsHitTesting(false)
-        }
-        .contentShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
-        .onHover { hovering = $0 }
+        // A value in a form is a field: the shared face draws it, with the ring and the open state.
+        .transcriberTriggerChrome(.field)
     }
 }
 
@@ -1008,9 +1088,12 @@ struct TranscriberMenuChipLabel: View {
     let glyph: String
     let text: String
     @State private var hovering = false
-    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.isFocused) private var isFocused
+    @Environment(\.transcriberLooksEnabled) private var isEnabled
+    @Environment(\.transcriberTriggerIsOpen) private var isOpen
 
     var body: some View {
+        let shape = RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
         HStack(spacing: TranscriberMenuChipMetrics.contentSpacing) {
             TranscriberStoredIcon(symbol: glyph, size: TranscriberTheme.glyphSmall)
                 .accessibilityHidden(true)
@@ -1024,10 +1107,11 @@ struct TranscriberMenuChipLabel: View {
         }
         .foregroundStyle(isEnabled ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
         .padding(.horizontal, TranscriberTheme.spacing4)
-        .frame(height: rem(16))
-        .background(hovering && isEnabled ? TranscriberTheme.backgroundHover : Color.clear,
-                    in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
-        .contentShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
+        .frame(height: TranscriberMenuChipMetrics.height)
+        .background((hovering || isOpen) && isEnabled ? TranscriberTheme.backgroundHover : Color.clear, in: shape)
+        // The trigger's press style draws nothing, so the chip draws the ring itself.
+        .transcriberFocusRing(shape, isFocused: isFocused)
+        .contentShape(shape)
         .onHover { hovering = $0 }
     }
 }
@@ -1036,15 +1120,19 @@ struct TranscriberMenuIconLabel: View {
     let size: CGFloat
     let icon: TranscriberPhosphorName
     @State private var hovering = false
-    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.isFocused) private var isFocused
+    @Environment(\.transcriberLooksEnabled) private var isEnabled
+    @Environment(\.transcriberTriggerIsOpen) private var isOpen
 
     var body: some View {
+        let shape = RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
         TranscriberIcon(icon, size: TranscriberTheme.glyphSmall)
             .foregroundStyle(isEnabled ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
             .frame(width: size, height: size)
-            .background(hovering && isEnabled ? TranscriberTheme.backgroundHover : Color.clear,
-                        in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
-            .contentShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
+            .background((hovering || isOpen) && isEnabled ? TranscriberTheme.backgroundHover : Color.clear, in: shape)
+            // Neither the trigger's press style nor a plain button draws the app's ring.
+            .transcriberFocusRing(shape, isFocused: isFocused)
+            .contentShape(shape)
             .onHover { hovering = $0 }
     }
 }
@@ -1053,5 +1141,6 @@ struct TranscriberMenuIconLabel: View {
 /// Local spacing inside the menu chip label. The theme applies the window zoom when it reads a
 /// length.
 private enum TranscriberMenuChipMetrics {
-    static var contentSpacing: CGFloat { rem(3) }
+    static var contentSpacing: CGFloat { TranscriberTheme.spacing3 }
+    static var height: CGFloat { rem(16) }
 }

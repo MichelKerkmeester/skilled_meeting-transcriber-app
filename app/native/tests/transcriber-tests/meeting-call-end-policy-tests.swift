@@ -39,6 +39,9 @@ struct MeetingCallEndPolicyTests {
         assertionClearedAt: Date? = nil,
         cameraClearedAt: Date? = nil,
         roomGoneAt: Date? = nil,
+        assertionUnknownAt: Date? = nil,
+        cameraUnknownAt: Date? = nil,
+        roomUnknownAt: Date? = nil,
         observedAt: Date? = nil
     ) -> MeetingEndSignals {
         var signals = MeetingEndSignals()
@@ -56,6 +59,9 @@ struct MeetingCallEndPolicyTests {
         signals.assertionClearedSince = assertionClearedAt
         signals.cameraClearedSince = cameraClearedAt
         signals.roomGoneSince = roomGoneAt
+        signals.assertionUnknownSince = assertionUnknownAt
+        signals.cameraUnknownSince = cameraUnknownAt
+        signals.roomUnknownSince = roomUnknownAt
         signals.observedAt = observedAt ?? now
         return signals
     }
@@ -67,11 +73,14 @@ struct MeetingCallEndPolicyTests {
         #expect(rule.source == .slackDesktop)
         #expect(rule.sourceClass == .reliable)
         #expect(rule.primarySignal == .inputRelease)
+        // Slack has no assertion target, so no corroborating signal is named.
+        #expect(rule.corroboratingSignal == nil)
         let signals = released(releasedAt: now.addingTimeInterval(-5))
         let decision = MeetingCallEndPolicy.decide(signals: signals, rule: rule, grace: grace, now: now)
         #expect(decision.reason?.source == .slackDesktop)
         #expect(decision.reason?.sourceClass == .reliable)
         #expect(decision.reason?.logLine.contains("input_release") == true)
+        #expect(decision.reason?.logLine.contains("corroborated_by") == false)
     }
 
     @Test("slack in a browser ends when the tracked mic client releases")
@@ -82,7 +91,12 @@ struct MeetingCallEndPolicyTests {
         #expect(rule.sourceClass == .reliable)
         #expect(rule.corroboratingSignal == .roomGone)
         let decision = MeetingCallEndPolicy.decide(
-            signals: released(releasedAt: now.addingTimeInterval(-5)),
+            signals: released(
+                room: .gone,
+                roomPresent: true,
+                releasedAt: now.addingTimeInterval(-5),
+                roomGoneAt: now.addingTimeInterval(-5)
+            ),
             rule: rule,
             grace: grace,
             now: now
@@ -97,7 +111,12 @@ struct MeetingCallEndPolicyTests {
         #expect(rule.source == .meetBrowser)
         #expect(rule.sourceClass == .reliable)
         let decision = MeetingCallEndPolicy.decide(
-            signals: released(releasedAt: now.addingTimeInterval(-5)),
+            signals: released(
+                room: .gone,
+                roomPresent: true,
+                releasedAt: now.addingTimeInterval(-5),
+                roomGoneAt: now.addingTimeInterval(-5)
+            ),
             rule: rule,
             grace: grace,
             now: now
@@ -113,7 +132,12 @@ struct MeetingCallEndPolicyTests {
         #expect(rule.sourceClass == .reliable)
         #expect(rule.corroboratingSignal == .assertionClear)
         let decision = MeetingCallEndPolicy.decide(
-            signals: released(releasedAt: now.addingTimeInterval(-5)),
+            signals: released(
+                assertion: .cleared,
+                assertionHeld: true,
+                releasedAt: now.addingTimeInterval(-5),
+                assertionClearedAt: now.addingTimeInterval(-5)
+            ),
             rule: rule,
             grace: grace,
             now: now
@@ -128,7 +152,12 @@ struct MeetingCallEndPolicyTests {
         #expect(rule.source == .zoomWeb)
         #expect(rule.sourceClass == .reliable)
         let decision = MeetingCallEndPolicy.decide(
-            signals: released(releasedAt: now.addingTimeInterval(-5)),
+            signals: released(
+                room: .gone,
+                roomPresent: true,
+                releasedAt: now.addingTimeInterval(-5),
+                roomGoneAt: now.addingTimeInterval(-5)
+            ),
             rule: rule,
             grace: grace,
             now: now
@@ -143,7 +172,12 @@ struct MeetingCallEndPolicyTests {
         #expect(rule.source == .teamsApp)
         #expect(rule.sourceClass == .reliable)
         let decision = MeetingCallEndPolicy.decide(
-            signals: released(releasedAt: now.addingTimeInterval(-5)),
+            signals: released(
+                assertion: .cleared,
+                assertionHeld: true,
+                releasedAt: now.addingTimeInterval(-5),
+                assertionClearedAt: now.addingTimeInterval(-5)
+            ),
             rule: rule,
             grace: grace,
             now: now
@@ -158,7 +192,12 @@ struct MeetingCallEndPolicyTests {
         #expect(rule.source == .teamsWeb)
         #expect(rule.sourceClass == .reliable)
         let decision = MeetingCallEndPolicy.decide(
-            signals: released(releasedAt: now.addingTimeInterval(-5)),
+            signals: released(
+                room: .gone,
+                roomPresent: true,
+                releasedAt: now.addingTimeInterval(-5),
+                roomGoneAt: now.addingTimeInterval(-5)
+            ),
             rule: rule,
             grace: grace,
             now: now
@@ -173,7 +212,12 @@ struct MeetingCallEndPolicyTests {
         #expect(rule.source == .webexApp)
         #expect(rule.sourceClass == .reliable)
         let decision = MeetingCallEndPolicy.decide(
-            signals: released(releasedAt: now.addingTimeInterval(-5)),
+            signals: released(
+                assertion: .cleared,
+                assertionHeld: true,
+                releasedAt: now.addingTimeInterval(-5),
+                assertionClearedAt: now.addingTimeInterval(-5)
+            ),
             rule: rule,
             grace: grace,
             now: now
@@ -188,7 +232,12 @@ struct MeetingCallEndPolicyTests {
         #expect(rule.source == .webexWeb)
         #expect(rule.sourceClass == .reliable)
         let decision = MeetingCallEndPolicy.decide(
-            signals: released(releasedAt: now.addingTimeInterval(-5)),
+            signals: released(
+                room: .gone,
+                roomPresent: true,
+                releasedAt: now.addingTimeInterval(-5),
+                roomGoneAt: now.addingTimeInterval(-5)
+            ),
             rule: rule,
             grace: grace,
             now: now
@@ -204,7 +253,12 @@ struct MeetingCallEndPolicyTests {
         #expect(rule.sourceClass == .reliable)
         #expect(rule.corroboratingSignal == .cameraClear)
         let decision = MeetingCallEndPolicy.decide(
-            signals: released(releasedAt: now.addingTimeInterval(-5)),
+            signals: released(
+                camera: .cleared,
+                cameraHeld: true,
+                releasedAt: now.addingTimeInterval(-5),
+                cameraClearedAt: now.addingTimeInterval(-5)
+            ),
             rule: rule,
             grace: grace,
             now: now
@@ -296,8 +350,11 @@ struct MeetingCallEndPolicyTests {
         let rule = MeetingCallEndPolicy.rule(for: source, trackedClientAvailable: true)
         let signals = released(
             assertion: .held,
+            room: .gone,
             sensorPositive: true,
-            releasedAt: now.addingTimeInterval(-5)
+            roomPresent: true,
+            releasedAt: now.addingTimeInterval(-5),
+            roomGoneAt: now.addingTimeInterval(-5)
         )
         let decision = MeetingCallEndPolicy.decide(signals: signals, rule: rule, grace: grace, now: now)
         let reason = decision.reason
@@ -316,14 +373,214 @@ struct MeetingCallEndPolicyTests {
         let signals = released(
             input: .unknown,
             assertion: .cleared,
+            room: .gone,
+            tracked: false,
+            assertionHeld: true,
+            roomPresent: true,
+            assertionClearedAt: now.addingTimeInterval(-5),
+            roomGoneAt: now.addingTimeInterval(-5)
+        )
+        let decision = MeetingCallEndPolicy.decide(signals: signals, rule: rule, grace: grace, now: now)
+        #expect(decision.reason?.sourceClass == .unreliable)
+        #expect(decision.reason?.signal == .assertionClear)
+        #expect(decision.reason?.corroboratingSignal == .roomGone)
+        #expect(MeetingCallEndPolicy.action(decision: decision, rule: rule, autoStopEnabled: true) == .countdown)
+        #expect(MeetingCallEndPolicy.defaultRule(for: .faceTime, trackedClientAvailable: false).sourceClass == .corroborated)
+    }
+
+    @Test("an untracked browser with an unreadable room gives the notice, never a countdown")
+    func untrackedBrowserUnreadableRoomDoesNotEnd() {
+        let source = makeSource(bundle: "com.google.Chrome", url: "meet.google.com/aaa-bbbb-ccc")
+        let rule = MeetingCallEndPolicy.rule(for: source, trackedClientAvailable: false)
+        let signals = released(
+            input: .unknown,
+            assertion: .cleared,
+            room: .unknown,
             tracked: false,
             assertionHeld: true,
             assertionClearedAt: now.addingTimeInterval(-5)
         )
         let decision = MeetingCallEndPolicy.decide(signals: signals, rule: rule, grace: grace, now: now)
-        #expect(decision.reason?.sourceClass == .unreliable)
-        #expect(MeetingCallEndPolicy.action(decision: decision, rule: rule, autoStopEnabled: true) == .countdown)
-        #expect(MeetingCallEndPolicy.defaultRule(for: .faceTime, trackedClientAvailable: false).sourceClass == .corroborated)
+        guard case .likely(let reason) = decision else {
+            Issue.record("expected a likely end notice, got \(decision)")
+            return
+        }
+        #expect(reason.signal == .assertionClear)
+        #expect(MeetingCallEndPolicy.action(decision: decision, rule: rule, autoStopEnabled: true) == .warnOnly)
+    }
+
+    @Test("an assertion clear alone on an untracked app gives the notice and never counts down")
+    func untrackedAppAssertionClearAloneGivesNotice() {
+        for source in [MeetingCallEndSource.zoomApp, .teamsApp, .webexApp] {
+            let rule = MeetingCallEndPolicy.defaultRule(for: source, trackedClientAvailable: false)
+            let signals = released(
+                input: .unknown,
+                assertion: .cleared,
+                tracked: false,
+                assertionHeld: true,
+                assertionClearedAt: now.addingTimeInterval(-5)
+            )
+            let decision = MeetingCallEndPolicy.decide(signals: signals, rule: rule, grace: grace, now: now)
+            guard case .likely(let reason) = decision else {
+                Issue.record("expected a likely end notice for \(source)")
+                continue
+            }
+            #expect(reason.signal == .assertionClear)
+            #expect(MeetingCallEndPolicy.action(decision: decision, rule: rule, autoStopEnabled: true) == .warnOnly)
+        }
+    }
+
+    @Test("an untracked browser with the room still present gives the notice, never a countdown")
+    func untrackedBrowserRoomPresentDoesNotEnd() {
+        let source = makeSource(bundle: "com.google.Chrome", url: "meet.google.com/aaa-bbbb-ccc")
+        let rule = MeetingCallEndPolicy.rule(for: source, trackedClientAvailable: false)
+        let signals = released(
+            input: .unknown,
+            assertion: .cleared,
+            room: .present,
+            tracked: false,
+            assertionHeld: true,
+            roomPresent: true,
+            assertionClearedAt: now.addingTimeInterval(-5)
+        )
+        let decision = MeetingCallEndPolicy.decide(signals: signals, rule: rule, grace: grace, now: now)
+        guard case .likely(let reason) = decision else {
+            Issue.record("expected a likely end notice, got \(decision)")
+            return
+        }
+        #expect(reason.signal == .assertionClear)
+        #expect(MeetingCallEndPolicy.action(decision: decision, rule: rule, autoStopEnabled: true) == .warnOnly)
+    }
+
+    @Test("a left browser call whose page keeps its address counts down once its connection closed")
+    func closedConnectionEndsBrowserCall() {
+        for source in [MeetingCallEndSource.meetBrowser, .slackBrowser, .zoomWeb, .teamsWeb, .webexWeb] {
+            let rule = MeetingCallEndPolicy.defaultRule(for: source, trackedClientAvailable: true)
+            for room in [MeetingEndSignals.Room.present, .unknown] {
+                func decide(_ assertion: MeetingEndSignals.Assertion, clearedAgo: TimeInterval?) -> MeetingCallEndDecision {
+                    MeetingCallEndPolicy.decide(
+                        signals: released(
+                            assertion: assertion,
+                            room: room,
+                            assertionHeld: true,
+                            roomPresent: true,
+                            releasedAt: now.addingTimeInterval(-20),
+                            assertionClearedAt: clearedAgo.map { now.addingTimeInterval(-$0) },
+                            roomUnknownAt: room == .unknown ? now.addingTimeInterval(-60) : nil
+                        ),
+                        rule: rule, grace: grace, now: now
+                    )
+                }
+                // A mute lets go of the microphone and keeps the connection open.
+                #expect(decide(.held, clearedAgo: nil) == .alive)
+                #expect(decide(.cleared, clearedAgo: 1) == .alive)
+                let closed = decide(.cleared, clearedAgo: 5)
+                #expect(closed.reason?.signal == .inputRelease)
+                #expect(closed.reason?.corroboratingSignal == .assertionClear)
+                #expect(MeetingCallEndPolicy.action(decision: closed, rule: rule, autoStopEnabled: true) == .countdown)
+                #expect(MeetingCallEndPolicy.action(decision: closed, rule: rule, autoStopEnabled: false) == .warnOnly)
+            }
+        }
+    }
+
+    @Test("a tracked browser input release is held back while the room is still present")
+    func trackedBrowserRoomPresentHoldsRelease() {
+        let source = makeSource(bundle: "com.google.Chrome", url: "meet.google.com/aaa-bbbb-ccc")
+        let rule = MeetingCallEndPolicy.rule(for: source, trackedClientAvailable: true)
+        #expect(rule.sourceClass == .reliable)
+        let present = released(
+            assertion: .held,
+            room: .present,
+            roomPresent: true,
+            releasedAt: now.addingTimeInterval(-5)
+        )
+        #expect(MeetingCallEndPolicy.decide(signals: present, rule: rule, grace: grace, now: now) == .alive)
+
+        let gone = released(
+            room: .gone,
+            roomPresent: true,
+            releasedAt: now.addingTimeInterval(-5),
+            roomGoneAt: now.addingTimeInterval(-5)
+        )
+        let decision = MeetingCallEndPolicy.decide(signals: gone, rule: rule, grace: grace, now: now)
+        #expect(decision.reason?.signal == .inputRelease)
+        #expect(decision.reason?.corroboratingSignal == .roomGone)
+        #expect(decision.reason?.logLine.contains("corroborated_by=room_gone") == true)
+
+        let unreadable = released(releasedAt: now.addingTimeInterval(-5))
+        let held = MeetingCallEndPolicy.decide(signals: unreadable, rule: rule, grace: grace, now: now)
+        #expect(held == .unknown)
+        #expect(MeetingCallEndPolicy.action(decision: held, rule: rule, autoStopEnabled: true) == .none)
+
+        let longUnreadable = released(
+            releasedAt: now.addingTimeInterval(-5),
+            roomUnknownAt: now.addingTimeInterval(-5)
+        )
+        let notice = MeetingCallEndPolicy.decide(signals: longUnreadable, rule: rule, grace: grace, now: now)
+        guard case .likely(let reason) = notice else {
+            Issue.record("expected a likely end notice, got \(notice)")
+            return
+        }
+        #expect(reason.signal == .inputRelease)
+        #expect(reason.corroboratingSignal == nil)
+        #expect(reason.logLine.contains("corroborated_by") == false)
+        #expect(MeetingCallEndPolicy.action(decision: notice, rule: rule, autoStopEnabled: true) == .warnOnly)
+    }
+
+    @Test("a reliable app rule checks its corroboration when it can be read")
+    func reliableAppRuleChecksCorroboration() {
+        let source = makeSource(bundle: "us.zoom.xos")
+        let rule = MeetingCallEndPolicy.rule(for: source, trackedClientAvailable: true)
+        let stillHeld = released(
+            assertion: .held,
+            assertionHeld: true,
+            releasedAt: now.addingTimeInterval(-5)
+        )
+        #expect(MeetingCallEndPolicy.decide(signals: stillHeld, rule: rule, grace: grace, now: now) == .alive)
+
+        let cleared = released(
+            assertion: .cleared,
+            assertionHeld: true,
+            releasedAt: now.addingTimeInterval(-5),
+            assertionClearedAt: now.addingTimeInterval(-5)
+        )
+        let confirmed = MeetingCallEndPolicy.decide(signals: cleared, rule: rule, grace: grace, now: now)
+        #expect(confirmed.reason?.corroboratingSignal == .assertionClear)
+        #expect(confirmed.reason?.logLine.contains("corroborated_by=assertion_clear") == true)
+
+        let pending = released(
+            assertion: .cleared,
+            assertionHeld: true,
+            releasedAt: now.addingTimeInterval(-5),
+            assertionClearedAt: now.addingTimeInterval(-1)
+        )
+        let held = MeetingCallEndPolicy.decide(signals: pending, rule: rule, grace: grace, now: now)
+        #expect(held == .alive)
+        #expect(MeetingCallEndPolicy.action(decision: held, rule: rule, autoStopEnabled: true) == .none)
+
+        let unreadable = released(
+            assertion: .unknown,
+            releasedAt: now.addingTimeInterval(-5),
+            assertionUnknownAt: now.addingTimeInterval(-1)
+        )
+        let waiting = MeetingCallEndPolicy.decide(signals: unreadable, rule: rule, grace: grace, now: now)
+        #expect(waiting == .unknown)
+        #expect(MeetingCallEndPolicy.action(decision: waiting, rule: rule, autoStopEnabled: true) == .none)
+
+        let longUnreadable = released(
+            assertion: .unknown,
+            releasedAt: now.addingTimeInterval(-5),
+            assertionUnknownAt: now.addingTimeInterval(-5)
+        )
+        let notice = MeetingCallEndPolicy.decide(signals: longUnreadable, rule: rule, grace: grace, now: now)
+        guard case .likely(let reason) = notice else {
+            Issue.record("expected a likely end notice, got \(notice)")
+            return
+        }
+        #expect(reason.signal == .inputRelease)
+        #expect(reason.corroboratingSignal == nil)
+        #expect(reason.logLine.contains("corroborated_by") == false)
+        #expect(MeetingCallEndPolicy.action(decision: notice, rule: rule, autoStopEnabled: true) == .warnOnly)
     }
 
     @Test("one tracked recheck and zero full enumerations run while recording")
@@ -375,12 +632,12 @@ struct MeetingCallEndPolicyTests {
         #expect(signals.input == .released)
         #expect(counter.rechecks == 1)
         #expect(counter.fullEnumerations == 0)
-        #expect(reader.trackedRecheckCount == 1)
-        #expect(reader.fullEnumerationCount == 0)
+        #expect(await reader.trackedRecheckCount == 1)
+        #expect(await reader.fullEnumerationCount == 0)
     }
 
-    @Test("a closed browser tab is a room URL loss while the browser process lives and its cached meeting remains")
-    func browserTabCloseIsRoomURLGone() async {
+    @Test("a closed browser tab never ends a call on its own while the browser keeps the mic")
+    func closedBrowserTabOnlyCorroborates() async {
         let normalized = MeetingURLNormalizer.normalize("https://meet.google.com/aaa-bbbb-ccc")!
         final class ProviderState {
             var closed = false
@@ -388,58 +645,48 @@ struct MeetingCallEndPolicyTests {
         let state = ProviderState()
         let app = RunningAppSnapshot(bundleID: "com.google.Chrome", appName: "Chrome", processIdentifier: 99, isActive: true)
         let collector = BrowserMeetingActivityCollector(
-            documentURLProbeProvider: { _ in
-                state.closed ? .nonMeetingDocument(isFocused: true) : .meeting(normalized, isFocused: true)
+            roomTabsProbeProvider: { _ in
+                state.closed ? ["https://example.com"] : [normalized.url]
             }
         )
-        let open = await collector.collect(runningApps: [app], refresh: true, now: now)
-        #expect(open.count == 1)
-        state.closed = true
-        let cached = await collector.collect(runningApps: [app], refresh: false, now: now.addingTimeInterval(5))
-        #expect(cached.count == 1)
-        #expect(collector.openRoomPresence(
-            normalizedURL: normalized.url,
-            browserBundleID: "com.google.Chrome",
-            runningApps: [app]
-        ) == false)
-        let slack = makeSource(bundle: "com.google.Chrome", url: normalized.url)
-        final class Presence {
-            var present = true
-        }
-        let presence = Presence()
+        let source = makeSource(bundle: "com.google.Chrome", url: normalized.url)
         let reader = MeetingEndSignalReader(
             refreshTrackedProcesses: { $0 },
             readAssertion: { _ in nil },
-            readRoomPresence: { _ in presence.present }
+            readRoomPresence: { _ in
+                collector.openRoomPresence(
+                    normalizedURL: normalized.url,
+                    browserBundleID: "com.google.Chrome",
+                    runningApps: [app]
+                )
+            }
         )
         let process = AudioProcessActivity(
             audioObjectID: 9, pid: 99, bundleID: "com.google.Chrome", appName: "Chrome",
             isRunningInput: true, isRunningOutput: true, deviceIDs: []
         )
-        let first = await reader.read(source: slack, trackedProcesses: [process], sensorSnapshot: .empty, now: now)
+        let first = await reader.read(source: source, trackedProcesses: [process], sensorSnapshot: .empty, now: now)
         #expect(first.room == .present)
-        presence.present = false
-        let second = await reader.read(source: slack, trackedProcesses: [process], sensorSnapshot: .empty, now: now.addingTimeInterval(2))
-        #expect(second.room == .gone)
+        state.closed = true
+        let second = await reader.read(source: source, trackedProcesses: [process], sensorSnapshot: .empty, now: now.addingTimeInterval(2))
         #expect(second.roomGone)
-        let rule = MeetingEndRule(
-            source: .meetBrowser,
-            sourceClass: .reliable,
-            primarySignal: .roomGone,
-            corroboratingSignal: nil,
-            overrideKey: MeetingCallEndPolicy.overrideKey,
-            requiresTrackedClient: false
-        )
+        #expect(second.input == .running)
+
+        // The rule the app builds for this source names the room as
+        // corroboration only, so the gone room ends nothing past the grace.
+        let rule = MeetingCallEndPolicy.rule(for: source, trackedClientAvailable: second.trackedClientAvailable)
+        #expect(rule.primarySignal == .inputRelease)
+        #expect(rule.corroboratingSignal == .roomGone)
         let decision = MeetingCallEndPolicy.decide(
             signals: second,
             rule: rule,
             grace: grace,
-            now: now.addingTimeInterval(8)
+            now: now.addingTimeInterval(60)
         )
-        #expect(decision.reason?.signal == .roomGone)
+        #expect(decision == .alive)
     }
 
-    @Test("a corroborated source ends only when its corroborating signal also clears")
+    @Test("camera clear alone gives the notice and clears nothing on a held camera")
     func corroboratedNeedsConfirmation() {
         let rule = MeetingCallEndPolicy.defaultRule(for: .faceTime, trackedClientAvailable: false)
         #expect(rule.sourceClass == .corroborated)
@@ -450,7 +697,9 @@ struct MeetingCallEndPolicyTests {
             cameraHeld: true,
             cameraClearedAt: now.addingTimeInterval(-5)
         )
-        #expect(MeetingCallEndPolicy.decide(signals: cleared, rule: rule, grace: grace, now: now).reason != nil)
+        let likely = MeetingCallEndPolicy.decide(signals: cleared, rule: rule, grace: grace, now: now)
+        #expect(likely.reason != nil)
+        #expect(MeetingCallEndPolicy.action(decision: likely, rule: rule, autoStopEnabled: true) == .warnOnly)
         let held = released(
             input: .unknown,
             camera: .held,
@@ -458,6 +707,52 @@ struct MeetingCallEndPolicyTests {
             cameraHeld: true
         )
         #expect(MeetingCallEndPolicy.decide(signals: held, rule: rule, grace: grace, now: now) == .alive)
+    }
+
+    @Test("an assertion clear is not an alternative end while the tracked input runs")
+    func assertionClearIsNotAnAlternativeEnd() {
+        let source = makeSource(bundle: "us.zoom.xos")
+        let rule = MeetingCallEndPolicy.rule(for: source, trackedClientAvailable: true)
+        #expect(rule.corroboratingSignal == .assertionClear)
+        let signals = released(
+            input: .running,
+            assertion: .cleared,
+            tracked: true,
+            observedRunning: true,
+            assertionHeld: true,
+            assertionClearedAt: now.addingTimeInterval(-5)
+        )
+        #expect(MeetingCallEndPolicy.decide(signals: signals, rule: rule, grace: grace, now: now) == .alive)
+    }
+
+    // MARK: UNDO AFTER THE STOP
+    // Guards the lost rest of a call: Undo once required a completed meeting, while the first result
+    // takes 21 to 104 seconds and the notice lives 15, so the click did nothing at all.
+    @Test("Undo while the stopped meeting is still processing starts a new recording")
+    func undoWhileProcessingRecordsAgain() {
+        #expect(!MeetingResumePolicy.canResume(status: .processing))
+        #expect(MeetingCallEndUndoPolicy.action(
+            isStopping: false, isRecordingOrStarting: false, canResume: false, limitReached: false) == .startFollowUp)
+    }
+
+    @Test("Undo reopens a finished meeting and never stops a recording that already runs")
+    func undoResumesOrKeeps() {
+        #expect(MeetingCallEndUndoPolicy.action(
+            isStopping: false, isRecordingOrStarting: false, canResume: true, limitReached: false) == .resume)
+        for canResume in [true, false] {
+            #expect(MeetingCallEndUndoPolicy.action(
+                isStopping: false, isRecordingOrStarting: true, canResume: canResume, limitReached: true) == .keepCurrentRecording)
+        }
+    }
+
+    @Test("Undo waits for the capture to close and says so when it never does")
+    func undoWaitsForCapture() {
+        #expect(MeetingCallEndUndoPolicy.action(
+            isStopping: true, isRecordingOrStarting: true, canResume: false, limitReached: false) == .wait)
+        #expect(MeetingCallEndUndoPolicy.action(
+            isStopping: true, isRecordingOrStarting: true, canResume: false, limitReached: true) == .fail)
+        #expect(MeetingCallEndUndoPolicy.action(
+            isStopping: false, isRecordingOrStarting: false, canResume: false, limitReached: true) == .startFollowUp)
     }
 }
 

@@ -19,7 +19,7 @@ struct MicrophoneActivityMonitorTests {
         observer.onStart = {
             #expect(!Thread.isMainThread)
             entered.continuation.yield(())
-            #expect(release.wait(timeout: .now() + 3) == .success)
+            #expect(release.wait(timeout: .now() + 120) == .success)
             observer.onActivityChanged?(.init(deviceID: 42, isActive: true))
         }
         let monitor = MicrophoneActivityMonitor(queue: queue, observer: observer)

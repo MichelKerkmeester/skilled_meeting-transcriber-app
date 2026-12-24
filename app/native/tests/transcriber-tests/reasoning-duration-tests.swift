@@ -21,13 +21,14 @@ final class ReasoningDurationTests: XCTestCase {
     }
 
     func testElapsedTimeDoesNotRoundUpBeforeItPasses() {
-        XCTAssertEqual(TranscriberReasoning.durationLabel(0), "0s")
-        XCTAssertEqual(TranscriberReasoning.durationLabel(59.99), "59s")
-        XCTAssertEqual(TranscriberReasoning.durationLabel(60), "1m 0s")
-        XCTAssertEqual(TranscriberReasoning.durationLabel(125.9), "2m 5s")
+        XCTAssertEqual(TranscriberReasoning.durationLabel(0), "00:00")
+        XCTAssertEqual(TranscriberReasoning.durationLabel(59.99), "00:59")
+        XCTAssertEqual(TranscriberReasoning.durationLabel(60), "01:00")
+        XCTAssertEqual(TranscriberReasoning.durationLabel(125.9), "02:05")
+        XCTAssertEqual(TranscriberReasoning.durationLabel(3_723), "1:02:03")
     }
 
     func testUnreasonablyLargeHostDurationCannotOverflow() {
-        XCTAssertEqual(TranscriberReasoning.durationLabel(.greatestFiniteMagnitude), "525600m 0s")
+        XCTAssertEqual(TranscriberReasoning.durationLabel(.greatestFiniteMagnitude), "8760:00:00")
     }
 }

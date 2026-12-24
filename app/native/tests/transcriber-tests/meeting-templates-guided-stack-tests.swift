@@ -120,7 +120,7 @@ struct MeetingTemplatesGuidedStackTests {
         #expect(many.rest.contains("copies them here."))
         #expect(many.rest.contains("so the other 4 sections would keep the text you write under them."))
         let one = MeetingTemplatesPageLogic.headingHelperNote(headingCount: 2, withoutPlaceholder: 1)
-        #expect(one.rest.contains("the other 1 section would keep the text you write under it."))
+        #expect(one.rest.contains("so the other section would keep the text you write under it."))
         let all = MeetingTemplatesPageLogic.headingHelperNote(headingCount: 1, withoutPlaceholder: 1)
         #expect(all.lead == "Your instructions contain 1 heading.")
         #expect(all.rest.contains("so 1 section would keep"))
@@ -128,22 +128,28 @@ struct MeetingTemplatesGuidedStackTests {
         #expect(none.rest.hasSuffix("Each one gets a placeholder the model fills."))
     }
 
-    @Test("The status line and the default switch say what holds now")
-    func statusAndDefaultCopy() {
-        #expect(MeetingTemplatesPageLogic.statusLine(isNew: false, isDefault: true, isDirty: true)
-            == "Custom template · Default for new meetings · Edited, not saved")
-        #expect(MeetingTemplatesPageLogic.statusLine(isNew: false, isDefault: false, isDirty: false)
-            == "Custom template · Not the default")
-        #expect(MeetingTemplatesPageLogic.statusLine(isNew: true, isDefault: false, isDirty: true)
-            == "New template · Not saved")
-        #expect(MeetingTemplatesPageLogic.defaultSwitchHelp(isSaved: false, isOn: false, currentDefaultName: nil)
-            == "Save the template first.")
-        #expect(MeetingTemplatesPageLogic.defaultSwitchHelp(isSaved: true, isOn: true, currentDefaultName: "Daily")
-            == "New meetings start with this template.")
-        #expect(MeetingTemplatesPageLogic.defaultSwitchHelp(isSaved: true, isOn: false, currentDefaultName: "Fixture Daily")
-            == "Off. New meetings use Fixture Daily.")
-        #expect(MeetingTemplatesPageLogic.defaultSwitchHelp(isSaved: true, isOn: false, currentDefaultName: nil)
-            .contains("use Auto."))
+    @Test("The editor label, default switch and leave guard say what holds now")
+    func editorAndLeaveCopy() {
+        #expect(MeetingTemplatesPageLogic.editorKindLabel(isNew: false) == "Custom template")
+        #expect(MeetingTemplatesPageLogic.editorKindLabel(isNew: true) == "New template")
+        #expect(MeetingTemplatesPageLogic.defaultSwitchHelp == "Existing meeting notes stay as they are.")
+        #expect(MeetingTemplatesPageLogic.leavePrompt(destination: "Weekly recap")
+            == "Discard your changes to open Weekly recap.")
+        #expect(MeetingTemplatesPageLogic.leavePrompt(destination: nil) == "Discard your changes to continue.")
+    }
+
+    @Test("A placeholder goes in at the remembered caret and the caret lands after it")
+    func placeholderAtRememberedCaret() {
+        let layout = "## Summary\n\n## Decisions"
+        let inserted = MeetingTemplatesPageLogic.insertingPlaceholder("{{summary}}", into: layout,
+                                                                      at: NSRange(location: 11, length: 0))
+        #expect(inserted?.text == "## Summary\n{{summary}}\n## Decisions")
+        #expect(inserted?.caret == 22)
+        let replaced = MeetingTemplatesPageLogic.insertingPlaceholder("{{date}}", into: "Date: X",
+                                                                      at: NSRange(location: 6, length: 1))
+        #expect(replaced?.text == "Date: {{date}}")
+        #expect(MeetingTemplatesPageLogic.insertingPlaceholder("{{date}}", into: "short",
+                                                               at: NSRange(location: 40, length: 0)) == nil)
     }
 
     @Test("The help lines follow whether a layout is set")

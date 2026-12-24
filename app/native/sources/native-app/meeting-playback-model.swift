@@ -77,7 +77,7 @@ final class MeetingPlaybackModel: ObservableObject {
             if player.currentTime >= max(player.duration - 0.1, 0) {
                 player.currentTime = 0
             }
-            player.play()
+            _ = SoundOutput.play(player)
             isPlaying = true
         }
         currentTime = player.currentTime
@@ -115,12 +115,19 @@ final class MeetingPlaybackModel: ObservableObject {
     /// player cannot report through a delegate here, so the rewind to the start happens here.
     func tick() {
         guard let player else { return }
+        // A published write announces even an equal value, so a paused player that has not moved
+        // would redraw every surface that observes it ten times a second.
+        if !player.isPlaying, !isPlaying, currentTime == player.currentTime { return }
         currentTime = player.currentTime
         if !player.isPlaying, isPlaying {
             isPlaying = false
             if player.currentTime >= max(player.duration - 0.1, 0) {
                 currentTime = 0
                 player.currentTime = 0
+            } else {
+                // The player rewinds itself at the end, which can fall between the reading above and
+                // this one. The place it stands at now is the true one.
+                currentTime = player.currentTime
             }
         }
     }

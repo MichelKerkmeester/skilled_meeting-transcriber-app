@@ -43,7 +43,14 @@ public struct MeetingSilenceScanner {
         self.windowSeconds = windowSeconds
     }
 
-    func scan(url: URL, minimumSilence: TimeInterval? = nil) throws -> MeetingSilenceScanResult {
+    /// The length of an audio file, or nil when it cannot be read.
+    static func duration(of url: URL) -> TimeInterval? {
+        guard let file = try? AVAudioFile(forReading: url), file.length > 0 else { return nil }
+        let sampleRate = file.processingFormat.sampleRate
+        return sampleRate > 0 ? Double(file.length) / sampleRate : nil
+    }
+
+    func scan(url: URL, minimumSilence: TimeInterval? = nil, minimumSegment: TimeInterval? = nil) throws -> MeetingSilenceScanResult {
         let file = try AVAudioFile(forReading: url)
         let format = file.processingFormat
         let sampleRate = format.sampleRate
@@ -87,17 +94,20 @@ public struct MeetingSilenceScanner {
             amplitudes: amplitudes,
             windowSeconds: windowSeconds,
             duration: duration,
-            minimumSilence: minimumSilence ?? self.minimumSilence
+            minimumSilence: minimumSilence ?? self.minimumSilence,
+            minimumSegment: minimumSegment
         )
     }
 
     /// Pure scan over window RMS amplitudes. A quiet run becomes a gap only
-    /// when it lasts at least the minimum silence.
+    /// when it lasts at least the minimum silence. A cut that would leave a part under the minimum
+    /// segment is dropped, so silence at the start or the end does not cost the good cuts.
     func scan(
         amplitudes: [Float],
         windowSeconds: TimeInterval = 0.25,
         duration: TimeInterval? = nil,
-        minimumSilence: TimeInterval? = nil
+        minimumSilence: TimeInterval? = nil,
+        minimumSegment: TimeInterval? = nil
     ) -> MeetingSilenceScanResult {
         let totalDuration = duration ?? Double(amplitudes.count) * windowSeconds
         let minimum = minimumSilence ?? self.minimumSilence
@@ -115,7 +125,11 @@ public struct MeetingSilenceScanner {
             appendGap(&gaps, startIndex: start, endIndex: amplitudes.count, windowSeconds: windowSeconds)
         }
         let qualifying = gaps.filter { $0.duration >= minimum }
-        let cuts = qualifying.map(\.midpoint).filter { $0 > 0 && $0 < totalDuration }
+        let segment = minimumSegment ?? self.minimumSegment
+        var cuts: [TimeInterval] = []
+        for cut in qualifying.map(\.midpoint) where cut > 0 && cut < totalDuration {
+            if cut - (cuts.last ?? 0) >= segment, totalDuration - cut >= segment { cuts.append(cut) }
+        }
         return MeetingSilenceScanResult(duration: totalDuration, gaps: qualifying, cuts: cuts)
     }
 
@@ -180,15 +194,23 @@ struct MeetingSilenceAutoStopTracker: Equatable, Sendable {
         return .scheduleStop
     }
 
+    /// Keep recording leaves the same evidence quiet, while a later fresh
+    /// silence run starts a new threshold and reports once again.
     mutating func keepRecording(now: Date, countdown: TimeInterval) {
+        _ = now
+        _ = countdown
+        bothQuietSince = nil
         isStopScheduled = false
-        let remaining = max(0, countdown)
-        bothQuietSince = now.addingTimeInterval(-(threshold - remaining))
     }
 
     mutating func noteResume(now: Date) {
         _ = now
         bothQuietSince = nil
+        isStopScheduled = false
+    }
+
+    /// A changed setting judges the standing quiet run again, without waiting for a new one.
+    mutating func rejudge() {
         isStopScheduled = false
     }
 

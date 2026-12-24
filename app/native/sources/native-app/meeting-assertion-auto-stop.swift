@@ -216,16 +216,7 @@ final class MeetingAutoStopObserver {
     var hasObservedAssertion: Bool { facts.assertionObserved }
 
     init(
-        readAssertion: @escaping AssertionReader = { target in
-            await Task.detached(priority: .utility) {
-                let roots = target.bundleIDs.flatMap { NSRunningApplication.runningApplications(withBundleIdentifier: $0) }
-                    .compactMap { app -> (pid_t, String)? in
-                        guard let path = app.bundleURL?.path else { return nil }
-                        return (app.processIdentifier, path)
-                    }
-                return MeetingAssertionReader.hasAssertion(target: target, roots: roots)
-            }.value
-        },
+        readAssertion: @escaping AssertionReader = { await MeetingAutoStopObserver.systemAssertion($0) },
         probeConnectivity: @escaping ConnectivityProbe = { await MeetingConnectivityProbe.isReachable() },
         now: @escaping @MainActor () -> Date = { Date() },
         waitForNextPoll: @escaping PollWait = { try? await Task.sleep(nanoseconds: 3_000_000_000) },
@@ -236,6 +227,17 @@ final class MeetingAutoStopObserver {
         self.now = now
         self.waitForNextPoll = waitForNextPoll
         self.monitorNetwork = monitorNetwork
+    }
+
+    static func systemAssertion(_ target: MeetingAssertionTarget) async -> Bool? {
+        await Task.detached(priority: .utility) {
+            let roots = target.bundleIDs.flatMap { NSRunningApplication.runningApplications(withBundleIdentifier: $0) }
+                .compactMap { app -> (pid_t, String)? in
+                    guard let path = app.bundleURL?.path else { return nil }
+                    return (app.processIdentifier, path)
+                }
+            return MeetingAssertionReader.hasAssertion(target: target, roots: roots)
+        }.value
     }
 
     func start(target: MeetingAssertionTarget, isEligible: @escaping @MainActor () -> Bool, onStop: @escaping @MainActor () -> Bool) {

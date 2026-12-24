@@ -79,6 +79,27 @@ struct DictationRecoveryStore: Sendable {
         }
     }
 
+    /// Saves what was said before the microphone failed and removes the temporary file. Nil when
+    /// there is nothing to keep, or when the take was private. Any other error leaves the file.
+    func save(_ take: DictationInterruptedTake, modelName: String) throws -> FailedDictation? {
+        let bytes = (try? FileManager.default.attributesOfItem(atPath: take.wavURL.path)[.size] as? NSNumber)?.intValue ?? 0
+        let seconds = Double(max(bytes - WavWriter.headerSize, 0)) / Double(WavWriter.sampleRate * 2)
+        let record: FailedDictation?
+        do {
+            record = try ContentPrivacy.$session.withValue(take.privacy) {
+                try save(wavURL: take.wavURL, startedAt: take.startedAt, durationSeconds: seconds,
+                         modelName: modelName, failureMessage: take.error.localizedDescription,
+                         partialTranscript: take.partialTranscript)
+            }
+        } catch Failure.noCapturedAudio {
+            record = nil
+        } catch ContentPrivacy.Failure.ephemeralContent {
+            record = nil
+        }
+        try? FileManager.default.removeItem(at: take.wavURL)
+        return record
+    }
+
     func recordings() throws -> [FailedDictation] {
         let files = FileManager.default
         guard files.fileExists(atPath: directory.path) else { return [] }
@@ -142,6 +163,27 @@ enum DictationRecoveryPolicy {
             after: error, taskIsCancelled: taskIsCancelled, isCurrentSession: isCurrentSession
         )
     }
+}
+
+/// What a retry left in history, and what the person is told about it.
+struct RecoveredDictation: Equatable {
+    let text: String
+    let cleanupWasCut: Bool
+
+    /// An earlier attempt may already have saved its text. History then keeps that one,
+    /// and a cleanup that was cut now says nothing about it.
+    init(savedText: String, attemptedText: String, cleanupWasCut: Bool) {
+        text = savedText
+        self.cleanupWasCut = cleanupWasCut && savedText == attemptedText
+    }
+
+    var savedMessage: String { "The transcript is saved in Dictations." + notice }
+
+    var savedWithRecordingLeftMessage: String {
+        "Your transcript was saved to Dictations, but the recording could not be removed. Discard it when you no longer need it." + notice
+    }
+
+    private var notice: String { cleanupWasCut ? " " + TranscriptCleanupError.cutReplyNotice : "" }
 }
 
 enum DictationRecoveryRetry {

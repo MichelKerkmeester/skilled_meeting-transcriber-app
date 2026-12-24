@@ -146,11 +146,10 @@ struct ZoomDashboardFixture {
     }
 
     /// Points the app state at one page and reloads the history from the synthetic store.
-    func show(_ tab: DashboardTab, chatMode: ChatPageMode = .chat, opensMeeting: Bool = false) {
+    func show(_ tab: DashboardTab, opensMeeting: Bool = false) {
         let state = controller.appState
         state.searchQuery = ""
         state.selectedTab = tab
-        state.chatPageMode = chatMode
         state.selectedSettingsPane = .general
         if opensMeeting {
             state.selectedMeetingID = openMeetingID
@@ -242,13 +241,13 @@ extension TranscriberZoomGlobalTests {
     }
 
     /// A titled window like the main window, at the size the operator constraint names.
-    func dashboardWindow(_ fixture: ZoomDashboardFixture) -> NSWindow {
+    func dashboardWindow(_ fixture: ZoomDashboardFixture, width: CGFloat = 1225) -> NSWindow {
         _ = NSApplication.shared
         let host = NSHostingView(rootView: DashboardRootView(appState: fixture.controller.appState, controller: fixture.controller))
         // The test sets the window size itself; the hosting view must not resize it.
         host.sizingOptions = []
         let window = NSWindow(
-            contentRect: NSRect(x: 120, y: 80, width: 1225, height: 800),
+            contentRect: NSRect(x: 120, y: 80, width: width, height: 800),
             styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
             backing: .buffered,
             defer: false
@@ -264,7 +263,6 @@ extension TranscriberZoomGlobalTests {
         setGlobalZoom(step)
         window.applyZoomedContentMinimum(base: DashboardWindowLayout.baseContentSize, factor: step.factor)
         if let content = window.contentView { await settleDashboard(content) }
-        if let sheet = window.attachedSheet?.contentView { await settleDashboard(sheet, rounds: 5) }
     }
 
     func typeText(_ text: String, into field: NSTextField, in window: NSWindow) throws {
@@ -273,10 +271,32 @@ extension TranscriberZoomGlobalTests {
         editor.insertText(text, replacementRange: editor.selectedRange())
     }
 
-    func textFields(in root: NSView, placeholder: String) -> [NSTextField] {
-        views(in: root).compactMap { $0 as? NSTextField }.filter {
-            ($0.placeholderString ?? $0.placeholderAttributedString?.string) == placeholder
+    /// The editable fields from top to bottom and from left to right. The app draws its placeholders
+    /// itself, so a native field carries none and its place on the page names it.
+    func editableFields(in root: NSView) -> [NSTextField] {
+        views(in: root).compactMap { $0 as? NSTextField }.filter(\.isEditable).sorted { first, second in
+            let a = first.convert(first.bounds, to: nil), b = second.convert(second.bounds, to: nil)
+            return abs(a.midY - b.midY) > 4 ? a.midY > b.midY : a.minX < b.minX
         }
+    }
+
+    /// The chat window's own content over the synthetic store. Chat and Terminal live there, no
+    /// longer on a page of the dashboard. The window is never put on screen.
+    func chatWindow(_ fixture: ZoomDashboardFixture, mode: ChatPageMode) -> NSWindow {
+        _ = NSApplication.shared
+        let host = NSHostingView(rootView: ChatWindowContent(
+            controller: fixture.controller, model: ChatWindowModel(mode: mode), onClose: {}, onToggle: {}))
+        host.sizingOptions = []
+        let window = NSWindow(
+            contentRect: NSRect(x: 120, y: 80, width: 1225, height: 800),
+            styleMask: [.titled, .closable, .resizable, .fullSizeContentView],
+            backing: .buffered,
+            defer: false
+        )
+        window.isReleasedWhenClosed = false
+        window.appearance = NSAppearance(named: .darkAqua)
+        window.contentView = host
+        return window
     }
 
     /// Scrolls every scroll view with enough content a little way down and records where it
@@ -297,7 +317,7 @@ extension TranscriberZoomGlobalTests {
     }
 
     /// The scroll views keep their objects and their position: never reset to the top, and back at
-    /// actual size exactly where they were.
+    /// actual size exactly where they were. A step in between shows the same row at the top.
     func expectScrollPositions(_ records: [ZoomScrollRecord], in root: NSView, at step: TranscriberZoomStep) {
         let present = views(in: root)
         for record in records {
@@ -311,19 +331,19 @@ extension TranscriberZoomGlobalTests {
         }
     }
 
-    @Test("a zoom keeps the chat composer draft, selection and undo, an open search sheet, and the recording state")
-    func zoomKeepsComposerAndSheet() async throws {
+    @Test("a zoom keeps the chat composer draft, selection and undo, the open search panel, and the recording state")
+    func zoomKeepsComposerAndSearch() async throws {
         setGlobalZoom(.actualSize)
         defer { setGlobalZoom(.actualSize) }
         let fixture = try ZoomDashboardFixture.make()
         defer { fixture.remove() }
         let appState = fixture.controller.appState
-        fixture.show(.meetingChat, chatMode: .chat)
-        // The dashboard shows a recording in progress; the zoom path must never write that state.
+        fixture.show(.meetings)
+        // The app shows a recording in progress; the zoom path must never write that state.
         appState.isMeetingRecording = true
         defer { appState.isMeetingRecording = false }
 
-        let window = dashboardWindow(fixture)
+        let window = chatWindow(fixture, mode: .chat)
         defer { window.contentView = nil; window.close() }
         let root = try #require(window.contentView)
         await settleDashboard(root)
@@ -344,49 +364,38 @@ extension TranscriberZoomGlobalTests {
         #expect(canUndo)
         let mainResponder = window.firstResponder
 
-        // SwiftUI presents a sheet only from a window on screen. Fully transparent, the window takes
-        // no clicks and shows nothing; it is never made key, so the operator's focus stays put.
-        window.alphaValue = 0
-        window.orderFrontRegardless()
-        defer {
-            appState.globalSearchPresented = false
-            window.orderOut(nil)
-        }
-        await settleDashboard(root, rounds: 5)
+        // Search is a panel over the dashboard page, with its field above every other field.
+        let searchWindow = dashboardWindow(fixture)
+        defer { searchWindow.contentView = nil; searchWindow.close() }
+        let searchRoot = try #require(searchWindow.contentView)
+        await settleDashboard(searchRoot)
+        let fieldsBefore = editableFields(in: searchRoot)
         appState.globalSearchPresented = true
-        var sheet: NSWindow?
-        for _ in 0..<40 {
-            sheet = window.attachedSheet
-            if let sheet {
-                sheet.alphaValue = 0
-                break
-            }
-            await settleDashboard(root, rounds: 2)
-        }
-        let searchSheet = try #require(sheet, "the global search sheet did not attach")
-        let sheetRoot = try #require(searchSheet.contentView)
-        await settleDashboard(sheetRoot, rounds: 10)
-        let searchField = try #require(textFields(in: sheetRoot, placeholder: "Search all history…").first)
-        try typeText("Quillet", into: searchField, in: searchSheet)
-        await settleDashboard(sheetRoot, rounds: 10)
+        defer { appState.globalSearchPresented = false }
+        await settleDashboard(searchRoot)
+        let searchField = try #require(editableFields(in: searchRoot).first { field in
+            !fieldsBefore.contains { $0 === field }
+        }, "the search panel did not open")
+        try typeText("Quillet", into: searchField, in: searchWindow)
+        await settleDashboard(searchRoot, rounds: 10)
         #expect(searchField.stringValue == "Quillet")
-        let sheetResponder = searchSheet.firstResponder
+        let searchResponder = searchWindow.firstResponder
 
         let probe = ZoomRecordingWriteProbe(appState)
         for step in Self.stateSteps {
-            await applyZoomStep(step, to: window)
-            let present = views(in: root)
-            #expect(present.contains { $0 === composer }, "the composer editor was replaced at \(step.rawValue)%")
+            await applyZoomStep(step, to: searchWindow)
+            await settleDashboard(root)
+            #expect(views(in: root).contains { $0 === composer }, "the composer editor was replaced at \(step.rawValue)%")
             #expect(composer.string == typed)
             #expect(composer.selectedRange() == selection)
             #expect((composer.undoManager?.canUndo == true) == canUndo)
             #expect(abs((composer.font?.pointSize ?? 0) - 14 * step.factor) < 0.01, "the composer did not follow the zoom")
             #expect(window.firstResponder === mainResponder)
 
-            #expect(window.attachedSheet === searchSheet, "the search sheet closed at \(step.rawValue)%")
-            #expect(views(in: sheetRoot).contains { $0 === searchField }, "the search field was replaced at \(step.rawValue)%")
+            #expect(appState.globalSearchPresented, "the search panel closed at \(step.rawValue)%")
+            #expect(views(in: searchRoot).contains { $0 === searchField }, "the search field was replaced at \(step.rawValue)%")
             #expect(searchField.stringValue == "Quillet")
-            #expect(searchSheet.firstResponder === sheetResponder)
+            #expect(searchWindow.firstResponder === searchResponder)
 
             #expect(!probe.wrote, "the zoom wrote the recording state at \(step.rawValue)%")
             #expect(appState.isMeetingRecording)
@@ -404,7 +413,7 @@ extension TranscriberZoomGlobalTests {
         }
     }
 
-    @Test("a zoom keeps the dictionary add row drafts, the dictionary search text and the list scroll position")
+    @Test("a zoom keeps the dictionary new word row drafts, an open rename, the search text and the list scroll position")
     func zoomKeepsDictionaryDrafts() async throws {
         setGlobalZoom(.actualSize)
         defer { setGlobalZoom(.actualSize) }
@@ -416,29 +425,19 @@ extension TranscriberZoomGlobalTests {
         let root = try #require(window.contentView)
         await settleDashboard(root)
 
-        let search = try #require(textFields(in: root, placeholder: "Search words and replacements").first)
+        let search = try #require(editableFields(in: root).first)
         try typeText("synth", into: search, in: window)
         await settleDashboard(root, rounds: 10)
+        #expect(DictionaryBrowserState.shared.query.search == "synth")
 
-        let wordFieldsBefore = textFields(in: root, placeholder: "Word")
-        let replaceFieldsBefore = textFields(in: root, placeholder: "Replace with")
-        // SwiftUI builds its accessibility tree for the hosted page only while this is on.
-        let attribute = NSAccessibility.Attribute(rawValue: "AXEnhancedUserInterface")
-        let previous = NSApp.accessibilityAttributeValue(attribute)
-        NSApp.accessibilitySetValue(true, forAttribute: attribute)
-        defer { NSApp.accessibilitySetValue(previous, forAttribute: attribute) }
-        let addButton = try #require(ZoomAccessibilityNode.all(root).first {
-            $0.role == NSAccessibility.Role.button.rawValue && $0.label?.contains("Add new") == true
-        })
-        #expect(addButton.press())
-        await settleDashboard(root)
-
-        let wordField = try #require(textFields(in: root, placeholder: "Word").first { field in
-            !wordFieldsBefore.contains { $0 === field }
-        }, "the add row did not open")
-        let replaceField = try #require(textFields(in: root, placeholder: "Replace with").first { field in
-            !replaceFieldsBefore.contains { $0 === field }
-        })
+        // Add word opens the new word row over the listed words, the word first and its replacement beside it.
+        let add = try #require(RenderedAccessibilityNode.all(root).first { $0.label?.hasPrefix("Add word") == true }, "no Add word button")
+        #expect(add.press())
+        await settleDashboard(root, rounds: 10)
+        let row = Array(editableFields(in: root).drop { $0 === search }.prefix(2))
+        try #require(row.count == 2 && row.allSatisfy(\.stringValue.isEmpty), "the new word row has no two empty fields")
+        let wordField = row[0], replaceField = row[1]
+        #expect(abs(wordField.convert(wordField.bounds, to: nil).midY - replaceField.convert(replaceField.bounds, to: nil).midY) <= 4)
         try typeText("Zorvanix", into: wordField, in: window)
         try typeText("Zorvanix Labs", into: replaceField, in: window)
         await settleDashboard(root, rounds: 10)
@@ -457,8 +456,72 @@ extension TranscriberZoomGlobalTests {
             #expect(wordField.stringValue == "Zorvanix")
             #expect(replaceField.stringValue == "Zorvanix Labs")
             #expect(window.firstResponder === responder)
+            #expect(replaceField.currentEditor() === responder, "the keyboard left its field at \(step.rawValue)%")
+            // The row did change its form, so the fields were kept through the change.
+            #expect(isOnAnotherLine(wordField, than: replaceField) == (step == .percent150))
             expectScrollPositions(scrolled, in: root, at: step)
         }
+
+        // An open rename, on the page alone, so the window's width alone sets the row's room. This
+        // narrow it holds a word row in columns at 100 percent and stacks it at 150.
+        setGlobalZoom(.actualSize)
+        DictionaryBrowserState.shared.query = DictionaryQuery()
+        let host = NSHostingView(rootView: DictionaryView(appState: fixture.controller.appState,
+                                                          controller: fixture.controller))
+        host.sizingOptions = []
+        let page = NSWindow(contentRect: NSRect(x: 120, y: 80, width: 480, height: 800),
+                            styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
+        page.isReleasedWhenClosed = false
+        page.appearance = NSAppearance(named: .darkAqua)
+        page.contentView = host
+        defer { page.contentView = nil; page.close() }
+        await settleDashboard(host)
+
+        let fields = editableFields(in: host)
+        let first = try #require(fields.firstIndex { $0.stringValue.hasPrefix("synthterm") }, "no word row")
+        try #require(first + 1 < fields.count)
+        let renamed = fields[first], renamedReplacement = fields[first + 1]
+        #expect(!isOnAnotherLine(renamed, than: renamedReplacement))
+        let original = renamed.stringValue
+        let stored = fixture.controller.appState.config.customWords.map(\.word)
+        try typeText("Zorv", into: renamed, in: page)
+        await settleDashboard(host, rounds: 10)
+        let editor = try #require(renamed.currentEditor() as? NSTextView)
+        let caret = NSRange(location: 2, length: 0)
+        editor.setSelectedRange(caret)
+
+        // Across the stacking limit and back, first by the zoom and then by the window's width.
+        let forms: [(step: TranscriberZoomStep, width: CGFloat, stacked: Bool)] = [
+            (.percent150, 480, true), (.actualSize, 480, false), (.actualSize, 320, true), (.actualSize, 480, false),
+        ]
+        for form in forms {
+            setGlobalZoom(form.step)
+            page.setContentSize(NSSize(width: form.width, height: 800))
+            await settleDashboard(host)
+            let name = "\(form.step.rawValue)% and \(Int(form.width)) wide"
+            #expect(views(in: host).contains { $0 === renamed }, "the renamed field was replaced at \(name)")
+            #expect(views(in: host).contains { $0 === renamedReplacement }, "its Write as was replaced at \(name)")
+            #expect(isOnAnotherLine(renamed, than: renamedReplacement) == form.stacked, "the row's form at \(name)")
+            #expect(renamed.currentEditor() === editor, "the keyboard left the rename at \(name)")
+            #expect(page.firstResponder === editor)
+            #expect(editor.selectedRange() == caret)
+            #expect(renamed.stringValue == "Zorv")
+            #expect(fixture.controller.appState.config.customWords.map(\.word) == stored, "saved at \(name)")
+        }
+
+        let escape = try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+                                                   timestamp: 0, windowNumber: page.windowNumber,
+                                                   context: nil, characters: "\u{1b}",
+                                                   charactersIgnoringModifiers: "\u{1b}", isARepeat: false,
+                                                   keyCode: 53))
+        NSApp.sendEvent(escape)
+        await settleDashboard(host, rounds: 10)
+        #expect(renamed.stringValue == original, "Escape did not bring the old word back")
+        #expect(fixture.controller.appState.config.customWords.map(\.word) == stored)
+    }
+
+    private func isOnAnotherLine(_ field: NSTextField, than other: NSTextField) -> Bool {
+        abs(field.convert(field.bounds, to: nil).midY - other.convert(other.bounds, to: nil).midY) > 4
     }
 
     @Test("a zoom keeps the meetings list scroll position")
@@ -468,7 +531,9 @@ extension TranscriberZoomGlobalTests {
         let fixture = try ZoomDashboardFixture.make()
         defer { fixture.remove() }
         fixture.show(.meetings)
-        let window = dashboardWindow(fixture)
+        // Wide enough that the library keeps its wide layout at 150 percent. Below that width the page
+        // changes to its narrow layout, which is another list.
+        let window = dashboardWindow(fixture, width: 1600)
         defer { window.contentView = nil; window.close() }
         let root = try #require(window.contentView)
         await settleDashboard(root)
@@ -510,7 +575,6 @@ extension TranscriberZoomGlobalTests {
         let session = AgentTerminalSession.shared
         try #require(session.state != .running, "another shell already runs in the shared Agent terminal")
 
-        fixture.show(.meetingChat, chatMode: .terminal)
         // A harmless shell: it prints a marker, then waits on its input until it is hung up.
         session.start(plan: AgentTerminalLaunchPlan(
             executable: "/bin/sh",
@@ -527,7 +591,7 @@ extension TranscriberZoomGlobalTests {
         }
         let baseSize = terminal.font.pointSize
 
-        let window = dashboardWindow(fixture)
+        let window = chatWindow(fixture, mode: .terminal)
         let root = try #require(window.contentView)
         await settleDashboard(root)
 
@@ -612,10 +676,16 @@ extension TranscriberZoomGlobalTests {
             Issue.record("\(name): no stable capture")
             return false
         }
-        if first.pixelsWide == second.pixelsWide, first.pixelsHigh == second.pixelsHigh, pixels(first) == pixels(second) {
+        if first.pixelsWide == second.pixelsWide, first.pixelsHigh == second.pixelsHigh,
+           let a = pixels(first), let b = pixels(second), a.count == b.count,
+           // The blend of a translucent edge may round to the next of 255 steps from one drawing to
+           // the next. Nobody sees that, and a moved edge or another colour is far more.
+           a == b || zip(a, b).allSatisfy({ $0 > $1 ? $0 - $1 <= 1 : $1 - $0 <= 1 }) {
             return true
         }
-        let folder = FileManager.default.temporaryDirectory
+        // The test host empties its own temporary folder at the end, so a run can name another one.
+        let kept = ProcessInfo.processInfo.environment["TRANSCRIBER_ZOOM_DIFF_DIR"].map { URL(fileURLWithPath: $0) }
+        let folder = (kept ?? FileManager.default.temporaryDirectory)
             .appendingPathComponent("transcriber-zoom-diff-\(name)-\(UUID().uuidString)", isDirectory: true)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try? first.representation(using: .png, properties: [:])?.write(to: folder.appendingPathComponent("first.png"))

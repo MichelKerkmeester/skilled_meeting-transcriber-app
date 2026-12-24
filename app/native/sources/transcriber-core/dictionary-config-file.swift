@@ -26,7 +26,7 @@ public enum DictionaryConfigFileError: Error, Equatable, LocalizedError {
         case .duplicateKey:
             return "config.json holds the key custom_words more than once."
         case .storedDictionaryUndecodable:
-            return "The dictionary stored in config.json cannot be read, so Skilled Transcriber shows its built-in default instead."
+            return "The dictionary stored in config.json cannot be read in full, so this command falls back to the built-in default."
         case let .thresholdOutOfRange(percent, word):
             let value = percent.isFinite ? String(format: "%g", percent) : "\(percent)"
             let subject = word.map { "The threshold of \($0)" } ?? "A threshold"
@@ -44,8 +44,9 @@ public enum DictionaryConfigFileError: Error, Equatable, LocalizedError {
 // MARK: - 3. DICTIONARY CONFIG SNAPSHOT
 /// The bytes of a config file as read, and the dictionary Transcriber would show for them.
 public struct DictionaryConfigSnapshot: Equatable, Sendable {
-    /// Where the words came from. Transcriber shows its built-in default list both when
-    /// the key is absent and when its value does not decode.
+    /// Where the words came from. This reader answers with the built-in default both when the
+    /// key is absent and when an entry of its value does not decode. The app keeps the entries
+    /// of such a list that do decode.
     public enum State: String, Equatable, Sendable {
         case stored
         case absentKey

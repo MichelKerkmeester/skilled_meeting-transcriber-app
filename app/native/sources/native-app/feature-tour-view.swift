@@ -49,16 +49,11 @@ struct FeatureTourHitRegions {
     }
 }
 
-// MARK: - 5. CALLOUT SIZE PREFERENCE KEY
-private struct FeatureTourCalloutSizePreferenceKey: PreferenceKey {
-    static var defaultValue: CGSize = .zero
-
-    static func reduce(value: inout CGSize, nextValue: () -> CGSize) {
-        let next = nextValue()
-        if next.width > 0, next.height > 0 {
-            value = next
-        }
-    }
+// MARK: - 5. CALLOUT PLACEMENT
+struct FeatureTourCalloutPlacement: Equatable {
+    var frame: CGRect
+    /// The room is lower than the card, so its words scroll.
+    var isCapped: Bool
 }
 
 // MARK: - 6. CALLOUT EDGE
@@ -71,47 +66,150 @@ private enum FeatureTourCalloutEdge {
 
 // MARK: - 7. CALLOUT LAYOUT
 struct FeatureTourCalloutLayout {
+    /// The middle of a card of a fixed size. See `placement` for a card that can change its shape.
     static func position(
         spotlight: CGRect?,
         containerSize: CGSize,
         calloutSize: CGSize,
         target: FeatureTourTarget?,
-        margin: CGFloat = rem(20),
-        gap: CGFloat = rem(24)
+        margin: CGFloat = FeatureTourViewMetrics.calloutMargin,
+        gap: CGFloat = FeatureTourViewMetrics.calloutGap
     ) -> CGPoint {
-        guard let spotlight, let target else {
-            return CGPoint(x: containerSize.width / 2, y: containerSize.height / 2)
-        }
+        let frame = placement(
+            spotlight: spotlight, containerSize: containerSize, target: target,
+            cardWidth: calloutSize.width, margin: margin, gap: gap,
+            naturalHeight: { _ in calloutSize.height }
+        ).frame
+        return CGPoint(x: frame.midX, y: frame.midY)
+    }
+
+    /// Where the card stands and how large it is. It keeps its own size beside the spotlight where
+    /// an edge holds it. Where none does, it takes the roomiest edge and fits that room, first by
+    /// widening so the words take fewer lines, then by a cap under which they scroll. The card never
+    /// covers the spotlight while any edge has room for its title, its buttons and a few lines.
+    static func placement(
+        spotlight: CGRect?,
+        containerSize: CGSize,
+        target: FeatureTourTarget?,
+        cardWidth: CGFloat,
+        margin: CGFloat = FeatureTourViewMetrics.calloutMargin,
+        gap: CGFloat = FeatureTourViewMetrics.calloutGap,
+        minimumRoom: CGSize = FeatureTourViewMetrics.calloutMinimumRoom,
+        naturalHeight: (CGFloat) -> CGFloat
+    ) -> FeatureTourCalloutPlacement {
         let bounds = CGRect(
             x: margin,
             y: margin,
             width: max(0, containerSize.width - margin * 2),
             height: max(0, containerSize.height - margin * 2)
         )
-        let candidates = preferredEdges(for: target).map {
-            center(for: $0, spotlight: spotlight, calloutSize: calloutSize, gap: gap)
+        let width = min(cardWidth, bounds.width)
+        let height = naturalHeight(width)
+        let middle = CGPoint(x: containerSize.width / 2, y: containerSize.height / 2)
+        let onScreen = CGSize(width: width, height: min(height, bounds.height))
+
+        guard let spotlight, let target else {
+            return FeatureTourCalloutPlacement(
+                frame: frame(centeredAt: middle, size: onScreen), isCapped: height > bounds.height
+            )
         }
 
-        if let fitting = candidates.first(where: {
-            bounds.contains(frame(centeredAt: $0, size: calloutSize))
-        }) {
-            return fitting
+        let size = CGSize(width: width, height: height)
+        let edges = preferredEdges(for: target)
+        let centers = edges.map {
+            center(for: $0, spotlight: spotlight, calloutSize: size, gap: gap)
+        }
+        // Half a point of slack, so a card that stands exactly at the gap is not read as too close.
+        let keepClear = spotlight.insetBy(dx: 0.5 - gap, dy: 0.5 - gap)
+        let held = centers.first { bounds.contains(frame(centeredAt: $0, size: size)) }
+            // A card may slide along its edge as long as it keeps its distance.
+            ?? centers.map { clamp($0, calloutSize: size, to: bounds) }.first {
+                let slid = frame(centeredAt: $0, size: size)
+                return bounds.contains(slid) && !slid.intersects(keepClear)
+            }
+        if let held {
+            return FeatureTourCalloutPlacement(frame: frame(centeredAt: held, size: size), isCapped: false)
         }
 
-        let clamped = candidates.map {
-            clamp($0, calloutSize: calloutSize, to: bounds)
+        let rooms = edges
+            .map { (edge: $0, rect: room(beside: spotlight, on: $0, in: bounds, gap: gap)) }
+            .filter { $0.rect.width >= min(minimumRoom.width, width) && $0.rect.height >= minimumRoom.height }
+        let wideRooms = rooms.filter { $0.rect.width >= width }
+        let roomiest = (wideRooms.isEmpty ? rooms : wideRooms).max {
+            $0.rect.width * $0.rect.height < $1.rect.width * $1.rect.height
         }
-        return clamped.min { lhs, rhs in
-            overlapArea(frame(centeredAt: lhs, size: calloutSize), spotlight)
-                < overlapArea(frame(centeredAt: rhs, size: calloutSize), spotlight)
-        } ?? CGPoint(x: containerSize.width / 2, y: containerSize.height / 2)
+        if let roomiest {
+            let fittedWidth = fittingWidth(
+                from: min(width, roomiest.rect.width), upTo: roomiest.rect.width,
+                height: roomiest.rect.height, naturalHeight: naturalHeight
+            )
+            let natural = naturalHeight(fittedWidth)
+            let fitted = CGSize(width: fittedWidth, height: min(natural, roomiest.rect.height))
+            let beside = center(for: roomiest.edge, spotlight: spotlight, calloutSize: fitted, gap: gap)
+            return FeatureTourCalloutPlacement(
+                frame: frame(centeredAt: clamp(beside, calloutSize: fitted, to: roomiest.rect), size: fitted),
+                isCapped: natural > roomiest.rect.height
+            )
+        }
+
+        // The spotlight leaves no usable room on any side, so the card overlaps it as little as it can.
+        let clamped = edges.map {
+            clamp(center(for: $0, spotlight: spotlight, calloutSize: onScreen, gap: gap),
+                  calloutSize: onScreen, to: bounds)
+        }
+        let leastCovering = clamped.min { lhs, rhs in
+            overlapArea(frame(centeredAt: lhs, size: onScreen), spotlight)
+                < overlapArea(frame(centeredAt: rhs, size: onScreen), spotlight)
+        } ?? middle
+        return FeatureTourCalloutPlacement(
+            frame: frame(centeredAt: leastCovering, size: onScreen), isCapped: height > bounds.height
+        )
+    }
+
+    /// The narrowest width whose card is no higher than `height`, or the widest one when none is.
+    private static func fittingWidth(
+        from narrowest: CGFloat,
+        upTo widest: CGFloat,
+        height: CGFloat,
+        naturalHeight: (CGFloat) -> CGFloat
+    ) -> CGFloat {
+        if naturalHeight(narrowest) <= height { return narrowest }
+        if naturalHeight(widest) > height { return widest }
+        var tooNarrow = narrowest
+        var fits = widest
+        while fits - tooNarrow > 1 {
+            let width = (tooNarrow + fits) / 2
+            if naturalHeight(width) <= height {
+                fits = width
+            } else {
+                tooNarrow = width
+            }
+        }
+        return fits
+    }
+
+    /// The part of `bounds` on one side of the spotlight that keeps the gap to it.
+    private static func room(
+        beside spotlight: CGRect,
+        on edge: FeatureTourCalloutEdge,
+        in bounds: CGRect,
+        gap: CGFloat
+    ) -> CGRect {
+        var left = bounds.minX, right = bounds.maxX, top = bounds.minY, bottom = bounds.maxY
+        switch edge {
+        case .above: bottom = min(bottom, spotlight.minY - gap)
+        case .below: top = max(top, spotlight.maxY + gap)
+        case .leading: right = min(right, spotlight.minX - gap)
+        case .trailing: left = max(left, spotlight.maxX + gap)
+        }
+        return CGRect(x: left, y: top, width: max(0, right - left), height: max(0, bottom - top))
     }
 
     private static func preferredEdges(for target: FeatureTourTarget) -> [FeatureTourCalloutEdge] {
         switch target {
-        case .meetingsSidebar, .chatSidebar, .searchSidebar:
+        case .meetingsSidebar, .chatSidebar, .searchSidebar, .insightsEntry:
             return [.trailing, .leading, .below, .above]
-        case .granolaImport, .recordingIndicatorStyle, .computerUseShortcut, .meetingSummaryProvider, .meetingRetranscription, .dictationRecordingMode, .appleSpeechCard, .meetingPeople, .modelLibrary, .insightsEntry, .liveCaptionsSetting, .dictationProviderSetting, .parakeetFamilyCard, .bodhanFlexCard:
+        case .granolaImport, .recordingIndicatorStyle, .computerUseShortcut, .meetingSummaryProvider, .meetingRetranscription, .dictationRecordingMode, .appleSpeechCard, .meetingPeople, .modelLibrary, .liveCaptionsSetting, .dictationProviderSetting, .parakeetFamilyCard, .bodhanFlexCard:
             return [.below, .above, .trailing, .leading]
         case .dictionarySuggestions, .cloudCleanupSetting, .streamingModels, .experimentalModels, .quillSettings, .cotypistSettings, .appFormatting, .cleanupModels, .liveDictation:
             return [.above, .below, .trailing, .leading]
@@ -201,6 +299,23 @@ extension View {
 }
 
 // MARK: - 9. OVERLAY
+/// Keeps the spotlight ring and its two point stroke inside the window, even when the target sits
+/// against an edge such as the sidebar's outer margin. The ring stands close to its target, so it
+/// stays in the gap to a heading above the row, and it keeps the same margin to every window edge.
+enum FeatureTourSpotlightGeometry {
+    static let outset: CGFloat = 4
+    static let edgeInset: CGFloat = 4
+
+    static func expanded(_ spotlight: CGRect, in containerSize: CGSize) -> CGRect? {
+        let bounds = CGRect(origin: .zero, size: containerSize)
+            .insetBy(dx: rem(edgeInset), dy: rem(edgeInset))
+        let grown = spotlight.insetBy(dx: -rem(outset), dy: -rem(outset))
+        let clamped = grown.intersection(bounds)
+        guard !clamped.isNull, !clamped.isEmpty else { return nil }
+        return clamped
+    }
+}
+
 struct FeatureTourOverlay: View {
     let tour: FeatureTour
     let stepIndex: Int
@@ -211,14 +326,14 @@ struct FeatureTourOverlay: View {
     let onDismiss: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var calloutSize: CGSize = .zero
 
     private var step: FeatureTourStep {
         tour.steps[stepIndex]
     }
 
     private var expandedSpotlight: CGRect? {
-        spotlightRect?.insetBy(dx: rem(-8), dy: rem(-8))
+        guard let spotlightRect else { return nil }
+        return FeatureTourSpotlightGeometry.expanded(spotlightRect, in: containerSize)
     }
 
     var body: some View {
@@ -248,6 +363,7 @@ struct FeatureTourOverlay: View {
 
                 RoundedRectangle(cornerRadius: FeatureTourViewMetrics.spotlightCorner)
                     .stroke(TranscriberTheme.accent, lineWidth: rem(2))
+                    .transcriberElevation(.overlay)
                     .frame(width: expandedSpotlight.width, height: expandedSpotlight.height)
                     .position(x: expandedSpotlight.midX, y: expandedSpotlight.midY)
                     .allowsHitTesting(false)
@@ -257,36 +373,30 @@ struct FeatureTourOverlay: View {
                     .onTapGesture {}
             }
 
-            callout
-                .frame(width: rem(380))
-                .background {
-                    GeometryReader { proxy in
-                        Color.clear.preference(
-                            key: FeatureTourCalloutSizePreferenceKey.self,
-                            value: proxy.size
-                        )
-                    }
-                }
-                .opacity(calloutSize == .zero ? 0 : 1)
-                .position(calloutPosition)
+            FeatureTourCalloutHost(
+                spotlight: expandedSpotlight,
+                target: step.target,
+                cardWidth: FeatureTourViewMetrics.cardWidth,
+                margin: FeatureTourViewMetrics.calloutMargin,
+                gap: FeatureTourViewMetrics.calloutGap,
+                minimumRoom: FeatureTourViewMetrics.calloutMinimumRoom
+            ) {
+                callout
+            }
         }
         .frame(width: containerSize.width, height: containerSize.height)
-        .onPreferenceChange(FeatureTourCalloutSizePreferenceKey.self) { size in
-            guard abs(size.width - calloutSize.width) > 0.5
-                    || abs(size.height - calloutSize.height) > 0.5 else { return }
-            calloutSize = size
-        }
-        .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: step.id)
+        .animation(TranscriberMotion.animation(TranscriberMotion.reveal, reduceMotion: reduceMotion), value: step.id)
         .accessibilityElement(children: .contain)
     }
 
     private var callout: some View {
+        TranscriberCard(inset: TranscriberTheme.spacing20) {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
             HStack(alignment: .top, spacing: TranscriberTheme.spacing12) {
                 FeatureTourIconView(icon: step.icon)
                     .font(TranscriberTheme.font(size: FeatureTourViewMetrics.calloutIconSize, weight: .semibold))
                     .foregroundStyle(TranscriberTheme.accentText)
-                    .frame(width: rem(24), height: rem(24))
+                    .frame(width: FeatureTourViewMetrics.calloutIconSide, height: FeatureTourViewMetrics.calloutIconSide)
 
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
                     Text(step.eyebrow)
@@ -302,19 +412,20 @@ struct FeatureTourOverlay: View {
 
                 Button(action: onDismiss) {
                     TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
-                        .frame(width: rem(28), height: rem(28))
+                        .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
                 }
                 .buttonStyle(.transcriber(.quiet))
                 .foregroundStyle(TranscriberTheme.textSecondary)
+                .keyboardShortcut(.cancelAction)
                 .help("End walkthrough")
                 .accessibilityLabel("End walkthrough")
             }
 
-            Text(step.message)
-                .font(TranscriberTheme.body())
-                .foregroundStyle(TranscriberTheme.textSecondary)
-                .lineSpacing(rem(2))
-                .fixedSize(horizontal: false, vertical: true)
+            // A card capped to its room keeps the title and the buttons and scrolls the words.
+            ViewThatFits(in: .vertical) {
+                message
+                SidebarFadingScroll(surface: TranscriberTheme.backgroundRaised) { message }
+            }
 
             HStack(spacing: TranscriberTheme.spacing12) {
                 Text("\(stepIndex + 1) of \(tour.steps.count)")
@@ -322,47 +433,68 @@ struct FeatureTourOverlay: View {
                     .monospacedDigit()
                     .foregroundStyle(TranscriberTheme.textTertiary)
 
-                Button("Skip", action: onDismiss)
-                    .buttonStyle(.plain)
+                Button(action: onDismiss) { TranscriberButtonLabel("Skip") }
+                    .buttonStyle(.transcriber(.quiet, size: .regular))
                     .foregroundStyle(TranscriberTheme.textSecondary)
 
                 Spacer()
 
                 if stepIndex > 0 {
-                    Button(action: onBack) {
-                        Label { Text("Back") } icon: { TranscriberIcon(.caretLeft, size: TranscriberTheme.glyphMedium) }
-                            .font(TranscriberTheme.captionSemibold())
-                            .padding(.horizontal, TranscriberTheme.spacing12)
-                            .frame(minHeight: rem(28))
-                    }
-                    .buttonStyle(.transcriber(.secondary))
+                    Button(action: onBack) { TranscriberButtonLabel("Back", leading: .caretLeft) }
+                        .buttonStyle(.transcriber(.secondary, size: .regular))
                 }
 
                 Button(action: onNext) {
-                    Label { Text(stepIndex == tour.steps.count - 1 ? "Done" : "Next") } icon: { TranscriberIcon((stepIndex == tour.steps.count - 1) ? .check : .caretRight, size: TranscriberTheme.glyphMedium) }
-                    .font(TranscriberTheme.captionSemibold())
-                    .padding(.horizontal, TranscriberTheme.spacing12)
-                    .frame(minHeight: rem(28))
+                    if stepIndex == tour.steps.count - 1 {
+                        TranscriberButtonLabel("Done", leading: .check)
+                    } else {
+                        TranscriberButtonLabel("Next", trailing: .caretRight)
+                    }
                 }
-                .buttonStyle(.transcriber(.primary))
+                .buttonStyle(.transcriber(.primary, size: .regular))
+                .keyboardShortcut(.defaultAction)
             }
         }
-        .padding(TranscriberTheme.spacing20)
-        .background(TranscriberTheme.backgroundRaised)
-        .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
-        .overlay(
-            RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1)
-        )
-        .shadow(color: TranscriberTheme.shadow.opacity(TranscriberTheme.opacityMedium), radius: rem(24), x: 0, y: rem(12))
+        }
+        .transcriberElevation(.overlay)
     }
 
-    private var calloutPosition: CGPoint {
-        FeatureTourCalloutLayout.position(
-            spotlight: expandedSpotlight,
-            containerSize: containerSize,
-            calloutSize: calloutSize,
-            target: step.target
+    private var message: some View {
+        Text(step.message)
+            .font(TranscriberTheme.body())
+            .foregroundStyle(TranscriberTheme.textSecondary)
+            .lineSpacing(TranscriberTheme.spacing2)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Gives the card the size and the place the window has room for. It measures the card at each
+/// width it tries, so the choice never waits a pass for a size to be reported back.
+private struct FeatureTourCalloutHost: Layout {
+    let spotlight: CGRect?
+    let target: FeatureTourTarget?
+    let cardWidth: CGFloat
+    let margin: CGFloat
+    let gap: CGFloat
+    let minimumRoom: CGSize
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        proposal.replacingUnspecifiedDimensions()
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard let card = subviews.first else { return }
+        let placement = FeatureTourCalloutLayout.placement(
+            spotlight: spotlight, containerSize: bounds.size, target: target, cardWidth: cardWidth,
+            margin: margin, gap: gap, minimumRoom: minimumRoom,
+            naturalHeight: { card.sizeThatFits(ProposedViewSize(width: $0, height: nil)).height }
+        )
+        card.place(
+            at: CGPoint(x: bounds.minX + placement.frame.midX, y: bounds.minY + placement.frame.midY),
+            anchor: .center,
+            proposal: ProposedViewSize(width: placement.frame.width,
+                                       height: placement.isCapped ? placement.frame.height : nil)
         )
     }
 }
@@ -395,14 +527,16 @@ struct FeatureTourInvitationView: View {
             TranscriberTheme.shadow.opacity(TranscriberTheme.opacityStrong)
                 .contentShape(Rectangle())
 
+            TranscriberCard(inset: TranscriberTheme.spacing20) {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing20) {
                 HStack(alignment: .top, spacing: TranscriberTheme.spacing12) {
                     TranscriberIcon(.sparkle, size: TranscriberTheme.glyphLarge)
                         .foregroundStyle(TranscriberTheme.accentText)
-                        .frame(width: rem(26), height: rem(26))
+                        .frame(width: FeatureTourViewMetrics.invitationIconSide,
+                               height: FeatureTourViewMetrics.invitationIconSide)
 
                     VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
-                        Text("SKILLED TRANSCRIBER \(tour.displayVersion)")
+                        Text("\(AppIdentity.displayName) \(tour.displayVersion)")
                             .font(TranscriberTheme.metadata())
                             .foregroundStyle(TranscriberTheme.accentText)
                         Text("Want a quick tour of what’s new?")
@@ -414,10 +548,11 @@ struct FeatureTourInvitationView: View {
 
                     Button(action: onSkip) {
                         TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
-                            .frame(width: rem(24), height: rem(24))
+                            .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.transcriberIcon(size: .compact))
                     .foregroundStyle(TranscriberTheme.textSecondary)
+                    .keyboardShortcut(.cancelAction)
                     .help("Skip walkthrough")
                     .accessibilityLabel("Skip walkthrough")
                 }
@@ -425,36 +560,22 @@ struct FeatureTourInvitationView: View {
                 Text("See \(tour.steps.count) additions in the places where you’ll actually use them. You can replay this later from What’s New in \(AppIdentity.displayName).")
                     .font(TranscriberTheme.body())
                     .foregroundStyle(TranscriberTheme.textSecondary)
-                    .lineSpacing(rem(2))
+                    .lineSpacing(TranscriberTheme.spacing2)
                     .fixedSize(horizontal: false, vertical: true)
 
-                HStack(spacing: TranscriberTheme.spacing12) {
+                HStack(spacing: TranscriberTheme.spacing8) {
                     Spacer()
-                    Button(action: onSkip) {
-                        Text("Skip")
-                            .font(TranscriberTheme.captionSemibold())
-                            .padding(.horizontal, TranscriberTheme.spacing12)
-                            .frame(minHeight: rem(28))
-                    }
-                    .buttonStyle(.transcriber(.secondary))
-                    Button(action: onAccept) {
-                        Label { Text("Take the Tour") } icon: { TranscriberIcon(.arrowRight, size: TranscriberTheme.glyphMedium) }
-                            .font(TranscriberTheme.captionSemibold())
-                            .padding(.horizontal, TranscriberTheme.spacing12)
-                            .frame(minHeight: rem(28))
-                    }
-                    .buttonStyle(.transcriber(.primary))
+                    Button(action: onSkip) { TranscriberButtonLabel("Skip") }
+                        .buttonStyle(.transcriber(.secondary, size: .regular))
+                    Button(action: onAccept) { TranscriberButtonLabel("Take the tour", trailing: .arrowRight) }
+                        .buttonStyle(.transcriber(.primary, size: .regular))
+                        .keyboardShortcut(.defaultAction)
                 }
             }
-            .padding(TranscriberTheme.spacing24)
-            .frame(width: rem(460))
-            .background(TranscriberTheme.backgroundRaised)
-            .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
-            .overlay(
-                RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                    .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1)
-            )
-            .shadow(color: TranscriberTheme.shadow.opacity(TranscriberTheme.opacityMedium), radius: rem(28), x: 0, y: rem(14))
+            // The card is 380 wide, so its content takes what the inset leaves.
+            .frame(width: FeatureTourViewMetrics.cardWidth - 2 * TranscriberTheme.spacing20)
+            }
+            .transcriberElevation(.overlay)
         }
     }
 }
@@ -477,9 +598,17 @@ struct FeatureTourDimmingShape: Shape {
 // MARK: - 13. FEATURE TOUR METRICS
 /// Sizes and the spotlight corner for the tour callout and invitation. The theme applies the
 /// window zoom when it builds a font or reads a length.
-private enum FeatureTourViewMetrics {
+enum FeatureTourViewMetrics {
     static let calloutIconSize: CGFloat = 19
     static let invitationTitleSize: CGFloat = 21
 
     static var spotlightCorner: CGFloat { rem(10) }
+    static var cardWidth: CGFloat { rem(380) }
+    /// The room the card keeps to the window's edge, and to the spotlight.
+    static var calloutMargin: CGFloat { rem(20) }
+    static var calloutGap: CGFloat { rem(24) }
+    /// The least room beside the spotlight that still holds the title, the buttons and a few lines.
+    static var calloutMinimumRoom: CGSize { CGSize(width: rem(280), height: rem(200)) }
+    static var calloutIconSide: CGFloat { rem(24) }
+    static var invitationIconSide: CGFloat { rem(26) }
 }

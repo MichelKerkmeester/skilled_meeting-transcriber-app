@@ -445,6 +445,12 @@ struct BackendOptionTests {
         #expect(BackendOption.senseVoiceSmall.model == "FluidInference/sensevoice-small-coreml")
     }
 
+    @Test("The base Gemma of word suggestions does not share the name of the dictation Gemma")
+    func gemmaBaseHasItsOwnName() {
+        #expect(CotypistModel.gemma4E2B.label == "Gemma 4 E2B Base")
+        #expect(CotypistModel.gemma4E2B.label != BackendOption.gemma4E2BLiteRT.label)
+    }
+
     @Test("Gemma 4 variants remain experimental managed models")
     func gemma4LiteRTBackend() {
         #expect(BackendOption.gemma4E2BLiteRT.backend == "gemma4-litert")
@@ -708,12 +714,40 @@ struct PostProcessorOptionTests {
             #expect(!PostProcessorOption.all.contains(old))
             #expect(!old.isDownloadable)
             #expect(PostProcessorOption.resolve(id: old.id) == .finetunedV4)
-            #expect(PostProcessorOption.runtimeOption(id: old.id, downloadedIDs: [old.id], hasDevOverride: false) == nil)
+            #expect(PostProcessorOption.runtimeOption(id: old.id, for: .parakeetMultilingual, downloadedIDs: [old.id], hasDevOverride: false) == nil)
             let data = Data("{\"active_post_processor_id\":\"\(old.id)\"}".utf8)
             let config = try JSONDecoder().decode(AppConfig.self, from: data)
             #expect(config.activePostProcessorId == PostProcessorOption.finetunedV4.id)
         }
         #expect(PostProcessorOption.finetunedV4.label == "Skilled Transcriber Cleanup Lite")
+    }
+
+    @Test("a stored choice of the retired LFM cleanup model loads as Cleanup Lite and keeps cleanup on or off", arguments: [true, false])
+    func retiredLFMMigration(enabled: Bool) throws {
+        let old = "lfm25-cleanup-v12"
+        #expect(!PostProcessorOption.all.contains { $0.id == old || $0.label.contains("LFM") })
+        #expect(PostProcessorOption.resolve(id: old) == .finetunedV4)
+        // The retired files never run again, also when they are still on disk.
+        #expect(PostProcessorOption.runtimeOption(id: old, for: .parakeetMultilingual, downloadedIDs: [old], hasDevOverride: false) == nil)
+        let json = #"{"active_post_processor_id":"\#(old)","post_processor_backend":"local","enable_post_processor":\#(enabled),"quil_backend":"local","quil_model":"\#(old)"}"#
+        let config = try JSONDecoder().decode(AppConfig.self, from: Data(json.utf8))
+        #expect(config.activePostProcessorId == PostProcessorOption.finetunedV4.id)
+        #expect(config.postProcessorBackend == TranscriptCleanupBackendOption.local.backend)
+        #expect(config.enablePostProcessor == enabled)
+        #expect(config.quilModel == PostProcessorOption.defaultQuilOption.id)
+    }
+
+    @Test("a stored choice of the Gemma cleanup model keeps its row, which has no LiteRT file left", arguments: [true, false])
+    func gemmaCleanupChoice(enabled: Bool) throws {
+        let model = Gemma4LiteRTModel.transcriberCleanupV2
+        let json = #"{"post_processor_gemma_model":"\#(model.repoID)","post_processor_backend":"gemma4-litert","enable_post_processor":\#(enabled)}"#
+        let config = try JSONDecoder().decode(AppConfig.self, from: Data(json.utf8))
+        #expect(Gemma4LiteRTModel(rawValue: config.postProcessorGemmaModel) == model)
+        #expect(config.postProcessorBackend == TranscriptCleanupBackendOption.gemma4LiteRT.backend)
+        #expect(config.enablePostProcessor == enabled)
+        #expect(model.filename == "model.safetensors")
+        #expect(model.expectedByteCount == GemmaNativeAudioModels.cleanup.modelByteCount)
+        #expect(model.downloadURL == GemmaNativeAudioModels.cleanup.files[0].remoteURL)
     }
 
     @Test("resolveDownloaded prefers selected downloaded option")
@@ -723,7 +757,7 @@ struct PostProcessorOptionTests {
             PostProcessorOption.qwen35_0_8b.id,
         ]
         #expect(PostProcessorOption.resolveDownloaded(
-            id: PostProcessorOption.qwen35_0_8b.id,
+            id: PostProcessorOption.qwen35_0_8b.id, for: .parakeetMultilingual,
             downloadedIDs: downloadedIDs
         ) == PostProcessorOption.qwen35_0_8b)
     }
@@ -732,7 +766,7 @@ struct PostProcessorOptionTests {
     func resolveDownloadedFallsBack() {
         let downloadedIDs: Set<String> = [PostProcessorOption.s1Mini.id]
         #expect(PostProcessorOption.resolveDownloaded(
-            id: PostProcessorOption.finetunedV3.id,
+            id: PostProcessorOption.finetunedV3.id, for: .parakeetMultilingual,
             downloadedIDs: downloadedIDs
         ) == PostProcessorOption.s1Mini)
     }
@@ -744,7 +778,7 @@ struct PostProcessorOptionTests {
             PostProcessorOption.qwen35_0_8b.id,
         ]
         #expect(PostProcessorOption.runtimeOption(
-            id: PostProcessorOption.qwen35_0_8b.id,
+            id: PostProcessorOption.qwen35_0_8b.id, for: .parakeetMultilingual,
             downloadedIDs: downloadedIDs,
             hasDevOverride: false
         ) == PostProcessorOption.qwen35_0_8b)
@@ -754,7 +788,7 @@ struct PostProcessorOptionTests {
     func runtimeOptionFallsBackToFirstDownloadedOption() {
         let downloadedIDs: Set<String> = [PostProcessorOption.s1Mini.id]
         #expect(PostProcessorOption.runtimeOption(
-            id: PostProcessorOption.finetunedV3.id,
+            id: PostProcessorOption.finetunedV3.id, for: .parakeetMultilingual,
             downloadedIDs: downloadedIDs,
             hasDevOverride: false
         ) == PostProcessorOption.s1Mini)
@@ -763,7 +797,7 @@ struct PostProcessorOptionTests {
     @Test("runtimeOption accepts configured option with dev override")
     func runtimeOptionAcceptsConfiguredOptionWithDevOverride() {
         #expect(PostProcessorOption.runtimeOption(
-            id: PostProcessorOption.finetunedV3.id,
+            id: PostProcessorOption.finetunedV3.id, for: .parakeetMultilingual,
             downloadedIDs: [],
             hasDevOverride: true
         ) == PostProcessorOption.finetunedV4)
@@ -772,10 +806,25 @@ struct PostProcessorOptionTests {
     @Test("runtimeOption returns nil without a download or dev override")
     func runtimeOptionReturnsNilWithoutDownloadOrDevOverride() {
         #expect(PostProcessorOption.runtimeOption(
-            id: PostProcessorOption.finetunedV3.id,
+            id: PostProcessorOption.finetunedV3.id, for: .parakeetMultilingual,
             downloadedIDs: [],
             hasDevOverride: false
         ) == nil)
+    }
+
+    @Test("the runtime fallback skips a model the transcription model cannot use")
+    func runtimeFallbackFitsTranscriptionModel() {
+        let s1 = PostProcessorOption.s1Mini, basic = PostProcessorOption.qwen35_0_8b
+        for id in ["lfm25-cleanup-v12", PostProcessorOption.finetunedV4.id] {
+            for bodhan in [BackendOption.bodhanFlex, .bodhanCore] {
+                #expect(PostProcessorOption.runtimeOption(id: id, for: bodhan, downloadedIDs: [s1.id], hasDevOverride: false) == nil)
+                #expect(PostProcessorOption.runtimeOption(id: id, for: bodhan, downloadedIDs: [s1.id, basic.id], hasDevOverride: false) == basic)
+                #expect(PostProcessorOption.resolveDownloaded(id: id, for: bodhan, downloadedIDs: [s1.id]) == nil)
+            }
+            #expect(PostProcessorOption.runtimeOption(id: id, for: .parakeetMultilingual, downloadedIDs: [s1.id, basic.id], hasDevOverride: false) == s1)
+        }
+        // Deleting the active model picks its replacement the same way.
+        #expect(PostProcessorOption.firstDownloaded(for: .bodhanFlex, excluding: basic.id, downloadedIDs: [s1.id, basic.id]) == nil)
     }
 
     @Test("firstDownloaded respects deletion exclusion")
@@ -785,6 +834,7 @@ struct PostProcessorOptionTests {
             PostProcessorOption.s1Mini.id,
         ]
         #expect(PostProcessorOption.firstDownloaded(
+            for: .parakeetMultilingual,
             excluding: PostProcessorOption.finetunedV3.id,
             downloadedIDs: downloadedIDs
         ) == PostProcessorOption.s1Mini)

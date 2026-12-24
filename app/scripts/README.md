@@ -79,7 +79,7 @@ The code subfolders hold inputs that scripts in this folder compile or compare. 
 | `ci_unsharded_test_suites.txt` | Lists suites that no shard runs. |
 | `test_ci_test_shards.sh` | Compares the suites it discovers with the shard filters, `ci_unsharded_test_suites.txt` and the crash diagnostic groups. |
 | `sample_core_test_hang.sh` | Waits for a test process and emits a `sample` of it before a CI timeout. |
-| `dev-seed-from-prod.sh` | Stages the dev support directory, overlays the production database and config, then swaps it in. |
+| `dev-seed-from-prod.sh` | Stages the dev support directory, overlays the production database and config without the dev journal, turns off a post-meeting hook and a Markdown auto export that point at production, then swaps it in. Refuses while Skilled Transcriber or a dev app runs. |
 | `dev-reset-permissions.sh` | Resets TCC permissions for the dev bundle with `tccutil`. |
 | `canary-reset-permissions.sh` | Resets TCC permissions for the Canary bundle with `tccutil`. |
 | `dev-dictation-fault.sh` | Launches Dev C with one dictation fault. Each fault fires once per launch. |
@@ -104,7 +104,8 @@ The test scripts below each drive one script, build artifact or runtime path.
 - `test_sample_core_test_hang.sh` stubs `pgrep` and `sample` and checks the sampler output.
 - `test_meeting_video_encoding.py` compiles the production recorder sources and checks the AAC settings with synthetic audio.
 - `test_update_feed_publication.sh` stubs `gh` and checks that a feed is uploaded, read back and refused when it differs, that the feed step works on an empty app folder and on the next release, that both release scripts publish it and that the feed address of the preproduction build is the one the script writes to.
-- `test_merge_appcast_item.py` and `test_diagnose_core_crash.py` test `merge_appcast_item.py` and `diagnose_core_crash.py`.
+- `test_dev_seed_from_prod.sh` stubs `ps`, seeds an invented library in a home folder of its own and checks the refusal, the dry run and the seeded rows.
+- `test_merge_appcast_item.py` tests `merge_appcast_item.py` and the release notes of `update_appcast_release_notes.py`, and `test_diagnose_core_crash.py` tests `diagnose_core_crash.py`.
 
 ---
 

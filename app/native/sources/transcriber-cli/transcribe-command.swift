@@ -46,6 +46,7 @@ enum TranscribeModel: String, CaseIterable, ExpressibleByArgument, Encodable {
     case whisperSmallEnglish = "whisper-small-english"
     case whisperMediumEnglish = "whisper-medium-english"
     case whisperLargeTurbo = "whisper-large-turbo"
+    case voxtralSmall31 = "voxtral-small-3.1"
 
     /// `nil` for models that don't go through `FluidAudioCLITranscriber`'s
     /// batch `AsrManager` path (streaming, or a different FluidAudio manager).
@@ -58,7 +59,7 @@ enum TranscribeModel: String, CaseIterable, ExpressibleByArgument, Encodable {
              .parakeetUnified, .parakeetEou320ms, .senseVoice, .qwen3Asr, .graniteSpeech41, .voxtralMini, .nemotron35,
              .whisperTiny, .whisperTinyEnglish,
              .whisperSmall, .whisperSmallEnglish, .whisperMediumEnglish,
-             .whisperLargeTurbo:
+             .whisperLargeTurbo, .voxtralSmall31:
             return nil
         }
     }
@@ -73,7 +74,7 @@ enum TranscribeModel: String, CaseIterable, ExpressibleByArgument, Encodable {
         case .whisperMediumEnglish: return "medium.en"
         case .whisperLargeTurbo: return "large-v3-v20240930_626MB"
         case .appleSpeech, .medASR, .cohere, .bodhanCore, .bodhanFlex, .bodhanCoreInt8, .bodhanFlexInt8, .gemma4E2B, .gemma4E4B,
-             .parakeetV3, .parakeetV2, .parakeetRedux, .phonon25, .parakeetUnified, .parakeetEou320ms, .senseVoice, .qwen3Asr, .graniteSpeech41, .voxtralMini, .nemotron35:
+             .parakeetV3, .parakeetV2, .parakeetRedux, .phonon25, .parakeetUnified, .parakeetEou320ms, .senseVoice, .qwen3Asr, .graniteSpeech41, .voxtralMini, .nemotron35, .voxtralSmall31:
             return nil
         }
     }
@@ -83,7 +84,8 @@ enum TranscribeModel: String, CaseIterable, ExpressibleByArgument, Encodable {
     }
 
     static var modelHelp: String {
-        "Transcription model: " + allCases.map(\.rawValue).joined(separator: ", ") + "."
+        "Transcription model: " + allCases.map(\.rawValue).joined(separator: ", ")
+            + ". \(voxtralSmall31.rawValue) sends the audio to Mistral, every other model runs on this Mac."
     }
 }
 
@@ -134,7 +136,7 @@ struct TranscribeJSONPayload: Encodable {
 struct TranscribeCommand: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "transcribe",
-        abstract: "Transcribe a local audio file with Skilled Transcriber's bundled local ASR models."
+        abstract: "Transcribe a local audio file with Skilled Transcriber's bundled local ASR models, or with voxtral-small-3.1 at Mistral."
     )
 
     @OptionGroup var global: GlobalOptions
@@ -154,6 +156,8 @@ struct TranscribeCommand: AsyncParsableCommand {
     var output: String?
     @Option(name: .long, help: "Path to a portable dictionary JSON array ({word, replacement, matching_threshold}), or an app config JSON object with custom_words, to apply to the transcript.")
     var dictionary: String?
+    @Flag(name: .long, help: "Agree to send this audio file to Mistral. Only needed for voxtral-small-3.1 before you agreed in the app.")
+    var sendAudioToMistral = false
 
     mutating func validate() throws {
         let url = URL(fileURLWithPath: file)
@@ -169,7 +173,16 @@ struct TranscribeCommand: AsyncParsableCommand {
             throw CLIError.notFound("Audio file does not exist: \(sourceURL.path)", fix: "Pass a local .mp3, .mp4, .m4a, or .wav file path.")
         }
 
-        let pipeline = TranscriberAudioTranscriptionPipeline()
+        let outputURL = output.map { URL(fileURLWithPath: $0) }
+        if let outputURL { try checkWritable(outputURL, option: "--output") }
+
+        let allowsSending = sendAudioToMistral
+        let biasWords = model == .voxtralSmall31
+            ? try dictionary.map { try TranscriberAudioTranscriptionPipeline.loadCustomWords(from: URL(fileURLWithPath: $0)) } ?? [] : []
+        let pipeline = TranscriberAudioTranscriptionPipeline(transcriber: RoutingAudioTranscriber(mistral: MistralCLITranscriber(
+            settings: { MistralCLISettings.load(from: context.mistralSettingsDirectory) }, allowsSending: allowsSending,
+            customWords: biasWords
+        )))
         let result = try await pipeline.run(
             request: TranscriberAudioTranscriptionRequest(
                 sourceURL: sourceURL,
@@ -203,11 +216,7 @@ struct TranscribeCommand: AsyncParsableCommand {
             outputText = String(decoding: try encodedJSON(envelope), as: UTF8.self)
         }
 
-        if let output {
-            try writeOutput(outputText, to: URL(fileURLWithPath: output))
-        } else {
-            FileHandle.standardOutput.write(Data(outputText.utf8))
-        }
+        try deliver(outputText, to: outputURL)
     }
 }
 
@@ -241,6 +250,47 @@ func writeOutput(_ text: String, to url: URL) throws {
     let directory = url.deletingLastPathComponent()
     try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     try Data(text.utf8).write(to: url, options: .atomic)
+}
+
+/// Writes the result to its file, or prints it when there is none. A transcription can take an hour, so
+/// a file that cannot be written after all gets its text on standard error. Standard output then holds
+/// the error alone, as a caller that reads it expects.
+func deliver(
+    _ text: String,
+    to url: URL?,
+    output: (String) -> Void = { FileHandle.standardOutput.write(Data($0.utf8)) },
+    rescue: (String) -> Void = { FileHandle.standardError.write(Data($0.utf8)) }
+) throws {
+    guard let url else { return output(text) }
+    do {
+        try writeOutput(text, to: url)
+    } catch {
+        rescue(text)
+        throw CLIError.invalidInput(
+            "The result could not be written to \(url.path), so it is on standard error: \(error.localizedDescription)",
+            fix: "Copy the result from there, or run again with --output on a folder that can be written."
+        )
+    }
+}
+
+/// Refuses a file path that cannot be written, before any work starts. It makes nothing: folders that do
+/// not exist yet are judged by the nearest one that does.
+func checkWritable(_ url: URL, option: String) throws {
+    let fileManager = FileManager.default
+    var isFolder: ObjCBool = false
+    if fileManager.fileExists(atPath: url.path, isDirectory: &isFolder), isFolder.boolValue {
+        throw CLIError.invalidInput("\(option) names a folder: \(url.path)", fix: "Pass the path of a file.")
+    }
+    var folder = url.standardizedFileURL.deletingLastPathComponent()
+    while !fileManager.fileExists(atPath: folder.path, isDirectory: &isFolder), folder.path != "/" {
+        folder.deleteLastPathComponent()
+    }
+    guard isFolder.boolValue, fileManager.isWritableFile(atPath: folder.path) else {
+        throw CLIError.invalidInput(
+            "\(option) cannot be written: \(url.path)",
+            fix: "Pass a path in a folder that can be written."
+        )
+    }
 }
 
 // MARK: - 9. TRANSCRIBER AUDIO TRANSCRIPTION REQUEST
@@ -336,6 +386,7 @@ struct TranscriberAudioTranscriptionPipeline {
         } else {
             customWords = nil
         }
+        if request.saveMeeting { try checkLibrary(context) }
 
         fputs("[transcriber-cli] preparing audio...\n", stderr)
         let prepared = try await audioPreparer.prepareAudio(sourceURL: request.sourceURL)
@@ -384,39 +435,48 @@ struct TranscriberAudioTranscriptionPipeline {
             summary = nil
         }
 
-        let savedMeetingID: Int64?
+        var savedMeetingID: Int64?
         if request.saveMeeting {
-            try context.store.migrateIfNeeded()
-            let savedRecordingPath: String?
+            var savedRecordingPath: String?
             do {
                 savedRecordingPath = try persistRecording(sourceURL: request.sourceURL, title: title, supportDirectory: context.supportDirectory)
             } catch {
                 let message = "Saving audio copy failed: \(error.localizedDescription)"
                 warnings.append(message)
                 fputs("[transcriber-cli] \(message)\n", stderr)
-                savedRecordingPath = nil
             }
             let now = Date()
             let notes = summary ?? Self.rawTranscriptNotes(transcript: transcript, title: title, summaryRequested: request.summarize, warnings: warnings)
-            savedMeetingID = try context.store.insertMeeting(
-                title: title,
-                calendarEventID: nil,
-                startTime: now.addingTimeInterval(-max(duration, 0)),
-                endTime: now,
-                rawTranscript: transcript,
-                formattedNotes: notes,
-                micAudioPath: nil,
-                systemAudioPath: nil,
-                savedRecordingPath: savedRecordingPath,
-                selectedTemplateID: "cli-audio-import",
-                selectedTemplateName: "CLI Audio Import",
-                selectedTemplateKind: .custom,
-                selectedTemplatePrompt: nil,
-                source: .audioImport
-            )
-            dataChangePoster()
-        } else {
-            savedMeetingID = nil
+            do {
+                try context.store.migrateIfNeeded()
+                savedMeetingID = try context.store.insertMeeting(
+                    title: title,
+                    calendarEventID: nil,
+                    startTime: now.addingTimeInterval(-max(duration, 0)),
+                    endTime: now,
+                    rawTranscript: transcript,
+                    formattedNotes: notes,
+                    micAudioPath: nil,
+                    systemAudioPath: nil,
+                    savedRecordingPath: savedRecordingPath,
+                    selectedTemplateID: "cli-audio-import",
+                    selectedTemplateName: "CLI Audio Import",
+                    selectedTemplateKind: .custom,
+                    selectedTemplatePrompt: nil,
+                    source: .audioImport
+                )
+                // A model without an app entry keeps its command line name on the meeting page.
+                let madeBy = request.model == .voxtralSmall31
+                    ? "\(MistralTranscription.providerID):\(MistralTranscription.fileModel)" : "cli:\(request.model.rawValue)"
+                if let savedMeetingID { try? context.store.updateMeetingTranscriptionModel(id: savedMeetingID, model: madeBy) }
+                dataChangePoster()
+            } catch {
+                // The text is the work of the whole run, so it is still returned. The copy has no meeting.
+                if let savedRecordingPath { try? FileManager.default.removeItem(atPath: savedRecordingPath) }
+                let message = "Saving the meeting failed, so it is not in the library: \(error.localizedDescription)"
+                warnings.append(message)
+                fputs("[transcriber-cli] \(message)\n", stderr)
+            }
         }
 
         return TranscriberAudioTranscriptionResult(
@@ -429,6 +489,24 @@ struct TranscriberAudioTranscriptionPipeline {
             warnings: warnings,
             savedMeetingID: savedMeetingID
         )
+    }
+
+    /// Opens an existing library and brings it up to date before the transcription, so one that cannot be
+    /// used is known at once. A library that does not exist yet is made when there is a meeting to save.
+    private func checkLibrary(_ context: CLIContext) throws {
+        try checkWritable(context.databaseURL, option: "The library")
+        guard context.store.databaseExists else { return }
+        do {
+            guard FileManager.default.isWritableFile(atPath: context.databaseURL.path) else {
+                throw CocoaError(.fileWriteNoPermission)
+            }
+            try context.store.migrateIfNeeded()
+        } catch {
+            throw CLIError.databaseUnavailable(
+                "The library cannot be written, so the meeting could not be saved: \(error.localizedDescription)",
+                fix: "Try again, or run without --save-meeting to get the text alone."
+            )
+        }
     }
 
     private static func hasMeaningfulSpeech(_ transcript: String) -> Bool {
@@ -503,7 +581,13 @@ struct TranscriberAudioTranscriptionPipeline {
             : sourceURL.pathExtension.lowercased()
         let filename = "\(formatter.string(from: Date()))_\(safeFilenameComponent(title))_\(UUID().uuidString.prefix(8)).\(fileExtension)"
         let destinationURL = recordingsDirectory.appendingPathComponent(filename)
-        try FileManager.default.copyItem(at: sourceURL, to: destinationURL)
+        do {
+            try FileManager.default.copyItem(at: sourceURL, to: destinationURL)
+        } catch {
+            // A full disk can leave half of the copy.
+            try? FileManager.default.removeItem(at: destinationURL)
+            throw error
+        }
         return destinationURL.path
     }
 
@@ -677,6 +761,7 @@ struct RoutingAudioTranscriber: AudioTranscribing {
     var nemotron35: AudioTranscribing = Nemotron35CLITranscriber()
     var whisper: AudioTranscribing = WhisperCLITranscriber()
     var native: AudioTranscribing = NativeModelsCLITranscriber()
+    var mistral: AudioTranscribing = MistralCLITranscriber()
 
     func transcribe(wavURL: URL, model: TranscribeModel, progress: @escaping (String) -> Void) async throws -> HeadlessTranscription {
         let transcriber: AudioTranscribing
@@ -694,6 +779,7 @@ struct RoutingAudioTranscriber: AudioTranscribing {
              .whisperSmall, .whisperSmallEnglish, .whisperMediumEnglish,
              .whisperLargeTurbo:
             transcriber = whisper
+        case .voxtralSmall31: transcriber = mistral
         }
         return try await transcriber.transcribe(wavURL: wavURL, model: model, progress: progress)
     }
@@ -1463,9 +1549,10 @@ enum CLISummaryClient {
         ]
         if let limit = MeetingSummaryOutputPolicy.normalizedLimit(maxOutputTokens) { body["max_output_tokens"] = limit }
         let data = try await postJSON(url: url, apiKey: apiKey, body: body, backend: backend)
-        guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let text = extractOpenAIText(from: json),
-              !text.isEmpty else {
+        let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] ?? [:]
+        try MeetingSummaryOutputPolicy.requireFinished(.openAIResponses(json),
+            else: MeetingSummaryOutputPolicy.lengthStopError(requested: maxOutputTokens))
+        guard let text = extractOpenAIText(from: json), !text.isEmpty else {
             throw CLISummaryError.emptyResponse("\(backend) returned an empty summary response.")
         }
         return text
@@ -1498,27 +1585,40 @@ enum CLISummaryClient {
             backend: backend,
             extraHeaders: extraHeaders
         )
-        guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let text = extractChatCompletionsText(from: json),
-              !text.isEmpty else {
+        let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] ?? [:]
+        try MeetingSummaryOutputPolicy.requireFinished(.chatCompletions(json),
+            else: MeetingSummaryOutputPolicy.lengthStopError(requested: maxOutputTokens))
+        guard let text = extractChatCompletionsText(from: json), !text.isEmpty else {
             throw CLISummaryError.emptyResponse("\(backend) returned an empty summary response.")
         }
         return text
     }
 
     private static func ollamaSummary(url: URL, model: String, transcript: String, title: String, maxOutputTokens: Int?) async throws -> String {
+        let system = systemPrompt()
+        let user = userPrompt(transcript: transcript, title: title)
+        let limits = try await OllamaContextPolicy.limits(model: model, chatURL: url,
+            send: { try await URLSession.shared.data(for: $0) })
+        // The server would drop the start of a transcript that does not fit.
+        guard let context = OllamaContextPolicy.contextTokens(
+            promptBytes: system.utf8.count + user.utf8.count,
+            outputTokens: OllamaContextPolicy.outputReserve(requested: maxOutputTokens, limits: limits),
+            limits: limits
+        ) else { throw MeetingSummaryOutputPolicy.OutputError.contextWindowExceeded }
         let body: [String: Any] = [
             "model": model,
             "messages": [
-                ["role": "system", "content": systemPrompt()],
-                ["role": "user", "content": userPrompt(transcript: transcript, title: title)],
+                ["role": "system", "content": system],
+                ["role": "user", "content": user],
             ],
             "stream": false,
-            "options": ["num_predict": MeetingSummaryOutputPolicy.normalizedLimit(maxOutputTokens) ?? -1],
+            "options": ["num_predict": MeetingSummaryOutputPolicy.normalizedLimit(maxOutputTokens) ?? -1, "num_ctx": context],
         ]
         let data = try await postJSON(url: url, apiKey: "", body: body, backend: "Ollama")
-        guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let message = json["message"] as? [String: Any],
+        let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] ?? [:]
+        try MeetingSummaryOutputPolicy.requireFinished(.ollama(json),
+            else: MeetingSummaryOutputPolicy.lengthStopError(requested: maxOutputTokens))
+        guard let message = json["message"] as? [String: Any],
               let text = message["content"] as? String,
               !text.isEmpty else {
             throw CLISummaryError.emptyResponse("Ollama returned an empty summary response.")

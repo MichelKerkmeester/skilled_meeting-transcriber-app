@@ -29,6 +29,9 @@ struct TranscriberTokenTierTests {
         ("textPrimaryHex", TranscriberTheme.textPrimaryHex, TranscriberPalette.whiteHex),
         ("textSecondaryHex", TranscriberTheme.textSecondaryHex, TranscriberPalette.textSecondaryHex),
         ("textTertiaryHex", TranscriberTheme.textTertiaryHex, TranscriberPalette.liftedSmokeHex),
+        ("textReadingHex", TranscriberTheme.textReadingHex, TranscriberPalette.joinSecondaryHex),
+        ("textRowHex", TranscriberTheme.textRowHex, TranscriberPalette.mistHex),
+        ("textSelectionHex", TranscriberTheme.textSelectionHex, TranscriberPalette.ironHex),
         ("defaultAccentHex", TranscriberTheme.defaultAccentHex, TranscriberPalette.mistHex),
         ("onAccentHex", TranscriberTheme.onAccentHex, TranscriberPalette.ironHex),
         ("toggleAccentHex", TranscriberTheme.toggleAccentHex, TranscriberPalette.successGreenHex),
@@ -63,6 +66,10 @@ struct TranscriberTokenTierTests {
             ("textSecondary", TranscriberTheme.textSecondary),
             ("textTertiary", TranscriberTheme.textTertiary),
             ("textPlaceholder", TranscriberTheme.textPlaceholder),
+            ("textReading", TranscriberTheme.textReading),
+            ("textRow", TranscriberTheme.textRow),
+            ("textSelection", TranscriberTheme.textSelection),
+            ("chartTrack", TranscriberTheme.chartTrack),
             ("accent", TranscriberTheme.accent),
             ("accentText", TranscriberTheme.accentText),
             ("accentSubtle", TranscriberTheme.accentSubtle),
@@ -79,6 +86,11 @@ struct TranscriberTokenTierTests {
             ("chartSequential3", TranscriberTheme.chartSequential3),
             ("chartSequential4", TranscriberTheme.chartSequential4),
             ("chartSequential5", TranscriberTheme.chartSequential5),
+            ("chartCategory1", TranscriberTheme.chartCategory1),
+            ("chartCategory5", TranscriberTheme.chartCategory5),
+            ("chartCategory6", TranscriberTheme.chartCategory6),
+            ("chartCategory7", TranscriberTheme.chartCategory7),
+            ("chartCategoryRest", TranscriberTheme.chartCategoryRest),
             ("warningBorder", TranscriberTheme.warningBorder),
             ("joinAction", TranscriberTheme.joinAction),
             ("joinActionSecondary", TranscriberTheme.joinActionSecondary),
@@ -93,6 +105,31 @@ struct TranscriberTokenTierTests {
             ("successText", TranscriberTheme.successText),
             ("warningText", TranscriberTheme.warningText),
         ]
+    }
+
+    @Test("Increase Contrast draws every quiet edge one step stronger")
+    func increaseContrastStrengthensEdges() {
+        let setting = TranscriberTheme.contrast
+        let before = setting.forced
+        defer { setting.forced = before }
+
+        setting.forced = false
+        let ordinary = TranscriberTheme.surfaceBorder
+        #expect(ordinary != TranscriberTheme.borderStrong)
+        setting.forced = true
+        #expect(TranscriberTheme.surfaceBorder == TranscriberTheme.borderStrong)
+        #expect(TranscriberTheme.listBorder == TranscriberTheme.borderStrong)
+        #expect(TranscriberTheme.listHairline == TranscriberTheme.borderStrong)
+    }
+
+    @Test("the reading and row inks keep 4.5:1 on every surface, and white on selected text")
+    func extraInksStayReadable() {
+        for ink in [TranscriberTheme.textReadingHex, TranscriberTheme.textRowHex] {
+            for surface in TranscriberTheme.textSurfaceHexes() {
+                #expect(TranscriberContrast.ratio(ink, surface) >= 4.5)
+            }
+        }
+        #expect(TranscriberContrast.ratio(TranscriberTheme.textPrimaryHex, TranscriberTheme.textSelectionHex) >= 4.5)
     }
 
     @Test("every semantic hex role names a palette primitive")
@@ -113,6 +150,35 @@ struct TranscriberTokenTierTests {
             #expect(TranscriberPalette.allHexes.contains(rgb),
                     "\(role.role) resolves \(Self.hex(rgb)), which no primitive names")
         }
+    }
+
+    @Test("the steps of the activity colors differ in lightness, not in hue alone")
+    func heatRampSteps() throws {
+        let appearance = try #require(NSAppearance(named: .darkAqua))
+        let ramp = [TranscriberTheme.chartSequential1, TranscriberTheme.chartSequential2, TranscriberTheme.chartSequential3,
+                    TranscriberTheme.chartSequential4, TranscriberTheme.chartSequential5]
+            .map { Self.resolveRGB($0, in: appearance) }
+        for (lower, upper) in zip(ramp, ramp.dropFirst()) {
+            #expect(TranscriberContrast.luminance(upper) > TranscriberContrast.luminance(lower))
+            #expect(TranscriberContrast.ratio(upper, lower) >= 1.6,
+                    "\(Self.hex(lower)) and \(Self.hex(upper)) read as one step")
+        }
+        // The day numbers in the page color stay legible from the middle step up.
+        for step in ramp.dropFirst(2) {
+            #expect(TranscriberContrast.ratio(step, TranscriberTheme.backgroundBaseHex) >= 4.5)
+        }
+    }
+
+    @Test("the seventh achievement hue reads on the raised surface and stands apart from the six")
+    func seventhCategoryHue() {
+        let seventh = TranscriberTheme.chartCategory7
+        #expect(TranscriberContrast.ratio(TranscriberPalette.roseHex, TranscriberTheme.backgroundRaisedHex) >= 3)
+        let others: [Int] = [
+            TranscriberPalette.infoBlueHex, TranscriberPalette.successGreenHex, TranscriberPalette.amberHex,
+            TranscriberPalette.coralHex, TranscriberPalette.violetHex, TranscriberPalette.tealHex,
+        ]
+        #expect(!others.contains(TranscriberPalette.roseHex))
+        #expect(seventh == Color(hex: TranscriberPalette.roseHex))
     }
 
     @Test("the new semantic roles name the sizes the audit found")

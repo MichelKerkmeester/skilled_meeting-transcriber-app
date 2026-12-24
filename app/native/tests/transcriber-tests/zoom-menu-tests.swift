@@ -122,6 +122,19 @@ struct ZoomMenuTests {
         #expect(AppDelegate.zoomLevelTitle(.percent67) == "Zoom Level: 67%")
     }
 
+    @Test("the level item shows the operator's step and never the fluid scale")
+    func levelTitleIgnoresTheScale() throws {
+        let fixture = try makeFixture(step: .percent125)
+        defer { fixture.tearDown() }
+        fixture.zoom.setScale(0.9)
+        fixture.delegate.menuNeedsUpdate(fixture.viewMenu)
+        #expect(fixture.viewMenu.item(withTag: AppDelegate.zoomLevelTag)?.title == "Zoom Level: 125%")
+        fixture.delegate.zoomIn(nil)
+        #expect(fixture.zoom.step == .percent150 && fixture.zoom.scale == 0.9)
+        fixture.delegate.resetZoom(nil)
+        #expect(fixture.zoom.step == .percent100 && fixture.zoom.scale == 0.9)
+    }
+
     @Test("actions without a controller change only the injected zoom")
     func actionsChangeOnlyInjectedZoom() throws {
         let fixture = try makeFixture()

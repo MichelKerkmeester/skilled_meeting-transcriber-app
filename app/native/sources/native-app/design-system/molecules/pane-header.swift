@@ -8,28 +8,34 @@ import SwiftUI
 /// The geometry of the breadcrumb header form at actual size.
 enum TranscriberPaneHeaderMetrics {
     static var barHeight: CGFloat { rem(55) }
-    static var horizontalPadding: CGFloat { rem(20) }
-    static var gap: CGFloat { rem(12) }
-    static var crumbGap: CGFloat { rem(6) }
-    static var crumbSize: CGFloat { rem(12) }
-    static var currentCrumbSize: CGFloat { rem(13) }
-    static var separatorSize: CGFloat { rem(11) }
-    static var historyButtonSize: CGFloat { rem(28) }
+    static var horizontalPadding: CGFloat { TranscriberTheme.spacing20 }
+    static var gap: CGFloat { TranscriberTheme.spacing12 }
+    static var crumbGap: CGFloat { TranscriberTheme.spacing6 }
+    // Type sizes in plain points, because `TranscriberTheme.font(size:)` scales them itself.
+    static let crumbSize: CGFloat = 12
+    static let currentCrumbSize: CGFloat = 13
+    static var separatorSize: CGFloat { TranscriberTheme.glyphMicro }
+    static var historyButtonSize: CGFloat { TranscriberTheme.controlHeight }
     static var historyIconSize: CGFloat { TranscriberTheme.glyphSmall }
     static let pageHeight: CGFloat = 55
-    static let pageInset: CGFloat = 24
 }
 
 /// One step of a pane header's breadcrumb trail, such as the origin list or the open page.
-struct TranscriberPaneCrumb: Equatable {
+/// The crumb carries no Equatable conformance on purpose: its open closure cannot be compared,
+/// so a crumb never serves as a change-detection key and a rebound closure always redraws.
+struct TranscriberPaneCrumb {
     let title: String
     let symbol: TranscriberPhosphorName
     let isCurrentPage: Bool
+    /// Opens the crumb's page. Every crumb before the current page carries one, so a trail is
+    /// a row of links and never dead text.
+    let open: (() -> Void)?
 
-    init(title: String, symbol: TranscriberPhosphorName, isCurrentPage: Bool = false) {
+    init(title: String, symbol: TranscriberPhosphorName, isCurrentPage: Bool = false, open: (() -> Void)? = nil) {
         self.title = title
         self.symbol = symbol
         self.isCurrentPage = isCurrentPage
+        self.open = open
     }
 }
 
@@ -136,13 +142,14 @@ struct TranscriberPaneHeader<Leading: View, Accessory: View>: View {
             HStack(spacing: TranscriberPaneHeaderMetrics.crumbGap) {
                 ForEach(Array(crumbs.enumerated()), id: \.offset) { index, crumb in
                     HStack(spacing: TranscriberPaneHeaderMetrics.crumbGap) {
-                        TranscriberIcon(crumb.symbol, size: TranscriberPaneHeaderMetrics.historyIconSize)
-                            .foregroundStyle(TranscriberTheme.textSecondary)
-                        Text(crumb.title)
-                            .font(TranscriberTheme.font(size: crumb.isCurrentPage ? TranscriberPaneHeaderMetrics.currentCrumbSize : TranscriberPaneHeaderMetrics.crumbSize,
-                                                  weight: crumb.isCurrentPage ? .semibold : .medium))
-                            .foregroundStyle(crumb.isCurrentPage ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
-                            .lineLimit(1)
+                        if !crumb.isCurrentPage, let open = crumb.open {
+                            Button(action: open) { crumbLabel(crumb) }
+                                .buttonStyle(.transcriber(.quiet))
+                                .help("Open \(crumb.title)")
+                                .accessibilityAddTraits(.isLink)
+                        } else {
+                            crumbLabel(crumb)
+                        }
                         if index < crumbs.count - 1 {
                             TranscriberIcon(.caretRight, size: TranscriberPaneHeaderMetrics.separatorSize)
                                 .foregroundStyle(TranscriberTheme.textTertiary)
@@ -164,6 +171,18 @@ struct TranscriberPaneHeader<Leading: View, Accessory: View>: View {
         .accessibilityElement(children: .contain)
     }
 
+    private func crumbLabel(_ crumb: TranscriberPaneCrumb) -> some View {
+        HStack(spacing: TranscriberPaneHeaderMetrics.crumbGap) {
+            TranscriberIcon(crumb.symbol, size: TranscriberPaneHeaderMetrics.historyIconSize)
+                .foregroundStyle(TranscriberTheme.textSecondary)
+            Text(crumb.title)
+                .font(TranscriberTheme.font(size: crumb.isCurrentPage ? TranscriberPaneHeaderMetrics.currentCrumbSize : TranscriberPaneHeaderMetrics.crumbSize,
+                                      weight: crumb.isCurrentPage ? .semibold : .medium))
+                .foregroundStyle(crumb.isCurrentPage ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
+                .lineLimit(1)
+        }
+    }
+
     private func historyButton(symbol: TranscriberPhosphorName, label: String, enabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             TranscriberIcon(symbol, size: TranscriberPaneHeaderMetrics.historyIconSize)
@@ -171,7 +190,7 @@ struct TranscriberPaneHeader<Leading: View, Accessory: View>: View {
                 .frame(width: TranscriberPaneHeaderMetrics.historyButtonSize, height: TranscriberPaneHeaderMetrics.historyButtonSize)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.transcriber(.quiet))
+        .buttonStyle(.transcriber(.quiet, disabledPlate: false))
         .disabled(!enabled)
         .accessibilityLabel(label)
     }

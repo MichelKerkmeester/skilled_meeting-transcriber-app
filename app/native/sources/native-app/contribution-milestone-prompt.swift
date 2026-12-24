@@ -24,53 +24,17 @@ enum ContributionMilestoneAction: String, CaseIterable {
     }
 }
 
-// MARK: - 3. CONTRIBUTION MILESTONE KIND
-enum ContributionMilestoneKind: String {
-    case dictationWords = "dictation_words"
-    case meetings
-}
-
-// MARK: - 4. CONTRIBUTION MILESTONE PROMPT
-struct ContributionMilestonePrompt: Equatable, Identifiable {
-    let kind: ContributionMilestoneKind
-    let count: Int
-    let showGitHubStar: Bool
-    let showBuyMeCoffee: Bool
-    let showTweetAboutTranscriber: Bool
-    let showPostOnLinkedIn: Bool
-
-    var id: String { "\(kind.rawValue):\(count)" }
-
-    var title: String {
-        switch kind {
-        case .dictationWords:
-            return "You crossed \(ContributionSocialShare.formatCount(count)) words!"
-        case .meetings:
-            return "You captured \(ContributionSocialShare.formatCount(count)) meetings!"
-        }
-    }
-
-    var message: String {
-        switch kind {
-        case .dictationWords:
-            if !showGitHubStar && !showBuyMeCoffee && (showTweetAboutTranscriber || showPostOnLinkedIn) {
-                return "That is a serious pile of words. If \(AppIdentity.displayName) has been saving your fingers and your flow, sharing your milestone helps more people find it."
-            }
-            return "That is a serious pile of words. If \(AppIdentity.displayName) has been saving your fingers and your flow, a GitHub star or a coffee helps keep it moving."
-        case .meetings:
-            return "That is a lot of conversations turned into something useful. If \(AppIdentity.displayName) has been keeping your meetings in order, a GitHub star or a coffee helps keep it moving."
-        }
-    }
-}
-
-// MARK: - 5. CONTRIBUTION SOCIAL SHARE
+// MARK: - 3. CONTRIBUTION SOCIAL SHARE
+/// The sidebar share text. The milestone moments themselves are achievements now, so this
+/// keeps only the word step the share line rounds down to.
 enum ContributionSocialShare {
     static let shareURL = AppIdentity.repositoryURL
+    static let dictationWordInterval = 1_000
 
     static func completedWordMilestone(totalWords: Int) -> Int? {
         let clampedTotal = max(totalWords, 0)
-        guard clampedTotal >= ContributionMilestonePolicy.dictationWordInterval else { return nil }
-        return (clampedTotal / ContributionMilestonePolicy.dictationWordInterval) * ContributionMilestonePolicy.dictationWordInterval
+        guard clampedTotal >= dictationWordInterval else { return nil }
+        return (clampedTotal / dictationWordInterval) * dictationWordInterval
     }
 
     static func message(wordCount: Int) -> String {
@@ -115,104 +79,5 @@ enum ContributionSocialShare {
         formatter.locale = locale
         formatter.numberStyle = .decimal
         return formatter.string(from: NSNumber(value: value)) ?? "\(value)"
-    }
-}
-
-// MARK: - 6. CONTRIBUTION MILESTONE POLICY
-enum ContributionMilestonePolicy {
-    static let dictationWordInterval = 1_000
-    static let meetingInterval = 25
-
-    static func nextMilestone(after totalWords: Int) -> Int {
-        nextMilestone(after: totalWords, interval: dictationWordInterval)
-    }
-
-    static func nextMeetingMilestone(after totalMeetings: Int) -> Int {
-        nextMilestone(after: totalMeetings, interval: meetingInterval)
-    }
-
-    static func nextMilestone(after total: Int, kind: ContributionMilestoneKind) -> Int {
-        switch kind {
-        case .dictationWords:
-            return nextMilestone(after: total)
-        case .meetings:
-            return nextMeetingMilestone(after: total)
-        }
-    }
-
-    private static func nextMilestone(after total: Int, interval: Int) -> Int {
-        let clampedTotal = max(total, 0)
-        return ((clampedTotal / interval) + 1) * interval
-    }
-
-    static func resolvedNextMilestone(
-        storedNextMilestone: Int?,
-        total: Int,
-        intervalKind: ContributionMilestoneKind,
-        githubStarClicked: Bool,
-        buyMeCoffeeClicked: Bool,
-        tweetClicked: Bool = false,
-        linkedInClicked: Bool = false
-    ) -> Int? {
-        let isComplete: Bool
-        switch intervalKind {
-        case .dictationWords:
-            isComplete = githubStarClicked && buyMeCoffeeClicked && tweetClicked && linkedInClicked
-        case .meetings:
-            isComplete = githubStarClicked && buyMeCoffeeClicked
-        }
-        guard !isComplete else { return nil }
-        guard let storedNextMilestone else {
-            switch intervalKind {
-            case .dictationWords:
-                return nextMilestone(after: total)
-            case .meetings:
-                return nextMeetingMilestone(after: total)
-            }
-        }
-
-        switch intervalKind {
-        case .dictationWords:
-            guard total >= storedNextMilestone + dictationWordInterval else { return storedNextMilestone }
-            return nextMilestone(after: total)
-        case .meetings:
-            guard total >= storedNextMilestone + meetingInterval else { return storedNextMilestone }
-            return nextMeetingMilestone(after: total)
-        }
-    }
-
-    static func prompt(
-        kind: ContributionMilestoneKind,
-        total: Int,
-        nextMilestone: Int?,
-        githubStarClicked: Bool,
-        buyMeCoffeeClicked: Bool,
-        tweetClicked: Bool = false,
-        linkedInClicked: Bool = false,
-        dismissedThisLaunch: Bool
-    ) -> ContributionMilestonePrompt? {
-        guard !dismissedThisLaunch,
-              let nextMilestone,
-              total >= nextMilestone else {
-            return nil
-        }
-
-        let showGitHubStar = !githubStarClicked
-        let showBuyMeCoffee = !buyMeCoffeeClicked
-        let canShowSocialActions = kind == .dictationWords && (githubStarClicked || buyMeCoffeeClicked)
-        let showTweetAboutTranscriber = canShowSocialActions && !tweetClicked
-        let showPostOnLinkedIn = canShowSocialActions && !linkedInClicked
-        guard showGitHubStar || showBuyMeCoffee || showTweetAboutTranscriber || showPostOnLinkedIn else {
-            return nil
-        }
-
-        return ContributionMilestonePrompt(
-            kind: kind,
-            count: nextMilestone,
-            showGitHubStar: showGitHubStar,
-            showBuyMeCoffee: showBuyMeCoffee,
-            showTweetAboutTranscriber: showTweetAboutTranscriber,
-            showPostOnLinkedIn: showPostOnLinkedIn
-        )
     }
 }

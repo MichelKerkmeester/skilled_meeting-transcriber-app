@@ -24,6 +24,8 @@ struct AgentTerminalLaunchPlan: Equatable {
 
     static let fallbackShell = "/bin/zsh"
     static let fallbackPath = "/usr/bin:/bin:/usr/sbin:/sbin"
+    /// The skill's own scripts read this name as well.
+    static let commandLineToolVariable = "TRANSCRIBER_CLI"
 
     let executable: String
     let arguments: [String]
@@ -47,8 +49,10 @@ struct AgentTerminalLaunchPlan: Equatable {
     }
 
     /// A login shell reads the operator's profile, so `claude`, `opencode` and `pi` resolve
-    /// even when the app was opened from Finder with a bare environment. The app folder goes
-    /// first on `PATH` so `transcriber-cli` resolves to the copy that belongs to this app.
+    /// even when the app was opened from Finder with a bare environment. That profile also decides
+    /// the final order of `PATH`: macOS puts the system folders in front of the app folder and the
+    /// profile can add more. So the app folder only makes `transcriber-cli` findable, and
+    /// `TRANSCRIBER_CLI` names the copy that belongs to this app by its full path.
     static func make(
         config: AppConfig,
         environment: [String: String] = ProcessInfo.processInfo.environment,
@@ -70,6 +74,9 @@ struct AgentTerminalLaunchPlan: Equatable {
         }
         var launchEnvironment = environment
         launchEnvironment["PATH"] = appExecutableFolder + ":" + (environment["PATH"] ?? fallbackPath)
+        if !appExecutableFolder.isEmpty {
+            launchEnvironment[commandLineToolVariable] = appExecutableFolder + "/transcriber-cli"
+        }
         return AgentTerminalLaunchPlan(
             executable: shell, arguments: ["-l", "-i"],
             workingDirectory: folder, environment: launchEnvironment)

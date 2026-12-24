@@ -4,7 +4,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import AppKit
 import Foundation
+import SwiftUI
 import Testing
+import TranscriberCore
 @testable import TranscriberApp
 
 // MARK: - 1. MODELS LIST
@@ -57,17 +59,148 @@ struct ModelsListLayoutTests {
         #expect(ModelsListStatus.update.isDownloaded && !ModelsListStatus.download.isDownloaded)
     }
 
-    @Test("A model not on this Mac reads as a state in plain text, not as a Download pill")
+    @Test("A stopped download reads Paused or Failed, a running one and a model on this Mac do not")
+    func stoppedDownloads() {
+        #expect(ModelsListLogic.status(isActive: false, isDownloaded: false, isDownloading: false, stoppedPhase: .paused) == .paused)
+        #expect(ModelsListLogic.status(isActive: false, isDownloaded: false, isDownloading: false, stoppedPhase: .failed) == .failed)
+        // Fails when an old message hides the download that runs now or the files that arrived.
+        #expect(ModelsListLogic.status(isActive: false, isDownloaded: false, isDownloading: true, progress: 0.1, stoppedPhase: .failed) == .downloading(0.1))
+        #expect(ModelsListLogic.status(isActive: false, isDownloaded: true, isDownloading: false, stoppedPhase: .paused) == .downloaded)
+        #expect(ModelsDownloadLogic.stoppedPhase(snapshot: nil, message: "Paused. Resume to finish downloading.") == .paused)
+        #expect(ModelsDownloadLogic.stoppedPhase(snapshot: nil, message: "HTTP 404 while downloading a.bin") == .failed)
+        #expect(ModelsDownloadLogic.stoppedPhase(snapshot: .paused, message: "HTTP 404") == .paused)
+        #expect(ModelsDownloadLogic.stoppedPhase(snapshot: .downloading, message: "Starting") == nil)
+        #expect(ModelsDownloadLogic.stoppedPhase(snapshot: nil, message: nil) == nil)
+    }
+
+    @Test("One title names the download in the bar, the panel, the menu and the pane")
+    func downloadTitles() {
+        #expect(ModelsDownloadLogic.startTitle(stopped: nil, size: "~1.27 GB") == "Download · 1.27 GB")
+        #expect(ModelsDownloadLogic.startTitle(stopped: .paused, size: "~1.27 GB") == "Resume download")
+        #expect(ModelsDownloadLogic.startTitle(stopped: .failed, size: "~1.27 GB") == "Retry download")
+        #expect(ModelsDownloadLogic.pauseTitle(cancelling: false) == "Pause download")
+        #expect(ModelsDownloadLogic.sizeText("~1.27 GB") == "1.27 GB")
+        #expect(ModelsDownloadLogic.sizeText(BackendOption.appleSpeechAnalyzer.sizeLabel) == "System")
+    }
+
+    @Test("A failure says what to do in plain words")
+    func failureWords() {
+        #expect(ModelsDownloadLogic.failureText("Not enough disk space (need 3000000000 bytes, have 1000000000)")
+                == "Free up \(ModelsDownloadLogic.bytes(2_000_000_000)) on this Mac, then retry.")
+        #expect(ModelsDownloadLogic.failureText("HTTP 503 while downloading weights/model.bin")
+                == "The connection was interrupted. Check your network, then retry.")
+        #expect(ModelsDownloadLogic.failureText("The model is gone") == "The model is gone. Then retry.")
+        // Each fact holds together, so a line breaks between facts alone, and a middot holds to
+        // the fact before it, so no line starts with one.
+        #expect(ModelsDownloadLogic.factLine(["2 of 5 files", "1 min left"])
+                == "2\u{00A0}of\u{00A0}5\u{00A0}files\u{00A0}· 1\u{00A0}min\u{00A0}left")
+    }
+
+    @Test("The longest variant of every family fits its field once the family leaves it",
+          arguments: [TranscriberZoomStep.percent100, .percent150])
+    func longestVariantFitsItsField(step: TranscriberZoomStep) {
+        // The closed pop-up's padding, caret and the two 6 point gaps around its spacer.
+        let chrome = TranscriberMenuTriggerLayout.popUpTitlePadding + TranscriberMenuTriggerLayout.popUpIndicatorPadding
+            + TranscriberMenuTriggerLayout.popUpIndicatorSize + 12
+        let font = AppFonts.font(size: TranscriberTheme.textSize(TranscriberTextFont.callout.size, factor: step.factor))
+        let families = [("Parakeet", BackendOption.parakeetFamily), ("Whisper", BackendOption.whisperFamily)]
+        for (family, options) in families {
+            for option in options {
+                let title = ModelsInspectorLayout.closedVariantTitle(option.label, family: family)
+                #expect(!title.hasPrefix(family), "\(option.label) keeps its family")
+                let text = ceil((title as NSString).size(withAttributes: [.font: font]).width)
+                #expect(text + chrome * step.factor <= ModelsInspectorLayout.fieldWidth * step.factor,
+                        "\(option.label) is cut in a full field")
+            }
+        }
+        #expect(ModelsInspectorLayout.closedVariantTitle("Whisper Small Multilingual", family: "Whisper")
+                == "Small Multilingual")
+        // A name that only starts with the same letters keeps them.
+        #expect(ModelsInspectorLayout.closedVariantTitle("WhisperKit", family: "Whisper") == "WhisperKit")
+    }
+
+    @Test("The pane says why a download failed, and only then")
+    func failureSentenceOfThePane() {
+        let cause = "HTTP 404 while downloading a.bin"
+        #expect(ModelsDownloadLogic.failureMessage(isDownloading: false, snapshot: nil, message: cause) == cause)
+        #expect(ModelsDownloadLogic.failureMessage(isDownloading: true, snapshot: nil, message: cause) == nil)
+        #expect(ModelsDownloadLogic.failureMessage(isDownloading: false, snapshot: nil,
+                                                   message: "Paused. Resume to finish downloading.") == nil)
+        #expect(ModelsDownloadLogic.failureMessage(isDownloading: false, snapshot: nil, message: nil) == nil)
+        let failed = ModelDownloadProgress(
+            modelID: "m", phase: .failed, currentFile: "a.bin", completedBytes: 1, totalBytes: 2,
+            currentFileCompletedBytes: 1, currentFileTotalBytes: 2, bytesPerSecond: 0,
+            estimatedSecondsRemaining: nil, retryCount: 0, completedFileCount: 0, totalFileCount: 1,
+            message: "Download stalled")
+        #expect(ModelsDownloadLogic.failureMessage(isDownloading: false, snapshot: failed, message: cause)
+                == "Download stalled")
+    }
+
+    @Test("A feature name inside an update sentence takes no capital")
+    func updateWording() {
+        let chosen = ModelsUpdateNoticeLogic.notice(modelName: "Cleanup Lite", installedBuild: "Legacy",
+                                                    activeFeature: "Cleanup", updateActivates: false)
+        #expect(chosen.alternativeTitle == "Use Legacy for cleanup")
+        #expect(chosen.message.contains("Your choice for cleanup stays"))
+        let activating = ModelsUpdateNoticeLogic.notice(modelName: "Cleanup Lite", installedBuild: "Legacy",
+                                                        activeFeature: "Cleanup", updateActivates: true)
+        #expect(activating.message.contains("switches cleanup to the new build. Cleanup keeps working"))
+    }
+
+    @Test("A locked field stays dim while a panel covers the page")
+    func lockedFieldStaysDimUnderAPanel() {
+        var page = EnvironmentValues()
+        page.isEnabled = false
+        page.transcriberCoveredByPanel = ModelsInspectorLayout.coveredByPanel(true, isLocked: false)
+        #expect(page.transcriberLooksEnabled)
+        page.transcriberCoveredByPanel = ModelsInspectorLayout.coveredByPanel(true, isLocked: true)
+        #expect(!page.transcriberLooksEnabled)
+    }
+
+    @Test("The pane never repeats the row's percent under its bar")
+    func paneLineSaysTheBytesOrNothing() {
+        let bytes = ModelsDownloadLogic.summary(modelID: "m", variantID: "m", phase: .downloading,
+                                                completedBytes: 180_600_000, totalBytes: 430_000_000)
+        #expect(ModelsDownloadLogic.paneLine(bytes) == "181 MB of 430 MB")
+        let fractionOnly = ModelsDownloadLogic.summary(modelID: "m", variantID: "m", phase: .downloading, fraction: 0.42)
+        #expect(ModelsDownloadLogic.paneLine(fractionOnly) == nil)
+        let preparing = ModelsDownloadLogic.summary(modelID: "m", variantID: "m", phase: .preparing, fraction: 0)
+        #expect(ModelsDownloadLogic.paneLine(preparing) == "Preparing")
+    }
+
+    @Test("The details stand beside a list of at least 400, else as a view of their own")
+    func narrowDetails() {
+        // The pane is a side panel: 284 on a middling page, 30 percent of a wider one, at most 344.
+        #expect(!ModelsPageLayout.showsPaneBeside(width: 619 * 1.5, factor: 1.5))
+        #expect(ModelsPageLayout.showsPaneBeside(width: 819, factor: 1))
+        #expect(!ModelsPageLayout.showsPaneBeside(width: 684, factor: 1))
+        #expect(ModelsPageLayout.showsPaneBeside(width: 685, factor: 1))
+        #expect(ModelsPageLayout.paneWidth(1100, factor: 1) == 330)
+        // Fails when a wide window keeps stretching the list.
+        #expect(ModelsPageLayout.listWidth(1920, factor: 1) == CGFloat(1240 - 344 - 1))
+        func move(_ command: TranscriberListCommand, open: Bool, query: Bool = false) -> ModelsPageLayout.DetailsMove? {
+            ModelsPageLayout.move(for: command, showsDetails: open, hasSelection: true, hasQuery: query)
+        }
+        #expect(move(.shortcut(.rightArrow), open: false) == .open)
+        #expect(move(.shortcut(.leftArrow), open: true) == .close)
+        #expect(move(.escape, open: true) == .close)
+        #expect(move(.escape, open: false) == nil)
+        // Return keeps the main action of the model, and a search keeps its side arrows.
+        #expect(move(.activate, open: false) == nil && move(.activate, open: true) == nil)
+        #expect(move(.shortcut(.rightArrow), open: false, query: true) == nil)
+    }
+
+    @Test("A model not on this Mac reads as a state in plain text, and only a model in use has a dot")
     func notDownloadedReadsAsState() {
         #expect(ModelsListStatus.download.chipLabel == "Not downloaded")
-        #expect(!ModelsListStatus.download.drawsPill)
-        #expect(ModelsListStatus.downloaded.drawsPill && ModelsListStatus.incompatible.drawsPill)
+        #expect(ModelsListStatus.active.showsDot && ModelsListStatus.activeUpdate.showsDot)
+        #expect(!ModelsListStatus.download.showsDot && !ModelsListStatus.downloaded.showsDot && !ModelsListStatus.update.showsDot)
     }
 
     @Test("The list groups by category in page order, experimental and unavailable models under their own headings")
     func grouping() {
         let sections = ModelsListLogic.sections(fixture, query: "", scope: nil)
-        #expect(sections.map(\.title) == ["Dictation", "Dictation · Experimental", "Unavailable on this Mac",
+        #expect(sections.map(\.title) == ["Transcription", "Transcription · Experimental", "Unavailable on this Mac",
                                           "Live meetings", "Cleanup", "Quill"])
         #expect(sections.first?.entries.map(\.title) == ["Parakeet", "MedASR"])
         #expect(ModelsListLogic.order(sections).count == fixture.count)
@@ -98,6 +231,107 @@ struct ModelsListLayoutTests {
         #expect(Set(shared.map(\.id)).count == 2)
     }
 
+    @Test("The row chip and the Quill model change wear the shared trigger faces")
+    func triggersWearTheSharedFaces() throws {
+        let sources = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("sources/native-app")
+        let list = try String(contentsOf: sources.appendingPathComponent("models-list-layout.swift"), encoding: .utf8)
+        let view = try String(contentsOf: sources.appendingPathComponent("models-view.swift"), encoding: .utf8)
+        // Fails when the chip loses its hover, open and focus states, or draws as a header filter.
+        #expect(list.contains(".transcriberTriggerChrome(.bare)"))
+        #expect(view.contains(".transcriberTriggerChrome(.field)"))
+    }
+
+    @Test("Precision fills its column as Language and Output do")
+    func precisionTakesTheFieldColumn() throws {
+        let view = try String(contentsOf: URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("sources/native-app/models-view.swift"), encoding: .utf8)
+        let start = try #require(view.range(of: "label: \"Precision\""))
+        let end = try #require(view.range(of: "{ index in", range: start.upperBound..<view.endIndex))
+        // Fails when a fixed width makes the pop-up wider than the column and it passes the pane's inset.
+        #expect(!view[start.upperBound..<end.lowerBound].contains("width:"))
+    }
+
+    @Test("Command-J and the Ask row go where the Ask button of the Settings bar goes")
+    func askTakesOneRoute() throws {
+        let sources = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("sources/native-app")
+        // Fails when the key printed on the bar's button opens the chat somewhere else than the button.
+        for file in ["settings-page.swift", "models-view.swift", "shortcuts-view.swift"] {
+            let text = try String(contentsOf: sources.appendingPathComponent(file), encoding: .utf8)
+            #expect(text.contains("controller.showMeetingChatIndex()"), "\(file)")
+            #expect(!text.contains("showMeetingChatWindow"), "\(file)")
+        }
+    }
+
+    @Test("A model another page asks for is found in its category, and the request is taken once")
+    @MainActor
+    func revealsOneModel() throws {
+        let whisper = BackendOption.whisperSmall.model
+        let rows = [entry(.dictation, .backend("apple"), "Apple Speech"),
+                    entry(.dictation, .family(.whisper), "Whisper"),
+                    entry(.streaming, .liveCaption, "Parakeet Live"),
+                    entry(.postProcessing, .gemma("e2b", forQuill: false), "Gemma 4 E2B"),
+                    entry(.quill, .gemma("e2b", forQuill: true), "Gemma 4 E2B")]
+        // Fails when a variant finds no row because only its family is listed.
+        #expect(ModelsListLogic.revealEntryID(modelID: whisper, category: .dictation, entries: rows) == rows[1].id)
+        let live = try #require(ModelsRevealRequest.modelID(for: .parakeetRealtimeEOU))
+        #expect(ModelsListLogic.revealEntryID(modelID: live, category: .streaming, entries: rows) == rows[2].id)
+        // Fails when a shared download opens in the other category's row.
+        #expect(ModelsListLogic.revealEntryID(modelID: "e2b", category: .quill, entries: rows) == rows[4].id)
+        #expect(ModelsListLogic.revealEntryID(modelID: "gone", category: .dictation, entries: rows) == nil)
+        #expect(ModelsRevealRequest.modelID(for: .nemotron35) == BackendOption.nemotron35Multilingual.model)
+        #expect(ModelsRevealRequest.modelID(for: .appleSpeech) == nil)
+
+        let request = ModelsRevealRequest()
+        request.ask("e2b", in: .quill)
+        #expect(request.take(for: .quill) == "e2b")
+        #expect(request.take(for: .quill) == nil)
+        request.ask("e2b", in: .quill)
+        // Fails when an old request jumps the list on a later visit to another category.
+        #expect(request.take(for: .dictation) == nil)
+        #expect(request.pending == nil)
+    }
+
+    @Test("A Download button says how much it fetches")
+    func downloadTitleCarriesTheSize() {
+        #expect(ModelsDownloadLogic.buttonTitle("Download", size: "~1.27 GB") == "Download · 1.27 GB")
+        #expect(ModelsDownloadLogic.buttonTitle("Download", size: "1 GB") == "Download · 1 GB")
+        // Fails when a size without a figure is appended, or when Pause or Resume gains a size.
+        #expect(ModelsDownloadLogic.buttonTitle("Download", size: "System managed") == "Download")
+        #expect(ModelsDownloadLogic.buttonTitle("Download", size: "") == "Download")
+        #expect(ModelsDownloadLogic.buttonTitle("Resume", size: "~1.27 GB") == "Resume")
+        let summary = ModelsDownloadLogic.summary(modelID: "m", variantID: "v", phase: .downloading,
+                                                  completedBytes: 534_000_000, totalBytes: 1_270_000_000)
+        // Literal strings, so a locale comma or a spelled-out zero fails here.
+        #expect(summary.transferredText == "534 MB of 1.27 GB")
+        let start = ModelsDownloadLogic.summary(modelID: "m", variantID: "v", phase: .downloading,
+                                                completedBytes: 0, totalBytes: 1_270_000_000)
+        #expect(start.transferredText == "0 MB of 1.27 GB")
+        #expect(ModelsDownloadLogic.bytes(-1) == "0 MB")
+        #expect(ModelsDownloadLogic.bytes(999_400_000) == "999 MB")
+        #expect(ModelsDownloadLogic.bytes(999_600_000) == "1.00 GB")
+    }
+
+    @Test("The page's one bar carries the count, Return's action and Set active on Command-Return")
+    func publishedBar() {
+        let update = ModelsListLogic.sectionBar(count: "6 models · 3 downloaded", primaryLabel: "Update…",
+                                                secondaryLabel: "Set active", toast: nil) { _ in }
+        #expect(update.title == "Models")
+        #expect(update.count == "6 models · 3 downloaded")
+        #expect(update.primary?.label == "Update…")
+        #expect(update.primary?.shortcut == .returnKey)
+        #expect(update.secondary?.shortcut == ModelsShortcuts.setActive)
+        #expect(!update.isRecordingKeys)
+        let idle = ModelsListLogic.sectionBar(count: "1 model · 1 downloaded", primaryLabel: nil,
+                                              secondaryLabel: nil, toast: "Checking for model updates") { _ in }
+        #expect(idle.primary == nil && idle.secondary == nil)
+        #expect(idle.toast == "Checking for model updates")
+    }
+
     @Test("The bar counts the listed models and the ones on this Mac, or the downloads in flight; the pane names category and place")
     func labels() {
         let idle = fixture.filter { if case .downloading = $0.status { return false } else { return true } }
@@ -106,12 +340,33 @@ struct ModelsListLayoutTests {
         let twoInFlight = fixture + [entry(.quill, .gemma("e4b", forQuill: true), "Gemma 4 E4B", status: .downloading(0.1))]
         #expect(ModelsListLogic.countLabel(twoInFlight) == "Downloading 2 models")
         #expect(ModelsListLogic.countLabel([fixture[0]]) == "1 model · 1 downloaded")
-        #expect(ModelsListLogic.paneSubtitle(fixture[2]) == "Dictation · experimental · on device")
+        // Under a search or a category the bar never reads as an empty library.
+        #expect(ModelsListLogic.countLabel([], of: 26, isFiltered: true) == "0 of 26 models")
+        #expect(ModelsListLogic.countLabel([fixture[0]], of: 26, isFiltered: true) == "1 of 26 models")
+        #expect(ModelsListLogic.countLabel([fixture[0]], of: 26) == "1 model · 1 downloaded")
+        #expect(ModelsListLogic.paneSubtitle(fixture[2]) == "Alibaba · Transcription · experimental · on this Mac")
         let apple = entry(.streaming, .liveBackend(BackendOption.appleSpeechAnalyzer.model), "Apple Speech")
-        #expect(ModelsListLogic.paneSubtitle(apple) == "Live meetings · built into macOS")
+        #expect(ModelsListLogic.paneSubtitle(apple) == "Apple · Live meetings · built into macOS")
+        #expect(ModelsListLogic.paneSubtitle(apple, showsRecommended: true)
+                == "Apple · Live meetings · built into macOS · Recommended")
+        #expect(ModelsListLogic.paneSubtitleFacts(apple, showsRecommended: true)
+                == ["Apple", "Live meetings", "built into macOS", "Recommended"])
         #expect(ModelsGlyph.initials("Parakeet TDT 0.6B") == "PT")
         #expect(ModelsGlyph.initials("Whisper") == "WH")
         #expect(ModelsGlyph.initials("0.6B") == "?")
+    }
+
+    @Test("A line of facts breaks before where the audio goes where that fits, else at the latest cut")
+    func factCuts() {
+        let facts = ["Apple", "Live meetings", "built into macOS", "Recommended"]
+        #expect(ModelsListLogic.factCuts(facts, preferring: "built into macOS") == [2, 3, 1])
+        #expect(ModelsListLogic.factCuts(facts) == [3, 2, 1])
+        // Nothing stands before the first fact, so no break can go there.
+        #expect(ModelsListLogic.factCuts(facts, preferring: "Apple") == [3, 2, 1])
+        #expect(ModelsListLogic.factCuts(["Apple"]).isEmpty)
+        #expect(ModelsListLogic.panePlace(fixture[2]) == "on this Mac")
+        // Each word of the category is a fact, so a break between them leaves no dot either.
+        #expect(ModelsListLogic.paneSubtitleFacts(fixture[2]) == ["Alibaba", "Transcription", "experimental", "on this Mac"])
     }
 
     @Test("The Models keys are free in the app menu and distinct")
@@ -214,6 +469,20 @@ struct ModelsRowChipResolverTests {
         #expect(chips.allSatisfy { !$0.value.isEmpty })
     }
 
+    @Test("A download locks every chip of its model, and Precision still names what unlocks")
+    func downloadLocksChips() {
+        let model = entry(.family(.bodhanCore), status: .downloading(0.4), option: .bodhanCore)
+        var context = ModelsRowChipResolver.Context()
+        context.settings["bodhan_language"] = languageState("hi", [("hi", "Hindi"), ("en", "English")])
+        context.selectedBodhanModel = BodhanModel.coreInt8.rawValue
+        context.isDownloading = true
+        let chips = ModelsRowChipResolver.chips(for: model, option: .bodhanCore, context: context)
+        #expect(chips.count == 2)
+        #expect(chips.allSatisfy { !$0.isEnabled })
+        #expect(chips.first?.disabledReason == ModelsRowChipResolver.downloadLockNote)
+        #expect(chips.last?.disabledReason == ModelsPrecisionPolicy.lockReason(precision: 8, isLocked: true))
+    }
+
     @Test("A one-value setting returns a disabled chip with its value")
     func oneValueSettingReturnsDisabledChipWithValue() {
         let model = entry(.backend(BackendOption.appleSpeechAnalyzer.model), option: .appleSpeechAnalyzer)
@@ -238,26 +507,64 @@ struct ModelsListRowLayoutTests {
     @Test("The row order is status, glyph, name, chips and size in a 36 point row")
     func rowOrderAndStatusColumn() {
         #expect(ModelsListRowLayout.fields == [.status, .glyph, .name, .chips, .size])
-        #expect(ModelsListRowLayout.statusColumnWidth == 100)
         #expect(ModelsListRowLayout.rowHeight == 36)
         #expect(TranscriberListMetrics.rowHeight == 36)
     }
 
-    @Test("The fixed status column fits the widest status label at metadata size")
-    func widestStatusLabelFitsTheFixedColumn() {
+    @Test("The status column measures its widest word as the row draws it")
+    func widestStatusLabelFitsTheMeasuredColumn() {
         let statuses: [ModelsListStatus] = [
             .active, .update, .activeUpdate, .downloading(0.42), .downloaded,
-            .available, .download, .incompatible, .unavailable,
+            .available, .download, .paused, .failed, .incompatible, .unavailable, .notConnected, .connected, .inUse,
         ]
-        let metrics = TranscriberMetrics.fixed
-        let font = AppFonts.medium(11)
-        // Every label keeps the pill's side padding; only Active and its update draw the dot.
-        let widest = statuses.map { status -> CGFloat in
-            let text = NSAttributedString(string: status.chipLabel, attributes: [.font: font]).size().width
-            let hasDot = status == .active || status == .activeUpdate
-            return text + metrics.rem(12) + (hasDot ? metrics.rem(10) : 0)
-        }.max() ?? 0
-        #expect(metrics.rem(ModelsListRowLayout.statusColumnWidth) >= widest)
+        // Plain words from the heading's line, in the floored face. The dot hangs outside the
+        // column, so the word of the model in use starts where every other word does.
+        let widest = statuses.map { TranscriberListColumn.tabularWidth($0.chipLabel) }.max() ?? 0
+        #expect(ModelsListRowLayout.statusColumnWidth == widest)
+        // A narrow list wraps a two word state, so its column is narrower and the name keeps more.
+        #expect(ModelsListRowLayout.narrowStatusColumnWidth < ModelsListRowLayout.statusColumnWidth)
+    }
+
+    @Test("A narrow name breaks between words and never inside one")
+    func narrowNameKeepsWholeWords() {
+        // Ten points a character, so the expected lines can be read off the names.
+        let measure: (String) -> CGFloat = { CGFloat($0.count) * 10 }
+        #expect(ModelsNameLayout.lines("Bodhan Core", width: 200, measure: measure) == ["Bodhan Core"])
+        #expect(ModelsNameLayout.lines("Bodhan Core", width: 70, measure: measure) == ["Bodhan", "Core"])
+        #expect(ModelsNameLayout.lines("Pro Cleanup Lite Max", width: 120, measure: measure)
+                == ["Pro Cleanup", "Lite Max"])
+        // A word wider than the column keeps its own line, which ends in an ellipsis.
+        #expect(ModelsNameLayout.lines("Cohere Transcribe", width: 70, measure: measure) == ["Cohere", "Transcribe"])
+        #expect(ModelsNameLayout.lines("Transcribe", width: 70, measure: measure) == ["Transcribe"])
+        #expect(ModelsNameLayout.wordsFit("Bodhan Core", width: 60, measure: measure))
+        #expect(!ModelsNameLayout.wordsFit("Cohere Transcribe", width: 70, measure: measure))
+    }
+
+    @Test("The name column takes the room of a mark column that leaves")
+    func nameColumnGainsTheMarkColumn() {
+        func width(mark: CGFloat?) -> CGFloat {
+            ModelsNameLayout.columnWidth(listWidth: 400, markWidth: mark, size: "~1.27 GB",
+                                         showsRecommended: false, hasChips: false, hasCaret: true)
+        }
+        #expect(abs(width(mark: nil) - width(mark: 24) - (24 + TranscriberTheme.spacing6)) < 0.001)
+    }
+
+    @Test("A letter mark grows with its letters and the list keeps one mark column")
+    func letterMarksAreNeverCut() {
+        let font = AppFonts.semibold(TranscriberTheme.textSize(11))
+        for letters in ["ME", "QW", "MM"] {
+            let text = (letters as NSString).size(withAttributes: [.font: font]).width
+            #expect(ModelsGlyph.letterMarkWidth(letters, size: ModelsGlyph.listSize) > text)
+        }
+        let entries = ["Med Engine", "Quick Words"].enumerated().map { index, title in
+            ModelsListEntry(category: .dictation, kind: .backend("model-\(index)"), title: title,
+                            size: "~1 GB", logo: nil, summary: "Synthetic model", status: .download)
+        }
+        let widest = entries.map {
+            ModelsGlyph.letterMarkWidth(ModelsGlyph.initials($0.title), size: ModelsGlyph.listSize)
+        }.max()
+        #expect(ModelsListRowLayout.markColumnWidth(entries) == widest)
+        #expect(ModelsListRowLayout.markColumnWidth([]) == rem(ModelsGlyph.listSize))
     }
 }
 
@@ -304,6 +611,16 @@ struct ModelsRowChipActionTests {
         #expect(after.first?.id == before.first?.id)
         #expect(after.first?.value == "Hindi")
         #expect(after.first?.value != before.first?.value)
+    }
+
+    @Test("While its model downloads, every chip of a row is locked with the same note")
+    func downloadLocksEveryChip() {
+        var context = ModelsRowChipResolver.Context()
+        context.settings["qwen_language"] = languageState("hi")
+        context.isDownloading = true
+        let chips = ModelsRowChipResolver.chips(for: qwenEntry(), context: context)
+        #expect(!chips.isEmpty)
+        #expect(chips.allSatisfy { !$0.isEnabled && $0.disabledReason == ModelsRowChipResolver.downloadLockNote })
     }
 
     @Test("A Precision chip selects an on-disk variant without a prompt and asks before a download")
@@ -357,7 +674,7 @@ struct ModelsRowChipActionTests {
     @Test("The download question names the variant and its size in one plain sentence each")
     func variantDownloadMessage() {
         #expect(ModelsRowChipResolver.variantDownloadMessage(label: "Bodhan Core Lite", size: "~1.27 GB")
-                == "Bodhan Core Lite isn't on this Mac yet. Download it now (~1.27 GB)?")
+                == "Bodhan Core Lite isn't on this Mac yet. Download it now (1.27 GB)?")
         #expect(ModelsRowChipResolver.variantDownloadMessage(label: nil, size: "")
                 == "This variant isn't on this Mac yet. Download it now?")
     }
@@ -383,12 +700,12 @@ struct ModelsListRowAccessibilityTests {
         context.selectedBodhanModel = BodhanModel.coreInt8.rawValue
         let chips = ModelsRowChipResolver.chips(for: model, option: .bodhanCore, context: context)
         let label = ModelsListAccessibility.rowLabel(entry: model)
-        #expect(label == "Active, Bodhan Core, ~2.46 GB")
+        #expect(label == "Active, Bodhan Core, Bodhan AI, 2.46 GB")
         #expect(!label.contains("Hindi") && !label.contains("Lite"))
         #expect(chips.map(\.title) == ["Language", "Precision"])
         #expect(chips.map(\.value) == ["Hindi", "Lite"])
         let update = ModelsListEntry(category: .dictation, kind: .family(.bodhanCore), title: "Bodhan Core",
                                      size: "~2.46 GB", logo: nil, summary: "Synthetic model", status: .activeUpdate)
-        #expect(ModelsListAccessibility.rowLabel(entry: update) == "Active, update available, Bodhan Core, ~2.46 GB")
+        #expect(ModelsListAccessibility.rowLabel(entry: update) == "Active, update available, Bodhan Core, Bodhan AI, 2.46 GB")
     }
 }

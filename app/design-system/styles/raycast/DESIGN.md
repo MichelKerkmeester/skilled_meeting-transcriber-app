@@ -526,6 +526,6 @@ Raycast's Void Black read as too deep and hard to read in the app, so Skilled Tr
 | Hover | Derived `#161719` | `#1c1916` | A hovered row (`backgroundHover`) |
 | Chip fill | Graphite `#1b1c1e` | `#201c19` | Badges, tag chips and secondary buttons (`surfacePrimary`) |
 | Selected row | Derived `#252628` | `#26221f` | The selected row's plate (`surfaceSelected`) |
-| List hairline | Graphite `#1b1c1e` | `#24201e` | The rule under a search bar, between columns and above the action bar (`listHairline`) |
+| List hairline | Graphite `#1b1c1e` | `#24201e` | The rule under a search bar, between columns and under the page header (`listHairline`) |
 
 Every text role keeps 4.5:1 on every surface, the selected row included: white 15.78:1, secondary `#b4b4b5` 7.62:1, Ash 5.75:1 and tertiary `#8c8d8d` 4.74:1 at their lowest. `design-system/styles/mapping.md` section 7 lists every pair.

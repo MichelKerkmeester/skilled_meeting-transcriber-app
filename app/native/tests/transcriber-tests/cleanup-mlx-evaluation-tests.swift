@@ -30,7 +30,6 @@ struct CleanupMLXEvaluationTests {
             #expect(model.prompt("First check latency. Second check formatting.", context: "App: Codex") ==
                 TranscriberCleanupV2Prompt.ggufRequest("First check latency. Second check formatting.", appContext: "App: Codex", format: option.inputFormat))
         }
-        #expect(PostProcessorOption.lfmV12.modelURL.pathExtension == "gguf")
         #expect(PostProcessorOption.finetunedV4.label == "Skilled Transcriber Cleanup Lite")
     }
 
@@ -53,6 +52,7 @@ struct CleanupMLXEvaluationTests {
                     .split(separator: "\n").map { try JSONDecoder().decode(NativeReference.self, from: Data($0.utf8)) }
                     .filter { $0.kind != "warmup" }.prefix(10)).map(\.text)
             }
+            try requireLastingModelHome(option.modelURL)
             let processor = Qwen3PostProcessor(modelURL: option.modelURL, systemPrompt: "ignored", inputFormat: option.inputFormat)
             let config = Qwen3PostProcessor.Configuration(modelURL: option.modelURL, systemPrompt: "ignored", inputFormat: option.inputFormat)
             let loadStart = Date()
@@ -106,24 +106,6 @@ struct CleanupMLXEvaluationTests {
     }
 }
 
-    @Test func lfmTokenizerParity() async throws {
-        guard let root = ProcessInfo.processInfo.environment["TRANSCRIBER_MLX_TOKENIZER_PARITY_ROOT"] else { return }
-        let descriptor = ManagedCleanupModel.lfmMLXEvaluation
-        let directory = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".cache/transcriber/models/mlx-evaluation/" + descriptor.revision)
-        try descriptor.validate(modelURL: directory.appendingPathComponent(descriptor.modelFilename))
-        let tokenizer = try await CleanupHFTokenizerLoader().load(from: directory)
-        let loaded = TranscriberLLM.LLM(from: PostProcessorOption.lfmV12.modelURL.path, seed: 7, topK: 1, temp: 0, repeatPenalty: 1, historyLimit: 0)
-        let gguf = try #require(loaded)
-        let data = try String(contentsOfFile: root + "/common/data/context_authored_v1/heldout.jsonl")
-        let rows = try data.split(separator: "\n").map { try JSONDecoder().decode(Row.self, from: Data($0.utf8)) }
-        for row in rows {
-            let prompt = CleanupMLXEvaluation.Model.lfm.prompt(row.input_text, context: row.context?.formatted)
-            let ids = tokenizer.encode(text: prompt, addSpecialTokens: false)
-            let reference = await gguf.encode(prompt, shouldAddBOS: false).map(Int.init)
-            #expect(ids == reference, "Tokenizer IDs differ for \(row.id)")
-        }
-    }
-
     @Test func trainingManifestPromptParity() throws {
         guard let root = ProcessInfo.processInfo.environment["TRANSCRIBER_MLX_TOKENIZER_PARITY_ROOT"] else { return }
         // Read the training literal as text, without executing Python or a template.
@@ -148,6 +130,7 @@ struct CleanupMLXEvaluationTests {
         guard let root = ProcessInfo.processInfo.environment["TRANSCRIBER_MLX_TOKENIZER_PARITY_ROOT"] else { return }
         let descriptor = ManagedCleanupModel.gemmaMLXEvaluation
         let directory = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".cache/transcriber/models/mlx-evaluation/" + descriptor.revision)
+        try requireLastingModelHome(directory)
         try descriptor.validate(modelURL: directory.appendingPathComponent(descriptor.modelFilename))
         let tokenizer = try await CleanupHFTokenizerLoader().load(from: directory)
         #expect(tokenizer.encode(text: "<bos>", addSpecialTokens: false) == [2])
@@ -229,7 +212,6 @@ struct CleanupMLXEvaluationTests {
         switch runtime {
         case "lfm-mlx": reference = "challengers/lfm25mlxq8_held.jsonl"
         case "gemma-mlx": reference = "challengers/gemmav12mlxq4_held.jsonl"
-        case "lfm-gguf": reference = "challengers/lfm25gguf_held.jsonl"
         case "qwen-gguf": reference = "challengers/qwen35gguf_q4km_held.jsonl"
         case "gemma-litert": reference = "litert/v12gpu_mtp_held.jsonl"
         default: throw NSError(domain: "CleanupEvaluation", code: 1)
@@ -250,6 +232,7 @@ struct CleanupMLXEvaluationTests {
             let descriptor: ManagedCleanupModel = model == .lfm ? .lfmMLXEvaluation : .gemmaMLXEvaluation
             let directory = environment["TRANSCRIBER_MLX_MODEL_DIR"].map { URL(fileURLWithPath: $0) }
                 ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".cache/transcriber/models/mlx-evaluation/" + descriptor.revision)
+            try requireLastingModelHome(directory)
             if environment["TRANSCRIBER_MLX_MODEL_DIR"] == nil {
                 try await ModelDownloadCoordinator.shared.download(descriptor.manifest(id: "cleanup-mlx-evaluation-" + model.rawValue), to: directory)
             }
@@ -264,9 +247,10 @@ struct CleanupMLXEvaluationTests {
                 }
             }
         } else {
-            let option: PostProcessorOption = runtime == "lfm-gguf" ? .lfmV12 : .qwenV12
-            let descriptor: ManagedCleanupModel = runtime == "lfm-gguf" ? .lfm : .qwen
+            let option = PostProcessorOption.qwenV12
+            let descriptor = ManagedCleanupModel.qwen
             let modelURL = option.cacheDirectory.appendingPathComponent(descriptor.modelFilename)
+            try requireLastingModelHome(modelURL)
             try descriptor.validate(modelURL: modelURL)
             let engine = Qwen3PostProcessor(modelURL: modelURL, systemPrompt: "ignored", inputFormat: option.inputFormat)
             let config = Qwen3PostProcessor.Configuration(modelURL: modelURL, systemPrompt: "ignored", inputFormat: option.inputFormat)
@@ -346,6 +330,7 @@ struct GemmaMTPEvaluationTests {
         if mode == "cleanup-legacy" {
             let target = ManagedCleanupModel.gemmaMLXEvaluation
             let directory = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".cache/transcriber/models/mlx-evaluation/" + target.revision)
+            try requireLastingModelHome(directory)
             let engine = try await CleanupMLXEvaluation(directory: directory, descriptor: target, model: .gemma)
             let load = Date().timeIntervalSince(start)
             _ = try await engine.process(rows[0].input, context: rows[0].appContext)
@@ -365,6 +350,7 @@ struct GemmaMTPEvaluationTests {
                 let artifact = try JSONDecoder().decode(GemmaMTPEvaluation.Artifact.self, from: Data(contentsOf: URL(fileURLWithPath: env["TRANSCRIBER_MTP_TARGET_MANIFEST"] ?? "/tmp/gemma-quill-e4b-manifest.json")))
                 target = artifact.descriptor; directory = URL(fileURLWithPath: artifact.directory)
             }
+            try requireLastingModelHome(directory)
             let engine = try await GemmaMTPEvaluation(targetDirectory: directory, target: target, drafterArtifact: draft, cleanup: cleanup)
             let load = Date().timeIntervalSince(start)
             let blocks = block == -1 ? [1, 3, 6] : [block]

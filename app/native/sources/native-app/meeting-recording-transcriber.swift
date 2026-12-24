@@ -297,11 +297,14 @@ actor MeetingRecordingTranscriber {
     func transcribe(
         url: URL,
         channel: Int? = nil,
+        windowSeconds: Double = MeetingRecordingTranscriber.windowSeconds,
+        minimumSeconds: Double = 0,
         infer: @Sendable (URL) async throws -> SpeechTranscriptionResult,
         progress: @Sendable (Double, String) async -> Void
     ) async throws -> SpeechTranscriptionResult {
-        let reader = try RecordingAudioWindowReader(url: url, seconds: Self.windowSeconds,
-                                                    overlapSeconds: Self.overlapSeconds, channel: channel)
+        let reader = try RecordingAudioWindowReader(url: url, seconds: windowSeconds,
+                                                    overlapSeconds: Self.overlapSeconds,
+                                                    minimumSeconds: minimumSeconds, channel: channel)
         defer { reader.close() }
         var transcript = ""
         var previousWindowText = ""

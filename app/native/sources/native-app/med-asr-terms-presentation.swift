@@ -77,7 +77,7 @@ enum MedASRTermsPresentation {
         content.isEditable = false
         content.isRichText = false
         content.isSelectable = true
-        content.font = AppFonts.font(size: 12)
+        content.font = AppFonts.font(size: MedASRTermsTextSize.caption)
         content.textContainerInset = NSSize(width: 8, height: 8)
         content.isVerticallyResizable = true
         content.isHorizontallyResizable = false
@@ -99,4 +99,9 @@ enum MedASRTermsPresentation {
         }
         return scroll
     }
+}
+
+// MARK: - TEXT SIZES
+private enum MedASRTermsTextSize {
+    static let caption: CGFloat = 12
 }

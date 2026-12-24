@@ -12,6 +12,10 @@ import TranscriberApp
 struct CLIContext {
     let supportDirectory: URL
     let databaseURL: URL
+    /// True when no --db-path, --support-dir or environment choice named the folder, so the
+    /// default below applies. A command that reads the app's own settings can then prefer the
+    /// folder of the app that contains it.
+    private(set) var supportDirectoryIsDefault = false
     /// A read-only context opens the store without write access, so a caller that promises to write
     /// nothing cannot, not even the journal mode a read-write open sets.
     var readOnly = false
@@ -55,6 +59,7 @@ struct CLIContext {
 
         self.supportDirectory = TranscriberPaths.defaultSupportDirectoryURL()
         self.databaseURL = self.supportDirectory.appendingPathComponent("transcriber.db")
+        supportDirectoryIsDefault = true
     }
 
     var store: DictationStore { DictationStore(databaseURL: databaseURL, readOnly: readOnly) }
@@ -321,6 +326,7 @@ struct MeetingDetailPayload: Encodable {
     let visualContext: String?
     let captureMode: String?
     let captureModeSegments: [MeetingCaptureModeSegment]
+    let transcriptionModel: String?
 
     init(_ record: MeetingRecord, speakerNames: [String: String] = [:]) {
         id = record.id
@@ -345,6 +351,7 @@ struct MeetingDetailPayload: Encodable {
         visualContext = record.visualContext
         captureMode = record.captureMode?.rawValue
         captureModeSegments = record.captureModeSegments
+        transcriptionModel = record.transcriptionModel
     }
 }
 
@@ -403,7 +410,7 @@ struct TranscriberCLI: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "transcriber-cli",
         abstract: "Agent-friendly CLI for local Skilled Transcriber meetings and dictations.",
-        subcommands: [SpecCommand.self, InfoCommand.self, ModelTermsCommand.self, TranscribeCommand.self, MeetingsCommand.self, SpeakersCommand.self, DictionaryCommand.self, DictationsCommand.self, HistoryCommand.self, SkillsCommand.self, UICommand.self]
+        subcommands: [SpecCommand.self, InfoCommand.self, ModelTermsCommand.self, TranscribeCommand.self, MistralCheckCommand.self, MeetingsCommand.self, SpeakersCommand.self, DictionaryCommand.self, DictationsCommand.self, HistoryCommand.self, SkillsCommand.self, UICommand.self, ConnectorCommand.self]
     )
 
     static func main() async {
@@ -504,7 +511,8 @@ struct TranscriberCLI: AsyncParsableCommand {
             .init(name: "spec", usage: "transcriber-cli spec", summary: "Show all commands, usage, and examples as JSON.", examples: ["transcriber-cli spec"]),
             .init(name: "info", usage: "transcriber-cli info [--db-path <path>] [--support-dir <dir>]", summary: "Show resolved support and database paths.", examples: ["transcriber-cli info", "transcriber-cli info --support-dir ~/Library/Application\\ Support/Skilled\\ Transcriber"]),
             .init(name: "model-terms", usage: "transcriber-cli model-terms medasr [--accept]", summary: "Read MedASR's terms and optionally record acceptance on this Mac.", examples: ["transcriber-cli model-terms medasr", "transcriber-cli model-terms medasr --accept"]),
-            .init(name: "transcribe", usage: "transcriber-cli transcribe <file> [--format text|json|markdown] [--model \(TranscribeModel.allCases.map(\.rawValue).joined(separator: "|"))] [--summarize] [--save-meeting] [--title <title>] [--output <path>] [--dictionary <path>]", summary: "Transcribe a local mp3, mp4, m4a, or wav file with Skilled Transcriber's bundled local ASR models.", examples: ["transcriber-cli transcribe call.mp3", "transcriber-cli transcribe call.m4a --format json", "transcriber-cli transcribe call.wav --model nemotron35 --dictionary dictionary.json"]),
+            .init(name: "transcribe", usage: "transcriber-cli transcribe <file> [--format text|json|markdown] [--model \(TranscribeModel.allCases.map(\.rawValue).joined(separator: "|"))] [--summarize] [--save-meeting] [--title <title>] [--output <path>] [--dictionary <path>] [--send-audio-to-mistral]", summary: "Transcribe a local mp3, mp4, m4a or wav file with Skilled Transcriber's bundled local ASR models, or with voxtral-small-3.1 at Mistral. It refuses --model voxtral-small-3.1 while Privacy mode is on in the app, and --send-audio-to-mistral does not lift that refusal. The reason is \"Privacy mode sends no audio to Mistral.\" and the fix is \"Turn Privacy mode off in the app, or choose a local --model.\"", examples: ["transcriber-cli transcribe call.mp3", "transcriber-cli transcribe call.m4a --format json", "transcriber-cli transcribe call.wav --model nemotron35 --dictionary dictionary.json"]),
+            .init(name: "mistral-check", usage: "transcriber-cli mistral-check <file>... [--realtime] [--support-dir <dir>]", summary: "Send audio files to Mistral with the stored key and print timing, speakers and text. Costs money on the account. It refuses while Privacy mode is on in the app. The reason is \"Privacy mode sends no audio to Mistral.\" and the fix is \"Turn Privacy mode off in the app, or choose a local --model.\"", examples: ["transcriber-cli mistral-check sample.wav --realtime"]),
             .init(name: "meetings list", usage: "transcriber-cli meetings list [--limit <n>] [--folder-id <id>]", summary: "List recent meetings.", examples: ["transcriber-cli meetings list --limit 5", "transcriber-cli meetings list --folder-id 2"]),
             .init(name: "meetings get", usage: "transcriber-cli meetings get <id>", summary: "Return a full meeting record.", examples: ["transcriber-cli meetings get 42"]),
             .init(name: "meetings search", usage: "transcriber-cli meetings search <query> [--limit <1-50>] [--from <ISO8601>] [--until <ISO8601>]", summary: "Search meetings by words. Read-only.", examples: ["transcriber-cli meetings search budget --limit 3"]),
@@ -534,7 +542,7 @@ struct TranscriberCLI: AsyncParsableCommand {
             .init(name: "dictionary import", usage: "transcriber-cli dictionary import <file> [--dry-run] [--support-dir <dir>]", summary: "Merge a portable dictionary file or a Skilled Transcriber config.json as the Dictionary screen's import does, with added, updated, skipped and adjusted counts.", examples: ["transcriber-cli dictionary import words.json --dry-run"]),
             .init(name: "dictionary export", usage: "transcriber-cli dictionary export [--output <new-file>] [--dry-run] [--support-dir <dir>]", summary: "Write the Dictionary screen's portable JSON file to a new path, or return its words in data.words. Never changes config.json.", examples: ["transcriber-cli dictionary export", "transcriber-cli dictionary export --output words.json"]),
             .init(name: "dictionary apply", usage: "transcriber-cli dictionary apply (--text <text> | --stdin | --meeting <id>) [--only-changed] [--db-path <path>] [--support-dir <dir>]", summary: "List what the dictionary would replace in a text or a meeting transcript, line by line. Saves nothing.", examples: ["transcriber-cli dictionary apply --text \"we deployed kubernetes\"", "transcriber-cli dictionary apply --meeting 42 --only-changed"]),
-        ] + UICommand.specEntries + MeetingsEndCommandSpec.entries)
+        ] + UICommand.specEntries + MeetingsEndCommandSpec.entries + ConnectorCommand.specEntries)
     }
 }
 
@@ -832,7 +840,7 @@ struct MeetingsRepairTranscriptCommand: AsyncParsableCommand {
             command: "transcriber-cli meetings repair-transcript",
             data: result,
             dbPath: context.databaseURL,
-            warnings: warnings
+            warnings: warnings + [result.notice].compactMap { $0 }
         )
     }
 
@@ -997,7 +1005,12 @@ struct MeetingsSplitCommand: ParsableCommand {
         )
         let context = CLIContext(options: global, readOnly: !request.apply)
         try ensureDatabaseAvailable(context, command: "transcriber-cli meetings split")
+        // The dry run reads any library. A split writes into tables an older one does not have yet.
+        let warnings = request.apply ? migrationWarnings(context) : []
         let payload = try Self.payload(context: context, meetingID: id, request: request)
-        emitSuccess(command: "transcriber-cli meetings split", data: payload, dbPath: context.databaseURL)
+        if payload.changed {
+            TranscriberNotifications.postDataDidChange()
+        }
+        emitSuccess(command: "transcriber-cli meetings split", data: payload, dbPath: context.databaseURL, warnings: warnings)
     }
 }

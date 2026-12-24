@@ -8,6 +8,8 @@ enum WavWriter {
     static let sampleRate: UInt32 = 16_000
     static let channels: UInt16 = 1
     static let bitsPerSample: UInt16 = 16
+    /// Bytes before the first sample in every file this app writes.
+    static let headerSize = 44
 
     static func header(dataSize: Int, channels: UInt16 = WavWriter.channels) -> Data {
         header(dataSize: UInt32(clamping: dataSize), channels: channels)
@@ -59,6 +61,32 @@ enum WavWriter {
         return Int64(bytes / blockAlign) / 16
     }
 
+    /// Puts silence in front of a finished mono file of ours, so its audio starts that much later.
+    static func prependSilence(seconds: TimeInterval, to url: URL) throws {
+        let silence = Int((seconds * Double(sampleRate)).rounded()) * 2
+        guard silence > 0 else { return }
+        let source = try FileHandle(forReadingFrom: url)
+        defer { try? source.close() }
+        let audio = max(0, Int(try source.seekToEnd()) - 44)
+        try source.seek(toOffset: 44)
+        let shifted = url.deletingLastPathComponent().appendingPathComponent(UUID().uuidString).appendingPathExtension("wav")
+        FileManager.default.createFile(atPath: shifted.path, contents: nil)
+        do {
+            let target = try FileHandle(forWritingTo: shifted)
+            defer { try? target.close() }
+            try target.write(contentsOf: header(dataSize: silence + audio))
+            // A hole reads as zeros, so a long wait costs no memory and no disk.
+            try target.seek(toOffset: UInt64(44 + silence))
+            while let block = try source.read(upToCount: 1 << 20), !block.isEmpty {
+                try target.write(contentsOf: block)
+            }
+            _ = try FileManager.default.replaceItemAt(url, withItemAt: shifted)
+        } catch {
+            try? FileManager.default.removeItem(at: shifted)
+            throw error
+        }
+    }
+
     /// Write Float32 samples to a temporary 16kHz mono Int16 WAV file.
     static func writeTemporaryWAV(samples: [Float], directoryName: String = "transcriber-wav-temp") throws -> URL {
         let dir = FileManager.default.temporaryDirectory
@@ -72,7 +100,7 @@ enum WavWriter {
         }
 
         var data = Data()
-        let dataSize = UInt32(int16Samples.count * 2)
+        let dataSize = int16Samples.count * 2
         data.append(header(dataSize: dataSize))
         int16Samples.withUnsafeBufferPointer { data.append(Data(buffer: $0)) }
 
@@ -87,7 +115,7 @@ enum WavWriter {
         }
 
         var data = Data()
-        data.append(header(dataSize: UInt32(int16Samples.count * 2)))
+        data.append(header(dataSize: int16Samples.count * 2))
         int16Samples.withUnsafeBufferPointer { data.append(Data(buffer: $0)) }
         try data.write(to: url)
     }

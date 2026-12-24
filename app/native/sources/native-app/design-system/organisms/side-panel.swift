@@ -5,10 +5,9 @@
 import SwiftUI
 
 // MARK: - 1. SIDE PANEL
-/// The host owns Escape ordering so a nested search or menu can dismiss first.
+/// The host gives the panel its width, and owns Escape ordering so a nested search or menu can
+/// dismiss first.
 struct TranscriberSidePanel<Content: View, Footer: View>: View {
-    /// The panel's width in unzoomed points, wide enough for a field row and a slider's labels.
-    static var widthPoints: CGFloat { 300 }
     /// The header and footer bars in unzoomed points, matching the chat header so the two lines meet.
     static var barHeightPoints: CGFloat { 44 }
 
@@ -37,14 +36,12 @@ struct TranscriberSidePanel<Content: View, Footer: View>: View {
                 .padding(.horizontal, TranscriberTheme.spacing16)
                 .frame(height: rem(Self.barHeightPoints))
         }
-        .frame(maxWidth: rem(Self.widthPoints))
-        .frame(maxHeight: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background {
             // Only the sheet casts a shadow. The fields must stay flat on the raised surface.
             Rectangle()
                 .fill(docks ? TranscriberTheme.backgroundBase : TranscriberTheme.backgroundRaised)
-                .shadow(color: TranscriberTheme.shadow.opacity(docks ? 0 : 0.45),
-                        radius: rem(18), x: -TranscriberTheme.spacing4)
+                .transcriberElevation(docks ? nil : .floating)
         }
         .overlay(alignment: .leading) {
             Rectangle().fill(TranscriberTheme.surfaceBorder).frame(width: TranscriberTheme.hairline).accessibilityHidden(true)

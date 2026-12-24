@@ -119,8 +119,8 @@ Apache-2.0 texts and the unique license and NOTICE texts that ship only in the p
     terms are not bundled in this repository; the Gemma audio code port above has its own Apache-2.0
     LICENSE. The Gemma terms stay a lawyer confirmation point (L6), with no legal conclusion here.
   - Granite Speech 4.1: Apache-2.0, IBM. Voxtral Mini: Apache-2.0, Mistral AI.
-  - Cotypist and cleanup: Qwen 3.5 Apache-2.0 (Qwen); LFM 2.5 LFM 1.0 license (LiquidAI); Gemma
-    cleanup `google/gemma-4-E2B-it` Gemma 4 license (Google), same L6 point; s1-mini s1-mini license
+  - Cotypist and cleanup: Qwen 3.5 Apache-2.0 (Qwen); Gemma cleanup
+    `google/gemma-4-E2B-it` Gemma 4 license (Google), same L6 point; s1-mini s1-mini license
     (superwhisper).
 - **Phonon-2.5 weights** (downloaded on demand): CC-BY-4.0, Fermion Research and NVIDIA Parakeet
   base; Core ML conversion. Bundled terms:

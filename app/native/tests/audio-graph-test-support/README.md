@@ -50,6 +50,6 @@ Section 3 of the [maintenance README](../../../maintenance/README.md) holds the 
 
 ## 5. RELATED
 
-- [README of the folder above](../../README.md)
+- [Parent package README](../../README.md)
 - [Architecture document](../../../ARCHITECTURE.md)
 - [maintenance README](../../../maintenance/README.md)

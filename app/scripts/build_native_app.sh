@@ -382,6 +382,14 @@ cat > "$STAGED_APP_DIR/Contents/Info.plist" <<PLIST
       <key>UTTypeDescription</key>
       <string>Skilled Transcriber sidebar navigation item</string>
     </dict>
+    <dict>
+      <key>UTTypeIdentifier</key>
+      <string>app.transcriber.local-filing</string>
+      <key>UTTypeConformsTo</key>
+      <array><string>public.data</string></array>
+      <key>UTTypeDescription</key>
+      <string>Meeting or folder being filed</string>
+    </dict>
   </array>
   <key>CFBundleIconFile</key>
   <string>app.icns</string>
@@ -405,6 +413,8 @@ cat > "$STAGED_APP_DIR/Contents/Info.plist" <<PLIST
   <string>$APP_DISPLAY_NAME reads calendar events to help with meeting recordings.</string>
   <key>NSContactsUsageDescription</key>
   <string>$APP_DISPLAY_NAME lets you add people from Contacts to meeting notes.</string>
+  <key>NSBluetoothAlwaysUsageDescription</key>
+  <string>$APP_DISPLAY_NAME reads paired headphones and speakers to switch the sound output from the Bluetooth audio widget.</string>
   <key>SUFeedURL</key>
   <string>$SPARKLE_FEED_URL</string>
   <key>SUPublicEDKey</key>

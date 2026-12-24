@@ -237,14 +237,13 @@ final class MeetingSessionDiagnostics {
 
     private let outputDirectory: URL?
     private let cleanedMicURL: URL?
-    private let cleanedMicFile: FileHandle?
+    private let cleanedMicFile: WavRecordingFile?
     private let lock = OSAllocatedUnfairLock(initialState: CleanedMicState())
     private let enabled: Bool
     private static let maxDiagnosticRuns = 10
     private static let maxDiagnosticBytes = 2 * 1_024 * 1_024 * 1_024
 
     private struct CleanedMicState {
-        var bytesWritten = 0
         var stats = AudioSampleStats()
         var isClosed = false
     }
@@ -277,9 +276,7 @@ final class MeetingSessionDiagnostics {
             try FileManager.default.createDirectory(at: runDirectory, withIntermediateDirectories: true)
             Self.pruneOldRuns(in: diagnosticsRoot, preserving: runDirectory)
             let cleanedURL = runDirectory.appendingPathComponent("cleaned-mic-aec.wav")
-            FileManager.default.createFile(atPath: cleanedURL.path, contents: nil)
-            let file = FileHandle(forWritingAtPath: cleanedURL.path)
-            file?.write(WavWriter.header(dataSize: 0))
+            let file = try WavRecordingFile(url: cleanedURL)
             outputDirectory = runDirectory
             cleanedMicURL = cleanedURL
             cleanedMicFile = file
@@ -297,8 +294,7 @@ final class MeetingSessionDiagnostics {
         let data = samples.withUnsafeBufferPointer { Data(buffer: $0) }
         lock.withLock { state in
             guard !state.isClosed else { return }
-            cleanedMicFile?.write(data)
-            state.bytesWritten += data.count
+            cleanedMicFile?.append(data)
             state.stats.addInt16(samples)
         }
     }
@@ -387,9 +383,7 @@ final class MeetingSessionDiagnostics {
             state.isClosed = true
             return state
         }
-        cleanedMicFile.seek(toFileOffset: 0)
-        cleanedMicFile.write(WavWriter.header(dataSize: UInt32(finalState.bytesWritten)))
-        cleanedMicFile.closeFile()
+        _ = cleanedMicFile.finish()
         return finalState.stats.snapshot()
     }
 

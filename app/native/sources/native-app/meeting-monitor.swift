@@ -21,7 +21,20 @@ final class MeetingMonitor {
     var onActivityCandidateChanged: ((MeetingCandidate?) -> Void)?
     var onPromptCandidateChanged: ((MeetingCandidate?) -> Void)?
     var onCallEndDecided: ((MeetingCallEndDecision, MeetingEndRule, MeetingEndSignals) -> Void)?
+    var onCallEndAlive: (() -> Void)?
     var onNextCallCandidate: ((MeetingCandidate, TimeInterval?) -> Void)?
+    /// Called each time detection is told until when it rests.
+    var onRestChanged: ((Date) -> Void)?
+    /// Until when detection rests, once it was told.
+    private(set) var restsUntil: Date? {
+        didSet { if let restsUntil { onRestChanged?(restsUntil) } }
+    }
+    /// The end of the rest after a discard. The capture ends later than the discard, and a dictation may
+    /// follow, so neither makes that rest shorter. The next recording ends it.
+    private var discardRestEnd: Date?
+
+    /// How long detection rests after a recording or a dictation.
+    nonisolated static let cooldown: TimeInterval = 15
 
     private lazy var detectionService = MeetingDetectionService(
         contextProvider: { [weak self] now in
@@ -38,6 +51,9 @@ final class MeetingMonitor {
         },
         nextCallHandler: { [weak self] candidate, gap in
             self?.onNextCallCandidate?(candidate, gap)
+        },
+        callEndAliveHandler: { [weak self] in
+            self?.onCallEndAlive?()
         }
     )
 
@@ -100,35 +116,40 @@ final class MeetingMonitor {
     }
 
     func suppress(for duration: TimeInterval = 120) {
+        restsUntil = Date().addingTimeInterval(duration)
         Task { [detectionService] in
             await detectionService.suppress(for: duration)
         }
     }
 
     func suppressWhileActive() {
+        restsUntil = .distantFuture
         let monitoringMode = currentMonitoringMode()
         Task { [detectionService] in
             await detectionService.suppressWhileActive(monitoringMode: monitoringMode)
         }
     }
 
+    /// Looks again after the usual rest, or once the rest after a discard is over.
     func resumeAfterCooldown() {
+        let end = max(Date().addingTimeInterval(Self.cooldown), discardRestEnd ?? .distantPast)
+        restsUntil = end
         let monitoringMode = currentMonitoringMode()
         Task { [detectionService] in
-            await detectionService.resumeAfterCooldown(monitoringMode: monitoringMode)
+            await detectionService.resume(at: end, monitoringMode: monitoringMode)
         }
     }
 
     /// Re-arms detection after a deliberate discard, but keeps the prompt quiet for the rest of
     /// the call, so "Record this meeting?" does not return seconds after the person threw the
-    /// recording away. One task orders the two, so the longer quiet always wins.
+    /// recording away. The end of its capture and a dictation resume detection too, and keep to it.
     func resumeAfterDiscard(suppressingFor duration: TimeInterval) {
-        let monitoringMode = currentMonitoringMode()
-        Task { [detectionService] in
-            await detectionService.resumeAfterCooldown(monitoringMode: monitoringMode)
-            await detectionService.suppress(for: duration)
-        }
+        discardRestEnd = Date().addingTimeInterval(duration)
+        resumeAfterCooldown()
     }
+
+    /// Ends the rest after a discard, for when another recording captures.
+    func endDiscardRest() { discardRestEnd = nil }
 
     func markPromptShown(_ candidate: MeetingCandidate) {
         Task { [detectionService] in
@@ -211,7 +232,8 @@ final class MeetingMonitor {
             callEndCountdownSeconds: lifecycle.callEndCountdownSeconds,
             callEndSilenceThresholdSeconds: lifecycle.callEndSilenceThresholdSeconds,
             callEndMergeFloorSeconds: lifecycle.callEndMergeFloorSeconds,
-            callEndSplitThresholdSeconds: lifecycle.callEndSplitThresholdSeconds
+            callEndSplitThresholdSeconds: lifecycle.callEndSplitThresholdSeconds,
+            meetingAutoStopEnabled: lifecycle.meetingAutoStopEnabled
         )
     }
 
@@ -221,17 +243,31 @@ final class MeetingMonitor {
         Task { await service.keepRecordingAfterCallEnd(countdownSeconds: seconds) }
     }
 
+    func isSourceInputRunning() async -> Bool {
+        await detectionService.isSourceInputRunning()
+    }
+
+    /// A changed setting judges any waiting end evidence again.
+    func rejudgeCallEnd() {
+        let service = detectionService
+        let monitoringMode = currentMonitoringMode()
+        Task {
+            await service.resetCallEndReportState()
+            await service.scheduleEvaluation(.manualRefresh, monitoringMode: monitoringMode)
+        }
+    }
+
 
 }
 
 // MARK: - 3. MEETING PROMPT UPDATE
-private enum MeetingPromptUpdate {
+enum MeetingPromptUpdate {
     case show(MeetingCandidate)
     case hide
 }
 
 // MARK: - 4. MEETING DETECTION EVALUATION CONTEXT
-private struct MeetingDetectionEvaluationContext {
+struct MeetingDetectionEvaluationContext {
     let deviceMicActive: Bool
     let cameraActive: Bool
     let sensorAttributions: SensorAttributionSnapshot
@@ -253,6 +289,7 @@ private struct MeetingDetectionEvaluationContext {
     let callEndSilenceThresholdSeconds: TimeInterval
     let callEndMergeFloorSeconds: TimeInterval
     let callEndSplitThresholdSeconds: TimeInterval
+    var meetingAutoStopEnabled: Bool = true
 
     static let disabled = MeetingDetectionEvaluationContext(
         deviceMicActive: false,
@@ -358,24 +395,31 @@ enum MeetingMediaSignalFilter {
 }
 
 // MARK: - 7. MEETING DETECTION SERVICE
-private actor MeetingDetectionService {
+actor MeetingDetectionService {
     private static let logger = Logger(subsystem: "com.skilled.transcriber.native", category: "MeetingDetection")
 
     private let contextProvider: @MainActor (Date) -> MeetingDetectionEvaluationContext
     private let activityHandler: @MainActor (MeetingCandidate?) -> Void
     private let promptHandler: @MainActor (MeetingPromptUpdate) -> Void
     private let endDecisionHandler: @MainActor (MeetingCallEndDecision, MeetingEndRule, MeetingEndSignals) -> Void
+    private let callEndAliveHandler: @MainActor () -> Void
     private let nextCallHandler: @MainActor (MeetingCandidate, TimeInterval?) -> Void
     private let resolver = MeetingCandidateResolver()
     private let mediaSessionTracker = MeetingMediaSessionTracker()
     private let signalCollector = MeetingSignalCollector()
-    private let audioAttributionService = AudioAttributionService()
+    private let audioAttributionService: AudioAttributionService
     private let promptState = MeetingPromptStateMachine()
     private let refreshPolicy = MeetingSignalRefreshPolicy()
-    private let endSignalReader = MeetingEndSignalReader()
+    private let endSignalReader: MeetingEndSignalReader
     private var silenceTracker = MeetingSilenceAutoStopTracker()
+    private var endReportState = MeetingCallEndReportState()
+    private var lastSourceInputRunning = false
+    private var loggedSourceTracking = false
     private var lastSourceCandidateAt: Date?
     private var callSignalLogState = MeetingCallSignalLogState()
+    /// The time an evaluation reads. A test sets it, so a quiet run passes its
+    /// threshold without waiting for the wall clock.
+    private var clock: @Sendable () -> Date = { Date() }
 
     private var fallbackEvaluationTask: Task<Void, Never>?
     private var debounceEvaluationTask: Task<Void, Never>?
@@ -386,7 +430,7 @@ private actor MeetingDetectionService {
     private var lastLoggedCandidateID: String?
     private var lastSuppressionLogKey: String?
     private var signalRefreshState = MeetingSignalRefreshState()
-    private var currentFallbackInterval: TimeInterval?
+    private(set) var currentFallbackInterval: TimeInterval?
     private var resetTask: Task<Void, Never>?
     private var latestLifecycleGeneration = 0
     private var isStarted = false
@@ -397,34 +441,57 @@ private actor MeetingDetectionService {
         activityHandler: @escaping @MainActor (MeetingCandidate?) -> Void,
         promptHandler: @escaping @MainActor (MeetingPromptUpdate) -> Void,
         endDecisionHandler: @escaping @MainActor (MeetingCallEndDecision, MeetingEndRule, MeetingEndSignals) -> Void,
-        nextCallHandler: @escaping @MainActor (MeetingCandidate, TimeInterval?) -> Void
+        nextCallHandler: @escaping @MainActor (MeetingCandidate, TimeInterval?) -> Void,
+        audioAttributionService: AudioAttributionService = AudioAttributionService(),
+        endSignalReader: MeetingEndSignalReader = MeetingEndSignalReader(),
+        callEndAliveHandler: @escaping @MainActor () -> Void = {}
     ) {
         self.contextProvider = contextProvider
         self.activityHandler = activityHandler
         self.promptHandler = promptHandler
         self.endDecisionHandler = endDecisionHandler
         self.nextCallHandler = nextCallHandler
+        self.audioAttributionService = audioAttributionService
+        self.endSignalReader = endSignalReader
+        self.callEndAliveHandler = callEndAliveHandler
     }
 
     func start(generation: Int, monitoringMode: MeetingMonitoringMode) async {
-        if let resetTask {
-            await resetTask.value
-            self.resetTask = nil
+        // Wait for every cleanup a stop still owes. A stop that lands during
+        // the wait chains a newer cleanup behind the one awaited, so the loop
+        // re-reads the chain head until it stops advancing. The head is never
+        // cleared here, so every later start waits for the same resets.
+        while let pending = resetTask {
+            await pending.value
+            if pending == resetTask { break }
         }
         guard generation >= latestLifecycleGeneration else { return }
         latestLifecycleGeneration = generation
-        guard !isStarted else { return }
         isStarted = true
         self.monitoringMode = monitoringMode
-        endSignalReader.reset()
+        endReportState.reset()
+        loggedSourceTracking = false
+        await endSignalReader.reset()
+        // A stop or a newer start can land while the reader reset awaited.
+        // Only the transition that still owns the generation installs state,
+        // and it installs the mode that is current now, because a mode change
+        // can land in the same wait.
+        guard latestLifecycleGeneration == generation, isStarted else { return }
+        let currentMode = self.monitoringMode
+        if case .sourceLiveness(_, let source) = currentMode {
+            // A recording that starts before discovery retained a client
+            // asks for a seed, so source liveness is not blind.
+            await audioAttributionService.requestTrackedSeedIfNeeded(for: source.sourceBundleID)
+            guard latestLifecycleGeneration == generation, isStarted else { return }
+        }
         silenceTracker.cancel()
         lastSourceCandidateAt = nil
-        guard monitoringMode.performsEvaluation else {
+        if currentMode.performsEvaluation {
+            installFallbackEvaluationLoop(interval: fallbackInterval(for: currentMode))
+            scheduleEvaluation(.startup)
+        } else {
             suspendEvaluationLoop()
-            return
         }
-        installFallbackEvaluationLoop(interval: fallbackInterval(for: monitoringMode))
-        scheduleEvaluation(.startup)
     }
 
     func stop(generation: Int) async {
@@ -446,17 +513,26 @@ private actor MeetingDetectionService {
         currentFallbackInterval = nil
         signalRefreshState = MeetingSignalRefreshState()
         monitoringMode = .discovery
-        endSignalReader.reset()
+        endReportState.reset()
+        loggedSourceTracking = false
         silenceTracker.cancel()
         lastSourceCandidateAt = nil
-        let resetTask = Task { [audioAttributionService, mediaSessionTracker] in
+        // The cleanup task is assigned before any suspension and chains behind
+        // the previous one, so a start that lands mid-cleanup waits for every
+        // reset this stop owes instead of beginning a session against state
+        // the stop is still clearing.
+        let previous = resetTask
+        let resetTask = Task { [endSignalReader, audioAttributionService, mediaSessionTracker] in
+            await previous?.value
+            await endSignalReader.reset()
             await audioAttributionService.reset()
             await mediaSessionTracker.reset()
         }
         self.resetTask = resetTask
         await resetTask.value
-        guard latestLifecycleGeneration == generation else { return }
-        self.resetTask = nil
+        // A newer transition owns the state and the cleanup chain now, so this
+        // stop leaves both to it.
+        guard latestLifecycleGeneration == generation, !isStarted else { return }
         promptState.resetVisiblePrompt()
         emitPromptUpdate(.hide)
     }
@@ -464,9 +540,9 @@ private actor MeetingDetectionService {
     func scheduleEvaluation(
         _ trigger: MeetingDetectionTrigger,
         monitoringMode: MeetingMonitoringMode
-    ) {
+    ) async {
         guard isStarted else { return }
-        applyMonitoringMode(monitoringMode)
+        await applyMonitoringMode(monitoringMode)
         guard monitoringMode.performsEvaluation else { return }
         scheduleEvaluation(trigger)
     }
@@ -490,15 +566,15 @@ private actor MeetingDetectionService {
         dismissVisiblePromptForSuppression()
     }
 
-    func suppressWhileActive(monitoringMode: MeetingMonitoringMode) {
+    func suppressWhileActive(monitoringMode: MeetingMonitoringMode) async {
         globalSuppressUntil = .distantFuture
         dismissVisiblePromptForSuppression()
-        applyMonitoringMode(monitoringMode)
+        await applyMonitoringMode(monitoringMode)
     }
 
-    func resumeAfterCooldown(monitoringMode: MeetingMonitoringMode) {
-        globalSuppressUntil = Date().addingTimeInterval(15)
-        applyMonitoringMode(monitoringMode)
+    func resume(at end: Date, monitoringMode: MeetingMonitoringMode) async {
+        globalSuppressUntil = end
+        await applyMonitoringMode(monitoringMode)
         scheduleEvaluation(.promptStateChanged)
     }
 
@@ -509,13 +585,13 @@ private actor MeetingDetectionService {
 
     func markPromptAutoDismissed(_ candidate: MeetingCandidate) {
         promptState.markAutoDismissed(candidate)
-        log("prompt_auto_dismissed id=\(candidate.id)")
+        log("prompt_auto_dismissed id=\(candidate.logTag)")
         scheduleEvaluation(.promptStateChanged)
     }
 
     func markPromptUserDismissed(_ candidate: MeetingCandidate) {
         promptState.markUserDismissed(candidate)
-        log("prompt_suppressed id=\(candidate.id) reason=user_dismissed")
+        log("prompt_suppressed id=\(candidate.logTag) reason=user_dismissed")
         scheduleEvaluation(.promptStateChanged)
     }
 
@@ -527,14 +603,14 @@ private actor MeetingDetectionService {
     func markRecordingStarted(
         _ candidate: MeetingCandidate?,
         monitoringMode: MeetingMonitoringMode
-    ) {
+    ) async {
         if let candidate {
-            log("recording_started id=\(candidate.id)")
+            log("recording_started id=\(candidate.logTag)")
             associateActiveRecording(with: candidate)
         } else {
             log("recording_started")
         }
-        applyMonitoringMode(monitoringMode)
+        await applyMonitoringMode(monitoringMode)
         scheduleEvaluation(.promptStateChanged)
     }
 
@@ -566,7 +642,7 @@ private actor MeetingDetectionService {
 
     private func evaluateNow(trigger: MeetingDetectionTrigger) async {
         let totalStart = Date()
-        let now = Date()
+        let now = clock()
         let context = await contextProvider(now)
         guard isStarted else { return }
         monitoringMode = context.monitoringMode
@@ -592,6 +668,11 @@ private actor MeetingDetectionService {
                 sensorSnapshot: context.sensorAttributions,
                 now: now
             )
+            // A stop or a monitoring mode change can land while the read
+            // awaited its probes. The signals then belong to a dead session,
+            // so they reach neither the controller nor the fresh reader state.
+            guard !Task.isCancelled, isStarted, monitoringMode == context.monitoringMode else { return }
+            lastSourceInputRunning = signals.trackedClientAvailable && signals.input == .running
             if signals.trackedClientAvailable {
                 sourceInputRunning = signals.input == .running
                 if signals.input != .running, let bundleID = source.sourceBundleID {
@@ -616,10 +697,27 @@ private actor MeetingDetectionService {
                 grace: context.callEndGraceSeconds,
                 now: now
             )
-            if case .ended(let reason) = decision {
-                let action = MeetingCallEndPolicy.action(decision: decision, rule: rule, autoStopEnabled: true)
-                log("\(reason.logLine) action=\(action == .stopNow ? "stop_now" : "countdown")")
+            switch endReportState.observe(
+                decision,
+                callSeenAlive: MeetingCallEndPolicy.callSeenAlive(signals: signals, rule: rule)
+            ) {
+            case .newEnd:
+                let action = MeetingCallEndPolicy.action(
+                    decision: decision,
+                    rule: rule,
+                    autoStopEnabled: context.meetingAutoStopEnabled
+                )
+                if let reason = decision.reason {
+                    log("\(reason.logLine) action=\(action.logName)")
+                }
                 await endDecisionHandler(decision, rule, signals)
+                guard !Task.isCancelled, isStarted, monitoringMode == context.monitoringMode else { return }
+            case .becameAlive:
+                silenceTracker.cancel()
+                await callEndAliveHandler()
+                guard !Task.isCancelled, isStarted, monitoringMode == context.monitoringMode else { return }
+            case .repeatedEnd, .none:
+                break
             }
         }
         let cheapMediaSignals = MeetingMediaSignalFilter.apply(
@@ -632,19 +730,27 @@ private actor MeetingDetectionService {
         )
         signalRefreshState.hasMicOrCameraSignal = cheapMediaSignals.hasMicOrCameraSignal
         signalRefreshState.hasCalendarEvent = context.calendarEvent != nil
+        // A switch to the browser looks at its windows at once, so the app in front counts already here.
+        signalRefreshState.foregroundIsMeetingCapableApp = Self.isMeetingCapableApp(context.foregroundBundleID)
         signalRefreshState.hasPromptVisible = context.promptVisibility.isVisible
 
         if let livenessRule,
            livenessRule.sourceClass == .unreliable,
            context.isRecording {
             silenceTracker.configure(threshold: context.callEndSilenceThresholdSeconds)
+            let micQuiet = !cheapMediaSignals.micActive
+            let systemQuiet = !context.selfAudioActivityActive
             let silenceDecision = silenceTracker.tick(
                 now: now,
-                micQuiet: !cheapMediaSignals.micActive,
-                systemQuiet: !context.selfAudioActivityActive,
+                micQuiet: micQuiet,
+                systemQuiet: systemQuiet,
                 isPaused: context.isPausedRecording,
                 sourceClass: livenessRule.sourceClass
             )
+            if (!micQuiet || !systemQuiet), endReportState.observeActivity(signal: .silence) {
+                await callEndAliveHandler()
+                guard !Task.isCancelled, isStarted, monitoringMode == context.monitoringMode else { return }
+            }
             if silenceDecision == .scheduleStop {
                 let reason = MeetingEndReason(
                     source: livenessRule.source,
@@ -655,8 +761,16 @@ private actor MeetingDetectionService {
                 )
                 var syntheticSignals = MeetingEndSignals()
                 syntheticSignals.observedAt = now
-                log("\(reason.logLine) action=countdown")
-                await endDecisionHandler(.ended(reason), livenessRule, syntheticSignals)
+                guard !Task.isCancelled, isStarted, monitoringMode == context.monitoringMode else { return }
+                if endReportState.shouldReportEnd(reason) {
+                    let action = MeetingCallEndPolicy.action(
+                        decision: .ended(reason),
+                        rule: livenessRule,
+                        autoStopEnabled: context.meetingAutoStopEnabled
+                    )
+                    log("\(reason.logLine) action=\(action.logName)")
+                    await endDecisionHandler(.ended(reason), livenessRule, syntheticSignals)
+                }
             }
         }
 
@@ -696,6 +810,19 @@ private actor MeetingDetectionService {
         guard !Task.isCancelled,
               isStarted,
               monitoringMode == context.monitoringMode else { return }
+        if case .sourceLiveness(_, let source) = context.monitoringMode, !loggedSourceTracking {
+            loggedSourceTracking = true
+            let trackedNow = await audioAttributionService.trackedProcessesSnapshot()
+            guard !Task.isCancelled,
+                  isStarted,
+                  monitoringMode == context.monitoringMode else { return }
+            let matching = source.sourceBundleID.map { bundle in
+                trackedNow.filter { MeetingAutoStopPolicy.bundleIDsReferToSameApp($0.bundleID, bundle) }.count
+            } ?? 0
+            if matching == 0 {
+                log("call_end_client_tracking source=\(MeetingCallEndPolicy.source(for: source).rawValue) source_bundle=\(source.sourceBundleID ?? "none") tracked=\(trackedNow.count) matching=\(matching)")
+            }
+        }
         if refreshDecision.refreshBrowserMeetings {
             signalRefreshState.lastBrowserRefreshAt = now
         }
@@ -824,7 +951,7 @@ private actor MeetingDetectionService {
         switch decision.action {
         case .show:
             guard let candidate = decision.candidate else { return }
-            log("prompt_shown id=\(candidate.id) platform=\(candidate.platform.displayName) app=\(candidate.appName)")
+            log("prompt_shown id=\(candidate.logTag) platform=\(candidate.platform.displayName) app=\(candidate.appName)")
             emitPromptUpdate(.show(candidate))
         case .hide:
             emitPromptUpdate(.hide)
@@ -888,7 +1015,7 @@ private actor MeetingDetectionService {
         guard candidate?.id != lastLoggedCandidateID else { return }
         lastLoggedCandidateID = candidate?.id
         if let candidate {
-            log("candidate_detected id=\(candidate.id) platform=\(candidate.platform.displayName) app=\(candidate.appName)")
+            log("candidate_detected id=\(candidate.logTag) platform=\(candidate.platform.displayName) app=\(candidate.appName)")
         }
     }
 
@@ -902,25 +1029,37 @@ private actor MeetingDetectionService {
         lastSuppressionLogKey = key
         switch decision.reason {
         case .autoDismissedSuppression:
-            log("prompt_suppressed id=\(candidate.id) reason=auto_dismissed")
+            log("prompt_suppressed id=\(candidate.logTag) reason=auto_dismissed")
         case .userDismissedSuppression:
-            log("prompt_suppressed id=\(candidate.id) reason=user_dismissed")
+            log("prompt_suppressed id=\(candidate.logTag) reason=user_dismissed")
         case .recordingStartedSuppression:
-            log("prompt_suppressed id=\(candidate.id) reason=recording_started")
+            log("prompt_suppressed id=\(candidate.logTag) reason=recording_started")
         case .calendarNotificationVisible:
-            log("prompt_suppressed id=\(candidate.id) reason=calendar_notification_visible")
+            log("prompt_suppressed id=\(candidate.logTag) reason=calendar_notification_visible")
         case .recording:
-            log("prompt_suppressed id=\(candidate.id) reason=recording")
+            log("prompt_suppressed id=\(candidate.logTag) reason=recording")
         default:
             break
         }
     }
 
-    private func applyMonitoringMode(_ newMode: MeetingMonitoringMode) {
+    private func applyMonitoringMode(_ newMode: MeetingMonitoringMode) async {
         guard newMode != monitoringMode else { return }
 
         monitoringMode = newMode
-        endSignalReader.reset()
+        endReportState.reset()
+        lastSourceInputRunning = false
+        loggedSourceTracking = false
+        await endSignalReader.reset()
+        // A stop or a newer mode change can land while the reset awaited.
+        // Only the transition that still owns the mode touches the loop.
+        guard monitoringMode == newMode, isStarted else { return }
+        if case .sourceLiveness(_, let source) = newMode {
+            // A source-liveness start whose tracked list lacks the source's
+            // client asks for a seed, so every later poll can read it.
+            await audioAttributionService.requestTrackedSeedIfNeeded(for: source.sourceBundleID)
+            guard monitoringMode == newMode, isStarted else { return }
+        }
         silenceTracker.cancel()
         lastSourceCandidateAt = nil
         log("monitoring_mode_changed mode=\(monitoringModeLogName(newMode))")
@@ -932,8 +1071,29 @@ private actor MeetingDetectionService {
     }
 
     func keepRecordingAfterCallEnd(countdownSeconds: TimeInterval) {
-        silenceTracker.keepRecording(now: Date(), countdown: countdownSeconds)
+        silenceTracker.keepRecording(now: clock(), countdown: countdownSeconds)
+        endReportState.noteKeepRecording()
     }
+
+    /// Judges the waiting end again under a changed setting.
+    func resetCallEndReportState() {
+        endReportState.reset()
+        silenceTracker.rejudge()
+    }
+
+    /// Whether the last look at the recorded call found its microphone client running.
+    func isSourceInputRunning() -> Bool { lastSourceInputRunning }
+
+    #if DEBUG
+    /// A test sets the clock, so a threshold passes without waiting for it.
+    func setClock(_ clock: @escaping @Sendable () -> Date) {
+        self.clock = clock
+    }
+
+    func testingEvaluateNow(trigger: MeetingDetectionTrigger = .manualRefresh) async {
+        await evaluateNow(trigger: trigger)
+    }
+    #endif
 
     private func suspendEvaluationLoop() {
         fallbackEvaluationTask?.cancel()
@@ -1021,18 +1181,18 @@ private actor MeetingDetectionService {
                 continue
             }
 
-            let isDedicatedSourceLiveness = sourceBundleID != nil
-                && MeetingCandidateResolver.dedicatedApps[bundleID] != nil
             processes.append(AudioProcessActivity(
                 pid: runningProcessIDsByBundleID[bundleID] ?? 0,
                 bundleID: bundleID,
                 appName: appName,
                 isRunningInput: true,
-                // Full-duplex was established during discovery. While tracking
+                // Full duplex was established during discovery. While tracking
                 // that exact source, a current Control Center attribution is
                 // sufficient positive liveness evidence without another HAL
-                // process enumeration.
-                isRunningOutput: isDedicatedSourceLiveness
+                // process enumeration, and the fabricated process stays duplex
+                // so a URL-less browser candidate keeps resolving while its
+                // source is tracked.
+                isRunningOutput: sourceBundleID != nil
             ))
         }
 
@@ -1094,10 +1254,7 @@ private actor MeetingDetectionService {
         signalRefreshState.hasActiveCandidate = candidate != nil || keepSuspicious
         signalRefreshState.hasPromptVisible = visibility.isVisible
         signalRefreshState.hasCalendarEvent = calendarEvent != nil
-        signalRefreshState.foregroundIsMeetingCapableApp = foregroundBundleID.map { bundleID in
-            MeetingCandidateResolver.browserApps[bundleID] != nil
-                || MeetingCandidateResolver.dedicatedApps[bundleID] != nil
-        } ?? false
+        signalRefreshState.foregroundIsMeetingCapableApp = Self.isMeetingCapableApp(foregroundBundleID)
         signalRefreshState.lastSuspicionAt = refreshPolicy.suspicionDate(
             state: signalRefreshState,
             now: now,
@@ -1105,9 +1262,15 @@ private actor MeetingDetectionService {
         )
     }
 
+    private static func isMeetingCapableApp(_ bundleID: String?) -> Bool {
+        guard let bundleID else { return false }
+        return MeetingCandidateResolver.browserApps[bundleID] != nil
+            || MeetingCandidateResolver.dedicatedApps[bundleID] != nil
+    }
+
     private func associateActiveRecording(with candidate: MeetingCandidate) {
         if promptState.markRecordingStarted(candidate) {
-            log("recording_session_consumed id=\(candidate.id)")
+            log("recording_session_consumed id=\(candidate.logTag)")
         }
     }
 
@@ -1162,18 +1325,49 @@ struct AudioAttributionResult {
 /// pretending the native work was cancelled.
 actor AudioAttributionService {
     typealias Collect = ([AudioProcessActivity]?) -> [AudioProcessActivity]
+    typealias Reacquire = (Set<pid_t>) -> [AudioProcessActivity]
+    typealias ProcessLivenessProbe = (ProcessIdentity) -> Bool
+
+    /// A tracked client whose refresh lost its CoreAudio object while its
+    /// process still runs. It stays outside the tracked list so it feeds no
+    /// mic evidence, and it is retried only inside a bounded recovery window.
+    private struct StaleEntry {
+        let activity: AudioProcessActivity
+        let staleSince: Date
+    }
+
     private let collect: Collect
+    private let reacquireClients: Reacquire
+    private let processLiveness: ProcessLivenessProbe
+    private let reacquireThrottle: TimeInterval
+    private let staleRecoveryWindow: TimeInterval
     private let queue = DispatchQueue(label: "com.skilled.transcriber.meeting-process-observation")
     private var trackedProcesses: [AudioProcessActivity] = []
+    private var staleProcesses: [pid_t: StaleEntry] = [:]
+    private var lastReacquireAt: Date?
     private var cachedEpisode: MeetingAudioAttributionEpisode?
     private var observationTask: Task<Void, Never>?
+    private var pendingSeedBundleID: String?
     private var generation = 0
 
-    init(collect: Collect? = nil) {
+    init(
+        collect: Collect? = nil,
+        reacquireClients: Reacquire? = nil,
+        processLiveness: ProcessLivenessProbe? = nil,
+        reacquireThrottle: TimeInterval = 3,
+        staleRecoveryWindow: TimeInterval = 30,
+        makeCollector: @escaping () -> AudioProcessAttributionCollector = { AudioProcessAttributionCollector() }
+    ) {
         self.collect = collect ?? { tracked in
-            let collector = AudioProcessAttributionCollector()
+            let collector = makeCollector()
             return tracked.map { collector.refreshTrackedProcesses($0) } ?? collector.activeInputProcesses()
         }
+        self.reacquireClients = reacquireClients ?? { pids in
+            makeCollector().processActivities(pids: pids)
+        }
+        self.processLiveness = processLiveness ?? { $0.isRunning }
+        self.reacquireThrottle = reacquireThrottle
+        self.staleRecoveryWindow = staleRecoveryWindow
     }
 
     func activeInputProcesses(
@@ -1182,22 +1376,58 @@ actor AudioAttributionService {
         episode: MeetingAudioAttributionEpisode?,
         onChange: @escaping () async -> Void
     ) -> AudioAttributionResult {
-        let started = (refreshFull || refreshTracked) && observationTask == nil && episode != nil
+        // A full discovery enumeration needs mic evidence. A tracked refresh
+        // reads only the retained objects, so it runs whenever the policy asks
+        // for one, independent of the mic evidence: the release of a call that
+        // ended while its app stayed open must stay readable after the mic
+        // goes idle, and the re-acquisition below stays gated on a stale entry
+        // inside its bounded recovery window.
+        let fullRefresh = refreshFull && episode != nil
+        let started = (fullRefresh || refreshTracked) && observationTask == nil
         if started {
             let token = generation
-            let tracked = refreshFull ? nil : trackedProcesses
-            observationTask = Task { [self, collect, queue] in
+            let tracked = fullRefresh ? nil : trackedProcesses
+            observationTask = Task { [self, collect, reacquireClients, queue] in
                 let began = Date()
-                let processes: [AudioProcessActivity] = await withCheckedContinuation { continuation in
+                let refreshed: [AudioProcessActivity] = await withCheckedContinuation { continuation in
                     queue.async { continuation.resume(returning: collect(tracked)) }
                 }
+                guard generation == token else {
+                    observationTask = nil
+                    return
+                }
+                var processes = refreshed
+                if let previous = tracked {
+                    processes = reconcileTrackedRefresh(refreshed, previous: previous, now: Date())
+                    if !staleProcesses.isEmpty, shouldAttemptReacquire(now: Date()) {
+                        let wanted = Set(staleProcesses.keys)
+                        let found: [AudioProcessActivity] = await withCheckedContinuation { continuation in
+                            queue.async { continuation.resume(returning: reacquireClients(wanted)) }
+                        }
+                        guard generation == token else {
+                            observationTask = nil
+                            return
+                        }
+                        lastReacquireAt = Date()
+                        processes = mergeReacquired(found, into: processes)
+                    }
+                }
                 let elapsed = Date().timeIntervalSince(began)
-                observationTask = nil
-                guard generation == token else { return }
+                // A tracked refresh that changed nothing wakes nobody. It runs on
+                // every poll of a recording, and each wake costs an evaluation.
+                let changed = tracked.map { $0 != processes } ?? true
+                    || (episode != nil && cachedEpisode != episode)
                 trackedProcesses = processes
-                cachedEpisode = episode
+                // A refresh that ran without mic evidence must not relabel
+                // the cached list with a nil episode, or the next evaluation
+                // would read the list as collected under no episode.
+                if let episode { cachedEpisode = episode }
+                // The reference stays held until the state is applied, so a
+                // waiter never reads a snapshot from before this pass landed.
+                observationTask = nil
                 fputs("[meeting-detection] process observation completed duration_ms=\(Int(elapsed * 1000))\n", stderr)
-                await onChange()
+                startPendingSeedIfPossible()
+                if changed { await onChange() }
             }
         }
         return AudioAttributionResult(
@@ -1208,18 +1438,166 @@ actor AudioAttributionService {
         )
     }
 
+    /// Asks for one full discovery scan when source liveness begins with no
+    /// client for the source. The scan runs in the background so the detector
+    /// actor stays free, keeps only clients of the source bundle and retries
+    /// after an in-flight observation when it could not start.
+    func requestTrackedSeedIfNeeded(for bundleID: String?) {
+        guard let bundleID else {
+            trackedProcesses = []
+            staleProcesses = [:]
+            pendingSeedBundleID = nil
+            return
+        }
+        let sameApp = MeetingAutoStopPolicy.bundleIDsReferToSameApp
+        trackedProcesses = trackedProcesses.filter { sameApp($0.bundleID, bundleID) }
+        staleProcesses = staleProcesses.filter { sameApp($0.value.activity.bundleID, bundleID) }
+        if trackedProcesses.contains(where: { sameApp($0.bundleID, bundleID) }) {
+            pendingSeedBundleID = nil
+            return
+        }
+        pendingSeedBundleID = bundleID
+        startPendingSeedIfPossible()
+    }
+
+    private func startPendingSeedIfPossible() {
+        guard let bundleID = pendingSeedBundleID, observationTask == nil else { return }
+        pendingSeedBundleID = nil
+        let sameApp = MeetingAutoStopPolicy.bundleIDsReferToSameApp
+        guard !trackedProcesses.contains(where: { sameApp($0.bundleID, bundleID) }) else { return }
+        let token = generation
+        let began = Date()
+        observationTask = Task { [self, collect, queue] in
+            let refreshed: [AudioProcessActivity] = await withCheckedContinuation { continuation in
+                queue.async { continuation.resume(returning: collect(nil)) }
+            }
+            guard generation == token else {
+                observationTask = nil
+                startPendingSeedIfPossible()
+                return
+            }
+            let matching = refreshed.filter {
+                MeetingAutoStopPolicy.bundleIDsReferToSameApp($0.bundleID, bundleID)
+            }
+            trackedProcesses = matching
+            staleProcesses = [:]
+            observationTask = nil
+            fputs("[meeting-detection] tracked seed completed duration_ms=\(Int(Date().timeIntervalSince(began) * 1000)) source_bundle=\(bundleID) count=\(matching.count)\n", stderr)
+            startPendingSeedIfPossible()
+        }
+    }
+
+    /// A tracked refresh that lost entries can be a transient miss, so a
+    /// pruned client whose process still runs stays remembered by pid for
+    /// re-acquisition instead of leaving tracking for the rest of the call. A
+    /// client whose process is gone is a real quit and leaves tracking, which
+    /// lets the reader read the release through its own liveness probe. The
+    /// liveness probe receives the remembered process identity, so a pid that
+    /// was reused by another process reads as gone. The remembering is
+    /// bounded: an entry that stays stale past the recovery window is
+    /// dropped, so a client that never recreates its audio object cannot keep
+    /// a throttled full process enumeration running for the rest of the
+    /// recording.
+    private func reconcileTrackedRefresh(
+        _ refreshed: [AudioProcessActivity],
+        previous: [AudioProcessActivity],
+        now: Date
+    ) -> [AudioProcessActivity] {
+        let refreshedPIDs = Set(refreshed.map(\.pid))
+        for entry in previous where !refreshedPIDs.contains(entry.pid) {
+            let identity = ProcessIdentity(
+                pid: entry.pid, startTime: entry.processStartTime, bundleID: entry.bundleID
+            )
+            if processLiveness(identity) {
+                if staleProcesses[entry.pid] == nil {
+                    staleProcesses[entry.pid] = StaleEntry(activity: entry, staleSince: now)
+                }
+            } else {
+                staleProcesses.removeValue(forKey: entry.pid)
+            }
+        }
+        for pid in refreshedPIDs {
+            staleProcesses.removeValue(forKey: pid)
+        }
+        let expired = staleProcesses.filter {
+            now.timeIntervalSince($0.value.staleSince) >= staleRecoveryWindow
+        }.map(\.key)
+        for pid in expired {
+            staleProcesses.removeValue(forKey: pid)
+        }
+        let dead = staleProcesses.filter { pid, stale in
+            !processLiveness(ProcessIdentity(
+                pid: pid, startTime: stale.activity.processStartTime, bundleID: stale.activity.bundleID
+            ))
+        }.map(\.key)
+        for pid in dead {
+            staleProcesses.removeValue(forKey: pid)
+        }
+        return refreshed
+    }
+
+    private func shouldAttemptReacquire(now: Date) -> Bool {
+        guard let lastReacquireAt else { return true }
+        return now.timeIntervalSince(lastReacquireAt) >= reacquireThrottle
+    }
+
+    /// A re-acquired client replaces its stale entry with the fresh object and
+    /// leaves the stale set. A found activity is merged only when it belongs
+    /// to the same app and the same process as the stale entry: a pid can be
+    /// reused after the original process quits, and merging a different
+    /// process would feed its audio activity into the tracked list as mic
+    /// evidence. An unverifiable start time merges only when the found process
+    /// already ran when the entry went stale, which is the one layout a
+    /// transient read failure can produce for the same process. A stale pid
+    /// the enumeration did not find stays remembered so a later pass can try
+    /// again.
+    private func mergeReacquired(
+        _ found: [AudioProcessActivity],
+        into processes: [AudioProcessActivity]
+    ) -> [AudioProcessActivity] {
+        var merged = processes
+        for entry in found {
+            guard let stale = staleProcesses[entry.pid] else { continue }
+            guard MeetingAutoStopPolicy.bundleIDsReferToSameApp(entry.bundleID, stale.activity.bundleID) else {
+                continue
+            }
+            switch ProcessIdentity.compareStartTimes(entry.processStartTime, stale.activity.processStartTime) {
+            case .same:
+                break
+            case .different:
+                continue
+            case .unverifiable:
+                guard let foundStart = entry.processStartTime,
+                      stale.activity.processStartTime == nil,
+                      Date(timeIntervalSince1970: foundStart) <= stale.staleSince else { continue }
+            }
+            staleProcesses.removeValue(forKey: entry.pid)
+            if let index = merged.firstIndex(where: { $0.pid == entry.pid }) {
+                merged[index] = entry
+            } else {
+                merged.append(entry)
+            }
+        }
+        return merged
+    }
+
     func trackedProcessesSnapshot() -> [AudioProcessActivity] {
         trackedProcesses
     }
 
     func waitForObservation() async {
-        await observationTask?.value
+        while let task = observationTask {
+            await task.value
+        }
     }
 
     func reset() {
         generation += 1
         trackedProcesses = []
+        staleProcesses = [:]
+        lastReacquireAt = nil
         cachedEpisode = nil
+        pendingSeedBundleID = nil
     }
 }
 

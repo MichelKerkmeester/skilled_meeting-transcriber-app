@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import AppKit
 import Foundation
+import SwiftUI
 import TranscriberCore
 import Testing
 @testable import TranscriberApp
@@ -81,6 +82,13 @@ struct OnboardingRedesignTests {
         let v3 = OnboardingSetupState.modelCards(selected: .parakeetMultilingual)
         #expect(v3[0].isSelected == false && v3[1].isSelected)
         #expect(OnboardingSetupState.onboardingModels == [.parakeetUnified, .parakeetMultilingual])
+        let older = OperatingSystemVersion(majorVersion: 14, minorVersion: 1, patchVersion: 0)
+        let turnedAway = OnboardingSetupState.modelCards(selected: .parakeetUnified, currentOSVersion: older)
+        #expect(turnedAway.map(\.incompatibilityReason) == [
+            BackendOption.parakeetUnified.incompatibilityReason(currentOSVersion: older),
+            BackendOption.parakeetMultilingual.incompatibilityReason(currentOSVersion: older),
+        ])
+        #expect(turnedAway.allSatisfy { $0.incompatibilityReason != nil })
     }
 
     private func downloadSnapshot(
@@ -152,7 +160,8 @@ struct OnboardingRedesignTests {
         #expect(paused.phase == .paused)
         #expect(paused.title == "Download paused")
         #expect(paused.primaryActionTitle == "Resume")
-        #expect(paused.detailLine == "Download paused")
+        #expect(paused.detailLine == "Resume to continue.")
+        #expect(paused.timeLeftLine == nil)
         #expect(paused.continueMessage == nil)
         #expect(paused.isPaused)
         #expect(paused.percentageText == "62%")
@@ -164,6 +173,7 @@ struct OnboardingRedesignTests {
             isPaused: true
         )
         #expect(pausedSetup.detailLine == "Model setup paused")
+        #expect(pausedSetup.timeLeftLine == nil)
         #expect(pausedSetup.continueMessage == nil)
 
         let preparing = OnboardingSetupState.downloadPresentation(
@@ -182,7 +192,7 @@ struct OnboardingRedesignTests {
         )
         #expect(failed.phase == .failed)
         #expect(failed.title == "Download failed")
-        #expect(failed.primaryActionTitle == "Retry")
+        #expect(failed.primaryActionTitle == "Try again")
         #expect(failed.detailLine == "Download failed. Check your connection and retry.")
 
         let fallback = OnboardingSetupState.downloadPresentation(
@@ -234,15 +244,14 @@ struct OnboardingRedesignTests {
 
     @Test("Keyboard preview fills the pressed cap and distinguishes left and right modifiers")
     func shortcutKeyMapping() {
-        #expect(OnboardingSetupState.pressedCapIndex(for: 55) == 0)
-        #expect(OnboardingSetupState.pressedCapIndex(for: 54) == 2)
-        #expect(OnboardingSetupState.pressedCapIndex(for: 58) == 3)
-        #expect(OnboardingSetupState.pressedCapIndex(for: 61) == 3)
-        #expect(OnboardingSetupState.pressedCapIndex(for: 59) == 4)
-        #expect(OnboardingSetupState.pressedCapIndex(for: 62) == 4)
-        #expect(OnboardingSetupState.pressedCapIndex(for: 56) == nil)
-        #expect(OnboardingSetupState.pressedCapIndex(for: 60) == nil)
-        #expect(OnboardingSetupState.pressedCapIndex(for: 63) == nil)
+        for (keyCode, kind) in [(55, OnboardingShortcutCap.Kind.commandLeft), (54, .commandRight),
+                                (58, .option), (61, .option), (59, .control), (62, .control),
+                                (56, .shift), (60, .shift), (63, .function)] {
+            let caps = OnboardingSetupState.shortcutCaps(for: UInt16(keyCode))
+            let index = OnboardingSetupState.pressedCapIndex(for: UInt16(keyCode))
+            #expect(index.map { caps[$0].kind } == kind, "key \(keyCode)")
+            #expect(caps.map(\.width).reduce(0, +) == 464)
+        }
         #expect(OnboardingSetupState.pressedCapIndex(for: nil) == nil)
         #expect(OnboardingSetupState.shortcutKeyName(for: 61) == "Right Option")
         #expect(OnboardingSetupState.shortcutKeyName(for: 58) == "Left Option")
@@ -250,12 +259,17 @@ struct OnboardingRedesignTests {
         #expect(OnboardingSetupState.shortcutKeyName(for: 60) == "Right Shift")
         #expect(OnboardingSetupState.shortcutKeyName(for: 55) == "Left Cmd")
         #expect(OnboardingSetupState.shortcutKeyName(for: 54) == "Right Cmd")
-        #expect(OnboardingSetupState.shortcutKeyName(for: 63) == "Fn")
+        #expect(OnboardingSetupState.shortcutKeyName(for: 63) == "fn")
+        let functionKey = HotkeyConfig(keyCode: 63, label: "Fn")
+        #expect(OnboardingSetupState.shortcutCapLabel(for: functionKey) == "fn")
+        #expect(OnboardingSetupState.practiceSubtitle(for: functionKey) == "Hold fn and say a sentence. Release the key to finish.")
+        #expect(OnboardingSetupState.shortcutFace(previewKeyCode: nil, hasCapturedShortcut: true, hotkey: functionKey).keyName == "fn")
+        #expect(OnboardingSetupState.shortcutFace(previewKeyCode: nil, hasCapturedShortcut: false, hotkey: functionKey).keyName == "fn")
         var preview = OnboardingShortcutPreviewState(pressedKeyCode: 61)
         #expect(preview.pressedCapIndex == 3)
         #expect(preview.pressedKeyName == "Right Option")
         preview.pressedKeyCode = 58
-        #expect(preview.pressedCapIndex == 3)
+        #expect(preview.pressedCapIndex == 2)
         #expect(preview.pressedKeyName == "Left Option")
         #expect(OnboardingSetupState.shortcutCapLabel(for: .default) == "⌥ Right Option")
         #expect(OnboardingSetupState.shortcutCapLabel(for: HotkeyConfig(keyCode: 58, label: "Left Option")) == "⌥ Left Option")
@@ -273,7 +287,7 @@ struct OnboardingRedesignTests {
         )
         #expect(leftCommand.pressedKeyCodes == [55])
         #expect(leftCommand.previewKeyCode == 55)
-        #expect(OnboardingSetupState.pressedCapIndex(for: leftCommand.previewKeyCode) == 0)
+        #expect(OnboardingSetupState.pressedCapIndex(for: leftCommand.previewKeyCode) == 3)
         #expect(OnboardingSetupState.shortcutKeyName(for: leftCommand.previewKeyCode) == "Left Cmd")
 
         let leftOption = OnboardingSetupState.reconciledShortcutPreview(
@@ -283,7 +297,7 @@ struct OnboardingRedesignTests {
         )
         #expect(leftOption.pressedKeyCodes == [58])
         #expect(leftOption.previewKeyCode == 58)
-        #expect(OnboardingSetupState.pressedCapIndex(for: leftOption.previewKeyCode) == 3)
+        #expect(OnboardingSetupState.pressedCapIndex(for: leftOption.previewKeyCode) == 2)
         #expect(OnboardingSetupState.shortcutKeyName(for: leftOption.previewKeyCode) == "Left Option")
 
         let leftShift = OnboardingSetupState.reconciledShortcutPreview(
@@ -293,7 +307,7 @@ struct OnboardingRedesignTests {
         )
         #expect(leftShift.pressedKeyCodes == [56])
         #expect(leftShift.previewKeyCode == 56)
-        #expect(OnboardingSetupState.pressedCapIndex(for: leftShift.previewKeyCode) == nil)
+        #expect(OnboardingSetupState.pressedCapIndex(for: leftShift.previewKeyCode) == 0)
         #expect(OnboardingSetupState.shortcutKeyName(for: leftShift.previewKeyCode) == "Left Shift")
     }
 
@@ -325,6 +339,14 @@ struct OnboardingRedesignTests {
     }
 
     // MARK: Permissions and Meetings
+
+    @Test("The access step takes the shorter gaps only where the usual ones do not fit")
+    func accessRhythm() {
+        #expect(!OnboardingSetupState.accessTakesCompactRhythm(regularHeight: 478, availableHeight: 489))
+        #expect(!OnboardingSetupState.accessTakesCompactRhythm(regularHeight: 681, availableHeight: 681))
+        #expect(OnboardingSetupState.accessTakesCompactRhythm(regularHeight: 715, availableHeight: 681))
+        #expect(!OnboardingSetupState.accessTakesCompactRhythm(regularHeight: 715, availableHeight: 0))
+    }
 
     @Test("Permission rows follow the real gate requirements for each use case")
     func permissionRowsPerUseCase() {
@@ -467,7 +489,7 @@ struct OnboardingRedesignTests {
             finalTranscript: "",
             hotkey: hotkey
         )
-        #expect(success.statusLabel == "Success")
+        #expect(success.statusLabel == "It works")
         #expect(success.transcript == "Let’s move the Halvik design review to Friday")
         #expect(!success.showsHeld)
 
@@ -495,6 +517,144 @@ struct OnboardingRedesignTests {
         #expect(OnboardingSetupState.formatElapsed(0) == "00:00")
     }
 
+    @Test("The Try it step has one button forward, named after what has happened so far")
+    func practiceFooter() {
+        for phase: OnboardingPracticePhase in [.idle, .unavailable("No microphone."), .failure("No speech.")] {
+            let footer = OnboardingSetupState.practiceFooter(for: phase)
+            #expect(footer.label == "Skip test" && footer.kind == .secondary)
+        }
+        for phase: OnboardingPracticePhase in [.listening, .processing] {
+            #expect(OnboardingSetupState.practiceFooter(for: phase).label == "Finish test")
+        }
+        let success = OnboardingSetupState.practiceFooter(for: .success("Hello"))
+        #expect(success.label == "Continue" && success.kind == .primary)
+
+        #expect(OnboardingSetupState.practiceShowsDownload(
+            phase: .unavailable("Downloading."), modelReady: false, download: .downloading))
+        #expect(!OnboardingSetupState.practiceShowsDownload(
+            phase: .unavailable("No microphone."), modelReady: true, download: .downloading))
+        #expect(!OnboardingSetupState.practiceShowsDownload(phase: .idle, modelReady: false, download: .downloading))
+    }
+
+    @Test("A running download offers no new try, a paused one and a fault do")
+    @MainActor
+    func practiceRetry() {
+        #expect(!OnboardingView.practiceShowsRetry(canRetry: true, showsDownload: true, download: .downloading))
+        #expect(OnboardingView.practiceShowsRetry(canRetry: true, showsDownload: true, download: .paused))
+        #expect(OnboardingView.practiceShowsRetry(canRetry: true, showsDownload: false, download: .downloading))
+        #expect(!OnboardingView.practiceShowsRetry(canRetry: false, showsDownload: false, download: .failed))
+    }
+
+    @Test("The practice card names no device while there is no microphone")
+    @MainActor
+    func practiceDeviceWithoutMicrophone() {
+        func label(_ phase: OnboardingPracticePhase) -> String {
+            OnboardingView.practiceDeviceLabel("Desk Microphone", phase: phase)
+        }
+        #expect(label(.unavailable(OnboardingView.noMicrophoneMessage)) == "No microphone")
+        #expect(label(.unavailable("Microphone access is needed to try dictation.")) == "Desk Microphone")
+        #expect(label(.idle) == "Desk Microphone")
+    }
+
+    @Test("An expired pairing code leaves Try again as the one way on")
+    func expiredPairingHint() {
+        #expect(IPhoneBridgeSheetLogic.linkHint(isExpired: true) == "Try again to get a new code.")
+        #expect(IPhoneBridgeSheetLogic.linkHint(isExpired: false)
+            == "Open the copied link on your iPhone or iPad to finish setup.")
+    }
+
+    @Test("Choose what to record without a window names that and the way on")
+    @MainActor
+    func nothingToRecord() {
+        let probe = RenderedViewProbe(
+            MeetingScreenSourcePicker(sources: [], complete: { _, _ in }), width: 700, height: 540)
+        defer { probe.close() }
+        let strings = probe.strings
+        #expect(strings.contains { $0.contains("No windows to record") })
+        #expect(strings.contains { $0.contains("Choose an entire display instead.") })
+    }
+
+    @Test("The preset form's main button waits for a free name, a prompt and, in an edit, a change")
+    func presetSaveWaitsForAValidDraft() {
+        let saved = CustomTranscriptCleanupPrompt(id: "fixture-preset", name: "Voicemail", prompt: "Keep it short.")
+        func canSave(_ name: String, _ prompt: String, taken: Bool = false,
+                     original: CustomTranscriptCleanupPrompt? = nil) -> Bool {
+            TranscriptCleanupPromptsManagerLogic.canSave(name: name, prompt: prompt, nameIsTaken: taken,
+                                                        original: original)
+        }
+        #expect(canSave("Notes", "Fix punctuation."))
+        #expect(!canSave("  ", "Fix punctuation."))
+        #expect(!canSave("Notes", " \n "))
+        #expect(!canSave("Notes", "Fix punctuation.", taken: true))
+        #expect(!canSave(" Voicemail ", "Keep it short.\n", original: saved))
+        #expect(canSave("Voicemail", "Keep it shorter.", original: saved))
+        #expect(canSave("Voicemails", "Keep it short.", original: saved))
+    }
+
+    @Test("A taken preset name says so while typed, and only an emptied field asks for text")
+    func presetErrorsWhileTyping() {
+        let logic = TranscriptCleanupPromptsManagerLogic.self
+        #expect(logic.nameError(nameIsTaken: true, raised: nil) == logic.nameTakenError)
+        #expect(logic.nameError(nameIsTaken: false, raised: logic.nameRequiredError) == logic.nameRequiredError)
+        #expect(logic.nameError(nameIsTaken: false, raised: nil) == nil)
+        #expect(logic.wasEmptied(from: "Notes", to: ""))
+        #expect(logic.wasEmptied(from: "Notes", to: "  "))
+        #expect(!logic.wasEmptied(from: "", to: ""))
+        #expect(!logic.wasEmptied(from: "Notes", to: "Note"))
+    }
+
+    @Test("A model this Mac cannot run is not explained a second time under its card")
+    @MainActor
+    func incompatibleModelNotice() {
+        let older = OperatingSystemVersion(majorVersion: 14, minorVersion: 1, patchVersion: 0)
+        let reason = BackendOption.parakeetUnified.incompatibilityReason(currentOSVersion: older)
+        #expect(OnboardingView.downloadFailureMessage(detail: reason, incompatibility: reason)
+            == "This Mac cannot run the selected model.")
+        #expect(OnboardingView.downloadFailureMessage(detail: "The connection was lost.", incompatibility: reason)
+            == "The connection was lost.")
+        #expect(OnboardingView.downloadFailureMessage(detail: nil, incompatibility: nil)
+            == "Check your connection and retry.")
+    }
+
+    @Test("The source thumbnail gives up height in a short window and never leaves its range")
+    func sourceThumbnailFitsTheGrid() {
+        func height(_ viewport: CGFloat) -> CGFloat {
+            MeetingScreenSourcePickerLogic.thumbnailHeight(viewport: viewport, besideThumbnail: 100, range: 64...120)
+        }
+        #expect(height(0) == 120)
+        #expect(height(400) == 120)
+        #expect(height(190) == 90)
+        #expect(height(120) == 64)
+    }
+
+    @Test("Split recording writes its cuts in the clock of the transcript")
+    @MainActor
+    func splitCutsUseTheTranscriptClock() {
+        let segments = (0..<3).map { index in
+            MeetingSplitSegment(index: index, start: TimeInterval(index * 1_800), end: TimeInterval((index + 1) * 1_800),
+                                title: "Lantern planning", transcript: "", lineCount: 40)
+        }
+        let plan = MeetingSplitPlan(
+            meetingID: 1, title: "Lantern planning", startTime: Date(timeIntervalSince1970: 1_790_000_000),
+            originalDuration: 5_400, sourceFile: "planning.wav", cuts: [1_800, 3_723], segments: segments,
+            totalLineCount: 120, keptLineCount: 40, movedLineCount: 80, estimatedBytes: 1_000_000)
+        let probe = RenderedViewProbe(
+            MeetingSplitConfirmationView(plan: plan, onCancel: {}, onConfirm: { false }), width: 430, height: 420)
+        defer { probe.close() }
+        #expect(probe.strings.contains("30:00, 1:02:03"))
+    }
+
+    @Test("Review older meetings gives every date and length one column width")
+    @MainActor
+    func olderMeetingDetailsShareAWidth() {
+        let details = ["1 May 2026 · 5m", "28 September 2026 · 1h 05m", "9 Oct 2026 · 32m"]
+        let padded = SpeakerBackfillReviewCopy.columnDetails(details)
+        #expect(zip(padded, details).allSatisfy { $0.hasSuffix($1) })
+        #expect(padded[1] == details[1])
+        let widths = padded.map { TranscriberListColumn.tabularWidth($0) }
+        #expect((widths.max() ?? 0) - (widths.min() ?? 0) <= 2)
+    }
+
     @Test("Waveform levels scale from the live microphone power and fixture heights")
     func waveformLevels() {
         #expect(OnboardingSetupState.normalizedPowerLevel(-160) == 0)
@@ -508,13 +668,216 @@ struct OnboardingRedesignTests {
         #expect((levels.max() ?? 0) == 1)
     }
 
+    // MARK: Calendar
+
+    @Test("The calendar row asks once and then leads to System Settings")
+    func calendarAccessRow() {
+        let first = OnboardingSetupState.calendarAccessRow(granted: false, canRequest: true, requesting: false)
+        #expect(first.actionTitle == "Allow access" && first.statusText == "Off")
+        let refused = OnboardingSetupState.calendarAccessRow(granted: false, canRequest: false, requesting: false)
+        #expect(refused.actionTitle == "Open Settings")
+        let waiting = OnboardingSetupState.calendarAccessRow(granted: false, canRequest: true, requesting: true)
+        #expect(waiting.actionTitle == nil && waiting.statusText == "Waiting for macOS")
+        let allowed = OnboardingSetupState.calendarAccessRow(granted: true, canRequest: false, requesting: false)
+        #expect(allowed.granted && allowed.actionTitle == nil && allowed.statusText == "Allowed")
+    }
+
+    @Test("Eight setup steps take a shorter brand gap so the rail fits the window")
+    func eightStepsFit() {
+        #expect(TranscriberSetupStepsLogic.rowHeight(stepCount: 7) == 40)
+        #expect(TranscriberSetupStepsLogic.rowHeight(stepCount: 8) == 34)
+        #expect(OnboardingFlow.setupSteps(for: .everything).count == 8)
+        #expect(OnboardingFlow.setupSteps(for: .dictation).contains(.calendar) == false)
+    }
+
+    // MARK: Summaries
+
+    @MainActor
+    private func drawnOnboarding(step: Int, fixture: OnboardingRenderFixture) throws -> [String] {
+        try drawnOnboardingElements(step: step, fixture: fixture).flatMap(\.text)
+    }
+
+    @MainActor
+    private func drawnOnboardingElements(step: Int, fixture: OnboardingRenderFixture) throws -> [(text: [String], frame: CGRect)] {
+        let support = FileManager.default.temporaryDirectory
+            .appendingPathComponent("onboarding-render-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: support, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: support) }
+        let store = DictationStore(databaseURL: support.appendingPathComponent("transcriber.db"))
+        try store.migrateIfNeeded()
+        let controller = TranscriberController(
+            runtime: RuntimePaths(repoRoot: support, menuIcon: nil, appIcon: nil, bundlePath: nil),
+            dictationStore: store, configStore: makeTestConfigStore(supportDirectory: support)
+        )
+        let probe = RenderedViewProbe(
+            OnboardingView(controller: controller, appState: controller.appState,
+                           initialStep: step, initialUserName: fixture.userName,
+                           initialUseCase: fixture.useCase, fixture: fixture),
+            width: 800, height: 560
+        )
+        defer { probe.close() }
+        // Read here, because a frame asked of a closed window says nothing.
+        return probe.nodes.map { (text: $0.text, frame: $0.frame) }
+    }
+
+    @MainActor
+    private func drawnFinishPage(_ useCase: OnboardingUseCase) throws -> [String] {
+        let support = FileManager.default.temporaryDirectory
+            .appendingPathComponent("onboarding-finish-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: support, withIntermediateDirectories: true)
+        let store = DictationStore(databaseURL: support.appendingPathComponent("transcriber.db"))
+        try store.migrateIfNeeded()
+        let controller = TranscriberController(
+            runtime: RuntimePaths(repoRoot: support, menuIcon: nil, appIcon: nil, bundlePath: nil),
+            dictationStore: store, configStore: makeTestConfigStore(supportDirectory: support)
+        )
+        var fixture = OnboardingRenderFixture()
+        fixture.useCase = useCase
+        let probe = RenderedViewProbe(
+            OnboardingView(controller: controller, appState: controller.appState,
+                           initialStep: OnboardingFlow.finishStep, initialUseCase: useCase, fixture: fixture),
+            width: 800, height: 560
+        )
+        defer { probe.close() }
+        return probe.strings
+    }
+
+    @Test("Finish says who writes the summaries only when meetings are set up, and keeps the stored service")
+    @MainActor
+    func finishSummaryRow() throws {
+        let meetings = try drawnFinishPage(.dictationAndMeetings)
+        #expect(meetings.contains { $0.contains("writes summaries") })
+        let dictation = try drawnFinishPage(.dictation)
+        #expect(!dictation.contains { $0.contains("writes summaries") })
+        #expect(OnboardingSetupState.summaryLine(serviceName: "Ollama") == "Ollama writes summaries")
+        #expect(OnboardingSetupState.calendarFooter(granted: false).label == "Skip")
+        #expect(OnboardingSetupState.calendarFooter(granted: true).label == "Continue")
+
+        let source = try String(contentsOf: URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("sources/native-app/onboarding-view.swift"), encoding: .utf8)
+        // Passing a service here would overwrite the one a person chose before running setup again.
+        #expect(source.contains("summaryBackend: nil,"))
+    }
+
+    // MARK: Return and the name
+
+    @Test("The name field starts with the stored name, or the Mac user's first name")
+    func initialName() {
+        #expect(OnboardingSetupState.initialName(stored: "", macFullName: "Avery Example") == "Avery")
+        #expect(OnboardingSetupState.initialName(stored: "  ", macFullName: "") == "")
+        #expect(OnboardingSetupState.initialName(stored: "Sam", macFullName: "Avery Example") == "Sam")
+    }
+
+    @Test("Return runs the main button except while a shortcut key is held")
+    func returnKey() {
+        for view: OnboardingFlow.ViewKind in [.welcome, .model, .access, .tryIt, .finish] {
+            #expect(OnboardingSetupState.returnRunsPrimary(view: view, holdingShortcutKey: false))
+            #expect(OnboardingSetupState.returnRunsPrimary(view: view, holdingShortcutKey: true))
+        }
+        #expect(OnboardingSetupState.returnRunsPrimary(view: .hotkey, holdingShortcutKey: false))
+        #expect(!OnboardingSetupState.returnRunsPrimary(view: .hotkey, holdingShortcutKey: true))
+    }
+
+    // MARK: Shortcut
+
+    @Test("The shortcut panel records only while a key is held and then says the key is set")
+    func shortcutFaces() {
+        let hotkey = HotkeyConfig.default
+        let waiting = OnboardingSetupState.shortcutFace(previewKeyCode: nil, hasCapturedShortcut: false, hotkey: hotkey)
+        #expect(waiting.title == "Press the key you want")
+        #expect(waiting.keyName == hotkey.label)
+        #expect(waiting.detail == "Current key")
+        #expect(!waiting.showsRecordingDot && !waiting.showsEscapeHint && !waiting.showsCheck)
+        #expect(waiting.announcement == nil)
+
+        let holding = OnboardingSetupState.shortcutFace(previewKeyCode: 61, hasCapturedShortcut: true, hotkey: hotkey)
+        #expect(holding.title == "Recording shortcut")
+        #expect(holding.detail == "Release to set this key")
+        #expect(holding.showsRecordingDot && holding.showsEscapeHint && !holding.showsCheck)
+
+        let saved = OnboardingSetupState.shortcutFace(previewKeyCode: nil, hasCapturedShortcut: true, hotkey: hotkey)
+        #expect(saved.title == "Shortcut set")
+        #expect(saved.detail == "Press another key to change it")
+        #expect(saved.showsCheck && !saved.showsRecordingDot && !saved.showsEscapeHint)
+        #expect(saved.announcement == "Shortcut set, \(hotkey.label)")
+    }
+
+    @Test("Arrow keys choose the model in every direction, unless a modifier turns the key into a command")
+    func modelArrowKeys() {
+        #expect(OnboardingModelArrowLogic.target(for: .left, modifiers: []) == .parakeetUnified)
+        #expect(OnboardingModelArrowLogic.target(for: .up, modifiers: []) == .parakeetUnified)
+        #expect(OnboardingModelArrowLogic.target(for: .right, modifiers: []) == .parakeetMultilingual)
+        #expect(OnboardingModelArrowLogic.target(for: .down, modifiers: []) == .parakeetMultilingual)
+        let modifiers: [NSEvent.ModifierFlags] = [.command, .option, .control, .shift]
+        let directions: [MoveCommandDirection] = [.left, .up, .right, .down]
+        for modifier in modifiers {
+            for direction in directions {
+                #expect(OnboardingModelArrowLogic.target(for: direction, modifiers: modifier) == nil,
+                        "\(direction) with \(modifier.rawValue)")
+            }
+        }
+    }
+
+    @Test("Try it during a download shows the shared track, bytes, percentage and time, unlike the ready card")
+    @MainActor
+    func tryDownloadDiffersFromReady() throws {
+        let ready = try drawnOnboarding(step: OnboardingFlow.dictationTestStep, fixture: OnboardingRenderFixture())
+        var downloading = OnboardingRenderFixture()
+        downloading.practicePhase = .unavailable("Downloading Parakeet Unified...")
+        downloading.modelReady = false
+        downloading.modelDownloadSnapshot = downloadSnapshot()
+        let download = try drawnOnboarding(step: OnboardingFlow.dictationTestStep, fixture: downloading)
+        #expect(ready != download)
+        #expect(download.contains { $0.contains("350 of 565 MB") })
+        #expect(download.contains { $0.contains("62%") })
+        #expect(download.contains { $0.contains("About 18 seconds left") })
+        #expect(!ready.contains { $0.contains("350 of 565 MB") })
+    }
+
+    @Test("The practice card keeps one height while the model downloads")
+    @MainActor
+    func practiceCardKeepsItsHeight() throws {
+        // The line under the card stands lower when the card grows.
+        func lineUnderTheCard(_ fixture: OnboardingRenderFixture) throws -> CGRect {
+            let elements = try drawnOnboardingElements(step: OnboardingFlow.dictationTestStep, fixture: fixture)
+            return try #require(elements.first { element in element.text.contains { $0.contains("be saved") } }).frame
+        }
+        var downloading = OnboardingRenderFixture()
+        downloading.practicePhase = .unavailable("Downloading Parakeet Unified...")
+        downloading.modelReady = false
+        downloading.modelDownloadSnapshot = downloadSnapshot()
+        let ready = try lineUnderTheCard(OnboardingRenderFixture())
+        #expect(abs(try lineUnderTheCard(downloading).minY - ready.minY) < 1)
+    }
+
+    @Test("Access while macOS waits shows the waiting row with Open Settings")
+    @MainActor
+    func accessWaitingRow() throws {
+        var waiting = OnboardingRenderFixture()
+        waiting.isWaitingForPermission = .microphone
+        waiting.permissions.microphone = false
+        waiting.permissionContinueEnabled = false
+        let strings = try drawnOnboarding(step: OnboardingFlow.permissionsStep, fixture: waiting)
+        #expect(strings.contains { $0.contains("Waiting for macOS") })
+        #expect(strings.contains { $0.contains("Open Settings") })
+    }
+
     // MARK: Finish
 
     @Test("Finish shows the trimmed name, quick reference rows per workflow and the model line")
     func finishRows() {
         #expect(OnboardingSetupState.finishTitle(name: "  Avery ") == "You’re ready, Avery")
         #expect(OnboardingSetupState.finishTitle(name: "   ") == "You’re ready")
-        #expect(OnboardingSetupState.finishSubtitle == "Open Meetings to take notes, or switch to another app and start dictating.")
+        #expect(OnboardingSetupState.finishSubtitle(for: .dictationAndMeetings)
+            == "Open Meetings to take notes, or switch to another app and start dictating.")
+        #expect(OnboardingSetupState.finishSubtitle(for: .everything)
+            == OnboardingSetupState.finishSubtitle(for: .dictationAndMeetings))
+        #expect(OnboardingSetupState.finishSubtitle(for: .meetings) == "Open Meetings to take notes.")
+        #expect(OnboardingSetupState.finishSubtitle(for: .voiceNotesAndMeetings) == "Open Meetings to take notes.")
+        #expect(OnboardingSetupState.finishSubtitle(for: .dictation)
+            == "Switch to any app and start dictating. Your dictations are kept in Dictations.")
+        #expect(OnboardingSetupState.finishSubtitle(for: .voiceNotes) == "Record a thought in Dictations.")
         #expect(OnboardingSetupState.modelReadyLine(for: .parakeetUnified) == "Parakeet Unified is ready on this Mac.")
         #expect(OnboardingSetupState.quickReferenceHeader == "Quick reference")
         #expect(OnboardingSetupState.quickReferenceTrailing == "Shortcuts")
@@ -543,10 +906,28 @@ struct OnboardingRedesignTests {
         let voiceNotes = OnboardingSetupState.quickReferenceRows(for: .voiceNotes, hotkey: HotkeyConfig(keyCode: 58, label: "Left Option"))
         #expect(voiceNotes.map(\.kind) == [.dictate])
         #expect(voiceNotes.first?.capLabel == "⌥ Left Option")
+        #expect(voiceNotes.first?.title == "Record a thought")
+        #expect(voiceNotes.first?.detail == "Hold to speak, then find it in Dictations.")
+        let notesAndMeetings = OnboardingSetupState.quickReferenceRows(for: .voiceNotesAndMeetings, hotkey: .default)
+        #expect(notesAndMeetings.first?.title == "Record a thought")
+        let notesAndDictation = OnboardingSetupState.quickReferenceRows(for: .voiceNotesAndDictation, hotkey: .default)
+        #expect(notesAndDictation.first?.title == "Dictate into any app")
 
         let choice = HotkeyConfig.combination(modifiers: [.control, .option], keyCode: 49)
         let chord = OnboardingSetupState.quickReferenceRows(for: .dictationAndMeetings, hotkey: choice)
         #expect(chord.first?.capLabel == "⌃⌥Space")
+    }
+
+    @Test("Finish keeps the loading model on one line beside the summary service")
+    @MainActor
+    func finishLoadingStaysOneLine() throws {
+        var fixture = OnboardingRenderFixture()
+        fixture.modelReady = false
+        fixture.modelDownloadSnapshot = downloadSnapshot()
+        let strings = try drawnOnboarding(step: OnboardingFlow.finishStep, fixture: fixture)
+        #expect(strings.contains { $0.contains("Downloading Parakeet Unified") })
+        #expect(strings.contains { $0.contains("writes summaries") })
+        #expect(!strings.contains { $0.contains("The download will continue while you finish setup.") })
     }
 
     @Test("Finish claims the model is ready only when it is")
@@ -569,7 +950,7 @@ struct OnboardingRedesignTests {
             == .pending(title: "Download failed", detail: "No connection.", showsFailure: true))
         let paused = OnboardingSetupState.downloadPresentation(modelName: "Parakeet Unified", snapshot: nil, isPaused: true)
         #expect(OnboardingFinishModelRow.row(isModelReady: false, presentation: paused)
-            == .pending(title: "Download paused", detail: "Download paused", showsFailure: false))
+            == .pending(title: "Download paused", detail: "Resume to continue.", showsFailure: false))
     }
 
     // MARK: Metrics

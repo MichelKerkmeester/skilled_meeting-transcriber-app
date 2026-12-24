@@ -2,6 +2,7 @@
 // MODULE: Google Calendar Client
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+// Veil source: Sources/Veil/CalendarClient.swift lines 135-235
 import Foundation
 import TranscriberCore
 
@@ -20,11 +21,26 @@ struct UnifiedCalendarEvent: Identifiable, Equatable, Sendable {
     var calendarID: String? = nil
     var calendarOccurrence: CalendarOccurrenceReference? = nil
     var meetingURL: URL? = nil
+    /// The address this person has on the meeting, when the calendar tells it. A Google Meet link
+    /// opens under this account, because a browser with several Google accounts takes its first.
+    var joinAccount: String? = nil
     var attendees: [CalendarAttendee] = []
+    var location: String? = nil
+    var notes: String? = nil
+    var htmlLink: URL? = nil
+    var accountID: String? = nil
+    var calendarName: String? = nil
+    var calendarColorHex: String? = nil
+    var guests: [CalendarEventGuest] = []
+    var myResponse: CalendarEventResponse? = nil
+    var isOrganizer: Bool = false
+    var canModify: Bool = false
+    var isRecurring: Bool = false
 
     enum CalendarSource: String, Sendable {
         case eventKit
         case googleCalendar
+        case microsoftCalendar
 
         var occurrenceProvider: CalendarOccurrenceReference.Provider {
             switch self {
@@ -32,6 +48,8 @@ struct UnifiedCalendarEvent: Identifiable, Equatable, Sendable {
                 return .eventKit
             case .googleCalendar:
                 return .googleCalendar
+            case .microsoftCalendar:
+                return .microsoftCalendar
             }
         }
     }
@@ -66,11 +84,15 @@ struct GoogleCalendarSummary: Identifiable, Equatable {
     let summary: String
     let isPrimary: Bool
     let colorHex: String?
+    var accessRole: String = "reader"
+
+    var canWrite: Bool { accessRole == "writer" || accessRole == "owner" }
 }
 
 struct GoogleCalendarFetchResult {
     let events: [UnifiedCalendarEvent]
-    let wasComplete: Bool
+    /// Calendars whose events could not be read this time.
+    let unreadCalendarIDs: Set<String>
 }
 
 enum GoogleCalendarClientError: Error, LocalizedError {
@@ -94,7 +116,6 @@ final class GoogleCalendarClient {
     private let auth = GoogleCalendarAuthManager.shared
 
     private static let baseURL = "https://www.googleapis.com/calendar/v3"
-    private static let primaryCalendarID = "primary"
 
     private struct EventWindowScope: Equatable {
         let dayCount: Int
@@ -137,23 +158,18 @@ final class GoogleCalendarClient {
     /// window may stay at the same day count while the query range advances at
     /// midnight, which also requires a full re-fetch.
     private var cachedEventWindowStartOfDay: Date?
-    /// Last fetched calendar list. Refreshed each time `fetchUpcomingEvents` runs
-    /// so calendars added in the Google web UI get picked up automatically.
-    private var cachedCalendarList: [GoogleCalendarSummary] = []
     private var upcomingEventsFetchGeneration = 0
 
-    /// Fetch upcoming events from every Google calendar the user can read,
-    /// minus any in `disabledCalendarIDs`. Refreshes the calendar list on each
-    /// call so newly-added calendars show up; per-calendar sync tokens keep
-    /// each event fetch incremental.
+    /// Fetch upcoming events from `calendars`, minus any in `disabledCalendarIDs`.
+    /// Per-calendar sync tokens keep each event fetch incremental.
     func fetchUpcomingEvents(
+        from calendars: [GoogleCalendarSummary],
         daysAhead: Int = UpcomingMeetingsWindow.defaultDayCount,
         disabledCalendarIDs: Set<String> = [],
         now: Date = Date()
     ) async throws -> GoogleCalendarFetchResult {
         upcomingEventsFetchGeneration += 1
         let fetchGeneration = upcomingEventsFetchGeneration
-        var completedAllFetches = true
 
         let resolvedDayCount = UpcomingMeetingsWindow.resolve(dayCount: daysAhead).dayCount
         let windowScope = EventWindowScope(
@@ -166,29 +182,7 @@ final class GoogleCalendarClient {
             throw GoogleCalendarClientError.requestFailed("invalid upcoming events window")
         }
 
-        // Refresh the calendar list. If this fails, fall back to whatever we
-        // last saw — better to return something than nothing.
-        do {
-            let calendarList = try await fetchCalendarList()
-            try ensureCurrentFetch(fetchGeneration)
-            cachedCalendarList = calendarList
-        } catch {
-            try ensureCurrentFetch(fetchGeneration)
-            if cachedCalendarList.isEmpty {
-                // First call ever and we can't list — try the primary calendar
-                // directly so users with read-only access at least see something.
-                cachedCalendarList = [GoogleCalendarSummary(
-                    id: Self.primaryCalendarID,
-                    summary: "Primary",
-                    isPrimary: true,
-                    colorHex: nil
-                )]
-            }
-            fputs("[google-cal] calendarList fetch failed, using cached list: \(error)\n", stderr)
-            completedAllFetches = false
-        }
-
-        let enabled = cachedCalendarList.filter { !disabledCalendarIDs.contains($0.id) }
+        let enabled = calendars.filter { !disabledCalendarIDs.contains($0.id) }
         var failedCalendarIDs = Set<String>()
         // Drop cached events for any calendar that's now disabled or absent so
         // we don't leak stale events into the merged result.
@@ -205,6 +199,7 @@ final class GoogleCalendarClient {
             do {
                 try await fetchEvents(
                     forCalendarID: calendar.id,
+                    canWrite: calendar.canWrite,
                     daysAhead: resolvedDayCount,
                     windowScope: windowScope,
                     fetchGeneration: fetchGeneration,
@@ -216,9 +211,8 @@ final class GoogleCalendarClient {
                 throw GoogleCalendarClientError.staleRequest
             } catch {
                 try ensureCurrentFetch(fetchGeneration)
-                fputs("[google-cal] events fetch failed for \(calendar.id), keeping cached events: \(error)\n", stderr)
+                fputs("[google-cal] events fetch failed for one calendar, keeping cached events: \(Self.logReason(error))\n", stderr)
                 failedCalendarIDs.insert(calendar.id)
-                completedAllFetches = false
             }
         }
 
@@ -241,8 +235,16 @@ final class GoogleCalendarClient {
             .filter { $0.endDate > now && $0.startDate < future }
         return GoogleCalendarFetchResult(
             events: merged.sorted { $0.startDate < $1.startDate },
-            wasComplete: completedAllFetches
+            unreadCalendarIDs: failedCalendarIDs
         )
+    }
+
+    /// A network error prints the whole request address, and that holds the calendar id, often an
+    /// email address. Only this client's own errors are printed in full, the rest by domain and code.
+    static func logReason(_ error: Error) -> String {
+        if let own = error as? GoogleCalendarClientError { return String(describing: own) }
+        let error = error as NSError
+        return "\(error.domain) \(error.code)"
     }
 
     /// Fetch events for a single calendar, populating `cachedEventsByCalendar[calendarID]`.
@@ -250,6 +252,7 @@ final class GoogleCalendarClient {
     /// Handles pagination, 401 refresh, and 410 sync-token expiry per calendar.
     private func fetchEvents(
         forCalendarID calendarID: String,
+        canWrite: Bool,
         daysAhead: Int,
         windowScope: EventWindowScope,
         fetchGeneration: Int,
@@ -286,7 +289,7 @@ final class GoogleCalendarClient {
                 ]
             }
 
-            var request = URLRequest(url: components.url!)
+            var request = URLRequest(url: components.url!, timeoutInterval: CalendarHTTP.readTimeout)
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
 
             let (data, response) = try await URLSession.shared.data(for: request)
@@ -294,14 +297,15 @@ final class GoogleCalendarClient {
 
             if statusCode == 410 {
                 guard !isRetry else {
-                    fputs("[google-cal] 410 on full re-fetch for \(calendarID), giving up\n", stderr)
+                    fputs("[google-cal] 410 on full re-fetch of one calendar, giving up\n", stderr)
                     throw GoogleCalendarClientError.requestFailed("events sync token expired during full re-fetch")
                 }
-                fputs("[google-cal] sync token expired for \(calendarID), performing full re-fetch\n", stderr)
+                fputs("[google-cal] sync token expired for one calendar, performing full re-fetch\n", stderr)
                 try ensureCurrentFetch(fetchGeneration)
                 syncTokens.removeValue(forKey: calendarID)
                 return try await fetchEvents(
                     forCalendarID: calendarID,
+                    canWrite: canWrite,
                     daysAhead: daysAhead,
                     windowScope: windowScope,
                     fetchGeneration: fetchGeneration,
@@ -317,8 +321,8 @@ final class GoogleCalendarClient {
             }
 
             guard statusCode == 200 else {
-                let body = String(data: data, encoding: .utf8) ?? ""
-                fputs("[google-cal] API error \(statusCode) for \(calendarID): \(body.prefix(200))\n", stderr)
+                // The status only. The answer of the service can repeat an address or an event.
+                fputs("[google-cal] API error \(statusCode) for one calendar\n", stderr)
                 if statusCode == 401 || statusCode == 403 {
                     throw GoogleCalendarAuthError.notAuthenticated
                 }
@@ -336,7 +340,7 @@ final class GoogleCalendarClient {
                         bucket.removeValue(forKey: id)
                         continue
                     }
-                    if let event = parseEvent(item, calendarID: calendarID) {
+                    if let event = parseEvent(item, calendarID: calendarID, canWrite: canWrite) {
                         bucket[id] = event
                     }
                 }
@@ -380,7 +384,7 @@ final class GoogleCalendarClient {
             }
             components.queryItems = items
 
-            var request = URLRequest(url: components.url!)
+            var request = URLRequest(url: components.url!, timeoutInterval: CalendarHTTP.readTimeout)
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
 
             let (data, response) = try await URLSession.shared.data(for: request)
@@ -393,8 +397,7 @@ final class GoogleCalendarClient {
             }
 
             guard statusCode == 200 else {
-                let body = String(data: data, encoding: .utf8) ?? ""
-                fputs("[google-cal] calendarList error \(statusCode): \(body.prefix(200))\n", stderr)
+                fputs("[google-cal] calendarList error \(statusCode)\n", stderr)
                 if statusCode == 401 || statusCode == 403 {
                     throw GoogleCalendarAuthError.notAuthenticated
                 }
@@ -433,7 +436,8 @@ final class GoogleCalendarClient {
             id: id,
             summary: summary,
             isPrimary: isPrimary,
-            colorHex: colorHex
+            colorHex: colorHex,
+            accessRole: entry["accessRole"] as? String ?? "reader"
         )
     }
 
@@ -444,7 +448,6 @@ final class GoogleCalendarClient {
         cachedEventScopesByCalendar.removeAll()
         cachedEventWindowDayCount = nil
         cachedEventWindowStartOfDay = nil
-        cachedCalendarList.removeAll()
     }
 
     @discardableResult
@@ -475,7 +478,7 @@ final class GoogleCalendarClient {
         return f
     }()
 
-    func parseEvent(_ item: [String: Any], calendarID: String) -> UnifiedCalendarEvent? {
+    func parseEvent(_ item: [String: Any], calendarID: String, canWrite: Bool = true) -> UnifiedCalendarEvent? {
         guard let id = item["id"] as? String,
               let summary = item["summary"] as? String else { return nil }
 
@@ -560,6 +563,39 @@ final class GoogleCalendarClient {
             originalStartTime: originalStartTime
         )
 
+        let organizer = item["organizer"] as? [String: Any]
+        let organizerEmail = organizer?["email"] as? String
+        let isOrganizer = organizer?["self"] as? Bool ?? false
+        let guests: [CalendarEventGuest] = (item["attendees"] as? [[String: Any]] ?? [])
+            .filter { $0["resource"] as? Bool != true }
+            .compactMap { attendee in
+                guard let email = attendee["email"] as? String, !email.isEmpty else { return nil }
+                let rawName = attendee["displayName"] as? String
+                let name = rawName?.isEmpty == true ? nil : rawName
+                let response = CalendarEventResponse(rawValue: attendee["responseStatus"] as? String ?? "needsAction")
+                    ?? .needsAction
+                let isGuestOrganizer = attendee["organizer"] as? Bool
+                    ?? (email.lowercased() == organizerEmail?.lowercased())
+                return CalendarEventGuest(
+                    email: email,
+                    name: name,
+                    response: response,
+                    isSelf: attendee["self"] as? Bool ?? false,
+                    isOrganizer: isGuestOrganizer,
+                    isOptional: attendee["optional"] as? Bool ?? false
+                )
+            }
+        let myResponse: CalendarEventResponse? = guests.first(where: \.isSelf)?.response
+            ?? (isOrganizer && !guests.isEmpty ? .accepted : nil)
+        let attendeeSnapshots = guests.compactMap { guest in
+            CalendarAttendee(identifier: guest.email, displayName: guest.displayName, emailAddress: guest.email)
+        }
+        let location = (item["location"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+        let notes = (item["description"] as? String).flatMap {
+            $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0
+        }
+        let htmlLink = (item["htmlLink"] as? String).flatMap(URL.init(string:))
+
         return UnifiedCalendarEvent(
             id: id,
             title: summary,
@@ -569,36 +605,184 @@ final class GoogleCalendarClient {
             source: .googleCalendar,
             calendarID: calendarID,
             calendarOccurrence: occurrence,
-            meetingURL: meetingURL
+            meetingURL: meetingURL,
+            joinAccount: guests.first(where: \.isSelf)?.email,
+            attendees: CalendarAttendee.deduplicated(attendeeSnapshots),
+            location: location,
+            notes: notes,
+            htmlLink: htmlLink,
+            guests: guests,
+            myResponse: myResponse,
+            isOrganizer: isOrganizer,
+            canModify: canWrite && isOrganizer,
+            isRecurring: recurringEventID != nil
         )
     }
+}
 
-    // MARK: - 4. MERGE & DEDUPLICATE
+// MARK: - 4. GOOGLE CALENDAR WRITE CLIENT
 
-    /// Merge EventKit and Google Calendar events, deduplicating by title + start time proximity.
-    /// When an EventKit event deduplicates a Google Calendar event, the Google event's
-    /// meetingURL is preserved if the EventKit version has none (hangoutLink/conferenceData
-    /// from the API is richer than what EventKit syncs).
-    static func mergeEvents(
-        eventKit: [UnifiedCalendarEvent],
-        google: [UnifiedCalendarEvent]
-    ) -> [UnifiedCalendarEvent] {
-        var merged = eventKit
+/// The write half of the Google Calendar client, used by the event editing views only after
+/// the account consented to write access.
+@MainActor
+struct GoogleCalendarWriteClient: CalendarEventEditingClient, CalendarEventLookupClient {
+    let transport: CalendarHTTPTransport
+    let tokenProvider: (CalendarAccount, Bool) async throws -> String
+    let isWriteConsented: (CalendarAccount) -> Bool
+    private let base = "https://www.googleapis.com/calendar/v3"
 
-        for gEvent in google {
-            if let idx = merged.firstIndex(where: { ekEvent in
-                ekEvent.title.lowercased() == gEvent.title.lowercased()
-                    && abs(ekEvent.startDate.timeIntervalSince(gEvent.startDate)) < 300
-            }) {
-                // Prefer Google Calendar's meetingURL when EventKit doesn't have one
-                if merged[idx].meetingURL == nil, gEvent.meetingURL != nil {
-                    merged[idx].meetingURL = gEvent.meetingURL
-                }
-            } else {
-                merged.append(gEvent)
-            }
+    init(
+        transport: @escaping CalendarHTTPTransport = CalendarHTTP.urlSession,
+        tokenProvider: @escaping (CalendarAccount, Bool) async throws -> String,
+        isWriteConsented: @escaping (CalendarAccount) -> Bool = { _ in false }
+    ) {
+        self.transport = transport
+        self.tokenProvider = tokenProvider
+        self.isWriteConsented = isWriteConsented
+    }
+
+    func create(
+        _ draft: CalendarEventDraft,
+        in calendar: CalendarAccountCalendar,
+        account: CalendarAccount
+    ) async throws -> UnifiedCalendarEvent? {
+        try requireConsent(account)
+        var body = draft.googleBody
+        if draft.addMeet {
+            body["conferenceData"] = ["createRequest": [
+                "requestId": UUID().uuidString,
+                "conferenceSolutionKey": ["type": "hangoutsMeet"],
+            ]]
         }
+        let url = eventURL(calendar: calendar.id,
+                           query: [URLQueryItem(name: "conferenceDataVersion", value: "1")])
+        let data = try await request("POST", url, body: body, account: account)
+        return Self.event(from: data, calendar: calendar)
+    }
 
-        return merged.sorted { $0.startDate < $1.startDate }
+    func update(
+        _ event: UnifiedCalendarEvent,
+        with draft: CalendarEventDraft,
+        calendar: CalendarAccountCalendar,
+        account: CalendarAccount
+    ) async throws -> UnifiedCalendarEvent? {
+        try requireConsent(account)
+        guard let id = event.providerEventID else {
+            throw CalendarClientError.http(0, "This event can't be changed.", .google)
+        }
+        let url = eventURL(calendar: calendar.id, event: id, query: [Self.notify(false)])
+        let data = try await request("PATCH", url, body: draft.googleBody, account: account)
+        return Self.event(from: data, calendar: calendar)
+    }
+
+    func delete(_ event: UnifiedCalendarEvent, notify: Bool, account: CalendarAccount) async throws {
+        try requireConsent(account)
+        guard let id = event.providerEventID else {
+            throw CalendarClientError.http(0, "This event can't be deleted.", .google)
+        }
+        let url = eventURL(calendar: event.calendarID ?? "", event: id, query: [Self.notify(notify)])
+        _ = try await request("DELETE", url, body: nil, account: account)
+    }
+
+    func respond(
+        _ event: UnifiedCalendarEvent,
+        _ response: CalendarEventResponse,
+        calendar: CalendarAccountCalendar,
+        account: CalendarAccount
+    ) async throws -> UnifiedCalendarEvent? {
+        try requireConsent(account)
+        guard let id = event.providerEventID else {
+            throw CalendarClientError.http(0, "This event can't be answered.", .google)
+        }
+        // The whole guest list goes back, with only my answer changed (Google replaces the list).
+        let attendees: [[String: Any]] = event.guests.map { guest in
+            var attendee: [String: Any] = [
+                "email": guest.email,
+                "responseStatus": guest.isSelf ? response.rawValue : guest.response.rawValue,
+            ]
+            if guest.isOptional { attendee["optional"] = true }
+            if let name = guest.name { attendee["displayName"] = name }
+            return attendee
+        }
+        let url = eventURL(calendar: calendar.id, event: id, query: [Self.notify(true)])
+        let data = try await request("PATCH", url, body: ["attendees": attendees], account: account)
+        return Self.event(from: data, calendar: calendar)
+    }
+
+    func current(
+        _ event: UnifiedCalendarEvent,
+        calendar: CalendarAccountCalendar,
+        account: CalendarAccount
+    ) async throws -> UnifiedCalendarEvent? {
+        guard let id = event.providerEventID else { return nil }
+        let data = try await request("GET", eventURL(calendar: calendar.id, event: id), body: nil, account: account)
+        guard let item = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            throw CalendarClientError.invalidResponse
+        }
+        // Google still answers for a deleted event.
+        guard item["status"] as? String != "cancelled" else { return nil }
+        return Self.event(from: data, calendar: calendar)
+    }
+
+    private func requireConsent(_ account: CalendarAccount) throws {
+        guard isWriteConsented(account) else { throw CalendarClientError.writeNotConsented }
+    }
+
+    private func request(
+        _ method: String,
+        _ url: String,
+        body: [String: Any]?,
+        account: CalendarAccount,
+        retry: Bool = true
+    ) async throws -> Data {
+        guard let url = URL(string: url) else { throw CalendarClientError.invalidResponse }
+        var request = URLRequest(url: url)
+        request.httpMethod = method
+        if method == "GET" { request.timeoutInterval = CalendarHTTP.readTimeout }
+        let token = try await tokenProvider(account, !retry)
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        if let body {
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.httpBody = try JSONSerialization.data(withJSONObject: body)
+        }
+        let response = try await transport(request)
+        if response.statusCode == 401 && retry {
+            return try await self.request(method, url.absoluteString, body: body, account: account, retry: false)
+        }
+        guard (200..<300).contains(response.statusCode) else {
+            throw CalendarClientError.http(response.statusCode,
+                                           String(data: response.data, encoding: .utf8) ?? "",
+                                           .google)
+        }
+        return response.data
+    }
+
+    private func eventURL(calendar: String, event: String? = nil, query: [URLQueryItem] = []) -> String {
+        var path = "\(base)/calendars/\(Self.pathEncode(calendar))/events"
+        if let event { path += "/\(Self.pathEncode(event))" }
+        var components = URLComponents(string: path)!
+        if !query.isEmpty { components.queryItems = query }
+        return components.url!.absoluteString
+    }
+
+    private static func notify(_ on: Bool) -> URLQueryItem {
+        URLQueryItem(name: "sendUpdates", value: on ? "all" : "none")
+    }
+
+    private static func pathEncode(_ value: String) -> String {
+        var allowed = CharacterSet.alphanumerics
+        allowed.insert(charactersIn: "-._~@")
+        return value.addingPercentEncoding(withAllowedCharacters: allowed) ?? value
+    }
+
+    private static func event(from data: Data, calendar: CalendarAccountCalendar) -> UnifiedCalendarEvent? {
+        guard let item = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              var event = GoogleCalendarClient().parseEvent(item, calendarID: calendar.id, canWrite: calendar.canWrite) else {
+            return nil
+        }
+        event.accountID = calendar.accountID
+        event.calendarName = calendar.name
+        event.calendarColorHex = calendar.colorHex
+        return event
     }
 }

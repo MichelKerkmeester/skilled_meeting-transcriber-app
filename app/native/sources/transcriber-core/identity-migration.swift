@@ -47,6 +47,12 @@ struct IdentityMigration {
         Set(RetiredFeatureCleanup.folderNames + ["openrouter-auth.json"])
     }
 
+    /// Whether an entry at the top of the earlier library stays behind. The Board's copies carry
+    /// numbers, so their names are recognised and not listed.
+    static func isExcluded(_ name: String) -> Bool {
+        excludedNames.contains(name) || RetiredFeatureCleanup.isBoardFile(name)
+    }
+
     // MARK: - 3.1 WHAT A FOLDER HOLDS
     /// True when a folder has settings, words, recordings or a database: something worth copying.
     static func holdsLibrary(_ root: URL) -> Bool {
@@ -138,6 +144,7 @@ struct IdentityMigration {
             journal.modelsDone = earlier.modelsDone
             journal.modelAttempts = earlier.modelAttempts
             journal.askedForKeychain = earlier.askedForKeychain
+            journal.askedAccounts = earlier.askedAccounts
             journal.replacesRemains = earlier.replacesRemains
             journal.setAsideFolders = earlier.setAsideFolders
         }
@@ -221,7 +228,7 @@ struct IdentityMigration {
         guard let entries = FileManager.default.enumerator(atPath: root.path) else { return [:] }
         var state: [String: String] = [:]
         for case let path as String in entries {
-            if excludedNames.contains(path) {
+            if isExcluded(path) {
                 entries.skipDescendants()
                 continue
             }
@@ -288,8 +295,9 @@ struct IdentityMigration {
         let inside = root.resolvingSymlinksInPath().path + "/"
         for case let entry as URL in entries {
             if entry.deletingLastPathComponent().standardizedFileURL == root.standardizedFileURL,
-               Self.excludedNames.contains(entry.lastPathComponent) {
-                entries.skipDescendants()
+               Self.isExcluded(entry.lastPathComponent) {
+                // After a file this call would skip the next folder instead, with the links in it.
+                if lstat(entry.path, &status) == 0, status.st_mode & S_IFMT == S_IFDIR { entries.skipDescendants() }
                 continue
             }
             guard lstat(entry.path, &status) == 0 else { continue }
@@ -327,7 +335,7 @@ struct IdentityMigration {
         var rows: [String: Int] = [:]
         var leftBehind: [String] = []
         for name in try manager.contentsOfDirectory(atPath: source.path).sorted() {
-            guard !Self.excludedNames.contains(name), !Self.isSidecar(name), name != Self.publicationMark else { continue }
+            guard !Self.isExcluded(name), !Self.isSidecar(name), name != Self.publicationMark else { continue }
             let from = source.appendingPathComponent(name)
             let to = staging.appendingPathComponent(LegacyIdentityTable.currentFileName(name))
             var status = stat()
@@ -479,8 +487,8 @@ struct IdentityMigration {
         "featureTour.lastLaunchedVersion", "calendarAccounts.v1", "microsoftCalendarClientID",
         "dictationFormatting.dismissedSuggestions", "overlayArtworkQuality", "overlayTheme", "overlayThemeLibrary",
         "sound", "soundVolume", "pauseMusic", "customSoundPath", "customSoundName", "spotifyLink", "myWidgets",
-        "weatherCity", "weatherLookupAllowed", "spotifyClientID", "call_end_class_override", "board.noteSort",
-        "board.taskSort", "bodhanWeightPrecision", "bodhanDecoderRuntime", "connectorThemeLibrarySync",
+        "weatherCity", "weatherLookupAllowed", "spotifyClientID", "call_end_class_override",
+        "bodhanWeightPrecision", "bodhanDecoderRuntime", "connectorThemeLibrarySync",
     ]
 
     static func currentDefaultsKey(_ key: String) -> String? {
@@ -507,11 +515,30 @@ struct IdentityMigration {
     // MARK: - 3.7 CREDENTIALS
     static let credentialAccounts = [ConfigCredentials.account, "chatgpt-auth", "google-calendar-auth"]
 
+    /// The fixed sign-ins, and one for each Microsoft calendar in the account list. That list travels
+    /// with the preferences, so without its sign-ins it would show accounts that cannot be read.
+    static func credentialAccounts(_ environment: Environment) -> [String] {
+        struct Account: Decodable { let id: String; let provider: String }
+        let stored = environment.currentDefaults()["calendarAccounts.v1"] as? Data
+        let accounts = stored.flatMap { try? JSONDecoder().decode([Account].self, from: $0) } ?? []
+        return credentialAccounts + accounts.filter { $0.provider == "microsoft" }.map { MicrosoftCalendarCredential.account(for: $0.id) }
+    }
+
+    /// True when a sign-in is still to be copied: macOS refused it before, or the copy was made by a
+    /// build that did not know its kind. A person who kept the current library has an empty record,
+    /// and nothing of the earlier one follows then.
+    static func hasOpenCredentials(_ environment: Environment, _ journal: Journal) -> Bool {
+        guard !journal.credentials.isEmpty else { return false }
+        return journal.credentials.values.contains(.locked)
+            || credentialAccounts(environment).contains { !credentialAccounts.contains($0) && journal.credentials[$0] == nil }
+    }
+
     /// Copies each sign-in into the current vault. One already there wins, a removed one stays
-    /// removed, and an item macOS refuses to open is recorded as locked, never as missing.
-    static func copyCredentials(_ environment: Environment, _ journal: inout Journal, allowsPrompt: Bool) {
+    /// removed, and an item macOS refuses to open is recorded as locked, never as missing. With
+    /// `only`, the other accounts stay as they are.
+    static func copyCredentials(_ environment: Environment, _ journal: inout Journal, allowsPrompt: Bool, only: [String]? = nil) {
         let legacy = environment.legacyVault(allowsPrompt)
-        for account in credentialAccounts {
+        for account in credentialAccounts(environment) where only?.contains(account) != false {
             if let state = journal.credentials[account], state != .locked { continue }
             do {
                 if try environment.currentVault.read(account) != nil {
@@ -606,6 +633,8 @@ struct IdentityMigration {
                 // Locks and half-finished swaps describe a running process, not a model.
                 guard name != ".locks", !name.contains(LegacyIdentityTable.token + "-mirror-fallback-") else { continue }
                 let from = source.appendingPathComponent(name)
+                // A model the app no longer has stays with the earlier library.
+                guard !RetiredFeatureCleanup.holdsRetiredModel(from, record: "." + LegacyIdentityTable.token + "-cleanup-release.json") else { continue }
                 let to = destination.appendingPathComponent(LegacyIdentityTable.currentFileName(name))
                 let levels = groupLevels.map { $0 - 1 } ?? modelGroups[name] ?? 0
                 if levels > 0, isFolder(from), isFolder(to) {

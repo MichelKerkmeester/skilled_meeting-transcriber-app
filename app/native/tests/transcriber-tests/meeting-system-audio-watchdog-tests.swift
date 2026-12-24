@@ -79,6 +79,31 @@ struct MeetingSystemAudioWatchdogTests {
         #expect(events == [.degraded, .unrecovered])
     }
 
+    @Test("a loss after call audio came back, or after the meeting left the call, is a new episode", arguments: [true, false])
+    func nextLossAfterTheWindowIsReported(recovered: Bool) {
+        var scheduled: [DispatchWorkItem] = []
+        var requests = 0
+        var events: [MeetingSystemAudioHealthKind] = []
+        let watchdog = MeetingSystemAudioWatchdog(deadlineScheduler: { _, item in scheduled.append(item) })
+        watchdog.recoveryRequest = { _ in requests += 1; return true }
+        watchdog.onEpisodeEvent = { events.append($0.kind) }
+        watchdog.noteCaptureFailure(reason: "first loss")
+        for index in 0..<5 { scheduled[index].perform() }
+        #expect(events == [.degraded, .unrecovered])
+        watchdog.endEpisode(recovered: recovered)
+        // The window told its end already, so nothing is reported twice.
+        #expect(events == [.degraded, .unrecovered])
+        let before = requests
+        watchdog.noteCaptureFailure(reason: "second loss")
+        #expect(events == [.degraded, .unrecovered, .degraded])
+        #expect(requests == before + 1)
+        #expect(scheduled.count == 6)
+        // One that ends inside its window closes its pair.
+        watchdog.endEpisode(recovered: recovered)
+        #expect(events.last == (recovered ? .recovered : .unrecovered))
+        #expect(!watchdog.hasActiveEpisode)
+    }
+
     @Test("ordinary capture ticks never infer failure from missing callbacks")
     func ordinaryTicksAreInert() {
         let harness = Harness()

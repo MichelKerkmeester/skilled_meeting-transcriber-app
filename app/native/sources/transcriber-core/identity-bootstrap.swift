@@ -104,6 +104,9 @@ public enum IdentityBootstrap {
         var copiedLibrary = false
         // Optional, so a record of an earlier build still reads.
         var modelAttempts: Int?
+        /// Sign-ins the person was asked about by name. A record without it is of a build that asked
+        /// about the fixed sign-ins only.
+        var askedAccounts: [String]?
         var leftBehind: [String]?
         /// Every attempt adds the folder it moved out of the way, so the last notice names them all.
         var setAsideFolders: [String]?
@@ -140,7 +143,7 @@ public enum IdentityBootstrap {
     public static func ensureReady(_ environment: Environment = .live()) -> Outcome {
         do {
             if let journal = try readJournal(environment), journal.phase == .completed,
-               isCurrentLibraryMissing(environment) || (journal.modelsDone && !journal.credentials.values.contains(.locked)) {
+               isCurrentLibraryMissing(environment) || (journal.modelsDone && !IdentityMigration.hasOpenCredentials(environment, journal)) {
                 return settledOutcome(journal, environment)
             }
             if !needsJournal(environment) { return .ready }
@@ -216,26 +219,36 @@ public enum IdentityBootstrap {
         }
     }
 
-    /// Accounts that still wait for the person's permission, once per installation.
+    /// Accounts that still wait for the person's permission. Each one is asked for once, so a kind of
+    /// sign-in that a later build adds gets its question and an answered one never comes back.
     public static func accountsToAskFor(_ environment: Environment = .live()) -> [String] {
-        guard let journal = try? readJournal(environment), !journal.askedForKeychain else { return [] }
-        return journal.credentials.filter { $0.value == .locked }.keys.sorted()
+        (try? readJournal(environment)).map { openQuestions(in: $0) } ?? []
     }
 
-    /// Reads the locked items with macOS's own access prompt allowed, after the person asked for it.
+    private static func openQuestions(in journal: Journal) -> [String] {
+        journal.credentials.filter { account, state in
+            state == .locked && journal.askedAccounts?.contains(account) != true
+                && !(journal.askedForKeychain && IdentityMigration.credentialAccounts.contains(account))
+        }.keys.sorted()
+    }
+
+    /// Reads the items the question was about with macOS's own access prompt allowed, after the person
+    /// asked for it. Returns every account that is still locked.
     @discardableResult
     public static func copyLockedCredentials(allowed: Bool, _ environment: Environment = .live()) -> [String] {
         (try? withLock(environment) {
             guard var journal = try readJournal(environment) else { return [] }
+            let asked = openQuestions(in: journal)
             journal.askedForKeychain = true
-            if allowed { IdentityMigration.copyCredentials(environment, &journal, allowsPrompt: true) }
+            journal.askedAccounts = (journal.askedAccounts ?? []) + asked
+            if allowed { IdentityMigration.copyCredentials(environment, &journal, allowsPrompt: true, only: asked) }
             try write(journal, environment)
             return journal.credentials.filter { $0.value == .locked }.keys.sorted()
         }) ?? []
     }
 
     static func noteCredentialRemoved(_ account: String, service: String) {
-        guard TranscriberPaths.isPackaged(executable: Bundle.main.executableURL) else { return }
+        guard TranscriberPaths.isPackagedProcess else { return }
         noteCredentialRemoved(account, service: service, .live())
     }
 
@@ -278,7 +291,7 @@ public enum IdentityBootstrap {
         var journal = try readJournal(environment)
         if var done = journal, done.phase == .completed {
             // Another process finished while this one waited, or a small part is still open.
-            if done.credentials.values.contains(.locked) { IdentityMigration.copyCredentials(environment, &done, allowsPrompt: false) }
+            if IdentityMigration.hasOpenCredentials(environment, done) { IdentityMigration.copyCredentials(environment, &done, allowsPrompt: false) }
             if !done.modelsDone, !isCurrentLibraryMissing(environment) { _ = IdentityMigration.settleModels(environment, &done) }
             try write(done, environment)
             return settledOutcome(done, environment)
@@ -326,7 +339,7 @@ extension IdentityBootstrap.Environment {
     /// its temporary folder and empty vaults, so a test run can never reach the real library.
     public static func live(isLegacyAppRunning: @escaping () -> Bool = { false }) -> Self {
         let support = TranscriberPaths.applicationSupportRoot
-        let packaged = TranscriberPaths.isPackaged(executable: Bundle.main.executableURL)
+        let packaged = TranscriberPaths.isPackagedProcess
         let home = packaged ? FileManager.default.homeDirectoryForCurrentUser : support.deletingLastPathComponent()
         let legacyRoot = support.appendingPathComponent(LegacyIdentityTable.supportDirectoryName, isDirectory: true)
         let currentRoot = support.appendingPathComponent("Skilled Transcriber", isDirectory: true)

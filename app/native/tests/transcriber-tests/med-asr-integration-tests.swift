@@ -14,6 +14,7 @@ struct MedASRIntegrationTests {
     @Test("Google frontend parity, app dictation and CLI use the published real model",
           .enabled(if: ProcessInfo.processInfo.environment["TRANSCRIBER_MEDASR_FIXTURE_DIR"] != nil))
     func appAndCLI() async throws {
+        try requireLastingModelHome()
         let root = URL(fileURLWithPath: try #require(ProcessInfo.processInfo.environment["TRANSCRIBER_MEDASR_FIXTURE_DIR"]))
         let source = root.appendingPathComponent("test_audio.wav")
         let license = try MedASRTestLicense()

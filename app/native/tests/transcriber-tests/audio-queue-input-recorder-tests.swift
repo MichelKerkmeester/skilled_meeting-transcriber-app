@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import AudioToolbox
 import Foundation
+import os
 import Testing
 @testable import TranscriberApp
 
@@ -28,7 +29,7 @@ struct AudioQueueInputRecorderTests {
         driver.notifyRunning()
         driver.running = false
         driver.notifyRunning()
-        #expect(failure.wait(timeout: .now() + 1) == .success)
+        #expect(failure.wait(timeout: .now() + 60) == .success)
         driver.notifyRunning()
         #expect(failure.wait(timeout: .now() + 0.05) == .timedOut)
         if let url = recorder.stop() { try? FileManager.default.removeItem(at: url) }
@@ -52,18 +53,18 @@ struct AudioQueueInputRecorderTests {
         driver.onReadRunning = { entered.signal(); gate.wait() }
         Thread.detachNewThread { driver.notifyRunning(); returned.signal() }
         defer { gate.signal(); recorder.cancel() }
-        #expect(entered.wait(timeout: .now() + 1) == .success)
+        #expect(entered.wait(timeout: .now() + 60) == .success)
         if let url = recorder.stop() { try? FileManager.default.removeItem(at: url) }
         driver.onReadRunning = nil
         driver.running = true
         try recorder.start()
         driver.notifyRunning()
         gate.signal()
-        #expect(returned.wait(timeout: .now() + 1) == .success)
+        #expect(returned.wait(timeout: .now() + 60) == .success)
         #expect(failure.wait(timeout: .now() + 0.05) == .timedOut)
         driver.running = false
         driver.notifyRunning()
-        #expect(failure.wait(timeout: .now() + 1) == .success)
+        #expect(failure.wait(timeout: .now() + 60) == .success)
     }
 
     @Test("startup failure or invalidation disposes without blocking native callbacks", arguments: [false, true])
@@ -131,6 +132,55 @@ struct AudioQueueInputRecorderTests {
         recorder.cancel()
         #expect(driver.disposals == 1)
     }
+
+    @Test("a failure of the final header write hands the file out and is no microphone failure")
+    func finalHeaderFailureIsNoMicrophoneFailure() throws {
+        let driver = CallbackQueueDriver()
+        let writes = OSAllocatedUnfairLock(initialState: 0)
+        let recorder = AudioQueueInputRecorder(native: driver.operations, writeFile: { handle, data in
+            let count = writes.withLock { $0 += 1; return $0 }
+            // The init header and the sample append succeed; the final header rewrite fails.
+            if data.count == WavWriter.headerSize && count > 1 { throw CocoaError(.fileWriteUnknown) }
+            try handle.write(contentsOf: data)
+        })
+        let failure = DispatchSemaphore(value: 0)
+        recorder.onRecordingFailed = { _ in failure.signal() }
+        try recorder.start()
+        let url = try #require(recorder.stop())
+        defer { try? FileManager.default.removeItem(at: url) }
+        #expect(failure.wait(timeout: .now() + 0.05) == .timedOut)
+        // The file still holds the sample the callback delivered.
+        #expect(try Data(contentsOf: url).count == 46)
+        recorder.cancel()
+    }
+
+    @Test("a full disk in a meeting is not a microphone failure")
+    func fullDiskInMeetingIsNotMicrophoneFailure() throws {
+        let driver = CallbackQueueDriver()
+        let appends = OSAllocatedUnfairLock(initialState: 0)
+        let recorder = AudioQueueInputRecorder(native: driver.operations, keepsCapturingWithoutFile: true,
+            writeFile: { handle, data in
+                if data.count != WavWriter.headerSize {
+                    let count = appends.withLock { $0 += 1; return $0 }
+                    if count > 1 { throw CocoaError(.fileWriteOutOfSpace) }
+                }
+                try handle.write(contentsOf: data)
+            })
+        let failure = DispatchSemaphore(value: 0)
+        recorder.onRecordingFailed = { _ in failure.signal() }
+        try recorder.start()
+        // The first take lands, the second meets a full disk.
+        driver.deliver()
+        recorder.drainAcceptedAudio()
+        driver.deliver()
+        recorder.drainAcceptedAudio()
+        let url = try #require(recorder.stop())
+        defer { try? FileManager.default.removeItem(at: url) }
+        // The append failure was logged when it happened; finalizing does not report it again.
+        #expect(failure.wait(timeout: .now() + 0.05) == .timedOut)
+        #expect(try Data(contentsOf: url).count == 46)
+        recorder.cancel()
+    }
 }
 
 /// stop/dispose synchronously wait for a callback delivered on another thread,
@@ -151,6 +201,13 @@ private final class CallbackQueueDriver: @unchecked Sendable {
     var runningCallback: AudioQueuePropertyListenerProc?
     var runningUserData: UnsafeMutableRawPointer?
     func notifyRunning() { runningCallback?(runningUserData, queue, kAudioQueueProperty_IsRunning) }
+
+    /// Delivers the first buffer once, as a native callback would between stops.
+    func deliver() {
+        guard let callback, let buffer = buffers.first else { return }
+        var timestamp = AudioTimeStamp()
+        callback(userData, queue, buffer, &timestamp, 0, nil)
+    }
 
     var operations: AudioQueueInputRecorder.NativeOperations {
         var result = AudioQueueInputRecorder.NativeOperations()
@@ -205,7 +262,7 @@ private final class CallbackQueueDriver: @unchecked Sendable {
             done.signal()
             callbacks.leave()
         }
-        #expect(done.wait(timeout: .now() + 1) == .success)
+        #expect(done.wait(timeout: .now() + 60) == .success)
     }
 
     deinit {

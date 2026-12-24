@@ -51,6 +51,8 @@ struct TranscriberSteppedSlider<Value: Hashable>: View {
     var unsetTitle = "Default"
     /// Why the slider is off; a non-nil reason disables it and shows under the track.
     var disabledReason: String? = nil
+    /// False in a form row, whose own label and value stand beside the track.
+    var showsHeading = true
     @FocusState private var focused: Bool
 
     private var index: Int? { selection.flatMap { value in steps.firstIndex { $0.value == value } } }
@@ -59,26 +61,30 @@ struct TranscriberSteppedSlider<Value: Hashable>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
-            TranscriberFormSectionHeader(label) {
-                Text(isEnabled ? valueTitle : "Off")
-                    .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+            if showsHeading {
+                TranscriberFormSectionHeader(label) {
+                    Text(isEnabled ? valueTitle : "Off")
+                        .font(TranscriberTheme.caption())
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                }
+                .accessibilityHidden(true)
             }
-            .accessibilityHidden(true)
             TranscriberSliderTrack(count: steps.count, index: index, isFocused: focused, isEnabled: isEnabled) { picked in
                 focused = true
                 if picked != index { selection = steps[picked].value }
             }
                 .frame(height: TranscriberTheme.spacing24)
-                .opacity(isEnabled ? 1 : TranscriberSwitchStyle.disabledOpacity)
-            HStack {
-                Text(steps.first?.title ?? "")
-                Spacer()
-                Text(steps.last?.title ?? "")
+                .opacity(isEnabled ? 1 : TranscriberTheme.disabledGraphic)
+            if showsHeading {
+                HStack {
+                    Text(steps.first?.title ?? "")
+                    Spacer()
+                    Text(steps.last?.title ?? "")
+                }
+                .font(TranscriberTheme.metadata())
+                .foregroundStyle(TranscriberTheme.textSecondary)
+                .accessibilityHidden(true)
             }
-            .font(TranscriberTheme.metadata())
-            .foregroundStyle(TranscriberTheme.textSecondary)
-            .accessibilityHidden(true)
             if let disabledReason {
                 Text(disabledReason)
                     .font(TranscriberTheme.caption())
@@ -120,6 +126,12 @@ struct TranscriberSteppedSlider<Value: Hashable>: View {
 }
 
 // MARK: - 4. TRACK PART
+private enum TranscriberSteppedSliderMetrics {
+    static let thumbSide: CGFloat = 14
+    /// The edge of the hollow thumb an unset step shows.
+    static let unsetRingWidth: CGFloat = 2
+}
+
 /// The track both sliders draw, so the form slider and the toolbar slider read as one
 /// component: a 4 point `surfacePrimary` capsule inset by half the thumb, a `textSecondary`
 /// fill from the first step to the thumb, a mark per step that fills as the thumb passes it,
@@ -136,7 +148,7 @@ struct TranscriberSliderTrack: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let thumb = rem(14)
+            let thumb = rem(TranscriberSteppedSliderMetrics.thumbSide)
             let usable = max(0, proxy.size.width - thumb)
             ZStack(alignment: .leading) {
                 Capsule()
@@ -180,8 +192,10 @@ struct TranscriberSliderTrack: View {
         Circle()
             .fill(index == nil ? TranscriberTheme.backgroundBase : TranscriberTheme.textPrimary)
             .overlay {
-                Circle().strokeBorder(isFocused ? TranscriberTheme.accentText : TranscriberTheme.borderStrong,
-                                      lineWidth: isFocused || index == nil ? rem(2) : TranscriberTheme.hairline)
+                Circle().strokeBorder(TranscriberTheme.borderStrong,
+                                      lineWidth: index == nil ? rem(TranscriberSteppedSliderMetrics.unsetRingWidth)
+                                          : TranscriberTheme.hairline)
             }
+            .transcriberFocusRing(Circle(), isFocused: isFocused)
     }
 }
