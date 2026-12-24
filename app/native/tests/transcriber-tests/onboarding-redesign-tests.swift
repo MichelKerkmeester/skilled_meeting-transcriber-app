@@ -918,6 +918,14 @@ struct OnboardingRedesignTests {
         #expect(chord.first?.capLabel == "⌃⌥Space")
     }
 
+    @Test("A setup card of four rows draws them compact and a shorter one keeps the standard row")
+    @MainActor
+    func setupCardRowHeight() {
+        #expect(OnboardingView.setupCardRowHeight(rowCount: 1) == nil)
+        #expect(OnboardingView.setupCardRowHeight(rowCount: 3) == nil)
+        #expect(OnboardingView.setupCardRowHeight(rowCount: 4) == TranscriberListMetrics.setupCompactRowHeight)
+    }
+
     @Test("Finish keeps the loading model on one line beside the summary service")
     @MainActor
     func finishLoadingStaysOneLine() throws {

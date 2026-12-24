@@ -1595,7 +1595,7 @@ struct OnboardingView: View {
             title: row.title,
             subtitle: row.purpose,
             accessories: permissionAccessories(row),
-            rowHeight: permissionRows.count >= 4 ? TranscriberListMetrics.setupCompactRowHeight : nil,
+            rowHeight: Self.setupCardRowHeight(rowCount: permissionRows.count),
             isSelected: false,
             layout: .setup,
             onAccessoryAction: row.actionTitle == nil ? nil : { handlePermissionAction(row) },
@@ -2337,6 +2337,12 @@ struct OnboardingView: View {
 
     // MARK: - 10. FINISH
 
+    /// A card of four rows draws them compact, so what stands under it stays in sight in the small
+    /// window. Nil keeps the standard setup row.
+    static func setupCardRowHeight(rowCount: Int) -> CGFloat? {
+        rowCount >= 4 ? TranscriberListMetrics.setupCompactRowHeight : nil
+    }
+
     private var finishRows: [OnboardingQuickReferenceRow] {
         OnboardingSetupState.quickReferenceRows(for: selectedUseCase, hotkey: selectedHotkey)
     }
@@ -2460,6 +2466,7 @@ struct OnboardingView: View {
             icon: .symbol(row.icon),
             title: row.title,
             subtitle: row.detail,
+            rowHeight: Self.setupCardRowHeight(rowCount: finishRows.count),
             isSelected: false,
             layout: .setup,
             trailing: AnyView(quickReferenceTrailing(row)),

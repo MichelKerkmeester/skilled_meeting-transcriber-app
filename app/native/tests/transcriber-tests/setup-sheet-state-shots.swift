@@ -192,13 +192,21 @@ enum SetupSheetStateShots {
                 $0.practiceTranscript = "Let\u{2019}s move the design review to Friday"
                 $0.microphoneDeviceName = "Lantern Studio Wireless Conference Array"
             },
-            // The summary service carries the longest name the app can show.
-            seeded(onboarding("39c-long", finish, "The last step with a name of 40 letters in the title and the longest summary service name") {
-                $0.userName = "Alexandria-Catherine-Quillfeather-Holten"
-            }) { fixture in
-                fixture.controller.updateConfig { $0.meetingSummaryBackend = MeetingSummaryBackendOption.gemmaMLX.backend }
+            longFinish("39c-long", "The last step with a name of 40 letters in the title and the longest summary service name"),
+            // At the larger zoom the page scrolls, and the service name stands below the fold.
+            drawn(longFinish("39c-long-end", "The last step with the longest name and service name, scrolled to its end")) {
+                $0.scrollsToEnd = true
             },
         ]
+    }
+
+    /// The last step under a title of two lines, with the longest summary service name the app can show.
+    private static func longFinish(_ name: String, _ state: String) -> Shot {
+        seeded(onboarding(name, OnboardingFlow.finishStep, state) {
+            $0.userName = "Alexandria-Catherine-Quillfeather-Holten"
+        }) { fixture in
+            fixture.controller.updateConfig { $0.meetingSummaryBackend = MeetingSummaryBackendOption.gemmaMLX.backend }
+        }
     }
 
     // MARK: - Sheets
