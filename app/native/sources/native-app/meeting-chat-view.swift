@@ -67,7 +67,9 @@ struct MeetingChatView: View {
     @Environment(\.chatRenderComposerDraft) private var renderComposerDraft
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The window the floating panel stands in, which bounds its height.
-    @Environment(\.zoomPresentingContentSize) private var windowContentSize
+    /// The height alone. The whole size would run this body on every width step of a resize, also
+    /// while the composer is folded away.
+    @Environment(\.zoomPresentingContentSize?.height) private var windowContentHeight
     @State private var expanded = false
     @State private var showHistory = false
     @State private var skillIndex = 0
@@ -548,10 +550,9 @@ struct MeetingChatView: View {
     }
 
     /// The most the chat may take inside the floating panel, nil before the window is measured.
-    /// A meeting page keeps its action bar under the panel. The window size changes on every step
-    /// of a resize, so a folded composer, which shows nothing, does not read it.
+    /// A meeting page keeps its action bar under the panel.
     private var panelMaximumHeight: CGFloat? {
-        guard surface == .panel, !isFoldedAway, let window = windowContentSize?.height else { return nil }
+        guard surface == .panel, let window = windowContentHeight else { return nil }
         let below = TranscriberTheme.spacing16 + (appState.showsMeetingDocument ? rem(TranscriberActionBar.height) : 0)
         return ChatPopoverMetrics.live.floatingPanelMaximumHeight(windowHeight: window, belowPanel: below)
     }

@@ -121,16 +121,18 @@ struct WindowResizeBodyRunsTests {
         DashboardSidebarCommand.perform(fixture.presentation)
         try await fixture.expectSidebarMatchesFreshHost()
 
-        // The Meetings page with an open meeting. The door the fixture sets opens the chat panel
-        // as the page appears, which unfolds the composer as the floating panel.
-        let chatBeforeUnfold = PerformanceCounters.value(.chatBodyRuns)
+        // The Meetings page with an open meeting, in a window of its own: a page that leaves closes
+        // the chat panel after the next page opened it. The door the fixture sets opens the panel
+        // once the page appeared, which unfolds the composer.
+        let widthBefore = fixture.window.frame.width
         fixture.controller.showMeetingDocument(id: fixture.meetingID)
+        fixture.window.contentView = nil
+        fixture.window.close()
+        fixture.hostDashboard(width: widthBefore)
         fixture.draw()
         try await fixture.settle(500)
         fixture.draw()
         try await fixture.settle(200)
-        #expect(PerformanceCounters.value(.chatBodyRuns) > chatBeforeUnfold,
-                "unfolding the composer did not run the chat body")
 
         // It draws inside the window at the width the window has now. The send button sits at the
         // trailing edge inside the window.
@@ -139,18 +141,16 @@ struct WindowResizeBodyRunsTests {
         let windowMaxX = fixture.window.frame.maxX
         #expect(send.frame.width > 0, "the send button drew no width")
         #expect(send.frame.maxX <= windowMaxX + 1, "the composer draws past the window")
+        #expect(send.frame.minY >= fixture.window.frame.minY, "the composer is still folded away")
         #expect(send.frame.maxX >= windowMaxX - 160,
                 "the composer does not draw at the window's trailing edge")
 
-        // One more step while shown runs the body again, because shown the sizes are stored as
-        // before, and the composer still draws inside the window.
-        let chatBeforeShownStep = PerformanceCounters.value(.chatBodyRuns)
+        // One more step while shown. The panel keeps its width here, so the body need not run, and
+        // the composer still draws inside the window.
         fixture.setWidth(fixture.window.frame.width - 8)
         fixture.draw()
         try await fixture.settle(200)
         fixture.draw()
-        #expect(PerformanceCounters.value(.chatBodyRuns) > chatBeforeShownStep,
-                "a width step with the composer shown did not run the chat body")
         let movedSend = try #require(fixture.node(identifier: ChatPopoverIdentifiers.send),
                                      "the shown composer drew no send button after the step")
         #expect(movedSend.frame.maxX <= fixture.window.frame.maxX + 1,
@@ -161,6 +161,14 @@ struct WindowResizeBodyRunsTests {
         // visibleDetailWidth returns, and the detail column never goes below the window minimum,
         // so an 8 point step does not move the edge by a fixed 8 points. The proof compares the
         // drawn place with a freshly hosted dashboard of this width.
+        try await fixture.expectSendMatchesFreshHost()
+
+        // Narrow enough that the panel gives up width, step by step as a drag does.
+        for _ in 0..<12 {
+            fixture.setWidth(fixture.window.frame.width - 24)
+            fixture.draw()
+            try await fixture.settle(16)
+        }
         try await fixture.expectSendMatchesFreshHost()
     }
 }
@@ -439,6 +447,7 @@ private final class ResizeBodyFixture {
         defer { fresh.close() }
         let deadline = ContinuousClock.now + .seconds(3)
         var equal = false
+        var places = "no send button"
         while true {
             draw()
             fresh.draw()
@@ -446,12 +455,13 @@ private final class ResizeBodyFixture {
                let theirs = fresh.node(identifier: ChatPopoverIdentifiers.send) {
                 equal = framesEqual(windowRelativeFrame(mine.frame, window: window),
                                     windowRelativeFrame(theirs.frame, window: fresh.window))
+                places = "\(windowRelativeFrame(mine.frame, window: window)) and \(windowRelativeFrame(theirs.frame, window: fresh.window)), windows \(window.frame.size) and \(fresh.window.frame.size)"
             }
             if equal { return }
             if ContinuousClock.now >= deadline { break }
             try await Task.sleep(for: .milliseconds(50))
         }
-        #expect(equal, "the shown composer did not draw where a fresh host of this width draws it")
+        #expect(equal, "the shown composer did not draw where a fresh host of this width draws it: \(places)")
     }
 
     func close() {
