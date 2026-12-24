@@ -297,7 +297,7 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | Surface | Reason |
 |---|---|
 | Status bar menu and every AppKit menu (sort, filter, template, speaker label menus) | A menu draws only while AppKit tracks it open in a live menu session, which a hosted view cannot start |
-| Onboarding steps 5 to 7 (dictation test, meeting summary, calendar access) | The view sends a later step back to Permissions while the test process lacks microphone access, which is real macOS state, not fixture data |
+| The onboarding Calendar step | The render suite declares its board, 39d-onboarding-calendar with calendarFixture, but no picture of it is published |
 | The notch status bar while recording and dictating (`NotchStatusView`, `NotchIndicatorView`) | Both are private to `notch-indicator-controller.swift`, so the test target cannot build them |
 | The floating meeting transcript panel (`FloatingMeetingTranscriptPanelView`) | Private to its file; the live transcript it hosts is drawn in screens 07 to 09 |
 | Hover, pressed and keyboard focus looks of buttons and rows | Each control keeps them in its own `@State` or the focus system, which a still render cannot set |
