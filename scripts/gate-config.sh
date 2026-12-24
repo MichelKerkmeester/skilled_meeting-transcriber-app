@@ -117,6 +117,7 @@ GATE_TEST_FILTERS=(
   MeetingCaptureLifecycleTests
   MeetingTranscriptHealthMonitorTests
   SystemRepairRangeReaderTests
+  SystemRepairSpeechWalkTests
   MeetingModeSwitchClockTests
   DictationAudioSessionManagerTests
   DictationRecoveryTests
@@ -132,6 +133,7 @@ GATE_TEST_FILTERS=(
   MeetingCaptureModeControlTests
   JaroWinklerTests
   CustomWordMatcherApplyTests
+  CustomWordMatcherPerfTests
   MeetingSummaryCapNoticeTests
   MeetingSummaryOpenAILimitMessageTests
   UpdateActionRoutingTests
@@ -285,6 +287,7 @@ GATE_TEST_FILTERS=(
   PerformanceBudgetTests
   WindowResizeTests
   WindowResizeRepairTests
+  WindowResizeBodyRunsTests
   ModelIdleKeeperTests
   TranscriptionCoordinatorIdleTests
   TranscriberSearchHighlightTests
