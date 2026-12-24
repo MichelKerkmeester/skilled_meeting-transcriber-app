@@ -31,18 +31,18 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Click the menu bar icon.
-2. Check that the menu shows **Start meeting recording** near the top and **Recent Dictations**, **Dictation Model** and **Meetings Backend** below it.
-3. Move the pointer over **Recent Dictations**.
-4. Move the pointer over **Dictation Model**.
-5. Move the pointer over **Meetings Backend**.
+2. Check that the menu shows **Start meeting recording** near the top and **Recent dictations**, **Dictation model** and **Meeting summary provider** below it.
+3. Move the pointer over **Recent dictations**.
+4. Move the pointer over **Dictation model**.
+5. Move the pointer over **Meeting summary provider**.
 6. Click **Settings…**.
 7. Click the menu bar icon again.
 
 ### Expected Signals
 
-- Step 2: the menu lists those rows in that order, with **Settings…** and **Quit** near the bottom.
+- Step 2: the menu lists those rows in that order, with **Settings…** and **Quit Skilled Transcriber** near the bottom.
 - Step 3: the submenu shows **No dictations yet** when no dictation was saved, otherwise a short list of recent dictation texts.
-- Step 4: the submenu opens with a **Local** heading and lists the local models that are on disk.
+- Step 4: the submenu opens with an **On this Mac** heading and lists the local models that are on disk.
 - Step 5: the submenu lists the meeting backends such as **ChatGPT** and **Anthropic**, with a tick in front of the current one.
 - Step 6: the Settings page opens with its toolbar of tabs and the **Search settings…** field at the toolbar's trailing edge.
 - Step 7: the same rows are listed again.
