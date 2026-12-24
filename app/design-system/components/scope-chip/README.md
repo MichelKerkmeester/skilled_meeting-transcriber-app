@@ -4,7 +4,7 @@ The label and chrome of a scope menu or pull-down trigger in a search bar. Tier 
 
 **Anatomy.** `TranscriberScopeChipLabel` is the one-line 12 medium value in `textPrimary`. The `.transcriberScopeChip()` modifier adds the insets and the trailing down chevron inside the `chip` face of `transcriberTriggerChrome`: `surfacePrimary` fill, `surfaceBorder` edge, 6 point radius and a 28 point height, with 10 point sides and a 12 point chevron 6 points clear of the label. It goes on the trigger's label. `.transcriberPanelChip()` is the same chip for a panel button label.
 
-**Variants and sizes.** One axis, `size`: regular by default, and compact, 22 points, only inside a dense panel or row. A plain label and a panel button label share one look through the two modifier entry points.
+**Variants and sizes.** No variant axis. `size` takes a `TranscriberControlSize`, `regular` (28 points) by default and `compact` (22 points) in a dense panel or row. A plain label and a panel button label share one look through the two modifier entry points.
 
 **States.** The chip face answers the pointer, stays filled while its panel is open, which the trigger reports through `transcriberTriggerIsOpen`, and draws the keyboard ring. A disabled trigger draws label and chevron in `textTertiary`.
 
