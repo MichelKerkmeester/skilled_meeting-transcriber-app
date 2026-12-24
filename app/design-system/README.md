@@ -1720,7 +1720,7 @@ The quiet label over a group of list rows, with an optional count and fold contr
 
 **Variants and sizes.** One size and one tone, the section ink from the theme ramp. The header may show a title alone, a title with a count or a title with a disclosure. There is no axis.
 
-**States.** Rest, hovered when the disclosure is interactive, and collapsed or expanded when it hosts a fold. The disclosure rotates and carries its expanded value, while the header text itself takes no state. It never disables.
+**States.** Rest, and collapsed or expanded when it hosts a fold. No hovered state is drawn, and a hover shows the full title as a help tooltip. The disclosure rotates and carries its expanded value, while the header text itself takes no state. It never disables.
 
 **Keyboard and accessibility.** None on the header text, which VoiceOver reads as plain text. The optional disclosure is a button that names what it folds and reports Expanded or Collapsed. The title carries the heading trait so the rotor walks the list section by section, and the count stays in the same element.
 
