@@ -22,7 +22,7 @@ Usage: export_notes.py (--all | --sweep | --wait-for ID) [--dry-run] [--timeout 
 Output: one line per file written, moved or left in place, then a summary line.
 
 Options:
-    --all         Write every meeting that has notes, then remove its older notes exports.
+    --all         Write every meeting whose notes hold a section, then remove its older notes exports.
     --sweep       Move existing exports into their folders, without rewriting them.
     --wait-for    Wait for a new export of meeting ID, then sweep (the post-meeting hook).
     --timeout     Seconds --wait-for waits, 300 by default.
