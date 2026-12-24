@@ -239,7 +239,7 @@ lane_reviewed() {
   [ -z "$lost" ] || fail "lane $br product commits are missing on HEAD: $lost"
 }
 
-# The design loop of packet 129 left its record: numbered rounds, then the last critic without a serious finding.
+# The design loop left its record: numbered rounds, then the last critic without a serious finding.
 # It ends after two rounds in a row without a finding and with every reviewer heard, or after the sixth round.
 design_loop() {
   local P="$LANES/d129/perfect" f="$LANES/d129/perfect/rounds.txt" src="$LANES/w129/src" n bad h
@@ -262,7 +262,7 @@ design_loop() {
   [ -n "$(find "$P/round-$n" -name '*.png' -size +0 2>/dev/null | head -1)" ] || fail "design loop round $n left no picture"
 }
 
-# Packet 131 removed the whole Board. A lane built before it could bring a file or its page back.
+# The whole Board was removed. A lane built before that could bring a file or its page back.
 no_board() {
   local rev="$1" hit
   hit=$(git -c core.quotepath=false ls-tree -r --name-only "$rev" | grep -v '^specs/' | grep -E '(^|/)board/|/([0-9]+[a-z]?-)?board(-[^/]+)?\.(md|png|swift)$' | head -3)

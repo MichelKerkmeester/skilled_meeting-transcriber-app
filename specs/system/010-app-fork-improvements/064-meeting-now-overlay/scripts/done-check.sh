@@ -537,7 +537,7 @@ if [ -z "$LANDED" ]; then
   leg_ok=0
 else
   landed_file_nonempty "$render_src_rel" || leg_ok=0
-  # The decision-page mock lives under git-ignored specs/system/context and is
+  # The decision-page mock lives in a git-ignored folder and is
   # not part of the landed commit. A tracked mock must be non-empty, otherwise
   # the landed packet records must name the mock path the pages were drawn beside.
   if git cat-file -e "$LANDED:$mock_rel" 2>/dev/null; then
