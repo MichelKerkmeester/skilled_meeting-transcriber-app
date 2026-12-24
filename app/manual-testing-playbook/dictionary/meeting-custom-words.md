@@ -34,7 +34,7 @@ Preconditions:
 1. Click **Dictionary** in the sidebar.
 2. Press Shift-Command-N, type `lantern` into the **New word** field, press Tab, type `lantern frame` into the **Write as** field and press Return.
 3. Open the Skilled Transcriber menu in the menu bar and choose **Start meeting recording**.
-4. In the meeting window that opens, click **Live** next to **Notes**.
+4. In the meeting window that opens, click **Transcript** next to **Notes** (the recording-layout segment, on a wide window the segment whose accessibility title is **Transcript only**), so the window stops showing the notes and shows the live captions.
 5. Read part A and part B of the fixture script aloud at a normal pace.
 6. Find the caption for the lantern sentence and read it.
 7. Click **Stop** and wait until the meeting finishes processing.
