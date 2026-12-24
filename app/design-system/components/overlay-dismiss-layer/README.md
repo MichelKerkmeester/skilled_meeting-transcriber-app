@@ -4,7 +4,7 @@ The invisible layer behind a popover, menu panel or overlay that closes it on an
 
 **Anatomy.** One layer filling the host window behind the floating content. `TranscriberOverlayDismissGeometry` decides whether a pointer location belongs to the floating content or an anchor that must keep its own click.
 
-**Variants and sizes.** One axis, `triggers`, a set of `outsideClick` and `escape` with both on by default. A host passes the pointer hit test and the Escape action. No own size.
+**Variants and sizes.** One axis, `trigger`, a set of `outsideClick` and `escape` with both on by default. A host passes the pointer hit test and the Escape action. No own size.
 
 **States.** Active while the overlay is open and removed when it closes. It draws nothing and takes no resting state.
 
