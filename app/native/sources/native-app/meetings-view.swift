@@ -1883,13 +1883,15 @@ struct MeetingsView: View {
         if context.today != nil && MeetingsListLogic.pageScrollsAsOne(bandHeight: todayBandHeight, room: room,
                                                                       listLeast: listLeast) {
             ScrollViewReader { reader in
-                ScrollView(.vertical) {
+                // The page ends in the fade and "More below" as the lists do, since the list's own cue
+                // lies below the window here. Its bar takes no width, so the page keeps its columns
+                // when it starts to scroll.
+                SidebarFadingScroll(surface: TranscriberTheme.backgroundBase,
+                                    cue: .words(leadingInset: rem(TranscriberPageGrid.listTextInset))) {
                     VStack(spacing: 0) {
                         band.id(MeetingsPagePart.today)
                         list.frame(height: max(room, listLeast)).id(MeetingsPagePart.list)
                     }
-                    // A bar that takes no width, so the page keeps its columns when it starts to scroll.
-                    .background { TranscriberOverlayScroller() }
                 }
                 .onChange(of: pageReveals) {
                     reader.scrollTo(todaySelection == nil ? MeetingsPagePart.list : .today, anchor: .top)

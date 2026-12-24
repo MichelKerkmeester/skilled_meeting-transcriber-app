@@ -1224,6 +1224,17 @@ extension MeetingsAreaDesignTests {
         #expect(page.chrome.bar?.secondaryEnabled == false)
     }
 
+    /// The cue is hidden from VoiceOver, so no rendered node names it and this reads the source.
+    @Test("The band and list that scroll as one page end in the fade and More below of the lists")
+    func thePageThatScrollsAsOneCarriesTheCue() throws {
+        let source = try Self.source("app/native/sources/native-app/meetings-view.swift")
+        let start = try #require(source.range(of: "private func todayAndList("))
+        let end = try #require(source.range(of: "private func browserList(", range: start.upperBound..<source.endIndex))
+        let page = source[start.lowerBound..<end.lowerBound]
+        #expect(page.contains("SidebarFadingScroll(surface: TranscriberTheme.backgroundBase,"))
+        #expect(!page.contains("ScrollView(.vertical)"))
+    }
+
     /// 620 points is the page of a 1225 window at 150 percent. The row is measured at 100 percent,
     /// where every part of it scales alike.
     @Test("A person and a date filter leave the sort its name on a 620 point page")
