@@ -13,7 +13,7 @@ The timeline tile of the folder browser icon view, at three tiers with rest, hov
 **Usage.**
 
 - Use it for folders in the folder browser icon view.
-- Use `TranscriberCard` for a content card and `MeetingThumbnail` for meetings inside a folder.
+- Use `TranscriberCard` for a content card and `TranscriberListRow` for the meeting rows inside a folder.
 
 Swift: `FolderTile(summary:width:state:)` in `meetings-folder-browser.swift`, with `FolderBrowserLogic.tileInfoLabel(_:)` for the `0 meetings` info line.
 
