@@ -21,19 +21,29 @@ A person finds the "Voxtral Mini" row under the "Transcription · Experimental" 
 
 ## 2. HOW IT WORKS
 
+### Loading and download
+
 `MLXSpeechTranscriber.loadModels` returns at once when the same model is already loaded. Otherwise it asks `ManagedASRModelDownloader.loadValidated` for the `ManagedASRModelPlans.voxtralMini4Bit` plan and materializes the files with `VoxtralModel.fromModelDirectory`. A warm model stays in one actor, and a load for the other MLX model replaces it.
 
 The model downloads about 3.2 GB into `~/.cache/transcriber/models/mlx-speech/voxtral-mini-3b-4bit-mixed`. `MLXSpeechModel.isDownloaded` checks that plan, and `deleteModelFiles` removes the folder. The card shows the "~3.2 GB" size label and offers "Download".
+
+### Language detection and output limits
 
 Voxtral is a multilingual model that covers Dutch, with automatic language detection, so the card lists no language menu. `voxtral.generate(audio:generationParameters:)` sends `STTGenerateParameters(maxTokens: 1024, language:)` with the language it is given, and a nil value keeps detection on.
 
 The model stops at 1,024 tokens without an error. A dictation up to two minutes goes to it whole. `DictationAudioWindow` splits a longer one into windows of 118 seconds and joins the text. When the model still reaches its limit, the dictation fails with `MLXSpeechError.outputLimitReached`, so the recording is kept and can be retried with another model.
 
+### The shader library
+
 MLX aborts the process without its shader library, so `MLXShaderLibrary.prepare` runs before MLX loads and throws `MLXSpeechError.shaderLibraryMissing` when none is found. `locate` reads `TRANSCRIBER_MLX_METALLIB`, then the app bundle, then `mlx.metallib` in `~/.cache/transcriber/models/mlx-speech/` through `userShaderLibraryURL`, and `prepare` sets `GPU.metallib` once. This fork's build ships no library because the Metal Toolchain is not installed, so both MLX models refuse until a library is provided, either by a rebuild with the toolchain or by an `mlx.metallib` that `locate` finds.
+
+### Transcription and BackendOption wiring
 
 `MLXSpeechTranscriber.transcribe` loads the model when it is not the loaded one, resamples the file to 16 kHz through `loadAudioArray` and calls `voxtral.generate(audio:generationParameters:)`. `transcribeWithMLXSpeech` sends the model with a nil language, so Voxtral detects the language itself. The transcriber returns the text alone, and `transcribeWithMLXSpeech` wraps it in one segment, which the recording replay times by its window.
 
 `BackendOption.voxtralMini` declares the "Voxtral Mini" card and lists it in `experimental`. `supportsMeetingTranscription` accepts the `mlx-speech` backend, so a re-transcription and the Final transcript menu accept the model. `NativeFileTranscriptionModel.voxtralMini` names the stable `voxtral-mini` value of `transcriber-cli transcribe`, and `TranscribeModel.voxtralMini` parses it.
+
+### Measured on this Mac
 
 Measured on this Mac with the Homebrew MLX shader library: Voxtral transcribed a Dutch sample exactly and dropped the first sentence of an English sample in two of two runs.
 

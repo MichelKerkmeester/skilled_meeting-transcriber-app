@@ -21,19 +21,29 @@ A person finds the "Granite Speech 4.1" row under the "Transcription · Experime
 
 ## 2. HOW IT WORKS
 
+### Loading and download
+
 `MLXSpeechTranscriber.loadModels` returns at once when the same model is already loaded. Otherwise it asks `ManagedASRModelDownloader.loadValidated` for the `ManagedASRModelPlans.graniteSpeech41` plan and materializes the files with `GraniteSpeechModel.fromModelDirectory`. A warm model stays in one actor, and a load for the other MLX model replaces it.
 
 The model downloads about 4.6 GB into `~/.cache/transcriber/models/mlx-speech/granite-speech-4.1-2b`. `MLXSpeechModel.isDownloaded` checks that plan, and `deleteModelFiles` removes the folder. The card shows the "~4.6 GB" size label and offers "Download".
+
+### Language and output limits
 
 Granite is strongest on English, with French, German, Spanish, Portuguese and Japanese, so the card lists no language menu. `granite.generate(audio:punctuate:)` asks for punctuation, and the measured English sample still came back in lower case without it.
 
 The model stops at 4,096 tokens without an error. A dictation up to eight minutes goes to it whole. `DictationAudioWindow` splits a longer one into windows and joins the text. When the model still reaches its limit, the dictation fails with `MLXSpeechError.outputLimitReached`, so the recording is kept.
 
+### The shader library
+
 MLX aborts the process without its shader library, so `MLXShaderLibrary.prepare` runs before MLX loads and throws `MLXSpeechError.shaderLibraryMissing` when none is found. `locate` reads `TRANSCRIBER_MLX_METALLIB`, then the app bundle, then `mlx.metallib` in `~/.cache/transcriber/models/mlx-speech/` through `userShaderLibraryURL`, and `prepare` sets `GPU.metallib` once. This fork's build ships no library because the Metal Toolchain is not installed, so both MLX models refuse until a library is provided, either by a rebuild with the toolchain or by an `mlx.metallib` that `locate` finds.
+
+### Transcription and BackendOption wiring
 
 `MLXSpeechTranscriber.transcribe` loads the model when it is not the loaded one, resamples the file to 16 kHz through `loadAudioArray` and calls `granite.generate(audio:punctuate:)`. `transcribeWithMLXSpeech` sends the model with a nil language, so Granite ignores a language choice. The transcriber returns the text alone, and `transcribeWithMLXSpeech` wraps it in one segment, which the recording replay times by its window.
 
 `BackendOption.graniteSpeech41` declares the "Granite Speech 4.1" card and lists it in `experimental`. `supportsMeetingTranscription` accepts the `mlx-speech` backend, so a re-transcription and the Final transcript menu accept the model. `NativeFileTranscriptionModel.graniteSpeech41` names the stable `granite-speech-4.1` value of `transcriber-cli transcribe`, and `TranscribeModel.graniteSpeech41` parses it.
+
+### Measured on this Mac
 
 Measured on this Mac with the Homebrew MLX shader library: Granite transcribed an English sample word for word, in lower case without punctuation, and a French sample.
 
