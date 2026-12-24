@@ -20,7 +20,7 @@ Needs: recording, network-backend
 
 Preconditions:
 - Skilled Transcriber is installed and open.
-- A meeting AI provider answers: open **Settings**, choose **Meetings** and check that **Summary backend** names a provider that is signed in or keyed.
+- A meeting AI provider answers: open **Settings**, choose **Meetings** and check that **Summary provider** names a provider that is signed in or keyed.
 - The fixture recording of the fixture script is in the library.
 
 - Feature ID: MUE-116
@@ -59,7 +59,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Ask a shorter question such as `lanterns` and check whether a search step appears.
-2. Check the **Summary backend** row under **Meetings** in **Settings**, then press **Try again** under the answer.
+2. Check the **Summary provider** row under **Meetings** in **Settings**, then press **Try again** under the answer.
 3. Check that no meeting is attached to the chat, because an attached meeting turns the request into meeting retrieval instead.
 
 ---
