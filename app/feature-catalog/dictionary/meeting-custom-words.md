@@ -21,7 +21,7 @@ A person who saved names, brands or internal terms in the Dictionary destination
 
 ## 2. HOW IT WORKS
 
-`MeetingVocabulary.apply` walks the transcript line by line. `splitSpeakerPrefix` takes a leading timestamp and speaker name off each line. Only the remaining spoken text goes through `CustomWordMatcher.apply`. The speaker label keeps its original spelling. The result is a `Replacement` that carries the new text and `changedLineCount`.
+`MeetingVocabulary.apply` walks the transcript line by line. `splitSpeakerPrefix` takes a leading timestamp and speaker name off each line. Only the remaining spoken text goes through `CustomWordMatcher.apply`. The speaker label keeps its original spelling. The result is a `Replacement` that carries the new text and `changedLineCount`. A replacement that holds a line break is flattened to spaces before the matcher runs, so a meeting transcript keeps its line count.
 
 The finished meeting transcript takes this path after the mic and system segments are merged, so the notes and the automatic title are built from the corrected text. A live meeting calls `liveLine` for each new caption and writes the timestamp, the speaker and the corrected words as one line. A re-transcription calls `applyOffMain` on the diarized transcript. An imported recording calls `apply` after diarization.
 
