@@ -32,7 +32,7 @@ contextType: "implementation"
 ## Phase 1: Setup
 
 - [ ] T001 Join round 14 layer 2 and read what it left in Models (`app/native/sources/native-app/models-view.swift`). Verify: `git status --short` prints nothing.
-- [ ] T002 Record the operator's answer on the default keys (`spec.md`). Verify: `rg -n "OPEN, for the operator" spec.md` prints nothing.
+- [x] T002 Record the operator's answer on the default keys (`spec.md`). Verify: `rg -n "OPEN, for the operator" spec.md` prints nothing.
 <!-- /ANCHOR:phase-1 -->
 
 ---

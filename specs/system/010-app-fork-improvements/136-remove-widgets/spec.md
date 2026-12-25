@@ -208,7 +208,7 @@ REQ ids run in one sequence across the P0 and P1 tables.
 <!-- ANCHOR:questions -->
 ## 10. OPEN QUESTIONS
 
-- Does the operator want to keep a single widget? Asked on 2026-12-25, no answer yet. Default pending operator: none, as "completely" says.
+- None. The operator confirmed on 2026-12-25 that every widget goes.
 - Packet 129 round 14 may still hold widget repairs. Decision: drop them.
 <!-- /ANCHOR:questions -->
 

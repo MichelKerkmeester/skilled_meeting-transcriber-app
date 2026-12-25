@@ -154,7 +154,7 @@ REQ ids run in one sequence across the P0 and P1 tables.
 <!-- ANCHOR:questions -->
 ## 7. OPEN QUESTIONS
 
-- Which action gets other keys? Shift-Command-R is the default for "Start or stop meeting recording" everywhere on the Mac and also fixed for "Resume recording" on the meeting page. Recommended: the global one keeps it and Resume recording moves to Option-Command-R, if that is free. OPEN, for the operator.
+- None. The operator settled the default keys on 2026-12-25: Shift-Command-R stays with "Start or stop meeting recording", and Resume recording moves to Option-Command-R, which no other action uses.
 <!-- /ANCHOR:questions -->
 
 ---
