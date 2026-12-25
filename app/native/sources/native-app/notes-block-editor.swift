@@ -819,9 +819,17 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
     func fitRoomBelowLastBlock() {
         let top = rem(topGap)
         if scrollView.contentInsets.top != top {
-            let wasAtRest = scrollView.contentView.bounds.minY <= 0.5 - scrollView.contentInsets.top
+            let clip = scrollView.contentView
+            let place = clip.bounds.minY
+            let wasAtRest = place <= 0.5 - scrollView.contentInsets.top
             scrollView.contentInsets.top = top
-            if wasAtRest { scrollToRest() }
+            if wasAtRest {
+                scrollToRest()
+            } else if clip.bounds.minY != place {
+                // A changed inset moves the page by itself. A note that is being read stays put.
+                clip.scroll(to: NSPoint(x: 0, y: place))
+                scrollView.reflectScrolledClipView(clip)
+            }
         }
         guard presentation == .rendered else { return }
         // A layout and an editor on a page that scrolls are as high as their text, so they keep no
