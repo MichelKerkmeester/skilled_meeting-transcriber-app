@@ -2,7 +2,7 @@
 
 A native disclosure card for a real tool invocation. Tier 1, a single molecule. The host owns execution, redaction and truncation of potentially sensitive or large input and output.
 
-**Anatomy.** A `trigger` slot with a 14 point wrench glyph, the title in 12 point medium and a `state` slot pairing the shared state dot with its 11 point label, and `input`, `output` and `error` slots drawn as monospaced selectable 12 point sections inside the expanded card, on the theme surface with a 8 point corner radius and a hairline border.
+**Anatomy.** A `trigger` slot with a 14 point wrench glyph, the title in 12 point medium and a `state` slot pairing the shared state dot with its 11 point label. The expanded card, on the theme surface with an 8 point corner radius and a hairline border, holds `input` and `output` slots drawn as monospaced selectable 12 point sections in `textPrimary` and an `error` slot drawn the same way in `destructiveText`.
 
 **Variants and sizes.** One axis, `state`, with five values: `pending`, `running`, `completed`, `failed` and `cancelled`, labelled Pending, Running, Completed, Failed and Cancelled. Empty sections draw nothing.
 
