@@ -2802,58 +2802,6 @@
    "gallery": "meeting-now-overlay"
   },
   {
-   "name": "Bluetooth audio panel",
-   "tier": 2,
-   "swiftType": "TranscriberBluetoothAudioPanel",
-   "file": "design-system/organisms/bluetooth-audio-panel.swift",
-   "axes": [
-    {
-     "property": "body",
-     "swiftEnum": "TranscriberBluetoothAudioLogic.Body",
-     "values": [
-      "loading",
-      "empty",
-      "devices"
-     ]
-    },
-    {
-     "property": "rowAction",
-     "swiftEnum": "TranscriberBluetoothAudioLogic.RowAction",
-     "values": [
-      "output",
-      "useAsOutput",
-      "connect",
-      "cancel"
-     ]
-    }
-   ],
-   "slots": [
-    "header",
-    "refresh action",
-    "divider",
-    "device row",
-    "device glyph",
-    "name",
-    "status",
-    "row action",
-    "output check",
-    "problem notice",
-    "loading placeholder",
-    "empty state",
-    "footnote"
-   ],
-   "parts": [],
-   "model": [
-    "TranscriberBluetoothAudioLogic",
-    "TranscriberBluetoothAudioMetrics",
-    "TranscriberBluetoothAudioRow"
-   ],
-   "readme": "README.md#bluetooth-audio-panel",
-   "html": "design-system.html#bluetooth-audio-panel",
-   "page": "components/bluetooth-audio-panel/README.md",
-   "gallery": "bluetooth-audio-panel"
-  },
-  {
    "name": "Notch instruction",
    "tier": 2,
    "swiftType": "NotchLiveInstructionView",

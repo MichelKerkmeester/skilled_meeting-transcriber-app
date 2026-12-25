@@ -14,7 +14,7 @@ version: 1.2.0.0
 Head: c92d2609c5c6179f68ccc7fab1a1d923c1df5db6
 tree: the working tree at e757bf2e for the earlier sets, at aa698627 for the twelve folded chat galleries, and at ad90355a for the markdown response, tool and activity row galleries re-taken after the convention token fix, at d08a30c3 for the page header gallery, and at 1359a8c8 for the sidebar and donut chart galleries, at c4b5f4d1 for the chart, stat strip, list row, notice, action bar and achievement galleries, and at f04ba73a and 251253b6 for the notice, bar chart, calendar heatmap, stat strip and sparkline galleries, and at e5ad959c for the achievement, bar chart, sparkline, stat strip, creation actions, action panel and pop-up button galleries, and at a756756b for the three Today card galleries, then at 0cc609ef for the same three, all drawn in the test host with the fixture harness. On 2026-12-22 all galleries were drawn once more at e46c5208 and compared with the drawing before them: only two moving galleries differ, so none was replaced, and up to ff2447b5 the app sources changed only in the text of a system alert, which no picture shows. Up to 5ac22c32 they changed in the cleanup model list, a licence row and the first launch, which no gallery shows. The settings rows gallery was drawn there again and matches. Up to fce1bf70 they changed in how a downloaded cleanup model is chosen, and the settings rows gallery drawn there differs only in faint shading, and at 9228a3c8 for the page actions gallery
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn at 100 percent zoom, 1x pixels
-pictures: 129 component galleries, grouped by tier and stored under `dark/`
+pictures: 128 component galleries, grouped by tier and stored under `dark/`
 font: Inter, bundled with the app; Phosphor icons for glyphs
 
 Each picture is one dedicated gallery of a shared component: every variant, size and state the component takes, including the forced hover, pressed, focused, disabled and selected looks read through `TranscriberForcedInteractionState`. Shared sheets that remain from earlier sets stay listed under Extra galleries.
@@ -136,8 +136,7 @@ The component manifest in `app/design-system/components.json` names each compone
 | 23 | recording-indicator-style-picker | Recording indicator style picker | `app/design-system/components/recording-indicator-style-picker/README.md` | `app/native/sources/native-app/design-system/organisms/recording-indicator-picker.swift` | [dark](./dark/recording-indicator-style-picker.png) |
 | 24 | donut-chart | Donut chart | `app/design-system/components/donut-chart/README.md` | `app/native/sources/native-app/design-system/organisms/donut-chart.swift` | [dark](./dark/donut-chart.png) |
 | 25 | meeting-model-control | Meeting model control | `app/design-system/components/meeting-model-control/README.md` | `app/native/sources/native-app/design-system/organisms/meeting-model-control.swift` | [dark](./dark/meeting-model-control.png) |
-| 26 | bluetooth-audio-panel | Bluetooth audio panel | `app/design-system/components/bluetooth-audio-panel/README.md` | `app/native/sources/native-app/design-system/organisms/bluetooth-audio-panel.swift` | [dark](./dark/bluetooth-audio-panel.png) |
-| 27 | sparkline | Sparkline | `app/design-system/components/sparkline/README.md` | `app/native/sources/native-app/design-system/molecules/sparkline.swift` | [dark](./dark/sparkline.png) |
+| 26 | sparkline | Sparkline | `app/design-system/components/sparkline/README.md` | `app/native/sources/native-app/design-system/molecules/sparkline.swift` | [dark](./dark/sparkline.png) |
 
 ## Extra galleries
 

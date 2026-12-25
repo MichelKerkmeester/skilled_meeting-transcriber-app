@@ -33,7 +33,6 @@ These decisions stand for phases 098 to 106 unless the operator amends them.
 - Cross-app panel (phase 104): dropped per the 086 research recommendation. The meeting overlay stayed inside the app window as settled in packet 064, until the operator asked on 2026-12-21 for a panel of our own over the whole display.
 - Fonts: bundle only the faces a ported theme uses, with their OFL texts.
 - MCP connector: local only, themes only, no calendar or meeting access and no cloud sync.
-- Widgets: in-app widgets only, no WidgetKit target.
 - Sparkle feed stays disabled. Light themes stay out, because the app is dark only.
 - No telemetry and no network call to `getveil.online` or any Veil service. Meeting content stays on this Mac.
 - Credentials an operator must hold (a Microsoft Graph client id, a Spotify app registration) are read from settings with an empty default. A feature without one shows a clear "not configured" state and its tests use fixtures. Never invent or commit a client id or key.
@@ -80,10 +79,6 @@ A phase that adds a ported file adds one row here, with the path relative to the
 | `app/native/sources/native-app/overlay-artwork/shader-background.swift` | `Sources/Veil/ShaderBackground.swift lines 8-1059` |
 | `app/native/sources/native-app/overlay-artwork/compositions.swift` | `Sources/Veil/Compositions/CardParts.swift lines 3-235` |
 | `app/native/sources/native-app/overlay-artwork/urgency-motion.swift` | `Sources/Veil/Urgency.swift lines 6-249` |
-| `app/native/sources/native-app/widgets/widget-data.swift` | `Sources/Veil/Widgets.swift lines 8-315` |
-| `app/native/sources/native-app/widgets/my-widgets.swift` | `Sources/Veil/MyWidgets.swift lines 5-166` |
-| `app/native/sources/native-app/widgets/widget-kinds.swift` | `Sources/Veil/WidgetKinds.swift lines 7-741` |
-| `app/native/sources/native-app/widgets/widget-editor.swift` | `Sources/Veil/HomeWidgetEditor.swift lines 15-371` |
 | `app/native/sources/native-app/chime-synth.swift` | `Sources/Veil/Sounds.swift lines 242-376` |
 | `app/native/sources/native-app/overlay-sounds.swift` | `Sources/Veil/Sounds.swift lines 6-124` |
 | `app/native/sources/native-app/music-control.swift` | `Sources/Veil/Sounds.swift lines 127-239` |
@@ -91,8 +86,6 @@ A phase that adds a ported file adds one row here, with the path relative to the
 | `app/native/sources/transcriber-cli/connector/server.swift` | `Sources/Veil/VeilConnector.swift lines 5-102` |
 | `app/native/sources/transcriber-cli/connector/tools.swift` | `Sources/Veil/VeilConnector.swift lines 106-224` |
 | `app/native/sources/transcriber-cli/connector/theme-store.swift` | `Sources/Veil/VeilConnector.swift lines 228-465` |
-| `app/native/sources/native-app/bluetooth-audio.swift` | `Sources/Veil/BluetoothAudio.swift lines 16-492` |
-| `app/native/sources/native-app/widgets/bluetooth-audio-widget.swift` | `Sources/Veil/BluetoothAudio.swift lines 494-602` |
 <!-- veil-files:end -->
 
 ---
@@ -104,10 +97,7 @@ A phase that adds a ported file adds one row here, with the path relative to the
 - `app/native/tests/transcriber-tests/overlay-theme-conformance-tests.swift` (`OverlayThemeConformanceTests`), which resolves the theme role table in `styles/mapping.md` and checks the bundled fonts sit beside their OFL texts.
 - `app/native/tests/transcriber-tests/overlay-theme-codec-tests.swift` (`OverlayThemeCodecTests`), registered in `scripts/gate-config.sh` `GATE_TEST_FILTERS`.
 - `app/native/tests/transcriber-tests/overlay-artwork-tests.swift` (`OverlayArtworkTests`), which renders every background and composition at the fixed snapshot sizes and checks the shader compile, fallback, quality tiers and Reduce Motion.
-- `app/native/tests/transcriber-tests/widget-data-tests.swift` (`WidgetDataTests`), registered in `scripts/gate-config.sh` `GATE_TEST_FILTERS`, which checks the sample and live feed and the placement store across window sizes.
-- `app/native/tests/transcriber-tests/widget-layout-tests.swift` (`WidgetLayoutTests`), registered in `scripts/gate-config.sh` `GATE_TEST_FILTERS`, which renders every widget kind with sample and live data and checks the gallery, inspector, resize and persistence.
 - `app/native/tests/transcriber-tests/overlay-sounds-tests.swift` (`OverlaySoundsTests`), registered in `scripts/gate-config.sh` `GATE_TEST_FILTERS`, which checks every chime preset renders audio, the sound choices and custom file persist and play, the theme sound lookup and the overlay music pause flag.
-- `app/native/tests/transcriber-tests/music-control-tests.swift` (`MusicControlTests`), registered in `scripts/gate-config.sh` `GATE_TEST_FILTERS`, which checks Spotify and Music now-playing through the controller seam, the pause and resume state machine, the rendered now-playing states and the widget hooks.
+- `app/native/tests/transcriber-tests/music-control-tests.swift` (`MusicControlTests`), registered in `scripts/gate-config.sh` `GATE_TEST_FILTERS`, which checks the Spotify start and the pause and resume state machine through the controller seam.
 - `app/native/tests/transcriber-tests/connector-protocol-tests.swift` (`ConnectorProtocolTests`), registered in `scripts/gate-config.sh` `GATE_TEST_FILTERS`, which checks the stdio JSON-RPC server's initialize, ping, notifications, tools list, tools call, errors, line framing, command registration and built binary.
 - `app/native/tests/transcriber-tests/connector-tool-tests.swift` (`ConnectorToolTests`), registered in `scripts/gate-config.sh` `GATE_TEST_FILTERS`, which checks the theme tool schemas and refusals, built-in copy, apply and delete rules, sample-data previews, the source guard, the sync-off no-network proof and the format guide.
-- `app/native/tests/transcriber-tests/bluetooth-audio-tests.swift` (`BluetoothAudioTests`), registered in `scripts/gate-config.sh` `GATE_TEST_FILTERS`, which checks the paired device list order and state, reads only while a live widget watches, the click to connect and switch output through a fake source, permission asked only from Allow, the denied state and the Bluetooth widget renders.

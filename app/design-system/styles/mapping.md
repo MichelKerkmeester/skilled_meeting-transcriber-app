@@ -63,7 +63,7 @@ Future UI work reads this file first. A new role takes its value from the Raycas
 
 ### Veil port mapping
 
-The 086 Veil port research mapped Veil's UI and UX onto our tokens and components in its section Q2. The table below keeps every row so a later port phase reads one mapping. The row of the notes board left with the Board. The new tokens live on `TranscriberTheme.MotionTokens`, `TranscriberTheme.EasingTokens` and `TranscriberTheme.ArtworkTokens`. `DesignTokenRoleTests` resolves the token table below against their Swift values, and `styles/veil-provenance.md` holds the licence basis and the provenance line every ported file carries.
+The 086 Veil port research mapped Veil's UI and UX onto our tokens and components in its section Q2. The table below keeps the rows for the ported surfaces that remain, so a later port phase reads one mapping. The row of the notes board left with the Board. The new tokens live on `TranscriberTheme.MotionTokens`, `TranscriberTheme.EasingTokens` and `TranscriberTheme.ArtworkTokens`. `DesignTokenRoleTests` resolves the token table below against their Swift values, and `styles/veil-provenance.md` holds the licence basis and the provenance line every ported file carries.
 
 <!-- veil-map:start -->
 | Veil concept | Veil source | Our token or component | Verdict |
@@ -80,7 +80,6 @@ The 086 Veil port research mapped Veil's UI and UX onto our tokens and component
 | Countdown ring and join button | `Veil/Sources/Veil/OverlayView.swift:450`, `Veil/Sources/Veil/Compositions/CardParts.swift:101` | Our overlay countdown and split join button, `TranscriberTheme.joinAction` and `TranscriberTheme.ArtworkTokens.glowRestOpacity` | Map inside the existing overlay |
 | Urgency glow, entrance effects, staged reveals | `Veil/Sources/Veil/Urgency.swift:130,206,225-233` | `TranscriberTheme.MotionTokens.riseDuration`, `bloomDuration`, `driftDuration`, `dropDuration`, `typewriterDuration`, `TranscriberTheme.EasingTokens.standard`, `soft`, `linear` and `TranscriberTheme.ArtworkTokens.glowRestOpacity`, `glowBoost`, `glowRadius` | New motion and glow tokens, rationed like colour |
 | Click ripples and CRT layer | `Veil/Sources/Veil/ClickRipples.swift:13,105` | `TranscriberTheme.ArtworkTokens.shaderScaleFloor`, `shaderScaleStandard` and `shaderScaleFull` with the Canvas fallback | Overlay artwork only, off by default. Shader quality tiers are new |
-| Widget cards in theme colours | `Veil/Sources/Veil/WidgetKinds.swift:7` | `TranscriberTileGrid`, `TranscriberBadge`, `TranscriberListRow`, `TranscriberActionBar` | Map the card chrome. Widget system new, phase 101 |
 | Menu bar icon drawn in code | `Veil/Sources/Veil/MenuBarIcon.swift:5` | `MenuBarIconRenderer` | Present, restyle only |
 <!-- veil-map:end -->
 
