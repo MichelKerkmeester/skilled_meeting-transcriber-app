@@ -1838,7 +1838,7 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#component-pages",
+   "readme": "README.md#icon-button",
    "html": "design-system.html#icon-button",
    "page": "components/icon-button/README.md",
    "gallery": "icon-button"
@@ -1865,7 +1865,7 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#component-pages",
+   "readme": "README.md#icon-label",
    "html": "design-system.html#icon-label",
    "page": "components/icon-label/README.md",
    "gallery": "icon-label"
@@ -1924,7 +1924,7 @@
    "slots": [],
    "parts": [],
    "model": [],
-   "readme": "README.md#component-pages",
+   "readme": "README.md#divider",
    "html": "design-system.html#divider",
    "page": "components/divider/README.md",
    "gallery": "divider"
@@ -2042,7 +2042,7 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#component-pages",
+   "readme": "README.md#menu-label",
    "html": "design-system.html#menu-label",
    "page": "components/menu-label/README.md",
    "gallery": "menu-label"
@@ -2067,7 +2067,7 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#component-pages",
+   "readme": "README.md#card",
    "html": "design-system.html#card",
    "page": "components/card/README.md",
    "gallery": "card"
@@ -2085,7 +2085,7 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#component-pages",
+   "readme": "README.md#player-controls",
    "html": "design-system.html#player-controls",
    "page": "components/player-controls/README.md",
    "gallery": "player-controls"
@@ -2108,7 +2108,7 @@
     }
    ],
    "model": [],
-   "readme": "README.md#component-pages",
+   "readme": "README.md#list-screen",
    "html": "design-system.html#list-screen",
    "page": "components/list-screen/README.md",
    "gallery": "list-screen"
