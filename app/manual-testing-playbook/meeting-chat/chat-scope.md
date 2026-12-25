@@ -1,6 +1,6 @@
 ---
 title: "MUE-111 -- Chat scope"
-description: "This scenario checks Chat scope for MUE-111: the scope picker narrows a conversation to chosen meetings and dates and the chat header reports it."
+description: "This scenario checks Chat scope for MUE-111: the scope picker narrows a conversation to chosen meetings and dates and the Meeting context field in the Chat settings inspector reports the chosen scope."
 version: 1.0.0.0
 ---
 
@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that the scope picker narrows a conversation to specific meetings and to a date range, and that the chat header reports the scope it applied. It also checks that Cancel leaves the earlier scope in place. The scope is what decides which saved meetings a question can search.
+This scenario checks that the scope picker narrows a conversation to specific meetings and to a date range, and that the Meeting context field in the Chat settings inspector reports the scope it applied (dates show in the sheet's From and Through pickers when it is reopened). It also checks that Cancel leaves the earlier scope in place. The scope is what decides which saved meetings a question can search.
 
 ---
 
@@ -45,7 +45,7 @@ Preconditions:
 - Step 5: the sheet closes.
 - Step 6: the sheet opens again and the row reads **No meetings selected** again, because Cancel kept the earlier scope.
 - Step 7: **From** and **Through** date pickers show and the tick stays on the fixture recording.
-- Step 8: the sheet closes, a full chip with the meeting title shows above the field, the composer shows the search glyph with **Can search all meetings** when the switch is on, and the dates appear on the scope line.
+- Step 8: the sheet closes, a full chip with the meeting title shows above the field, the composer shows the search glyph with **Can search all meetings** when the switch is on.
 
 ### Evidence
 
@@ -54,7 +54,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Pass/Fail Criteria
 
 - PASS when Cancel leaves the earlier scope in place and Apply narrows the composer to the ticked meeting and the chosen dates.
-- FAIL when the sheet reopens with a ticked meeting after Cancel, or the composer shows no meeting chip after Apply, or the dates are missing from the header.
+- FAIL when the sheet reopens with a ticked meeting after Cancel, or the composer shows no meeting chip after Apply.
 
 ### Failure Triage
 

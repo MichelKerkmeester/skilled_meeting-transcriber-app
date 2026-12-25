@@ -41,7 +41,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 1: the composer is empty and the header subtitle shows the model and the scope.
+- Step 1: the composer is empty and the header subtitle shows the model.
 - Step 3: a chip with the title of the fixture recording shows above the field and the text you type shows in the field.
 - Step 4: the question shows above and an answer is written under it.
 - Step 5: a popover shows the kind of the passage, the meeting title, the date and the excerpt, with a button **Open in meeting**.

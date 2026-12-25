@@ -25,7 +25,7 @@ The menu lists the actions by label: "My next steps", "Decisions", "Draft follow
 
 "My next steps" needs a name. When the configured name is empty, the app shows the alert "Whose next steps?" with a "Participant name" field and a "Prepare question" button. The prepared question then names the entered participant and asks for assigned next steps with owners and deadlines.
 
-"Weekly recap" narrows the current date filter to the last seven days and names the start and end dates in the question. When the filter does not overlap those days, the prepared text asks the user to adjust the date filter and the prepared scope keeps an empty range instead of widening.
+"Weekly recap" narrows the current date filter to the last seven days and names the start and end dates in the question. When the filter does not overlap those days, Weekly recap prepares the question 'The selected date range does not overlap the past seven days. Adjust the date filter to prepare a weekly recap.' with an empty range (endDateExclusive equals startDate), so applying it is refused with 'Choose a valid date range ending today or earlier.' and the composer keeps its draft.
 
 A new chat also shows four first questions. They stand in one row only where each column has 160 points, else in two rows of two, else in one column of four rows.
 

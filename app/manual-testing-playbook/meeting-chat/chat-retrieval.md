@@ -57,7 +57,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Ask `budget` alone in a new chat and check whether the budget passage is picked, which separates the passage choice from the language handling.
-2. Check the scope on the second line of the chat header again: it must name the fixture recording.
+2. Open the composer plus menu's Choose meetings… sheet (or Chat settings' Meeting context field) and check that the fixture recording is the selected meeting.
 3. Ask the same question in a new chat, to rule out an earlier answer in the same conversation.
 
 ---

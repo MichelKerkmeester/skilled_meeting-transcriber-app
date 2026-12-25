@@ -2574,7 +2574,7 @@ Desired user-visible outcome: The chat is listed, renamed to `Lantern check-in`,
 ### MUE-256 | Chat skills
 
 #### Description
-The sparkle opens a grouped skills menu with a line per skill, a skill hidden in **Manage skills** leaves the menu and the empty "/" list but a search still finds it marked **Hidden**, and picking a skill tags the draft without sending.
+The Skills book opens a grouped skills menu with a line per skill, a skill hidden in **Manage skills** leaves the menu and the empty "/" list but a search still finds it marked **Hidden**, and picking a skill tags the draft without sending.
 
 #### Scenario Contract
 Prompt: `I want to see what each chat skill does, hide one I never use and still find it when I search.`

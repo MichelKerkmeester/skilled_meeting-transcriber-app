@@ -2432,7 +2432,7 @@ See [`meeting-chat/chat-sessions.md`](meeting-chat/chat-sessions.md) for full im
 
 #### Description
 
-The sparkle in the Chat header opens a searchable skills menu grouped by source with a line per skill, and Manage skills shows, hides, reorders, previews, duplicates, edits and deletes them.
+The book icon in the Chat header opens a searchable skills menu grouped by source with a line per skill, and Manage skills shows, hides, reorders, previews, duplicates, edits and deletes them.
 
 #### Current Reality
 

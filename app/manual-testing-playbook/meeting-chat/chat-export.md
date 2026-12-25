@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks what leaves the chat window: the clipboard and a saved Markdown file. Copy takes the answer text alone, while the export adds the question, the provider with its model and the numbered source list. The two draft entries in the same menu appear only after an answer carries an edited draft, which this run does not create.
+This scenario checks what leaves the chat window: the clipboard and a saved Markdown file. Copy takes the answer text alone, while the export adds the question, the provider with its model and the numbered source list. The three draft entries in the same menu (Copy edited draft, Export edited draft as PDF and Export edited draft as Markdown) appear only after an answer carries an edited draft, which this run does not create.
 
 ---
 

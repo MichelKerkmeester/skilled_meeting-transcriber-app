@@ -35,8 +35,10 @@ Preconditions:
 4. Type the provider and part of another model’s name. Clear the query, highlight that model with the arrow keys and press Right.
 5. Press Left, then press Return.
 6. Press Option-Command-M again, highlight the model from step 3 and press Command-Return.
-7. Press Option-Command-I, then press Escape.
-8. Open **Settings**, choose **Meetings** and read the meeting summary model and the **Chat default model** line.
+7. Resize the Chat window to 1040 points wide, press Option-Command-I, then press Escape.
+8. Resize the Chat window to 720 points wide and reopen the inspector with Option-Command-I, then press Escape.
+9. Resize the Chat window to 1040 points wide again, press Option-Command-I, then press Escape.
+10. Open **Settings**, choose **Meetings** and read the meeting summary model and the **Chat default model** line.
 
 ### Expected Signals
 
@@ -44,8 +46,10 @@ Preconditions:
 - Step 4: the list narrows as you type, and Right opens the model's settings page with **Creativity** and **Make default for new chats**, plus **Thinking** when the model has levels.
 - Step 5: Left returns to the same highlighted model and keeps its disclosure chevron. Return closes the panel and the chip shows the model you chose.
 - Step 6: the panel closes and the chip keeps the model from step 5.
-- Step 7: the **Chat settings** panel opens beside the conversation at 1040 points with the **This chat** badge, an Esc key cap, **Meeting context** first, **Search saved meetings** directly under it with **This chat can search your entire meeting library, including unattached meetings.**, **Provider default** as a distinct unset state with the slider only under Custom, the notice **Files are read when attached. Meeting content goes only to the selected model. Web search is off.** and the footer actions Reset and **Use for new chats**. At 720 points the inspector overlays, history hides temporarily, the conversation keeps 420 points behind the light scrim, and Escape or an outside click restores the sidebar, reading position and Settings trigger focus without closing the window.
-- Step 8: the meeting summary model is the one you wrote down in step 1, and **Chat default model** names the model from step 6.
+- Step 7: the **Chat settings** panel opens beside the conversation at 1040 points with the **This chat** badge, an Esc key cap, **Meeting context** first, **Search saved meetings** directly under it with **This chat can search your entire meeting library, including unattached meetings.**, **Provider default** as a distinct unset state with the slider only under Custom, the notice **Files are read when attached. Meeting content goes only to the selected model. Web search is off.** and the footer actions Reset and **Use for new chats**.
+- Step 8: at 720 points the inspector overlays, history hides temporarily, the conversation keeps 420 points behind the light scrim, and Escape or an outside click restores the sidebar, reading position and Settings trigger focus without closing the window.
+- Step 9: at 1040 points the panel docks beside the conversation again.
+- Step 10: the meeting summary model is the one you wrote down in step 1, and **Chat default model** names the model from step 6.
 
 ### Evidence
 

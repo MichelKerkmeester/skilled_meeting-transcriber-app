@@ -1,6 +1,6 @@
 ---
 title: "MUE-256 -- Chat skills"
-description: "This scenario checks Chat skills for MUE-256: the sparkle opens a grouped, searchable skills menu, a skill hidden in Manage skills leaves the menu and still answers a search, and picking a skill sends nothing."
+description: "This scenario checks Chat skills for MUE-256: the Skills book icon opens a grouped, searchable skills menu, a skill hidden in Manage skills leaves the menu and still answers a search, and picking a skill sends nothing."
 version: 1.0.0.0
 ---
 
@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that the sparkle in the Chat header opens the skills menu grouped as **From your history**, **Meeting templates** and **Yours**, with one line under each skill and a preview of the highlighted one. It then hides one built-in template in **Manage skills**, moves a skill with the keyboard, and checks that the hidden template leaves the menu and the "/" list yet still answers a search. Picking a skill only tags the draft, so no answer is sent and no network call is needed. Undo shows the template again and puts the order back.
+This scenario checks that the Skills book icon in the Chat header opens the skills menu grouped as **From your history**, **Meeting templates** and **Yours**, with one line under each skill and a preview of the highlighted one. It then hides one built-in template in **Manage skills**, moves a skill with the keyboard, and checks that the hidden template leaves the menu and the "/" list yet still answers a search. Picking a skill only tags the draft, so no answer is sent and no network call is needed. Undo shows the template again and puts the order back.
 
 ---
 
@@ -24,24 +24,24 @@ Preconditions:
 
 - Feature ID: MUE-256
 - Feature Name: Chat skills
-- Scenario Objective: The sparkle opens a grouped skills menu with a line per skill, a skill hidden in **Manage skills** leaves the menu and the empty "/" list but a search still finds it marked **Hidden**, and picking a skill tags the draft without sending.
+- Scenario Objective: The Skills book icon opens a grouped skills menu with a line per skill, a skill hidden in **Manage skills** leaves the menu and the empty "/" list but a search still finds it marked **Hidden**, and picking a skill tags the draft without sending.
 - Exact Prompt: `I want to see what each chat skill does, hide one I never use and still find it when I search.`
 
 ### Exact Command Sequence
 
 1. Click **Chat** in the sidebar and click **New chat** in the window header.
-2. Click the sparkle in the header.
+2. Click the Skills book icon in the header.
 3. Type `candidate`, then press Escape.
-4. Click the sparkle again, press Down until **Manage skills…** is highlighted and press Return.
+4. Click the Skills book icon again and click **Manage skills…** in the fixed footer.
 5. In the sheet, click **Hiring** under **Meeting templates** and clear its **In menu** box.
 6. Click **Stand-up**, press Option-Command-Up once, then press Escape.
-7. Click the sparkle, read the **Meeting templates** group, then type `candidate`.
+7. Click the Skills book icon, read the **Meeting templates** group, then type `candidate`.
 8. Press Escape, click in the composer and type `/` and then `hiring`.
 9. Press Return.
 
 ### Expected Signals
 
-- Step 2: the app's Menu panel opens under the sparkle with a **Search skills…** field, the short tip "Skills are saved instructions. Pick one, add your question, then send." on a first open, the three groups with a quiet note after each title, a line under every skill, preview reserved for inputs such as a topic, and a fixed footer with **Manage skills…**. The open sparkle shows a selected plate and its tooltip reads **Skills (/)** and dismissing the tip keeps focus in search.
+- Step 2: the app's Menu panel opens under the Skills book icon with a **Search skills…** field, the short tip "Skills are saved instructions. Pick one, add your question, then send." on a first open, the three groups with a quiet note after each title, a line under every skill, preview reserved for inputs such as a topic, and a fixed footer with **Manage skills…**. The open Skills book icon shows a selected plate and its tooltip reads **Skills (/)** and dismissing the tip keeps focus in search.
 - Step 3: the list narrows to **Hiring**, found by its line with the shared highlight, and Escape closes the menu.
 - Step 4: the **Manage skills** sheet opens over the Chat window with the groups, an **In menu** checkbox column and a drag handle per skill, and the detail of the selected skill.
 - Step 5: the detail of **Hiring** shows the **Hidden** badge and the sentence "Hidden from the Skills menu and the initial / list. You can still find Hiring by typing /hir or searching Skills." beside the **In menu** checkbox turned off, and the actions offer **Duplicate to edit…** and **Open in Templates** with the editing rule "Built-in skills can't be edited or deleted. Edit a copy instead." and no **Delete…**.
