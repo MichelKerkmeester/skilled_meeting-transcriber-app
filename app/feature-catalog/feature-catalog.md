@@ -1080,7 +1080,7 @@ See [`meeting-recording/recording-format.md`](meeting-recording/recording-format
 
 #### Description
 
-When the microphone track stops delivering samples during a meeting, Skilled Transcriber opens a recovery episode, asks the microphone recorder for a new capture attempt and warns on the live meeting page and by the sidebar's recording row, or at the head of the page in a window without a sidebar.
+When the microphone track stops delivering samples during a meeting, Skilled Transcriber opens a recovery episode and asks the microphone recorder for a new capture attempt.
 
 #### Current Reality
 
