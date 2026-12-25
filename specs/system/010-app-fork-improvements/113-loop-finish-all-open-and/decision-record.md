@@ -1844,6 +1844,10 @@ Asked on 25 December at about 08:28: "Cap speed at 10". The speed loop ends afte
 
 Asked on 25 December at about 08:35 whether the design rounds should stop at round 16, answered: "Yes". Until then they had no maximum. Round 14 finishes as planned. Rounds 15 and 16 repair serious faults and quick polish. What is left after round 16 goes on a list for later, and the full test and the landing follow. The install keeps its own question.
 
+### Q115
+
+Said on 25 December at about 08:54: "Only use muse ember btw as its vheaper than deepseek on opencode go". DeepSeek is no longer used, as a fallback or for the comparison. This cancels the DeepSeek design round and the identical briefs of Q112 before any of them had a result. The one judge compares speed round 5, which DeepSeek had finished building, with speed round 6 on Muse Ember. For design there is no comparison left, and rounds 14 to 16 all run on Muse Ember.
+
 ## Appendix: Goal Decisions Before the 2026-12-21 Cut
 
 The goal was over its size limit, so its decisions were shortened. These are the earlier rows word for word. Where a row differs from `goal.md`, `goal.md` wins.
