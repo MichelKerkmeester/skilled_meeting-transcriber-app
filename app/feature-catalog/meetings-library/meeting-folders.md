@@ -36,14 +36,14 @@ The Meetings page draws one browser for every place, described in [folder-browse
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 6291: createFolder inserts a folder row with an optional parent |
-| `native/sources/native-app/meetings-view.swift` | Handler | line 3662: createFolder makes a folder in the browsed place and starts its inline name field |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 6318: createFolder inserts a folder row with an optional parent |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 3667: createFolder makes a folder in the browsed place and starts its inline name field |
 | `native/sources/native-app/controller.swift` | Handler | `createFolder`, `createSubfolder`, `moveMeeting` and `deleteFolder` call the store and refresh app state |
-| `native/sources/native-app/meetings-view.swift` | Handler | line 1141: folderSections lists the folders a meeting can move to and offers a new folder |
-| `native/sources/native-app/meetings-view.swift` | Handler | line 3691: placeActions lists a folder's open, subfolder, rename, top-level and delete actions |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 1146: folderSections lists the folders a meeting can move to and offers a new folder |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 3696: placeActions lists a folder's open, subfolder, rename, top-level and delete actions |
 | `native/sources/native-app/meetings-list-layout.swift` | Shared | line 2763: sections groups a place's meetings by day, or by week and month inside a folder |
-| `native/sources/native-app/meetings-view.swift` | Handler | line 3704: managedFolder adds the rename field, the context menu, reordering and meeting drops to a folder row |
-| `native/sources/native-app/meetings-view.swift` | Handler | line 3494: TranscriberListSectionHeader draws one section header per date group |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 3709: managedFolder adds the rename field, the context menu, reordering and meeting drops to a folder row |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 3499: TranscriberListSectionHeader draws one section header per date group |
 
 ### Validation And Tests
 

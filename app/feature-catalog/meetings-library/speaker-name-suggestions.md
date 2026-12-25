@@ -49,8 +49,8 @@ A suggestion never changes any text. The saved transcript keeps its generic spea
 | `native/sources/native-app/meeting-speaker-assignment-view.swift` | Handler | line 135: suggestions keeps only the rows that still wait and orders them by speaker label |
 | `native/sources/transcriber-core/speaker-assignment-service.swift` | Handler | line 60: accept turns the waiting row into a stated name and keeps its batch |
 | `native/sources/transcriber-core/speaker-assignment-service.swift` | Handler | line 95: reject records the refusal and then lets the store drop the name |
-| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 759: rejectSpeaker stores the rejection and takes the name and the teaching off that label and person |
-| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1412: speakerDisplayNames resolves applied rows only, so a waiting name never reaches a line |
+| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 761: rejectSpeaker stores the rejection and takes the name and the teaching off that label and person |
+| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1414: speakerDisplayNames resolves applied rows only, so a waiting name never reaches a line |
 | `native/sources/transcriber-core/speaker-voiceprint-matcher.swift` | Shared | line 141: match proposes a name only above the floor, so a weak lead stays unnamed |
 | `native/sources/native-app/meeting-detail-view.swift` | Handler | Places the chips above the transcript while the transcript side of the document picker is chosen |
 

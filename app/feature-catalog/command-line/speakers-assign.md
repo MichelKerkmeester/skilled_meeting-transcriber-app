@@ -51,7 +51,7 @@ Every refusal prints the JSON failure envelope on stdout with `ok` `false` and e
 | `native/sources/transcriber-cli/speakers-command.swift` | Shared | line 157: write checks the meeting, the label and the person, predicts or writes the change and builds the payload |
 | `native/sources/transcriber-cli/speakers-command.swift` | Shared | line 340: resolvePerson turns a person id or an exact name into one id |
 | `native/sources/transcriber-core/speaker-assignment-service.swift` | Shared | line 32: assign refuses a reserved label and confirms the person |
-| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 885: confirmSpeaker writes the locked name, confirms the print and drops the rejection in one transaction |
+| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 887: confirmSpeaker writes the locked name, confirms the print and drops the rejection in one transaction |
 | `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 161: postAcrossProcesses posts the notice the running app relays |
 | `native/sources/native-app/speaker-name-change-relay.swift` | Shared | line 11: SpeakerNameChangeRelay turns the notice from the command line into the in-process name change |
 

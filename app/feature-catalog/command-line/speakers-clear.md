@@ -40,7 +40,7 @@ The caller passes the meeting ID and `--label`, and may pass `--remove-person`, 
 | `native/sources/transcriber-cli/speakers-command.swift` | Handler | line 921: SpeakersClearCommand declares the command, its label and route options and the dry run flag |
 | `native/sources/transcriber-cli/speakers-command.swift` | Shared | line 157: write decides whether the label changes and prints the assign that puts a cleared name back |
 | `native/sources/transcriber-core/speaker-assignment-service.swift` | Shared | line 117: clear removes the name of one label |
-| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 832: clearSpeakerName removes the names, unconfirms the print and runs as one transaction |
+| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 834: clearSpeakerName removes the names, unconfirms the print and runs as one transaction |
 
 ### Validation And Tests
 

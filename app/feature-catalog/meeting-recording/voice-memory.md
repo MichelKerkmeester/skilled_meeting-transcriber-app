@@ -55,7 +55,7 @@ The samples live in the local tables alone. They never enter the iCloud sync rec
 | `native/sources/native-app/settings-view.swift` | Handler | line 1238: meetingTranscriptionSettingsSection holds the "Remember voices" row and its description |
 | `native/sources/native-app/settings-definitions.swift` | Shared | Defines the "speaker_voice_memory" setting with its two choices and the manual-only restriction |
 | `native/sources/native-app/models.swift` | Shared | line 2359: speakerVoiceMemoryEnabled is the stored switch and starts at true |
-| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 4549: deleteMeeting drops the speaker rows of one meeting, and clearMeetings at line 4602 drops the speaker rows of every meeting |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 4550: deleteMeeting drops the speaker rows of one meeting, and clearMeetings at line 4602 drops the speaker rows of every meeting |
 
 ### Validation And Tests
 

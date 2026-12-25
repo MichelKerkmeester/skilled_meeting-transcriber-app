@@ -48,7 +48,7 @@ The header of the file holds the title, the date, the duration and the word coun
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/meeting-exporter.swift` | Handler | line 88: MeetingExporter builds the Markdown, resolves each transcript block through the applied speaker names, presents the save panel and writes the file |
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 2091: exportPage offers the current document and the full meeting as PDF and Markdown before the save panel opens |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 2107: exportPage offers the current document and the full meeting as PDF and Markdown before the save panel opens |
 | `native/sources/native-app/meeting-export-branding.swift` | Shared | line 12: MeetingExportBranding adds the logo footer to Markdown and PDF output |
 
 ### Validation And Tests

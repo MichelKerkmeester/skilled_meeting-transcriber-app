@@ -46,7 +46,7 @@ A failed recording stands folded until its caret is pressed, and the list keeps 
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/activity-feed-view.swift` | Handler | line 24: ActivityFeedView declares the search row, the figure line, the day-grouped rows and the bar content |
-| `native/sources/native-app/meetings-view.swift` | Handler | line 771: scopeMenu lists the activity scopes beside the folders and sources |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 776: scopeMenu lists the activity scopes beside the folders and sources |
 | `native/sources/native-app/meetings-list-layout.swift` | Shared | line 1197: MeetingsActivityScope names the scopes and the activity each asks the store for |
 | `native/sources/native-app/meetings-list-layout.swift` | Shared | line 1234: MeetingsActivityActions builds Ask, Show activity, Date range and Open insights for both faces |
 | `native/sources/native-app/app-state.swift` | Shared | line 11: DashboardTab.restored opens Meetings for a stored or typed Timeline name |

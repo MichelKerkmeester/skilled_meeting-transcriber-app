@@ -48,7 +48,7 @@ The command hands the file to `TranscriberAudioTranscriptionPipeline.run`. The p
 | `native/sources/transcriber-cli/transcribe-command.swift` | Handler | line 31: graniteSpeech41 declares `--model granite-speech-4.1` and voxtralMini declares `--model voxtral-mini` |
 | `native/sources/transcriber-cli/transcribe-command.swift` | Handler | line 136: TranscribeCommand declares the options and writes the chosen format |
 | `native/sources/transcriber-cli/cli.swift` | Shared | line 12: CLIContext resolves the support folder and the store the pipeline writes to |
-| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 7396: countWords counts the words reported in the payload |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 7423: countWords counts the words reported in the payload |
 
 ### Validation And Tests
 

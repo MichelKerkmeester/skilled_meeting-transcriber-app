@@ -106,13 +106,13 @@ The Meetings column also leaves whenever the Name column is narrower than an unn
 | `native/sources/native-app/people-view-model.swift` | Shared | line 276: PeopleViewModel reads the people with their email, source and meeting counts and the unnamed voices, folds out meetings, finds the sample a row plays, and renames and merges |
 | `native/sources/native-app/design-system/organisms/editable-table.swift` | Shared | The shared header, sort chip, text cell, group line, disclosure triangle and folded-out row the table is built from |
 | `native/sources/native-app/person-voice-detail-view.swift` | Handler | line 88: ForgetAllVoicesButton holds the "Forget all voices" control and its confirmation |
-| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1238: meetingCountsByPerson counts the meetings of each person |
-| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1318: meetingPersonFacts reads the first email address and the strongest source of every person, read only |
+| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1240: meetingCountsByPerson counts the meetings of each person |
+| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1320: meetingPersonFacts reads the first email address and the strongest source of every person, read only |
 | `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 335: MeetingPersonEmail checks a typed address and names the hand-set identifier |
-| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1258: lastMeetingStartByPerson reads the newest meeting of each person by every route |
-| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1353: setManualEmail stores, replaces or clears the hand-set email of a person |
+| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1260: lastMeetingStartByPerson reads the newest meeting of each person by every route |
+| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1355: setManualEmail stores, replaces or clears the hand-set email of a person |
 | `native/sources/native-app/people-view.swift` | Handler | line 758: store saves a typed email or keeps the field open with the format error |
-| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1383: renamePerson stores a new name and refuses an empty, taken or Contacts name |
+| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1385: renamePerson stores a new name and refuses an empty, taken or Contacts name |
 | `native/sources/native-app/sidebar-order.swift` | Shared | line 12: SidebarOrder keeps the saved order that decides where "People" sits |
 | `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 1494: sidebarItem draws the navigation row that opens a destination, with its drag source and its reorder menu |
 | `native/sources/native-app/dashboard-root-view.swift` | Handler | Routes the "People" destination to `PeopleView` and draws its action bar |

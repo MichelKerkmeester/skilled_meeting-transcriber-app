@@ -55,7 +55,7 @@ With voice memory off the sheet shows "Voice memory is off. Turn it on to review
 | `native/sources/native-app/speaker-backfill-review-view.swift` | Handler | line 167: SpeakerBackfillReviewModel counts the candidates, runs the pass and records each choice |
 | `native/sources/transcriber-core/speaker-backfill-service.swift` | Shared | line 134: candidates lists the finished meetings that kept a recording and carry no voice print |
 | `native/sources/transcriber-core/speaker-backfill-service.swift` | Shared | line 460: undo drops every row one pass wrote and the rejections named with it |
-| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1439: deleteSpeakerRows removes the prints and the names of one batch |
+| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1443: deleteSpeakerRows removes the prints and the names of one batch |
 | `native/sources/transcriber-core/speaker-backfill-alignment.swift` | Shared | line 16: SpeakerBackfillAlignment relates a fresh diarization to the labels a saved transcript shows |
 | `native/sources/transcriber-core/speaker-assignment-service.swift` | Shared | line 53: accept keeps the batch of the suggestion, so an undo of the review also removes that name |
 

@@ -35,7 +35,7 @@ The count appears in the Dictations list, the figures line of the activity feed 
 | `native/sources/native-app/dictation-word-analytics.swift` | Shared | line 50: DictationWordAnalytics declares the worker and its persisted local state |
 | `native/sources/native-app/telemetry-privacy.swift` | Shared | line 16: TranscriberTelemetry is a local-only no-op |
 | `native/sources/native-app/product-analytics.swift` | Shared | `ProductAnalytics.emitter` is the emitter every analytics call reaches, used in global-search-panel.swift and the default for `AnalyticsAttempt`. Its consent returns nil and its sink does nothing, so no event leaves the Mac |
-| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 3731: insightsSnapshot reads the local totals, meeting type usage and first dictation for Insights |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 3732: insightsSnapshot reads the local totals, meeting type usage and first dictation for Insights |
 
 ### Validation And Tests
 

@@ -42,7 +42,7 @@ Transcribe only wears the waveform of a meeting, in the prompt's menu as on Meet
 | `native/sources/native-app/meeting-join-default-action.swift` | Shared | line 10: MeetingJoinDefaultAction declares the three actions, their labels and the fallbacks |
 | `native/sources/native-app/meeting-join-link.swift` | Shared | Puts the Google account of the meeting in a Meet link before it opens |
 | `native/sources/native-app/meeting-notification-controller.swift` | Handler | line 89: show arms the primary button and fills the chevron dropdown |
-| `native/sources/native-app/meetings-view.swift` | Handler | line 910: eventPrimary arms an upcoming card and the Up next line with the resolved action |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 915: eventPrimary arms an upcoming card and the Up next line with the resolved action |
 | `native/sources/native-app/meetings-today-overview.swift` | Shared | line 579: TodayEventPrimary picks the card's action from the default and the recording state |
 | `native/sources/native-app/models.swift` | Shared | line 2179: meetingJoinDefaultAction stores the chosen action |
 | `native/sources/native-app/settings-definitions.swift` | Shared | Declares the `meeting_join_action` menu labelled "Default meeting join action" |

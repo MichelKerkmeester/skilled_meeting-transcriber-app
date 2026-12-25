@@ -45,18 +45,18 @@ Where the date line wraps, the people control stands at the end of the date and 
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 329: MeetingDetailView builds the approved page, its header and its actions |
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 2503: meetingPageContent composes the path bar, header, body and action bar |
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 2634: pageHeader draws the title, people control, metadata, duration and folder chip |
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 3120: finishedPage lays out the player card, tabs, document and context rail |
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 3922: recordingPage draws the recording bar, layout chooser and the notes and live transcript panes |
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 4240: processingPage draws the progress banner and editable My notes |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 344: MeetingDetailView builds the approved page, its header and its actions |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 2519: meetingPageContent composes the path bar, header, body and action bar |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 2650: pageHeader draws the title, people control, metadata, duration and folder chip |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 3136: finishedPage lays out the player card, tabs, document and context rail |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 3938: recordingPage draws the recording bar, layout chooser and the notes and live transcript panes |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 4256: processingPage draws the progress banner and editable My notes |
 | `native/sources/native-app/meeting-transcript-view.swift` | Handler | line 287: MeetingTranscriptView draws the speaker gutter, find bar and following playback |
 | `native/sources/native-app/meeting-transcript-view.swift` | Shared | line 184: TranscriptPlayback places transcript times in the saved recording |
 | `native/sources/native-app/meeting-notes-view.swift` | Handler | line 8: MeetingNotesView draws the reading surface, decision rows, action item rows and shared highlight |
 | `native/sources/native-app/meeting-page-models.swift` | Shared | line 14: MeetingPageLayout holds the breakpoints and narrow rules |
 | `native/sources/native-app/design-system/molecules/underline-tabs.swift` | Shared | line 215: TranscriberUnderlineTabs draws the document tabs with their Mist rule, key caps, tooltips and focus ring |
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 329: MeetingDetailView builds the header, the content modes and the actions |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 344: MeetingDetailView builds the header, the content modes and the actions |
 | `native/sources/native-app/meeting-detail-chrome.swift` | Shared | line 105: MeetingDetailPrimaryAction picks what Return copies |
 | `native/sources/native-app/meeting-detail-chrome.swift` | Shared | line 162: MeetingDetailActionLogic lists the panel actions for each state |
 | `native/sources/native-app/meeting-detail-chrome.swift` | Shared | line 15: MeetingDetailShortcuts names every key of the page |

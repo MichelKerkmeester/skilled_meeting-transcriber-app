@@ -37,8 +37,8 @@ A rejection row carries no batch id, so that time rule stands in for the list th
 |---|---|---|
 | `native/sources/transcriber-cli/speakers-review-command.swift` | Handler | line 709: SpeakersReviewUndoCommand declares the command, its batch argument and the dry run flag |
 | `native/sources/transcriber-cli/speakers-review-command.swift` | Shared | line 667: reviewUndo collects the batch's labels and the rejections the time rule covers and removes them |
-| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 2260: speakerRejectionRecords reads the rejections of a meeting with the time each was made |
-| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1439: deleteSpeakerRows removes the batch rows and the given rejections in one transaction |
+| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 2264: speakerRejectionRecords reads the rejections of a meeting with the time each was made |
+| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1443: deleteSpeakerRows removes the batch rows and the given rejections in one transaction |
 
 ### Validation And Tests
 
