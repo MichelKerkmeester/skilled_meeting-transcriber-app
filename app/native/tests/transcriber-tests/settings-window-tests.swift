@@ -1446,4 +1446,71 @@ struct SettingsPageRenderedTests {
             }
         }
     }
+
+    // Fails when the text in a pasted field rides high in its face again, or when its cell takes
+    // leading room the face already gave, so the value starts past the select fields beside it.
+    // The title rect is where the cell draws the value, the prompt or the secure dots, so its
+    // middle against the middle of the face is the middle of the drawn ink for that font.
+    @Test("Pasted field text stands centred in its face at both zooms with no extra leading room")
+    func pastedFieldTextCentresInFace() throws {
+        defer { TranscriberTheme.zoom.set(.percent100) }
+        func textFields(in view: NSView) -> [NSTextField] {
+            ([view as? NSTextField].compactMap { $0 }) + view.subviews.flatMap { textFields(in: $0) }
+        }
+        for step in [TranscriberZoomStep.percent100, .percent150] {
+            TranscriberTheme.zoom.set(step)
+            let fields: [AnyView] = [
+                AnyView(PastableTextField(text: "https://models.example.test/v1", placeholder: "Address",
+                                          commitsOnEndEditing: true, onChange: { _ in }, drawsBezel: false)
+                    .settingsFieldChrome()),
+                AnyView(PastableTextField(text: "", placeholder: "Address",
+                                          commitsOnEndEditing: true, onChange: { _ in }, drawsBezel: false)
+                    .settingsFieldChrome()),
+                AnyView(PastableSecureField(text: "synthetic-key", placeholder: "Paste your key",
+                                            commitsOnEndEditing: true, onChange: { _ in }, drawsBezel: false)
+                    .settingsFieldChrome()),
+                AnyView(PastableSecureField(text: "", placeholder: "Paste your key",
+                                            commitsOnEndEditing: true, onChange: { _ in }, drawsBezel: false)
+                    .settingsFieldChrome())
+            ]
+            for fieldView in fields {
+                let host = NSHostingView(rootView: fieldView.frame(width: 320))
+                host.frame = NSRect(x: 0, y: 0, width: 320, height: host.fittingSize.height)
+                host.layoutSubtreeIfNeeded()
+                let field = try #require(textFields(in: host).first)
+                let cell = try #require(field.cell as? NSTextFieldCell)
+                if field is NSSecureTextField {
+                    #expect(cell is VerticallyCentredSecureTextFieldCell)
+                } else {
+                    #expect(cell is VerticallyCentredTextFieldCell)
+                }
+                let title = field.convert(cell.titleRect(forBounds: field.bounds), to: host)
+                let placed = field.convert(field.bounds, to: host)
+                let font = try #require(field.font)
+                let lineHeight = ceil(font.ascender - font.descender + font.leading)
+                #expect(abs(title.midY - host.bounds.height / 2) <= 1)
+                #expect(title.height > 0)
+                #expect(title.height < field.bounds.height)
+                #expect(title.height <= lineHeight + 1)
+                #expect(abs(placed.minX - rem(TranscriberFieldStyle.sidePadding(.regular))) <= 1.5)
+                let reference: NSTextFieldCell = field is NSSecureTextField
+                    ? NSSecureTextFieldCell(textCell: "x")
+                    : NSTextFieldCell(textCell: "x")
+                reference.font = font
+                reference.isBezeled = false
+                let referenceTitle = reference.titleRect(forBounds: field.bounds)
+                #expect(abs(title.minX - (placed.minX + referenceTitle.minX)) <= 1)
+                let window = NSWindow(contentRect: host.frame, styleMask: [.titled], backing: .buffered, defer: false)
+                window.isReleasedWhenClosed = false
+                window.contentView = host
+                host.layoutSubtreeIfNeeded()
+                field.selectText(nil)
+                let editor = try #require(field.currentEditor() as? NSTextView)
+                let editorPlaced = editor.convert(editor.bounds, to: host)
+                let fieldPlaced = field.convert(field.bounds, to: host)
+                #expect(abs(editorPlaced.midY - fieldPlaced.midY) <= 2)
+                window.close()
+            }
+        }
+    }
 }

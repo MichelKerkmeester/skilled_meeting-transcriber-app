@@ -4191,6 +4191,33 @@ struct SettingsView: View {
 
 // MARK: - 7. PASTABLE SECURE FIELD (NSViewRepresentable)
 
+/// The rect a pasted field draws one line of text in. It keeps the leading edge and width the
+/// system cell gives it and takes the height of one line of the field font, centred in the drawn
+/// bounds. The face around the field already pads its sides, so the cell adds no leading room of
+/// its own and the value starts where a select field beside it starts. The font already carries
+/// the zoom, so its line height is taken as drawn and is not scaled again.
+enum CentredFieldCellRect {
+    static func centred(_ rect: NSRect, in bounds: NSRect, font: NSFont?) -> NSRect {
+        let lineHeight = font.map { ceil($0.ascender - $0.descender + $0.leading) } ?? rect.height
+        let height = min(rect.height, lineHeight)
+        return NSRect(x: rect.minX, y: bounds.midY - height / 2, width: rect.width, height: height)
+    }
+}
+
+/// The cell of a secure field. Its text rect, drawing rect and the rects AppKit derives from
+/// them for editing and selection all stand centred in the field, so the value, its prompt and
+/// the secure dots sit on the middle of the face and the caret sits on the text while editing.
+final class VerticallyCentredSecureTextFieldCell: NSSecureTextFieldCell {
+    override func titleRect(forBounds rect: NSRect) -> NSRect {
+        CentredFieldCellRect.centred(super.titleRect(forBounds: rect), in: rect, font: font)
+    }
+
+    override func drawingRect(forBounds rect: NSRect) -> NSRect {
+        guard !isBezeled, !drawsBackground else { return super.drawingRect(forBounds: rect) }
+        return CentredFieldCellRect.centred(super.drawingRect(forBounds: rect), in: rect, font: font)
+    }
+}
+
 /// NSSecureTextField subclass that handles Cmd+V/C/X/A without needing a standard Edit menu.
 /// Required because the app runs as .accessory (no menu bar), so key equivalents
 /// don't route to text fields by default.
@@ -4252,6 +4279,7 @@ struct PastableSecureField: NSViewRepresentable {
 
     func makeNSView(context: Context) -> EditableNSSecureTextField {
         let field = EditableNSSecureTextField()
+        field.cell = VerticallyCentredSecureTextFieldCell(textCell: "")
         field.font = AppFonts.font(size: TranscriberTheme.textSize(13, factor: zoom))
         field.setPlaceholder(placeholder)
         context.coordinator.appliedZoom = zoom
@@ -4352,6 +4380,7 @@ struct PastableTextField: NSViewRepresentable {
 
     func makeNSView(context: Context) -> EditableNSTextField {
         let field = EditableNSTextField()
+        field.cell = VerticallyCentredTextFieldCell(textCell: "")
         field.font = AppFonts.font(size: TranscriberTheme.textSize(13, factor: zoom))
         field.setPlaceholder(placeholder)
         context.coordinator.appliedZoom = zoom

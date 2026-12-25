@@ -2561,6 +2561,20 @@ private enum OnboardingViewMetrics {
 
 // MARK: - 11. TEXT FIELD
 
+/// The cell of a plain field. Its text rect, drawing rect and the rects AppKit derives from
+/// them for editing and selection all stand centred in the field, so the value and its prompt
+/// sit on the middle of the face and the caret sits on the text while editing.
+final class VerticallyCentredTextFieldCell: NSTextFieldCell {
+    override func titleRect(forBounds rect: NSRect) -> NSRect {
+        CentredFieldCellRect.centred(super.titleRect(forBounds: rect), in: rect, font: font)
+    }
+
+    override func drawingRect(forBounds rect: NSRect) -> NSRect {
+        guard !isBezeled, !drawsBackground else { return super.drawingRect(forBounds: rect) }
+        return CentredFieldCellRect.centred(super.drawingRect(forBounds: rect), in: rect, font: font)
+    }
+}
+
 /// NSTextField subclass that handles Cmd+V/C/X/A without needing a standard Edit menu.
 class EditableNSTextField: NSTextField {
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
