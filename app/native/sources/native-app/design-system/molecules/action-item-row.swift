@@ -172,7 +172,11 @@ struct TranscriberActionItemRow: View {
         HStack(alignment: isStacked ? .firstTextBaseline : .center, spacing: TranscriberTheme.spacing8) {
             // Only the stacked row aligns on a baseline. The tap frame is taller than a text line,
             // so aligning tops would put the tick below the first line.
+            // A stacked row takes only the box into its height, or the tap frame would push the
+            // first line down. The click keeps the whole frame.
             checkbox
+                .padding(.vertical, isStacked
+                    ? -(rem(MeetingPageMetrics.checkboxTapSize) - rem(NotesEditorMetrics.taskCheckboxSize)) / 2 : 0)
                 .alignmentGuide(.firstTextBaseline) {
                     $0[VerticalAlignment.center] + rem(TranscriberActionItemRowLogic.checkboxAboveBaseline)
                 }

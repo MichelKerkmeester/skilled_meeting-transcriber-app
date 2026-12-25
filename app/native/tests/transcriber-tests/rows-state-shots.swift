@@ -146,6 +146,23 @@ struct TranscriberRowPartTests {
         }
     }
 
+    @Test("the tap frame of a stacked task adds no height above its first line")
+    @MainActor
+    func stackedTickAddsNoHeight() {
+        let words = "One\nTwo\nThree"
+        func height(_ view: some View) -> CGFloat {
+            NSHostingController(rootView: view.frame(width: rem(263)))
+                .sizeThatFits(in: CGSize(width: rem(263), height: rem(400))).height
+        }
+        let text = height(Text(words)
+            .font(TranscriberTheme.font(size: MeetingPageMetrics.actionTextSize))
+            .fixedSize(horizontal: false, vertical: true))
+        for onToggle in [nil, {}] as [(() -> Void)?] {
+            let row = height(TranscriberActionItemRow(text: words, onToggle: onToggle, layout: .stacked))
+            #expect(abs(row - text - TranscriberTheme.spacing4 * 2) <= 1, "row \(row), words \(text)")
+        }
+    }
+
     @Test("task chips take their own line under 200 points of words")
     func chipsGoBelow() {
         #expect(TranscriberActionItemRowLogic.chipsGoBelow(wordsRoom: 199))
