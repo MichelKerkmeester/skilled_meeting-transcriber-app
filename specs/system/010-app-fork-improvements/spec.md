@@ -299,6 +299,7 @@ This table is the audit trail across all phases. Each child's `plan.md` and `tas
 | 135 | 135-see-through-meeting-notice/ | The full screen meeting notice shows the dimmed desktop also with Reduce transparency on | Planned on 2026-12-25, not built |
 | 136 | 136-remove-widgets/ | The Widgets page, its editor and all nine kinds leave the app with their stored settings | Built on 2026-12-25, in test |
 | 137 | 137-insights-editable-dashboard/ | The cards of Insights are dragged, hidden and added back on the page itself | In progress since 2026-12-25 |
+| 138 | 138-sidebar-sections-draggable/ | Library, Capture and App are dragged as a whole to another place in the sidebar | In progress since 2026-12-25 |
 
 ### Phase Transition Rules
 

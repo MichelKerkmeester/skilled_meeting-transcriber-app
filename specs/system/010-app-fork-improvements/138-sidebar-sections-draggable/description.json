@@ -1,0 +1,22 @@
+{
+  "specFolder": "system/010-app-fork-improvements/138-sidebar-sections-draggable",
+  "description": "Drag whole sections of the sidebar to another place",
+  "keywords": [
+    "sidebar",
+    "sections",
+    "drag",
+    "order",
+    "capture",
+    "library"
+  ],
+  "lastUpdated": "2026-12-25T09:24:24.078Z",
+  "specId": "138",
+  "folderSlug": "sidebar-sections-draggable",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}
