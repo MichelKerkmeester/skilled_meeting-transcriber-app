@@ -35,7 +35,7 @@ Preconditions:
 2. Read the list, then type `whisper` in **Search settings and models…**.
 3. Clear the search, open **All categories** and choose **Cleanup**, then choose **All categories** again.
 4. Read the **Transcription** rows: the fixed status column before each logo, the model name, the Language, Precision or Output value chips after the name where the model exposes them and the size at the right edge.
-5. Click the **Language** chip on the **Whisper** row without selecting the row, and choose **English** in the native menu that opens at the chip.
+5. Click the **Language** chip on the **Whisper** row without selecting the row, and choose **English** in the Menu panel that opens at the chip.
 6. Click the same **Language** chip and choose **Auto-detect**.
 7. Click the **Parakeet** row, open the **Variant** menu in the pane, read its entries, then choose **Parakeet v3**.
 8. Choose **Parakeet Unified** in the **Variant** menu again.
@@ -48,7 +48,7 @@ Preconditions:
 - Step 1: the Settings page shows the **Models** tab, and the list shows **Transcription**, **Live meetings**, **Cleanup** and **Quill** headings. The **Parakeet** row reads **Active** in green and the **Whisper** row reads **Downloaded**.
 - Step 2: only rows with Whisper in their name or description remain.
 - Step 3: only the **Cleanup** group shows, then every group again.
-- Step 4: every status pill shares one column before the logo, every logo and name starts at one x, the **Language**, **Precision** or **Output** chip follows the name where the model exposes one and the size sits at the right edge.
+- Step 4: every status word shares one column before the logo, every logo and name starts at one x, the **Language**, **Precision** or **Output** chip follows the name where the model exposes one and the size sits at the right edge.
 - Step 5: the menu opens at the chip with **Auto-detect** checked. The **Whisper** row's **Language** chip reads **English**, the pane still shows **Parakeet** because the chip click did not select or open the row, and the row keeps its place.
 - Step 6: the **Whisper** row's **Language** chip reads **Auto-detect** again.
 - Step 7: the menu lists **Parakeet Unified**, **Parakeet v3**, **Parakeet Redux** and **Parakeet v2**. The pane changes to the **Parakeet v3** size and reads **Not downloaded**, and the action bar names **Download** with the Return key. The row still reads **Active**, because it names the variant in use.
