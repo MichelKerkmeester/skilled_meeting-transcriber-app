@@ -487,6 +487,8 @@ struct MeetingPageTests {
         let count = try Self.slice(view, from: "private var countButton", to: "/// One row per person")
         #expect(count.contains(".padding(.horizontal, TranscriberTheme.spacing8)"))
         #expect(count.contains(".padding(.horizontal, -TranscriberTheme.spacing8)"))
+        let line = try Self.slice(view, from: "private func line<Faces: View>", to: "@ViewBuilder\n    private var countButton")
+        #expect(line.contains("HStack(spacing: TranscriberTheme.spacing6 + TranscriberTheme.spacing8)"))
         #expect(TranscriberControlSize.regular.sidePadding == 10)
     }
 

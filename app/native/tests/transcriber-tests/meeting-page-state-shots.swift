@@ -87,7 +87,7 @@ enum MeetingPageStateShots {
                        transcript: "[00:05] Others: The room is quiet.")
             },
             page("04-long-meeting-title", "A title of 90 letters: it is cut at the people and moves nothing") { longTitle($0) },
-            Shot(name: "04-focus-meeting-notes", state: "The keyboard ring on 4 people alone in a finished meeting",
+            Shot(name: "04-focus-meeting-notes", state: "The keyboard ring on 4 people in a finished meeting, standing outside the count and clear of the +1 face",
                  size: standardSize, prepare: { fixture in
                      reset(fixture)
                      _ = try? fixture.prepareBoardNotesMeeting()

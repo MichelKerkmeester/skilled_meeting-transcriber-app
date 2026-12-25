@@ -4690,7 +4690,7 @@ private struct HeaderPeopleControl: View {
     }
 
     private func line<Faces: View>(@ViewBuilder faces: () -> Faces) -> some View {
-        HStack(spacing: TranscriberTheme.spacing6) {
+        HStack(spacing: TranscriberTheme.spacing6 + TranscriberTheme.spacing8) {
             if !links.isEmpty { faces() }
             countButton
         }
