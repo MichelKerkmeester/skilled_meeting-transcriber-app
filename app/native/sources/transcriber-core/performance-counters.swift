@@ -41,9 +41,9 @@ public enum PerformanceCounters {
     #endif
 
     /// `scope` keeps suites that run side by side apart, such as the path of their own library.
-    public static func count(_ name: Name, scope: String = "") {
+    public static func count(_ name: Name, scope: String = "", by amount: Int = 1) {
         #if DEBUG
-        storage.lock.withLock { storage.values[Key(name: name, scope: scope), default: 0] += 1 }
+        storage.lock.withLock { storage.values[Key(name: name, scope: scope), default: 0] += amount }
         #endif
     }
 

@@ -7,6 +7,7 @@
 
 // MARK: - 1. IMPORTS
 import Foundation
+import TranscriberCore
 
 // MARK: - 2. TRANSCRIPT TURNS
 /// The app's own writers stamp every line with a generic label (`You`, `Others`, `Speaker 2`) and
@@ -29,22 +30,35 @@ enum TranscriptTurns {
     /// One turn per speaker change, numbered in order. Each turn keeps the ordinal of the line it
     /// came from in `sourceLine`, which is how a citation into the stored text finds its turn.
     static func turns(from transcript: String) -> [TranscriptChatMessage] {
-        let lines = TranscriptChatMessage.messages(from: transcript)
-        guard !lines.isEmpty else { return [] }
+        turns(fromLines: TranscriptChatMessage.messages(from: transcript))
+    }
+
+    /// The turns of lines already read from a transcript.
+    static func turns(fromLines lines: [TranscriptChatMessage]) -> [TranscriptChatMessage] {
+        growth(fromLines: lines).turns
+    }
+
+    /// The turns of a transcript and what reading them learned, kept so lines appended later can be
+    /// added to them without splitting the older lines again.
+    struct Growth {
+        var turns: [TranscriptChatMessage]
+        var known: Set<String>
+        var inlineCounts: [String: Int]
+    }
+
+    /// The full turn read, together with the speakers and inline-name counts it was decided by.
+    static func growth(fromLines lines: [TranscriptChatMessage]) -> Growth {
+        guard !lines.isEmpty else { return Growth(turns: [], known: [], inlineCounts: [:]) }
 
         // A timestamped line always comes from a writer that puts a label first, so a name there
         // is a speaker. An untimestamped line only counts as named when that name already
         // speaks somewhere else in the transcript.
-        var labeled = lines.map { line -> TranscriptChatMessage in
-            guard line.speaker == nil, line.timestamp != nil, let split = leadingLabel(in: line.text) else { return line }
-            return TranscriptChatMessage(id: line.id, timestamp: line.timestamp, speaker: split.label, text: split.body)
-        }
-        var known = Set(labeled.compactMap(\.speaker))
+        var labeled = lines.map(stepOne)
+        let known = Set(labeled.compactMap(\.speaker))
         labeled = labeled.map { line in
             guard line.speaker == nil, let split = leadingLabel(in: line.text), known.contains(split.label) else { return line }
             return TranscriptChatMessage(id: line.id, timestamp: line.timestamp, speaker: split.label, text: split.body)
         }
-        known = Set(labeled.compactMap(\.speaker))
 
         // A name inside a line opens a turn when it is a known speaker, when it opens turns more
         // than once in the transcript, or when its line holds at least two such openings. A lone
@@ -62,16 +76,72 @@ enum TranscriptTurns {
                 known.contains(candidate.label) || inlineCounts[candidate.label, default: 0] >= 2 || candidates.count >= 2
             }
             for piece in pieces(of: line, splitAt: accepted) {
-                turns.append(TranscriptChatMessage(
-                    id: turns.count,
-                    timestamp: line.timestamp,
-                    speaker: piece.speaker,
-                    text: piece.text,
-                    sourceLine: line.id
-                ))
+                turns.append(turn(piece, of: line, id: turns.count))
             }
         }
-        return turns
+        return Growth(turns: turns, known: known, inlineCounts: inlineCounts)
+    }
+
+    /// The first label pass: a timestamped line without a parsed speaker can still start with a name.
+    private static func stepOne(_ line: TranscriptChatMessage) -> TranscriptChatMessage {
+        guard line.speaker == nil, line.timestamp != nil, let split = leadingLabel(in: line.text) else { return line }
+        return TranscriptChatMessage(id: line.id, timestamp: line.timestamp, speaker: split.label, text: split.body)
+    }
+
+    /// Appends the turns of new lines to a kept transcript that was empty or ended in a line break.
+    /// Returns false when a new line could change how a kept line splits, or carries a resume mark,
+    /// so the caller reads the whole transcript again. The kept turns and counts change only when it
+    /// returns true.
+    static func growing(_ growth: inout Growth, with lines: [TranscriptChatMessage]) -> Bool {
+        let known = growth.known
+        var labeled: [TranscriptChatMessage] = []
+        labeled.reserveCapacity(lines.count)
+        for line in lines {
+            let first = stepOne(line)
+            if let speaker = first.speaker {
+                // A name the transcript did not know can relabel earlier lines.
+                guard known.contains(speaker) else { return false }
+            }
+            labeled.append(first)
+        }
+
+        labeled = labeled.map { line in
+            guard line.speaker == nil, let split = leadingLabel(in: line.text), known.contains(split.label) else { return line }
+            return TranscriptChatMessage(id: line.id, timestamp: line.timestamp, speaker: split.label, text: split.body)
+        }
+
+        var inlineCounts = growth.inlineCounts
+        let candidatesByLine = labeled.map { line -> [Candidate] in
+            let candidates = inlineCandidates(in: line.text)
+            for candidate in candidates { inlineCounts[candidate.label, default: 0] += 1 }
+            return candidates
+        }
+        // A second occurrence of an unknown inline name makes earlier lone matches open turns too.
+        for candidates in candidatesByLine {
+            for candidate in candidates where !known.contains(candidate.label) {
+                if growth.inlineCounts[candidate.label, default: 0] == 1,
+                   inlineCounts[candidate.label, default: 0] >= 2 { return false }
+            }
+        }
+        for line in labeled where TranscriptTimeBase.isResumeMark(line.text) { return false }
+
+        for (line, candidates) in zip(labeled, candidatesByLine) {
+            let accepted = candidates.filter { candidate in
+                known.contains(candidate.label) || inlineCounts[candidate.label, default: 0] >= 2 || candidates.count >= 2
+            }
+            for piece in pieces(of: line, splitAt: accepted) {
+                let id = growth.turns.count
+                growth.turns.append(turn(piece, of: line, id: id))
+            }
+        }
+        growth.inlineCounts = inlineCounts
+        return true
+    }
+
+    private static func turn(_ piece: (speaker: String?, text: String), of line: TranscriptChatMessage,
+                             id: Int) -> TranscriptChatMessage {
+        TranscriptChatMessage(id: id, timestamp: line.timestamp, speaker: piece.speaker, text: piece.text,
+                              sourceLine: line.id)
     }
 
     /// The last transcript read and its turns. A view's initializer runs on every render of the

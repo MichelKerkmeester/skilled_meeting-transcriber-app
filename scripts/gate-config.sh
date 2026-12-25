@@ -294,6 +294,7 @@ GATE_TEST_FILTERS=(
   WindowResizePageWidthsTests
   WindowResizeSettingsPaneTests
   WindowResizeModelsPageTests
+  LiveTranscriptGrowthTests
   LibraryReadCacheTests
   ModelIdleKeeperTests
   TranscriptionCoordinatorIdleTests

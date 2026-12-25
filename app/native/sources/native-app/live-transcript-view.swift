@@ -7,13 +7,26 @@
 
 // MARK: - 1. IMPORTS
 import AppKit
+import Darwin
 import TranscriberCore
 import Observation
 import SwiftUI
 
 // MARK: - 2. LIVE TRANSCRIPT COPY CONTENT
 enum LiveTranscriptCopyContent {
-    static func text(transcript: String, partialYou: String, partialOthers: String) -> String {
+    /// Whether the text holds anything a copy keeps. It stops at the first visible scalar instead
+    /// of trimming and copying a long transcript just to learn that it is not empty.
+    static func hasVisibleText(_ text: String) -> Bool {
+        text.unicodeScalars.contains { !CharacterSet.whitespacesAndNewlines.contains($0) }
+    }
+
+    /// Whether a copy would be empty, checked without building the copied text.
+    static func isEmpty(transcript: String, partialYou: String, partialOthers: String) -> Bool {
+        !hasVisibleText(transcript) && !hasVisibleText(partialYou) && !hasVisibleText(partialOthers)
+    }
+
+    static func text(transcript: String, partialYou: String, partialOthers: String, scope: String = "") -> String {
+        PerformanceCounters.count(.liveCopyTextBuilds, scope: scope)
         var sections: [String] = []
         let committed = transcript.trimmingCharacters(in: .whitespacesAndNewlines)
         if !committed.isEmpty {
@@ -201,7 +214,7 @@ final class LiveTranscriptPresentationModel {
 /// from. Read once per change of the text, because the page draws again for every word in flight.
 @MainActor
 enum LiveTranscriptRows {
-    struct Rows {
+    struct Rows: Equatable {
         var turns: [TranscriptChatMessage] = []
         var lines: [Int: TranscriptChatMessage] = [:]
         var offsets: [Int: TimeInterval] = [:]
@@ -217,18 +230,149 @@ enum LiveTranscriptRows {
     nonisolated static let guessHelp = "Live guess. The saved transcript is named after the meeting ends."
     nonisolated static func guessTitle(_ name: String) -> String { "\(name) (provisional)" }
 
-    private static var memo: (transcript: String, start: Date?, pauses: MeetingPauses, rows: Rows)?
+    /// Holds the last transcript with its rows. Once the kept transcript is empty or ends with a
+    /// line break, an appended transcript parses only its new lines and adds them to the kept turns,
+    /// lines and offsets. The prefix still costs one memcmp of the old bytes, and any change that
+    /// could alter an older turn reads the whole transcript again. A cache of its own lets a test run
+    /// beside other suites.
+    @MainActor
+    final class Cache {
+        private final class Memo {
+            var transcript: String
+            let start: Date?
+            let pauses: MeetingPauses
+            let calendarIdentifier: Calendar.Identifier
+            let timeZoneIdentifier: String
+            var growth: TranscriptTurns.Growth
+            var lines: [Int: TranscriptChatMessage]
+            var offsets: [Int: TimeInterval]
+            let hasCarriageReturn: Bool
+            var utf8Count: Int
 
-    static func rows(from transcript: String, meetingStart: Date?, pauses: MeetingPauses = MeetingPauses()) -> Rows {
-        if let memo, memo.transcript == transcript, memo.start == meetingStart, memo.pauses == pauses { return memo.rows }
-        let turns = TranscriptTurns.turns(from: transcript)
-        let rows = Rows(
-            turns: turns,
-            lines: Dictionary(TranscriptChatMessage.messages(from: transcript).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }),
-            offsets: TranscriptPlayback.offsets(in: turns, meetingStart: meetingStart, pauses: pauses)
-        )
-        memo = (transcript, meetingStart, pauses, rows)
-        return rows
+            init(transcript: String, start: Date?, pauses: MeetingPauses, calendar: Calendar,
+                 growth: TranscriptTurns.Growth, lines: [Int: TranscriptChatMessage],
+                 offsets: [Int: TimeInterval]) {
+                self.transcript = transcript
+                self.start = start
+                self.pauses = pauses
+                self.calendarIdentifier = calendar.identifier
+                self.timeZoneIdentifier = calendar.timeZone.identifier
+                self.growth = growth
+                self.lines = lines
+                self.offsets = offsets
+                self.hasCarriageReturn = transcript.utf8.contains(0x0D)
+                self.utf8Count = transcript.utf8.count
+            }
+
+            /// A value over the same collections, copied on write when they change next.
+            var rows: Rows {
+                Rows(turns: growth.turns, lines: lines, offsets: offsets)
+            }
+        }
+
+        private let scope: String
+        private var memo: Memo?
+
+        init(scope: String = "") {
+            self.scope = scope
+        }
+
+        func reset() {
+            memo = nil
+        }
+
+        func rows(from transcript: String, meetingStart: Date?, pauses: MeetingPauses = MeetingPauses(),
+                  calendar: Calendar = .current) -> Rows {
+            let newCount = transcript.utf8.count
+            if let memo, memo.start == meetingStart, memo.pauses == pauses,
+               memo.calendarIdentifier == calendar.identifier,
+               memo.timeZoneIdentifier == calendar.timeZone.identifier {
+                if newCount == memo.utf8Count,
+                   Self.hasPrefix(memo.transcript, byteCount: memo.utf8Count, of: transcript) {
+                    return memo.rows
+                }
+                if grown(memo, to: transcript, newCount: newCount, meetingStart: meetingStart,
+                         pauses: pauses, calendar: calendar) {
+                    return memo.rows
+                }
+            }
+            let next = full(transcript: transcript, meetingStart: meetingStart, pauses: pauses, calendar: calendar)
+            memo = next
+            return next.rows
+        }
+
+        private func full(transcript: String, meetingStart: Date?, pauses: MeetingPauses,
+                          calendar: Calendar) -> Memo {
+            recordParsed(transcript)
+            let parsed = TranscriptChatMessage.messages(from: transcript)
+            let growth = TranscriptTurns.growth(fromLines: parsed)
+            var lines: [Int: TranscriptChatMessage] = [:]
+            lines.reserveCapacity(parsed.count)
+            for line in parsed { lines[line.id] = line }
+            let offsets = TranscriptPlayback.offsets(
+                in: growth.turns, meetingStart: meetingStart, pauses: pauses, calendar: calendar
+            )
+            return Memo(
+                transcript: transcript, start: meetingStart, pauses: pauses, calendar: calendar,
+                growth: growth, lines: lines, offsets: offsets
+            )
+        }
+
+        private func grown(_ memo: Memo, to transcript: String, newCount: Int, meetingStart: Date?,
+                           pauses: MeetingPauses, calendar: Calendar) -> Bool {
+            // Growth starts only on empty text or after a line break, so the new text cannot
+            // rewrite a line already read.
+            guard !memo.hasCarriageReturn,
+                  memo.transcript.isEmpty || memo.transcript.utf8.last == 0x0A,
+                  newCount > memo.utf8Count,
+                  Self.hasPrefix(memo.transcript, byteCount: memo.utf8Count, of: transcript) else {
+                return false
+            }
+            let appended = String(decoding: transcript.utf8.dropFirst(memo.utf8Count), as: UTF8.self)
+            guard !appended.utf8.contains(0x0D) else { return false }
+
+            let parsed = TranscriptChatMessage.messages(from: appended, startingAt: memo.lines.count)
+            for line in parsed where TranscriptTimeBase.isResumeMark(line.text) { return false }
+            let firstNewTurn = memo.growth.turns.count
+            guard TranscriptTurns.growing(&memo.growth, with: parsed) else { return false }
+            recordParsed(appended)
+
+            let added = TranscriptPlayback.offsets(
+                in: Array(memo.growth.turns[firstNewTurn...]), meetingStart: meetingStart,
+                pauses: pauses, calendar: calendar
+            )
+            for line in parsed { memo.lines[line.id] = line }
+            for (id, value) in added { memo.offsets[id] = value }
+            memo.transcript = transcript
+            memo.utf8Count = newCount
+            return true
+        }
+
+        /// Compares the kept bytes with the new text in one memcmp after the length check.
+        private static func hasPrefix(_ old: String, byteCount: Int, of new: String) -> Bool {
+            guard byteCount > 0 else { return true }
+            guard new.utf8.count >= byteCount else { return false }
+            var prefix = old
+            var text = new
+            return prefix.withUTF8 { prefixBytes in
+                text.withUTF8 { textBytes in
+                    memcmp(UnsafeRawPointer(prefixBytes.baseAddress!), UnsafeRawPointer(textBytes.baseAddress!), byteCount) == 0
+                }
+            }
+        }
+
+        private func recordParsed(_ text: String) {
+            #if DEBUG
+            PerformanceCounters.count(.liveTranscriptParsedCharacters, scope: scope, by: text.utf8.count)
+            #endif
+        }
+    }
+
+    private static let shared = Cache()
+
+    static func rows(from transcript: String, meetingStart: Date?, pauses: MeetingPauses = MeetingPauses(),
+                     calendar: Calendar = .current) -> Rows {
+        shared.rows(from: transcript, meetingStart: meetingStart, pauses: pauses, calendar: calendar)
     }
 
     /// A guess belongs to a stored line, and one line can hold several turns, so the line is looked
@@ -432,7 +576,9 @@ struct LiveTranscriptView: View {
                 }
             }
             .buttonStyle(.plain)
-            .disabled(copyText.isEmpty)
+            .disabled(LiveTranscriptCopyContent.isEmpty(
+                transcript: transcript, partialYou: partialYou, partialOthers: partialOthers
+            ))
             .padding(.top, m.spacing8)
             .padding(.trailing, m.spacing16)
         }
@@ -572,4 +718,12 @@ final class LiveProvisionalSpeakerNames {
         guard !namesByLine.isEmpty else { return }
         namesByLine = [:]
     }
+}
+
+// MARK: - 11. LIVE TRANSCRIPT COUNTERS
+extension PerformanceCounters.Name {
+    /// Bytes of text parsed while building live transcript rows.
+    static let liveTranscriptParsedCharacters = PerformanceCounters.Name(rawValue: "liveTranscriptParsedCharacters")
+    /// The full copy text of a live transcript was built.
+    static let liveCopyTextBuilds = PerformanceCounters.Name(rawValue: "liveCopyTextBuilds")
 }

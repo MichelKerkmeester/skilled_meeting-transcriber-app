@@ -632,7 +632,8 @@ struct FloatingMeetingTranscriptTests {
         let text = LiveTranscriptCopyContent.text(
             transcript: "[10:00:00] You: committed",
             partialYou: "speaking now",
-            partialOthers: "current reply"
+            partialOthers: "current reply",
+            scope: "qol-live-copy"
         )
 
         #expect(text == "[10:00:00] You: committed\nOthers: current reply\nYou: speaking now")

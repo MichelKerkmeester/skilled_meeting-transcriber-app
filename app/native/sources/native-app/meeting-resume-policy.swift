@@ -21,15 +21,37 @@ enum MeetingResumePolicy {
     /// when a meeting is resumed (Approach A — concatenate, see the PRD).
     static let resumeSeparator = "\n\n— Resumed —\n\n"
 
+    /// Whether the text holds anything a trim would keep. It stops at the first visible scalar
+    /// instead of trimming and copying the whole text just to learn that it is not empty.
+    static func hasVisibleText(_ text: String) -> Bool {
+        text.unicodeScalars.contains { !CharacterSet.whitespacesAndNewlines.contains($0) }
+    }
+
     /// Concatenates the prior transcript with the newly recorded one. If nothing
     /// new was captured (empty/whitespace), the prior transcript is returned
     /// unchanged so a no-op resume never appends a dangling separator.
     static func combinedResumeTranscript(prior: String, new: String) -> String {
-        let trimmedPrior = prior.trimmingCharacters(in: .whitespacesAndNewlines)
-        let trimmedNew = new.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedNew.isEmpty else { return prior }
-        guard !trimmedPrior.isEmpty else { return new }
+        guard hasVisibleText(new) else { return prior }
+        guard hasVisibleText(prior) else { return new }
         return prior + resumeSeparator + new
+    }
+
+    /// Keeps the last join so a partial word, which changes neither side, never trims or copies
+    /// a long prior transcript again.
+    @MainActor
+    final class JoinedTranscriptMemory {
+        private var prior: String?
+        private var new: String?
+        private var joined = ""
+
+        func combined(prior: String, new: String) -> String {
+            if self.prior == prior, self.new == new { return joined }
+            let result = MeetingResumePolicy.combinedResumeTranscript(prior: prior, new: new)
+            self.prior = prior
+            self.new = new
+            joined = result
+            return result
+        }
     }
 
     /// Said when a second pass added its text because nothing told which session the recording holds.
@@ -99,7 +121,7 @@ enum MeetingResumePolicy {
     }
 
     static func hasNewTranscriptContent(prior: String, new: String) -> Bool {
-        combinedResumeTranscript(prior: prior, new: new) != prior
+        hasVisibleText(new)
     }
 
     /// Combined visual context is prefix-capped so repeated resumes cannot grow

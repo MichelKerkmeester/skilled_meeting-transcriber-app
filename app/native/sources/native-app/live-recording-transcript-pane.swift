@@ -51,13 +51,14 @@ struct LiveRecordingTranscriptPane: View {
     /// Bumped by each copy, so the button says Copied for a moment.
     @State private var copies = 0
     @State private var showsCopied = false
+    @State private var transcriptJoin = MeetingResumePolicy.JoinedTranscriptMemory()
 
     private static let bottomID = "live-transcript-bottom"
     /// Where a long transcript rests in a picture of a reader who scrolled up: a few lines above the end.
     private static let scrolledBackAnchor = UnitPoint(x: 0.5, y: 0.9)
 
     private var combinedTranscript: String {
-        MeetingResumePolicy.combinedResumeTranscript(prior: transcriptPrefix, new: appState.liveMeetingTranscript)
+        transcriptJoin.combined(prior: transcriptPrefix, new: appState.liveMeetingTranscript)
     }
 
     /// Nothing is live before the first sound is recorded.
@@ -197,7 +198,11 @@ struct LiveRecordingTranscriptPane: View {
         }
         .buttonStyle(.transcriber(.quiet, size: .regular))
         .fixedSize()
-        .disabled(copyText.isEmpty)
+        .disabled(LiveTranscriptCopyContent.isEmpty(
+            transcript: combinedTranscript,
+            partialYou: appState.liveMeetingPartialYou,
+            partialOthers: appState.liveMeetingPartialOthers
+        ))
         .help(showsCopied ? "Copied" : "Copy transcript")
         .accessibilityLabel(showsCopied ? "Copied" : "Copy transcript")
     }

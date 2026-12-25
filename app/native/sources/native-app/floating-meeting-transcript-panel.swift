@@ -391,14 +391,6 @@ struct FloatingMeetingTranscriptPanelView: View {
         model.presentation.messages
     }
 
-    private var copyText: String {
-        LiveTranscriptCopyContent.text(
-            transcript: model.presentation.transcript,
-            partialYou: model.presentation.partialYou,
-            partialOthers: model.presentation.partialOthers
-        )
-    }
-
     var body: some View {
         if model.isPresented {
             VStack(spacing: 0) {
@@ -476,7 +468,11 @@ struct FloatingMeetingTranscriptPanelView: View {
             }
             .buttonStyle(.transcriber(.quiet, size: .compact))
             .accessibilityLabel(model.didCopy ? "Copied" : "Copy transcript")
-            .disabled(copyText.isEmpty)
+            .disabled(LiveTranscriptCopyContent.isEmpty(
+                transcript: model.presentation.transcript,
+                partialYou: model.presentation.partialYou,
+                partialOthers: model.presentation.partialOthers
+            ))
             .help("Copy transcript")
         }
         .padding(.horizontal, TranscriberTheme.fixed.spacing16)
