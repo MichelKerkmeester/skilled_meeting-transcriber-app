@@ -20,7 +20,7 @@ Needs: model-download
 
 Preconditions:
 - Skilled Transcriber is open in a build that includes Cotypist.
-- **Typeahead suggestions** is on.
+- **Typeahead suggestions** is on and its selected typeahead model is downloaded.
 - **Quiet in these apps** is empty and shows **On in every app**.
 - TextEdit is open with an empty document.
 - The **Privacy** switch in the search row of **Meetings** is off.
@@ -71,7 +71,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name that blocker, for example **Typeahead suggestions** is off, so the section shows only the switch and no quiet list.
+- Skip: record `SKIP` when a precondition is missing and name that blocker, for example **Typeahead suggestions** is off, so the section shows only the switch and no quiet list, or the selected typeahead model is not downloaded, so every suggestion is rejected as 'model not downloaded'.
 - Undo: click the remove button on the TextEdit chip if it is still there, then delete the TextEdit document without saving.
 
 ---

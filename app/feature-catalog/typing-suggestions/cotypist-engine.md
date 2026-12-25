@@ -33,7 +33,7 @@ When the user paused inside a word the request carries the half-typed word as `h
 
 `CotypistModel` lists three choices: "Qwen 3.5 0.8B", the default and recommended model, "Qwen 3.5 2B" and "Gemma 4 E2B Base". Each case carries a `label`, a `repoID`, a pinned `revision`, a download directory and a `release` file list. `isDownloaded` checks the files on disk. `firstWordGate` maps `CotypistFrequency` to the minimum log-probability of the first suggested word. For the balanced and the more frequent setting a request made inside a word gets its own value.
 
-`loadEngine` keeps one engine per selected model and warms it with a short request before the first suggestion. Changing the model in Settings loads the new one and frees the old one.
+`loadEngine` keeps one engine per selected model and warms it with a short request before the first suggestion. Choosing a model starts its download when missing. With the helper available, modelChanged loads and warms the selected model and replaces the old engine only while Cotypist is on, the socket server is running, that model is already downloaded and the current engineModel is different.
 
 ---
 
@@ -44,7 +44,7 @@ When the user paused inside a word the request carries the half-typed word as `h
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/cotypist-engine.swift` | Shared | line 239: CotypistEngine loads the model and generates the continuation |
-| `native/sources/native-app/cotypist-service.swift` | Handler | Keeps one engine per model, warms it and drops it when another model is selected |
+| `native/sources/native-app/cotypist-service.swift` | Handler | Starts a missing model download in Settings. `modelChanged` loads and warms the selected model and replaces the old engine only with the helper available, Cotypist on, the socket server running, the model downloaded and a different engineModel |
 | `native/sources/native-app/models.swift` | Shared | Holds `cotypistModel` and `cotypistFrequency` in `AppConfig` |
 | `native/sources/native-app/settings-view.swift` | Handler | Shows the model in use with a "Change" button |
 
@@ -53,7 +53,7 @@ When the user paused inside a word the request carries the half-typed word as `h
 | File | Type | Role |
 |---|---|---|
 | `native/tests/transcriber-tests/cotypist-shaper-tests.swift` | Automated test | Checks that every model has a pinned, hashed download and that the frequency setting moves the first-word gate |
-| `native/tests/transcriber-tests/cotypist-model-comparison-tests.swift` | Automated test | When `TRANSCRIBER_COTYPIST_COMPARISON_REPORT` is set, runs the models over a synthetic corpus, or over the dictations of `TRANSCRIBER_COTYPIST_COMPARISON_DB` |
+| `native/tests/transcriber-tests/cotypist-model-comparison-tests.swift` | Automated test | Opt-in only: setting TRANSCRIBER_COTYPIST_COMPARISON_REPORT to an output path runs one base-model run by default over the synthetic corpus, or over dictations read from TRANSCRIBER_COTYPIST_COMPARISON_DB. The DB path must be a copy outside the library folder; the test opens the supplied path read-only but does not enforce that location. TRANSCRIBER_COTYPIST_BASE_MODEL overrides the default base-model directory, TRANSCRIBER_COTYPIST_INSTRUCT_MODEL adds raw and chat instruct runs, and TRANSCRIBER_COTYPIST_COMPARISON_MODELS replaces the default runs with candidate base-model runs. Keep reports and console output from private writing local. |
 
 ---
 

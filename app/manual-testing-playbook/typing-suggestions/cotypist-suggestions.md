@@ -22,6 +22,7 @@ Preconditions:
 - Skilled Transcriber is open in a build that includes Cotypist, so the **Cotypist** section shows in Settings.
 - **Typeahead suggestions** is on and its typeahead model is downloaded.
 - **Suggestion length** is **Up to a sentence** and **How often to suggest** is **Balanced**.
+- The **Meetings** scope is **All meetings**.
 - TextEdit is open with an empty document.
 - The **Privacy** switch in the search row of **Meetings** is off.
 

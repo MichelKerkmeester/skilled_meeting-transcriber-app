@@ -33,7 +33,7 @@ Later words are kept while their average token log-probability clears `trim`. Th
 
 The helper asks in two stages: the first word alone with `maxTokens` 4, then the whole suggestion with `maxTokens` 10. With a one-word setting a first reply that holds a word is complete, so the second request is skipped. A first word that ran past the first budget sets `retryFull`, and the second request still runs.
 
-The Cotypist section of Settings also carries a "Use on-screen text" row over the `cotypist_screen_context` control and the `cotypistUseScreenContext` config value, on by default. While it is on and the prompt is under 200 characters with a source other than an agent prompt, the service prepends the screen text of the focused document to the model prompt, and it never reads the screen while a meeting records.
+The Cotypist section of Settings also carries a "Use on-screen text" row over the `cotypist_screen_context` control and the `cotypistUseScreenContext` config value, on by default. With "Use on-screen text" on, a prompt under 200 characters from a source other than an agent prompt can be prepended with nonempty cached OCR when a document identifier is known for the focused window and the cache's document identifier matches it. OCR is refreshed asynchronously and reduced to the bottom-most lines containing at least three words, up to 600 characters. A meeting blocks new OCR capture, but matching OCR cached before the meeting can still be prepended.
 
 ---
 
