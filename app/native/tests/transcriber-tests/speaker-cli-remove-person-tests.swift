@@ -433,7 +433,7 @@ extension SpeakerCLIWriteTests {
     @Test("the undo note of remove-person reads as written")
     func removeCommandUndoNoteReadsAsWritten() {
         #expect(SpeakerUndoNote.personRemovedBackup == "No command brings back a removed person; `--create` makes a new person with another id. "
-            + "Skilled Transcriber keeps no backup of its own: to keep a way back, copy the database named in meta.dbPath before the real run, "
-            + "with Skilled Transcriber quit or with `sqlite3 <db> '.backup <copy>'`.")
+            + "Skilled Transcriber keeps no backup of its own: to keep a way back, copy the database named in meta.dbPath before the real run "
+            + "with `sqlite3 <db> '.backup <copy>'`.")
     }
 }
