@@ -551,6 +551,8 @@ struct SettingsPageLayout<Content: View>: View {
         }
         .padding(.horizontal, TranscriberTheme.spacing16)
         .padding(.top, search.scope == nil ? 0 : TranscriberTheme.spacing8)
+        // Rows scrolling under the chip are cut a step below it, so the chip never lies on a row.
+        .padding(.bottom, search.scope == nil ? 0 : TranscriberTheme.spacing4)
         // The chip ends on the edge of the field and the column, which stop growing together.
         .frame(maxWidth: rem(TranscriberPageGrid.wideColumn))
         .frame(maxWidth: .infinity)
