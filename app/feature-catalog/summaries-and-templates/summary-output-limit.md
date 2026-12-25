@@ -35,7 +35,7 @@ The row uses the `summary_output_limit` control, declared with the title "Meetin
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/settings-view.swift` | Handler | line 1896: settingsControl draws the "Output token limit" row in the "Advanced" disclosure of "Meeting summaries" |
+| `native/sources/native-app/settings-view.swift` | Handler | line 1967: settingsControl draws the "Output token limit" row in the "Advanced" disclosure of "Meeting summaries" |
 | `native/sources/native-app/settings-definitions.swift` | Shared | line 883: summary_output_limit declares the choices and the ChatGPT and Claude Code unavailability reason |
 | `native/sources/native-app/models.swift` | Shared | line 2268: meetingSummaryMaxOutputTokens declares the key and its decoding |
 | `native/sources/transcriber-core/meeting-summary-output-policy.swift` | Shared | line 8: MeetingSummaryOutputPolicy holds the presets, the normalization and the refusal of a cut reply |

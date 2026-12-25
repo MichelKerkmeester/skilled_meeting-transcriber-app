@@ -50,7 +50,7 @@ The chart footer names its peak by what a bar holds: Busiest day, Busiest week w
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/insights-view.swift` | Handler | line 674: InsightsView declares the screen, its page logic, header, totals, chart, streaks, breakdowns, words and first-dictation state |
+| `native/sources/native-app/insights-view.swift` | Handler | line 681: InsightsView declares the screen, its page logic, header, totals, chart, streaks, breakdowns, words and first-dictation state |
 | `native/sources/native-app/insights-share-view.swift` | Handler | line 89: InsightsShareRenderer draws the local aggregate PNG and the file writer saves it |
 | `native/sources/native-app/controller.swift` | Handler | `insightsSnapshot` loads the data off the main actor and `closeInsights` returns to the origin tab |
 | `native/sources/transcriber-core/dictation-store.swift` | Shared | line 3731: insightsSnapshot builds the totals, meeting type usage, first dictation and word rankings |

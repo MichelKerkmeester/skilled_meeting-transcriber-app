@@ -36,7 +36,7 @@ The card's pane shows a "Language" menu that filters the writing script, the sam
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/models.swift` | Shared | line 53: phonon25 declares the backend, label, size and description |
-| `native/sources/native-app/models-view.swift` | Handler | line 928: BackendOption lists the Phonon-2.5 card in the dictation group, line 2568: phonon25 shows the Fermion Research terms line |
+| `native/sources/native-app/models-view.swift` | Handler | line 1046: BackendOption lists the Phonon-2.5 card in the dictation group, line 2568: phonon25 shows the Fermion Research terms line |
 | `native/sources/native-app/fluid-audio-backend.swift` | Shared | line 283: ManagedASRModelPlans maps the model to its download plan, line 117: TranscriberError throws requiresMacOS15 on an older macOS |
 | `native/sources/transcriber-core/managed-asr-model-downloads.swift` | Shared | line 264: phonon25 defines the download plan and its required files |
 | `native/sources/transcriber-core/parakeet-runtime-policy.swift` | Shared | line 44: requiresMacOS15 includes the Phonon-2.5 model id |
