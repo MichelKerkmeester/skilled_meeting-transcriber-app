@@ -622,6 +622,44 @@ extension PeopleTableTests {
         }
     }
 
+    @Test("One long address keeps the Email column, draws an empty cell and still moves under the name while typed")
+    func longAddressKeepsEmailColumn() {
+        // Fails when the longest address takes the Email column from everyone in a table with room.
+        let factor = TranscriberTheme.zoom.factor
+        let long = "alexandrina.featherstone.winterbourne.lower.marlow.office@invented.example.com"
+        let items: [PeopleListItem] = [
+            .person(person("a", "Alexandrina Featherstone-Winterbourne of Lower Marlow", email: long)),
+            .person(person("b", "Jordan Vale", email: "jordan@example.com")),
+        ]
+        func layout(editing: (personID: String, text: String)? = nil) -> TranscriberTableColumnLayout<PeopleSortKey> {
+            PeopleTable.layout(for: items, tableWidth: 1_000 * factor, scale: factor, editingEmail: editing)
+        }
+        let rest = layout()
+        #expect(rest.shows(.email))
+        let width = rest.width(.email) ?? 0
+        #expect(width >= (PeopleTable.emailWholeWidth * factor).rounded(.down))
+        #expect(!PeopleTable.showsRestingEmail(long, columnWidth: width))
+        #expect(PeopleTable.showsRestingEmail("jordan@example.com", columnWidth: width))
+        // A short address being typed does not lose its column to somebody else's long one.
+        #expect(layout(editing: (personID: "b", text: "jordan@example.com")).shows(.email))
+        let typed = layout(editing: (personID: "a", text: long))
+        #expect(!typed.shows(.email))
+        #expect(PeopleTable.showsEmailLine(layout: typed, editing: true))
+    }
+
+    @Test("The row actions of a Contacts person start with the address, which is what Return edits")
+    func contactsPersonActionsStartWithEmail() {
+        // Fails when the panel puts the Return cap on a name that cannot be typed here.
+        let actions = ["rename", "edit-email", "play"].map { TranscriberAction(id: $0, title: $0, symbol: "") }
+        let contact = person("a", "Avery Quinn", source: .contacts, contacts: true)
+        let ordered = PeopleTable.primaryFirst(actions, for: contact)
+        #expect(ordered.map(\.id) == ["edit-email", "rename", "play"])
+        #expect(TranscriberActionPanelLogic.startID(in: [TranscriberActionSection(id: "person", actions: ordered)],
+                                                    query: "") == "edit-email")
+        #expect(PeopleTable.primaryFirst(actions, for: person("b", "Jordan Vale")).map(\.id)
+            == ["rename", "edit-email", "play"])
+    }
+
     @Test("The address is one field in its column and on the line under the name, so it keeps the keyboard")
     @MainActor
     func emailFieldKeepsKeyboardAcrossForms() async throws {

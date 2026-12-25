@@ -91,8 +91,7 @@ enum PeopleTable {
 
     /// The preferred width of each column in points at the current zoom, measured from the
     /// header and every row in the current sections, not only the rows a lazy stack has drawn.
-    /// While an address is being typed its typed text is the longest address the Email column must
-    /// hold whole, so a longer edit drops the column and edits on the line under the name.
+    /// While an address is being typed its typed text is measured in place of the stored one.
     static func measuredWidths(for items: [PeopleListItem],
                                editingEmail: (personID: String, text: String)? = nil) -> [PeopleSortKey: CGFloat] {
         let sortable: (PeopleSortKey) -> Bool = { key in
@@ -170,6 +169,8 @@ enum PeopleTable {
     struct Measurements: Equatable {
         let widths: [PeopleSortKey: CGFloat]
         let titleWidth: CGFloat
+        /// The width the address being typed needs to stand whole, or zero while none is typed.
+        var typedEmailWidth: CGFloat = 0
     }
 
     /// The cells these rows need, measured once.
@@ -179,7 +180,22 @@ enum PeopleTable {
             if case .voice(let voice) = item { return meetingLineWidth(voice.meetingTitle) }
             return nil
         }.max() ?? 0
-        return Measurements(widths: measuredWidths(for: items, editingEmail: editingEmail), titleWidth: titleWidth)
+        let typed = editingEmail.flatMap { edit -> String? in
+            let drawn = items.contains { item in
+                if case .person(let person) = item { return person.personID == edit.personID }
+                return false
+            }
+            guard drawn else { return nil }
+            return edit.text.isEmpty ? noEmailLabel : edit.text
+        }
+        let typedWidth = typed.map {
+            TranscriberTableMeasurement.preferredWidth(
+                header: PeopleSortKey.email.title, values: [$0],
+                cellSize: TranscriberListMetrics.titleSize,
+                sortable: columns.first { $0.key == .email }?.isSortable ?? false)
+        } ?? 0
+        return Measurements(widths: measuredWidths(for: items, editingEmail: editingEmail), titleWidth: titleWidth,
+                            typedEmailWidth: typedWidth)
     }
 
     /// The People columns at `tableWidth` from cells measured earlier. The Meetings column leaves
@@ -189,12 +205,11 @@ enum PeopleTable {
     /// this and never sets a cell in type again.
     static func layout(measurements: Measurements, tableWidth: CGFloat, scale: CGFloat)
         -> TranscriberTableColumnLayout<PeopleSortKey> {
-        let result = fittedLayout(measurements: measurements, tableWidth: tableWidth, scale: scale)
+        let result = fittedLayout(columns, measurements: measurements, tableWidth: tableWidth, scale: scale)
         guard result.shows(.meetings),
               let name = result.width(.name), name < measurements.titleWidth else { return result }
-        return TranscriberInlineTableLayout.layout(
-            columns.filter { $0.key != .meetings && result.shows($0.key) }, tableWidth: tableWidth, scale: scale,
-            measuredWidths: measurements.widths)
+        return fittedLayout(columns.filter { $0.key != .meetings && result.shows($0.key) },
+                            measurements: measurements, tableWidth: tableWidth, scale: scale)
     }
 
     /// The People columns at `tableWidth`, measured from these rows.
@@ -205,24 +220,37 @@ enum PeopleTable {
                tableWidth: tableWidth, scale: scale)
     }
 
-    /// The Email column shows only when the longest address fits whole and the column holds 180
-    /// points, otherwise it leaves its value to the full line under the name. A typed address counts
-    /// as a value even before it is stored and is never cut.
-    private static func fittedLayout(measurements: Measurements, tableWidth: CGFloat, scale: CGFloat)
+    /// The Email column shows while it holds 180 points, and an address too long for it draws
+    /// nothing there, so one long address never takes the column from everyone else. A typed
+    /// address is never cut: the column holds it whole, or the field moves to the line under the
+    /// name.
+    private static func fittedLayout(_ shown: [TranscriberTableColumn<PeopleSortKey>], measurements: Measurements,
+                                     tableWidth: CGFloat, scale: CGFloat)
         -> TranscriberTableColumnLayout<PeopleSortKey> {
-        let measured = measurements.widths
-        let result = TranscriberInlineTableLayout.layout(columns, tableWidth: tableWidth, scale: scale,
+        var measured = measurements.widths
+        let result = TranscriberInlineTableLayout.layout(shown, tableWidth: tableWidth, scale: scale,
                                                      measuredWidths: measured)
-        if let width = result.width(.email) {
-            let whole = (measured[.email] ?? 0).rounded(.down)
-            let need = max(whole, (emailWholeWidth * scale).rounded(.down))
-            if width < need {
-                return TranscriberInlineTableLayout.layout(columns.filter { $0.key != .email },
-                                                       tableWidth: tableWidth, scale: scale,
-                                                       measuredWidths: measured)
-            }
-        }
-        return result
+        guard let width = result.width(.email) else { return result }
+        let need = max(measurements.typedEmailWidth, emailWholeWidth * scale).rounded(.down)
+        guard width < need else { return result }
+        // A long address makes Email the greediest column, which the shared layout cuts first.
+        // Asking only for what it needs lets the other columns give up their share instead.
+        measured[.email] = min(measured[.email] ?? 0, need)
+        let modest = TranscriberInlineTableLayout.layout(shown, tableWidth: tableWidth, scale: scale,
+                                                     measuredWidths: measured)
+        if let modestWidth = modest.width(.email), modestWidth >= need { return modest }
+        return TranscriberInlineTableLayout.layout(shown.filter { $0.key != .email },
+                                               tableWidth: tableWidth, scale: scale,
+                                               measuredWidths: measured)
+    }
+
+    /// Whether a resting address stands whole in an Email column of this width, in points at the
+    /// current zoom. A cut address reads as another one, so the cell stays empty instead.
+    static func showsRestingEmail(_ address: String, columnWidth: CGFloat) -> Bool {
+        let inset = 2 * TranscriberInlineTableMetrics.cellInset * TranscriberTheme.zoom.factor
+        // The half point absorbs the rounding of a shared width, so an exact fit is not refused.
+        return TranscriberTableMeasurement.textWidth(address, size: TranscriberListMetrics.titleSize) + inset
+            <= columnWidth + 0.5
     }
 
     /// The spare room the Needs a name hint keeps after its words.
@@ -446,6 +474,17 @@ enum PeopleTable {
 
     static func renameSubtitle(for person: PersonWithVoice) -> String {
         person.namedByContacts ? contactsRenameSubtitle : renameSubtitle
+    }
+
+    /// The order of a person's row actions. The panel starts on the first one and gives it the
+    /// Return cap, so it has to be what Return does on the row: the address of a person whose
+    /// name Contacts owns, and Rename for everyone else.
+    static func primaryFirst(_ actions: [TranscriberAction], for person: PersonWithVoice) -> [TranscriberAction] {
+        guard person.namedByContacts,
+              let index = actions.firstIndex(where: { $0.id == "edit-email" }) else { return actions }
+        var ordered = actions
+        ordered.insert(ordered.remove(at: index), at: 0)
+        return ordered
     }
 
     /// Why Merge stays dimmed when no duplicate person shares a contact or email.

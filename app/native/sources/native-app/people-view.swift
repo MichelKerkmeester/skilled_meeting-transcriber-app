@@ -1079,7 +1079,7 @@ struct PeopleView: View {
                                         role: .destructive) {
                 forgetTarget = person
             })
-            return actions
+            return PeopleTable.primaryFirst(actions, for: person)
         }
     }
 

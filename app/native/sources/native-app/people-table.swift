@@ -175,8 +175,7 @@ struct PeopleTableRow: View {
             isRowHovered: isHovered,
             isInvalid: PeopleTable.marksField(emailError),
             font: TranscriberTheme.font(size: TranscriberListMetrics.titleSize),
-            restingText: (person.email?.isEmpty == false)
-                ? emailResting(person.email ?? "") : nil,
+            restingText: restingEmail,
             accessibilityLabel: "Email",
             onSubmit: onSubmit,
             onTab: { onTab(emailCell, $0) }
@@ -257,6 +256,16 @@ struct PeopleTableRow: View {
     private var nameLeading: CGFloat {
         TranscriberTableDisclosure.width + Self.monogramSize + PeopleTableMetrics.monogramTrailingInset
             + TranscriberTheme.spacing4 * 2
+    }
+
+    /// What the Email cell shows at rest: nil for no address, which draws the placeholder, and
+    /// nothing at all for an address the column cannot hold whole. The help and VoiceOver keep it.
+    private var restingEmail: AttributedString? {
+        guard let address = person.email, !address.isEmpty else { return nil }
+        if let width = layout.width(.email), !PeopleTable.showsRestingEmail(address, columnWidth: width) {
+            return AttributedString()
+        }
+        return emailResting(address)
     }
 
     /// The resting address in the secondary ink, with the shared search highlight on a match.
