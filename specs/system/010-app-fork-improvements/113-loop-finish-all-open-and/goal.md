@@ -45,7 +45,7 @@ _memory:
 | D4 | A lane closes when a fresh reviewer, never its author, finds nothing left. After three failed fix rounds (129: six design rounds) narrow scope or record it open, never over a P0 or P1 |
 | D5 | It never waits or asks (Q053). A refused approval stops no item (Q055). Each fork takes the recommended option, listed for the morning. No default takes away what the operator uses. An item needing a yes waits alone |
 | D6 | Verified commits and pushes to public main and private mirror need no yes (Q054). Installs never run while recording (Q028). Veil code is pushed like other code (Q069). Purchases, uploads, gate overrides and the history force-push each need a fresh yes |
-| D7 | Both skills, `transcriber-cli` (Q087), README, app texts, catalog, playbook, changelog and screenshots (Q097) match the app in every round. Every change updates the design system, DESIGN.md and renders, matches its approved board or 129's plan. Charts follow bklit. One component and folder per pattern. Common actions stay visible, the notes bar on a selection only (Q071) |
+| D7 | Both skills, `transcriber-cli` (Q087), README, app texts, catalog, playbook, changelog and screenshots (Q097) match the app in every round, the five README pictures at each round's close (Q111). Every change updates the design system, DESIGN.md and renders, matches its approved board or 129's plan. Charts follow bklit. One component and folder per pattern. Common actions stay visible, the notes bar on a selection only (Q071) |
 | D8 | 116 removes the inherited name everywhere except the blocked model groups' IDs in one source table and this live record. Notices keep the MIT text. User data migrates by copy, removed features' data goes without backup (Q002) |
 | D9 | Order after 116: repair release (parts of 120 and 125, all of 131), then one wave with 129 and the rest, then review 2. 129 covers every screen, component, layout balance and the design system |
 | D10 | Repair release installed 23 December. Library confirmed (Q050): child 012 removes the migration code after 129 and 130. Once the design version is landed and installed, builds move to the SSD, the change shown first (Q076) |
@@ -89,7 +89,7 @@ Everything below is volatile progress, not part of the directive.
 | Item | State | Evidence |
 |------|-------|----------|
 | Loop contract | Night rules, design loop, land-128, land-130 and land-131 added 2026-12-22, rebind waits for a clean fresh review (Q029) | `loop.md`, `loop-state.jsonl` |
-| operator decisions | recorded | decision-record.md Q001 to Q110. Night of 24 to 25 December: no question, no waiting until about 07:00 (Q107) |
+| operator decisions | recorded | decision-record.md Q001 to Q111. Night of 24 to 25 December: no question, no waiting until about 07:00 (Q107) |
 | Engine switch | Done 2026-12-21 22:03 | All Mistral and DeepSeek sessions stopped, Claude agents only since then |
 | Second engine switch | Done 2026-12-23 06:33 | Vibe and opencode-go again, Sonnet 5.6 for critical design (Q068) |
 | Third engine switch | Done 2026-12-23 15:00 | Vibe only, opencode-go ended, Sonnet 5.6 also builds UI and UX (Q078) |

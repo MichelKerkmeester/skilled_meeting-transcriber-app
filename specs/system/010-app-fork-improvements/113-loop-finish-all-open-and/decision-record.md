@@ -1816,6 +1816,16 @@ Answers of 25 December, about 07:36, through the ask tool, each for the change i
 
 The first two are asked again after the next install.
 
+### Q111
+
+Words of the operator of 25 December, about 08:00:
+```text
+Btw keep root readme up to date with reality
+Incl screens
+```
+
+Read as: the README at the root of the Transcriber repository matches the app after every design round, its pictures included. The README part of each text round stays. New: at the close of every design round the five README pictures come from the tested drawing of that round.
+
 <!-- /ANCHOR:operator-answers-verbatim -->
 
 ---
