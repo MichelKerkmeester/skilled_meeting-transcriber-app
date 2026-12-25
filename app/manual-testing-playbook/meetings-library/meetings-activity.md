@@ -39,7 +39,7 @@ Preconditions:
 5. Open the scope menu, which now shows **All activity**, and choose **Dictations**.
 6. Choose **All activity** again, clear the search field, press the down arrow until the fixture meeting row is highlighted and press Return, then press Escape.
 7. Open the date menu at the right end of the gray line under the search field and choose **Last 2 days**.
-8. Press Command-K, choose **Show activity** and choose **Meetings**.
+8. Press Command-K, choose **Activity type** and choose **Meetings**.
 9. Choose **All activity** in the scope menu again and click the figure that ends in **day streak**.
 
 ### Expected Signals

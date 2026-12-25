@@ -46,8 +46,8 @@ Preconditions:
 13. Move the pointer over the clock time at the right of a line that continues a speaker's run, then click it.
 14. Click **Meetings ›** at the top, open the meeting that holds notes and no transcript, and press Command F.
 15. Press Escape, then start a new meeting with Command N, speak one sentence, and stop it with the **Stop** button.
-16. While its tag reads **Processing**, click **Transcript** over the document.
-17. Wait until the **Processing** tag is gone.
+16. While the page shows the **Processing on this Mac** banner, click **Transcript** over the document.
+17. Wait until the **Processing on this Mac** banner is gone.
 
 ### Expected Signals
 
