@@ -13,7 +13,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-The What's New in Skilled Transcriber menu item opens the feature tour from the application menu or the menu bar icon menu.
+The What's New in Skilled Transcriber menu item opens the feature tour from the application menu or the menu bar icon menu. The menu bar icon menu spells it "What's new in Skilled Transcriber", because that panel uses sentence case.
 
 The user meets the menu item in the application menu and in the menu bar icon menu. It starts the latest feature tour.
 
