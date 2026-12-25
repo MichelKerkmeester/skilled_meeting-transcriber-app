@@ -43,8 +43,9 @@ Preconditions:
 8. Switch the input source to Japanese Romaji, click the notes, type `nihon` so the text shows underlined, and press Command-= before you confirm it. Then press Return to confirm it.
 9. Switch to the US layout. Press Command-0, Command-=, Command-Shift-= and Command-minus, and read **View**, **Zoom Level** after each.
 10. Switch to the non-US layout. Press Command-0, then Command with the key that types `+`, then Command with the key that types `-`, and read **View**, **Zoom Level** after each.
-11. Press Command-= until **Zoom In** is greyed in the **View** menu. Then drag the window's corner to make it as small as it goes.
-12. Quit Skilled Transcriber from the menu bar menu, open it again and open the **View** menu.
+11. With **Actual Size** chosen, resize the main window through the 1000, 1440, 1920 and 5120 point widths, where the screen allows, and read **View**, **Zoom Level** at each width.
+12. Press Command-= until **Zoom In** is greyed in the **View** menu. Then drag the window's corner to make it as small as it goes.
+13. Quit Skilled Transcriber from the menu bar menu, open it again and open the **View** menu.
 
 ### Expected Signals
 
@@ -56,8 +57,9 @@ Preconditions:
 - Step 8: the underlined composition stays underlined and keeps its candidate after Command-=. After Return the confirmed text sits in the notes at the new size.
 - Step 9: Command-0 shows **Zoom Level: 100%**, Command-= shows 110%, Command-Shift-= shows 125% and Command-minus shows 110%.
 - Step 10: Command-0 shows 100%, the `+` key shows 110% and the `-` key shows 100%.
-- Step 11: **Zoom Level: 200%** shows and **Zoom In** is greyed. The window stops at a minimum that fits on the screen, and no text overlaps, no label is cut off and the sidebar, the page title and the page controls stay readable and reachable.
-- Step 12: the **View** menu shows **Zoom Level: 200%** again and the page opens at that size.
+- Step 11: resizing the main window across the 1000, 1440, 1920 and 5120 point widths changes the drawn scale while **View**, **Zoom Level** keeps reading the operator's step. Where the screen is narrower than a width, the scale moves as far as the available width allows.
+- Step 12: **Zoom Level: 200%** shows and **Zoom In** is greyed. The window stops at a minimum that fits on the screen, and no text overlaps, no label is cut off and the sidebar, the page title and the page controls stay readable and reachable.
+- Step 13: the **View** menu shows **Zoom Level: 200%** again and the page opens at that size.
 
 ### Evidence
 
