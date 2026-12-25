@@ -8,7 +8,7 @@ The label and chrome of a scope menu or pull-down trigger in a search bar. Tier 
 
 **States.** The chip face answers the pointer, stays filled while its panel is open, which the trigger reports through `transcriberTriggerIsOpen`, and draws the keyboard ring. While its panel is open and the trigger is enabled, the chip's edge turns `borderStrong`, so an open chip reads apart from a pressed one. A disabled trigger draws label and chevron in `textTertiary` and its edge in `listBorder`.
 
-**Keyboard and accessibility.** The enclosing menu button or trigger carries the accessibility label and the hint that it opens choices. The chevron is hidden. Space, Return or Down opens the Menu panel. The chip never handles keys itself.
+**Keyboard and accessibility.** The enclosing menu button or trigger carries the accessibility label and the hint that it opens choices. The chevron is hidden. Space, Return or Down opens the Menu panel. The chip never handles keys itself. Settings' Meetings Jump to section chip uses a plain Button that toggles an inline `TranscriberActionPanel`. It has no closed-state Down shortcut and no "Opens a menu" accessibility hint. Its custom arrows, Return and Escape handler runs only while that panel is open. The closed Button retains normal button activation.
 
 **Usage.**
 
