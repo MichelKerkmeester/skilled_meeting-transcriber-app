@@ -1549,6 +1549,7 @@ struct TemplatesPage: View {
         ViewThatFits(in: .vertical) {
             VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: 0) { listRows }
+                    .coordinateSpace(.named(templatesListContentSpace))
                 noSelectionState
                     .frame(minHeight: TemplatesViewMetrics.invitationRoom)
             }
