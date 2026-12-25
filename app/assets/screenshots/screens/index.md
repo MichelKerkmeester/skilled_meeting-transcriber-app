@@ -298,8 +298,8 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 |---|---|
 | Status bar menu and every AppKit menu (sort, filter, template, speaker label menus) | A menu draws only while AppKit tracks it open in a live menu session, which a hosted view cannot start |
 | The onboarding Calendar step | The render suite declares its board, 39d-onboarding-calendar with calendarFixture, but no picture of it is published |
-| The notch status bar while recording and dictating (`NotchStatusView`, `NotchIndicatorView`) | Both are private to `notch-indicator-controller.swift`, so the test target cannot build them |
-| The floating meeting transcript panel (`FloatingMeetingTranscriptPanelView`) | Private to its file; the live transcript it hosts is drawn in screens 07 to 09 |
+| The notch status bar while recording and dictating (`NotchIndicatorView`) | `NotchIndicatorView` is private to `notch-indicator-controller.swift`, so the test target cannot build it |
+| The floating meeting transcript panel (`FloatingMeetingTranscriptPanelView`) | The view is internal and the test target draws it in the capture-mode-control gallery. The live transcript it hosts is drawn in screens 07 to 09, and no screen shot declares the floating panel itself |
 | Hover, pressed and keyboard focus looks of buttons and rows | Each control keeps them in its own `@State` or the focus system, which a still render cannot set |
 | Native alerts other than the Stop recording warning, open and save panels, System Settings permission guides | AppKit draws them in their own windows outside the view tree; the warning is shown in the component reference as a snapshot of the real alert view |
 | A live chat answer and a running agent terminal | Both need a model or a shell process, which the fixture does not start |
