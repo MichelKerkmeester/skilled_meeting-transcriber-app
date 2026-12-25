@@ -32,7 +32,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Click **Shortcuts** in the sidebar.
+1. Click **Settings** in the sidebar, then choose **Shortcuts** in the Settings page section navigation.
 2. Note the key cap of the **Hold to dictate** row.
 3. Click that key cap.
 4. Press Escape.

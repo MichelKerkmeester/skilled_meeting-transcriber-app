@@ -29,7 +29,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Click **About** in the sidebar.
+1. Click **Settings** in the sidebar, then choose **About** in the Settings page section navigation.
 2. Find the **Support** card and its **Report a problem** row.
 3. Click **Open report**.
 4. Scroll the report body to its end.
