@@ -59,7 +59,8 @@ Eight more functions and views format a list date by themselves, six of them wit
 ## 3. SCOPE
 
 ### In Scope
-- Rows of a folder, the Folders column, folder tiles, the folder list, People, voice samples, Dictionary, search results, the speaker picker, Review older meetings, failed recordings, import rows and the lists of the chat.
+- Rows of a folder, the Folders column, folder tiles, the folder list, People, voice samples, Dictionary, search results, the speaker picker, Review older meetings, failed recordings, import rows, the related meetings of a meeting page and the lists of the chat.
+- In an earlier column of the browser the date moves under the title, because beside it a title kept about six letters at 150 percent.
 - One shared function for all of them and a column that holds the new form.
 
 ### Out of Scope

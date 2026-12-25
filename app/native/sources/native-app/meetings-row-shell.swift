@@ -25,7 +25,7 @@ struct EquatableMeetingRowView: View, Equatable {
     let meeting: MeetingRecord
     let isSelected: Bool
     let icon: TranscriberListIcon?
-    /// The second line, nil in the compact form, and the state badge that stands before it.
+    /// The second line, which is the date alone in the compact form, and the state badge that stands before it.
     let subtitleLine: String?
     let badge: TranscriberRowBadge?
     /// The words of the search to highlight in the title and the second line.

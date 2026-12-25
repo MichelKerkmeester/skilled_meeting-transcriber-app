@@ -3517,6 +3517,7 @@ private extension MeetingsView {
 
     /// A meeting row of the browser. A compact row sits in a 220 point column that is not the last
     /// one, so it keeps the title and the date and leaves the people and length to the wider views.
+    /// Its date stands under the title, because beside it a title keeps only a few letters.
     /// The full row is title-first: the title takes the first line and the folder and match count
     /// sit on the secondary line, while the state, the faces and the time stay trailing. In a list
     /// under 400 points only the time and one face or the count of the faces stay trailing.
@@ -3553,13 +3554,10 @@ private extension MeetingsView {
         let crowded = !compact && !tight && hasBadge
             && rowCrowdsTitle(meeting.title, accessories: shown, people: links.count,
                               faceLimit: faceLimit, listWidth: listWidth)
+        var compactDate: String?
         if compact {
-            shown = shown.filter {
-                switch $0 {
-                case .column(_, .time), .column(_, .date): return true
-                default: return false
-                }
-            }
+            for case let .column(text, .date) in shown { compactDate = text }
+            shown = shown.filter { if case .column(_, .time) = $0 { true } else { false } }
         } else if tight || crowded {
             (shown, badge, subtitle) = MeetingsListLogic.tightRow(shown, subtitle: subtitle)
         }
@@ -3616,7 +3614,7 @@ private extension MeetingsView {
             icon: MeetingsListLogic.icon(for: meeting, recordingIsLive: recordingIsLive,
                                          isStarting: appState.isMeetingStarting,
                                          isPaused: appState.isMeetingRecordingPaused),
-            subtitleLine: compact ? nil : subtitle, badge: badge, highlights: terms, accessories: shown,
+            subtitleLine: compact ? compactDate : subtitle, badge: badge, highlights: terms, accessories: shown,
             links: links, showsFaces: showsFaces, oneFace: oneFace,
             faceLimit: faceAndCount ? 1 : oneFace ? nil : faceLimit,
             compact: compact,

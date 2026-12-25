@@ -212,14 +212,9 @@ struct ContextRailModel: Equatable {
         return padMinutes ? String(format: "%02d:%02d", minutes, secs) : String(format: "%d:%02d", minutes, secs)
     }
 
-    /// The folder-relative day label a related meeting row shows, such as `Tue 7`.
-    static func relativeDayLabel(for rawStart: String, calendar: Calendar = .current) -> String {
-        guard let date = parseStart(rawStart) else { return "" }
-        let parts = calendar.dateComponents([.weekday, .day], from: date)
-        let names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
-        let weekday = parts.weekday.map { names[($0 - 1) % 7] } ?? ""
-        guard let day = parts.day else { return weekday }
-        return weekday.isEmpty ? "\(day)" : "\(weekday) \(day)"
+    /// The date a related meeting row shows, in the one form of every list.
+    static func dateLabel(for rawStart: String, calendar: Calendar = .current) -> String {
+        parseStart(rawStart).map { TranscriberDateFormatting.listDate($0, timeZone: calendar.timeZone) } ?? ""
     }
 
     static func durationLabel(seconds: Double) -> String {
@@ -239,7 +234,7 @@ struct ContextRailModel: Equatable {
     static func relatedRows(from siblings: [Sibling], calendar: Calendar = .current) -> [Related] {
         siblings.map { sibling in
             Related(meetingID: sibling.meetingID, title: sibling.title,
-                    whenLabel: relativeDayLabel(for: sibling.startTime, calendar: calendar),
+                    whenLabel: dateLabel(for: sibling.startTime, calendar: calendar),
                     durationLabel: sibling.durationSeconds > 0 ? durationLabel(seconds: sibling.durationSeconds) : "")
         }
     }

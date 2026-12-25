@@ -326,8 +326,7 @@ struct MeetingPageTests {
         let related = ContextRailModel.relatedRows(from: siblings, calendar: calendar)
         #expect(related.map(\.title) == ["Quillet partner check-in", "Beta readiness review", "Third sibling"])
         #expect(related.map(\.durationLabel) == ["24m", "41m", "10m"])
-        #expect(related[0].whenLabel.hasPrefix("Tue"))
-        #expect(related[1].whenLabel.contains("3"))
+        #expect(related.map(\.whenLabel) == ["07.10.2025", "03.10.2025", "02.10.2025"])
         let withRelated = ContextRailModel(folderTitle: "Product launch", chapters: chapters, related: related)
         #expect(withRelated.relatedTitle == "In Product launch")
         #expect(withRelated.showsFolderLink)
@@ -1741,7 +1740,7 @@ extension MeetingPageTests {
     // Fails when a day is long enough to be shortened, or a model or device name no longer is.
     @Test("A short value of a menu row stays whole and a long one still shortens")
     func rowValueLengths() {
-        for day in ["Wed 8", "Wed 31", "Today", "Yesterday", "00:05", "Remove"] {
+        for day in ["08.10.2025", "Today", "Yesterday", "00:05", "Remove"] {
             #expect(TranscriberActionPanelLogic.keepsValueWhole(day), "\(day) may be shortened")
         }
         // The values that are meant to give way to the title.
@@ -1765,14 +1764,14 @@ extension MeetingPageTests {
         // The end of the row, where the day stands behind the row's side padding.
         func end(of title: String) async throws -> Data {
             let row = TranscriberActionRow(action: TranscriberAction(id: "related", title: title, symbol: "",
-                                                                     valueText: "Wed 8"),
+                                                                     valueText: "08.10.2025"),
                                            isSelected: false, onRun: {})
                 .frame(width: size.width, height: size.height)
             let probe = RenderedViewProbe(row, width: size.width, height: size.height)
             defer { probe.close() }
             await probe.settle()
             let view = try #require(probe.window.contentView)
-            let strip = NSRect(x: size.width - 40 * factor, y: 0, width: 40 * factor, height: size.height)
+            let strip = NSRect(x: size.width - 64 * factor, y: 0, width: 64 * factor, height: size.height)
             let bitmap = try #require(view.bitmapImageRepForCachingDisplay(in: strip))
             view.cacheDisplay(in: strip, to: bitmap)
             return try #require(bitmap.tiffRepresentation)
