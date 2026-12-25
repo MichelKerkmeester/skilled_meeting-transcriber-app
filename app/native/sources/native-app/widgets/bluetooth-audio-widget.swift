@@ -20,7 +20,7 @@ enum BluetoothAudioTileLogic {
     /// Under this width a row has no room for a device's name beside its button, so it stacks.
     static var narrowWidth: CGFloat { rem(220) }
     /// How far a narrow tile's rows reach into its padding on the button's side, so the state of a
-    /// device reads whole beside Connect.
+    /// device reads whole beside Connect and the count line keeps the name of the output whole.
     static var narrowReach: CGFloat { TranscriberTheme.spacing4 }
     static var countHeight: CGFloat { TranscriberTheme.compactControlHeight }
 
@@ -114,6 +114,7 @@ struct BluetoothAudioWidgetView: View {
                 .padding(.trailing, narrow ? -BluetoothAudioTileLogic.narrowReach : 0)
             if shown.count < devices.count {
                 countButton(shown: shown)
+                    .padding(.trailing, narrow ? -BluetoothAudioTileLogic.narrowReach : 0)
             }
         }
     }
