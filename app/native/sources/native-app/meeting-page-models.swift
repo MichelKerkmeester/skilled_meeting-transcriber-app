@@ -57,6 +57,14 @@ enum MeetingPageLayout {
         (isTight || isLow) && !hasThread && relatedCount > 0
     }
 
+    /// Whether a screen recording stands as one line of the head and not as a card under the audio
+    /// player. A short page has no height for both cards above its notes. An open video keeps the card,
+    /// which holds it, and a page without an audio player has only the one card to begin with.
+    static func screenRecordingJoinsHead(isShort: Bool, hasPlayerCard: Bool, hasScreenRecording: Bool,
+                                         isOpen: Bool) -> Bool {
+        isShort && hasPlayerCard && hasScreenRecording && !isOpen
+    }
+
     static func contextRailVisible(width: CGFloat, status: MeetingStatus, factor: CGFloat) -> Bool {
         status == .completed && !isNarrow(width: width, factor: factor)
     }
@@ -801,6 +809,11 @@ private struct MeetingPageRenderMyNotesKey: EnvironmentKey {
     static let defaultValue = false
 }
 
+/// Opens a picture of a finished meeting with its screen recording shown, as Show video leaves it.
+private struct MeetingPageRenderScreenVideoKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
 extension EnvironmentValues {
     var meetingRecordingRenderPane: RecordingLayoutMode? {
         get { self[MeetingRecordingRenderPaneKey.self] }
@@ -820,6 +833,11 @@ extension EnvironmentValues {
     var meetingPageRenderShowsMyNotes: Bool {
         get { self[MeetingPageRenderMyNotesKey.self] }
         set { self[MeetingPageRenderMyNotesKey.self] = newValue }
+    }
+
+    var meetingPageRenderShowsScreenVideo: Bool {
+        get { self[MeetingPageRenderScreenVideoKey.self] }
+        set { self[MeetingPageRenderScreenVideoKey.self] = newValue }
     }
 
     var meetingPlayerRenderPreview: MeetingPlayerRenderPreview? {

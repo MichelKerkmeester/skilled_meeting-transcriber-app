@@ -29,12 +29,16 @@ enum MeetingScreenMedia {
 // MARK: - 2. VIDEO CARD
 /// The screen recording of a finished meeting: one row under the audio player, and the player
 /// under it on request. It starts closed, because an open video leaves the notes little room.
+/// A short page draws the closed recording as `MeetingScreenVideoLine` in its head instead.
 struct MeetingScreenVideoCard: View {
     let clips: [MeetingVideoClip]
     let mediaURL: (MeetingVideoClip) -> URL?
     /// The audio player of the page. Starting one of the two pauses the other.
     @ObservedObject var playback: MeetingPlaybackModel
     var startsOpen = false
+    /// Show video and Hide video, for a page that places the recording by whether it is open.
+    var onOpen: () -> Void = {}
+    var onClose: () -> Void = {}
 
     @State private var isOpen = false
     @State private var selectedID: String?
@@ -63,7 +67,10 @@ struct MeetingScreenVideoCard: View {
                             .fixedSize()
                     }
                     Spacer(minLength: TranscriberTheme.spacing8)
-                    Button { isOpen.toggle() } label: {
+                    Button {
+                        isOpen.toggle()
+                        if isOpen { onOpen() } else { onClose() }
+                    } label: {
                         TranscriberButtonLabel(isOpen ? MeetingScreenMedia.hideTitle : MeetingScreenMedia.showTitle)
                     }
                     .buttonStyle(.transcriber(.quiet))
@@ -74,7 +81,8 @@ struct MeetingScreenVideoCard: View {
                 if isOpen { video }
             }
         }
-        .onAppear { if startsOpen { isOpen = true } }
+        // A page can ask for the video after the card is already on screen, while it is still measured.
+        .onChange(of: startsOpen, initial: true) { _, opens in if opens { isOpen = true } }
         .task(id: "\(isOpen)-\(selected?.id ?? "")") { load() }
         .onChange(of: playback.isPlaying) { _, isPlaying in
             if isPlaying { player?.pause() }
@@ -129,7 +137,44 @@ struct MeetingScreenVideoCard: View {
     }
 }
 
-// MARK: - 3. RECORDING ROW
+// MARK: - 3. HEAD LINE
+/// The closed screen recording of a short page, as one line of the head. A card under the audio
+/// player would take the height the first notes heading needs, so it comes only with the video.
+struct MeetingScreenVideoLine: View {
+    let clips: [MeetingVideoClip]
+    let onShow: () -> Void
+
+    var body: some View {
+        HStack(spacing: TranscriberTheme.spacing8) {
+            TranscriberStoredIcon(symbol: "video", size: TranscriberTheme.glyphMedium)
+                .foregroundStyle(TranscriberTheme.textSecondary)
+                .accessibilityHidden(true)
+            Text(MeetingScreenMedia.title)
+                .font(TranscriberTheme.callout())
+                .foregroundStyle(TranscriberTheme.textPrimary)
+                .lineLimit(1)
+            if let detail = MeetingScreenMedia.detail(clips) {
+                Text(detail)
+                    .font(TranscriberTheme.caption())
+                    .monospacedDigit()
+                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .lineLimit(1)
+            }
+            Button(action: onShow) {
+                TranscriberButtonLabel(MeetingScreenMedia.showTitle)
+            }
+            // Drawn compact, so the line is no taller than the links beside it, with the hit area of a
+            // regular button.
+            .buttonStyle(.transcriber(.quiet, size: .compact, extendsHitArea: true))
+        }
+        .frame(minHeight: rem(MeetingPageMetrics.linksLineHeight))
+        .fixedSize()
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("meeting.screenRecording")
+    }
+}
+
+// MARK: - 4. RECORDING ROW
 /// The screen recording of the running meeting: what is recorded, with Pause and Stop. It draws
 /// nothing while there is nothing to say, and starting one stays in the action panel.
 struct MeetingScreenRecordingRow: View {
@@ -222,7 +267,7 @@ struct MeetingScreenRecordingRow: View {
     }
 }
 
-// MARK: - 4. VIDEO PLAYER
+// MARK: - 5. VIDEO PLAYER
 /// Avoid the system _AVKit_SwiftUI VideoPlayer metadata crash on macOS 26.6.2.
 /// AppKit owns the transport controls while SwiftUI only hosts the native view.
 struct MeetingVideoPlayerView: NSViewRepresentable {

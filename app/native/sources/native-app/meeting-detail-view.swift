@@ -424,6 +424,7 @@ struct MeetingDetailView: View {
     @Environment(\.meetingRecordingElapsedText) private var recordingElapsedText
     @Environment(\.meetingPageRenderDocumentMode) private var renderDocumentMode
     @Environment(\.meetingPageRenderShowsMyNotes) private var renderShowsMyNotes
+    @Environment(\.meetingPageRenderShowsScreenVideo) private var renderShowsScreenVideo
     @Environment(\.meetingRecordingRenderPane) private var renderRecordingPane
     @Environment(\.meetingNotesEditorRender) private var notesEditorRender
     @Environment(\.meetingManualNotesEditorRender) private var manualNotesEditorRender
@@ -458,6 +459,8 @@ struct MeetingDetailView: View {
     /// The recordings of the open meeting, one for each session, and the one the player shows.
     @State private var recordingParts: (meetingID: Int64, parts: [MeetingRecordingPart])?
     @State private var chosenRecordingPart: String?
+    /// The meeting whose screen recording was opened with Show video.
+    @State private var openScreenVideoMeetingID: Int64?
     /// The recording the player could not read, so its times stop offering to play.
     @State private var unreadableRecordingPath: String?
     @State private var titleSaveTask: DispatchWorkItem?
@@ -575,6 +578,7 @@ struct MeetingDetailView: View {
                 .onAppear {
                     if let renderDocumentMode { documentMode = renderDocumentMode }
                     if renderShowsMyNotes { showsMyNotes = true }
+                    if renderShowsScreenVideo { openScreenVideoMeetingID = meeting.id }
                     if let renderRecordingPane { narrowPane = renderRecordingPane }
                     retryRefusedNotes(for: meeting)
                 }
@@ -1786,6 +1790,7 @@ struct MeetingDetailView: View {
             peopleNames = []
             peopleLoaded = false
             meetingLinks = MeetingLinks()
+            openScreenVideoMeetingID = nil
             documentMode = meeting.map(Self.defaultDocumentMode(for:)) ?? .notes
             showFolderPopover = false
             showNewFolderPrompt = false
@@ -2584,6 +2589,9 @@ extension MeetingDetailView {
             isTight: tight, isLow: short && wraps && meeting.status == .completed,
             hasThread: !meetingLinks.isEmpty(isLive: false, relatedCount: 0),
             relatedCount: relatedOnLine?.relatedCount ?? 0)
+        let showsLinks = !relatedInMeta && !meetingLinks.isEmpty(isLive: meeting.status == .recording,
+                                                                 relatedCount: relatedOnLine?.relatedCount ?? 0)
+        let videoInHead = screenRecordingJoinsHead(meeting)
         return VStack(alignment: .leading, spacing: 0) {
             MeetingHeaderBlock(gap: TranscriberTheme.spacing12, collapsesPeople: pageIsNarrow,
                                peopleOnDateLine: wraps,
@@ -2615,14 +2623,8 @@ extension MeetingDetailView {
                     .hidden()
                     .accessibilityHidden(true)
             }
-            if !relatedInMeta, !meetingLinks.isEmpty(isLive: meeting.status == .recording,
-                                                     relatedCount: relatedOnLine?.relatedCount ?? 0) {
-                MeetingLinksLine(links: meetingLinks, related: relatedOnLine,
-                                 isLive: meeting.status == .recording,
-                                 onOpen: { controller.showMeetingDocument(id: $0) },
-                                 onOpenRelated: { id in
-                                     Task { await controller.showRelatedMeeting(id: id, from: meeting.id) }
-                                 })
+            if showsLinks || videoInHead {
+                headerLinksRow(meeting, related: relatedOnLine, showsLinks: showsLinks, showsVideo: videoInHead)
                     .padding(.top, TranscriberTheme.spacing4)
             }
         }
@@ -2640,6 +2642,65 @@ extension MeetingDetailView {
                 .frame(height: TranscriberTheme.hairline)
                 .accessibilityHidden(true)
         }
+    }
+
+    /// The linked meetings, with the screen recording of a short page beside them, or under them where
+    /// the head is too narrow for both.
+    @ViewBuilder
+    private func headerLinksRow(_ meeting: MeetingRecord, related: ContextRailModel?, showsLinks: Bool,
+                                showsVideo: Bool) -> some View {
+        if showsLinks && showsVideo {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: TranscriberTheme.spacing12) {
+                    headerLinksLine(meeting, related: related)
+                    headerVideoLine(meeting)
+                }
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
+                    headerLinksLine(meeting, related: related)
+                    headerVideoLine(meeting)
+                }
+            }
+        } else if showsLinks {
+            headerLinksLine(meeting, related: related)
+        } else {
+            headerVideoLine(meeting)
+        }
+    }
+
+    private func headerLinksLine(_ meeting: MeetingRecord, related: ContextRailModel?) -> some View {
+        MeetingLinksLine(links: meetingLinks, related: related,
+                         isLive: meeting.status == .recording,
+                         onOpen: { controller.showMeetingDocument(id: $0) },
+                         onOpenRelated: { id in
+                             Task { await controller.showRelatedMeeting(id: id, from: meeting.id) }
+                         })
+    }
+
+    private func headerVideoLine(_ meeting: MeetingRecord) -> some View {
+        MeetingScreenVideoLine(clips: screenClips(of: meeting)) { openScreenVideoMeetingID = meeting.id }
+    }
+
+    private func screenClips(of meeting: MeetingRecord) -> [MeetingVideoClip] {
+        MeetingScreenMedia.clips(of: meeting.id, in: controller.meetingScreenRecording.items)
+    }
+
+    /// Whether the page under the head draws an audio player card: the one of a finished page, or the
+    /// recovery card of a failed meeting over its notes.
+    private func drawsPlayerCard(for meeting: MeetingRecord) -> Bool {
+        guard !isInProgress else { return false }
+        if showsManualNotesEditor(for: meeting) {
+            return Self.showsRecordingRecoveryAction(for: meeting) && savedRecordingPath(for: meeting) != nil
+        }
+        return shownRecordingPath(for: meeting) != nil || recordingIsMissing(meeting)
+    }
+
+    private func screenRecordingJoinsHead(_ meeting: MeetingRecord) -> Bool {
+        // The player card question reads the disk and the notes, so a meeting without a screen recording
+        // never asks it.
+        guard !screenClips(of: meeting).isEmpty else { return false }
+        return MeetingPageLayout.screenRecordingJoinsHead(
+            isShort: pageIsShort, hasPlayerCard: drawsPlayerCard(for: meeting), hasScreenRecording: true,
+            isOpen: openScreenVideoMeetingID == meeting.id)
     }
 
     /// The date, the length, the folder and the model on one line, or the folder and the model on a
@@ -2997,10 +3058,12 @@ extension MeetingDetailView {
     /// The screen recording under the audio player, or alone for a meeting without sound.
     @ViewBuilder
     private func screenVideo(for meeting: MeetingRecord, columnWidth: CGFloat) -> some View {
-        let clips = MeetingScreenMedia.clips(of: meeting.id, in: controller.meetingScreenRecording.items)
-        if !clips.isEmpty {
+        let clips = screenClips(of: meeting)
+        if !clips.isEmpty, !screenRecordingJoinsHead(meeting) {
             MeetingScreenVideoCard(clips: clips, mediaURL: { controller.meetingScreenRecording.mediaURL($0) },
-                                   playback: playback)
+                                   playback: playback, startsOpen: openScreenVideoMeetingID == meeting.id,
+                                   onOpen: { openScreenVideoMeetingID = meeting.id },
+                                   onClose: { openScreenVideoMeetingID = nil })
                 .id(meeting.id)
                 .frame(width: columnWidth)
                 .frame(maxWidth: .infinity, alignment: .center)

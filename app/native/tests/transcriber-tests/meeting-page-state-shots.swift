@@ -21,7 +21,7 @@ enum MeetingPageStateShots {
         [
             Shot(name: "recording-bar-states", state: "The recording bar from wide to narrow: speech with its pauses, ten quiet seconds, paused, a refused mode with Try again, and the glyphs that stay at 520 points",
                  fitWidth: 1_100) { _ in
-                AnyView(VStack(alignment: .leading, spacing: 12) {
+                AnyView(VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
                     bar(levels: TranscriberRecordingBarLogic.sampleSpeech)
                     bar(levels: Array(repeating: 0, count: 100))
                     bar(isPaused: true, levels: TranscriberRecordingBarLogic.sampleSpeech)
@@ -61,7 +61,14 @@ enum MeetingPageStateShots {
             notes("04zb-meeting-related-menu", "A window without the right column, where the related meetings stand under the date: the menu open, with the same people first and then the folder",
                   size: NSSize(width: 930, height: 790)) { _ in }
                 .opening { fixture, window in fixture.openItemContextMenu(in: window, where: { $0 == "meeting.links.related" }) },
-            notes("06c-meeting-screen-recording", "A screen recording at rest: one row under the audio player with Show video") { video($0) },
+            notes("06c-meeting-screen-recording", "A screen recording at rest: one row under the audio player, or on a short page one line of the head, with Show video") { video($0) },
+            Shot(name: "06c2-meeting-screen-recording-opened", state: "A short page after Show video in the head: the recording stands under the audio player with Hide video",
+                 size: operatorSize, zoom: .percent150, prepare: { fixture in
+                     reset(fixture)
+                     _ = try? fixture.prepareBoardNotesMeeting()
+                     preview(fixture)
+                     video(fixture)
+                 }, view: { AnyView($0.dashboard.environment(\.meetingPageRenderShowsScreenVideo, true)) }),
             page("10n-meeting-failed", "A meeting whose transcription failed: the saved recording, one button to transcribe it again and the notes below") { failed($0) },
             notes("04zc-meeting-retranscription-failed", "A second transcription that stopped: the reason with Try again and Dismiss, on the text column") { fixture in
                 guard let id = fixture.appState.selectedMeetingID else { return }

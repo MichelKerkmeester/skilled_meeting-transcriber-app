@@ -1132,6 +1132,40 @@ extension MeetingPageTests {
         #expect(page.control("Hide video") != nil)
     }
 
+    @Test("A short page draws a closed screen recording as a line of the head, and an open one as the card")
+    func screenRecordingOnAShortPage() async throws {
+        let page = try await MeetingPageProbe.make(width: 930, height: 500, meeting: { $0.playerMeetingID }) { library, id in
+            let videos = try MeetingVideoStore(databaseURL: library.store.resolvedDatabaseURL,
+                                               root: library.support.appendingPathComponent("meeting-recordings/videos"))
+            try videos.save([MeetingVideoClip(kind: .meetingVideo, meetingID: id, source: "Display",
+                                              path: "missing.mp4", duration: 724)])
+            await library.controller.meetingScreenRecording.refreshCatalog()
+        }
+        defer { page.close() }
+        #expect(page.controlCount("Show video") == 1)
+        #expect(page.control("Hide video") == nil)
+        try await page.press("Show video")
+        #expect(page.has("Screen recording unavailable"))
+        #expect(page.control("Show video") == nil)
+        try await page.press("Hide video")
+        #expect(!page.has("Screen recording unavailable"))
+        #expect(page.controlCount("Show video") == 1)
+    }
+
+    @Test("Only a short page with an audio player moves a closed screen recording to its head")
+    func screenRecordingJoinsHead() {
+        func joins(isShort: Bool = true, hasPlayerCard: Bool = true, hasScreenRecording: Bool = true,
+                   isOpen: Bool = false) -> Bool {
+            MeetingPageLayout.screenRecordingJoinsHead(isShort: isShort, hasPlayerCard: hasPlayerCard,
+                                                       hasScreenRecording: hasScreenRecording, isOpen: isOpen)
+        }
+        #expect(joins())
+        #expect(!joins(isShort: false))
+        #expect(!joins(hasPlayerCard: false))
+        #expect(!joins(hasScreenRecording: false))
+        #expect(!joins(isOpen: true))
+    }
+
     @Test("Several screen recordings count as parts, and only those of the meeting")
     func screenRecordingParts() {
         let clips = (0..<3).map {
