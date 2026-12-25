@@ -20,7 +20,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 1 |
 | **Priority** | P1, port phase 5 of the 086 Veil research |
-| **Status** | Done: closed on 2026-12-20 in the veil lane, the written licence grant from the Veil owner before any push and manual checks in the running app deferred to the operator |
+| **Status** | Withdrawn by the operator on 2026-12-25: the whole Widgets feature was removed in `136-remove-widgets`. Built and closed on 2026-12-20 in the veil lane, the written licence grant from the Veil owner before any push and manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-18 |
 | **Branch** | `veil` in the lane clone, no push |
 | **Parent Spec** | ../spec.md |
