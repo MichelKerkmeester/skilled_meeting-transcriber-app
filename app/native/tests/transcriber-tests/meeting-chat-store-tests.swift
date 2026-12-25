@@ -319,6 +319,20 @@ struct MeetingChatStoreTests {
         #expect(sessions.first { $0.id == custom.id }?.titleIsAutomatic == nil)
     }
 
+    @Test func automaticTitleUsesTheFirstNonEmptyLine() throws {
+        let (_, chat, _) = try fixture()
+        let scope = MeetingChatScope()
+        let quoted = try chat.createSession(scope: scope, title: "New chat")
+        _ = try chat.beginTurn(sessionID: quoted.id, question: "\n\nIs that date firm?\n\n" + String(repeating: "x", count: 120),
+                                scope: scope, provider: "test", model: "test")
+        #expect(try chat.sessions().first { $0.id == quoted.id }?.title == "Is that date firm?")
+        let longLine = String(repeating: "a", count: 80)
+        let long = try chat.createSession(scope: scope, title: "New chat")
+        _ = try chat.beginTurn(sessionID: long.id, question: "\n" + longLine + "\nSecond line",
+                                scope: scope, provider: "test", model: "test")
+        #expect(try chat.sessions().first { $0.id == long.id }?.title == String(longLine.prefix(64)))
+    }
+
     @Test func pickerFindsNewMeetingsWithoutPreparingRetrievalIndex() throws {
         let (meetings, chat, id) = try fixture()
         #expect(try chat.sourceChoices().map(\.id) == [id])

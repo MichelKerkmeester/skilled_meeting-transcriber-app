@@ -283,7 +283,7 @@ public struct MeetingChatStore: Sendable {
                     [.text(turn.id.uuidString), .text(previous.id.uuidString)], db: db)
             }
             if turn.ordinal == 0, session.titleIsAutomatic == true {
-                session.title = String(question.prefix(64))
+                session.title = String((question.split(whereSeparator: \.isNewline).first ?? "").prefix(64))
             }
             session.updatedAt = Date(); try saveSession(session, db: db)
             return turn
