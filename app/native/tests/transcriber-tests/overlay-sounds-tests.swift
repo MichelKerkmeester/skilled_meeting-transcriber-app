@@ -352,8 +352,6 @@ struct OverlaySoundsTests {
         #expect(MusicControl.spotifyURI(from: "https://open.spotify.com/track/") == nil)
         #expect(MusicControl.spotifyURI(from: "https://open.spotify.com/intl-fr/artist/singer") == "spotify:artist:singer")
         #expect(MusicControl.spotifyURI(from: "") == nil)
-        #expect(MusicControl.openURL(spotifyURI: "spotify:track:abc")?.absoluteString == "https://open.spotify.com/track/abc")
-        #expect(MusicControl.openURL(spotifyURI: "nope") == nil)
     }
 
     @Test("pause music defaults off and with it on the fake controller sees pause on open and resume on close")
@@ -481,7 +479,6 @@ private final class RecordingSoundOutput: OverlaySoundOutput {
 @MainActor
 private final class FakeMusicController: MusicControlling {
     var spotifyInstalled = true
-    var isBlocked = false
     var pausedForOverlay: [Bool] = []
     var resumeCount = 0
     var pauseSpotifyCount = 0
@@ -504,7 +501,4 @@ private final class FakeMusicController: MusicControlling {
         playedURIs.append(uri)
     }
 
-    func openAutomationSettings() {
-        openAutomationCount += 1
-    }
 }

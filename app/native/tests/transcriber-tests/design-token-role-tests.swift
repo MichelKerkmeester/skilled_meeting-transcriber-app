@@ -114,6 +114,7 @@ struct DesignTokenRoleTests {
             "TranscriberTheme.ArtworkTokens.glassFillOpacity": [artwork.glassFillOpacity],
             "TranscriberTheme.ArtworkTokens.glassBorderOpacity": [artwork.glassBorderOpacity],
             "TranscriberTheme.ArtworkTokens.desktopDimFloor": [artwork.desktopDimFloor],
+            "TranscriberTheme.ArtworkTokens.desktopDimReducedTransparency": [artwork.desktopDimReducedTransparency],
             "TranscriberTheme.ArtworkTokens.glowRestOpacity": [artwork.glowRestOpacity],
             "TranscriberTheme.ArtworkTokens.glowBoost": [artwork.glowBoost],
             "TranscriberTheme.ArtworkTokens.glowRadius": [Double(artwork.glowRadius)],

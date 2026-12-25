@@ -401,6 +401,7 @@ struct DesignTokenExportTests {
         ("glassFillOpacity", TranscriberTheme.ArtworkTokens.glassFillOpacity),
         ("glassBorderOpacity", TranscriberTheme.ArtworkTokens.glassBorderOpacity),
         ("desktopDimFloor", TranscriberTheme.ArtworkTokens.desktopDimFloor),
+        ("desktopDimReducedTransparency", TranscriberTheme.ArtworkTokens.desktopDimReducedTransparency),
         ("glowRestOpacity", TranscriberTheme.ArtworkTokens.glowRestOpacity),
         ("glowBoost", TranscriberTheme.ArtworkTokens.glowBoost),
         ("glowRadius", Double(TranscriberTheme.ArtworkTokens.glowRadius)),

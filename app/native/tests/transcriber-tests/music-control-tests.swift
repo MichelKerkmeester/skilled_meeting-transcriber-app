@@ -77,19 +77,15 @@ struct MusicControlTests {
         #expect(runner.scripts.isEmpty)
     }
 
-    @Test("a blocked Automation grant is reported and opens the Settings pane on request")
-    func blockedAutomationIsReported() async throws {
+    @Test("a player that macOS blocks counts as not paused, so nothing is resumed later")
+    func blockedPlayerIsNotPaused() async throws {
         let runner = FakeMusicRunner()
         runner.running = [.spotify]
         runner.handler = { _ in MusicScriptOutcome(output: nil, blocked: true) }
         let control = MusicControl(runner: runner)
-        #expect(!control.isBlocked)
         control.pauseForOverlay(skipSpotify: false)
         await control.waitForPendingCommands()
-        #expect(control.isBlocked)
         #expect(control.pausedByOverlay.isEmpty)
-        control.openAutomationSettings()
-        #expect(runner.automationOpened == 1)
     }
 
     @Test("the pause flag defaults off and the fake music controller sees pause on open and resume on close")
@@ -143,7 +139,6 @@ private final class FakeMusicRunner: MusicScriptRunning {
     var handler: ((String) -> MusicScriptOutcome)?
     var scripts: [String] = []
     var enqueued: [@Sendable () -> Void] = []
-    var automationOpened = 0
 
     func isRunning(_ app: MusicApp) -> Bool {
         running.contains(app)
@@ -160,15 +155,11 @@ private final class FakeMusicRunner: MusicScriptRunning {
         work()
     }
 
-    func openAutomationSettings() {
-        automationOpened += 1
-    }
 }
 
 @MainActor
 private final class StubMusicController: MusicControlling {
     var spotifyInstalled = true
-    var isBlocked = false
     var pauseCalls: [Bool] = []
     var resumeCount = 0
 
@@ -184,7 +175,6 @@ private final class StubMusicController: MusicControlling {
 
     func playSpotify(_ uri: String) {}
 
-    func openAutomationSettings() {}
 }
 
 private final class QueuedMusicRunner: MusicScriptRunning {
@@ -226,7 +216,6 @@ private final class QueuedMusicRunner: MusicScriptRunning {
         queue.async(execute: work)
     }
 
-    func openAutomationSettings() {}
 }
 
 @MainActor

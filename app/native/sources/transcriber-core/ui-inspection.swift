@@ -381,9 +381,12 @@ public enum UIInspectionScreen: String, CaseIterable, Sendable {
     public static func parse(_ text: String) -> UIInspectionScreen? {
         let key = text.trimmingCharacters(in: .whitespaces).lowercased()
             .replacingOccurrences(of: " ", with: "-").replacingOccurrences(of: "_", with: "-")
-        if RetiredFeatureCleanup.isRetiredPageName(key) { return .meetings }
-        if key == "meeting-chat" { return .chat }
-        return UIInspectionScreen(rawValue: key)
+        switch key {
+        // The Timeline folded into Meetings; scripts that name it land there.
+        case "timeline": return .meetings
+        case "meeting-chat": return .chat
+        default: return UIInspectionScreen(rawValue: key)
+        }
     }
 }
 
