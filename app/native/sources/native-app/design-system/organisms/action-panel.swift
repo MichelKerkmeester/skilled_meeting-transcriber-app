@@ -387,6 +387,12 @@ enum TranscriberActionPanelLogic {
             .allSatisfy { $0.kind != .plain || $0.actions.contains(where: \.isChosen) }
     }
 
+    /// A step is a button, taller than a line of text. Beside a title and a description it
+    /// stands after both of them instead of on the title line.
+    static func stepStandsBesideText(_ action: TranscriberAction) -> Bool {
+        action.valueIsStep && action.subtitle != nil && action.valueText?.isEmpty == false
+    }
+
     /// The ink of a row's word or glyph: the hue of the state it reports, else dimmed while it
     /// is off, else coral for a destructive command and `resting` for any other.
     static func ink(of action: TranscriberAction, resting: Color) -> Color {
@@ -1192,8 +1198,22 @@ struct TranscriberActionRow: View {
         .chatAccessibilityIdentifier(action.identifier)
     }
 
-    /// The mark column, icon, title, description and what trails them.
+    /// The row's content. A described row with a step stands the step after both lines, centred
+    /// on them, so its height never pushes the title and the description apart.
+    @ViewBuilder
     private func line(ink: Color, iconInk: Color) -> some View {
+        if TranscriberActionPanelLogic.stepStandsBesideText(action) {
+            HStack(alignment: .center, spacing: m.spacing10) {
+                leadAndText(ink: ink, iconInk: iconInk)
+                valueLabel
+            }
+        } else {
+            leadAndText(ink: ink, iconInk: iconInk)
+        }
+    }
+
+    /// The mark column, icon, title, description and what trails them.
+    private func leadAndText(ink: Color, iconInk: Color) -> some View {
         let symbolIsMark = TranscriberActionPanelLogic.drawsSymbolInMarkColumn(action, showsMarkColumn: showsMarkColumn)
         return HStack(alignment: action.subtitle == nil ? .center : .top, spacing: m.spacing10) {
             if showsMarkColumn {
@@ -1251,7 +1271,8 @@ struct TranscriberActionRow: View {
         }
     }
 
-    /// The title, and on a described row its badges, value and key cap beside it.
+    /// The title, and on a described row its badges, value and key cap beside it. A step is
+    /// the exception and stands beside both lines.
     private func titleLine(ink: Color) -> some View {
         HStack(spacing: m.spacing10) {
             styledText(action.title, font: m.calloutMedium())
@@ -1267,7 +1288,9 @@ struct TranscriberActionRow: View {
                         .fixedSize()
                 }
                 Spacer(minLength: 0)
-                valueLabel
+                if !TranscriberActionPanelLogic.stepStandsBesideText(action) {
+                    valueLabel
+                }
                 accessory
             }
         }

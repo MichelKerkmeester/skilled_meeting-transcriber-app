@@ -1014,6 +1014,32 @@ struct MenuPanelV2Tests {
         #expect(row <= parts + m.spacing4, "\(row) against \(parts)")
     }
 
+    // Fails when the step button sits on the title line again: its height then drops the
+    // description and makes the row taller than a row of two lines.
+    @Test("A step on a row of two lines stands beside both, so the row keeps its height")
+    @MainActor
+    func stepBesideTwoLines() {
+        func described(step: Bool) -> TranscriberAction {
+            var action = TranscriberAction(id: "whisper", title: "Whisper Small", symbol: "cpu",
+                                           subtitle: "OpenAI · Not downloaded")
+            if step {
+                action.valueText = "Download"
+                action.valueIsStep = true
+            }
+            return action
+        }
+        func height(_ action: TranscriberAction) -> CGFloat {
+            let row = TranscriberActionRow(action: action, isSelected: false) {}
+            let host = NSHostingView(rootView: row.frame(width: rem(360))
+                .fixedSize(horizontal: false, vertical: true))
+            host.layoutSubtreeIfNeeded()
+            return host.fittingSize.height
+        }
+        #expect(TranscriberActionPanelLogic.stepStandsBesideText(described(step: true)))
+        #expect(!TranscriberActionPanelLogic.stepStandsBesideText(described(step: false)))
+        #expect(height(described(step: true)) == height(described(step: false)))
+    }
+
     @Test("A menu row takes the font of its line and dims a disabled word once")
     func rowTypeAndInk() throws {
         let file = URL(fileURLWithPath: #filePath)
