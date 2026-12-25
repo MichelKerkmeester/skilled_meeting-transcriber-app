@@ -909,11 +909,11 @@ Component page: [Notice](./components/notice/README.md)
 
 #### Icon
 
-A Phosphor glyph drawn as a SwiftUI vector at one of the four design-system sizes. Tier 1, a single component. Follows Untitled UI's [Buttons](https://www.untitledui.com/react/components/buttons) for how a glyph sits in a control: it fills the `iconLeading` or `iconTrailing` slot of the control rather than being a control itself, and an icon-only control carries its own label because the icon does not speak. Follows Radix's [Accessible Icon](https://www.radix-ui.com/primitives/docs/utilities/accessible-icon), since Untitled UI has no icon primitive of its own, for the accessibility split: the glyph is hidden by default and one optional `label` turns it into an announced image with no visual change. The artwork and the three weights come from [Phosphor Icons](https://phosphoricons.com) 2.1.1 ([`@phosphor-icons/core`](https://github.com/phosphor-icons/core)).
+A Phosphor glyph drawn as a SwiftUI vector at one of the five design-system sizes. Tier 1, a single component. Follows Untitled UI's [Buttons](https://www.untitledui.com/react/components/buttons) for how a glyph sits in a control: it fills the `iconLeading` or `iconTrailing` slot of the control rather than being a control itself, and an icon-only control carries its own label because the icon does not speak. Follows Radix's [Accessible Icon](https://www.radix-ui.com/primitives/docs/utilities/accessible-icon), since Untitled UI has no icon primitive of its own, for the accessibility split: the glyph is hidden by default and one optional `label` turns it into an announced image with no visual change. The artwork and the three weights come from [Phosphor Icons](https://phosphoricons.com) 2.1.1 ([`@phosphor-icons/core`](https://github.com/phosphor-icons/core)).
 
 **Anatomy.** Two slots in drawing order: the `glyph`, a filled Phosphor path on a 256 unit grid scaled into the square frame, and the optional `badge`, a small second Phosphor glyph at the lower trailing corner. With a badge the main glyph takes 84 percent of the frame at the top leading corner and the badge takes 54 percent at the bottom trailing corner, so the pair stays inside the square. A gap of 8 percent of the frame, close to one Bold stroke, is cut out of the main glyph around the badge's convex outline, so a badge with a hole, such as the gear, never shows the main glyph through its middle. The frame is the size token the caller passes.
 
-**Variants and sizes.** Two axes. `weight` has `line` (Bold, the default for every UI glyph), `state` (Fill, for play, pause, stop, record, check and other state glyphs) and `display` (Regular, for 24 points and up). `badge` has `none` plus the twelve composed badges: `plus`, `gear`, `warning`, `questionMark`, `arrowRight`, `microphone`, `magnifyingGlass`, `check`, `record`, `waveform`, `text` and `chat`. Four sizes: `glyphSmall` 14, `glyphMedium` 16 (the default), `glyphLarge` 20 and `glyphDisplay` 32, all `rem` tokens on `TranscriberTheme`.
+**Variants and sizes.** Two axes. `weight` has `line` (Bold, the default for every UI glyph), `state` (Fill, for play, pause, stop, record, check and other state glyphs) and `display` (Regular, for 24 points and up). `badge` has `none` plus the twelve composed badges: `plus`, `gear`, `warning`, `questionMark`, `arrowRight`, `microphone`, `magnifyingGlass`, `check`, `record`, `waveform`, `text` and `chat`. Five sizes: `glyphMicro` 10, `glyphSmall` 14, `glyphMedium` 16 (the default), `glyphLarge` 20 and `glyphDisplay` 32, all `rem` tokens on `TranscriberTheme`.
 
 **States.** No interaction states. The glyph takes the surrounding element's foreground role. A state glyph takes the `state` weight and a display glyph the `display` weight. The app never draws hover, pressed, focused or disabled variants of a glyph: the enclosing control or row supplies that change of ink.
 
@@ -937,7 +937,7 @@ A Phosphor glyph for an SF Symbol name that comes from stored data, an imported 
 
 **Anatomy.** One slot: the `glyph`, drawn by `TranscriberPhosphorIcon` at the given size and the translated weight and badge. A name with no Phosphor counterpart draws the system symbol at the same optical size instead, without changing the stored value.
 
-**Variants and sizes.** One axis-less component in the four sizes of Icon: `glyphSmall` 14 (default callers choose), `glyphMedium` 16, `glyphLarge` 20 and `glyphDisplay` 32. An optional `weight` override lets an empty state draw its display glyph with the Regular display weight. The translation table holds 255 SF names and composes a badge for the 17 weak matches.
+**Variants and sizes.** One axis-less component in the five sizes of Icon: `glyphMicro` 10, `glyphSmall` 14 (default callers choose), `glyphMedium` 16, `glyphLarge` 20 and `glyphDisplay` 32. An optional `weight` override lets an empty state draw its display glyph with the Regular display weight. The translation table holds 255 SF names and composes a badge for the 17 weak matches.
 
 **States.** No interaction states. The enclosing control supplies ink and state. The translation runs on read every time and is never written back to stored data.
 
@@ -1261,7 +1261,7 @@ Swift: `TranscriberActionPanel(pageTitle:sections:selectedID:query:...)` in `act
 
 #### Pop-up button
 
-The closed choice control that shows its current value and opens a radio list with the chosen row over the trigger. Tier 2, a behaviour model and a Root with named slots. Follows Untitled UI's Select trigger and React Aria's Select with a button trigger, with Base UI's Select placement logic.
+The closed choice control that shows its current value and opens a radio list with the chosen row over the trigger. Tier 1, a single component. Follows Untitled UI's Select trigger and React Aria's Select with a button trigger, with Base UI's Select placement logic.
 
 **Anatomy.** Five slots: `label` (the current choice, Inter 13 regular `textPrimary`, tail truncation, 10 point leading padding), `indicator` (`caretUpDown` at 9 points in `textTertiary`, trailing padding 8), `mark column` and `row` inside the opened List variant, and the `scroll indicator` line under a language list that shows fewer than all its choices. The closed control is 28 points high at corner 7, `surfacePrimary` `#201C19` fill, 1 point `listBorder` edge and the 7 percent top highlight. It fills the width its row offers, so every pop-up in a settings column shares the column's edge, or takes the caller's fixed width.
 
@@ -1920,7 +1920,7 @@ Component page: [Card](./components/card/README.md)
 
 #### Tag group
 
-A labelled set of tags in one of three styles: insert tags that put a token at the caret, such as the placeholders of an output layout, removable tags that a reader walks with the arrow keys and removes with Delete, such as a word's tags in the Dictionary, and a count trigger that collapses three or more tags into one `3 tags` button that opens the full names in the shared Action panel. Tier 2, a behaviour model and a Root with named slots. Follows [Untitled UI's Tags](https://www.untitledui.com/react/components/tags), which are React Aria's TagGroup, for the group label, the tag list and tags at the small size, and [React Aria's TagGroup](https://react-spectrum.adobe.com/react-aria/TagGroup.html) for the arrow-key focus walk and Delete to remove.
+A labelled set of tags in one of three styles: insert tags that put a token at the caret, such as the placeholders of an output layout, removable tags that a reader walks with the arrow keys and removes with Delete, such as a word's tags in the Dictionary, and a count trigger that collapses three or more tags into one `3 tags` button that opens the full names in the shared Action panel. Tier 1, a single component. Follows [Untitled UI's Tags](https://www.untitledui.com/react/components/tags), which are React Aria's TagGroup, for the group label, the tag list and tags at the small size, and [React Aria's TagGroup](https://react-spectrum.adobe.com/react-aria/TagGroup.html) for the arrow-key focus walk and Delete to remove.
 
 **Anatomy.** Slots: the optional `title` in the metadata ink, the `tags` in reading order, the optional `overflow` count when more tags exist than the limit, the optional trailing `add` button, or one `count trigger` button labelled `3 tags` with a trailing chevron on `surfacePrimary` at `cornerSmall` with a `surfaceBorder` hairline. A tag is one of two parts: `TranscriberInsertTag`, a neutral chip in fixed pitch on `surfacePrimary` with a `surfaceBorder` hairline and an optional leading glyph that says who fills it, or `TranscriberRemovableTag`, a neutral chip in the body medium face that takes the accent ring while focused.
 
@@ -1966,7 +1966,7 @@ Component page: [Popover title](./components/popover-title/README.md)
 
 #### Underline tabs
 
-Tabs over a document, in the ghost link treatment: Notes and Transcript directly above a meeting's reading pane. Tier 2, a behaviour model and a Root with named slots. Follows [Untitled UI's Tabs](https://www.untitledui.com/react/components/tabs) in its `underline` type for the label row and the 2 point selected rule, [React Aria's Tabs](https://react-spectrum.adobe.com/react-aria/Tabs.html) for the automatic activation and wrapping keys, [Base UI's Tabs](https://base-ui.com/react/components/tabs) for the moving Indicator, and [Radix Primitives' Tabs](https://www.radix-ui.com/primitives/docs/components/tabs) for the Root, List, Trigger and Content split.
+Tabs over a document, in the ghost link treatment: Notes and Transcript directly above a meeting's reading pane. Tier 1, a single component. Follows [Untitled UI's Tabs](https://www.untitledui.com/react/components/tabs) in its `underline` type for the label row and the 2 point selected rule, [React Aria's Tabs](https://react-spectrum.adobe.com/react-aria/Tabs.html) for the automatic activation and wrapping keys, [Base UI's Tabs](https://base-ui.com/react/components/tabs) for the moving Indicator, and [Radix Primitives' Tabs](https://www.radix-ui.com/primitives/docs/components/tabs) for the Root, List, Trigger and Content split.
 
 **Anatomy.** Slots in drawing order: the `tabs` row, each `tab label` in 14 point medium, the optional `key cap` beside it, and the 2 point `indicator` rule under the chosen tab over the row's `listHairline`. The row is 36 points high with a 20 point gap between tabs, and the selected label reads `textPrimary` while the rest read `listAsh`.
 
@@ -3012,7 +3012,7 @@ A Phosphor glyph drawn directly as a SwiftUI vector at a final frame size, with 
 **Usage.**
 
 - Use `TranscriberPhosphorIcon` for a Phosphor glyph drawn in SwiftUI at an arbitrary frame size.
-- Use `TranscriberIcon` for the four design-system glyph sizes and weight roles, and `TranscriberStoredIcon` for a symbol name from stored data.
+- Use `TranscriberIcon` for the five design-system glyph sizes and weight roles, and `TranscriberStoredIcon` for a symbol name from stored data.
 - Do not hand-draw a path or substitute an SF Symbol where a Phosphor name exists.
 
 Swift: `TranscriberPhosphorIcon(_:size:weight:badge:isDecorative:)` in `design-system/atoms/phosphor-icon.swift`.
