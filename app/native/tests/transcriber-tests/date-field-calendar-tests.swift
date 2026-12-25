@@ -300,4 +300,20 @@ struct DateFieldCalendarTests {
         #expect(abs(label.frame.midY - control.frame.midY) <= 1)
         #expect(abs(note.frame.minX - control.frame.minX) <= 1)
     }
+
+    // Guards the narrow All day switch sent to the far edge of its row, off the column where
+    // the fields and the meeting link switch start.
+    @Test("in the narrow form the All day switch stands at the start of its row")
+    func allDaySwitchStartsItsRow() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let view = try String(contentsOf: root.appendingPathComponent("native/sources/native-app/calendar-event-editing.swift"),
+                              encoding: .utf8)
+        let row = try #require(view.components(separatedBy: "if !sharesTimeRow {").last?
+            .components(separatedBy: "if refusedTyping").first)
+        let switchAt = try #require(row.range(of: "allDaySwitch")?.lowerBound)
+        let spacerAt = try #require(row.range(of: "Spacer(minLength: 0)")?.lowerBound)
+        #expect(switchAt < spacerAt)
+    }
 }
