@@ -58,6 +58,42 @@ extension NotesBlockEditorTests {
         #expect(abs(middles[5] - middles[4] - height) < 1)
     }
 
+    /// Guards against decision rows that stand shorter by owner than in the note, which moved
+    /// the Action items list when the order changed.
+    @Test("Decision rows are as high by owner as in the note")
+    func decisionRowsMatchByOwner() throws {
+        let controller = NotesBlockEditorSession(
+            markdown: "## Action items\n- [ ] Draft it\n\n## Decisions\n1. Ship in May\n2. Hold the price\n", width: 720).controller
+        let decisions = controller.document.blocks.filter { $0.kind == .numberedList }
+        #expect(decisions.count == 2)
+        let middles = try decisions.map { try #require(controller.blockFirstLines[$0.id]).middle }
+        let inOrder = middles[1] - middles[0]
+        for decision in decisions {
+            let font = controller.font(for: decision)
+            let room = NotesEditorLayout.room(for: .numberedList, after: .task, font: font)
+            // The reading row takes the full line height before its room, as the row does here.
+            let byOwner = room.before + rem(NotesEditorMetrics.bodyLineSpacing)
+                + NotesEditorLayout.lineHeight(of: font) + room.after
+            #expect(abs(byOwner - inOrder) < 1)
+        }
+    }
+
+    /// Guards against a rule that cuts a numbered item from the lines indented under it, so
+    /// they read as separate paragraphs. A nested list keeps its own rows and its own rule.
+    @Test("The rule of a numbered row stands under its last indented line")
+    func ruleStandsUnderTheLastIndentation() {
+        let item = NotesBlock(id: UUID(), kind: .numberedList, source: "1. Freeze the build.\n", trailingTerminator: "\n", text: "Freeze the build.")
+        let continuation = NotesBlock(id: UUID(), kind: .opaque(.looseList), source: "   Hold every merge.\n", trailingTerminator: "\n", text: "Hold every merge.")
+        let second = NotesBlock(id: UUID(), kind: .numberedList, source: "1. Send it.\n", trailingTerminator: "\n", text: "Send it.")
+        let code = NotesBlock(id: UUID(), kind: .codeBlock, source: "   ```\n   Run the list.\n   ```\n", trailingTerminator: "\n", text: "Run the list.")
+        let third = NotesBlock(id: UUID(), kind: .numberedList, source: "1. Count them.\n", trailingTerminator: "\n", text: "Count them.")
+        let nested = NotesBlock(id: UUID(), kind: .opaque(.nestedList), source: "  - [ ] Nested.\n", trailingTerminator: "\n", text: "Nested.")
+        let targets = NotesEditorLayout.ruleTargets(in: [item, continuation, second, code, third, nested])
+        #expect(targets[item.id] == continuation.id)
+        #expect(targets[second.id] == code.id)
+        #expect(targets[third.id] == third.id)
+    }
+
     /// Guards the way from the text to the handle: the block under the pointer stays found while the
     /// pointer crosses the room between two lines, where no frame holds its height.
     @Test("The pointer keeps its block across the gap between two lines")
@@ -257,14 +293,22 @@ extension NotesBlockEditorTests {
         #expect(abs(try #require(controller.blockTextBoxes[blocks[1].id]).minY - before) < 1)
     }
 
-    /// Guards against a card under the last line that nobody can scroll to.
+    /// Guards against a card under the last line that nobody can scroll to, and against room
+    /// below the last block that a short note in a tall pane does not need.
     @Test("A card under the last block can be scrolled to")
     func cardRoomBelowTheLastBlock() throws {
-        let controller = NotesBlockEditorSession(markdown: "Only thought.\n", width: 720).controller
-        let block = try #require(controller.document.blocks.first)
+        let lines = (1...40).map { "Thought \($0).\n\n" }.joined()
+        let controller = NotesBlockEditorSession(markdown: lines, width: 720).controller
+        let block = try #require(controller.document.blocks.last)
         let before = controller.scrollView.contentInsets.bottom
         controller.setCardRoom(NotesBlockEditorController.CardRoom(blockID: block.id, height: 120))
         #expect(controller.scrollView.contentInsets.bottom == before + 120)
+        // A short note whose last line already stands free in the pane keeps its first line.
+        let short = NotesBlockEditorSession(markdown: "Only thought.\n", width: 720).controller
+        let shortBlock = try #require(short.document.blocks.first)
+        let shortBefore = short.scrollView.contentInsets.bottom
+        short.setCardRoom(NotesBlockEditorController.CardRoom(blockID: shortBlock.id, height: 120))
+        #expect(short.scrollView.contentInsets.bottom == shortBefore)
     }
 
     /// Guards against Improve by owner that shows the top of the note, without the task or its card.

@@ -1476,6 +1476,25 @@ struct NotesBlockEditorTests {
         #expect(NotesTaskMetadata.slug(for: "  Sam  Ortega-Smith ") == "sam-ortega-smith")
     }
 
+    /// Guards against a nested task left out of the count, and against room put above it that
+    /// separates it from the task it belongs to.
+    @Test("A nested task counts, and stands under its task without a gap of its own")
+    func nestedTasksCountWithoutAGap() {
+        let source = """
+        - [ ] One
+        - [x] Two
+          - [x] Nested done
+          - [ ] Nested open
+        """
+        let document = NotesBlockDocument.parse(source)
+        #expect(document.taskItems().count == 2)
+        #expect(document.taskProgress() == NotesTaskProgress(completed: 2, total: 4))
+        #expect(document.taskProgress().label == "2 of 4 complete")
+        let font = AppFonts.font(size: NotesEditorMetrics.bodySize)
+        #expect(NotesEditorLayout.room(for: .opaque(.nestedList), after: .task, font: font).before == 0)
+        #expect(NotesEditorLayout.room(for: .opaque(.looseList), after: .task, font: font).before > 0)
+    }
+
     @Test("Flat and grouped task presentations derive from tasks without changing Markdown")
     func flatAndGroupedTaskPresentations() {
         let source = """
