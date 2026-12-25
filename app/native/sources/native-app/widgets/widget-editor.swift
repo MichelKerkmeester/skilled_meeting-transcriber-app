@@ -1923,7 +1923,7 @@ struct WidgetEditorView: View {
             }
             Text(Self.footnote(for: session.widgets))
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textTertiary)
+                .foregroundStyle(TranscriberTheme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         // The board has a fixed width worked out from the measured one, so the measure is the
