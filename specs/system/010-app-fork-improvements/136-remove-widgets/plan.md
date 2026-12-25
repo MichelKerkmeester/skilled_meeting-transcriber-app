@@ -37,7 +37,7 @@ The Widgets folder goes first and the compiler names what still reads it. A purg
 ### Definition of Ready
 - [x] Problem statement clear and scope documented
 - [x] Success criteria measurable
-- [ ] The operator lifted the pause of 2026-12-25, and round 14 of the design loop is joined
+- [x] The operator lifted the pause of 2026-12-25 and put this packet first
 
 ### Definition of Done
 - [ ] All acceptance criteria met
@@ -111,8 +111,8 @@ Follow the ordered tasks in `tasks.md`. It owns the Setup, Implementation and Ve
 
 | Dependency | Type | Status | Impact if Blocked |
 |---|---|---|---|
-| Join of design round 14 | Internal | Paused | Settings files would clash |
-| Packets 134 and 135 | Internal | Planned | Go first, they are small |
+| Join of design round 14 | Internal | Runs beside it | Only `settings-section-list.swift` is shared, joined by hand |
+| Packets 134 and 135 | Internal | Not a dependency | The operator put this packet first on 2026-12-25 |
 | Shared heavy build slot | External | Free | Build and suites wait |
 <!-- /ANCHOR:dependencies -->
 
