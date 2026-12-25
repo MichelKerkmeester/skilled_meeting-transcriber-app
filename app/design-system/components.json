@@ -2363,10 +2363,15 @@
     {
      "slot": "grip dots",
      "swiftType": "TranscriberGripDots"
+    },
+    {
+     "slot": "drag pointer",
+     "swiftType": "TranscriberDragHandCursorModifier"
     }
    ],
    "model": [
-    "NotesBlockHandleLogic"
+    "NotesBlockHandleLogic",
+    "DragHandCursorOwner"
    ],
    "readme": "README.md#block-handle",
    "html": "design-system.html#block-handle",
@@ -3337,6 +3342,16 @@
    "swiftType": "TranscriberPressCompression",
    "file": "control-styles.swift",
    "reason": "The press scale every Button shares, not a component of its own."
+  },
+  {
+   "swiftType": "TranscriberDragHandCursorModifier",
+   "file": "design-system/atoms/drag-hand-cursor.swift",
+   "reason": "The shared open and closed hand for drag grips and headings, with no drawn control of its own."
+  },
+  {
+   "swiftType": "DragHandCursorOwner",
+   "file": "design-system/atoms/drag-hand-cursor.swift",
+   "reason": "Arbitrates one pointer owner and clears it on release, cancellation, hiding and window loss."
   },
   {
    "swiftType": "TranscriberKeyMonitor",

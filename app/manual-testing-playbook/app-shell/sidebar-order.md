@@ -58,12 +58,12 @@ Preconditions:
 - Step 8: **Insights** returns to the place it had before step 2.
 - Step 9: **Move up** is greyed, because a row moves only within its own section and **Dictations** heads **Capture**. **Insights** sits below **Dictations** in **Capture** with its own numbered shortcut.
 - Step 10: **Capture** and its rows stand above **Library**, and **Move section up** is greyed on the first section.
-- Step 11: **App** stands first with **Chat** and **Terminal**. **Chat** shows Command-1, the other numbered rows follow from the top, and **Settings** stays at the foot with Command-comma.
+- Step 11: the **App** heading shows an open hand on hover and requests a closed hand when the system drag starts, while macOS can choose the visible pointer. **App** stands first with **Chat** and **Terminal**. **Chat** shows Command-1, the other numbered rows follow from the top, and **Settings** stays at the foot with Command-comma. The arrow returns after the drop.
 - Step 12: **Library** moves with the Meetings folder tree, and the row menu contains both section moves beside its row moves.
 - Step 13: the heading's shared action panel opens from the keyboard and moves the whole App section.
 - Step 14: VoiceOver reads the heading, its drag hint and the available section actions. A boundary has no action in the missing direction.
 - Step 15: the arranged rows and sections hold their places after the relaunch.
-- Step 16: a row drag shows no section mark, a section drag shows no row mark, and folder and meeting drags show no section mark. Rows inside a section keep their own drops, and no mark remains after release.
+- Step 16: a row drag shows no section mark, a section drag shows no row mark, and folder and meeting drags show no section mark. Rows inside a section keep their own drops, and no mark remains after release. Every cancelled drag releases its hand and restores the arrow. Movable destination rows and whole folder rows keep the arrow because a click opens them.
 - Step 17: **Reset sidebar order** restores the default rows and Library, Capture, App, and stores an empty value.
 
 ### Evidence

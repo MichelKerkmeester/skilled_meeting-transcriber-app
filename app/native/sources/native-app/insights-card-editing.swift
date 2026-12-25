@@ -74,6 +74,11 @@ enum InsightsCardEditing {
 }
 
 // MARK: - 2. DRAG STATE
+enum InsightsCardDragSource: Equatable, Sendable {
+    case grip
+    case heading
+}
+
 /// The insertion a drag offers. Horizontal rows take a vertical mark, and stacked rows take a
 /// horizontal one. The target joins the card inputs when it changes, while the offset stays outside.
 struct InsightsDropTarget: Equatable {
@@ -99,6 +104,7 @@ final class InsightsDragMotion: ObservableObject {
 @MainActor
 final class InsightsDragSession: ObservableObject {
     @Published private(set) var activeCard: InsightsCard?
+    fileprivate(set) var cursorSource: InsightsCardDragSource?
     let motion = InsightsDragMotion()
     private(set) var offset: CGSize {
         get { motion.offset }
@@ -115,6 +121,7 @@ final class InsightsDragSession: ObservableObject {
 
     init(resting: InsightsDragRestingState? = nil) {
         activeCard = resting?.card
+        cursorSource = resting == nil ? nil : .grip
         offset = resting?.offset ?? .zero
         dropTarget = resting?.target
     }
@@ -160,6 +167,7 @@ final class InsightsDragSession: ObservableObject {
     func finish(keep: Bool) {
         guard activeCard != nil else { return }
         end?(keep)
+        cursorSource = nil
         activeCard = nil
         offset = .zero
         dropTarget = nil
@@ -309,6 +317,8 @@ struct InsightsEditableCard<Content: View>: View {
 
     private var focused: Bool { inputs.focusedCard == card }
     private var dragging: Bool { inputs.draggedCard == card }
+    private var gripDragging: Bool { dragging && dragSession.cursorSource == .grip }
+    private var headingDragging: Bool { dragging && dragSession.cursorSource == .heading }
     private var showsControls: Bool { hovering || restingHover || focused || hideFocused || dragging }
     private var fillsRow: Bool { card != .streak || inputs.narrow || lone }
 
@@ -374,7 +384,9 @@ struct InsightsEditableCard<Content: View>: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.transcriber(.quiet, compresses: false))
-            .insightsCardDrag(actions)
+            .insightsCardDrag(actions, dragSession: dragSession, source: .grip)
+            .dragHandCursor(identifier: "insights-card-grip-\(card.rawValue)",
+                            isDragging: gripDragging, isVisible: showsControls)
             .help("Drag \(card.title), or open card actions")
             .accessibilityLabel("Reorder \(card.title)")
             .accessibilityIdentifier("insights-card-grip-\(card.rawValue)")
@@ -419,7 +431,9 @@ struct InsightsEditableCard<Content: View>: View {
                 .padding(.top, InsightsPageMetrics.cardPadding)
                 .contentShape(Rectangle())
                 .opacity(0)
-                .insightsCardDrag(actions)
+                .insightsCardDrag(actions, dragSession: dragSession, source: .heading)
+                .dragHandCursor(identifier: "insights-card-heading-\(card.rawValue)",
+                                isDragging: headingDragging)
                 .accessibilityHidden(true)
         }
     }
@@ -469,11 +483,18 @@ private struct InsightsDragOffset: ViewModifier {
 // MARK: - 7. DRAG GESTURE
 extension View {
     /// A press still reaches the heading or grip button. Only a drag takes the gesture away from it.
-    func insightsCardDrag(_ actions: InsightsCardEditingActions) -> some View {
+    func insightsCardDrag(_ actions: InsightsCardEditingActions,
+                          dragSession: InsightsDragSession? = nil,
+                          source: InsightsCardDragSource = .heading) -> some View {
         highPriorityGesture(
             // The held card moves under the pointer, so its own coordinates would move along.
             DragGesture(minimumDistance: InsightsCardEditingMetrics.dragMinimumDistance, coordinateSpace: .global)
-                .onChanged { actions.dragChanged($0.translation) }
+                .onChanged { value in
+                    if let dragSession, dragSession.activeCard == nil {
+                        dragSession.cursorSource = source
+                    }
+                    actions.dragChanged(value.translation)
+                }
                 .onEnded { _ in actions.dragEnded() }
         )
     }
@@ -481,7 +502,7 @@ extension View {
     @ViewBuilder
     func insightsCardDrag(_ actions: InsightsCardEditingActions?) -> some View {
         if let actions {
-            insightsCardDrag(actions)
+            insightsCardDrag(actions, source: .heading)
         } else {
             self
         }

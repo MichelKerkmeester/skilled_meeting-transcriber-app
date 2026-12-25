@@ -396,6 +396,7 @@ case "${shard}" in
       DesignSystemOrganismTests
       DesignTokenExportTests
       DesignTokenRoleTests
+      DragHandCursorTests
       ExportFormatTests
       FloatingSurfacesTests
       FolderBrowserTests

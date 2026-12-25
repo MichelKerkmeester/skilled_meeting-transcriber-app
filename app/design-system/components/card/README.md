@@ -15,7 +15,7 @@ A card that can be chosen, such as a use or a model in setup, is a `Button` with
 **Usage.**
 
 - Use `TranscriberCard(style: .raised)` for an insights panel, a Today card or a grouped block of reading content.
-- For an editable Insights card, keep `TranscriberCard` as the content and compose the grip, Hide button and drop mark around it. `InsightsEditableCard` is page-local and adds no editing state to this component. Use `TranscriberGripDots`, the shared button styles, `TranscriberMenuTrigger` for Cards and `.transcriberItemContextMenu` for the card actions.
+- For an editable Insights card, keep `TranscriberCard` as the content and compose the grip, Hide button and drop mark around it. `InsightsEditableCard` is page-local and adds no editing state to this component. Use `TranscriberGripDots`, the shared button styles, `TranscriberMenuTrigger` for Cards and `.transcriberItemContextMenu` for the card actions. The grip and a static card heading use `.dragHandCursor(isDragging:)` for an open hand on hover and a closed hand throughout their own drag. The Curiosities disclosure keeps the arrow because a click expands it.
 - Use `TranscriberCard(style: .inset)` for a Settings group, a People card or a clickable stat tile.
 - Never paint a raised fill and a `strokeBorder` in a rounded rectangle in a screen. Add a card style or a parameter instead.
 
@@ -30,3 +30,4 @@ Swift: `TranscriberCard(style:inset:fill:border:showsBorder:accentSheen:content:
 ## Source
 
 - [`card.swift`](../../../native/sources/native-app/design-system/organisms/card.swift)
+- [`drag-hand-cursor.swift`](../../../native/sources/native-app/design-system/atoms/drag-hand-cursor.swift)

@@ -61,6 +61,12 @@ Insights composes its existing `TranscriberCard` content with the page-local `In
 
 `insights-layout.swift` owns the card names, pure packing, preference store and undo session. `insights-card-editing.swift` owns the direct-child flow layout and drag state. Layout, keyboard focus and the drag target join `InsightsCardsInputs`. Drag offset and pointer hover stay outside it, so continuous movement does not describe the cards again. Fields, charts and open panels keep their own Escape, arrow and Command-Z behavior. A new shared view still needs the `Transcriber` prefix, a manifest entry and its component page, while these page-local Insights types stay out of the shared component tiers.
 
+### Drag hand cursor
+
+`TranscriberDragHandCursorModifier` and `DragHandCursorOwner` in `design-system/atoms/drag-hand-cursor.swift` own the open hand, closed hand and arrow for dedicated drag grips and headings. Apply `.dragHandCursor(isDragging:)` only where dragging is the direct action. Click-first rows, the notes plus and the Curiosities disclosure keep the arrow. Hover stays inside the modifier and its hit-test-transparent AppKit tracking view, so it does not redraw the page or change focus, help or VoiceOver.
+
+Notes blocks and Insights cards own their drag gestures. Their tracking view reasserts the closed hand after mouse events and releases it on release, Escape, disappearance, hiding and key-window loss. Folder grips and sidebar section headings use system drags. `FolderDragSession` and `SidebarDragSession` request the closed hand only at their existing boundaries and clear it with the provider, because macOS owns the pointer during those drags. `DragHandCursorTests` covers the owner with an injected setter and reads the integration sources. It uses no preference domain, library or notification bus. A person still needs to see the actual pointer, especially during a system drag.
+
 ## 5. NATIVE UI, INPUT AND RECORDING LIFECYCLE
 
 - Reuse the design system in `app/native/sources/native-app/design-system/` for chat presentation and icons. Keep provider, settings and persistence policy in Skilled Transcriber. Preserve upstream credits and licences and update the component documentation when adding adapted components.

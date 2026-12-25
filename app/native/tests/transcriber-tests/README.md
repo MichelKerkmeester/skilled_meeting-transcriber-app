@@ -113,6 +113,7 @@ No test puts a window or panel on the real screen. `HeadlessPresentationTestSupp
 | `dictation-test-lifecycle-tests.swift` | Dictation history clearing and stale failure handling. |
 | `dictation-word-analytics-tests.swift` | Dictation word analytics. |
 | `dictionary-browser-tests.swift` | Dictionary browsing. |
+| `drag-hand-cursor-tests.swift` | Open, closed and arrow pointer states, cleanup, one owner, system drag boundaries and the requested grip and heading integrations. |
 | `dictionary-correction-detector-tests.swift` | Correction detection, snapshot stabilization, suggestion config and substitution. |
 | `dictionary-file-operations-tests.swift` | Dictionary file operations. |
 | `dictionary-suggestion-prompt-controller-tests.swift` | Dictionary suggestion prompt controller. |

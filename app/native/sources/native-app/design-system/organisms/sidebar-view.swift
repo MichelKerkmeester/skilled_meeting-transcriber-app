@@ -1220,6 +1220,7 @@ struct SidebarView: View {
                 // so a parent keeps its chevron until the drag starts. It opens the folder panel and
                 // starts the reorder drag, the same treatment the notes block handle uses.
                 let isDragSource = appState.folderDrag.source == .folder(folder.id)
+                let cursorHandle = "folder-grip-\(folder.id)"
                 let hasFocus = focusedFolder == folder.id || focusedGrip == folder.id || renderState?.focusedFolderID == folder.id
                 let showsGrip = isDragSource || (disclosureIcon == nil && (hoveredFolder == folder.id || renderState?.hoveredFolderID == folder.id || hasFocus))
                 if showsGrip {
@@ -1237,11 +1238,12 @@ struct SidebarView: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(SidebarRowButtonStyle())
+                    .dragHandCursor(identifier: cursorHandle)
                     .focused($focusedGrip, equals: folder.id)
                     .onKeyPress(keys: SidebarTreeKeys.keys) { press in handleTreeKey(press.key, on: folder.id) }
                     .offset(x: SidebarTreeLayout.slotLeading(depth: depth))
                     .onDrag {
-                        appState.folderDrag.begin(.folder(folder.id))
+                        appState.folderDrag.begin(.folder(folder.id), cursorHandle: cursorHandle)
                     } preview: {
                         FolderDragChip(title: folder.name)
                     }
@@ -2106,11 +2108,16 @@ final class FolderDragSession {
     static let type = UTType(exportedAs: "app.transcriber.local-filing", conformingTo: .data)
     var source: Source?
     var target: Int64?
+    private var cursorHandle: String?
     private var generation = UUID()
 
-    func begin(_ item: Source) -> NSItemProvider {
+    func begin(_ item: Source, cursorHandle: String? = nil) -> NSItemProvider {
         clear()
         source = item
+        self.cursorHandle = cursorHandle
+        if let cursorHandle {
+            DragHandCursorOwner.shared.beginSystemDrag(identifier: cursorHandle)
+        }
         let token = generation
         let provider = NSItemProvider()
         // The provider outlives the source row. Its release also covers Escape and drops outside the window.
@@ -2125,9 +2132,14 @@ final class FolderDragSession {
     }
 
     func clear() {
+        let oldCursorHandle = cursorHandle
         generation = UUID()
         source = nil
         target = nil
+        cursorHandle = nil
+        if let oldCursorHandle {
+            DragHandCursorOwner.shared.endSystemDrag(identifier: oldCursorHandle)
+        }
     }
 
     private final class DragLifetime: Sendable {

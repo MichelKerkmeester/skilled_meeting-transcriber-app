@@ -38,6 +38,7 @@ struct TranscriberBlockHandle: View {
     var onGripDragChanged: ((CGSize) -> Void)? = nil
     var onGripDragEnded: ((CGSize) -> Void)? = nil
     var reduceMotion: Bool = false
+    @State private var isGripDragging = false
 
     init(blockName: String = "", isVisible: Bool = true, isActive: Bool = false,
          showsInsert: Bool = true, isQuiet: Bool = false,
@@ -102,9 +103,16 @@ struct TranscriberBlockHandle: View {
             for: NotesBlockHandleLogic.actionsLabel, blockName: blockName))
         .highPriorityGesture(
             DragGesture(minimumDistance: 2)
-                .onChanged { value in onGripDragChanged?(value.translation) }
-                .onEnded { value in onGripDragEnded?(value.translation) }
+                .onChanged { value in
+                    isGripDragging = true
+                    onGripDragChanged?(value.translation)
+                }
+                .onEnded { value in
+                    isGripDragging = false
+                    onGripDragEnded?(value.translation)
+                }
         )
+        .dragHandCursor(isDragging: $isGripDragging, isVisible: isVisible)
     }
 }
 

@@ -50,11 +50,11 @@ The Achievements card follows the breakdowns with one tile per track, as describ
 
 ### Card arrangement
 
-A grip and a Hide button appear over each card under the pointer or keyboard focus. The grip and the heading start a drag, while the content keeps every chart, button, field and disclosure action. The other cards close the gap when the dragged middle crosses a place, and a drop mark shows the insertion. Escape restores the drag's origin. `InsightsCardFlowLayout` keeps every card as a direct child of one layout, so a reorder moves its identity instead of building the card again. Drag offset and pointer hover stay outside `InsightsCardsInputs`, while layout, focus and the drag target join it.
+A grip and a Hide button appear over each card under the pointer or keyboard focus. The grip and the heading start a drag, while the content keeps every chart, button, field and disclosure action. They show an open hand on hover through `TranscriberDragHandCursorModifier`. `InsightsDragSession` records the region that started the drag, and that region owns the closed hand with the pointer until release or cancellation. A hidden grip, a vanished card and a window without the keyboard restore the arrow. The Curiosities disclosure keeps the arrow because a click expands it. The other cards close the gap when the dragged middle crosses a place, and a drop mark shows the insertion. Escape restores the drag's origin. `InsightsCardFlowLayout` keeps every card as a direct child of one layout, so a reorder moves its identity instead of building the card again. Drag offset and pointer hover stay outside `InsightsCardsInputs`, while layout, focus and the drag target join it.
 
 The Cards `TranscriberMenuTrigger` lists all eleven cards with a mark for shown and hidden. A press toggles one and the checkbox section stays open for several changes. A shown card without figures in this period stays listed with that subtitle. History offers Undo and Redo, and Reset layout stands last. The Actions panel offers the same rows. Hide also offers Undo in the message after the card leaves.
 
-Arrow keys on a focused card move it earlier or later. Move earlier, Move later and Hide are VoiceOver actions and right-click actions too. Command Z and Shift Command Z undo and redo each move, hide, show and reset, while fields, charts and open panels keep their own keys. All hidden cards leave one message with another Cards action. A hidden section link returns to Overview instead of an anchor that no card carries.
+The grip holds each card's keyboard place, and the rows, charts and tiles inside the card keep their own. Arrow keys on a focused grip move the card earlier or later, and Return or Space opens its actions. Move earlier, Move later and Hide are VoiceOver actions and right-click actions too. Command Z and Shift Command Z undo and redo each move, hide, show and reset, while fields, charts and open panels keep their own keys. All hidden cards leave one message with another Cards action. A hidden section link returns to Overview instead of an anchor that no card carries.
 
 `InsightsCardLayout` stores only stable names. Reading drops unknown and double names and inserts missing cards at their standard place. A read never rewrites a damaged or older value, and only a choice by the person saves over it. Two neighbouring half-width cards share a row, a lone half-width card takes the whole row and a narrow page takes one column.
 
@@ -80,7 +80,8 @@ The chart footer names its peak by what a bar holds: Busiest day, Busiest week w
 |---|---|---|
 | `native/sources/native-app/insights-view.swift` | Handler | line 704: InsightsView declares the screen, its page logic, header, totals, chart, streaks, breakdowns, words and first-dictation state |
 | `native/sources/native-app/insights-layout.swift` | Handler | line 74: InsightsCardLayout owns the order, hidden names and pure packing, line 197: InsightsLayoutStore persists names only, and line 230: InsightsLayoutSession records Undo and Redo |
-| `native/sources/native-app/insights-card-editing.swift` | Handler | line 196: InsightsCardFlowLayout keeps card identity through a reorder, and line 281: InsightsEditableCard draws the grip, Hide, drag and drop controls |
+| `native/sources/native-app/insights-card-editing.swift` | Handler | line 218: InsightsCardFlowLayout keeps card identity through a reorder, and line 305: InsightsEditableCard draws the grip, Hide, drag and drop controls |
+| `native/sources/native-app/design-system/atoms/drag-hand-cursor.swift` | Shared | line 27: DragHandCursorOwner coalesces pointer states and clears them, and line 183: TranscriberDragHandCursorModifier tracks hover without redrawing the cards |
 | `native/sources/native-app/insights-share-view.swift` | Handler | line 89: InsightsShareRenderer draws the local aggregate PNG and the file writer saves it |
 | `native/sources/native-app/controller.swift` | Handler | `insightsSnapshot` loads the data off the main actor and `closeInsights` returns to the origin tab |
 | `native/sources/transcriber-core/dictation-store.swift` | Shared | line 3731: insightsSnapshot builds the totals, meeting type usage, first dictation and word rankings |
@@ -102,6 +103,7 @@ The chart footer names its peak by what a bar holds: Busiest day, Busiest week w
 | `native/tests/transcriber-tests/insights-layout-tests.swift` | Automated test | Checks that the header bar and cards keep their places from loading to loaded beside a scroll bar, down to the 520 point window |
 | `native/tests/transcriber-tests/insights-card-layout-tests.swift` | Automated test | Checks order, packing, damaged and older stores, isolated preferences, history, page controls, keyboard and VoiceOver actions, and the card run counter |
 | `native/tests/transcriber-tests/insights-state-shots.swift` | Reference pictures | Draws the card controls under the pointer, the Cards menu, a drag, two hidden cards, all hidden and one narrow column at 100 and 150 percent |
+| `native/tests/transcriber-tests/drag-hand-cursor-tests.swift` | Automated test | Checks open, closed and arrow states, cleanup and the separate grip and heading sources |
 
 ---
 

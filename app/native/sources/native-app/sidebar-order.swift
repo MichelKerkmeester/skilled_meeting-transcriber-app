@@ -265,6 +265,7 @@ enum SidebarUpdateRowLogic {
 enum SidebarDragSession {
     static var tab: DashboardTab?
     static var section: SidebarSection?
+    private static var cursorHandle: String?
     private static var generation = UUID()
 
     static func begin(tab: DashboardTab) -> NSItemProvider {
@@ -273,16 +274,25 @@ enum SidebarDragSession {
         return provider(payload: tab.rawValue, type: sidebarTabType)
     }
 
-    static func begin(section: SidebarSection) -> NSItemProvider {
+    static func begin(section: SidebarSection, cursorHandle: String? = nil) -> NSItemProvider {
         clear()
         Self.section = section
+        Self.cursorHandle = cursorHandle
+        if let cursorHandle {
+            DragHandCursorOwner.shared.beginSystemDrag(identifier: cursorHandle)
+        }
         return provider(payload: section.rawValue, type: sidebarSectionType)
     }
 
     static func clear() {
+        let oldCursorHandle = cursorHandle
         generation = UUID()
         Self.tab = nil
         Self.section = nil
+        Self.cursorHandle = nil
+        if let oldCursorHandle {
+            DragHandCursorOwner.shared.endSystemDrag(identifier: oldCursorHandle)
+        }
     }
 
     private static func provider(payload: String, type: UTType) -> NSItemProvider {
@@ -346,9 +356,11 @@ struct SidebarSectionDragSourceModifier: ViewModifier {
     let section: SidebarSection
 
     func body(content: Content) -> some View {
-        content
+        let cursorHandle = "sidebar-section-\(section.rawValue)"
+        return content
+            .dragHandCursor(identifier: cursorHandle)
             .onDrag {
-                SidebarDragSession.begin(section: section)
+                SidebarDragSession.begin(section: section, cursorHandle: cursorHandle)
             } preview: {
                 Text(section.title)
                     .font(TranscriberTheme.body())

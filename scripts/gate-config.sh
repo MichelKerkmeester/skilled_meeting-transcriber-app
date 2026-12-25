@@ -244,6 +244,7 @@ GATE_TEST_FILTERS=(
   TranscriberModeStyleTests
   TranscriberTokenTierTests
   DesignTokenExportTests
+  DragHandCursorTests
   DesignSystemManifestTests
   DesignSystemComponentsTests
   DesignSystemAtomTests
