@@ -42,13 +42,13 @@ Each release gets one file named after its version, such as `v0.1.3.0.md`. The f
 
 ## 3. USAGE
 
-Add a file for each release. Keep the frontmatter block, a short summary, `What's New at a Glance` and `Upgrade`. Check the shape from the Skilled repository root:
+Add a file for each release. Keep the frontmatter block, a short summary, `What's New at a Glance` and `Upgrade`. Check the shape of the entry being added from the Skilled repository root:
 
 ```bash
-python3 .skilled/skills/sk-doc/sk-create-changelog/scripts/check_changelog_shape.py "<path to this folder>"/*.md
+python3 .skilled/skills/sk-doc/sk-create-changelog/scripts/check_changelog_shape.py "<path to this folder>/v<new>.md"
 ```
 
-Expected output: one `PASS` line per file and `fail=0` in the summary.
+Expected output for the new entry: one `PASS` line and `SUMMARY files=1 pass=1 fail=0`. The entries before v0.1.13.0 predate the current shape and stay as released.
 
 ---
 

@@ -131,7 +131,7 @@ Run it weekly or when a name keeps coming out wrong.
 
 1. Count the misses: `python3 -I sk-cli--skilled-transcriber/scripts/vocabulary.py scan --from MON --to DAY`. It reads the database read-only and lists every entry whose misheard form still appears, per meeting, in transcripts and summaries. Add `--term SPELLING` for each suspected new mishearing, such as a name from the summaries' hedges or the people list.
 2. Sort each hit:
-   - **Covered entry, still in meetings**: expected, because the app skips meetings. Fix the summaries that matter through [`improving-meetings.md`](./improving-meetings.md) §6; add nothing.
+   - **Covered entry, still in meetings**: expected, because the transcript was written before the entry was added. Fix the summaries that matter through [`improving-meetings.md`](./improving-meetings.md) §6; add nothing.
    - **New mishearing seen in two or more meetings**: propose an entry with a replacement, 0.95 for names and short words.
    - **A spelling that may be a real person**: ask the operator before any entry, as was done for a misheard colleague name on 2026-12-01.
 3. Show the operator the proposed entries with their counts. On a yes, add them per §4 with Skilled Transcriber closed, update `assets/config-snapshot/custom-words.json`, and record the change.
