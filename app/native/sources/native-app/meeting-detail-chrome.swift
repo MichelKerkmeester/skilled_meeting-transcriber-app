@@ -16,7 +16,7 @@ enum MeetingDetailShortcuts {
     static let notes = TranscriberShortcut("1", [.command, .option])
     static let transcript = TranscriberShortcut("2", [.command, .option])
     static let copy = TranscriberShortcut("c", [.command, .shift])
-    static let resume = TranscriberShortcut("r", [.command, .shift])
+    static let resume = TranscriberShortcut("r", [.command, .option])
     static let export = TranscriberShortcut("e", .command)
     static let regenerate = TranscriberShortcut("r", .command)
     static let template = TranscriberShortcut("t", .command)

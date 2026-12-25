@@ -202,6 +202,8 @@ struct ShortcutHotkeyPolicy {
             HotkeySignature(modifiers: [.command], keyCode: 15),
             // Cmd+Shift+R
             HotkeySignature(modifiers: [.command, .shift], keyCode: 15),
+            // Cmd+Option+R
+            HotkeySignature(modifiers: [.command, .option], keyCode: 15),
         ]
         let signature = HotkeySignature(modifiers: modifiers, keyCode: keyCode)
         return commonAppShortcuts.contains(signature) ? commonGlobalShortcutWarning : nil

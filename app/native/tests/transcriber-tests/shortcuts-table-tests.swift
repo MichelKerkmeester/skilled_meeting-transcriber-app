@@ -227,6 +227,22 @@ struct ShortcutsTableTests {
         #expect(HotkeyConfig.combination(modifiers: [.command], keyCode: 49).capText == "⌘Space")
         #expect(HotkeyConfig.meetingRecordingDefault.listShortcut == TranscriberShortcut("r", [.command, .shift]))
         #expect(HotkeyConfig.quilDefault.listShortcut == nil)
+        #expect(MeetingDetailShortcuts.resume.label == "⌥⌘R")
+    }
+
+    @Test("Fresh default keys have no conflict and Resume recording alone owns Option-Command-R")
+    func defaultKeysAvoidConflicts() {
+        let config = AppConfig()
+        #expect(ShortcutConflictLogic.conflicting(config: config, menu: menu).isEmpty)
+        #expect(MeetingDetailShortcuts.resume == TranscriberShortcut("r", [.command, .option]))
+        #expect(MeetingDetailShortcuts.pageShortcuts.filter { $0 == MeetingDetailShortcuts.resume }.count == 1)
+        #expect(ShortcutsTableLogic.screenShortcuts.filter { $0 == MeetingDetailShortcuts.resume }.count == 1)
+        #expect(ShortcutAssignment.tableOrder.allSatisfy {
+            config[keyPath: $0.keyPath].listShortcut != MeetingDetailShortcuts.resume
+        })
+        #expect(ShortcutHotkeyPolicy.commonGlobalShortcutWarning(
+            for: .combination(modifiers: [.command, .option], keyCode: 15)
+        ) == ShortcutHotkeyPolicy.commonGlobalShortcutWarning)
     }
 
     @Test("The action, shortcut and scope columns keep their fixed widths and availability takes the rest")
