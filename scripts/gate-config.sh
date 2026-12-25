@@ -250,6 +250,7 @@ GATE_TEST_FILTERS=(
   DesignSystemCatalogTests
   DesignSystemConventionTests
   OnboardingFlowTests
+  SetupSheetAlignmentTests
   OnboardingProgressTests
   OnboardingRedesignTests
   DesignReviewExperimentalTests
@@ -411,6 +412,7 @@ GATE_TEST_FILTERS=(
   PhosphorIconTests
   MenuPanelV2Tests
   NativeDropdownGuardTests
+  MenuPanelListRestTests
   MenuPanelTriggerTests
   PageHistoryRoutingTests
   RestingRowTests

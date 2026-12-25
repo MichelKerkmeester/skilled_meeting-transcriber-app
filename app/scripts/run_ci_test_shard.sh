@@ -61,6 +61,7 @@ case "${shard}" in
       AccessibilityPermissionGuideTests
       DictationTestLifecycleTests
       OnboardingFlowTests
+      SetupSheetAlignmentTests
       OnboardingProgressTests
       FloatingIndicatorVisibilityTests
       FloatingIndicatorPointerInteractionTests
@@ -492,6 +493,7 @@ case "${shard}" in
       MeetingsPreviewCopyTests
       MeetingsShortPageTests
       MenuContextV2Tests
+      MenuPanelListRestTests
       MenuPanelTriggerTests
       MenuPanelV2Tests
       MergedMeetingsBrowserTests
