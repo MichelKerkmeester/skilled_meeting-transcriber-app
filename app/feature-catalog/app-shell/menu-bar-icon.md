@@ -21,7 +21,7 @@ A person changes it on the "Settings" screen in the "Appearance" pane, under "Me
 
 ## 2. HOW IT WORKS
 
-`MenuBarIconRenderer.options` holds the available ids and labels. The `Skilled Transcriber` choice draws the mark from the canonical app icon. `loadCanonicalMarkMask` crops the `canonicalMarkSourceRect` region, turns the blue waveform into a template mask and the renderer draws it at a fixed size. When the mask is unavailable, the renderer falls back to the bundled `menu_m_template` image or the `waveform` symbol.
+`MenuBarIconRenderer.options` holds the available ids and labels. The **Transcriber Logo** choice (`transcriber`) draws the mark from the canonical app icon. `loadCanonicalMarkMask` crops the `canonicalMarkSourceRect` region, turns the blue waveform into a template mask and the renderer draws it at a fixed size. When the mask is unavailable, the renderer falls back to the bundled `menu_m_template` image or the `waveform` symbol.
 
 Every other choice builds an `NSImage` from an SF Symbol. The returned image is a template image in both paths. `statusTitle` builds the text beside the image from the dictation hotkey cue and an optional detail string.
 

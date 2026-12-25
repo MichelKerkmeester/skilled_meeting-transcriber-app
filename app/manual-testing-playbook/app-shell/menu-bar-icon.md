@@ -35,7 +35,7 @@ Preconditions:
 4. Click the tile whose help text reads **Microphone**.
 5. Look at the menu bar beside the clock.
 6. Look at the top of the sidebar.
-7. Click the tile whose help text reads **Skilled Transcriber Logo**.
+7. Click the tile whose help text reads **Transcriber Logo**.
 8. Look at the menu bar again.
 
 ### Expected Signals
@@ -45,7 +45,7 @@ Preconditions:
 - Step 4: the outline moves to the **Microphone** tile.
 - Step 5: the menu bar shows a microphone symbol where the Skilled Transcriber mark was.
 - Step 6: the top of the sidebar keeps the Skilled Transcriber brand mark, so only the menu bar symbol changes.
-- Step 7: the outline moves to the **Skilled Transcriber Logo** tile.
+- Step 7: the outline moves to the **Transcriber Logo** tile.
 - Step 8: the menu bar shows the Skilled Transcriber waveform mark again.
 
 ### Evidence
