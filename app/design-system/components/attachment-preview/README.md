@@ -2,9 +2,9 @@
 
 A host-supplied, transient file preview. Tier 1, a single molecule. The component never reads files.
 
-**Anatomy.** A `preview` slot 160 by 96 points on the theme surface with a 6 point corner radius, a `title` slot in 13 point ink limited to two lines, a `detail` slot in muted 12 point ink limited to one line, and an optional `remove` slot with a 24 point x button, all on a 160 point wide card with a 8 point corner radius.
+**Anatomy.** A `preview` slot 160 by 96 points on the theme surface with a 6 point corner radius, a `title` slot in 13 point ink limited to two lines, a `detail` slot in muted 12 point ink limited to one line, and an optional `remove` slot with a 24 point x button, all on a card with an 8 point corner radius. The card is 176 points wide overall, with a 160 point content frame and 8 points of padding on each side.
 
-**Variants and sizes.** One size, 160 points wide. `showsPreview` false hides the preview area, and `preview` takes a host-drawn image, falling back to the icon glyph at 32 points.
+**Variants and sizes.** One size, 176 points wide overall, with a 160 point content frame and 8 points of padding on each side. `showsPreview` false hides the preview area, and `preview` takes a host-drawn image, falling back to the icon glyph at 32 points.
 
 **States.** Rest, hover and pressed on the remove button when present, and focused with the shared focus ring.
 
