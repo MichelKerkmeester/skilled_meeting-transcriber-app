@@ -2,7 +2,7 @@
 name: sk-cli-skilled-transcriber
 description: "Run your Skilled Transcriber meeting library: file meetings, write daily and weekly recaps, roll up action items, edit notes safely."
 allowed-tools: [Read, Write, Edit, Bash, Glob, Grep]
-version: 0.1.13.0
+version: 0.1.14.0
 ---
 
 <!-- Keywords: Skilled Transcriber, meetings, meeting notes, transcript, recap, daily recap, weekly recap, action items, to-dos, decisions, file meetings, move meetings, folders, product strategy, daily, strategy person, meeting template, daily template, custom words, vocabulary, dictionary, transcriber-cli, re-transcribe, resummarize, re-summarize, regenerate summaries, batch resummarize, updated templates, recordings, biscotti import, transcription model, speaker names, improve transcript, reading copy, folder structure, export notes, meeting-notes, export tree -->
@@ -41,6 +41,8 @@ Representative phrases: "daily recap", "weekly recap", "what's open for me", "fi
 ## 2. SMART ROUTING
 
 [`references/system-map.md`](./references/system-map.md) loads first in every session as the base model. The request's topic then adds one or two references: filing with the structure review, recaps and action items, notes with templates and the vocabulary review, improving one meeting, batch re-summarization after template changes, the CLI capabilities, the data model for other database writes, or the history and open items. App questions about the fork, Keychain credentials, Chat architecture, history skills, screen recording, MedASR, Phonon, cleanup models or typography load [`references/app/README.md`](./references/app/README.md).
+
+When the folder `sk-local--skilled-transcriber/` exists beside this one, read its `SKILL.md` after this file for the operator's own names and folders. Without it, continue as normal.
 
 A request that is not about the Skilled Transcriber library matches nothing here. Say so instead of loading a near-miss reference.
 
@@ -122,6 +124,7 @@ The task is complete when:
 
 ### Related Workflows
 
+- [`sk-setup--skilled-transcriber`](../sk-setup--skilled-transcriber/SKILL.md) builds and checks an operator's own local skill.
 - The upstream `transcriber-agent` skill defines the CLI contract this skill builds on.
 - `system-spec-kit` (in the Skilled repository) owns the spec packets under `specs/system/`.
 - The operator's guide is [`references/user-guide.md`](./references/user-guide.md). Keep it in step when a procedure the operator follows changes.

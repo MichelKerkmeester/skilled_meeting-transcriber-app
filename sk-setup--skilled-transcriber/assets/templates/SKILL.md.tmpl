@@ -1,0 +1,95 @@
+---
+name: sk-local-skilled-transcriber
+description: "Local facts for one Skilled Transcriber library: people, folders, meeting names, sharing and operator decisions."
+allowed-tools: [Read, Write, Edit, Bash, Glob, Grep]
+version: 1.0.0.0
+---
+
+<!-- Keywords: {{KEYWORDS}} -->
+
+# Skilled Transcriber at {{ORGANISATION}}
+
+The local layer on top of `sk-cli--skilled-transcriber/`. That skill owns every step, safety rule and script. This one holds the facts of one setup. It names people and meetings, so it stays out of the public repository.
+
+---
+
+## 1. WHEN TO USE
+
+### Activation Triggers
+
+- A request names a colleague, a meeting series or a folder of this setup.
+- A meeting needs a name, people or a folder.
+- Summaries go to the shared destination.
+
+### When NOT to Use
+
+- A request that needs no local fact: `sk-cli--skilled-transcriber/` alone.
+- Work on the app's code: `sk-code--skilled-transcriber/`.
+
+---
+
+## 2. SMART ROUTING
+
+Read the public skill first. A name, series, folder or shared page in the request then selects the local reference that holds it. Sharing also loads folders and people.
+
+A request without a local fact matches nothing here, so continue with the public skill.
+
+The machine router, its intent signals and resource map live in [`ROUTER.md`](./ROUTER.md), which calls `discover_markdown_resources()` and `_guard_in_skill()` and returns `UNKNOWN_FALLBACK` on no match. Read it before loading a skill-local resource.
+
+---
+
+## 3. HOW IT WORKS
+
+### Workflow
+
+1. Load the routed local reference beside the public one.
+2. Check a name or folder against the live library before using it.
+3. Follow the public procedure with the local facts.
+4. Update this skill in the same turn when the operator changes a fact.
+
+### Verification
+
+`python3 -I sk-setup--skilled-transcriber/scripts/check_local_skill.py` prints no `FAIL` line.
+
+---
+
+## 4. RULES
+
+### ✅ ALWAYS
+
+1. Treat the live library as the truth and correct this skill when it differs.
+2. Record an operator exception with its date and scope.
+
+### ❌ NEVER
+
+1. Copy a fact from here into the public repository.
+2. Store a transcript, summary, recording, database copy, email address or API key here.
+
+### ⚠️ ESCALATE IF
+
+1. Meeting content would go anywhere the operator did not name.
+2. A person or folder cannot be identified.
+
+---
+
+## 5. SUCCESS CRITERIA
+
+- The result uses the local names and folders.
+- The checker passes after a change to this skill.
+
+---
+
+## 6. INTEGRATION POINTS
+
+- `sk-cli--skilled-transcriber/` owns the procedures.
+- `sk-setup--skilled-transcriber/` owns the templates and the checker.
+- `local-settings.json` holds the filing rules the hook reads.
+
+---
+
+## 7. REFERENCES AND RELATED RESOURCES
+
+- [People](./references/people.md)
+- [Folders and names](./references/folders-and-names.md)
+- [Sharing](./references/sharing.md)
+- [Decisions](./references/decisions.md)

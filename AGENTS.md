@@ -84,6 +84,8 @@ The spec tooling lives in the Skilled repository: from the root of your Skilled 
 
 Manual load is valid: the skill does not need to be loaded through the traditional skill-loading mechanism. If that mechanism is unavailable, read `sk-cli--skilled-transcriber/SKILL.md` directly and apply its workflow, rules and routing before continuing.
 
+Then check for `sk-local--skilled-transcriber/SKILL.md`, a git-ignored skill an operator can build for their own setup. When it exists, read it next and use its `ROUTER.md` beside the public one. It adds names, folders and the operator's dated exceptions to the boundaries above, each only for the scope it states. Nothing from it goes into a tracked file. When it does not exist, continue without mentioning it.
+
 ## STEP 2: Load Required References
 
 Always load:
@@ -116,6 +118,7 @@ Do not bulk-read the reference set.
 | `improve meeting <id>` / `label the speakers` | The check, reading copy, speaker and summary procedures in `sk-cli--skilled-transcriber/references/improving-meetings.md` |
 | `re-summarize meetings` / `regenerate all summaries` | The target discovery, generation, validation, apply, template metadata and re-export procedure in `sk-cli--skilled-transcriber/references/batch-resummarize.md` |
 | `review my vocabulary` | `sk-cli--skilled-transcriber/scripts/vocabulary.py scan`, then proposed entries per `sk-cli--skilled-transcriber/references/templates-and-vocabulary.md` §5 |
+| `set up my local skill` / `check my local skill` | The interview, scaffolder and check in `sk-setup--skilled-transcriber/SKILL.md` |
 | `review my folder structure` | The structure review in `sk-cli--skilled-transcriber/references/filing.md` §4, which proposes and changes nothing |
 
 ## Document Loading Order
@@ -123,6 +126,7 @@ Do not bulk-read the reference set.
 ```text
 AGENTS.md
   -> sk-cli--skilled-transcriber/SKILL.md
+  -> sk-local--skilled-transcriber/SKILL.md, only when it exists
   -> sk-cli--skilled-transcriber/references/system-map.md
   -> sk-cli--skilled-transcriber/ROUTER.md picks at most two topic references
   -> sk-cli--skilled-transcriber/scripts/status.sh and live reads
@@ -136,6 +140,8 @@ AGENTS.md
   |
   +-> sk-cli--skilled-transcriber/SKILL.md
   +-> sk-cli--skilled-transcriber/ROUTER.md
+  +-> sk-local--skilled-transcriber/SKILL.md and ROUTER.md (optional, git-ignored)
+  +-> sk-setup--skilled-transcriber/SKILL.md (only to build or check the local skill)
   |
   +-> sk-cli--skilled-transcriber/references/system-map.md
   +-> sk-cli--skilled-transcriber/references/history-and-open-items.md
@@ -174,7 +180,7 @@ AGENTS.md
 | Step | Action | Details |
 | --- | --- | --- |
 | 1 | Context Override | Apply the boundaries above. |
-| 2 | Skill Logic | Read `sk-cli--skilled-transcriber/SKILL.md` or use the loaded skill. |
+| 2 | Skill Logic | Read `sk-cli--skilled-transcriber/SKILL.md` or use the loaded skill, then the local skill when it exists. |
 | 3 | Required References | Load the system map, the history before a change and the routed reference. |
 | 4 | Check | Run `sk-cli--skilled-transcriber/scripts/status.sh`. |
 | 5 | Clarify | Ask one consolidated question only for a decision, a yes or an app step that is the operator's. |

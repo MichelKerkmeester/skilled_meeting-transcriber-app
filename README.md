@@ -135,6 +135,7 @@ Nothing syncs to a cloud account. The app sends no network analytics. The local 
 
 The skill sits in `sk-cli--skilled-transcriber/` at the repository root and loads in Claude Code, OpenCode and Pi, or any agent CLI that reads `AGENTS.md`. It teaches an agent how your library is laid out, which folders a meeting belongs in and which changes need the app closed and a dated backup first.
 
+- **Your own local skill** - say "set up my local skill" and [the setup skill](sk-setup--skilled-transcriber/README.md) builds a private, git-ignored one with your colleagues, folders and meeting names.
 - **Daily and weekly recaps** - built from meeting notes and transcripts instead of screen capture, decision-first, with owners and sources.
 - **Open action items** - unticked items from app summaries and your written notes, grouped by owner.
 - **Filing rules** - your ordered folder rules, applied in order, with a question when a meeting sits on the edge of a rule.
@@ -318,6 +319,7 @@ Our own code and documentation are licensed under the [Apache License 2.0](LICEN
 
 - [User Guide](sk-cli--skilled-transcriber/references/user-guide.md) - your own steps in Skilled Transcriber.
 - [Skill](sk-cli--skilled-transcriber/SKILL.md) - workflow, rules and references for the agent skill.
+- [Local Skill Setup](sk-setup--skilled-transcriber/README.md) - build a private skill for your own people and folders.
 - [Agent Bootstrap](AGENTS.md) - identity, boundaries and the change protocol.
 - [Router](sk-cli--skilled-transcriber/ROUTER.md) - intents, resources and loading rules.
 - [System Map](sk-cli--skilled-transcriber/references/system-map.md) - where the app keeps its data and how each part changes.

@@ -87,3 +87,7 @@ specs/**/containment/
 /.pi
 /.skilled
 /.vibe
+
+# sk-local--skilled-transcriber/: your own private skill, built with sk-setup--skilled-transcriber/. It names people and
+# meetings, so it never enters this repository
+/sk-local--skilled-transcriber/

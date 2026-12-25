@@ -1,0 +1,59 @@
+{
+  "schema_version": 2,
+  "skill_id": "sk-setup-skilled-transcriber",
+  "family": "sk-util",
+  "category": "utility",
+  "deprecated": false,
+  "edges": {
+    "depends_on": [],
+    "enhances": [],
+    "siblings": [],
+    "conflicts_with": [],
+    "prerequisite_for": []
+  },
+  "domains": [
+    "skilled-transcriber",
+    "local-skill",
+    "private-skill",
+    "setup",
+    "meeting-library"
+  ],
+  "intent_signals": [
+    "set up my local skill",
+    "create a private skill for my meetings",
+    "teach the agent my team",
+    "remember my meeting folders",
+    "check my local skill"
+  ],
+  "derived": {
+    "trigger_phrases": [
+      "set up my local skill",
+      "private meeting skill",
+      "check my local skill"
+    ],
+    "key_topics": [
+      "local-skill",
+      "setup",
+      "privacy"
+    ],
+    "key_files": [
+      "sk-setup--skilled-transcriber/SKILL.md",
+      "sk-setup--skilled-transcriber/ROUTER.md"
+    ],
+    "entities": [
+      {
+        "name": "sk-setup-skilled-transcriber",
+        "kind": "skill",
+        "path": "sk-setup--skilled-transcriber/SKILL.md",
+        "source": "derived"
+      }
+    ],
+    "source_docs": [
+      "SKILL.md",
+      "ROUTER.md"
+    ],
+    "causal_summary": "Builds and checks a git-ignored local skill that holds the facts of one meeting library.",
+    "created_at": "2026-12-25T13:20:00Z",
+    "last_updated_at": "2026-12-25T13:20:00Z"
+  }
+}
