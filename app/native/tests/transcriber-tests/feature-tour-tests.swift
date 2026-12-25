@@ -21,6 +21,16 @@ struct FeatureTourTests {
         #expect(source.contains("TranscriberMotion.animation(TranscriberMotion.reveal, reduceMotion: reduceMotion)"))
     }
 
+    @Test("the tour footer steps with arrows and ends with a check")
+    func footerGlyphs() throws {
+        let source = try String(contentsOf: URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("sources/native-app/feature-tour-view.swift"), encoding: .utf8)
+        #expect(source.contains("TranscriberButtonLabel(\"Back\", leading: .arrowLeft)"))
+        #expect(source.contains("TranscriberButtonLabel(\"Next\", trailing: .arrowRight)"))
+        #expect(source.contains("TranscriberButtonLabel(\"Done\", leading: .check)"))
+    }
+
     @MainActor @Test("new badges dismiss individually and remain dismissed across relaunches")
     func featureDiscoveryPersistence() throws {
         let suite = "transcriber.feature-discovery.tests.\(UUID().uuidString)"

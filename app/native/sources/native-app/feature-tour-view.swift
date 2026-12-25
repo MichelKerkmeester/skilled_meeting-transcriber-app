@@ -440,7 +440,7 @@ struct FeatureTourOverlay: View {
                 Spacer()
 
                 if stepIndex > 0 {
-                    Button(action: onBack) { TranscriberButtonLabel("Back", leading: .caretLeft) }
+                    Button(action: onBack) { TranscriberButtonLabel("Back", leading: .arrowLeft) }
                         .buttonStyle(.transcriber(.secondary, size: .regular))
                 }
 
@@ -448,7 +448,7 @@ struct FeatureTourOverlay: View {
                     if stepIndex == tour.steps.count - 1 {
                         TranscriberButtonLabel("Done", leading: .check)
                     } else {
-                        TranscriberButtonLabel("Next", trailing: .caretRight)
+                        TranscriberButtonLabel("Next", trailing: .arrowRight)
                     }
                 }
                 .buttonStyle(.transcriber(.primary, size: .regular))
