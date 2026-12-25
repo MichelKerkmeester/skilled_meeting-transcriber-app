@@ -163,10 +163,12 @@ struct SettingsView: View {
     let appState: AppState
     let controller: TranscriberController
     @ObservedObject private var cotypist = CotypistSetup.shared
+    /// Keeps the count of one test's page apart from pages other tests draw at the same time.
+    private let counterScope: String
     /// A pane counts as shown while the Settings page is the main window's open page.
     private var isShown: Bool { appState.selectedTab == .settings }
 
-    private enum OpenAIConnectionTestState: Equatable {
+    fileprivate enum OpenAIConnectionTestState: Equatable {
         case idle
         case testing
         case success
@@ -222,9 +224,10 @@ struct SettingsView: View {
     @State private var openAITestState: OpenAIConnectionTestState = .idle
     @State private var stacksSettingsControls = false
 
-    init(appState: AppState, controller: TranscriberController) {
+    init(appState: AppState, controller: TranscriberController, counterScope: String = "") {
         self.appState = appState
         self.controller = controller
+        self.counterScope = counterScope
         _selectedPane = State(initialValue: appState.selectedSettingsPane)
     }
 
@@ -247,8 +250,6 @@ struct SettingsView: View {
     // Uniform width for menus and fields; switches use `settingsCompactRow`.
     @Environment(\.transcriberPageWidth) private var pageWidth
     @Environment(\.settingsTrailingRoom) private var trailingRoom
-    /// The width the form is centred in, which places the Widgets editor.
-    @State private var formAreaWidth: CGFloat = 0
     private let controlWidth = SettingsLayout.controlWidth
     // Model/provider rows use the same default as every other settings control.
     private var meetingControlWidth: CGFloat { controlWidth }
@@ -472,7 +473,10 @@ struct SettingsView: View {
                     if isLoadingForm {
                         SettingsFormSkeleton()
                     } else {
-                        paneContent
+                        SettingsPaneShell(inputs: paneInputs, counterScope: counterScope) { inputs in
+                            paneContent(inputs)
+                        }
+                        .equatable()
                     }
                 }
                 .background {
@@ -499,13 +503,7 @@ struct SettingsView: View {
                 .padding(.top, rem(SettingsFormMetrics.formTopInset))
                 .padding(.bottom, TranscriberTheme.spacing32)
                 .frame(maxWidth: .infinity)
-                .background {
-                    GeometryReader { proxy in
-                        Color.clear
-                            .onAppear { formAreaWidth = proxy.size.width }
-                            .onChange(of: proxy.size.width) { _, width in formAreaWidth = width }
-                    }
-                }
+                .coordinateSpace(name: SettingsFormArea.name)
                 // The scroll view runs to the window's edge. The form stays by the side list and
                 // only the Widgets editor reaches into this margin.
                 .padding(.trailing, trailingRoom)
@@ -721,9 +719,82 @@ struct SettingsView: View {
 
     private let customIndicatorPositionLabel = "Custom (drag to reposition)"
 
+    /// What the open pane reads from the page's own value, compared before the pane is described
+    /// again. A width step changes none of these, so the pane takes its new size in layout without
+    /// being described again. What the pane reads from an observed object, such as the config or
+    /// the zoom, stays out and reaches the shell directly.
+    private var paneInputs: SettingsPaneInputs {
+        let cotypistState: SettingsCotypistState
+        switch cotypist.state {
+        case .off: cotypistState = .off
+        case .on: cotypistState = .on
+        case .addingInputSource: cotypistState = .addingInputSource
+        }
+        let cotypistModelState: SettingsCotypistModelState
+        switch cotypist.modelState {
+        case .ready: cotypistModelState = .ready
+        case .missing: cotypistModelState = .missing
+        case .unavailable: cotypistModelState = .unavailable
+        case .downloading(let fraction): cotypistModelState = .downloading(fraction)
+        case .failed(let message): cotypistModelState = .failed(message)
+        }
+        let calendarInputs = calendarRender.map { state in
+            SettingsCalendarRenderInputs(macAccess: state.macAccess,
+                                         setupExpanded: state.setupExpanded,
+                                         pendingConsent: state.pendingConsent,
+                                         forms: ObjectIdentifier(state.forms),
+                                         jumpSection: state.jumpSection)
+        }
+        let widgetsInputs = widgetsEditorRender.map { state in
+            SettingsWidgetsEditorRenderInputs(startsMoving: state.startsMoving, loading: state.loading,
+                                              initialHover: state.initialHover, initialConflict: state.initialConflict,
+                                              initialVisit: state.initialVisit,
+                                              refusedColumns: state.initialRefusedStep?.columns,
+                                              refusedRows: state.initialRefusedStep?.rows,
+                                              selected: state.selected, screen: state.screen?.rawValue,
+                                              now: state.now, usesSamples: state.usesSamples,
+                                              calendarAllowed: state.calendarAllowed)
+        }
+        return SettingsPaneInputs(
+            selectedPane: selectedPane,
+            controlWidth: controlWidth,
+            stacksSettingsControls: stacksSettingsControls,
+            chatGPTSignInError: chatGPTSignInError,
+            focusedIntegerLabel: focusedIntegerLabel,
+            isSigningInChatGPT: isSigningInChatGPT,
+            claudeCodeAuthStatus: claudeCodeAuthStatus,
+            claudeCodeSignInError: claudeCodeSignInError,
+            isShowingInvalidClaudeCodeExecutableAlert: isShowingInvalidClaudeCodeExecutableAlert,
+            isWaitingForClaudeCodeSignIn: isWaitingForClaudeCodeSignIn,
+            isShowingClaudeCodeAdvanced: isShowingClaudeCodeAdvanced,
+            isShowingSummaryOutputAdvanced: isShowingSummaryOutputAdvanced,
+            ownCalendarForms: ObjectIdentifier(ownCalendarForms),
+            calendarRender: calendarInputs,
+            isShowingMeetingsJump: isShowingMeetingsJump,
+            meetingsJumpRender: meetingsJumpRender,
+            keyOwner: keyOwner,
+            widgetsEditorRender: widgetsInputs,
+            meetingsJumpIndex: meetingsJumpIndex,
+            meetingsJumpCurrent: meetingsJumpCurrent,
+            meetingsJumpTriggerFocused: meetingsJumpTriggerFocused,
+            isPreviewingClip: isPreviewingClip,
+            systemAudioGranted: systemAudioGranted,
+            isCheckingSystemAudioPermission: isCheckingSystemAudioPermission,
+            calendarPermission: ObjectIdentifier(calendarPermission),
+            calendarSourcesRefresh: SettingsCalendarSourcesRefreshInputs(pendingCount: calendarSourcesRefresh.pendingCount,
+                                                                       hasLoaded: calendarSourcesRefresh.hasLoaded),
+            openAITestState: openAITestState,
+            presentationCatalog: ObjectIdentifier(presentationCatalog),
+            anthropicWorkspaceIDDescription: anthropicWorkspaceIDDescription,
+            cotypistState: cotypistState,
+            cotypistModelState: cotypistModelState,
+            cotypistSuggestsRelogin: cotypist.suggestsRelogin
+        )
+    }
+
     @ViewBuilder
-    private var paneContent: some View {
-        switch selectedPane {
+    private func paneContent(_ inputs: SettingsPaneInputs) -> some View {
+        switch inputs.selectedPane {
         case .general:
             generalSettingsPane
         case .dictation:
@@ -2965,23 +3036,22 @@ struct SettingsView: View {
 
             // The editor carries its own heading and surfaces, so it stands without a card and
             // keeps the anchor that Edit widgets scrolls to.
-            WidgetSettingsSection(
-                events: appState.upcomingCalendarEvents,
-                calendarAllowed: CalendarAccountsPresentation.suppliesMeetings(
-                    macAccess: calendarPermission.granted, accounts: appState.calendarAccounts),
-                onReviewCalendar: requestCalendarPermission,
-                screen: appState.widgetsPageScreen,
-                revealInspector: { appState.settingsSearchAnchor = "widget-inspector" },
-                onOpenPage: controller.openWidgetsPage,
-                renderState: widgetsEditorRender
-            )
-            .padding(.top, rem(SettingsFormMetrics.headinglessTopSpacing))
-            .id(SettingsSearchIndex.anchor("Widgets"))
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel("Widgets")
-            // The editor alone grows past the form's column.
-            .padding(.leading, -widgetsOverhang.leading)
-            .padding(.trailing, -widgetsOverhang.trailing)
+            SettingsWidgetsOverhang {
+                WidgetSettingsSection(
+                    events: appState.upcomingCalendarEvents,
+                    calendarAllowed: CalendarAccountsPresentation.suppliesMeetings(
+                        macAccess: calendarPermission.granted, accounts: appState.calendarAccounts),
+                    onReviewCalendar: requestCalendarPermission,
+                    screen: appState.widgetsPageScreen,
+                    revealInspector: { appState.settingsSearchAnchor = "widget-inspector" },
+                    onOpenPage: controller.openWidgetsPage,
+                    renderState: widgetsEditorRender
+                )
+                .padding(.top, rem(SettingsFormMetrics.headinglessTopSpacing))
+                .id(SettingsSearchIndex.anchor("Widgets"))
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel("Widgets")
+            }
 
             if appState.config.maraudersMapUnlocked {
                 settingsSection("Marauder\u{2019}s Map") {
@@ -3000,12 +3070,6 @@ struct SettingsView: View {
                 .settingsFormColumn()
             }
         }
-    }
-
-    private var widgetsOverhang: (leading: CGFloat, trailing: CGFloat) {
-        SettingsPageMetrics.widgetsOverhang(
-            area: formAreaWidth, room: trailingRoom,
-            gutter: TranscriberFluidLength.pageGutter.points(width: pageWidth), factor: TranscriberTheme.zoom.factor)
     }
 
     /// The menu bar icon options in even rows, so no option stands alone on a ragged line. Every option keeps its own focus ring, help and accessible name.
@@ -4485,4 +4549,189 @@ private extension SettingsView {
             pendingConsent: calendarRender?.pendingConsent
         )
     }
+}
+
+// MARK: - 9. WIDGETS OVERHANG
+
+/// The name of the form area the Widgets editor measures itself against.
+private enum SettingsFormArea {
+    static let name = "settings.formArea"
+}
+
+/// The Widgets editor alone grows past the form's column into the room the page leaves on its
+/// right. It measures the form area and the overhang here, so a width step lays the editor out
+/// again without describing the Appearance pane.
+private struct SettingsWidgetsOverhang<Content: View>: View {
+    @Environment(\.transcriberPageWidth) private var pageWidth
+    @Environment(\.settingsTrailingRoom) private var trailingRoom
+    /// The width the form is centred in, which places the editor.
+    @State private var areaWidth: CGFloat = 0
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        let overhang = SettingsPageMetrics.widgetsOverhang(
+            area: areaWidth, room: trailingRoom,
+            gutter: TranscriberFluidLength.pageGutter.points(width: pageWidth),
+            factor: TranscriberTheme.zoom.factor)
+        content
+            .padding(.leading, -overhang.leading)
+            .padding(.trailing, -overhang.trailing)
+            .onGeometryChange(for: CGFloat.self) { proxy in
+                proxy.bounds(of: .named(SettingsFormArea.name))?.width ?? 0
+            } action: { width in
+                if areaWidth != width { areaWidth = width }
+            }
+    }
+}
+
+// MARK: - 10. SETTINGS PANE SHELL
+
+/// The typeahead state the Experimental pane reads, kept apart from the shared observable object
+/// so the shell compares its value.
+private enum SettingsCotypistState: Equatable {
+    case off
+    case on
+    case addingInputSource
+}
+
+/// The typeahead model state the Cotypist rows draw, as a value the shell compares.
+private enum SettingsCotypistModelState: Equatable {
+    case ready
+    case missing
+    case unavailable
+    case downloading(Double)
+    case failed(String)
+}
+
+/// What the Calendars setting reads from the render fixture, compared by value so a change of
+/// the fixture describes the Meetings pane again.
+private struct SettingsCalendarRenderInputs: Equatable {
+    let macAccess: Bool
+    let setupExpanded: Bool
+    let pendingConsent: CalendarAccount?
+    let forms: ObjectIdentifier
+    let jumpSection: String?
+}
+
+/// What the Widgets editor reads from the render fixture, compared by value so a change of the
+/// fixture describes the Appearance pane again.
+private struct SettingsWidgetsEditorRenderInputs: Equatable {
+    let startsMoving: Bool
+    let loading: Bool
+    let initialHover: Int?
+    let initialConflict: String?
+    let initialVisit: Int?
+    let refusedColumns: Int?
+    let refusedRows: Int?
+    let selected: Int?
+    let screen: String?
+    let now: Date?
+    let usesSamples: Bool
+    let calendarAllowed: Bool?
+}
+
+/// The calendar source refresh progress the Meetings pane draws, as a value the shell compares.
+private struct SettingsCalendarSourcesRefreshInputs: Equatable {
+    let pendingCount: Int
+    let hasLoaded: Bool
+}
+
+/// Everything the open pane reads from the page's own value. A width step of the page moves only
+/// the gutters, the trailing room and the frame around the pane, none of them here, so the pane
+/// is not described again. A section change, a stacked control column, a disclosure, a question
+/// the page keeps in its own state or a fixture change is an input, and there the pane follows.
+/// What the pane reads from an observable object stays out and reaches the shell directly.
+private struct SettingsPaneInputs: Equatable {
+    let selectedPane: SettingsPane
+    let controlWidth: CGFloat
+    let stacksSettingsControls: Bool
+    let chatGPTSignInError: String?
+    let focusedIntegerLabel: String?
+    let isSigningInChatGPT: Bool
+    let claudeCodeAuthStatus: ClaudeCodeAuthenticationStatus?
+    let claudeCodeSignInError: String?
+    let isShowingInvalidClaudeCodeExecutableAlert: Bool
+    let isWaitingForClaudeCodeSignIn: Bool
+    let isShowingClaudeCodeAdvanced: Bool
+    let isShowingSummaryOutputAdvanced: Bool
+    let ownCalendarForms: ObjectIdentifier
+    let calendarRender: SettingsCalendarRenderInputs?
+    let isShowingMeetingsJump: Bool
+    let meetingsJumpRender: String?
+    let keyOwner: SettingsKeyOwner
+    let widgetsEditorRender: SettingsWidgetsEditorRenderInputs?
+    let meetingsJumpIndex: Int
+    let meetingsJumpCurrent: String?
+    let meetingsJumpTriggerFocused: Bool
+    let isPreviewingClip: Bool
+    let systemAudioGranted: Bool
+    let isCheckingSystemAudioPermission: Bool
+    let calendarPermission: ObjectIdentifier
+    let calendarSourcesRefresh: SettingsCalendarSourcesRefreshInputs
+    let openAITestState: SettingsView.OpenAIConnectionTestState
+    let presentationCatalog: ObjectIdentifier
+    let anthropicWorkspaceIDDescription: String
+    let cotypistState: SettingsCotypistState
+    let cotypistModelState: SettingsCotypistModelState
+    let cotypistSuggestsRelogin: Bool
+
+    static func == (left: Self, right: Self) -> Bool {
+        left.selectedPane.rawValue == right.selectedPane.rawValue
+            && left.controlWidth == right.controlWidth
+            && left.stacksSettingsControls == right.stacksSettingsControls
+            && left.chatGPTSignInError == right.chatGPTSignInError
+            && left.focusedIntegerLabel == right.focusedIntegerLabel
+            && left.isSigningInChatGPT == right.isSigningInChatGPT
+            && left.claudeCodeAuthStatus == right.claudeCodeAuthStatus
+            && left.claudeCodeSignInError == right.claudeCodeSignInError
+            && left.isShowingInvalidClaudeCodeExecutableAlert == right.isShowingInvalidClaudeCodeExecutableAlert
+            && left.isWaitingForClaudeCodeSignIn == right.isWaitingForClaudeCodeSignIn
+            && left.isShowingClaudeCodeAdvanced == right.isShowingClaudeCodeAdvanced
+            && left.isShowingSummaryOutputAdvanced == right.isShowingSummaryOutputAdvanced
+            && left.ownCalendarForms == right.ownCalendarForms
+            && left.calendarRender == right.calendarRender
+            && left.isShowingMeetingsJump == right.isShowingMeetingsJump
+            && left.meetingsJumpRender == right.meetingsJumpRender
+            && left.keyOwner == right.keyOwner
+            && left.widgetsEditorRender == right.widgetsEditorRender
+            && left.meetingsJumpIndex == right.meetingsJumpIndex
+            && left.meetingsJumpCurrent == right.meetingsJumpCurrent
+            && left.meetingsJumpTriggerFocused == right.meetingsJumpTriggerFocused
+            && left.isPreviewingClip == right.isPreviewingClip
+            && left.systemAudioGranted == right.systemAudioGranted
+            && left.isCheckingSystemAudioPermission == right.isCheckingSystemAudioPermission
+            && left.calendarPermission == right.calendarPermission
+            && left.calendarSourcesRefresh == right.calendarSourcesRefresh
+            && left.openAITestState == right.openAITestState
+            && left.presentationCatalog == right.presentationCatalog
+            && left.anthropicWorkspaceIDDescription == right.anthropicWorkspaceIDDescription
+            && left.cotypistState == right.cotypistState
+            && left.cotypistModelState == right.cotypistModelState
+            && left.cotypistSuggestsRelogin == right.cotypistSuggestsRelogin
+    }
+}
+
+/// The open pane of the Settings page, described again only when an input changes. A step of a
+/// resize moves the gutters, the trailing room and the frame around the pane and mostly none of
+/// the inputs, so the pane takes its new size in layout and none of its rows is built again. The
+/// closure runs in this shell's own body, which is how it reads the pane's observable sources
+/// live and is not called at all while the inputs stand.
+private struct SettingsPaneShell<Content: View>: View, Equatable {
+    let inputs: SettingsPaneInputs
+    let counterScope: String
+    @ViewBuilder let content: (SettingsPaneInputs) -> Content
+
+    nonisolated static func == (left: Self, right: Self) -> Bool {
+        left.inputs == right.inputs
+    }
+
+    var body: some View {
+        let _ = PerformanceCounters.count(.settingsPaneRuns, scope: counterScope)
+        content(inputs)
+    }
+}
+
+extension PerformanceCounters.Name {
+    /// The open pane of the Settings page was described again.
+    static let settingsPaneRuns = PerformanceCounters.Name(rawValue: "settingsPaneRuns")
 }
