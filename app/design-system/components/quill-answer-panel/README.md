@@ -6,9 +6,9 @@ The black Quill answer surface under the notch with a scrolling answer and a fix
 
 **Variants and sizes.** Content height stays within 96 and 420 points. A short or two-line answer fits its content with the board gaps and no empty height. Long answers scroll while the footer stays reachable, and the lower 24 points of the viewport fade while more of the answer follows. Its sides and round bottom carry the accent edge every panel under the camera shares. The footer is 26 points high. The panel stays at actual size when the main window zooms.
 
-**States.** Copy and New conversation show a plate on hover and press. New conversation ends the shown answer and starts listening for the next question. The close button only ends it. Copy shows Copied briefly after a copy and resets when the answer changes. The follow-up field keeps Return reserved for typing. Reduce Motion removes no state.
+**States.** Copy and New conversation show a plate on hover and press. New conversation ends the shown answer and starts listening for the next question. The close button only ends it. Copy shows Copied after a copy and resets when the answer changes. The follow-up field keeps Return reserved for typing. Reduce Motion removes no state.
 
-**Keyboard and accessibility.** Copy, New conversation and Follow up are native buttons with visible labels and help text. VoiceOver reads the question, the answer as selectable text and the three actions in order. New conversation keeps its help and accessibility name.
+**Keyboard and accessibility.** Copy, New conversation and Follow up are native buttons with visible labels and accessibility labels. New conversation also carries a help text. VoiceOver reads the question, the answer as selectable text and the three actions in order. New conversation keeps its help and accessibility name.
 
 **Usage.**
 
