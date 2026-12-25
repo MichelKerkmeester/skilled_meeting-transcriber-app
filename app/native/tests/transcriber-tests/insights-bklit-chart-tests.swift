@@ -603,7 +603,7 @@ struct InsightsBklitChartTests {
         let calendar = Self.utc
         let notice = InsightsPageLogic.firstDictationNotice(try #require(snapshot.firstDictation), now: Self.now, calendar: calendar)
         #expect(notice.title == "Your first dictation is in Notes")
-        #expect(notice.message == "You dictated 24 words today. Dictate again tomorrow to reach a two-day streak.")
+        #expect(notice.message == "You dictated 24 words today. Dictate again tomorrow to reach a two\u{2011}day streak.")
 
         let items = InsightsPageLogic.periodItems(snapshot)
         #expect(items.map(\.value) == ["24", "0", "0", "96"])

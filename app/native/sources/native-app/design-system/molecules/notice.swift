@@ -175,6 +175,9 @@ struct TranscriberNotice: View {
     var detail: String? = nil
     var statusRows: [ProgressStatusRow] = []
     var symbol: String? = nil
+    /// A mark other than the style's own, for a panel or outcome card that keeps its style's inks
+    /// and needs a warning's shape.
+    var glyph: TranscriberPhosphorName? = nil
     var actionTitle: String? = nil
     var actionIsEnabled = true
     var action: (() -> Void)? = nil
@@ -396,7 +399,7 @@ struct TranscriberNotice: View {
                 if let symbol {
                     TranscriberStoredIcon(symbol: symbol, size: m.glyphSmall)
                 } else {
-                    TranscriberIcon(Self.panelGlyph(style), size: m.glyphSmall, weight: .state)
+                    TranscriberIcon(glyph ?? Self.panelGlyph(style), size: m.glyphSmall, weight: .state)
                 }
             }
             .foregroundStyle(ink)
@@ -589,7 +592,7 @@ struct TranscriberNotice: View {
     private var outcome: some View {
         let tone = Self.outcomeTone(style)
         return HStack(alignment: .firstTextBaseline, spacing: TranscriberNoticeMetrics.rowGap) {
-            TranscriberIcon(Self.panelGlyph(style), size: TranscriberNoticeMetrics.glyphSize)
+            TranscriberIcon(glyph ?? Self.panelGlyph(style), size: TranscriberNoticeMetrics.glyphSize)
                 .foregroundStyle(tone?.ink ?? TranscriberTheme.textPrimary)
                 .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + TranscriberTheme.spacing4 }
                 .accessibilityHidden(true)

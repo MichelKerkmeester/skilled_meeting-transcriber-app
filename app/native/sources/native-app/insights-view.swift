@@ -575,7 +575,7 @@ enum InsightsPageLogic {
         let isToday = calendar.isDate(first.day, inSameDayAs: now)
         let dayText = isToday ? "today" : "on \(fullDateText(first.day, calendar: calendar))"
         let title = "Your first dictation is in \(first.destinationName)"
-        let message = "You dictated \(first.words.formatted()) words \(dayText). Dictate again tomorrow to reach a two-day streak."
+        let message = "You dictated \(first.words.formatted()) words \(dayText). Dictate again tomorrow to reach a two\u{2011}day streak."
         return (title, message)
     }
 
@@ -950,6 +950,7 @@ struct InsightsView: View {
             TranscriberNotice(style: .info, presentation: .outcome,
                               title: "Couldn't refresh",
                               message: "Showing the previous results.",
+                              glyph: .warning,
                               actionTitle: "Try again",
                               action: { loadGeneration += 1 },
                               help: errorMessage)
@@ -1824,6 +1825,7 @@ struct InsightsView: View {
         TranscriberNotice(style: .info, presentation: .outcome,
                           title: "Couldn't load your activity",
                           message: "Your meetings and dictations are still on this Mac.",
+                          glyph: .warning,
                           actionTitle: "Try again",
                           action: { loadGeneration += 1 },
                           help: error)
