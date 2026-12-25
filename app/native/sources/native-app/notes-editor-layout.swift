@@ -65,7 +65,11 @@ enum NotesEditorLayout {
             if case .heading = kind {
                 before = max(NotesEditorMetrics.headingGapBefore - trailing(previous), 0)
             } else if isRow(previous) {
-                before = NotesEditorMetrics.blockGap
+                // A nested list under a task belongs to that task, so it keeps no room of its own
+                // above it and the rows stand as one list.
+                if !(previous == .task && kind == .opaque(.nestedList)) {
+                    before = NotesEditorMetrics.blockGap
+                }
             }
         }
         return Room(before: m.rem(before), after: m.rem(trailing(kind)))
@@ -162,6 +166,25 @@ enum NotesEditorLayout {
     private static func isIndentedSource(_ block: NotesBlock) -> Bool {
         guard case .opaque = block.kind else { return false }
         return block.source.first == " " || block.source.first == "\t"
+    }
+
+    /// Whether a block continues the numbered item above it: its source is indented under that
+    /// item. A nested list is no continuation, because it stands as rows of its own.
+    static func isContinuation(_ block: NotesBlock) -> Bool {
+        guard block.source.first == " " || block.source.first == "\t" else { return false }
+        if case .opaque(.nestedList) = block.kind { return false }
+        return true
+    }
+
+    /// Where the rule of a numbered row stands, per numbered item: under the last indented
+    /// continuation below it where it has one, and under the item itself where it has none. A
+    /// rule under the item alone would cut it from the lines that belong to it.
+    static func ruleTargets(in blocks: [NotesBlock]) -> [UUID: UUID] {
+        var result: [UUID: UUID] = [:]
+        for (index, block) in blocks.enumerated() where block.kind == .numberedList {
+            result[block.id] = blocks[(index + 1)...].prefix(while: isContinuation).last?.id ?? block.id
+        }
+        return result
     }
 
     /// The width of the owner switch. It holds the longer of its two words, so a click moves nothing.

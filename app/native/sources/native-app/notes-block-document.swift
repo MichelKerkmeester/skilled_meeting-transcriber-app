@@ -1035,7 +1035,20 @@ struct NotesBlockDocument: Equatable, Sendable {
 
     func taskProgress() -> NotesTaskProgress {
         let tasks = taskItems()
-        return NotesTaskProgress(completed: tasks.filter(\.isChecked).count, total: tasks.count)
+        var completed = tasks.filter(\.isChecked).count
+        var total = tasks.count
+        // A task nested under another item is read only in the note, but it is still a task of
+        // the note, so the count above the list includes it.
+        for block in blocks where block.kind == .opaque(.nestedList) {
+            guard let items = NotesNestedList.items(in: block.sourceLines) else { continue }
+            for item in items {
+                if case .task(let metadata) = item.mark {
+                    total += 1
+                    if metadata.isChecked { completed += 1 }
+                }
+            }
+        }
+        return NotesTaskProgress(completed: completed, total: total)
     }
 
     func ownerGroups(people: [String]) -> [NotesOwnerGroup] {
