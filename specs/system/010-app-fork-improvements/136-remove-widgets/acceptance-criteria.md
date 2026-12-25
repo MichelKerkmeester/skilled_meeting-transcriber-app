@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** `system/010-app-fork-improvements/136-remove-widgets`
 **Level:** 2
-**Status:** Draft
+**Status:** Accepted
 **Date:** 2026-12-25
 <!-- /ANCHOR:metadata -->
 
@@ -49,14 +49,14 @@ _memory:
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |---|---|---|---|---|---|---|
-| AC-001 | REQ-001 | Given the tree, When it is searched for widgets, Then only the purge and the notes on the removal are left | `git grep -il widget` on `app/native/sources` | Unmet | - | - |
-| AC-002 | REQ-002 | Given saved widget settings and look-alikes, When the app starts for the first time, Then exactly the four settings are gone and a second start deletes nothing | `RetiredFeatureCleanupTests` | Unmet | - | - |
-| AC-003 | REQ-003 | Given a saved order or page name that names Widgets, When the app opens, Then the row is missing, other places are kept and the name opens Meetings | Sidebar suites | Unmet | - | - |
-| AC-004 | REQ-004 | Given the meeting notice, Today cards, calendar and dictation, When Widgets is gone, Then none of them lost a function | Their suites and the read diff | Unmet | - | - |
-| AC-005 | REQ-005 | Given the built app, When its permission texts are read, Then Bluetooth is not among them | `rg -n Bluetooth app/scripts/build_native_app.sh` | Unmet | - | - |
-| AC-006 | REQ-006 | Given the View menu, When its number keys are read, Then they run without a gap | `standard-menu-shortcut-tests.swift` | Unmet | - | - |
-| AC-007 | REQ-007 | Given an earlier library with widget settings, When it is copied, Then none of them arrives | `IdentityMigrationTests` | Unmet | - | - |
-| AC-008 | REQ-008 | Given the documents, When the checkers run, Then they print zero violations | Convention, catalog, playbook and notice checkers | Unmet | - | - |
+| AC-001 | REQ-001 | Given the tree, When it is searched for widgets, Then only the purge and the notes on the removal are left | `git grep -il widget` names the purge and its call only | Met | - | e1f0e2e30 |
+| AC-002 | REQ-002 | Given saved widget settings and look-alikes, When the app starts for the first time, Then exactly the four settings are gone and a second start deletes nothing | `RetiredFeatureCleanupTests` passed on made-up settings | Met | - | e1f0e2e30 |
+| AC-003 | REQ-003 | Given a saved order or page name that names Widgets, When the app opens, Then the row is missing, other places are kept and the name opens Meetings | The sidebar suites passed | Met | - | e1f0e2e30 |
+| AC-004 | REQ-004 | Given the meeting notice, Today cards, calendar and dictation, When Widgets is gone, Then none of them lost a function | Overlay, music, calendar and Today suites passed | Met | - | e1f0e2e30 |
+| AC-005 | REQ-005 | Given the built app, When its permission texts are read, Then Bluetooth is not among them | `rg -n Bluetooth` prints nothing | Met | - | e1f0e2e30 |
+| AC-006 | REQ-006 | Given the View menu, When its number keys are read, Then they run without a gap | The standard menu suite passed | Met | - | e1f0e2e30 |
+| AC-007 | REQ-007 | Given an earlier library with widget settings, When it is copied, Then none of them arrives | `IdentityMigrationTests` passed | Met | - | e1f0e2e30 |
+| AC-008 | REQ-008 | Given the documents, When the checkers run, Then they print zero violations | All checkers print `violations=0` | Met | - | e1f0e2e30 |
 <!-- /ANCHOR:criteria -->
 
 ---
@@ -64,7 +64,7 @@ _memory:
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-Nothing is built yet, so every criterion is still unmet.
+Every criterion is met. The purge has run on made-up settings only, and the next install is its first real run.
 <!-- /ANCHOR:closure -->

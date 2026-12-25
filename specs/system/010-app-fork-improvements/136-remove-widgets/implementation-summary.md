@@ -21,7 +21,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-136-remove-widgets"
       parent_session_id: null
-    completion_pct: 80
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -39,7 +39,7 @@ _memory:
 | Field | Value |
 |---|---|
 | **Spec Folder** | 136-remove-widgets |
-| **Completed** | In progress |
+| **Completed** | 2026-12-25 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -92,8 +92,12 @@ Three workers took code, tests and texts in worktrees of their own. The lead rea
 
 | Check | Result |
 |---|---|
-| Compile, suites and pictures | Not run, nothing is built |
-| Strict validation of this packet | Run after writing the plan |
+| Compile of app and tests | `exit=0` |
+| Suites of the changed files | `issues 0` |
+| Pictures of the sidebar and Appearance at 100 and 150 percent | Looked at, no Widgets |
+| Convention, catalog and playbook checkers | `violations=0` |
+| Test shard guard | Exit 0 |
+| Real start with the purge | Not run, it would open windows. The next install is the first |
 <!-- /ANCHOR:verification -->
 
 ---

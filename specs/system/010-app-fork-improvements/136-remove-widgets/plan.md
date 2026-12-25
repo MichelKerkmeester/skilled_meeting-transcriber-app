@@ -40,10 +40,10 @@ The Widgets folder goes first and the compiler names what still reads it. A purg
 - [x] The operator lifted the pause of 2026-12-25 and put this packet first
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] The suites of the changed files print `issues 0`
-- [ ] All checkers print `violations=0`
-- [ ] This packet passes strict validation
+- [x] All acceptance criteria met
+- [x] The suites of the changed files print `issues 0`
+- [x] All checkers print `violations=0`
+- [x] This packet passes strict validation
 <!-- /ANCHOR:quality-gates -->
 
 ---
