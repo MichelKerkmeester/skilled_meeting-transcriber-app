@@ -23,7 +23,7 @@ In the app nobody runs it by hand. The command line tool applies it in its trans
 
 `CustomWordMatcher.apply` splits the text on white space and tries windows of words, starting from the longest dictionary entry. A window is compared on its lowercased words with the boundary punctuation stripped. An exact match wins first. Without one, the private `jaroWinkler(_:_:flags1:flags2:)` overload scores the window and the best entry that reaches its `matchingThreshold` is used.
 
-A multi-word entry only matches a window with the same number of words. Every word must reach the threshold. Punctuation at the edges of the window moves around the replacement. A comma between two words of a candidate window stops the phrase match, so the saved phrase is not written there. A line break does the same, and all white space stays in the text as it was, so a list keeps its lines.
+A multi-word entry only matches a window with the same number of words. Every word must reach the threshold. Punctuation at the edges of the window moves around the replacement. A comma between two words of a candidate window stops the phrase match, so the saved phrase is not written there. A line break does the same. White space outside a replaced window is preserved. Separators between consumed words are not copied. The matcher appends the replacement with its outer punctuation and only the separator after the last consumed word. A phrase cannot cross a line break, so list lines stay intact.
 
 `finalizeDictationTranscript` runs `applyCustomWords`, which builds `CustomWord` entries from the serialized config and calls `apply`. `MeetingVocabulary` calls the same matcher once per meeting line.
 

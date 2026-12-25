@@ -21,7 +21,7 @@ A word can carry several tags. The "Tags" submenu (Command-T) offers the tag cho
 
 ## 2. HOW IT WORKS
 
-Each row's Tags cell shows its tags as chips when all of them fit the column whole. When they do not, it shows a count such as "2 tags", so no tag is cut. The count button and the plus at the end of the cell, shown while the row is hovered or selected, both open the "Tags for <word>" panel. That panel holds a checkable row per existing tag and an "Add tag…" row. In the action panel the "Tags" submenu (Command-T) holds a checkable row per tag, so Return on a row adds or removes that tag, and its "Add tag…" row opens the tag picker. Sorting by the Tags header orders the words by their first tag, with untagged words last.
+Up to three tags draw as chips with "+N" for the rest when the group fits. When the chips do not fit the column, a single "N tags" count button opens the full-name panel. The plus at the end of the cell, shown while the row is hovered or selected, also opens the "Tags for <word>" panel. That panel holds a checkable row per existing tag and an "Add tag…" row. In the action panel the "Tags" submenu (Command-T) holds a checkable row per tag, so Return on a row adds or removes that tag, and its "Add tag…" row opens the tag picker. Sorting by the Tags header orders the words by their first tag, with untagged words last.
 
 "Add tag…" opens the tag picker. Its "Search or create a tag" field takes the keyboard when the picker opens. Rows under "On this word" carry the value "Remove" and remove a tag from the word. Rows under "Existing tags" reuse a tag that another word carries. The "Create tag “<name>”" row adds the typed name as a new tag. The insertion row's Tags field opens that picker directly.
 

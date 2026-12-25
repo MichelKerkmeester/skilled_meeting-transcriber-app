@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 The Dictionary screen imports custom words from a JSON file and exports them back to a portable JSON file.
 
-The action panel of the "Dictionary" screen offers "Import dictionary…" and "Export dictionary…" beside "Add word". You use them to save the word list as a file and to load one back. In this fork, an import reports how many matching thresholds it adjusted and why a file cannot be read.
+The action panel of the "Dictionary" screen offers "Import dictionary…" and "Export dictionary…" in the untitled file section after the Dictionary section. You use them to save the word list as a file and to load one back. In this fork, an import reports how many matching thresholds it adjusted and why a file cannot be read.
 
 ---
 
