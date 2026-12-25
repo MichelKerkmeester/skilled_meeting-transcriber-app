@@ -12,7 +12,7 @@ The invisible layer behind a popover, menu panel or overlay that closes it on an
 
 **Usage.**
 
-- Use it behind every floating Menu panel, date panel, chat popover and sidebar overlay.
+- Use it behind the sidebar overlay and every in-window page panel, such as the notes page panels and the panels that TranscriberPagePanel hosts. Floating Menu panels, date panels and the chat window live in their own windows and draw their own dismissal.
 - Use `TranscriberOverlayDismissLayer` rather than a local clear rectangle.
 
 Swift: `TranscriberOverlayDismissLayer(isActive:triggers:protectedFrame:onDismiss:)`, `TranscriberOverlayDismissGeometry` and `TranscriberOverlayFocusKeeper` in `overlay-dismiss-layer.swift`.
