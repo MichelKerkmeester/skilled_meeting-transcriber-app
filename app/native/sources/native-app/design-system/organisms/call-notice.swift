@@ -282,8 +282,6 @@ enum TranscriberCallNoticeMetrics {
     /// under the words.
     static let minimumWordsWidth: CGFloat = 160
     static let closeSize: CGFloat = 18
-    /// Not zero, so the keyboard and VoiceOver still reach the close control while it is out of sight.
-    static let hiddenCloseOpacity: Double = 0.001
     static let promptMenuWidth: CGFloat = 220
 }
 
@@ -474,9 +472,9 @@ struct TranscriberCallNotice: View {
                            height: TranscriberCallNoticeMetrics.closeSize)
                     .contentShape(Circle())
             }
-            .buttonStyle(.transcriber(.secondary, shape: .circle, usesDefaultHeight: false))
+            .buttonStyle(TranscriberRevealedButtonStyle(
+                base: .transcriber(.secondary, shape: .circle, usesDefaultHeight: false), isVisible: isDrawn))
             .focused($closeHasKeyboard)
-            .opacity(isDrawn ? 1 : TranscriberCallNoticeMetrics.hiddenCloseOpacity)
             .accessibilityLabel("Close notice")
             .help("Close notice")
             .padding(m.spacing2)

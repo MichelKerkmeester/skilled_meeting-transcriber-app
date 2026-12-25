@@ -67,7 +67,7 @@ The settings are `meeting_auto_stop` (on by default for a new configuration, whi
 | `native/sources/native-app/meeting-signal-refresh-policy.swift` | Shared | `MeetingMonitoringMode.allowsTrackedAudioRefresh` allows tracked rechecks in discovery and source liveness (not while suspended). In discovery they run only when the audio episode matches and full attribution did not refresh, and prompt suppression never gates them |
 | `native/sources/native-app/controller.swift` | Handler | `handleCallEndDecision` routes reliable stops and countdown stops to stopMeetingRecording |
 | `native/sources/native-app/meeting-notification-controller.swift` | Handler | line 14: MeetingNotificationController shows the countdown, Keep recording, Stop now and post-stop Undo through TranscriberCallNotice |
-| `native/sources/native-app/design-system/organisms/call-notice.swift` | Component | line 293: TranscriberCallNotice draws every floating notice card. line 90: TranscriberCallNoticeLogic holds the approved copy, the prompt words and the strip rules |
+| `native/sources/native-app/design-system/organisms/call-notice.swift` | Component | line 291: TranscriberCallNotice draws every floating notice card. line 90: TranscriberCallNoticeLogic holds the approved copy, the prompt words and the strip rules |
 | `native/sources/native-app/meeting-notification-controller.swift` | Handler | line 39: MeetingCountdownNoticeState holds the live count and cancellation state |
 | `native/sources/transcriber-cli/cli.swift` | Script | line 922: MeetingsSignalsCommand exposes meetings signals |
 | `native/sources/transcriber-cli/meetings-end-command.swift` | Script | `MeetingsSignalsRunner` samples one source and groups the signal rows |

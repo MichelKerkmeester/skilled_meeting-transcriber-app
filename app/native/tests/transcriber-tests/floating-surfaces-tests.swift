@@ -258,12 +258,14 @@ struct FloatingSurfacesTests {
 
     @Test("the close control takes no room and stays reachable without a pointer")
     @MainActor
-    func closeControlWithoutAPointer() throws {
+    func closeControlWithoutAPointer() async throws {
         #expect(!TranscriberCallNoticeLogic.drawsClose(pointerIsOver: false, keyboardIsIn: false))
         #expect(TranscriberCallNoticeLogic.drawsClose(pointerIsOver: false, keyboardIsIn: true))
         #expect(TranscriberCallNoticeLogic.drawsClose(pointerIsOver: true, keyboardIsIn: false))
-        // Any opacity above zero keeps the button in the focus order and in VoiceOver.
-        #expect(TranscriberCallNoticeMetrics.hiddenCloseOpacity > 0)
+        let probe = RenderedViewProbe(prompt(), width: 600, height: 200)
+        defer { probe.close() }
+        await probe.settle()
+        #expect(probe.node(label: "Close notice") != nil, "VoiceOver lost the close control at rest")
         #expect(size(prompt()) == size(prompt(pointerIsOver: true)))
         let card = try source("design-system/organisms/call-notice.swift")
         #expect(card.contains(".accessibilityLabel(\"Close notice\")"))
