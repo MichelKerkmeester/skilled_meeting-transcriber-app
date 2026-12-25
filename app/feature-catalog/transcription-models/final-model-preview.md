@@ -53,7 +53,7 @@ A hosted live model that drops out hands live text to a local one through `Meeti
 | `native/sources/native-app/meeting-streaming-partial-session.swift` | Shared | line 80: selectedModelBuffered builds the buffered engines from the final model's session factory |
 | `native/sources/native-app/meeting-model-choice.swift` | Shared | line 406: selectedModelBuffered takes over live text when a hosted model drops out and the final model supports the preview |
 | `native/sources/native-app/settings-definitions.swift` | Handler | line 754: selectedModelBuffered stays unavailable without a downloaded Parakeet, Whisper or Bodhan final model |
-| `native/sources/native-app/settings-view.swift` | Handler | line 298: selectedModelBuffered draws the description line under the live transcript setting |
+| `native/sources/native-app/settings-view.swift` | Handler | line 297: selectedModelBuffered draws the description line under the live transcript setting |
 | `native/sources/native-app/meeting-session.swift` | Shared | line 988: selectedModelBuffered keeps the committed segments authoritative |
 
 ### Validation And Tests

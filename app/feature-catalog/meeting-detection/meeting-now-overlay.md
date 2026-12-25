@@ -51,12 +51,12 @@ A split button is one face with one hairline between its halves, which are squar
 | `native/sources/native-app/overlay-artwork/shader-background.swift` | Shared | OverlayShaderPipelines, OverlayShaderLayer and OverlayShaderScaleController compile and draw the Metal effects, fall back to Canvas and hold the frame budget |
 | `native/sources/native-app/overlay-artwork/compositions.swift` | Shared | OverlayComposition, OverlayCompositionView and the shared card parts lay out the classic and twelve designed compositions on the design system tokens |
 | `native/sources/native-app/overlay-artwork/urgency-motion.swift` | Shared | OverlayUrgency, OverlayMoment and OverlayMotion run the urgency clock, entrance effects and Reduce Motion rules |
-| `native/sources/native-app/dashboard-root-view.swift` | Handler | line 1027: transcriberKeyMonitorsSuspended and accessibilityHidden quiet the dashboard while the veil is up |
-| `native/sources/native-app/controller.swift` | Handler | line 5242: checkMeetingNowOverlay evaluates the policy and schedules one timer; presentMeetingNowOverlay, dismissMeetingNowOverlay, snoozeMeetingNowOverlay and meetingNowOverlayDidAct own the lifecycle and panel suppression |
-| `native/sources/native-app/app-state.swift` | Shared | line 366: meetingNowOverlay publishes the candidate to the window |
+| `native/sources/native-app/dashboard-root-view.swift` | Handler | line 996: transcriberKeyMonitorsSuspended and accessibilityHidden quiet the dashboard while the veil is up |
+| `native/sources/native-app/controller.swift` | Handler | line 5232: checkMeetingNowOverlay evaluates the policy and schedules one timer; presentMeetingNowOverlay, dismissMeetingNowOverlay, snoozeMeetingNowOverlay and meetingNowOverlayDidAct own the lifecycle and panel suppression |
+| `native/sources/native-app/app-state.swift` | Shared | line 364: meetingNowOverlay publishes the candidate to the window |
 | `native/sources/native-app/models.swift` | Shared | line 2180: showMeetingNowOverlay and line 2426: meetingNowLeadTime store the settings with their coding keys and defaults |
 | `native/sources/native-app/settings-definitions.swift` | Shared | line 173: toggle declares `meeting_now_overlay`; line 675: menu declares `meeting_now_lead_time` |
-| `native/sources/native-app/settings-view.swift` | Handler | line 3738: settingsControl shows the Meeting overlay switch and the Overlay lead time menu in Meeting notifications |
+| `native/sources/native-app/settings-view.swift` | Handler | line 3705: settingsControl shows the Meeting overlay switch and the Overlay lead time menu in Meeting notifications |
 
 ### Validation And Tests
 

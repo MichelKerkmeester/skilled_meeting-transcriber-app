@@ -68,15 +68,15 @@ The Repair and Preview boards govern the page. Template list rows carry secondar
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/meeting-templates-manager-view.swift` | Handler | line 125: MeetingTemplatesManagerView draws the list, the editor and the file panels |
-| `native/sources/native-app/controller.swift` | Handler | line 4475: createCustomMeetingTemplate stores a new custom template |
+| `native/sources/native-app/controller.swift` | Handler | line 4465: createCustomMeetingTemplate stores a new custom template |
 | `native/sources/native-app/meeting-templates-view.swift` | Handler | line 993: TemplatesPage draws the list, the one-page document, the sample result, file panels and banners |
 | `native/sources/native-app/meeting-templates-view.swift` | Handler | line 15: MeetingTemplatesPageLogic holds the pure duplicate, reorder, dirty, validation, selection, list order, heading and copy helpers |
-| `native/sources/native-app/meeting-templates-view.swift` | Handler | line 3982: TemplatesDraftKeeper serializes kept-draft writes, restoration, conflict snapshots and file recovery |
+| `native/sources/native-app/meeting-templates-view.swift` | Handler | line 4085: TemplatesDraftKeeper serializes kept-draft writes, restoration, conflict snapshots and file recovery |
 | `native/sources/native-app/notes-template-layout.swift` | Handler | What the notes block editor does for a template layout: placeholder chips, the insert menu, read-only starters and the byte check |
 | `native/sources/native-app/design-system/molecules/form-parts.swift` | Handler | Shared form section header, callout, insert tag group and popover title |
 | `native/sources/native-app/design-system/organisms/item-context-menu.swift` | Handler | TranscriberMenuButton opens the Menu panel from a primary click for Start from a starter |
-| `native/sources/native-app/controller.swift` | Handler | line 4550: duplicateCustomMeetingTemplate and the move helpers update the custom template array |
-| `native/sources/native-app/controller.swift` | Handler | line 7493: showMeetingTemplatesManager selects the Templates destination |
+| `native/sources/native-app/controller.swift` | Handler | line 4540: duplicateCustomMeetingTemplate and the move helpers update the custom template array |
+| `native/sources/native-app/controller.swift` | Handler | line 7483: showMeetingTemplatesManager selects the Templates destination |
 | `native/sources/native-app/meeting-template-file-operations.swift` | Handler | Runs the import and export tasks and reports the result |
 | `native/sources/native-app/sidebar-order.swift` | Handler | line 12: SidebarOrder places Templates under Library beside Meetings |
 | `native/sources/native-app/meeting-templates-manager-view.swift` | Handler | line 125: MeetingTemplatesManagerView remains the Chat skill editor sheet |

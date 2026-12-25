@@ -39,8 +39,8 @@ The buttons are "Not now" and "Open GitHub issue". "Open GitHub issue" calls `op
 | `native/sources/native-app/diagnostic-incident-reporter.swift` | Shared | line 8: DiagnosticIncidentReporter records incidents and queues prompts |
 | `native/sources/native-app/diagnostic-incident.swift` | Shared | line 129: DiagnosticIncident builds the issue body and URL |
 | `native/sources/native-app/dashboard-root-view.swift` | Handler | Presents the report view as a sheet |
-| `native/sources/native-app/app-state.swift` | Shared | line 427: pendingDiagnosticIncident holds the incident shown in the sheet |
-| `native/sources/native-app/controller.swift` | Handler | line 11860: openDiagnosticIncidentIssue opens the prefilled issue |
+| `native/sources/native-app/app-state.swift` | Shared | line 425: pendingDiagnosticIncident holds the incident shown in the sheet |
+| `native/sources/native-app/controller.swift` | Handler | line 11850: openDiagnosticIncidentIssue opens the prefilled issue |
 | `native/sources/native-app/about-view.swift` | Handler | Offers the manual report action and the automatic prompt toggle |
 
 ### Validation And Tests

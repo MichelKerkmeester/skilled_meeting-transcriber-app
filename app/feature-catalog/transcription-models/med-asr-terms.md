@@ -37,7 +37,7 @@ Only the first button records acceptance. It runs `license.accept()`, which writ
 |---|---|---|
 | `native/sources/native-app/med-asr-terms-presentation.swift` | Handler | line 33: MedASRTermsPresentation builds the terms alert, records the answer and lays out the scroll view |
 | `native/sources/transcriber-core/med-asr-license.swift` | Shared | line 9: MedASRLicense reads and writes the versioned acceptance record and returns the agreement text |
-| `native/sources/native-app/controller.swift` | Handler | line 3672: requestMedASRLicense presents the alert and refreshes MedASRTermsState after acceptance |
+| `native/sources/native-app/controller.swift` | Handler | line 3662: requestMedASRLicense presents the alert and refreshes MedASRTermsState after acceptance |
 | `native/sources/native-app/models-view.swift` | Handler | Shows the "Review terms" button and asks for acceptance before a MedASR download |
 
 ### Validation And Tests

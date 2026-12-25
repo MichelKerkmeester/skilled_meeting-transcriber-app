@@ -44,7 +44,7 @@ The app's "Split recording" action calls the same service and reports the kept a
 | `native/sources/transcriber-core/transcript-time-base.swift` | Shared | line 12: TranscriptTimeBase tells whether the stamps show the time of day or count from the start of the audio |
 | `native/sources/native-app/meeting-silence-scanner.swift` | Shared | line 28: MeetingSilenceScanner proposes cuts at long quiet stretches |
 | `native/sources/native-app/meeting-detail-chrome.swift` | Handler | line 162: MeetingDetailActionLogic adds the Split recording action item |
-| `native/sources/native-app/controller.swift` | Handler | line 18730: applyMeetingSplit runs the service for the app action, after previewMeetingSplit, which offers the undo of an earlier split, and before undoMeetingSplit |
+| `native/sources/native-app/controller.swift` | Handler | line 18720: applyMeetingSplit runs the service for the app action, after previewMeetingSplit, which offers the undo of an earlier split, and before undoMeetingSplit |
 | `native/sources/transcriber-cli/cli.swift` | Script | line 973: MeetingsSplitCommand declares meetings split and its options |
 | `native/sources/transcriber-cli/meetings-end-command.swift` | Script | MeetingsSplitRunner builds the payload for dry run and apply |
 

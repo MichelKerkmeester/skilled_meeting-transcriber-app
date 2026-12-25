@@ -56,10 +56,10 @@ Speech models leave memory after thirty minutes without use. The transcription c
 |---|---|---|
 | `native/sources/native-app/models-view.swift` | Handler | line 31: ModelsView declares the Models screen, its list entries, actions and pane cards |
 | `native/sources/native-app/models-list-layout.swift` | Shared | ModelsListLogic groups, searches and labels the rows; ModelsRowChipResolver picks the row chips; ModelsListRow draws the fixed status column, glyph, name, chips and size |
-| `native/sources/native-app/app-state.swift` | Shared | line 68: ModelsCategory declares the category titles and their order |
+| `native/sources/native-app/app-state.swift` | Shared | line 66: ModelsCategory declares the category titles and their order |
 | `native/sources/native-app/models.swift` | Shared | BackendOption holds the label, the size label, the description, the installed check and the compatibility check for each model |
 | `native/sources/native-app/model-availability-folders.swift` | Shared | line 12: ModelAvailabilityFolders holds the known model folders and the cheap look at their modification dates |
-| `native/sources/native-app/settings-page.swift` | Handler | line 1076: modelsSection draws ModelsView (line 1076) for the models tab that case .models (line 1053) routes to |
+| `native/sources/native-app/settings-page.swift` | Handler | line 1066: modelsSection draws ModelsView (line 1076) for the models tab that case .models (line 1053) routes to |
 
 ### Validation And Tests
 

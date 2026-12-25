@@ -36,7 +36,7 @@ The controller starts the monitor with the saved `dictationHotkey` through `star
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/hotkey-monitor.swift` | Handler | line 74: HotkeyMonitor installs the event monitors and runs the hold and toggle gestures |
-| `native/sources/native-app/controller.swift` | Handler | line 13476: startDictationHotkeyMonitorIfNeeded applies the saved shortcut and starts the monitor when the gate allows it |
+| `native/sources/native-app/controller.swift` | Handler | line 13466: startDictationHotkeyMonitorIfNeeded applies the saved shortcut and starts the monitor when the gate allows it |
 | `native/sources/native-app/shortcuts-view.swift` | Handler | Provides the "Hold to dictate" row with its key-cap recorder cell and the "Activation delay" field in the "Options" group |
 | `native/sources/native-app/push-to-talk-enablement-policy.swift` | Shared | Decides whether the dictation monitor may start |
 | `native/sources/native-app/models.swift` | Shared | Stores `dictationHotkey` and `hotkeyTriggerThresholdMS`, and declares the default shortcut as the Right Option key |

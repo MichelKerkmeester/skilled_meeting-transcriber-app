@@ -38,8 +38,8 @@ The row is registered as `bodhan_language` and lists every case of `BodhanLangua
 | `native/sources/native-app/bodhan-backend.swift` | Shared | line 77: BodhanLanguage declares the language cases, the per-model choices and the fallback |
 | `native/sources/native-app/models.swift` | Shared | line 2159: bodhanLanguage stores the chosen code in the config |
 | `native/sources/native-app/settings-definitions.swift` | Shared | Registers the "Bodhan language" setting with an activation that checks model support |
-| `native/sources/native-app/settings-view.swift` | Handler | line 1564: indicLanguageMenu shows the control with the choices for the selected model |
-| `native/sources/native-app/controller.swift` | Handler | line 4111: selectBodhanLanguage writes the choice into the config |
+| `native/sources/native-app/settings-view.swift` | Handler | line 1550: indicLanguageMenu shows the control with the choices for the selected model |
+| `native/sources/native-app/controller.swift` | Handler | line 4101: selectBodhanLanguage writes the choice into the config |
 
 ### Validation And Tests
 

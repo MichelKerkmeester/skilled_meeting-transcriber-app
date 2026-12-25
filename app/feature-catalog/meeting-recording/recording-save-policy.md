@@ -51,7 +51,7 @@ A step that fails, for example because the disk is full, leaves the file and its
 |---|---|---|
 | `native/sources/native-app/models.swift` | Shared | line 2193: meetingRecordingSavePolicy stores the choice and defaults to never |
 | `native/sources/native-app/settings-definitions.swift` | Handler | line 149: settingsDefinitions declares the "Save meeting recordings" menu |
-| `native/sources/native-app/controller.swift` | Handler | line 12664: shouldRetainMeetingRecording maps the policy and the file state to a keep or discard answer |
+| `native/sources/native-app/controller.swift` | Handler | line 12654: shouldRetainMeetingRecording maps the policy and the file state to a keep or discard answer |
 | `native/sources/native-app/meeting-session.swift` | Handler | line 1948: setupRetainedRecordingWriterIfNeeded opens the temporary track, with never as well when a final pass can still need it |
 | `native/sources/native-app/meeting-recording-writer.swift` | Shared | line 291: persistTemporaryRecordingAsync validates the temporary audio and writes the recording file |
 

@@ -38,7 +38,7 @@ When a decode starts, `makeDecodeOptions` asks `preferenceForLoadedModel` for th
 | `native/sources/native-app/models.swift` | Shared | line 2161: whisperLanguage stores the chosen code in the config |
 | `native/sources/native-app/whisper-cpp-backend.swift` | Shared | line 135: makeDecodeOptions turns the choice into WhisperKit decode options |
 | `native/sources/native-app/settings-definitions.swift` | Shared | Registers the "Whisper language" setting and its choices |
-| `native/sources/native-app/settings-view.swift` | Handler | line 1550: whisperLanguageMenu limits the control to the languages the loaded model can decode |
+| `native/sources/native-app/settings-view.swift` | Handler | line 1536: whisperLanguageMenu limits the control to the languages the loaded model can decode |
 
 ### Validation And Tests
 

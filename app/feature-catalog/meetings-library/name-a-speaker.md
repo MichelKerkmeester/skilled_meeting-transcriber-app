@@ -53,13 +53,13 @@ The item that reads "Not" and then the shown name says the person is not that sp
 |---|---|---|
 | `native/sources/native-app/meeting-speaker-assignment-view.swift` | Handler | `MeetingSpeakerChip` draws the speaker chip and owns the popover it opens |
 | `native/sources/native-app/meeting-speaker-assignment-view.swift` | Shared | line 13: MeetingSpeakerNamesModel reads the names of one meeting and runs the three changes off the main actor |
-| `native/sources/native-app/meeting-speaker-assignment-view.swift` | Handler | line 582: addRowName decides when the picker offers the Add row, and performAdd runs the write and turns a failure into the error line |
+| `native/sources/native-app/meeting-speaker-assignment-view.swift` | Handler | line 574: addRowName decides when the picker offers the Add row, and performAdd runs the write and turns a failure into the error line |
 | `native/sources/transcriber-core/speaker-assignment-service.swift` | Shared | line 32: assign refuses a reserved or unnumbered label and hands the chosen person to the store |
 | `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 885: confirmSpeaker writes the applied and locked name, records the voice print as teaching evidence and drops the same label on other routes |
 | `native/sources/transcriber-core/speaker-name-layer.swift` | Shared | line 18: isGenericSpeakerLabel decides which labels the layer can name |
 | `native/sources/transcriber-core/speaker-name-layer.swift` | Shared | line 63: newPersonNameProblem refuses an address, a number, a speaker label or a reserved label as a new person's name, for the Add row and for the command line's `--create` |
 | `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 920: confirmSpeakerAsNewPerson adds the typed name to the meeting's people and names the label in one transaction, and refuses a name someone has |
-| `native/sources/native-app/meeting-speaker-assignment-view.swift` | Handler | line 799: MeetingSpeakerChip sits on the speaker line of a transcript bubble beside the time of day |
+| `native/sources/native-app/meeting-speaker-assignment-view.swift` | Handler | line 791: MeetingSpeakerChip sits on the speaker line of a transcript bubble beside the time of day |
 
 ### Validation And Tests
 

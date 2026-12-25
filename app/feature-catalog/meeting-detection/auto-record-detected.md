@@ -39,7 +39,7 @@ While a recording runs, `MeetingCallBoundaryPolicy` compares the observed gap si
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/controller.swift` | Handler | line 13987: autoRecordDetectedMeetingIfEnabled decides and starts the automatic recording |
+| `native/sources/native-app/controller.swift` | Handler | line 13977: autoRecordDetectedMeetingIfEnabled decides and starts the automatic recording |
 | `native/sources/native-app/scheduled-meeting-notification-policy.swift` | Shared | `detectedCallMatch` names the meeting a call belongs to, or that it is a done one, and `RecordedCall` the meeting a recording counts for |
 | `native/sources/native-app/meeting-call-boundary-policy.swift` | Shared | line 12: MeetingCallBoundaryPolicy decides merge or a new meeting from the observed gap |
 | `native/sources/native-app/models.swift` | Shared | `autoRecordDetectedMeetingPlatforms` stores the platform list under `auto_record_detected_meeting_platforms` |

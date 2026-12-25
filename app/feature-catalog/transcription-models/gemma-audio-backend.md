@@ -40,7 +40,7 @@ The "Models" screen lists the Gemma 4 rows under the "Transcription · Experimen
 | `native/sources/native-app/gemma4-litert-backend.swift` | Shared | line 54: Gemma4LiteRTModel declares the model cases with the labels "Gemma 4 E2B" and "Gemma 4 E4B" |
 | `native/sources/native-app/models.swift` | Shared | line 182: gemma4E2BLiteRT describes the dictation option the models list and the dictation menu show |
 | `native/sources/native-app/models-view.swift` | Handler | Lists the Gemma 4 rows under the "Transcription · Experimental" heading of the "Models" screen |
-| `native/sources/native-app/settings-view.swift` | Handler | line 1076: dictationModelSettingsSection shows the "Dictation model" row and its note |
+| `native/sources/native-app/settings-view.swift` | Handler | line 1062: dictationModelSettingsSection shows the "Dictation model" row and its note |
 
 ### Validation And Tests
 

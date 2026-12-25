@@ -48,11 +48,11 @@ The samples live in the local tables alone. They never enter the iCloud sync rec
 | `native/sources/native-app/speaker-identity-capture.swift` | Shared | line 37: SpeakerIdentityCapture picks the labels of a finished meeting that get a sample and writes them with the names they match |
 | `native/sources/native-app/speaker-print-accumulator.swift` | Shared | line 12: SpeakerPrintAccumulator folds the diarized segments of one voice into a single centroid with its longest span |
 | `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 394: insertSpeakerCapture writes the samples and the names in one transaction and skips a vector that cannot describe a voice |
-| `native/sources/native-app/controller.swift` | Handler | line 12357: captureSpeakerIdentity runs the capture once the meeting row is saved |
+| `native/sources/native-app/controller.swift` | Handler | line 12347: captureSpeakerIdentity runs the capture once the meeting row is saved |
 | `native/sources/native-app/speaker-stop-naming.swift` | Shared | line 21: captureThenName shows the names a save would apply and writes nothing |
 | `native/sources/native-app/speaker-resume-labels.swift` | Shared | line 24: setApart moves the labels of a resumed session past the earlier ones and keeps an earlier label only for a voice that matches |
 | `native/sources/native-app/audio-file-import-controller.swift` | Handler | Captures the voices of an imported file on the "mixed" route after the import saves the meeting |
-| `native/sources/native-app/settings-view.swift` | Handler | line 1252: meetingTranscriptionSettingsSection holds the "Remember voices" row and its description |
+| `native/sources/native-app/settings-view.swift` | Handler | line 1238: meetingTranscriptionSettingsSection holds the "Remember voices" row and its description |
 | `native/sources/native-app/settings-definitions.swift` | Shared | Defines the "speaker_voice_memory" setting with its two choices and the manual-only restriction |
 | `native/sources/native-app/models.swift` | Shared | line 2359: speakerVoiceMemoryEnabled is the stored switch and starts at true |
 | `native/sources/transcriber-core/dictation-store.swift` | Shared | line 4549: deleteMeeting drops the speaker rows of one meeting, and clearMeetings at line 4602 drops the speaker rows of every meeting |

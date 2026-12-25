@@ -41,7 +41,7 @@ The input method sees each key first. After a space or one of the marks `.,;:!?)
 | `native/sources/native-app/cotypist-socket-server.swift` | Shared | line 14: CotypistSocketServer serves one JSON request per connection and checks the peer's signature |
 | `native/sources/native-app/cotypist-engine.swift` | Shared | Loads the model and returns the continuation with per-token log-probabilities |
 | `native/sources/native-app/cotypist-shaper.swift` | Shared | Turns a raw continuation into the text to show or a rejection |
-| `native/sources/native-app/settings-view.swift` | Handler | line 2178: cotypistSettingsSection draws the switch, the key hints and the options |
+| `native/sources/native-app/settings-view.swift` | Handler | line 2164: cotypistSettingsSection draws the switch, the key hints and the options |
 | `native/sources/native-app/controller.swift` | Handler | Wires the config, the store and the screen capture gate into the service at launch |
 | `native/sources/transcriber-core/dictation-store.swift` | Shared | Stores suggestion outcomes and their timeline sessions |
 | `native/sources/transcriber-core/storage-models.swift` | Shared | line 219: CotypistSuggestionEvent declares the recorded fields and the outcomes |

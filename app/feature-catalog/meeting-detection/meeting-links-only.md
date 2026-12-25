@@ -33,8 +33,8 @@ The menu bar section built by `upcomingSections` and the Today band of the Meeti
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/controller.swift` | Handler | line 3628: updateCalendarMeetingLinkFilter saves the switch and refreshes the calendar surfaces |
-| `native/sources/native-app/app-state.swift` | Shared | line 372: visibleUpcomingCalendarEvents applies the link filter to the cached events |
+| `native/sources/native-app/controller.swift` | Handler | line 3618: updateCalendarMeetingLinkFilter saves the switch and refreshes the calendar surfaces |
+| `native/sources/native-app/app-state.swift` | Shared | line 370: visibleUpcomingCalendarEvents applies the link filter to the cached events |
 | `native/sources/native-app/models.swift` | Shared | line 2524: calendarMeetingLinksOnly stores the switch |
 | `native/sources/native-app/scheduled-meeting-notification-policy.swift` | Shared | line 218: isJoinableMeeting keeps the link requirement for prompts and auto-record |
 | `native/sources/native-app/status-bar-controller.swift` | Handler | line 403: upcomingSections builds the status panel event sections from the filtered list |

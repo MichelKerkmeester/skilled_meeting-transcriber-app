@@ -38,7 +38,7 @@ A meeting that has a recording never gets another one by itself, whoever started
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/scheduled-meeting-notification-policy.swift` | Shared | line 166: lateAutoRecordEvents lists the late events a running recording marks as handled |
-| `native/sources/native-app/controller.swift` | Handler | line 5062: markLateAutoRecordEventsHandled marks the late events as handled while a recording runs |
+| `native/sources/native-app/controller.swift` | Handler | line 5052: markLateAutoRecordEventsHandled marks the late events as handled while a recording runs |
 | `native/sources/native-app/calendar-meetings.swift` | Shared | `CalendarMeetings` decides which meetings may be acted on and `CalendarMeetingKeys` remembers what was done with them |
 | `native/sources/native-app/models.swift` | Shared | line 2171: autoRecordMeetings stores the switch |
 | `native/sources/native-app/settings-definitions.swift` | Shared | Declares the `auto_record_meetings` toggle labelled "Auto-record calendar meetings" |

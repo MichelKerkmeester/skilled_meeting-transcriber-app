@@ -33,7 +33,7 @@ The person clicks **Start meeting** at the top of the sidebar or presses Command
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/controller.swift` | Handler | line 10158: startQuickNoteMeeting starts a meeting titled Meeting |
+| `native/sources/native-app/controller.swift` | Handler | line 10148: startQuickNoteMeeting starts a meeting titled Meeting |
 | `native/sources/native-app/meetings-view.swift` | Handler | The "Start meeting" action passes the selected folder to startQuickNoteMeeting |
 | `native/sources/native-app/dashboard-root-view.swift` | Handler | `startMeetingShortcut` keeps Command-N for the whole window |
 | `native/sources/transcriber-core/dictation-store.swift` | Shared | createLiveMeeting inserts the live meeting row |

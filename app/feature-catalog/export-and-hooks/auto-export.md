@@ -58,9 +58,9 @@ Each export attempt appends a line to `meeting-markdown-export.log`. `rotateLogI
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/meeting-markdown-auto-exporter.swift` | Shared | line 97: MeetingMarkdownAutoExporter writes each export from the speaker names it is given, keeps the index and rotates the log |
-| `native/sources/native-app/controller.swift` | Handler | line 12428: persistCompletedMeetingResultAndDispatchHook starts the export after the meeting is stored and passes its applied speaker names |
+| `native/sources/native-app/controller.swift` | Handler | line 12418: persistCompletedMeetingResultAndDispatchHook starts the export after the meeting is stored and passes its applied speaker names |
 | `native/sources/native-app/meeting-exporter.swift` | Handler | line 175: buildMarkdown composes the text the exporter writes and resolves the transcript through the applied speaker names |
-| `native/sources/native-app/settings-view.swift` | Handler | line 3974: autoExportFolderPicker chooses and clears the destination folder |
+| `native/sources/native-app/settings-view.swift` | Handler | line 3941: autoExportFolderPicker chooses and clears the destination folder |
 | `native/sources/native-app/settings-definitions.swift` | Shared | Declares the auto-export switch and the content and format menus |
 
 ### Validation And Tests
