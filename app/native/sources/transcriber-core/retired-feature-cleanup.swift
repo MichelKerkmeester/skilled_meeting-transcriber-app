@@ -61,6 +61,13 @@ public enum RetiredFeatureCleanup {
         return object.keys.contains(where: isRemovedConfigKey)
     }
 
+    private static let retiredPageNames = ["timeline", "board", "widgets"]
+
+    /// True when an old destination name should open Meetings instead of an empty page.
+    public static func isRetiredPageName(_ name: String) -> Bool {
+        retiredPageNames.contains(name.lowercased())
+    }
+
     /// Runs once on the first launch after the features are retired. Missing folders and tables
     /// count as success. Nothing else on disk or in the database is touched, failures are logged
     /// and never thrown into launch, and a failed pass retries on the next launch.
@@ -223,6 +230,32 @@ public enum RetiredFeatureCleanup {
         }
         guard report.failures.isEmpty else { return report }
         defaults.set(true, forKey: boardCompletionKey)
+        report.completed = true
+        return report
+    }
+
+    // MARK: - 2.3 WIDGETS
+    static let widgetsCompletionKey = "retiredWidgetsCleanup.v1"
+    static let widgetsPreferenceKeys = ["myWidgets", "myWidgets.unreadable", "weatherCity", "weatherLookupAllowed"]
+
+    /// Deletes the settings of the removed Widgets page, once and for good. The support folder
+    /// matches the other retired-feature passes, and no file is touched.
+    @discardableResult
+    public static func removeWidgets(in supportDirectory: URL, defaults: UserDefaults = .standard,
+                                     log: (String) -> Void = { line in fputs(line + "\n", stderr) }) -> Report {
+        var report = Report()
+        guard !defaults.bool(forKey: widgetsCompletionKey) else {
+            report.completed = true
+            return report
+        }
+        report.didRun = true
+        _ = supportDirectory
+        for key in widgetsPreferenceKeys {
+            guard defaults.object(forKey: key) != nil else { continue }
+            defaults.removeObject(forKey: key)
+            log("[retired-cleanup] removed setting \(key)")
+        }
+        defaults.set(true, forKey: widgetsCompletionKey)
         report.completed = true
         return report
     }

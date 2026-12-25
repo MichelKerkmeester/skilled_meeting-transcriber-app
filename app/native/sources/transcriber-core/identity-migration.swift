@@ -486,8 +486,8 @@ struct IdentityMigration {
         "cotypistPreviousInputSourceID", "post_install_checker_kept_dmg_paths", "settings.window.tab.v1",
         "featureTour.lastLaunchedVersion", "calendarAccounts.v1", "microsoftCalendarClientID",
         "dictationFormatting.dismissedSuggestions", "overlayArtworkQuality", "overlayTheme", "overlayThemeLibrary",
-        "sound", "soundVolume", "pauseMusic", "customSoundPath", "customSoundName", "spotifyLink", "myWidgets",
-        "weatherCity", "weatherLookupAllowed", "spotifyClientID", "call_end_class_override",
+        "sound", "soundVolume", "pauseMusic", "customSoundPath", "customSoundName", "spotifyLink",
+        "spotifyClientID", "call_end_class_override",
         "bodhanWeightPrecision", "bodhanDecoderRuntime", "connectorThemeLibrarySync",
     ]
 

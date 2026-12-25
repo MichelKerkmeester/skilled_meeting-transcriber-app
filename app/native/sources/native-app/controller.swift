@@ -1089,6 +1089,7 @@ public final class TranscriberController: NSObject {
                                   databaseURL: dictationStore.resolvedDatabaseURL)
         RetiredFeatureCleanup.removeRetiredModel(in: RetiredFeatureCleanup.modelsRoot)
         RetiredFeatureCleanup.removeBoard(in: configStore.supportDirectory())
+        RetiredFeatureCleanup.removeWidgets(in: configStore.supportDirectory())
         installPageHistoryMonitor()
         Task { await medASRTerms.refresh() }
         TranscriberController.current = self
@@ -1694,16 +1695,11 @@ public final class TranscriberController: NSObject {
                     let all = try? store.dictationStats()
                     let filtered = from == nil && to == nil && origin == .all && app == nil
                         ? all : try? store.dictationStats(fromDate: from, toDate: to, origin: origin, targetApplication: app)
-                    let calendar = Calendar.current
-                    let days = WidgetData.weekDays(of: Date(), calendar: calendar)
-                    let end = days.last.flatMap { calendar.date(byAdding: .day, value: 1, to: $0) }
-                    let counts = end.flatMap { try? store.dictationCounts(between: days + [$0]) }
-                    return (all, filtered, try? store.meetingStats(), try? store.achievementTotals(), counts)
+                    return (all, filtered, try? store.meetingStats(), try? store.achievementTotals())
                 }.value
                 guard !isShuttingDown else { return }
                 // Collapse refreshes during a read into one scan of the newest filters.
                 guard revision == historyStatsRevision else { continue }
-                if WidgetData.shared.dictationDays != result.4 { WidgetData.shared.dictationDays = result.4 }
                 if let all = result.0, appState.dictationStats != all { appState.dictationStats = all }
                 if let filtered = result.1, appState.filteredDictationStats != filtered {
                     appState.filteredDictationStats = filtered
@@ -1719,12 +1715,6 @@ public final class TranscriberController: NSObject {
                 return
             }
         }
-    }
-
-    /// Opens the Widgets page on one of its boards, as the editor in Settings asks for it.
-    func openWidgetsPage(_ screen: WidgetScreen) {
-        appState.widgetsPageScreen = screen
-        appState.selectedTab = .widgets
     }
 
     func openInsights(section: InsightsSection) {
