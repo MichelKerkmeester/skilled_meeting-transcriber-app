@@ -257,8 +257,8 @@ see [MedASR setup](../sk-cli--skilled-transcriber/references/app/medasr.md).
 - SQLite foreign keys are enabled, the journal mode is WAL, and connections use
   a five-second busy timeout.
 - `dictations` and `meetings` are the timeline history roots, joined by
-  `cotypist_sessions` (experimental typeahead, dev builds) and local-only
-  `quill_conversations`. Chat threads are
+  `cotypist_sessions` (experimental typeahead, bundled in all builds and
+  enabled in Settings) and local-only `quill_conversations`. Chat threads are
   separate durable records in `meeting_chat_sessions`; Timeline remains a query,
   not a separate table.
 - History deletion is soft at first through `deleted_at`. Old tombstones are
@@ -667,8 +667,11 @@ be reconstructed from edited transcript text; older dictations are not backfille
 
 ### Cotypist typeahead history
 
-Experimental, dev builds only. Written by `DictationStore.recordCotypistSuggestion`
-when the Cotypist input method reports what happened to a suggestion it showed.
+Experimental. The helper ships in all builds by default
+(`TRANSCRIBER_INCLUDE_COTYPIST=0` omits it). The tables are written when the
+user enables Cotypist typeahead suggestions in Settings. Written by
+`DictationStore.recordCotypistSuggestion` when the Cotypist input method
+reports what happened to a suggestion it showed.
 Local-only: neither table has sync identity or participates in iCloud sync.
 
 #### `cotypist_suggestions`
