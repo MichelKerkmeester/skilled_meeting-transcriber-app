@@ -1134,14 +1134,14 @@ Desired user-visible outcome: The **You** line appears only after you stop speak
 ### MUE-052 | Quick note meeting
 
 #### Description
-A click on the round button starts a recording at once, shows live lines as you speak and leaves one finished meeting row behind.
+A click on **Start meeting** or Command-N starts a recording at once, shows live lines as you speak and leaves one finished meeting row behind.
 
 #### Scenario Contract
 Prompt: `I want to start a meeting right now without an invite and see the new meeting in my list.`
 
 Needs: recording, model-download, permission
 
-Desired user-visible outcome: A new meeting titled `Meeting` records at once from the round button, its live lines follow your voice and the same meeting is finished after **Stop**.
+Desired user-visible outcome: A new meeting titled `Meeting` records at once from **Start meeting** or Command-N, its live lines follow your voice and the same meeting is finished after **Stop**.
 
 #### Test Execution
 > **Feature File:** [MUE-052](meeting-recording/quick-note.md)
