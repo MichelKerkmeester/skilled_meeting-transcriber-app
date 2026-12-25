@@ -17,6 +17,8 @@ enum RecordingStateShots {
             Shot(name: "07-meeting-recording-scrolled-back",
                  state: "The live transcript after the reader scrolled up in a long meeting: the newest lines stand below the pane and the header offers Resume following where Following live stands",
                  size: NSSize(width: 1_225, height: 790), prepare: { fixture in
+                     fixture.controller.meetingScreenRecording.items = []
+                     fixture.controller.meetingScreenRecording.recordingMeetingID = nil
                      fixture.startRecording()
                      fixture.meetingRecordingElapsedText = "21:09"
                      longTranscript(fixture)
