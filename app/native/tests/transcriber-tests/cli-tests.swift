@@ -1179,6 +1179,8 @@ struct TranscriberCLITests {
             #expect(spec.usage.contains(flag))
         }
         #expect(spec.examples.contains { $0.contains("--dry-run") })
+        #expect(spec.summary.contains("Leaves the audio file and edited summaries unchanged; an untouched recovery copy in notes follows the transcript, and recording mode also updates pauses, session metadata and speaker names."))
+        #expect(!spec.summary.contains("Never changes the summary or the recording"))
         #expect(try MeetingsRepairTranscriptCommand.parse(["42", "--dry-run", "--mode", "recording", "--threshold", "0.8", "--force"]).mode == .recording)
         #expect(throws: (any Error).self) {
             _ = try MeetingsRepairTranscriptCommand.parse(["42", "--dry-run", "--apply"])
