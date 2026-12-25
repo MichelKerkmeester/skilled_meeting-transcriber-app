@@ -8,7 +8,7 @@ Tier 2, a data-driven Root over `SelectionBubbleModel` in `design-system/organis
 
 **Anatomy.** The 460 point bar above selected notes text in two rows. The first has the block type, the six inline marks, the bulleted and numbered lists, More formatting and Ask at the right. The second spreads the four writing skills Improve writing, Proofread, Shorten and Make action item over the width. The component reads its sizes from `NotesEditorMetrics` and the semantic roles from `TranscriberTheme`.
 
-**Variants and sizes.** One shared component with the variants named in `components.json`. Its sizes follow the notes editor metrics and scale through `rem()`.
+**Variants and sizes.** `SelectionBubbleModel` supplies `blockType`, `activeMarks`, `skills`, `isVisible`, `isPending` and `reduceMotion`. The view supplies `onBlockType`, `onMark`, `onList`, `onAsk`, `onSkill` and `onMore`. Its sizes follow the notes editor metrics and scale through `rem()`.
 
 **Placement.** Above the selection where the page has room, else below it. Below, it also clears the line of words right under the selection, so it hides none.
 

@@ -6,7 +6,7 @@ Tier 1, a single molecule in `design-system/molecules/page-actions.swift`. Follo
 
 **Anatomy.** The always-visible page action row with an optional 15 point title and trailing labelled action buttons. The component reads its sizes from `NotesEditorMetrics` and the semantic roles from `TranscriberTheme`.
 
-**Variants and sizes.** One shared component with the variants named in `components.json`. Its sizes follow the notes editor metrics and scale through `rem()`. `wordInset` says how far the first and the last word stand from the ends of the row. At 0 the words end on the edge of the column under them and the hover plate hangs outside it, as the meeting page needs. A resting action draws no plate.
+**Variants and sizes.** `TranscriberPageAction` supplies `id`, `title`, `symbol`, `showsChevron`, `emphasis`, `isEnabled`, `isActive`, `help` and `action`. The row supplies `title`, `actions`, `rowHeight` and `wordInset`. Its sizes follow the notes editor metrics and scale through `rem()`. `wordInset` says how far the first and the last word stand from the ends of the row. At 0 the words end on the edge of the column under them and the hover plate hangs outside it, as the meeting page needs. A resting action draws no plate.
 
 **States.** Rest, hover, pressed, focused, disabled, selected and active as the shared Button and surface roles provide. An action with `isActive` stays filled in `surfaceSelected` with `textPrimary` ink while what it opened is open, reads as selected, and closes it on a second click. Reduce Motion snaps every reveal.
 
