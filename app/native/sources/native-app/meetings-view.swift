@@ -508,7 +508,8 @@ struct MeetingsView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(TranscriberTheme.backgroundBase)
-        .onChange(of: appState.folders) { _, folders in reconcileFolderStates(folders) } .sheet(isPresented: $isGranolaImportPresented) {
+        .onChange(of: appState.folders) { _, folders in reconcileFolderStates(folders) }
+        .sheet(isPresented: $isGranolaImportPresented) {
             GranolaImportView(controller: controller)
         }
     }

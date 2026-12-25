@@ -578,7 +578,8 @@ struct SidebarView: View {
             }
             appState.folderDrag.clear()
         }
-        .onChange(of: appState.folders) { _, folders in reconcileFolderStates(folders) } .task(id: appState.folderDrag.target) {
+        .onChange(of: appState.folders) { _, folders in reconcileFolderStates(folders) }
+        .task(id: appState.folderDrag.target) {
             guard let target = appState.folderDrag.target, collapsedFolderIDs.contains(target),
                   case .meeting(_, let from) = appState.folderDrag.source, from != target else { return }
             try? await Task.sleep(for: .milliseconds(600))

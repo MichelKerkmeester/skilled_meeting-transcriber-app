@@ -65,6 +65,8 @@ enum InsightsPageMetrics {
     static let tileTitleMinimumScale: CGFloat = 0.8
     static let shimmerAngle = Angle.degrees(20)
     static var footerGlyphSize: CGFloat { TranscriberTheme.glyphSmall }
+    /// Where the texts of a stacked footer begin, under the label beside its glyph.
+    static var footerTextInset: CGFloat { footerGlyphSize + footerGap }
     static var streakCardWidth: CGFloat { TranscriberChartMetrics.heatmapCardWidth }
     static var streakCardHeight: CGFloat { TranscriberChartMetrics.heatmapCardHeight }
     static var statGap: CGFloat { TranscriberTheme.spacing4 }
@@ -1554,6 +1556,7 @@ struct InsightsView: View {
                         // The loading shapes then keep the height the figures arrive at.
                         dailyFooterStackedLead(footer)
                         dailyFooterTrail(data, metric: metric)
+                            .padding(.leading, InsightsPageMetrics.footerTextInset)
                     }
                 }
                 .frame(minHeight: InsightsPageMetrics.footerHeight)
@@ -1593,6 +1596,7 @@ struct InsightsView: View {
                     .contentTransition(.numericText())
                     .lineLimit(1)
                     .help(footer.value)
+                    .padding(.leading, InsightsPageMetrics.footerTextInset)
             }
         }
     }
@@ -1908,7 +1912,7 @@ struct InsightsView: View {
         if name.contains("mail") { return "envelope" }
         if name.contains("slack") || name.contains("messages") || name.contains("chat") { return "message.fill" }
         if name.contains("safari") || name.contains("chrome") || name.contains("browser") { return "globe" }
-        return "app.dashed"
+        return "macwindow"
     }
 
     private func wordsCard(_ data: InsightsSnapshot, columns: Bool) -> some View {

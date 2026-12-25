@@ -68,11 +68,11 @@ A page list that the window cuts rests on whole rows under a fade and More below
 | `native/sources/native-app/design-system/organisms/meetings-folder-browser.swift` | View | line 629: TranscriberBrowserColumns lays out the Miller columns |
 | `native/sources/native-app/design-system/organisms/person-card.swift` | View | line 86: TranscriberAvatarStack draws up to three faces and the overflow count, collapsing to the count under width pressure |
 | `native/sources/native-app/design-system/organisms/person-card.swift` | View | line 394: TranscriberPersonTrigger opens the person card on hover or key and People on a click |
-| `native/sources/native-app/meetings-view.swift` | Handler | line 1727: folderBrowserPage draws the header, search row, views and preview pane |
-| `native/sources/native-app/meetings-view.swift` | Handler | line 2847: handleFolderKey routes the browser keys to navigation, views, opening and the person card |
-| `native/sources/native-app/meetings-view.swift` | Handler | line 3282: personLinks builds each person's card, People route, filter and rename |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 1728: folderBrowserPage draws the header, search row, views and preview pane |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 2848: handleFolderKey routes the browser keys to navigation, views, opening and the person card |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 3283: personLinks builds each person's card, People route, filter and rename |
 | `native/sources/native-app/controller.swift` | Handler | line 7328: openFolderBrowser moves the browser and keeps the selected folder in step |
-| `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 874: meetingsSection draws the Meetings row with the nested, collapsible folder tree under it |
+| `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 875: meetingsSection draws the Meetings row with the nested, collapsible folder tree under it |
 
 ### Validation And Tests
 

@@ -51,7 +51,7 @@ A plain Stop registers a `MeetingStopInFlight` with a `MeetingStopPhase` per mee
 | `native/sources/native-app/meeting-discard.swift` | Shared | line 154: MeetingsMeetingActionLayout orders the Meetings panel sections |
 | `native/sources/native-app/meeting-session.swift` | Shared | line 1204: abandonStopIfRequested throws at each gate of a discarded stop |
 | `native/sources/native-app/meeting-session.swift` | Shared | line 1225: discard removes the temporary microphone and system audio files |
-| `native/sources/native-app/meetings-view.swift` | Handler | line 945: meetingSections lists a meeting's actions in the shared order |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 946: meetingSections lists a meeting's actions in the shared order |
 | `native/sources/native-app/meeting-detail-chrome.swift` | Shared | line 254: dangerItems puts Stop and discard first in the meeting page's Delete group |
 | `native/sources/native-app/status-bar-controller.swift` | Handler | line 524: StatusBarRecordingRow orders the status menu's recording rows |
 | `native/sources/native-app/app-delegate.swift` | Handler | line 293: discardMeeting routes the Meeting menu item to a live or a processing discard |

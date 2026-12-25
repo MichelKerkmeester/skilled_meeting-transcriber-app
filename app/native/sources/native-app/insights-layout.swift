@@ -43,7 +43,7 @@ enum InsightsCard: String, CaseIterable, Codable, Hashable, Sendable {
         case .periodTotals: return "chart.bar"
         case .dailyActivity: return "chart.line.uptrend.xyaxis"
         case .streak: return "flame"
-        case .apps: return "app.dashed"
+        case .apps: return "macwindow"
         case .meetingTypes: return "person.wave.2"
         case .models: return "cpu"
         case .typingSuggestions: return "text.cursor"
