@@ -265,6 +265,8 @@ No test puts a window or panel on the real screen. `HeadlessPresentationTestSupp
 | `shortcuts-table-tests.swift` | The Shortcuts table: every menu key and global shortcut as a row, list keys free of the menu bar, search, the selection kept when the screen clears a search, conflict notes, and Delete to clear and the held modifiers while recording. |
 | `shutdown-deadline-tests.swift` | Shutdown deadlines with stuck work. |
 | `sidebar-layout-tests.swift` | The sidebar sections and their saved order, drops and moves within a section, the View menu keys behind every hint and the count or key a row shows. |
+| `sidebar-section-order-tests.swift` | Whole-section storage, moves, number keys, drop types, menus, VoiceOver and the reference picture states, with isolated preferences and render-state fixtures. |
+| `sidebar-state-shots.swift` | The sidebar reference pictures, including Capture first, App first, a section drop mark and Capture first in the rail. |
 | `speaker-attribution-tests.swift` | Speaker attribution. |
 | `standard-menu-shortcut-tests.swift` | Standard menu shortcuts with a meeting action probe. |
 | `streaming-vad-controller-tests.swift` | Streaming VAD boundaries and event scripts. |

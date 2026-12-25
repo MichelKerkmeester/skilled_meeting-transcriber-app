@@ -1666,7 +1666,10 @@
    ],
    "model": [
     "DashboardSidebarPresentation",
-    "DashboardSidebarCommand"
+    "DashboardSidebarCommand",
+    "SidebarOrder",
+    "SidebarSection",
+    "SidebarShortcuts"
    ],
    "readme": "README.md#sidebar",
    "html": "design-system.html#sidebar",

@@ -3548,13 +3548,13 @@ Corrected the missing Chat destination, Meetings symbols (`person.wave.2` expand
 The sidebar stays, in the Raycast list density: rows are 28pt, 1pt apart, with
 13pt labels, under 11pt gray headers in sentence case. Library holds Meetings
 (its folders indented under it), Templates, People and Dictionary. Capture holds Dictations
-and Insights. App follows straight after with Chat and
-Terminal, and one Settings row sits at the foot of the column behind a hairline. A Search row with its ⌘F key cap, except on Settings
+and Insights. App holds Chat and Terminal in the saved section order,
+and one Settings row sits at the foot of the column behind a hairline. A Search row with its ⌘F key cap, except on Settings
 where the key finds a setting, tops the column under the logo; there is no greeting. Counts are gray metadata accessories
 on the right (Meetings, folders, Dictations, Dictionary). The row under
 the pointer swaps its count for the key cap of its View menu item, ⌘1 to ⌘7 counted
 from the top row, and its tooltip names the key. A moved row takes the number of its
-new place, and the View menu is rebuilt from the same list, so a hint always works. The collapsed rail keeps the section order with the keys in its tooltips.
+new place, and a moved section takes its rows with it. The View menu is rebuilt from the same list, so a hint always works. The collapsed rail keeps the section order with the keys in its tooltips.
 
 ### Responsive sidebar
 
@@ -3562,21 +3562,41 @@ Below 760 points at actual size (compared in unzoomed points through `rem(760)`)
 
 ### Reorderable sidebar
 
-The six navigation destinations can be reordered in expanded and icon-only
-layouts, each within its own section: a drag shows no insertion line over a row of
-the other section, and Move up / Move down step within the section. Chat,
-Terminal and the Settings row stay fixed at the bottom. Drag a row
-to the upper or lower half of another row; an accent-colored insertion line marks
-the exact boundary before or after it. Meetings moves as one destination,
-and the line stays outside that group. Folder drags remain a separate interaction.
-Only a completed drop changes the locally saved order. Right-click Move up / Move
-down and VoiceOver actions offer alternatives; Reset sidebar order restores defaults.
-Reordering does not select a destination or reset the composer draft.
+Navigation destinations move within their own section in expanded and icon-only
+layouts. A row drag shows no insertion line over a row of another section, and
+Move up / Move down step within the section. Drag a row to the upper or lower
+half of another row and an accent-colored insertion line marks the boundary.
+Meetings moves as one destination, and the line stays outside that group.
+Folder drags remain a separate interaction. Only a completed drop changes the
+locally saved order. Reordering does not select a destination or reset the
+composer draft.
 
-The custom sidebar drag type (`com.skilled.transcriber.sidebar-tab`) must be declared in the
-packaged app’s `UTExportedTypeDeclarations`, not just constructed in Swift.
-Without that declaration macOS can start a drag but fail to recognize its drop targets.
-Verify registration and actual pointer drops in the installed app, not only order logic.
+The Library, Capture and App headings also drag whole sections. The whole block
+is the drop target, and the pointer's half places the same capsule mark above or
+below it that a row uses. App carries Chat, Terminal and the model preparation
+card wherever it stands. Search, Start meeting and the header stay at the top,
+and only Settings stays pinned at the foot. The first drawn heading carries the
+top scroll mark, and row reveal and rail scrolling follow the shown order.
+Number keys, the View menu, the Shortcuts page and rail tooltips count the shown
+destinations from top to bottom, so Chat is Command-1 when App is first.
+Terminal keeps its direct window action and Settings keeps Command-comma.
+
+Heading menus and the menus of movable rows offer Move section up, Move section
+down and Reset sidebar order. Headings also take keyboard focus and offer
+VoiceOver actions with a drag hint. Moves use the shared navigation motion and
+respect Reduce Motion. Reset stores an empty value and restores both rows and
+sections. Section tokens live beside row tokens in `dashboard.sidebar.order.v1`.
+A value without them keeps Library, Capture, App, and unknown, repeated or
+missing tokens never drop a section.
+
+The custom sidebar drag types (`com.skilled.transcriber.sidebar-tab` and
+`com.skilled.transcriber.sidebar-section`) must be declared in the packaged
+app’s `UTExportedTypeDeclarations`, not just constructed in Swift. Folder and
+meeting drags keep `app.transcriber.local-filing`. The distinct payloads keep
+row, section, folder and meeting marks from appearing for one another, while
+rows inside a section keep their own drops. Without the bundle declarations
+macOS can start a drag but fail to recognize its drop targets. Verify
+registration and actual pointer drops in the installed app, not only order logic.
 
 ### What's New tour
 

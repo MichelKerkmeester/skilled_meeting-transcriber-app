@@ -356,6 +356,7 @@ GATE_TEST_FILTERS=(
   GlobalSearchActionTests
   GlobalSearchMatchTextTests
   TranscriberSearchBarTests
+  SidebarSectionOrderTests
   SidebarSectionTests
   SidebarShortcutTests
   SidebarTreeAndRailTests

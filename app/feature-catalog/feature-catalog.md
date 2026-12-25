@@ -3884,15 +3884,15 @@ See [`app-shell/sidebar.md`](app-shell/sidebar.md) for full implementation and t
 
 ---
 
-### Reorder sidebar items
+### Reorder sidebar items and sections
 
 #### Description
 
-A person drags sidebar rows or uses a context menu to change the order of the screens and the app keeps that order.
+A person drags sidebar rows or whole sections, or uses their menus and VoiceOver actions, and the app keeps both orders.
 
 #### Current Reality
 
-Upstream feature that the fork feature `raycast-layout-search-sidebar` changed: a row moves within its sidebar section. It starts at `SidebarOrder` in `sidebar-order.swift`.
+Upstream feature that the fork feature `raycast-layout-search-sidebar` changed: a row moves within its sidebar section and a heading moves its whole section. `SidebarOrder` stores row and section tokens, and `allSections` and `numberedDisplayOrder` drive the column, rail and keys. It starts at `SidebarOrder` in `sidebar-order.swift`.
 
 #### Source Files
 
@@ -4477,7 +4477,7 @@ The entries below are the fork's. Each line names the fork feature, the entry an
 | `raycast-layout-timeline-dictations` | [Dictations history](dictation/dictations-history.md) | fork-changed |
 | `raycast-layout-search-sidebar` | [Global search panel](search-and-insights/global-search.md) | fork-changed |
 | `raycast-layout-search-sidebar` | [Sidebar navigation](app-shell/sidebar.md) | fork-changed |
-| `raycast-layout-search-sidebar` | [Reorder sidebar items](app-shell/sidebar-order.md) | fork-changed |
+| `raycast-layout-search-sidebar` | [Reorder sidebar items and sections](app-shell/sidebar-order.md) | fork-changed |
 | `raycast-layout-search-sidebar` | [Application menus](app-shell/app-menus.md) | fork-changed |
 | `cli-ui-inspection` | [Inspect and drive the running window](command-line/ui-inspection.md) | fork-added |
 | `item-context-menu` | [Item context menu](app-shell/item-context-menu.md) | fork-added |

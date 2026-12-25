@@ -51,7 +51,8 @@ struct SidebarSectionTests {
         let named = saved.split(separator: ",").map(String.init).filter { $0 != "widgets" }
         #expect(Array(restored.map(\.rawValue).prefix(named.count)) == named)
         #expect(Set(restored) == Set(SidebarOrder.defaults) && restored.count == SidebarOrder.defaults.count)
-        #expect(SidebarOrder.tabs(from: SidebarOrder.encode(restored)) == restored)
+        #expect(SidebarOrder.tabs(from: SidebarOrder.encode(restored,
+            sectionOrder: SidebarOrder.sectionOrder(from: saved))) == restored)
         #expect(SidebarShortcuts.destinations(in: saved).map(\.shortcut.label) == (1...7).map { "⌘\($0)" })
         let keys = Dictionary(uniqueKeysWithValues: SidebarShortcuts.destinations(in: "").map { ($0.tab, $0.shortcut.label) })
         #expect(keys == [.meetings: "⌘1", .templates: "⌘2", .people: "⌘3", .dictionary: "⌘4",
@@ -73,7 +74,8 @@ struct SidebarSectionTests {
         let named = saved.split(separator: ",").map(String.init).filter { $0 != "board" }
         #expect(Array(restored.map(\.rawValue).prefix(named.count)) == named)
         #expect(Set(restored) == Set(SidebarOrder.defaults) && restored.count == SidebarOrder.defaults.count)
-        #expect(SidebarOrder.tabs(from: SidebarOrder.encode(restored)) == restored)
+        #expect(SidebarOrder.tabs(from: SidebarOrder.encode(restored,
+            sectionOrder: SidebarOrder.sectionOrder(from: saved))) == restored)
         #expect(SidebarShortcuts.destinations(in: saved).map(\.shortcut.label) == (1...7).map { "⌘\($0)" })
     }
 
@@ -85,7 +87,8 @@ struct SidebarSectionTests {
         let sections = SidebarOrder.sections(from: saved)
         #expect(sections[0].tabs == [.dictionary, .meetings, .templates, .people])
         #expect(sections[1].tabs == [.dictations, .insights])
-        #expect(SidebarOrder.tabs(from: SidebarOrder.encode(restored)) == restored)
+        #expect(SidebarOrder.tabs(from: SidebarOrder.encode(restored,
+            sectionOrder: SidebarOrder.sectionOrder(from: saved))) == restored)
     }
 
     @Test("A saved order drops retired rows and keeps every other entry in order with missing defaults appended")
@@ -100,7 +103,8 @@ struct SidebarSectionTests {
         #expect(sections[1].section == .capture)
         #expect(sections[1].tabs == [.insights, .dictations])
         #expect(sections[0].tabs == [.dictionary, .meetings, .people, .templates])
-        #expect(SidebarOrder.tabs(from: SidebarOrder.encode(restored)) == restored)
+        #expect(SidebarOrder.tabs(from: SidebarOrder.encode(restored,
+            sectionOrder: SidebarOrder.sectionOrder(from: saved))) == restored)
     }
 
     @Test("A saved order keeps its order inside each section")

@@ -20,7 +20,8 @@ struct WindowAppearanceTests {
         #expect(Array(restored.prefix(2)) == [.meetingChat, .dictations])
         #expect(restored.count == SidebarOrder.defaults.count)
         #expect(Set(restored.map(\.rawValue)).count == restored.count)
-        #expect(SidebarOrder.tabs(from: SidebarOrder.encode(restored)) == restored)
+        #expect(SidebarOrder.tabs(from: SidebarOrder.encode(restored,
+            sectionOrder: SidebarOrder.sectionOrder(from: saved))) == restored)
     }
 
     @Test("Missing defaults join saved sidebar orders without losing existing positions, and Timeline drops out")
@@ -28,7 +29,9 @@ struct WindowAppearanceTests {
         let legacy = "meetingChat,timeline,dictations,meetings,dictionary"
         let restored = SidebarOrder.tabs(from: legacy)
         #expect(Array(restored.suffix(3)) == [.insights, .templates, .people])
-        #expect(SidebarOrder.encode(Array(restored.dropLast(3))) == "meetingChat,dictations,meetings,dictionary")
+        #expect(SidebarOrder.encode(Array(restored.dropLast(3)),
+            sectionOrder: SidebarOrder.sectionOrder(from: legacy))
+            == "section:library,section:capture,section:app,meetingChat,dictations,meetings,dictionary")
         #expect(restored.contains(.insights))
         let moved = SidebarOrder.inserting(.insights, relativeTo: .dictations, after: false, in: legacy)
         #expect(Array(SidebarOrder.tabs(from: moved).prefix(3)) == [.meetingChat, .insights, .dictations])

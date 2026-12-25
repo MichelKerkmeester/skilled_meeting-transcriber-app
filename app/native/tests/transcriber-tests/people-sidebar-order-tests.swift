@@ -32,16 +32,19 @@ struct PeopleSidebarOrderTests {
         #expect(restored.filter { $0 == .insights }.count == 1)
         #expect(Array(restored.suffix(3)) == [.insights, .templates, .people])
         #expect(restored.count == SidebarOrder.defaults.count)
-        #expect(SidebarOrder.encode(Array(restored.dropLast(3))) == saved)
+        #expect(SidebarOrder.encode(Array(restored.dropLast(3)),
+            sectionOrder: SidebarOrder.sectionOrder(from: saved)) == "section:library,section:capture,section:app,\(saved)")
     }
 
     @Test("A saved order with People keeps its place and ignores duplicates")
     func savedOrderKeepsPeoplePosition() {
-        let restored = SidebarOrder.tabs(from: "people,timeline,people,retired")
+        let saved = "people,timeline,people,retired"
+        let restored = SidebarOrder.tabs(from: saved)
         #expect(restored.first == .people)
         #expect(restored.filter { $0 == .people }.count == 1)
         #expect(restored.count == SidebarOrder.defaults.count)
-        #expect(SidebarOrder.tabs(from: SidebarOrder.encode(restored)) == restored)
+        #expect(SidebarOrder.tabs(from: SidebarOrder.encode(restored,
+            sectionOrder: SidebarOrder.sectionOrder(from: saved))) == restored)
     }
 
     @Test("People can be moved like any other destination")

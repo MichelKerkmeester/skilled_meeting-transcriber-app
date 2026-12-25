@@ -57,6 +57,10 @@ Preconditions:
 24. Open **Meetings**, press Tab until **Search** has the focus ring and press Space. Close the panel with Escape. Press Tab until the **Meetings** row has the ring. Press Down, then Left and Right on a folder that holds folders, then Return. Point at a folder inside another folder and read its tooltip. With **Keyboard navigation** on in the macOS settings, click a meeting in the list and press Down.
 25. Right click a folder, choose **Rename**, clear the name and press Return. Type the name of a folder beside it and press Return, then press Escape and Down.
 26. Focus a folder with the arrows, press Shift-F10, choose **Move down**, then select **Undo**. Focus the folder again, press Tab to reach its grip and press Space, then Escape. Open a folder inside another one, then fold its parent, then fold the whole tree with the chevron on **Meetings**.
+27. Drag the **Capture** heading above **Library**, then collapse the sidebar and check that Dictations and Insights lead the rail.
+28. Drag the **App** heading to the top, hold the pointer over **Chat**, and check Command-1, Chat and Terminal at the top and Settings at the foot. With a model preparation fixture, check that its card stays directly above App.
+29. Right-click a section heading and a movable destination row, choose **Move section up** and **Move section down**, then focus a heading and press Shift-F10. Check the same actions with VoiceOver.
+30. Choose **Reset sidebar order** and check the default rows and Library, Capture, App in the full sidebar and rail.
 
 ### Expected Signals
 
@@ -83,6 +87,10 @@ Preconditions:
 - Step 24: Space opens the search panel and the meeting list stays as it was. The focus ring walks the visible rows. Left folds the parent or moves to the row that holds it, Right unfolds it or enters it, Return opens the folder, and the page beside the sidebar does not move. The tooltip names the whole path, such as **Client projects / Workshops**. After the click in the list, Down moves the list selection and not the sidebar.
 - Step 25: the line under the field reads **Enter a folder name**, then **Name already in use**, and Escape brings the old name back. The field has an outline and its empty text is dimmer than a folder name. Down moves on from the folder's row.
 - Step 26: a focused folder without subfolders shows its six-dot grip. The action panel opens at the focused folder from the key and from the grip, while the page stays where it was. The folded parent keeps a quiet plate with a chevron between its name and its count, and the **Meetings** row keeps the plate when the whole tree is folded.
+- Step 27: Capture moves with Dictations and Insights, and the rail follows the same section order.
+- Step 28: App moves with Chat and Terminal, Chat shows Command-1, Settings stays at the foot, and the model preparation card stays directly above App.
+- Step 29: heading and movable-row menus offer both section moves and Reset sidebar order. The heading opens its menu from the keyboard and offers VoiceOver actions with a drag hint. Moves respect Reduce Motion.
+- Step 30: Reset restores both default orders and leaves an empty saved value. Row, section, folder and meeting drags never show one another's marks.
 
 ### Evidence
 
@@ -90,7 +98,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when each row opens its screen, the tree folds and unfolds, the rail keeps the icons and returns the full sidebar, and Control-Command-S toggles the sidebar with the key shown in the menu, the tooltips and the Command-K panel.
+- PASS when each row opens its screen, the tree folds and unfolds, the rail follows the saved section order and returns the full sidebar, whole sections move by pointer and menu, and Control-Command-S toggles the sidebar with the key shown in the menu, the tooltips and the Command-K panel.
 - FAIL when a row does not change the screen, the tree does not fold or the collapsed sidebar keeps the labels.
 
 ### Failure Triage
@@ -105,7 +113,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example a sidebar left on the narrow icon rail, where the rows are not on screen.
-- Undo: open **Meetings**, select the row of the meeting you recorded, press Control-X and confirm **Delete**.
+- Undo: choose **Reset sidebar order** for the arrangement and open **Meetings**, select the row of the meeting you recorded, press Control-X and confirm **Delete**.
 
 ---
 

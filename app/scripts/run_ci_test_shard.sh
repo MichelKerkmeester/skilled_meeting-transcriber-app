@@ -545,6 +545,7 @@ case "${shard}" in
       SettingsWindowSearchTests
       SettingsWindowTabsTests
       ShortcutsTableTests
+      SidebarSectionOrderTests
       SidebarSectionTests
       SidebarShortcutTests
       SidebarToggleShortcutTests

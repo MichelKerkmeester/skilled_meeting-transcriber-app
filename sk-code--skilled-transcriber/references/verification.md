@@ -75,7 +75,7 @@ python3 -I scripts/checks/check_readme_images.py --root .
 - Run the relevant manual testing playbook scenarios from `app/manual-testing-playbook/` when the change is user-visible. Use fixtures only. Save the verdict, reason and evidence under `benchmark/reports/<YYYY-MM-DD>--transcriber-app--<variant>/` at the repository root with a `verdicts.csv` header `scenario_id,verdict,reason,evidence`, matching the app playbook's own contract. The `sk-code--skilled-transcriber/benchmark/reports/` root stays only for runs of the skill playbook.
 - A manual scenario in the running app is the operator's to run. Never tick it as done on the operator's behalf.
 
-For sidebar changes, cover both input paths in MUE-186. Check the folder grip and keyboard ordering, blocked drops, Undo, retry and the Command-N capture shortcut across pages. Use synthetic fixtures for all filing checks.
+For sidebar changes, cover both input paths in MUE-186 and MUE-187. Check row and whole-section drags, heading and movable-row menus, keyboard menu access and VoiceOver actions. Verify Capture above Library and App on top in the full sidebar and rail, Chat as Command-1 when App is first, the model preparation card above App and Settings at the foot. Check that row, section, folder and meeting payloads never show one another's marks, that rows inside a section keep their drops and that no mark survives release. Check Reset sidebar order, Reduce Motion and persistence after relaunch. Also check the folder grip and keyboard ordering, blocked drops, Undo, retry and the Command-N capture shortcut across pages. Use synthetic fixtures for all filing checks and isolated preference domains or render-state order fixtures for all order checks, never `UserDefaults.standard`.
 
 ---
 

@@ -56,7 +56,7 @@ The model-ready cue plays through `playModelReady` when an onboarding model fini
 | `native/sources/native-app/overlay-sounds.swift` | Handler | line 77: OverlaySounds names the choices, line 28: OverlaySoundSettings reads and stores them, line 220: OverlaySoundPlayer resolves and plays a choice, line 387: OverlaySoundSession hooks the overlay open and close edges |
 | `native/sources/native-app/music-control.swift` | Handler | MusicControl pauses and resumes Spotify and Music and starts the Spotify link chosen for the overlay |
 | `native/sources/native-app/overlay-theme.swift` | Shared | line 337: ThemeStyle carries the theme sound name in its sound property |
-| `native/sources/native-app/design-system/organisms/meeting-now-overlay.swift` | Handler | line 936: MeetingNowOverlay opens the overlay sound session and closes it when the overlay leaves |
+| `native/sources/native-app/design-system/organisms/meeting-now-overlay.swift` | Handler | line 939: MeetingNowOverlay opens the overlay sound session and closes it when the overlay leaves |
 
 ### Validation And Tests
 

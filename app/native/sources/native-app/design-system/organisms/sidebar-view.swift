@@ -13,10 +13,10 @@ import UniformTypeIdentifiers
 enum SidebarRailLogic {
     static let scrollAnchor: UnitPoint = .center
 
-    /// The destinations that scroll, in the order the rail draws them: the saved groups of the
-    /// full sidebar, then the App rows. Only Settings stays pinned under them.
+    /// The numbered destinations that scroll, in the order the rail draws them. Chat stands where
+    /// the App section stands, Terminal keeps its direct action and only Settings stays pinned.
     static func scrollingTabs(from saved: String) -> [DashboardTab] {
-        SidebarOrder.displayOrder(from: saved) + SidebarShortcuts.numberedFooter
+        SidebarOrder.numberedDisplayOrder(from: saved)
     }
 
     static func scrollTarget(selected: DashboardTab, in visible: [DashboardTab]) -> DashboardTab? {
@@ -86,7 +86,24 @@ struct SidebarView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.meetingRecordingElapsedText) private var pinnedElapsedText
     @Environment(\.sidebarRenderState) private var renderState
-    @AppStorage(SidebarOrder.preferenceKey) private var savedSidebarOrder = ""
+    @AppStorage(SidebarOrder.preferenceKey) private var storedSidebarOrder = ""
+    /// The order a move made while a reference picture supplies its own.
+    @State private var renderedSidebarOrder: String?
+    /// A reference picture supplies its order through the render state, never through the
+    /// operator's preference domain. The running app keeps writing the same preference value.
+    private var savedSidebarOrder: String {
+        get { renderedSidebarOrder ?? renderState?.sidebarOrder ?? storedSidebarOrder }
+        nonmutating set {
+            if renderState?.sidebarOrder != nil {
+                renderedSidebarOrder = newValue
+            } else {
+                storedSidebarOrder = newValue
+            }
+        }
+    }
+    private var savedSidebarOrderBinding: Binding<String> {
+        Binding(get: { savedSidebarOrder }, set: { savedSidebarOrder = $0 })
+    }
     @Environment(DashboardSidebarPresentation.self) private var dashboardSidebar: DashboardSidebarPresentation?
     /// Holds the folds where a column is drawn without a window around it.
     @State private var ownFolds = DashboardSidebarPresentation()
@@ -122,6 +139,7 @@ struct SidebarView: View {
     @State private var hoveredSettingsRow = false
     /// The destination holding keyboard focus, which shows the same shortcut hint as hover.
     @FocusState private var focusedTab: DashboardTab?
+    @FocusState private var focusedSection: SidebarSection?
     /// The folder row holding keyboard focus, which the arrow keys walk through the tree.
     @FocusState private var focusedFolder: Int64?
     @FocusState private var renameFocused: Bool
@@ -187,7 +205,8 @@ struct SidebarView: View {
     }
 
     private var focusedMenuItemID: String? {
-        SidebarItemMenu.itemID(focusedFolder: focusedFolder ?? focusedGrip, focusedTab: focusedTab)
+        SidebarItemMenu.itemID(focusedFolder: focusedFolder ?? focusedGrip, focusedTab: focusedTab,
+                               focusedSection: focusedSection)
     }
 
     /// The overlay opens on the row of the page behind it, or on its close button when no row
@@ -392,15 +411,17 @@ struct SidebarView: View {
                 SidebarFadingScroll(surface: surface, cue: .caret, cuesAbove: true) {
                     // The groups of the full sidebar in the same order, each under a short rule.
                     VStack(spacing: TranscriberTheme.spacing8) {
-                        ForEach(SidebarOrder.sections(from: savedSidebarOrder), id: \.section) { group in
+                        ForEach(SidebarOrder.allSections(from: savedSidebarOrder), id: \.section) { group in
                             railRule
-                            ForEach(group.tabs, id: \.rawValue) { tab in
-                                collapsedItem(tab: tab, icon: tab.sidebarIcon, label: tab.sidebarLabel)
-                                    .id(tab.rawValue)
+                            if group.section == .app {
+                                collapsedChatItems
+                            } else {
+                                ForEach(group.tabs, id: \.rawValue) { tab in
+                                    collapsedItem(tab: tab, icon: tab.sidebarIcon, label: tab.sidebarLabel)
+                                        .id(tab.rawValue)
+                                }
                             }
                         }
-                        railRule
-                        collapsedChatItems
                     }
                     .frame(maxWidth: .infinity)
                 }
@@ -489,7 +510,7 @@ struct SidebarView: View {
         }
         .buttonStyle(SidebarRowButtonStyle(isSelected: appState.selectedTab == tab))
         .focused($focusedTab, equals: tab)
-        .modifier(OptionalSidebarReorderModifier(tab: tab, label: label, savedOrder: $savedSidebarOrder))
+        .modifier(OptionalSidebarReorderModifier(tab: tab, label: label, savedOrder: savedSidebarOrderBinding))
         .help(tooltip ?? SidebarShortcuts.help(for: tab, label: label, in: savedSidebarOrder))
         .accessibilityLabel(label)
         .accessibilityAddTraits(appState.selectedTab == tab ? .isSelected : [])
@@ -592,10 +613,8 @@ struct SidebarView: View {
             ScrollViewReader { proxy in
                 SidebarFadingScroll(surface: surface, cue: moreBelowWords, cuesAbove: true,
                                     fadesOnlyCutRows: true) {
-                    // The App section follows Capture straight away, as one list.
                     VStack(alignment: .leading, spacing: sidebarRowSpacing) {
                         navigationRows
-                        sidebarFooter(includesSettings: false)
                     }
                 }
                 .scrollIndicators(.automatic)
@@ -625,7 +644,7 @@ struct SidebarView: View {
                         searchBar
                             .id(SidebarRowKey.search)
                         navigationRows
-                        sidebarFooter(includesSettings: true)
+                        settingsFoot
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -664,13 +683,18 @@ struct SidebarView: View {
     /// The rows of the scrolling list from top to bottom, headed by the first section's title.
     private func rowOrder(includesSettings: Bool) -> [SidebarRowKey] {
         let folders = meetingsExpanded ? folderTreePresentation.visibleFolders : []
-        var rows: [SidebarRowKey] = [.top]
-        for tab in SidebarOrder.displayOrder(from: savedSidebarOrder) {
-            rows.append(.tab(tab))
-            if tab == .meetings { rows += folders.map { .folder($0.id) } }
+        let groups = SidebarOrder.allSections(from: savedSidebarOrder)
+        var rows: [SidebarRowKey] = []
+        for (index, group) in groups.enumerated() {
+            rows.append(index == 0 ? .top : .section(group.section))
+            for tab in group.tabs {
+                rows.append(.tab(tab))
+                if tab == .meetings { rows += folders.map { .folder($0.id) } }
+                if tab == .meetingChat, AgentTerminalScreenPolicy.sidebarItemVisible(privateMode: appState.privateMode) {
+                    rows.append(.terminal)
+                }
+            }
         }
-        rows.append(.tab(.meetingChat))
-        if AgentTerminalScreenPolicy.sidebarItemVisible(privateMode: appState.privateMode) { rows.append(.terminal) }
         if includesSettings { rows.append(.tab(.settings)) }
         return rows
     }
@@ -688,10 +712,29 @@ struct SidebarView: View {
     private var pinnedFooterMinimumHeight: CGFloat { rem(360) }
 
     private var navigationRows: some View {
+        let groups = SidebarOrder.allSections(from: savedSidebarOrder)
+        return VStack(alignment: .leading, spacing: sidebarRowSpacing) {
+            ForEach(groups, id: \.section) { group in
+                sectionBlock(group, isFirst: group.section == groups.first?.section)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// One heading and all its rows form the drop target. App carries its preparation card and
+    /// window rows, while the other groups draw their saved destinations and the Meetings tree.
+    @ViewBuilder
+    private func sectionBlock(_ group: (section: SidebarSection, tabs: [DashboardTab]), isFirst: Bool) -> some View {
+        let renderedDrop = renderState?.sectionDrop
         VStack(alignment: .leading, spacing: sidebarRowSpacing) {
-            ForEach(SidebarOrder.sections(from: savedSidebarOrder), id: \.section) { group in
-                sectionHeader(group.section)
-                    .id(group.section == SidebarSection.allCases.first ? SidebarRowKey.top : .section(group.section))
+            if group.section == .app {
+                modelPreparationStatus
+            }
+            sectionHeader(group.section)
+                .id(isFirst ? SidebarRowKey.top : .section(group.section))
+            if group.section == .app {
+                chatWindowItems
+            } else {
                 ForEach(group.tabs, id: \.rawValue) { tab in
                     if tab == .meetings {
                         meetingsSection
@@ -703,7 +746,10 @@ struct SidebarView: View {
                 }
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .modifier(SidebarSectionDropModifier(
+            section: group.section, savedOrder: savedSidebarOrderBinding, markerInset: sidebarRowOuterPadding,
+            renderedInsertionAfter: renderedDrop?.section == group.section ? renderedDrop?.after : nil
+        ))
     }
 
     /// A small gray header over a group of rows, as Raycast lists draw them. While a status card
@@ -719,23 +765,13 @@ struct SidebarView: View {
             .padding(.top, topInset)
             .padding(.bottom, SidebarViewMetrics.sectionHeaderBottomInset)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+            .modifier(SidebarSectionDragSourceModifier(section: section))
+            .modifier(SidebarSectionReorderModifier(section: section, savedOrder: savedSidebarOrderBinding))
+            .focused($focusedSection, equals: section)
             .accessibilityAddTraits(.isHeader)
             // A heading over rows the window cuts names nothing, so it leaves with its first row.
             .modifier(SidebarWholeRow(room: sidebarRowSpacing + sidebarRowHeight))
-    }
-
-    /// The App rows after Capture. A column too short to pin the Settings row scrolls it with
-    /// the rest.
-    @ViewBuilder
-    private func sidebarFooter(includesSettings: Bool) -> some View {
-        VStack(alignment: .leading, spacing: sidebarRowSpacing) {
-            modelPreparationStatus
-            sectionHeader(.app)
-            chatWindowItems
-            if includesSettings {
-                settingsFoot
-            }
-        }
     }
 
     /// A hairline over the one Settings row at the foot of the column.
@@ -889,7 +925,7 @@ struct SidebarView: View {
                 .buttonStyle(SidebarHeaderButtonStyle(isPressed: $meetingsHeaderPressed))
                 .focused($focusedTab, equals: .meetings)
                 .onKeyPress(keys: SidebarTreeKeys.keys) { press in handleTreeKey(press.key, on: nil) }
-                .modifier(SidebarReorderModifier(tab: .meetings, label: "Meetings", savedOrder: $savedSidebarOrder, acceptsDrop: false))
+                .modifier(SidebarReorderModifier(tab: .meetings, label: "Meetings", savedOrder: savedSidebarOrderBinding, acceptsDrop: false))
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
                 .accessibilityValue(SidebarTreeKeys.heldText(heldSelection) ?? "")
                 .overlay(alignment: .trailing) {
@@ -997,7 +1033,7 @@ struct SidebarView: View {
                 .padding(.horizontal, sidebarRowOuterPadding)
             }
         }
-        .modifier(SidebarDropModifier(tab: .meetings, savedOrder: $savedSidebarOrder, markerInset: sidebarRowOuterPadding))
+        .modifier(SidebarDropModifier(tab: .meetings, savedOrder: savedSidebarOrderBinding, markerInset: sidebarRowOuterPadding))
     }
 
     private func folderMenuSections(_ folder: MeetingFolder) -> [TranscriberActionSection] {
@@ -1428,7 +1464,7 @@ struct SidebarView: View {
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .padding(.horizontal, sidebarRowOuterPadding)
         .featureTourTarget(tab.sidebarFeatureTourTarget)
-        .modifier(OptionalSidebarReorderModifier(tab: tab, label: label, savedOrder: $savedSidebarOrder,
+        .modifier(OptionalSidebarReorderModifier(tab: tab, label: label, savedOrder: savedSidebarOrderBinding,
                                                  markerInset: sidebarRowOuterPadding))
         .modifier(SidebarWholeRow())
     }
@@ -2825,9 +2861,11 @@ enum SidebarItemMenu {
     /// Apart from the page's row of the same folder, which has fewer actions and its own name field.
     static func itemID(folder id: Int64) -> String { "sidebar-folder-\(id)" }
     static func itemID(tab: DashboardTab) -> String { "sidebar-tab-\(tab.rawValue)" }
+    static func itemID(section: SidebarSection) -> String { "sidebar-section-\(section.rawValue)" }
 
-    static func itemID(focusedFolder: Int64?, focusedTab: DashboardTab?) -> String? {
-        focusedFolder.map(itemID(folder:)) ?? focusedTab.map(itemID(tab:))
+    static func itemID(focusedFolder: Int64?, focusedTab: DashboardTab?,
+                       focusedSection: SidebarSection? = nil) -> String? {
+        focusedSection.map(itemID(section:)) ?? focusedFolder.map(itemID(folder:)) ?? focusedTab.map(itemID(tab:))
     }
 }
 
@@ -2925,6 +2963,12 @@ enum SidebarFolderRename {
 }
 
 // MARK: - SIDEBAR RENDER STATE
+/// The section and edge a reference picture marks during a section drag.
+struct SidebarSectionDropRenderState: Equatable {
+    var section: SidebarSection
+    var after: Bool
+}
+
 /// The folded tree or parents, the rename and the focused folder a reference picture opens on, since a
 /// picture cannot click, type or focus. The running app never sets it.
 struct SidebarRenderState: Equatable {
@@ -2937,6 +2981,8 @@ struct SidebarRenderState: Equatable {
     var focusMovesUp = false
     var hoveredTab: DashboardTab? = nil
     var hoveredFolderID: Int64? = nil
+    var sidebarOrder: String? = nil
+    var sectionDrop: SidebarSectionDropRenderState? = nil
 }
 
 private struct SidebarRenderStateKey: EnvironmentKey {

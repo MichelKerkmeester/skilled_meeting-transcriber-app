@@ -1,31 +1,36 @@
 ---
-title: "Reorder sidebar items"
-description: "A person drags sidebar rows or uses a context menu to change the order of the screens and the app keeps that order."
+title: "Reorder sidebar items and sections"
+description: "A person drags sidebar rows or whole sections, or uses their menus, and the app keeps both orders."
 trigger_phrases:
   - "reorder sidebar items"
   - "sidebar order"
   - "move sidebar item"
+  - "move sidebar section"
   - "reset sidebar order"
 version: 1.0.0.0
 ---
 
-# Reorder sidebar items
+# Reorder sidebar items and sections
 
 ## 1. OVERVIEW
 
-A person drags sidebar rows or uses a context menu to change the order of the screens and the app keeps that order.
+A person drags sidebar rows or whole sections, or uses their menus and VoiceOver actions, and the app keeps both orders.
 
-A person changes the order in the dashboard sidebar. The order survives a relaunch through the `dashboard.sidebar.order.v1` preference.
+A person changes the order in the dashboard sidebar. The row and section orders survive a relaunch through the `dashboard.sidebar.order.v1` preference.
 
 ---
 
 ## 2. HOW IT WORKS
 
-`SidebarOrder.tabs` splits the saved string into `DashboardTab` values, keeps the ids that are in `SidebarOrder.defaults`, drops duplicates and appends every missing default. `encode` joins the ids with commas. The value lives under `SidebarOrder.preferenceKey`, which is `dashboard.sidebar.order.v1`. `SidebarOrder.defaults` holds Insights after Dictations in Capture, so an older saved order that names a removed destination drops it, gains Insights once at the end of Capture and keeps its existing arrangement, and Insights takes its numbered Command shortcut from the same display order as every other row.
+`SidebarOrder.tabs` splits the saved string into `DashboardTab` values, keeps the ids that are in `SidebarOrder.defaults`, drops duplicates and appends every missing default. Section tokens such as `section:capture` are not destinations, so an earlier reader skips them. `encode` takes the row array and an explicit section order, writes every section token once before the row tokens and repairs unknown, repeated or missing sections without dropping one. A value without tokens keeps Library, Capture, App. `sectionOrder` reads the tokens, `allSections` draws all three groups, and `sections` and `displayOrder` keep their existing Library and Capture meaning.
 
-A row in `SidebarOrder.defaults` outside the App section gets `SidebarDragSourceModifier` and `SidebarDropModifier`. Dragging shows a capsule marker above or below a row, and the drop calls `SidebarOrder.inserting`. The sidebar groups the rows under "Library", "Capture" and "App", and only Library and Capture rows move, so a row moves within its own section: `SidebarOrder.acceptsDrop` keeps the marker and the drop off the rows of the other section, and "Move up" and "Move down" step to the neighbours `SidebarOrder.neighbors` finds in the same section. The context menu offers "Move up", "Move down" and "Reset sidebar order". Reset stores an empty string, which `SidebarOrder.tabs` turns back into the default order.
+A row in `SidebarOrder.defaults` outside the App section gets `SidebarDragSourceModifier` and `SidebarDropModifier`. Dragging shows a capsule marker above or below a row, and the drop calls `SidebarOrder.inserting`, which preserves the section tokens. `SidebarOrder.acceptsDrop` keeps a row inside its own section, and "Move up" and "Move down" step to the neighbours `SidebarOrder.neighbors` finds there.
 
-Rows outside `SidebarOrder.defaults` get no drag source and no reorder menu through `OptionalSidebarReorderModifier`. The move helpers animate with `TranscriberMotion` and honor Reduce Motion.
+Each section heading gets `SidebarSectionDragSourceModifier`, and its whole block gets `SidebarSectionDropModifier`. The pointer's half chooses the shared row-style mark above or below the block. The section payload `com.skilled.transcriber.sidebar-section` is exported beside `com.skilled.transcriber.sidebar-tab` and `app.transcriber.local-filing`, so row, section, folder and meeting drags never show one another's marks. Rows inside the section keep their own drops, and a shared physical-release guard clears either mark.
+
+App moves with Chat, Terminal and the model preparation card directly above its heading. Search, Start meeting and the header stay at the top, and Settings stays at the foot. The first drawn heading carries `SidebarRowKey.top`, while `rowOrder` and `SidebarRailLogic.scrollingTabs` follow the shown order. `numberedDisplayOrder` places Chat at App's position for the number keys, View menu, Shortcuts page and rail tooltips. Terminal keeps its direct action and Settings keeps Command-comma.
+
+Heading menus and the menus of movable rows offer "Move section up", "Move section down" and "Reset sidebar order", with the missing boundary disabled. Headings take keyboard focus and offer VoiceOver actions and a drag hint. Moves animate with `TranscriberMotion` and honor Reduce Motion. Reset stores an empty string, which restores the default rows and Library, Capture, App.
 
 ---
 
@@ -45,6 +50,8 @@ Rows outside `SidebarOrder.defaults` get no drag source and no reorder menu thro
 |---|---|---|
 | `native/tests/transcriber-tests/window-appearance-tests.swift` | Automated test | Checks `SidebarOrder` restoration, moves, insertion boundaries and persistence |
 | `native/tests/transcriber-tests/sidebar-layout-tests.swift` | Automated test | Checks that a drop and a move stay within a section and that the neighbours come from the same section |
+| `native/tests/transcriber-tests/sidebar-section-order-tests.swift` | Automated test | Checks section tokens, damaged values, whole-section moves, number keys, payload separation, menus, VoiceOver and picture states |
+| `native/tests/transcriber-tests/sidebar-state-shots.swift` | Rendered fixture | Declares Capture first, App first, a section drop mark and Capture first in the rail without using the operator's preference domain |
 
 ---
 

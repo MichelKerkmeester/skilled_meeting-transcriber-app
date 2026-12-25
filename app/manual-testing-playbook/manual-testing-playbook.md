@@ -4043,17 +4043,17 @@ Desired user-visible outcome: Each row opens its screen, the tree folds and unfo
 > **Feature File:** [MUE-186](app-shell/sidebar.md)
 > **Catalog:** [app-shell/sidebar.md](../feature-catalog/app-shell/sidebar.md)
 
-### MUE-187 | Reorder sidebar items
+### MUE-187 | Reorder sidebar items and sections
 
 #### Description
-Moving **Insights** up with the row menu puts it above **Dictations** and the new order survives a quit and a relaunch.
+Moving **Insights** up with the row menu puts it above **Dictations**, and moving the **Capture** heading puts that whole section above **Library**. Both orders survive a quit and a relaunch.
 
 #### Scenario Contract
-Prompt: `I want to put the Insights row higher in the sidebar and have it stay there after I restart Skilled Transcriber.`
+Prompt: `I want to put Capture above Library and keep the sidebar the way I arrange it.`
 
 Needs: none
 
-Desired user-visible outcome: **Insights** moves above **Dictations** and holds that place after the relaunch.
+Desired user-visible outcome: Rows move within their sections, whole sections move with all their rows, and both orders hold after the relaunch.
 
 #### Test Execution
 > **Feature File:** [MUE-187](app-shell/sidebar-order.md)
@@ -4707,7 +4707,7 @@ Retired ids, never given to another scenario: `MUE-262`, Widgets, removed on 202
 | MUE-184 | Menu bar icon | App shell | [MUE-184](app-shell/menu-bar-icon.md) |
 | MUE-185 | Dashboard window | App shell | [MUE-185](app-shell/dashboard-window.md) |
 | MUE-186 | Sidebar navigation | App shell | [MUE-186](app-shell/sidebar.md) |
-| MUE-187 | Reorder sidebar items | App shell | [MUE-187](app-shell/sidebar-order.md) |
+| MUE-187 | Reorder sidebar items and sections | App shell | [MUE-187](app-shell/sidebar-order.md) |
 | MUE-188 | Settings page and panes | App shell | [MUE-188](app-shell/settings-window.md) |
 | MUE-189 | Launch at login | App shell | [MUE-189](app-shell/launch-at-login.md) |
 | MUE-190 | Application menus | App shell | [MUE-190](app-shell/app-menus.md) |

@@ -66,9 +66,34 @@ enum SidebarStateShots {
             fixture.startLiveCapture()
             fixture.meetingRecordingElapsedText = "1:21:09"
         }
+        + picture("23aa-sidebar-capture-first", "Capture above Library: Dictations and Insights draw first, then the Library rows, with Chat and Terminal under App and Settings at the foot") { fixture in
+            fixture.showFolderBrowser(.columns)
+            fixture.sidebarRenderState = SidebarRenderState(sidebarOrder: savedOrder([.capture, .library, .app]))
+        }
+        + picture("23ab-sidebar-app-first", "App on top: Chat and Terminal draw before Library and Capture, with Settings remaining at the foot") { fixture in
+            fixture.showToday()
+            fixture.sidebarRenderState = SidebarRenderState(sidebarOrder: savedOrder([.app, .library, .capture]))
+        }
+        + picture("23ac-sidebar-section-drag", "A section mid-drag: the pointer is in the lower half of Capture and the row-style mark stands below the whole section") { fixture in
+            fixture.showFolderBrowser(.columns)
+            fixture.sidebarRenderState = SidebarRenderState(
+                sidebarOrder: savedOrder([.library, .capture, .app]),
+                sectionDrop: SidebarSectionDropRenderState(section: .capture, after: true)
+            )
+        }
+        + picture("23ad-sidebar-capture-first-rail", "The rail with Capture first: Dictations and Insights lead the scrolling icons, then Library and App, with Settings pinned at the foot",
+                  size: NSSize(width: 740, height: 900)) { fixture in
+            fixture.sidebarPresentation.update(isCompact: true)
+            fixture.showToday()
+            fixture.sidebarRenderState = SidebarRenderState(sidebarOrder: savedOrder([.capture, .library, .app]))
+        }
     }
 
     static func components() -> [Shot] { [] }
+
+    private static func savedOrder(_ sections: [SidebarSection]) -> String {
+        SidebarOrder.encode(SidebarOrder.defaults, sectionOrder: sections)
+    }
 
     /// One state, drawn at the zoom the run asks for.
     private static func picture(_ name: String, _ state: String, size: NSSize = NSSize(width: 1225, height: 800),

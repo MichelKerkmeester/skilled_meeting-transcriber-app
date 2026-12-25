@@ -384,6 +384,14 @@ cat > "$STAGED_APP_DIR/Contents/Info.plist" <<PLIST
     </dict>
     <dict>
       <key>UTTypeIdentifier</key>
+      <string>com.skilled.transcriber.sidebar-section</string>
+      <key>UTTypeConformsTo</key>
+      <array><string>public.data</string></array>
+      <key>UTTypeDescription</key>
+      <string>Skilled Transcriber sidebar section</string>
+    </dict>
+    <dict>
+      <key>UTTypeIdentifier</key>
       <string>app.transcriber.local-filing</string>
       <key>UTTypeConformsTo</key>
       <array><string>public.data</string></array>
