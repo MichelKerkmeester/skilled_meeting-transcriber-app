@@ -86,7 +86,7 @@ The chart footer names its peak by what a bar holds: Busiest day, Busiest week w
 | `native/sources/native-app/controller.swift` | Handler | `insightsSnapshot` loads the data off the main actor and `closeInsights` returns to the origin tab |
 | `native/sources/transcriber-core/dictation-store.swift` | Shared | line 3731: insightsSnapshot builds the totals, meeting type usage, first dictation and word rankings |
 | `native/sources/transcriber-core/storage-models.swift` | Shared | line 1127: InsightsSnapshot, `InsightsTotals`, `InsightsFirstDictation` and `InsightsRange` define the snapshot |
-| `native/sources/native-app/dashboard-root-view.swift` | Handler | line 860: InsightsView renders the screen for the Insights tab and wires the Ask and Open Dictations routes |
+| `native/sources/native-app/dashboard-root-view.swift` | Handler | line 861: InsightsView renders the screen for the Insights tab and wires the Ask and Open Dictations routes |
 | `native/sources/native-app/insights-snapshot-loader.swift` | Handler | `InsightsSnapshotLoader.figures(range:now:calendar:)` answers with the saved figures of the last visit at once and streams newer ones behind them, driving the "Updating figures" header detail, wired in the loadFigures closure of dashboard-root-view.swift |
 | `native/sources/native-app/design-system/molecules/stat-strip.swift` | Design system | line 64: TranscriberStatStrip draws the period cells and the inline All time row |
 | `native/sources/native-app/design-system/organisms/bar-chart.swift` | Design system | line 320: TranscriberBarChart and `TranscriberBarChartLogic` draw Daily activity |
