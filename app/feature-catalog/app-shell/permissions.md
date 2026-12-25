@@ -25,7 +25,7 @@ The section shows a row for "Microphone", "Accessibility", "Input Monitoring", "
 
 The rows read their state from `interactionPermissionSnapshot`, except "Calendars" and "System Audio", which keep their own state. The screen starts `InteractionPermissionMonitor` while it is open. The monitor reports a new snapshot when a permission changes. `SettingsPermissionRefreshReason` names the moments that reload the section: `.initialDisplay`, `.permissionRequested`, `.settingsSelected` and `.appActivated`. Only `.appActivated` also refreshes the launch at login state. Every reason except `.permissionRequested` rechecks system audio while the Core Audio tap is on.
 
-The last row states "Already enabled access in System Settings? Restart Skilled Transcriber to apply permission changes." and offers "Restart Skilled Transcriber…", which calls `confirmPermissionRestart`.
+The last row states "Changed access in System Settings? Restart to apply changes." and offers "Restart app…", which calls `confirmPermissionRestart`.
 
 ---
 

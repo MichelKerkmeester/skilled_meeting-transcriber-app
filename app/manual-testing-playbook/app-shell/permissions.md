@@ -37,7 +37,7 @@ Preconditions:
 5. Move the pointer over the small arrow button at the end of one of those rows and read its tooltip.
 6. Click that arrow button.
 7. Quit System Settings, return to Skilled Transcriber and scroll to the last row of the section.
-8. Click **Restart Skilled Transcriber…** and then click **Later** in the alert that appears.
+8. Click **Restart app…** and then click **Later** in the alert that appears.
 
 ### Expected Signals
 
@@ -45,7 +45,7 @@ Preconditions:
 - Step 4: each row shows either **Granted** with a small green dot or a **Grant** button, and the **Calendars** row shows **Grant** or **Open System Settings**.
 - Step 5: the tooltip reads **Open in System Settings**.
 - Step 6: System Settings opens in front on the pane for that permission.
-- Step 7: the last row says **Already enabled access in System Settings? Restart Skilled Transcriber to apply permission changes.** and shows **Restart Skilled Transcriber…**.
+- Step 7: the last row says **Changed access in System Settings? Restart to apply changes.** and shows **Restart app…**.
 - Step 8: an alert titled **Restart Skilled Transcriber to apply permissions?** appears with the buttons **Restart Skilled Transcriber** and **Later**, and **Later** closes it without a restart.
 
 ### Evidence
