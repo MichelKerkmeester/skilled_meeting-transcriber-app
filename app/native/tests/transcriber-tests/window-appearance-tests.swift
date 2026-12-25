@@ -16,7 +16,8 @@ struct WindowAppearanceTests {
     @Test("Sidebar order restores defaults, removes unknown/duplicate IDs and appends new tabs")
     func sidebarOrderRecovery() {
         #expect(SidebarOrder.tabs(from: "") == SidebarOrder.defaults)
-        let restored = SidebarOrder.tabs(from: "settings,retired,meetingChat,meetingChat")
+        let saved = "settings,retired,meetingChat,meetingChat"
+        let restored = SidebarOrder.tabs(from: saved)
         #expect(Array(restored.prefix(2)) == [.meetingChat, .dictations])
         #expect(restored.count == SidebarOrder.defaults.count)
         #expect(Set(restored.map(\.rawValue)).count == restored.count)
