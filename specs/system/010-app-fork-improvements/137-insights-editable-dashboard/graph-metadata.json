@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/137-insights-editable-dashboard",
+  "spec_folder": "system/010-app-fork-improvements/137-insights-editable-dashboard",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "remove widgets",
+      "remove the widgets feature with its code",
+      "remove widgets plan",
+      "remove widgets tasks",
+      "remove widgets acceptance criteria",
+      "remove widgets implementation summary"
+    ],
+    "key_topics": [
+      "remove",
+      "widgets",
+      "feature",
+      "code",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "implementation",
+      "summary",
+      "app",
+      "carries"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "app/native/sources/native-app/bluetooth-audio.swift",
+      "app/native/sources/native-app/design-system/organisms/bluetooth-audio-panel.swift",
+      "app/native/sources/native-app/music-control.swift",
+      "app/native/sources/native-app/app-state.swift",
+      "app/native/sources/native-app/settings-view.swift",
+      "app/native/sources/transcriber-core/retired-feature-cleanup.swift",
+      "app/native/sources/transcriber-core/ui-inspection.swift",
+      "app/native/sources/transcriber-cli/ui-command.swift",
+      "app/native/sources/native-app/ui-inspection-server.swift",
+      "app/scripts/build_native_app.sh",
+      "app/scripts/run_ci_test_shard.sh",
+      "scripts/gate-config.sh",
+      "app/scripts/test_ci_test_shards.sh",
+      "specs/system/010-app-fork-improvements/101-veil-port-widget-system/spec.md"
+    ],
+    "entities": [],
+    "causal_summary": "The app carries a Widgets page, an Up next board, an editor in Settings and nine widget kinds the operator does not want",
+    "created_at": "2026-12-25T09:24:24Z",
+    "last_save_at": "2026-12-25T09:27:10.305Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:af1da4b5fab77408f6ad9fd47ce899a7c067527fc36787c3b593d23200a1be77",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "373ba4b9e27def01085b7fed61d6d841f4379ee9a273a725f422993c4a59df90",
+      "plan.md": "1d40e2772ee465814e382cfc4eec5a24f1e67c080de07b8715cdf03c1d56c8bc",
+      "tasks.md": "a8e8f5c8e443837bfabee154592dd57b8b576e2e2b35f76ff27ea4c6746db9cb",
+      "implementation-summary.md": "ed1cde1aebe6eaf7e7fbc154ae4c1c9e51ffa25d2b3d16bb63ed9c295537c12c"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}
