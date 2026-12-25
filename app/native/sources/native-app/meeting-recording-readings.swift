@@ -7,6 +7,7 @@
 import AppKit
 import Observation
 import SwiftUI
+import TranscriberCore
 import os
 
 // MARK: - 1. RECORDED TIME
@@ -110,10 +111,23 @@ final class MeetingLevelMeter {
     /// and falls slower so the wave does not flicker.
     static let riseWeight: CGFloat = 0.65
     static let fallWeight: CGFloat = 0.35
+    /// Three readings make one bar of the recording wave, because the meter reads thirty times a
+    /// second and the wave takes ten bars a second.
+    static let readingsPerBar = 3
 
     private(set) var level: CGFloat
     /// The power of the recorded sound in decibels. The controller installs it.
     @ObservationIgnored var power: () -> Float = { -160 }
+    /// Calls for a new bar of the recording wave. Three readings at thirty a second make one bar,
+    /// so the wave keeps its ten bars a second while riding readings that already happen. A view
+    /// that shows the wave installs it, and the meter calls it only while it reads.
+    @ObservationIgnored var barReading: (@MainActor () -> Void)?
+    /// Calls when the last reader stops, so the wave stands still at once instead of being told
+    /// so by readings that no longer come.
+    @ObservationIgnored var readingStopped: (@MainActor () -> Void)?
+    @ObservationIgnored var readingsSinceBar = 0
+    /// Keeps a test that counts this meter apart from one counting another meter beside it.
+    let counterScope = "meeting-level-\(UUID().uuidString)"
     /// The reading interval each view on screen asked for.
     @ObservationIgnored private var readers: [ObjectIdentifier: TimeInterval] = [:]
     @ObservationIgnored private var timer: Timer?
@@ -158,8 +172,17 @@ final class MeetingLevelMeter {
     }
 
     func read() {
+        // The timer is the only caller in the app, and it exists only while a reader is reading.
+        // A reading asked for after the last reader stopped therefore changes nothing.
+        guard isReading else { return }
         let next = Self.reading(decibels: power(), previous: level)
         if next != level { level = next }
+        readingsSinceBar += 1
+        guard readingsSinceBar >= Self.readingsPerBar else { return }
+        readingsSinceBar = 0
+        guard let barReading else { return }
+        PerformanceCounters.count(.recordingBarReadings, scope: counterScope)
+        barReading()
     }
 
     private func schedule() {
@@ -167,6 +190,8 @@ final class MeetingLevelMeter {
         timer = nil
         guard let interval = readers.values.min() else {
             level = 0
+            readingsSinceBar = 0
+            readingStopped?()
             return
         }
         let timer = Timer(timeInterval: interval, repeats: true) { [weak self] timer in
@@ -178,6 +203,11 @@ final class MeetingLevelMeter {
         RunLoop.main.add(timer, forMode: .common)
         self.timer = timer
     }
+}
+
+extension PerformanceCounters.Name {
+    /// A bar reading of the recording wave ran.
+    static let recordingBarReadings = PerformanceCounters.Name(rawValue: "recordingBarReadings")
 }
 
 // MARK: - 4. READING VIEW

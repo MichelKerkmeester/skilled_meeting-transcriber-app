@@ -119,8 +119,11 @@ final class FloatingMeetingTranscriptModel {
     var timeline: () -> LiveTranscriptTimeline? = { nil }
     var isPresented = false
     var didCopy = false
+    /// Keeps a test that counts this panel apart from one counting another panel beside it.
+    let counterScope = "floating-transcript-\(UUID().uuidString)"
 
     func update(transcript: String, partialYou: String, partialOthers: String) {
+        PerformanceCounters.count(.floatingTranscriptModelUpdates, scope: counterScope)
         presentation.update(
             transcript: transcript,
             partialYou: partialYou,
@@ -165,9 +168,21 @@ private final class FirstMouseHostingView<Content: View>: NSHostingView<Content>
 }
 
 // MARK: - 6. FLOATING MEETING TRANSCRIPT PANEL CONTROLLER
+extension PerformanceCounters.Name {
+    /// The model of a floating transcript panel was updated.
+    static let floatingTranscriptModelUpdates = PerformanceCounters.Name(rawValue: "floatingTranscriptModelUpdates")
+}
+
 @MainActor
 final class FloatingMeetingTranscriptPanelController {
-    private let model = FloatingMeetingTranscriptModel()
+    let model = FloatingMeetingTranscriptModel()
+    /// The newest texts an update brought while the panel was not shown. Only the newest are
+    /// kept, and they reach the model when the panel is shown, so no text is lost by holding
+    /// them back and no drawing is told about them while nobody can see the panel.
+    private var pendingTranscript = ""
+    private var pendingPartialYou = ""
+    private var pendingPartialOthers = ""
+    private var hasPendingTranscript = false
     private let usesNotchBackground: Bool
     private let onHoverChanged: (Bool) -> Void
     private let onOpenNotes: () -> Void
@@ -219,6 +234,13 @@ final class FloatingMeetingTranscriptPanelController {
     }
 
     func update(transcript: String, partialYou: String, partialOthers: String) {
+        guard isVisible else {
+            pendingTranscript = transcript
+            pendingPartialYou = partialYou
+            pendingPartialOthers = partialOthers
+            hasPendingTranscript = true
+            return
+        }
         model.update(
             transcript: transcript,
             partialYou: partialYou,
@@ -243,6 +265,19 @@ final class FloatingMeetingTranscriptPanelController {
     func setTimeline(_ timeline: @escaping () -> LiveTranscriptTimeline?) { model.timeline = timeline }
 
     func show(in containerView: NSView, frame: NSRect) {
+        // The newest held back texts reach the model before the panel is presented, so they are
+        // already there in the first drawing of the panel.
+        if hasPendingTranscript {
+            hasPendingTranscript = false
+            model.update(
+                transcript: pendingTranscript,
+                partialYou: pendingPartialYou,
+                partialOthers: pendingPartialOthers
+            )
+            pendingTranscript = ""
+            pendingPartialYou = ""
+            pendingPartialOthers = ""
+        }
         if frame.width > 0 { panelWidth = frame.width }
         let hostingView = hostingView ?? makeHostingView()
         self.hostingView = hostingView
@@ -266,6 +301,10 @@ final class FloatingMeetingTranscriptPanelController {
 
     func reset() {
         hide()
+        pendingTranscript = ""
+        pendingPartialYou = ""
+        pendingPartialOthers = ""
+        hasPendingTranscript = false
         model.reset()
     }
 

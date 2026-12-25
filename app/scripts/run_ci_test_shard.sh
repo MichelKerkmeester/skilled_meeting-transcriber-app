@@ -425,6 +425,7 @@ case "${shard}" in
       LiveSpeakerGrouperTests
       LiveSpeakerNamingTests
       MainThreadReadsTests
+      WhileRecordingPerformanceTests
       MeetingAudioWarningTests
       MeetingAudioWarningViewTests
       MeetingCallBoundaryPolicyTests

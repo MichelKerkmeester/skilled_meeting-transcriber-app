@@ -266,6 +266,11 @@ enum BufferedDictationInsertionStopReason: Equatable {
     }
 }
 
+extension PerformanceCounters.Name {
+    /// The bars of the floating waveform were drawn.
+    static let floatingBarDrawings = PerformanceCounters.Name(rawValue: "floatingBarDrawings")
+}
+
 @MainActor
 final class FloatingIndicatorController: NSObject {
     private let notchIndicator: NotchIndicatorController
@@ -275,7 +280,7 @@ final class FloatingIndicatorController: NSObject {
     private var questionHostingView: NSHostingView<ComputerUseQuestionView>?
     private var panel: NSPanel?
     private var containerView: NSView?
-    private var contentView: HoverIndicatorView?
+    var contentView: HoverIndicatorView?
     private var iconLabel: NSTextField?
     private var textLabel: NSTextField?
     private var meetingOverlapStatusView: MeetingOverlapStatusView?
@@ -345,6 +350,11 @@ final class FloatingIndicatorController: NSObject {
     /// The recording control mark, drawn from the shared glyph set on the compact control target.
     private var recordingMarkView: NSImageView?
     private var barLayers: [CALayer] = []
+    /// What the bars were last drawn with. A tick that would draw the same bars again writes
+    /// nothing to the layers, so a settled wave costs no drawing.
+    private var drawnBars: [IndicatorWaveformDynamics.DrawnBar]?
+    /// Keeps a test that counts these bars apart from one counting another waveform beside it.
+    let counterScope = "floating-bars-\(UUID().uuidString)"
     private var amplitudeTimer: Timer?
     private var smoothedAmplitude: CGFloat = 0
     private var waveformAnimationMode: WaveformAnimationMode = .level
@@ -2020,6 +2030,7 @@ final class FloatingIndicatorController: NSObject {
         amplitudeTimer = nil
         barLayers.forEach { $0.removeFromSuperlayer() }
         barLayers.removeAll()
+        drawnBars = nil
         smoothedAmplitude = 0
         waveformAnimationMode = .level
         contentView?.layer?.transform = CATransform3DIdentity
@@ -2031,9 +2042,10 @@ final class FloatingIndicatorController: NSObject {
             bounds: bounds, overlapsMeeting: overlapMeetingStatus != nil)
     }
 
-    private func setupWaveformBars(in frameSize: NSSize) {
+    func setupWaveformBars(in frameSize: NSSize) {
         barLayers.forEach { $0.removeFromSuperlayer() }
         barLayers.removeAll()
+        drawnBars = nil
         guard let layer = contentView?.layer else { return }
 
         let barCount = 5
@@ -2097,7 +2109,7 @@ final class FloatingIndicatorController: NSObject {
         amplitudeTimer = timer
     }
 
-    @objc private func waveformTimerFired(_ timer: Timer) {
+    @objc func waveformTimerFired(_ timer: Timer) {
         guard let contentView else { return }
         let elapsed = CGFloat(Date().timeIntervalSince(waveformAnimationStartedAt))
         let levelAmplitude: CGFloat
@@ -2109,24 +2121,42 @@ final class FloatingIndicatorController: NSObject {
             levelAmplitude = 0
         }
 
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
+        var candidates: [IndicatorWaveformDynamics.DrawnBar] = []
+        candidates.reserveCapacity(barLayers.count)
         for (i, bar) in barLayers.enumerated() {
             let m = IndicatorWaveformDynamics.standingWeight(index: i, count: barLayers.count)
             let amplitude: CGFloat
+            let opacity: Float
             switch waveformAnimationMode {
             case .level:
                 amplitude = levelAmplitude * m
-                bar.opacity = 0.85
+                opacity = 0.85
             case .waiting:
                 let phase = elapsed * 5.8 + CGFloat(i) * 0.72
                 amplitude = 0.28 + (sin(phase) + 1) * 0.22 * m
-                bar.opacity = Float(0.38 + (sin(phase) + 1) * 0.18)
+                opacity = Float(0.38 + (sin(phase) + 1) * 0.18)
             }
-            bar.frame = standingWaveformFrame(
-                index: i, count: barLayers.count, amplitude: amplitude, bounds: contentView.bounds)
+            candidates.append(IndicatorWaveformDynamics.DrawnBar(
+                frame: standingWaveformFrame(
+                    index: i, count: barLayers.count, amplitude: amplitude, bounds: contentView.bounds),
+                cornerRadius: bar.cornerRadius, shadowOpacity: bar.shadowOpacity,
+                opacity: opacity, isHidden: bar.isHidden,
+                backgroundComponents: bar.backgroundColor?.components,
+                shadowComponents: bar.shadowColor?.components))
+        }
+        // Writes the bars only when something about them would change beyond what can be seen.
+        // A settled wave therefore draws nothing on any tick.
+        if let drawnBars, drawnBars.count == candidates.count,
+           zip(drawnBars, candidates).allSatisfy({ $0.0.isUnseenChange(to: $0.1) }) { return }
+        PerformanceCounters.count(.floatingBarDrawings, scope: counterScope)
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        for (bar, candidate) in zip(barLayers, candidates) {
+            bar.opacity = candidate.opacity
+            bar.frame = candidate.frame
         }
         CATransaction.commit()
+        drawnBars = candidates
     }
 
 

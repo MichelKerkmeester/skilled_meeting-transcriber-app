@@ -282,6 +282,7 @@ GATE_TEST_FILTERS=(
   MeetingPausesTests
   LibraryRefreshTests
   MainThreadReadsTests
+  WhileRecordingPerformanceTests
   LaunchAtLoginManagerTests
   MeetingMicrophoneDeliveryTests
   MLXSpeechBackendTests

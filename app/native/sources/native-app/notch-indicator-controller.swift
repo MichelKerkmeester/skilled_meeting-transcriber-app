@@ -1081,6 +1081,11 @@ struct NotchWaveform: NSViewRepresentable {
     static func dismantleNSView(_ view: NotchWaveformView, coordinator: ()) { view.stop() }
 }
 
+extension PerformanceCounters.Name {
+    /// The bars of the notch waveform were drawn.
+    static let notchBarDrawings = PerformanceCounters.Name(rawValue: "notchBarDrawings")
+}
+
 // MARK: - 14. NOTCH WAVEFORM VIEW
 @MainActor
 final class NotchWaveformView: NSView {
@@ -1097,6 +1102,11 @@ final class NotchWaveformView: NSView {
         didSet { if frozenLevels != oldValue { needsLayout = true } }
     }
     private var bars: [CALayer] = []
+    /// What the bars were last drawn with. A tick that would draw the same bars again writes
+    /// nothing to the layers and makes no shadow path, so a settled wave costs no drawing.
+    private var drawnBars: [IndicatorWaveformDynamics.DrawnBar]?
+    /// Keeps a test that counts these bars apart from one counting another waveform beside it.
+    let counterScope = "notch-bars-\(UUID().uuidString)"
     private var timer: Timer?
     private var power: () -> Float = { -160 }
     private var scrolling = false
@@ -1169,7 +1179,7 @@ final class NotchWaveformView: NSView {
 
     @objc private func timerFired(_ timer: Timer) { tick() }
 
-    private func tick() {
+    func tick() {
         let decibels = power()
         let level = style == .island
             ? IndicatorWaveformDynamics.amplitude(decibels: decibels)
@@ -1177,6 +1187,12 @@ final class NotchWaveformView: NSView {
         smoothed = IndicatorWaveformDynamics.smooth(level, previous: smoothed)
         if level == 0 {
             for index in samples.indices { samples[index] *= 0.55 }
+            // The samples decay toward silence without reaching it. Once what is left of them
+            // would move every bar by less than can be seen, they have arrived at silence.
+            if samples.allSatisfy({ abs($0) * IndicatorWaveformDynamics.tallestBarTravel
+                <= IndicatorWaveformDynamics.unseenBarMovement }) {
+                samples = Array(repeating: 0, count: samples.count)
+            }
         }
         samples[nextSample] = smoothed
         nextSample = (nextSample + 1) % samples.count
@@ -1188,42 +1204,56 @@ final class NotchWaveformView: NSView {
             drawIslandBars()
             return
         }
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
         let isStanding = !scrolling || reduceMotion
         let count = isStanding ? 7 : bars.count
+        var candidates: [IndicatorWaveformDynamics.DrawnBar] = []
+        candidates.reserveCapacity(bars.count)
         for (index, bar) in bars.enumerated() {
-            bar.isHidden = index >= count
-            guard index < count else { continue }
+            guard index < count else {
+                candidates.append(IndicatorWaveformDynamics.DrawnBar(
+                    frame: bar.frame, cornerRadius: bar.cornerRadius,
+                    shadowOpacity: bar.shadowOpacity, opacity: bar.opacity, isHidden: true,
+                    backgroundComponents: bar.backgroundColor?.components,
+                    shadowComponents: bar.shadowColor?.components))
+                continue
+            }
             let amplitude = scrolling && !reduceMotion
                 ? samples[(nextSample + index) % samples.count]
                 : smoothed * IndicatorWaveformDynamics.standingWeight(index: index, count: count)
+            let frame: CGRect
             if isStanding {
-                bar.frame = IndicatorWaveformDynamics.standingBarFrame(
+                frame = IndicatorWaveformDynamics.standingBarFrame(
                     index: index, count: count, amplitude: amplitude, bounds: bounds)
             } else {
                 let height = 0.75 + amplitude * max(0, min(14, bounds.height) - 0.75)
                 let stride = bounds.width / CGFloat(count)
                 let width = min(1.25, stride * 0.5)
-                bar.frame = CGRect(x: CGFloat(index) * stride + (stride - width) / 2,
-                                   y: (bounds.height - height) / 2, width: width, height: height)
+                frame = CGRect(x: CGFloat(index) * stride + (stride - width) / 2,
+                               y: (bounds.height - height) / 2, width: width, height: height)
             }
-            bar.cornerRadius = min(bar.frame.width, bar.frame.height) / 2
-            bar.shadowOpacity = Float(amplitude * 0.2)
-            bar.shadowPath = CGPath(roundedRect: bar.bounds, cornerWidth: bar.cornerRadius,
-                                   cornerHeight: bar.cornerRadius, transform: nil)
+            candidates.append(IndicatorWaveformDynamics.DrawnBar(
+                frame: frame, cornerRadius: min(frame.width, frame.height) / 2,
+                shadowOpacity: Float(amplitude * 0.2), opacity: bar.opacity, isHidden: false,
+                backgroundComponents: bar.backgroundColor?.components,
+                shadowComponents: bar.shadowColor?.components))
         }
-        CATransaction.commit()
+        applyBars(candidates)
     }
 
     private func drawIslandBars() {
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
         let count = RecordingIslandLayout.barCount
         let newest = (nextSample - 1 + samples.count) % samples.count
+        var candidates: [IndicatorWaveformDynamics.DrawnBar] = []
+        candidates.reserveCapacity(bars.count)
         for (index, bar) in bars.enumerated() {
-            bar.isHidden = index >= count
-            guard index < count else { continue }
+            guard index < count else {
+                candidates.append(IndicatorWaveformDynamics.DrawnBar(
+                    frame: bar.frame, cornerRadius: bar.cornerRadius,
+                    shadowOpacity: bar.shadowOpacity, opacity: bar.opacity, isHidden: true,
+                    backgroundComponents: bar.backgroundColor?.components,
+                    shadowComponents: bar.shadowColor?.components))
+                continue
+            }
             let amplitude: CGFloat
             if let frozenLevels, !frozenLevels.isEmpty {
                 amplitude = frozenLevels[index % frozenLevels.count]
@@ -1234,13 +1264,35 @@ final class NotchWaveformView: NSView {
                 let sample = samples[(newest - distance + samples.count) % samples.count]
                 amplitude = sample * IndicatorWaveformDynamics.standingWeight(index: index, count: count)
             }
-            bar.frame = RecordingIslandLayout.barFrame(index: index, amplitude: amplitude, bounds: bounds)
-            bar.cornerRadius = bar.frame.width / 2
-            bar.shadowOpacity = Float(amplitude * 0.25)
+            let frame = RecordingIslandLayout.barFrame(index: index, amplitude: amplitude, bounds: bounds)
+            candidates.append(IndicatorWaveformDynamics.DrawnBar(
+                frame: frame, cornerRadius: frame.width / 2,
+                shadowOpacity: Float(amplitude * 0.25), opacity: bar.opacity, isHidden: false,
+                backgroundComponents: bar.backgroundColor?.components,
+                shadowComponents: bar.shadowColor?.components))
+        }
+        applyBars(candidates)
+    }
+
+    /// Writes the bars only when something about them would change beyond what can be seen.
+    /// A settled wave therefore draws nothing and makes no shadow path on any tick.
+    private func applyBars(_ candidates: [IndicatorWaveformDynamics.DrawnBar]) {
+        if let drawnBars, drawnBars.count == candidates.count,
+           zip(drawnBars, candidates).allSatisfy({ $0.0.isUnseenChange(to: $0.1) }) { return }
+        PerformanceCounters.count(.notchBarDrawings, scope: counterScope)
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        for (bar, candidate) in zip(bars, candidates) {
+            bar.isHidden = candidate.isHidden
+            guard !candidate.isHidden else { continue }
+            bar.frame = candidate.frame
+            bar.cornerRadius = candidate.cornerRadius
+            bar.shadowOpacity = candidate.shadowOpacity
             bar.shadowPath = CGPath(roundedRect: bar.bounds, cornerWidth: bar.cornerRadius,
                                     cornerHeight: bar.cornerRadius, transform: nil)
         }
         CATransaction.commit()
+        drawnBars = candidates
     }
 }
 

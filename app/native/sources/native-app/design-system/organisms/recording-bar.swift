@@ -593,8 +593,36 @@ private struct RecordingWave: View {
     }
 }
 
-/// Takes ten readings a second while the bar is on screen. A covered window reads nothing, so it
-/// adds nothing and never counts as silence.
+@MainActor
+extension MeetingLevelMeter {
+    /// Feeds the wave recorder from the readings, ten bars a second, and rests the wave when the
+    /// meter stops reading. Starting the feed starts the count of bars from the next reading, so
+    /// the first bar after the bar appears or after a pause lands a tenth of a second later, as
+    /// it did when a loop of its own ten readings a second fed the wave.
+    func feedBars(recorder: RecordingLevelRecorder, isPaused: Bool) {
+        stopFeedingBars()
+        guard !isPaused else { return }
+        barReading = { [weak self, weak recorder] in
+            guard let self, let recorder else { return }
+            recorder.add(self.level)
+        }
+        readingStopped = { [weak recorder] in
+            recorder?.rest()
+        }
+    }
+
+    /// Stops feeding the wave. The readings go on without it, and nothing is fed again until a
+    /// feed is installed.
+    func stopFeedingBars() {
+        barReading = nil
+        readingStopped = nil
+        readingsSinceBar = 0
+    }
+}
+
+/// Takes its bars from the meter while the bar is on screen. While the meter does not read the
+/// window is covered or gone, so nothing feeds the wave and nothing counts as silence. When the
+/// meter reads again the next bars come from its readings by themselves.
 private struct RecordingLevelReader: View {
     let meter: MeetingLevelMeter
     let recorder: RecordingLevelRecorder
@@ -603,14 +631,10 @@ private struct RecordingLevelReader: View {
     var body: some View {
         Color.clear
             .readsMeetingLevel(meter)
-            .task(id: isPaused) {
-                guard !isPaused else { return }
-                while !Task.isCancelled {
-                    try? await Task.sleep(for: .seconds(RecordingLevelHistory.interval))
-                    guard !Task.isCancelled else { return }
-                    if meter.isReading { recorder.add(meter.level) } else { recorder.rest() }
-                }
+            .onChange(of: isPaused, initial: true) { _, paused in
+                meter.feedBars(recorder: recorder, isPaused: paused)
             }
+            .onDisappear { meter.stopFeedingBars() }
             .accessibilityHidden(true)
     }
 }
