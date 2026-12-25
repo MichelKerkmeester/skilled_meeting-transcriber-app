@@ -1456,7 +1456,7 @@ final class Fixture {
         let turn = try chats.beginTurn(sessionID: session.id, question: question, scope: session.scope,
                                        provider: "openai", model: "gpt-5.5")
         _ = try chats.finishTurn(turnID: turn.id, answer: answer, citations: [], dependencies: [])
-        try chats.updateSession(id: session.id, title: title ?? question, scope: nil)
+        try chats.updateSession(id: session.id, title: title, scope: nil)
         try backdate(session.id, to: SampleLibrary.base)
         savedChats.append(session.id)
         return session.id
