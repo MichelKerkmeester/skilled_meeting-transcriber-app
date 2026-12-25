@@ -847,29 +847,24 @@ private struct CalendarEventForm: View {
                 CalendarFormRow(label: "End date") { endDateField }
             }
             if !draft.isAllDay || sharesTimeRow {
-                CalendarFormRow(label: "Time") {
-                    VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-                        HStack(spacing: TranscriberTheme.spacing8) {
-                            if !draft.isAllDay {
-                                CalendarTimeField(label: "Start time", date: start, typed: $typed.startTime)
-                                Text("to").foregroundStyle(TranscriberTheme.textSecondary)
-                                CalendarTimeField(label: "End time", date: $draft.end, typed: $typed.endTime)
-                                if sharesTimeRow {
-                                    zoneNameText
-                                }
-                            }
-                            Spacer(minLength: 0)
+                // A row too narrow for the zone beside the times puts it on its own line under
+                // them, as the end date and All day already wrap, so nothing clips.
+                CalendarFormRow(label: "Time", note: !draft.isAllDay && !sharesTimeRow ? AnyView(zoneNameText) : nil) {
+                    HStack(spacing: TranscriberTheme.spacing8) {
+                        if !draft.isAllDay {
+                            CalendarTimeField(label: "Start time", date: start, typed: $typed.startTime)
+                            Text("to").foregroundStyle(TranscriberTheme.textSecondary)
+                            CalendarTimeField(label: "End time", date: $draft.end, typed: $typed.endTime)
                             if sharesTimeRow {
-                                Text("All day")
-                                    .foregroundStyle(TranscriberTheme.textSecondary)
-                                    .fixedSize()
-                                allDaySwitch
+                                zoneNameText
                             }
                         }
-                        // A row too narrow for the zone beside the times puts it on its own line
-                        // under them, as the end date and All day already wrap, so nothing clips.
-                        if !draft.isAllDay, !sharesTimeRow {
-                            zoneNameText
+                        Spacer(minLength: 0)
+                        if sharesTimeRow {
+                            Text("All day")
+                                .foregroundStyle(TranscriberTheme.textSecondary)
+                                .fixedSize()
+                            allDaySwitch
                         }
                     }
                 }
