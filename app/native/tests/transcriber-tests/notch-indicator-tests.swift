@@ -826,7 +826,10 @@ struct NotchIndicatorTests {
         #expect(notch.meetingTranscriptFrame == nil)
         notch.setMeetingTranscriptHovered(true)
         let frame = try #require(notch.meetingTranscriptFrame)
-        #expect(frame.size == FloatingMeetingTranscriptPlacement.panelSize)
+        #expect(frame.height == FloatingMeetingTranscriptPlacement.panelSize.height)
+        // It hangs from the whole bar, whose cutout and two wings are 400 points here, so no ledge
+        // stands beside it, and it stays inside the screen.
+        #expect(frame.width >= 400 && frame.width <= screen.frame.width, "the transcript is \(frame.width) points wide")
         #expect(frame.maxY == screen.frame.maxY - 32)
         show(!paused)
         #expect(notch.meetingTranscriptFrame == frame)

@@ -901,7 +901,7 @@ struct WidgetLayoutTests {
         #expect(await waitUntil(pumping: host) { abs(reading.width - 700) < 1 }, "still \(reading.width) wide")
     }
 
-    @Test("beside the inspector the board column and its hint end on the line of a taller inspector card")
+    @Test("beside the inspector the hint stands one gap under the line of a taller inspector card")
     func boardColumnEndsWithTheInspector() async throws {
         let (defaults, name) = try scratchDefaults()
         defer { defaults.removePersistentDomain(forName: name) }
@@ -925,7 +925,7 @@ struct WidgetLayoutTests {
         // Done closes the inspector, one inset above the bottom of its card. Screen y grows upwards.
         let done = try #require(probe.node(label: "Done"))
         let cardBottom = done.frame.minY - WidgetEditorMetrics.panelInset
-        #expect(abs(hint.frame.minY - cardBottom) <= 2, "hint \(hint.frame.minY), card \(cardBottom)")
+        #expect(abs(cardBottom - hint.frame.maxY - TranscriberTheme.spacing8) <= 2, "hint \(hint.frame.maxY), card \(cardBottom)")
     }
 
     @Test("a calendar card too narrow for its title and actions trails them on the content's right line",
