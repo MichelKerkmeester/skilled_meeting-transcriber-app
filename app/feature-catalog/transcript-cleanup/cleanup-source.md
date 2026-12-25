@@ -1,6 +1,6 @@
 ---
 title: "Cleanup model source"
-description: "The app reads the newest on-device cleanup model builds from a signed catalog and keeps the bundled builds when that catalog cannot be verified."
+description: "The app reads the newest on-device cleanup model builds from a signed catalog and keeps the last verified release set, initially the bundled builds, when that catalog cannot be verified."
 trigger_phrases:
   - "cleanup model source"
   - "cleanup model catalog"
@@ -13,7 +13,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-The app reads the newest on-device cleanup model builds from a signed catalog and keeps the bundled builds when that catalog cannot be verified.
+The app reads the newest on-device cleanup model builds from a signed catalog and keeps the last verified release set, initially the bundled builds, when that catalog cannot be verified.
 
 A user meets the result in the "Cleanup" category of the "Models" screen, where an installed model with a newer build shows an update card.
 

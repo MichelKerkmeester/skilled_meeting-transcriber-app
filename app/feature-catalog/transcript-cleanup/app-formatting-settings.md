@@ -1,6 +1,6 @@
 ---
 title: "Formatting by app settings"
-description: "The App Formatting settings section lets a user add an app, pick a template and set capitalization and the final period for that app."
+description: "The App formatting settings section lets a user add an app, pick a template and set capitalization and the final period for that app."
 trigger_phrases:
   - "formatting by app settings"
   - "app formatting settings"
@@ -13,7 +13,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-The App Formatting settings section lets a user add an app, pick a template and set capitalization and the final period for that app.
+The App formatting settings section lets a user add an app, pick a template and set capitalization and the final period for that app.
 
 A user reaches it under "App formatting" in the "Dictation" settings pane, or through "Set up" on the one-time notice in the action bar of the Dictations screen.
 
@@ -25,7 +25,7 @@ The section opens with the line "Set a writing style for each app." and lists on
 
 "Add app…" opens a panel that accepts an application bundle. `addDictationFormattingApp` stores the bundle id and display name. The "Most-used apps" list ranks the apps that appear in recent dictation usage and marks a messaging app with a hint to try lowercase chat. A row offers "Customize" and a dismiss button that hides the suggestion for that app. "Remove app" deletes the rule.
 
-"Save as template…" opens a sheet with a "Template name" field and a "Save template" button. `saveDictationFormattingTemplate` rejects an empty name, a name that repeats a built-in or saved template and a rule that changed in the meantime. The "My templates" group lists saved templates with a "Remove" button and states that removing a template keeps the formatting already applied to apps.
+"Save as template…" opens a sheet with a "Template name" field and a "Save template" button. `saveDictationFormattingTemplate` rejects an empty name, a name that repeats a built-in or saved template and a rule whose formatting changed in the meantime. The "My templates" group lists saved templates with a "Remove" button and states that removing a template keeps the formatting already applied to apps.
 
 ---
 
