@@ -40,8 +40,8 @@ Runs as a macOS app at `/Applications/Skilled Transcriber.app` and as a skill in
 - **Ask Meetings** - chat with your notes and transcripts, attach meetings and open cited passages.
 - **Writing help** - Quill rewrites selected text from a spoken instruction, and Cotypist suggests the next words while you type, with a model on this Mac.
 - **Local models** - such as Parakeet, Nemotron, Whisper, Qwen3 ASR, SenseVoice, Cohere, Bodhan, Apple Speech, Phonon-2.5, MedASR, Gemma 4 E2B and E4B, Granite Speech 4.1 and Voxtral Mini, with optional hosted providers such as Mistral and OpenAI.
-- **Insights** - period and lifetime totals, a daily activity chart, dictation streaks and breakdowns by app, model and meeting type, all counted from the library on this Mac, on cards you can drag, hide and bring back.
-- **Agent skill and CLI** - daily and weekly recaps, action items, filing rules, folder changes with a backup and safe notes edits.
+- **Insights** - period and lifetime totals, a daily activity chart, dictation streaks and breakdowns by app, model and meeting type, all counted from the library on this Mac.
+- **Agent skill and CLI** - daily and weekly recaps, action items, filing rules, folder commands and safe notes edits.
 - **Library tools** - search across everything, a dictionary of custom words you edit in place in a sortable table, People voice memory in the same kind of table, Shortcuts and Siri actions.
 
 &nbsp;
@@ -50,7 +50,7 @@ Runs as a macOS app at `/Applications/Skilled Transcriber.app` and as a skill in
 
 ### The meetings browser
 
-The Meetings page is one keyboard-first browser. Column 1 lists All meetings, Unfiled and your folders, and a place opens as meeting rows grouped by day, or inside a folder by week and month. It shows Columns when the window has room for two and List when it does not, and a view you pick stays. One header row holds back, forward and the full path, and each part opens the folders at that level. The Today band shows today's meetings and events as cards with the present time on a day line, and folds to one Up next line. Rows show who took part, and hovering a face opens a person card with Open in People, Meetings with the person and Rename speaker. Up and down move the selection, Return opens the meeting, and Command K lists every action.
+The Meetings page is one keyboard-first browser. Column 1 lists All meetings, Unfiled and your folders, and a place opens as meeting rows grouped by day, or inside a folder by week and month. The browser offers Icons, List and Columns. Without a picked view it chooses Columns on a wide page and List on a narrow page. A picked view stays for that place. Icons shows folder tiles with a 56-day (eight-week) meeting timeline. One header row holds back, forward and the full path. Click a linked part to open the place it names or, where present, its caret to list the places inside that part. The Today band shows today's meetings and events as cards with the present time on a day line, and folds to one Up next line. Rows show who took part, and hovering a face opens a person card with Open in People, Meetings with the person and Rename speaker. Up and down move the selection, Return opens the meeting, and Command K lists every action.
 
 ### Meeting notes and summaries
 
@@ -78,7 +78,7 @@ One minute before a calendar meeting starts, a notice can cover the whole screen
 
 ### Templates
 
-A template tells the summary which sections to write. The Templates page holds your own templates and five starters. A template can be instructions alone or a page layout with placeholders such as the title, the attendees and the action items, with a preview beside it.
+A template tells the summary which sections to write. The Templates page holds your own templates and six starters: Auto and five built-in templates. A template can be instructions alone or a page layout with placeholders such as the title, the attendees and the action items, with a preview beside it.
 
 ### Ask Meetings
 
@@ -94,7 +94,7 @@ Dictation works anywhere: hold the hotkey, double-tap for hands-free recording o
 
 ### Models
 
-Models opens on one searchable list grouped as Transcription, Live meetings, Cleanup, Quill and Cotypist. Each row shows its maker, size and state, and the pane on the right holds the variant, language, progress and buttons. The two hosted Mistral rows show their connection state (Not connected, Connected, Active, Off in Privacy mode) and offer Connect or Use. Choose Parakeet for English, multilingual models for other languages and local or hosted cleanup when you want it. One small control names the live and the final model of a meeting. You can change either before the meeting, while it runs, afterwards with Re-transcribe or as the default.
+Models opens on one searchable list grouped as Transcription, Live meetings, Cleanup, Quill and Cotypist. Rows show the maker when known and the model state. Local downloads show a size. The two hosted Mistral rows have no size or downloaded files, say Sends audio to Mistral and show connection state. The detail pane shows the controls applicable to the selected model, including Connect or Use for a hosted model. Choose Parakeet for English, multilingual models for other languages and local or hosted cleanup when you want it. One small control names the live and the final model of a meeting. You can change either before the meeting, while it runs, afterwards with Re-transcribe or as the default.
 
 With your own Mistral key, the Voxtral 3.1 models can write dictation, live text and finished transcripts with speaker labels. They stay off until you choose one, and the first choice asks before any audio leaves your Mac. The live test with a real key is still open.
 
@@ -134,7 +134,7 @@ The skill sits in `sk-cli--skilled-transcriber/` at the repository root and load
 - **Daily and weekly recaps** - built from meeting notes and transcripts instead of screen capture, decision-first, with owners and sources.
 - **Open action items** - unticked items from app summaries and your written notes, grouped by owner.
 - **Filing rules** - your ordered folder rules, applied in order, with a question when a meeting sits on the edge of a rule.
-- **Folder changes** - create, rename, move, reorder or delete a folder and file meetings through `transcriber-cli folders`, only when you ask. The app can stay open, each change makes a dated backup first and a delete shows what will move before it asks.
+- **Folder commands** - `transcriber-cli folders` provides `list`, `create`, `rename`, `move`, `reorder` and `delete` (with `--confirm`). `transcriber-cli folders file` files one or more meetings. Writes support `--dry-run`, create dated backups and read back the result. Folder and meeting-folder writes may run while the app is open.
 - **Safe notes edits** - one summary line changed through `transcriber-cli meetings update-notes`, while your written notes stay untouched.
 - **Improvement workflows** - reading copies, speaker names only where the transcript proves them, model comparisons and batch re-summarization.
 
@@ -176,7 +176,7 @@ transcriber-cli folders list
 | Need | Requirement |
 | --- | --- |
 | Mac | Apple Silicon, macOS 14.2 or later. Some models need macOS 15 or 26. |
-| App build | Xcode 26.6 with Swift 6.3 on macOS 26. There is no ready-made download yet. |
+| App build | Xcode 26.6 with Swift 6.3 on macOS 26, plus `xcodegen`, `cmake` and an Apple Development signing identity. Set `TRANSCRIBER_SIGN_IDENTITY` to choose another local signing identity. A fresh clone also downloads LocalVQE ref `134aa7fd73d6a61dcab24c4f0c70bc49a38c0494` and the Swift package dependencies. There is no ready-made download yet. |
 | Agent skill | Claude Code, OpenCode, Pi or another agent CLI that reads `AGENTS.md`, plus `python3` and `sqlite3` from macOS. |
 
 ### Install the app
@@ -241,7 +241,7 @@ The app is one Swift package (`app/native`) whose targets keep a one-way depende
 
 ## 7. SHORTCUTS
 
-The app is built for the keyboard. Every list shares search, selection, Return for the main action and Command K for every other action. The full table lives in [Shortcuts in the user guide](sk-cli--skilled-transcriber/references/user-guide.md).
+The app is built for the keyboard. Every list shares search, selection, Return for the main action and Command K for every other action. The complete table is in the Shortcuts section of the Settings page. The [user guide](sk-cli--skilled-transcriber/references/user-guide.md) explains common tasks.
 
 | Keys | Action |
 | --- | --- |
@@ -288,7 +288,7 @@ The skill reads and files the library that Skilled Transcriber keeps on disk and
 
 ### How do the README screenshots stay current?
 
-Every picture comes from the tracked screenshot library under `app/assets/screenshots/screens/dark/`. The library is drawn from invented fixture data by `ScreenshotReferenceRenderTests`, and the README references the library files directly, so a new drawing updates the page without a copy step. These pictures are drawn again after every design round, the full library when a design version closes. `scripts/checks/check_readme_images.py` runs in the build check and CI and fails when a README image is missing, unlisted, moving or older than the newest UI commit.
+Every local README screenshot comes from the tracked screenshot library under `app/assets/screenshots/screens/dark/`. The library is drawn from invented fixture data by `ScreenshotReferenceRenderTests`, and the README references the library files directly, so a new drawing updates the page without a copy step. These pictures are drawn again after every design round, the full library when a design version closes. `scripts/checks/check_readme_images.py` runs in the build check and CI and fails when a README image is missing, unlisted, moving or older than the newest UI commit.
 
 ### Where do my settings and backups live?
 
@@ -313,7 +313,7 @@ Skilled Transcriber is a fork of an open-source project by Pranav Hari, used und
 - [Hugging Face Transformers](https://github.com/huggingface/swift-transformers) and [XGrammar](https://github.com/mlc-ai/xgrammar): tokenization and constrained tool generation, with the Gemma audio evaluation port under Apache-2.0.
 - [LocalVQE](https://github.com/localai-org/LocalVQE) by localai-org: on-device acoustic echo cancellation.
 - [WhisperKit](https://github.com/argmaxinc/WhisperKit) by Argmax: Whisper inference on CoreML and the Apple Neural Engine.
-- [MLX Swift and MLX Swift LM](https://github.com/ml-explore/mlx-swift-lm) by ml-explore: on-device Gemma inference in native Swift.
+- [MLX Swift](https://github.com/ml-explore/mlx-swift) `0.32.3` and [MLX Swift LM](https://github.com/ml-explore/mlx-swift-lm) `3.32.3` by ml-explore: on-device Gemma inference in native Swift.
 - [SwiftTerm](https://github.com/migueldeicaza/SwiftTerm) by Miguel de Icaza and contributors, under MIT.
 - [Inter](https://rsms.me/inter/) by the Inter Project Authors, under the SIL Open Font License.
 - Model families including Parakeet, Whisper, Qwen3 ASR, Nemotron, Cohere Transcribe, SenseVoice, Bodhan and Gemma, plus the Skilled Transcriber Cleanup Lite and Pro Cleanup models and Superwhisper S1-mini, each under its own model license or terms.
