@@ -22,7 +22,7 @@ it does not time model loading. The capture queue waits
 for four seconds without preparing or starting a microphone. The independent
 three-second **warning timer** should:
 
-- Keep the pill in Connecting and show “Microphone is still connecting.”
+- Keep the pill in Connecting and show “Microphone is still connecting”.
 - Offer Keep Waiting and Cancel Dictation; the warning alone never aborts startup.
 - Emit `dictation.microphone.startup.warning`, not an SDK timeout error.
 - Create no recovery recording because no audio was captured.
