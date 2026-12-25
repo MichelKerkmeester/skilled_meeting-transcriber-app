@@ -337,6 +337,26 @@ extension NotesBlockEditorTests {
         #expect(clip.bounds.minY == 100)
     }
 
+    /// Guards against the empty hint standing on the well border and away from the text column,
+    /// where typed words start one handle margin in and one top gap down.
+    @Test("The empty hint stands at the first-line frame, in a plain note and in a layout box")
+    func emptyHintStandsAtTheFirstLine() throws {
+        let app = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let editor = try String(contentsOf: app.appendingPathComponent(
+            "native/sources/native-app/notes-block-editor.swift"), encoding: .utf8)
+        let hint = try #require(editor.range(of: "layout?.emptyHint"))
+        let after = String(editor[hint.lowerBound...])
+        #expect(after.contains(".offset(x: handleMargin, y: rem(topGap))"))
+        // The layout box keeps its pullback, so the hint offset is what carries it below the
+        // well border and onto the text column there as well.
+        let box = try String(contentsOf: app.appendingPathComponent(
+            "native/sources/native-app/meeting-templates-view.swift"), encoding: .utf8)
+        #expect(box.contains(".padding(.top, -rem(barRoom))"))
+        let offset = try #require(after.range(of: ".offset(x: handleMargin, y: rem(topGap))"))
+        #expect(String(after[..<offset.lowerBound]).contains("Write a note, or type / for a list"))
+    }
+
     /// Guards against Improve by owner that shows the top of the note, without the task or its card.
     @Test("A task and its card come into view together")
     func revealShowsTheTaskAndItsCard() async throws {

@@ -3145,10 +3145,14 @@ struct NotesBlockEditor: View {
                 NotesBlockEditorRepresentable(session: session, width: width)
                     .frame(width: width)
                 if session.controller.textView.string.isEmpty, session.slashBlockID == nil {
+                    // The hint stands where typed text starts. The room above the first line is
+                    // the top inset of the scroll view, and the text column starts one handle
+                    // margin in, so the hint takes the same frame instead of the pane corner.
                     Text(layout?.emptyHint ?? "Write a note, or type / for a list")
                         .font(TranscriberTheme.reading())
                         .foregroundStyle(TranscriberTheme.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
+                        .offset(x: handleMargin, y: rem(topGap))
                         .allowsHitTesting(false)
                         .accessibilityHidden(true)
                 }
