@@ -1,7 +1,7 @@
 {
   "level": "1",
   "specFolder": "system/010-app-fork-improvements/133-loop-performance",
-  "description": "Phase 133: loop-performance",
+  "description": "The operator asked for a loop that analyzes, researches and implements further performance improvements of the Skilled Transcriber app on its own",
   "keywords": [
     "phase",
     "loop-performance"

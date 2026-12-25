@@ -31,7 +31,7 @@ contextType: "general"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Take the base measure of ten pages with five runs each on the head of `perf-loop` (`B/measures/base/medians.tsv`). Verify: `medians.tsv` holds ten pages, each with `median_instr` and `median_ms`.
+- [x] T001 Take the base measure of ten pages with five runs each on the head of `perf-loop` (`B/measures/base/medians.tsv`). Verify: `medians.tsv` holds ten pages, each with `median_instr` and `median_ms`.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -39,8 +39,8 @@ contextType: "general"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T002 Round 1: research by workers, a second look at each finding, at most three repairs, each with a test that fails without it, a review, the suites, then the measure (`B/rounds/001/result.json`). Verify: the record names kept and dropped with before and after.
-- [ ] T003 Further rounds until the end, each on the same method as round 1 (`B/run/rounds.tsv`). Verify: two rounds in a row gain less than the bar, or the loop stands capped or no_progress.
+- [x] T002 Round 1: research by workers, a second look at each finding, at most three repairs, each with a test that fails without it, a review, the suites, then the measure (`B/rounds/001/result.json`). Verify: the record names kept and dropped with before and after. Evidence: three kept, none dropped, landed on 24 December.
+- [ ] T003 Further rounds until the end (round 2 is done, two kept), each on the same method as round 1 (`B/run/rounds.tsv`). Verify: two rounds in a row gain less than the bar, or the loop stands capped or no_progress.
 <!-- /ANCHOR:phase-2 -->
 
 ---

@@ -20,7 +20,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 1 |
 | **Priority** | P1 |
-| **Status** | In progress. Round 1 researches and the base measure has not run yet |
+| **Status** | In progress. The rounds and their numbers stand in the implementation summary |
 | **Created** | 2026-12-24 |
 | **Branch** | `perf-loop` |
 | **Parent Spec** | ../spec.md |

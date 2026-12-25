@@ -40,7 +40,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 133-loop-performance |
-| **Completed** | Not completed. The loop has just started and nothing is kept yet |
+| **Completed** | Not completed. Two rounds are done and five repairs are kept |
 | **Level** | 1 |
 <!-- /ANCHOR:metadata -->
 
@@ -49,7 +49,15 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-The packet of the loop stands: spec, plan, tasks, this summary and the metadata. The loop itself has just started. Round 1 researches with three workers while the base compile runs beside them. No repair is built, measured or kept yet, and every task stands open.
+Two rounds are done. Every number is the median of five runs, in million processor instructions.
+
+| Round | Repair | Before | After |
+|-------|--------|--------|-------|
+| 1 | The sidebar and the folded chat are left alone while the window changes its width (`dashboard-root-view.swift`, `meeting-chat-view.swift`) | 123 to 371 for one step, by page | 69 to 299 |
+| 1 | The speech check at the end of a meeting reads the recording in windows of thirty seconds (`meeting-session.swift`, `system-repair-range-reader.swift`) | 230 MB held for each hour | 2 MB |
+| 1 | The custom words prepare each word once (`custom-word-matcher.swift`) | 11.0 s for 5,000 words and 200 entries, debug build | 3.9 s |
+| 2 | The header, the foot and the page each read their own values, not the window root (`dashboard-root-view.swift`) | 1,115 to open a folder | 988 |
+| 2 | An arrow key draws the rows that change and builds no closed panel (`meetings-row-shell.swift`, `meetings-view.swift`) | 264 for a key | 223 |
 
 ### Phase 133: loop-performance
 
@@ -70,7 +78,7 @@ One agent leads the loop. Workers research narrow questions, each finding gets a
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-A worker wrote this packet at the start of round 1, while three other workers read the code for findings and the base compile ran beside them. The lead agent owns the loop from here. It weighs the findings, takes the second look, joins the repairs and measures.
+A worker wrote this packet at the start of round 1. The lead agent owns the loop from here. It weighs the findings, takes the second look, joins the repairs and measures.
 <!-- /ANCHOR:how-delivered -->
 
 ---
