@@ -50,8 +50,8 @@ Command-K opens the action panel under the action bar: 330 points wide with a 12
 | `native/sources/native-app/list-components.swift` | Shared | line 14: TranscriberShortcut models a shortcut and checks the menu bar for it |
 | `native/sources/native-app/design-system/organisms/action-bar.swift` | Shared | line 154: TranscriberActionBar draws the page header row |
 | `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 170: TranscriberActionPanelLogic filters the actions and matches their shortcuts |
-| `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 798: TranscriberActionPanel draws the action list and its filter field |
-| `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 576: TranscriberActionPanelState keeps the open panel's pages, filter and selection for each screen |
+| `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 830: TranscriberActionPanel draws the action list and its filter field |
+| `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 608: TranscriberActionPanelState keeps the open panel's pages, filter and selection for each screen |
 | `native/sources/native-app/meetings-list-layout.swift` | Handler | line 529: MeetingsBottomEdge decides whether the action bar or the composer shows and names the list shortcuts |
 | `native/sources/native-app/today-card-action.swift` | Handler | line 60: TodayCardActionLogic resolves the Today card row action, the hit routing and the Stop warning |
 | `native/sources/native-app/meetings-view.swift` | Handler | line 2455: folderActionSections builds the actions of the selected item and the screen |
