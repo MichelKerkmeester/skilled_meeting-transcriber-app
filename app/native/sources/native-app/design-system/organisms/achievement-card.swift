@@ -100,7 +100,8 @@ enum AchievementPresentation {
             let day = date.formatted(sameYear ? short : short.year())
             guard let next = badge.next else { return "\(day) · Every tier" }
             let compact = IntegerFormatStyle<Int>.number.notation(.compactName).rounded(rule: .down)
-            return "\(day) · \(badge.count.formatted(compact)) of \(next.formatted(compact))"
+            // Unbreakable spaces, so a narrow tile breaks after the date and never inside the count.
+            return "\(day) · \(badge.count.formatted(compact))\u{00A0}of\u{00A0}\(next.formatted(compact))"
         }
     }
 
@@ -352,8 +353,7 @@ struct AchievementGallery: View {
                 // alone, and their words wrap inside it.
                 tile(badge, wraps: columns < 4)
                     .frame(minWidth: columns == 4 ? TranscriberChartMetrics.achievementTileMinWidth
-                           : columns == 2 ? AchievementCardMetrics.tileTwoUpMinWidth : nil,
-                           maxHeight: .infinity)
+                           : columns == 2 ? AchievementCardMetrics.tileTwoUpMinWidth : nil)
             }
         }
     }
@@ -400,6 +400,8 @@ struct AchievementGallery: View {
             }
             .padding(TranscriberTheme.spacing12)
             .frame(maxWidth: .infinity, alignment: .leading)
+            // Inside the label, so the border and the hover plate fill the cell and a row's tiles match.
+            .frame(maxHeight: .infinity)
             // No fill of its own: the card under it has the same one, and the hover plate shows.
             .overlay {
                 RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)

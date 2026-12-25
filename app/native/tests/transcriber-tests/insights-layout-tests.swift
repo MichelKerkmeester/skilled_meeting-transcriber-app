@@ -165,6 +165,10 @@ struct InsightsLayoutTests {
             try #require(probe.nodes.first { $0.label?.hasPrefix("\(badge.title), ") == true }, "\(badge.title)").frame
         }
         #expect(Set(tiles.map { $0.minX.rounded() }).count == columns, "\(tiles)")
+        // The tiles of a row draw to one height, however their words wrap.
+        for row in Dictionary(grouping: tiles, by: { $0.midY.rounded() }).values {
+            #expect(Set(row.map { $0.height.rounded() }).count == 1, "\(row)")
+        }
     }
 
     @Test("the Curiosities row opens on a press and says whether it is open")

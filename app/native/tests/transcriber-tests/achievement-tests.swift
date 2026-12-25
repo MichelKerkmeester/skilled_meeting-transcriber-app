@@ -133,7 +133,8 @@ struct AchievementTests {
         let compact = IntegerFormatStyle<Int>.number.notation(.compactName).rounded(rule: .down)
         let day = Self.day1.formatted(.dateTime.day().month(.abbreviated))
         let middle = Achievement(track: .meetings, count: 86, unlockedTiers: 2, unlocked: Self.day1)
-        #expect(AchievementPresentation.tileLine(middle, now: Self.day1) == "\(day) · 86 of 100")
+        // The count never breaks inside: its spaces are unbreakable.
+        #expect(AchievementPresentation.tileLine(middle, now: Self.day1) == "\(day) · 86\u{00A0}of\u{00A0}100")
         // 99,600 of 100,000 words must not read as the goal reached.
         let close = Achievement(track: .words, count: 99_600, unlockedTiers: 4, unlocked: Self.day1)
         let line = try #require(AchievementPresentation.tileLine(close, now: Self.day1))
