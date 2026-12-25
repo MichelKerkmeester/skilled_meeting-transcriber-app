@@ -776,6 +776,22 @@ struct MeetingNowOverlayLifecycleTests {
         #expect(try veil.frame(range).width >= whole - 2)
     }
 
+    @Test("a card without a link keeps the same gap over its actions as a linked one")
+    @MainActor
+    func captureKeepsItsGapWithoutALink() throws {
+        func gap(url: URL?, explanation: String, action: String) throws -> CGFloat {
+            let veil = try VeilProbe(url: url)
+            defer { veil.close() }
+            veil.panel.contentView?.layoutSubtreeIfNeeded()
+            // Screen coordinates grow upwards, so the actions stand under the explanation.
+            return try veil.frame(explanation).minY - veil.frame(action).maxY
+        }
+        let linked = try gap(url: URL(string: "https://meet.example.com/abc-defg-hij"),
+                             explanation: "Records call audio and your microphone.", action: "Join & transcribe")
+        let unlinked = try gap(url: nil, explanation: "Microphone only.", action: "Transcribe only")
+        #expect(abs(unlinked - linked) < 2, "\(unlinked) against \(linked)")
+    }
+
     @Test("a card the display holds below its full width gives the time range a line under the countdown")
     @MainActor
     func narrowCardStacksTheStatus() throws {

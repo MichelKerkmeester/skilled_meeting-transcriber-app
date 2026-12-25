@@ -488,7 +488,6 @@ enum MeetingNowMetrics {
     static let gap20: CGFloat = 20
     static let statusRowHeight: CGFloat = 18
     static let peopleRowHeight: CGFloat = 22
-    static let captureBlockHeight: CGFloat = 52
     static let badgeHeight: CGFloat = 26
     static let keyboardHintHeight: CGFloat = 30
 
@@ -1139,9 +1138,9 @@ struct MeetingNowOverlay: View {
             .foregroundStyle(TranscriberTheme.textSecondary)
             .padding(.horizontal, m.spacing12)
             .frame(minHeight: m.rem(MeetingNowMetrics.keyboardHintHeight))
-            .background(TranscriberTheme.backgroundRaised, in: Capsule())
+            .background(TranscriberTheme.backgroundRaised, in: Capsule(style: .circular))
             .overlay {
-                Capsule().strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: m.hairline)
+                Capsule(style: .circular).strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: m.hairline)
             }
             .fixedSize()
             .allowsHitTesting(false)
@@ -1432,7 +1431,7 @@ struct MeetingNowOverlay: View {
                     AccessibilityNotification.Announcement(sourceExplanation).post()
                 }
         }
-        .frame(maxWidth: .infinity, minHeight: m.rem(MeetingNowMetrics.captureBlockHeight), alignment: .topLeading)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 
     private var sourceExplanation: String {
