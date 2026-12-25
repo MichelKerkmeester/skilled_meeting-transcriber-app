@@ -62,6 +62,7 @@ case "${shard}" in
       DictationTestLifecycleTests
       OnboardingFlowTests
       SetupSheetAlignmentTests
+      SetupSheetFooterStateTests
       MeetingLinksLinePlateTests
       OnboardingProgressTests
       FloatingIndicatorVisibilityTests
@@ -199,6 +200,7 @@ case "${shard}" in
       DictationPasteSpacingPolicyTests
       DictationPasteSpacingTests
       DictationAppFormattingTests
+      QuillAnswerFooterStateTests
       QuillAssistantTests
       QuilTransformationTests
       QuilAvailabilityGateTests

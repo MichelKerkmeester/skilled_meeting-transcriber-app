@@ -67,6 +67,7 @@ GATE_TEST_FILTERS=(
   FloatingSurfacesTests
   NotchIndicatorTests
   RecordingIndicatorStyleTests
+  QuillAnswerFooterStateTests
   QuillAssistantTests
   GoogleCalendarTests
   MeetingSummaryClientTests
@@ -251,6 +252,7 @@ GATE_TEST_FILTERS=(
   DesignSystemConventionTests
   OnboardingFlowTests
   SetupSheetAlignmentTests
+  SetupSheetFooterStateTests
   MeetingLinksLinePlateTests
   OnboardingProgressTests
   OnboardingRedesignTests
