@@ -1,6 +1,6 @@
 #### Calendar
 
-The month calendar panel of the date field: month header, weekday row, day grid and typed date entry with error line. Tier 1, a single component. Follows Untitled UI's Calendar and React Aria's Calendar.
+The month calendar panel of the date field: month header, weekday row, day grid and typed date entry with error line. Tier 2, a behaviour model and a Root with named slots. Follows Untitled UI's Calendar and React Aria's Calendar.
 
 **Anatomy.** Slots: month header with previous and next, weekday row, day cells, typed date entry and error line. The panel floats on the Menu panel surface and is hosted by `TranscriberDatePanelHost`.
 
@@ -8,7 +8,7 @@ The month calendar panel of the date field: month header, weekday row, day grid 
 
 **States.** Rest, today, selected and disabled. The chosen day is a filled circle and today an outlined one, so the two stay apart without colour. All days of the month have one ink, and only days outside the allowed range are dimmed. The days of other months stay blank. The error line shows below the entry.
 
-**Keyboard and accessibility.** Grid semantics with arrows across days, Page Up and Down for months, Home and End, Return to choose and Escape to close. VoiceOver reads the full date and selection state.
+**Keyboard and accessibility.** Grid semantics with arrows across days, Page Up and Down for months, Return to choose and Escape to close. VoiceOver reads the full date and selection state.
 
 **Usage.**
 
