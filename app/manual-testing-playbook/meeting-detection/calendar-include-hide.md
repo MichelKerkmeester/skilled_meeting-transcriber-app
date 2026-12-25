@@ -41,9 +41,9 @@ Preconditions:
 ### Expected Signals
 
 - Step 1: the **Up next** line names `Lantern Orchard check-in` with its time range.
-- Step 3: the `Lantern Orchard` button shows an empty box and its name turns grey.
+- Step 3: the `Lantern Orchard` button shows an empty box and its accessibility value reads Hidden.
 - Step 4: the **Up next** line no longer names `Lantern Orchard check-in`, and with no other event today it is not drawn.
-- Step 5: the box fills again and the name returns to its normal color.
+- Step 5: the box fills again.
 - Step 6: `Lantern Orchard check-in` is back on the **Up next** line.
 
 ### Evidence

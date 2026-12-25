@@ -46,7 +46,7 @@ Preconditions:
 - Step 2: the caption under the row reads **Used in notifications and on Today's upcoming meetings.** followed by the hint to choose **Transcribe only** when joining in another browser.
 - Step 3: **Default action** now reads **Transcribe only**, and the caption keeps only its first sentence.
 - Step 6: the card shows **Transcribe only** as its action with the Return key cap.
-- Step 7: the menu lists **Join & transcribe**, **Join only** and **Transcribe only** for that event, next to **Add to meetings**, **Add to folder** and **Hide from Today**.
+- Step 7: the menu lists **Join & transcribe**, **Join only** and **Transcribe only** for that event, next to **Add to meetings** and **Hide from Today**, plus **Add to folder** when the library already has a folder.
 - Step 8: a Skilled Transcriber window opens on the new meeting and no browser window appears, and the Skilled Transcriber menu then offers **Stop meeting recording**.
 - In the prompt's chevron menu Transcribe only shows the waveform glyph.
 
