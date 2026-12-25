@@ -59,6 +59,11 @@ enum SidebarStateShots {
             fixture.showFolderBrowser(.columns)
             fixture.sidebarRenderState = SidebarRenderState(hoveredTab: .dictations, hoveredFolderID: fixture.folderID("Hiring"))
         }
+        + picture("23ae-sidebar-long-folder-name", "The pointer rests on a folder whose name is cut: the whole name and the folders above it stand beside the row, past the edge of the sidebar") { fixture in
+            fixture.showFolderBrowser(.columns, folder: "Workshops")
+            _ = seedDeepTree(fixture)
+            fixture.sidebarRenderState = SidebarRenderState(hoveredFolderID: 9_003)
+        }
         + picture("23p-sidebar-live-rail-long", "The rail while a meeting of over an hour records: the whole clock in the pill and Stop below it",
                   size: NSSize(width: 740, height: 900)) { fixture in
             fixture.sidebarPresentation.update(isCompact: true)

@@ -526,6 +526,7 @@ struct DashboardRootView: View {
         .overlayPreferenceValue(FolderDragTargetKey.self) { anchor in
             FolderDragFeedbackOverlay(appState: appState, anchor: anchor)
         }
+        .overlayPreferenceValue(SidebarNameTipKey.self) { SidebarNameTipOverlay(tip: $0) }
         .overlay {
             DashboardFeatureTourOverlayView(
                 appState: appState,

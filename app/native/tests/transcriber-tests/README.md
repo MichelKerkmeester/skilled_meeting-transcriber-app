@@ -115,6 +115,7 @@ No test puts a window or panel on the real screen. `HeadlessPresentationTestSupp
 | `folders-command-tests.swift` | Folder commands on synthetic stores: tree lists, checked writes, delete confirmation, order backups and retry, filing rule warnings, notices and the open-app relay. |
 | `dictionary-browser-tests.swift` | Dictionary browsing. |
 | `drag-hand-cursor-tests.swift` | Open, closed and arrow pointer states, cleanup, one owner, system drag boundaries and the requested grip and heading integrations. |
+| `sidebar-name-tip-tests.swift` | When a sidebar name counts as cut, what stands under the whole name and when the pointer has rested on it. |
 | `dictionary-correction-detector-tests.swift` | Correction detection, snapshot stabilization, suggestion config and substitution. |
 | `dictionary-file-operations-tests.swift` | Dictionary file operations. |
 | `dictionary-suggestion-prompt-controller-tests.swift` | Dictionary suggestion prompt controller. |

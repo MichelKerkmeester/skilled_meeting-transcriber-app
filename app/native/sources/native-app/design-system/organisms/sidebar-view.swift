@@ -130,6 +130,14 @@ struct SidebarView: View {
     @State private var pressedFolder: Int64?
     /// Bumps on every hover change so a pending clear only fires when nothing re-entered.
     @State private var hoverGeneration = 0
+    @State private var hoversLiveMeeting = false
+    /// The row whose name does not fit its room. The window draws that name whole, so the system
+    /// tooltip leaves the row alone.
+    @State private var cutName: SidebarNameTipRow?
+    /// The cut name the pointer has rested on long enough.
+    @State private var shownName: SidebarNameTipRow?
+    /// A press or a menu puts the name away until the pointer leaves the row.
+    @State private var quietName: SidebarNameTipRow?
     private var collapsedFolderIDs: Set<Int64> {
         get { folds.foldedFolderIDs }
         nonmutating set { folds.foldedFolderIDs = newValue }
@@ -304,7 +312,12 @@ struct SidebarView: View {
             .buttonStyle(SidebarRowButtonStyle())
             // Behind the button's own plate, so hover and press stay visible on the pill.
             .background(TranscriberTheme.surfaceSelected, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
-            .help("Open \(title), \(status.lowercased())")
+            .help(!isCollapsed && cutName == .liveMeeting ? "" : "Open \(title), \(status.lowercased())")
+            .onHover { hovering in
+                hoversLiveMeeting = hovering
+                forgetName()
+            }
+            .background { nameTipPlate(for: .liveMeeting, title: title) }
             .accessibilityLabel("\(title), \(status.lowercased())")
             .accessibilityHint("Opens the meeting")
             .accessibilityIdentifier("dashboard.sidebar.liveMeeting")
@@ -349,6 +362,8 @@ struct SidebarView: View {
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .lineLimit(1)
                     .truncationMode(.tail)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background { nameProbe(for: .liveMeeting, name: title, font: TranscriberTheme.nativeFont(size: 12, weight: .medium)) }
                 HStack(spacing: TranscriberTheme.spacing6) {
                     dot
                     // Whole beside any title, which alone gives way to the pill edge.
@@ -1008,6 +1023,10 @@ struct SidebarView: View {
                             .onHover { hoverFolder(folder.id, $0) }
                             .overlay { dropFeedback(for: folder, tree: folderTree) }
                             .folderDragTarget(folder.id, appState: appState)
+                            .background {
+                                nameTipPlate(for: .folder(folder.id), title: folder.name, detail: SidebarNameTip.detail(
+                                    for: folder, heldSelection: heldSelection, in: appState.folders))
+                            }
                             .onDrag {
                                 // The drag takes the mouse from the row, which then hears no release.
                                 pressedFolder = nil
@@ -1024,7 +1043,8 @@ struct SidebarView: View {
                                 // The page keeps its place while another folder is moved or renamed.
                                 itemID: SidebarItemMenu.itemID(folder: folder.id),
                                 title: folder.name,
-                                sections: folderMenuSections(folder)
+                                sections: folderMenuSections(folder),
+                                onSelect: { quietName = .folder(folder.id) }
                             )
                             .modifier(SidebarWholeRow())
                         }
@@ -1097,7 +1117,7 @@ struct SidebarView: View {
 
     /// One tree row inside its plate: the indent, the leading slot the chevron or the grip is
     /// drawn over, the icon, the name and the count.
-    private func meetingFilterRowContent(depth: Int, icon: String, label: String, count: Int,
+    private func meetingFilterRowContent(id: Int64, depth: Int, icon: String, label: String, count: Int,
                                          isSelected: Bool, holdsSelection: Bool) -> some View {
         HStack(spacing: 0) {
             Color.clear
@@ -1111,11 +1131,11 @@ struct SidebarView: View {
                 // The name comes before the caret: where both do not fit, the held plate and the
                 // tooltip say which folder is open inside, and the caret leaves.
                 ViewThatFits(in: .horizontal) {
-                    meetingFilterRowWords(label: label, count: count, isSelected: isSelected, drawsHeldCaret: true)
-                    meetingFilterRowWords(label: label, count: count, isSelected: isSelected, drawsHeldCaret: false)
+                    meetingFilterRowWords(id: id, label: label, count: count, isSelected: isSelected, drawsHeldCaret: true)
+                    meetingFilterRowWords(id: id, label: label, count: count, isSelected: isSelected, drawsHeldCaret: false)
                 }
             } else {
-                meetingFilterRowWords(label: label, count: count, isSelected: isSelected, drawsHeldCaret: false)
+                meetingFilterRowWords(id: id, label: label, count: count, isSelected: isSelected, drawsHeldCaret: false)
             }
         }
         .padding(.trailing, sidebarRowHorizontalPadding)
@@ -1135,14 +1155,15 @@ struct SidebarView: View {
     /// The name and the count of a folder row. The count takes its own width and ends on the count
     /// edge of every row, so the name has all the room up to it. The held caret stands before the
     /// count inside the clear space of its own box.
-    private func meetingFilterRowWords(label: String, count: Int, isSelected: Bool, drawsHeldCaret: Bool) -> some View {
+    private func meetingFilterRowWords(id: Int64, label: String, count: Int, isSelected: Bool, drawsHeldCaret: Bool) -> some View {
         HStack(spacing: 0) {
             Text(label)
                 .font(TranscriberTheme.callout())
                 .foregroundStyle(isSelected ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
                 .lineLimit(1)
-                .padding(.leading, TranscriberTheme.spacing6)
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .background { nameProbe(for: .folder(id), name: label, font: TranscriberTheme.nativeFont(size: 13)) }
+                .padding(.leading, TranscriberTheme.spacing6)
             SidebarCount(text: formattedCount(count), holdsSelection: drawsHeldCaret)
                 .padding(.leading, drawsHeldCaret ? TranscriberTheme.spacing2 : TranscriberTheme.spacing4)
         }
@@ -1153,13 +1174,59 @@ struct SidebarView: View {
     private func hoverFolder(_ id: Int64, _ inside: Bool) {
         if inside {
             hoverGeneration += 1
+            if hoveredFolder != id { forgetName() }
             hoveredFolder = id
         } else if hoveredFolder == id {
             hoverGeneration += 1
             let generation = hoverGeneration
             Task { @MainActor in
                 try? await Task.sleep(for: .milliseconds(80))
-                if hoverGeneration == generation { hoveredFolder = nil }
+                if hoverGeneration == generation {
+                    hoveredFolder = nil
+                    forgetName()
+                }
+            }
+        }
+    }
+
+    private func forgetName() {
+        if shownName != nil { shownName = nil }
+        if quietName != nil { quietName = nil }
+    }
+
+    /// Whether the pointer asks for the whole name of a row. A drag, a press and an open menu keep
+    /// the window clear.
+    private func asksForName(_ row: SidebarNameTipRow) -> Bool {
+        guard appState.folderDrag.source == nil, quietName != row else { return false }
+        switch row {
+        case .folder(let id): return hoveredFolder == id || renderState?.hoveredFolderID == id
+        case .liveMeeting: return hoversLiveMeeting
+        }
+    }
+
+    /// Measures the name of the row under the pointer alone, so the other rows cost a resize nothing.
+    @ViewBuilder
+    private func nameProbe(for row: SidebarNameTipRow, name: String, font: NSFont) -> some View {
+        if asksForName(row) {
+            // A picture has no pointer that could rest, so it shows the name at once.
+            SidebarNameProbe(name: name, font: font, delay: renderState == nil ? TranscriberBrowserMetrics.hoverDelay : .zero) { isCut in
+                if isCut {
+                    cutName = row
+                } else if cutName == row {
+                    cutName = nil
+                }
+                if shownName != nil { shownName = nil }
+            } onRest: {
+                shownName = row
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func nameTipPlate(for row: SidebarNameTipRow, title: String, detail: String? = nil) -> some View {
+        if shownName == row, asksForName(row) {
+            Color.clear.anchorPreference(key: SidebarNameTipKey.self, value: .bounds) {
+                SidebarNameTip(title: title, detail: detail, row: $0)
             }
         }
     }
@@ -1184,7 +1251,7 @@ struct SidebarView: View {
         }
         // Two folders may share a leaf name, so the tooltip and VoiceOver name the whole path.
         let path = MeetingsListLogic.folderPath(folder.id, folders: appState.folders) ?? label
-        meetingFilterRowContent(depth: depth, icon: icon, label: label, count: count,
+        meetingFilterRowContent(id: folder.id, depth: depth, icon: icon, label: label, count: count,
                                 isSelected: isSelected, holdsSelection: heldSelection != nil)
             .frame(maxWidth: .infinity, alignment: .leading)
             .modifier(SidebarRowFeedback(isSelected: isSelected,
@@ -1196,13 +1263,14 @@ struct SidebarView: View {
             .onLongPressGesture(minimumDuration: .infinity, perform: {}, onPressingChanged: { isPressing in
                 if isPressing {
                     pressedFolder = folder.id
+                    quietName = .folder(folder.id)
                 } else if pressedFolder == folder.id {
                     pressedFolder = nil
                 }
             })
             // The row stays a gesture so folder drag/drop and context menus keep working; it is
             // one keyboard/VoiceOver element. The disclosure overlay below remains its own Button.
-            .help([path, SidebarTreeKeys.heldText(heldSelection)].compactMap { $0 }.joined(separator: ", "))
+            .help(cutName == .folder(folder.id) ? "" : [path, SidebarTreeKeys.heldText(heldSelection)].compactMap { $0 }.joined(separator: ", "))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(path), \(count) \(count == 1 ? "meeting" : "meetings")")
             .transcriberRowActivation(isSelected: isSelected, action: chooseDestination)
@@ -1225,6 +1293,7 @@ struct SidebarView: View {
                 let showsGrip = isDragSource || (disclosureIcon == nil && (hoveredFolder == folder.id || renderState?.hoveredFolderID == folder.id || hasFocus))
                 if showsGrip {
                     Button {
+                        quietName = .folder(folder.id)
                         // A key press opens the panel at the row, as the menu keys do. The pointer
                         // may rest anywhere then.
                         if focusedGrip == folder.id,
@@ -1951,6 +2020,102 @@ struct FolderDragFeedbackOverlay: View {
                 let row = proxy[anchor]
                 FolderDragChip(title: title, detail: detail)
                     .offset(x: row.maxX - TranscriberTheme.spacing6, y: row.minY + TranscriberTheme.spacing4)
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+// MARK: - SIDEBAR NAME TIP
+/// A sidebar row whose name can be longer than its room.
+enum SidebarNameTipRow: Hashable {
+    case folder(Int64)
+    case liveMeeting
+}
+
+/// The whole name of a row that cuts it, for the window to draw beside the row.
+struct SidebarNameTip {
+    let title: String
+    var detail: String? = nil
+    let row: Anchor<CGRect>
+
+    /// Whether `name` needs more than `room`. Half a point absorbs the rounding of the layout.
+    static func isCut(_ name: String, room: CGFloat, font: NSFont) -> Bool {
+        (name as NSString).size(withAttributes: [.font: font]).width > room + 0.5
+    }
+
+    /// Two folders may share a name, so the folders above it stand under the name.
+    static func detail(for folder: MeetingFolder, heldSelection: String?, in folders: [MeetingFolder]) -> String? {
+        let parent = folder.parentID.flatMap { MeetingsListLogic.folderPath($0, folders: folders) }.map { "In \($0)" }
+        let lines = [parent, SidebarTreeKeys.heldText(heldSelection).map { $0.prefix(1).uppercased() + $0.dropFirst() }].compactMap { $0 }
+        return lines.isEmpty ? nil : lines.joined(separator: "\n")
+    }
+}
+
+struct SidebarNameTipKey: PreferenceKey {
+    static let defaultValue: SidebarNameTip? = nil
+
+    static func reduce(value: inout SidebarNameTip?, nextValue: () -> SidebarNameTip?) {
+        value = value ?? nextValue()
+    }
+}
+
+/// Lies behind the name of the row under the pointer, says whether the name is cut and, when it
+/// is, when the pointer has rested on it.
+struct SidebarNameProbe: View {
+    let name: String
+    let font: NSFont
+    let delay: Duration
+    let onMeasure: (Bool) -> Void
+    let onRest: () -> Void
+
+    var body: some View {
+        GeometryReader { proxy in
+            let isCut = SidebarNameTip.isCut(name, room: proxy.size.width, font: font)
+            Color.clear.task(id: isCut) {
+                onMeasure(isCut)
+                guard isCut else { return }
+                try? await Task.sleep(for: delay)
+                if !Task.isCancelled && !TranscriberMenuPanelHost.shared.isOpen { onRest() }
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Draws the whole name over the window, beside its row, so the narrow column never clips it. A
+/// long name wraps rather than being cut a second time.
+struct SidebarNameTipOverlay: View {
+    let tip: SidebarNameTip?
+
+    var body: some View {
+        GeometryReader { proxy in
+            if let tip {
+                let row = proxy[tip.row]
+                let leading = row.maxX + TranscriberTheme.spacing4
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
+                    Text(tip.title)
+                        .font(TranscriberTheme.callout())
+                        .foregroundStyle(TranscriberTheme.textPrimary)
+                    if let detail = tip.detail {
+                        Text(detail)
+                            .font(TranscriberTheme.caption())
+                            .foregroundStyle(TranscriberTheme.textSecondary)
+                    }
+                }
+                .padding(.horizontal, TranscriberTheme.spacing12)
+                .padding(.vertical, TranscriberTheme.spacing6)
+                .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
+                .overlay {
+                    RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
+                        .strokeBorder(TranscriberTheme.borderStrong, lineWidth: TranscriberTheme.hairline)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(width: max(0, min(SidebarViewMetrics.dragChipMaxWidth, proxy.size.width - leading - TranscriberTheme.spacing8)),
+                       height: row.height, alignment: .leading)
+                .offset(x: leading, y: row.minY)
             }
         }
         .allowsHitTesting(false)

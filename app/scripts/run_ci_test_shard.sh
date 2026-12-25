@@ -397,6 +397,7 @@ case "${shard}" in
       DesignTokenExportTests
       DesignTokenRoleTests
       DragHandCursorTests
+      SidebarNameTipTests
       ExportFormatTests
       FloatingSurfacesTests
       FolderBrowserTests
