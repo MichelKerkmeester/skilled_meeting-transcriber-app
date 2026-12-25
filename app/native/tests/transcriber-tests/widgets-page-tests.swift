@@ -106,6 +106,19 @@ struct WidgetsPageTests {
         }
     }
 
+    // Fails when the column centres in the scroll view's room: a scroll bar that always shows narrows
+    // that room on one side, and the column then stands off the middle of the page.
+    @Test("the column is centred on the page and not on the room beside a scroll bar")
+    func columnCentredOnThePage() throws {
+        let source = try String(contentsOf: URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("sources/native-app/widgets/widgets-page.swift"), encoding: .utf8)
+        let scroll = try #require(source.components(separatedBy: "ScrollView {").dropFirst().first?
+            .components(separatedBy: ".scrollIndicators(").first)
+        #expect(scroll.contains(".padding(.leading, (proxy.size.width - width) / 2)"))
+        #expect(scroll.contains(".frame(maxWidth: .infinity, alignment: .leading)"))
+    }
+
     @Test("the page draws every state at the widths a window can have")
     func pageRenders() throws {
         let (defaults, name) = try scratchDefaults()

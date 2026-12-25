@@ -124,7 +124,10 @@ struct WidgetsPage: View {
                             .frame(width: width, alignment: .topLeading)
                             .padding(.top, WidgetsPageMetrics.top)
                             .padding(.bottom, TranscriberTheme.pageInset)
-                            .frame(maxWidth: .infinity)
+                            // Centred on the page and not on the scroll view's room, which a scroll bar
+                            // that always shows narrows on one side. The bar then stands in the gutter.
+                            .padding(.leading, (proxy.size.width - width) / 2)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         }
                         .scrollIndicators(.automatic)
                     }
