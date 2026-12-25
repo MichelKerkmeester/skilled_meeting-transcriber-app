@@ -33,7 +33,7 @@
       "read"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -44,7 +44,7 @@
     "entities": [],
     "causal_summary": "A session can read the folder of a meeting but cannot make or change one",
     "created_at": "2026-12-25T09:24:24Z",
-    "last_save_at": "2026-12-25T10:57:11.212Z",
+    "last_save_at": "2026-12-25T14:29:34.512Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -54,13 +54,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:aae8e5bf4552f1d19e101b03b553818a376e79be1047c0694ffd00d6fd24e548",
+    "source_fingerprint": "sha256:a829ee11bed7c0e0ad8cb0f50356dd23764e69d60e9c72c3681ca54c7739c9ee",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "efcb3fb6b00ffe455e404654edb0a627a29ca617b7d2d0f7f44e99c4448e0e76",
-      "plan.md": "c097ea7a890b3fc6c813fd820b02ed503bb92bcd5d9da547261ae7ea784c9773",
-      "tasks.md": "7ea90451252beb10afa8b76da199ed7accd9607814af4295da3e27a86178420f",
-      "implementation-summary.md": "5f746789e2b8aff86eb33bfdec99d301efec2165eb24bb75a99558574d9097c2"
+      "spec.md": "940bdbbbad0ae0fc11d171ef0225e2d56f656132be869e2847b71c5e36e3b9ab",
+      "plan.md": "390652ceb0c2689daf8f97968d014b7cd4501838d42b80c0ab867937593ad2d4",
+      "tasks.md": "efd16e12c654b5ce4a038e557cbaa58494e4bdaf0e36567f0196c3369c7d6162",
+      "implementation-summary.md": "c58c90a1dd49d3d7082d7f01dc34a7c3556b1c8511dfb2e223a765ad99aadacf"
     },
     "last_active_child_id": null,
     "last_active_at": null

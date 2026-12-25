@@ -44,7 +44,7 @@
     "entities": [],
     "causal_summary": "The app carries a Widgets page, an Up next board, an editor in Settings and nine widget kinds the operator does not want",
     "created_at": "2026-12-25T09:24:24Z",
-    "last_save_at": "2026-12-25T14:24:32.391Z",
+    "last_save_at": "2026-12-25T14:29:34.543Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -54,13 +54,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:32fa5dd85d5a71b1d64b0aba1bdeaaa0d2fb18cae12947bc13d6b4d1df2d6ca2",
+    "source_fingerprint": "sha256:648c5a01d09cb529800f27ea50e5e2303063e8d83a65ce8f2ed6328abb9e5d35",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "eba6203be1de028337fc59002fa71ad3f0d11508f2d87e1e9163ea2e541f4ad9",
       "plan.md": "17a5ef1a1385487410c3c57b487684c8239bb74db16ad52ec720b37920f82f32",
       "tasks.md": "cb0559204aece19ebe2eb01e035b99e341ccb6278bc2cf4b73c4e26f83544e9a",
-      "implementation-summary.md": "a82d9235bd6478d976d4367160e8592ba42627550ad025fd45ddf32ccb384695"
+      "implementation-summary.md": "0d201af42879cc01293ce279086da9e32406558aa21db2103e0cbd627cc476d2"
     },
     "last_active_child_id": null,
     "last_active_at": null

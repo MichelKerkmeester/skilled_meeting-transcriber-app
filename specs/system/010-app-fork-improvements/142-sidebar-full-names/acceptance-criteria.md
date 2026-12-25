@@ -49,11 +49,11 @@ _memory:
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |---|---|---|---|---|---|---|
-| AC-001 | REQ-001 | Given a folder name longer than its row, When the pointer rests on it, Then the whole name stands beside the row | Name tip tests, pictures at 100 and 150 percent | Unmet | - | - |
-| AC-002 | REQ-002 | Given a name that fits, When the pointer rests on it, Then no new tooltip shows | Name tip tests | Unmet | - | - |
-| AC-003 | REQ-003 | Given a window resize, When no pointer is on a row, Then no name is measured | Performance and resize suites | Unmet | - | - |
+| AC-001 | REQ-001 | Given a folder name longer than its row, When the pointer rests on it, Then the whole name stands beside the row | `SidebarNameTipTests` prints `issues 0`, picture 23ae at 100 and 150 percent | Met | - | e1f0e2e30 |
+| AC-002 | REQ-002 | Given a name that fits, When the pointer rests on it, Then no new tooltip shows | `SidebarNameTipTests` prints `issues 0` | Met | - | e1f0e2e30 |
+| AC-003 | REQ-003 | Given a window resize, When no pointer is on a row, Then no name is measured | The performance suite prints `issues 0`. The meeting page resize suite failed once in a batch on the place of its find field and passed all seven reruns | Met | - | e1f0e2e30 |
 | AC-004 | REQ-004 | Given a shown name, When the row is pressed, dragged or left, Then the name goes away | Operator in the installed version | Unmet | - | - |
-| AC-005 | REQ-005 | Given the documents, When the checkers run, Then they print zero violations | Convention, catalog and playbook checkers | Unmet | - | - |
+| AC-005 | REQ-005 | Given the documents, When the checkers run, Then they print zero violations | All checkers print `violations=0` | Met | - | e1f0e2e30 |
 <!-- /ANCHOR:criteria -->
 
 ---
@@ -63,5 +63,5 @@ _memory:
 
 **Closeable:** No
 
-The tests still run, so every criterion is still unmet.
+Four criteria are met by tests and pictures. AC-004 needs a real pointer, so the operator checks it in the next installed version.
 <!-- /ANCHOR:closure -->

@@ -32,25 +32,17 @@
       "summary"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "implementation-summary.md",
-      "app/native/sources/native-app/design-system/molecules/section-header.swift",
-      "app/native/sources/native-app/models-view.swift",
-      "app/native/sources/native-app/shortcuts-view.swift",
-      "app/native/sources/native-app/shortcuts-table-layout.swift",
-      "app/native/sources/native-app/meeting-detail-chrome.swift",
-      "app/native/sources/native-app/models.swift",
-      "app/native/tests/transcriber-tests/design-system-molecule-tests.swift",
-      "app/native/tests/transcriber-tests/shortcuts-table-tests.swift"
+      "implementation-summary.md"
     ],
     "entities": [],
     "causal_summary": "The section names in Models and Shortcuts are drawn in the 11 point gray of metadata, the same look as the Status words and column names around them, so a section is hard to see",
     "created_at": "2026-12-25T09:24:22Z",
-    "last_save_at": "2026-12-25T09:26:50.455Z",
+    "last_save_at": "2026-12-25T14:29:34.514Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -59,13 +51,13 @@
       "tasks.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:4a55ba2abb3d1ae2870f796eb20f189461d67ccd0234fc6bb96146b9f21c62eb",
+    "source_fingerprint": "sha256:6dd8845469cbfa8cd3091ac3d7142dab704ecbc347c28db16410f0be1f3935f0",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "65167645d318cd47da8b35abc29869d8bd4a7dc1becf9c3fb5f9855630cc3a86",
-      "plan.md": "7697cd6c2f9379c920c544126f79ade5285fee806ecb5150f0981d1945b50842",
-      "tasks.md": "7f9d064b5c5b7c53318f96c4ce82ad2d1c55e4553ed779dde33bd40f97e11730",
-      "implementation-summary.md": "eea713271ad2edc7aa8ebae20ec0d16c8d48386f981f107d131a1168d49fd99f"
+      "spec.md": "56a4e8ee1208d551ad1d339ab2544bec27c7213b5f8882af60f71f6ed4d28fd9",
+      "plan.md": "27bc704cc2e106fd59935f0d3f354ac4ea427890bf6bae431d82503ff12e3970",
+      "tasks.md": "5880d4a0009efe26cdba99c770a24807e303aa37265894a90363e9cad7d4862c",
+      "implementation-summary.md": "f308cf552302a80e27e5b3a37888bb13fc90d69fa3c20c9149e91b402916c6d8"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -40,10 +40,10 @@ A shared modifier turns hover and drag state into a pointer. The four places tel
 - [x] The operator named both hands and when they show
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] The suites of the changed files print `issues 0`
-- [ ] All checkers print `violations=0`
-- [ ] This packet passes strict validation
+- [x] All acceptance criteria met
+- [x] The suites of the changed files print `issues 0`
+- [x] All checkers print `violations=0`
+- [x] This packet passes strict validation
 <!-- /ANCHOR:quality-gates -->
 
 ---

@@ -40,10 +40,10 @@ One function turns a date into day, month and year with dots. Lists that say "To
 - [x] The operator gave the form and both places
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] The suites of the changed files print `issues 0`
-- [ ] All checkers print `violations=0`
-- [ ] This packet passes strict validation
+- [x] All acceptance criteria met
+- [x] The suites of the changed files print `issues 0`
+- [x] All checkers print `violations=0`
+- [x] This packet passes strict validation
 <!-- /ANCHOR:quality-gates -->
 
 ---

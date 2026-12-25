@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** `system/010-app-fork-improvements/141-list-dates`
 **Level:** 2
-**Status:** Draft
+**Status:** Accepted
 **Date:** 2026-12-25
 <!-- /ANCHOR:metadata -->
 
@@ -49,11 +49,11 @@ _memory:
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |---|---|---|---|---|---|---|
-| AC-001 | REQ-001 | Given a folder and the Folders column, When they show an older meeting, Then the date reads as `25.12.2026` | Pictures at 100 and 150 percent | Unmet | - | - |
-| AC-002 | REQ-002 | Given a narrow list, When dates and near days mix, Then none is cut and the faces stand on one line | Molecule tests, pictures | Unmet | - | - |
-| AC-003 | REQ-003 | Given another year, When a date shows, Then its form is the same | Folder browser and People tests | Unmet | - | - |
-| AC-004 | REQ-004 | Given the lists in scope, When their suites run, Then they pass | Suites of the lists | Unmet | - | - |
-| AC-005 | REQ-005 | Given the documents, When the checkers run, Then they print zero violations | Convention, catalog and playbook checkers | Unmet | - | - |
+| AC-001 | REQ-001 | Given a folder and the Folders column, When they show an older meeting, Then the date reads as `25.12.2026` | Pictures 01n, 01o and 01v at 100 and 150 percent | Met | - | e1f0e2e30 |
+| AC-002 | REQ-002 | Given a narrow list, When dates and near days mix, Then none is cut and the faces stand on one line | `DesignSystemMoleculeTests` prints `issues 0`, pictures 01o and 01x | Met | - | e1f0e2e30 |
+| AC-003 | REQ-003 | Given another year, When a date shows, Then its form is the same | Folder browser and People suites print `issues 0` | Met | - | e1f0e2e30 |
+| AC-004 | REQ-004 | Given the lists in scope, When their suites run, Then they pass | The suites of the lists print `issues 0` | Met | - | e1f0e2e30 |
+| AC-005 | REQ-005 | Given the documents, When the checkers run, Then they print zero violations | All checkers print `violations=0` | Met | - | e1f0e2e30 |
 <!-- /ANCHOR:criteria -->
 
 ---
@@ -61,7 +61,7 @@ _memory:
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-The tests still run, so every criterion is still unmet.
+Every criterion is met by tests and pictures.
 <!-- /ANCHOR:closure -->

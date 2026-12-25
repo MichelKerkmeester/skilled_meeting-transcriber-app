@@ -40,10 +40,10 @@ The order of the sections joins the saved order of the rows in one value. The wi
 - [x] The operator named the result: Capture above Library
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] The suites of the changed files print `issues 0`
-- [ ] All checkers print `violations=0`
-- [ ] This packet passes strict validation
+- [x] All acceptance criteria met
+- [x] The suites of the changed files print `issues 0`
+- [x] All checkers print `violations=0`
+- [x] This packet passes strict validation
 <!-- /ANCHOR:quality-gates -->
 
 ---

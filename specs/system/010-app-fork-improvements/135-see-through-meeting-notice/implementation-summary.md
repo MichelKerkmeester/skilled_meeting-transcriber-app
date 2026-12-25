@@ -11,7 +11,7 @@ _memory:
     last_updated_at: "2026-12-25T09:24:22Z"
     last_updated_by: "claude-session"
     recent_action: "Built the see-through ground and two pictures of it"
-    next_safe_action: "Look at the pictures, then ask the operator after the next install"
+    next_safe_action: "Ask the operator after the next install, then close"
     blockers: []
     key_files:
       - "app/native/sources/native-app/overlay-artwork/animated-backgrounds.swift"
@@ -85,8 +85,12 @@ Built by one worker in its own worktree, read in full by the lead and joined wit
 
 | Check | Result |
 |---|---|
-| Compile, suites and pictures | Not run, nothing is built |
-| Strict validation of this packet | Run after writing the plan |
+| Compile of app and tests | `exit=0` |
+| Token export and overlay artwork suites | `issues 0` |
+| Pictures 56v and 56w at 100 and 150 percent | Looked at, right |
+| Convention, catalog and playbook checkers | `violations=0` |
+| Test shard guard | Exit 0 |
+| The live notice | Open, the operator looks at it after the install |
 <!-- /ANCHOR:verification -->
 
 ---

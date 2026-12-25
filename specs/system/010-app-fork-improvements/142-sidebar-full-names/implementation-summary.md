@@ -10,8 +10,8 @@ _memory:
     packet_pointer: "system/010-app-fork-improvements/142-sidebar-full-names"
     last_updated_at: "2026-12-25T12:30:00Z"
     last_updated_by: "claude-session"
-    recent_action: "Planned the packet from a message of the operator"
-    next_safe_action: "Read the test results and the pictures, then close"
+    recent_action: "Built the tooltip and passed its tests and pictures"
+    next_safe_action: "Ask the operator after the next install, then close"
     blockers: []
     key_files:
       - "app/native/sources/native-app/design-system/organisms/sidebar-view.swift"
@@ -19,7 +19,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-142-sidebar-full-names"
       parent_session_id: null
-    completion_pct: 60
+    completion_pct: 90
     open_questions: []
     answered_questions: []
 ---
@@ -87,7 +87,12 @@ Written by hand in one worktree and forwarded to `d129-rel`.
 
 | Check | Result |
 |---|---|
-| Compile, suites and pictures | Running |
+| Compile of app and tests | `exit=0` |
+| Name tip, sidebar, drag and resize suites | `issues 0`. The meeting page resize suite failed once in a batch on the place of its find field and passed all seven reruns |
+| Picture 23ae at 100 and 150 percent | Looked at, right |
+| Convention, catalog and playbook checkers | `violations=0` |
+| Test shard guard | Exit 0 |
+| Press, drag and leave with a real pointer | Open, the operator looks at it after the install |
 <!-- /ANCHOR:verification -->
 
 ---

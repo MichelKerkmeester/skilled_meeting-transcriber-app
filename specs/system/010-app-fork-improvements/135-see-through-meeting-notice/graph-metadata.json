@@ -37,15 +37,12 @@
       "spec.md",
       "plan.md",
       "tasks.md",
-      "implementation-summary.md",
-      "app/native/sources/native-app/overlay-artwork/animated-backgrounds.swift",
-      "app/native/sources/native-app/design-system/tokens/theme.swift",
-      "app/native/tests/transcriber-tests/overlay-artwork-tests.swift"
+      "implementation-summary.md"
     ],
     "entities": [],
     "causal_summary": "With Reduce transparency on, the full screen meeting notice covers the desktop with an opaque dark ground, so the operator never sees the blurred desktop chosen on 2026-12-24",
     "created_at": "2026-12-25T09:24:23Z",
-    "last_save_at": "2026-12-25T09:26:54.049Z",
+    "last_save_at": "2026-12-25T14:29:34.297Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -54,13 +51,13 @@
       "tasks.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:a8cd94485e1f33fbea5ee2582363ea8dcd29182ae6cfbb814465f6aeaddc784e",
+    "source_fingerprint": "sha256:476038af57e6ffff412569a86c79c11e81d5adb72811de101ff3c38359a7f28e",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "f1d0e15836eea1f28d70d16b586236650b774e8b95d03e6444e0057ee4e7dd2a",
       "plan.md": "3a625ff3a62d678a2f07a5cc2e05bbfd6106842341e72113e036d7a5daddce40",
-      "tasks.md": "8a7748063d027930cdf090c309d1c5dd2dd73e949b9a2e420e05eaab23b96b37",
-      "implementation-summary.md": "090121cefc84a9bcfaa7807fae97819e58d31909ae280d22f3df1e1c1f45afc2"
+      "tasks.md": "bedb9145231e73bbab349199a808fe319df12daa2d698494afe07e32e17d1224",
+      "implementation-summary.md": "15e074716f0545acf870b5888447987910941b12eab860ffc46cd3efbf8960c5"
     },
     "last_active_child_id": null,
     "last_active_at": null

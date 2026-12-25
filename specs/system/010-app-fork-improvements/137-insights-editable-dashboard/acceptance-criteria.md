@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** `system/010-app-fork-improvements/137-insights-editable-dashboard`
 **Level:** 2
-**Status:** Draft
+**Status:** Accepted
 **Date:** 2026-12-25
 <!-- /ANCHOR:metadata -->
 
@@ -49,16 +49,16 @@ _memory:
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |---|---|---|---|---|---|---|
-| AC-001 | REQ-001 | Given the Insights page, When a card is moved or hidden, Then it happens there at once, without an editing mode and without another page, window or sheet | `InsightsCardLayoutTests` | Unmet | - | - |
-| AC-002 | REQ-002 | Given a card, When it is dropped at another place, Then it stays there and the others close the gap | `InsightsCardLayoutTests` | Unmet | - | - |
-| AC-003 | REQ-003 | Given a card, When it is hidden, Then it leaves the page, stands unmarked in the Cards menu and comes back from there | `InsightsCardLayoutTests` | Unmet | - | - |
-| AC-004 | REQ-004 | Given no change by the person, When the page opens at any width, Then it looks as before | Present Insights suites | Unmet | - | - |
-| AC-005 | REQ-005 | Given a damaged, older or partial stored order, When the page opens, Then no card is lost and the page is never empty by accident | Store tests | Unmet | - | - |
-| AC-006 | REQ-006 | Given a keyboard or VoiceOver, When a card is moved or hidden, Then the result is the same as with a pointer | Action tests | Unmet | - | - |
-| AC-007 | REQ-007 | Given several steps, When Undo and Redo are used, Then each step goes back and forth, Reset layout too | History tests | Unmet | - | - |
-| AC-008 | REQ-008 | Given a drag or a resize, When cards are counted, Then no card is described more often than before | Performance counters | Unmet | - | - |
-| AC-009 | REQ-009 | Given every card hidden, When the page is read, Then it says so and offers the Cards menu | Picture and test | Unmet | - | - |
-| AC-010 | REQ-010 | Given the documents, When the checkers run, Then they print zero violations | Convention, catalog and playbook checkers | Unmet | - | - |
+| AC-001 | REQ-001 | Given the Insights page, When a card is moved or hidden, Then it happens there at once, without an editing mode and without another page, window or sheet | `InsightsCardLayoutTests` prints `issues 0` | Met | - | e1f0e2e30 |
+| AC-002 | REQ-002 | Given a card, When it is dropped at another place, Then it stays there and the others close the gap | `InsightsCardLayoutTests` prints `issues 0`, picture 21ae shows a held card | Met | - | e1f0e2e30 |
+| AC-003 | REQ-003 | Given a card, When it is hidden, Then it leaves the page, stands unmarked in the Cards menu and comes back from there | `InsightsCardLayoutTests` prints `issues 0`, pictures 21ac and 21ag | Met | - | e1f0e2e30 |
+| AC-004 | REQ-004 | Given no change by the person, When the page opens at any width, Then it looks as before | The three present Insights suites print `issues 0` | Met | - | e1f0e2e30 |
+| AC-005 | REQ-005 | Given a damaged, older or partial stored order, When the page opens, Then no card is lost and the page is never empty by accident | `InsightsCardLayoutTests` prints `issues 0` | Met | - | e1f0e2e30 |
+| AC-006 | REQ-006 | Given a keyboard or VoiceOver, When a card is moved or hidden, Then the result is the same as with a pointer | `InsightsCardLayoutTests` prints `issues 0` | Met | - | e1f0e2e30 |
+| AC-007 | REQ-007 | Given several steps, When Undo and Redo are used, Then each step goes back and forth, Reset layout too | `InsightsCardLayoutTests` prints `issues 0` | Met | - | e1f0e2e30 |
+| AC-008 | REQ-008 | Given a drag or a resize, When cards are counted, Then no card is described more often than before | `WindowResizePageWidthsTests` prints `issues 0` | Met | - | e1f0e2e30 |
+| AC-009 | REQ-009 | Given every card hidden, When the page is read, Then it says so and offers the Cards menu | Picture 21ai says that all cards are hidden and offers the Cards menu | Met | - | e1f0e2e30 |
+| AC-010 | REQ-010 | Given the documents, When the checkers run, Then they print zero violations | All checkers print `violations=0` | Met | - | e1f0e2e30 |
 <!-- /ANCHOR:criteria -->
 
 ---
@@ -66,7 +66,7 @@ _memory:
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-The build has just started, so every criterion is still unmet.
+Every criterion is met by tests and pictures. A drag with a real pointer was not tried before the install.
 <!-- /ANCHOR:closure -->

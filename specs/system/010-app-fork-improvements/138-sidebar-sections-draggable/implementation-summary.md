@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "The build of draggable sidebar sections has started. Nothing is joined yet."
+description: "Library, Capture and App move as a whole in the sidebar."
 trigger_phrases:
   - "sidebar sections draggable implementation summary"
 importance_tier: "normal"
@@ -10,8 +10,8 @@ _memory:
     packet_pointer: "system/010-app-fork-improvements/138-sidebar-sections-draggable"
     last_updated_at: "2026-12-25T09:24:23Z"
     last_updated_by: "claude-session"
-    recent_action: "Planned the packet from a message of the operator"
-    next_safe_action: "Read the build, join it, compile and test"
+    recent_action: "Closed the packet on the tested head"
+    next_safe_action: "Ask the operator after the next install how a real drag feels"
     blockers: []
     key_files:
       - "app/native/sources/native-app/sidebar-order.swift"
@@ -19,7 +19,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-138-sidebar-sections-draggable"
       parent_session_id: null
-    completion_pct: 10
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -37,7 +37,7 @@ _memory:
 | Field | Value |
 |---|---|
 | **Spec Folder** | 138-sidebar-sections-draggable |
-| **Completed** | In progress |
+| **Completed** | 2026-12-25 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -46,13 +46,17 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Nothing is joined yet. The plan stands in `plan.md`.
+Library, Capture and App move as a whole by their heading. Settings stays at the foot. The number keys, the View menu and the narrow rail follow the shown order. A menu on the heading and VoiceOver move a section without a pointer, and Reset sidebar order puts rows and sections back.
+
+Readers of the order: the rows, the sections, the narrow rail, the number keys, the View menu, the Shortcuts page and the step that reads an older saved order. All read one value. Drop types: one for rows, one for sections and one for filing meetings.
 
 ### Files Changed
 
 | File | Action | Purpose |
 |---|---|---|
-| None | None | No source file changed |
+| `sidebar-order.swift` | Modified | Order of the sections, moves, drop rules, menu |
+| `sidebar-view.swift` | Modified | Draws the sections in that order, wide and as a rail |
+| `sidebar-section-order-tests.swift` | Created | The suite of the order |
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -60,7 +64,7 @@ Nothing is joined yet. The plan stands in `plan.md`.
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Not delivered. One worker builds it in a worktree of its own.
+Built by one worker in a worktree of its own, read in full by the lead, joined and compiled together with the rest of the design version.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -82,7 +86,13 @@ Not delivered. One worker builds it in a worktree of its own.
 
 | Check | Result |
 |---|---|
-| Compile, suites and pictures | Not run, nothing is joined |
+| Compile of app and tests | `exit=0` |
+| Sidebar, menu and Shortcuts suites | `issues 0` |
+| Pictures 23aa to 23ad | Looked at, right |
+| Convention, catalog and playbook checkers | `violations=0` |
+| Test shard guard | Exit 0 |
+| Held section at 150 percent | The picture shows no drag, on the list of the next design round |
+| Drag with a real pointer | Not run, it would use the operator's screen |
 <!-- /ANCHOR:verification -->
 
 ---

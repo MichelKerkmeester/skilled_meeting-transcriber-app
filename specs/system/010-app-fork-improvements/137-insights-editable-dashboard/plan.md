@@ -40,10 +40,10 @@ The order moves out of `content` into a pure value that packs cards into rows. T
 - [x] The operator said how it works: on the page itself, all cards draggable, with controls
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] The suites of the changed files print `issues 0`
-- [ ] All checkers print `violations=0`
-- [ ] This packet passes strict validation
+- [x] All acceptance criteria met
+- [x] The suites of the changed files print `issues 0`
+- [x] All checkers print `violations=0`
+- [x] This packet passes strict validation
 <!-- /ANCHOR:quality-gates -->
 
 ---

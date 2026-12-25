@@ -44,7 +44,7 @@
     "entities": [],
     "causal_summary": "The 196 point column cuts a long folder name, and nothing the operator noticed shows the rest of it",
     "created_at": "2026-12-25T09:24:24Z",
-    "last_save_at": "2026-12-25T12:23:15.015Z",
+    "last_save_at": "2026-12-25T14:29:34.302Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -54,13 +54,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:bb4cf9eb81f9441b2ac301cb07622980a59905e999555a7445e5505b61588232",
+    "source_fingerprint": "sha256:8c0052782161a5b1f47b4ee60ed08968361cf44f6c54f3316e3a8830056e50a2",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "dbee312deeb65ff0b7ae6da1d4b9cc797b9664d9313c283036e1a2a89f5563ee",
-      "plan.md": "c6d9a02410ace0890797b8bb865248f46395fee557bb062e108d1994f74b4def",
-      "tasks.md": "a8b9d9d2332fb84f1c5e54017ef8d6121cd18834516fe7a36c901697425c1a9c",
-      "implementation-summary.md": "818695335c2bf72b11c1ff8a5f3a492b2c2cdaf62f025f24ee0e6a8c2d0a84c8"
+      "plan.md": "082320c8090dfc26ed7d2788b9070cfcbd0f216db50a928fd5f74fe329860baf",
+      "tasks.md": "c63d774b47593d0dfec8d141b3705752ef25a03ec5022fed80f7ed49279dd6a4",
+      "implementation-summary.md": "0219b984a90084c32bdc4548960710c42633b219f7f656c55542b03483fe9058"
     },
     "last_active_child_id": null,
     "last_active_at": null

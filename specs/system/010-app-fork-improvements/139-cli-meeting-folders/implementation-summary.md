@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "The build has started. Nothing is joined yet."
+description: "transcriber-cli folders lists, creates, renames, moves, files, reorders and deletes meeting folders."
 trigger_phrases:
   - "cli meeting folders implementation summary"
 importance_tier: "normal"
@@ -10,8 +10,8 @@ _memory:
     packet_pointer: "system/010-app-fork-improvements/139-cli-meeting-folders"
     last_updated_at: "2026-12-25T09:24:23Z"
     last_updated_by: "claude-session"
-    recent_action: "Planned the packet from a message of the operator"
-    next_safe_action: "Read the build, join it, compile and test"
+    recent_action: "Closed the packet on the tested head"
+    next_safe_action: "Put the rule of sessions live when the tool ships"
     blockers: []
     key_files:
       - "app/native/sources/transcriber-cli/folders-command.swift"
@@ -19,7 +19,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-139-cli-meeting-folders"
       parent_session_id: null
-    completion_pct: 10
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -37,7 +37,7 @@ _memory:
 | Field | Value |
 |---|---|
 | **Spec Folder** | 139-cli-meeting-folders |
-| **Completed** | In progress |
+| **Completed** | 2026-12-25 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -46,13 +46,27 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Nothing is joined yet. The plan stands in `plan.md`.
+`transcriber-cli folders` lists, creates, renames, moves, files, deletes and reorders folders. Delete first prints what it would change and acts only with `--confirm`: meetings are unfiled and subfolders go one level up. A folder that a filing rule names gives a warning. An open app is told and shows the change.
+
+Answers on a made-up library, every command run once:
+
+- `list` gives the tree in the saved order.
+- `create` makes a folder and a private backup. A double or empty name ends with code 4, an unknown parent with code 3.
+- `rename` warns with the number of the filing rule only.
+- `move` works to a parent and to the top. A cycle or a double name ends with code 4.
+- `file` moves all named meetings or none. An unknown meeting ends with code 3.
+- `reorder` changes only the folder order in the settings file.
+- `delete` changes nothing without `--confirm`. With it the folder goes, its subfolder moves up and every meeting stays.
 
 ### Files Changed
 
 | File | Action | Purpose |
 |---|---|---|
-| None | None | No source file changed |
+| `folders-command.swift` | Created | The seven commands |
+| `folder-change-store.swift` | Created | Checks and writes in one transaction |
+| `folder-order-config-file.swift` | Created | Writes the order alone, with a backup |
+| `folder-external-change-relay.swift` | Created | Tells the open app |
+| `folders-command-tests.swift` | Created | The suite of the commands |
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -60,7 +74,7 @@ Nothing is joined yet. The plan stands in `plan.md`.
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Not delivered. One worker builds it in a worktree of its own.
+Built by one worker in a worktree of its own, read in full by the lead, joined and compiled together with the rest of the design version.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -82,7 +96,12 @@ Not delivered. One worker builds it in a worktree of its own.
 
 | Check | Result |
 |---|---|
-| Compile, suites and pictures | Not run, nothing is joined |
+| Compile of app and tests | `exit=0` |
+| Folder, speaker, dictionary and command line suites | `issues 0` |
+| Convention, catalog and playbook checkers | `violations=0` |
+| Test shard guard | Exit 0 |
+| Every command on a made-up library | Passed |
+| Commands beside the open app of the operator | Not run, the app's library is never used for a test |
 <!-- /ANCHOR:verification -->
 
 ---

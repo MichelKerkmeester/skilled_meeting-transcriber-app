@@ -10,8 +10,8 @@ _memory:
     packet_pointer: "system/010-app-fork-improvements/141-list-dates"
     last_updated_at: "2026-12-25T11:50:00Z"
     last_updated_by: "claude-session"
-    recent_action: "Planned the packet from a message of the operator"
-    next_safe_action: "Read the test results and the pictures, then close"
+    recent_action: "Closed the packet on the tested head"
+    next_safe_action: "None"
     blockers: []
     key_files:
       - "app/native/sources/native-app/date-formatting.swift"
@@ -19,7 +19,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-141-list-dates"
       parent_session_id: null
-    completion_pct: 60
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -37,7 +37,7 @@ _memory:
 | Field | Value |
 |---|---|
 | **Spec Folder** | 141-list-dates |
-| **Completed** | In progress |
+| **Completed** | 2026-12-25 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -89,7 +89,11 @@ Written by hand in one worktree and forwarded to `d129-rel`.
 
 | Check | Result |
 |---|---|
-| Compile, suites and pictures | Running |
+| Compile of app and tests | `exit=0` |
+| Suites of the lists | `issues 0` |
+| Pictures 01n, 01o, 01v, 01x and 05p at 100 and 150 percent | Looked at, right |
+| Convention, catalog and playbook checkers | `violations=0` |
+| Test shard guard | Exit 0 |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -97,7 +101,7 @@ Written by hand in one worktree and forwarded to `d129-rel`.
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Less room for the title** In a narrow column the longer date cuts the title beside it sooner.
+1. **Less room for the title** In a narrow column the date moves under the title, so the row is taller there.
 <!-- /ANCHOR:limitations -->
 
 ---

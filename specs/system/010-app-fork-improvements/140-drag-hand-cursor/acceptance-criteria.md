@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** `system/010-app-fork-improvements/140-drag-hand-cursor`
 **Level:** 2
-**Status:** Draft
+**Status:** Accepted
 **Date:** 2026-12-25
 <!-- /ANCHOR:metadata -->
 
@@ -49,11 +49,11 @@ _memory:
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |---|---|---|---|---|---|---|
-| AC-001 | REQ-001 | Given a handle, When the pointer enters and drags, Then open and closed hand show in turn | `DragHandCursorTests` | Unmet | - | - |
-| AC-002 | REQ-002 | Given a hand, When the drag or the view ends, Then the arrow is back | `DragHandCursorTests` | Unmet | - | - |
-| AC-003 | REQ-003 | Given the present suites, When they run, Then they pass unchanged | Notes, sidebar and Insights suites | Unmet | - | - |
-| AC-004 | REQ-004 | Given the sources, When the test looks for hands, Then it finds the shared part only | `DragHandCursorTests` | Unmet | - | - |
-| AC-005 | REQ-005 | Given the documents, When the checkers run, Then they print zero violations | Convention, catalog and playbook checkers | Unmet | - | - |
+| AC-001 | REQ-001 | Given a handle, When the pointer enters and drags, Then open and closed hand show in turn | `DragHandCursorTests` prints `issues 0` | Met | - | e1f0e2e30 |
+| AC-002 | REQ-002 | Given a hand, When the drag or the view ends, Then the arrow is back | `DragHandCursorTests` prints `issues 0` | Met | - | e1f0e2e30 |
+| AC-003 | REQ-003 | Given the present suites, When they run, Then they pass unchanged | Notes, sidebar and Insights suites print `issues 0` | Met | - | e1f0e2e30 |
+| AC-004 | REQ-004 | Given the sources, When the test looks for hands, Then it finds the shared part only | `DragHandCursorTests` prints `issues 0` | Met | - | e1f0e2e30 |
+| AC-005 | REQ-005 | Given the documents, When the checkers run, Then they print zero violations | All checkers print `violations=0` | Met | - | e1f0e2e30 |
 <!-- /ANCHOR:criteria -->
 
 ---
@@ -61,7 +61,7 @@ _memory:
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-The build has just started, so every criterion is still unmet.
+Every criterion is met by tests. Only a person sees the hand itself, above all while macOS drags a folder or a heading, and the operator is asked after the install.
 <!-- /ANCHOR:closure -->

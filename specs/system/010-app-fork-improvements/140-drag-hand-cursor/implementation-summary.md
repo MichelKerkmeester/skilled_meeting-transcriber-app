@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "The build has started. Nothing is joined yet."
+description: "Every drag handle shows an open hand, and a closed hand while it is dragged."
 trigger_phrases:
   - "drag hand cursor implementation summary"
 importance_tier: "normal"
@@ -10,8 +10,8 @@ _memory:
     packet_pointer: "system/010-app-fork-improvements/140-drag-hand-cursor"
     last_updated_at: "2026-12-25T09:24:23Z"
     last_updated_by: "claude-session"
-    recent_action: "Planned the packet from a message of the operator"
-    next_safe_action: "Read the build, join it, compile and test"
+    recent_action: "Closed the packet on the tested head"
+    next_safe_action: "Ask the operator after the next install how the hand looks"
     blockers: []
     key_files:
       - "app/native/sources/native-app/design-system/atoms/drag-hand-cursor.swift"
@@ -19,7 +19,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-140-drag-hand-cursor"
       parent_session_id: null
-    completion_pct: 10
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -37,7 +37,7 @@ _memory:
 | Field | Value |
 |---|---|
 | **Spec Folder** | 140-drag-hand-cursor |
-| **Completed** | In progress |
+| **Completed** | 2026-12-25 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -46,13 +46,18 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Nothing is joined yet. The plan stands in `plan.md`.
+One shared part shows an open hand on a handle and a closed hand while it is dragged, and puts the arrow back when the drag, the view or the window ends. Notes blocks, folder grips, Insights cards and the headings of the sidebar use it.
+
+Places that can be dragged, with the hand: the grips of notes blocks, folders and Insights cards, and the headings of the sidebar sections. Without it: rows that open on a click, sliders, the player and moves of a window.
 
 ### Files Changed
 
 | File | Action | Purpose |
 |---|---|---|
-| None | None | No source file changed |
+| `drag-hand-cursor.swift` | Created | The shared part |
+| `block-handle.swift`, `insights-card-editing.swift` | Modified | Use it on grips the app drags itself |
+| `sidebar-view.swift`, `sidebar-order.swift` | Modified | Use it on folder grips and headings |
+| `drag-hand-cursor-tests.swift` | Created | The suite of the states |
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -60,7 +65,7 @@ Nothing is joined yet. The plan stands in `plan.md`.
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Not delivered. One worker builds it in a worktree of its own.
+Built by one worker in a worktree of its own, read in full by the lead, joined and compiled together with the rest of the design version.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -81,7 +86,11 @@ Not delivered. One worker builds it in a worktree of its own.
 
 | Check | Result |
 |---|---|
-| Compile, suites and pictures | Not run, nothing is joined |
+| Compile of app and tests | `exit=0` |
+| Notes, sidebar, Insights and hand suites | `issues 0` |
+| Convention, catalog and playbook checkers | `violations=0` |
+| Test shard guard | Exit 0 |
+| The hand under a real pointer | Not run, the operator looks at it after the install |
 <!-- /ANCHOR:verification -->
 
 ---

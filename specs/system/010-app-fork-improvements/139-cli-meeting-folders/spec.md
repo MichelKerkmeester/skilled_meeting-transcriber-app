@@ -20,7 +20,7 @@ contextType: "implementation"
 |---|---|
 | **Level** | 2 |
 | **Priority** | P1, operator request of 2026-12-25 |
-| **Status** | In progress |
+| **Status** | Complete |
 | **Created** | 2026-12-25 |
 | **Branch** | `pkt-139` from `d129-rel` |
 | **Parent** | `specs/system/010-app-fork-improvements` |

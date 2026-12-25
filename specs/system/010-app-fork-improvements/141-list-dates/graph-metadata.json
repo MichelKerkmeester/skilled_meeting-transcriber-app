@@ -33,7 +33,7 @@
       "writes"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -44,7 +44,7 @@
     "entities": [],
     "causal_summary": "Each list writes its dates in a form of its own, and the one in a folder names neither month nor year",
     "created_at": "2026-12-25T09:24:24Z",
-    "last_save_at": "2026-12-25T11:45:16.436Z",
+    "last_save_at": "2026-12-25T14:29:34.464Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -54,13 +54,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:15df1ac27ffb4b8b3698d00641aca07228c120cc28fae7092324badaf25425b3",
+    "source_fingerprint": "sha256:43704e09ae2acdd5b973f0c8474f0980485f78835a36a3525cc81a9f95a1efa1",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "bec982200ecd4baa770e1d6affd4dd29b98f328a56324d2bdb3de31d5a74466e",
-      "plan.md": "897179f7dbbeb6089338616d606ded5f59cbdee2f0e5a1c16cf63809c19b12d9",
-      "tasks.md": "40326807709009bb84a91e928480e41c97f714b32ff6d59bba39e9045d2d3f11",
-      "implementation-summary.md": "a1254d486029b3f5351b8b05e476f1f32e65fe4575c2cc99160a027bd4e0be25"
+      "spec.md": "6ca6d2852b5b89e387fcbe6f4f807c752e93fd1d20f075ddb094bcbdbe3dbbf7",
+      "plan.md": "090de231f647b07f7c391c2e2be92c03669f96ecd73a63ea7640cef52a5004d7",
+      "tasks.md": "4fa1b741f3a831117965db62221307dfa97b8ff2f843305bb2f8ea6e3fc5a4f7",
+      "implementation-summary.md": "4fbade2639b66ef33a5e1732612e3baeda9f14d2c5627db928492417abc62773"
     },
     "last_active_child_id": null,
     "last_active_at": null

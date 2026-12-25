@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** `system/010-app-fork-improvements/138-sidebar-sections-draggable`
 **Level:** 2
-**Status:** Draft
+**Status:** Accepted
 **Date:** 2026-12-25
 <!-- /ANCHOR:metadata -->
 
@@ -49,14 +49,14 @@ _memory:
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |---|---|---|---|---|---|---|
-| AC-001 | REQ-001 | Given three sections, When one is dropped above or below another, Then it stays there with all its rows | `SidebarSectionOrderTests` | Unmet | - | - |
-| AC-002 | REQ-002 | Given no change by the person, When the sidebar opens, Then it looks as before | Present sidebar suites | Unmet | - | - |
-| AC-003 | REQ-003 | Given a saved row order of an earlier version, When a row or a section moves, Then neither order is lost | `SidebarSectionOrderTests` | Unmet | - | - |
-| AC-004 | REQ-004 | Given Capture above Library, When Command-1 is pressed, Then the first shown row opens, and the rail shows the same order | `SidebarSectionOrderTests` | Unmet | - | - |
-| AC-005 | REQ-005 | Given a menu or VoiceOver, When a section is moved, Then the result is the same as with a pointer | `SidebarSectionOrderTests` | Unmet | - | - |
-| AC-006 | REQ-006 | Given a row, folder or meeting that is dragged, When it passes a section, Then no section mark shows | `SidebarSectionOrderTests` | Unmet | - | - |
-| AC-007 | REQ-007 | Given moved rows and sections, When Reset sidebar order is used, Then both are back | `SidebarSectionOrderTests` | Unmet | - | - |
-| AC-008 | REQ-008 | Given the documents, When the checkers run, Then they print zero violations | Convention, catalog and playbook checkers | Unmet | - | - |
+| AC-001 | REQ-001 | Given three sections, When one is dropped above or below another, Then it stays there with all its rows | `SidebarSectionOrderTests` prints `issues 0` | Met | - | e1f0e2e30 |
+| AC-002 | REQ-002 | Given no change by the person, When the sidebar opens, Then it looks as before | The present sidebar suites print `issues 0` | Met | - | e1f0e2e30 |
+| AC-003 | REQ-003 | Given a saved row order of an earlier version, When a row or a section moves, Then neither order is lost | `SidebarSectionOrderTests` prints `issues 0` | Met | - | e1f0e2e30 |
+| AC-004 | REQ-004 | Given Capture above Library, When Command-1 is pressed, Then the first shown row opens, and the rail shows the same order | `SidebarSectionOrderTests` prints `issues 0`, picture 23ad shows the rail | Met | - | e1f0e2e30 |
+| AC-005 | REQ-005 | Given a menu or VoiceOver, When a section is moved, Then the result is the same as with a pointer | `SidebarSectionOrderTests` prints `issues 0` | Met | - | e1f0e2e30 |
+| AC-006 | REQ-006 | Given a row, folder or meeting that is dragged, When it passes a section, Then no section mark shows | `SidebarSectionOrderTests` prints `issues 0` | Met | - | e1f0e2e30 |
+| AC-007 | REQ-007 | Given moved rows and sections, When Reset sidebar order is used, Then both are back | `SidebarSectionOrderTests` prints `issues 0` | Met | - | e1f0e2e30 |
+| AC-008 | REQ-008 | Given the documents, When the checkers run, Then they print zero violations | All checkers print `violations=0` | Met | - | e1f0e2e30 |
 <!-- /ANCHOR:criteria -->
 
 ---
@@ -64,7 +64,7 @@ _memory:
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-The build has just started, so every criterion is still unmet.
+Every criterion is met by tests and pictures. A drag with a real pointer was not tried before the install.
 <!-- /ANCHOR:closure -->

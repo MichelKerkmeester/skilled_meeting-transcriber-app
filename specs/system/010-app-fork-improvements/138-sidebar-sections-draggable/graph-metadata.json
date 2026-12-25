@@ -12,29 +12,39 @@
   "derived": {
     "trigger_phrases": [
       "sidebar sections draggable",
-      "move sidebar section"
+      "move sidebar section",
+      "sidebar sections draggable plan",
+      "sidebar sections draggable tasks",
+      "sidebar sections draggable acceptance criteria",
+      "sidebar sections draggable implementation summary"
     ],
     "key_topics": [
       "sidebar",
       "sections",
-      "drag",
-      "order"
+      "draggable",
+      "move",
+      "section",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "implementation",
+      "summary",
+      "rows"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "implementation-summary.md",
-      "app/native/sources/native-app/sidebar-order.swift",
-      "app/native/sources/native-app/design-system/organisms/sidebar-view.swift"
+      "implementation-summary.md"
     ],
     "entities": [],
-    "causal_summary": "The order of the sidebar sections is fixed in code and the operator wants to move them",
+    "causal_summary": "Rows move within their section, but the sections stand in one fixed order",
     "created_at": "2026-12-25T09:24:24Z",
-    "last_save_at": "2026-12-25T09:27:10.305Z",
+    "last_save_at": "2026-12-25T14:29:34.464Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -44,13 +54,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:af1da4b5fab77408f6ad9fd47ce899a7c067527fc36787c3b593d23200a1be77",
+    "source_fingerprint": "sha256:1dbadb92ad179924beb21991a7d1cd9e73b8e8df376762be09fdd444c70d6a12",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "373ba4b9e27def01085b7fed61d6d841f4379ee9a273a725f422993c4a59df90",
-      "plan.md": "1d40e2772ee465814e382cfc4eec5a24f1e67c080de07b8715cdf03c1d56c8bc",
-      "tasks.md": "a8e8f5c8e443837bfabee154592dd57b8b576e2e2b35f76ff27ea4c6746db9cb",
-      "implementation-summary.md": "ed1cde1aebe6eaf7e7fbc154ae4c1c9e51ffa25d2b3d16bb63ed9c295537c12c"
+      "spec.md": "c8cd1017d7ebf8e153c67b9bb582f576cf7f33a655744d12beeba280b254ffe6",
+      "plan.md": "34671ccfc90779754db322c32fb85a0e481d0a5dc734361e0f78a249ce015c82",
+      "tasks.md": "2e09654f938b9027cb1c1b2eb6cd5f73c32f01a49e43a280fe9dea1e58b92602",
+      "implementation-summary.md": "5a83cfb54e6613f51d2dcf3476226411775f30e5ece2623e4f9cf82e2a332380"
     },
     "last_active_child_id": null,
     "last_active_at": null

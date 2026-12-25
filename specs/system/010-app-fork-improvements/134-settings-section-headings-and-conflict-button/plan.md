@@ -37,12 +37,12 @@ The shared heading gains one prominent form that both pages ask for. The conflic
 ### Definition of Ready
 - [x] Problem statement clear and scope documented
 - [x] Success criteria measurable
-- [ ] The operator lifted the pause of 2026-12-25, and round 14 of the design loop is joined
+- [x] The operator lifted the pause of 2026-12-25, and round 14 of the design loop is joined
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] The touched suites print `issues 0`
-- [ ] Both pages looked at in pictures at 100 and 150 percent
+- [x] All acceptance criteria met
+- [x] The touched suites print `issues 0`
+- [x] Both pages looked at in pictures at 100 and 150 percent
 <!-- /ANCHOR:quality-gates -->
 
 ---

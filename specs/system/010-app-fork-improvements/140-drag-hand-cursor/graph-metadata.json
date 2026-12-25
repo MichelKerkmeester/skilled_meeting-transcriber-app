@@ -33,7 +33,7 @@
       "grip"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -44,7 +44,7 @@
     "entities": [],
     "causal_summary": "Every grip keeps the arrow, so nothing but six dots says that it can be dragged",
     "created_at": "2026-12-25T09:24:24Z",
-    "last_save_at": "2026-12-25T10:57:15.786Z",
+    "last_save_at": "2026-12-25T14:29:34.460Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -54,13 +54,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ec11c6997de14f9c3dff7e641adf3f0aeb10c6bb0f453977204b34efbb90a849",
+    "source_fingerprint": "sha256:3a8edb570d4826ad5930bb2d5e1fe724e52e52f88fcdfc8f4e18a8c40ad9ff79",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "169351bc9fbde36d64b0e93290f9264a143cd14c72ac515cf399d145a2a19c9f",
-      "plan.md": "86304df1b9de28bdb0c58d5e98a3095fa29655295ee661bc763529e95f16571d",
-      "tasks.md": "57121ca8d25ba9b980ac0c752d319e99119c78ba56adddbb77f07b05c6c364d0",
-      "implementation-summary.md": "7936ff9da16efd4aec13c14781bee745ef5b766d09c5c0e3c39626b4ecf43ba1"
+      "spec.md": "69af927e0bc389a60a3112ec8a7e9090f4e48643ce5d0d3153f2b1935beeec27",
+      "plan.md": "12dcd5806d345c9eb3c100eb105c1db735ee408caa60d1342ed8c9951712e977",
+      "tasks.md": "033ca48972c5a4411ef7a05c43c467c1ec3f37607d969af01f3e4d35dad39b38",
+      "implementation-summary.md": "ce7f0c1b0e99a9e2a98ca6220b1decf071318c507f0e1815a549037108de0875"
     },
     "last_active_child_id": null,
     "last_active_at": null

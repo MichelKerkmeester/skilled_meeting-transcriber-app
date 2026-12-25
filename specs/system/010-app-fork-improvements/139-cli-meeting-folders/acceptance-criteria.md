@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** `system/010-app-fork-improvements/139-cli-meeting-folders`
 **Level:** 2
-**Status:** Draft
+**Status:** Accepted
 **Date:** 2026-12-25
 <!-- /ANCHOR:metadata -->
 
@@ -49,13 +49,13 @@ _memory:
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |---|---|---|---|---|---|---|
-| AC-001 | REQ-001 | Given a tree, When a command runs, Then only the named folder or meetings change | `FoldersCommandTests` | Unmet | - | - |
-| AC-002 | REQ-002 | Given a full folder, When delete runs without `--confirm`, Then nothing changes and the list is printed | `FoldersCommandTests` | Unmet | - | - |
-| AC-003 | REQ-003 | Given a full folder, When delete runs with `--confirm`, Then its meetings are unfiled and its subfolders one level up | `FoldersCommandTests` | Unmet | - | - |
-| AC-004 | REQ-004 | Given a wrong request, When a command runs, Then it fails with a code and a fix, and nothing changes | `FoldersCommandTests` | Unmet | - | - |
-| AC-005 | REQ-005 | Given an open app, When a folder or the order changes, Then the sidebar shows it and other settings stay | `FoldersCommandTests` | Unmet | - | - |
-| AC-006 | REQ-006 | Given a rule that names a folder, When it is renamed, Then the answer carries a warning | `FoldersCommandTests` | Unmet | - | - |
-| AC-007 | REQ-007 | Given the documents, When the checkers run, Then they print zero violations | Convention, catalog and playbook checkers | Unmet | - | - |
+| AC-001 | REQ-001 | Given a tree, When a command runs, Then only the named folder or meetings change | `FoldersCommandTests` prints `issues 0` | Met | - | e1f0e2e30 |
+| AC-002 | REQ-002 | Given a full folder, When delete runs without `--confirm`, Then nothing changes and the list is printed | `FoldersCommandTests` prints `issues 0`, and the run on a made-up library passed | Met | - | e1f0e2e30 |
+| AC-003 | REQ-003 | Given a full folder, When delete runs with `--confirm`, Then its meetings are unfiled and its subfolders one level up | `FoldersCommandTests` prints `issues 0`, and the run on a made-up library passed | Met | - | e1f0e2e30 |
+| AC-004 | REQ-004 | Given a wrong request, When a command runs, Then it fails with a code and a fix, and nothing changes | `FoldersCommandTests` prints `issues 0` | Met | - | e1f0e2e30 |
+| AC-005 | REQ-005 | Given an open app, When a folder or the order changes, Then the sidebar shows it and other settings stay | `FoldersCommandTests` prints `issues 0` | Met | - | e1f0e2e30 |
+| AC-006 | REQ-006 | Given a rule that names a folder, When it is renamed, Then the answer carries a warning | `FoldersCommandTests` prints `issues 0` | Met | - | e1f0e2e30 |
+| AC-007 | REQ-007 | Given the documents, When the checkers run, Then they print zero violations | All checkers print `violations=0` | Met | - | e1f0e2e30 |
 <!-- /ANCHOR:criteria -->
 
 ---
@@ -63,7 +63,7 @@ _memory:
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-The build has just started, so every criterion is still unmet.
+Every criterion is met. The commands reach the installed tool with the next install, and the rule of sessions goes live then.
 <!-- /ANCHOR:closure -->

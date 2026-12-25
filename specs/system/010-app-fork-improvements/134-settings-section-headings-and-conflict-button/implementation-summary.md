@@ -11,7 +11,7 @@ _memory:
     last_updated_at: "2026-12-25T09:24:22Z"
     last_updated_by: "claude-session"
     recent_action: "Built the headings, the conflict button and the new resume key"
-    next_safe_action: "Run the suites and look at the pictures, then validate"
+    next_safe_action: "After the next install, look at both pages once"
     blockers: []
     key_files:
       - "app/native/sources/native-app/design-system/molecules/section-header.swift"
@@ -21,7 +21,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-134-settings-section-headings-and-conflict-button"
       parent_session_id: null
-    completion_pct: 80
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -39,7 +39,7 @@ _memory:
 | Field | Value |
 |---|---|
 | **Spec Folder** | 134-settings-section-headings-and-conflict-button |
-| **Completed** | In progress |
+| **Completed** | 2026-12-25 |
 | **Level** | 1 |
 <!-- /ANCHOR:metadata -->
 
@@ -91,8 +91,11 @@ Built by one worker in its own worktree, read in full by the lead and joined in 
 
 | Check | Result |
 |---|---|
-| Compile, suites and pictures | Not run, nothing is built |
-| Strict validation of this packet | Run after writing the plan |
+| Compile of app and tests | `exit=0` |
+| Molecule, Shortcuts, menu and key suites | `issues 0` |
+| Pictures 22, 22e and 31 at 100 and 150 percent | Looked at, right |
+| Convention, catalog and playbook checkers | `violations=0` |
+| Test shard guard | Exit 0 |
 <!-- /ANCHOR:verification -->
 
 ---

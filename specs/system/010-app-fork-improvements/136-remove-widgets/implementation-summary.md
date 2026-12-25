@@ -11,7 +11,7 @@ _memory:
     last_updated_at: "2026-12-25T09:24:23Z"
     last_updated_by: "claude-session"
     recent_action: "Removed the feature with its code, tests, texts and stored settings"
-    next_safe_action: "Run the suites and look at the pictures, then validate"
+    next_safe_action: "None, the next install is the first real run of the purge"
     blockers: []
     key_files:
       - "app/native/sources/native-app/widgets/widgets-page.swift"
