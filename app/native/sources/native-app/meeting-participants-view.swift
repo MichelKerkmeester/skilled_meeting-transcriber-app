@@ -67,7 +67,7 @@ struct MeetingPeopleSheet: View {
                     if updated != nil { proxy.scrollTo("suggestionMessage", anchor: .bottom) }
                 }
             }
-            TranscriberSheetFooter(height: MeetingPeopleSheetMetrics.footerHeight) {
+            TranscriberSheetFooter(height: MeetingPeopleSheetMetrics.footerHeight, horizontalPadding: TranscriberTheme.spacing16) {
                 Spacer(minLength: 0)
                 Button { dismiss() } label: { TranscriberSheetActionLabel("Done") }
                     .buttonStyle(.transcriber(.primary))
@@ -130,8 +130,8 @@ struct MeetingPeopleSheet: View {
             Spacer(minLength: TranscriberTheme.spacing8)
             TranscriberMenuTrigger(itemID: "participants.add-person", title: "Add person", sections: addPersonSections,
                                    keepsSectionTitles: true, help: "Add someone by name or from Contacts", variant: .list) {
-                TranscriberButtonLabel("Add person", size: .compact, trailing: .caretDown)
-                    .transcriberTriggerChrome(.chip, size: .compact)
+                TranscriberButtonLabel("Add person", size: .regular, trailing: .caretDown)
+                    .transcriberTriggerChrome(.chip, size: .regular)
             }
             .fixedSize()
         }

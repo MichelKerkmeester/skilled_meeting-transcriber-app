@@ -438,6 +438,17 @@ struct MeetingDetailHeaderTests {
         #expect(MeetingPeopleSheetMetrics.size(window: nil, factor: 1.5) == CGSize(width: 720, height: 690))
     }
 
+    @Test("The people sheet header chip is regular and its footer shares the sheet side")
+    func peopleSheetEdges() throws {
+        let app = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+        let sheet = try String(contentsOf: app.appendingPathComponent("native/sources/native-app/meeting-participants-view.swift"), encoding: .utf8)
+        #expect(sheet.contains("TranscriberButtonLabel(\"Add person\", size: .regular, trailing: .caretDown)"))
+        #expect(sheet.contains(".transcriberTriggerChrome(.chip, size: .regular)"))
+        #expect(sheet.contains("TranscriberSheetFooter(height: MeetingPeopleSheetMetrics.footerHeight, horizontalPadding: TranscriberTheme.spacing16)"))
+    }
+
     @Test("The crumb names where the back step goes")
     func crumb() {
         #expect(MeetingDetailHeaderLogic.crumb(forBackLabel: "Back to Meetings") == "Meetings")
