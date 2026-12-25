@@ -965,7 +965,7 @@ private struct NotchIndicatorView: View {
                     } else if isQuillAnswer {
                         TranscriberIcon(.chatCenteredText, size: TranscriberTheme.fixed.glyphSmall)
                     } else if active {
-                        ProgressView().controlSize(.mini).tint(Color(nsColor: accent))
+                        ProgressView().transcriberSpinner().tint(TranscriberTheme.textSecondary)
                     } else {
                         Color.clear
                     }

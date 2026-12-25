@@ -376,6 +376,24 @@ struct FloatingSurfacesTests {
             == NotchInstructionLayout.workingHeight(instructionHeight: 64, resultHeights: []))
     }
 
+    @Test("a finished step stands in the middle of its row and starts its words under the status word")
+    func toolResultRowAlignment() throws {
+        let text = try source("design-system/organisms/notch-instruction.swift")
+        let start = try #require(text.range(of: "private struct NotchToolResultRow: View {"))
+        let end = try #require(text.range(of: "struct NotchPanelEdge: Shape", range: start.upperBound..<text.endIndex))
+        let row = text[start.upperBound..<end.lowerBound]
+        #expect(row.contains("HStack(alignment: .top, spacing: TranscriberTheme.fixed.spacing8)"))
+        #expect(row.contains(".frame(width: TranscriberSpinnerMetrics.side)"))
+        #expect(row.contains(".frame(minHeight: NotchInstructionMetrics.toolResultMinHeight, alignment: .leading)"))
+    }
+
+    @Test("the notch bar draws the app's spinner")
+    func notchBarSpinner() throws {
+        let text = try source("notch-indicator-controller.swift")
+        #expect(text.contains("ProgressView().transcriberSpinner().tint(TranscriberTheme.textSecondary)"))
+        #expect(!text.contains(".controlSize(.mini)"))
+    }
+
     @Test("the question panel is as high as its question and answers, up to its limit")
     @MainActor
     func questionPanelFollowsItsContent() {

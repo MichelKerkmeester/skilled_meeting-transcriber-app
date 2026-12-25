@@ -306,10 +306,12 @@ private struct NotchToolResultRow: View {
     let accent: Color
 
     var body: some View {
-        HStack(alignment: .top, spacing: TranscriberTheme.fixed.spacing6) {
+        HStack(alignment: .top, spacing: TranscriberTheme.fixed.spacing8) {
             TranscriberIcon(result.failed ? .warningCircle : .checkCircle, size: TranscriberTheme.fixed.glyphSmall,
                             label: result.failed ? "Tool did not complete" : "Tool response")
                 .foregroundStyle(result.failed ? TranscriberTheme.warningText : accent)
+                // The spinner's width, so these words and the status word above start on one line.
+                .frame(width: TranscriberSpinnerMetrics.side)
             Text(result.message)
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
@@ -317,7 +319,8 @@ private struct NotchToolResultRow: View {
         }
         .font(TranscriberTheme.fixed.font(size: NotchInstructionMetrics.toolResultSize))
         .foregroundStyle(TranscriberTheme.textSecondary)
-        .frame(minHeight: NotchInstructionMetrics.toolResultMinHeight, alignment: .top)
+        // The words stand in the middle of their row, so the panel does not end in an empty band.
+        .frame(minHeight: NotchInstructionMetrics.toolResultMinHeight, alignment: .leading)
         .help("Full response available in Dictations")
     }
 }
