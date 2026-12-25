@@ -21,7 +21,7 @@ A person meets it as the main app window. The sidebar and the selected screen li
 
 ## 2. HOW IT WORKS
 
-`RecentHistoryWindowController` builds the window once. Later calls order the same window to the front. `buildWindow` creates a titled, closable, miniaturizable and resizable window with `fullSizeContentView`, sets the minimum content size from `DashboardWindowLayout` and hosts `DashboardRootView`.
+`RecentHistoryWindowController` builds the window once. Later calls order the same window to the front. `buildWindow` creates a titled, closable, miniaturizable and resizable window with `fullSizeContentView`, sets the minimum content size from `DashboardWindowLayout` and hosts `DashboardRootView`. `DashboardFrameStore` saves the frame under `dashboard.window.frame.v1`. On reopen, `buildWindow` opens with `DashboardFrameStore.opening(saved:firstStart:screens:active:)`, returning the saved frame on its screen clamped inside the visible frame or centring the first-start size on the active screen when that screen is gone or too small.
 
 Opening the window applies the one dark appearance through `applyAppearance`, which sets `TranscriberTheme.appKitAppearanceName` and the deep window background whatever macOS draws, calls `syncAppState` and activates the app. The controller counts open windows. `noteWindowOpened` switches the activation policy to `.regular` and `noteWindowClosed` returns it to `.accessory` when the last window closes.
 
@@ -36,6 +36,7 @@ A local key monitor hands Command-F to `find(from:everywhere:)`, which the "Find
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/recent-history-window-controller.swift` | Handler | line 117: RecentHistoryWindowController builds the window, sets its placement and tracks open and close |
+| `native/sources/native-app/recent-history-window-controller.swift` | Shared | `DashboardFrameStore` saves the window frame under `dashboard.window.frame.v1` and resolves the reopen frame |
 | `native/sources/native-app/dashboard-root-view.swift` | Handler | Provides `DashboardRootView` and the `DashboardWindowLayout` size limits |
 | `native/sources/native-app/controller.swift` | Handler | Opens the window and updates the activation policy for open and closed windows |
 
