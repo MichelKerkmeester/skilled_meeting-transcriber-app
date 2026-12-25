@@ -3366,7 +3366,7 @@ The native implementation owns behavior and token values. Browser specimens illu
 | Main window zoom steps, rem scale, exempt surfaces, zoomed window minimum | `zoom.swift`, `design-system/tokens/theme.swift` |
 | Accent-derived foreground roles and contrast math | `accent-palette.swift` |
 | Shared button feedback, resting depth, motion policy, gesture-row activation | `control-styles.swift` |
-| Sidebar width, compact layout, global tint | `dashboard-root-view.swift`, `sidebar-view.swift` |
+| Sidebar width, compact layout, global tint | `dashboard-root-view.swift`, `design-system/organisms/sidebar-view.swift` |
 | Header statistics as one line of gray accessories that open Insights | `activity-list-layout.swift` |
 | Prominent, labeled Insights Share action and adaptive range controls | `insights-view.swift` |
 | History rows of one line, details under a row on Command-Y | `activity-list-components.swift`, `dictation-row-view.swift`, `dictations-view.swift` |

@@ -3330,7 +3330,7 @@
  "internals": [
   {
    "swiftType": "TranscriberOverlayScroller",
-   "file": "sidebar-view.swift",
+   "file": "design-system/organisms/sidebar-view.swift",
    "reason": "Keeps the scroll bar of the list or page around it over the content, with nothing drawn."
   },
   {
@@ -3360,42 +3360,42 @@
   },
   {
    "swiftType": "TranscriberGlyphImage",
-   "file": "icon.swift",
+   "file": "design-system/atoms/icon.swift",
    "reason": "Template NSImage helper for AppKit surfaces, not a drawn component."
   },
   {
    "swiftType": "TranscriberMenuPanelWindow",
-   "file": "menu-panel.swift",
+   "file": "design-system/organisms/menu-panel.swift",
    "reason": "The borderless non-activating window every floating Menu panel draws in, not a component of its own."
   },
   {
    "swiftType": "TranscriberMenuPanelHost",
-   "file": "menu-panel.swift",
+   "file": "design-system/organisms/menu-panel.swift",
    "reason": "The floating host that presents a Menu panel request and routes its keys and close triggers."
   },
   {
    "swiftType": "TranscriberMenuPanelHostedView",
-   "file": "menu-panel.swift",
+   "file": "design-system/organisms/menu-panel.swift",
    "reason": "The SwiftUI content wrapper inside the floating Menu panel host."
   },
   {
    "swiftType": "TranscriberMenuPanelAccessibilityView",
-   "file": "menu-panel.swift",
+   "file": "design-system/organisms/menu-panel.swift",
    "reason": "The AppKit accessibility bridge that gives the hosted Menu panel real menu roles."
   },
   {
    "swiftType": "TranscriberAccessibilityMenuItem",
-   "file": "menu-panel.swift",
+   "file": "design-system/organisms/menu-panel.swift",
    "reason": "One menu item in the AppKit accessibility tree of a Menu panel."
   },
   {
    "swiftType": "TranscriberMenuAnchorReader",
-   "file": "menu-panel.swift",
+   "file": "design-system/organisms/menu-panel.swift",
    "reason": "A background anchor reader that reports a trigger's live screen frame."
   },
   {
    "swiftType": "TranscriberMenuAnchorModel",
-   "file": "menu-panel.swift",
+   "file": "design-system/organisms/menu-panel.swift",
    "reason": "The stored screen frame of a trigger, read when a panel opens."
   },
   {
@@ -3410,7 +3410,7 @@
   },
   {
    "swiftType": "TranscriberDatePanelHost",
-   "file": "date-field.swift",
+   "file": "design-system/organisms/date-field.swift",
    "reason": "The floating host for the date field's calendar panel."
   },
   {
@@ -3465,27 +3465,27 @@
   },
   {
    "swiftType": "TranscriberTextAreaChrome",
-   "file": "form-parts.swift",
+   "file": "design-system/molecules/form-parts.swift",
    "reason": "text area field chrome"
   },
   {
    "swiftType": "TranscriberPanelButton",
-   "file": "item-context-menu.swift",
+   "file": "design-system/organisms/item-context-menu.swift",
    "reason": "anchored menu panel button trigger"
   },
   {
    "swiftType": "TranscriberMenuFieldLabel",
-   "file": "item-context-menu.swift",
+   "file": "design-system/organisms/item-context-menu.swift",
    "reason": "menu field trigger label"
   },
   {
    "swiftType": "TranscriberMenuChipLabel",
-   "file": "item-context-menu.swift",
+   "file": "design-system/organisms/item-context-menu.swift",
    "reason": "menu chip trigger label"
   },
   {
    "swiftType": "TranscriberMenuIconLabel",
-   "file": "item-context-menu.swift",
+   "file": "design-system/organisms/item-context-menu.swift",
    "reason": "menu icon trigger label"
   },
   {
@@ -3495,42 +3495,42 @@
   },
   {
    "swiftType": "TranscriberSidePanel",
-   "file": "side-panel.swift",
+   "file": "design-system/organisms/side-panel.swift",
    "reason": "chat side panel host"
   },
   {
    "swiftType": "TranscriberPhosphorShape",
-   "file": "phosphor-icon.swift",
+   "file": "design-system/atoms/phosphor-icon.swift",
    "reason": "The generated vector path of one Phosphor glyph at one weight, filled by Phosphor icon and the AppKit image cache."
   },
   {
    "swiftType": "TranscriberPhosphorBadgedShape",
-   "file": "phosphor-icon.swift",
+   "file": "design-system/atoms/phosphor-icon.swift",
    "reason": "The badged glyph geometry Phosphor icon fills, with the gap cut around the badge outline."
   },
   {
    "swiftType": "TranscriberExecutionIndicator",
-   "file": "tool.swift",
+   "file": "design-system/molecules/tool.swift",
    "reason": "The state dot inside Activity row and Tool, not a component of its own."
   },
   {
    "swiftType": "TranscriberMarkdownNumberMark",
-   "file": "markdown-layout.swift",
+   "file": "design-system/organisms/markdown-layout.swift",
    "reason": "The number column mark of a Markdown list, a rendering piece of Markdown response."
   },
   {
    "swiftType": "TranscriberMarkdownNumberIndent",
-   "file": "markdown-layout.swift",
+   "file": "design-system/organisms/markdown-layout.swift",
    "reason": "The indent that lines a held block up with its numbered item, a rendering piece of Markdown response."
   },
   {
    "swiftType": "TranscriberMarkdownBulletMark",
-   "file": "markdown-layout.swift",
+   "file": "design-system/organisms/markdown-layout.swift",
    "reason": "The bullet or ring mark of a Markdown list item, a rendering piece of Markdown response."
   },
   {
    "swiftType": "TranscriberMarkdownQuoteBars",
-   "file": "markdown-layout.swift",
+   "file": "design-system/organisms/markdown-layout.swift",
    "reason": "The quote bars beside a quoted Markdown block, a rendering piece of Markdown response."
   },
   {
@@ -3550,52 +3550,52 @@
   },
   {
    "swiftType": "TranscriberOverlayFocusKeeper",
-   "file": "overlay-dismiss-layer.swift",
+   "file": "design-system/molecules/overlay-dismiss-layer.swift",
    "reason": "Remembers and returns the keyboard focus of an overlay, with nothing drawn."
   },
   {
    "swiftType": "TranscriberButtonHitShape",
-   "file": "button-style.swift",
+   "file": "design-system/atoms/button-style.swift",
    "reason": "The hit area a Button adds around its plate. It draws nothing of its own."
   },
   {
    "swiftType": "TranscriberTaskChips",
-   "file": "action-item-row.swift",
+   "file": "design-system/molecules/action-item-row.swift",
    "reason": "The owner and date chips of an action item, drawn inside Action item row and shared with the notes and Templates."
   },
   {
    "swiftType": "TranscriberDropLine",
-   "file": "list-row.swift",
+   "file": "design-system/molecules/list-row.swift",
    "reason": "The line that shows where a dragged row lands, drawn inside List row."
   },
   {
    "swiftType": "TranscriberProgressBar",
-   "file": "progress-bar.swift",
+   "file": "design-system/molecules/progress-bar.swift",
    "reason": "The 6 point progress bar of the loading state. Its own catalogue page comes with the forms node of packet 129."
   },
   {
    "swiftType": "TranscriberSelectableCardStyle",
-   "file": "selectable-card.swift",
+   "file": "design-system/molecules/selectable-card.swift",
    "reason": "The card that can be chosen in the setup window and Settings. Its own catalogue page comes with the controls node of packet 129."
   },
   {
    "swiftType": "TranscriberSkeletonRows",
-   "file": "skeleton-row.swift",
+   "file": "design-system/molecules/skeleton-row.swift",
    "reason": "The skeleton rows of the loading state. Its own catalogue page comes with the forms node of packet 129."
   },
   {
    "swiftType": "TranscriberSplitButton",
-   "file": "meeting-now-overlay.swift",
+   "file": "design-system/organisms/meeting-now-overlay.swift",
    "reason": "The split action of Meeting now, filled, and of the floating notices, neutral, described on both component pages."
   },
   {
    "swiftType": "TranscriberLineNumber",
-   "file": "line-numbered-editor.swift",
+   "file": "design-system/molecules/line-numbered-editor.swift",
    "reason": "One number of the gutter, drawn inside Line-numbered editor and beside the drawn layout of Templates."
   },
   {
    "swiftType": "TranscriberDateFieldStateGallery",
-   "file": "date-field.swift",
+   "file": "design-system/organisms/date-field.swift",
    "reason": "The gallery picture of the date field focused and with a wrong date, used by no screen."
   },
   {
