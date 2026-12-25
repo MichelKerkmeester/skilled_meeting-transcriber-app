@@ -16,7 +16,7 @@ version: 1.0.0.0
 
 The feature tour dims the dashboard, points a callout at one control per step and walks the user through the steps of the latest tour.
 
-A user meets it as an invitation after an app launch, or starts it again from the menu bar item "What's New in Skilled Transcriber". Each step moves the dashboard to the screen that holds the described control.
+A user meets it as an invitation after an app launch, or starts it again from the menu bar item "What's new in Skilled Transcriber". Each step moves the dashboard to the screen that holds the described control.
 
 ---
 
@@ -32,7 +32,7 @@ At launch the controller asks `FeatureTourStore.automaticTour` for a tour. The s
 
 ### Moving through the tour
 
-The callout shows the step position, a "Skip" button, a "Back" button from the second step onward and a "Next" button that becomes "Done" on the last step. "Back" and "Next" run `showPreviousFeatureTourStep` and `showNextFeatureTourStep`. "Done" runs `completeFeatureTour`, which returns the user to Meetings, and the close button, whose help text reads "End walkthrough", runs `dismissFeatureTour`. The menu bar item "What's New in Skilled Transcriber" calls `showWhatsNew`, starts the same tour and marks it as offered with `markOffered`. The overlay leaves the highlighted control clickable, so native popup menus inside the spotlight still open.
+The callout shows the step position, a "Skip" button, a "Back" button from the second step onward and a "Next" button that becomes "Done" on the last step. "Back" and "Next" run `showPreviousFeatureTourStep` and `showNextFeatureTourStep`. "Done" runs `completeFeatureTour`, which returns the user to Meetings, and the close button, whose help text reads "End walkthrough", runs `dismissFeatureTour`. The menu bar item "What's new in Skilled Transcriber" calls `showWhatsNew`, starts the same tour and marks it as offered with `markOffered`. The overlay leaves the highlighted control clickable, so native popup menus inside the spotlight still open.
 
 ---
 
