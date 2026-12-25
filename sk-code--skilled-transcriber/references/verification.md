@@ -63,8 +63,8 @@ python3 -I scripts/checks/check_readme_images.py --root .
 
 - A land may lower a checker count and never raise it. Record the before and after counts.
 - The catalog anchor check must run after a source change because a moved line moves anchors.
-- When a visible screen or component changed, re-take its renders with `TRANSCRIBER_SCREENSHOT_RENDER=1` and a synthetic `CFFIXED_USER_HOME`. Run `python3 app/scripts/check_set.py app/assets/screenshots` with plain `python3`. Never run a gate beside a render.
-- Update `app/assets/screenshots/screens/index.md` and the contact sheet for the new or changed pictures.
+- When a visible screen or component changed, re-take its renders with `TRANSCRIBER_SCREENSHOT_RENDER=1`, `TRANSCRIBER_SCREENSHOT_ROOT=app/assets/screenshots` for the output folder and a synthetic `CFFIXED_USER_HOME`. Run `python3 app/scripts/check_set.py app/assets/screenshots` with plain `python3`. Never run a gate beside a render.
+- Update `app/assets/screenshots/screens/index.md` and `screens/contact-sheet.html` for screen pictures, and `app/assets/screenshots/components/index.md` and `components/contact-sheet.html` for component pictures.
 
 ---
 
