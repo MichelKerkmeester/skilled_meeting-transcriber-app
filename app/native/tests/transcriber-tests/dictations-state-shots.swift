@@ -5,6 +5,7 @@
 // The pictures of the states of Dictations and Activity, for the screenshot reference. Every
 // name, title and address in them is invented.
 import AppKit
+import Foundation
 import SwiftUI
 import Testing
 import TranscriberCore
@@ -35,7 +36,7 @@ enum DictationsStateShots {
                     LibraryStateShots.scrollList(window, anchoringRow: "Move the design review to Friday.", occurrence: 2)
                 },
             failedShot(),
-            own("15h-dictations-many", "Sixty dictations over three days: every row in one form", prepare: seedMany),
+            own("15h-dictations-many", "Sixty dictations over three days: every row in one form and every day heading with its first row", prepare: seedMany),
             own("15i-dictations-long", "One dictation of many lines among short ones: closed it stays one line") { fixture in
                 seedMany(fixture)
                 store(String(repeating: "The harbour lantern draft needs one more pass before the review on Friday. ", count: 14), at: SampleLibrary.base, in: fixture)
@@ -178,4 +179,20 @@ enum DictationsStateShots {
     }
 
     static func components() -> [Shot] { [] }
+}
+
+extension ActivityHeaderTests {
+    @Test("A Dictations day heading leaves with its first row")
+    func dayHeadingLeavesWithFirstRow() throws {
+        let source = try String(contentsOf: URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("sources/native-app/dictations-view.swift"), encoding: .utf8)
+        let heading = try #require(source.range(of: "TranscriberListSectionHeader(title: group.header)"))
+        let modifier = try #require(source.range(
+            of: ".modifier(SidebarWholeRow(room: rem(TranscriberListMetrics.avatarRowHeight)))",
+            range: heading.upperBound..<source.endIndex))
+        let between = source[heading.upperBound..<modifier.lowerBound]
+        #expect(between.count < 160)
+        #expect(!between.contains("ForEach"))
+    }
 }

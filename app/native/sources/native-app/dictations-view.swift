@@ -492,6 +492,8 @@ struct DictationsView: View {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     ForEach(groups) { group in
                         TranscriberListSectionHeader(title: group.header)
+                            // A heading leaves with its first row, so none stands alone over "More below".
+                            .modifier(SidebarWholeRow(room: rem(TranscriberListMetrics.avatarRowHeight)))
                         ForEach(group.entries) { entry in
                             if let row = rows[entry.id] {
                                 ActivityRowView(
