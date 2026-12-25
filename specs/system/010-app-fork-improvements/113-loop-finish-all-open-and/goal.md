@@ -40,7 +40,7 @@ _memory:
 | ID | Decision |
 |---|---|
 | D1 | Loop: graph, at most 80 rounds. No-progress exit: an item at the failure cap becomes follow-up, others go on. Integration keeps its last gated head |
-| D2 | Workers: Mistral 5 Flash max by cli-vibe, Muse Ember 1.1 max through opencode-go when Vibe is at its limit, no DeepSeek (Q115). 4 to 12 agents at once over all rounds, each with its own files, fewer when more would slow the work (Q099). Design work, design reviews and UI and UX building: Muse Ember 1.1 max through opencode-go, no Sonnet (Q109). No native Claude agents, except one Opus medium that leads the speed loop, at most 10 rounds (Q101, Q113), and one that judges the two models (Q112) |
+| D2 | Workers: Mistral 5 Flash at high through Pi for all work, screens included, nothing on opencode-go (Q126). 4 to 12 agents at once over all rounds, each with its own files, fewer when more would slow the work (Q099). Design work, design reviews and UI and UX building use the same model, no Sonnet (Q109, Q126). No native Claude agents, except one Opus medium that leads the speed loop, at most 10 rounds (Q101, Q113), and one that judges the two models (Q112) |
 | D3 | Lanes build in parallel clones, design and code first. Only the main session lands, in the two landings of D9. Each gets one full test by `integ-check.sh` with every packet's own suites passing (Q062). Child 012 and the final head keep their own |
 | D4 | A lane closes when a fresh reviewer, never its author, finds nothing left. After three failed fix rounds (129: six design rounds) narrow scope or record it open, never over a P0 or P1 |
 | D5 | It never waits or asks (Q053). A refused approval stops no item (Q055). Each fork takes the recommended option, listed for the morning. No default takes away what the operator uses. An item needing a yes waits alone |
@@ -89,7 +89,7 @@ Everything below is volatile progress, not part of the directive.
 | Item | State | Evidence |
 |------|-------|----------|
 | Loop contract | Night rules, design loop, land-128, land-130 and land-131 added 2026-12-22, rebind waits for a clean fresh review (Q029) | `loop.md`, `loop-state.jsonl` |
-| operator decisions | recorded | decision-record.md Q001 to Q115. Night of 24 to 25 December: no question, no waiting until about 07:00 (Q107) |
+| operator decisions | recorded | decision-record.md Q001 to Q126. Night of 24 to 25 December: no question, no waiting until about 07:00 (Q107) |
 | Engine switch | Done 2026-12-21 22:03 | All Mistral and DeepSeek sessions stopped, Claude agents only since then |
 | Second engine switch | Done 2026-12-23 06:33 | Vibe and opencode-go again, Sonnet 5.6 for critical design (Q068) |
 | Third engine switch | Done 2026-12-23 15:00 | Vibe only, opencode-go ended, Sonnet 5.6 also builds UI and UX (Q078) |
