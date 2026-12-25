@@ -41,7 +41,6 @@ Runs as a macOS app at `/Applications/Skilled Transcriber.app` and as a skill in
 - **Writing help** - Quill rewrites selected text from a spoken instruction, and Cotypist suggests the next words while you type, with a model on this Mac.
 - **Local models** - such as Parakeet, Nemotron, Whisper, Qwen3 ASR, SenseVoice, Cohere, Bodhan, Apple Speech, Phonon-2.5, MedASR, Gemma 4 E2B and E4B, Granite Speech 4.1 and Voxtral Mini, with optional hosted providers such as Mistral and OpenAI.
 - **Insights** - period and lifetime totals, a daily activity chart, dictation streaks and breakdowns by app, model and meeting type, all counted from the library on this Mac.
-- **Widgets** - in-app widgets on a page of their own, clock, calendar, up next, reminders, system stats, dictation, weather, music and Bluetooth audio, with an editor in the Appearance settings.
 - **Agent skill and CLI** - daily and weekly recaps, action items, filing rules, guarded folder moves and safe notes edits.
 - **Library tools** - search across everything, a dictionary of custom words you edit in place in a sortable table, People voice memory in the same kind of table, Shortcuts and Siri actions.
 
@@ -110,10 +109,6 @@ People is a sortable table of everyone with a stored voice, with each name, emai
 ### Insights
 
 Insights turns the library into figures that stay on this Mac. Pick a period from 7 days to All time for the totals of dictated and transcribed words, meetings and dictation pace, a Daily activity bar chart, a Dictation streaks calendar and breakdowns by app, speech model and meeting type. Save image writes a local aggregate PNG that names no meeting, person or template. A quiet period offers All time instead of empty cards.
-
-### Widgets
-
-Widgets is a page of in-app tiles you arrange yourself: clock, calendar, up next, reminders, system stats, dictation, weather, music and Bluetooth audio. A switch chooses the Widgets or the Up next board. Edit widgets opens the editor in the Appearance settings, where the placement is kept across relaunches. The tiles read the app's own calendar, battery and dictation history. The weather tile stays offline until you turn on its Open-Meteo lookup.
 
 ### Action panel and settings
 
@@ -253,7 +248,7 @@ The app is built for the keyboard. Every list shares search, selection, Return f
 | Command J | Open Ask Meetings chat |
 | Command F | Find in the open meeting's transcript, search everything or find a setting on the Settings page |
 | Command Shift F | Find words in the open chat in the chat window |
-| Command 1 to Command 8 | Open a sidebar page |
+| Command 1 to Command 7 | Open a sidebar page |
 | Command N | Start meeting from any page |
 | Shift Command N | Add a word in Dictionary or create a template in Templates |
 | Command R | Regenerate notes or rename a person |

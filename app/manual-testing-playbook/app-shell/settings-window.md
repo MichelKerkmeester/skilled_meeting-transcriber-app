@@ -46,7 +46,7 @@ Preconditions:
 ### Expected Signals
 
 - Step 1: the main window shows the Settings page in its content area beside the sidebar, under the Settings header with **Find**, **Ask** and **Actions**, with the full-width **Search settings…** header below it. In a window of 1024 points or more the sections **General**, **Dictation**, **Meetings**, **Appearance**, **Experimental**, **Models**, **Shortcuts** and **About** form a side list beside the section's title and its groups in cards. The sidebar Settings row sits on the selected fill. No separate window opens.
-- Step 2: the **Appearance** tab sits on the selected fill and the page shows the **Menu bar and sounds**, **Recording indicator**, **Themes** and **Widgets** sections.
+- Step 2: the **Appearance** tab sits on the selected fill and the page shows the **Menu bar and sounds**, **Recording indicator** and **Themes** sections.
 - Step 3: the selection moves to **Experimental**, then **Models**, and each section opens at once.
 - Step 4: back steps to **Experimental** and then **Appearance**.
 - Step 5: forward returns to **Experimental**.
@@ -72,7 +72,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Press Command-comma and check the main window's content area shows the Settings page.
-2. Check the sidebar Settings row is selected and the View menu still uses Command-1 to Command-8 for the numbered sidebar rows.
+2. Check the sidebar Settings row is selected and the View menu still uses Command-1 to Command-7 for the numbered sidebar rows.
 3. Quit and reopen the app, then press Command-comma and check the section it opens on.
 
 ---

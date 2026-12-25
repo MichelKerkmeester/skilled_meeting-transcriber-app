@@ -1,6 +1,6 @@
 ---
 title: "Sound effects"
-description: "The app plays cue sounds for dictation, Quill and model preparation events, and the meeting overlay plays synthesized chimes, Mac system sounds, custom audio files or a Spotify song with an optional music pause and Spotify and Music now-playing."
+description: "The app plays cue sounds for dictation, Quill and model preparation events, and the meeting overlay plays synthesized chimes, Mac system sounds, custom audio files or a Spotify song with an optional music pause and Spotify start."
 trigger_phrases:
   - "sound effects"
   - "dictation sounds"
@@ -8,7 +8,6 @@ trigger_phrases:
   - "model ready sound"
   - "overlay sounds"
   - "music pause"
-  - "now playing"
 version: 1.0.0.0
 ---
 
@@ -22,7 +21,7 @@ The user meets the cues during dictation, Quill and onboarding. The "Play sound 
 
 The fork adds Veil's overlay sound system beside the recording cues. Opening the meeting overlay can play a choice from None, the theme's own sound, fourteen synthesized chimes, nine Mac system sounds, a custom audio file or a Spotify song. The setting lives in UserDefaults under `sound`, `soundVolume` (default 0.8), `pauseMusic` (default off), `customSoundPath`, `customSoundName` and `spotifyLink`. Nothing plays at launch.
 
-With pause music on, opening the overlay pauses Spotify and Music only when they are already playing, and closing the overlay resumes the apps the overlay paused. With the flag off nothing pauses. Now-playing reads Spotify and Music through a controller seam and feeds the music widget and the now-playing view. The app calls no Veil service and makes no network request for sounds. Automation permission is requested only on first use, never at launch.
+With pause music on, opening the overlay pauses Spotify and Music only when they are already playing, and closing the overlay resumes the apps the overlay paused. With the flag off nothing pauses. The app calls no Veil service and makes no network request for sounds. Automation permission is requested only on first use, never at launch.
 
 ---
 
@@ -38,7 +37,7 @@ The model-ready cue plays through `playModelReady` when an onboarding model fini
 
 `OverlaySoundSession` hooks the meeting overlay open and close edges. Opening plays the chosen sound and pauses music when `pauseMusic` is on, and closing stops the sound, resumes any paused music and cancels the theme's start sound. A reactive theme schedules its short start sound for the meeting start time.
 
-`MusicControl` reads and controls Spotify and Music through `/usr/bin/osascript` on one serial queue behind the `MusicControlling` seam and the `MusicScriptRunning` seam. Every read and command goes through the runner queue and returns its result to the main actor, so opening the overlay or refreshing a widget never blocks on a player. `spotifyURI(from:)` normalizes track, album, playlist, artist, episode and show links, `nowPlaying()` reads Spotify first then Music, and `pauseForOverlay` and `resumeAfterOverlay` track which players the overlay paused. `AppleScriptMusicRunner` is the real runner, and `NowPlayingModel` and `NowPlayingView` render the state on the design system roles. `MusicControl.installWidgetHooks` connects the shared widget feed to the live now-playing read and the play, pause and seek commands.
+`MusicControl` controls Spotify and Music through `/usr/bin/osascript` on one serial queue behind the `MusicControlling` seam and the `MusicScriptRunning` seam. Every command returns its result to the main actor, so the overlay never waits on a player. `spotifyURI(from:)` normalizes track, album, playlist, artist, episode and show links. `pauseForOverlay` and `resumeAfterOverlay` track which players the overlay paused, and `playSpotify(_:)` starts the chosen Spotify link. `AppleScriptMusicRunner` is the real runner.
 
 ---
 
@@ -55,10 +54,9 @@ The model-ready cue plays through `playModelReady` when an onboarding model fini
 | `native/sources/native-app/settings-view.swift` | Handler | Renders the sound toggles in the Appearance and Quill settings sections |
 | `native/sources/native-app/chime-synth.swift` | Shared | line 9: ChimeSynth synthesizes the chime presets and theme start sounds into WAV data |
 | `native/sources/native-app/overlay-sounds.swift` | Handler | line 77: OverlaySounds names the choices, line 28: OverlaySoundSettings reads and stores them, line 220: OverlaySoundPlayer resolves and plays a choice, line 387: OverlaySoundSession hooks the overlay open and close edges |
-| `native/sources/native-app/music-control.swift` | Handler | line 160: MusicControl reads now-playing and pauses or resumes Spotify and Music through the controller seam, line 33: NowPlaying, line 448: NowPlayingView |
+| `native/sources/native-app/music-control.swift` | Handler | MusicControl pauses and resumes Spotify and Music and starts the Spotify link chosen for the overlay |
 | `native/sources/native-app/overlay-theme.swift` | Shared | line 337: ThemeStyle carries the theme sound name in its sound property |
 | `native/sources/native-app/design-system/organisms/meeting-now-overlay.swift` | Handler | line 936: MeetingNowOverlay opens the overlay sound session and closes it when the overlay leaves |
-| `native/sources/native-app/widgets/widget-editor.swift` | Handler | line 1731: WidgetEditorModel installs the live now-playing hooks on the shared widget feed |
 
 ### Validation And Tests
 
@@ -66,7 +64,7 @@ The model-ready cue plays through `playModelReady` when an onboarding model fini
 |---|---|---|
 | `native/tests/transcriber-tests/appearance-effects-tests.swift` | Automated test | Covers disabled cues and the bundled Quill sound assets |
 | `native/tests/transcriber-tests/overlay-sounds-tests.swift` | Automated test | Checks every chime preset renders audio, the sound choices and custom file persist and play, the theme sound lookup and the overlay music pause flag |
-| `native/tests/transcriber-tests/music-control-tests.swift` | Automated test | Checks Spotify and Music now-playing through the controller seam, the pause and resume state machine, the rendered now-playing states and the widget hooks |
+| `native/tests/transcriber-tests/music-control-tests.swift` | Automated test | Checks the Spotify start and the pause and resume state machine through the controller seam |
 
 ---
 
@@ -80,6 +78,5 @@ The model-ready cue plays through `playModelReady` when an onboarding model fini
 Related references:
 - [marauders-map.md](marauders-map.md) - Uses the same sound controller for the countdown clip
 - [settings-window.md](settings-window.md) - Holds the sound toggles
-- [widgets.md](widgets.md) - The music widget that reads the now-playing feed
 - [theme.md](theme.md) - Themes that name their own start and overlay sound
 - [meeting-now-overlay.md](../meeting-detection/meeting-now-overlay.md) - The overlay whose open and close events play the sound and pause music

@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the menu bar tree the app installs: the application menu that opens settings, the **View** menu that opens the eight sidebar destinations with Command-1 to Command-8, the **Edit** menu item that presents the search field and the **Meeting** menu that stays greyed while nothing records. These menus are the only keyboard route to those screens, so a dropped item or a wrong key equivalent costs every user a shortcut.
+This scenario checks the menu bar tree the app installs: the application menu that opens settings, the **View** menu that opens the seven sidebar destinations with Command-1 to Command-7, the **Edit** menu item that presents the search field and the **Meeting** menu that stays greyed while nothing records. These menus are the only keyboard route to those screens, so a dropped item or a wrong key equivalent costs every user a shortcut.
 
 ---
 
@@ -44,7 +44,7 @@ Preconditions:
 
 - Step 2: the dashboard comes forward and the sidebar highlights **Dictations**.
 - Step 3: the sidebar highlights **Meetings**.
-- Step 4: the menu lists the sidebar rows in sidebar order with ⌘1 to ⌘8, the same numbers each row shows on hover, and in the default order Command-2 makes the sidebar highlight **Templates**, the second row, Command-3 **People**, the third, and Command-5 opens **Widgets**. After dragging a row to a new place, the menu and the hover hints renumber to match.
+- Step 4: the menu lists the sidebar rows in sidebar order with ⌘1 to ⌘7, the same numbers each row shows on hover, and in the default order Command-2 makes the sidebar highlight **Templates**, the second row, Command-3 **People**, the third, and Command-5 opens **Dictations**. After dragging a row to a new place, the menu and the hover hints renumber to match.
 - Step 5: a search sheet appears over the dashboard with a field that shows **Search all history…**.
 - Step 6: the sheet closes and the dashboard returns to its page. In the chat window Command-F opens **Find in chat…**, and the dashboard behind it stays on its page with no search sheet.
 - Step 7: **Stop Recording** and **Discard and Stop Processing…** are greyed out and cannot be chosen, with a separator between them and ⌥⌘. on the discard item.

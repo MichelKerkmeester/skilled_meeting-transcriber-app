@@ -76,6 +76,6 @@ Distilled from `app/AGENTS.md` lines 229-283 before the app contract became a po
 
 ---
 
-## 5. WIDGET, CALENDAR AND MEETINGS PANE CHECKS
+## 5. CALENDAR AND MEETINGS PANE CHECKS
 
-For Widgets, exercise pointer and keyboard placement, the narrow inspector anchor and weekly Dictation in WidgetLayoutTests. Keep saved Weather tiles readable. Calendar event forms share the same validation for inline editing and popovers. Check provider refresh separately from Mac access in the Meetings pane.
+Calendar event forms share the same validation for inline editing and popovers. Check provider refresh separately from Mac access in the Meetings pane.

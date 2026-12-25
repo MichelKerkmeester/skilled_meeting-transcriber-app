@@ -39,7 +39,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 1: the pane shows the **Menu bar and sounds**, **Recording indicator** and **Themes** sections plus the **Widgets** editor. The **Themes** section has the **Designed**, **Minimal** and **Mine** tiers, the theme tiles with their artwork thumbnails, an **In use** badge on the active theme, **Import...** and **Export...** actions, and the **Overlay artwork quality** control offering **Full**, **Reduced** and **Static**. The **Menu bar and sounds** section lists **Menu bar icon**, **Show hotkey in menu bar**, **Play sound effects** and **Show next meeting in menu bar**, with no **Accent color** row and no light theme tile.
+- Step 1: the pane shows the **Menu bar and sounds**, **Recording indicator** and **Themes** sections. The **Themes** section has the **Designed**, **Minimal** and **Mine** tiers, the theme tiles with their artwork thumbnails, an **In use** badge on the active theme, **Import...** and **Export...** actions, and the **Overlay artwork quality** control offering **Full**, **Reduced** and **Static**. The **Menu bar and sounds** section lists **Menu bar icon**, **Show hotkey in menu bar**, **Play sound effects** and **Show next meeting in menu bar**, with no **Accent color** row and no light theme tile.
 - Step 2: the sidebar shows no light, system or dark switcher, and the sidebar text starts at its left margin with no letters cut off.
 - Step 3: the window stays dark, with warm off-black backgrounds and white text, the switches that are on have a green track with a white knob, and the switches that are off stay gray.
 - Step 4: the chosen quality segment takes the selection plate, and the choice survives closing and reopening Settings, so the overlay artwork later draws at that tier.

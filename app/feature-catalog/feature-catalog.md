@@ -6,7 +6,7 @@ trigger_phrases:
   - "Skilled Transcriber app features"
   - "fork features of the Skilled Transcriber app"
   - "feature catalog"
-last_updated: "2026-12-24"
+last_updated: "2026-12-25"
 version: 1.0.0.0
 ---
 
@@ -3940,7 +3940,7 @@ The app builds the macOS menu bar with the application menu and the Edit, View, 
 
 #### Current Reality
 
-Upstream feature that the fork feature `raycast-layout-search-sidebar` changed: the View menu opens eight destinations with Command-1 to Command-8, Widgets on Command-5 in the default order. It starts at `standardMenus` in `app-delegate.swift`.
+Upstream feature that the fork feature `raycast-layout-search-sidebar` changed: the View menu opens seven destinations with Command-1 to Command-7, Dictations on Command-5, Insights on Command-6 and Chat on Command-7 in the default order. It starts at `standardMenus` in `app-delegate.swift`.
 
 #### Source Files
 
@@ -4060,22 +4060,6 @@ See [`app-shell/keyboard-focus.md`](app-shell/keyboard-focus.md) for full implem
 
 ---
 
-### Widgets
-
-#### Description
-
-A **Widgets** page under Library shows the widgets at work, and the Appearance pane holds their editor: a board with the clock, calendar, up next, reminders, system stats, dictation, weather, music and Bluetooth audio kinds, a gallery to add them, an inspector to change their look and options, resize controls, and placement stored per screen and adapted to window sizes.
-
-#### Current Reality
-
-Added by the fork feature `veil-widgets`. It starts at `WidgetData` in `widgets/widget-data.swift`, `WidgetView` in `widgets/widget-kinds.swift`, `WidgetEditSession` in `widgets/widget-editor.swift` and `MyWidgets` in `widgets/my-widgets.swift`, and the Bluetooth audio source and widget live in `bluetooth-audio.swift` and `widgets/bluetooth-audio-widget.swift`, with the device rows and their explicit actions in `TranscriberBluetoothAudioPanel` in `design-system/organisms/bluetooth-audio-panel.swift`.
-
-#### Source Files
-
-See [`app-shell/widgets.md`](app-shell/widgets.md) for full implementation and test file listings.
-
----
-
 ### Connector
 
 #### Description
@@ -4096,11 +4080,11 @@ See [`app-shell/connector.md`](app-shell/connector.md) for full implementation a
 
 #### Description
 
-The app plays cue sounds for dictation, Quill and model preparation events, and the meeting overlay plays synthesized chimes, Mac system sounds, custom audio files or a Spotify song with an optional music pause and Spotify and Music now-playing.
+The app plays cue sounds for dictation, Quill and model preparation events, and the meeting overlay plays synthesized chimes, Mac system sounds, custom audio files or a Spotify song with an optional music pause and Spotify start.
 
 #### Current Reality
 
-Upstream feature that the fork feature `veil-sounds` changed. It starts at `SoundController` in `sound-controller.swift` and adds `ChimeSynth` in `chime-synth.swift`, `OverlaySounds` and `OverlaySoundPlayer` in `overlay-sounds.swift`, and `MusicControl` and `NowPlayingView` in `music-control.swift`.
+Upstream feature that the fork feature `veil-sounds` changed. It starts at `SoundController` in `sound-controller.swift` and adds `ChimeSynth` in `chime-synth.swift`, `OverlaySounds` and `OverlaySoundPlayer` in `overlay-sounds.swift`, and `MusicControl` in `music-control.swift`.
 
 #### Source Files
 
@@ -4504,7 +4488,6 @@ The entries below are the fork's. Each line names the fork feature, the entry an
 | `phosphor-icons` | [Phosphor icons](app-shell/phosphor-icons.md) | fork-added |
 | `custom-menu-panel` | [Custom Menu panel](app-shell/custom-menu-panel.md) | fork-added |
 | `responsive-sidebar-overlay` | [Responsive sidebar overlay](app-shell/sidebar-overlay.md) | fork-added |
-| `veil-widgets` | [Widgets](app-shell/widgets.md) | fork-added |
 | `veil-sounds` | [Sound effects](app-shell/sound-effects.md) | fork-changed |
 | `veil-connector` | [Connector](app-shell/connector.md) | fork-added |
 | `insights-achievements` | [Achievements](search-and-insights/contribution-milestone.md) | fork-changed |

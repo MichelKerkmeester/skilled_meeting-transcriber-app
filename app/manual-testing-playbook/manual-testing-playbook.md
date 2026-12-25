@@ -3977,7 +3977,7 @@ Desired user-visible outcome: With inspection off the command exits 10 and the w
 
 ---
 
-## 22. APP SHELL (`MUE-183..MUE-208`, `MUE-242`, `MUE-255`, `MUE-258`, `MUE-259`, `MUE-260`, `MUE-261`, `MUE-262`, `MUE-264`, `MUE-265`)
+## 22. APP SHELL (`MUE-183..MUE-208`, `MUE-242`, `MUE-255`, `MUE-258`, `MUE-259`, `MUE-260`, `MUE-261`, `MUE-264`, `MUE-265`)
 
 ### MUE-183 | Menu bar menu
 
@@ -4213,7 +4213,7 @@ Prompt: `I want to switch the dictation sounds off and on and hear the differenc
 
 Needs: model-download, permission
 
-Desired user-visible outcome: No cue is heard with the switch off and one short cue is heard when a dictation starts with the switch on. The overlay sound choices, the pause music flag and now-playing are covered by the sound and music tests with fixtures.
+Desired user-visible outcome: No cue is heard with the switch off and one short cue is heard when a dictation starts with the switch on. The overlay sound choices, the pause music flag and the Spotify start are covered by the sound and music tests with fixtures.
 
 #### Test Execution
 > **Feature File:** [MUE-197](app-shell/sound-effects.md)
@@ -4459,22 +4459,6 @@ Desired user-visible outcome: The notice stays visible on the start face, the ru
 > **Feature File:** [MUE-261](app-shell/agent-terminal.md)
 > **Catalog:** [app-shell/agent-terminal.md](../feature-catalog/app-shell/agent-terminal.md)
 
-### MUE-262 | Widgets
-
-#### Description
-The Appearance pane adds an in-app widget board with the clock, calendar, up next, reminders, system stats, dictation, weather, music and Bluetooth audio kinds, a gallery, an inspector with resize, and user-owned placement per screen that persists across a relaunch and adapts to window sizes.
-
-#### Scenario Contract
-Prompt: `I want in-app widgets on the Appearance page that I can add, inspect, resize and place on each screen, and find them again after a relaunch and in a narrower window.`
-
-Needs: none
-
-Desired user-visible outcome: Every widget kind renders on the design tokens, the gallery adds kinds, the inspector edits and resizes, placement persists per screen across a relaunch and adapts across window sizes, weather and music without data say why, and the Bluetooth audio widget lists paired devices, switches the sound output and asks permission only from Allow.
-
-#### Test Execution
-> **Feature File:** [MUE-262](app-shell/widgets.md)
-> **Catalog:** [app-shell/widgets.md](../feature-catalog/app-shell/widgets.md)
-
 ### MUE-264 | Local theme connector
 
 #### Description
@@ -4533,7 +4517,7 @@ Each [feature catalog](../feature-catalog/feature-catalog.md) entry names the au
 
 ## 24. FEATURE CATALOG CROSS-REFERENCE INDEX
 
-Retired ids, never given to another scenario: `MUE-263`, the Board, removed on 2026-12-22.
+Retired ids, never given to another scenario: `MUE-262`, Widgets, removed on 2026-12-25, and `MUE-263`, the Board, removed on 2026-12-22.
 
 | Feature ID | Feature Name | Category | Feature File |
 |---|---|---|---|
@@ -4798,7 +4782,6 @@ Retired ids, never given to another scenario: `MUE-263`, the Board, removed on 2
 | MUE-259 | Custom Menu panel | App shell | [MUE-259](app-shell/custom-menu-panel.md) |
 | MUE-260 | Responsive sidebar overlay | App shell | [MUE-260](app-shell/sidebar-overlay.md) |
 | MUE-261 | Agent terminal | App shell | [MUE-261](app-shell/agent-terminal.md) |
-| MUE-262 | Widgets | App shell | [MUE-262](app-shell/widgets.md) |
 | MUE-264 | Local theme connector | App shell | [MUE-264](app-shell/connector.md) |
 | MUE-265 | Keyboard focus rings | App shell | [MUE-265](app-shell/keyboard-focus.md) |
 | MUE-266 | Model choice per meeting | Meeting recording | [MUE-266](meeting-recording/meeting-model-choice.md) |

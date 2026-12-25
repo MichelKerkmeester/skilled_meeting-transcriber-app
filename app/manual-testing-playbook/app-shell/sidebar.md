@@ -60,7 +60,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 1: there is no greeting under **Transcriber**. Small gray headers in sentence case group the 28 point rows: **Library** over **Meetings**, **Templates**, **People**, **Dictionary** and **Widgets**, **Capture** over **Dictations** and **Insights** with no **Timeline** row, and **App** over **Chat** and **Terminal**, with the **Settings** row at the foot behind a hairline. **Meetings**, **Dictations** and **Dictionary** show gray counts, and the **New** tags are gray, not blue.
+- Step 1: there is no greeting under **Transcriber**. Small gray headers in sentence case group the 28 point rows: **Library** over **Meetings**, **Templates**, **People** and **Dictionary**, **Capture** over **Dictations** and **Insights** with no **Timeline** row, and **App** over **Chat** and **Terminal**, with the **Settings** row at the foot behind a hairline. **Meetings**, **Dictations** and **Dictionary** show gray counts, and the **New** tags are gray, not blue.
 - Step 2: the Dictations screen fills the right side and the row stays highlighted.
 - Step 3: the Meetings screen shows the whole library, the **Meetings** row is highlighted with its count, and the folders sit indented under it.
 - Step 4: the indented rows fold away and the chevron points right.
@@ -73,7 +73,7 @@ Preconditions:
 - Step 11: the rail shows the dot at the top right of the **Meetings** icon and no time.
 - Step 12: the live meeting page comes back instead of the meeting list.
 - Step 13: the dot leaves the row and the rail.
-- Step 14: **Dictations** shows **⌘** **6** in place of its count, and **Insights** shows **⌘** **7** key caps on its right: the keys count the rows from the top, and **Chat** takes **⌘** **8**.
+- Step 14: **Dictations** shows **⌘** **5** in place of its count, and **Insights** shows **⌘** **6** key caps on its right: the keys count the rows from the top, and **Chat** takes **⌘** **7**.
 - Step 15: the **People** page opens and its row is highlighted.
 - Step 16: **Dictionary** shows **⌘** **1**, Command-1 opens the Dictionary page, and **Meetings** now shows **⌘** **2** under the pointer.
 - Step 17: clicking a folder under Meetings opens that folder in the browser with the folder highlighted in the sidebar, and mouse button 3 or a swipe left steps back to the parent place.
