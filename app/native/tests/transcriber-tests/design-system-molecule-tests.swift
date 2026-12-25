@@ -332,6 +332,44 @@ struct DesignSystemMoleculeTests {
         #expect(folding.first < plain.first)
     }
 
+    @Test("a prominent section head draws a bright title and a rule above it")
+    @MainActor
+    func prominentSectionHead() throws {
+        func rendered(_ header: TranscriberListSectionHeader) throws -> (CGImage, [UInt8]) {
+            let renderer = ImageRenderer(content: header.frame(width: 200))
+            renderer.scale = 2
+            let image = try #require(renderer.cgImage)
+            return (image, try #require(Self.rgba(image)))
+        }
+        func brightInk(_ pixels: [UInt8]) -> Int {
+            pixels.indices.filter { index in
+                index % 4 != 3 && pixels[index] > 180
+            }.count
+        }
+        func alpha(_ pixels: [UInt8], image: CGImage, row: Int) -> [UInt8] {
+            (0..<image.width).map { column in
+                pixels[(row * image.width + column) * 4 + 3]
+            }
+        }
+
+        let quiet = try rendered(TranscriberListSectionHeader(title: "Live meetings"))
+        let prominent = try rendered(TranscriberListSectionHeader(title: "Live meetings", style: .prominent))
+        #expect(brightInk(prominent.1) > brightInk(quiet.1))
+        #expect(prominent.0.height > quiet.0.height)
+        #expect(TranscriberListSectionHeader.prominentTopInset > TranscriberListSectionHeader.prominentBottomInset)
+
+        let divided = try rendered(TranscriberListSectionHeader(
+            title: "Live meetings", style: .prominent, showsDivider: true))
+        let undivided = try rendered(TranscriberListSectionHeader(
+            title: "Live meetings", style: .prominent, showsDivider: false))
+        #expect(alpha(divided.1, image: divided.0, row: 0).allSatisfy { $0 > 0 })
+        #expect(alpha(undivided.1, image: undivided.0, row: 0).allSatisfy { $0 == 0 })
+
+        let source = try Self.source("native/sources/native-app/design-system/molecules/section-header.swift")
+        #expect(source.contains("TranscriberTheme.headline()"))
+        #expect(source.contains("TranscriberTheme.textPrimary"))
+    }
+
     @Test("the text area well draws every field edge at once")
     func textAreaWellDrawsAllFieldEdges() throws {
         let form = try Self.source("native/sources/native-app/design-system/molecules/form-parts.swift")
