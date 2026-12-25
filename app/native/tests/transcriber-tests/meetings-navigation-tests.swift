@@ -495,7 +495,7 @@ struct MeetingsNavigationTests {
     /// Fails when only Meetings and Dictations count as the way in, so Escape in Insights leads to a
     /// page the person did not come from.
     @Test("closing insights returns to whichever page it was opened from", arguments: [
-        DashboardTab.templates, .people, .dictionary, .widgets, .meetingChat, .settings, .dictations,
+        DashboardTab.templates, .people, .dictionary, .meetingChat, .settings, .dictations,
     ])
     func closingInsightsReturnsToAnyPage(origin: DashboardTab) {
         let controller = makeController()

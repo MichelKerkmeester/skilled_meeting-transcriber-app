@@ -27,8 +27,8 @@ struct WindowAppearanceTests {
     func insightsSidebarRestoration() {
         let legacy = "meetingChat,timeline,dictations,meetings,dictionary"
         let restored = SidebarOrder.tabs(from: legacy)
-        #expect(Array(restored.suffix(4)) == [.insights, .templates, .people, .widgets])
-        #expect(SidebarOrder.encode(Array(restored.dropLast(4))) == "meetingChat,dictations,meetings,dictionary")
+        #expect(Array(restored.suffix(3)) == [.insights, .templates, .people])
+        #expect(SidebarOrder.encode(Array(restored.dropLast(3))) == "meetingChat,dictations,meetings,dictionary")
         #expect(restored.contains(.insights))
         let moved = SidebarOrder.inserting(.insights, relativeTo: .dictations, after: false, in: legacy)
         #expect(Array(SidebarOrder.tabs(from: moved).prefix(3)) == [.meetingChat, .insights, .dictations])
@@ -40,7 +40,7 @@ struct WindowAppearanceTests {
         let first = SidebarOrder.moving(.dictionary, to: .dictations, in: "")
         #expect(SidebarOrder.tabs(from: first).first == .dictionary)
         let last = SidebarOrder.moving(.dictionary, to: .meetingChat, in: first)
-        #expect(SidebarOrder.tabs(from: last).last == .widgets)
+        #expect(SidebarOrder.tabs(from: last).last == .dictionary)
         #expect(SidebarOrder.tabs(from: last) == SidebarOrder.defaults)
         #expect(SidebarOrder.moving(.meetings, to: .meetings, in: last) == last)
     }

@@ -30,9 +30,9 @@ struct PeopleSidebarOrderTests {
         #expect(restored.filter { $0 == .people }.count == 1)
         #expect(restored.filter { $0 == .templates }.count == 1)
         #expect(restored.filter { $0 == .insights }.count == 1)
-        #expect(Array(restored.suffix(4)) == [.insights, .templates, .people, .widgets])
+        #expect(Array(restored.suffix(3)) == [.insights, .templates, .people])
         #expect(restored.count == SidebarOrder.defaults.count)
-        #expect(SidebarOrder.encode(Array(restored.dropLast(4))) == saved)
+        #expect(SidebarOrder.encode(Array(restored.dropLast(3))) == saved)
     }
 
     @Test("A saved order with People keeps its place and ignores duplicates")
@@ -49,7 +49,7 @@ struct PeopleSidebarOrderTests {
         let moved = SidebarOrder.moving(.people, to: .dictations, in: "")
         #expect(SidebarOrder.tabs(from: moved).first == .people)
         let inserted = SidebarOrder.inserting(.people, relativeTo: .dictionary, after: true, in: "")
-        #expect(Array(SidebarOrder.tabs(from: inserted).suffix(2)) == [.people, .widgets])
+        #expect(Array(SidebarOrder.tabs(from: inserted).suffix(2)) == [.dictionary, .people])
     }
 
     @Test("Every switch over the tabs names People")

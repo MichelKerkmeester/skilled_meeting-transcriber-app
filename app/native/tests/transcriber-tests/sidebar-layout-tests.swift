@@ -16,7 +16,7 @@ struct SidebarSectionTests {
     func grouping() {
         let sections = SidebarOrder.sections(from: "")
         #expect(sections.map(\.section) == [.library, .capture])
-        #expect(sections[0].tabs == [.meetings, .templates, .people, .dictionary, .widgets])
+        #expect(sections[0].tabs == [.meetings, .templates, .people, .dictionary])
         #expect(sections[1].tabs == [.dictations, .insights])
         #expect(SidebarOrder.footer == [.meetingChat, .settings])
         #expect(Set(SidebarOrder.displayOrder(from: "")) == Set(SidebarOrder.defaults).subtracting([.meetingChat]))
@@ -33,45 +33,37 @@ struct SidebarSectionTests {
         #expect(SidebarOrder.defaults.firstIndex(of: .insights) == 1)
         let destinations = SidebarShortcuts.destinations(in: "")
         let shortcut = try #require(destinations.first { $0.tab == .insights }?.shortcut)
-        #expect(shortcut.label == "⌘7")
+        #expect(shortcut.label == "⌘6")
     }
 
-    /// Fails when a page added to the enum is left out of a list of rows, when an order saved before
-    /// Widgets existed loses a row or its place, or when the keys do not follow the rows.
-    @Test("Widgets is the last Library row with Command-5, also in an order saved before it existed")
-    @MainActor
-    func widgetsRow() throws {
-        #expect(SidebarSection.of(.widgets) == .library)
-        #expect(DashboardTab.widgets.sidebarLabel == "Widgets")
-        #expect(DashboardTab.restored("widgets") == .widgets)
-        #expect(TranscriberGlyphTranslation.descriptor(for: DashboardTab.widgets.sidebarIcon) != nil)
+    /// Fails when a saved order that names Widgets opens on nothing, loses a row or its place, or
+    /// when the stored name leads to no page.
+    @Test("A saved order and a stored name of Widgets work on without it", arguments: [
+        "widgets,dictations,insights,meetings,templates,people,meetingChat,dictionary",
+        "dictations,insights,meetings,templates,people,meetingChat,dictionary,widgets",
+        "people,widgets,dictionary,insights,meetingChat,meetings,dictations,templates",
+        "widgets",
+    ])
+    func savedWidgetsDropsOut(saved: String) {
+        #expect(DashboardTab(rawValue: "widgets") == nil)
+        #expect(DashboardTab.restored("widgets") == .meetings)
+        let restored = SidebarOrder.tabs(from: saved)
+        let named = saved.split(separator: ",").map(String.init).filter { $0 != "widgets" }
+        #expect(Array(restored.map(\.rawValue).prefix(named.count)) == named)
+        #expect(Set(restored) == Set(SidebarOrder.defaults) && restored.count == SidebarOrder.defaults.count)
+        #expect(SidebarOrder.tabs(from: SidebarOrder.encode(restored)) == restored)
+        #expect(SidebarShortcuts.destinations(in: saved).map(\.shortcut.label) == (1...7).map { "⌘\($0)" })
         let keys = Dictionary(uniqueKeysWithValues: SidebarShortcuts.destinations(in: "").map { ($0.tab, $0.shortcut.label) })
         #expect(keys == [.meetings: "⌘1", .templates: "⌘2", .people: "⌘3", .dictionary: "⌘4",
-                         .widgets: "⌘5", .dictations: "⌘6", .insights: "⌘7", .meetingChat: "⌘8"])
-
-        let before = "dictations,insights,meetings,templates,people,meetingChat,dictionary"
-        #expect(SidebarOrder.sections(from: before)[0].tabs == [.meetings, .templates, .people, .dictionary, .widgets])
-        #expect(SidebarShortcuts.shortcut(for: .widgets, in: before)?.label == "⌘5")
-
-        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("widgets-page-\(UUID())")
-        defer { try? FileManager.default.removeItem(at: directory) }
-        let store = DictationStore(databaseURL: directory.appendingPathComponent("test.db"))
-        try store.migrateIfNeeded()
-        let controller = TranscriberController(
-            runtime: RuntimePaths(repoRoot: directory, menuIcon: nil, appIcon: nil, bundlePath: nil),
-            dictationStore: store, configStore: makeTestConfigStore(supportDirectory: directory))
-        #expect(controller.appState.widgetsPageScreen == .widgets)
-        controller.openWidgetsPage(.home)
-        #expect(controller.appState.selectedTab == .widgets)
-        #expect(controller.appState.widgetsPageScreen == .home)
+                         .dictations: "⌘5", .insights: "⌘6", .meetingChat: "⌘7"])
     }
 
     /// Fails when a saved order that names the Board opens on nothing, loses a row or a place, or
     /// when the stored name leads to no page.
     @Test("A saved order and a stored name of the Board work on without it", arguments: [
         "board,dictations,insights,meetings,templates,people,meetingChat,dictionary",
-        "dictations,insights,meetings,templates,people,meetingChat,dictionary,board,widgets",
-        "widgets,people,board,dictionary,insights,meetingChat,meetings,dictations,templates",
+        "dictations,insights,meetings,templates,people,meetingChat,dictionary,board",
+        "people,board,dictionary,insights,meetingChat,meetings,dictations,templates",
         "board",
     ])
     func savedBoardDropsOut(saved: String) {
@@ -82,7 +74,7 @@ struct SidebarSectionTests {
         #expect(Array(restored.map(\.rawValue).prefix(named.count)) == named)
         #expect(Set(restored) == Set(SidebarOrder.defaults) && restored.count == SidebarOrder.defaults.count)
         #expect(SidebarOrder.tabs(from: SidebarOrder.encode(restored)) == restored)
-        #expect(SidebarShortcuts.destinations(in: saved).map(\.shortcut.label) == (1...8).map { "⌘\($0)" })
+        #expect(SidebarShortcuts.destinations(in: saved).map(\.shortcut.label) == (1...7).map { "⌘\($0)" })
     }
 
     @Test("An older saved order gains missing defaults once and keeps its arrangement")
@@ -91,7 +83,7 @@ struct SidebarSectionTests {
         let restored = SidebarOrder.tabs(from: saved)
         #expect(restored.filter { $0 == .insights }.count == 1)
         let sections = SidebarOrder.sections(from: saved)
-        #expect(sections[0].tabs == [.dictionary, .meetings, .templates, .people, .widgets])
+        #expect(sections[0].tabs == [.dictionary, .meetings, .templates, .people])
         #expect(sections[1].tabs == [.dictations, .insights])
         #expect(SidebarOrder.tabs(from: SidebarOrder.encode(restored)) == restored)
     }
@@ -102,12 +94,12 @@ struct SidebarSectionTests {
         let retiredSecond = "vid" + "shots"
         let saved = "dictionary,\(retiredSecond),meetings,\(retiredFirst),people,meetingChat,insights"
         let restored = SidebarOrder.tabs(from: saved)
-        #expect(restored == [.dictionary, .meetings, .people, .meetingChat, .insights, .dictations, .templates, .widgets])
+        #expect(restored == [.dictionary, .meetings, .people, .meetingChat, .insights, .dictations, .templates])
         #expect(restored.filter { $0 == .insights }.count == 1)
         let sections = SidebarOrder.sections(from: saved)
         #expect(sections[1].section == .capture)
         #expect(sections[1].tabs == [.insights, .dictations])
-        #expect(sections[0].tabs == [.dictionary, .meetings, .people, .templates, .widgets])
+        #expect(sections[0].tabs == [.dictionary, .meetings, .people, .templates])
         #expect(SidebarOrder.tabs(from: SidebarOrder.encode(restored)) == restored)
     }
 
@@ -127,7 +119,7 @@ struct SidebarSectionTests {
         let up = SidebarOrder.neighbors(of: .dictionary, in: "").above
         #expect(up == .people)
         let moved = SidebarOrder.moving(.dictionary, to: .people, in: "")
-        #expect(SidebarOrder.sections(from: moved)[0].tabs == [.meetings, .templates, .dictionary, .people, .widgets])
+        #expect(SidebarOrder.sections(from: moved)[0].tabs == [.meetings, .templates, .dictionary, .people])
         #expect(SidebarOrder.sections(from: moved)[1].tabs == SidebarOrder.sections(from: "")[1].tabs)
     }
 
@@ -138,9 +130,7 @@ struct SidebarSectionTests {
         let second = SidebarOrder.neighbors(of: .insights, in: "")
         #expect(second.above == .dictations && second.below == nil)
         let last = SidebarOrder.neighbors(of: .dictionary, in: "")
-        #expect(last.above == .people && last.below == .widgets)
-        let widgets = SidebarOrder.neighbors(of: .widgets, in: "")
-        #expect(widgets.above == .dictionary && widgets.below == nil)
+        #expect(last.above == .people && last.below == nil)
         let footer = SidebarOrder.neighbors(of: .settings, in: "")
         #expect(footer.above == nil && footer.below == nil)
     }
@@ -150,11 +140,11 @@ struct SidebarSectionTests {
 @Suite("Sidebar shortcuts")
 @MainActor
 struct SidebarShortcutTests {
-    @Test("Command-1 to Command-8 count the rows from the top, as the View menu binds them")
+    @Test("Command-1 to Command-7 count the rows from the top, as the View menu binds them")
     func viewMenuBindsEveryHint() throws {
         let destinations = SidebarShortcuts.destinations(in: "")
-        // Seven pages and Chat: Models and Shortcuts live in the Settings page.
-        #expect(destinations.map(\.shortcut.label) == (1...8).map { "⌘\($0)" })
+        // Six pages and Chat: Models and Shortcuts live in the Settings page.
+        #expect(destinations.map(\.shortcut.label) == (1...7).map { "⌘\($0)" })
         #expect(destinations.map(\.tab) == Array((SidebarOrder.displayOrder(from: "") + [.meetingChat]).prefix(9)))
 
         let delegate = AppDelegate()
@@ -195,7 +185,7 @@ struct SidebarShortcutTests {
         let viewMenu = try #require(mainMenu.item(withTitle: "View")?.submenu)
         #expect(viewMenu.item(withTitle: "Dictionary")?.keyEquivalent == "1")
         #expect(viewMenu.items.first?.title == "Dictionary")
-        #expect(viewMenu.items.filter { $0.tag == AppDelegate.sidebarDestinationTag }.count == 8)
+        #expect(viewMenu.items.filter { $0.tag == AppDelegate.sidebarDestinationTag }.count == 7)
     }
 
     @Test("A destination without a key has none, and its tooltip is its name")
