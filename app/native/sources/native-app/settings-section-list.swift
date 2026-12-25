@@ -714,25 +714,36 @@ struct SettingsSearchResults: View {
             guard controller != nil, let setting = definitions.first(where: { $0.id == id }) else { return nil }
             return settingValues[id].flatMap { SettingsSearchTopHit.modelValue(for: setting, currentLabel: $0) }
         }
+        // A pending consent question says so on the row that raised it, as its form row does.
+        let consentWaits = row.settingID != nil
+            && row.settingID == controller?.appState.meetingModels.consentSettingID
+        let detail = SettingsSearchIndex.detail(for: row, query: query, settingLabels: settingLabels) ?? usedBy
+        let reason = availability?.reason ?? blockedReason
+        // A name with lines under it is set and padded as the form's described row. A name alone
+        // keeps the control-high line, so it stands level with its control.
+        let isDescribed = consentWaits || detail != nil || model != nil || reason != nil
+        let verticalPadding = isDescribed ? TranscriberTheme.spacing12
+            : inCards ? SettingsFormMetrics.rowVerticalPadding : rem(SettingsFormMetrics.resultRowVerticalInset)
+        let firstLineCentre = isDescribed
+            ? rem(SettingsFormMetrics.labelLineHeight) / 2 : SettingsLayout.firstLineHeight / 2
         // A narrow page puts the control under the text, as the form does.
         let stacked = stacksControls && row.settingID != nil
         let layout = stacked
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: TranscriberTheme.spacing8))
-            : AnyLayout(SettingsResultColumns(spacing: rem(SettingsFormMetrics.resultColumnSpacing)))
-        let textColumn = VStack(alignment: .leading, spacing: rem(SettingsFormMetrics.resultLineSpacing)) {
+            : AnyLayout(SettingsResultColumns(spacing: rem(SettingsFormMetrics.resultColumnSpacing),
+                                              firstLineCentre: firstLineCentre, rowPadding: verticalPadding))
+        let textColumn = VStack(alignment: .leading, spacing: rem(SettingsFormMetrics.descriptionSpacing)) {
             TranscriberSearchHighlight(row.title, terms: terms)
                 .font(TranscriberTheme.body())
                 .foregroundStyle(TranscriberTheme.textPrimary)
-                .frame(minHeight: SettingsLayout.firstLineHeight, alignment: .leading)
-            // A pending consent question says so on the row that raised it, as its form row does.
-            if let controller, let settingID = row.settingID,
-               settingID == controller.appState.meetingModels.consentSettingID {
+                .frame(minHeight: isDescribed ? nil : SettingsLayout.firstLineHeight, alignment: .leading)
+            if consentWaits {
                 Text(MistralSettingsCopy.consentWaiting)
                     .font(TranscriberTheme.captionMedium())
                     .foregroundStyle(TranscriberTheme.warningText)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            if let detail = SettingsSearchIndex.detail(for: row, query: query, settingLabels: settingLabels) ?? usedBy {
+            if let detail {
                 TranscriberSearchHighlight(detail, terms: terms)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
@@ -747,7 +758,7 @@ struct SettingsSearchResults: View {
                     .help(model.label)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            if let reason = availability?.reason ?? blockedReason {
+            if let reason {
                 Text(reason)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
@@ -787,8 +798,7 @@ struct SettingsSearchResults: View {
             }
         }
         .padding(.horizontal, rem(SettingsFormMetrics.resultRowInset))
-        .padding(.vertical, inCards ? SettingsFormMetrics.rowVerticalPadding
-                                    : rem(SettingsFormMetrics.resultRowVerticalInset))
+        .padding(.vertical, verticalPadding)
         .background(selectedID == key ? TranscriberTheme.surfaceSelected : .clear,
                     in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
         .id(key)
@@ -857,14 +867,30 @@ struct SettingsSearchResults: View {
 /// one or two lines, on the first line from three on.
 struct SettingsResultColumns: Layout {
     let spacing: CGFloat
+    /// The middle of the text's first line. The default is that of a name standing alone in a
+    /// control-high line.
+    var firstLineCentre: CGFloat = SettingsLayout.firstLineHeight / 2
+    /// The padding the row puts above and below this layout.
+    var rowPadding: CGFloat = 0
 
-    /// The accessory's top, measured from the text's top. The found row's title is a control
-    /// high, so its first line is centred in that height and not in a bare line of text.
-    static func accessoryTop(labelHeight: CGFloat, accessoryHeight: CGFloat) -> CGFloat {
+    /// The accessory's top, measured from the text's top. A name standing alone is a control
+    /// high, so its line is centred in that height. A described name is a bare line of text, and
+    /// its caller passes the middle of that line.
+    static func accessoryTop(labelHeight: CGFloat, accessoryHeight: CGFloat,
+                             firstLineCentre: CGFloat = SettingsLayout.firstLineHeight / 2) -> CGFloat {
         SettingsRowPlacement.controlTop(labelHeight: labelHeight, controlHeight: accessoryHeight,
                                         tallHeight: rem(SettingsFormMetrics.tallLabelHeight),
-                                        firstLineCentre: SettingsLayout.firstLineHeight / 2,
+                                        firstLineCentre: firstLineCentre,
                                         firstControlHeight: SettingsLayout.firstLineHeight)
+    }
+
+    private func vertical(label: CGSize, accessory: CGSize) -> (top: CGFloat, rise: CGFloat) {
+        let top = Self.accessoryTop(labelHeight: label.height, accessoryHeight: accessory.height,
+                                    firstLineCentre: firstLineCentre)
+        let rise = SettingsRowPlacement.rise(controlTop: top, labelHeight: label.height,
+                                             tallHeight: rem(SettingsFormMetrics.tallLabelHeight),
+                                             rowPadding: rowPadding)
+        return (top, rise)
     }
 
     private func measure(_ proposal: ProposedViewSize, _ subviews: Subviews) -> (label: CGSize, accessory: CGSize) {
@@ -876,16 +902,16 @@ struct SettingsResultColumns: Layout {
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         guard subviews.count == 2 else { return .zero }
         let size = measure(proposal, subviews)
-        let top = Self.accessoryTop(labelHeight: size.label.height, accessoryHeight: size.accessory.height)
-        let height = max(size.label.height, top + size.accessory.height) - min(0, top)
+        let (top, rise) = vertical(label: size.label, accessory: size.accessory)
+        let height = max(size.label.height, top + size.accessory.height) + rise
         return CGSize(width: proposal.width ?? size.label.width + spacing + size.accessory.width, height: height)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         guard subviews.count == 2 else { return }
         let size = measure(ProposedViewSize(width: bounds.width, height: nil), subviews)
-        let top = Self.accessoryTop(labelHeight: size.label.height, accessoryHeight: size.accessory.height)
-        let origin = bounds.minY - min(0, top)
+        let (top, rise) = vertical(label: size.label, accessory: size.accessory)
+        let origin = bounds.minY + rise
         subviews[0].place(at: CGPoint(x: bounds.minX, y: origin), anchor: .topLeading,
                           proposal: ProposedViewSize(width: max(0, bounds.width - size.accessory.width - spacing),
                                                      height: size.label.height))

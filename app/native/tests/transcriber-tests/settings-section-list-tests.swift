@@ -412,6 +412,30 @@ struct SettingsFormStyleTests {
         #expect(abs(host.fittingSize.height + 1 - SettingsFormMetrics.describedRowHeight) < 1.5)
     }
 
+    // Fails when a tall row adds its control's rise on top of its own padding again, so more room
+    // stands above the words than under them.
+    @Test("A row of three lines or more grows by its words alone")
+    func tallRowRoom() {
+        func height(_ description: String) -> CGFloat {
+            let row = SettingsRow(label: "Launch at login", description: description, controlWidth: nil) {
+                Color.clear.frame(width: 36, height: 20)
+            }
+            .environment(\.settingsGroupStyle, .form)
+            .frame(width: 520)
+            let host = NSHostingView(rootView: row)
+            host.layoutSubtreeIfNeeded()
+            return host.fittingSize.height
+        }
+        let two = height("One."), three = height("One.\nTwo."), four = height("One.\nTwo.\nThree.")
+        // The rise would add 5.5 points to the first step alone.
+        #expect(abs((three - two) - (four - three)) < 3)
+        #expect(SettingsRowPlacement.rise(controlTop: -5.5, labelHeight: 52, tallHeight: 46, rowPadding: 12) == 0)
+        // A card row has less padding than the control rises, so it grows by the rest alone.
+        #expect(SettingsRowPlacement.rise(controlTop: -5.5, labelHeight: 52, tallHeight: 46, rowPadding: 4) == 1.5)
+        // A control taller than a short label keeps the whole rise, the same room as under it.
+        #expect(SettingsRowPlacement.rise(controlTop: -13, labelHeight: 36, tallHeight: 46, rowPadding: 12) == 13)
+    }
+
     @Test("A bounded control still stacks under its label in a narrow form")
     func formStacks() {
         let stacked = height(.form, stacked: true, controlWidth: SettingsLayout.controlWidth)
@@ -444,6 +468,36 @@ struct SettingsFormStyleTests {
         #expect(Set(rows.map(\.control)) == [.toggle, .menu])
     }
 
+    // Fails when a narrow loading form keeps its menu bars beside crushed label bars, where the
+    // loaded rows stack them, or stacks a switch.
+    @Test("A narrow loading form stacks each menu bar under its label bar")
+    func skeletonStacks() {
+        func height(stacked: Bool) -> CGFloat {
+            let skeleton = SettingsFormSkeleton()
+                .environment(\.settingsStacksControls, stacked)
+                .frame(width: 400)
+            let host = NSHostingView(rootView: skeleton)
+            host.layoutSubtreeIfNeeded()
+            return host.fittingSize.height
+        }
+        let menus = SettingsFormSkeleton.groups.flatMap(\.rows).filter { $0.control == .menu }.count
+        let stackedRow = 2 * SettingsFormMetrics.rowVerticalPadding + 2 * SettingsLayout.firstLineHeight
+            + TranscriberTheme.spacing8
+        let extra = CGFloat(menus) * (stackedRow - rem(SettingsFormMetrics.rowHeight))
+        #expect(abs(height(stacked: true) - height(stacked: false) - extra) < 1)
+    }
+
+    // Fails when Granted and Grant take different widths, so the mark before them leaves its column.
+    @Test("A permission's two states take one width")
+    func permissionStatusWidth() {
+        func width(granted: Bool) -> CGFloat {
+            let host = NSHostingView(rootView: SettingsPermissionStatus(granted: granted) {})
+            host.layoutSubtreeIfNeeded()
+            return host.fittingSize.width
+        }
+        #expect(abs(width(granted: true) - width(granted: false)) < 0.5)
+    }
+
     // Fails when the switch or menu of a found row of one or two lines hangs at its top again, or
     // drops to the middle of a tall one.
     @Test("A found row centres its accessory up to two lines and keeps it on the first line after")
@@ -454,6 +508,11 @@ struct SettingsFormStyleTests {
         #expect(SettingsResultColumns.accessoryTop(labelHeight: line, accessoryHeight: line) == 0)
         #expect(SettingsResultColumns.accessoryTop(labelHeight: two, accessoryHeight: line) == (two - line) / 2)
         #expect(SettingsResultColumns.accessoryTop(labelHeight: three, accessoryHeight: line) == 0)
+        // A described name is a bare line of text, so from three lines on the accessory is centred
+        // on the middle of that line.
+        let centre = rem(SettingsFormMetrics.labelLineHeight) / 2
+        #expect(SettingsResultColumns.accessoryTop(labelHeight: three, accessoryHeight: line,
+                                                   firstLineCentre: centre) == centre - line / 2)
     }
 
     @Test("The form column stacks below 540 points and not at 540")

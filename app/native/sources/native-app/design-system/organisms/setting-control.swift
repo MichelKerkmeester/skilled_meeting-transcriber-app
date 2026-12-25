@@ -312,6 +312,9 @@ extension TranscriberSettingControl {
 /// it. The General rows and a permission found by search draw the same one.
 struct SettingsPermissionStatus: View {
     private static let dotSide: CGFloat = 8
+    /// Wide enough for the dot and the word Granted. Both states take at least this much, so
+    /// whatever stands before them holds one column down the rows.
+    private static let minWidth: CGFloat = 64
 
     let granted: Bool
     var actionTitle = "Grant"
@@ -319,6 +322,11 @@ struct SettingsPermissionStatus: View {
     let action: () -> Void
 
     var body: some View {
+        status.frame(minWidth: rem(Self.minWidth), alignment: .trailing)
+    }
+
+    @ViewBuilder
+    private var status: some View {
         if granted {
             HStack(spacing: TranscriberTheme.spacing6) {
                 Circle().fill(TranscriberTheme.successText).frame(width: rem(Self.dotSide), height: rem(Self.dotSide))

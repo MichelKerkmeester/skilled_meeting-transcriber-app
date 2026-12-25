@@ -16,8 +16,13 @@ enum FormsStateShots {
 
     static func components() -> [Shot] {
         [
-            gallery("form-settings-rows", "Settings rows in a card: one line, two lines with the switch in the middle, three lines with it on the first, and the loading stand-in under them", width: 760) {
+            gallery("form-settings-rows", "Settings rows in a card: one line, two lines with the switch in the middle, three lines with it on the first, permissions in both states on one column, and the loading stand-in under them", width: 760) {
                 AnyView(settingsRows)
+            },
+            gallery("form-skeleton-narrow", "The loading stand-in in a narrow form: each menu bar under its label bar, each switch bar beside it", width: 420) {
+                AnyView(SettingsFormSkeleton()
+                    .environment(\.settingsGroupStyle, .formCard)
+                    .environment(\.settingsStacksControls, true))
             },
             gallery("form-progress-and-rows", "The progress bar at none, a third and all, and skeleton rows of 36 and 44 points", width: 620) {
                 AnyView(VStack(alignment: .leading, spacing: rem(16)) {
@@ -47,10 +52,23 @@ enum FormsStateShots {
                 SettingsDivider()
                 SettingsRow(label: "Keep recordings", description: "Saved recordings stay on this Mac until you delete them.\nThey are never sent anywhere.",
                             controlWidth: nil) { toggle }
+                SettingsDivider()
+                SettingsRow(label: "Microphone", controlWidth: nil) { permission(granted: false) }
+                SettingsDivider()
+                SettingsRow(label: "Calendars", controlWidth: nil) { permission(granted: true) }
             }
             SettingsFormSkeleton()
         }
         .environment(\.settingsGroupStyle, .formCard)
+    }
+
+    // The mark before each status shows whether both states hold one column.
+    private static func permission(granted: Bool) -> some View {
+        HStack(spacing: TranscriberTheme.spacing8) {
+            TranscriberIcon(.arrowSquareOut, size: TranscriberTheme.glyphSmall)
+                .foregroundStyle(TranscriberTheme.textTertiary)
+            SettingsPermissionStatus(granted: granted) {}
+        }
     }
 
     private static var toggle: some View {

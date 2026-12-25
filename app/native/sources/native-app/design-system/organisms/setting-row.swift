@@ -90,7 +90,6 @@ enum SettingsFormMetrics {
     static let resultRowInset: CGFloat = 10
     static let resultRowVerticalInset: CGFloat = 8
     static let resultColumnSpacing: CGFloat = 12
-    static let resultLineSpacing: CGFloat = 2
     /// The form in cards: the heading's gap above and below, its inset past the card edge and the
     /// rows' inset inside the card.
     static let cardHeadingTopSpacing: CGFloat = 24
@@ -328,7 +327,8 @@ struct SettingsRow<Control: View>: View {
             : AnyLayout(SettingsRowColumns(spacing: SettingsLayout.columnSpacing,
                                            tallHeight: tallHeight,
                                            firstLineCentre: rem(SettingsFormMetrics.labelLineHeight) / 2,
-                                           firstControlHeight: SettingsLayout.firstLineHeight))
+                                           firstControlHeight: SettingsLayout.firstLineHeight,
+                                           rowPadding: verticalPadding))
         // Keep the same children and modifiers across the breakpoint so native
         // editors preserve their first responder, selection and undo history.
         layout {
@@ -395,6 +395,16 @@ enum SettingsRowPlacement {
         guard labelHeight > tallHeight else { return (labelHeight - controlHeight) / 2 }
         return firstLineCentre - min(controlHeight, firstControlHeight) / 2
     }
+
+    /// The height a row adds above its label column for a control that rises above it. Under a
+    /// tall column the control first uses the row's own padding, so the words keep the same room
+    /// above and below. Beside a short column the row grows by the whole rise, or a control taller
+    /// than the words would end nearer to one edge of the row than to the other.
+    static func rise(controlTop: CGFloat, labelHeight: CGFloat, tallHeight: CGFloat,
+                     rowPadding: CGFloat) -> CGFloat {
+        let overhang = max(0, -controlTop)
+        return labelHeight > tallHeight ? max(0, overhang - rowPadding) : overhang
+    }
 }
 
 /// The label and control of a wide row. The control takes its own width first and the label the
@@ -404,6 +414,8 @@ private struct SettingsRowColumns: Layout {
     let tallHeight: CGFloat
     let firstLineCentre: CGFloat
     let firstControlHeight: CGFloat
+    /// The padding the row puts above and below this layout.
+    let rowPadding: CGFloat
 
     private func measure(_ proposal: ProposedViewSize, _ subviews: Subviews) -> (label: CGSize, control: CGSize) {
         let control = subviews[1].sizeThatFits(ProposedViewSize(width: proposal.width, height: nil))
@@ -417,11 +429,16 @@ private struct SettingsRowColumns: Layout {
                                         firstControlHeight: firstControlHeight)
     }
 
+    private func rise(label: CGSize, controlTop: CGFloat) -> CGFloat {
+        SettingsRowPlacement.rise(controlTop: controlTop, labelHeight: label.height,
+                                  tallHeight: tallHeight, rowPadding: rowPadding)
+    }
+
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         guard subviews.count == 2 else { return .zero }
         let size = measure(proposal, subviews)
         let top = controlTop(label: size.label, control: size.control)
-        let height = max(size.label.height, top + size.control.height) - min(0, top)
+        let height = max(size.label.height, top + size.control.height) + rise(label: size.label, controlTop: top)
         return CGSize(width: proposal.width ?? size.label.width + spacing + size.control.width, height: height)
     }
 
@@ -429,7 +446,7 @@ private struct SettingsRowColumns: Layout {
         guard subviews.count == 2 else { return }
         let size = measure(ProposedViewSize(width: bounds.width, height: nil), subviews)
         let top = controlTop(label: size.label, control: size.control)
-        let origin = bounds.minY - min(0, top)
+        let origin = bounds.minY + rise(label: size.label, controlTop: top)
         subviews[0].place(at: CGPoint(x: bounds.minX, y: origin), anchor: .topLeading,
                           proposal: ProposedViewSize(width: max(0, bounds.width - size.control.width - spacing),
                                                      height: size.label.height))
@@ -459,8 +476,9 @@ struct SettingsCardBlock<Content: View>: View {
 /// The form's loading placeholder: a heading bar over a card of rows for each of the first two
 /// groups, on the same insets and row height as the form in cards, so the rows land without a
 /// jump when loading ends. Each row ends in a short bar where its control will stand, at a
-/// switch's or a menu's width. VoiceOver hears one Loading settings label, never the bars, and
-/// with Reduce Motion the bars hold still.
+/// switch's or a menu's width. In a narrow form a menu row stacks its two bars as the loaded row
+/// stacks its menu under its words. VoiceOver hears one Loading settings label, never the bars,
+/// and with Reduce Motion the bars hold still.
 struct SettingsFormSkeleton: View {
     /// The control a row's trailing bar stands for, in unzoomed points.
     enum Trailing {
@@ -478,6 +496,8 @@ struct SettingsFormSkeleton: View {
         (188, [(312, .menu), (416, .menu), (252, .toggle), (386, .menu), (356, .toggle), (236, .toggle)]),
     ]
 
+    @Environment(\.settingsStacksControls) private var stacksControls
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(Self.groups.enumerated()), id: \.offset) { _, group in
@@ -490,15 +510,7 @@ struct SettingsFormSkeleton: View {
                 TranscriberCard(style: .raised, inset: 0) {
                     VStack(alignment: .leading, spacing: 0) {
                         ForEach(Array(group.rows.enumerated()), id: \.offset) { _, row in
-                            HStack(spacing: rem(SettingsFormMetrics.cardRowInset)) {
-                                bar(width: row.label, height: SettingsFormMetrics.skeletonBarHeight)
-                                    .layoutPriority(1)
-                                Spacer(minLength: 0)
-                                TranscriberShimmerBlock(cornerRadius: TranscriberTheme.cornerSmall)
-                                    .frame(width: rem(row.control.width), height: rem(row.control.height))
-                            }
-                            .frame(maxWidth: .infinity, minHeight: rem(SettingsFormMetrics.rowHeight),
-                                   alignment: .leading)
+                            skeletonRow(label: row.label, control: row.control)
                         }
                     }
                     .padding(.horizontal, rem(SettingsFormMetrics.cardRowInset))
@@ -508,6 +520,25 @@ struct SettingsFormSkeleton: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Loading settings")
+    }
+
+    private func skeletonRow(label: CGFloat, control: Trailing) -> some View {
+        // A switch keeps its width and never stacks, in the form and here.
+        let stacked = stacksControls && control == .menu
+        let layout = stacked
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: TranscriberTheme.spacing8))
+            : AnyLayout(HStackLayout(spacing: rem(SettingsFormMetrics.cardRowInset)))
+        return layout {
+            bar(width: label, height: SettingsFormMetrics.skeletonBarHeight)
+                // Stacked, the bar stands in the height of the label's line, as the words will.
+                .frame(height: stacked ? SettingsLayout.firstLineHeight : nil)
+                .layoutPriority(1)
+            if !stacked { Spacer(minLength: 0) }
+            TranscriberShimmerBlock(cornerRadius: TranscriberTheme.cornerSmall)
+                .frame(width: stacked ? nil : rem(control.width), height: rem(control.height))
+        }
+        .padding(.vertical, stacked ? SettingsFormMetrics.rowVerticalPadding : 0)
+        .frame(maxWidth: .infinity, minHeight: rem(SettingsFormMetrics.rowHeight), alignment: .leading)
     }
 
     private func bar(width: CGFloat, height: CGFloat) -> some View {
