@@ -21,9 +21,13 @@ An agent reads it before it names, clears, accepts or rejects a label, and again
 
 ## 2. HOW IT WORKS
 
+### Meeting and roster
+
 `transcriber-cli speakers show <meeting-id>` takes one meeting ID. An unknown ID fails with `not_found` and "No meeting exists with id ...", and the fix names `transcriber-cli meetings list`. A failure of the store read exits 6 with `database_error`. Every refusal prints the JSON failure envelope on stdout with `ok` `false`: an unknown ID exits 3, no database at the path exits 5 with `database_unavailable`, and a call the parser refuses, such as one without a meeting ID, exits 4 with `invalid_input` and the fix "Run `transcriber-cli spec` for valid usage.". The envelope's `command` reads `transcriber-cli speakers show` and never repeats the arguments, and `meta.dbPath` is the database path the call resolved. The command reads the speaker keys of the config file in the support directory through `SpeakerIdentitySettings.load`, and a missing file or key keeps the app's default for that value. No other key of the file is read.
 
 `SpeakerRoster.build` lists a label when the transcript shows it or a stored voice print or name carries it, and leaves out the reserved labels that stand for a channel or a group. The labels sort in natural order, so `Speaker 2` comes before `Speaker 10`. The route of a label is the route of its applied name, else of a print or a suggestion, else `microphone` for a `Local speaker` label and `system` for any other.
+
+### Rows and confidence
 
 Each `SpeakerLabelRow` carries `label`, `route`, `lineCount`, the applied `personID` and `name`, `nameIsIdentifier`, `source` (`user` or `voice`), `locked`, `hasVoiceprint`, `voiceSampleConfirmed`, `suggestions` and `rejected`. A suggestion carries `personID`, `name`, `identifierOnly`, `score`, `confidence` and `batchID`, and a rejected person carries `personID`, `name` and `identifierOnly`. `SpeakerShowPayload` adds the `meetingID` and the `title`.
 

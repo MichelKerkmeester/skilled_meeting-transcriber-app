@@ -21,7 +21,7 @@ An agent runs it before a speaker write to find the id that `speakers assign`, `
 
 ## 2. HOW IT WORKS
 
-`transcriber-cli speakers people` takes `--query` and `--limit`. `--limit` defaults to 50, and `SpeakerCLI.people` refuses a value outside 1 to 100 with `invalid_input` and "--limit must be between 1 and 100." `--query` keeps the people whose name starts with the given letters, and a query with no letter or digit returns no row.
+`transcriber-cli speakers people` takes `--query` and `--limit`. `--limit` defaults to 50, and `SpeakerCLI.people` refuses a value outside 1 to 100 with `invalid_input` and "--limit must be between 1 and 100." `--query` keeps people whose name or email holds a word that starts with the given letters, and a query with no letter or digit returns no row.
 
 The command calls `ensureDatabaseAvailable` and then `searchMeetingPeople`, which returns the people who take part in at least one meeting that is not deleted, sorted by name without regard to case. `peopleWithVoices` supplies the count of confirmed voice samples per person, and a person with none prints 0. The global `--db-path` or `--support-dir` option selects the database. A failure of the store read exits 6 with `database_error`. Every refusal prints the JSON failure envelope on stdout with `ok` `false`: the `--limit` refusal exits 4, no database at the path exits 5 with `database_unavailable`, and a call the parser refuses exits 4 with `invalid_input` and the fix "Run `transcriber-cli spec` for valid usage.". The envelope's `command` reads `transcriber-cli speakers people`, and the message never repeats a `--query` value or an address.
 

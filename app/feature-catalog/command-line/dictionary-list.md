@@ -21,13 +21,17 @@ An agent reads it to see what the dictionary holds before it adds, edits or remo
 
 ## 2. HOW IT WORKS
 
+### Query and payload
+
 `transcriber-cli dictionary list` takes `--query`, `--tag` or `--untagged`, `--replacement with|plain`, `--threshold strict|standard|loose`, `--sort newest|oldest|az|za` and `--limit`. `DictionaryCLI.query` turns the flags into the Dictionary screen's `DictionaryQuery`, with `newest` as the default sort. A value outside its choices fails with `invalid_input` and the list of choices, and so do `--tag` with `--untagged` and a `--limit` below 1. `--query` matches the text or the replacement of a word with case and accents ignored. `strict`, `standard` and `loose` mean a threshold above, at or below 85 percent. `--tag` is spelled the way `dictionary edit` stores a tag, trimmed with each run of spaces made one, and matched with case ignored, so `"  LANTERN "` names `lantern`. A blank `--tag` fails with `invalid_input` and "A tag cannot be blank." instead of matching no word and dropping the filter. A `--tag` no word carries is dropped, as the screen drops it, and `meta.warnings` says so.
 
 The command reads only the `custom_words` key of `<support-dir>/config.json` through `DictionaryConfigFile.read`. A missing file fails with `not_found` and exit 3, and the fix names `--support-dir`. `DictionaryBrowser.visible` filters and sorts the words the way the screen does, and `--limit` cuts the list after that. `shown` counts every matching word, `total` counts every word, `countLabel` is the screen's label, such as `3 of 12 words`, and `tagCounts` counts each tag over every word.
 
 Each word carries `id`, `word`, `replacement`, `thresholdPercent`, `tags` and `addedAt`, and a field with no value is left out of the JSON. `dictionaryState` reads `stored`, `absentKey` or `undecodable`. With no `custom_words` key, or a value that does not decode, the list holds Skilled Transcriber's built-in default (the one word `Skilled Transcriber`), `usesBuiltInDefault` is `true` and `meta.warnings` explains it. No other key of config.json is read or printed, and a read leaves config.json byte for byte as it was and adds no file to its folder.
 
-`main()` in `cli.swift` runs every `dictionary` command itself, so each refusal leaves the process with its own exit code: `not_found` 3, `invalid_input` 4, `database_error` 6, `config_changed` 7 and `config_overwritten` 8, never 1. A call the parser refuses, such as an unknown flag, a missing argument or a value of the wrong type, fails with `invalid_input`, exit 4 and the fix "Run `transcriber-cli spec` for valid usage." instead of the parser's usage exit 64. `--help` prints the help with exit 0.
+### Exit behavior
+
+`main()` in `cli.swift` runs every `dictionary` command itself, so each refusal leaves the process with its own exit code: `not_found` 3, `invalid_input` 4, `database_unavailable` 5, `database_error` 6, `config_changed` 7 and `config_overwritten` 8, never 1. A call the parser refuses, such as an unknown flag, a missing argument or a value of the wrong type, fails with `invalid_input`, exit 4 and the fix "Run `transcriber-cli spec` for valid usage." instead of the parser's usage exit 64. `--help` prints the help with exit 0.
 
 ---
 

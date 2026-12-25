@@ -20,9 +20,13 @@ A caller uses it to gather evidence for a question about past work without askin
 
 ## 2. HOW IT WORKS
 
+### Interval and sources
+
 `transcriber-cli history sample` takes `from` and `until` timestamps, an inclusive start and an exclusive end. Both must carry a timezone, and `HistorySample.date` rejects a value without one. The interval may span at most 31 days, and `query` accepts at most 300 UTF-8 bytes.
 
 `sources` takes a comma-separated list from `meetings`, `dictations`, `commands`, `quill`, `cotypist` and `chat`. Omitting `--sources` or passing an empty list fails with `invalid_input` and exit 4, and the message is "Choose at least one source with --sources, such as meetings,dictations." An unknown source name still fails with `invalid_input` and the message "Unknown history source: <name>".
+
+### Local read and payload
 
 The command reads only the local database, each source when a chosen kind needs it, and makes no model call.
 

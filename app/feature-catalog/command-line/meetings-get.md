@@ -21,9 +21,13 @@ A caller runs it with an id from `meetings list` to read the detail payload of t
 
 ## 2. HOW IT WORKS
 
+### Meeting payload
+
 `transcriber-cli meetings get <id>` builds a `CLIContext` and calls `ensureDatabaseAvailable`. When the database file is missing the command fails with a database unavailable error instead of an empty result.
 
 The command reads the meeting through `withMigration` and `meeting(id:)`, then prints a `MeetingDetailPayload` in the success envelope. The payload holds `id`, `title`, `startTime`, `durationSeconds`, `rawTranscript`, `formattedNotes`, `wordCount`, `folderID`, `status`, `manualNotes`, `notesState`, `calendarEventID`, `micAudioPath`, `systemAudioPath`, `savedRecordingPath`, `selectedTemplateID`, `selectedTemplateName`, `selectedTemplateKind`, `selectedTemplatePrompt`, `visualContext`, `captureMode`, `captureModeSegments` and `transcriptionModel`.
+
+### Names and refusals
 
 `MeetingDetailPayload` fills `rawTranscript` through `SpeakerNameLayer.resolve` with the names the command reads through `speakerDisplayNames`. `data.rawTranscript` shows an applied name on the label at the start of a line. A name that is empty or is only an address or a phone number is left out.
 

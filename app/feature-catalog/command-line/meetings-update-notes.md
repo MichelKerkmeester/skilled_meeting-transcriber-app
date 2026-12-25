@@ -21,9 +21,13 @@ An agent or a script uses it when it already holds the full notes body for an ex
 
 ## 2. HOW IT WORKS
 
+### Input and validation
+
 The caller passes the meeting ID as an argument and supplies the new body with `--stdin` or `--file`. `validate()` accepts exactly one of the two options and rejects a call that uses both or neither with "Use exactly one of --stdin or --file."
 
 Before the write, the command calls `ensureDatabaseAvailable` and reads the meeting by ID. An unknown ID fails with `not_found` and "No meeting exists with id ...". The global `--db-path` or `--support-dir` option selects the database.
+
+### Write and response
 
 `--stdin` reads all of standard input and decodes it as UTF8. `--file` reads the path as UTF8. The command trims the body only to test it. A body of whitespace alone fails with "Meeting notes cannot be empty." Otherwise `updateMeetingNotes` stores the body as given, `postDataDidChange` posts the data-change notification and the success envelope carries a fresh `MeetingDetailPayload`.
 

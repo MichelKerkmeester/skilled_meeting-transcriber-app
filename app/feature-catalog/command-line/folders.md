@@ -1,7 +1,8 @@
 ---
 title: "Manage meeting folders from the command line"
-description: "transcriber-cli lists, creates, renames, moves, reorders and deletes meeting folders and files meetings, with dry runs, backups and an open-app relay."
+description: "The folders commands list, create, rename, move, reorder and delete meeting folders and file meetings, with dry runs, private backups, a confirmed delete and an open-app relay."
 trigger_phrases:
+  - "Manage meeting folders from the command line"
   - "transcriber-cli folders"
   - "create a meeting folder from the command line"
   - "delete a meeting folder from the command line"
@@ -21,11 +22,15 @@ Create, rename, move or delete a folder only through transcriber-cli folders and
 
 ## 2. HOW IT WORKS
 
+### Listing and writes
+
 `folders list` prints every folder with its id, name, parent, depth-first order, depth, recursive meeting count and direct meeting count. A broken tree still lists every row. A folder missing from `folder_order` stands last by id.
 
 `folders create`, `rename`, `move`, `reorder`, `file` and `delete` take `--dry-run`. Unknown folder, parent and meeting ids, an empty name, a sibling name compared without case or outer spaces, a cycle and a reorder target outside the siblings are refused with a code and a fix. A meeting list is checked and written in one transaction, so one unknown id changes none of them. Moving a folder to its present parent or position is a no-op with no backup and no notice.
 
 Every real write first makes a dated `folders-backup-<stamp>.json` beside the database, mode 0600. It holds every folder row and only the touched meeting ids and folder ids, never a meeting title. The write reads back before it posts `com.skilled.transcriber.foldersChanged` once, with no object or user info and immediate delivery.
+
+### Reorder, filing and rules
 
 `folders reorder` moves a folder and its descendants before or after a sibling. It also copies the settings file to a dated backup and changes only `folder_order`, preserving every other key's bytes. It reads the key back after 1.5 seconds when the app runs, retries once from the current file and tree and fails loudly with both backups on a second miss.
 
@@ -33,9 +38,11 @@ Every real write first makes a dated `folders-backup-<stamp>.json` beside the da
 
 Rename and delete read `filing_rules` only from the file that `--filing-rules` names. A rule that names the old folder produces a warning with its rule number only, never the rule text. A missing file produces no warning.
 
+### Open-app relay
+
 `DictionaryExternalChangeRelay` hears the folder notice and calls `FolderExternalChangeRelay.reload`. It reads folders and meetings again and takes `folder_order` from disk into memory without saving the older order over it. Selection, browser history, page history and visible undo drop references to a folder that is gone. Registered filing closures check the current tree before they write.
 
-The speaker commands may also write while the app is open. Their existing backup advice stays unchanged.
+The speaker commands may also write while the app is open. The remove-person undo note recommends `sqlite3 <db> '.backup <copy>'` before the real run.
 
 ---
 

@@ -48,7 +48,7 @@ Preconditions:
 13. Run `transcriber-cli dictionary remove Caivex Plinthwick --dry-run --support-dir "$S"`.
 14. Run `transcriber-cli dictionary remove Caivex Plinthwick --support-dir "$S"`, then look at the **Dictionary** page of the lane app.
 15. Run `T=$(mktemp -d) && printf '{}\n' > "$T/config".json` in Terminal. This makes an empty temporary folder whose settings file holds no dictionary, so it shows Skilled Transcriber's built-in default word `Skilled Transcriber`. It is not the lane's folder and not your own.
-16. Run `transcriber-cli dictionary add TRANSCRIBER --dry-run --support-dir "$T"`.
+16. Run `transcriber-cli dictionary add "SKILLED TRANSCRIBER" --dry-run --support-dir "$T"`.
 17. Run `transcriber-cli dictionary add Caivex --dry-run --support-dir "$T"`.
 18. Run `transcriber-cli dictionary add Caivex --support-dir "$T"`.
 
@@ -66,7 +66,7 @@ Preconditions:
 - Step 12: exit status 0, `word.word` is `Caivex` and `word.thresholdPercent` is 90.
 - Step 13: exit status 0, `dryRun` is `true` and `removed` lists `Caivex` and `Plinthwick`.
 - Step 14: exit status 0, `written` is `true` and `verified` is `true`. Within a few seconds the lane's **Dictionary** page shows neither word.
-- Step 16: exit status 4, `error.code` is `invalid_input`, the message says `TRANSCRIBER` is already in the dictionary as `Skilled Transcriber`, and `error.fix` reads ``Use `transcriber-cli dictionary edit 'Skilled Transcriber'` to change it.``, naming the word and not an id, because the built-in default word gets a new id on every run.
+- Step 16: exit status 4, `error.code` is `invalid_input`, the message says `SKILLED TRANSCRIBER` is already in the dictionary as `Skilled Transcriber`, and `error.fix` reads ``Use `transcriber-cli dictionary edit 'Skilled Transcriber'` to change it.``, naming the word and not an id, because the built-in default word gets a new id on every run.
 - Step 17: exit status 0, `dryRun` is `true`, `dictionaryState` is `absentKey`, `usesBuiltInDefault` is `true` and `after` holds `Skilled Transcriber` and `Caivex`.
 - Step 18: exit status 0, `written` is `true`, `verified` is `true`, `dictionaryState` is `stored` and `usesBuiltInDefault` is `false`. `backupPath` names a `config-backup-<yyyy-MM-dd-HHmmss>.json` file in the temporary folder, and `meta.warnings` says this change was made to Skilled Transcriber's built-in default words and the result is now stored.
 

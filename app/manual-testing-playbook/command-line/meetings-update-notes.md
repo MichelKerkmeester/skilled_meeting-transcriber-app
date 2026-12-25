@@ -42,7 +42,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 2: the **Notes** view shows the transcript of the fixture meeting or the summary it already had.
+- Step 2: the **Notes** view shows the generated notes required by the precondition, not the raw transcript.
 - Step 6: exit status 0 and `data.formattedNotes` holds the sentence you saved.
 - Step 7: `data.rawTranscript` still holds the spoken transcript and `data.manualNotes` is unchanged.
 - Step 8: the **Notes** view shows `We keep the Kestrelite frames and drop the painted glass.` and no transcript.

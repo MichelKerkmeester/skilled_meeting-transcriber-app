@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that reject removes the suggestion of one label and records that the label is not that person, that its dry run changes nothing and that the printed undo, an assign, names the label and clears the rejection. It matters because reject has no undo command of its own.
+This scenario checks the reject command and its result in the lane. It also checks that reject removes the suggestion of one label and records that the label is not that person, that its dry run changes nothing and that an assign to the same person names the label and clears the rejection. It matters because reject has no undo command of its own.
 
 ---
 

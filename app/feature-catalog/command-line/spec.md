@@ -25,7 +25,7 @@ A caller reads it before running a command. The CLI also points at it in the fix
 
 The entries come from `TranscriberCLI.specPayload()`. In this fork the list also holds `meetings search`. Running `transcriber-cli` with no subcommand reaches `TranscriberCLI.run()` and prints the same payload under the command name `transcriber-cli`.
 
-When a caller passes an argument that the parser rejects, `TranscriberCLI.exit(withError:)` prints a failure envelope whose `fix` field tells the caller to run `transcriber-cli spec`. A rejection under `speakers` or `dictionary` prints an `invalid_input` envelope of its own with exit 4 and the same fix, and every other parser rejection keeps the spec fix under the parser's own usage exit.
+When a caller passes an argument that the parser rejects, `TranscriberCLI.exit(withError:)` prints a failure envelope whose `fix` field tells the caller to run `transcriber-cli spec`. A rejection under `speakers`, `dictionary` or `folders` prints an `invalid_input` envelope with exit 4 and the fix "Run `transcriber-cli spec` for valid usage.", while every other parser rejection keeps that spec fix under the parser's own usage exit.
 
 ---
 
