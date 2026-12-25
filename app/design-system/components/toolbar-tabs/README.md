@@ -2,7 +2,7 @@
 
 The icon-over-label tab row in the Settings page section navigation with optional count or dot badges. Tier 2, a behaviour model and a Root with named slots. Follows the macOS settings toolbar and the WAI-ARIA tabs pattern.
 
-**Anatomy.** Tabs laid out horizontally. Each tab holds an icon over a label and an optional count or dot badge. `TranscriberToolbarTabButton` draws one tab.
+**Anatomy.** Tabs laid out horizontally. Each tab holds an icon over a label and an optional count or dot badge. `TranscriberToolbarTabButton` draws one tab. A count capsule starts 2 points inside the glyph's trailing corner and grows away from it, so more digits never cover the glyph.
 
 **Variants and sizes.** Four axes. `badge` has `count` and `dot`. `distributesWidth`, off by default, gives every tab an equal share of the row, as the Settings page does below its 1024 point threshold. `showsSelection`, on by default, hides the selected fill when false, as the page does while a search moves the attention to the results. `scrolls`, off by default, lets a row that is wider than its place scroll and keep the open tab in sight. One size from the toolbar metrics.
 

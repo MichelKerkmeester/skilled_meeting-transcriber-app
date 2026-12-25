@@ -5,6 +5,7 @@
 // The shared action bar is the first row of every list page, joined to the page header under it,
 // while floating panels and document pages keep it as their foot. Its label uses the secondary
 // heading role, so it never scales twice with the window zoom.
+import AppKit
 import Foundation
 import SwiftUI
 import Testing
@@ -208,6 +209,31 @@ struct ActionBarHeaderTests {
             #expect(shows("Open meeting") && shows("Actions"), "\(width)")
             #expect(shows("Ask") == keepsAsk, "\(width)")
         }
+    }
+
+    @Test("A count badge with more digits grows away from its tab's glyph")
+    @MainActor
+    func countBadgeGrowsAwayFromTheGlyph() throws {
+        func picture(_ hits: Int) throws -> NSBitmapImageRep {
+            let tab = TranscriberToolbarTab(id: 0, title: "A", symbol: "gearshape", badge: .count(hits))
+            let button = TranscriberToolbarTabButton(tab: tab, isSelected: false, showsFocus: false,
+                                                     position: "Tab 1 of 1", action: {})
+            return NSBitmapImageRep(cgImage: try #require(ImageRenderer(content: button).cgImage))
+        }
+        let one = try picture(1)
+        let two = try picture(24)
+        try #require(one.pixelsWide == two.pixelsWide && one.pixelsHigh == two.pixelsHigh)
+        // The tab is at its least width with the glyph in the middle. Up to just past that middle
+        // the glyph stands alone, whatever the count.
+        let glyphSide = Int(rem(TranscriberToolbarTabsMetrics.tabMinWidth / 2 + 4))
+        let coversGlyph = (0..<glyphSide).contains { x in
+            (0..<one.pixelsHigh).contains { y in one.colorAt(x: x, y: y) != two.colorAt(x: x, y: y) }
+        }
+        #expect(!coversGlyph)
+        let drawsBoth = (glyphSide..<one.pixelsWide).contains { x in
+            (0..<one.pixelsHigh).contains { y in one.colorAt(x: x, y: y) != two.colorAt(x: x, y: y) }
+        }
+        #expect(drawsBoth, "the two counts drew alike")
     }
 
     @Test("The main action stands before the second action and the key hint")

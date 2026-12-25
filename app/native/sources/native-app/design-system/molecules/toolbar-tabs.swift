@@ -54,12 +54,14 @@ enum TranscriberToolbarTabsMetrics {
     static let dotSize: CGFloat = 6
     /// The dot sits just off the glyph's top corner.
     static let dotOffset = CGSize(width: 4, height: -1)
-    /// The count capsule: the metadata size floor, round for one digit, past the glyph's corner so
-    /// the number never sits on the glyph.
+    /// The count capsule: the metadata size floor, round for one digit. It starts just inside the
+    /// glyph's corner and grows away from it, so more digits never cover the glyph.
     static let countTextSize: CGFloat = 11
     static let countHeight: CGFloat = 15
     static let countPadding: CGFloat = 4
-    static let countOffset = CGSize(width: 13, height: -5)
+    /// How far the capsule's leading edge reaches back over the glyph's frame.
+    static let countOverlap: CGFloat = 2
+    static let countRise: CGFloat = -5
 }
 
 /// Where a key moves the selection in a tab list. Plain values, so a test reaches the keys
@@ -347,6 +349,7 @@ struct TranscriberToolbarTabButton<ID: Hashable>: View {
     private var badge: some View {
         switch tab.badge {
         case .count(let hits):
+            let overlap = rem(TranscriberToolbarTabsMetrics.countOverlap)
             // The chip fill alone nearly matches the toolbar and the selected fill, so the capsule
             // takes an edge to read as a badge on both.
             Text("\(hits)")
@@ -359,8 +362,9 @@ struct TranscriberToolbarTabButton<ID: Hashable>: View {
                 .background(TranscriberTheme.surfacePrimary, in: Capsule())
                 .overlay { Capsule().strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline) }
                 .fixedSize()
-                .offset(x: rem(TranscriberToolbarTabsMetrics.countOffset.width),
-                        y: rem(TranscriberToolbarTabsMetrics.countOffset.height))
+                .offset(y: rem(TranscriberToolbarTabsMetrics.countRise))
+                // Pinned by its leading edge: a trailing pin would grow extra digits over the glyph.
+                .alignmentGuide(.trailing) { $0[.leading] + overlap }
         case .dot:
             Circle()
                 .fill(TranscriberTheme.accent)
