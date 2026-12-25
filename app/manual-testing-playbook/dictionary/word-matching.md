@@ -42,7 +42,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 3: two new rows appear and the count label in the filter bar is two higher than before step 1.
+- Step 3: two new rows appear and the count label in the action bar is two higher than before step 1.
 - Step 4: the meeting window opens with a recording control that reads **Stop**.
 - Step 6: the header no longer shows **Stop**.
 - Step 7: the meeting detail offers **Notes** and **Transcript** above the text.
