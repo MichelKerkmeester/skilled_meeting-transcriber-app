@@ -275,11 +275,12 @@ struct TodayLiveFooterForm: Hashable {
 enum TodayCardFooterLogic {
     /// The forms of the recording card's last line, the card taking the first that fits. The badge
     /// leaves first, because the time line already says live, then Stop loses its word, and the key
-    /// cap stays to the last. A paused card keeps its badge, the one word on it that says Paused.
+    /// cap stays to the last. A paused card keeps its badge, the one word on it that says Paused,
+    /// and its key cap leaves before the word Stop does.
     static func liveForms(isPaused: Bool) -> [TodayLiveFooterForm] {
         let full = TodayLiveFooterForm(showsShortcut: true)
         if isPaused {
-            return [full, TodayLiveFooterForm(showsStopLabel: false, showsShortcut: true),
+            return [full, TodayLiveFooterForm(), TodayLiveFooterForm(showsStopLabel: false, showsShortcut: true),
                     TodayLiveFooterForm(showsStopLabel: false)]
         }
         return [
@@ -401,6 +402,18 @@ enum TodayLiveClockLogic {
 
 /// The width of one mark on the day line.
 enum TodayDayLineLogic {
+    /// Where a card's mark ends, as a share of the drawn window. A recording without a running
+    /// capture ends at the length it saved, so its mark stops there and runs under nothing later.
+    /// The card that actually records keeps the span the overview gave it, which runs to now.
+    static func endFraction(for card: TodayCard, recordingID: Int64?, spanEnd: Double,
+                            windowStart: Date, windowEnd: Date) -> Double {
+        guard TodayOverviewLogic.isInterrupted(card, recordingID: recordingID) else { return spanEnd }
+        let length = windowEnd.timeIntervalSince(windowStart)
+        guard length > 0 else { return spanEnd }
+        let end = card.start.addingTimeInterval(card.storedLength)
+        return min(1, max(0, end.timeIntervalSince(windowStart) / length))
+    }
+
     /// A mark that runs into the next one stops a gap short of it, so two meetings that touch do
     /// not draw as one long bar. Meetings that overlap by more keep their length.
     static func markWidth(x: CGFloat, end: CGFloat, nextX: CGFloat?, minimum: CGFloat, gap: CGFloat) -> CGFloat {
@@ -1007,10 +1020,11 @@ struct TodayOverviewBand: View {
         .accessibilityLabel(title)
     }
 
-    /// The soft edge of the card row on each side that hides cards: a 24 point fade from the page
-    /// ground to clear, laid over the viewport. The row rests on whole cards, so the fade is the
-    /// sign that more follow. Only the sides that hide cards draw it, from the live scroll
-    /// geometry, and it takes no clicks.
+    /// The soft edge of the card row on each side that hides cards: a fade from the page ground to
+    /// clear, laid over the viewport. The leading fade is as wide as the card's side inset, so it
+    /// ends where the resting card's text starts, and the trailing fade keeps 24 points. The row
+    /// rests on whole cards, so the fade is the sign that more follow. Only the sides that hide
+    /// cards draw it, from the live scroll geometry, and it takes no clicks.
     private func stripFade(cards: Int) -> some View {
         let content = TodayStripLogic.contentWidth(cards: cards, card: stripCardSide,
                                                    spacing: TranscriberTheme.spacing8)
@@ -1019,7 +1033,7 @@ struct TodayOverviewBand: View {
         let ground = TranscriberTheme.backgroundBase
         return HStack(spacing: 0) {
             LinearGradient(colors: [before ? ground : .clear, .clear], startPoint: .leading, endPoint: .trailing)
-                .frame(width: TranscriberTheme.spacing24)
+                .frame(width: TranscriberTheme.spacing12)
             Spacer(minLength: 0)
             LinearGradient(colors: [.clear, after ? ground : .clear], startPoint: .leading, endPoint: .trailing)
                 .frame(width: TranscriberTheme.spacing24)
@@ -1289,7 +1303,7 @@ struct TodayOverviewBand: View {
     private static var finishedTitleInset: CGFloat { rem(10 + 15 + 10) }
 
     static let maximumColumns = 8
-    static let cardMinimumWidth: CGFloat = 132
+    static let cardMinimumWidth: CGFloat = 136
     /// The narrowest card of the row that scrolls sideways, wide enough for its Stop or Join and
     /// for the time beside the capture mode signs.
     static let stripCardMinimumWidth: CGFloat = 176
@@ -1543,8 +1557,14 @@ private struct TodayCardView: View {
             }
         case .upcoming:
             if resolvedRowAction.action != .none {
-                rowButton(resolvedRowAction, showsLabel: true,
-                          showsShortcut: showsReturnShortcut, leadsFooter: true)
+                // The key cap leaves first on a narrow card, so the word, the face, Return and
+                // the help stay inside the card at every width.
+                ViewThatFits(in: .horizontal) {
+                    rowButton(resolvedRowAction, showsLabel: true,
+                              showsShortcut: showsReturnShortcut, leadsFooter: true)
+                    rowButton(resolvedRowAction, showsLabel: true,
+                              showsShortcut: false, leadsFooter: true)
+                }
             }
         case .recorded(let status):
             TranscriberBadge(text: card.statusLabel, tone: status == .processing ? .warning : (status == .failed ? .destructive : .neutral),
@@ -1747,10 +1767,15 @@ private struct TodayDayLine: View {
         let spans = overview.spans
         return spans.indices.compactMap { index in
             guard index < overview.cards.count else { return nil }
+            let card = overview.cards[index]
             let x = spans[index].start * width
             let nextX = index + 1 < spans.count ? spans[index + 1].start * width : nil
-            return Mark(card: overview.cards[index], x: x,
-                        width: TodayDayLineLogic.markWidth(x: x, end: spans[index].end * width, nextX: nextX,
+            let end = TodayDayLineLogic.endFraction(for: card, recordingID: recordingID,
+                                                    spanEnd: spans[index].end,
+                                                    windowStart: overview.windowStart,
+                                                    windowEnd: overview.windowEnd) * width
+            return Mark(card: card, x: x,
+                        width: TodayDayLineLogic.markWidth(x: x, end: end, nextX: nextX,
                                                            minimum: MeetingsTodayOverviewMetrics.dayMarkMinimum,
                                                            gap: MeetingsTodayOverviewMetrics.dayMarkGap))
         }

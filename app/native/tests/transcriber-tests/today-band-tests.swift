@@ -975,6 +975,7 @@ struct TodayBandPageTests {
         ])
         #expect(TodayCardFooterLogic.liveForms(isPaused: true) == [
             TodayLiveFooterForm(showsShortcut: true),
+            TodayLiveFooterForm(),
             TodayLiveFooterForm(showsStopLabel: false, showsShortcut: true),
             TodayLiveFooterForm(showsStopLabel: false),
         ])
@@ -1011,6 +1012,29 @@ struct TodayBandPageTests {
         #expect(TodayDayLineLogic.markWidth(x: 0, end: 40, nextX: 60, minimum: 4, gap: 1) == 40)
         #expect(TodayDayLineLogic.markWidth(x: 0, end: 40, nextX: 20, minimum: 4, gap: 1) == 40)
         #expect(TodayDayLineLogic.markWidth(x: 0, end: 40, nextX: nil, minimum: 4, gap: 1) == 40)
+    }
+
+    @Test("An interrupted meeting's mark ends at the length it saved, and only the recording runs to now")
+    func interruptedMarkEndsAtItsLength() throws {
+        let start = try #require(Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 15, hour: 9)))
+        let windowStart = try #require(Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 15, hour: 8)))
+        let windowEnd = try #require(Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 15, hour: 18)))
+        let interrupted = TodayCard(id: .meeting(1), kind: .live, title: "Left over", start: start,
+                                    end: windowEnd, storedLength: 1_800)
+        // Thirty minutes from 9:00 in a window from 8:00 to 18:00 ends at 0.15, not at now.
+        #expect(TodayDayLineLogic.endFraction(for: interrupted, recordingID: nil, spanEnd: 0.9,
+                                               windowStart: windowStart, windowEnd: windowEnd) == 0.15)
+        #expect(TodayDayLineLogic.endFraction(for: interrupted, recordingID: 2, spanEnd: 0.9,
+                                               windowStart: windowStart, windowEnd: windowEnd) == 0.15)
+        // The card that actually records keeps the span that runs to now.
+        #expect(TodayDayLineLogic.endFraction(for: interrupted, recordingID: 1, spanEnd: 0.9,
+                                               windowStart: windowStart, windowEnd: windowEnd) == 0.9)
+        // With nothing saved the mark ends at its start and markWidth gives it the least width.
+        let empty = TodayCard(id: .meeting(3), kind: .live, title: "Unstarted", start: start,
+                              end: windowEnd, storedLength: 0)
+        let end = TodayDayLineLogic.endFraction(for: empty, recordingID: nil, spanEnd: 0.9,
+                                                windowStart: windowStart, windowEnd: windowEnd)
+        #expect(TodayDayLineLogic.markWidth(x: end * 1_000, end: end * 1_000, nextX: nil, minimum: 4, gap: 1) == 4)
     }
 
     @Test("However many meetings a day has, the list keeps more than half of the page at 1225 by 800")
@@ -1268,6 +1292,39 @@ extension TranscriberZoomGlobalTests {
         #expect(page.outside.filter { !$0.contains("Coming up") } == [])
         // The hint may leave for the date, the key it names does not.
         if comingUp { #expect(await page.key(.shortcut(MeetingsBottomEdge.todayShortcut))) }
+    }
+
+    @Test("At 150 percent the upcoming card keeps its footer in its column in both windows, and the list keeps half of the short page")
+    func upcomingFooterStaysInItsColumn() async throws {
+        setGlobalZoom(.percent150)
+        defer { setGlobalZoom(.actualSize) }
+        // The pane beside the sidebar, in points before the zoom: 620 in a 1225 point window
+        // and 743 in a 1410 point one. A column there holds the Join & transcribe word on its
+        // own, without its key cap, which leaves first on a narrow card.
+        for pane in [CGFloat(620), 743] {
+            let columns = TodayOverviewBand.columns(forWidth: pane)
+            let share = ((pane - 32) - CGFloat(columns - 1) * 8) / CGFloat(columns)
+            #expect(share >= TodayOverviewBand.cardMinimumWidth, "the \(pane) pane: \(share)")
+            #expect(share >= TodayStripLogic.cardWidth(holding: "Join & transcribe"), "the \(pane) pane: \(share)")
+        }
+        let source = try String(contentsOf: URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("sources/native-app/meetings-today-overview.swift"), encoding: .utf8)
+        #expect(source.contains("showsShortcut: showsReturnShortcut, leadsFooter: true)"))
+        #expect(source.contains("showsShortcut: false, leadsFooter: true)"))
+        for size in [TodayBandPage.zoomed, TodayBandPage.zoomedWide] {
+            let page = try TodayBandPage([.init(title: "Done", minutesAgo: 180),
+                                          .init(title: "Working", minutesAgo: 90, status: .processing)],
+                                         events: ["Review", "Planning", "Handover"], size: size, view: nil)
+            defer { page.close() }
+            #expect(await page.reaches { page.card("Review") != nil })
+            let card = TodayBandPage.frame(try #require(page.card("Review")))
+            #expect(card.width >= rem(TodayOverviewBand.cardMinimumWidth) - 1, "\(card) on \(size)")
+            #expect(card.maxX <= page.probe.window.frame.maxX + 1, "\(card) on \(size)")
+            #expect(page.outside.filter { !$0.contains("Coming up") } == [], "\(size)")
+            #expect(page.bandHeight <= rem(146), "\(size): \(page.bandHeight)")
+            #expect(page.roomBelow >= page.host.bounds.height * 0.5, "\(size): \(page.roomBelow)")
+        }
     }
 
     @Test("At 150 percent the first meeting row of a 1225 by 800 window starts high enough under the band")
