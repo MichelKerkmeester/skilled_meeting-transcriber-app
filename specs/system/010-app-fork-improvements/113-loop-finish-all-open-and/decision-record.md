@@ -1830,6 +1830,16 @@ Read as: the README at the root of the Transcriber repository matches the app af
 
 ---
 
+### Q112
+
+Asked on 25 December at about 08:26, in the operator's words: "Speed, use deepseek flash 1214 max opencode go for 1 round and muse embed max thinking both openxode go and tell me which model performed better, same for design ask 1 opus medium to analyze the results not 2, just 1 persistsnt or dormant so it can tell us which model is better to use".
+
+Speed round 5 ran on DeepSeek V4.1 Flash 1214 max and round 6 runs on Muse Ember 1.1 max. Design round 14 is Muse Ember's and round 15 runs on DeepSeek, builds included, which lifts Q109 for that round only. Two rounds never hold the same work, so both models also get a few identical briefs. One Opus 5.6 medium in one lasting conversation judges those without knowing which model made what, then names the better model for each kind of work.
+
+### Q113
+
+Asked on 25 December at about 08:28: "Cap speed at 10". The speed loop ends after round 10 at the latest. Before that the limit was 15.
+
 ## Appendix: Goal Decisions Before the 2026-12-21 Cut
 
 The goal was over its size limit, so its decisions were shortened. These are the earlier rows word for word. Where a row differs from `goal.md`, `goal.md` wins.
