@@ -661,12 +661,18 @@ struct ModelsView: View {
         return ScrollViewReader { proxy in
             SidebarFadingScroll(surface: TranscriberTheme.backgroundBase,
                                 cue: .words(leadingInset: TranscriberTheme.spacing16),
-                                keepsSystemScroller: true) {
+                                keepsSystemScroller: true,
+                                // The matching settings draw whatever the cue covers, so it
+                                // stands only over a list of models alone.
+                                cuesAbove: inputs.settingsMatches == nil) {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     ForEach(inputs.sections) { section in
                         TranscriberListSectionHeader(title: section.title)
                             // A heading leaves with its first row, so none stands alone over "More below".
-                            .modifier(SidebarWholeRow(room: rem(TranscriberListMetrics.avatarRowHeight)))
+                            .modifier(SidebarWholeRow(room: section.entries.first.map {
+                                ModelsListRowLayout.drawnHeight($0, makerWidth: inputs.makerWidth,
+                                                                nameWidth: inputs.nameWidths?[$0.id])
+                            } ?? 0))
                         ForEach(section.entries) { entry in
                             let actions = entryActions(entry)
                             ModelsListRow(entry: entry,
@@ -675,7 +681,11 @@ struct ModelsView: View {
                                           chips: rowChips(for: entry, settings: inputs.chipSettings),
                                           controller: controller,
                                           onChooseBodhanVariant: { model in chooseBodhanVariant(model) },
-                                          onSelect: { list.selection = entry.id },
+                                          onSelect: {
+                                              list.selection = entry.id
+                                              // The next arrow then scrolls, also back to the old target.
+                                              list.scrollTarget = nil
+                                          },
                                           onActivate: {
                                               list.selection = entry.id
                                               runPrimary(entry)
@@ -717,15 +727,24 @@ struct ModelsView: View {
                 .padding(.top, TranscriberTheme.spacing4)
                 .padding(.bottom, TranscriberTheme.spacing12)
             }
-            .onChange(of: list.scrollTarget) { _, target in
-                guard let target else { return }
+            .onChange(of: ModelsListPosition(selection: list.selection, target: list.scrollTarget)) { previous, position in
+                guard let target = position.target, target != previous.target else { return }
                 // Arrow keys move the list as little as they must; a jump to a category or a
                 // tour step brings its row to the middle.
-                proxy.scrollTo(target, anchor: pendingCenteredScroll == target ? .center : nil)
+                if pendingCenteredScroll == target {
+                    proxy.scrollTo(target, anchor: .center)
+                } else {
+                    show(target, from: previous.selection, in: inputs.order, with: proxy)
+                }
                 pendingCenteredScroll = nil
             }
             .onChange(of: inputs.settingsMatchTargetID) { _, target in
-                if let target { proxy.scrollTo(target) } else if let row = inputs.selection { proxy.scrollTo(row) }
+                if let target {
+                    proxy.scrollTo(target)
+                } else if let row = inputs.selection {
+                    // Back from the settings under the list, so from below.
+                    show(row, from: row, in: inputs.order, with: proxy)
+                }
             }
             // A model picked with the pointer takes the keys back from the settings.
             .onChange(of: list.selection) { inputs.settingsMatches?.matches.cursor.wrappedValue = nil }
@@ -736,6 +755,15 @@ struct ModelsView: View {
                 proxy.scrollTo(target, anchor: .center)
             }
         }
+    }
+
+    /// Brings the chosen row into view and keeps it clear of the cue over the list.
+    private func show(_ target: String, from previous: String?, in order: [String], with proxy: ScrollViewProxy) {
+        let reveal = ModelsListLogic.reveal(target, from: previous, in: order)
+        guard reveal.id != target else { return proxy.scrollTo(target, anchor: reveal.anchor) }
+        // The row itself first, for one that is far off, then the row before it for the room.
+        proxy.scrollTo(target)
+        DispatchQueue.main.async { proxy.scrollTo(reveal.id) }
     }
 
     /// The tour steps that point at a model now point at its row: the step's card shows in the
@@ -3482,6 +3510,12 @@ private final class ModelsSettingsMatchesBox: Equatable {
     static func == (left: ModelsSettingsMatchesBox, right: ModelsSettingsMatchesBox) -> Bool {
         left === right
     }
+}
+
+/// The chosen row and the row asked to show, watched together so a scroll knows where it came from.
+private struct ModelsListPosition: Equatable {
+    let selection: String?
+    let target: String?
 }
 
 /// Everything the Models list draws that belongs to the page value. The rows are described again

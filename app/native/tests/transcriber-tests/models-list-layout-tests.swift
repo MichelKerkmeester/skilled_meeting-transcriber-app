@@ -517,6 +517,53 @@ struct ModelsListRowLayoutTests {
         #expect(TranscriberListMetrics.rowHeight == 36)
     }
 
+    @Test("A heading keeps exactly the room its first row is drawn at")
+    func headingRoom() {
+        func height(_ kind: ModelsListEntry.Kind, _ title: String, makerWidth: CGFloat?,
+                    nameWidth: CGFloat? = nil) -> CGFloat {
+            let entry = ModelsListEntry(category: .dictation, kind: kind, title: title, size: "~450 MB",
+                                        logo: nil, summary: "", status: .download)
+            return ModelsListRowLayout.drawnHeight(entry, makerWidth: makerWidth, nameWidth: nameWidth)
+        }
+        // With the company in its own column the row has one line, so more room would drop the heading.
+        #expect(height(.family(.parakeet), "Parakeet", makerWidth: 80) == rem(TranscriberListMetrics.rowHeight))
+        #expect(height(.family(.parakeet), "Parakeet", makerWidth: nil) == rem(TranscriberListMetrics.avatarRowHeight))
+        // A name on two lines over its company is a third line, past the height of two.
+        #expect(height(.family(.bodhanCore), "Bodhan Core", makerWidth: nil, nameWidth: 1)
+                > rem(TranscriberListMetrics.avatarRowHeight))
+    }
+
+    @Test("A move up shows the row before the target, so the cue over the list never covers it")
+    func revealClearsTheCue() {
+        let order = ["a", "b", "c", "d"]
+        typealias Reveal = ModelsListLogic.Reveal
+        #expect(ModelsListLogic.reveal("b", from: "c", in: order) == Reveal(id: "a", anchor: nil))
+        #expect(ModelsListLogic.reveal("d", from: "c", in: order) == Reveal(id: "d", anchor: nil))
+        // At rest nothing says which way, and the first row rests the list at its top.
+        #expect(ModelsListLogic.reveal("c", from: nil, in: order) == Reveal(id: "c", anchor: nil))
+        #expect(ModelsListLogic.reveal("a", from: "b", in: order) == Reveal(id: "a", anchor: .center))
+        // Back from below the list to the row it left.
+        #expect(ModelsListLogic.reveal("d", from: "d", in: order) == Reveal(id: "c", anchor: nil))
+    }
+
+    @Test("A hosted pane says where the audio goes once, and each action group hides on its own")
+    func paneSaysAudioOnceAndKeepsFittingActions() throws {
+        let view = try String(contentsOf: URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("sources/native-app/models-view.swift"), encoding: .utf8)
+        let card = try #require(view.range(of: "private func hostedCard"))
+        let cardEnd = try #require(view.range(of: "private func dictationCard", range: card.upperBound..<view.endIndex))
+        #expect(!view[card.upperBound..<cardEnd.lowerBound].contains("sendsAudio"))
+        let groups = try #require(view.range(of: "private func inspectorActionGroups"))
+        let groupsEnd = try #require(view.range(of: "private func inspectorField", range: groups.upperBound..<view.endIndex))
+        let body = view[groups.upperBound..<groupsEnd.lowerBound]
+        let wholeRow = try #require(body.range(of: ".modifier(SidebarWholeRow())"))
+        let outerInset = try #require(body.range(of: ".padding(.top, TranscriberTheme.spacing4)"))
+        // Fails when one wrapper around every group lets a cut Delete hide Update as well.
+        #expect(wholeRow.lowerBound < outerInset.lowerBound)
+        #expect(body.components(separatedBy: "SidebarWholeRow").count == 2)
+    }
+
     @Test("The status column measures its widest word as the row draws it")
     func widestStatusLabelFitsTheMeasuredColumn() {
         let statuses: [ModelsListStatus] = [

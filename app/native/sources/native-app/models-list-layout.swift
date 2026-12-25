@@ -511,6 +511,23 @@ enum ModelsListLogic {
         guard let preferred = splitBeforeDisclosure(facts, disclosure: fact)?.head.count else { return latestFirst }
         return [preferred] + latestFirst.filter { $0 != preferred }
     }
+
+    struct Reveal: Equatable {
+        let id: String
+        let anchor: UnitPoint?
+    }
+
+    /// The scroll that brings `target` into view from the row last chosen. The cue over the list
+    /// covers a row brought to its top edge, so a move up brings the row before the target there
+    /// instead. The first row is centred, which rests the list at its top with the heading in sight.
+    static func reveal(_ target: String, from previous: String?, in order: [String]) -> Reveal {
+        guard let index = order.firstIndex(of: target) else { return Reveal(id: target, anchor: nil) }
+        if index == 0 { return Reveal(id: target, anchor: .center) }
+        guard let previous, let from = order.firstIndex(of: previous), index <= from else {
+            return Reveal(id: target, anchor: nil)
+        }
+        return Reveal(id: order[index - 1], anchor: nil)
+    }
 }
 
 /// Where the details stand. Beside the list while the list keeps its room, else as a view of
@@ -668,6 +685,38 @@ enum ModelsListRowLayout {
     }
 
     static let rowHeight: CGFloat = TranscriberListMetrics.rowHeight
+
+    /// What a row says under its name: the company where it has no column of its own, then where
+    /// the audio goes.
+    static func secondLines(_ entry: ModelsListEntry, makerWidth: CGFloat?) -> [String] {
+        [makerWidth == nil ? entry.maker : nil, entry.disclosure].compactMap { $0 }
+    }
+
+    /// The height a row is drawn at, for what has to know it before the row stands, such as the
+    /// heading over a section's first row. A list without a narrow name column is wide enough for
+    /// one line each. Already scaled: never pass it to `rem`.
+    @MainActor
+    static func drawnHeight(_ entry: ModelsListEntry, makerWidth: CGFloat?, nameWidth: CGFloat?) -> CGFloat {
+        let facts = secondLines(entry, makerWidth: makerWidth)
+        guard !facts.isEmpty else { return rem(rowHeight) }
+        let nameLines = nameWidth.map {
+            ModelsNameLayout.lines(entry.title, width: $0, measure: ModelsNameLayout.textWidth).count
+        } ?? 1
+        let factsBreak = facts.count > 1 && nameWidth.map {
+            TranscriberListColumn.tabularWidth(ModelsDownloadLogic.factLine(facts)) > $0
+        } == true
+        let content = CGFloat(nameLines) * lineHeight(TranscriberListMetrics.titleSize)
+            + CGFloat(factsBreak ? facts.count : 1) * lineHeight(TranscriberListMetrics.columnTextSize)
+        return max(rem(TranscriberListMetrics.avatarRowHeight), content + 2 * TranscriberTheme.spacing4)
+    }
+
+    /// One line of a row's medium face, already scaled.
+    @MainActor
+    private static func lineHeight(_ points: CGFloat) -> CGFloat {
+        let font = AppFonts.font(size: TranscriberTheme.textSize(points), weight: .medium)
+        return ceil(font.ascender - font.descender + font.leading)
+    }
+
     /// The list width, at actual size, from which the company has a column of its own. A narrower
     /// list sets it under the name, so the column takes no room from the name.
     static let makerColumnMinimum: CGFloat = 560
@@ -1271,7 +1320,10 @@ struct ModelsListRow: View {
                 .frame(width: compact ? ModelsListRowLayout.narrowStatusColumnWidth
                                       : ModelsListRowLayout.statusColumnWidth, alignment: .leading)
             if showsGlyph { glyph }
+            // Three lines would fill the row to its edges. One and two lines stay under the
+            // row's height, so this inset moves neither.
             nameColumn
+                .padding(.vertical, hasSecondLine ? TranscriberTheme.spacing4 : 0)
             recommendedBadge
             chipsView
             Spacer(minLength: TranscriberTheme.spacing8)
@@ -1307,9 +1359,8 @@ struct ModelsListRow: View {
             .allowsHitTesting(false)
     }
 
-    /// The company where it has no column of its own, then where the audio goes.
     private var secondLines: [String] {
-        [makerWidth == nil ? entry.maker : nil, entry.disclosure].compactMap { $0 }
+        ModelsListRowLayout.secondLines(entry, makerWidth: makerWidth)
     }
 
     private var hasSecondLine: Bool { !secondLines.isEmpty }
