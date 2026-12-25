@@ -32,19 +32,20 @@ Preconditions:
 
 1. Click **Dictionary** in the sidebar.
 2. Press Shift-Command-N, type `lantern` into the **New word** field, leave the **Write as** field empty and press Return.
-3. Press Command-E and save the file as `transcriber-dictionary.json` in the folder from the preconditions.
-4. Read the alert titled **Dictionary** and click **OK**.
-5. Click the **Write as** cell of the `lantern` row, type `lantern frame` and press Return.
-6. Press Shift-Command-I and choose the file you saved in step 3.
-7. Read the message in the alert and click **OK**.
+3. Press Escape to close the insertion row.
+4. Press Command-E and save the file as `transcriber-dictionary.json` in the folder from the preconditions.
+5. Read the alert titled **Dictionary** and click **OK**.
+6. Click the **Write as** cell of the `lantern` row, type `lantern frame` and press Return.
+7. Press Shift-Command-I and choose the file you saved in step 4.
+8. Read the message in the alert and click **OK**.
 
 ### Expected Signals
 
 - Step 2: a row for `lantern` appears with `Same as heard` in gray in its **Write as** cell instead of a replacement.
-- Step 4: the alert reports `Exported <total> dictionary entries.`, where the total is the number of words the page lists, your own words included.
-- Step 5: the cell shows a field well while you type, and after Return the **Write as** cell shows `lantern frame` in gray.
-- Step 6: an alert titled **Dictionary** appears.
-- Step 7: the message reads `All dictionary entries were already present.` and the **Write as** cell of the row still holds `lantern frame`.
+- Step 5: the alert reports `Exported <total> dictionary entries.`, where the total is the number of words the page lists, your own words included.
+- Step 6: the cell shows a field well while you type, and after Return the **Write as** cell shows `lantern frame` in gray.
+- Step 7: an alert titled **Dictionary** appears.
+- Step 8: the message reads `All dictionary entries were already present.` and the **Write as** cell of the row still holds `lantern frame`.
 
 ### Evidence
 
@@ -59,7 +60,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Click **OK** and read the **Write as** cell of the `lantern` row once more.
 2. Quit and reopen Skilled Transcriber, open **Dictionary** and check that the row still holds `lantern frame`.
-3. Check that the file from step 3 was saved before you typed the replacement in step 5.
+3. Check that the file from step 4 was saved before you typed the replacement in step 6.
 
 ---
 
