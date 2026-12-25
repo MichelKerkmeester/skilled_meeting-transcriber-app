@@ -888,7 +888,7 @@ struct SettingsReviewTests {
         let failed = AboutVersionLogic.block(installedVersion: "0.2.0", status: .failed(message: "The appcast could not be read."))
         #expect(failed.title == "Update check failed")
         #expect(failed.message == "The appcast could not be read.")
-        #expect(failed.updaterTitle == "Open updater")
+        #expect(failed.updaterTitle == "Try again")
         #expect(failed.showsUpdateFallback)
         #expect(!block.showsUpdateFallback)
         let busy = AboutVersionLogic.block(installedVersion: "0.2.0", status: .busy(message: "Please wait."))

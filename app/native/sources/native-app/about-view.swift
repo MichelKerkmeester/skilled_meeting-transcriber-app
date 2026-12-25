@@ -35,7 +35,7 @@ struct AboutView: View {
         AboutVersionLogic.block(installedVersion: installedVersion, status: appState.sparkleUpdateStatus)
     }
 
-    /// The fallback guidance the version block shows when an update check fails, naming the menu
+    /// The fallback guidance of a failed update check for a block without a button, naming the menu
     /// bar path the installed updater still answers to.
     static let menuBarUpdateGuidance = "Use Check for Updates in the menu bar icon to try again."
 
@@ -178,8 +178,8 @@ struct AboutView: View {
 
     // MARK: - VERSION BLOCK
 
-    /// One version card: an icon, a title and one line, with the one Open updater action that
-    /// invokes the app's existing updater directly. The line is the installed version, or the
+    /// One version card: an icon, a title and one line, with the one button that invokes the
+    /// app's existing updater directly. The line is the installed version, or the
     /// updater's reason when it has one, and the version then joins the title.
     @ViewBuilder
     private var versionCard: some View {
@@ -241,17 +241,17 @@ struct AboutView: View {
             .lineLimit(1)
     }
 
-    /// The reason line: what the updater says and the way to try again when a check failed. Nil
-    /// when the state has nothing to add, so the installed line stands alone under the title.
+    /// The reason line: what the updater says. The menu bar path joins it only where a failed
+    /// check has no button of its own, since a button that tries again says it already. Nil when
+    /// the state has nothing to add, so the installed line stands alone under the title.
     static func reasonLine(_ block: AboutVersionBlock) -> String? {
         var parts: [String] = []
         if let message = block.message { parts.append(message) }
-        if block.showsUpdateFallback { parts.append(menuBarUpdateGuidance) }
+        if block.showsUpdateFallback, block.updaterTitle == nil { parts.append(menuBarUpdateGuidance) }
         return parts.isEmpty ? nil : parts.joined(separator: " ")
     }
 
-    /// The one line under the title: what the updater says, the way to try again when a check
-    /// failed, and the version that is installed.
+    /// The one line under the title: what the updater says and the version that is installed.
     static func versionLine(_ block: AboutVersionBlock) -> String {
         var parts: [String] = []
         if let reason = reasonLine(block) { parts.append(reason) }

@@ -527,7 +527,9 @@ struct AboutNoticesViewTests {
         // The reason takes its own one line and the installed version keeps the line under the
         // title, so two update states never jump the cards below by more than one line.
         let failed = AboutVersionLogic.block(installedVersion: "0.2.0", status: .failed(message: "The feed could not be read."))
-        #expect(AboutView.reasonLine(failed) == "The feed could not be read. Use Check for Updates in the menu bar icon to try again.")
+        // The button beside it tries again, so the line holds only what the updater says.
+        #expect(AboutView.reasonLine(failed) == "The feed could not be read.")
+        #expect(failed.updaterTitle == "Try again")
         #expect(AboutView.versionLine(failed).hasSuffix("Installed on this Mac · 0.2.0"))
         // A disabled or failed check carries the amber warning tone; the installed state keeps green.
         #expect(failed.showsWarningTone)

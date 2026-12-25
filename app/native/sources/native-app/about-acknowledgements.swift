@@ -884,6 +884,8 @@ struct AboutVersionBlock: Equatable {
 
 enum AboutVersionLogic {
     static let updaterTitle = "Open updater"
+    /// The same action after a failure, named for what the person wants from it.
+    static let retryTitle = "Try again"
 
     static func block(installedVersion: String, status: SparkleUpdateStatus) -> AboutVersionBlock {
         // No "v" before the number, so it reads as the title's version number does.
@@ -916,7 +918,7 @@ enum AboutVersionLogic {
                                      showsWarningTone: true)
         case .failed(let message):
             return AboutVersionBlock(title: "Update check failed", installedLine: installed, message: message,
-                                     updaterTitle: updaterTitle, updateAvailable: false,
+                                     updaterTitle: retryTitle, updateAvailable: false,
                                      systemImage: "exclamationmark.triangle.fill",
                                      showsUpdateFallback: true, showsWarningTone: true)
         case .idle:
