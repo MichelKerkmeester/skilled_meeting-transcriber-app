@@ -25,7 +25,7 @@ enum ContributionMilestoneAction: String, CaseIterable {
 }
 
 // MARK: - 3. CONTRIBUTION SOCIAL SHARE
-/// The sidebar share text. The milestone moments themselves are achievements now, so this
+/// The share text of the About page. The milestone moments themselves are achievements now, so this
 /// keeps only the word step the share line rounds down to.
 enum ContributionSocialShare {
     static let shareURL = AppIdentity.repositoryURL

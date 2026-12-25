@@ -240,8 +240,8 @@ enum MeetingsListLogic {
     }
 
     /// What the Today band covers. All meetings and the Meetings root show the whole day with its
-    /// calendar events, a folder its own meetings of today. Unfiled has no band, and a search or a
-    /// person narrows the list to matches, so the band steps aside there.
+    /// calendar events, a folder and Unfiled their own meetings of today. A search or a person narrows
+    /// the list to matches, so the band steps aside there.
     static func todayBandScope(at location: MeetingsFolderLocation, query: String, filtersPerson: Bool) -> TodayBandScope {
         guard !filtersPerson, query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return .hidden }
         switch location {
