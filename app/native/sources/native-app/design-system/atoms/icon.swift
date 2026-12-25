@@ -56,7 +56,7 @@ enum TranscriberIconBadge: String, CaseIterable, Sendable {
     }
 }
 
-/// A Phosphor glyph at one of the four design system glyph sizes. Decorative by default; an
+/// A Phosphor glyph at one of the five design system glyph sizes. Decorative by default; an
 /// icon-only control carries its own accessibility label. A glyph that carries meaning on its
 /// own, such as a warning beside a title or a status mark in a row, passes `label`, and VoiceOver
 /// reads that label as an image. A trailing `.accessibilityLabel` cannot do this: the glyph is

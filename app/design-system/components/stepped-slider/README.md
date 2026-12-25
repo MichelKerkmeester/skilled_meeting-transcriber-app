@@ -17,6 +17,8 @@ A slider that picks one of a small list of named steps, with an optional unset s
 
 Swift: `TranscriberSteppedSlider(label:steps:selection:unsetTitle:disabledReason:showsHeading:)` in `stepped-slider.swift`.
 
+`showsHeading: false` draws the track alone for a form row whose label and value stand beside it.
+
 ---
 
 ## Gallery
@@ -26,5 +28,3 @@ Swift: `TranscriberSteppedSlider(label:steps:selection:unsetTitle:disabledReason
 ## Source
 
 - [`stepped-slider.swift`](../../../native/sources/native-app/design-system/molecules/stepped-slider.swift)
-
-`showsHeading: false` draws the track alone for a form row whose label and value stand beside it.

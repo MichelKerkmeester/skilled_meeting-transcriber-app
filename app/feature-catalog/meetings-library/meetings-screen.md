@@ -44,6 +44,8 @@ An empty list says why, through `MeetingsEmptyCause`. A search without a match n
 
 A pristine library with no meetings, query or filter merges the results and preview into one pane: the 252 point folder column holds All meetings and Unfiled, each a two-line place row reading "No meetings", the Folders add action and each top-level folder, with the row and the path following the place the page stands on, All meetings at the start, beside one centered "No meetings yet" state with "Record a meeting or use an audio file.", a "Start meeting" with its Command-N key cap and an "Import audio" from the shared `TranscriberCreationActions` pair. The action bar states "0 meetings" once, Command-J, Command-K and the Actions panel work from the keyboard, no separate "Nothing selected" pane appears, unavailable history, sort and scope tools stay hidden and the saved view preference stays untouched until the first meeting exists. The compact rail and preview thresholds scale with the live zoom factor, so a zoomed window crosses them at the same unzoomed width. Both widths are one page, `browserPage`, with the panes of `MeetingsPaneWidths`.
 
+---
+
 ## 3. SOURCE FILES
 
 ### Implementation
