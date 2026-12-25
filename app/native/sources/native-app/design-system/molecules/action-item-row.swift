@@ -146,12 +146,15 @@ struct TranscriberActionItemRow: View {
     var onTimestamp: (() -> Void)? = nil
     /// The read-only row's layout. The editable block keeps its chips in one line.
     var layout: TranscriberActionItemLayout = .columns
+    /// False for a list whose tasks carry no owner or date at all, so no empty column stands
+    /// beside the words. A mixed list keeps its columns so its rows stay aligned.
+    var keepsEmptyColumns = true
 
     init(text: String, isDone: Bool = false, owner: String? = nil, due: String? = nil,
          highlightTerms: [String] = [], onToggle: (() -> Void)? = nil,
          showsEditableChips: Bool = false, timestampLabel: String? = nil,
          onOwner: (() -> Void)? = nil, onDue: (() -> Void)? = nil, onTimestamp: (() -> Void)? = nil,
-         layout: TranscriberActionItemLayout = .columns) {
+         layout: TranscriberActionItemLayout = .columns, keepsEmptyColumns: Bool = true) {
         self.text = text
         self.isDone = isDone
         self.owner = owner
@@ -164,6 +167,7 @@ struct TranscriberActionItemRow: View {
         self.onDue = onDue
         self.onTimestamp = onTimestamp
         self.layout = layout
+        self.keepsEmptyColumns = keepsEmptyColumns
     }
 
     private var isStacked: Bool { layout == .stacked && !showsEditableChips }
@@ -189,7 +193,8 @@ struct TranscriberActionItemRow: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 TranscriberTaskChips(owner: owner,
                                      due: TranscriberActionItemRowLogic.stackedDue(isDone: isDone, due: due),
-                                     isDone: isDone, reservesTime: false)
+                                     isDone: isDone, reservesTime: false,
+                                     keepsEmptyColumns: keepsEmptyColumns)
                     .allowsHitTesting(false)
             }
         }

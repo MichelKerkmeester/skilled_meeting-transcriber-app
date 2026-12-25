@@ -548,6 +548,37 @@ struct MeetingsAreaDesignTests {
         #expect(MeetingsSearchRowForm.shortScope("Client projects and reviews", isWholeLibrary: false) == nil)
         // The total of a search stands inside the field, which never goes under 160 points.
         #expect(MeetingsSearchRowForm.minimumField == 160)
+        // A filtered date range stands in the wider chip, counted against the one-line forms.
+        #expect(MeetingsSearchRowForm.filteredDateChipExtraWidth == 28)
+        #expect(MeetingsSearchRowForm.resolve(width: 620, hasFilteredDate: true) == .shortPrivacy)
+        #expect(MeetingsSearchRowForm.resolve(width: 565, hasFilteredDate: true) == .short)
+        #expect(MeetingsSearchRowForm.resolve(width: 588, hasFilteredDate: true) == .shortPrivacy)
+        #expect(MeetingsSearchRowForm.resolve(width: 727, hasFilteredDate: true) == .shortPrivacy)
+        #expect(MeetingsSearchRowForm.resolve(width: 728, hasFilteredDate: true) == .words)
+        #expect(MeetingsSearchRowForm.resolve(width: 460, hasFilteredDate: true) == .twoRows)
+    }
+
+    @Test func filteredDateRangeWearsTheSearchChipOnlyInMeetings() throws {
+        let components = try Self.source("app/native/sources/native-app/activity-list-components.swift")
+        #expect(components.contains("var showsChip = false"))
+        #expect(components.contains(".transcriberScopeChip()"))
+        #expect(components.contains("TranscriberTheme.captionMedium()"))
+        let view = try Self.source("app/native/sources/native-app/meetings-view.swift")
+        #expect(view.contains("showsChip: true"))
+        let feed = try Self.source("app/native/sources/native-app/activity-feed-view.swift")
+        #expect(!feed.contains("showsChip"))
+    }
+
+    @Test func startingNoticeKeepsTheFailureNoticeInsets() throws {
+        let view = try Self.source("app/native/sources/native-app/meetings-view.swift")
+        #expect(view.contains("dismissHelp: \"Cancel meeting preparation\"\n            )\n            .padding(.horizontal, TranscriberTheme.spacing16)\n            .padding(.vertical, TranscriberTheme.spacing8)"))
+    }
+
+    @Test func compactPreviewPullsItsFirstRowUpToItsHeading() throws {
+        let notes = try Self.source("app/native/sources/native-app/meeting-notes-view.swift")
+        #expect(notes.contains("baseSpacing.top - MeetingNotesRhythm.listBlockTop"))
+        #expect(notes.contains("pullsUp ? -TranscriberTheme.spacing8 : 0"))
+        #expect(notes.contains("var scrolls = true"))
     }
 
     /// Columns picked on a narrow page give the open folder its width: the parent takes its least
