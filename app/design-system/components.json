@@ -1193,7 +1193,8 @@
      "values": [
       "rest",
       "hover",
-      "focus"
+      "focus",
+      "open"
      ]
     },
     {
