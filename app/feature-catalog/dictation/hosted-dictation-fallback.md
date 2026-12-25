@@ -21,9 +21,13 @@ A user meets it after choosing OpenAI or Mistral as the hosted dictation provide
 
 ## 2. HOW IT WORKS
 
+### Provider and capture
+
 In the "Settings" screen the "Provider" row chooses `DictationProvider`: "Local", "OpenAI" or "Mistral". When the choice is hosted, the model row becomes "Fallback model" and lists the compatible models where `supportsHostedDictationFallback` is true. When no compatible model is installed the row shows "No compatible model installed". The shared setting is titled "Hosted dictation fallback model".
 
 Before capture, `beginHostedDictationIfNeeded` builds an `OpenAIHostedDictationSession` or a `MistralHostedDictationSession`, which both accept live audio. Missing credentials stop the start through `HostedDictationActivationPolicy` and its `blockingMessage` result.
+
+### Fallback and Quill
 
 On stop `finishStandardDictationStop` calls `finish` on the hosted session. When the hosted call throws and `HostedDictationFallbackPolicy` allows it through `shouldFallback`, the app transcribes the WAV with `transcribeDictation` on the local model that `resolveHostedDictationFallback` picked before the hosted call. When no installed model qualifies, the hosted error stands. The policy refuses fallback for a cancelled task, a session that is no longer current and a cancellation error. The transcript then follows the normal history and output path with the fallback model recorded. If the local transcription also fails, the app keeps the recording for recovery when privacy mode allows it and `DictationRecoveryPolicy` approves through `shouldPreserve`.
 
