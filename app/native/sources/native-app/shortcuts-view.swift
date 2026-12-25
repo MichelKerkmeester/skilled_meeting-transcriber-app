@@ -207,15 +207,24 @@ struct ShortcutsView: View {
 
     // MARK: - 3. CONFLICT CHIP AND HEADER
 
-    /// The count of taken keys, which jumps to the first of them. Nil without one.
+    /// The count of taken keys. One starts its replacement, and several visit each row in turn.
     private func conflictChip(_ state: TableState) -> AnyView? {
-        guard let first = state.conflictSummary.firstAssignment else { return nil }
+        let summary = state.conflictSummary
+        guard let target = ShortcutConflictLogic.nextConflict(
+            after: state.entry?.assignment, in: summary.assignments
+        ) else { return nil }
+        let startsReplacement = summary.assignments.count == 1
+        let title = target.tableTitle(dictationToggles: appState.config.isDictationCombinationToggle)
         // A search that matches nothing dims the chip: it would jump to rows the filter hides.
         let offersJump = search.isEmpty || !state.order.isEmpty
         let ink = offersJump ? TranscriberTheme.warningText : TranscriberTheme.textTertiary
         return AnyView(
             Button {
-                showRow(first)
+                if startsReplacement {
+                    startRecording(target)
+                } else {
+                    showRow(target)
+                }
             } label: {
                 HStack(spacing: TranscriberTheme.spacing6) {
                     TranscriberIcon(.warning, size: TranscriberTheme.glyphSmall, weight: .state)
@@ -237,8 +246,10 @@ struct ShortcutsView: View {
             .buttonStyle(.plain)
             .fixedSize()
             .disabled(!offersJump)
-            .help("Select the first shortcut whose keys are already taken")
-            .accessibilityLabel("Select the first conflict, \(state.conflictSummary.label)")
+            .help(startsReplacement ? "Replace shortcut for \(title)" : "Show the next shortcut whose keys are already taken")
+            .accessibilityLabel(startsReplacement
+                ? "Replace shortcut for \(title), \(summary.label)"
+                : "Show next conflict, \(summary.label)")
             .accessibilityIdentifier("shortcuts.conflicts")
         )
     }

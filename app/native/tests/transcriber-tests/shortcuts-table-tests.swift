@@ -321,6 +321,53 @@ struct ShortcutsTableTests {
         #expect(ShortcutConflictLogic.nextConflict(after: nil, in: []) == nil)
     }
 
+    @Test("One conflict starts Replace shortcut when its row is already selected and in view")
+    func singleConflictStartsRecording() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("shortcut-conflict-\(UUID())")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let database = DictationStore(databaseURL: directory.appendingPathComponent("test.db"))
+        try database.migrateIfNeeded()
+        let configStore = makeTestConfigStore(supportDirectory: directory)
+        var config = AppConfig()
+        config.enableQuilMode = true
+        config.quilHotkey = .combination(modifiers: [.command], keyCode: 38)
+        configStore.save(config)
+        let controller = TranscriberController(runtime: .init(repoRoot: directory, menuIcon: nil, appIcon: nil, bundlePath: nil),
+                                               dictationStore: database, configStore: configStore)
+        let query = Binding<String>(get: { "" }, set: { _ in })
+        let preview = ShortcutsRenderPreview(selection: "global-quil")
+        let probe = RenderedViewProbe(
+            ShortcutsView(appState: controller.appState, controller: controller, pageQuery: query)
+                .environment(\.settingsPageQuery, query)
+                .environment(\.shortcutsRenderPreview, preview),
+            width: 1225, height: 800)
+        defer { probe.close() }
+        await probe.settle()
+
+        let selected = try #require(probe.nodes.first { node in
+            node.isSelected && RenderedAccessibilityNode.all(node.node).contains {
+                $0.text.contains("Hold to edit with Quill")
+            }
+        })
+        #expect(selected.frame.intersects(probe.window.frame))
+        let chip = try #require(probe.nodes.first { ($0.label ?? "").hasPrefix("Replace shortcut") })
+        #expect(chip.help == "Replace shortcut for Hold to edit with Quill")
+        #expect(chip.press())
+        await probe.settle(12)
+        #expect(controller.isCapturingShortcut)
+        #expect(probe.strings.contains { $0.contains("Press keys") })
+
+        let escape = try #require(NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+            windowNumber: probe.window.windowNumber, context: nil, characters: "\u{1B}",
+            charactersIgnoringModifiers: "\u{1B}", isARepeat: false, keyCode: 53))
+        NSApplication.shared.sendEvent(escape)
+        await probe.settle(12)
+        #expect(!controller.isCapturingShortcut)
+        #expect(controller.appState.config.quilHotkey == config.quilHotkey)
+    }
+
     // MARK: Recording
 
     @Test("Delete alone clears while recording; Escape cancels; held modifiers show live")
@@ -456,7 +503,7 @@ private func expectShortcutsPageEndInSight() async throws {
     // The delay row and its field stay whole below the fixed chip, not cut by its lower edge.
     let quill = try #require(probe.nodes.first { $0.label == "Quill" })
     let conflictChip = try #require(probe.nodes.first {
-        ($0.label ?? "").hasPrefix("Select the first conflict,")
+        ($0.label ?? "").hasPrefix("Show next conflict,")
     })
     let delayFields = probe.nodes.filter { $0.label == "Activation delay in milliseconds" }
     let quillField = try #require(delayFields.min {
