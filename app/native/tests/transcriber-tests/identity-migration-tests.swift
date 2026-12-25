@@ -826,7 +826,8 @@ struct IdentityMigrationTests {
         home.legacyDefaults.merge([sort: "date", "calendarAccountWriteConsent.a": true, "featureDiscovery.b": 1]) { $1 }
         let stays = [Table.token + ".icloud.textRecords.token.v1", Table.token + ".sync.bridge.pair.v1", "cksyncengine.private.Zone.state",
                      "microphoneRequested", "NSWindow Frame Main", "failedAttempts",
-                     "board.noteSort", "board.taskSort", "board.cards"]
+                     "board.noteSort", "board.taskSort", "board.cards",
+                     "myWidgets", "myWidgets.unreadable", "weatherCity", "weatherLookupAllowed"]
         for key in stays { home.legacyDefaults[key] = "stays" }
         home.currentDefaults = ["dashboard.zoom.v1": "new choice"]
         let before = NSDictionary(dictionary: home.legacyDefaults)
@@ -845,7 +846,7 @@ struct IdentityMigrationTests {
         #expect(NSDictionary(dictionary: home.legacyDefaults) == before)
     }
 
-    @Test("defaults: a chosen sound and every other stored path lead to the copy, not to the original")
+    @Test("defaults: stored paths lead to the copy and retired Widgets settings stay behind")
     func storedPathsInPreferences() throws {
         let home = try Home()
         try home.makeLibrary()
@@ -854,13 +855,18 @@ struct IdentityMigrationTests {
         home.legacyDefaults = [
             "customSoundPath": old + "/sound-1.wav", "customSoundName": "Chime",
             "post_install_checker_kept_dmg_paths": ["/Volumes/a.dmg", old + "/b.dmg"],
-            "myWidgets": Data("{\"image\":\"\(old)/w.png\"}".utf8), "overlayThemeLibrary": Data([0xff, 0x00]),
+            "myWidgets": Data("{\"image\":\"\(old)/w.png\"}".utf8),
+            "myWidgets.unreadable": Data("unreadable".utf8),
+            "weatherCity": "Fixture City", "weatherLookupAllowed": true,
+            "overlayThemeLibrary": Data([0xff, 0x00]),
         ]
         #expect(isMigrated(home.migrate()))
         #expect(home.currentDefaults["customSoundPath"] as? String == new + "/sound-1.wav")
         #expect(home.currentDefaults["customSoundName"] as? String == "Chime")
         #expect(home.currentDefaults["post_install_checker_kept_dmg_paths"] as? [String] == ["/Volumes/a.dmg", new + "/b.dmg"])
-        #expect(home.currentDefaults["myWidgets"] as? Data == Data("{\"image\":\"\(new)/w.png\"}".utf8))
+        for key in ["myWidgets", "myWidgets.unreadable", "weatherCity", "weatherLookupAllowed"] {
+            #expect(home.currentDefaults[key] == nil, "\(key) came over")
+        }
         #expect(home.currentDefaults["overlayThemeLibrary"] as? Data == Data([0xff, 0x00]))
         #expect(home.text("sound-1.wav", in: home.legacy) == "chime")
     }

@@ -224,7 +224,7 @@ struct RetiredFeatureCleanupTests {
         #expect(RetiredFeatureCleanup.boardPreferenceKeys == ["board.noteSort", "board.taskSort", "board.cards"])
         let order = "board,meetings,people"
         defaults.set(order, forKey: "dashboard.sidebar.order.v1")
-        defaults.set(Data("{\"boards\":{}}".utf8), forKey: "myWidgets")
+        defaults.set(Data([0xff, 0x00]), forKey: "overlayThemeLibrary")
 
         var log: [String] = []
         let report = RetiredFeatureCleanup.removeBoard(in: support, defaults: defaults, log: { log.append($0) })
@@ -236,7 +236,7 @@ struct RetiredFeatureCleanupTests {
         #expect(try names(in: nested) == ["board.json"])
         for key in RetiredFeatureCleanup.boardPreferenceKeys { #expect(defaults.object(forKey: key) == nil, "\(key) stayed") }
         #expect(defaults.string(forKey: "dashboard.sidebar.order.v1") == order)
-        #expect(defaults.data(forKey: "myWidgets") == Data("{\"boards\":{}}".utf8))
+        #expect(defaults.data(forKey: "overlayThemeLibrary") == Data([0xff, 0x00]))
 
         // Once: a file of that name put there later belongs to the person.
         try put("board.json", in: support)
@@ -306,6 +306,71 @@ struct RetiredFeatureCleanupTests {
         let absent = RetiredFeatureCleanup.removeBoard(in: support.appendingPathComponent("not-made-yet"), defaults: fresh, log: { _ in })
         #expect(absent.completed && absent.removedFiles.isEmpty && absent.failures.isEmpty)
         #expect(!manager.fileExists(atPath: support.appendingPathComponent("not-made-yet").path))
+    }
+
+    // MARK: - Widgets
+
+    private func widgetsDefaults() throws -> (UserDefaults, String) {
+        let suite = "retired-widgets-\(UUID().uuidString)"
+        return (try #require(UserDefaults(suiteName: suite)), suite)
+    }
+
+    @Test("the first launch deletes exactly the Widgets settings and nothing beside them")
+    func widgetsAreDeleted() throws {
+        let support = try temporaryRoot()
+        defer { try? FileManager.default.removeItem(at: support) }
+        let (defaults, suite) = try widgetsDefaults()
+        defer { defaults.removePersistentDomain(forName: suite) }
+        // An installation that finished the earlier passes still gets this one.
+        defaults.set(true, forKey: RetiredFeatureCleanup.completionKey)
+        defaults.set(true, forKey: RetiredFeatureCleanup.modelCompletionKey)
+        defaults.set(true, forKey: RetiredFeatureCleanup.boardCompletionKey)
+        let keys = ["myWidgets", "myWidgets.unreadable", "weatherCity", "weatherLookupAllowed"]
+        defaults.set(Data("{\"boards\":{}}".utf8), forKey: "myWidgets")
+        defaults.set(Data("unreadable".utf8), forKey: "myWidgets.unreadable")
+        defaults.set("Fixture City", forKey: "weatherCity")
+        defaults.set(true, forKey: "weatherLookupAllowed")
+        let order = "meetings,templates,people,dictionary"
+        defaults.set(order, forKey: "dashboard.sidebar.order.v1")
+        defaults.set("keep", forKey: "myWidgets.backup")
+        try put("keep.txt", in: support)
+
+        var log: [String] = []
+        let report = RetiredFeatureCleanup.removeWidgets(in: support, defaults: defaults, log: { log.append($0) })
+        #expect(report.didRun && report.completed && report.failures.isEmpty)
+        #expect(report.removedFolders.isEmpty && report.removedFiles.isEmpty && report.removedTables.isEmpty)
+        for key in keys { #expect(defaults.object(forKey: key) == nil, "\(key) stayed") }
+        #expect(defaults.string(forKey: "dashboard.sidebar.order.v1") == order)
+        #expect(defaults.string(forKey: "myWidgets.backup") == "keep")
+        #expect(defaults.bool(forKey: "retiredWidgetsCleanup.v1"))
+        #expect(try names(in: support) == ["keep.txt"])
+        #expect(log.allSatisfy { !$0.contains("Fixture City") && !$0.contains("boards") })
+
+        // A later write belongs to the person, because the completed purge never runs again.
+        for key in keys { defaults.set("later", forKey: key) }
+        let logCount = log.count
+        let second = RetiredFeatureCleanup.removeWidgets(in: support, defaults: defaults, log: { log.append($0) })
+        #expect(!second.didRun && second.completed && second.failures.isEmpty)
+        #expect(second.removedFolders.isEmpty && second.removedFiles.isEmpty && second.removedTables.isEmpty)
+        for key in keys { #expect(defaults.string(forKey: key) == "later") }
+        #expect(defaults.string(forKey: "dashboard.sidebar.order.v1") == order)
+        #expect(log.count == logCount)
+    }
+
+    @Test("a Mac with no Widgets settings records the purge and changes nothing else")
+    func emptyWidgetsPurgeSucceeds() throws {
+        let support = try temporaryRoot()
+        defer { try? FileManager.default.removeItem(at: support) }
+        let (defaults, suite) = try widgetsDefaults()
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let report = RetiredFeatureCleanup.removeWidgets(in: support, defaults: defaults, log: { _ in })
+
+        #expect(report.didRun && report.completed && report.failures.isEmpty)
+        #expect(report.removedFolders.isEmpty && report.removedFiles.isEmpty && report.removedTables.isEmpty)
+        let stored = try #require(defaults.persistentDomain(forName: suite))
+        #expect(Set(stored.keys) == ["retiredWidgetsCleanup.v1"])
+        #expect(try names(in: support).isEmpty)
     }
 
     @Test("a new install with no retired folder or table records success and never fails")
