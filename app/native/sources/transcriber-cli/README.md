@@ -152,7 +152,7 @@ transcriber-cli folders file <meeting-id>... (--folder <id> | --unfiled) [--dry-
 transcriber-cli folders delete <id> [--confirm] [--dry-run] [--filing-rules <path>] [--db-path <path>] [--support-dir <dir>]
 ```
 
-The commands use the same store as the app, with parent, duplicate-name, cycle and unknown-id checks inside the write transaction. A meeting list is all or nothing. Every write takes `--dry-run` and returns `before` and `after`. A real write first makes a dated `folders-backup-<stamp>.json` beside the database, mode 0600, with every folder row and only the touched meeting ids and folder ids, never a meeting title. It reads the change back and posts `com.skilled.transcriber.foldersChanged` with no content.
+The commands use the same store as the app, with parent, duplicate-name, cycle and unknown-id checks inside the write transaction. A meeting list is all or nothing. Every write takes `--dry-run` and returns `before` and `after`. A real write first makes a dated `folders-backup-<stamp>.json` in the resolved support directory (the database's folder when no independent support directory is supplied), mode 0600, with every folder row and only the touched meeting ids and folder ids, never a meeting title. It reads the change back and posts `com.skilled.transcriber.foldersChanged` with no content.
 
 `reorder` also makes the usual `config-backup-<stamp>.json`, changes only `folder_order` without decoding and encoding the whole settings object, and reads the key back. A running app gets 1.5 seconds to take the notice before the read-back. One miss writes the change once more from the current file and tree, and a second miss fails loudly with both backups.
 
