@@ -7188,7 +7188,7 @@ enum ComponentCatalog {
                 let notch = NotchIndicatorGeometry(cutout: CGRect(x: 666, y: 950, width: 180, height: 32), wingWidth: 110)
                 let housing = notch.recordingIsland(in: screen)
                 // A notice the app sends when a dictation could not be pasted during a meeting.
-                let notice = "Dictation wasn't pasted. Find it in History."
+                let notice = "Dictation wasn't pasted. Find it in Dictations."
                 let levels: [CGFloat] = [0.25, 0.45, 0.7, 0.9, 1, 0.8, 0.55, 0.35, 0.2]
                 func island(_ geometry: NotchIndicatorGeometry, paused: Bool, notice: String? = nil) -> some View {
                     RecordingIslandView(geometry: geometry, title: notice ?? (paused ? "Paused" : "Meeting"),

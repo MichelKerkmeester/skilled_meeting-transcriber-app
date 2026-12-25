@@ -148,7 +148,7 @@ struct DictationAppFormattingTests {
             #expect(records.first?.rawText == "Partial words.")
             #expect(records.first?.targetAppBundleID == nil)
             #expect(monitored.isEmpty)
-            #expect(warnings == ["Dictation wasn't pasted. Find it in History."])
+            #expect(warnings == ["Dictation wasn't pasted. Find it in Dictations."])
         }
         #expect(deliveries == (outcome == "ownership" ? 0 : 1))
         #expect(controller.appState.pendingDiagnosticIncident == nil)
@@ -176,7 +176,7 @@ struct DictationAppFormattingTests {
         }
         #expect(pastes == 1)
         #expect(try database.recentDictations().isEmpty)
-        #expect(warnings == (delivered ? [] : ["Dictation wasn't pasted. Privacy mode kept it out of History."]))
+        #expect(warnings == (delivered ? [] : ["Dictation wasn't pasted. Privacy mode kept it out of Dictations."]))
         #expect(board.string(forType: .string) == "original clipboard")
     }
 
@@ -224,10 +224,10 @@ struct DictationAppFormattingTests {
         }
         if !didPersist {
             #expect(warnings == [didPaste
-                ? "Dictation was pasted, but could not be saved to History."
-                : "Dictation wasn't pasted and could not be saved to History."])
+                ? "Dictation was pasted, but could not be saved to Dictations."
+                : "Dictation wasn't pasted and could not be saved to Dictations."])
         } else if !didPaste {
-            #expect(warnings == ["Dictation wasn't pasted. Find it in History."])
+            #expect(warnings == ["Dictation wasn't pasted. Find it in Dictations."])
         } else {
             #expect(warnings == (path == "recovered" ? ["Streaming stopped early. Partial dictation recovered."] : []))
         }

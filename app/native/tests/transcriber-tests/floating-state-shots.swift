@@ -163,7 +163,7 @@ enum FloatingStateShots {
         let bar = NotchIndicatorGeometry.presentation(
             screen: screen, visibleFrame: CGRect(x: 0, y: 0, width: 1512, height: 954), topInset: 0, left: nil, right: nil)
         let housing = NotchIndicatorGeometry(cutout: CGRect(x: 666, y: 950, width: 180, height: 32), wingWidth: 110)
-        let notice = "Dictation wasn't pasted. Find it in History."
+        let notice = "Dictation wasn't pasted. Find it in Dictations."
         VStack(alignment: .leading, spacing: 20) {
             row("04:12") { island(bar.recordingIsland(in: screen), elapsed: 252) }
             row("1:02:04") { island(bar.recordingIsland(in: screen), elapsed: 3_724) }

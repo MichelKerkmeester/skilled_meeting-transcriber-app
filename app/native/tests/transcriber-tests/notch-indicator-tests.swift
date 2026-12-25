@@ -1124,7 +1124,7 @@ struct NotchIndicatorTests {
         let layout = RecordingIslandLayout.self
         let plain = bar.recordingIsland(in: screen)
         let font = AppFonts.font(size: housed ? layout.titleSize : layout.lineSize, weight: .semibold)
-        for notice in ["Dictation wasn't pasted. Find it in History.", "Dictation wasn't pasted. Privacy mode kept it out of History.",
+        for notice in ["Dictation wasn't pasted. Find it in Dictations.", "Dictation wasn't pasted. Privacy mode kept it out of Dictations.",
                        "Live insertion stopped; dictation saved in history", "Model preparation failed. Try again.", "Done"] {
             let island = bar.recordingIsland(in: screen, notice: notice)
             let text = (notice as NSString).size(withAttributes: [.font: font]).width
@@ -1171,7 +1171,7 @@ struct NotchIndicatorTests {
     @MainActor
     func meetingFeedbackPillSize() {
         #expect(FloatingIndicatorController.meetingFeedbackSize(for: "Done", screenWidth: 1512) == NSSize(width: 220, height: 40))
-        let notice = "Dictation wasn't pasted. Find it in History."
+        let notice = "Dictation wasn't pasted. Find it in Dictations."
         let text = (notice as NSString).size(withAttributes: [.font: AppFonts.font(size: 11, weight: .semibold)]).width
         #expect(FloatingIndicatorController.meetingFeedbackSize(for: notice, screenWidth: 1512).width >= text + 98 + 4)
         #expect(FloatingIndicatorController.meetingFeedbackSize(for: notice, screenWidth: 200).width == 200)
@@ -1205,9 +1205,9 @@ struct NotchIndicatorTests {
             return frame
         }
         func showNotice() async throws {
-            indicator.showWarning("Dictation wasn't pasted. Find it in History.", duration: 60)
+            indicator.showWarning("Dictation wasn't pasted. Find it in Dictations.", duration: 60)
             let wide = FloatingIndicatorController.meetingFeedbackSize(
-                for: "Dictation wasn't pasted. Find it in History.", screenWidth: screen.width).width
+                for: "Dictation wasn't pasted. Find it in Dictations.", screenWidth: screen.width).width
             _ = try await settles { $0.width == wide && $0.maxX <= screen.maxX }
         }
         indicator.setMeetingRecording(true, config: config)
@@ -1255,7 +1255,7 @@ struct NotchIndicatorTests {
 
     @MainActor
     @Test("the drawn island leaves air above and below its label and one even gap between its parts",
-          arguments: ["Meeting", "Paused", "Dictation wasn't pasted. Find it in History."], [false, true])
+          arguments: ["Meeting", "Paused", "Dictation wasn't pasted. Find it in Dictations."], [false, true])
     func recordingIslandDrawsEvenGaps(title: String, housed: Bool) throws {
         _ = NSApplication.shared
         let screen = CGRect(x: 0, y: 0, width: 1920, height: 1080)

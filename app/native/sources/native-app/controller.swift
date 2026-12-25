@@ -17326,12 +17326,12 @@ public final class TranscriberController: NSObject {
                 let warning: String?
                 if !didPersist {
                     warning = didDispatchPaste
-                        ? "Dictation was pasted, but could not be saved to History."
-                        : "Dictation wasn't pasted and could not be saved to History."
+                        ? "Dictation was pasted, but could not be saved to Dictations."
+                        : "Dictation wasn't pasted and could not be saved to Dictations."
                 } else if !didDispatchPaste {
                     warning = ContentPrivacy.shared.permits(privacy)
-                        ? "Dictation wasn't pasted. Find it in History."
-                        : "Dictation wasn't pasted. Privacy mode kept it out of History."
+                        ? "Dictation wasn't pasted. Find it in Dictations."
+                        : "Dictation wasn't pasted. Privacy mode kept it out of Dictations."
                 } else if recoveredAfterFailure {
                     warning = "Streaming stopped early. Partial dictation recovered."
                 } else {
