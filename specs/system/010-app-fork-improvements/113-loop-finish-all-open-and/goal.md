@@ -89,7 +89,7 @@ Everything below is volatile progress, not part of the directive.
 | Item | State | Evidence |
 |------|-------|----------|
 | Loop contract | Night rules, design loop, land-128, land-130 and land-131 added 2026-12-22, rebind waits for a clean fresh review (Q029) | `loop.md`, `loop-state.jsonl` |
-| operator decisions | recorded | decision-record.md Q001 to Q129. Night of 24 to 25 December: no question, no waiting until about 07:00 (Q107) |
+| operator decisions | recorded | decision-record.md Q001 to Q131. Night of 24 to 25 December: no question, no waiting until about 07:00 (Q107) |
 | Engine switch | Done 2026-12-21 22:03 | All Mistral and DeepSeek sessions stopped, Claude agents only since then |
 | Second engine switch | Done 2026-12-23 06:33 | Vibe and opencode-go again, Sonnet 5.6 for critical design (Q068) |
 | Third engine switch | Done 2026-12-23 15:00 | Vibe only, opencode-go ended, Sonnet 5.6 also builds UI and UX (Q078) |

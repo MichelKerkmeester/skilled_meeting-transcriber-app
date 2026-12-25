@@ -1864,6 +1864,11 @@ Said on 25 December at about 08:54: "Only use muse ember btw as its vheaper than
 - Q128, 25 December about 11:25, four messages: "btw for insights, we want the dashboard to be editable with drag n drop feature where you can drag n drop cards around the grid, and decide to add or hide certain cards", "SImilar to widgets idea but for insights", "I want it all be able to be done from existing insights page so no new edit page", "just upgrade insights so all cards are drag n droppable and has controls etc to access avaialble cards, hide one etc". Read as: no editing mode and no edit page. Every card can always be dragged and hidden, and one Cards button lists all cards. Card sizes stay fixed. Packet 137.
 - Q129, 25 December about 11:28: "we also want to be able to drag the side bar nav categories, currently you can only drag n drop items within a category, but should also be possible to for example place capture above library". Library, Capture and App all move, Settings stays at the foot. Packet 138.
 
+### Q130 and Q131
+
+- Q130, 25 December about 11:44, passed on by another session and answered by the operator about 11:50: transcriber-cli lists, creates, renames, moves, reorders and deletes meeting folders and moves meetings between them. The labels the operator chose: "Yes, all of it (Recommended)", "Same as the app (Recommended)" for a delete, "Yes, folders and speakers" for writing while the app is open, and "Only when you ask (Recommended)" for sessions. The rule reads: "Create, rename, move or delete a folder only through transcriber-cli folders and only when the operator asks for it. A delete also needs a yes after the list of what will move." Packet 139.
+- Q131, 25 December about 11:45, with a picture of the grip of a folder in the sidebar: "when hovering over a drag handler the cursor should change to hand open and closed when dragging". Read as every drag handle, not whole rows that open on a click. Packet 140.
+
 ## Appendix: Goal Decisions Before the 2026-12-21 Cut
 
 The goal was over its size limit, so its decisions were shortened. These are the earlier rows word for word. Where a row differs from `goal.md`, `goal.md` wins.
