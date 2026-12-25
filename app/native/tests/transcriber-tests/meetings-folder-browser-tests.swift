@@ -692,6 +692,8 @@ struct FolderBrowserTests {
         #expect(FolderBrowserLogic.tileAccessibilityLabel(dailies, now: FolderFixture.now, calendar: FolderFixture.calendar).hasPrefix("Dailies folder, 5 meetings, last meeting Today"))
         #expect(FolderBrowserLogic.shortDate(FolderFixture.date(day: 17), now: FolderFixture.now, calendar: FolderFixture.calendar,
                                              locale: Locale(identifier: "en_150"), timeZone: TimeZone(identifier: "UTC")!) == "Today")
+        #expect(FolderBrowserLogic.shortDate(FolderFixture.date(day: 16), now: FolderFixture.now, calendar: FolderFixture.calendar,
+                                             locale: Locale(identifier: "en_150"), timeZone: TimeZone(identifier: "UTC")!) == "Yesterday")
         let past = FolderBrowserLogic.shortDate(FolderFixture.date(day: 15), now: FolderFixture.now, calendar: FolderFixture.calendar,
                                                 locale: Locale(identifier: "en_150"), timeZone: TimeZone(identifier: "UTC")!)
         #expect(past.contains("15") && past.contains("Dec"))

@@ -27,6 +27,8 @@ struct MeetingNotesView: View {
     var compact = false
     /// The room above and below the document; nil keeps the 16 point default.
     var verticalInset: CGFloat? = nil
+    /// False when a parent scroll view already carries the document, so the notes do not scroll twice.
+    var scrolls = true
     @Environment(\.transcriberPageWidth) private var pageWidth
 
     /// The reading surface of the meeting page, as opposed to a compact preview pane.
@@ -77,11 +79,33 @@ struct MeetingNotesView: View {
     var body: some View {
         let document = MeetingNotesDocument.cached(markdown)
         let structure = MeetingNotesStructure.parse(markdown)
+        if scrolls {
+            scrolling(document: document, structure: structure)
+        } else {
+            stacked(document: document, structure: structure)
+        }
+    }
+
+    private func scrolling(document: MeetingNotesDocument, structure: MeetingNotesStructure) -> some View {
         let scrollBlock = scrollTargetBlock(in: document)
-        let citedBlock = citationBlock(in: document)
-        ScrollViewReader { proxy in
+        return ScrollViewReader { proxy in
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: usesReadingSurface ? 0 : stackSpacing) {
+            stacked(document: document, structure: structure)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .onAppear { if let scrollBlock { proxy.scrollTo(scrollBlock, anchor: .center) } }
+        .onChange(of: citationRange) { _, _ in
+            if let block = citationBlock(in: document) { proxy.scrollTo(block, anchor: .center) }
+        }
+        .onChange(of: searchScrollRange) { _, _ in
+            if let block = searchBlock(in: document) { proxy.scrollTo(block, anchor: .center) }
+        }
+        }
+    }
+
+    private func stacked(document: MeetingNotesDocument, structure: MeetingNotesStructure) -> some View {
+        let citedBlock = citationBlock(in: document)
+        return LazyVStack(alignment: .leading, spacing: usesReadingSurface ? 0 : stackSpacing) {
                 // Off the page edge the blank lines inside a loose item are left out, so an item's
                 // second paragraph sits as close to its item as two items sit. On a page the
                 // rhythm already gives blank lines no room.
@@ -95,10 +119,21 @@ struct MeetingNotesView: View {
                             && drawsDecision(at: index - 1, document, structure)
                         let leadsDecision = !usesReadingSurface && drawsDecision(at: index, document, structure)
                             && drawsDecision(at: index + 1, document, structure)
-                        let spacing = usesReadingSurface
+                        let baseSpacing = usesReadingSurface
                             ? MeetingNotesRhythm.readingSpacing(at: index, kinds: document.kinds)
                             : MeetingNotesRhythm.joiningRows(document.spacings[index], follows: followsDecision,
                                                              leads: leadsDecision)
+                        // A list straight under a heading keeps no list block margin above it in
+                        // the compact preview, so it stands with the heading that names it.
+                        let spacing = compact && document.kinds[index] == .list
+                            && MeetingNotesRhythm.followsHeading(document.kinds, at: index)
+                            ? (top: baseSpacing.top - MeetingNotesRhythm.listBlockTop, bottom: baseSpacing.bottom)
+                            : baseSpacing
+                        // In the compact preview a first decision or task row stands close under its
+                        // heading, nearer its own words than the section above them.
+                        let pullsUp = compact && MeetingNotesRhythm.followsHeading(document.kinds, at: index)
+                            && (drawsDecision(at: index, document, structure)
+                                || drawsTask(at: index, document, structure))
                         block(located, index: index, quietBlank: document.quietBlanks.contains(index),
                               structure: structure, document: document)
                             // A loose item that the next item follows straight after keeps a blank
@@ -108,7 +143,8 @@ struct MeetingNotesView: View {
                             .modifier(PageRhythm(isActive: alignsToPageEdge, spacing: spacing))
                             // The stack's own gap goes too, so a row's words stand as far below
                             // the hairline over them as above the one under them.
-                            .padding(.top, followsDecision ? -stackSpacing : 0)
+                            .padding(.top, (followsDecision ? -stackSpacing : 0)
+                                     + (pullsUp ? -TranscriberTheme.spacing8 : 0))
                             // The quote bar runs over the block's whole rhythm and on through the gap
                             // to a quoted block below, so a quote of several blocks reads as one bar.
                             .modifier(TranscriberMarkdownQuoteBars(
@@ -133,16 +169,6 @@ struct MeetingNotesView: View {
             .textSelection(.enabled)
             // Links take the accent text on every surface the notes sit on, whatever the parent's tint.
             .tint(TranscriberTheme.accentText)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .onAppear { if let scrollBlock { proxy.scrollTo(scrollBlock, anchor: .center) } }
-        .onChange(of: citationRange) { _, _ in
-            if let block = citationBlock(in: MeetingNotesDocument.cached(markdown)) { proxy.scrollTo(block, anchor: .center) }
-        }
-        .onChange(of: searchScrollRange) { _, _ in
-            if let block = searchBlock(in: MeetingNotesDocument.cached(markdown)) { proxy.scrollTo(block, anchor: .center) }
-        }
-        }
     }
 
     /// The block that holds the start of a text range, or nil when the range is absent or outside the text.
@@ -191,7 +217,7 @@ struct MeetingNotesView: View {
             if located.quoteDepth == 0, let decision = structure.decision(forLine: located.lines.lowerBound) {
                 decisionRow(decision, item: item)
             } else if located.quoteDepth == 0, let action = structure.action(forLine: located.lines.lowerBound) {
-                actionRow(action)
+                actionRow(action, keepsEmptyColumns: Self.keepsEmptyColumns(in: structure))
                     .padding(.leading, listIndent(depth: item.depth))
             } else {
                 // A checkbox inside a quote is quoted text, so it is drawn but not ticked.
@@ -219,6 +245,20 @@ struct MeetingNotesView: View {
         return structure.decision(forLine: located.lines.lowerBound) != nil
     }
 
+    private func drawsTask(at index: Int, _ document: MeetingNotesDocument,
+                           _ structure: MeetingNotesStructure) -> Bool {
+        guard document.blocks.indices.contains(index) else { return false }
+        let located = document.blocks[index]
+        guard case .listItem = located.block, located.quoteDepth == 0 else { return false }
+        return structure.action(forLine: located.lines.lowerBound) != nil
+    }
+
+    /// Whether the task columns stand at all. They go only when no task in the document carries
+    /// an owner or a date, so a mixed list keeps its rows aligned in their columns.
+    static func keepsEmptyColumns(in structure: MeetingNotesStructure) -> Bool {
+        structure.actions.contains { $0.owner != nil || $0.due != nil }
+    }
+
     /// A decision keeps the mark its line is written with: a numbered one its number, as the editor
     /// counts it, and a bulleted one its bullet.
     private func decisionRow(_ decision: MeetingNotesStructure.Decision, item: TranscriberMarkdownListItem) -> some View {
@@ -243,7 +283,7 @@ struct MeetingNotesView: View {
         return .number(Int(written.prefix(while: \.isNumber)) ?? 1)
     }
 
-    private func actionRow(_ action: MeetingNotesStructure.ActionItem) -> some View {
+    private func actionRow(_ action: MeetingNotesStructure.ActionItem, keepsEmptyColumns: Bool) -> some View {
         let line = action.line
         let toggle: (() -> Void)? = onToggleCheckbox.map { toggle in { toggle(line) } }
         return TranscriberActionItemRow(
@@ -253,7 +293,8 @@ struct MeetingNotesView: View {
             due: action.due,
             highlightTerms: searchTerms,
             onToggle: toggle,
-            layout: compact ? .stacked : .columns
+            layout: compact ? .stacked : .columns,
+            keepsEmptyColumns: keepsEmptyColumns
         )
     }
 
@@ -797,6 +838,13 @@ enum MeetingNotesRhythm {
             return (previous == nil ? 0 : MeetingPageMetrics.readingBoxGap,
                     next == nil ? 0 : MeetingPageMetrics.readingBoxGap)
         }
+    }
+
+    /// Whether the block at `index` stands straight under a heading, past any blank lines.
+    static func followsHeading(_ kinds: [Kind], at index: Int) -> Bool {
+        guard kinds.indices.contains(index) else { return false }
+        let previous = kinds[..<index].last { $0 != .blank }
+        return previous == .heading || previous == .minorHeading
     }
 
     /// The room of a row that draws its own hairline, without the side that faces another such

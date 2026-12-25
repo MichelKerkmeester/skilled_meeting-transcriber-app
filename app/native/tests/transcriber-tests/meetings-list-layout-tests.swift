@@ -714,6 +714,36 @@ struct TodayOverviewTests {
         #expect(MeetingsDetailPane.displayName("Avery Quinn <avery@example.com>") == "Avery Quinn <avery@example.com>")
     }
 
+    @Test("A narrow pane narrows the fact labels, and a short pane scrolls its facts with its notes")
+    func paneWidthsAndScroll() {
+        #expect(MeetingsDetailPaneMetrics.factLabelWidth(paneWidth: rem(249)) == rem(56))
+        #expect(MeetingsDetailPaneMetrics.factLabelWidth(paneWidth: rem(250)) == rem(80))
+        #expect(MeetingsDetailPaneMetrics.factLabelWidth(paneWidth: rem(400)) == rem(80))
+        #expect(MeetingsDetailPaneMetrics.scrollsTogether(paneHeight: rem(400), factsHeight: rem(300)))
+        #expect(!MeetingsDetailPaneMetrics.scrollsTogether(paneHeight: rem(400), factsHeight: rem(200)))
+        #expect(!MeetingsDetailPaneMetrics.scrollsTogether(paneHeight: rem(320), factsHeight: rem(200)))
+        #expect(!MeetingsDetailPaneMetrics.scrollsTogether(paneHeight: rem(400), factsHeight: 0))
+    }
+
+    @Test("A list straight under a heading is found past blank lines, and only there")
+    func listUnderHeading() {
+        #expect(MeetingNotesRhythm.followsHeading([.heading, .blank, .list], at: 2))
+        #expect(MeetingNotesRhythm.followsHeading([.minorHeading, .list], at: 1))
+        #expect(!MeetingNotesRhythm.followsHeading([.body, .list], at: 1))
+        #expect(!MeetingNotesRhythm.followsHeading([.list, .list], at: 1))
+        #expect(!MeetingNotesRhythm.followsHeading([.heading, .list], at: 0))
+    }
+
+    @Test("The task columns go only when no task in the document carries an owner or a date")
+    func taskColumnsFollowTheList() {
+        let plain = MeetingNotesStructure.parse("## Action items\n- [ ] Draft the note\n- [x] Book the room")
+        #expect(!MeetingNotesView.keepsEmptyColumns(in: plain))
+        let owned = MeetingNotesStructure.parse("## Action items\n- [ ] Draft the note {owner=Avery Quinn}\n- [x] Book the room")
+        #expect(MeetingNotesView.keepsEmptyColumns(in: owned))
+        let dated = MeetingNotesStructure.parse("## Action items\n- [ ] Draft the note\n- [x] Book the room {due=Friday}")
+        #expect(MeetingNotesView.keepsEmptyColumns(in: dated))
+    }
+
     @Test("The Today band fits as many cards a row as stay readable, so a normal day is one row")
     func bandColumns() {
         #expect(TodayOverviewBand.columns(forWidth: 985) == 6)
