@@ -3424,6 +3424,11 @@
    "reason": "the shared button chrome view behind the button styles"
   },
   {
+   "swiftType": "TranscriberRevealedButtonStyle",
+   "file": "design-system/atoms/button-style.swift",
+   "reason": "the button style of controls that show on hover or keyboard focus only"
+  },
+  {
    "swiftType": "TranscriberPlayerButtonStyle",
    "file": "design-system/atoms/icon-button.swift",
    "reason": "the circular media play button used by player controls"
