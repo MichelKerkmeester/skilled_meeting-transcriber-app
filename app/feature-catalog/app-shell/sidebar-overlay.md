@@ -39,6 +39,8 @@ Focus moves into the overlay when it opens. `SidebarOverlayFocus` picks the open
 
 The compact overlay keeps its raised 196 point surface, shadow, scrim and unchanged detail geometry. The header draws the esc key cap and a close mark in place of the collapse toggle. It keeps a 26 point target and reveals Hide sidebar with Control-Command-S on keyboard focus. Escape and an outside click dismiss without activating the dimmed meeting, Tab stays inside the overlay, focus returns to the rail toggle and the remembered wide preference restores at 760 points.
 
+---
+
 ## 3. SOURCE FILES
 
 ### Implementation
