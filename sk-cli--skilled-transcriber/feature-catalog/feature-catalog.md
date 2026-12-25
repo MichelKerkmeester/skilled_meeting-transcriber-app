@@ -147,7 +147,7 @@ Each meeting's notes export sits in a folder under `meeting-notes/` that mirrors
 
 #### Current Reality
 
-`sk-cli--skilled-transcriber/scripts/export_notes.py --all` writes every meeting's export into its mirrored folder, with unfiled meetings at the top level, and removes the same meeting's older notes exports. The post-meeting hook starts `--wait-for ID` in the background, which moves Skilled Transcriber's new flat export into place. A file is replaced, moved or removed only when a stored hash proves its bytes to be the last ones written for that meeting. Any other file, such as one edited by hand or under a name of your own, is kept and reported.
+`sk-cli--skilled-transcriber/scripts/export_notes.py --all` writes every meeting whose notes hold a `## ` section into its mirrored folder, with unfiled meetings at the top level, and removes the same meeting's older notes exports. The post-meeting hook starts `--wait-for ID` in the background, which moves Skilled Transcriber's new flat export into place. A file is replaced, moved or removed only when a stored hash proves its bytes to be the last ones written for that meeting. Any other file, such as one edited by hand or under a name of your own, is kept and reported.
 
 #### Source Files
 

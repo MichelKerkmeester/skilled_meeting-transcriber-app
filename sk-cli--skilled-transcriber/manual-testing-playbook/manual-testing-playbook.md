@@ -280,12 +280,12 @@ Desired user-visible outcome: a plain-language reply that states the outcome fir
 ### FIL-004 | Rebuild the notes export tree
 
 #### Description
-Verify that every meeting with notes lands in its mirrored folder in Skilled Transcriber's format, and that a rerun changes nothing, written to a scratch folder.
+Verify that every meeting whose notes hold a `## ` section lands in its mirrored folder in Skilled Transcriber's format, and that a rerun changes nothing, written to a scratch folder.
 
 #### Scenario Contract
 Prompt: `Rebuild the notes export tree into a scratch folder and check it.`
 
-PASS if every meeting with notes has one file in its mirrored folder, the rerun changes nothing and the compared file is identical.
+PASS if every meeting whose notes hold a `## ` section has one file in its mirrored folder, the rerun changes nothing and the compared file is identical.
 
 Desired user-visible outcome: a plain-language reply that states the outcome first.
 
