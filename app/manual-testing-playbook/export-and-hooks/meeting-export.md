@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that the Export menu on an open meeting writes the notes and the whole meeting to files you pick and that each saved file opens by itself. It also checks the format control in the save panel and the Skilled Transcriber footer in the PDF. Export is how a meeting leaves the app for a report or a shared file.
+This scenario checks that the Export menu on an open meeting writes the notes and the whole meeting to files you pick and that each saved file opens by itself. It also checks the format rows on the Export page and the Skilled Transcriber footer in the PDF. Export is how a meeting leaves the app for a report or a shared file.
 
 ---
 
