@@ -670,4 +670,21 @@ struct MeetingLinksLinePlateTests {
         #expect(line.contains(".padding(.horizontal, TranscriberTheme.spacing8)"))
         #expect(line.contains(".padding(.horizontal, -TranscriberTheme.spacing8)"))
     }
+
+    @Test("The head screen line is caption metadata and its live controls take the recording bar size")
+    func screenLineAndControls() throws {
+        let media = try Self.source("meeting-media-view.swift")
+        let line = try #require(media.range(of: "struct MeetingScreenVideoLine"))
+        let headLine = String(media[line.lowerBound...].prefix(1_200))
+        #expect(headLine.contains(".font(TranscriberTheme.caption())"))
+        #expect(headLine.contains(".foregroundStyle(TranscriberTheme.textSecondary)"))
+        #expect(headLine.contains(".foregroundStyle(TranscriberTheme.textTertiary)"))
+        #expect(!headLine.contains(".font(TranscriberTheme.callout())"))
+        #expect(media.contains("size: MeetingPageMetrics.recordingControlSize"))
+        #expect(media.contains("MeetingPageMetrics.recordingControlSize.font()"))
+        #expect(media.contains("MeetingPageMetrics.recordingControlSize.sidePadding"))
+        #expect(media.contains("extendsHitArea: true"))
+        #expect(!media.contains("TranscriberControlSize.regular"))
+        #expect(MeetingPageMetrics.recordingControlSize == .compact)
+    }
 }

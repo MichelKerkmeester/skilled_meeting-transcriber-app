@@ -75,6 +75,16 @@ enum RecordingStateShots {
             Shot(name: "floating-transcript-running-time", state: "Floating live transcript with a turn still being spoken at the recorded time 24:18 beside its speaker", fitWidth: 400, view: { _ in
                 AnyView(runningTranscript.padding(20).background(TranscriberTheme.backgroundBase))
             }, canvas: .actualSize),
+            Shot(name: "meeting-screen-recording-row", state: "Pause screen and Stop screen at the recording bar compact size, with the hit area of a regular control, under the bar they belong to", fitWidth: 620, prepare: { fixture in
+                fixture.controller.meetingScreenRecording.recordingMeetingID = 1
+                fixture.controller.meetingScreenRecording.sourceName = "Built-in display"
+            }, view: { fixture in
+                AnyView(VStack(alignment: .leading, spacing: rem(8)) {
+                    bar(levels: TranscriberRecordingBarLogic.sampleSpeech)
+                    MeetingScreenRecordingRow(meetingID: 1, controller: fixture.controller, appState: fixture.appState)
+                }
+                .background(TranscriberTheme.backgroundBase))
+            }),
         ]
     }
 

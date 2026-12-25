@@ -150,14 +150,14 @@ struct MeetingScreenVideoLine: View {
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .accessibilityHidden(true)
             Text(MeetingScreenMedia.title)
-                .font(TranscriberTheme.callout())
-                .foregroundStyle(TranscriberTheme.textPrimary)
+                .font(TranscriberTheme.caption())
+                .foregroundStyle(TranscriberTheme.textSecondary)
                 .lineLimit(1)
             if let detail = MeetingScreenMedia.detail(clips) {
                 Text(detail)
                     .font(TranscriberTheme.caption())
                     .monospacedDigit()
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                     .lineLimit(1)
             }
             Button(action: onShow) {
@@ -236,9 +236,9 @@ struct MeetingScreenRecordingRow: View {
                 .truncationMode(.tail)
             Spacer(minLength: 0)
             Button { controller.toggleMeetingScreenPause() } label: {
-                TranscriberButtonLabel(recording.pauseState.userPaused ? "Resume screen" : "Pause screen")
+                TranscriberButtonLabel(recording.pauseState.userPaused ? "Resume screen" : "Pause screen", size: MeetingPageMetrics.recordingControlSize)
             }
-            .buttonStyle(.transcriber(.secondary))
+            .buttonStyle(.transcriber(.secondary, size: MeetingPageMetrics.recordingControlSize, extendsHitArea: true))
             .fixedSize()
             // A paused meeting pauses its screen as well, so there is nothing to choose then.
             .disabled(appState.isMeetingRecordingPaused)
@@ -252,10 +252,10 @@ struct MeetingScreenRecordingRow: View {
                     Text("Stop screen")
                         .lineLimit(1)
                 }
-                .font(TranscriberControlSize.regular.font())
-                .padding(.horizontal, rem(TranscriberControlSize.regular.sidePadding))
+                .font(MeetingPageMetrics.recordingControlSize.font())
+                .padding(.horizontal, rem(MeetingPageMetrics.recordingControlSize.sidePadding))
             }
-            .buttonStyle(.transcriber(.secondary))
+            .buttonStyle(.transcriber(.secondary, size: MeetingPageMetrics.recordingControlSize, extendsHitArea: true))
             .fixedSize()
         }
     }
