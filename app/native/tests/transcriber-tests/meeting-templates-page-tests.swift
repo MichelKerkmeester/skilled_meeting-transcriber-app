@@ -221,6 +221,22 @@ struct MeetingTemplatesPageTests {
         #expect(MeetingTemplateSkeletonValidator.isValid(MeetingTemplatesPageLogic.starterSkeleton()))
     }
 
+    // Guards a starter whose section lines read as plain body text, so its instructions looked
+    // like one flat block.
+    @Test("A starter section line stands in the medium body with its marks kept as text")
+    func starterInstructionHeadingsStandApart() {
+        let attributed = MeetingTemplatesPageLogic.starterInstructionsAttributed(
+            "Lead line\n## Summary\nBody line\n### Detail\n##Summary"
+        )
+        let styled = attributed.runs.filter { $0.font != nil }
+            .map { (String(attributed[$0.range].characters), $0.font) }
+        #expect(styled.map(\.0) == ["Lead line", "## Summary", "Body line", "### Detail", "##Summary"])
+        #expect(styled.map(\.1) == [
+            TranscriberTheme.body(), TranscriberTheme.bodyMedium(), TranscriberTheme.body(),
+            TranscriberTheme.bodyMedium(), TranscriberTheme.body(),
+        ])
+    }
+
     @Test("Page switches to a single column below the narrow threshold")
     func narrowThreshold() {
         #expect(!MeetingTemplatesPageLogic.showsSingleColumn(width: 900))
@@ -801,6 +817,20 @@ extension MeetingTemplatesPageTests {
         #expect(view.contains(".modifier(SidebarWholeRow())"))
         #expect(view.contains("TemplatesStarterNotice(title: notice.title, message: notice.message)"))
         #expect(!view.contains("TranscriberNotice(style: .info, presentation: .panel, title: notice.title"))
+    }
+
+    // Guards the scrolling invitation cut to a sliver of its button above More below, once the
+    // window at the operator zoom is too low for the glyph as well.
+    @Test("the scrolling first template invitation drops its glyph and keeps its button")
+    func scrollingInvitationDropsItsGlyph() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+        let view = try String(contentsOf: root.appendingPathComponent("native/sources/native-app/meeting-templates-view.swift"),
+                              encoding: .utf8)
+        #expect(view.contains("emptyBlock(showsGlyph: false)"))
+        #expect(view.contains("showsGlyph: showsGlyph"))
+        #expect(view.contains("emptyBlock()\n            .transcriberEmptyPlacement"))
     }
 
     @Test("the one column editor names the kind of template beside Back")

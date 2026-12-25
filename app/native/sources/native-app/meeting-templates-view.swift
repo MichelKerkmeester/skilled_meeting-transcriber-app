@@ -404,6 +404,23 @@ enum MeetingTemplatesPageLogic {
         promptHeadings(prompt).map(\.title)
     }
 
+    /// A starter's instructions as reading text, with its section lines in the medium body and
+    /// every other line in the body. The marks stay as text, so a copied starter keeps them.
+    static func starterInstructionsAttributed(_ text: String) -> AttributedString {
+        var result = AttributedString()
+        let lines = text.components(separatedBy: "\n")
+        for (index, line) in lines.enumerated() {
+            var segment = AttributedString(line)
+            segment.font = line.hasPrefix("## ") || line.hasPrefix("### ")
+                ? TranscriberTheme.bodyMedium() : TranscriberTheme.body()
+            result.append(segment)
+            if index < lines.count - 1 {
+                result.append(AttributedString("\n"))
+            }
+        }
+        return result
+    }
+
     /// The model placeholder a heading gets when a layout is made from the instructions. Only
     /// three sections have one, so any other heading keeps the text written under it.
     static func modelPlaceholder(forHeading title: String) -> MeetingTemplatePlaceholder? {
@@ -1538,7 +1555,7 @@ struct TemplatesPage: View {
             TemplatesMarginScroll(margin: margin, isList: true) {
                 VStack(alignment: .leading, spacing: 0) {
                     listRows
-                    emptyBlock
+                    emptyBlock(showsGlyph: false)
                         .frame(maxWidth: .infinity)
                         .padding(.top, rem(TranscriberEmptyPlacementLogic.minimumTop))
                         .padding(.bottom, TranscriberTheme.spacing16)
@@ -1852,17 +1869,18 @@ struct TemplatesPage: View {
     /// With no custom template the pane invites the first one, and otherwise asks for a pick. Its
     /// middle stands where the approved empty board draws it.
     private var noSelectionState: some View {
-        emptyBlock
+        emptyBlock()
             .transcriberEmptyPlacement(centre: MeetingTemplatesPageLogic.emptyCentre)
     }
 
-    private var emptyBlock: some View {
+    private func emptyBlock(showsGlyph: Bool = true) -> some View {
         Group {
             if customTemplates.isEmpty {
                 TranscriberEmptyState(
                     symbol: "doc.text",
                     title: MeetingTemplatesPageLogic.firstTemplate.title,
-                    detail: MeetingTemplatesPageLogic.firstTemplate.detail
+                    detail: MeetingTemplatesPageLogic.firstTemplate.detail,
+                    showsGlyph: showsGlyph
                 ) {
                     Button { beginNewTemplate() } label: { TranscriberButtonLabel("New template") }
                         .buttonStyle(.transcriber(.primary, size: .regular))
@@ -1972,7 +1990,7 @@ struct TemplatesPage: View {
     /// after Duplicate to edit. It carries no accessibility label, because a label on static text
     /// replaces what VoiceOver reads, and the section header above already names it.
     private func starterInstructions(_ text: String) -> some View {
-        Text(text)
+        Text(MeetingTemplatesPageLogic.starterInstructionsAttributed(text))
             .font(TranscriberTheme.body())
             .lineSpacing(TemplatesViewMetrics.instructionsLineSpacing)
             .foregroundStyle(TranscriberTheme.textPrimary)
