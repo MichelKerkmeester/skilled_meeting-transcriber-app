@@ -188,7 +188,7 @@ struct OnboardingPermissionRowModel: Equatable, Identifiable {
 
     var statusText: String? {
         if granted { return "Allowed" }
-        return isWaiting ? "Waiting for macOS" : "Off"
+        return isWaiting ? "Waiting" : "Off"
     }
 
     var actionTitle: String? {
@@ -493,7 +493,7 @@ enum OnboardingSetupState {
            pausedStatus.caseInsensitiveCompare("Download paused") != .orderedSame {
             pausedDetail = pausedStatus
         } else {
-            pausedDetail = "Resume to continue."
+            pausedDetail = "Resume to finish the download."
         }
         let detail = isPaused ? pausedDetail : (fallbackStatus ?? OnboardingModelDownloadPresentation.downloadContinuation)
         return OnboardingModelDownloadPresentation(

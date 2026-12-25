@@ -160,7 +160,7 @@ struct OnboardingRedesignTests {
         #expect(paused.phase == .paused)
         #expect(paused.title == "Download paused")
         #expect(paused.primaryActionTitle == "Resume")
-        #expect(paused.detailLine == "Resume to continue.")
+        #expect(paused.detailLine == "Resume to finish the download.")
         #expect(paused.timeLeftLine == nil)
         #expect(paused.continueMessage == nil)
         #expect(paused.isPaused)
@@ -421,7 +421,7 @@ struct OnboardingRedesignTests {
                                systemAudio: false, screenRecording: false),
             waitingKinds: [.screenRecording]
         )
-        #expect(waiting[2].statusText == "Waiting for macOS")
+        #expect(waiting[2].statusText == "Waiting")
         #expect(waiting[2].actionTitle == "Open Settings")
         #expect(waiting[2].showsWaitingState)
         let boardRows = [
@@ -859,7 +859,7 @@ struct OnboardingRedesignTests {
         waiting.permissions.microphone = false
         waiting.permissionContinueEnabled = false
         let strings = try drawnOnboarding(step: OnboardingFlow.permissionsStep, fixture: waiting)
-        #expect(strings.contains { $0.contains("Waiting for macOS") })
+        #expect(strings.contains { $0.contains("Waiting") })
         #expect(strings.contains { $0.contains("Open Settings") })
     }
 
@@ -958,7 +958,7 @@ struct OnboardingRedesignTests {
             == .pending(title: "Download failed", detail: "No connection.", showsFailure: true))
         let paused = OnboardingSetupState.downloadPresentation(modelName: "Parakeet Unified", snapshot: nil, isPaused: true)
         #expect(OnboardingFinishModelRow.row(isModelReady: false, presentation: paused)
-            == .pending(title: "Download paused", detail: "Resume to continue.", showsFailure: false))
+            == .pending(title: "Download paused", detail: "Resume to finish the download.", showsFailure: false))
     }
 
     // MARK: Metrics
