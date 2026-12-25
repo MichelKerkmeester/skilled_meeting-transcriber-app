@@ -1559,7 +1559,7 @@ The rounded fill behind a selected, hovered or highlighted row, menu item or til
 - Use `TranscriberInlineCellState` for an editable table cell's own hover and focus chrome.
 - Do not use it as a board or card fill. A card takes `transcriberCard(inset:)`.
 
-Swift: `TranscriberSelectionPlate(isSelected:isHovering:radius:)` in `list-components.swift`.
+Swift: `TranscriberSelectionPlate(isSelected:isHovering:radius:onRaisedSurface:)` in `design-system/molecules/list-row.swift`.
 
 Component page: [Selection plate](./components/selection-plate/README.md)
 
@@ -3429,7 +3429,7 @@ Custom button focus uses a non-hit-testing 2pt readable-accent outline; sidebar 
 The shared Menu panel follows Untitled UI's select with a combobox. The first use is the chat model picker. See **Model Picker and Side Panel** in the HTML specimen.
 
 - **Menu trigger.** `TranscriberMenuTrigger` in `item-context-menu.swift` anchors the panel to a `TranscriberMenuChipLabel`, `TranscriberMenuFieldLabel` or `TranscriberMenuIconLabel`. The chat uses the 16pt chip, a control-height field and a 24pt plus. The registration owns the open callback for pointer and keyboard activation.
-- **Grouped list with a field.** `TranscriberActionPanel` in `list-components.swift` takes a prompt, sections and an optional key footer inside the height limit. The picker uses `pickerPanelWidth` at 420pt. Each `TranscriberAction` can add search terms and two neutral `TranscriberBadge` labels. The model search includes provider and ID.
+- **Grouped list with a field.** `TranscriberActionPanel` in `action-panel.swift` takes a prompt, sections and an optional key footer inside the height limit. The picker uses `TranscriberListMetrics.pickerPanelWidth` at 420pt from `list-row.swift`. Each `TranscriberAction` in `action-panel.swift` can add search terms and two neutral `TranscriberBadge` labels. The model search includes provider and ID.
 - **Second command and detail page.** Command-Return runs `alternate`. With an empty query, Right opens `detail` and Left returns to the highlighted model. While typing, these arrows move the caret. Escape backs out of a page before closing the menu.
 - **Stepped slider.** `TranscriberSteppedSlider` takes named steps, selection, unset title and disabled reason. The 24pt target holds the shared `TranscriberSliderTrack`, a 4pt track with marks, a secondary fill and a 14pt thumb. Provider default is a real unset state with a hollow thumb, and the chat inspector shows the slider only under Custom. Endpoint labels use secondary ink.
 - **Side panel.** `TranscriberSidePanel` in `side-panel.swift` takes a title, close label and action, an optional scope badge such as This chat, an optional Esc key cap, docking state, content and footer. It takes the width its host offers, 284 to 344pt for the chat inspector, with 44pt header and footer. Only the raised overlay background casts a shadow over the light chat scrim. `ChatSettingsInspector` supplies the form and actions. Its host docks from 988pt, where 268pt history, 420pt reading and a 300pt panel fit, and orders Escape after find.
@@ -3451,7 +3451,7 @@ The shared Menu panel follows Untitled UI's select with a combobox. The first us
 
 ### Described lists and the skills menu
 
-A list whose rows need a word about what each one does, such as Chat's skills, is the Menu panel's list variant with its filter field and four more parts: a description line per row, a note after each group title, a notice above the list and a preview footer. Search, the arrow keys, Return, Escape and VoiceOver come from the shared panel, so a surface that uses it writes no key or accessibility code of its own. The chat skills menu was the first. The parts live in `list-components.swift` (`TranscriberActionRow`, `TranscriberActionSectionHeader`, `TranscriberActionPanelNoticeView`, `TranscriberActionPanelPreview`, `TranscriberActionPanelEmpty` and `TranscriberReorderableRow`) and `item-context-menu.swift` (the trigger and the height estimate), and the visual reference is the **Described List and Skills Menu** entry in `design-system.html`. Nothing from the references' CSS crosses over: every value is a theme role or a `rem` step.
+A list whose rows need a word about what each one does, such as Chat's skills, is the Menu panel's list variant with its filter field and four more parts: a description line per row, a note after each group title, a notice above the list and a preview footer. Search, the arrow keys, Return, Escape and VoiceOver come from the shared panel, so a surface that uses it writes no key or accessibility code of its own. The chat skills menu was the first. The parts live in `action-panel.swift` (`TranscriberActionRow`, `TranscriberActionSectionHeader`, `TranscriberActionPanelNoticeView`, `TranscriberActionPanelPreview`, `TranscriberActionPanelEmpty`) and `list-components.swift` (`TranscriberReorderableRow`). The trigger and the height estimate live in `item-context-menu.swift`, and the visual reference is the **Described List and Skills Menu** entry in `design-system.html`. Nothing from the references' CSS crosses over: every value is a theme role or a `rem` step.
 
 Each part follows an open-source reference, Untitled UI first:
 
