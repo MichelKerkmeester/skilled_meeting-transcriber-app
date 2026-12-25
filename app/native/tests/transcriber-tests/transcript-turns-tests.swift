@@ -228,6 +228,11 @@ struct TranscriptProcessingTabsTests {
                                                     target: .newPerson))
         #expect(picks.last?.savedMessage(name: "Avery Stone") == "This line is now Avery Stone")
         #expect(picks.last?.newPersonMessage == "Add a person to People and name this line after them.")
+        // The picker opens on the ticked person, so one Return never renames the speaker to somebody else.
+        #expect(TranscriberActionPanelLogic.startID(in: sections, query: "") == "speaker-person-p2")
+        // One line has no current person, so its page starts at the top.
+        let linePageSections = actions.first { $0.id == "speaker-line-page" }?.children ?? []
+        #expect(TranscriberActionPanelLogic.startID(in: linePageSections, isPage: true, query: "") == "line-person-p1")
     }
 
     @Test("a reserved label refuses a whole-speaker pick and offers this line only")

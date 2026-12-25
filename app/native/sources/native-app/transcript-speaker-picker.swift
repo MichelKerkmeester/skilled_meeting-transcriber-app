@@ -159,6 +159,8 @@ enum TranscriptSpeakerPicker {
                 id: "\(prefix)-\(person.personID)",
                 title: person.displayName,
                 symbol: "person.crop.circle",
+                // The list opens on this row, so a Return before any move renames nobody.
+                isChosen: person.personID == currentPersonID,
                 mark: person.personID == currentPersonID ? .on : .none,
                 avatarName: person.displayName
             ) {
