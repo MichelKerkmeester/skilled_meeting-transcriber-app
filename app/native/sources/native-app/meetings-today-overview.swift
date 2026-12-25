@@ -1598,8 +1598,8 @@ private struct TodayCardView: View {
     /// The action row is the one control of the footer that stops or joins, with its word and key
     /// cap as its click target. Stop draws a bordered compact button, and the next card and the
     /// selected one draw theirs as high as the footer. The others appear once the pointer is on the
-    /// card. The card's named action reads `spokenShortcut` in words while the visible row stays hidden from VoiceOver, so one action
-    /// is read per card and the row is not read twice. A button that leads the footer hangs its face
+    /// card. The card's named action reads `spokenShortcut` in words while the visible row stays
+    /// hidden from VoiceOver, so one action is read per card and the row is not read twice. A button that leads the footer hangs its face
     /// into the card's inset, so its word stands on the line of the time and the title whether or
     /// not the face is drawn. One that follows the badge stays clear of it.
     private func rowButton(_ row: TodayCardRowAction, showsLabel: Bool, showsShortcut: Bool,

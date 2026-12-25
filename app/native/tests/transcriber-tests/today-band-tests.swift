@@ -782,8 +782,7 @@ struct TodayBandPageTests {
         // The In person icon first, then Stop.
         let controls: [(CGRect) -> CGPoint] = [
             { CGPoint(x: $0.maxX - 16, y: $0.maxY - 16) },
-            // This card has no room for the badge beside Stop, its word and its key cap, so the
-            // badge is gone and the Stop glyph stands on the card's text line, 12 points in.
+            // The badge leaves first on this narrow card, so Stop stands on the card's text line.
             { CGPoint(x: $0.minX + 18, y: $0.minY + footer) },
         ]
         for (index, control) in controls.enumerated() {
