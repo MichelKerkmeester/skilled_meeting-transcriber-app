@@ -30,7 +30,7 @@ enum SidebarStateShots {
             fixture.startLiveCapture()
             fixture.appState.isMeetingRecordingPaused = true
         }
-        + picture("23w-sidebar-focus-cut-list", "Thirty folders cut the list and the keyboard holds the last one, which the list scrolls to its lower edge") { fixture in
+        + picture("23w-sidebar-focus-cut-list", "Thirty folders cut the list and the keyboard holds the last one, which the list scrolls to its lower edge over Templates standing whole and bright above More below") { fixture in
             fixture.showToday()
             seedManyFolders(fixture)
             fixture.sidebarRenderState = SidebarRenderState(focusedFolderID: 9_130)

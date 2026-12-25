@@ -96,6 +96,8 @@ struct SidebarView: View {
     @State private var folderTreeMemo = FolderTreeMemo()
     /// How each selectable row of the full list stands, for the reveal of the selected one.
     @State private var rowStandings = SidebarRowStandings()
+    /// Whether the fade under the scrolling rows stands down while they rest whole.
+    @State private var wholeRowFade = SidebarWholeRowFade()
     private var folds: DashboardSidebarPresentation { dashboardSidebar ?? ownFolds }
     private var meetingsExpanded: Bool {
         get { folds.showsMeetingFolders }
@@ -590,12 +592,14 @@ struct SidebarView: View {
             captureControl
             searchBar
             ScrollViewReader { proxy in
-                SidebarFadingScroll(surface: surface, cue: moreBelowWords, cuesAbove: true) {
+                SidebarFadingScroll(surface: surface, cue: moreBelowWords, cuesAbove: true,
+                                    fadesBelow: wholeRowFade.fadesBelow) {
                     // The App section follows Capture straight away, as one list.
                     VStack(alignment: .leading, spacing: sidebarRowSpacing) {
                         navigationRows
                         sidebarFooter(includesSettings: false)
                     }
+                    .environment(\.sidebarWholeRowFade, wholeRowFade)
                 }
                 .scrollIndicators(.automatic)
                 .scrollBounceBehavior(.basedOnSize)
@@ -618,7 +622,8 @@ struct SidebarView: View {
             sidebarHeader
             captureControl
             ScrollViewReader { proxy in
-                SidebarFadingScroll(surface: surface, cue: moreBelowWords, cuesAbove: true) {
+                SidebarFadingScroll(surface: surface, cue: moreBelowWords, cuesAbove: true,
+                                    fadesBelow: wholeRowFade.fadesBelow) {
                     VStack(alignment: .leading, spacing: sidebarRowSpacing) {
                         searchBar
                             .id(SidebarRowKey.search)
@@ -626,6 +631,7 @@ struct SidebarView: View {
                         sidebarFooter(includesSettings: true)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .environment(\.sidebarWholeRowFade, wholeRowFade)
                 }
                 .scrollIndicators(.automatic)
                 .scrollBounceBehavior(.basedOnSize)
@@ -2217,6 +2223,12 @@ enum SidebarMoreCue: Equatable {
     case caret
 }
 
+/// One row's standing in its list window, reported to a list that asks for it.
+private struct SidebarFadeRowReport: Equatable {
+    var frame: CGRect
+    var viewportHeight: CGFloat
+}
+
 /// Draws a row of a scrolling list only while it stands whole in the list's window. The row stays
 /// in the layout, so nothing moves and the keyboard scrolls to it as before. Outside a scroll view
 /// it is always drawn.
@@ -2225,10 +2237,15 @@ struct SidebarWholeRow: ViewModifier {
     var room: CGFloat = 0
     /// Read here alone, so a change of its answer never builds the rows again.
     @Environment(\.sidebarCuedReach) private var cuedReach
+    /// The fade holder of the full sidebar, when the row stands in its scrolling list. Other
+    /// lists set none, so their rows report nothing.
+    @Environment(\.sidebarWholeRowFade) private var wholeRowFade
     @State private var startsUnderCue = false
+    @State private var fadeRowID = UUID()
 
     func body(content: Content) -> some View {
         let room = room
+        let fade = wholeRowFade
         let cutOpacity = SidebarViewMetrics.cutRowOpacity
         let cueHeight = SidebarViewMetrics.scrollFadeHeight
         let topInset = cuedReach?.above == true ? cueHeight : 0
@@ -2246,6 +2263,19 @@ struct SidebarWholeRow: ViewModifier {
         .onGeometryChange(for: Bool.self) { proxy in
             proxy.frame(in: .scrollView(axis: .vertical)).minY < cueHeight - 0.5
         } action: { startsUnderCue = $0 }
+        // The frame stands in the scroll window, with the room the row needs to stand whole, so a
+        // zoom step or a window resize reports the new standing at once. The holder keeps the
+        // frame unobserved, so scrolling writes its answer only when that answer changes.
+        .onGeometryChange(for: SidebarFadeRowReport.self) { proxy in
+            guard fade != nil else { return SidebarFadeRowReport(frame: .zero, viewportHeight: 0) }
+            var row = proxy.frame(in: .scrollView(axis: .vertical))
+            row.size.height += room
+            return SidebarFadeRowReport(frame: row,
+                                        viewportHeight: proxy.bounds(of: .scrollView(axis: .vertical))?.height ?? 0)
+        } action: { report in
+            fade?.report(id: fadeRowID, frame: report.frame, viewportHeight: report.viewportHeight)
+        }
+        .onDisappear { fade?.remove(id: fadeRowID) }
         // The cue lets the pointer through, so the list scrolls under it. A click on its words
         // must not open the row that is not drawn there.
         .allowsHitTesting(!(startsUnderCue && topInset > 0))
@@ -2256,11 +2286,21 @@ private struct SidebarCuedReachKey: EnvironmentKey {
     static let defaultValue: SidebarScrollReach? = nil
 }
 
+private struct SidebarWholeRowFadeKey: EnvironmentKey {
+    static let defaultValue: SidebarWholeRowFade? = nil
+}
+
 extension EnvironmentValues {
     /// The list that draws a cue over its own top rows, for the rows that have to stand clear of it.
     fileprivate var sidebarCuedReach: SidebarScrollReach? {
         get { self[SidebarCuedReachKey.self] }
         set { self[SidebarCuedReachKey.self] = newValue }
+    }
+
+    /// The fade holder the whole rows of the full sidebar report their frames to.
+    fileprivate var sidebarWholeRowFade: SidebarWholeRowFade? {
+        get { self[SidebarWholeRowFadeKey.self] }
+        set { self[SidebarWholeRowFadeKey.self] = newValue }
     }
 }
 
@@ -2330,6 +2370,51 @@ final class SidebarScrollReach {
         let hidden = SidebarScrollFadeLogic.hidden(content: content, viewportHeight: listHeight, bottomInset: bottomInset)
         if hidden.above != above { above = hidden.above }
         if hidden.below != below { below = hidden.below }
+    }
+}
+
+/// Whether the fade under the full sidebar stands down while its rows rest whole above the
+/// More below band. The reported frames and the viewport height are not observed, and the
+/// answer is written only when it changes, so scrolling never builds the rows again. The
+/// fade stands at once while a row is cut at the foot, also after a zoom step or a resize,
+/// because both report new frames and a new viewport height.
+@MainActor @Observable
+final class SidebarWholeRowFade {
+    private(set) var fadesBelow = true
+    @ObservationIgnored private var rows: [UUID: CGRect] = [:]
+    @ObservationIgnored private var viewportHeight: CGFloat = 0
+
+    func report(id: UUID, frame: CGRect, viewportHeight: CGFloat) {
+        guard frame.height > 0 else { return }
+        rows[id] = frame
+        if viewportHeight > 0 { self.viewportHeight = viewportHeight }
+        update()
+    }
+
+    func remove(id: UUID) {
+        guard rows.removeValue(forKey: id) != nil else { return }
+        update()
+    }
+
+    private func update() {
+        let candidate = Self.shouldFade(viewportHeight: viewportHeight,
+                                        rows: Array(rows.values), band: rem(24))
+        if candidate != fadesBelow { fadesBelow = candidate }
+    }
+
+    /// The fade stands while a row straddles the foot of the viewport, and stands down only
+    /// where a whole row rests above the band while more rows hide below. The foot of the
+    /// last measured row stands in for the foot of the content, which is at most the bottom
+    /// inset past it, so the answer errs toward showing the fade near the end of the list.
+    static func shouldFade(viewportHeight: CGFloat, rows: [CGRect], band: CGFloat) -> Bool {
+        let measured = rows.filter { $0.height > 0 }
+        guard viewportHeight > 0, !measured.isEmpty else { return true }
+        let isCut = measured.contains { $0.minY < viewportHeight - 0.5 && $0.maxY > viewportHeight + 0.5 }
+        if isCut { return true }
+        let contentBottom = measured.map(\.maxY).max() ?? 0
+        let rests = FailedDictationsLayout.restsOnWholeRow(
+            contentHeight: contentBottom, cap: viewportHeight, rows: measured, band: band)
+        return !rests
     }
 }
 
