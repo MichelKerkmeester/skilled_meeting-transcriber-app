@@ -22,6 +22,7 @@ Preconditions:
 - Skilled Transcriber is installed and open.
 - The fixture recording exists in the library and its meeting shows **Completed**.
 - A dictation exists that holds the word `lantern`.
+- The selected 30-day range contains the completed fixture meeting or an eligible saved dictation. Record `SKIP` and name the unmet range or snapshot state otherwise.
 
 - Feature ID: MUE-143
 - Feature Name: Share insights
@@ -31,7 +32,7 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Open Skilled Transcriber and click **Meetings** in the sidebar.
-2. Choose **All activity** in the scope menu, then click the **words** figure to open Insights and read the four totals under **Overview**.
+2. Choose **All activity** in the scope menu, then click the **words** figure to open Insights. Select **30 days**, wait for the snapshot for that range and read the four totals under **Overview**.
 3. Click **Save image** in the header.
 4. Choose a folder and file name in the save panel and save.
 5. Open the saved file in Finder and read its size and contents.
@@ -40,6 +41,7 @@ Preconditions:
 
 ### Expected Signals
 
+- Step 2: the selected range is **30 days** and its snapshot has loaded, so Save image is enabled.
 - Step 3: a save panel opens for a PNG file named after the app, activity and period. No share sheet opens.
 - Step 4: the file saves and **Saved image** appears in the action bar.
 - Step 5: the file is a PNG of 1200 by 630 points showing the range label, the period totals, the current and all-time streaks, aggregate app names and numbered anonymous meeting type ranks with no template names, and no transcript, person name, meeting title or email address.
@@ -57,8 +59,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Wait a moment before clicking Save image, because the button stays disabled until a snapshot has loaded.
-2. Return to Meetings and open Insights again, because Save image is disabled until the snapshot loads.
+1. If Save image is disabled, select a 30-day range that contains the completed fixture meeting or an eligible saved dictation and wait for the snapshot for that range. Record `SKIP` when that range or snapshot state is unmet.
+2. Return to Meetings and open Insights again, then confirm the same 30-day range and loaded snapshot.
 3. Save into a folder you own, because a protected folder makes the write fail and the action bar then reports that the image could not be saved.
 
 ---
@@ -66,7 +68,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name that blocker, for example the library has no history so Save image stays disabled.
+- Skip: record `SKIP` when a precondition is missing and name the unmet range or snapshot state, for example the selected 30-day range has no completed fixture meeting or eligible saved dictation, or its snapshot has not loaded.
 - Undo: delete the saved PNG from the folder you chose.
 
 ---

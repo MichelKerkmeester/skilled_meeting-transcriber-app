@@ -2778,7 +2778,7 @@ The search results view shows dictation and meeting matches in two tabs and open
 
 #### Current Reality
 
-Upstream feature. It starts at `SearchResultsView` in `search-results-view.swift`.
+Unreachable upstream code. SearchResultsView remains in search-results-view.swift, but no app code instantiates it and performSearch(query:) has no callers; the dashboard routes search to GlobalSearchOverlay.
 
 #### Source Files
 

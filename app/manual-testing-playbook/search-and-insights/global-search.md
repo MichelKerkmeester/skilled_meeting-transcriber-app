@@ -22,7 +22,7 @@ Preconditions:
 - Skilled Transcriber is installed and open.
 - The fixture recording exists: record the fixture script through the app, or use an earlier fixture recording that is still in the library.
 - The fixture meeting shows **Completed** in **Meetings**, so its transcript is stored.
-- No other meeting or dictation in the library holds `Kestrelite` or `south`.
+- No other meeting, dictation, command, Quill conversation, Cotypist session or chat holds Kestrelite or south.
 
 - Feature ID: MUE-139
 - Feature Name: Global search panel

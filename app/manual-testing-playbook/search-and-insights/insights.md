@@ -22,6 +22,9 @@ Preconditions:
 - Skilled Transcriber is installed and open.
 - The fixture recording exists in the library and its meeting shows **Completed**.
 - A dictation exists that holds the word `lantern`.
+- The fixture meeting and the lantern dictation fall inside the selected 30-day range.
+- At least two saved non-deleted lifetime dictations have a source other than `quil` or `cua`, so FirstDictation is nil and the lifetime cards can draw.
+- The saved card layout can be reset. Record `SKIP` and name the unmet range, layout or history state when any of these preconditions is missing.
 
 - Feature ID: MUE-142
 - Feature Name: Insights
@@ -30,19 +33,19 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open Skilled Transcriber and click **Insights** in the Capture group of the sidebar.
+1. Open Skilled Transcriber and click **Insights** in the Capture group of the sidebar. Select **30 days**, choose **Cards > Reset layout** and wait for the snapshot for that range before making any assertions.
 2. Click **Meetings** in the sidebar, choose **All activity** in the scope menu, then click the **words** figure in the gray line under the search field.
 3. Read the header bar and the five period choices.
 4. Read the four totals under **Overview** and the date range beside it.
 5. Click **90 days**, then click **30 days**.
 6. In **Daily activity** click **Meetings** and point at a bar. Click the bar, move the pointer away, then click **Clear selection**. Pin a bar again and press Escape.
 7. Scroll to **Dictation streaks** and point at a day cell.
-8. Under **Dictations by app** click **Other apps**, then **Show fewer**. Read **Dictations by model** and, with an accepted typing suggestion in the period, **Typing suggestions**. Scroll to **Most-used words** and **Curiosities**, then click **Actions**.
+8. If Other apps is present, click it and then Show fewer; otherwise verify that no fold row appears. Read **Dictations by model** and, with an accepted typing suggestion in the period, **Typing suggestions**. Scroll to **Most-used words** and **Curiosities**.
 9. Point at **Daily activity** and drag its grip below **Dictations by app**. Watch the other cards close the gap and the drop mark, then press Escape to cancel a second drag.
 10. Move the keyboard to the grip of **Most-used words** and press Down. Use its VoiceOver action **Move earlier**, then right-click it and choose **Move later**.
 11. Choose **Hide** on **Curiosities** and **Most-used words**. Open **Cards** in the Overview row and read both unmarked rows. Press **Most-used words** to restore it, then press **Curiosities** to restore that too.
 12. Press Command Z and Shift Command Z to step back and forward through the changes. Choose **Reset layout** at the end of the Cards menu, then Command Z to undo the reset.
-13. Choose **Copy summary** in the open action panel, then press Escape.
+13. Click **Actions**, verify the panel rows and choose **Copy summary**, then press Escape once.
 
 ### Expected Signals
 
@@ -52,12 +55,12 @@ Preconditions:
 - Step 5: the date range and every figure update with the chosen period.
 - Step 6: the subtitle under **Daily activity** changes to **Meetings recorded per day** and a tooltip shows the bar's date and value. After the click the tooltip reads **Pinned** and stays until **Clear selection** removes it. Escape clears the second pin and keeps the page open, and the count at the right of the footer names days with meetings.
 - Step 7: **Dictation streaks** shows **Current streak** and **All-time best** above the numbered calendar and a cell tooltip shows its day count and date.
-- Step 8: **Other apps** opens every app in place and **Show fewer** folds them. With five apps or fewer there is no such row. **Dictations by model** ranks the models with their words and route, and counts sessions without a known model in one sentence. **Typing suggestions** is absent when none was accepted. **Most-used words** shows **Dictations** and **Meetings** chip rows, **Curiosities** is collapsed below **All time** and keeps the arrow because a click expands it, and the action panel lists Refresh insights, Save image, Copy image, Copy summary, Ask about activity and the Period and Daily activity choices.
+- Step 8: when **Other apps** is present it opens every app in place and **Show fewer** folds them. With five apps or fewer there is no fold row and no fold action to judge. **Dictations by model** ranks the models with their words and route, and counts sessions without a known model in one sentence. **Typing suggestions** is absent when none was accepted. **Most-used words** shows **Dictations** and **Meetings** chip rows, and **Curiosities** is collapsed below **All time** and keeps the arrow because a click expands it.
 - Step 9: the grip shows an open hand on hover and keeps a closed hand throughout its own drag, including when the card moves under the pointer. The dragged card moves on the page, the others close the gap and the drop mark shows the insertion. Release restores the arrow. A second drag from the heading records that source and keeps the closed hand with the pointer during its own drag, and Escape puts the card back and restores the arrow without a new undo step.
 - Step 10: Down and the VoiceOver and right-click actions move the card earlier and later by the same rule.
 - Step 11: both hidden cards leave the page and stand unmarked in Cards. A press restores each to its stored place, and the message after a hide offers **Undo**.
 - Step 12: Command Z and Shift Command Z step through the moves, hides and reset. Reset layout restores the standard rows and can itself be undone.
-- Step 13: **Copied summary** appears in the action bar, and the activity feed returns with the same figures in its gray line.
+- Step 13: the Actions panel lists Refresh insights, Save image, Copy image, Copy summary, Ask about activity and the Period and Daily activity choices. Choosing **Copy summary** closes the panel and shows **Copied summary** in the action bar. The single Escape returns to the activity feed with the same figures in its gray line.
 - The chart footer says Busiest day, Busiest week with its range, or Busiest month, matching what a bar holds.
 
 ### Evidence
@@ -72,7 +75,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Click **Refresh** in the Overview row, because the first load can fail while the index is still being built.
-2. Click **All time** in the period picker, because a range that starts after the recording leaves its words out.
+2. Confirm that the fixture meeting and lantern dictation are inside the selected 30-day range and that at least two eligible lifetime dictations exist. Record `SKIP` and name the unmet range or history state otherwise.
 3. Check that the fixture meeting shows **Completed**, because a meeting still processing adds no meeting words.
 
 ---
@@ -80,7 +83,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name that blocker, for example no recording exists to fill the panels.
+- Skip: record `SKIP` when a precondition is missing and name the unmet range, layout or history state, for example no completed fixture inside the 30-day range, no reset layout or fewer than two eligible lifetime dictations.
 - Undo: Choose **Reset layout** at the end of the Cards menu to restore the standard order and unhide every card. Delete the fixture recording and dictation when the run ends.
 
 ---

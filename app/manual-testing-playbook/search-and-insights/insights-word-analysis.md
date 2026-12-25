@@ -23,8 +23,9 @@ Preconditions:
 - The fixture recording exists in the library and its meeting shows **Completed**, so its transcript is stored.
 - A cloud meeting AI provider with a key is configured in settings, so **Chat** can answer.
 - A dictation exists that holds the word `lantern`.
-- The period picker is left at its default **30 days**.
+- Select **30 days** explicitly before the assertions and wait for the snapshot for that range.
 - The fixture recording and that dictation are the only records inside the range, so the chip rows are built from them alone.
+- An older second saved non-deleted dictation whose source is neither `quil` nor `cua` exists outside that 30-day range, so FirstDictation is nil and the lifetime cards can draw. Record `SKIP` and name the unmet range or history state otherwise.
 
 - Feature ID: MUE-145
 - Feature Name: Insights word analysis
@@ -33,7 +34,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open Skilled Transcriber, click **Meetings** in the sidebar, choose **All activity** in the scope menu, then click the **words** figure.
+1. Open Skilled Transcriber, click **Meetings** in the sidebar, choose **All activity** in the scope menu, then click the **words** figure. Select **30 days** and wait for the snapshot for that range.
 2. Scroll to **Most-used words** and read the **Meetings** chip row.
 3. Look for the fixture words and for any speaker label.
 4. Read the count beside `kestrelite` in the Meetings chip row.
@@ -44,7 +45,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 1: the Insights screen opens with the **Insights** header bar.
+- Step 1: the Insights screen opens with the **Insights** header bar, **30 days** selected and the snapshot for that range loaded.
 - Step 2: the card is titled **Most-used words** with a **Dictations** chip row and a **Meetings** chip row.
 - Step 3: `kestrelite`, `frame`, `lantern` and `south` appear in the **Meetings** chip row, which shows a plural as its singular, and the word `speaker` does not appear in either row.
 - Step 4: the chip shows the number of times that word was used and its accessibility label reads it out.
@@ -65,7 +66,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Click **Refresh** in the Overview row, because a new recording reaches the chip rows only when the snapshot reloads.
-2. Click **All time** in the range picker, because the default range may not cover the fixture recording.
+2. Confirm that the fixture meeting and lantern dictation are the only records inside the selected 30-day range and that an older second eligible dictation exists outside it. Record `SKIP` and name the unmet range or history state otherwise.
 3. Check that the fixture meeting shows **Completed** and has a transcript, because the chip rows count a finished transcript only.
 
 ---
@@ -73,7 +74,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name that blocker, for example no meeting AI provider is configured, so **Chat** cannot answer.
+- Skip: record `SKIP` when a precondition is missing and name the blocker or the unmet range and history state, for example no meeting AI provider is configured, the fixture records are not alone inside the 30-day range or no older second eligible dictation exists outside it.
 - Undo: Nothing to undo.
 
 ---
