@@ -180,6 +180,7 @@ enum PeopleTable {
             if case .voice(let voice) = item { return meetingLineWidth(voice.meetingTitle) }
             return nil
         }.max() ?? 0
+        let emailSortable = columns.first { $0.key == .email }?.isSortable ?? false
         let typed = editingEmail.flatMap { edit -> String? in
             let drawn = items.contains { item in
                 if case .person(let person) = item { return person.personID == edit.personID }
@@ -188,11 +189,10 @@ enum PeopleTable {
             guard drawn else { return nil }
             return edit.text.isEmpty ? noEmailLabel : edit.text
         }
-        let typedWidth = typed.map {
+        let typedWidth = typed.map { text in
             TranscriberTableMeasurement.preferredWidth(
-                header: PeopleSortKey.email.title, values: [$0],
-                cellSize: TranscriberListMetrics.titleSize,
-                sortable: columns.first { $0.key == .email }?.isSortable ?? false)
+                header: PeopleSortKey.email.title, values: [text],
+                cellSize: TranscriberListMetrics.titleSize, sortable: emailSortable)
         } ?? 0
         return Measurements(widths: measuredWidths(for: items, editingEmail: editingEmail), titleWidth: titleWidth,
                             typedEmailWidth: typedWidth)
