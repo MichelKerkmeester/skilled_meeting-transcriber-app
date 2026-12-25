@@ -5,7 +5,7 @@ trigger_phrases:
   - "sk-setup-skilled-transcriber"
   - "local skill setup"
   - "private skill for my meetings"
-version: 0.1.0.0
+version: 0.1.1.0
 ---
 
 # sk-setup-skilled-transcriber: Local Skill Setup
@@ -22,7 +22,7 @@ The skill interviews you, writes `sk-local--skilled-transcriber/` at the reposit
 
 ## 2. QUICK START
 
-Open your agent in this repository and say "set up my local skill". To build it by hand:
+Open your agent in this repository and say "set up my local skill", or run `/transcriber:local-skill` in Claude Code. To build it by hand:
 
 ```bash
 python3 -I sk-setup--skilled-transcriber/scripts/init_local_skill.py
@@ -43,7 +43,7 @@ python3 -I sk-setup--skilled-transcriber/scripts/check_local_skill.py
 | `SKILL.md`, `ROUTER.md` | The workflow and its routing |
 | `references/` | The interview and the contract |
 | `assets/templates/` | The files your local skill starts from |
-| `scripts/` | The scaffolder and the read-only check |
+| `scripts/` | The scaffolder, the read-only check and the command linker |
 | `tests/` | Tests on an invented library |
 
 ---
@@ -60,6 +60,7 @@ python3 -I sk-setup--skilled-transcriber/scripts/check_local_skill.py
 
 ## 5. RELATED DOCUMENTS
 
+- [Commands](../commands/README.md)
 - [Setup workflow](./references/setup-workflow.md)
 - [Local skill contract](./references/local-skill-contract.md)
 - [Manual testing playbook](./manual-testing-playbook/manual-testing-playbook.md)

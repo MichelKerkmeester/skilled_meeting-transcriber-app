@@ -119,6 +119,7 @@ Do not bulk-read the reference set.
 | `re-summarize meetings` / `regenerate all summaries` | The target discovery, generation, validation, apply, template metadata and re-export procedure in `sk-cli--skilled-transcriber/references/batch-resummarize.md` |
 | `review my vocabulary` | `sk-cli--skilled-transcriber/scripts/vocabulary.py scan`, then proposed entries per `sk-cli--skilled-transcriber/references/templates-and-vocabulary.md` §5 |
 | `set up my local skill` / `check my local skill` | The interview, scaffolder and check in `sk-setup--skilled-transcriber/SKILL.md` |
+| `/transcriber:NAME` | The command file `commands/transcriber/NAME.md`, which hands over to one of the skills. `doctor` checks the whole setup |
 | `review my folder structure` | The structure review in `sk-cli--skilled-transcriber/references/filing.md` §4, which proposes and changes nothing |
 
 ## Document Loading Order

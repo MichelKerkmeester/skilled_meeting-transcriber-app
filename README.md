@@ -135,6 +135,7 @@ Nothing syncs to a cloud account. The app sends no network analytics. The local 
 
 The skill sits in `sk-cli--skilled-transcriber/` at the repository root and loads in Claude Code, OpenCode and Pi, or any agent CLI that reads `AGENTS.md`. It teaches an agent how your library is laid out, which folders a meeting belongs in and which changes need the app closed and a dated backup first.
 
+- **Slash commands** - `/transcriber:doctor` checks the whole setup, and [nine more commands](commands/README.md) start a recap, filing, a summary fix and the rest.
 - **Your own local skill** - say "set up my local skill" and [the setup skill](sk-setup--skilled-transcriber/README.md) builds a private, git-ignored one with your colleagues, folders and meeting names.
 - **Daily and weekly recaps** - built from meeting notes and transcripts instead of screen capture, decision-first, with owners and sources.
 - **Open action items** - unticked items from app summaries and your written notes, grouped by owner.

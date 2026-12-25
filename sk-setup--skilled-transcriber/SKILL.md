@@ -2,7 +2,7 @@
 name: sk-setup-skilled-transcriber
 description: "Set up a private local skill with your own people, folders, meeting names and sharing rules for Skilled Transcriber."
 allowed-tools: [Read, Write, Edit, Bash, Glob, Grep]
-version: 0.1.0.0
+version: 0.1.1.0
 ---
 
 <!-- Keywords: set up my local skill, create a local skill, personal skill, private skill, local folders and names, teach the agent my team, sk-local, Skilled Transcriber setup -->
@@ -21,7 +21,8 @@ Use this skill when the operator:
 
 - asks to set up, create or extend a local or private skill for their meetings,
 - wants a session to remember their colleagues, folders, meeting names or sharing destination,
-- asks to check whether the local skill still matches the library.
+- asks to check whether the local skill still matches the library,
+- wants the `/transcriber` commands in OpenCode, Pi or a folder above this one.
 
 Representative phrases: "set up my local skill", "teach the agent my team", "remember my folders", "check my local skill".
 
@@ -102,6 +103,7 @@ One folder at the repository root that git ignores, with no placeholder left. Th
 
 - `sk-cli--skilled-transcriber/scripts/status.sh` for the live folder tree.
 - `local-settings.json` for the filing rules, which stay in that file.
+- `commands/README.md` for the slash commands and `scripts/link_commands.py`, which links them into an agent.
 
 ### Outputs
 
