@@ -355,6 +355,8 @@ struct ShortcutsTableTests {
         configStore.save(config)
         let controller = TranscriberController(runtime: .init(repoRoot: directory, menuIcon: nil, appIcon: nil, bundlePath: nil),
                                                dictationStore: database, configStore: configStore)
+        // The page reads its settings from the app state, which a controller fills only once it starts.
+        controller.publishConfig()
         let query = Binding<String>(get: { "" }, set: { _ in })
         let preview = ShortcutsRenderPreview(selection: "global-quil")
         let probe = RenderedViewProbe(
@@ -535,8 +537,9 @@ private func expectShortcutsPageEndInSight() async throws {
     #expect(quillField.frame.minY < quill.frame.maxY && quillField.frame.maxY > quill.frame.minY)
     #expect(quill.frame.minY >= window.minY - 1 && quill.frame.maxY <= window.maxY + 1)
     #expect(quillField.frame.minY >= window.minY - 1 && quillField.frame.maxY <= window.maxY + 1)
-    #expect(quill.frame.minY >= conflictChip.frame.maxY - 1)
-    #expect(quillField.frame.minY >= conflictChip.frame.maxY - 1)
+    // Screen frames count upward, so a row below the chip ends under the chip's lower edge.
+    #expect(quill.frame.maxY <= conflictChip.frame.minY + 1)
+    #expect(quillField.frame.maxY <= conflictChip.frame.minY + 1)
 
     // The tree can name a row that was never drawn, so the pixels are read as well: a blank page
     // holds no light ink at all.
