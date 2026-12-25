@@ -101,8 +101,6 @@ struct MeetingPageMetrics {
     /// From the tabs or the recording bar to the first line of notes on a short page.
     static let notesShortTopGap: CGFloat = 12
     static let notesTightTopGap: CGFloat = 4
-    /// Around the chapters or switch row over the notes, which the first heading pays for.
-    static let notesHeaderRowGap: CGFloat = 4
     /// The folded manual notes of a Granola import.
     static let importedNotesHeight: CGFloat = 200
     static let editorFontSize: CGFloat = 13

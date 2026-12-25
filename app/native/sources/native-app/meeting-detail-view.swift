@@ -3352,14 +3352,10 @@ extension MeetingDetailView {
         let emptyManual = meeting.manualNotes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         let hasSwitch = Self.showsNotesSwitch(for: meeting, showsMyNotes: showsMyNotes, summaryEdited: summaryEdited)
         let hasHeaderRow = hasSwitch || !menuChapters.isEmpty
-        // A chapters or switch row costs the first heading its height, so a narrow page closes its gaps.
-        let rowGap = pageIsNarrow ? rem(MeetingPageMetrics.notesHeaderRowGap) : TranscriberTheme.spacing8
-        // On a narrow page the row stands clear of the tab rule and the first heading keeps its y:
-        // the room moves from under the row to over it. More than that over it would move the heading.
-        let headerRowSpacing: CGFloat = hasHeaderRow && pageIsNarrow ? 0
-            : hasHeaderRow ? rowGap : TranscriberTheme.spacing8
-        let headerRowTop: CGFloat = hasHeaderRow && pageIsNarrow ? TranscriberTheme.spacing8
-            : hasHeaderRow ? rowGap : pageIsShort ? 0 : TranscriberTheme.spacing8
+        // A chapters or switch row costs the first heading its height. On a narrow page the row stands
+        // clear of the tab rule and the heading follows it directly, so it keeps its place.
+        let headerRowSpacing: CGFloat = hasHeaderRow && pageIsNarrow ? 0 : TranscriberTheme.spacing8
+        let headerRowTop: CGFloat = !hasHeaderRow && pageIsShort ? 0 : TranscriberTheme.spacing8
         let notesPane = VStack(alignment: .leading, spacing: headerRowSpacing) {
             notesHeaderRow(for: meeting, chapters: menuChapters)
             if emptySummary && emptyManual && !addingNotes && notesEditorRender == nil {

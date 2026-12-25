@@ -554,11 +554,8 @@ struct MeetingPageTests {
         let view = try Self.source("meeting-detail-view.swift")
         let reader = try Self.slice(view, from: "private func documentReader", to: "/// Opens the meeting's chat")
         #expect(reader.contains("hasHeaderRow && pageIsNarrow ? 0"))
-        #expect(reader.contains("hasHeaderRow && pageIsNarrow ? TranscriberTheme.spacing8"))
+        #expect(reader.contains("!hasHeaderRow && pageIsShort ? 0 : TranscriberTheme.spacing8"))
         #expect(reader.contains(".padding(.top, headerRowTop)"))
-        // Eight over the row and none under it lands the heading where four and four did.
-        #expect(MeetingPageMetrics.notesHeaderRowGap == 4)
-        #expect(abs(TranscriberTheme.spacing8 - rem(MeetingPageMetrics.notesHeaderRowGap) * 2) <= 0.001)
     }
 
     @Test("Beside the right column the retranscription notices stand in the leading column over the player")
