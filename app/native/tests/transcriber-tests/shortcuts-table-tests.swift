@@ -311,6 +311,16 @@ struct ShortcutsTableTests {
         #expect(ShortcutConflictLogic.sentence(for: .dictation, config: config, menu: menu)?.contains("opens Spotlight") == true)
     }
 
+    @Test("Two conflicts are visited in table order and the last wraps to the first")
+    func nextConflictOrder() {
+        let conflicts: [ShortcutAssignment] = [.quil, .meetingRecording]
+        #expect(ShortcutConflictLogic.nextConflict(after: nil, in: conflicts) == .meetingRecording)
+        #expect(ShortcutConflictLogic.nextConflict(after: .meetingRecording, in: conflicts) == .quil)
+        #expect(ShortcutConflictLogic.nextConflict(after: .quil, in: conflicts) == .meetingRecording)
+        #expect(ShortcutConflictLogic.nextConflict(after: .dictation, in: conflicts) == .meetingRecording)
+        #expect(ShortcutConflictLogic.nextConflict(after: nil, in: []) == nil)
+    }
+
     // MARK: Recording
 
     @Test("Delete alone clears while recording; Escape cancels; held modifiers show live")

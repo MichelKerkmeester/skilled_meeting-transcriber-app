@@ -478,6 +478,16 @@ enum ShortcutConflictLogic {
     static func conflicting(config: AppConfig, menu: NSMenu?) -> [ShortcutAssignment] {
         ShortcutAssignment.tableOrder.filter { note(for: $0, config: config, menu: menu) != nil }
     }
+
+    /// The next conflict in table order, wrapping after the last. A selection outside the
+    /// conflicts starts at the first, so every press has somewhere visible to go.
+    static func nextConflict(after selected: ShortcutAssignment?,
+                             in assignments: [ShortcutAssignment]) -> ShortcutAssignment? {
+        let ordered = ShortcutAssignment.tableOrder.filter { assignments.contains($0) }
+        guard let first = ordered.first else { return nil }
+        guard let selected, let index = ordered.firstIndex(of: selected) else { return first }
+        return ordered[(index + 1) % ordered.count]
+    }
 }
 
 // MARK: - 8. ROW STATE AND AVAILABILITY
@@ -561,11 +571,13 @@ struct ShortcutFixedCompetitor: Equatable {
 struct ShortcutConflictSummary: Equatable {
     let count: Int
     let label: String
+    let assignments: [ShortcutAssignment]
     let firstAssignment: ShortcutAssignment?
     let competitor: ShortcutFixedCompetitor?
     let replacementTitle: String?
 
-    static let none = ShortcutConflictSummary(count: 0, label: "", firstAssignment: nil, competitor: nil, replacementTitle: nil)
+    static let none = ShortcutConflictSummary(count: 0, label: "", assignments: [], firstAssignment: nil,
+                                              competitor: nil, replacementTitle: nil)
 
     var firstRowID: String? { firstAssignment.map { "global-\($0.rawValue)" } }
 }
@@ -600,6 +612,7 @@ extension ShortcutConflictLogic {
         let replacement = competitor == nil ? nil : "Replace shortcut"
         return ShortcutConflictSummary(count: conflicted.count,
                                        label: conflicted.count == 1 ? "1 conflict" : "\(conflicted.count) conflicts",
+                                       assignments: conflicted,
                                        firstAssignment: first, competitor: competitor,
                                        replacementTitle: replacement)
     }
