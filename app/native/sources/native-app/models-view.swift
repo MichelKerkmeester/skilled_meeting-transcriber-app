@@ -936,15 +936,14 @@ struct ModelsView: View {
         }
     }
 
-    /// A hosted model has no size and no files: where its audio goes, its state, what it is used
-    /// for and the button that connects or uses it.
+    /// A hosted model has no size and no files: its state, what it is used for and the button that
+    /// connects or uses it. The line under its name says where the audio goes.
     private func hostedCard(_ model: ModelsHostedModel, entry: ModelsListEntry) -> some View {
         let used = ModelsHostedLogic.uses(of: model, config: appState.config)
         let buttons = hostedButtons(model)
         return VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
             ModelsPaneText(entry.summary)
             ModelsPaneFacts(rows: [
-                ("Audio", MistralSettingsCopy.sendsAudio),
                 ("Status", entry.status.paneLabel),
                 ("Used for", ModelsHostedLogic.usedForValue(used)),
             ])
@@ -2488,12 +2487,13 @@ struct ModelsView: View {
                             }
                         }
                     }
+                    // Each group on its own, so a cut Delete never hides the actions that fit.
+                    .modifier(SidebarWholeRow())
                 }
             }
         }
         // With the pane's own gap the buttons stand 16 points under the last field.
         .padding(.top, TranscriberTheme.spacing4)
-        .modifier(SidebarWholeRow())
     }
 
     /// One field of the inspector, on the label and value columns of the facts.
