@@ -33,7 +33,7 @@ Preconditions:
 1. Click **Dictionary** in the sidebar.
 2. Press Shift-Command-N, type `Kestrelite` into the **New word** field and press Return.
 3. The **New word** field keeps the caret. Type `vel more`, press Tab, type `Velmoor` into the **Write as** field and press Return. Then press Escape.
-4. Click the **Write as** cell of the `Kestrelite` row, which reads `Same as heard`, type `Kestrel` and press Tab. Then click the **Added** date of the `vel more` row, press Command-T, choose **Add tag…** on the **Tags** page that opens, type `lantern` into the **New tag** field of the popover and press Return. Then click outside the editor.
+4. Click the **Write as** cell of the `Kestrelite` row, which reads `Same as heard`, type `Kestrel` and press Tab. Then click the **Added** date of the `vel more` row, press Command-T, choose **Add tag…** on the **Tags** page that opens, type `lantern` into the **Search or create a tag** field of the popover and click **Create tag “lantern”**. Then click outside the picker to close it.
 5. Click the **Added** column header.
 6. Type `Kestr` into the search field at the top of the page.
 7. Press Escape to clear the search field.

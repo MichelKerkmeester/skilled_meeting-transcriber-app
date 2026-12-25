@@ -34,8 +34,8 @@ Preconditions:
 3. Press Shift-Command-N again, type `Kestrelite` into **New word** and press Return.
 4. Click the `Velmoor` row, then Command-click the `Kestrelite` row.
 5. Press Shift-Command-Return twice, then press Return. Press Escape once to close the choices.
-6. Click **Add tag** in the action bar, type `lantern` into the **New tag** field and press Return.
-7. Type `Velmoor` into the search field at the top of the page.
+6. Click **Add tag** in the action bar, type `lantern` into the **Search or create a tag** field, click **Create tag “lantern”**, then click outside the picker to close it.
+7. Click the search field at the top of the page and type `Velmoor`.
 8. Clear the search field, then click **Delete…** in the action bar.
 9. Check the dialog title and click **Delete** in the dialog.
 
@@ -61,7 +61,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. With the search field empty, press Command-A and check that the action bar count matches the listed rows. Press Escape to clear the selection and delete nothing while your own words are selected.
 2. Clear the search field and check that both fixture rows are listed before deleting.
-3. Click one fixture row, press Command-T and check the editor for the `lantern` chip.
+3. Click one fixture row, press Command-T and check the picker for the `lantern` chip.
 
 ---
 
