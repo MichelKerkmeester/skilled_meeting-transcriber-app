@@ -479,21 +479,26 @@ struct MeetingsView: View {
                     if appState.meetingChatDocumentTarget != nil { controller.returnToMeetingChat() }
                     else { controller.showMeetingsHome(folderID: appState.selectedFolderID) }
                 }
+                let pass = MeetingPagePass()
                 GeometryReader { proxy in
-                    MeetingDetailView(
-                        meeting: meeting,
-                        controller: controller,
-                        appState: appState,
-                        onBack: onBack,
-                        backLabel: appState.meetingChatDocumentTarget != nil ? "Back to Chat" : "Back to Meetings",
-                        chrome: chrome,
-                        onFilterPerson: { person in
-                            personFilter = person
-                            controller.showMeetingsList()
-                        },
-                        onOpenPlace: openPathPlace,
-                        initialPageSize: proxy.size
-                    )
+                    MeetingPageSlot(pass: pass, size: proxy.size) { size in
+                        MeetingDetailView(
+                            meeting: meeting,
+                            controller: controller,
+                            appState: appState,
+                            onBack: onBack,
+                            backLabel: appState.meetingChatDocumentTarget != nil ? "Back to Chat" : "Back to Meetings",
+                            chrome: chrome,
+                            onFilterPerson: { person in
+                                personFilter = person
+                                controller.showMeetingsList()
+                            },
+                            onOpenPlace: openPathPlace,
+                            initialPageSize: size
+                        )
+                    }
+                    .equatable()
+                    .environment(\.meetingPageHostSize, proxy.size)
                     .id(meeting.id)
                 }
             } else {

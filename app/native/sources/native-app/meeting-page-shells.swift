@@ -40,17 +40,59 @@ struct MeetingPageWidthClass: Equatable {
     }
 }
 
+/// The size of the pane that holds a meeting page, from the host that lays the page out. Zero where
+/// no host says it.
+private struct MeetingPageHostSizeKey: EnvironmentKey {
+    static let defaultValue: CGSize = .zero
+}
+
+extension EnvironmentValues {
+    var meetingPageHostSize: CGSize {
+        get { self[MeetingPageHostSizeKey.self] }
+        set { self[MeetingPageHostSizeKey.self] = newValue }
+    }
+}
+
+/// One description of the page by its host. Every new description makes a new one.
+final class MeetingPagePass {}
+
+/// Holds the meeting page inside the reader that measures its pane. The reader runs for every width,
+/// and it would create the whole page again each time. The page is created again only when the host
+/// itself was described again, and it learns its width from the environment.
+struct MeetingPageSlot<Page: View>: View, Equatable {
+    let pass: MeetingPagePass
+    /// Only for the first drawing of a page. Later sizes come through the environment.
+    let size: CGSize
+    @ViewBuilder let page: (CGSize) -> Page
+
+    static func == (lhs: Self, rhs: Self) -> Bool { lhs.pass === rhs.pass }
+
+    var body: some View { page(size) }
+}
+
+/// A measured width that no view observes.
+@MainActor
+private final class MeetingPageMeasuredWidth {
+    var value: CGFloat
+    init(_ value: CGFloat) { self.value = value }
+}
+
 /// Measures the page container and publishes its exact width through the environment. The width
 /// starts at the size the page was created with, so the first drawing lays out at the right width,
 /// as it did when the page kept that size in its own state. The exact width is reported back only
 /// for the pages that still read it in their body. Every page gets its width class and height here.
+/// A host that already knows the page's size hands it over, so the parts get the new width in the
+/// same layout pass. Without one the measured width follows a pass later.
 struct MeetingPageWidthPublisher: ViewModifier {
     let initialWidth: CGFloat
     let status: MeetingStatus
     let onWidth: (CGFloat) -> Void
     let onHeight: (CGFloat) -> Void
     let onWidthClass: (MeetingPageWidthClass) -> Void
+    @Environment(\.meetingPageHostSize) private var hostSize
     @State private var width: CGFloat
+    /// The last measured width, kept beside the drawing so that writing it draws nothing.
+    @State private var measuredWidth: MeetingPageMeasuredWidth
 
     init(initialWidth: CGFloat,
          status: MeetingStatus,
@@ -63,27 +105,31 @@ struct MeetingPageWidthPublisher: ViewModifier {
         self.onHeight = onHeight
         self.onWidthClass = onWidthClass
         _width = State(initialValue: initialWidth)
+        _measuredWidth = State(initialValue: MeetingPageMeasuredWidth(initialWidth))
     }
 
     func body(content: Content) -> some View {
         let factor = TranscriberTheme.zoom.factor
         return content
-            .environment(\.meetingPageWidth, width)
+            .environment(\.meetingPageWidth, hostSize.width > 0 ? hostSize.width : width)
             .onGeometryChange(for: CGSize.self) { geometry in
                 geometry.size
             } action: { size in
-                if abs(width - size.width) > 0.5 {
-                    width = size.width
-                    onWidthClass(MeetingPageWidthClass(width: size.width, factor: TranscriberTheme.zoom.factor))
+                if abs(measuredWidth.value - size.width) > 0.5 {
+                    measuredWidth.value = size.width
+                    // Only a page without a host draws again for the measured width.
+                    if hostSize.width <= 0 { width = size.width }
                 }
+                // Also for a step too small to keep, because it can cross a breakpoint.
+                onWidthClass(MeetingPageWidthClass(width: size.width, factor: TranscriberTheme.zoom.factor))
                 onWidth(size.width)
                 onHeight(size.height)
             }
             // A finished page does not keep the exact width. When its recording resumes, the page
             // that does needs it, and the size itself does not change then.
-            .onChange(of: status) { _, _ in onWidth(width) }
+            .onChange(of: status) { _, _ in onWidth(measuredWidth.value) }
             .onChange(of: factor, initial: true) { _, newFactor in
-                onWidthClass(MeetingPageWidthClass(width: width, factor: newFactor))
+                onWidthClass(MeetingPageWidthClass(width: measuredWidth.value, factor: newFactor))
             }
     }
 }
@@ -403,6 +449,10 @@ struct MeetingPartShell<Inputs: Equatable, Content: View>: View, Equatable {
 }
 
 extension PerformanceCounters.Name {
+    /// The whole meeting page was described again.
+    static let meetingPageRuns = PerformanceCounters.Name(rawValue: "meetingPageRuns")
+    /// The forms of the row over the document were described again.
+    static let meetingTabsRuns = PerformanceCounters.Name(rawValue: "meetingTabsRuns")
     /// A shell of the meeting page was described again.
     static let meetingPartRuns = PerformanceCounters.Name(rawValue: "meetingPartRuns")
     /// The document of the meeting page, with the notes editor or the transcript, was described again.

@@ -35,6 +35,25 @@ struct MeetingDocumentTabsRow: View {
     let actions: (MeetingDocumentMode) -> [TranscriberPageAction]
 
     var body: some View {
+        MeetingDocumentTabsForms(selection: $selection, isTabsDisabled: isTabsDisabled, isTight: isTight,
+                                 actions: actions)
+            // A short page offers the row less height than two lines of actions need.
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(width: columnWidth, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: .center)
+    }
+}
+
+/// The forms of the row over the document. They know no width, so a new one only lays them out
+/// again and describes none of them.
+private struct MeetingDocumentTabsForms: View {
+    @Binding var selection: MeetingDocumentMode
+    let isTabsDisabled: Bool
+    let isTight: Bool
+    let actions: (MeetingDocumentMode) -> [TranscriberPageAction]
+
+    var body: some View {
+        let _ = PerformanceCounters.count(.meetingTabsRuns)
         let allActions = Dictionary(uniqueKeysWithValues: MeetingDocumentMode.allCases.map { ($0, actions($0)) })
         let wordsOnly = allActions.mapValues { list in
             list.map { action in
@@ -58,10 +77,6 @@ struct MeetingDocumentTabsRow: View {
                 actionSlot(alignment: isUnderTabs ? .leading : .trailing, allActions: allActions)
             }
         }
-        // A short page offers the row less height than two lines of actions need.
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(width: columnWidth, alignment: .leading)
-        .frame(maxWidth: .infinity, alignment: .center)
     }
 
     private func oneLine(showsKeyCaps: Bool, allActions: [MeetingDocumentMode: [TranscriberPageAction]]) -> some View {
@@ -79,7 +94,7 @@ struct MeetingDocumentTabsRow: View {
     private var rule: some View {
         Rectangle()
             .fill(TranscriberTheme.listHairline)
-            .frame(width: columnWidth, height: TranscriberTheme.hairline)
+            .frame(height: TranscriberTheme.hairline)
             .accessibilityHidden(true)
     }
 
@@ -542,6 +557,7 @@ struct MeetingDetailView: View {
     }
 
     var body: some View {
+        let _ = PerformanceCounters.count(.meetingPageRuns, scope: counterScope)
         meetingDocument
             // Command F reaches a running recording as well, but only a finished meeting
             // has a transcript to search, so the others keep their current document.

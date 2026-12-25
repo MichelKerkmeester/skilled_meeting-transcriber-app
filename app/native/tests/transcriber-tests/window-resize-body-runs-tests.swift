@@ -126,6 +126,36 @@ struct WindowResizeBodyRunsTests {
         fixture.controller.showMeetingDocument(id: fixture.meetingID)
         fixture.draw()
         try await fixture.settle(500)
+
+        // The open page stays still while the pane around it grows inside one width class.
+        // Well inside one class, because the widths above end beside a breakpoint of the page.
+        let restingWidth = fixture.window.frame.width
+        fixture.setWidth(restingWidth + 60)
+        // What the page loads after it opened may describe it once more, so that comes first.
+        var settledRuns = -1
+        for _ in 0..<40 where settledRuns != PerformanceCounters.value(.meetingPageRuns) {
+            settledRuns = PerformanceCounters.value(.meetingPageRuns)
+            fixture.setWidth(fixture.window.frame.width + 2)
+            fixture.draw()
+            try await fixture.settle(150)
+        }
+        let pageBefore = PerformanceCounters.value(.meetingPageRuns)
+        try #require(pageBefore > 0, "the meeting page is not counted")
+        let tabsBefore = PerformanceCounters.value(.meetingTabsRuns)
+        try #require(tabsBefore > 0, "the row over the document is not counted")
+        for _ in 0..<5 {
+            fixture.setWidth(fixture.window.frame.width + 8)
+            fixture.draw()
+            try await fixture.settle()
+        }
+        #expect(PerformanceCounters.value(.meetingPageRuns) == pageBefore,
+                "a width step described the whole meeting page again")
+        #expect(PerformanceCounters.value(.meetingTabsRuns) == tabsBefore,
+                "a width step described the tabs and actions again")
+        fixture.setWidth(restingWidth)
+        fixture.draw()
+        try await fixture.settle(200)
+
         chrome.toggleChatPanel()
         fixture.draw()
         try await fixture.settle(300)

@@ -837,20 +837,25 @@ private struct DashboardDetailContentView: View {
     private var detailContent: some View {
         if appState.isSearchActive,
            case .document(let id) = appState.meetingsNavigationState {
+            let pass = MeetingPagePass()
             GeometryReader { proxy in
-                MeetingDetailView(
-                    meeting: appState.selectedMeeting,
-                    controller: controller,
-                    appState: appState,
-                    onBack: {
-                        appState.meetingsNavigationState = .browser
-                        appState.selectedMeetingID = nil
-                        appState.selectedMeetingRecord = nil
-                    },
-                    backLabel: "Back to Search",
-                    chrome: meetingsChrome,
-                    initialPageSize: proxy.size
-                )
+                MeetingPageSlot(pass: pass, size: proxy.size) { size in
+                    MeetingDetailView(
+                        meeting: appState.selectedMeeting,
+                        controller: controller,
+                        appState: appState,
+                        onBack: {
+                            appState.meetingsNavigationState = .browser
+                            appState.selectedMeetingID = nil
+                            appState.selectedMeetingRecord = nil
+                        },
+                        backLabel: "Back to Search",
+                        chrome: meetingsChrome,
+                        initialPageSize: size
+                    )
+                }
+                .equatable()
+                .environment(\.meetingPageHostSize, proxy.size)
                 .id(id)
             }
         } else {

@@ -264,16 +264,22 @@ private struct MeetingPageResizeHost: View {
     let scope: String
 
     var body: some View {
+        // The page's place in the app: the slot keeps it still while the reader measures.
+        let pass = MeetingPagePass()
         GeometryReader { proxy in
-            MeetingDetailView(
-                meeting: state.selectedMeeting,
-                controller: controller,
-                appState: state,
-                onBack: {},
-                chrome: chrome,
-                initialPageSize: proxy.size,
-                counterScope: scope
-            )
+            MeetingPageSlot(pass: pass, size: proxy.size) { size in
+                MeetingDetailView(
+                    meeting: state.selectedMeeting,
+                    controller: controller,
+                    appState: state,
+                    onBack: {},
+                    chrome: chrome,
+                    initialPageSize: size,
+                    counterScope: scope
+                )
+            }
+            .equatable()
+            .environment(\.meetingPageHostSize, proxy.size)
         }
     }
 }
