@@ -51,7 +51,8 @@ struct TranscriberPlayerControls: View {
                 }
                 .frame(width: rem(TranscriberPlayerMetrics.skipTarget), height: rem(TranscriberPlayerMetrics.skipTarget))
         }
-        .buttonStyle(.transcriber(.quiet))
+        // A disabled skip stays the bare glyph, never a plate the working twins do not have.
+        .buttonStyle(.transcriber(.quiet, disabledPlate: false))
         .disabled(!isEnabled)
         .help(help)
         .accessibilityLabel(help)

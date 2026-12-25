@@ -95,6 +95,8 @@ struct DesignSystemOrganismTests {
         let controls = try Self.source("native/sources/native-app/design-system/organisms/player-controls.swift")
         #expect(controls.contains("struct TranscriberPlayerControls"))
         #expect(controls.contains("TranscriberPlayerButtonStyle()"))
+        // A disabled skip is the bare glyph, so the dead controls never look more like buttons than the live ones.
+        #expect(controls.contains(".buttonStyle(.transcriber(.quiet, disabledPlate: false))"))
     }
 
     @Test("the meetings, dictations and people screens use the list screen shell")

@@ -6,7 +6,7 @@ The transport controls of the recording player: skip back, the filled circular p
 
 **Variants and sizes.** No variant axis. `isPlaying` swaps the glyph and the help and accessibility label between Play recording and Pause recording. `isEnabled` disables all three buttons while no recording is loaded. The player around them turns off its speed chip and Space key cap with them. One size from the media layout play size at 30 points and the 28 point icon targets.
 
-**States.** Rest, hover, pressed, focused and disabled. A disabled control answers neither the pointer nor a press. Hover shades the play circle and adds the quiet fill on the skip buttons. Press deepens the shade. Keyboard focus draws the shared `transcriberFocusRing`. Disabled drops the accent and dims the glyphs.
+**States.** Rest, hover, pressed, focused and disabled. A disabled control answers neither the pointer nor a press. Hover shades the play circle and adds the quiet fill on the skip buttons. Press deepens the shade. Keyboard focus draws the shared `transcriberFocusRing`. Disabled drops the accent and dims the glyphs, and a disabled skip button draws no plate at all, so the dead controls never look more like buttons than the working ones.
 
 **Keyboard and accessibility.** Native buttons with Space, Return and pointer activation. Skip buttons read Back 15 seconds and Forward 15 seconds. The play button reads Play recording or Pause recording. The player's Space monitor toggles playback when no text field holds the keyboard.
 
