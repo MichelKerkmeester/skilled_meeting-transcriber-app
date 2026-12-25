@@ -80,7 +80,7 @@ The chart footer names its peak by what a bar holds: Busiest day, Busiest week w
 |---|---|---|
 | `native/sources/native-app/insights-view.swift` | Handler | line 704: InsightsView declares the screen, its page logic, header, totals, chart, streaks, breakdowns, words and first-dictation state |
 | `native/sources/native-app/insights-layout.swift` | Handler | line 74: InsightsCardLayout owns the order, hidden names and pure packing, line 197: InsightsLayoutStore persists names only, and line 230: InsightsLayoutSession records Undo and Redo |
-| `native/sources/native-app/insights-card-editing.swift` | Handler | line 218: InsightsCardFlowLayout keeps card identity through a reorder, and line 305: InsightsEditableCard draws the grip, Hide, drag and drop controls |
+| `native/sources/native-app/insights-card-editing.swift` | Handler | line 229: InsightsCardFlowLayout keeps card identity through a reorder, and line 316: InsightsEditableCard draws the grip, Hide, drag and drop controls |
 | `native/sources/native-app/design-system/atoms/drag-hand-cursor.swift` | Shared | line 27: DragHandCursorOwner coalesces pointer states and clears them, and line 183: TranscriberDragHandCursorModifier tracks hover without redrawing the cards |
 | `native/sources/native-app/insights-share-view.swift` | Handler | line 89: InsightsShareRenderer draws the local aggregate PNG and the file writer saves it |
 | `native/sources/native-app/controller.swift` | Handler | `insightsSnapshot` loads the data off the main actor and `closeInsights` returns to the origin tab |

@@ -207,9 +207,20 @@ enum InsightsCardEditingMetrics {
     static var dropMarkerHeight: CGFloat { rem(3) }
     static var dropMarkerReach: CGFloat { TranscriberTheme.spacing2 }
     static var dragMinimumDistance: CGFloat { rem(2) }
-    /// Not to be seen, yet above zero: SwiftUI takes a view of no opacity away from the keyboard and
-    /// from VoiceOver, and the grip is where both reach the card.
-    static let restingControlsOpacity: Double = 0.001
+}
+
+/// Hides what a card control draws while the control itself stays whole. SwiftUI takes a button of
+/// no opacity away from the keyboard and from VoiceOver, and the grip is where both reach the card.
+/// A nearly clear button stays with them too, but every card's controls are then drawn for nobody,
+/// and the streak squares of a fresh page took seconds longer to reach their size.
+struct InsightsCardControlStyle: ButtonStyle {
+    let base: TranscriberButtonStyle
+    let isVisible: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        base.makeBody(configuration: configuration)
+            .opacity(isVisible ? 1 : 0)
+    }
 }
 
 // MARK: - 4. CARD FLOW LAYOUT
@@ -383,7 +394,8 @@ struct InsightsEditableCard<Content: View>: View {
                            height: InsightsCardEditingMetrics.controlHeight)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.transcriber(.quiet, compresses: false))
+            .buttonStyle(InsightsCardControlStyle(base: .transcriber(.quiet, compresses: false),
+                                                  isVisible: showsControls))
             .insightsCardDrag(actions, dragSession: dragSession, source: .grip)
             .dragHandCursor(identifier: "insights-card-grip-\(card.rawValue)",
                             isDragging: gripDragging, isVisible: showsControls)
@@ -406,7 +418,7 @@ struct InsightsEditableCard<Content: View>: View {
             Button(action: actions.hide) {
                 TranscriberButtonLabel("Hide", leading: .eyeSlash)
             }
-            .buttonStyle(.transcriber(.secondary))
+            .buttonStyle(InsightsCardControlStyle(base: .transcriber(.secondary), isVisible: showsControls))
             .accessibilityLabel("Hide \(card.title)")
             .accessibilityIdentifier("insights-card-hide-\(card.rawValue)")
             .transcriberForcedFocus()
@@ -414,7 +426,6 @@ struct InsightsEditableCard<Content: View>: View {
         }
         .padding(.trailing, InsightsPageMetrics.cardPadding)
         .offset(y: -InsightsCardEditingMetrics.controlHeight / 2)
-        .opacity(showsControls ? 1 : InsightsCardEditingMetrics.restingControlsOpacity)
         .allowsHitTesting(showsControls)
         .animation(TranscriberMotion.animation(TranscriberMotion.feedback, reduceMotion: inputs.reduceMotion),
                    value: showsControls)

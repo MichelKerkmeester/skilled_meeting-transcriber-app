@@ -290,6 +290,31 @@ struct InsightsCardLayoutTests {
         #expect(!isolated.store.load().hidden.contains(.periodTotals))
     }
 
+    @Test("the grip and Hide of a resting card stay with VoiceOver and the keyboard while nothing draws them")
+    func restingControlsStayReachable() async throws {
+        let isolated = try isolatedStore()
+        defer { isolated.defaults.removePersistentDomain(forName: isolated.suite) }
+        let pasteboard = NSPasteboard.withUniqueName()
+        defer { pasteboard.releaseGlobally() }
+        let probe = RenderedViewProbe(page(store: isolated.store, pasteboard: pasteboard),
+                                      width: 1200 * TranscriberTheme.zoom.factor,
+                                      height: 2400 * TranscriberTheme.zoom.factor)
+        defer { probe.close() }
+        await probe.settle(16)
+        var cards = 0
+        for card in InsightsCard.allCases where probe.node(label: "\(card.title) card") != nil {
+            cards += 1
+            #expect(probe.node(label: "Reorder \(card.title)") != nil, "no grip on \(card.title)")
+            #expect(probe.node(label: "Hide \(card.title)") != nil, "no Hide on \(card.title)")
+        }
+        #expect(cards > 3, "the page drew \(cards) cards")
+
+        // Hide works on a card nothing has touched yet.
+        #expect(try #require(probe.node(label: "Hide Daily activity")).press())
+        await probe.settle()
+        #expect(isolated.store.load().hidden.contains(.dailyActivity))
+    }
+
     @Test("arrow keys move a focused card without taking chart keys")
     func arrowKeysMoveFocusedCard() async throws {
         let isolated = try isolatedStore()
