@@ -3577,6 +3577,41 @@
    "swiftType": "TranscriberDateFieldStateGallery",
    "file": "date-field.swift",
    "reason": "The gallery picture of the date field focused and with a wrong date, used by no screen."
+  },
+  {
+   "swiftType": "InsightsCardLayout",
+   "file": "insights-layout.swift",
+   "reason": "The stable card names, custom order, hidden names and pure row packing of the editable Insights page."
+  },
+  {
+   "swiftType": "InsightsLayoutStore",
+   "file": "insights-layout.swift",
+   "reason": "The one preference of card names, with damaged and older values reconciled without a read-time write."
+  },
+  {
+   "swiftType": "InsightsLayoutSession",
+   "file": "insights-layout.swift",
+   "reason": "The undo history of moves, hides, shows and resets, with one step for a whole drag."
+  },
+  {
+   "swiftType": "InsightsCardFlowLayout",
+   "file": "insights-card-editing.swift",
+   "reason": "The direct-child packing that keeps every card's identity through a reorder, not a shared component."
+  },
+  {
+   "swiftType": "InsightsEditableCard",
+   "file": "insights-card-editing.swift",
+   "reason": "The page-local grip, Hide button, context actions and drop mark around the existing card content."
+  },
+  {
+   "swiftType": "InsightsDragSession",
+   "file": "insights-card-editing.swift",
+   "reason": "The drag frames and offset outside the equatable card inputs, with the target reported back to them."
+  },
+  {
+   "swiftType": "InsightsLayoutUndoKeyMonitor",
+   "file": "insights-card-editing.swift",
+   "reason": "Command Z and Shift Command Z for the page layout only, leaving fields and open panels their own keys."
   }
  ]
 }

@@ -47,6 +47,42 @@ enum InsightsStateShots {
                      snapshot: figures(), size: withBadges, achievements: largeAchievements(),
                      resting: InsightsRestingInteraction(appFoldRow: .focused, tile: (.words, .focused),
                                                          day: figures().dailyActivity[19].date)),
+            insights("21aa-insights-card-controls", "The grip and Hide control under the pointer on Daily activity",
+                     snapshot: figures(), size: stacked, restingCardHover: .dailyActivity),
+            insights("21ab-insights-card-controls-150", "The card controls under the pointer at 150 percent zoom",
+                     snapshot: figures(), zoom: .percent150, size: NSSize(width: 1225, height: 3700),
+                     restingCardHover: .dailyActivity),
+            insights("21ac-insights-cards-menu", "The Cards menu with every card marked, History and Reset layout",
+                     snapshot: figures(), size: window, opensCardsMenu: true),
+            insights("21ad-insights-cards-menu-150", "The Cards menu at 150 percent zoom",
+                     snapshot: figures(), zoom: .percent150, size: NSSize(width: 1225, height: 1000),
+                     opensCardsMenu: true),
+            insights("21ae-insights-card-drag", "Daily activity mid-drag with its offset and the drop mark on Dictation streaks",
+                     snapshot: figures(), size: stacked,
+                     restingDrag: InsightsDragRestingState(
+                         card: .dailyActivity,
+                         offset: CGSize(width: 160, height: 120),
+                         target: InsightsDropTarget(card: .streak, after: true, horizontal: true))),
+            insights("21af-insights-card-drag-150", "The card drag and drop mark at 150 percent zoom",
+                     snapshot: figures(), zoom: .percent150, size: NSSize(width: 1225, height: 3700),
+                     restingDrag: InsightsDragRestingState(
+                         card: .dailyActivity,
+                         offset: CGSize(width: 160, height: 120),
+                         target: InsightsDropTarget(card: .streak, after: true, horizontal: true))),
+            insights("21ag-insights-two-cards-hidden", "Most-used words and Curiosities hidden, with the other cards closing the gaps",
+                     snapshot: figures(), size: stacked, hiddenCards: [.words, .curiosities]),
+            insights("21ah-insights-two-cards-hidden-150", "Two hidden cards and the closed gaps at 150 percent zoom",
+                     snapshot: figures(), zoom: .percent150, size: NSSize(width: 1225, height: 3700),
+                     hiddenCards: [.words, .curiosities]),
+            insights("21ai-insights-all-cards-hidden", "Every card hidden, with one message and the Cards action under Overview",
+                     snapshot: figures(), size: window, hiddenCards: InsightsCard.allCases),
+            insights("21aj-insights-all-cards-hidden-150", "The all-hidden message and Cards action at 150 percent zoom",
+                     snapshot: figures(), zoom: .percent150, size: NSSize(width: 1225, height: 1000),
+                     hiddenCards: InsightsCard.allCases),
+            insights("21ak-insights-one-narrow", "One narrow column with the same cards and the Cards action in sight",
+                     snapshot: figures(), size: NSSize(width: 520, height: 2000)),
+            insights("21al-insights-one-narrow-150", "The narrow card column at 150 percent zoom",
+                     snapshot: figures(), zoom: .percent150, size: NSSize(width: 520, height: 3000)),
             refreshFailed("21n-insights-refresh-failed", "Earlier figures kept under the card of a failed refresh", size: window),
             updating("21u-insights-updating", "The saved figures on screen at once, with Updating figures in the bar", zoom: .percent100, size: window),
             insights("21v-insights-1920", "Insights on a large window: the cards keep the widest column and stand centred under the full-width bar",
@@ -156,17 +192,29 @@ enum InsightsStateShots {
             appUsage: usage("App", appSessions), meetingTypeUsage: usage("Type", typeSessions), cotypist: base.cotypist)
     }
 
+    /// A preference domain invented for one picture, never the settings of the app.
+    private static func preferenceStore(named: String, hidden: [InsightsCard] = []) -> InsightsLayoutStore {
+        let suite = "InsightsStateShots.\(named)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defaults.removePersistentDomain(forName: suite)
+        let store = InsightsLayoutStore(defaults: defaults)
+        store.save(InsightsCardLayout(hidden: Set(hidden)))
+        return store
+    }
+
     /// The saved figures arrive and the newer read fails after them.
     private static func refreshFailed(_ name: String, _ state: String, size: NSSize) -> Shot {
         struct Failure: Error {}
         let snapshot = figures()
+        let store = preferenceStore(named: name)
         return Shot(name: name, state: state, size: size, view: { _ in
             AnyView(InsightsView(initialSection: .words, loadSnapshot: { _ in snapshot }, loadFigures: { _ in
                 AsyncThrowingStream { answers in
                     answers.yield(InsightsFigures(snapshot: snapshot, isUpdating: true))
                     answers.finish(throwing: Failure())
                 }
-            }, loadCuriosity: { _, _ in nil }, onBack: {}, clock: { InsightsBoardFixture.now })
+            }, loadCuriosity: { _, _ in nil }, onBack: {}, clock: { InsightsBoardFixture.now },
+                layoutStore: store)
                 .background(TranscriberTheme.backgroundBase))
         })
     }
@@ -175,15 +223,26 @@ enum InsightsStateShots {
                                  open: Set<InsightsBreakdownCard> = [], zoom: TranscriberZoomStep? = nil,
                                  size: NSSize, restingRange: InsightsRange? = nil,
                                  achievements: [Achievement] = [],
-                                 resting: InsightsRestingInteraction? = nil) -> Shot {
+                                 resting: InsightsRestingInteraction? = nil,
+                                 restingCardHover: InsightsCard? = nil,
+                                 restingDrag: InsightsDragRestingState? = nil,
+                                 hiddenCards: [InsightsCard] = [],
+                                 opensCardsMenu: Bool = false) -> Shot {
+        let store = preferenceStore(named: name, hidden: hiddenCards)
         var shot = Shot(name: name, state: state, size: size, view: { _ in
             AnyView(InsightsView(initialSection: .words, achievements: achievements,
                                  loadSnapshot: { _ in snapshot }, loadCuriosity: { _, _ in nil },
                                  onBack: {}, restingOpenBreakdowns: open, restingRange: restingRange,
-                                 restingInteraction: resting,
-                                 clock: { InsightsBoardFixture.now })
+                                 restingInteraction: resting, restingCardHover: restingCardHover,
+                                 restingDrag: restingDrag,
+                                 clock: { InsightsBoardFixture.now }, layoutStore: store)
                 .background(TranscriberTheme.backgroundBase))
         })
+        if opensCardsMenu {
+            shot.afterLayout = { _, window in
+                _ = TranscriberMenuTriggerRegistry.shared.open(matching: { $0 == "insights.cards" }, in: window)
+            }
+        }
         shot.zoom = zoom
         // A state page drawn at another zoom grows its canvas, so its full content stays in view.
         shot.scalesHeightWithZoom = true
@@ -193,6 +252,7 @@ enum InsightsStateShots {
     /// The saved figures with the newer ones still on their way, which the app passes through fast.
     private static func updating(_ name: String, _ state: String, zoom: TranscriberZoomStep, size: NSSize) -> Shot {
         let snapshot = figures()
+        let store = preferenceStore(named: name)
         var shot = Shot(name: name, state: state, size: size, view: { _ in
             AnyView(InsightsView(initialSection: .words, loadSnapshot: { _ in snapshot }, loadFigures: { _ in
                 AsyncThrowingStream { answers in
@@ -202,7 +262,8 @@ enum InsightsStateShots {
                         answers.finish()
                     }
                 }
-            }, loadCuriosity: { _, _ in nil }, onBack: {}, clock: { InsightsBoardFixture.now })
+            }, loadCuriosity: { _, _ in nil }, onBack: {}, clock: { InsightsBoardFixture.now },
+                layoutStore: store)
                 .background(TranscriberTheme.backgroundBase))
         })
         shot.zoom = zoom

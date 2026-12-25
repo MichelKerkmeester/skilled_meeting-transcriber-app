@@ -739,7 +739,14 @@ struct InsightsView: View {
     @State private var openBreakdowns: Set<InsightsBreakdownCard> = []
     @State private var initialScrollGate = InsightsInitialScrollGate()
     @State private var panel = TranscriberActionPanelState()
+    @State private var cardsMenuOpen = false
+    @State private var itemMenuOpen = false
+    @StateObject private var layoutSession: InsightsLayoutSession
+    @StateObject private var dragSession: InsightsDragSession
+    @FocusState private var focusedCard: InsightsCard?
     @State private var toast: String?
+    @State private var toastActionLabel: String?
+    @State private var toastAction: () -> Void = {}
     @State private var toastGeneration = 0
     /// The width the scroll view gives its content, narrower than the page when a scroll bar shows.
     @State private var viewportWidth: CGFloat?
@@ -754,6 +761,8 @@ struct InsightsView: View {
     /// A bar the render harness shows as hovered, since a screenshot has no pointer.
     private let restingHoverIndex: Int?
     private let restingInteraction: InsightsRestingInteraction?
+    /// Card controls a reference picture shows under its pointer. This is not page state.
+    private let restingCardHover: InsightsCard?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(
@@ -773,13 +782,19 @@ struct InsightsView: View {
         restingHoverIndex: Int? = nil,
         restingRange: InsightsRange? = nil,
         restingInteraction: InsightsRestingInteraction? = nil,
+        restingCardHover: InsightsCard? = nil,
+        restingDrag: InsightsDragRestingState? = nil,
         clock: @escaping () -> Date = Date.init,
         counterScope: String = "",
         onLayout: ((String, CGRect) -> Void)? = nil,
-        pasteboard: NSPasteboard = .general
+        pasteboard: NSPasteboard = .general,
+        layoutStore: InsightsLayoutStore = InsightsLayoutStore()
     ) {
         self.onLayout = onLayout
         self.pasteboard = pasteboard
+        _layoutSession = StateObject(wrappedValue: InsightsLayoutSession(store: layoutStore))
+        _dragSession = StateObject(wrappedValue: InsightsDragSession(resting: restingDrag))
+        self.restingCardHover = restingCardHover
         _range = AppStorage(wrappedValue: restingRange ?? .thirtyDays, InsightsPageLogic.rangePreferenceKey)
         self.initialSection = initialSection
         self.achievements = achievements
@@ -803,7 +818,7 @@ struct InsightsView: View {
     }
 
     private var actionRoot: [TranscriberActionSection] {
-        InsightsPageLogic.actionSections(
+        var sections = InsightsPageLogic.actionSections(
             range: range, metric: metric, snapshot: snapshot,
             firstDictation: snapshot?.firstDictation,
             refresh: { isRefreshing = true; loadGeneration += 1 },
@@ -815,6 +830,11 @@ struct InsightsView: View {
             setRange: { newRange in selectRange(newRange) },
             setMetric: { newMetric in metric = newMetric }
         )
+        let available = snapshot.map {
+            availableCards($0, range: range, achievements: achievements, canExport: canExport)
+        } ?? []
+        sections.append(contentsOf: cardMenuSections(layout: layoutSession.layout, available: available))
+        return sections
     }
 
     var body: some View {
@@ -853,17 +873,37 @@ struct InsightsView: View {
                     // Wait for the loaded stack to register its anchors before navigating to a badge.
                     .onChange(of: snapshot != nil) { _, loaded in
                         guard initialSection != .words, initialScrollGate.consume(hasSnapshot: loaded) else { return }
+                        let inputs = cardsInputs(narrow: narrow, tight: tight, detailHeight: proxy.size.height)
                         if reduceMotion {
-                            scrollProxy.scrollTo(initialSection, anchor: .top)
+                            scrollToInitialSection(scrollProxy, inputs: inputs)
                         } else {
                             withAnimation(TranscriberMotion.reveal) {
-                                scrollProxy.scrollTo(initialSection, anchor: .top)
+                                scrollToInitialSection(scrollProxy, inputs: inputs)
                             }
                         }
+                    }
+                    .onChange(of: layoutSession.layout) { previous, current in
+                        guard let card = card(for: initialSection),
+                              !previous.hidden.contains(card), current.hidden.contains(card) else { return }
+                        scrollProxy.scrollTo(InsightsOverviewAnchor(), anchor: .top)
                     }
                 }
             }
             .background(TranscriberTheme.backgroundBase.ignoresSafeArea())
+            .background(
+                InsightsLayoutUndoKeyMonitor(
+                    isActive: !panel.isOpen && !cardsMenuOpen && !itemMenuOpen && !keysSuspended,
+                    canUndo: layoutSession.canUndo,
+                    canRedo: layoutSession.canRedo,
+                    undo: { layoutSession.undo() },
+                    redo: { layoutSession.redo() }
+                )
+                .frame(width: 0, height: 0)
+            )
+            .onDisappear {
+                if dragSession.isActive { dragSession.finish(keep: false) }
+                layoutSession.detach()
+            }
             .overlay(alignment: .topTrailing) {
                 // Under the header bar, so the panel drops from the Actions button.
                 if panel.isOpen { panelOverlay.padding(.top, rem(TranscriberActionBar.height)) }
@@ -882,19 +922,19 @@ struct InsightsView: View {
         VStack(alignment: .leading, spacing: inputs.cardGap) {
             // The overview row keeps the range in reach through the loading, error and
             // empty states, so the page never jumps when the first figures arrive.
-            if let snapshot {
-                overview(snapshot)
+            if let snapshot = inputs.snapshot {
+                overview(inputs)
                 content(snapshot, inputs: inputs)
                 // The privacy note closes the page under its last card.
                 if InsightsPageLogic.hasActivity(snapshot.lifetime) { privacyNote }
-            } else if let errorMessage {
+            } else if let errorMessage = inputs.errorMessage {
                 // The overview row keeps Refresh, as it does over loaded figures.
-                overview(nil)
+                overview(inputs)
                 errorState(errorMessage)
                 privacyNote
             } else {
-                overview(nil)
-                loadingState(narrow: inputs.narrow, cardGap: inputs.cardGap)
+                overview(inputs)
+                loadingState(inputs: inputs)
             }
         }
     }
@@ -904,12 +944,23 @@ struct InsightsView: View {
         // Only the first-use message stands in the free height. Any other page stays still while the
         // window changes its height.
         let isEmpty = snapshot.map { !InsightsPageLogic.hasActivity($0.lifetime) } ?? false
+        let layout = layoutSession.layout
+        let available = snapshot.map {
+            availableCards($0, range: range, achievements: achievements, canExport: canExport)
+        } ?? []
+        let rows = layout.packedRows(available: available, narrow: narrow)
+        let appsShareRow = rows.contains { $0.count == 2 && $0.contains(.apps) }
+        let modelsShareRow = rows.contains { $0.count == 2 && $0.contains(.models) }
         return InsightsCardsInputs(
             snapshot: snapshot, errorMessage: errorMessage, range: range, metric: metric,
+            layout: layout, focusedCard: focusedCard,
+            draggedCard: dragSession.activeCard, dropTarget: dragSession.dropTarget,
             narrow: narrow, tight: tight, cardGap: cardGap, freeHeight: isEmpty ? freeHeight(detailHeight) : 0,
             modelTight: tight || InsightsPageLogic.isModelTight(pageWidth: viewportWidth),
-            modelColumnWidth: snapshot.map { modelColumnWidth($0, narrow: narrow) } ?? InsightsPageMetrics.modelLabelWidth,
-            appColumnWidth: snapshot.map { appColumnWidth($0, narrow: narrow) } ?? InsightsPageMetrics.rowLabelWidth,
+            modelColumnWidth: snapshot.map { modelColumnWidth($0, narrow: narrow, sharesRow: modelsShareRow) }
+                ?? InsightsPageMetrics.modelLabelWidth,
+            appColumnWidth: snapshot.map { appColumnWidth($0, narrow: narrow, sharesRow: appsShareRow) }
+                ?? InsightsPageMetrics.rowLabelWidth,
             wordsColumns: (viewportWidth ?? 0) >= InsightsPageMetrics.wordsColumnsBreakpoint,
             zoom: TranscriberTheme.zoom.factor, day: Calendar.current.startOfDay(for: clock()),
             openBreakdowns: openBreakdowns, pinnedDay: pinnedDay, streakPageIndex: streakPageIndex,
@@ -962,6 +1013,51 @@ struct InsightsView: View {
         loadGeneration += 1
     }
 
+    private func cardMenuSections(layout: InsightsCardLayout,
+                                  available: Set<InsightsCard>) -> [TranscriberActionSection] {
+        InsightsCardEditing.menuSections(
+            layout: layout,
+            available: available,
+            canUndo: layoutSession.canUndo,
+            canRedo: layoutSession.canRedo,
+            toggle: { toggleCard($0) },
+            undo: { layoutSession.undo() },
+            redo: { layoutSession.redo() },
+            reset: { layoutSession.reset() }
+        )
+    }
+
+    /// The same Cards trigger fits beside the wide actions and as a glyph in the tightest row.
+    private func cardsButton(_ inputs: InsightsCardsInputs, glyphOnly: Bool) -> some View {
+        let available = inputs.snapshot.map {
+            availableCards($0, range: inputs.range, achievements: inputs.achievements, canExport: inputs.canExport)
+        } ?? []
+        return TranscriberMenuTrigger(
+            itemID: "insights.cards",
+            title: "Cards",
+            sections: cardMenuSections(layout: inputs.layout, available: available),
+            keepsSectionTitles: true,
+            placeholder: "Search cards…",
+            queryLabel: "Search cards",
+            help: "Show, hide and arrange cards",
+            onOpen: { cardsMenuOpen = true },
+            onClose: { cardsMenuOpen = false },
+            kind: .secondary,
+            alignsTrailing: true
+        ) {
+            Group {
+                if glyphOnly {
+                    TranscriberIcon(.cards, size: TranscriberTheme.glyphSmall)
+                        .frame(width: InsightsPageMetrics.saveButtonHeight)
+                } else {
+                    TranscriberButtonLabel("Cards", leading: .cards, trailing: .caretDown)
+                }
+            }
+        }
+        .fixedSize()
+        .accessibilityIdentifier("insights.cards")
+    }
+
     private var refreshButton: some View { refreshControl(glyphOnly: false) }
 
     private var refreshGlyphButton: some View { refreshControl(glyphOnly: true) }
@@ -1006,9 +1102,7 @@ struct InsightsView: View {
 
     @ViewBuilder
     private func content(_ data: InsightsSnapshot, inputs: InsightsCardsInputs) -> some View {
-        let narrow = inputs.narrow
-        let tight = inputs.tight
-        if let errorMessage {
+        if let errorMessage = inputs.errorMessage {
             // A calm card: the read can be tried again and nothing on this Mac is lost.
             TranscriberNotice(style: .info, presentation: .outcome,
                               title: "Couldn't refresh",
@@ -1033,40 +1127,230 @@ struct InsightsView: View {
             }
             .frame(maxWidth: .infinity, minHeight: inputs.freeHeight)
         } else {
-            if let quiet = InsightsPageLogic.quietPeriodNotice(data, range: range) {
+            if let quiet = InsightsPageLogic.quietPeriodNotice(data, range: inputs.range) {
                 // A quiet range is a choice of period and reports no fault, so it takes the raised card.
                 TranscriberNotice(style: .neutral, presentation: .panel, title: quiet.title, message: quiet.message,
                                   actionTitle: "Show all time", action: { selectRange(.allTime) })
+            } else if let first = data.firstDictation {
+                firstDictationNotice(first, now: data.generatedAt)
+            }
+            cardRows(data, inputs: inputs)
+        }
+    }
+
+    /// Cards this snapshot can draw. Notices and the first-use page keep their own places, while
+    /// the person's order and hidden names apply to every card that remains.
+    private func availableCards(_ data: InsightsSnapshot, range: InsightsRange,
+                                achievements: [Achievement], canExport: Bool) -> Set<InsightsCard> {
+        guard InsightsPageLogic.hasActivity(data.lifetime) else { return [] }
+        var cards: Set<InsightsCard> = []
+        if InsightsPageLogic.quietPeriodNotice(data, range: range) == nil {
+            cards.formUnion([.periodTotals, .dailyActivity, .streak])
+            if data.firstDictation == nil {
+                cards.formUnion([.apps, .meetingTypes])
+                if !data.modelUsage.isEmpty { cards.insert(.models) }
+                if data.cotypist != nil { cards.insert(.typingSuggestions) }
             } else {
-                if let first = data.firstDictation {
-                    firstDictationNotice(first, now: data.generatedAt)
-                }
-                periodStrip(data, narrow: narrow)
-                chartRow(data, narrow: narrow, cardGap: inputs.cardGap)
-                if data.firstDictation == nil {
-                    breakdownRow(data, narrow: narrow, tight: tight, cardGap: inputs.cardGap,
-                                 appColumnWidth: inputs.appColumnWidth)
-                    modelRow(data, inputs: inputs)
-                } else {
-                    appBreakdownCard(data, tight: tight)
-                    typingCard(data, narrow: narrow)
-                }
+                cards.insert(.apps)
+                if data.cotypist != nil { cards.insert(.typingSuggestions) }
             }
         }
-        if !achievements.isEmpty && InsightsPageLogic.hasActivity(data.lifetime) {
-            AchievementGallery(badges: achievements, narrow: narrow, restingTile: restingInteraction?.tile) { detail = $0 }
+        if !achievements.isEmpty { cards.insert(.achievements) }
+        if canExport && data.firstDictation == nil {
+            cards.formUnion([.words, .curiosities])
+            if range != .allTime { cards.insert(.allTimeTotals) }
+        }
+        return cards
+    }
+
+    @ViewBuilder
+    private func cardRows(_ data: InsightsSnapshot, inputs: InsightsCardsInputs) -> some View {
+        let available = availableCards(data, range: inputs.range,
+                                       achievements: inputs.achievements, canExport: inputs.canExport)
+        let visible = inputs.layout.shown.filter { available.contains($0) }
+        let rows = inputs.layout.packedRows(available: available, narrow: inputs.narrow)
+        if rows.isEmpty, !available.isEmpty {
+            emptyCardState(inputs)
+        } else {
+            InsightsCardFlowLayout(cards: visible, narrow: inputs.narrow, gap: inputs.cardGap) {
+                ForEach(visible, id: \.self) { card in
+                    let lone = rows.first { $0.contains(card) }?.count == 1
+                    editableCard(card, data: data, inputs: inputs, lone: lone)
+                }
+            }
+            .environment(\.insightsAppColumnWidth, inputs.appColumnWidth)
+            .environment(\.transcriberDonutLegendRowHeight,
+                         inputs.narrow ? nil : InsightsPageMetrics.breakdownRowMinHeight)
+        }
+    }
+
+    @ViewBuilder
+    private func cardView(_ card: InsightsCard, data: InsightsSnapshot, inputs: InsightsCardsInputs,
+                          lone: Bool, actions: InsightsCardEditingActions) -> some View {
+        switch card {
+        case .periodTotals:
+            periodStrip(data, narrow: inputs.narrow)
+        case .dailyActivity:
+            dailyActivityCard(data, narrow: inputs.narrow)
+                .modifier(InsightsLayoutReport(id: "chart", report: onLayout))
+                .id(inputs.initialSection == .meetings ? InsightsSection.meetings : InsightsSection.words)
+        case .streak:
+            streaksCard(data, narrow: inputs.narrow || lone)
+                .overlayPreferenceValue(TranscriberCalendarHeatmapGridKey.self) { grid in
+                    // Only a layout test asks where the loaded grid stands.
+                    if onLayout != nil { atCalendarGrid(grid) { _ in Color.clear } }
+                }
+                .modifier(InsightsLayoutReport(id: "streak", report: onLayout))
+                .id(InsightsSection.streak)
+        case .apps:
+            appBreakdownCard(data, tight: inputs.tight,
+                             stretches: data.firstDictation == nil
+                                 && inputs.openBreakdowns.isDisjoint(with: [.apps, .meetingTypes]))
+        case .meetingTypes:
+            meetingTypeCard(data, tight: inputs.tight,
+                            stretches: inputs.openBreakdowns.isDisjoint(with: [.apps, .meetingTypes]))
+        case .models:
+            modelBreakdownCard(data, inputs: inputs,
+                               stretches: !inputs.openBreakdowns.contains(.models))
+        case .typingSuggestions:
+            typingCard(data, narrow: inputs.narrow,
+                       stretches: data.firstDictation == nil && !inputs.openBreakdowns.contains(.models))
+        case .achievements:
+            AchievementGallery(badges: inputs.achievements, narrow: inputs.narrow,
+                               restingTile: inputs.restingInteraction?.tile) { detail = $0 }
                 .id(InsightsSection.achievements)
-        }
-        if canExport && !InsightsPageLogic.isFirstDictation(data) {
+        case .words:
             wordsCard(data, columns: inputs.wordsColumns)
-            if range != .allTime { lifetimeStrip(data, narrow: narrow) }
-            curiosities(data)
+        case .allTimeTotals:
+            lifetimeStrip(data, narrow: inputs.narrow)
+        case .curiosities:
+            curiosities(data, actions: actions)
         }
+    }
+
+    private func editableCard(_ card: InsightsCard, data: InsightsSnapshot,
+                              inputs: InsightsCardsInputs, lone: Bool) -> some View {
+        let actions = editingActions(for: card, inputs: inputs)
+        return InsightsEditableCard(
+            card: card,
+            inputs: inputs,
+            lone: lone,
+            restingHover: restingCardHover == card,
+            focusedCard: $focusedCard,
+            actions: actions,
+            dragSession: dragSession
+        ) {
+            cardView(card, data: data, inputs: inputs, lone: lone, actions: actions)
+        }
+    }
+
+    private func editingActions(for card: InsightsCard,
+                                inputs: InsightsCardsInputs) -> InsightsCardEditingActions {
+        InsightsCardEditingActions(
+            move: { offset in moveCard(card, by: offset) },
+            hide: { setCardHidden(card, true) },
+            sections: {
+                InsightsCardEditing.cardSections(layout: inputs.layout, card: card,
+                                                 move: { card, offset in moveCard(card, by: offset) },
+                                                 hide: { card in setCardHidden(card, true) })
+            },
+            dragChanged: { translation in dragChanged(card, translation: translation) },
+            dragEnded: { dragEnded(card) },
+            menuOpened: { itemMenuOpen = true },
+            menuClosed: { itemMenuOpen = false }
+        )
+    }
+
+    private func emptyCardState(_ inputs: InsightsCardsInputs) -> some View {
+        let title = inputs.layout.shown.isEmpty ? "All cards are hidden" : "No cards to show in this period"
+        return TranscriberEmptyState(
+            symbol: "cards",
+            title: title,
+            detail: "Use Cards to choose which cards appear."
+        ) {
+            cardsButton(inputs, glyphOnly: false)
+        }
+        .frame(maxWidth: .infinity, minHeight: InsightsPageMetrics.errorHeight)
+    }
+
+    private func card(for section: InsightsSection) -> InsightsCard? {
+        switch section {
+        case .streak: return .streak
+        case .words, .meetings: return .dailyActivity
+        case .pace: return .periodTotals
+        case .achievements: return .achievements
+        }
+    }
+
+    /// A hidden or unavailable destination leaves the page at its Overview rather than at a
+    /// scroll anchor that no card carries.
+    private func scrollToInitialSection(_ proxy: ScrollViewProxy, inputs: InsightsCardsInputs) {
+        guard let card = card(for: inputs.initialSection) else { return }
+        let available = inputs.snapshot.map {
+            availableCards($0, range: inputs.range, achievements: inputs.achievements, canExport: inputs.canExport)
+        } ?? []
+        if inputs.layout.hidden.contains(card) || !available.contains(card) {
+            proxy.scrollTo(InsightsOverviewAnchor(), anchor: .top)
+        } else {
+            proxy.scrollTo(inputs.initialSection, anchor: .top)
+        }
+    }
+
+    private func moveCard(_ card: InsightsCard, by offset: Int) {
+        guard !layoutSession.isInteracting else { return }
+        let current = layoutSession.layout
+        let next = current.moving(card, by: offset)
+        guard next != current else { return }
+        withAnimation(TranscriberMotion.animation(TranscriberMotion.navigation, reduceMotion: reduceMotion)) {
+            layoutSession.commit(next)
+        }
+    }
+
+    private func toggleCard(_ card: InsightsCard) {
+        setCardHidden(card, !layoutSession.layout.hidden.contains(card))
+    }
+
+    private func setCardHidden(_ card: InsightsCard, _ hidden: Bool) {
+        guard !layoutSession.isInteracting else { return }
+        let current = layoutSession.layout
+        guard current.hidden.contains(card) != hidden else { return }
+        let next = hidden ? current.hiding(card) : current.showing(card)
+        layoutSession.commit(next)
+        if hidden {
+            if focusedCard == card { focusedCard = nil }
+            showToast("Hidden \(card.title)", actionLabel: "Undo") {
+                layoutSession.undo()
+            }
+        }
+    }
+
+    private func dragChanged(_ card: InsightsCard, translation: CGSize) {
+        if dragSession.activeCard == nil {
+            layoutSession.beginInteraction()
+            dragSession.begin(card: card, commit: { source, target, after in
+                let current = self.layoutSession.layout
+                let next = current.moving(source, relativeTo: target, after: after)
+                guard next != current else { return false }
+                self.layoutSession.commitDuringInteraction(next)
+                return true
+            }, end: { keep in
+                self.layoutSession.endInteraction(keep: keep)
+            })
+            if dragSession.activeCard == nil { layoutSession.endInteraction(keep: false) }
+        }
+        guard dragSession.activeCard == card else { return }
+        dragSession.update(card: card, translation: translation)
+    }
+
+    private func dragEnded(_ card: InsightsCard) {
+        guard dragSession.activeCard == card else { return }
+        dragSession.finish(keep: true)
     }
 
     /// One row, or the range under the title and the actions under it when a narrow window cannot
     /// hold the row whole. A narrow pane keeps its actions on the second line and never adds a third.
-    private func overview(_ data: InsightsSnapshot?) -> some View {
+    private func overview(_ inputs: InsightsCardsInputs) -> some View {
+        let data = inputs.snapshot
         let title = Text("Overview")
             .font(TranscriberTheme.title3())
             .foregroundStyle(TranscriberTheme.textPrimary)
@@ -1082,6 +1366,7 @@ struct InsightsView: View {
                 dates
                 rangePicker
                 Spacer()
+                cardsButton(inputs, glyphOnly: false)
                 refreshButton
                 copyImageButton(glyphOnly: false)
                 copySummaryButton(glyphOnly: false)
@@ -1092,6 +1377,7 @@ struct InsightsView: View {
                 dates
                 rangePicker
                 Spacer()
+                cardsButton(inputs, glyphOnly: false)
                 refreshButton
                 copyImageButton(glyphOnly: true)
                 copySummaryButton(glyphOnly: false)
@@ -1102,6 +1388,7 @@ struct InsightsView: View {
                 dates
                 rangePicker
                 Spacer()
+                cardsButton(inputs, glyphOnly: true)
                 refreshGlyphButton
                 copyImageButton(glyphOnly: true)
                 copySummaryButton(glyphOnly: false)
@@ -1114,6 +1401,7 @@ struct InsightsView: View {
                     rangePicker
                 }
                 HStack(spacing: InsightsPageMetrics.overviewGap) {
+                    cardsButton(inputs, glyphOnly: false)
                     refreshButton
                     copyImageButton(glyphOnly: true)
                     copySummaryButton(glyphOnly: false)
@@ -1127,6 +1415,7 @@ struct InsightsView: View {
                 }
                 HStack(spacing: InsightsPageMetrics.overviewGap) {
                     rangePicker
+                    cardsButton(inputs, glyphOnly: true)
                     refreshGlyphButton
                     copyImageButton(glyphOnly: true)
                     copySummaryButton(glyphOnly: true)
@@ -1135,6 +1424,7 @@ struct InsightsView: View {
         }
         .frame(minHeight: InsightsPageMetrics.overviewHeight)
         .accessibilityElement(children: .contain)
+        .id(InsightsOverviewAnchor())
     }
 
     private func copySummaryButton(glyphOnly: Bool) -> some View {
@@ -1188,40 +1478,6 @@ struct InsightsView: View {
         )
         .modifier(InsightsLayoutReport(id: "strip", report: reports ? onLayout : nil))
         .id(InsightsSection.pace)
-    }
-
-    private func chartRow(_ data: InsightsSnapshot, narrow: Bool, cardGap: CGFloat) -> some View {
-        cardPair(
-            narrow: narrow, cardGap: cardGap,
-            chart: dailyActivityCard(data, narrow: narrow)
-                .modifier(InsightsLayoutReport(id: "chart", report: onLayout))
-                .id(initialSection == .meetings ? InsightsSection.meetings : .words),
-            streaks: streaksCard(data, narrow: narrow)
-                .overlayPreferenceValue(TranscriberCalendarHeatmapGridKey.self) { grid in
-                    // Only a layout test asks where the loaded grid stands.
-                    if onLayout != nil { atCalendarGrid(grid) { _ in Color.clear } }
-                }
-                .modifier(InsightsLayoutReport(id: "streak", report: onLayout))
-                .id(InsightsSection.streak))
-    }
-
-    /// Daily activity beside the streak card, or above it in one column.
-    private func cardPair(narrow: Bool, cardGap: CGFloat, chart: some View, streaks: some View) -> some View {
-        Group {
-            if narrow {
-                VStack(spacing: cardGap) {
-                    chart
-                    streaks
-                }
-            } else {
-                // Both cards take the height of the taller one.
-                HStack(alignment: .top, spacing: cardGap) {
-                    chart
-                    streaks
-                }
-                .fixedSize(horizontal: false, vertical: true)
-            }
-        }
     }
 
     private func panelTitle(_ text: String) -> some View {
@@ -1423,45 +1679,6 @@ struct InsightsView: View {
         )
     }
 
-    /// The apps beside the meeting types. An opened list lets the other card keep its own height.
-    private func breakdownRow(_ data: InsightsSnapshot, narrow: Bool, tight: Bool, cardGap: CGFloat,
-                              appColumnWidth: CGFloat) -> some View {
-        let stretches = openBreakdowns.isDisjoint(with: [.apps, .meetingTypes])
-        let layout = pairLayout(narrow: narrow, cardGap: cardGap)
-        return layout {
-            appBreakdownCard(data, tight: tight, stretches: stretches)
-            meetingTypeCard(data, tight: tight, stretches: stretches)
-        }
-        .environment(\.insightsAppColumnWidth, appColumnWidth)
-        // Side by side, the legend takes the pitch of the ranked rows, so both lists end on one line.
-        .environment(\.transcriberDonutLegendRowHeight, narrow ? nil : InsightsPageMetrics.breakdownRowMinHeight)
-        // Side by side, both cards take the height of the taller one.
-        .fixedSize(horizontal: false, vertical: true)
-    }
-
-    /// The models beside the typing suggestions. Either card alone takes the row.
-    @ViewBuilder
-    private func modelRow(_ data: InsightsSnapshot, inputs: InsightsCardsInputs) -> some View {
-        if !data.modelUsage.isEmpty || data.cotypist != nil {
-            let stretches = !openBreakdowns.contains(.models)
-            let layout = pairLayout(narrow: inputs.narrow, cardGap: inputs.cardGap)
-            layout {
-                if !data.modelUsage.isEmpty {
-                    modelBreakdownCard(data, inputs: inputs, stretches: stretches)
-                }
-                typingCard(data, narrow: inputs.narrow, stretches: stretches)
-            }
-            .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    /// Two cards side by side, stacked in a narrow window so each keeps its full columns.
-    private func pairLayout(narrow: Bool, cardGap: CGFloat) -> AnyLayout {
-        narrow
-            ? AnyLayout(VStackLayout(spacing: cardGap))
-            : AnyLayout(HStackLayout(alignment: .top, spacing: cardGap))
-    }
-
     private func appBreakdownCard(_ data: InsightsSnapshot, tight: Bool, stretches: Bool = false) -> some View {
         let rows = InsightsPageLogic.appRows(data, isOpen: openBreakdowns.contains(.apps))
         let padding = InsightsPageMetrics.cardPadding
@@ -1504,23 +1721,23 @@ struct InsightsView: View {
     }
 
     /// The name column of the app card at the width the page has now.
-    private func appColumnWidth(_ data: InsightsSnapshot, narrow: Bool) -> CGFloat {
+    private func appColumnWidth(_ data: InsightsSnapshot, narrow: Bool, sharesRow: Bool) -> CGFloat {
         let rows = InsightsPageLogic.appRows(data, isOpen: openBreakdowns.contains(.apps))
         let cardContent = viewportWidth.map { width in
             let content = InsightsPageLogic.column(detailWidth: width).content
-            let card = narrow ? content : (content - cardGap) / 2
+            let card = narrow || !sharesRow ? content : (content - cardGap) / 2
             return card - 2 * InsightsPageMetrics.cardPadding
         }
         return InsightsPageLogic.appColumnWidth(rows, cardContent: cardContent)
     }
 
     /// The words column of the model card at the width the page has now.
-    private func modelColumnWidth(_ data: InsightsSnapshot, narrow: Bool) -> CGFloat {
+    private func modelColumnWidth(_ data: InsightsSnapshot, narrow: Bool, sharesRow: Bool) -> CGFloat {
         let rows = InsightsPageLogic.modelRows(data, isOpen: openBreakdowns.contains(.models))
-        // The card shares the row with the typing figures only when there are some.
+        // The card shares the row only when both its own card and the typing figures are shown.
         let cardContent = viewportWidth.map { width in
             let content = InsightsPageLogic.column(detailWidth: width).content
-            let card = narrow || data.cotypist == nil ? content : (content - cardGap) / 2
+            let card = narrow || !sharesRow ? content : (content - cardGap) / 2
             return card - 2 * InsightsPageMetrics.cardPadding
         }
         return InsightsPageLogic.modelColumnWidth(rows, cardContent: cardContent)
@@ -1808,8 +2025,9 @@ struct InsightsView: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    private func curiosities(_ data: InsightsSnapshot) -> some View {
-        InsightsCuriositiesView(isExpanded: $showsCuriosities) {
+    private func curiosities(_ data: InsightsSnapshot,
+                             actions: InsightsCardEditingActions? = nil) -> some View {
+        InsightsCuriositiesView(isExpanded: $showsCuriosities, actions: actions) {
             try await loadCuriosity(data.range, data.generatedAt)
         }
         .id(data.generatedAt)
@@ -1818,26 +2036,45 @@ struct InsightsView: View {
     // MARK: - 6c. Loading and error
 
     /// The loaded page's shapes with nothing in them, so no card moves when the figures arrive.
-    private func loadingState(narrow: Bool, cardGap: CGFloat) -> some View {
-        let shape = InsightsPageLogic.placeholder(range: range, now: clock())
-        return VStack(alignment: .leading, spacing: cardGap) {
-            skeletonStrip(shape, narrow: narrow)
-                .modifier(InsightsLayoutReport(id: "strip", report: onLayout))
-            cardPair(
-                narrow: narrow, cardGap: cardGap,
-                chart: skeletonCard(dailyActivityCard(shape, narrow: narrow))
-                    .modifier(InsightsLayoutReport(id: "chart", report: onLayout)),
-                streaks: skeletonCard(streaksCard(shape, narrow: narrow))
-                    .modifier(InsightsLayoutReport(id: "streak", report: onLayout)))
-            let skeletonPair = pairLayout(narrow: narrow, cardGap: cardGap)
-            skeletonPair {
-                skeletonCard(Color.clear.frame(height: InsightsPageMetrics.skeletonBreakdownHeight))
-                skeletonCard(Color.clear.frame(height: InsightsPageMetrics.skeletonBreakdownHeight))
+    @ViewBuilder
+    private func loadingState(inputs: InsightsCardsInputs) -> some View {
+        let shape = InsightsPageLogic.placeholder(range: inputs.range, now: clock())
+        let available: Set<InsightsCard> = [.periodTotals, .dailyActivity, .streak, .apps, .meetingTypes]
+        let visible = inputs.layout.shown.filter { available.contains($0) }
+        let rows = inputs.layout.packedRows(available: available, narrow: inputs.narrow)
+        if rows.isEmpty {
+            emptyCardState(inputs)
+        } else {
+            InsightsCardFlowLayout(cards: visible, narrow: inputs.narrow, gap: inputs.cardGap) {
+                ForEach(visible, id: \.self) { card in
+                    let lone = rows.first { $0.contains(card) }?.count == 1
+                    loadingCard(card, shape: shape, inputs: inputs, lone: lone)
+                }
             }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Loading your activity")
+            .onAppear { AccessibilityNotification.Announcement("Loading your activity").post() }
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Loading your activity")
-        .onAppear { AccessibilityNotification.Announcement("Loading your activity").post() }
+    }
+
+    @ViewBuilder
+    private func loadingCard(_ card: InsightsCard, shape: InsightsSnapshot,
+                             inputs: InsightsCardsInputs, lone: Bool) -> some View {
+        switch card {
+        case .periodTotals:
+            skeletonStrip(shape, narrow: inputs.narrow)
+                .modifier(InsightsLayoutReport(id: "strip", report: onLayout))
+        case .dailyActivity:
+            skeletonCard(dailyActivityCard(shape, narrow: inputs.narrow))
+                .modifier(InsightsLayoutReport(id: "chart", report: onLayout))
+        case .streak:
+            skeletonCard(streaksCard(shape, narrow: inputs.narrow || lone))
+                .modifier(InsightsLayoutReport(id: "streak", report: onLayout))
+        case .apps, .meetingTypes:
+            skeletonCard(Color.clear.frame(height: InsightsPageMetrics.skeletonBreakdownHeight))
+        default:
+            EmptyView()
+        }
     }
 
     /// The totals strip as one card of four cells, each with a label, a figure and a caption line.
@@ -1946,6 +2183,21 @@ struct InsightsView: View {
             detail: isUpdating ? "Updating figures" : isRefreshing && snapshot != nil ? "Refreshing local insights" : nil,
             titleSymbol: .chartBar,
             toast: toast,
+            toastActionLabel: toastActionLabel,
+            onToastAction: {
+                let action = toastAction
+                toastGeneration += 1
+                toast = nil
+                toastActionLabel = nil
+                toastAction = {}
+                action()
+            },
+            history: TranscriberActionBarHistory(
+                canUndo: layoutSession.canUndo,
+                canRedo: layoutSession.canRedo,
+                onUndo: { layoutSession.undo() },
+                onRedo: { layoutSession.redo() }
+            ),
             pageActionLabel: "Save image",
             pageActionSymbol: .downloadSimple,
             pageActionEnabled: canExport,
@@ -2024,6 +2276,10 @@ struct InsightsView: View {
     }
 
     private func handleKey(_ command: TranscriberListCommand, focus: TranscriberKeyRouting.Focus) -> Bool {
+        if command == .escape, dragSession.isActive {
+            dragSession.finish(keep: false)
+            return true
+        }
         let root = actionRoot
         if panel.isOpen {
             switch command {
@@ -2062,6 +2318,12 @@ struct InsightsView: View {
             if pinnedDay != nil { pinnedDay = nil } else { onBack() }
             return true
         case .shortcut(let shortcut):
+            if shortcut == TranscriberActionBarHistory.undoShortcut
+                || shortcut == TranscriberActionBarHistory.redoShortcut {
+                // The layout key monitor takes these only outside fields and open panels.
+                // A field keeps its own text history.
+                return false
+            }
             if shortcut == InsightsShortcuts.actions {
                 togglePanel()
                 return true
@@ -2134,9 +2396,12 @@ struct InsightsView: View {
         }
     }
 
-    private func showToast(_ message: String) {
+    private func showToast(_ message: String, actionLabel: String? = nil,
+                           action: @escaping () -> Void = {}) {
         toastGeneration += 1
         let generation = toastGeneration
+        toastActionLabel = actionLabel
+        toastAction = action
         withAnimation(TranscriberMotion.animation(.easeOut(duration: TranscriberChartMotion.tooltipFadeIn), reduceMotion: reduceMotion)) {
             toast = message
         }
@@ -2145,6 +2410,8 @@ struct InsightsView: View {
             guard generation == toastGeneration else { return }
             withAnimation(TranscriberMotion.animation(.easeOut(duration: TranscriberChartMotion.tooltipFadeOut), reduceMotion: reduceMotion)) {
                 toast = nil
+                toastActionLabel = nil
+                toastAction = {}
             }
         }
     }
@@ -2259,6 +2526,7 @@ final class InsightsCuriosityModel: ObservableObject {
 // MARK: - 10. Insights CURIOSITIES VIEW
 private struct InsightsCuriositiesView: View {
     @Binding var isExpanded: Bool
+    var actions: InsightsCardEditingActions? = nil
     let load: () async throws -> Double?
     @StateObject private var model = InsightsCuriosityModel()
     @State private var retryGeneration = 0
@@ -2287,6 +2555,7 @@ private struct InsightsCuriositiesView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, TranscriberTheme.spacing8)
                     .padding(.vertical, TranscriberTheme.spacing4)
+                    .insightsCardDrag(actions)
                 }
                 .buttonStyle(.transcriber(.quiet, compresses: false))
                 // The hover fill gets room around the label while the caret stays on the card's edge.
@@ -2348,11 +2617,15 @@ private struct InsightsLayoutReport: ViewModifier {
 
 // MARK: - 12. Insights CARDS SHELL
 /// Everything outside the cards that decides what they draw.
-private struct InsightsCardsInputs: Equatable {
+struct InsightsCardsInputs: Equatable {
     let snapshot: InsightsSnapshot?
     let errorMessage: String?
     let range: InsightsRange
     let metric: InsightsMetric
+    let layout: InsightsCardLayout
+    let focusedCard: InsightsCard?
+    let draggedCard: InsightsCard?
+    let dropTarget: InsightsDropTarget?
     let narrow: Bool
     let tight: Bool
     /// The gap between two cards, which follows the window in whole steps.
@@ -2381,6 +2654,8 @@ private struct InsightsCardsInputs: Equatable {
     let initialSection: InsightsSection
     let reportsLayout: Bool
 }
+
+private struct InsightsOverviewAnchor: Hashable {}
 
 /// The cards of the page, described again only when an input changes. A step of a resize moves the
 /// side paddings around them and mostly none of the inputs, so the cards take their new size in

@@ -31,7 +31,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 List every card, its section anchor and every key of the page (`app/native/sources/native-app/insights-view.swift`). Verify: the list stands in the build summary.
+- [x] T001 List every card, its section anchor and every key of the page (`app/native/sources/native-app/insights-view.swift`). Verify: the list stands in the build summary. [VERIFIED_AT:4f5b419e5:a117f4248c9d]
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -52,7 +52,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T008 Write the suite and put it into the gate and a shard (`app/native/tests/transcriber-tests/insights-card-layout-tests.swift`). Verify: `app/scripts/test_ci_test_shards.sh` exits 0.
+- [x] T008 Write the suite and put it into the gate and a shard (`app/native/tests/transcriber-tests/insights-card-layout-tests.swift`). Verify: `app/scripts/test_ci_test_shards.sh` exits 0. [VERIFIED_AT:4f5b419e5:50e6c07283d1]
 - [ ] T009 Compile and run the suites of the changed files (`app/native/tests/transcriber-tests/`). Verify: the run prints `issues 0`.
 - [ ] T010 Draw the controls, a drag and hidden cards wide, narrow, at 100 and 150 percent and look at them (`app/assets/screenshots/`). Verify: each picture is named with what it shows.
 - [ ] T011 Update component page, manifest, catalog, playbook, both skills and changelog (`app/`). Verify: all checkers print `violations=0`.

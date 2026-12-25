@@ -2938,14 +2938,14 @@ Desired user-visible outcome: The dictation copy carries the dictated text and s
 ### MUE-142 | Insights
 
 #### Description
-Every panel renders from local history and the range picker and the activity metric each change what they control.
+Every panel renders from local history and the range picker and the activity metric each change what they control. Every card can be dragged, hidden and restored on the page, with the arrangement kept between launches.
 
 #### Scenario Contract
 Prompt: `I want to see my totals and my daily activity and then look at the last thirty days instead.`
 
 Needs: recording
 
-Desired user-visible outcome: Every panel fills from local history and both the range picker and the **Meetings** metric change the figures they control.
+Desired user-visible outcome: Every panel fills from local history and both the range picker and the **Meetings** metric change the figures they control. Cards move by grip, heading, arrow keys and VoiceOver actions, hide and return through Cards, and keep their arrangement after a relaunch.
 
 #### Test Execution
 > **Feature File:** [MUE-142](search-and-insights/insights.md)

@@ -412,6 +412,7 @@ case "${shard}" in
       IdentityMigrationTests
       ImportedRecordingCopyTests
       InsightsBklitChartTests
+      InsightsCardLayoutTests
       InsightsLayoutTests
       ItemContextMenuConventionTests
       ItemContextMenuTests

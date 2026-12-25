@@ -1,6 +1,6 @@
 ---
 title: "MUE-142 -- Insights"
-description: "This scenario checks Insights for MUE-142: the one header bar, the 30 day default period, the four period totals, the Daily activity bar chart, the numbered Dictation streaks calendar, the app, model and meeting type breakdowns, the word chips and the action bar all load from local history."
+description: "This scenario checks Insights for MUE-142: the one header bar, the 30 day default period, the four period totals, the Daily activity bar chart, the numbered Dictation streaks calendar, the app, model and meeting type breakdowns, the word chips and the action bar all load from local history, and every card can be arranged, hidden and restored on the page."
 version: 1.0.0.0
 ---
 
@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that the Insights screen opens from its Capture sidebar row and from a figure of the gray line of the activity feed, names the page in one header bar and shows the redesigned page: the period totals under Overview, the Daily activity bar chart, the numbered Dictation streaks calendar, the app, model and meeting type breakdowns, separate Dictation and Meetings word chips, the All time row and the collapsed Curiosities row. It matters because these panels are the only place that sums a person's local history in one view.
+This scenario checks that the Insights screen opens from its Capture sidebar row and from a figure of the gray line of the activity feed, names the page in one header bar and shows the redesigned page: the period totals under Overview, the Daily activity bar chart, the numbered Dictation streaks calendar, the app, model and meeting type breakdowns, separate Dictation and Meetings word chips, the All time row and the collapsed Curiosities row. It also checks that every card can be dragged, hidden and restored on the page, with the arrangement kept between launches. It matters because these panels are the only place that sums a person's local history in one view.
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 
 - Feature ID: MUE-142
 - Feature Name: Insights
-- Scenario Objective: Every panel renders from local history, the period picker and the activity switch each change what they control and Escape returns to the origin list.
+- Scenario Objective: Every panel renders from local history, the period picker and the activity switch each change what they control, every card can be arranged, hidden and restored on the page, and Escape returns to the origin list.
 - Exact Prompt: `I want to see my totals and my daily activity and then look at the last thirty days instead.`
 
 ### Exact Command Sequence
@@ -38,18 +38,26 @@ Preconditions:
 6. In **Daily activity** click **Meetings** and point at a bar. Click the bar, move the pointer away, then click **Clear selection**. Pin a bar again and press Escape.
 7. Scroll to **Dictation streaks** and point at a day cell.
 8. Under **Dictations by app** click **Other apps**, then **Show fewer**. Read **Dictations by model** and, with an accepted typing suggestion in the period, **Typing suggestions**. Scroll to **Most-used words** and **Curiosities**, then click **Actions**.
-9. Choose **Copy summary** in the open action panel, then press Escape.
+9. Point at **Daily activity** and drag its grip below **Dictations by app**. Watch the other cards close the gap and the drop mark, then press Escape to cancel a second drag.
+10. Focus **Most-used words** and press Down. Use its VoiceOver action **Move earlier**, then right-click it and choose **Move later**.
+11. Choose **Hide** on **Curiosities** and **Most-used words**. Open **Cards** in the Overview row and read both unmarked rows. Press **Most-used words** to restore it, then press **Curiosities** to restore that too.
+12. Press Command Z and Shift Command Z to step back and forward through the changes. Choose **Reset layout** at the end of the Cards menu, then Command Z to undo the reset.
+13. Choose **Copy summary** in the open action panel, then press Escape.
 
 ### Expected Signals
 
-- Step 2: the Insights row sits in Capture with its chart glyph, label and numbered shortcut, and the stat strip figure opens the same page. The header bar reads **Insights** with **Save image**, **Ask** and **Actions** on the right, and **All stats stay on this Mac.** stands under the last card. The **Overview** row carries the period picker, **Refresh**, **Copy image** and **Copy summary**.
+- Step 2: the Insights row sits in Capture with its chart glyph, label and numbered shortcut, and the stat strip figure opens the same page. The header bar reads **Insights** with **Save image**, **Ask** and **Actions** on the right, and **All stats stay on this Mac.** stands under the last card. The **Overview** row carries the period picker, **Cards**, **Refresh**, **Copy image** and **Copy summary**.
 - Step 3: the period picker offers **7 days**, **30 days**, **90 days**, **12 months** and **All time** with **30 days** selected.
 - Step 4: **Overview** shows the date range and four totals: **Words dictated** with a session count, **Words transcribed** with **In meetings**, **Meetings** with the recorded duration and **Dictation pace** with words per minute.
 - Step 5: the date range and every figure update with the chosen period.
 - Step 6: the subtitle under **Daily activity** changes to **Meetings recorded per day** and a tooltip shows the bar's date and value. After the click the tooltip reads **Pinned** and stays until **Clear selection** removes it. Escape clears the second pin and keeps the page open, and the count at the right of the footer names days with meetings.
 - Step 7: **Dictation streaks** shows **Current streak** and **All-time best** above the numbered calendar and a cell tooltip shows its day count and date.
 - Step 8: **Other apps** opens every app in place and **Show fewer** folds them. With five apps or fewer there is no such row. **Dictations by model** ranks the models with their words and route, and counts sessions without a known model in one sentence. **Typing suggestions** is absent when none was accepted. **Most-used words** shows **Dictations** and **Meetings** chip rows, **Curiosities** is collapsed below **All time**, and the action panel lists Refresh insights, Save image, Copy image, Copy summary, Ask about activity and the Period and Daily activity choices.
-- Step 9: **Copied summary** appears in the action bar, and the activity feed returns with the same figures in its gray line.
+- Step 9: the dragged card moves on the page, the others close the gap and the drop mark shows the insertion. Escape puts the second drag back without a new undo step.
+- Step 10: Down and the VoiceOver and right-click actions move the focused card earlier and later by the same rule.
+- Step 11: both hidden cards leave the page and stand unmarked in Cards. A press restores each to its stored place, and the message after a hide offers **Undo**.
+- Step 12: Command Z and Shift Command Z step through the moves, hides and reset. Reset layout restores the standard rows and can itself be undone.
+- Step 13: **Copied summary** appears in the action bar, and the activity feed returns with the same figures in its gray line.
 - The chart footer says Busiest day, Busiest week with its range, or Busiest month, matching what a bar holds.
 
 ### Evidence
@@ -58,8 +66,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when every panel fills from local history and the period picker and the **Meetings** switch change the figures they control.
-- FAIL when a panel stays empty or on its loading state, the period picker leaves **30 days** unchecked at start or **Meetings** leaves the chart on dictated words.
+- PASS when every panel fills from local history, the period picker and the **Meetings** switch change the figures they control, and every card moves, hides and returns with the arrangement kept after a relaunch.
+- FAIL when a panel stays empty or on its loading state, the period picker leaves **30 days** unchecked at start, **Meetings** leaves the chart on dictated words, a card action is reachable only by pointer, or the arrangement is lost after a relaunch.
 
 ### Failure Triage
 
@@ -73,7 +81,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example no recording exists to fill the panels.
-- Undo: Nothing to undo.
+- Undo: Choose **Reset layout** at the end of the Cards menu to restore the standard order and unhide every card. Delete the fixture recording and dictation when the run ends.
 
 ---
 

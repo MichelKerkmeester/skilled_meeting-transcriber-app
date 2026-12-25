@@ -13,6 +13,7 @@ The anchored Menu panel trigger around any custom label, such as a scope chip, a
 **Usage.**
 
 - Use it for a scope chip, a toolbar icon menu or a settings value trigger.
+- Use it for the Insights Cards button in the Overview row. A checkbox section marks every shown and hidden card and stays open for several changes, History offers Undo and Redo, and Reset layout stands last. `onOpen` and `onClose` let the page leave Command Z to the open panel.
 - Use `TranscriberMenuButton` when the fixed button label is enough.
 - Apply `.transcriberMenuLabel` to its label where the shared label treatment fits.
 

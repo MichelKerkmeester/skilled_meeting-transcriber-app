@@ -2790,11 +2790,11 @@ See [`search-and-insights/search-results.md`](search-and-insights/search-results
 
 #### Description
 
-The Insights screen shows period and lifetime dictation totals, a daily activity bar chart, a numbered dictation streaks calendar, app, speech model and meeting type breakdowns, typing suggestion figures, separate word chips, a first-dictation state and a local Save image PNG.
+The Insights screen shows period and lifetime dictation totals, a daily activity bar chart, a numbered dictation streaks calendar, app, speech model and meeting type breakdowns, typing suggestion figures, separate word chips, a first-dictation state and a local Save image PNG. Every card can be dragged, hidden and restored on the page, with the order kept between launches.
 
 #### Current Reality
 
-Upstream feature. It starts at `InsightsView` in `insights-view.swift`.
+Upstream feature that the fork feature `insights-editable-cards` changed. It starts at `InsightsView` in `insights-view.swift`, with the order and store in `insights-layout.swift` and the controls in `insights-card-editing.swift`.
 
 #### Source Files
 
@@ -4493,3 +4493,4 @@ The entries below are the fork's. Each line names the fork feature, the entry an
 | `insights-achievements` | [Achievements](search-and-insights/contribution-milestone.md) | fork-changed |
 | `mistral-transcription` | [Mistral transcription](transcription-models/mistral-backend.md) | fork-added |
 | `meeting-model-choice` | [Model choice per meeting](meeting-recording/meeting-model-choice.md) | fork-added |
+| `insights-editable-cards` | [Insights](search-and-insights/insights.md) | fork-changed |

@@ -10,11 +10,12 @@ The one card chrome of the main window: a rounded surface with a hairline edge a
 
 A card that can be chosen, such as a use or a model in setup, is a `Button` with `TranscriberSelectableCardStyle(isSelected:)` from `design-system/molecules/selectable-card.swift`. It draws rest, hover, pressed, focused and selected, and the caller adds the selected trait.
 
-**Keyboard and accessibility.** No widget pattern, static content. An interactive card keeps the native `Button` around its content so keyboard and VoiceOver semantics stay with the control. The card adds no traits and no focus ring of its own.
+**Keyboard and accessibility.** No widget pattern, static content. An interactive card keeps the native `Button` around its content so keyboard and VoiceOver semantics stay with the control. The card adds no traits and no focus ring of its own. A page that makes a card reorderable keeps those semantics and adds its own focus ring and VoiceOver actions around the content, not inside the shared chrome.
 
 **Usage.**
 
 - Use `TranscriberCard(style: .raised)` for an insights panel, a Today card or a grouped block of reading content.
+- For an editable Insights card, keep `TranscriberCard` as the content and compose the grip, Hide button and drop mark around it. `InsightsEditableCard` is page-local and adds no editing state to this component. Use `TranscriberGripDots`, the shared button styles, `TranscriberMenuTrigger` for Cards and `.transcriberItemContextMenu` for the card actions.
 - Use `TranscriberCard(style: .inset)` for a Settings group, a People card or a clickable stat tile.
 - Never paint a raised fill and a `strokeBorder` in a rounded rectangle in a screen. Add a card style or a parameter instead.
 

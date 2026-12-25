@@ -55,7 +55,13 @@ Distilled from `app/AGENTS.md` lines 145-227 before the app contract became a po
 
 ---
 
-## 4. NATIVE UI, INPUT AND RECORDING LIFECYCLE
+## 4. PAGE-LOCAL EDITABLE CARDS
+
+Insights composes its existing `TranscriberCard` content with the page-local `InsightsEditableCard`. Use `TranscriberGripDots` for the grip, the shared button styles for Hide, `TranscriberMenuTrigger` for Cards and `.transcriberItemContextMenu` for Move earlier, Move later and Hide. Never add a native menu or a second card chrome for this pattern.
+
+`insights-layout.swift` owns the card names, pure packing, preference store and undo session. `insights-card-editing.swift` owns the direct-child flow layout and drag state. Layout, keyboard focus and the drag target join `InsightsCardsInputs`. Drag offset and pointer hover stay outside it, so continuous movement does not describe the cards again. Fields, charts and open panels keep their own Escape, arrow and Command-Z behavior. A new shared view still needs the `Transcriber` prefix, a manifest entry and its component page, while these page-local Insights types stay out of the shared component tiers.
+
+## 5. NATIVE UI, INPUT AND RECORDING LIFECYCLE
 
 - Reuse the design system in `app/native/sources/native-app/design-system/` for chat presentation and icons. Keep provider, settings and persistence policy in Skilled Transcriber. Preserve upstream credits and licences and update the component documentation when adding adapted components.
 - Show actual tool operations and provider-designated reasoning summaries only. Never label generic progress as model reasoning or expose encrypted or raw reasoning. Use one active thinking indicator with Reduce Motion support.

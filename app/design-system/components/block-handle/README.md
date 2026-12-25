@@ -14,7 +14,7 @@ Tier 1, a single molecule in `design-system/molecules/block-handle.swift`. Follo
 
 **Usage.**
 
-- Use `TranscriberGripDots` for the six dots of any other drag grip, such as the one on a sidebar row.
+- Use `TranscriberGripDots` for the six dots of any other drag grip, such as the ones on a sidebar row and an editable Insights card.
 - Use `TranscriberBlockHandle` for its notes editor surface and keep page-local copies out of screens.
 - Read the sizes from `NotesEditorMetrics` and the tokens from `TranscriberTheme`.
 - Update `components.json`, this page, the README entry and the gallery together with the code.

@@ -93,6 +93,7 @@ GATE_TEST_FILTERS=(
   ChatAnswerMarkdownTests
   InsightsTests
   InsightsBklitChartTests
+  InsightsCardLayoutTests
   InsightsLayoutTests
   AchievementTests
   MeetingVocabularyTests

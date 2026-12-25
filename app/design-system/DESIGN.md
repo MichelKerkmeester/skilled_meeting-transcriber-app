@@ -484,4 +484,14 @@ The floating surfaces add no new motion. The notch preview collapse keeps its 0.
 
 - **Insights chart.** The chart footer names its peak by what a bar holds: Busiest day, Busiest week with its range, or Busiest month. Stacked, the Typing suggestions figures stand on the columns of the All time strip. Show all types stands under the meeting type donut, on the line of the legend's last row.
 
+### Editable Insights cards
+
+Insights keeps its eleven existing cards and their standard rows. Period totals stands alone, Daily activity shares with Dictation streaks, Dictations by app shares with Meetings by type, Dictations by model shares with Typing suggestions, and Achievements, Most-used words, All time totals and Curiosities follow. Two neighbouring half-width cards share a row, a lone half-width card takes the whole row and a narrow page takes one column. A card keeps its content and its width rule when the person moves it.
+
+There is no editing mode and no second page. A grip and a Hide button appear over the card under the pointer or keyboard focus. The grip and the heading start a drag, while the chart, buttons, fields and disclosure keep their own actions. Other cards close the gap at a crossing and a drop mark names the insertion. Escape cancels the drag and restores its origin. Arrow keys on a focused card move it earlier or later, and Move earlier, Move later and Hide are VoiceOver actions and right-click actions too.
+
+The Cards button in the Overview row stays visible in every form, including the tightest two-line row. Its `TranscriberMenuTrigger` lists every card with a mark for shown and hidden, says when a shown card has no figures in this period, and ends with Reset layout. The Actions panel offers the same rows. Hidden cards leave the page and return to the same stored place. All hidden cards produce one message with another Cards action. The order and hidden names persist under `insightsCardLayout.v1`, which stores names only. A damaged or older value falls back without being rewritten until the person makes a change, and a card a later version adds appears at its standard place.
+
+Command Z and Shift Command Z undo and redo each move, hide, show and reset. Hiding also offers Undo in the message. These keys leave fields, charts and every open panel to their own meaning. Layout, keyboard focus and the drag target join `InsightsCardsInputs`. Drag offset and pointer hover stay outside it, so continuous movement does not describe the cards again. The direct-child `InsightsCardFlowLayout` keeps card identity through a reorder. Controls use `TranscriberGripDots`, the shared button styles, `TranscriberMenuTrigger`, `.transcriberItemContextMenu`, semantic theme roles and component metrics, not a private menu or raw sizes.
+
 - **Calendar forms.** Calendar forms share the raised card and keep destination and validation feedback visible.

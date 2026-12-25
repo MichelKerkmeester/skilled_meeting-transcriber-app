@@ -30,5 +30,6 @@
   "cli-ui-inspection": "com.skilled.transcriber.uiInspection.request",
   "mic-bleed-transcript": "microphone_bleed_filter_enabled",
   "call-end-detection": "Recording continues even if this notice closes.",
-  "item-context-menu": "transcriber.itemContextMenu.panel"
+  "item-context-menu": "transcriber.itemContextMenu.panel",
+  "insights-editable-cards": "insightsCardLayout.v1"
 }

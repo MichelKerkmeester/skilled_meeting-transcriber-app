@@ -15,7 +15,7 @@ The right-click context menu of a row or region, drawn by the app's own Menu pan
 **Usage.**
 
 - Use `.transcriberItemContextMenu(itemID:title:sections:...)` on a row or list item.
-- Pass `cornerRadius` on a card, so the ring of its open menu follows the card's own corner.
+- Pass `cornerRadius` on a card, so the ring of its open menu follows the card's own corner. An editable Insights card uses the same panel for Move earlier, Move later and Hide, beside its grip and keyboard actions.
 - Use `TranscriberMenuButton` or `TranscriberMenuTrigger` for a visible trigger.
 - Never add a native `.contextMenu` or `NSMenu`.
 

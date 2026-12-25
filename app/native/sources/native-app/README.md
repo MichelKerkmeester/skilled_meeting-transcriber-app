@@ -184,6 +184,8 @@ The global search panel uses `TranscriberSearchBar` too. It routes the arrows, R
 
 `insights-view.swift` holds `InsightsView`, `InsightsPageLogic` and `InsightsMetric`. The page draws one `TranscriberActionBar` with Save image, Ask and Actions, the period pop-up with Refresh and Copy summary, the period `TranscriberStatStrip`, `TranscriberBarChart` Daily activity, `TranscriberCalendarHeatmap` Dictation streaks, the paired `TranscriberListRow` breakdowns with meter accessories, separate word chip rows, the inline All time strip, the collapsed Curiosities row and the privacy note under the last card. The first-dictation state uses the titled `TranscriberNotice` info card. `insights-share-view.swift` holds `InsightsShareContent`, `InsightsShareRenderer` and the PNG file writer for the local Save image export, which ranks meeting types anonymously with no template names.
 
+`insights-layout.swift` adds `InsightsCard`, `InsightsCardLayout`, `InsightsLayoutStore` and `InsightsLayoutSession`. It stores only card names under `insightsCardLayout.v1`, reconciles damaged and older values, packs the standard rows and records one undo step per change or drag. `insights-card-editing.swift` adds `InsightsCardFlowLayout`, `InsightsEditableCard`, the Cards menu rows, the grip and Hide controls, drag and drop marks, keyboard and VoiceOver moves and the Command-Z monitor. The Cards button stays in the Overview row at every width, including the tightest two-line form. Drag offset and pointer hover stay outside `InsightsCardsInputs`, so they do not rebuild the cards.
+
 ---
 
 ## 5. RELATED

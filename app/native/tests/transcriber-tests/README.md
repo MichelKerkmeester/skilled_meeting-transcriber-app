@@ -122,6 +122,7 @@ No test puts a window or panel on the real screen. `HeadlessPresentationTestSupp
 | `filler-word-filter-tests.swift` | Filler word filtering. |
 | `floating-state-shots.swift` | Reference pictures of the states of the floating surfaces, joined by `state-shot-catalog.swift`. |
 | `fluid-audio-model-load-tests.swift` | FluidAudio model loading. |
+| `insights-card-layout-tests.swift` | The editable Insights cards: order, packing, isolated preference stores, undo history, page controls, keyboard and VoiceOver actions. |
 | `insights-state-shots.swift` | Reference pictures of the states of Insights, joined by `state-shot-catalog.swift`. |
 | `library-state-shots.swift` | Reference pictures of the states of People and the dictionary, joined by `state-shot-catalog.swift`. |
 | `meeting-page-state-shots.swift` | Reference pictures of the states of the meeting page, joined by `state-shot-catalog.swift`. |

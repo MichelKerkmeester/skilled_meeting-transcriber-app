@@ -1,6 +1,6 @@
 ---
 title: "Insights"
-description: "The Insights screen shows period and lifetime dictation totals, a daily activity bar chart, a numbered dictation streaks calendar, app, speech model and meeting type breakdowns, typing suggestion figures, separate word chips, a first-dictation state and a local Save image PNG."
+description: "The Insights screen shows period and lifetime dictation totals, a daily activity bar chart, a numbered dictation streaks calendar, app, speech model and meeting type breakdowns, typing suggestion figures, separate word chips, a first-dictation state and a local Save image PNG, with cards a person can arrange, hide and restore on the page."
 trigger_phrases:
   - "insights"
   - "daily activity chart"
@@ -18,13 +18,15 @@ The Insights screen shows period and lifetime dictation totals, a daily activity
 
 A person opens it from the Insights row in the Capture group of the sidebar, from a figure in the gray line under the search field of the activity feed or the Dictations screen, and from "Open insights" in their action panels. The Insights row carries the chart glyph, the label Insights and its numbered Command shortcut, and a saved sidebar order from before Insights gains the row once at the end of Capture without losing its arrangement. The stat strip routes stay. One header bar names the page, and Escape returns to the originating list (Meetings or Dictations).
 
+Every existing card can move, hide and return on this page, with no editing mode and no second page. The order and hidden names persist under `insightsCardLayout.v1`. The standard order keeps the present rows, and a damaged or older stored value never empties the page by accident.
+
 ---
 
 ## 2. HOW IT WORKS
 
 ### Header and totals
 
-The header is one `TranscriberActionBar` with the chart glyph, the title Insights, the filled Save image button, Ask and Actions. There is no breadcrumb. The Overview row carries the period as a `TranscriberMenuTrigger` scope chip (a `TranscriberScopeChipLabel`) with "7 days", "30 days", "90 days", "12 months" and "All time" in the shared menu panel, then Refresh, which keeps its busy state and help, Copy image and Copy summary. Where the row has no room for its words, Copy image shows its glyph alone. The period defaults to 30 days. Changing the period updates the date range, the totals, the chart, the heatmap, the breakdowns and the word chips together. The previous snapshot stays mounted while the new range loads, so the chart and heatmap keep their state and morph in place without replaying the reveal.
+The header is one `TranscriberActionBar` with the chart glyph, the title Insights, the filled Save image button, Ask and Actions. There is no breadcrumb. The Overview row carries the period as a `TranscriberMenuTrigger` scope chip (a `TranscriberScopeChipLabel`) with "7 days", "30 days", "90 days", "12 months" and "All time" in the shared menu panel, then Cards, Refresh, which keeps its busy state and help, Copy image and Copy summary. Cards stays visible in every form, including the tightest two-line row, and shows its glyph alone where the words do not fit. Where the row has no room for its words, Copy image shows its glyph alone. The period defaults to 30 days. Changing the period updates the date range, the totals, the chart, the heatmap, the breakdowns and the word chips together. The previous snapshot stays mounted while the new range loads, so the chart and heatmap keep their state and morph in place without replaying the reveal.
 
 The Overview heading names the selected date range. One `TranscriberStatStrip` card shows four period totals: Words dictated with its session count, Words transcribed with "In meetings" or "No meetings yet", Meetings with the recorded duration and Dictation pace with words per minute. Each total carries a `TranscriberSparkline` of the period's smoothed trend, in green, blue, violet and amber and all of one width, and hovering a sparkline shows the date and value of the nearest day in a tooltip that stays inside the card. The pace line skips days without a timed dictation instead of dropping to zero. When the chosen period is empty but the library holds earlier history, a notice names the lifetime totals and offers Show all time in place of the empty figures, and Save image and Copy summary stay disabled until the period has data. With no history at all the page keeps the Overview row with its actions disabled and shows "No activity yet" with Open Dictations (Start meeting stays in the sidebar), and the Achievements card waits for the first capture. The first load keeps the Overview row over a skeleton of the totals, the two charts with the streak calendar grid and the breakdowns, and announces "Loading your activity" once. The figures of the last visit show at once, with "Updating figures" in the header bar until newer ones arrive. A refresh keeps the figures and says "Refreshing local insights" there. A failed first load keeps the Overview row with Refresh, says "Couldn't load your activity" and offers Try again for the same period, and a failed refresh keeps the last figures. Lifetime figures sit in a separate All time inline strip below the period sections. The old hero and side list are gone.
 
@@ -45,6 +47,16 @@ Dictations by app stands beside Meetings by type, and Dictations by model stands
 ### Achievements, words and curiosities
 
 The Achievements card follows the breakdowns with one tile per track, as described in [contribution-milestone.md](contribution-milestone.md). Most-used words draws separate Dictations and Meetings chip rows and no mixed word cloud. Curiosities stays collapsed below All time and loads on expansion. With exactly one saved dictation in the lifetime, the FirstDictation state shows the day and destination notice with Open Dictations, the single bar, one-day streaks, and the one-line app row, and leaves out the meeting types, the word chips, All time and Curiosities.
+
+### Card arrangement
+
+A grip and a Hide button appear over each card under the pointer or keyboard focus. The grip and the heading start a drag, while the content keeps every chart, button, field and disclosure action. The other cards close the gap when the dragged middle crosses a place, and a drop mark shows the insertion. Escape restores the drag's origin. `InsightsCardFlowLayout` keeps every card as a direct child of one layout, so a reorder moves its identity instead of building the card again. Drag offset and pointer hover stay outside `InsightsCardsInputs`, while layout, focus and the drag target join it.
+
+The Cards `TranscriberMenuTrigger` lists all eleven cards with a mark for shown and hidden. A press toggles one and the checkbox section stays open for several changes. A shown card without figures in this period stays listed with that subtitle. History offers Undo and Redo, and Reset layout stands last. The Actions panel offers the same rows. Hide also offers Undo in the message after the card leaves.
+
+Arrow keys on a focused card move it earlier or later. Move earlier, Move later and Hide are VoiceOver actions and right-click actions too. Command Z and Shift Command Z undo and redo each move, hide, show and reset, while fields, charts and open panels keep their own keys. All hidden cards leave one message with another Cards action. A hidden section link returns to Overview instead of an anchor that no card carries.
+
+`InsightsCardLayout` stores only stable names. Reading drops unknown and double names and inserts missing cards at their standard place. A read never rewrites a damaged or older value, and only a choice by the person saves over it. Two neighbouring half-width cards share a row, a lone half-width card takes the whole row and a narrow page takes one column.
 
 ### Save image and actions
 
@@ -67,6 +79,8 @@ The chart footer names its peak by what a bar holds: Busiest day, Busiest week w
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/insights-view.swift` | Handler | line 704: InsightsView declares the screen, its page logic, header, totals, chart, streaks, breakdowns, words and first-dictation state |
+| `native/sources/native-app/insights-layout.swift` | Handler | line 74: InsightsCardLayout owns the order, hidden names and pure packing, line 197: InsightsLayoutStore persists names only, and line 230: InsightsLayoutSession records Undo and Redo |
+| `native/sources/native-app/insights-card-editing.swift` | Handler | line 196: InsightsCardFlowLayout keeps card identity through a reorder, and line 281: InsightsEditableCard draws the grip, Hide, drag and drop controls |
 | `native/sources/native-app/insights-share-view.swift` | Handler | line 89: InsightsShareRenderer draws the local aggregate PNG and the file writer saves it |
 | `native/sources/native-app/controller.swift` | Handler | `insightsSnapshot` loads the data off the main actor and `closeInsights` returns to the origin tab |
 | `native/sources/transcriber-core/dictation-store.swift` | Shared | line 3731: insightsSnapshot builds the totals, meeting type usage, first dictation and word rankings |
@@ -86,6 +100,8 @@ The chart footer names its peak by what a bar holds: Busiest day, Busiest week w
 | `native/tests/transcriber-tests/insights-tests.swift` | Automated test | Checks snapshot ranges, saved dictation sessions, meeting types, first dictation, heatmap paging and share rendering |
 | `native/tests/transcriber-tests/insights-bklit-chart-tests.swift` | Automated test | Checks the header, period controls, totals, chart stagger and ticks, heatmap levels, reduced motion, range morph, session agreement, meeting types, first dictation, narrow totals and save image privacy |
 | `native/tests/transcriber-tests/insights-layout-tests.swift` | Automated test | Checks that the header bar and cards keep their places from loading to loaded beside a scroll bar, down to the 520 point window |
+| `native/tests/transcriber-tests/insights-card-layout-tests.swift` | Automated test | Checks order, packing, damaged and older stores, isolated preferences, history, page controls, keyboard and VoiceOver actions, and the card run counter |
+| `native/tests/transcriber-tests/insights-state-shots.swift` | Reference pictures | Draws the card controls under the pointer, the Cards menu, a drag, two hidden cards, all hidden and one narrow column at 100 and 150 percent |
 
 ---
 
@@ -94,7 +110,7 @@ The chart footer names its peak by what a bar holds: Busiest day, Busiest week w
 - Group: Search and insights
 - Canonical catalog source: `feature-catalog.md`
 - Feature file path: `search-and-insights/insights.md`
-- Origin: upstream
+- Origin: fork-changed (insights-editable-cards)
 
 Related references:
 - [insights-share.md](insights-share.md) - Saves the aggregate snapshot as a local PNG
