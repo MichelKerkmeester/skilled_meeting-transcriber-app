@@ -21,7 +21,7 @@ The user meets it after a Quill turn ends with an answer or a report about the p
 
 ## 2. HOW IT WORKS
 
-The answer panel draws through the shared `QuillAssistantView` in `design-system/organisms/quill-answer-panel.swift` with `QuillAssistantContent`, `QuillAssistantFooter` and `QuillAssistantLayout`. The footer labels the pencil control New conversation beside the bordered Follow up capsule with its microphone glyph, grouped apart from Follow up, with Copy and inline Copied feedback on the left. The panel keeps a 16 point inset, a 10 point question gap, a 12 point footer gap and a 12 point gap before the footer, with content height bounded between 96 and 420 points. Long answers scroll while the footer stays reachable.
+The answer panel draws through the shared `QuillAssistantView` in `design-system/organisms/quill-answer-panel.swift` with `QuillAssistantContent`, `QuillAssistantFooter` and `QuillAssistantLayout`. The footer labels the pencil control New conversation beside the bordered Follow up capsule with its microphone glyph, grouped apart from Follow up, with Copy and inline Copied feedback on the left. The panel keeps a 16 point inset and a 10 point question gap. The panel height is bounded between 96 and 420 points. The scrolling content viewport is `max(1, panel height - QuillAssistantLayout.chromeHeight)`, where `chromeHeight` is 70 points. `footerActionGap = 12` points is the horizontal spacing between footer actions and `spacing = 12` points is the vertical spacing before the footer. Long answers scroll while the footer stays reachable.
 
 
 ### The answer panel

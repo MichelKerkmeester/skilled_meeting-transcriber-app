@@ -1,6 +1,6 @@
 ---
 title: "MUE-156 -- Computer use settings"
-description: "This scenario checks Computer use settings for MUE-156: the Computer Use section shows the planner, Planner provider, model, thinking and timeout controls, a timeout change survives a pane switch and the planner switch stops spoken commands when it is off."
+description: "This scenario checks Computer use settings for MUE-156: the section shows Enable planner, Planner provider, Planner model and Execution timeout, plus Thinking only when the planner is non-local and ReasoningEffortPolicy.selectableEfforts(for: plannerModel) is nonempty. A missing Thinking row when that condition is false is not a failure. A timeout change survives a pane switch. With Enable planner off, the desktop request Open TextEdit ends on Failed with \"CUA planner is disabled.\""
 version: 1.0.0.0
 ---
 
@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-The Computer Use settings choose the planner, the Planner provider row and the model, the thinking effort and the execution timeout. This scenario checks the rows in the section, a timeout change that survives leaving the pane and a spoken command that ends on Failed while the planner is switched off. It puts both changed values back at the end.
+The Computer Use settings choose the planner, its provider and model and the execution timeout. Thinking appears only when the planner is non-local and `ReasoningEffortPolicy.selectableEfforts(for: plannerModel)` is nonempty. A missing Thinking row when that condition is false is not a failure. This scenario checks the rows in the section and a timeout change that survives leaving the pane. With Enable planner off, the desktop request Open TextEdit ends on Failed with "CUA planner is disabled." It puts both changed values back at the end.
 
 ---
 
@@ -24,17 +24,18 @@ Preconditions:
 - Dictation works on this Mac, so the spoken command can be transcribed.
 - On **Shortcuts**, the switch on the **Hold for a computer use command** row is on and its key is not your dictation key.
 - The **Computer Use** section shows **Signed in** on its **Account** row.
+- Enable planner is on, Planner provider is ChatGPT and TextEdit is closed.
 - You know the current value of **Execution timeout**, so you can put it back.
 
 - Feature ID: MUE-156
 - Feature Name: Computer use settings
-- Scenario Objective: The section shows its rows, the timeout keeps a new value after leaving the pane and a command ends on Failed while Enable planner is off.
+- Scenario Objective: The section shows Enable planner, Planner provider, Planner model and Execution timeout, plus Thinking only when the planner is non-local and `ReasoningEffortPolicy.selectableEfforts(for: plannerModel)` is nonempty. A missing Thinking row when that condition is false is not a failure. The timeout keeps a new value after leaving the pane. With Enable planner off, the desktop request Open TextEdit ends on Failed with "CUA planner is disabled."
 - Exact Prompt: `I want to look at the computer use settings, shorten the timeout and see what happens when I switch the planner off.`
 
 ### Exact Command Sequence
 
 1. Click **Settings** in the sidebar and choose **Experimental**.
-2. Read **Enable planner**, **Planner provider**, **Planner model**, **Thinking** and **Execution timeout** in **Computer Use**.
+2. Read **Enable planner**, **Planner provider**, **Planner model** and **Execution timeout** in **Computer Use**. Read **Thinking** too when the planner is non-local and `ReasoningEffortPolicy.selectableEfforts(for: plannerModel)` is nonempty.
 3. Click **Planner provider** and read the menu.
 4. Press Escape.
 5. Type `30` into the **Execution timeout** field and press Return.
@@ -46,12 +47,12 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 2: those rows appear, with **Enable planner** on, **Planner provider** showing **ChatGPT**, **Planner model** showing **GPT-6.1 Sol (default)** unless you changed it, **Thinking** showing **Medium** unless you changed it and **Execution timeout** showing its number with **seconds** at its right.
+- Step 2: **Enable planner**, **Planner provider**, **Planner model** and **Execution timeout** appear, with **Enable planner** on, **Planner provider** showing **ChatGPT**, **Planner model** showing **GPT-6.1 Sol (default)** unless you changed it and **Execution timeout** showing its number with **seconds** at its right. **Thinking** appears only when the planner is non-local and `ReasoningEffortPolicy.selectableEfforts(for: plannerModel)` is nonempty, showing **Medium** unless you changed it. A missing **Thinking** row when that condition is false is not a failure.
 - Step 3: the menu lists **ChatGPT** and **On-device**.
 - Step 5: the field shows 30 with **seconds** at its right.
 - Step 7: the field still shows 30 after you leave the pane and come back.
-- Step 9: the floating indicator shows **Parsing command** and then **Failed**.
-- Step 10: TextEdit does not come to the front and no window opens.
+- Step 9: with Enable planner off, the desktop request Open TextEdit ends on **Failed** with "CUA planner is disabled." The floating indicator shows **Parsing command** and then **Failed**.
+- Step 10: TextEdit stays closed and no window opens.
 
 ### Evidence
 
@@ -59,8 +60,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the rows named in step 2 appear with their values, the timeout keeps 30 after leaving the pane and the spoken command ends on **Failed** with TextEdit staying closed
-- FAIL when a row is missing or the timeout goes back on its own or a spoken command still runs while **Enable planner** is off
+- PASS requires Enable planner, Planner provider, Planner model and Execution timeout, plus Thinking only when the planner is non-local and ReasoningEffortPolicy.selectableEfforts(for: plannerModel) is nonempty. A missing Thinking row when that condition is false is not a failure. The timeout keeps 30 after leaving the pane. With Enable planner off, the desktop request Open TextEdit ends on **Failed** with "CUA planner is disabled." and TextEdit stays closed. An unrelated settings request is not failed merely because Enable planner is off.
+- FAIL when a required row is missing. **Thinking** must be present when its condition holds. The timeout must not go back on its own. This desktop request must not still run while **Enable planner** is off.
 
 ### Failure Triage
 

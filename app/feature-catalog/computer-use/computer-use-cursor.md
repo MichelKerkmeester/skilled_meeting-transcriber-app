@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 The cursor overlay holds the shared marker for a computer use action and lets the floating indicator decide when to show it.
 
-With the floating indicator, a person sees the marker only when it is idle and no Stop control is active. During a stoppable run the transcript and Stop control stay in place.
+The spoken words appear before the actions. Concrete action statuses such as Typing can then replace them. Cursor feedback cannot replace the indicator or its ✕ while the run is stoppable.
 
 ---
 
@@ -23,7 +23,7 @@ With the floating indicator, a person sees the marker only when it is idle and n
 
 `ComputerUseCursorOverlay` holds the shared marker. `ComputerUseToolExecutor` calls its `show` method with an element frame or a screenshot coordinate for an element click, a point click, a drag, an element scroll, a pointer move, a text field focus and a secondary action. The marker appears before the action for the element click, the point click and the secondary action. For the text field focus it appears before the click into the field. The element scroll and the pointer move show the marker after their action. A drag shows it at the start and at the end.
 
-When the floating indicator is attached, `show` passes the point and label to `showComputerUseCursor`. That method returns without a marker unless the indicator is idle, no cancellation control is active and no Quill answer is open. A computer use run sets a cancellation control, so the stationary transcript and the Stop control remain. With a notch indicator and no cancellation control, it shows the label as the notch status, or "Computer use" when no label came.
+When the floating indicator is attached, `show` passes the point and label to `showComputerUseCursor`. The spoken words appear before the actions. Concrete action statuses such as Typing can then replace them. Cursor feedback cannot replace the indicator or its ✕ while the run is stoppable. That method returns without a marker unless the indicator is idle, no cancellation control is active and no Quill answer is open. With a notch indicator and no cancellation control, it shows the label as the notch status, or "Computer use" when no label came.
 
 When no indicator is attached, the overlay uses a fallback borderless panel at the point. The panel ignores mouse events. The view draws a blue ring around a white center. The panel hides itself after a delay. The controller calls `hideComputerUseCursor` on the indicator when a run ends.
 

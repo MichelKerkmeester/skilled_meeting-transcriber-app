@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that the computer use planner can move from ChatGPT to a Gemma model that is already on disk and that the settings rows around the choice follow it. It then checks that one spoken command is planned and run on this Mac while no ChatGPT account is connected, which is the point of the on-device path. A small local model can still choose a poor step, so the settings rows carry the Planner provider verdict and the trace carries the run.
+This scenario checks that the computer use planner can move from ChatGPT to a downloaded general-purpose Gemma 4 model and that the settings rows around the choice follow it. On-device planning requires macOS 15 or later and `Gemma4LiteRTModel.generalPurpose`, currently e2b or e4b. Cleanup-only `transcriberCleanupV2` is not a planner. It then checks that one spoken command is planned and run on this Mac while no ChatGPT account is connected, which is the point of the on-device path. A small local model can still choose a poor step, so the settings rows carry the Planner provider verdict and the trace carries the run.
 
 ---
 
@@ -20,7 +20,7 @@ Needs: model-download, permission
 
 Preconditions:
 - Skilled Transcriber is installed and open.
-- A Gemma 4 model is downloaded on the **Models** page, so an on-device planner is offered.
+- On-device planning requires macOS 15 or later and a downloaded general-purpose Gemma 4 model (`Gemma4LiteRTModel.generalPurpose`, currently e2b or e4b), so an on-device planner is offered. Cleanup-only `transcriberCleanupV2` is not a planner.
 - A dictation model is downloaded and selected so the spoken command can be transcribed.
 - The switch in the **Enable planner** row of the **Computer Use** section is on.
 - The switch on the **Hold for a computer use command** row of the **Shortcuts** page is on and a key is shown there.
@@ -66,7 +66,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Open **Models** and check that a Gemma 4 model is on disk, then reopen **Experimental** and see whether **Planner provider** offers **On-device** a second time.
+1. Open **Models** and check macOS 15 or later and a downloaded general-purpose Gemma 4 model, currently e2b or e4b. Cleanup-only `transcriberCleanupV2` does not satisfy this requirement. Reopen **Experimental** and see whether **Planner provider** offers **On-device** a second time. An unavailable stored planner keeps its menu row and shows **Download this on-device planner in Models first.**
 2. Set **Planner provider** back to **ChatGPT** and repeat the spoken command. A sign-in request there means the earlier run used the hosted planner.
 3. Set **Planner provider** to **On-device**, repeat the command in a fresh TextEdit document and read the **Step Trail** to see which step the local model chose.
 
@@ -75,8 +75,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name that blocker, for example no Gemma 4 model is downloaded.
-- Undo: set **Planner provider** back to **ChatGPT** and check that **Account** shows **Sign in with ChatGPT** again. Close the TextEdit document without saving. On **Dictations**, select the entry the command added, press Control-X and confirm with **Delete**.
+- Skip: record `SKIP` when a precondition is missing and name that blocker, for example macOS is earlier than 15 or no general-purpose Gemma 4 model is downloaded.
+- Undo: set **Planner provider** back to **ChatGPT**. Choose the original **Planner model** noted in step 2 and check that **Account** shows **Sign in with ChatGPT** again. Close the TextEdit document without saving. On **Dictations**, select the entry the command added, press Control-X and confirm with **Delete**.
 
 ---
 

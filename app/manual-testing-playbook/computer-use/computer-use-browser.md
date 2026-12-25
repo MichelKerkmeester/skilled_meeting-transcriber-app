@@ -74,7 +74,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example no ChatGPT account is connected.
-- Undo: close the TextEdit document without saving. On **Dictations**, select each of the two new rows with the **CUA** tag, press Control-X and confirm with **Delete**. Chrome and the settings are left as they were.
+- Undo: close the TextEdit document without saving. On **Dictations**, select each of the two new rows with the **CUA** tag, press Control-X and confirm with **Delete**. In **Settings** → **Appearance** → **Recording indicator**, restore the value noted in the preconditions. Leave Chrome as it was.
 
 ---
 

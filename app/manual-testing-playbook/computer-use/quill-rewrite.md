@@ -73,7 +73,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example no Gemma 4 model is downloaded.
-- Undo: close the TextEdit document without saving. On **Dictations**, select the new row with the **Quill** tag, press Control-X and confirm with **Delete**. Dismiss the **Quill** panel with **New conversation** if it is still open.
+- Undo: close the TextEdit document without saving. On **Dictations**, select the new row with the **Quill** tag, press Control-X and confirm with **Delete**. Dismiss the panel with its **Dismiss result** control. If **New conversation** was already clicked, press Escape to end the new listening turn it starts.
 
 ---
 

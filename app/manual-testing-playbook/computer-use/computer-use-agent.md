@@ -1,6 +1,6 @@
 ---
 title: "MUE-152 -- Computer use agent"
-description: "This scenario checks Computer use agent for MUE-152: holding the key on the Hold for a computer use command row records a spoken command, the floating indicator shows the words and a stop control while the run reports its final state on screen and on Dictations."
+description: "This scenario checks Computer use agent for MUE-152: the spoken words appear before the actions. Concrete action statuses such as Typing can then replace them. Cursor feedback cannot replace the indicator or its ✕ while the run is stoppable."
 version: 1.0.0.0
 ---
 
@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-A spoken command makes Skilled Transcriber act in another app, one tool action at a time, while the floating indicator shows the words you said and a control that stops the run. This scenario checks that the loop runs, that the words and the stop control stay visible and that the end of the run is reported. It uses TextEdit and the fixture words only.
+A spoken command makes Skilled Transcriber act in another app, one tool action at a time. The spoken words appear before the actions. Concrete action statuses such as Typing can then replace them. Cursor feedback cannot replace the indicator or its ✕ while the run is stoppable. This scenario checks that the loop runs and that the end of the run is reported. It uses TextEdit and the fixture words only.
 
 ---
 

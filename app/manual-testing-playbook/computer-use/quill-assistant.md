@@ -73,7 +73,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example no Gemma 4 model is downloaded.
-- Undo: Nothing to undo. The conversation is dropped when the panel closes. The new listening turn ends on Escape.
+- Undo: End the new listening turn with Escape. If the scenario created a Quill history record, in **Meetings** choose scope **Quill**, select the new conversation, press Control-X and confirm **Delete**. Closing or resetting the panel clears only the ephemeral conversation and does not delete persisted history. When history writes are disallowed, no record was created and there is nothing to delete.
 
 ---
 

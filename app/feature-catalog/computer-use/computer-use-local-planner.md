@@ -13,7 +13,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-The on-device planner chooses each computer use step with a local Gemma model instead of a hosted model.
+The on-device planner chooses each computer use step with a local Gemma model instead of a hosted model. On-device planning requires macOS 15 or later and a downloaded general-purpose Gemma 4 model (`Gemma4LiteRTModel.generalPurpose`, currently e2b or e4b). Cleanup-only `transcriberCleanupV2` is not a planner.
 
 The user meets it in Settings, where "Planner provider" switches the planner between "ChatGPT" and "On-device". During a computer use run the planner picks one action for the next step.
 
@@ -30,6 +30,8 @@ The local call offers only the tools in `desktopTools`, filtered by `supportedTo
 The answer must be one native tool call for a supplied tool, with arguments that match that tool's schema. `decode` and `decodeNativeResponse` enforce the shape and raise `ComputerUsePlannerError` otherwise, except that `decodeNativeResponse` passes on the JSON parser's own error for an answer that is not JSON. A malformed answer gets one repair attempt that repeats the validation error and the allowed tool names. A rejected call is never executed. Cancellation is checked before and after generation, so a late answer cannot act.
 
 ### Settings
+
+On-device planning requires macOS 15 or later and a downloaded general-purpose Gemma 4 model (`Gemma4LiteRTModel.generalPurpose`, currently e2b or e4b). Cleanup-only `transcriberCleanupV2` is not a planner.
 
 - "Computer use planner provider" (`cua_backend`) stores the first available local model in `computerUsePlannerModel`. With no local model it shows "Download Gemma in Models to use an on-device planner." and refuses the choice.
 - "Computer use planner model" (`cua_model`) lists the hosted presets and the local planners. It shows "Download this on-device planner in Models first." when the stored local model is unavailable.

@@ -1,6 +1,6 @@
 ---
 title: "MUE-154 -- Cursor overlay"
-description: "This scenario checks Cursor overlay for MUE-154: during a run the floating indicator keeps your spoken words and the stop control while no separate cursor marker takes their place."
+description: "This scenario checks Cursor overlay for MUE-154: the spoken words appear before the actions. Concrete action statuses such as Typing can then replace them. Cursor feedback cannot replace the indicator or its ✕ while the run is stoppable."
 version: 1.0.0.0
 ---
 
@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-The cursor marker is the shared pointer cue for a computer use action. With the floating indicator attached, the marker is refused while a run can still be stopped, so the words you said and the stop control stay in place. The standalone marker panel appears only when no indicator is attached, a state a user cannot create from the app, so only the suppression can be checked here.
+The cursor marker is the shared pointer cue for a computer use action. The spoken words appear before the actions. Concrete action statuses such as Typing can then replace them. Cursor feedback cannot replace the indicator or its ✕ while the run is stoppable. The standalone marker panel appears only when no indicator is attached, a state a user cannot create from the app, so only the suppression can be checked here.
 
 ---
 
@@ -29,7 +29,7 @@ Preconditions:
 
 - Feature ID: MUE-154
 - Feature Name: Cursor overlay
-- Scenario Objective: A run that clicks and types keeps the words and the stop control in the floating indicator while no marker bubble replaces them.
+- Scenario Objective: The spoken words appear before the actions. Concrete action statuses such as Typing can then replace them. Cursor feedback cannot replace the indicator or its ✕ while the run is stoppable.
 - Exact Prompt: `I want to see where Skilled Transcriber is working, without losing the words I said or the button that stops it.`
 
 ### Exact Command Sequence
