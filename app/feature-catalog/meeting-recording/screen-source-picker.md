@@ -42,7 +42,11 @@ The picker shows the heading "Choose what to record" and the segmented control "
 
 ### Validation And Tests
 
-No test file names the symbols of this feature.
+| File | Type | Role |
+|---|---|---|
+| `native/tests/transcriber-tests/onboarding-redesign-tests.swift` | Automated test | `nothingToRecord` checks the empty-state title, detail and disabled action |
+| `native/tests/transcriber-tests/setup-sheet-state-shots.swift` | Fixture | `64-screen-sources-empty`, `64b-screen-sources-windows` and `64c-screen-sources-preview-unavailable` render the empty, grid layout and unavailable-preview states |
+| `native/tests/transcriber-tests/onboarding-flow-tests.swift` | Automated test | `sourcePickerStartsOnTheSheetInset` checks the grid inset and primary title ink |
 
 ---
 

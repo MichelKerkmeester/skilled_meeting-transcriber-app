@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that the General pane reports the System Audio permission and that a meeting started in a silent room captures sound played by another app. The private aggregate device, its two device names and its rebuild retry policy are internal and not checked here.
+This scenario checks that the General pane reports the System Audio permission and that a meeting started in a silent room captures sound played by another app. The private aggregate device uses the single name `\(AppIdentity.displayName) System Audio` and tries the device UIDs `com.skilled.transcriber.system-audio-tap` and `com.skilled.transcriber.system-audio-tap-fallback`. These internals and the rebuild retry policy are not checked here.
 
 ---
 

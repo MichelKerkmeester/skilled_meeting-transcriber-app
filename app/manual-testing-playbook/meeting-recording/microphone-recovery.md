@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the warning that appears when the microphone stops delivering sound while the meeting still hears the Mac. It matters because the transcript then quietly loses your side of the meeting. The recovery attempt behind the warning runs on its own and cannot be started by hand, so this scenario checks the banner and the words that follow it.
+This scenario checks the warning that appears when the microphone stops delivering sound while the meeting still hears the Mac. It matters because the transcript then quietly loses your side of the meeting. User-muted or zero-gain input can show the health warning but skips recovery work. Step 5 zeroes the input gain, so this scenario is explicitly warning-only and does not exercise a recovery attempt or handoff.
 
 ---
 

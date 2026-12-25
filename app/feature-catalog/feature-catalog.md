@@ -760,11 +760,11 @@ See [`meeting-recording/core-audio-tap.md`](meeting-recording/core-audio-tap.md)
 
 #### Description
 
-The Live tab of a recording meeting shows committed captions and provisional streaming tails while speech is transcribed.
+The live transcript pane of a recording meeting shows committed captions and provisional streaming tails while speech is transcribed.
 
 #### Current Reality
 
-Upstream feature that the fork feature `meeting-custom-words` changed. It starts at `LiveTranscriptView` in `live-transcript-view.swift`.
+Upstream feature that the fork feature `meeting-custom-words` changed. It starts at `LiveRecordingTranscriptPane` in `live-recording-transcript-pane.swift`.
 
 #### Source Files
 
@@ -828,7 +828,7 @@ Each meeting records as a Live meeting, the call audio plus your mic with the sp
 
 #### Current Reality
 
-Fork feature. It starts at `MeetingCaptureModeSwitch` in `design-system/molecules/capture-mode-switch.swift`.
+Fork feature (`capture-mode-switch`). It starts at `MeetingCaptureModeSwitch` in `design-system/molecules/capture-mode-switch.swift`.
 
 #### Source Files
 
@@ -896,7 +896,7 @@ Added by the fork feature `mic-bleed-transcript`. It starts at `MicrophoneBleedF
 
 #### Source Files
 
-See [`meeting-recording/microphone-bleed-filter.md`](meeting-recording/microphone-bleed-filter.md) for full implementation and test file listings. The playbook scenario under `bleed-filter.md` resolves the same entry through [bleed-filter.md](meeting-recording/bleed-filter.md).
+See [`meeting-recording/microphone-bleed-filter.md`](meeting-recording/microphone-bleed-filter.md) for full implementation and test file listings.
 
 ---
 
@@ -1000,7 +1000,7 @@ See [`meeting-recording/forced-chunk-rotation.md`](meeting-recording/forced-chun
 
 #### Description
 
-Start meeting, Command-N on any page, starts a meeting recording at once, with no calendar event and no detected meeting.
+Start meeting, Command-N on an uncovered page, starts a meeting recording at once with no calendar event and no detected meeting. The shortcut is disabled while recording or starting and when global search or Meeting Now covers the page. Only the Meetings tab passes a selected folder.
 
 #### Current Reality
 
@@ -4377,6 +4377,7 @@ The entries below are the fork's. Each line names the fork feature, the entry an
 | `call-end-detection` | [Call-end detection](meeting-detection/call-end-detection.md) | fork-added |
 | `call-end-detection` | [Stop recording when a meeting ends](meeting-detection/auto-stop-meeting.md) | fork-changed |
 | `call-end-detection` | [Split a stored long recording](meetings-library/split-recording.md) | fork-added |
+| `capture-mode-switch` | [Live meeting or In person](meeting-recording/capture-mode.md) | fork-added |
 | `harden-meeting-hook-runner` | [Post-meeting hook](export-and-hooks/meeting-hook.md) | fork-changed |
 | `dictionary-threshold-and-import-diagnostics` | [Matching threshold](dictionary/matching-threshold.md) | fork-changed |
 | `dictionary-threshold-and-import-diagnostics` | [Word replacements](dictionary/replacements.md) | fork-changed |

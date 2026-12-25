@@ -37,25 +37,27 @@ Preconditions:
 2. Choose the fixture audio file in the panel titled **Import Audio File for Transcription** and click Open.
 3. Wait for the new meeting to open and click **Transcript**.
 4. Press Shift-Command-P for **Edit people…**.
-5. Click **Add person** in the **People** popover and choose **Enter a name…**.
+5. Click **Add person** in the **People** sheet and choose **Enter a name…**.
 6. Type `Captain Teasel` in **Name** and click **Add**.
-7. Click the speaker label above the line that holds `Good morning`.
-8. Click `Captain Teasel` in the popover.
-9. Click **Meetings** in the sidebar, then press Command-K, choose **Import audio file…**, choose the same fixture audio file and click Open.
-10. Wait for the second meeting to open, click **Transcript** and read the speaker label above the line that holds `Good morning`.
+7. Click **Done** in the **People** sheet.
+8. Click the speaker label above the line that holds `Good morning`.
+9. Click `Captain Teasel` in the popover.
+10. Click **Meetings** in the sidebar, then press Command-K, choose **Import audio file…**, choose the same fixture audio file and click Open.
+11. Wait for the second meeting to open, click **Transcript** and read the speaker label above the line that holds `Good morning`.
 
 ### Expected Signals
 
 - Step 1: the action panel lists **Import audio file…** and **Import from Granola…**.
 - Step 2: the panel closes and, once the model has read the file, a new meeting opens with an audio player under its title.
 - Step 3: the transcript shows the fixture script with a numbered label such as **Speaker 1** or **Speaker 2** above each line. Both numbered labels appear.
-- Step 4: a popover headed **People** opens with the **Add person** menu.
-- Step 5: the popover closes and an alert titled **Add person** opens with a **Name** field.
-- Step 6: the alert closes and the button in the meeting header reads `Captain Teasel`.
-- Step 7: the picker opens with no **Not** or **Clear name** button above the list, because the label carries no name yet.
-- Step 8: the popover closes and the label above that line reads `Captain Teasel` with no waveform mark, because you chose the name.
-- Step 9: the panel titled **Import Audio File for Transcription** opens again.
-- Step 10: the second meeting opens on the same lines, the label above the line that holds `Good morning` reads `Captain Teasel` and a waveform mark beside the name has the help text **Named from a stored voice**.
+- Step 4: a sheet headed **People** opens over the meeting with the **Add person** menu.
+- Step 5: an alert titled **Add person** opens over the People sheet with a **Name** field. The sheet stays open.
+- Step 6: the alert closes after **Add** and the People sheet remains open over the meeting with `Captain Teasel` added.
+- Step 7: **Done** closes the People sheet and returns to the meeting.
+- Step 8: the picker opens with no **Not** or **Clear name** button above the list, because the label carries no name yet.
+- Step 9: the popover closes and the label above that line reads `Captain Teasel` with no waveform mark, because you chose the name.
+- Step 10: the panel titled **Import Audio File for Transcription** opens again.
+- Step 11: the second meeting opens on the same lines, the label above the line that holds `Good morning` reads `Captain Teasel` and a waveform mark beside the name has the help text **Named from a stored voice**.
 
 ### Evidence
 

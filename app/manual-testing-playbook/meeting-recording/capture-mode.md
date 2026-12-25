@@ -28,7 +28,7 @@ Preconditions:
 
 - Feature ID: MUE-200
 - Feature Name: Live meeting or In person
-- Scenario Objective: The menu of an upcoming Today card switches the event between Live meeting and In person, the meeting starts in the chosen mode, a live switch from the capture mode chip beside Stop moves the chip's mode word to the new mode, and the finished meeting names both modes in its header line.
+- Scenario Objective: The menu of an upcoming Today card switches the event between Live meeting and In person, the meeting starts in the chosen mode and a live switch from the capture mode chip beside Stop moves the chip's mode word to the new mode. An accepted scripted recording names In person and then Live meeting. A refused switch leaves the summary as In person.
 - Exact Prompt: `I'm in the room for this one, so record only my mic, and switch to the call if someone dials in.`
 
 ### Exact Command Sequence
@@ -46,10 +46,10 @@ Preconditions:
 
 - Step 1: the app's own Menu panel opens with the event's actions and **Switch to In person**, since the event starts as a Live meeting.
 - Step 2: the menu closes and the event now records In person.
-- Step 3: the menu offers **Switch to In person** after the first switch and **Switch to Live meeting** after the second, so the event ends on In person.
+- Step 3: after the first switch to In person, the menu offers **Switch to Live meeting**. After the second switch to Live meeting, it offers **Switch to In person**, so the event ends on In person.
 - Step 4: the meeting starts and the bar shows the state word **Recording** with the running timer, then a divider, then the mode control reading **In person** (its menu titled **Capture mode, In person**).
 - Step 6: the chip opens a menu titled **Capture mode, In person** whose **Capture mode** section lists **Live meeting** and **In person** with the mode in force checked. After the switch the chip's mode word reads **Live meeting**. With audio capture refused instead, the chip reads In person back and the bar reads **Couldn't switch to Live meeting**.
-- Step 8: the header line of the finished meeting reads **Live meeting, then In person** or **In person, then Live meeting** as the switch landed.
+- Step 8: the accepted scripted recording reads **In person, then Live meeting** in the finished meeting header. A refused switch leaves the summary as **In person** rather than naming both modes.
 
 ### Evidence
 
@@ -57,7 +57,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the menu of an upcoming Today card switches the event both ways, the meeting starts In person, the live switch moves the chip's mode word to the new mode, or a refusal reads the old mode back on the chip with the bar notice, and the finished header names both modes.
+- PASS when the menu of an upcoming Today card switches the event both ways with the expected menu titles and the meeting starts In person. The live switch moves the chip's mode word to the new mode or a refusal reads the old mode back on the chip with the bar notice. The accepted finished header reads **In person, then Live meeting**. A refused switch leaves the summary as **In person**.
 - FAIL when the menu switch does not hold, the meeting starts as a Live meeting after the menu set In person, the chip's mode word does not read the new mode after an accepted switch, or a refused switch leaves the chip on the mode it could not reach.
 
 ### Failure Triage

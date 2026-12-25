@@ -22,7 +22,7 @@ Preconditions:
 - Skilled Transcriber is installed and open.
 - A meeting transcription model is downloaded with **Models**.
 - Microphone access is granted for Skilled Transcriber in System Settings.
-- The dictionary holds an entry that matches `vel more` and replaces it with `Velmoor`. Add it with Command-N in **Dictionary** before step 1 when it is missing.
+- The dictionary holds an entry that matches `vel more` and replaces it with `Velmoor`. Add it with Shift-Command-N in **Dictionary** before step 1 when it is missing.
 - The fixture script is open and ready to read aloud.
 
 - Feature ID: MUE-040
@@ -50,7 +50,7 @@ Preconditions:
 - Step 4: the live transcript shows turn rows with an avatar, speaker, time and message. The model's unfinished text is a streaming tail whose waveform and dots appear beside the running recorded time.
 - Step 5: My notes and Live transcript sit side by side under one header line, and the path bar offers three layout glyphs. The floating notes toolbar stays in its pane when a selection brings it up, and **Pause** and **Stop** are whole.
 - Step 6: the path bar offers **Notes** and **Transcript** and one pane shows at a time. The floating toolbar moves tools into its three dots menu, the waveform gets shorter, and **Pause** and **Stop** stay whole.
-- Step 7: a new turn row appears after each spoken sentence.
+- Step 7: captions appear as chunks commit, with no one-row-per-sentence requirement. `StreamingVadController` uses a 5 second maximum chunk and a 3 second hard-limit extension. `TranscriptFormatter.consolidate` merges consecutive same-speaker segments within 2 seconds subject to its line caps.
 - Step 8: **Copy** changes to **Copied**.
 - Step 10: the transcript holds the same sentences.
 

@@ -26,14 +26,14 @@ Preconditions:
 
 - Feature ID: MUE-056
 - Feature Name: Recording file format
-- Scenario Objective: With the default format WAV, the next saved meeting recording is a two-channel .wav file that Finder shows selected after **Show recording in Finder**.
+- Scenario Objective: With **WAV (lossless)** explicitly selected, the next saved meeting recording is a two-channel .wav file that Finder shows selected after **Show recording in Finder**.
 - Exact Prompt: `I want to choose the file type of my meeting recordings and then confirm the saved file matches.`
 
 ### Exact Command Sequence
 
 1. Open Settings and click **Meetings**. Note the **Save meeting recording** value and, if the row is there, the **Recording format** value.
 2. Set **Save meeting recording** to `Always`.
-3. Confirm **Recording format** shows **WAV (lossless)**. On a fresh setting it shows that value without a change.
+3. Open the **Recording format** popup and choose **WAV (lossless)** explicitly before recording.
 4. Click **Meetings** in the sidebar.
 5. Press Command-N on the **Meetings** list to start a meeting.
 6. Read the first two lines of the fixture script aloud.
@@ -44,7 +44,7 @@ Preconditions:
 
 - Step 1: the **Recording** group holds **Save meeting recording** and **Recording format** is missing when that value is `Never`.
 - Step 2: a **Recording format** row appears below **Save meeting recording**.
-- Step 3: the **Recording format** pop-up shows **WAV (lossless)**, the default, without a change.
+- Step 3: the **Recording format** pop-up shows **WAV (lossless)** as the value selected for this recording.
 - Step 5: a new meeting opens and its header shows a red dot beside a running timer.
 - Step 7: the **Processing** tag is gone and the **Notes** and **Transcript** tabs are shown.
 - Step 8: Finder opens with one file selected and the file name ends in `.wav`. Get Info shows two channels, and `afinfo <file>` also lists 2 channels.
@@ -55,7 +55,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the **Recording format** row follows the save setting and a fresh setting saves a file whose name ends in `.wav` with two channels.
+- PASS when the **Recording format** row follows the save setting and the explicitly selected WAV format saves a file whose name ends in `.wav` with two channels.
 - FAIL when no recording file is saved, the file name ends in another extension, the file holds one channel or **Show recording in Finder** is missing from the panel.
 
 ### Failure Triage

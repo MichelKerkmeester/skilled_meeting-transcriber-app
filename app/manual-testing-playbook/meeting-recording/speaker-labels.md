@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that every transcript line starts with a time and a speaker label, with the microphone voice reading **You** and the voice from the Mac's speakers reading a separate label. It matters because a transcript without labels cannot be attributed to a person. A call with two remote voices, where the labels read **Speaker 1** and **Speaker 2**, needs a real call and cannot be set up from the app.
+This scenario checks that every transcript line starts with a time and a speaker label, with the microphone voice reading **You** and the voice from the Mac's speakers reading a separate label. It matters because a transcript without labels cannot be attributed to a person. A two-voice fixture import offers the **Speaker 1** and **Speaker 2** case when diarization is available. `AudioFileImportController` calls `diarizeRecordedAudioWithPrints` and `formatTranscriptWithSpeakers` for that import.
 
 ---
 
@@ -25,6 +25,7 @@ Preconditions:
 - A fixture audio file of part B exists and plays through the Mac's speakers.
 - **Identify in-room speakers** is off in Settings.
 - No meeting is recording.
+- For the optional two-voice variant, a two-voice fixture audio file is ready and diarization is available.
 
 - Feature ID: MUE-046
 - Feature Name: Speaker labels
@@ -40,6 +41,7 @@ Preconditions:
 5. Click **Stop** when both parts end.
 6. Wait until the **Processing** badge is gone.
 7. Click **Transcript**.
+8. For the two-voice variant, press Command-K, choose **Import audio file…**, choose the two-voice fixture and click Open. Wait for the meeting to open and click **Transcript**.
 
 ### Expected Signals
 
@@ -48,6 +50,7 @@ Preconditions:
 - Step 5: the status shows **Processing**.
 - Step 6: the **Processing** badge is gone.
 - Step 7: each line shows a time and a label. The lines you read show **You** and the played-back lines show a speaker label such as **Speaker 1**, or **Others** when no speaker was found.
+- Step 8: the imported two-voice transcript numbers the voices as **Speaker 1** and **Speaker 2** when diarization is available.
 
 ### Evidence
 
@@ -55,7 +58,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when every line carries a time and a speaker label, the lines you read show **You** and the played-back lines show a label other than **You**.
+- PASS when every line carries a time and a speaker label, the lines you read show **You** and the played-back lines show a label other than **You**. The optional two-voice import passes when its lines read **Speaker 1** and **Speaker 2**.
 - FAIL when a line has no speaker label, a line you read is not **You** or a played-back line is labelled **You**.
 
 ### Failure Triage
@@ -69,8 +72,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name that blocker, for example the fixture audio file of part B is missing, and a second remote voice cannot be added from the app.
-- Undo: open the fixture meeting, press Command-K, choose **Delete meeting…** and confirm **Delete**.
+- Skip: record `SKIP` when a precondition is missing and name that blocker, for example the fixture audio file of part B is missing. Record `SKIP` for the two-voice variant when its fixture or diarization is unavailable.
+- Undo: open each fixture meeting, including the two-voice import when you created it, press Command-K, choose **Delete meeting…** and confirm **Delete**.
 
 ---
 

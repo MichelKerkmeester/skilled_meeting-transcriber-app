@@ -6,6 +6,8 @@ trigger_phrases:
   - "you line duplicate of system audio"
   - "speaker bleed transcript"
   - "repair transcript"
+  - "bleed filter"
+  - "microphone bleed repair"
 version: 1.0.0.0
 ---
 
@@ -55,7 +57,7 @@ The reconciler logs `[meeting] bleed filter dropped N mic sentences (M words)` w
 | File | Type | Role |
 |---|---|---|
 | `native/tests/transcriber-tests/microphone-bleed-filter-tests.swift` | Automated test | Names `MicrophoneBleedFilter` and checks the fixture, boundary, word floor, time window and normalisation cases |
-| `native/tests/transcriber-tests/microphone-bleed-filter-fixtures.swift` | Automated test fixture | Invented sentences in the measured shape with no real meeting content |
+| `native/tests/transcriber-tests/microphone-bleed-filter-fixtures.swift` | Fixture | Invented sentences in the measured shape with no real meeting content |
 | `native/tests/transcriber-tests/meeting-transcript-repair-tests.swift` | Automated test | Names `MeetingTranscriptRepair` and checks dry run, apply, second apply, each session alone, a clean transcript, a mixed line, names after a new pass, the refusal guards and the JSON envelope |
 | `native/tests/transcriber-tests/transcript-formatter-tests.swift` | Automated test | Names `TranscriptFormatter` and checks the 600 character and 90 second caps |
 | `native/tests/transcriber-tests/transcript-reconciler-tests.swift` | Automated test | Names `TranscriptReconciler` and checks the duplicate drop beside the kept local cases |

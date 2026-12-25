@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that audio played by the Mac's speakers is removed from the microphone track before it reaches the transcript. It matters because without echo cancellation every remote sentence would appear twice, once under the remote speaker and once under you. Echo cancellation has no setting and runs in every meeting that captures the microphone.
+This scenario checks that audio played by the Mac's speakers is removed from the microphone track before it reaches the transcript. Echo cancellation helps prevent duplication rather than guaranteeing that every remote sentence would appear twice without it. The separate microphone bleed filter can remove repeated lines too, so this scenario turns that filter off to isolate AEC. Echo cancellation has no setting and runs in every meeting that captures the microphone.
 
 ---
 
@@ -25,6 +25,7 @@ Preconditions:
 - A fixture audio file of part B exists and plays through the Mac's speakers.
 - No headphones are connected and the speaker volume is comfortable.
 - **Identify in-room speakers** is off in Settings.
+- In **Settings** under **Meetings**, note the value of **Filter speaker bleed from mic lines** and turn it off. `microphoneBleedFilterEnabled` defaults to true and `TranscriptReconciler` applies `MicrophoneBleedFilter` separately from `neuralAec`.
 - No meeting is recording.
 
 - Feature ID: MUE-045
@@ -73,7 +74,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example no fixture audio file of part B is ready to play through the speakers.
-- Undo: open the fixture meeting, press Command-K, choose **Delete meeting…** and confirm **Delete**.
+- Undo: restore **Filter speaker bleed from mic lines** to the value you noted. Then open the fixture meeting, press Command-K, choose **Delete meeting…** and confirm **Delete**.
 
 ---
 

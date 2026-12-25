@@ -33,7 +33,7 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Click **Dictionary** in the sidebar.
-2. Press Command-N.
+2. Press Shift-Command-N.
 3. Type `vel more` in **New word**, press Tab, type `Velmoor` in **Write as** and press Return.
 4. Click **Meetings** in the sidebar.
 5. Press Command-K and choose **Import audio file…**.

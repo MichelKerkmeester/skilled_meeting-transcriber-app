@@ -43,7 +43,7 @@ Preconditions:
 ### Expected Signals
 
 - Step 3: a panel appears beside the pill and its header reads **Live transcript**.
-- Step 4: the panel lists your captions in order and a green dot and the Live meeting or In person control sit next to the pause control. A row under the header names the transcription models.
+- Step 4: the panel lists your captions in order and the capture-mode switch sits beside Pause in the header. With a known mode and no pause, the header has no dot or Live word. The row under the header shows a green dot with the mode label and source detail. The header dot and Live word are drawn only when `captureMode.mode` is nil, and a paused known-mode panel can show Paused instead.
 - Step 5: the panel disappears and the meeting keeps recording.
 - Step 6: the meeting stops.
 

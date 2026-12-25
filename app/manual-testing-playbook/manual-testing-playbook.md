@@ -809,7 +809,7 @@ Desired user-visible outcome: The menu lists **Preview of the final model**, the
 
 ---
 
-## 9. MEETING RECORDING (`MUE-036..MUE-057`, `MUE-200`, `MUE-209..MUE-211`, `MUE-250..MUE-251`, `MUE-266`)
+## 9. MEETING RECORDING (`MUE-036..MUE-057`, `MUE-200`, `MUE-209..MUE-211`, `MUE-250`, `MUE-266`)
 
 ### MUE-036 | Start and stop a meeting recording
 
@@ -878,14 +878,14 @@ Desired user-visible outcome: The **System Audio** row reports **Granted** and t
 ### MUE-040 | Live transcript
 
 #### Description
-The **Live** tab shows captions while speech arrives, its copy control confirms and the dictionary spelling appears in the live captions and the saved transcript.
+The live transcript pane shows captions as chunks commit, its copy control confirms and the dictionary spelling appears in the live captions and the saved transcript.
 
 #### Scenario Contract
 Prompt: `I want to watch the live captions during a meeting and see my dictionary spelling in them.`
 
 Needs: recording, model-download, permission
 
-Desired user-visible outcome: The **Live** tab fills with captions while you speak, **Copy** confirms and every product mention in a solid bubble and in the saved transcript reads `Velmoor`.
+Desired user-visible outcome: The live transcript pane fills with captions while you speak, **Copy** confirms and every product mention in a turn row and in the saved transcript reads `Velmoor`.
 
 #### Test Execution
 > **Feature File:** [MUE-040](meeting-recording/live-transcript.md)
@@ -942,14 +942,14 @@ Desired user-visible outcome: The panel entry swaps between **Pause recording** 
 ### MUE-200 | Live meeting or In person
 
 #### Description
-The menu of an upcoming Today card switches an event between Live meeting and In person, the meeting starts in the chosen mode, a live switch from the capture mode chip beside Stop moves the chip's mode word to the new mode, and the finished meeting names both modes in its header line.
+The menu of an upcoming Today card switches an event between Live meeting and In person with the expected menu titles. The meeting starts in the chosen mode and a live switch moves the chip's mode word. An accepted scripted recording names In person and then Live meeting. A refused switch leaves the summary as In person.
 
 #### Scenario Contract
 Prompt: `I'm in the room for this one, so record only my mic, and switch to the call if someone dials in.`
 
 Needs: recording, model-download, permission, calendar-event
 
-Desired user-visible outcome: The card's menu switches the event both ways, the meeting starts In person, a live switch moves the chip's mode word to the new mode or reads the old mode back with a bar notice, and the finished header names both modes.
+Desired user-visible outcome: The card's menu switches the event both ways and the meeting starts In person. A live switch moves the chip's mode word to the new mode or reads the old mode back with a bar notice. The accepted finished header reads **In person, then Live meeting** and a refused switch leaves the summary as **In person**.
 
 #### Test Execution
 > **Feature File:** [MUE-200](meeting-recording/capture-mode.md)
@@ -958,33 +958,17 @@ Desired user-visible outcome: The card's menu switches the event both ways, the 
 ### MUE-250 | Microphone bleed filter
 
 #### Description
-A transcript keeps the local words, drops call words that repeated on the microphone route, caps every line at 600 characters and 90 seconds, and repairs a stored transcript only after a dry run and a backup.
+A transcript keeps the local words, drops repeated call words from the microphone route and caps every line at 600 characters and 90 seconds. App repair applies immediately with no app dry run. A separate untouched fixture meeting proves the CLI dry run, one backed-up apply and a no-op reapply.
 
 #### Scenario Contract
 Prompt: `The far side of my call shows up twice under You and one You line is minutes long. Fix the transcript and let me repair older meetings safely.`
 
 Needs: recording, model-download, permission
 
-Desired user-visible outcome: You lines hold only the local words, every line fits the cap, Repair transcript reports kept and dropped lines without touching notes, and the repair command dry run writes nothing while an apply writes one backup.
+Desired user-visible outcome: You lines hold only the local words and every line fits the cap. App repair reports kept and dropped lines without touching notes or the recording. The separate CLI fixture proves that a dry run writes nothing, an apply writes one backup and a reapply changes nothing.
 
 #### Test Execution
-> **Feature File:** [MUE-250](meeting-recording/bleed-filter.md)
-> **Catalog:** [meeting-recording/microphone-bleed-filter.md](../feature-catalog/meeting-recording/microphone-bleed-filter.md)
-
-### MUE-251 | Repair a stored meeting transcript
-
-#### Description
-A dry run reports the counts without writing, an apply writes one backup and one transcript change and a second apply is a no-op, leaving the summary and the recording untouched.
-
-#### Scenario Contract
-Prompt: `Repair the repeated You lines in this fixture meeting transcript without recording it again.`
-
-Needs: none
-
-Desired user-visible outcome: A dry run reports the counts without writing, an apply writes one backup and one transcript change and a second apply is a no-op.
-
-#### Test Execution
-> **Feature File:** [MUE-251](meeting-recording/microphone-bleed-filter.md)
+> **Feature File:** [MUE-250](meeting-recording/microphone-bleed-filter.md)
 > **Catalog:** [meeting-recording/microphone-bleed-filter.md](../feature-catalog/meeting-recording/microphone-bleed-filter.md)
 
 ### MUE-043 | Screen recording of a meeting
@@ -1038,14 +1022,14 @@ Desired user-visible outcome: The lines labelled **You** contain only the words 
 ### MUE-046 | Speaker labels
 
 #### Description
-The transcript of a meeting with one microphone voice and one played-back voice labels every line with its speaker.
+The transcript of a meeting with one microphone voice and one played-back voice labels every line with its speaker. A two-voice fixture import offers the **Speaker 1** and **Speaker 2** case when diarization is available.
 
 #### Scenario Contract
 Prompt: `I want each line of my meeting transcript to tell me who spoke it.`
 
 Needs: recording, model-download, permission
 
-Desired user-visible outcome: Every line carries a time and a speaker label, the lines you read show **You** and the played-back lines show a label other than **You**.
+Desired user-visible outcome: Every line carries a time and a speaker label, the lines you read show **You** and the played-back lines show a label other than **You**. The optional two-voice import reads **Speaker 1** and **Speaker 2**.
 
 #### Test Execution
 > **Feature File:** [MUE-046](meeting-recording/speaker-labels.md)
@@ -1198,14 +1182,14 @@ Desired user-visible outcome: The row sits in the Delete group apart from Stop, 
 ### MUE-056 | Recording file format
 
 #### Description
-With the default format WAV, the next saved meeting recording is a two-channel .wav file that Finder shows selected after **Show recording in Finder**.
+With **WAV (lossless)** explicitly selected, the next saved meeting recording is a two-channel .wav file that Finder shows selected after **Show recording in Finder**.
 
 #### Scenario Contract
 Prompt: `I want to choose the file type of my meeting recordings and then confirm the saved file matches.`
 
 Needs: recording, model-download, permission
 
-Desired user-visible outcome: The **Recording format** row follows the save setting and a fresh setting saves a file whose name ends in `.wav` with two channels.
+Desired user-visible outcome: The **Recording format** row follows the save setting and the explicitly selected WAV format saves a file whose name ends in `.wav` with two channels.
 
 #### Test Execution
 > **Feature File:** [MUE-056](meeting-recording/recording-format.md)
@@ -1449,7 +1433,7 @@ Prompt: `I want Skilled Transcriber to stop each call when its own source says t
 
 Needs: recording, permission
 
-Desired user-visible outcome: The diagnostic output names the signal groups with no meeting content, each new recording has its own armed source, a reliable end stops with no prompt and Undo, and an unreliable end shows the configured countdown with both actions after both streams stay quiet past the recorded threshold.
+Desired user-visible outcome: The diagnostic output names the signal groups with no meeting content and each new recording has its own armed source. A reliable end stops with no prompt and Undo. An unreliable end shows the configured countdown with both actions after both streams stay quiet past the recorded threshold.
 
 #### Test Execution
 > **Feature File:** [MUE-254](meeting-detection/call-end-detection.md)
@@ -4533,7 +4517,7 @@ Each [feature catalog](../feature-catalog/feature-catalog.md) entry names the au
 
 ## 24. FEATURE CATALOG CROSS-REFERENCE INDEX
 
-Retired ids, never given to another scenario: `MUE-262`, Widgets, removed on 2026-12-25, and `MUE-263`, the Board, removed on 2026-12-22.
+Retired ids, never given to another scenario: `MUE-251` duplicate repair scenario removed on 2026-12-25, `MUE-262` Widgets removed on 2026-12-25 and `MUE-263` the Board removed on 2026-12-22.
 
 | Feature ID | Feature Name | Category | Feature File |
 |---|---|---|---|
@@ -4789,8 +4773,7 @@ Retired ids, never given to another scenario: `MUE-262`, Widgets, removed on 202
 | MUE-254 | Call-end detection for every call source | Meeting detection | [MUE-254](meeting-detection/call-end-detection.md) |
 | MUE-253 | Split a stored long recording | Meetings library | [MUE-253](meetings-library/split-recording.md) |
 | MUE-200 | Live meeting or In person | Meeting recording | [MUE-200](meeting-recording/capture-mode.md) |
-| MUE-250 | Microphone bleed filter | Meeting recording | [MUE-250](meeting-recording/bleed-filter.md) |
-| MUE-251 | Repair a stored meeting transcript | Meeting recording | [MUE-251](meeting-recording/microphone-bleed-filter.md) |
+| MUE-250 | Microphone bleed filter | Meeting recording | [MUE-250](meeting-recording/microphone-bleed-filter.md) |
 | MUE-255 | Item context menu | App shell | [MUE-255](app-shell/item-context-menu.md) |
 | MUE-256 | Chat skills | Meeting chat | [MUE-256](meeting-chat/chat-skills.md) |
 | MUE-257 | Folder browser | Meetings library | [MUE-257](meetings-library/folder-browser.md) |
