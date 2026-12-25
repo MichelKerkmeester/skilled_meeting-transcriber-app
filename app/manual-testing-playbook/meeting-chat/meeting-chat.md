@@ -45,7 +45,7 @@ Preconditions:
 - Step 2: the composer is empty with the placeholder **Ask a question…**, the header subtitle shows the model, no history row is selected, the sidebar shows one **No chats yet** line if the library is empty and the pane invites **What would you like to know?** with **Use @ to add a meeting or / to choose a skill.**
 - Step 3: the text you typed shows in the composer.
 - Step 4: the question shows as a gray pill in the conversation above the composer and the composer clears back to its placeholder **Ask a question…**.
-- Step 5: a streaming line fades at its leading edge while the answer runs, the square send button becomes Stop with a visible **Stop** label and the tooltip **Stop answer (esc)**, and the dimmed model, attachment and plus controls read as unavailable.
+- Step 5: a streaming line fades at its foot while the answer runs, the square send button becomes Stop with a visible **Stop** label and the tooltip **Stop answer (esc)**, and the dimmed model, attachment and plus controls read as unavailable.
 - Step 6: answer text shows under the question pill, Find in chat marks matches with the shared highlight and **1 match** or **N matches** count, and a **Copy** action shows on hover and copies the whole answer text, with citation markers as bracketed numbers and bold markers dropped.
 - Step 7: the second question and its answer appear below the first, the first answer is still on screen, and Escape closes Find first then stops a running answer while keeping its partial text and returning focus to the draft.
 - Step 8: the window moves with the pointer from the non-interactive area, typing and text selection in the composer and messages still work, and reopening the chat window restores the moved frame.
