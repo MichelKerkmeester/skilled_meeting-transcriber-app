@@ -547,7 +547,8 @@ struct MeetingsView: View {
     /// the render's folder context, so the stored settings are resolved once per render, not again
     /// here for the row.
     private func searchRow(width: CGFloat, sort: FolderSort) -> some View {
-        let form = MeetingsSearchRowForm.resolve(width: width / TranscriberTheme.zoom.factor)
+        let form = MeetingsSearchRowForm.resolve(width: width / TranscriberTheme.zoom.factor,
+                                                  hasFilteredDate: selectedFilter != .all)
         let filters = availableFilters
         let menuSections = scopeSections(showsMeetings: !appState.meetingsActivity.showsFeed)
         let sortSections = folderSortMenuSections(sort)
@@ -671,7 +672,7 @@ struct MeetingsView: View {
                                   explanationGrowsFromLeading: leadsLine)
             .frame(height: height)
         StatlineDateMenu(filters: filters.isEmpty ? availableFilters : filters, current: selectedFilter, all: .all,
-                         label: { $0.label }) { selectedFilter = $0 }
+                         showsChip: true, label: { $0.label }) { selectedFilter = $0 }
             .frame(height: height)
     }
 
@@ -1664,7 +1665,8 @@ struct MeetingsView: View {
                 action: { controller.cancelMeetingPreparation() },
                 dismissHelp: "Cancel meeting preparation"
             )
-            .padding(.top, TranscriberTheme.spacing8)
+            .padding(.horizontal, TranscriberTheme.spacing16)
+            .padding(.vertical, TranscriberTheme.spacing8)
         }
         if let failure = appState.meetingStartFailure {
             MeetingStartFailureNotice(failure: failure, controller: controller)

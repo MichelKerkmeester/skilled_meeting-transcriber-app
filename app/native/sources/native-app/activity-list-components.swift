@@ -494,11 +494,14 @@ extension View {
 
 // MARK: - 7. STATLINE CONTROLS
 /// The date menu at the end of the gray line: a gray filter glyph while every date shows, and the
-/// range's name in an accent capsule once one is chosen.
+/// range's name once one is chosen, in an accent capsule on the statline and in a chip in a search row.
 struct StatlineDateMenu<Filter: Hashable>: View {
     let filters: [Filter]
     let current: Filter
     let all: Filter
+    /// True in the Meetings search row, where a chosen range wears the chip face of the
+    /// controls beside it. The statline keeps its accent capsule.
+    var showsChip = false
     let label: (Filter) -> String
     let onPick: (Filter) -> Void
 
@@ -513,20 +516,34 @@ struct StatlineDateMenu<Filter: Hashable>: View {
         let narrowed = current != all
         TranscriberMenuTrigger(itemID: "statline.date-range", title: "Date range", sections: sections,
                           keepsSectionTitles: true, help: "Date range", variant: .list) {
-            HStack(spacing: TranscriberTheme.spacing4) {
-                TranscriberTheme.menuLabelSymbol("line.3.horizontal.decrease",
-                                            ink: narrowed ? TranscriberTheme.accentText : TranscriberTheme.textSecondary)
-                    .font(TranscriberTheme.metadataRegular())
-                if narrowed {
-                    Text(label(current))
+            if narrowed && showsChip {
+                // The search row face: funnel and words in the chip type, the caret drawn by the chip.
+                HStack(spacing: TranscriberTheme.spacing6) {
+                    TranscriberTheme.menuLabelSymbol("line.3.horizontal.decrease",
+                                                ink: TranscriberTheme.textSecondary)
                         .font(TranscriberTheme.metadataRegular())
+                    Text(label(current))
+                        .font(TranscriberTheme.captionMedium())
+                        .foregroundStyle(TranscriberTheme.textPrimary)
+                        .lineLimit(1)
                 }
+                .transcriberScopeChip()
+            } else {
+                HStack(spacing: TranscriberTheme.spacing4) {
+                    TranscriberTheme.menuLabelSymbol("line.3.horizontal.decrease",
+                                                ink: narrowed ? TranscriberTheme.accentText : TranscriberTheme.textSecondary)
+                        .font(TranscriberTheme.metadataRegular())
+                    if narrowed {
+                        Text(label(current))
+                            .font(TranscriberTheme.metadataRegular())
+                    }
+                }
+                .foregroundStyle(narrowed ? TranscriberTheme.accentText : TranscriberTheme.textTertiary)
+                .padding(.horizontal, narrowed ? TranscriberTheme.spacing8 : 0)
+                .padding(.vertical, TranscriberTheme.spacing4)
+                .background(narrowed ? TranscriberTheme.accent.opacity(TranscriberTheme.opacitySubtle) : Color.clear)
+                .clipShape(Capsule())
             }
-            .foregroundStyle(narrowed ? TranscriberTheme.accentText : TranscriberTheme.textTertiary)
-            .padding(.horizontal, narrowed ? TranscriberTheme.spacing8 : 0)
-            .padding(.vertical, TranscriberTheme.spacing4)
-            .background(narrowed ? TranscriberTheme.accent.opacity(TranscriberTheme.opacitySubtle) : Color.clear)
-            .clipShape(Capsule())
         }
         .fixedSize()
     }
