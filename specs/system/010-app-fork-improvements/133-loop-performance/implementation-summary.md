@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Five rounds are done and twelve repairs are kept. Round 6 works on the rows, on opening a meeting and on what runs while a meeting records."
+description: "Seven rounds are done and seventeen repairs are kept. From round 6 on the loop measures frame times of a real drag, and resizing the window comes first."
 trigger_phrases:
   - "loop performance implementation summary"
 importance_tier: "normal"
@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/133-loop-performance"
-    last_updated_at: "2026-12-25T09:00:00Z"
+    last_updated_at: "2026-12-25T13:00:00Z"
     last_updated_by: "loop-lead"
-    recent_action: "Closed round 5 with the meeting page, the live transcript and the meeting lists kept"
-    next_safe_action: "Test and measure the three builds of round 6"
+    recent_action: "Closed rounds 6 and 7 with the notes editor and the page slot kept"
+    next_safe_action: "Repair the list at a wide window and the sidebar during a drag"
     packet_purpose: "Purpose: Find, build, measure and keep speed and memory repairs until two rounds in a row gain less than the bar, and write down what was kept and what was dropped."
     blockers: []
     key_files:
@@ -22,7 +22,7 @@ _memory:
       fingerprint: "sha256:b92fa7ac9f810653f1807b3b2d266d62ff76a1271f1c87f239ac5741a4d832b4"
       session_id: "scaffold-133-loop-performance"
       parent_session_id: null
-    completion_pct: 60
+    completion_pct: 75
     open_questions: []
     answered_questions: []
 ---
@@ -49,7 +49,7 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Five rounds are done. Every number is a median, of five runs up to round 4 and of three in round 5, in million processor instructions.
+Seven rounds are done. Every number is a median, of five runs up to round 4 and of three from round 5 on, in million processor instructions. A frame is one step of a real drag on the optimised build.
 
 | Round | Repair | Before | After |
 |-------|--------|--------|-------|
@@ -65,6 +65,11 @@ Five rounds are done. Every number is a median, of five runs up to round 4 and o
 | 5 | The parts of the meeting page stand still while the window changes its size (`meeting-detail-view.swift`, `meeting-page-shells.swift`) | 303 for one step | 215 |
 | 5 | A new sentence of a live meeting reads only the new lines, not the whole transcript (`live-transcript-view.swift`, `transcript-turns.swift`) | 580 a sentence at 160,000 characters, debug build | under 1 |
 | 5 | The parts of the Meetings page stand still on a resize and on an arrow key (`meetings-view.swift`, `meetings-page-shells.swift`, `meetings-list-layout.swift`) | 198 for one step, 223 for a key, 972 to open a folder | 156, 179 and 871 |
+| 6 | A new width moves the ticks and chips of a note and styles its text again only when a style changes (`notes-block-editor.swift`, `notes-block-decorations.swift`) | 1,062 for a frame of a note of 16 sections, 83 ms | 757 |
+| 6 | Opening a meeting reads through the connection the app keeps (`dictation-store.swift`, `speaker-identity-store.swift`) | 5 connections, 695 to open a meeting | none, 662 |
+| 6 | The wave, the notch and the transcript panel draw nothing while they are covered (`recording-bar.swift`, `notch-indicator-controller.swift`, `floating-meeting-transcript-panel.swift`) | 60 drawings in two seconds | none |
+| 7 | The open meeting page is not made again for each width, and its parts get the width in the same pass (`meeting-page-shells.swift`, `meetings-view.swift`) | 192 for a frame of a short meeting, 23 ms | 161, 16 ms |
+| 7 | One layout places every tick, chip and rule of a note (`notes-block-decorations.swift`) | 757 for a frame of a note of 16 sections | 620, 46 ms |
 
 ### Phase 133: loop-performance
 
@@ -109,7 +114,7 @@ A worker wrote this packet at the start of round 1. The lead agent owns the loop
 | Check | Result |
 |-------|--------|
 | Base measure of ten pages | Done, five runs each, and again after each round |
-| Repairs built and kept | Twelve, each with a test or counter of its own and a review |
+| Repairs built and kept | Seventeen, each with a test or counter of its own and a review |
 | Suites of round 3 | 23 batches, 0 issues |
 | Taken out in round 3 | The Settings and Models width repairs moved 0 percent. The action bar repair was stopped before the join, because its forms would draw over each other |
 | `validate.sh --strict` on this packet | `RESULT: PASSED` |
@@ -120,6 +125,10 @@ A worker wrote this packet at the start of round 1. The lead agent owns the loop
 | Dropped in round 5 | A limit on the waiting speech checks. The review found that it could stop the live words |
 | Known before round 5, not caused by it | An open meeting page stands 8 points off a fresh one after a zoom step. The page before the repair does the same |
 | Measure repaired in round 4 | The Models number was General settings until then, and Insights was sometimes measured while it loaded |
+| Suites of rounds 6 and 7 | 50 and 21 batches. What is left are issues of the main line itself, named to the lead |
+| Dropped in round 6 | The rows that leave the pointer to their plate. Opening a folder went from 871 to 900 and scrolling stayed at 187 |
+| Measure repaired in round 6 | The loop now drags the window by hand like steps over notes of a real length, also at 3,800 by 2,050 points, and writes the frame times and the longest frames |
+| Known, not caused by the loop | The header of a meeting page now and then stands 3 points lower or higher than on a fresh page. It came up before these rounds too |
 | Main measure of round 3 | Going to Meetings 1,073 to 1,045, back to the list 1,110 to 1,080. All other steps within 2 percent |
 <!-- /ANCHOR:verification -->
 
