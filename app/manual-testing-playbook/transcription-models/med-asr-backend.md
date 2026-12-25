@@ -25,7 +25,7 @@ Preconditions:
 - Another dictation model is active, so one card shows **Active** in step 1.
 - In **Settings**, **Dictations**, **Speech recognition**, **Provider** is **Local**.
 - Skilled Transcriber holds Microphone permission in macOS Privacy & Security.
-- The Mac has an internet connection for the model download.
+- The Mac has an internet connection for the model download and about 750 MB of free disk space.
 
 - Feature ID: MUE-030
 - Feature Name: MedASR backend
@@ -73,8 +73,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name that blocker, for example the terms were already accepted on this Mac, so the alert never appears.
-- Undo: click **Set active** on the card you noted in step 1, then select the new row in **Dictations**, press Control-X and confirm **Delete**. The accepted terms stay on this Mac, so a later run needs a Mac where they were never accepted.
+- Skip: record `SKIP` when a precondition is missing and name that blocker, for example the terms were already accepted on this Mac or insufficient space is available for the model and the downloader's reserve, so the alert or download cannot complete.
+- Undo: click **Set active** on the card you noted in step 1. Open **Models**, choose **Transcription**, click **MedASR**, click **Delete** and confirm **Delete** so `MedASRModel.plan().delete` removes the files. Then select the new row in **Dictations**, press Control-X and confirm **Delete**. The accepted terms stay on this Mac, so a later run needs a Mac where they were never accepted.
 
 ---
 

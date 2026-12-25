@@ -23,7 +23,7 @@ Preconditions:
 - The MedASR terms have not been accepted on this Mac.
 - MedASR is not downloaded on this Mac.
 - The **MedASR** card shows in the **Transcription** category.
-- The Mac has a working internet connection and about 212 MB of free disk space.
+- The Mac has a working internet connection and about 750 MB of free disk space.
 
 - Feature ID: MUE-022
 - Feature Name: MedASR license terms

@@ -23,7 +23,7 @@ Preconditions:
 - Skilled Transcriber holds the Microphone permission. Grant System Audio Recording too if Skilled Transcriber asks for it when the meeting starts.
 - Whisper Small Multilingual is not downloaded on this Mac.
 - Live captions are off. In Settings → **Meetings** the **Live transcript model** row reads **Off**.
-- The Mac has a working internet connection and about 250 MB of free disk space.
+- The Mac has a working internet connection and about 800 MB of free disk space.
 - No dictionary word is spelled `Velmoor`.
 
 - Feature ID: MUE-024
@@ -33,7 +33,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Press Command-comma, then click the **Models** tab in the Settings page.
+1. Press Command-comma, click the **Models** tab in the Settings page and choose **Transcription**.
 2. Click the **Whisper** row and choose **Whisper Small Multilingual** in the **Variant** menu of the pane.
 3. Click **Download** in the pane and wait until its **Status** reads **Downloaded**.
 4. Open **Settings**, click **Meetings**, note the model in **Final transcript** and set that row to **Whisper Small Multilingual**.
@@ -73,7 +73,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example Skilled Transcriber has no Microphone permission, so the meeting records no audio.
-- Undo: delete the meeting this run recorded and any export file it produced. Delete the dictionary word `Velmoor` and set **Final transcript** back to the model you noted in step 4. Then open **Models**, click the **Whisper** row, choose **Whisper Small Multilingual** in the **Variant** menu of the pane, click **Delete** in the pane and confirm **Delete**.
+- Undo: delete the meeting this run recorded and any export file it produced. Delete the dictionary word `Velmoor` and set **Final transcript** back to the model you noted in step 4. Then open **Models**, choose **Transcription**, click the **Whisper** row, choose **Whisper Small Multilingual** in the **Variant** menu of the pane, click **Delete** in the pane and confirm **Delete**.
 
 ---
 

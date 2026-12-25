@@ -22,7 +22,7 @@ Preconditions:
 - Skilled Transcriber is installed and open.
 - No model download and no model delete is running.
 - Whisper Medium English is not downloaded on this Mac.
-- The Mac has a working internet connection and about 1.5 GB of free disk space.
+- The Mac has a working internet connection and about 2.1 GB of free disk space.
 
 - Feature ID: MUE-021
 - Feature Name: Model downloads
@@ -31,7 +31,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Press Command-comma, then click the **Models** tab in the Settings page.
+1. Press Command-comma, click the **Models** tab in the Settings page and choose **Transcription**.
 2. Click the **Whisper** row and choose **Whisper Medium English** in the **Variant** menu of the pane.
 3. Click **Download** and watch the pane.
 4. Click **Pause download** while the bar is still moving.
@@ -68,7 +68,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example the Mac has no internet connection or too little free disk space.
-- Undo: click the **Whisper** row, choose **Whisper Medium English** in the **Variant** menu of the pane, click **Delete** in the pane and confirm **Delete** so the files this run downloaded are removed again.
+- Undo: open **Models**, choose **Transcription**, click the **Whisper** row, choose **Whisper Medium English** in the **Variant** menu of the pane, click **Delete** in the pane and confirm **Delete** so the files this run downloaded are removed again.
 
 ---
 

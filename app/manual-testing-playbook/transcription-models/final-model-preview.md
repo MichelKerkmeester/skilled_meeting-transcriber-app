@@ -21,6 +21,7 @@ Needs: model-download
 Preconditions:
 - Skilled Transcriber is installed and open.
 - Parakeet Unified is downloaded and is the **Final transcript** model in **Settings**, **Meetings**, so the final model can preview.
+- Phonon-2.5 is downloaded on macOS 15 or later, so step 4 can select a final model outside the Parakeet, Whisper and Bodhan families.
 - Note the **Live transcript model** and **Final transcript** values in **Settings**, **Meetings** before step 1, so Undo can put them back.
 
 - Feature ID: MUE-271
@@ -33,13 +34,13 @@ Preconditions:
 1. Press Command-comma, choose **Meetings** and read the rows under **Transcription**.
 2. Open the **Live transcript model** menu and read its choices.
 3. Choose **Preview of the final model** and read the line under the **Live transcript model** row.
-4. If a downloaded model that is not a Parakeet, Whisper or Bodhan model is available, open the **Final transcript** menu, choose it and read the **Live transcript model** row again.
+4. Open the **Final transcript** menu, choose **Phonon-2.5** and read the **Live transcript model** row again.
 
 ### Expected Signals
 
 - Step 2: the menu lists **Preview of the final model** beside **Off** and the other live models.
 - Step 3: the line under the row reads **Previews the selected Parakeet or Whisper model while recording. Completed segments remain authoritative.**
-- Step 4: the row carries the reason **Select a downloaded Parakeet, Whisper, or Bodhan final meeting model first.** and its line reads **Choose Parakeet or Whisper as the final model to enable this preview.**
+- Step 4: the row carries the reason **Needs a downloaded Parakeet, Whisper or Bodhan final model** and its line reads **Choose Parakeet or Whisper as the final model to enable this preview.**
 
 ### Evidence
 
@@ -61,7 +62,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name that blocker, for example no Parakeet model is downloaded, so the final model cannot preview.
+- Skip: record `SKIP` when a precondition is missing and name that blocker, for example Parakeet Unified or Phonon-2.5 is not downloaded, so the available and unavailable paths cannot both be checked.
 - Undo: set **Live transcript model** and **Final transcript** back to the values you noted before step 1.
 
 ---

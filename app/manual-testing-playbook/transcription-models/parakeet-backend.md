@@ -23,7 +23,7 @@ Preconditions:
 - Parakeet Unified is the active dictation model and it is downloaded.
 - Parakeet v3 is not downloaded on this Mac.
 - The fixture audio file is recorded and saved in your home folder as `fixture-audio.m4a`.
-- The Mac has a working internet connection and about 450 MB of free disk space.
+- The Mac has a working internet connection and about 1 GB of free disk space.
 - No meeting retranscription and no dictation is running.
 
 - Feature ID: MUE-023
@@ -33,7 +33,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Press Command-comma, then click the **Models** tab in the Settings page.
+1. Press Command-comma, click the **Models** tab in the Settings page and choose **Transcription**.
 2. Click the **Parakeet** row, open the **Variant** menu in the pane and choose **Parakeet v3**.
 3. Open the **Language** menu in the pane, note the choice it holds and choose **English**.
 4. Click **Download** in the pane and wait until the download ends.
@@ -69,7 +69,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example there is no fixture audio file at `~/fixture-audio.m4a`.
-- Undo: with **Parakeet v3** still chosen in **Variant**, set **Language** back to the choice you noted. Then choose **Parakeet Unified** in **Variant** and click **Set active**. Then choose **Parakeet v3** again in the **Variant** menu of the pane, click **Delete** and confirm **Delete**.
+- Undo: open **Models**, choose **Transcription** and click the **Parakeet** row. With **Parakeet v3** chosen in **Variant**, set **Language** back to the choice you noted. Then choose **Parakeet Unified** in **Variant** and click **Set active**. Then choose **Parakeet v3** again in the **Variant** menu of the pane, click **Delete** and confirm **Delete**.
 
 ---
 

@@ -25,7 +25,8 @@ Preconditions:
 - The MLX shader library is present: `mlx.metallib` sits in `~/.cache/transcriber/models/mlx-speech/`.
 - **Save meeting recording** in **Settings** under **Meetings** is set to **Always**, and the fixture recording kept its audio.
 - The fixture recording of the fixture script is completed in **Meetings**.
-- The Mac has a working internet connection and about 4.6 GB of free disk space.
+- The Mac has a working internet connection and about 5.2 GB of free disk space.
+- The current **Final transcript** value in **Settings**, **Meetings** is noted before step 4.
 - No meeting retranscription and no dictation is running.
 
 - Feature ID: MUE-245
@@ -76,7 +77,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example `mlx.metallib` does not sit in `~/.cache/transcriber/models/mlx-speech/` and `TRANSCRIBER_MLX_METALLIB` names no file, so both MLX models refuse with the shader message.
-- Undo: choose **Parakeet Unified** in the **Final transcript** menu, then click the **Granite Speech 4.1** row under **Transcription · Experimental**, click **Delete** in the pane and confirm **Delete**.
+- Undo: restore the **Final transcript** value you noted before step 4. Delete the fixture meeting and recording and any export they produced. Then click the **Granite Speech 4.1** row under **Transcription · Experimental**, click **Delete** in the pane and confirm **Delete**.
 
 ---
 

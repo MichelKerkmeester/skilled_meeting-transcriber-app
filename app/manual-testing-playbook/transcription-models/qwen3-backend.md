@@ -1,6 +1,6 @@
 ---
 title: "MUE-025 -- Qwen3 ASR backend"
-description: "This scenario checks Qwen3 ASR backend for MUE-025: the experimental Qwen3 ASR model installs from its card, is set active with automatic language detection and transcribes the fixture audio file."
+description: "This scenario checks Qwen3 ASR backend for MUE-025: the experimental Qwen3 ASR model installs from its card, is set active with automatic language detection and transcribes a dictation longer than 30 seconds through the app's windowed audio path."
 version: 1.0.0.0
 ---
 
@@ -10,27 +10,28 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the Qwen3 ASR model listed under the **Transcription · Experimental** heading of **Models**. It selects that row, installs the model, sets it active with automatic language detection and runs it over the fixture audio file. The card, the language menu and the returned transcript are the parts a person can see.
+This scenario checks the Qwen3 ASR model listed under the **Transcription · Experimental** heading of **Models**. It selects that row, installs the model, sets it active with automatic language detection and reads the fixture script as a dictation longer than 30 seconds. The card, the language menu and the returned transcript are the parts a person can see.
 
 ---
 
 ## 2. SCENARIO CONTRACT
 
-Needs: recording, model-download
+Needs: recording, model-download, permission
 
 Preconditions:
 - Skilled Transcriber is installed and open on macOS 15 or later.
 - Parakeet Unified is the active dictation model and it is downloaded.
 - The **Qwen3 ASR** row under **Transcription · Experimental** offers **Download** in its pane.
 - The **Language** menu on that card shows **Auto-detect**.
-- The fixture audio file is recorded and saved in your home folder as `fixture-audio.m4a`.
-- The Mac has a working internet connection and about 1.3 GB of free disk space.
+- You can read the fixture script aloud for more than 30 seconds.
+- Skilled Transcriber has Microphone and Accessibility access.
+- The Mac has a working internet connection and about 1.9 GB of free disk space.
 - No meeting retranscription and no dictation is running.
 
 - Feature ID: MUE-025
 - Feature Name: Qwen3 ASR backend
-- Scenario Objective: The **Qwen3 ASR** card installs the model, sets it active with **Auto-detect** and the installed model returns a transcript of the fixture audio file.
-- Exact Prompt: `I want to try the experimental Qwen model, make it my dictation model and check that it transcribes my audio file.`
+- Scenario Objective: The **Qwen3 ASR** card installs the model, sets it active with **Auto-detect** and the app returns a transcript of a dictation longer than 30 seconds through `DictationAudioWindow`.
+- Exact Prompt: `I want to try the experimental Qwen model, make it my dictation model and check that it transcribes a long dictation.`
 
 ### Exact Command Sequence
 
@@ -39,7 +40,7 @@ Preconditions:
 3. Open the **Language** menu in the pane, read its entries and close it.
 4. Click **Download** in the pane and wait until the row's chip changes.
 5. Click **Set active**.
-6. Run `transcriber-cli transcribe ~/fixture-audio.m4a --model qwen3-asr --format json`.
+6. Open TextEdit, click in a new document, hold the dictation shortcut and read the fixture script aloud for more than 30 seconds. Release the shortcut and wait for the insertion.
 
 ### Expected Signals
 
@@ -47,7 +48,7 @@ Preconditions:
 - Step 3: the menu lists **Auto-detect** as the current choice, next to the languages the model offers.
 - Step 4: the chip counts up in percent with a progress bar in the pane, then reads **Downloaded**. The first run can take about half a minute before the chip changes.
 - Step 5: the chip reads **Active** and the **Set active** button is gone.
-- Step 6: the command exits with status 0 and its JSON shows `"model" : "qwen3-asr"` with a transcript that holds words from the script.
+- Step 6: the insertion holds words from across the full script and the app reports no audio-length error. `DictationAudioWindow` sends audio above the 30-second maximum in 28-second windows.
 
 ### Evidence
 
@@ -55,14 +56,14 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the card installs the model, shows it as **Active** with **Auto-detect** and the command returns a transcript through `qwen3-asr`.
-- FAIL when the section stays closed or the model cannot be set active. It also fails when the command returns an error or an empty transcript.
+- PASS when the card installs the model, shows it as **Active** with **Auto-detect** and the app returns a transcript of the long dictation through its windowed audio path.
+- FAIL when the section stays closed or the model cannot be set active. It also fails when the dictation reports an audio-length error, returns an empty insertion or loses words at a window seam.
 
 ### Failure Triage
 
 1. Check that **Language** still reads **Auto-detect** and the badge reads **Active**.
-2. Play the fixture audio file and check that it holds audible speech.
-3. Run the command again and read the message under `error` in its JSON.
+2. Check that the dictation lasted more than 30 seconds and that the microphone heard the full script.
+3. Repeat the dictation and check whether words are missing or repeated at a window seam.
 
 ---
 
@@ -70,7 +71,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example the Mac runs a macOS older than 15, so the **Qwen3 ASR** card never shows.
-- Undo: click the **Parakeet** row, choose **Parakeet Unified** in the **Variant** menu of the pane and click **Set active**, then click the **Qwen3 ASR** row, click **Delete** in the pane and confirm **Delete**.
+- Undo: delete the new dictation from **Dictations**. Click the **Parakeet** row, choose **Parakeet Unified** in the **Variant** menu of the pane and click **Set active**, then click the **Qwen3 ASR** row, click **Delete** in the pane and confirm **Delete**.
 
 ---
 

@@ -68,7 +68,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example neither Whisper model is downloaded.
-- Undo: in **Settings**, choose **Dictation** and open **Speech recognition**. Choose the model you noted in step 1 in the **Dictation model** row, then set **Whisper language** back to the entry you noted in step 4 when that row shows.
+- Undo: open **Models**, choose **Transcription**, reactivate **Whisper Large Turbo Multilingual** and open **Settings**, **Dictation**. Set **Whisper language** back to the entry you noted in step 4. Only then choose the original non-Whisper dictation model you noted in step 1.
 
 ---
 
