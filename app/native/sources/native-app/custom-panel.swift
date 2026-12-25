@@ -492,6 +492,9 @@ struct TranscriberPageMenu: View {
     var header: AnyView? = nil
     /// False for a short choice, such as three dates.
     var showsFilterField = true
+    /// True where what opened the menu has to stay in sight, so the panel stands beside it or
+    /// scrolls on the larger side instead of covering it.
+    var keepsTriggerClear = false
     /// Runs a chosen row. Nil runs the action of the row itself.
     var onRun: ((TranscriberAction) -> Void)? = nil
     /// Called once when the menu closes, whatever closed it.
@@ -502,7 +505,8 @@ struct TranscriberPageMenu: View {
         if state.isOpen {
             TranscriberPagePanel(
                 anchor: anchor, width: width, wantedHeight: wantedHeight, alignsTrailing: alignsTrailing,
-                hasField: showsField, takesSideArrows: state.query.isEmpty, takesDelete: !hasTyped,
+                hasField: showsField,
+                takesSideArrows: state.query.isEmpty, takesDelete: !hasTyped, keepsTriggerClear: keepsTriggerClear,
                 onKey: { answer($0) }, onDismiss: { state.close() }
             ) { maximumHeight in
                 TranscriberPagePanelWidthReader { pageWidth in

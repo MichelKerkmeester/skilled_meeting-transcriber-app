@@ -276,9 +276,11 @@ final class NotesEditorTextView: NSTextView {
     }
 
     /// How far the text is scrolled inside its own scroll view. The visible rectangle would also
-    /// count what a page around the editor hides, which moves no line in it.
+    /// count what a page around the editor hides, which moves no line in it. The top inset of the
+    /// scroll view takes this below zero at rest, while the room above the first line stands
+    /// inside the scroll view, so frames keep the place the text has on screen.
     var scrolledPast: CGFloat {
-        max(enclosingScrollView?.contentView.bounds.minY ?? 0, 0)
+        enclosingScrollView?.contentView.bounds.minY ?? 0
     }
 
     /// A wide drawn table takes the sideways part of the wheel over its rows. The event still
@@ -371,6 +373,9 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
     let textContainer: NSTextContainer
     let textView: NotesEditorTextView
     let scrollView: NSScrollView
+    /// The unzoomed room above the first line. It stands as the top inset of the scroll view, so
+    /// scrolled text passes under the page bar instead of being sliced at the edge of the pane.
+    let topGap: CGFloat
     /// The notes, the text they show and the place of each block in it. Every edit and command goes
     /// through this value, and this class only draws it and keeps its former states for undo.
     private(set) var page: NotesBlockPage
@@ -473,9 +478,11 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
 
     init(document: NotesBlockDocument, width: CGFloat = 720,
          presentation: NotesBlockPresentation = .source, hidesChapterLines: Bool = true,
+         topGap: CGFloat = NotesEditorMetrics.documentTopGap,
          onMarkdownChange: ((String) -> Void)? = nil) {
         _ = NSApplication.shared
         page = NotesBlockPage(document: document, presentation: presentation, hidesChapterLines: hidesChapterLines)
+        self.topGap = topGap
         self.onMarkdownChange = onMarkdownChange
 
         contentStorage = NSTextContentStorage()
@@ -806,12 +813,17 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
     }
 
     /// The text system leaves out the room below the last line of the page, and a card or a line of
-    /// chips can stand there. The page then scrolls that much further.
-    private func fitRoomBelowLastBlock() {
+    /// chips can stand there. The page then scrolls that much further, but only as far as the
+    /// pane being shorter than the text needs, so a short note in a tall pane keeps its first
+    /// line in place. The room above the first line stands as an inset of the scroll view.
+    func fitRoomBelowLastBlock() {
+        let top = rem(topGap)
+        if scrollView.contentInsets.top != top { scrollView.contentInsets.top = top }
         guard presentation == .rendered else { return }
         // A layout and an editor on a page that scrolls are as high as their text, so they keep no
         // room to scroll into.
-        let below = isLayoutDocument || scrollsWithPage ? 0 : roomBelowLastBlock
+        let room = isLayoutDocument || scrollsWithPage ? 0 : roomBelowLastBlock
+        let below = max(0, min(room, documentHeight + room - scrollView.bounds.height))
         if scrollView.contentInsets.bottom != below { scrollView.contentInsets.bottom = below }
     }
 
@@ -1958,6 +1970,7 @@ final class NotesBlockEditorSession: ObservableObject {
     private var pendingDragTarget: NotesBlockInteractions.MoveTarget?
 
     init(markdown: String, width: CGFloat, hidesChapterLines: Bool = true, config: AppConfig = AppConfig(),
+         topGap: CGFloat = NotesEditorMetrics.documentTopGap,
          suggestionModel: NotesSuggestionModel? = nil) {
         let parsed = NotesBlockDocument.parse(markdown)
         document = parsed
@@ -1965,7 +1978,7 @@ final class NotesBlockEditorSession: ObservableObject {
         let suggestionModel = suggestionModel ?? NotesSuggestionModel()
         self.suggestionModel = suggestionModel
         controller = NotesBlockEditorController(document: parsed, width: width, presentation: .rendered,
-                                                hidesChapterLines: hidesChapterLines)
+                                                hidesChapterLines: hidesChapterLines, topGap: topGap)
         controller.onMarkdownChange = { [weak self] markdown in
             guard let self else { return }
             self.document = self.controller.document
@@ -2842,13 +2855,14 @@ struct NotesBlockEditor: View {
             width: min(rem(NotesEditorMetrics.contentWidth), columnWidth),
             hidesChapterLines: hidesChapterLines,
             config: config,
+            topGap: topGap,
             layout: layout))
     }
 
     private static func makeSession(markdown: String, width: CGFloat, hidesChapterLines: Bool, config: AppConfig,
-                                    layout: NotesLayoutDocument?) -> NotesBlockEditorSession {
+                                    topGap: CGFloat, layout: NotesLayoutDocument?) -> NotesBlockEditorSession {
         let session = NotesBlockEditorSession(markdown: markdown, width: width,
-                                              hidesChapterLines: hidesChapterLines, config: config)
+                                              hidesChapterLines: hidesChapterLines, config: config, topGap: topGap)
         if let layout { session.editAsLayout(layout) }
         return session
     }
@@ -2859,15 +2873,14 @@ struct NotesBlockEditor: View {
         VStack(alignment: .leading, spacing: 0) {
             ZStack(alignment: .topLeading) {
                 editorArea
-                    .frame(height: layout == nil ? nil : session.controller.documentHeight)
+                    .frame(height: layout == nil ? nil : rem(topGap) + session.controller.documentHeight)
                     .opacity(showsGrouped ? 0 : 1)
                     .allowsHitTesting(!showsGrouped)
                     .accessibilityHidden(showsGrouped)
-                    .frame(minHeight: scrollsWithPage ? session.controller.wholePageHeight : nil, alignment: .top)
+                    .frame(minHeight: scrollsWithPage ? rem(topGap) + session.controller.wholePageHeight : nil, alignment: .top)
                 if showsGrouped { groupedTasksArea }
             }
             .frame(minHeight: scrollsWithPage && showsGrouped ? groupedContentHeight : nil, alignment: .top)
-            .padding(.top, rem(topGap))
         }
         .frame(width: columnWidth, alignment: .leading)
         .overlay(alignment: .topLeading) { menus }
@@ -3016,7 +3029,16 @@ struct NotesBlockEditor: View {
                 session.beginLinkEntry()
                 session.linkURL = url
             }
-            if renderState.overflowOpen { session.run(.moreFormatting) }
+            if renderState.overflowOpen {
+                // As the bar itself does when its row of writing skills stands in the column, so
+                // the panel does not repeat what the bar already shows.
+                if NotesEditorLayout.showsSkillRow(columnWidth: textColumnWidth(columnWidth)) {
+                    var model = toolbarModel
+                    model.listsSkillsInMore = false
+                    session.overflowModel = model
+                }
+                session.run(.moreFormatting)
+            }
         }
         if let title = renderState.suggestionTitle,
            let provider = renderState.suggestionProvider {
@@ -3114,7 +3136,7 @@ struct NotesBlockEditor: View {
             .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
             // The pointer stays on its block while it goes to the handle in the margin, over the
             // whole strip that is drawn, so it never loses the block on the way to the plus.
-            .contentShape(NotesPageOutset(leading: max(handleMargin, handleStripRoom), top: rem(topGap)))
+            .contentShape(NotesPageOutset(leading: max(handleMargin, handleStripRoom)))
             .onContinuousHover { followPointer($0, over: session.blockFrames) }
         }
     }
@@ -3205,7 +3227,7 @@ struct NotesBlockEditor: View {
             ZStack(alignment: .topLeading) {
                 ForEach(blocks) { block in
                     if let frame = frames[block.id] {
-                        blockDecorations(block: block, number: numbers[block.id], frame: frame, width: width)
+                        blockDecorations(block: block, blocks: blocks, number: numbers[block.id], frame: frame, width: width)
                             .transcriberPictureState(forcedControlState(of: block.id))
                             .allowsHitTesting(!isReadOnly)
                     }
@@ -3306,7 +3328,9 @@ struct NotesBlockEditor: View {
             ? NotesEditorMetrics.selectionBubbleHeight : NotesEditorMetrics.toolbarHeight
         let x = min(max(anchor.minX, 0), max(width - floatingBarWidth, 0))
         // A template layout is only as high as its text and clips nothing, so its bar may reach past it.
-        let y = NotesEditorLayout.barTop(selection: anchor, topGap: topGap, height: barHeight,
+        // The room above the first line stands inside the scroll view now, so the top of the pane
+        // is the edge the bar stays under and no gap is kept above it.
+        let y = NotesEditorLayout.barTop(selection: anchor, topGap: 0, height: barHeight,
                                          pageHeight: layout == nil ? height : nil, nextRow: lineUnder(anchor))
         return CGRect(x: x, y: y, width: floatingBarWidth, height: rem(barHeight))
     }
@@ -3344,7 +3368,7 @@ struct NotesBlockEditor: View {
     }
 
     @ViewBuilder
-    private func blockDecorations(block: NotesBlock, number: Int?, frame: CGRect, width: CGFloat) -> some View {
+    private func blockDecorations(block: NotesBlock, blocks: [NotesBlock], number: Int?, frame: CGRect, width: CGFloat) -> some View {
         let line = session.controller.blockFirstLines[block.id]
         let middle = line?.middle ?? frame.midY
         let text = session.controller.blockTextBoxes[block.id] ?? frame
@@ -3376,7 +3400,10 @@ struct NotesBlockEditor: View {
                     .frame(width: width, alignment: .trailing)
                     .offset(y: middle - rem(NotesEditorMetrics.chipHeight) / 2)
             }
-            rowRule(under: block, width: width)
+            // Lines indented under the item belong to it, so its rule stands under the last of them.
+            let target = NotesEditorLayout.ruleTargets(in: blocks)[block.id]
+                .flatMap { id in blocks.first { $0.id == id } } ?? block
+            rowRule(under: target, width: width)
         } else if case .heading = block.kind {
             if block.id == session.controller.taskHeadingID {
                 let isBelow = session.controller.taskHeadingAccessoryBelow
@@ -3718,7 +3745,7 @@ struct NotesBlockEditor: View {
         GeometryReader { editor in
             let surface = menuSurface(editor)
             let width = textColumnWidth(editor.size.width)
-            menu(in: surface, width: width, height: max(editor.size.height - rem(topGap), 0))
+            menu(in: surface, width: width, height: editor.size.height)
                 .frame(width: surface.width, height: surface.height, alignment: .topLeading)
                 .offset(x: surface.minX, y: surface.minY)
         }
@@ -3737,8 +3764,9 @@ struct NotesBlockEditor: View {
 
     @ViewBuilder
     private func menu(in surface: CGRect, width: CGFloat, height: CGFloat) -> some View {
-        // A place on the text page, as a place on the surface of the menus.
-        let placed: (CGRect) -> CGRect = { $0.offsetBy(dx: -surface.minX, dy: rem(topGap) - surface.minY) }
+        // A place on the text page, as a place on the surface of the menus. The block frames already
+        // stand in the page, with the room above the first line inside the scroll view.
+        let placed: (CGRect) -> CGRect = { $0.offsetBy(dx: -surface.minX, dy: -surface.minY) }
         if let blockID = session.slashBlockID {
             if let row = menuRow(blockID, height: height) {
                 slashMenu(blockID: blockID, anchor: placed(row), surfaceWidth: surface.width)
@@ -3853,6 +3881,8 @@ struct NotesBlockEditor: View {
                     query: $session.menu.query,
                     placeholder: TranscriberBlockActionMenu.searchPlaceholder,
                     pagePlaceholder: TranscriberBlockActionMenu.searchPlaceholder,
+                    // Beside its submenu only the submenu row runs on Return, so only it wears the hint.
+                    showsRowReturnHint: !isBeside,
                     width: TranscriberBlockActionMenu.width,
                     queryLabel: TranscriberBlockActionMenu.searchPlaceholder,
                     onBack: { session.menu.back() },
@@ -3943,7 +3973,8 @@ struct NotesBlockEditor: View {
             return section
         }
         return TranscriberPageMenu(anchor: anchor, sections: sections, state: $session.menu,
-                                   width: NotesEditorMetrics.formattingMenuWidth, queryLabel: "Search formatting")
+                                   width: NotesEditorMetrics.formattingMenuWidth,
+                                   queryLabel: "Search formatting", keepsTriggerClear: true)
     }
 
     private func blockTypeMenu(anchor: CGRect) -> some View {
@@ -4051,6 +4082,7 @@ struct NotesBlockEditor: View {
                         }
                         restOfNote(rest.below, numbers: numbers, after: .task, width: width)
                     }
+                    .padding(.top, rem(topGap))
                     .padding(.bottom, rem(NotesEditorMetrics.documentBottomGap))
                     .frame(width: width)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -4139,10 +4171,11 @@ struct NotesBlockEditor: View {
     /// The part of the note above or below the grouped items, with the rows, numbers and rules it has
     /// in the note. It is there to read. A click goes to that place in the note itself, so typing
     /// never needs a mode.
-    @ViewBuilder
     private func restOfNote(_ blocks: [NotesBlock], numbers: [UUID: Int], after first: NotesBlockKind?, width: CGFloat) -> some View {
-        ForEach(Array(blocks.enumerated()), id: \.element.id) { index, block in
-            readableBlock(block, number: numbers[block.id], after: index == 0 ? first : blocks[index - 1].kind, width: width)
+        let ruleTargets = Set(NotesEditorLayout.ruleTargets(in: blocks).values)
+        return ForEach(Array(blocks.enumerated()), id: \.element.id) { index, block in
+            readableBlock(block, number: numbers[block.id], after: index == 0 ? first : blocks[index - 1].kind,
+                          width: width, drawsRule: ruleTargets.contains(block.id))
                 .frame(width: width, alignment: .topLeading)
                 .contentShape(Rectangle())
                 .onTapGesture { session.editInOrder(block.id) }
@@ -4151,7 +4184,7 @@ struct NotesBlockEditor: View {
     }
 
     @ViewBuilder
-    private func readableBlock(_ block: NotesBlock, number: Int?, after previous: NotesBlockKind?, width: CGFloat) -> some View {
+    private func readableBlock(_ block: NotesBlock, number: Int?, after previous: NotesBlockKind?, width: CGFloat, drawsRule: Bool = false) -> some View {
         let font = session.controller.font(for: block)
         let room = NotesEditorLayout.room(for: block.kind, after: previous, font: font)
         // The line spacing above belongs to a block before this one. A block that opens the note has none.
@@ -4166,7 +4199,10 @@ struct NotesBlockEditor: View {
         let isDrawn = NotesEditorLayout.isDrawn(block)
         switch block.kind {
         case .numberedList:
+            // The words take at least one full line, so a decision row here is as high as the
+            // same row in the note and the page holds its height when the order changes.
             words
+                .frame(minHeight: NotesEditorLayout.lineHeight(of: font), alignment: .topLeading)
                 .padding(.leading, rem(NotesEditorMetrics.taskTextInset))
                 .padding(.trailing, block.chipTime.map { NotesEditorLayout.timeChipWidth($0.display) + TranscriberTheme.spacing12 } ?? 0)
                 .padding(.top, above)
@@ -4178,7 +4214,7 @@ struct NotesBlockEditor: View {
                             .offset(y: middle - rem(NotesEditorMetrics.chipHeight) / 2)
                     }
                 }
-                .overlay(alignment: .bottom) { listRule }
+                .overlay(alignment: .bottom) { Group { if drawsRule { listRule } } }
         case .bulletedList, .toggle:
             words
                 .padding(.leading, rem(NotesEditorMetrics.taskTextInset))
@@ -4202,12 +4238,14 @@ struct NotesBlockEditor: View {
             drawnBlock(block, width: width)
                 .frame(maxWidth: .infinity, alignment: .topLeading)
                 .padding(.top, above)
+                .overlay(alignment: .bottom) { Group { if drawsRule { listRule } } }
                 .padding(.bottom, room.after)
         default:
             words
                 .padding(.leading, block.kind.isQuoted ? TranscriberTheme.spacing12 : 0)
                 .padding(.trailing, tail)
                 .padding(.top, above)
+                .overlay(alignment: .bottom) { Group { if drawsRule { listRule } } }
                 .padding(.bottom, room.after)
         }
     }
@@ -4480,6 +4518,9 @@ private struct NotesBlockEditorRepresentable: NSViewRepresentable {
                                                                    object: clipView, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated {
                     guard let self else { return }
+                    // The pane can gain or lose height while the note stands, and the room below
+                    // the last block is fitted to the height the pane has now.
+                    self.session.controller.fitRoomBelowLastBlock()
                     self.session.controller.measureBlockFrames()
                     self.session.scrollOffset = self.session.controller.scrollView.contentView.bounds.origin.y
                 }
