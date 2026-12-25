@@ -284,7 +284,6 @@ No test puts a window or panel on the real screen. `HeadlessPresentationTestSupp
 | `wav-recording-file-tests.swift` | Live recordings on a full disk: the samples kept, the one report and the capture that goes on. |
 | `whisper-preview-presentation-tests.swift` | Whisper preview presentation. |
 | `whisper-preview-segment-seeker-tests.swift` | Whisper preview segment seeking. |
-| `widgets-state-shots.swift` | Reference pictures of the Widgets page and its options, joined by `state-shot-catalog.swift`. |
 | `window-appearance-tests.swift` | Window appearance, sidebar order, layouts and settings editor identity. |
 
 ---
