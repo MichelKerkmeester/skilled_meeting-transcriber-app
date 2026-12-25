@@ -13,7 +13,7 @@ version: 1.0.0.0
 
 # Skilled Transcriber Components
 
-Open this when building or changing a view, row, menu or shared component. Read the canonical style reference `app/design-system/DESIGN.md` first, as `app/DESIGN.md` requires before changing a shared component. The visual reference stays in `app/design-system/README.md` and packet `061-component-library`.
+Open this when building or changing a view, row, menu or shared component, and read the canonical style reference `app/design-system/DESIGN.md` first as `app/DESIGN.md` requires before changing a shared component. The visual reference stays in `app/design-system/README.md` and packet `061-component-library`.
 
 ---
 
@@ -51,7 +51,7 @@ Distilled from `app/AGENTS.md` lines 145-227 before the app contract became a po
 - Never add a native SwiftUI `Menu`, menu-style `Picker`, `NSPopUpButton`, `NSMenu` or `.contextMenu` for a dropdown. Use the design system's custom menu (`TranscriberActionPanel`).
 - Every item with item actions opens the shared action panel: right click, Control-click, Shift-F10 or the context-menu key shows only that item's actions below it, flipped above near the bottom edge and clamped inside the window.
 - Command-K opens a panel that filters by typing and never takes a key a menu item owns. Label the item group with the item's title and the global group with the page name.
-- A menu trigger shows the shared key-cap and indicator look. Do not add a second menu path beside the action panel.
+- A menu trigger shows the shared menu label and optional caretDown indicator. Do not add a second menu path beside the action panel.
 
 ---
 

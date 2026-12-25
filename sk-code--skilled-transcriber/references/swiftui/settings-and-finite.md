@@ -54,7 +54,7 @@ Distilled from `app/AGENTS.md` lines 229-283 before the app contract became a po
 - CUA automatically consumes every voice-eligible definition. Do not add a separate voice mapping or command parser.
 - System or AI instruction prompt changes are manual-only, including cleanup prompt preset selection. Set `voiceRestriction` on the canonical definition for any prompt control.
 - Voice catalogs exclude restricted definitions. The shared executor defaults to `.voice` and rejects restricted definitions even with forged snapshots.
-- Only the actual Settings UI entry point supplies `.manualUI`. Never take the mutation source from model arguments.
+- Only local app UI code supplies `.manualUI` through `controller.applySetting` and `controller.setSettingFromUI` (the Settings views, `TranscriberSettingControl`, shortcuts-view, models-view and the status bar cleanup menu). Never take the mutation source from model arguments.
 - A refused prompt request must terminate with the manual-only result. It must not request voice approval or fall back to desktop clicking.
 - A router's settings classification is not permission to mutate a setting.
 
@@ -66,7 +66,7 @@ Distilled from `app/AGENTS.md` lines 229-283 before the app contract became a po
 - Dynamic settings with private names or IDs must declare a static `publicDiscovery` group, such as calendars. Do not restore the full catalog to every CUA prompt.
 - `ask_user_question` keeps the current command alive and must revalidate choices after the answer.
 - Permission callbacks are manual UI affordances. Voice mutations must pass their prerequisites before invoking the setter.
-- `ComputerUseSettingsTests` checks discovery of previous unknown settings and prevents independent toggle or menu bindings from returning to settings surfaces.
+- `ComputerUseSettingsTests` checks discovery of previously unknown settings and prevents independent toggle or menu bindings from returning to settings surfaces.
 - CUA execution timeout excludes model thinking. Settings routing has a separate 180-second cumulative planning deadline. Clarification answer waits are excluded.
 - Timeout or cancellation must not fall through to desktop execution or apply a late reply.
 - Per-choice voice prerequisites belong on the canonical definition and are rechecked at mutation time.
