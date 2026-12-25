@@ -43,7 +43,7 @@ While a meeting records, the path bar layout chooser selects My notes only, the 
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/live-recording-transcript-pane.swift` | Handler | `LiveRecordingTranscriptPane` renders committed turns followed by `partialOthers` and `partialYou`, with copy and following state |
+| `native/sources/native-app/live-recording-transcript-pane.swift` | Handler | line 27: LiveRecordingTranscriptPane renders committed turns followed by `partialOthers` and `partialYou`, with copy and following state |
 | `native/sources/native-app/live-transcript-view.swift` | Shared | `LiveTranscriptRows` builds the turns used by the pane, `LiveProvisionalSpeakerNames` supplies their display-only guesses and `LiveTranscriptCopyContent` builds the copy text |
 | `native/sources/native-app/controller.swift` | Handler | Appends transcribed chunks and streaming tails to the app state |
 | `native/sources/native-app/app-state.swift` | Shared | `liveMeetingTranscript`, `liveMeetingPartialYou` and `liveMeetingPartialOthers` hold the current text |

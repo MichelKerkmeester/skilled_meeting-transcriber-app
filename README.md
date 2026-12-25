@@ -134,7 +134,7 @@ The skill sits in `sk-cli--skilled-transcriber/` at the repository root and load
 - **Daily and weekly recaps** - built from meeting notes and transcripts instead of screen capture, decision-first, with owners and sources.
 - **Open action items** - unticked items from app summaries and your written notes, grouped by owner.
 - **Filing rules** - your ordered folder rules, applied in order, with a question when a meeting sits on the edge of a rule.
-- **Folder commands** - `transcriber-cli folders` provides `list`, `create`, `rename`, `move`, `reorder` and `delete` (with `--confirm`). `transcriber-cli folders file` files one or more meetings. Writes support `--dry-run`, create dated backups and read back the result. Folder and meeting-folder writes may run while the app is open.
+- **Folder commands** - create, rename, move, reorder or delete a folder and file meetings through `transcriber-cli folders`, only when you ask. The app can stay open. Each change makes a dated backup first and reads the result back. `--dry-run` shows a change without making it, and a delete needs `--confirm`.
 - **Safe notes edits** - one summary line changed through `transcriber-cli meetings update-notes`, while your written notes stay untouched.
 - **Improvement workflows** - reading copies, speaker names only where the transcript proves them, model comparisons and batch re-summarization.
 
