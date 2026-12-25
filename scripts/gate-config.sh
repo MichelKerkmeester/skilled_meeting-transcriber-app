@@ -251,6 +251,7 @@ GATE_TEST_FILTERS=(
   DesignSystemConventionTests
   OnboardingFlowTests
   SetupSheetAlignmentTests
+  MeetingLinksLinePlateTests
   OnboardingProgressTests
   OnboardingRedesignTests
   DesignReviewExperimentalTests

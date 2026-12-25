@@ -62,6 +62,7 @@ case "${shard}" in
       DictationTestLifecycleTests
       OnboardingFlowTests
       SetupSheetAlignmentTests
+      MeetingLinksLinePlateTests
       OnboardingProgressTests
       FloatingIndicatorVisibilityTests
       FloatingIndicatorPointerInteractionTests
