@@ -669,7 +669,9 @@ struct DesignSystemMoleculeTests {
         let words = try #require(Self.inkMiddle(image, columns: wordColumns, rows: rows))
         let inked = rows.filter { row in wordColumns.contains { pixels[(row * image.width + $0) * 4 + 3] > 96 } }
         // The words really take two lines, so their middle lies between the lines.
-        #expect(CGFloat(try #require(inked.last) - try #require(inked.first)) > rem(20) * 2)
+        let firstInked = try #require(inked.first)
+        let lastInked = try #require(inked.last)
+        #expect(CGFloat(lastInked - firstInked) > rem(20) * 2)
         let box = try #require(Self.inkMiddle(image, columns: 0..<Int(rem(16) * 2), rows: rows))
         #expect(abs(box - words) <= rem(2) * 2, "checkbox \(box) and words \(words) in pixel rows")
     }
