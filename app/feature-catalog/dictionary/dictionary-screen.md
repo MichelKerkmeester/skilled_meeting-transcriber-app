@@ -50,7 +50,7 @@ The Tags board governs the page. The create row Match percentage aligns with the
 | `native/sources/native-app/dictionary-view.swift` | Handler | line 1739: DictionaryMatchCell shows the meter, percent and band and steps the threshold with the arrow keys |
 | `native/sources/native-app/dictionary-list-layout.swift` | Handler | line 13: DictionaryShortcuts names every key the table answers |
 | `native/sources/native-app/dictionary-list-layout.swift` | Handler | line 396: DictionaryTable names the columns, the cells Tab walks and what saving a cell stores |
-| `native/sources/native-app/dictionary-list-layout.swift` | Handler | line 729: DictionaryTableWidthMemory keeps the measured cells of the table between the steps of a window resize, keyed by the words, the zoom and the font, so a step that changes none of them only shares the new width out |
+| `native/sources/native-app/dictionary-list-layout.swift` | Handler | line 723: DictionaryTableWidthMemory keeps the measured cells of the table between the steps of a window resize, keyed by the words, the zoom and the font, so a step that changes none of them only shares the new width out |
 | `native/sources/native-app/inline-table-layout.swift` | Shared | line 127: TranscriberInlineTableLayout fits the columns to the width and sorts on a header click |
 | `native/sources/native-app/design-system/organisms/editable-table.swift` | Shared | line 168: TranscriberTableHeader draws the sortable column header |
 | `native/sources/native-app/dictionary-browser-views.swift` | Handler | The bulk edit calls on the controller live here |

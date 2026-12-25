@@ -52,14 +52,14 @@ Command-K opens the action panel under the action bar: 330 points wide with a 12
 | `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 170: TranscriberActionPanelLogic filters the actions and matches their shortcuts |
 | `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 830: TranscriberActionPanel draws the action list and its filter field |
 | `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 608: TranscriberActionPanelState keeps the open panel's pages, filter and selection for each screen |
-| `native/sources/native-app/meetings-list-layout.swift` | Handler | line 529: MeetingsBottomEdge decides whether the action bar or the composer shows and names the list shortcuts |
+| `native/sources/native-app/meetings-list-layout.swift` | Handler | line 524: MeetingsBottomEdge decides whether the action bar or the composer shows and names the list shortcuts |
 | `native/sources/native-app/today-card-action.swift` | Handler | line 60: TodayCardActionLogic resolves the Today card row action, the hit routing and the Stop warning |
 | `native/sources/native-app/meetings-view.swift` | Handler | line 2567: folderActionSections builds the actions of the selected item and the screen |
 | `native/sources/native-app/meetings-view.swift` | Handler | line 2842: handleFolderKey routes the list keys, the panel keys and the shortcuts |
 | `native/sources/native-app/meetings-list-layout.swift` | Handler | line 59: MeetingsListLogic orders active cards, the finished disclosure, expanded finished rows and the list rows and resolves Command-T |
 | `native/sources/native-app/design-system/molecules/search-bar.swift` | Shared | `TranscriberSearchBar` draws the search line, and `TranscriberSearchFieldLogic` decides what Escape does |
 | `native/sources/native-app/dashboard-root-view.swift` | Handler | `bottomEdge` keeps the one composer mounted, folds it on the Meetings list and a meeting page, floats it as a panel over the page, and `headerBar` draws the action bar as the first row |
-| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 630: MeetingsListChrome shares the bar, the chat panel and the bar requests between the list and the dashboard |
+| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 625: MeetingsListChrome shares the bar, the chat panel and the bar requests between the list and the dashboard |
 
 ### Validation And Tests
 

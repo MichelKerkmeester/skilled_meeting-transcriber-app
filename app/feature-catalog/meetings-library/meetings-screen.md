@@ -59,13 +59,13 @@ A pristine library with no meetings, query or filter merges the results and prev
 | `native/sources/native-app/design-system/molecules/stats-line.swift` | Shared | line 85: TranscriberPrivacyControl binds the Privacy switch to `private_mode` |
 | `native/sources/native-app/activity-list-components.swift` | Shared | line 498: StatlineDateMenu draws the date menu at the end of the search row |
 | `native/sources/native-app/meetings-list-layout.swift` | Handler | line 59: MeetingsListLogic orders the selection and builds each row's accessories |
-| `native/sources/native-app/meetings-list-layout.swift` | Handler | line 832: MeetingsDetailPane draws the pane that follows the selection |
-| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 730: MeetingsPreviewCopy picks the summary section, or the whole text, that Copy summary puts on the pasteboard |
+| `native/sources/native-app/meetings-list-layout.swift` | Handler | line 827: MeetingsDetailPane draws the pane that follows the selection |
+| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 725: MeetingsPreviewCopy picks the summary section, or the whole text, that Copy summary puts on the pasteboard |
 | `native/sources/native-app/meetings-view.swift` | Handler | line 1046: copySummary puts the text on the pasteboard and names it in the action bar |
-| `native/sources/native-app/meetings-view.swift` | Handler | line 3499: TranscriberListSectionHeader draws one section header per date group |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 3494: TranscriberListSectionHeader draws one section header per date group |
 | `native/sources/native-app/meetings-view.swift` | Handler | line 2567: folderActionSections lists the view, sort, icon size and Use as defaults in the action panel |
-| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 2768: sections groups the rows by day, or by week and month inside a folder |
-| `native/sources/native-app/design-system/molecules/list-row.swift` | Shared | line 385: TranscriberListRow draws the one-line row with its accessories and selection plate |
+| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 2763: sections groups the rows by day, or by week and month inside a folder |
+| `native/sources/native-app/design-system/molecules/list-row.swift` | Shared | line 367: TranscriberListRow draws the one-line row with its accessories and selection plate |
 | `native/sources/native-app/controller.swift` | Handler | `showMeetingsHome` sets the selected folder and the route, and `showMeetingDocument` sets the selected meeting and the route |
 
 ### Validation And Tests

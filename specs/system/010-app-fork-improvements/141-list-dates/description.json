@@ -1,0 +1,20 @@
+{
+  "specFolder": "system/010-app-fork-improvements/141-list-dates",
+  "description": "Write every list date as 25.12.2026",
+  "keywords": [
+    "date",
+    "list",
+    "format",
+    "folder"
+  ],
+  "lastUpdated": "2026-12-25T11:50:00.000Z",
+  "specId": "141",
+  "folderSlug": "list-dates",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

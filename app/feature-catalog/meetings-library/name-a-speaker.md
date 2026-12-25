@@ -59,7 +59,7 @@ The item that reads "Not" and then the shown name says the person is not that sp
 | `native/sources/transcriber-core/speaker-name-layer.swift` | Shared | line 18: isGenericSpeakerLabel decides which labels the layer can name |
 | `native/sources/transcriber-core/speaker-name-layer.swift` | Shared | line 63: newPersonNameProblem refuses an address, a number, a speaker label or a reserved label as a new person's name, for the Add row and for the command line's `--create` |
 | `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 920: confirmSpeakerAsNewPerson adds the typed name to the meeting's people and names the label in one transaction, and refuses a name someone has |
-| `native/sources/native-app/meeting-speaker-assignment-view.swift` | Handler | line 791: MeetingSpeakerChip sits on the speaker line of a transcript bubble beside the time of day |
+| `native/sources/native-app/meeting-speaker-assignment-view.swift` | Handler | line 783: MeetingSpeakerChip sits on the speaker line of a transcript bubble beside the time of day |
 
 ### Validation And Tests
 

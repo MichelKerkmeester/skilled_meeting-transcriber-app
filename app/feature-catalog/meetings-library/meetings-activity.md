@@ -47,8 +47,8 @@ A failed recording stands folded until its caret is pressed, and the list keeps 
 |---|---|---|
 | `native/sources/native-app/activity-feed-view.swift` | Handler | line 24: ActivityFeedView declares the search row, the figure line, the day-grouped rows and the bar content |
 | `native/sources/native-app/meetings-view.swift` | Handler | line 771: scopeMenu lists the activity scopes beside the folders and sources |
-| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 1202: MeetingsActivityScope names the scopes and the activity each asks the store for |
-| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 1239: MeetingsActivityActions builds Ask, Show activity, Date range and Open insights for both faces |
+| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 1197: MeetingsActivityScope names the scopes and the activity each asks the store for |
+| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 1234: MeetingsActivityActions builds Ask, Show activity, Date range and Open insights for both faces |
 | `native/sources/native-app/app-state.swift` | Shared | line 11: DashboardTab.restored opens Meetings for a stored or typed Timeline name |
 | `native/sources/native-app/activity-list-layout.swift` | Shared | line 14: ActivityShortcuts names the list keys |
 | `native/sources/native-app/activity-list-layout.swift` | Shared | line 72: ActivityListLogic builds one row per activity and groups rows by day |
