@@ -6,6 +6,7 @@ import AppKit
 import Foundation
 import SwiftUI
 import Testing
+import TranscriberCore
 @testable import TranscriberApp
 
 /// The molecule layer contract: one shared pane header, notice, row, section header, search bar,
@@ -432,14 +433,37 @@ struct DesignSystemMoleculeTests {
         #expect(height(width: 260, action: true) - words >= TranscriberTheme.controlHeight)
     }
 
-    /// Guards mode signs drawn under the least height a segment has anywhere else.
-    @Test("every capture mode segment stands at a settled control height")
-    func captureSegmentHeights() {
+    /// Guards a switch that added its inset on top of the control height and stood taller than
+    /// the controls beside it.
+    @Test("the capture switch stands at a settled control height, its inset included")
+    @MainActor
+    func captureSwitchHeights() {
+        let inset = 2 * MeetingCaptureModeSwitchMetrics.inset
         let dense = TranscriberControlSize.compact.height
-        #expect(MeetingCaptureModeSwitchMetrics.iconMiniSegment.height == dense)
-        #expect(MeetingCaptureModeSwitchMetrics.iconCompactSegment.height == dense)
-        #expect(MeetingCaptureModeControl.namedSegmentHeight == TranscriberControlSize.regular.height)
-        #expect(MeetingCaptureModeControl.namedAloneSegmentHeight == 30)
+        #expect(MeetingCaptureModeSwitchMetrics.iconMiniSegment.height + inset == dense)
+        #expect(MeetingCaptureModeSwitchMetrics.iconCompactSegment.height + inset == dense)
+        #expect(MeetingCaptureModeControl.namedSegmentHeight + inset == TranscriberControlSize.regular.height)
+        #expect(MeetingCaptureModeControl.namedAloneSegmentHeight + inset == 30)
+        func height(_ style: MeetingCaptureModeSwitch.Style, standsAlone: Bool = true) -> CGFloat {
+            NSHostingView(rootView: MeetingCaptureModeSwitch(mode: .call, style: style, standsAlone: standsAlone,
+                                                             onSelect: { _ in })).fittingSize.height
+        }
+        #expect(height(.icon) == dense)
+        #expect(height(.named, standsAlone: false) == TranscriberControlSize.regular.height)
+        #expect(height(.named) == 30)
+    }
+
+    /// Guards a label whose glyph grew with its size while the title stayed at the page's type.
+    @Test("an icon label sets the type of its title by its size")
+    @MainActor
+    func iconLabelTitleTakesItsSize() {
+        func width(containerFont: CGFloat) -> CGFloat {
+            let label = Label("Summarize", systemImage: "sparkles")
+                .labelStyle(.transcriberIconLabel(size: .regular))
+                .font(.system(size: containerFont))
+            return NSHostingView(rootView: label.fixedSize()).fittingSize.width
+        }
+        #expect(width(containerFont: 12) == width(containerFont: 40))
     }
 
     /// Guards a finished transcription that still drew as running beside a queued summary.

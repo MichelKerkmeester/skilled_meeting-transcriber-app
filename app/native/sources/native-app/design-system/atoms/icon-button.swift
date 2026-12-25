@@ -88,7 +88,9 @@ struct TranscriberIconLabelStyle: LabelStyle {
             configuration.icon
                 .frame(width: rem(size.glyph), height: rem(size.glyph))
             if showsTitle {
+                // The type of the control size, so the words grow with the zoom as the glyph does.
                 configuration.title
+                    .font(size.font())
             }
         }
     }

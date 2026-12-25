@@ -92,9 +92,11 @@ enum MeetingCaptureModeControl {
     static let microphoneOnlyExplanation = "Microphone only."
     static let noLinkLabel = "No meeting link"
     /// A named segment beside another control in its line, and one alone in its row, which is
-    /// a step taller as every segmented control is.
+    /// a step taller as every segmented control is. The track with its inset stands at the control
+    /// height, so a segment is that height less the two insets.
     static let namedSegmentHeight: CGFloat = TranscriberControlSize.regular.height
-    static let namedAloneSegmentHeight: CGFloat = 30
+        - 2 * MeetingCaptureModeSwitchMetrics.inset
+    static let namedAloneSegmentHeight: CGFloat = 30 - 2 * MeetingCaptureModeSwitchMetrics.inset
     static let namedLabelSize: CGFloat = 12
 
     /// The visible label of a named capture segment.
@@ -144,10 +146,10 @@ enum MeetingCaptureModeControl {
 /// the live or fixed metrics at the call site.
 enum MeetingCaptureModeSwitchMetrics {
     static let inset: CGFloat = 2
-    /// Both icon forms stand at the dense control height, the least a segment is drawn at.
-    /// The mini form is only narrower, so a narrow card keeps room for its start time.
-    static let iconMiniSegment = CGSize(width: 20, height: TranscriberControlSize.compact.height)
-    static let iconCompactSegment = CGSize(width: 26, height: TranscriberControlSize.compact.height)
+    /// Both icon forms stand with their track at the dense control height. The mini form is only
+    /// narrower, so a narrow card keeps room for its start time.
+    static let iconMiniSegment = CGSize(width: 20, height: TranscriberControlSize.compact.height - 2 * inset)
+    static let iconCompactSegment = CGSize(width: 26, height: TranscriberControlSize.compact.height - 2 * inset)
     static let namedSpacing: CGFloat = 6
     /// The least height of the area that takes a click, however low the segment is drawn.
     static let minimumHitHeight: CGFloat = 24

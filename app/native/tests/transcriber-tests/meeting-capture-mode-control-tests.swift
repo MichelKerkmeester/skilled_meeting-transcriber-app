@@ -108,7 +108,7 @@ struct MeetingCaptureModeControlTests {
         #expect(MeetingCaptureModeControl.symbol(for: .call) == "person.2.wave.2")
         #expect(MeetingCaptureModeControl.symbol(for: .inPerson) == "person.2")
         #expect(MeetingCaptureModeSwitchMetrics.iconCompactSegment.width == 26)
-        #expect(MeetingCaptureModeSwitchMetrics.iconCompactSegment.height == 22)
+        #expect(MeetingCaptureModeSwitchMetrics.iconCompactSegment.height == 18)
         #expect(MeetingCaptureModeSwitchMetrics.minimumHitHeight == 24)
         #expect(MeetingCaptureMode.call.toggled == .inPerson)
         #expect(MeetingCaptureMode.inPerson.toggled == .call)
