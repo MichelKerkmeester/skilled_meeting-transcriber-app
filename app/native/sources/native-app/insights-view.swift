@@ -1303,9 +1303,10 @@ struct InsightsView: View {
                     }
                 }
                 .frame(height: TranscriberTheme.controlHeight)
-                Spacer(minLength: InsightsPageMetrics.streakTop)
+                // Fixed, so the figures and weekdays stay put when a paged month has fewer weeks. The
+                // calendar takes the spare height and keeps its key on the bottom.
                 streakValues(data)
-                Spacer(minLength: InsightsPageMetrics.streakBottom)
+                    .padding(.top, InsightsPageMetrics.streakTop)
                 TranscriberCalendarHeatmap(days: days, now: data.generatedAt, size: .regular, showsLegend: true,
                                            width: narrow ? calendarWidth : nil,
                                            legendHeight: InsightsPageMetrics.footerHeight,
@@ -1315,6 +1316,7 @@ struct InsightsView: View {
                     // for a wider window cannot hold the card open.
                     .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
                     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { if narrow { calendarWidth = $0 } }
+                    .padding(.top, InsightsPageMetrics.streakBottom)
             }
             .frame(minHeight: narrow ? nil : InsightsPageMetrics.streakCardHeight - padding * 2,
                    maxHeight: .infinity, alignment: .topLeading)

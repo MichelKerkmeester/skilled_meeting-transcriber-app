@@ -392,6 +392,15 @@ struct InsightsBklitChartTests {
         #expect(source?.contains("accessibilityReduceMotion") == true)
     }
 
+    @Test("a dimmed day keeps a readable number on its faded step")
+    func dimmedDayKeepsItsNumber() {
+        for level in 0...4 {
+            #expect(TranscriberCalendarHeatmapLogic.ink(level: level, isDimmed: true) == TranscriberTheme.textSecondary)
+            #expect(TranscriberCalendarHeatmapLogic.ink(level: level, isDimmed: false)
+                == TranscriberCalendarHeatmapLogic.ink(level: level))
+        }
+    }
+
     // MARK: - 6. Reduced motion
 
     @Test("reduced motion snaps bars and heatmap cells and skips every spring and morph")

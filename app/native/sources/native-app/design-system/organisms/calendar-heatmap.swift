@@ -117,6 +117,12 @@ enum TranscriberCalendarHeatmapLogic {
         }
     }
 
+    /// The day number stays readable while another day is chosen: the step behind it fades, and the
+    /// number takes the secondary ink that reads on a faded step.
+    static func ink(level: Int, isDimmed: Bool) -> Color {
+        isDimmed ? TranscriberTheme.textSecondary : ink(level: level)
+    }
+
     /// The in-surface tooltip line for a day, such as "9 Dec · 1,320 words".
     static func tooltipText(for day: TranscriberCalendarHeatmapDay, calendar: Calendar = .current,
                             unitName: String = "words", singularUnitName: String = "word") -> String {
@@ -263,10 +269,15 @@ struct TranscriberCalendarHeatmap: View {
                     }
                 }
             if showsLegend {
-                // Twice the cell gap above the key, so it reads apart from the last week.
-                TranscriberCalendarHeatmapLegend(unitName: unitName)
-                    .frame(height: legendHeight)
-                    .padding(.top, TranscriberCalendarHeatmapMetrics.legendGap)
+                // A card taller than the weeks puts the spare height here, so the key rests on the
+                // bottom while the weeks stay under their weekdays.
+                VStack(alignment: .leading, spacing: 0) {
+                    Spacer(minLength: 0)
+                    // Twice the cell gap above the key, so it reads apart from the last week.
+                    TranscriberCalendarHeatmapLegend(unitName: unitName)
+                        .frame(height: legendHeight)
+                        .padding(.top, TranscriberCalendarHeatmapMetrics.legendGap)
+                }
             }
         }
         .frame(width: resolvedWidth, alignment: .leading)
@@ -413,7 +424,8 @@ private struct HeatmapCell: View {
 
     var body: some View {
         RoundedRectangle(cornerRadius: TranscriberCalendarHeatmapMetrics.radius)
-            .fill(TranscriberCalendarHeatmapLogic.color(level: level))
+            .fill(TranscriberCalendarHeatmapLogic.color(level: level)
+                .opacity(isDimmed ? TranscriberChartMetrics.dimmedOpacity : 1))
             .frame(width: width, height: height)
             .overlay {
                 if isToday {
@@ -427,9 +439,8 @@ private struct HeatmapCell: View {
                 Text("\(calendar.component(.day, from: day.date))")
                     .font(TranscriberTheme.metadata())
                     .monospacedDigit()
-                    .foregroundStyle(TranscriberCalendarHeatmapLogic.ink(level: level))
+                    .foregroundStyle(TranscriberCalendarHeatmapLogic.ink(level: level, isDimmed: isDimmed))
             }
-            .opacity(isDimmed ? TranscriberChartMetrics.dimmedOpacity : 1)
             .scaleEffect(settled ? 1 : 0.6)
             .opacity(settled ? 1 : 0)
             .onAppear {
@@ -491,7 +502,8 @@ struct TranscriberHeatmapPager: View {
                 .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.transcriber(.quiet))
+        // A disabled arrow stays bare, like its working twin.
+        .buttonStyle(.transcriber(.quiet, disabledPlate: false))
         .disabled(!enabled)
         .accessibilityLabel(label)
     }
