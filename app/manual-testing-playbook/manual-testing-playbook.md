@@ -4110,14 +4110,14 @@ Desired user-visible outcome: **Dictations** and **Meetings** select those sideb
 ### MUE-191 | Onboarding
 
 #### Description
-Setup counts five steps for a meetings user, offers **Continue** for a model already on disk, and ends on the **Meetings** page of the dashboard.
+Setup shows eight steps in seven views. It offers **Continue** for a model already on disk and ends on the **Meetings** page of the dashboard.
 
 #### Scenario Contract
 Prompt: `I am starting Skilled Transcriber for the first time and want setup for meeting notes without granting every permission now.`
 
 Needs: model-download
 
-Desired user-visible outcome: The **Meetings** choice gives five dots, the model step offers **Continue**, and **Set up later** ends setup with the dashboard on **Meetings**.
+Desired user-visible outcome: The full flow shows the Setup rail counting 1 of 8 through 8 of 8 (**4–5 of 8** on the shared Permissions and Meetings view). The model step offers **Continue**. **Set up later** skips permissions and continues to **Try dictation** and on to **Open Meetings**, which ends setup on the dashboard **Meetings** page.
 
 #### Test Execution
 > **Feature File:** [MUE-191](app-shell/onboarding.md)
@@ -4190,14 +4190,14 @@ Desired user-visible outcome: The cell takes the captured chord, Escape leaves t
 ### MUE-196 | Theme and appearance
 
 #### Description
-The **Appearance** pane has no theme or accent choice, the window stays dark when the Mac is set to Light, and controls are neutral while color marks only meaning.
+The **Appearance** pane offers the overlay theme picker in its **Themes** section while having no accent or light theme choice, the window stays dark when the Mac is set to Light, and controls are neutral while color marks only meaning.
 
 #### Scenario Contract
 Prompt: `I want to check that Skilled Transcriber is always dark and looks like Raycast, with gray controls and no blue.`
 
 Needs: none
 
-Desired user-visible outcome: The pane has no theme or accent choice, the window stays dark when the Mac is set to Light, controls are gray or white with no blue or green, sidebar text is not cut off, and the three text levels stay distinct.
+Desired user-visible outcome: The pane offers the overlay theme picker in its **Themes** section while having no accent or light theme choice, the window stays dark when the Mac is set to Light, controls are gray or white with no blue or green, sidebar text is not cut off, and the three text levels stay distinct.
 
 #### Test Execution
 > **Feature File:** [MUE-196](app-shell/theme.md)
@@ -4277,7 +4277,7 @@ Prompt: `I want to open a problem report from the About page and read what it wo
 
 Needs: none
 
-Desired user-visible outcome: The sheet shows the anonymized report and its buttons close it, with the browser opening from **Open GitHub Issue**.
+Desired user-visible outcome: The sheet shows the anonymized report and its buttons close it, with the browser opening from **Open GitHub issue**.
 
 #### Test Execution
 > **Feature File:** [MUE-202](app-shell/diagnostics.md)
