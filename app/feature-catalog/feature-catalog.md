@@ -3180,7 +3180,7 @@ See [`export-and-hooks/granola-import.md`](export-and-hooks/granola-import.md) f
 
 #### Description
 
-iCloud sync keeps dictations and meetings in the user's private iCloud database so a paired device can read the same text.
+The Settings iCloud sync section shows private-text-sync state. This local-only build has no iCloud container, so sync stays off and no text leaves the Mac through iCloud sync.
 
 #### Current Reality
 
@@ -3196,7 +3196,7 @@ See [`export-and-hooks/icloud-sync.md`](export-and-hooks/icloud-sync.md) for ful
 
 #### Description
 
-The setup flow links an iPhone or iPad to the same private iCloud text sync by scanning a QR code from this Mac.
+The setup sheet shows a QR code and a copyable link for iPhone or iPad, but this local-only build cannot start discovery or pair a device.
 
 #### Current Reality
 

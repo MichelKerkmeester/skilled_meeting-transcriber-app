@@ -1,6 +1,6 @@
 ---
 title: "iCloud sync"
-description: "iCloud sync keeps dictations and meetings in the user's private iCloud database so a paired device can read the same text."
+description: "The Settings iCloud sync section shows private-text-sync state. This local-only build has no iCloud container, so sync stays off and no text leaves the Mac through iCloud sync."
 trigger_phrases:
   - "icloud sync"
   - "sync with icloud"
@@ -13,7 +13,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-iCloud sync keeps dictations and meetings in the user's private iCloud database so a paired device can read the same text.
+The Settings iCloud sync section shows private-text-sync state. This local-only build has no iCloud container, so sync stays off and no text leaves the Mac through iCloud sync.
 
 The user meets it in Settings, in the "iCloud sync" section, where the app shows the sync state, the last sync time and the action for the current state.
 
