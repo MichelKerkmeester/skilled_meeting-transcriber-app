@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-`scripts/checks/` holds five Python checkers with their tests, and one shell checker for the notes page. The checkers guard the app tree in `app/` and the records in `app/maintenance/`, which `app/maintenance/README.md` describes. The build wrapper `scripts/app.sh` runs `check_readme_images.py` before every build, and `scripts/gate-config.sh` holds the shared package path and suite filter the gate runs. `convention_check.py` counts header and comment violations in the source tree. `check_catalog_anchors.py` checks that the feature catalog names files, lines and symbols the source holds. `check_playbook_scenarios.py` checks that the manual testing playbook has one well-formed scenario for every catalog entry. `check_readme_images.py` checks that every README image resolves directly inside the screenshot library, is listed in its index and is not moving or stale. `check_notice_lines.py` checks that no third-party copyright line credits this product and that every path in `THIRD-PARTY-NOTICES` exists. `scripts/check_licenses.sh` runs it. Each checker runs on its own from the command line. `convention_check.py` reads comments with its own small tokenizer.
+`scripts/checks/` holds five Python checkers with their tests, and one shell checker for the notes page. The checkers guard the app tree in `app/` and the records in `app/maintenance/`, which `app/maintenance/README.md` describes. The build wrapper `scripts/app.sh` runs `check_readme_images.py` in `cmd_build` and `run_tests`, but not in `cmd_previews`, and `scripts/gate-config.sh` holds the shared package path and suite filter the gate runs. `convention_check.py` counts header and comment violations in the source tree. `check_catalog_anchors.py` checks that the feature catalog names files, lines and symbols the source holds. `check_playbook_scenarios.py` checks that the manual testing playbook has one well-formed scenario for every catalog entry. `check_readme_images.py` checks that every local image in the root `README.md` and `app/README.md` resolves directly inside the screenshot library, is listed in its index and is not moving. It also checks the index `Head:` commit for staleness. `check_notice_lines.py` checks that no third-party copyright line credits this product and that every recognized path before the Appendix in `THIRD-PARTY-NOTICES` exists. `scripts/check_licenses.sh` runs it. Each checker runs on its own from the command line. `convention_check.py` reads comments with its own small tokenizer.
 
 `exclusions.txt` holds the paths that `convention_check.py` leaves out. Every Python checker runs with `python3 -I` from the repository root.
 
@@ -87,6 +87,14 @@ python3 -I scripts/checks/check_readme_images.py --root .
 
 It prints one `readme_images=<n> missing=<n> unlisted=<n> moving=<n> stale=<n>` line and `RESULT: PASS` or `RESULT: FAIL`. A `stale` failure means the index `Head:` commit is older than the newest commit touching `app/native/sources/native-app`, so a UI change landed without a re-render.
 
+**`check_notice_lines.py`**
+
+```bash
+python3 -I scripts/checks/check_notice_lines.py --root .
+```
+
+The last line is `notice_faults=<n>`.
+
 **`check_notes_page.sh`**
 
 ```bash
@@ -105,7 +113,7 @@ The arguments are the number of seeds, the steps for each seed and the first see
 | Tool | 0 | 1 | 2 |
 |---|---|---|---|
 | `convention_check.py` | `violations=0`. | One or more violations. A root or scope file that cannot be used also returns 1. | A scope list that is empty or names a path that is no file under the root. |
-| `check_catalog_anchors.py` | `violations=0`. | One or more findings. | The catalog or root is no folder, or the inventory or feature table cannot be read or lacks its columns. |
+| `check_catalog_anchors.py` | `violations=0`. | One or more findings. | The catalog or root is no folder, the inventory cannot be read or lacks category and name, or the feature table cannot be read. The feature table's columns are not validated. |
 | `check_playbook_scenarios.py` | `violations=0`. | One or more findings. | The playbook or catalog is no folder, or an argument is missing. |
 | `check_notice_lines.py` | `notice_faults=0`. | One or more faults. | None. A missing notices file stops it with an error. |
 | `check_notes_page.sh` | No case and no seed failed, every command and the slash menu ran and nothing was slow. | A failure, a command that never ran, a slow key or command, or a compile error. | None. |
