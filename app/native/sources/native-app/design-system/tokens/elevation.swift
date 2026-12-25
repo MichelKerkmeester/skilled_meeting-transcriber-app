@@ -53,10 +53,13 @@ private struct TranscriberElevationModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         // One shadow call for every case, so a surface that starts or stops floating keeps its
-        // identity, focus and scroll offset.
-        content.shadow(color: level.map { TranscriberTheme.shadow.opacity($0.opacity) } ?? .clear,
-                       radius: m.rem(level?.radius ?? 0),
-                       y: m.rem(level?.y ?? 0))
+        // identity, focus and scroll offset. The group makes the surface's outline the one thing
+        // that casts: without it every child casts its own, which haloes buttons, greys words and
+        // darkens strips of a panel. A drawing group would stop AppKit backed views from drawing.
+        content.compositingGroup()
+            .shadow(color: level.map { TranscriberTheme.shadow.opacity($0.opacity) } ?? .clear,
+                    radius: m.rem(level?.radius ?? 0),
+                    y: m.rem(level?.y ?? 0))
     }
 }
 
