@@ -1472,7 +1472,13 @@ struct InsightsView: View {
         let rows = InsightsPageLogic.meetingTypeRows(data, isOpen: openBreakdowns.contains(.meetingTypes))
         // The donut draws every type the rows name, the folded remainder among them.
         let slices = InsightsPageLogic.meetingTypeSlices(rows.filter { $0.sessions > 0 })
-        let toggle = InsightsPageLogic.meetingTypeToggle(rows)
+        // The fold row stands under the ring, so this card ends where the app list does.
+        let foldRow = InsightsPageLogic.meetingTypeToggle(rows).map { toggle in
+            breakdownListRow(toggle, card: .meetingTypes, icon: appIcon(for: toggle),
+                             color: TranscriberTheme.chartCategoryRest, tight: true)
+                // A ranked row asks for the whole width, and here it takes its words only.
+                .fixedSize(horizontal: true, vertical: false)
+        }
         let padding = InsightsPageMetrics.cardPadding
         return TranscriberCard(style: .raised, inset: padding) {
             VStack(alignment: .leading, spacing: 0) {
@@ -1503,12 +1509,7 @@ struct InsightsView: View {
                         Spacer(minLength: 0)
                     }
                 } else {
-                    TranscriberDonutChart(slices: slices, caption: "Meetings", stacked: tight)
-                    if let toggle {
-                        breakdownListRow(toggle, card: .meetingTypes, icon: appIcon(for: toggle),
-                                         color: TranscriberTheme.chartCategoryRest, tight: true)
-                            .padding(.top, InsightsPageMetrics.breakdownHeaderGap)
-                    }
+                    TranscriberDonutChart(slices: slices, caption: "Meetings", stacked: tight, footer: foldRow)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: stretches ? .infinity : nil, alignment: .topLeading)

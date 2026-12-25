@@ -86,15 +86,28 @@ extension EnvironmentValues {
 /// show inside a fine tick ring. Hovering a slice or its legend row grows that slice, dims the
 /// other slices and legend rows, and names the slice in the centre. Reduce Motion shows the
 /// slices at once and skips the growth.
-struct TranscriberDonutChart: View {
+struct TranscriberDonutChart<Footer: View>: View {
     let slices: [TranscriberDonutSlice]
     /// The centre caption at rest, such as "Meetings".
     let caption: String
-    var narrow = false
+    var narrow: Bool
     /// The legend under the donut, for a card too tight to hold them side by side.
-    var stacked = false
+    var stacked: Bool
     /// A slice shown as hovered without a pointer, for a reference render of the highlight.
-    var restingHighlight: String? = nil
+    var restingHighlight: String?
+    /// An action that belongs to the chart. Beside the legend it stands under the ring and ends on
+    /// the line of the legend's last row, so it adds no row to a card. Stacked, it follows the legend.
+    let footer: Footer?
+
+    init(slices: [TranscriberDonutSlice], caption: String, narrow: Bool = false, stacked: Bool = false,
+         restingHighlight: String? = nil, footer: Footer?) {
+        self.slices = slices
+        self.caption = caption
+        self.narrow = narrow
+        self.stacked = stacked
+        self.restingHighlight = restingHighlight
+        self.footer = footer
+    }
 
     @State private var hovered: String?
     @State private var revealed = false
@@ -104,16 +117,31 @@ struct TranscriberDonutChart: View {
     private var highlighted: String? { hovered ?? restingHighlight }
     private var total: Int { slices.reduce(0) { $0 + $1.value } }
     private var size: CGFloat { narrow ? TranscriberChartMetrics.donutSizeNarrow : TranscriberChartMetrics.donutSize }
+    /// A footer under the ring makes its column the taller one, and a legend at its own pitch then
+    /// spreads its rows to end with it. A paired legend keeps the pitch of its list.
+    private var stretchesRows: Bool { !stacked && footer != nil && rowHeight == nil }
 
     var body: some View {
         let layout = stacked
             ? AnyLayout(VStackLayout(spacing: TranscriberTheme.spacing16))
             // Rows that pair with a list start where it starts, however few they are.
-            : AnyLayout(HStackLayout(alignment: rowHeight == nil ? .center : .top, spacing: TranscriberTheme.spacing24))
+            : AnyLayout(HStackLayout(alignment: rowHeight == nil && footer == nil ? .center : .top,
+                                     spacing: TranscriberTheme.spacing24))
         return layout {
-            donut
+            VStack(alignment: .leading, spacing: 0) {
+                donut
+                if !stacked, let footer {
+                    Spacer(minLength: 0)
+                    footer
+                }
+            }
             legend
+            if stacked, let footer {
+                footer.frame(maxWidth: .infinity, alignment: .leading)
+            }
         }
+        // With a footer, the ring's column and the legend take the height of the taller one.
+        .fixedSize(horizontal: false, vertical: !stacked && footer != nil)
         .onAppear {
             guard !revealed else { return }
             if reduceMotion { revealed = true; return }
@@ -205,7 +233,8 @@ struct TranscriberDonutChart: View {
                         .foregroundStyle(TranscriberTheme.textTertiary)
                         .frame(width: TranscriberTheme.spacing32, alignment: .trailing)
                 }
-                .frame(minHeight: rowHeight ?? TranscriberTheme.controlHeight)
+                .frame(minHeight: rowHeight ?? TranscriberTheme.controlHeight,
+                       maxHeight: stretchesRows ? .infinity : nil)
                 .contentShape(Rectangle())
                 .opacity(TranscriberDonutLogic.opacity(id: slice.id, highlighted: highlighted))
                 .animation(TranscriberChartMotion.crosshairAnimation(reduceMotion: reduceMotion), value: highlighted)
@@ -218,5 +247,13 @@ struct TranscriberDonutChart: View {
         }
         .frame(maxWidth: TranscriberDonutLegendMetrics.maxWidth, alignment: .leading)
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+extension TranscriberDonutChart where Footer == EmptyView {
+    init(slices: [TranscriberDonutSlice], caption: String, narrow: Bool = false, stacked: Bool = false,
+         restingHighlight: String? = nil) {
+        self.init(slices: slices, caption: caption, narrow: narrow, stacked: stacked,
+                  restingHighlight: restingHighlight, footer: nil)
     }
 }

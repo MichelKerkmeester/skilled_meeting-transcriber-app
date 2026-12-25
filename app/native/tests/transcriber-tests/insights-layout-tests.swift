@@ -136,6 +136,28 @@ struct InsightsLayoutTests {
         }
     }
 
+    // At 1000 the two cards stand side by side, and at 640 they stack with the legend at its own pitch.
+    @Test("with more types than the legend holds, the button under the ring ends on the legend's last row",
+          arguments: [CGFloat(1000), CGFloat(640)])
+    func typeToggleEndsWithTheLegend(width: CGFloat) async throws {
+        func usage(_ names: [String]) -> [InsightsUsage] {
+            names.enumerated().map { InsightsUsage(id: $0.element, name: $0.element, sessions: 9 - $0.offset, words: 100) }
+        }
+        let snapshot = Self.snapshot(apps: usage(["Notes", "Mail", "Slack", "Safari", "Finder", "Terminal"]),
+                                     types: usage(["Standup", "Review", "Planning", "Workshop", "Retro", "Kickoff"]))
+        let view = InsightsView(initialSection: .words, loadSnapshot: { _ in snapshot },
+                                loadCuriosity: { _, _ in nil }, onBack: {}, clock: { Self.now })
+        let probe = RenderedViewProbe(view, width: width * TranscriberTheme.zoom.factor, height: 2600 * TranscriberTheme.zoom.factor)
+        defer { probe.close() }
+        await probe.settle()
+        let button = try #require(probe.node(label: "Show all types")).frame
+        // Screen frames count upwards, so the last row is the one with the smallest y.
+        let last = try #require(probe.nodes.filter { $0.label?.hasSuffix(" percent") == true }.map(\.frame)
+            .min { $0.minY < $1.minY })
+        #expect(abs(button.minY - last.minY) <= 1, "\(button) beside \(last)")
+        #expect(button.maxX <= last.minX, "\(button) stands under the ring, left of \(last)")
+    }
+
     @Test("side by side, the model card's note ends level with the typing card's last caption")
     func modelAndTypingEndTogether() async throws {
         let snapshot = Self.snapshot(
