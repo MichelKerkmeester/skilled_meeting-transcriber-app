@@ -34,17 +34,17 @@ Preconditions:
 1. Press Command-comma, then click the **Models** tab in the Settings page.
 2. Click the **Whisper** row and choose **Whisper Medium English** in the **Variant** menu of the pane.
 3. Click **Download** and watch the pane.
-4. Click **Pause** while the bar is still moving.
+4. Click **Pause download** while the bar is still moving.
 5. Wait until the pane stops reporting progress.
-6. Click **Download** again and leave the Mac idle until the pane changes.
+6. Click **Resume download** again and leave the Mac idle until the pane changes.
 7. Read the **Status** and the buttons in the pane.
 
 ### Expected Signals
 
-- Step 3: a progress bar appears in the pane, the button reads **Pause** and a line starts with **Downloading** and names a file. A second line shows the size moved, the total and the speed. The left of the action bar reads **Downloading 1 model**.
-- Step 4: the button stops reading **Pause** and reads **Download** a moment later.
-- Step 5: the bar stops moving and a line in the pane reads **Paused. Resume to finish downloading.**
-- Step 6: the bar moves again and the **Downloading** line comes back.
+- Step 3: a progress bar appears in the pane, the button reads **Pause download**, the **Status** reads **Downloading**, the line under the bar shows the megabytes moved of the total, and the detail line names the current file, file count, speed and time left. The left of the action bar reads **Downloading 1 model**.
+- Step 4: the button reads **Pausing…** while cancelling and then **Resume download**.
+- Step 5: the bar stops moving, the **Status** reads **Paused**, and the detail line in the pane reads **Resume to finish downloading.**
+- Step 6: the bar moves again, the **Status** reads **Downloading**, and the byte and detail lines come back.
 - Step 7: the **Status** reads **Downloaded**, the button reads **Set active** and the progress line is gone.
 
 ### Evidence
@@ -53,14 +53,14 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the download shows live progress, stops on **Pause**, continues when **Download** is pressed again and ends with the **Downloaded** badge.
-- FAIL when no progress appears. It also fails when **Pause** leaves the transfer running or the card never leaves its progress state.
+- PASS when the download shows live progress, stops on **Pause download**, continues when **Resume download** is pressed again and ends with the **Downloaded** badge.
+- FAIL when no progress appears. It also fails when **Pause download** leaves the transfer running or the card never leaves its progress state.
 
 ### Failure Triage
 
 1. Check the Mac's network connection and that no other model is downloading.
 2. Open **Models** again and read any failure line on the **Whisper** card.
-3. Press **Download** once more and check whether the bar moves within a minute.
+3. Press the pane's download action (**Resume download** after a pause, **Retry download** after a failure) once more and check whether the bar moves within a minute.
 
 ---
 

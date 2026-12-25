@@ -19,7 +19,7 @@ This scenario checks the **Apple Speech** card that macOS fills, the locale menu
 Needs: recording, permission
 
 Preconditions:
-- **Dictations** shows **Record Voice Note**, which it does only when the setup chose voice notes. Without that button, replace the voice note step by a dictation: hold the dictation key in an empty TextEdit document and read the same text. That also needs Accessibility.
+- **Dictations** shows **Record voice note**, which it does only when the setup chose voice notes. Without that button, replace the voice note step by a dictation: hold the dictation key in an empty TextEdit document and read the same text. That also needs Accessibility.
 - Skilled Transcriber is installed and open on macOS 26 or later.
 - The **Apple Speech** card appears in **Models**, **Transcription**.
 - In **Settings**, **Dictations**, **Speech recognition**, **Provider** is **Local**.
@@ -39,8 +39,8 @@ Preconditions:
 3. Choose the entry for English if it is not the one already selected.
 4. Click **Set active** on the same card if it does not already show **Active**.
 5. Open **Settings**, choose **Dictation** and read **Dictation model** under **Speech recognition**.
-6. Open **Dictations** in the sidebar, click **Record Voice Note** and read the fixture script aloud.
-7. Click **Stop Voice Note** and wait for the list to change.
+6. Open **Dictations** in the sidebar, click **Record voice note** and read the fixture script aloud.
+7. Click **Stop voice note** and wait for the list to change.
 8. Open **Models**, click the **Apple Speech** row under the **Live meetings** heading and click **Set active** in the pane if its chip does not already read **Active**.
 9. Open **Settings**, choose **Meetings** and read the rows under **Transcription**.
 
@@ -50,7 +50,7 @@ Preconditions:
 - Step 3: the menu closes on an English entry and shows that entry again when you return to the page.
 - Step 4: an **Active** badge appears next to **Apple Speech**.
 - Step 5: **Dictation model** names Apple Speech.
-- Step 6: the button reads **Stop Voice Note**.
+- Step 6: the button reads **Stop voice note**.
 - Step 7: a new dictation row appears with text.
 - Step 8: the **Live meetings** card for **Apple Speech** shows an **Active** badge.
 - Step 9: **Live transcript model** carries the line **Creates the live and final transcript.**, **Final transcript** shows the model name as plain text and the **Language** row beneath it reads **Set in Models → Apple Speech**.

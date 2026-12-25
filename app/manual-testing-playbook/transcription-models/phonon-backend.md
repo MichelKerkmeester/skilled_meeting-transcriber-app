@@ -35,7 +35,7 @@ Preconditions:
 
 1. Press Command-comma, then click the **Models** tab in the Settings page, choose **Transcription** and note the card that shows **Active**.
 2. Find the **Phonon-2.5** card and read its size label and description.
-3. Scroll the pane and read the terms line under the actions.
+3. Read the Fermion Research terms line under the Size and Status facts, above the **Language** menu and the action buttons.
 4. Click **Download** in the pane and wait until the download ends.
 5. Click **Set active** in the pane.
 6. Run `transcriber-cli transcribe ~/fixture-audio.m4a --model phonon-2.5 --format json`.

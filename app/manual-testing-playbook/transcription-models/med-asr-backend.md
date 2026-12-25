@@ -19,7 +19,7 @@ This scenario checks the **MedASR terms** alert that appears before the model is
 Needs: model-download, recording, permission
 
 Preconditions:
-- **Dictations** shows **Record Voice Note**, which it does only when the setup chose voice notes. Without that button, replace the voice note step by a dictation: hold the dictation key in an empty TextEdit document and read the same text. That also needs Accessibility.
+- **Dictations** shows **Record voice note**, which it does only when the setup chose voice notes. Without that button, replace the voice note step by a dictation: hold the dictation key in an empty TextEdit document and read the same text. That also needs Accessibility.
 - Skilled Transcriber is installed and open.
 - **MedASR** is not downloaded and its terms were never accepted on this Mac.
 - Another dictation model is active, so one card shows **Active** in step 1.
@@ -40,8 +40,8 @@ Preconditions:
 4. Click **Download** again and click **Agree & Continue**.
 5. Wait until the card shows **Set active** and click it.
 6. Open **Settings**, choose **Dictation** and read **Dictation model** under **Speech recognition**.
-7. Open **Dictations** in the sidebar, click **Record Voice Note** and read the fixture script aloud.
-8. Click **Stop Voice Note** and wait for the list to change.
+7. Open **Dictations** in the sidebar, click **Record voice note** and read the fixture script aloud.
+8. Click **Stop voice note** and wait for the list to change.
 
 ### Expected Signals
 
@@ -50,7 +50,7 @@ Preconditions:
 - Step 4: the alert closes and a download line appears under the card.
 - Step 5: an **Active** badge appears and no alert opens this time.
 - Step 6: **Dictation model** names the MedASR model.
-- Step 7: the button reads **Stop Voice Note**.
+- Step 7: the button reads **Stop voice note**.
 - Step 8: a new dictation row appears with text.
 
 ### Evidence

@@ -33,7 +33,7 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Press Command-comma, then click the **Models** tab in the Settings page, open the **All categories** chip right of the search field and choose **Live meetings**.
-2. Find the **Parakeet Live** row and read its size label and summary.
+2. Find the **Parakeet Live** row, read its size label and click the row to read the pane.
 3. Click **Download** in the pane and wait until the download ends.
 4. Click **Set active** in the pane.
 5. Open **Settings**, choose **Meetings** and read the rows under **Transcription**.
@@ -41,10 +41,10 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 2: the row shows the size label **~430 MB** and the summary **Fast English captions during meetings.**
+- Step 2: the row shows the size label **~430 MB** and the pane reads **Fast English captions during meetings. This is a preview. Your meeting model creates the transcript you keep.**
 - Step 3: a progress bar runs in the pane, then its **Status** reads **Downloaded**.
 - Step 4: the row's chip reads **Active** and the **Set active** button is gone.
-- Step 5: **Live transcript model** names **Parakeet Live** and the **Language** row shows **English only**.
+- Step 5: **Live transcript model** names **Parakeet Live** and its line reads **Adds a low-latency preview.** No **Language** row appears under **Transcription**.
 - Step 6: the command exits with status 0 and its JSON holds `"model": "parakeet-eou-320ms"` and a `transcript` with words.
 
 ### Evidence

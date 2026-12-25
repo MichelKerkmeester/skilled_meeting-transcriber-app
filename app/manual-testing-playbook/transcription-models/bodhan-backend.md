@@ -19,7 +19,7 @@ This scenario checks the **Bodhan Core** and **Bodhan Flex** cards, the **Precis
 Needs: model-download, recording, permission
 
 Preconditions:
-- **Dictations** shows **Record Voice Note**, which it does only when the setup chose voice notes. Without that button, replace the voice note step by a dictation: hold the dictation key in an empty TextEdit document and read the same text. That also needs Accessibility.
+- **Dictations** shows **Record voice note**, which it does only when the setup chose voice notes. Without that button, replace the voice note step by a dictation: hold the dictation key in an empty TextEdit document and read the same text. That also needs Accessibility.
 - Skilled Transcriber is installed and open.
 - macOS is version 15 or later.
 - Both **Bodhan Flex** tiers are downloaded in **Models**, so **Set active** stays available after step 3.
@@ -39,8 +39,8 @@ Preconditions:
 4. Open **Output** on the same card and choose **Romanized**.
 5. Click **Set active** on the **Bodhan Flex** card if the card does not already show **Active**.
 6. Open **Settings**, choose **Dictation** and read the rows under **Speech recognition**.
-7. Open **Dictations** in the sidebar, click **Record Voice Note** and read the fixture script aloud.
-8. Click **Stop Voice Note** and wait for the list to change.
+7. Open **Dictations** in the sidebar, click **Record voice note** and read the fixture script aloud.
+8. Click **Stop voice note** and wait for the list to change.
 
 ### Expected Signals
 
@@ -49,7 +49,7 @@ Preconditions:
 - Step 4: the **Output** menu closes on **Romanized**.
 - Step 5: an **Active** badge appears next to the title.
 - Step 6: a **Bodhan language** row and a **Bodhan output** row appear. **Bodhan output** reads **Romanized**.
-- Step 7: the button now reads **Stop Voice Note**.
+- Step 7: the button now reads **Stop voice note**.
 - Step 8: a new dictation row appears with text.
 
 ### Evidence

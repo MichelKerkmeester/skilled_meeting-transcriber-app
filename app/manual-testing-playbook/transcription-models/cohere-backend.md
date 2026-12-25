@@ -19,7 +19,7 @@ This scenario checks the **Cohere Transcribe** card, the **Cohere language** row
 Needs: model-download, recording, permission
 
 Preconditions:
-- **Dictations** shows **Record Voice Note**, which it does only when the setup chose voice notes. Without that button, replace the voice note step by a dictation: hold the dictation key in an empty TextEdit document and read the same text. That also needs Accessibility.
+- **Dictations** shows **Record voice note**, which it does only when the setup chose voice notes. Without that button, replace the voice note step by a dictation: hold the dictation key in an empty TextEdit document and read the same text. That also needs Accessibility.
 - Skilled Transcriber is installed and open.
 - macOS is version 15 or later.
 - The **Cohere Transcribe** model is downloaded in **Models**.
@@ -38,8 +38,8 @@ Preconditions:
 3. Open the **Language** menu on the same card and choose **German**.
 4. Open **Settings**, choose **Dictation** and read the rows under **Speech recognition**.
 5. Return to **Models**, **Transcription** and set the card **Language** back to **English**.
-6. Open **Dictations** in the sidebar, click **Record Voice Note** and read the fixture script aloud.
-7. Click **Stop Voice Note** and wait for the list to change.
+6. Open **Dictations** in the sidebar, click **Record voice note** and read the fixture script aloud.
+7. Click **Stop voice note** and wait for the list to change.
 
 ### Expected Signals
 
@@ -47,7 +47,7 @@ Preconditions:
 - Step 3: the menu closes on **German**.
 - Step 4: **Dictation model** names the Cohere model, **Cohere language** shows **German** and no **Watch text appear during hands-free mode** row is present.
 - Step 5: the card menu shows **English** again.
-- Step 6: the button reads **Stop Voice Note** and the list does not change while you speak.
+- Step 6: the button reads **Stop voice note** and the list does not change while you speak.
 - Step 7: a new dictation row appears with text.
 
 ### Evidence

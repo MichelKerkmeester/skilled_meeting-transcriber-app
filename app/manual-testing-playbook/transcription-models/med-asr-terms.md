@@ -44,7 +44,7 @@ Preconditions:
 
 - Step 2: an alert titled **MedASR terms** appears with a block of terms you can scroll and the buttons **Agree & Continue** and **Cancel**.
 - Step 3: **Cancel** closes the alert.
-- Step 4: the chip still reads **Download** and no progress bar shows in the pane.
+- Step 4: the status chip reads **Not downloaded**, the pane still offers the **Download** button and no progress bar shows in the pane.
 - Step 5: the alert appears again and **Agree & Continue** closes it.
 - Step 6: a progress bar runs under the card with a line that reports the transfer.
 - Step 7: the badge reads **Downloaded** and the button reads **Set active**. No terms alert comes back.
@@ -55,7 +55,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the alert comes before the download, **Cancel** leaves the card on **Download** and **Agree & Continue** starts a transfer that ends as **Downloaded** with no second prompt.
+- PASS when the alert comes before the download, **Cancel** leaves the card **Not downloaded** and **Agree & Continue** starts a transfer that ends as **Downloaded** with no second prompt.
 - FAIL when the download starts before an answer is given. It also fails when **Cancel** starts the transfer or **Agree & Continue** closes the alert with no download.
 
 ### Failure Triage

@@ -19,7 +19,7 @@ This scenario checks that **SenseVoice Small** appears under the **Transcription
 Needs: model-download, recording, permission
 
 Preconditions:
-- **Dictations** shows **Record Voice Note**, which it does only when the setup chose voice notes. Without that button, replace the voice note step by a dictation: hold the dictation key in an empty TextEdit document and read the same text. That also needs Accessibility.
+- **Dictations** shows **Record voice note**, which it does only when the setup chose voice notes. Without that button, replace the voice note step by a dictation: hold the dictation key in an empty TextEdit document and read the same text. That also needs Accessibility.
 - Skilled Transcriber is installed and open.
 - The **SenseVoice Small** model is downloaded in **Models**.
 - In **Settings**, **Dictations**, **Speech recognition**, **Provider** is **Local**.
@@ -36,15 +36,15 @@ Preconditions:
 2. Find the **Transcription · Experimental** heading in the list.
 3. Click the **SenseVoice Small** row and click **Set active** in the pane if the row's chip does not already read **Active**.
 4. Open **Settings**, choose **Dictation** and read **Dictation model** under **Speech recognition**.
-5. Open **Dictations** in the sidebar, click **Record Voice Note** and read the fixture script aloud.
-6. Click **Stop Voice Note** and wait for the list to change.
+5. Open **Dictations** in the sidebar, click **Record voice note** and read the fixture script aloud.
+6. Click **Stop voice note** and wait for the list to change.
 
 ### Expected Signals
 
 - Step 2: the heading lists **SenseVoice Small** with nothing to open.
 - Step 3: the pane shows a description, the size and state facts and the buttons only, with no **Language** and no **Precision** control. The row's chip reads **Active**.
 - Step 4: **Dictation model** names the SenseVoice model and no language row sits under it.
-- Step 5: the button reads **Stop Voice Note**.
+- Step 5: the button reads **Stop voice note**.
 - Step 6: a new dictation row appears with text.
 
 ### Evidence

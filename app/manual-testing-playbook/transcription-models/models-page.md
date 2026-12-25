@@ -22,6 +22,7 @@ Preconditions:
 - Skilled Transcriber is installed and open on macOS 15 or later.
 - Parakeet Unified is the active dictation model and it is downloaded.
 - Whisper Small Multilingual is downloaded and Parakeet v3 is not downloaded.
+- **Bodhan Core** is not downloaded on this Mac.
 - No model download and no model delete is running.
 
 - Feature ID: MUE-020
@@ -53,7 +54,7 @@ Preconditions:
 - Step 6: the **Whisper** row's **Language** chip reads **Auto-detect** again.
 - Step 7: the menu lists **Parakeet Unified**, **Parakeet v3**, **Parakeet Redux** and **Parakeet v2**. The pane changes to the **Parakeet v3** size and reads **Not downloaded**, and the action bar names **Download** with the Return key. The row still reads **Active**, because it names the variant in use.
 - Step 8: the pane reads **Active** again.
-- Step 9: the pane shows **Whisper** with **Set active** and **Delete**, and the panel lists **Set active**, **Delete…**, **Choose variant…**, **Show category…** and **Check for model updates**.
+- Step 9: the pane shows **Whisper** with **Set active** and **Delete**, and the panel lists **Set active**, **Delete…**, **Choose variant…**, **Ask about meetings** (Command J), **Show category…** and **Check for model updates**.
 - Step 10: an alert appears with **Delete** and **Cancel**. **Cancel** closes it and the **Whisper** row still reads **Downloaded**.
 - Step 11: **Precision** sits on its own line under **Language**, in the same label column, and **Download** is the same height as the pane's other controls.
 
