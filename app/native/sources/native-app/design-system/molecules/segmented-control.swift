@@ -203,7 +203,8 @@ struct TranscriberSegmentedControl<Option: Hashable>: View {
                 isSelected: isSelected, selectedKind: selectedKind, isEnabled: isEnabled,
                 forcedInteraction: forcedInteraction, isUnset: isUnset), radius: segmentRadius)
         }
-        .buttonStyle(.transcriber(kind, shape: .rounded(segmentRadius), usesDefaultHeight: false))
+        // The track is the plate, so a disabled segment draws no second box inside it.
+        .buttonStyle(.transcriber(kind, shape: .rounded(segmentRadius), disabledPlate: false, usesDefaultHeight: false))
         .focused($focusedOption, equals: option)
         .segmentedControlKeys(option, selection: $selection, focused: $focusedOption, options: options)
         // An icon-only segment names itself on hover, as a macOS toolbar glyph button does.

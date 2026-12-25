@@ -744,6 +744,20 @@ struct TranscriberDateField: View {
                 .focused($isFocused)
                 .onSubmit { commitTyped() }
                 .accessibilityLabel(label ?? "Date")
+                // AppKit dims a disabled field's own text a second time, so the field draws the
+                // words itself then and they take the one disabled ink.
+                .opacity(looksEnabled ? 1 : 0)
+                .overlay(alignment: .leading) {
+                    if !looksEnabled {
+                        Text(text)
+                            .font(TranscriberTheme.callout())
+                            .foregroundStyle(TranscriberFieldStyle.ink(isPlaceholder: false, looksEnabled: false))
+                            .lineLimit(1)
+                            .truncationMode(.tail)
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
+                    }
+                }
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { textRoom = $0 }
                 // Each form is measured unseen, so the choice between them needs no font arithmetic.
                 .background(alignment: .leading) {
@@ -772,7 +786,8 @@ struct TranscriberDateField: View {
                            height: TranscriberDateFieldMetrics.calendarButton)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.transcriber(.quiet))
+            // The field is the plate, so a disabled glyph draws no second box inside it.
+            .buttonStyle(.transcriber(.quiet, disabledPlate: false))
             .accessibilityLabel("Choose \(label ?? "date") from a calendar")
         }
         .padding(.leading, TranscriberDateFieldMetrics.fieldLeadingInset)
