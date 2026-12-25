@@ -52,7 +52,7 @@ Preconditions:
 - Step 5: the shell opens in the terminal surface and answers input.
 - Step 6: the same notice is still visible above the running shell.
 - Step 7: the Privacy switch is lit.
-- Step 8: the running shell has ended, the page shows **Private mode is on** with **Terminal is unavailable. Turn private mode off with the Privacy switch on Meetings.** instead of the shell, no setup or Start control remains in the tab order, the notice is still visible, and the **Terminal** row has disappeared from the sidebar.
+- Step 8: the running shell has ended, the page shows **Privacy mode is on** with **Terminal is unavailable. Turn Privacy mode off with the switch on Meetings.** and the **Show Privacy switch** button instead of the shell, no setup or Start control remains in the tab order, the notice is still visible, and the **Terminal** row has disappeared from the sidebar.
 - Step 9: the Privacy switch is no longer lit.
 - Step 10: the **Terminal** row is back in the sidebar and the page shows the start face again with the notice and the Start button.
 
@@ -77,7 +77,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker.
-- Undo: switch private mode off, end any running shell with its red button, and remove the temporary folder.
+- Undo: switch private mode off and end any running shell by typing `exit` in the shell (or quitting the app), then remove the temporary folder.
 
 ---
 
