@@ -133,8 +133,9 @@ private enum TranscriberSteppedSliderMetrics {
 }
 
 /// The track both sliders draw, so the form slider and the toolbar slider read as one
-/// component: a 4 point `surfacePrimary` capsule inset by half the thumb, a `textSecondary`
-/// fill from the first step to the thumb, a mark per step that fills as the thumb passes it,
+/// component: a 4 point `borderStrong` capsule inset by half the thumb, so the empty part shows
+/// on a raised panel too, a `textSecondary` fill from the first step to the thumb, a
+/// `textTertiary` mark per step that fills as the thumb passes it,
 /// and a 14 point `textPrimary` thumb with an `accentText` ring while the slider holds the
 /// keyboard. With no step chosen it draws a hollow thumb at the middle step. A drag or a click
 /// anywhere on it picks the nearest step. The parts follow React Aria's SliderTrack and
@@ -152,7 +153,7 @@ struct TranscriberSliderTrack: View {
             let usable = max(0, proxy.size.width - thumb)
             ZStack(alignment: .leading) {
                 Capsule()
-                    .fill(TranscriberTheme.surfacePrimary)
+                    .fill(TranscriberTheme.borderStrong)
                     .frame(height: TranscriberTheme.spacing4)
                     .padding(.horizontal, thumb / 2)
                 if let index {
@@ -163,7 +164,7 @@ struct TranscriberSliderTrack: View {
                 }
                 ForEach(0..<max(count, 0), id: \.self) { mark in
                     Circle()
-                        .fill(index.map { mark <= $0 } == true ? TranscriberTheme.textSecondary : TranscriberTheme.borderStrong)
+                        .fill(index.map { mark <= $0 } == true ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
                         .frame(width: TranscriberTheme.spacing4, height: TranscriberTheme.spacing4)
                         .offset(x: thumb / 2 + offset(mark, usable: usable) - TranscriberTheme.spacing4 / 2)
                 }

@@ -224,7 +224,7 @@ extension TranscriberSlider where Value == Double {
 }
 
 // MARK: - 4. CONTINUOUS TRACK
-/// The continuous track: the same `surfacePrimary` capsule, `textSecondary` fill and 14 point
+/// The continuous track: the same `borderStrong` capsule, `textSecondary` fill and 14 point
 /// thumb as the shared slider track, with a small mark at each preset value. The thumb follows
 /// the value between bounds and draws the `accentText` focus ring while the slider holds the
 /// keyboard. Reference: React Aria's SliderTrack and SliderThumb with Marks, as Untitled UI
@@ -245,7 +245,7 @@ struct TranscriberRangeSliderTrack: View {
             let position = usable * clamped
             ZStack(alignment: .leading) {
                 Capsule()
-                    .fill(TranscriberTheme.surfacePrimary)
+                    .fill(TranscriberTheme.borderStrong)
                     .frame(height: TranscriberTheme.spacing4)
                     .padding(.horizontal, thumb / 2)
                 Capsule()
@@ -254,7 +254,7 @@ struct TranscriberRangeSliderTrack: View {
                     .padding(.leading, thumb / 2)
                 ForEach(Array(marks.enumerated()), id: \.offset) { _, mark in
                     Circle()
-                        .fill(mark <= clamped ? TranscriberTheme.textSecondary : TranscriberTheme.borderStrong)
+                        .fill(mark <= clamped ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
                         .frame(width: TranscriberTheme.spacing4, height: TranscriberTheme.spacing4)
                         .offset(x: thumb / 2 + usable * min(max(mark, 0), 1) - TranscriberTheme.spacing4 / 2)
                 }

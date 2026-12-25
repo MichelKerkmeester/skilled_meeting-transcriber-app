@@ -4,7 +4,7 @@ A slider that picks one of a small list of named steps, with an optional unset s
 
 **Anatomy.** Slots: label, current value, track, marks and thumb. Each mark is a named step on the track. A disabled reason shows under the control when the slider cannot move.
 
-**Variants and sizes.** No variant axis. Steps carry a value and title, `unsetTitle` names the default state, and `disabledReason` disables the control with its explanation. One width from the form column. In the chat settings inspector the creativity control shows Provider default as the unset state and reveals the slider only under Custom.
+**Variants and sizes.** No variant axis. Steps carry a value and title, `unsetTitle` names the default state, and `disabledReason` disables the control with its explanation. One width from the form column. The empty part of the track draws `borderStrong` and a mark not yet passed `textTertiary`, so the track shows on a raised panel. In the chat settings inspector the creativity control shows Provider default as the unset state and reveals the slider only under Custom.
 
 **States.** Rest, dragged, focused, disabled and unset. Dragging moves the thumb and selects a step. Keyboard navigation draws the accent focus ring on the thumb, and a mouse drag leaves none. Arrow keys step. Provider default draws the hollow thumb at the middle step with the Provider default title, and choosing it again after an adjustment is the way back to the provider's own sampling.
 

@@ -4,7 +4,7 @@ A continuous slider with a track, fill, marks and thumb. Tier 1, a single compon
 
 **Anatomy.** Slots: track, fill, marks and thumb. `TranscriberRangeSliderTrack` draws them in the range form and `TranscriberSliderTrack` draws them in the step form. The thumb sits at the current value and optional named marks sit at their values.
 
-**Variants and sizes.** No variant axis. Values set the range and step, marks name optional presets, and the selection binding holds the current value. One thickness and thumb size from the slider tokens.
+**Variants and sizes.** No variant axis. Values set the range and step, marks name optional presets, and the selection binding holds the current value. One thickness and thumb size from the slider tokens. The empty part of the track draws `borderStrong` and a mark not yet passed `textTertiary`, so the track shows on a raised panel.
 
 **States.** Rest, dragged and focused. Dragging moves the thumb, keyboard navigation draws the shared `transcriberFocusRing` on the thumb and a mouse drag leaves none.
 
