@@ -37,10 +37,10 @@ Preconditions:
 2. Click **API key**, paste the key and press Tab. Under **Meeting notes**, click **Manage templates…**.
 3. Click **New template**, type `Lantern Recap` into the title field (its placeholder reads **Untitled template**), type `Begin the notes with the exact line SNAPSHOT TEMPLATE.` into **Instructions** and press Command-S (or click **Save**).
 4. Open the fixture recording. Press Command-T and choose `Lantern Recap` under **Custom templates**.
-5. Press Command-K, choose **Regenerate with** and then **OpenAI** > **GPT-6.1 Sol (default)**. Wait until the amber **Processing** tag is gone or the notes stop changing. The notes contain `SNAPSHOT TEMPLATE`.
+5. Press Command-K, choose **Regenerate with** and then **OpenAI** > **GPT-6.1 Sol (default)**. Wait until the **Regenerate summary** action is enabled again and the notes stop changing. The notes contain `SNAPSHOT TEMPLATE`.
 6. Go to **Settings** > **Meetings** > **Manage templates…**, click the `Lantern Recap` row, change **Instructions** to `Begin the notes with the exact line EDITED TEMPLATE.` and press Command-S (or click **Save**).
 7. Return to the fixture meeting. Click into the notes text under **Notes**, select all and type `Neutral notes`. The notes block editor is always editable and autosaves (Saving then Saved on this Mac), and there is no **Done** button.
-8. Press Command-K, choose **Regenerate with** and then **OpenAI** > **GPT-6.1 Sol (default)**. Wait until the amber **Processing** tag is gone or the notes stop changing.
+8. Press Command-K, choose **Regenerate with** and then **OpenAI** > **GPT-6.1 Sol (default)**. Wait until the **Regenerate summary** action is enabled again and the notes stop changing.
 
 ### Expected Signals
 

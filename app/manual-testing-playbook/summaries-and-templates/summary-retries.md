@@ -31,9 +31,9 @@ Preconditions:
 
 1. Click **Settings** in the sidebar, then click the **Meetings** tab in the Settings page's section navigation.
 2. Find the **Summary retries** row in **Meeting notes** and note the number in the field and the word at its right.
-3. Click the up arrow beside the field until the number stops rising.
-4. Click the down arrow beside the field until the number stops falling.
-5. Click the up arrow beside the field once.
+3. Click the plus-circle button labelled **Increase Summary retries** beside the field until the number stops rising.
+4. Click the minus-circle button labelled **Decrease Summary retries** beside the field until the number stops falling.
+5. Click the plus-circle button labelled **Increase Summary retries** beside the field once.
 6. Quit Skilled Transcriber, open it again, then open **Settings** and click **Meetings**.
 7. Set the field back to the number noted in step 2.
 
@@ -56,7 +56,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Press Return after a click in the field, then use the arrows again.
+1. Press Return after a click in the field, then use the buttons again.
 2. Switch to another settings pane and back, then look at the field again.
 3. Quit Skilled Transcriber a second time and reopen it, then look at the field once more.
 

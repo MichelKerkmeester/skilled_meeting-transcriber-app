@@ -2202,14 +2202,14 @@ Desired user-visible outcome: Both URL rows show their defaults, the meeting men
 ### MUE-098 | Summary thinking level
 
 #### Description
-A level moved on the **Thinking** row shows at once, appears with the same name in the meeting chat model menu and is still there after returning from Chat.
+A level moved on the **Thinking** row shows at once, appears with the same name in the meeting chat model menu and the chat settings panel still names it.
 
 #### Scenario Contract
 Prompt: `I want to raise how much the summary model thinks about my meeting notes and see the same level in chat.`
 
 Needs: network-backend
 
-Desired user-visible outcome: The level word moves to **Maximum**, the chat popover shows the same level and the level is still there after returning to Settings.
+Desired user-visible outcome: The level word moves to **Maximum**, the chat model menu shows the same level and the chat settings panel still names it.
 
 #### Test Execution
 > **Feature File:** [MUE-098](summaries-and-templates/summary-reasoning.md)

@@ -36,13 +36,13 @@ Preconditions:
 3. Open the fixture recording.
 4. Click into the notes text under **Notes**, select all and type `Claude Code check`. The notes block editor is always editable and autosaves, and there is no **Done** button.
 5. Press Command-K, choose **Regenerate with** and then **Claude Code** > **Claude Sonnet**.
-6. Wait until the amber **Processing** tag is gone or the notes stop changing.
+6. Wait until the **Regenerate summary** action is enabled again and the notes stop changing.
 
 ### Expected Signals
 
 - Step 2: **Connected to Claude Code** shows under **Account**.
 - Step 4: the notes area shows only `Claude Code check`.
-- Step 5: the spinner appears.
+- Step 5: the **Regenerate summary** action beside the meeting tabs is greyed while the summary runs.
 - Step 6: the notes show a generated summary with several sections instead of only the single line.
 
 ### Evidence

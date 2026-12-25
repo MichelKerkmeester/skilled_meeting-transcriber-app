@@ -26,7 +26,7 @@ Preconditions:
 
 - Feature ID: MUE-098
 - Feature Name: Summary thinking level
-- Scenario Objective: A level moved on the **Thinking** row shows at once, appears with the same name in the meeting chat model menu and is still there after returning from Chat.
+- Scenario Objective: A level moved on the **Thinking** row shows at once, appears with the same name in the meeting chat model menu and the chat settings panel still names it.
 - Exact Prompt: `I want to raise how much the summary model thinks about my meeting notes and see the same level in chat.`
 
 ### Exact Command Sequence

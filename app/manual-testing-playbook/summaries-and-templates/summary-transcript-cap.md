@@ -38,7 +38,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 2: a small spinner shows in the meeting header while the summary runs.
+- Step 2: the **Regenerate summary** action beside the meeting tabs is greyed while the summary runs.
 - Step 3: the notes end with a quoted line below the last section.
 - Step 4: that line starts with **Summary made from a capped transcript:** and names a number of characters that were not sent to the model.
 

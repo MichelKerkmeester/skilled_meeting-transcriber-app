@@ -38,14 +38,14 @@ Preconditions:
 4. Open the fixture recording.
 5. Click into the notes text under **Notes**, select all and type `OpenAI check`. The notes block editor is always editable and autosaves, and there is no **Done** button.
 6. Press Command-K, choose **Regenerate with** and then **OpenAI** > **GPT-6.1 Sol (default)**.
-7. Wait until the amber **Processing** tag is gone or the notes stop changing.
+7. Wait until the **Regenerate summary** action is enabled again and the notes stop changing.
 
 ### Expected Signals
 
 - Step 2: **Key configured** appears in the **Meeting summaries** section.
 - Step 3: the **Model** menu reads **GPT-6.1 Sol (default)** and a **Thinking** row is visible.
 - Step 5: the notes area shows only `OpenAI check`.
-- Step 6: the spinner appears.
+- Step 6: the **Regenerate summary** action beside the meeting tabs is greyed while the summary runs.
 - Step 7: the notes show a generated summary with several sections instead of only the single line.
 
 ### Evidence

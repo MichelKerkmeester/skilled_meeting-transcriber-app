@@ -38,7 +38,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 2: a small spinner shows in the meeting header while the summary runs.
+- Step 2: the **Regenerate summary** action beside the meeting tabs is greyed while the summary runs.
 - Step 3: the notes read in German. Headings that come from the template may stay in English.
 - Step 4: the transcript still reads in English.
 
