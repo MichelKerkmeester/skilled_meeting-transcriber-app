@@ -1706,8 +1706,8 @@ struct DictionaryTableRow: View {
                 onTab: { onTab(cell(.threshold), $0) }
             )
         case .tags:
-            DictionaryTagsCell(tags: word.tags, columnWidth: layout.width(.tags), showsAdd: isHovered || isSelected, onOpen: onTags,
-                               onRemove: onRemoveTag)
+            DictionaryTagsCell(tags: word.tags, columnWidth: layout.width(.tags), showsAdd: isHovered || isSelected,
+                               isOpen: showsTagsPanel, onOpen: onTags, onRemove: onRemoveTag)
                 .transcriberMenuAnchor(tagAnchor)
         case .addedAt:
             Text(DictionaryTable.addedLabel(word.addedAt))
@@ -1786,7 +1786,8 @@ struct DictionaryMatchCell: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .transcriberInlineCell(TranscriberInlineCellState(isFocused: showsKeyboardFocus, isRowHovered: isRowHovered))
+        .transcriberInlineCell(isPresented
+            ? .open : TranscriberInlineCellState(isFocused: showsKeyboardFocus, isRowHovered: isRowHovered))
         .focusable()
         .focusEffectDisabled()
         .focused(focus, equals: focusValue)
@@ -1829,6 +1830,8 @@ struct DictionaryTagsCell: View {
     /// The room of the column, or nil for a cell that is not in a table.
     var columnWidth: CGFloat? = nil
     let showsAdd: Bool
+    /// True while the panel the count trigger opens shows.
+    var isOpen = false
     let onOpen: () -> Void
     var onRemove: (String) -> Void = { _ in }
 
@@ -1836,7 +1839,8 @@ struct DictionaryTagsCell: View {
         Group {
             switch DictionaryListLogic.tagCell(tags: tags, columnWidth: columnWidth) {
             case .countButton:
-                TranscriberTagGroup(tags: tags.map { TranscriberTagGroup.Tag(id: $0, label: $0) }, onOpen: onOpen)
+                TranscriberTagGroup(tags: tags.map { TranscriberTagGroup.Tag(id: $0, label: $0) }, isOpen: isOpen,
+                                    onOpen: onOpen)
                     .help(tags.joined(separator: ", "))
             case .chips(let shown):
                 TranscriberTagGroup(

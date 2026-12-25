@@ -246,6 +246,10 @@ extension DictionaryTableTests {
         #expect(!TranscriberTagGroupLogic.collapsesToCountTrigger(count: 2))
         #expect(TranscriberTagGroupLogic.countTriggerLabel(1) == "1 tag")
         #expect(TranscriberTagGroupLogic.countTriggerLabel(3) == "3 tags")
+        // Fails when a cell looks closed while its panel is open.
+        #expect(TranscriberInlineCellState.open.fill
+            == TranscriberTheme.textPrimary.opacity(TranscriberTheme.stateOverlayPressed))
+        #expect(TranscriberInlineCellState.open.edge == TranscriberTheme.borderStrong)
     }
 
     @Test("The Match meter and band word give way before Added leaves the narrow table")

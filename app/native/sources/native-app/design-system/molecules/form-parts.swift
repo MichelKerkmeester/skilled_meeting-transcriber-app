@@ -218,6 +218,8 @@ struct TranscriberTagGroup: View {
     var onAdd: (() -> Void)? = nil
     /// The count trigger style's action: opens the full tag names in the tags panel.
     var onOpen: (() -> Void)? = nil
+    /// The count trigger style's open state: true while its panel shows.
+    var isOpen = false
     /// Whether the trailing add button shows, used to hide it until the pointer or selection
     /// reaches the row. The button stays reachable by keyboard either way.
     var showsAdd = true
@@ -255,10 +257,11 @@ struct TranscriberTagGroup: View {
 
     /// The count trigger style: one "N tags" button that opens the full tag names in the tags
     /// panel instead of drawing chips that would clip.
-    init(tags: [Tag], onOpen: @escaping () -> Void) {
+    init(tags: [Tag], isOpen: Bool = false, onOpen: @escaping () -> Void) {
         self.title = ""
         self.tags = tags
         self.style = .countTrigger
+        self.isOpen = isOpen
         self.onOpen = onOpen
     }
 
@@ -286,10 +289,18 @@ struct TranscriberTagGroup: View {
                 }
                 .padding(.horizontal, TranscriberTheme.spacing6)
                 .frame(minHeight: TranscriberTheme.compactControlHeight)
-                .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
+                // Open is the pressed overlay over the resting face, with the strong edge.
+                .background {
+                    let face = RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
+                    face.fill(TranscriberTheme.surfacePrimary)
+                    if isOpen {
+                        face.fill(TranscriberTheme.textPrimary.opacity(TranscriberTheme.stateOverlayPressed))
+                    }
+                }
                 .overlay {
                     RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
-                        .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
+                        .strokeBorder(isOpen ? TranscriberTheme.borderStrong : TranscriberTheme.surfaceBorder,
+                                      lineWidth: TranscriberTheme.hairline)
                         .allowsHitTesting(false)
                 }
                 .contentShape(Rectangle())

@@ -19,18 +19,27 @@ enum TranscriberInlineCellState: Equatable {
     case hover
     /// The cell holds the keyboard: the raised field well with the focus ring inside it.
     case focus
+    /// The cell's panel is open: the pressed fill with the strong edge every open trigger wears.
+    case open
 
     init(isFocused: Bool, isRowHovered: Bool) {
         self = isFocused ? .focus : (isRowHovered ? .hover : .rest)
     }
 
     /// The fill behind the cell, or nil for none.
-    var fill: Color? { self == .focus ? TranscriberTheme.backgroundRaised : nil }
+    var fill: Color? {
+        switch self {
+        case .focus: return TranscriberTheme.backgroundRaised
+        case .open: return TranscriberTheme.textPrimary.opacity(TranscriberTheme.stateOverlayPressed)
+        case .rest, .hover: return nil
+        }
+    }
 
     /// The edge of the cell, or nil for none. A focused cell draws the focus ring instead.
     var edge: Color? {
         switch self {
         case .hover: return TranscriberTheme.listBorder
+        case .open: return TranscriberTheme.borderStrong
         case .rest, .focus: return nil
         }
     }
