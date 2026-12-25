@@ -30,9 +30,9 @@ The document form adds `# YYYY - D Month`, `#### <meeting title>`, `**Date:**`, 
 ### Commands
 
 - `render_summary.py ID [--scope document|body] [--output PATH]` prints or writes the rendered markdown.
-- `render_summary.py ID --write [--dry-run]` saves the previous notes as `notes-backup-ID-YYYY-MM-DD.md`, calls `transcriber-cli meetings update-notes`, reads the meeting back, and checks that `rawTranscript` is unchanged.
+- `render_summary.py ID --write [--dry-run]` saves the previous notes as `notes-backup-ID-YYYY-MM-DD.md`, calls `transcriber-cli meetings update-notes`, reads the meeting back, and checks that `rawTranscript` is unchanged. If that backup exists with different bytes, `backup_path_for` tries `notes-backup-ID-YYYY-MM-DD-2.md`, `notes-backup-ID-YYYY-MM-DD-3.md` and higher numbered equivalents. An identical original reuses the first matching existing backup, and `write_notes` reports the actual backup name.
 - `render_summary.py --all [--write] [--dry-run] [--exclude ID ...]` processes every live meeting with summary headings and reports per-meeting counts and warnings; `--exclude` skips named meetings.
-- `render_summary.py --wait-for ID` waits for the meeting status to be `completed`, notes state `structured_notes`, and the transcript and notes hashes to stay stable for 30 seconds. The post-meeting hook starts it detached so it never races Skilled Transcriber's automatic full pass.
+- `render_summary.py --wait-for ID` currently waits for `completed` status and `structured_notes`. It also waits for the transcript and notes hashes to stay stable for 30 seconds. The post-meeting hook starts it detached. An automatic full pass can still write after that signal, so the quiet period does not prove final settlement.
 - `--input FILE`, `--speakers-json FILE` and `--mentions FILE` support offline testing, speaker-label mapping and ClickUp mention headers.
 
 ### What Is Never Dropped

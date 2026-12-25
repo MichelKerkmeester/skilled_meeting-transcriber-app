@@ -22,11 +22,11 @@ The meetings, their transcripts, their audio and the folder tree are the operato
 
 ### Never
 
-`AGENTS.md` and `SKILL.md` forbid editing a transcript and deleting a meeting or a recording. Create, rename, move or delete a folder only through transcriber-cli folders and only when the operator asks for it. A delete also needs a yes after the list of what will move. A meeting is not re-transcribed or re-summarised unasked, because both replace what is stored.
+`AGENTS.md` and `SKILL.md` forbid direct edits to `raw_transcript` and deleting a meeting or a recording. Only approved app re-transcription or guarded `transcriber-cli meetings repair-transcript` may replace the transcript. Create, rename, move or delete a folder only through transcriber-cli folders and only when the operator asks for it. A delete also needs a yes after the list of what will move. A meeting is not re-transcribed or re-summarised unasked, because both replace what is stored.
 
 ### Writes That Wait
 
-Folders and speakers may be written while the app is open, with the backups their commands take. Every other write still waits for a closed app and a dated backup. The post-meeting filing hook sets the folder of an unfiled meeting while the app runs and logs each decision. The legacy `sk-cli--skilled-transcriber/scripts/move_meetings.py` keeps its closed-app refusal and backup.
+Folders and speakers may be written while the app is open with their command backups. `transcriber-cli meetings update-notes` may also run while the app is open after the original `formattedNotes` is saved and the operator has approved the edit. Every other write still waits for a closed app and a dated backup. The post-meeting filing hook sets the folder of an unfiled meeting while the app runs and logs each decision. The legacy `sk-cli--skilled-transcriber/scripts/move_meetings.py` keeps its closed-app refusal and backup.
 
 ---
 

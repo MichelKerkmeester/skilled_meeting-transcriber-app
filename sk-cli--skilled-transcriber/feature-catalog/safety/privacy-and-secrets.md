@@ -26,7 +26,7 @@ The session reads named settings from `config.json` and never prints the file or
 
 ### Meeting Content
 
-Meeting content, names and email addresses stay in the chat, Skilled Transcriber and the private Skilled Transcriber Meetings folder. They never go into a request to an outside service. The folder is git-ignored in AI Systems and is its own public repository, so `meeting-notes/`, `local-settings.json` and `specs/personal/*` stay git-ignored there. Its tracked files name roles, never colleagues.
+Meeting content, names and email addresses stay in the chat, Skilled Transcriber and the private Skilled Transcriber Meetings folder. Meeting content stays there except for Skilled Transcriber's own summary call to the operator-configured backend. `transcribe --summarize` waits for the operator's yes. Audio sent by `transcribe --model voxtral-small-3.1` or `mistral-check` also requires the operator's approval for that file and is refused while Privacy mode is on. The folder is git-ignored in AI Systems and is its own public repository, so `meeting-notes/`, `local-settings.json` and `specs/personal/*` stay git-ignored there. Its tracked files name roles, never colleagues.
 
 ### Screen Capture and Sharing
 

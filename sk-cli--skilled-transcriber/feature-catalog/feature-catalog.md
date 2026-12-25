@@ -5,7 +5,7 @@ trigger_phrases:
   - "sk-cli-skilled-transcriber feature catalog"
   - "Skilled Transcriber meetings features"
   - "what can the Skilled Transcriber skill do"
-last_updated: "2026-12-17"
+last_updated: "2026-12-25"
 version: 1.1.0.0
 ---
 
@@ -163,7 +163,7 @@ Skilled Transcriber runs a script after each meeting that files it by the standi
 
 #### Current Reality
 
-Skilled Transcriber starts `sk-cli--skilled-transcriber/scripts/file_new_meeting.py` and writes the JSON event `{"schemaVersion":1,"event":"meeting.completed","kind":"meeting","id":N,...}` to its stdin. The script files a meeting that has no folder by the rules of `references/filing.md` §2: Partnerships by title, the strategy person by participant list, then the title patterns of rules 3 to 10. A title naming the strategy person without them taking part, and anything rule 11 would catch, stays unfiled for a reading. Each decision is a line in `meeting-hook-filing.jsonl` beside the database.
+Skilled Transcriber starts `sk-cli--skilled-transcriber/scripts/file_new_meeting.py` and writes the JSON event `{"schemaVersion":1,"event":"meeting.completed","kind":"meeting","id":N,...}` to its stdin. The script files a meeting that has no folder by the rules of `references/filing.md` §2: Partnerships by title, the strategy person by participant list, then the title patterns of rules 3 to 10. When evaluation reaches the strategy-person rule and no earlier rule has filed the meeting, a title naming that person without participation returns `ask-operator` and stays unfiled for a reading. An earlier matching rule still wins. Anything rule 11 would catch also stays unfiled. Each decision is a line in `meeting-hook-filing.jsonl` beside the database.
 
 #### Source Files
 
@@ -179,7 +179,7 @@ Each meeting's notes export sits in a folder under `meeting-notes/` that mirrors
 
 #### Current Reality
 
-`sk-cli--skilled-transcriber/scripts/export_notes.py --all` writes every meeting whose notes hold a `## ` section into its mirrored folder, with unfiled meetings at the top level, and removes the same meeting's older notes exports. The post-meeting hook starts `--wait-for ID` in the background, which moves Skilled Transcriber's new flat export into place. A file is replaced, moved or removed only when a stored hash proves its bytes to be the last ones written for that meeting. Any other file, such as one edited by hand or under a name of your own, is kept and reported.
+`sk-cli--skilled-transcriber/scripts/export_notes.py --all` writes every meeting whose notes hold a `## ` section into its mirrored folder, with unfiled meetings at the top level, and removes the same meeting's older notes exports. The post-meeting hook starts `--wait-for ID` in the background, which currently sweeps after the first new export. That export can precede the automatic full pass export, so it does not prove final settlement. A file is replaced, moved or removed only when a stored hash proves its bytes to be the last ones written for that meeting. Any other file, such as one edited by hand or under a name of your own, is kept and reported.
 
 #### Source Files
 
@@ -229,7 +229,7 @@ Deterministic canonical Meeting markdown renderer for Skilled Transcriber meetin
 
 #### Current Reality
 
-`sk-cli--skilled-transcriber/scripts/render_summary.py` parses `formattedNotes`, maps speaker labels to names through `transcriber-cli speakers show`, groups action items by owner, turns bold discussion topics into `#### **Topic**` subheadings, groups quotes by speaker, and emits the canonical section order and dividers. No text is dropped: written notes stay word for word, sections outside the template follow at the end, and failed summaries and other templates' notes are left alone. `--write` backs up the previous notes and writes through `transcriber-cli meetings update-notes`; `--wait-for ID` is started detached by the post-meeting hook and waits for the meeting to settle before formatting. Existing notes were converted with `--all --write`, and the template prompt was updated with Skilled Transcriber closed and a dated `config.json` backup.
+`sk-cli--skilled-transcriber/scripts/render_summary.py` parses `formattedNotes` and maps speaker labels through `transcriber-cli speakers show`. It groups action items by owner and turns bold discussion topics into `#### **Topic**` subheadings. It groups quotes by speaker and emits the canonical section order and dividers. No text is dropped. Written notes stay word for word. Sections outside the template follow at the end. Failed summaries and other templates' notes are left alone. `--write` backs up the previous notes and writes through `transcriber-cli meetings update-notes`. `--wait-for ID` is started detached by the post-meeting hook and currently waits for completed status, structured notes and stable hashes. An automatic full pass can still write after that signal. Existing notes were converted with `--all --write`, and the template prompt was updated with Skilled Transcriber closed and a dated `config.json` backup.
 
 #### Source Files
 
@@ -263,7 +263,7 @@ The rules that keep API keys, meeting content and screen capture under the opera
 
 #### Current Reality
 
-The session reads named settings only and never prints `config.json` or a key. Meeting content, names and email addresses stay in the chat, Skilled Transcriber and the private folder. iCloud sync stays off unless the operator says yes. The post-meeting hook may run `sk-cli--skilled-transcriber/scripts/file_new_meeting.py` only, and notes may auto-export only to `meeting-notes/`. `status.sh` fails otherwise.
+The session reads named settings only and never prints `config.json` or a key. Meeting content, names and email addresses stay in the chat, Skilled Transcriber and the private folder. Meeting content stays there except for Skilled Transcriber's own summary call to the operator-configured backend. `transcribe --summarize` waits for the operator's yes. Audio sent by `transcribe --model voxtral-small-3.1` or `mistral-check` also requires the operator's approval for that file and is refused while Privacy mode is on. iCloud sync stays off unless the operator says yes. The post-meeting hook may run `sk-cli--skilled-transcriber/scripts/file_new_meeting.py` only, and notes may auto-export only to `meeting-notes/`. `status.sh` fails otherwise.
 
 #### Source Files
 
@@ -279,7 +279,7 @@ What a session never does to the library, and when a write to the database or th
 
 #### Current Reality
 
-A session never edits a transcript or deletes a meeting or a recording. Create, rename, move or delete a folder only through transcriber-cli folders and only when the operator asks for it. A delete also needs a yes after the list of what will move. Folders and speakers may be written while the app is open, with the backups their commands take. Every other write still waits for a closed app and a dated backup. The post-meeting filing hook sets the folder of an unfiled meeting while the app runs and logs each decision.
+A session never edits `raw_transcript` directly or deletes a meeting or a recording. Only approved app re-transcription or guarded `transcriber-cli meetings repair-transcript` may replace the transcript. Create, rename, move or delete a folder only through transcriber-cli folders and only when the operator asks for it. A delete also needs a yes after the list of what will move. Folders and speakers may be written while the app is open with their command backups. `transcriber-cli meetings update-notes` may also run while the app is open after the original `formattedNotes` is saved and the operator has approved the edit. Every other write still waits for a closed app and a dated backup. The post-meeting filing hook sets the folder of an unfiled meeting while the app runs and logs each decision.
 
 #### Source Files
 
@@ -325,7 +325,7 @@ See [`improvement/meeting-improvement.md`](improvement/meeting-improvement.md) f
 
 #### Description
 
-Check a recorded meeting, get a corrected reading of its audio, compare models, name speakers on evidence and review the summary, without editing the stored transcript.
+Check a recorded meeting, get a corrected reading of its audio, compare models, name speakers on evidence and review the summary through guarded write paths.
 
 #### Current Reality
 
