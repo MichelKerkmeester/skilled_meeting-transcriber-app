@@ -63,4 +63,4 @@ struct <ViewName>: View {
 }
 ```
 
-Keep every colour, radius, spacing and font a `TranscriberTheme` role or a component token. Never add a native `Menu`, menu-style `Picker`, `NSPopUpButton`, `NSMenu` or `.contextMenu`. Use `TranscriberActionPanel` for a menu.
+Keep every colour, radius, spacing and font a `TranscriberTheme` role or a component token. Never add a native `Menu`, menu-style `Picker`, `NSPopUpButton`, `NSMenu`, `.contextMenu` or `.popover` for a dropdown or choice list. Use `TranscriberActionPanel` for a menu. Native popovers remain for cards and editors, such as the meeting-chat citation, not for choice lists.
