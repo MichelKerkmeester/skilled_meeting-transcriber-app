@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Four rounds are done. Round 5 has kept the meeting page and the live transcript and works on the meeting lists."
+description: "Five rounds are done and twelve repairs are kept. Round 6 works on the rows, on opening a meeting and on what runs while a meeting records."
 trigger_phrases:
   - "loop performance implementation summary"
 importance_tier: "normal"
@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/133-loop-performance"
-    last_updated_at: "2026-12-25T07:40:00Z"
+    last_updated_at: "2026-12-25T09:00:00Z"
     last_updated_by: "loop-lead"
-    recent_action: "Kept the meeting page and the live transcript in round 5"
-    next_safe_action: "Measure and review the meeting lists in round 5"
+    recent_action: "Closed round 5 with the meeting page, the live transcript and the meeting lists kept"
+    next_safe_action: "Test and measure the three builds of round 6"
     packet_purpose: "Purpose: Find, build, measure and keep speed and memory repairs until two rounds in a row gain less than the bar, and write down what was kept and what was dropped."
     blockers: []
     key_files:
@@ -22,7 +22,7 @@ _memory:
       fingerprint: "sha256:b92fa7ac9f810653f1807b3b2d266d62ff76a1271f1c87f239ac5741a4d832b4"
       session_id: "scaffold-133-loop-performance"
       parent_session_id: null
-    completion_pct: 50
+    completion_pct: 60
     open_questions: []
     answered_questions: []
 ---
@@ -40,7 +40,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 133-loop-performance |
-| **Completed** | Not completed. Four rounds are done, round 5 runs, and eleven repairs are kept |
+| **Completed** | Not completed. Five rounds are done and twelve repairs are kept. The loop ends after round 10 at the latest |
 | **Level** | 1 |
 <!-- /ANCHOR:metadata -->
 
@@ -49,7 +49,7 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Four rounds are done and the fifth runs. Every number is a median, of five runs up to round 4 and of three in round 5, in million processor instructions.
+Five rounds are done. Every number is a median, of five runs up to round 4 and of three in round 5, in million processor instructions.
 
 | Round | Repair | Before | After |
 |-------|--------|--------|-------|
@@ -64,6 +64,7 @@ Four rounds are done and the fifth runs. Every number is a median, of five runs 
 | 4 | The Models list and its details stand still too, and the columns are measured once (`models-view.swift`, `models-list-layout.swift`) | 299 | 214 |
 | 5 | The parts of the meeting page stand still while the window changes its size (`meeting-detail-view.swift`, `meeting-page-shells.swift`) | 303 for one step | 215 |
 | 5 | A new sentence of a live meeting reads only the new lines, not the whole transcript (`live-transcript-view.swift`, `transcript-turns.swift`) | 580 a sentence at 160,000 characters, debug build | under 1 |
+| 5 | The parts of the Meetings page stand still on a resize and on an arrow key (`meetings-view.swift`, `meetings-page-shells.swift`, `meetings-list-layout.swift`) | 198 for one step, 223 for a key, 972 to open a folder | 156, 179 and 871 |
 
 ### Phase 133: loop-performance
 
@@ -108,12 +109,14 @@ A worker wrote this packet at the start of round 1. The lead agent owns the loop
 | Check | Result |
 |-------|--------|
 | Base measure of ten pages | Done, five runs each, and again after each round |
-| Repairs built and kept | Eleven, each with a test or counter of its own and a review |
+| Repairs built and kept | Twelve, each with a test or counter of its own and a review |
 | Suites of round 3 | 23 batches, 0 issues |
 | Taken out in round 3 | The Settings and Models width repairs moved 0 percent. The action bar repair was stopped before the join, because its forms would draw over each other |
 | `validate.sh --strict` on this packet | `RESULT: PASSED` |
 | Suites of round 4 | 28 batches, 0 issues |
-| Suites of the two repairs of round 5 | 21 batches, 0 issues |
+| Suites of the first two repairs of round 5 | 21 batches, 0 issues |
+| Found by the review of the lists | A meeting that ended its processing inside the same minute kept its old state in the list and the preview. Repaired before the join, with a test. The meeting page of the same round had a smaller gap of this kind and got the same repair |
+| Closed by a trial in round 5 | The folder drag preference stood at up to 39 percent of a click in the profile. Without it nothing moved, so nothing was built |
 | Dropped in round 5 | A limit on the waiting speech checks. The review found that it could stop the live words |
 | Known before round 5, not caused by it | An open meeting page stands 8 points off a fresh one after a zoom step. The page before the repair does the same |
 | Measure repaired in round 4 | The Models number was General settings until then, and Insights was sometimes measured while it loaded |

@@ -42,7 +42,7 @@ Each row carries a submenu. "Record meeting" starts a recording for the event. "
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/status-bar-controller.swift` | Handler | line 403: upcomingSections groups the events and builds their page rows |
-| `native/sources/native-app/app-state.swift` | Shared | line 370: visibleUpcomingCalendarEvents filters the cached events for the list |
+| `native/sources/native-app/app-state.swift` | Shared | line 373: visibleUpcomingCalendarEvents filters the cached events for the list |
 | `native/sources/native-app/models.swift` | Shared | line 2309: showNextMeetingInMenuBar stores the menu bar title switch |
 | `native/sources/native-app/settings-definitions.swift` | Shared | Declares the `show_next_meeting` toggle labelled "Show next meeting in menu bar" |
 | `native/sources/native-app/settings-view.swift` | Handler | Renders the "Show next meeting in menu bar" row in Settings |

@@ -112,7 +112,7 @@ N/A: the base measure has not run yet. The first compile of `perf-loop` runs bes
 
 | ID | Requirement | Acceptance Criteria |
 |----|-------------|---------------------|
-| REQ-006 | The loop ends only when two rounds in a row kept nothing above the bar, which is 5 percent instructions, 10 percent time on a page and 10 percent memory | `run/state.json` says converged and `run/rounds.tsv` shows the two rounds, or the loop stands capped at round 15 or no_progress after three rounds that failed for a technical reason |
+| REQ-006 | The loop ends only when two rounds in a row kept nothing above the bar, which is 5 percent instructions, 10 percent time on a page and 10 percent memory | `run/state.json` says converged and `run/rounds.tsv` shows the two rounds, or the loop stands capped at round 10, which the operator set on 25 December or no_progress after three rounds that failed for a technical reason |
 | REQ-007 | The end measures match the kept gains and the report is written | `run/report.md` stands with a before and after per page |
 <!-- /ANCHOR:requirements -->
 

@@ -48,9 +48,9 @@ Where the date line wraps, the people control stands at the end of the date and 
 | `native/sources/native-app/meeting-detail-view.swift` | Handler | line 329: MeetingDetailView builds the approved page, its header and its actions |
 | `native/sources/native-app/meeting-detail-view.swift` | Handler | line 2503: meetingPageContent composes the path bar, header, body and action bar |
 | `native/sources/native-app/meeting-detail-view.swift` | Handler | line 2634: pageHeader draws the title, people control, metadata, duration and folder chip |
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 3119: finishedPage lays out the player card, tabs, document and context rail |
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 3919: recordingPage draws the recording bar, layout chooser and the notes and live transcript panes |
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 4237: processingPage draws the progress banner and editable My notes |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 3120: finishedPage lays out the player card, tabs, document and context rail |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 3922: recordingPage draws the recording bar, layout chooser and the notes and live transcript panes |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 4240: processingPage draws the progress banner and editable My notes |
 | `native/sources/native-app/meeting-transcript-view.swift` | Handler | line 287: MeetingTranscriptView draws the speaker gutter, find bar and following playback |
 | `native/sources/native-app/meeting-transcript-view.swift` | Shared | line 184: TranscriptPlayback places transcript times in the saved recording |
 | `native/sources/native-app/meeting-notes-view.swift` | Handler | line 8: MeetingNotesView draws the reading surface, decision rows, action item rows and shared highlight |

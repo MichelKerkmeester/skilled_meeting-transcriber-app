@@ -299,6 +299,7 @@ GATE_TEST_FILTERS=(
   WindowResizeSettingsPaneTests
   WindowResizeModelsPageTests
   WindowResizeMeetingPageTests
+  WindowResizeMeetingsListsTests
   LiveTranscriptGrowthTests
   LibraryReadCacheTests
   ModelIdleKeeperTests

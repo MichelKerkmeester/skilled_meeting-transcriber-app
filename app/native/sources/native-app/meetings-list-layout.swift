@@ -3472,6 +3472,82 @@ enum MeetingsEmptyCause: Equatable {
     }
 }
 
+// MARK: - 12c. TODAY OVERVIEW MEMORY
+/// Keeps the Today overview of the last pass under everything the overview reads. The overview
+/// loops every meeting and every upcoming event, so a width step inside one minute, where the
+/// inputs stand, reads the kept value instead of computing it again. The clock is cut to the
+/// minute for the live app, the same granularity the Today timeline ticks on, and stays exact
+/// under a fixed clock. A new minute, a meeting or event change, a new name or a recording
+/// starting all miss the key and reach the band as before.
+@MainActor
+final class TodayOverviewMemory {
+    struct Key: Equatable {
+        let now: Date
+        let minute: Int
+        let meetings: [MeetingRecord]
+        let upcoming: [UnifiedCalendarEvent]
+        let knownAs: [String: Set<String>]
+        let isStarting: Bool
+        let calendar: Calendar
+
+        static func == (left: Self, right: Self) -> Bool {
+            guard left.minute == right.minute,
+                  left.now == right.now,
+                  left.isStarting == right.isStarting,
+                  left.calendar == right.calendar,
+                  left.knownAs == right.knownAs,
+                  left.upcoming == right.upcoming else { return false }
+            return TodayOverviewMemory.sameStorage(left.meetings, right.meetings) || left.meetings == right.meetings
+        }
+    }
+
+    private var key: Key?
+    private var value: TodayOverview?
+    private var unfiledSource: [MeetingRecord] = []
+    private var unfiledValue: [MeetingRecord] = []
+    /// How often the overview was computed, for the test of a resize.
+    private(set) var overviewsMade = 0
+
+    /// The start of the minute `date` stands in. The reference date has whole minute bounds, so
+    /// this needs no calendar and no time zone.
+    nonisolated static func minuteStart(_ date: Date) -> Date {
+        let interval = date.timeIntervalSinceReferenceDate
+        return Date(timeIntervalSinceReferenceDate: (interval / 60).rounded(.down) * 60)
+    }
+
+    nonisolated static func minute(_ date: Date) -> Int {
+        Int((date.timeIntervalSinceReferenceDate / 60).rounded(.down))
+    }
+
+    /// True when two arrays are the same array storage, so an immutable copy shares its elements.
+    nonisolated static func sameStorage<Element>(_ left: [Element], _ right: [Element]) -> Bool {
+        guard left.count == right.count, !left.isEmpty else { return left.isEmpty && right.isEmpty }
+        let leftAddress = left.withUnsafeBufferPointer { $0.baseAddress }
+        let rightAddress = right.withUnsafeBufferPointer { $0.baseAddress }
+        return leftAddress == rightAddress
+    }
+
+    /// The meetings of the Unfiled place, kept while the library array is the same storage, so
+    /// the filtered copy shares its storage between passes and the overview key compares it fast.
+    func unfiled(_ meetings: [MeetingRecord]) -> [MeetingRecord] {
+        if Self.sameStorage(meetings, unfiledSource) { return unfiledValue }
+        let filtered = meetings.filter { $0.folderID == nil }
+        unfiledSource = meetings
+        unfiledValue = filtered
+        return filtered
+    }
+
+    func overview(for key: Key, scope: String, make: () -> TodayOverview) -> TodayOverview {
+        if let value, let keptKey = self.key, key == keptKey { return value }
+        let made = make()
+        self.key = key
+        value = made
+        overviewsMade += 1
+        PerformanceCounters.count(.meetingsTodayOverviewsMade, scope: scope)
+        return made
+    }
+}
+
 // MARK: - 13. PRISTINE EMPTY LIBRARY
 /// The pristine Meetings library: no meetings, no query and no filter, so the results and the
 /// preview merge into one pane beside the folder column while the saved view preference stays

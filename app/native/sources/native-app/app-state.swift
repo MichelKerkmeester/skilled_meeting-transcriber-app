@@ -189,6 +189,9 @@ final class AppState {
     var failedDictations: [FailedDictation] = []
     var recoveringDictationID: UUID?
     var meetingRows: [MeetingRecord] = []
+    /// Counts the times the library asked its pages to draw again with equal rows. A part of a page
+    /// that stands still while its inputs are equal takes this number as one of them.
+    var libraryAnnouncements = 0
     var totalMeetingCount: Int = 0
     var meetingCountsByFolder: [Int64: Int] = [:]
     var directMeetingCountsByFolder: [Int64: Int] = [:]

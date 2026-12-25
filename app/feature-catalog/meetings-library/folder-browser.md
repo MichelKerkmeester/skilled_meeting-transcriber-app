@@ -68,9 +68,9 @@ A page list that the window cuts rests on whole rows under a fade and More below
 | `native/sources/native-app/design-system/organisms/meetings-folder-browser.swift` | View | line 641: TranscriberBrowserColumns lays out the Miller columns |
 | `native/sources/native-app/design-system/organisms/person-card.swift` | View | line 86: TranscriberAvatarStack draws up to three faces and the overflow count, collapsing to the count under width pressure |
 | `native/sources/native-app/design-system/organisms/person-card.swift` | View | line 394: TranscriberPersonTrigger opens the person card on hover or key and People on a click |
-| `native/sources/native-app/meetings-view.swift` | Handler | line 1676: folderBrowserPage draws the header, search row, views and preview pane |
-| `native/sources/native-app/meetings-view.swift` | Handler | line 2730: handleFolderKey routes the browser keys to navigation, views, opening and the person card |
-| `native/sources/native-app/meetings-view.swift` | Handler | line 3145: personLinks builds each person's card, People route, filter and rename |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 1722: folderBrowserPage draws the header, search row, views and preview pane |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 2842: handleFolderKey routes the browser keys to navigation, views, opening and the person card |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 3277: personLinks builds each person's card, People route, filter and rename |
 | `native/sources/native-app/controller.swift` | Handler | line 7328: openFolderBrowser moves the browser and keeps the selected folder in step |
 | `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 859: meetingsSection draws the Meetings row with the nested, collapsible folder tree under it |
 

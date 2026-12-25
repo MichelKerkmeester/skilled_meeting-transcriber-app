@@ -433,6 +433,9 @@ struct MeetingRecordingSelection: Equatable {
 /// The header of the finished or live meeting page, with the people control, the folder chip and
 /// the linked meetings line.
 struct MeetingHeaderInputs: Equatable {
+    /// How often the library let its pages draw again with equal rows, because something beside the
+    /// rows changed that no page can observe, such as whether a meeting can be transcribed again.
+    let announcements: Int
     let meeting: MeetingRecord
     let editableTitle: String
     let meetingLinks: MeetingLinks
@@ -456,6 +459,7 @@ struct MeetingHeaderInputs: Equatable {
 /// The media above the finished meeting's document: the audio player, the screen recording card
 /// and the docked player's parts, with the tabs row.
 struct MeetingMediaInputs: Equatable {
+    let announcements: Int
     let meeting: MeetingRecord
     let playback: MeetingPlaybackModel
     let recordingSelection: MeetingRecordingSelection
@@ -475,7 +479,8 @@ struct MeetingMediaInputs: Equatable {
     let savedRecordingPath: String?
 
     nonisolated static func == (left: Self, right: Self) -> Bool {
-        left.meeting == right.meeting
+        left.announcements == right.announcements
+            && left.meeting == right.meeting
             && left.playback === right.playback
             && left.recordingSelection == right.recordingSelection
             && left.unreadableRecordingPath == right.unreadableRecordingPath
@@ -496,6 +501,7 @@ struct MeetingMediaInputs: Equatable {
 /// The document of the finished meeting: the notes editor or the transcript pane, with their
 /// editing state, find bar, speaker names and context.
 struct MeetingDocumentInputs: Equatable {
+    let announcements: Int
     let meeting: MeetingRecord
     let documentMode: MeetingDocumentMode
     let showsMyNotes: Bool
@@ -535,7 +541,8 @@ struct MeetingDocumentInputs: Equatable {
     let shownNotes: String
 
     nonisolated static func == (left: Self, right: Self) -> Bool {
-        left.meeting == right.meeting
+        left.announcements == right.announcements
+            && left.meeting == right.meeting
             && left.documentMode == right.documentMode
             && left.showsMyNotes == right.showsMyNotes
             && left.summaryEdited == right.summaryEdited
@@ -575,6 +582,7 @@ struct MeetingDocumentInputs: Equatable {
 
 /// The path bar above the meeting page, with its neighbour buttons or its recording layout switch.
 struct MeetingPathBarInputs: Equatable {
+    let announcements: Int
     let meeting: MeetingRecord
     let isEditingTranscript: Bool
     let recordingLayout: RecordingLayoutMode

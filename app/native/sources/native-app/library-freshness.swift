@@ -93,6 +93,7 @@ final class LibraryFreshness {
 extension AppState {
     /// Lets every page that shows library rows draw again with the rows it has.
     func announceLibraryRows() {
+        libraryAnnouncements &+= 1
         withMutation(keyPath: \.meetingRows) {}
         withMutation(keyPath: \.dictationRows) {}
         withMutation(keyPath: \.folders) {}

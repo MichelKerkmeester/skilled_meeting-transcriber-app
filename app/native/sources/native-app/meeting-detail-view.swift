@@ -2590,7 +2590,7 @@ extension MeetingDetailView {
 
     private func pagePathBar(_ meeting: MeetingRecord) -> some View {
         MeetingPartShell(part: .meetingPathBarRuns,
-                         inputs: MeetingPathBarInputs(meeting: meeting,
+                         inputs: MeetingPathBarInputs(announcements: appState.libraryAnnouncements, meeting: meeting,
                                                       isEditingTranscript: isEditingTranscript,
                                                       recordingLayout: recordingLayout,
                                                       narrowPane: narrowPane),
@@ -2658,6 +2658,7 @@ extension MeetingDetailView {
 
     private func headerInputs(for meeting: MeetingRecord) -> MeetingHeaderInputs {
         MeetingHeaderInputs(
+            announcements: appState.libraryAnnouncements,
             meeting: meeting,
             editableTitle: editableTitle,
             meetingLinks: meetingLinks,
@@ -3176,6 +3177,7 @@ extension MeetingDetailView {
 
     private func mediaInputs(for meeting: MeetingRecord, railIsKnownEmpty: Bool) -> MeetingMediaInputs {
         MeetingMediaInputs(
+            announcements: appState.libraryAnnouncements,
             meeting: meeting,
             playback: playback,
             recordingSelection: MeetingRecordingSelection(recordingParts: recordingParts,
@@ -3543,6 +3545,7 @@ extension MeetingDetailView {
 
     private func documentInputs(for meeting: MeetingRecord, railIsKnownEmpty: Bool) -> MeetingDocumentInputs {
         MeetingDocumentInputs(
+            announcements: appState.libraryAnnouncements,
             meeting: meeting,
             documentMode: documentMode,
             showsMyNotes: showsMyNotes,
