@@ -11,7 +11,7 @@ import TranscriberCore
 // MARK: - 1. HEADER CONTROL
 /// A 32 point rounded square control of the chat header. Like the app's other bar icons it is
 /// unfilled at rest, takes the hover fill under the pointer and the selected fill while
-/// pressed; `filled` keeps the soft chip fill at rest for a control that must read as a plate.
+/// pressed; `filled` draws the open face for a control whose panel is open.
 struct ChatHeaderIconButton<Label: View>: View {
     let help: String
     let accessibilityLabel: String
@@ -157,8 +157,8 @@ struct ChatHeaderBar<Leading: View, ModelChip: View, Skills: View, Trailing: Vie
 
 // MARK: - 2A. SKILLS BUTTON
 /// The Skills book in the header's grouped control. It is the label of a Menu panel trigger, so it
-/// draws the header button's hover and pressed fills itself, and stays filled while the skills
-/// menu is open, as the settings button does while its panel is open.
+/// draws its own hover fill, and wears the open face while the skills menu is open, as the
+/// settings button does while its panel is open.
 struct ChatSkillsButtonLabel: View {
     var isOpen = false
     @State private var hovering = false
@@ -167,13 +167,18 @@ struct ChatSkillsButtonLabel: View {
 
     var body: some View {
         let metrics = ChatPopoverMetrics.live
-        let shape = RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
+        let shape = RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
         // A book of instructions. The sparkle stands for the hosted model beside it.
         TranscriberIcon(.book, size: TranscriberTheme.glyphMedium)
             .foregroundStyle(isEnabled ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
             .frame(width: metrics.controlSize, height: metrics.controlSize)
-            .background(isOpen ? TranscriberTheme.surfaceSelected : (hovering && isEnabled ? TranscriberTheme.backgroundHover : Color.clear),
-                        in: shape)
+            .background {
+                if isOpen {
+                    ChatHeaderOpenFace()
+                } else if hovering && isEnabled {
+                    shape.fill(TranscriberTheme.backgroundHover)
+                }
+            }
             .transcriberFocusRing(shape, isFocused: isFocused)
             .contentShape(Rectangle())
             .onHover { hovering = $0 }

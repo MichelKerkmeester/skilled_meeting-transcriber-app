@@ -7,7 +7,21 @@
 // press treatment as the shared buttons.
 import SwiftUI
 
-/// The fill of a header control: pressed over hover over rest, each a step of the surface ladder.
+/// The face of a header trigger while its panel is open: the pressed wash and the strong edge of an
+/// open model chip. The plate behind the header buttons is the resting fill, so a fill of that same
+/// colour would not show.
+struct ChatHeaderOpenFace: View {
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
+        shape.fill(TranscriberTheme.textPrimary.opacity(TranscriberTheme.stateOverlayPressed))
+            .overlay {
+                shape.strokeBorder(TranscriberTheme.borderStrong, lineWidth: TranscriberTheme.hairline)
+            }
+            .allowsHitTesting(false)
+    }
+}
+
+/// The fill of a header control: the open face, with the hover and pressed washes over it.
 struct ChatHeaderIconButtonStyle: ButtonStyle {
     let hovering: Bool
     let filled: Bool
@@ -33,7 +47,9 @@ private struct ChatHeaderIconButtonFace: View {
         configuration.label
             .background {
                 ZStack {
-                    shape.fill(filled ? TranscriberTheme.surfacePrimary : Color.clear)
+                    if filled {
+                        ChatHeaderOpenFace()
+                    }
                     shape.fill(TranscriberTheme.textPrimary.opacity(interaction.overlayOpacity))
                 }
             }
@@ -168,6 +184,18 @@ private struct TranscriberUnderlineTabChrome: View {
     }
 }
 
+/// The edge of a closed pop-up. It lives with the trigger style that draws it, so a picture built
+/// from the style shows the same edge as the control.
+enum TranscriberPopUpEdgeLogic {
+    /// A form field wears the strong field edge only while it can be opened, so a locked field never
+    /// reads as one that waits for a choice. A disabled one takes the faint edge of every disabled
+    /// control beside it.
+    static func edge(isFormField: Bool, looksEnabled: Bool) -> Color {
+        guard looksEnabled else { return TranscriberTheme.listBorder }
+        return isFormField ? TranscriberTheme.borderStrong : TranscriberTheme.surfaceBorder
+    }
+}
+
 /// The face of a pop-up or menu trigger. The height comes first, then one fill behind the label:
 /// every fill is opaque, so one drawn over the label would blank the title of an open control.
 /// `height` and `corner` are plain points for a trigger with a size of its own. Without them the
@@ -180,11 +208,13 @@ struct TranscriberTriggerButtonStyle: ButtonStyle {
     var corner: CGFloat? = nil
     var isEnabled: Bool
     var size: TranscriberControlSize = .regular
+    /// Wears the edge of a form field, for a pop-up in one column with fields.
+    var isFormField = false
 
     func makeBody(configuration: Configuration) -> some View {
         TranscriberTriggerButtonFace(
             configuration: configuration, isOpen: isOpen, isFocused: isFocused, isHovering: isHovering,
-            isEnabled: isEnabled, minHeight: height.map { rem($0) } ?? rem(size.height),
+            isEnabled: isEnabled, isFormField: isFormField, minHeight: height.map { rem($0) } ?? rem(size.height),
             cornerRadius: corner.map { rem($0) } ?? TranscriberTheme.cornerMedium)
     }
 
@@ -208,6 +238,7 @@ private struct TranscriberTriggerButtonFace: View {
     let isFocused: Bool
     let isHovering: Bool
     let isEnabled: Bool
+    let isFormField: Bool
     let minHeight: CGFloat
     let cornerRadius: CGFloat
     @Environment(\.transcriberForcedInteractionState) private var forced
@@ -225,12 +256,13 @@ private struct TranscriberTriggerButtonFace: View {
                 shape.fill(TranscriberTriggerButtonStyle.fill(interaction, isOpen: isOpen))
             }
             .overlay {
-                // The open fill is the pressed one, so the edge is what tells the two apart.
-                if isOpen && interaction.looksEnabled {
-                    shape.strokeBorder(TranscriberTriggerChromeLogic.edge(isOpen: true, looksEnabled: true),
-                                       lineWidth: TranscriberTheme.hairline)
-                        .allowsHitTesting(false)
-                }
+                // The open fill is the pressed one, so the stronger edge is what tells the two apart.
+                shape.strokeBorder(isOpen && interaction.looksEnabled
+                                   ? TranscriberTriggerChromeLogic.edge(isOpen: true, looksEnabled: true)
+                                   : TranscriberPopUpEdgeLogic.edge(isFormField: isFormField,
+                                                                    looksEnabled: interaction.looksEnabled),
+                                   lineWidth: TranscriberTheme.hairline)
+                    .allowsHitTesting(false)
             }
             .transcriberFocusRing(shape, isFocused: isFocused)
     }
@@ -310,6 +342,8 @@ struct ZoomedCheckboxStyle: ToggleStyle {
                     configuration.label
                 }
             }
+            // Flattened first, so the box and its tick dim as one picture and the tick stays apart.
+            .compositingGroup()
             .opacity(interaction.looksEnabled ? 1 : TranscriberTheme.disabledGraphic)
             .contentShape(Rectangle())
             .onHover { isHovered = $0 }

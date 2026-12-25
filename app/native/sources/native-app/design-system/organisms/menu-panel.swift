@@ -1461,10 +1461,9 @@ enum TranscriberMenuTriggerLogic {
         return ClosedState(title: chosen.title, isEnabled: enabled, dimsTitle: !enabled || !chosen.isEnabled)
     }
 
-    /// The edge of a closed pop-up. A form field wears the strong field edge only while it can be
-    /// opened, so a locked field never reads as one that waits for a choice.
+    /// The edge of a closed pop-up, as its trigger style draws it.
     static func popUpEdge(isFormField: Bool, looksEnabled: Bool) -> Color {
-        isFormField && looksEnabled ? TranscriberTheme.borderStrong : TranscriberTheme.surfaceBorder
+        TranscriberPopUpEdgeLogic.edge(isFormField: isFormField, looksEnabled: looksEnabled)
     }
 
     static func selectedID(choices: [TranscriberAction], selectedIndex: Int?) -> String? {
@@ -1635,16 +1634,9 @@ struct TranscriberPopUpButton: View {
                 .frame(maxWidth: frameWidth == nil ? .infinity : nil, alignment: .leading)
                 .contentShape(Rectangle())
             }
-            // The shared trigger style takes the control height and radius and draws the ring.
+            // The shared trigger style takes the control height and radius and draws the edge and ring.
             .buttonStyle(TranscriberTriggerButtonStyle(isOpen: isOpen, isFocused: showsKeyboardFocus, isHovering: isHovering,
-                                                  isEnabled: closed.isEnabled))
-            .overlay {
-                RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                    .strokeBorder(isOpen && looksEnabled ? Color.clear
-                                  : TranscriberMenuTriggerLogic.popUpEdge(isFormField: isFormField, looksEnabled: looksEnabled),
-                                  lineWidth: 1)
-                    .allowsHitTesting(false)
-            }
+                                                  isEnabled: closed.isEnabled, isFormField: isFormField))
             .transcriberMenuAnchor(anchorModel, itemID: itemID, onOpen: open)
             .onHover { isHovering = $0 }
             .focused($isFocused)

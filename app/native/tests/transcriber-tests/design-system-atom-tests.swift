@@ -224,6 +224,36 @@ struct DesignSystemAtomTests {
         #expect(rest != pressed && hover != pressed, "a forced press changes nothing")
     }
 
+    @Test("the pop-up style draws its own edge, stronger for a form field")
+    func triggerDrawsItsEdge() async throws {
+        func pixels(isFormField: Bool) async throws -> Data {
+            let window = RenderWindow(Button {} label: { Text("English") }
+                .buttonStyle(TranscriberTriggerButtonStyle(isOpen: false, isFocused: false, isHovering: false, isEnabled: true,
+                                                           isFormField: isFormField)))
+            defer { window.close() }
+            await window.settle(4)
+            return try #require(window.pixels(), "the trigger did not render")
+        }
+        let plain = try await pixels(isFormField: false)
+        let field = try await pixels(isFormField: true)
+        #expect(plain != field, "the style draws no edge of its own")
+    }
+
+    @Test("an open header button shows on the plate behind it")
+    func openHeaderButtonShows() async throws {
+        func pixels(filled: Bool) async throws -> Data {
+            let window = RenderWindow(Button {} label: { Color.clear.frame(width: 32, height: 32) }
+                .buttonStyle(ChatHeaderIconButtonStyle(hovering: false, filled: filled))
+                .background(TranscriberTheme.surfacePrimary))
+            defer { window.close() }
+            await window.settle(4)
+            return try #require(window.pixels(), "the header button did not render")
+        }
+        let closed = try await pixels(filled: false)
+        let open = try await pixels(filled: true)
+        #expect(closed != open, "the open face is lost on the plate")
+    }
+
     @Test("an open trigger looks different from a pressed one")
     func triggerOpenDiffersFromPressed() async throws {
         func pixels(_ view: some View) async throws -> Data {

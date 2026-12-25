@@ -830,11 +830,12 @@ struct MenuPanelV2Tests {
         #expect(scrolls > 0)
     }
 
-    @Test("A form pop-up wears the field edge only while it can be opened")
+    @Test("A form pop-up wears the field edge only while it can be opened, and a disabled one the faint edge")
     @MainActor func lockedFieldEdge() {
         #expect(TranscriberMenuTriggerLogic.popUpEdge(isFormField: true, looksEnabled: true) == TranscriberTheme.borderStrong)
-        #expect(TranscriberMenuTriggerLogic.popUpEdge(isFormField: true, looksEnabled: false) == TranscriberTheme.surfaceBorder)
+        #expect(TranscriberMenuTriggerLogic.popUpEdge(isFormField: true, looksEnabled: false) == TranscriberTheme.listBorder)
         #expect(TranscriberMenuTriggerLogic.popUpEdge(isFormField: false, looksEnabled: true) == TranscriberTheme.surfaceBorder)
+        #expect(TranscriberMenuTriggerLogic.popUpEdge(isFormField: false, looksEnabled: false) == TranscriberTheme.listBorder)
     }
 
     @Test("The shared Text and heading rows carry no icon of their own")
