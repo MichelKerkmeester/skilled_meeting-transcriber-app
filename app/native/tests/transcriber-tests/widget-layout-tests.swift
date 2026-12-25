@@ -286,6 +286,109 @@ struct WidgetLayoutTests {
         #expect(buttonHeights.count == 2 && buttonHeights[0] < buttonHeights[1])
     }
 
+    // A card higher than its box pushes its top and bottom out of line with the tiles beside it.
+    @Test("in a small well Clock, Weather, Music and Get ready stay as high as their tile")
+    func smallWellsKeepTheirHeight() {
+        _ = NSApplication.shared
+        let data = sampleData()
+        let spots = [
+            WidgetSpot(kind: .clock), WidgetSpot(kind: .weather), WidgetSpot(kind: .music),
+            WidgetSpot(kind: .calendar, look: "prep"),
+        ]
+        // The design box, a tile of the narrow editor and a tile of the page at 150 percent, at zoom 1.
+        for size in [CGSize(width: 168, height: 112), CGSize(width: 178, height: 109), CGSize(width: 181, height: 126)] {
+            let box = CGSize(width: rem(size.width), height: rem(size.height))
+            for spot in spots {
+                let view = WidgetView(spot: spot, data: data, reminders: sampleReminders(), stats: WidgetSystemStats(),
+                                      live: false, now: fixedNow, box: box)
+                let scale = WidgetView.contentScale(spot, in: box, zoom: rem(1))
+                let room = CGSize(width: box.width / scale, height: box.height / scale)
+                let taken = NSHostingController(rootView: view.card).sizeThatFits(in: room)
+                #expect(abs(taken.height - room.height) < 0.5,
+                        "\(spot.kind.rawValue) takes \(taken.height) of \(room.height) in \(size)")
+            }
+        }
+    }
+
+    @Test("Get ready keeps Join beside the title only while the time reads on one line next to it")
+    func getReadyMovesJoinToThePeopleLine() async throws {
+        let data = sampleData()
+        let spot = WidgetSpot(kind: .calendar, look: "prep")
+        for (size, beside) in [(CGSize(width: 181, height: 126), false), (CGSize(width: 300, height: 190), true)] {
+            let box = CGSize(width: rem(size.width), height: rem(size.height))
+            let probe = RenderedViewProbe(
+                WidgetView(spot: spot, data: data, reminders: sampleReminders(), stats: WidgetSystemStats(),
+                           live: false, now: fixedNow, box: box),
+                width: box.width, height: box.height)
+            defer { probe.close() }
+            await probe.settle()
+            let join = try #require(probe.node(label: "Join Design review")).frame
+            let wait = try #require(probe.node(containing: "In 1 minute")).frame
+            #expect(wait.height < rem(20), "the wait broke into two lines in \(size)")
+            #expect((join.minY < wait.maxY && wait.minY < join.maxY) == beside, "Join stands wrong in \(size)")
+        }
+    }
+
+    @Test("a narrow row keeps the played time alone and then nothing, never a cut time")
+    func songTimesAreNeverCut() {
+        _ = NSApplication.shared
+        let host = NSHostingController(rootView: WidgetSongTimes(position: 94, duration: 480))
+        func width(_ room: CGFloat) -> CGFloat { host.sizeThatFits(in: CGSize(width: room, height: rem(20))).width }
+        let whole = width(rem(400))
+        let alone = width(whole - rem(2))
+        #expect(alone > 0 && alone < whole - rem(10), "the row cut both times instead of keeping one")
+        #expect(width(rem(8)) == 0)
+    }
+
+    @Test("a refused permission reads Review access on every tile that asks for one")
+    func refusedAccessReadsOneWay() async {
+        let data = sampleData()
+        data.musicBlocked = true
+        let source = FakeBluetoothAudioSource()
+        source.setAccess(.denied)
+        let bluetooth = BluetoothAudio(source: source)
+        let box = CGSize(width: rem(220), height: rem(140))
+        for kind in [WidgetSpot.Kind.reminders, .music, .bluetooth] {
+            let probe = RenderedViewProbe(
+                WidgetView(spot: WidgetSpot(kind: kind), data: data, reminders: WidgetRemindersSource(access: .denied),
+                           stats: WidgetSystemStats(), bluetooth: bluetooth, live: true, now: fixedNow, box: box),
+                width: box.width, height: box.height)
+            defer { probe.close() }
+            await probe.settle()
+            #expect(probe.strings.contains("Review access"), "\(kind.rawValue)")
+            #expect(!probe.strings.contains("Open Settings"), "\(kind.rawValue)")
+        }
+    }
+
+    @Test("a tile too low for the glyph says its day is over in the caption of other messages")
+    func lowNothingLeftUsesTheCaption() async throws {
+        let probe = RenderedViewProbe(WidgetNothingLeft(title: "Nothing else today"), width: rem(160), height: rem(30))
+        defer { probe.close() }
+        await probe.settle()
+        let words = try #require(probe.node(containing: "Nothing else today"))
+        #expect(words.frame.height < rem(20))
+    }
+
+    // The words take back the plate's negative margin with side padding of their own, so they stand
+    // on the rows' left edge instead of hanging into the tile's padding.
+    @Test("the Bluetooth count line pads its words inside its plate")
+    func bluetoothCountLineIsPadded() async throws {
+        let box = CGSize(width: rem(181), height: rem(126))
+        let probe = RenderedViewProbe(
+            WidgetView(spot: WidgetSpot(kind: .bluetooth), data: sampleData(), reminders: sampleReminders(),
+                       stats: WidgetSystemStats(), bluetooth: sampleBluetooth(), live: false, now: fixedNow, box: box),
+            width: box.width, height: box.height)
+        defer { probe.close() }
+        await probe.settle()
+        let plate = try #require(probe.node(containing: "3 devices"))
+        #expect(plate.label?.hasPrefix("Current output AirPods Pro") == true)
+        let font = AppFonts.font(size: TranscriberTheme.textSize(12))
+        let words = ["AirPods Pro", "·", "3 devices"]
+            .map { ($0 as NSString).size(withAttributes: [.font: font]).width }
+            .reduce(TranscriberTheme.glyphSmall + 3 * TranscriberTheme.spacing4, +)
+        #expect(plate.frame.width >= words + TranscriberTheme.spacing8)
+    }
+
     @Test("system stats sample only while a widget watches")
     func systemStatsWatcher() throws {
         let stats = WidgetSystemStats()
