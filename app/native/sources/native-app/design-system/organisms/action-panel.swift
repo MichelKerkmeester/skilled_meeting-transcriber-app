@@ -262,13 +262,43 @@ enum TranscriberActionPanelLogic {
         }
     }
 
-    /// The rows of columns side by side, each column measured from the same top.
+    /// The rows and section titles of columns side by side, each column measured from the same
+    /// top. A title stands in the spans beside its rows, so a cut between columns can end above
+    /// a title or below it whole, never through it.
     static func columnSpans(of columns: [[TranscriberActionSection]],
                             measured: [TranscriberActionPanelRowEdge] = []) -> [TranscriberActionPanelRowSpan] {
         columns.flatMap { column in
             let ids = Set(flattened(column).map(\.id))
-            return rowSpans(of: column, measured: measured.filter { ids.contains($0.id) })
+            let columnMeasured = measured.filter { ids.contains($0.id) }
+            return rowSpans(of: column, measured: columnMeasured)
+                + headerSpans(of: column, measured: columnMeasured)
         }
+    }
+
+    /// Where the section titles of one column stand, by the drawn rows once they are known, else
+    /// by the shared header height the row edges count with.
+    static func headerSpans(of sections: [TranscriberActionSection],
+                            measured: [TranscriberActionPanelRowEdge] = []) -> [TranscriberActionPanelRowSpan] {
+        let actions = flattened(sections)
+        let isDrawn = measured.map(\.id) == actions.map(\.id)
+        var y = TranscriberListMetrics.actionPanelPadding
+        var spans: [TranscriberActionPanelRowSpan] = []
+        var actionIndex = 0
+        for (index, section) in sections.enumerated() {
+            if index > 0 { y += TranscriberListMetrics.actionPanelHairline + 2 * TranscriberContextMenuLayout.dividerPadding }
+            if !(section.title ?? "").isEmpty {
+                let drawnBottom = isDrawn && actions.indices.contains(actionIndex) ? measured[actionIndex].minY : nil
+                let bottom = drawnBottom ?? y + TranscriberContextMenuLayout.headerHeight
+                spans.append(TranscriberActionPanelRowSpan(top: bottom - TranscriberContextMenuLayout.headerHeight,
+                                                           bottom: bottom))
+                y = bottom
+            }
+            for action in section.actions {
+                y += action.subtitle == nil ? TranscriberListMetrics.actionPanelRowHeight : TranscriberListMetrics.actionPanelTwoLineRowHeight
+                actionIndex += 1
+            }
+        }
+        return spans
     }
 
     /// Whether a list can be cut at `y` without cutting a row. Half a point of rounding is no cut.
@@ -277,12 +307,14 @@ enum TranscriberActionPanelLogic {
     }
 
     /// How columns side by side fit under `cap`. Their rows end at different heights, so a longer
-    /// page stops on the lowest row end that cuts no row of either column.
+    /// page stops on the lowest row end that cuts no row or title of either column. The room
+    /// under that end keeps a place for the fade and the More below line, so nothing rests half
+    /// under the fade at rest.
     static func columnFit(spans: [TranscriberActionPanelRowSpan], cap: CGFloat) -> TranscriberActionPanelListFit {
         guard let last = spans.map(\.bottom).max(), last > cap else {
             return TranscriberActionPanelListFit(rowsHeight: cap, continues: false)
         }
-        let room = cap - TranscriberListMetrics.actionPanelMoreHeight
+        let room = cap - TranscriberListMetrics.actionPanelFadeHeight - TranscriberListMetrics.actionPanelMoreHeight
         let line = spans.map(\.bottom).filter { $0 <= room && cutsNoRow(at: $0, spans: spans) }.max()
         return TranscriberActionPanelListFit(rowsHeight: line ?? room, continues: true)
     }

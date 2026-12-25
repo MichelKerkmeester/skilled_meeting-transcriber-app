@@ -551,6 +551,36 @@ struct MenuPanelV2Tests {
         #expect(TranscriberActionPanelLogic.viewportHeight(short, showsListEnd: true) == rows)
     }
 
+    @Test("Two columns end above the next section title, with room for the fade and the More below line")
+    @MainActor
+    func columnsEndAboveTheNextTitle() {
+        let columns = TemplateLayoutText.slashColumns(query: "")
+        let spans = TranscriberActionPanelLogic.columnSpans(of: columns)
+        let padding = TranscriberListMetrics.actionPanelPadding
+        let header = TranscriberContextMenuLayout.headerHeight
+        let row = TranscriberListMetrics.actionPanelRowHeight
+        let separator = TranscriberListMetrics.actionPanelHairline + 2 * TranscriberContextMenuLayout.dividerPadding
+        // The Text title of the left column, under its six placeholder rows, stands in the spans.
+        let textTitleTop = padding + header + 6 * row + separator
+        #expect(TranscriberActionPanelLogic.headerSpans(of: columns[0]).contains(
+            TranscriberActionPanelRowSpan(top: textTitleTop, bottom: textTitleTop + header)))
+        // 298 is what the list gets in a window of 1410 by 690 at 150 percent.
+        let cap: CGFloat = 298
+        let fit = TranscriberActionPanelLogic.columnFit(spans: spans, cap: cap)
+        #expect(fit.continues)
+        #expect(fit.rowsHeight <= cap - TranscriberListMetrics.actionPanelFadeHeight
+            - TranscriberListMetrics.actionPanelMoreHeight)
+        #expect(fit.rowsHeight < textTitleTop)
+        #expect(TranscriberActionPanelLogic.cutsNoRow(at: fit.rowsHeight, spans: spans))
+        for cap in stride(from: CGFloat(180), through: 360, by: 4) {
+            let fit = TranscriberActionPanelLogic.columnFit(spans: spans, cap: cap)
+            #expect(fit.continues, "\(cap)")
+            #expect(fit.rowsHeight <= cap - TranscriberListMetrics.actionPanelFadeHeight
+                - TranscriberListMetrics.actionPanelMoreHeight, "\(cap)")
+            #expect(TranscriberActionPanelLogic.cutsNoRow(at: fit.rowsHeight, spans: spans), "\(cap)")
+        }
+    }
+
     @Test("Menu and panel triggers wear the shared chrome, say when their panel is open and keep the app's look")
     func triggersTakeTheSharedParts() throws {
         let root = URL(fileURLWithPath: #filePath)

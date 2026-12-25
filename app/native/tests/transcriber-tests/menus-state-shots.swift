@@ -25,6 +25,9 @@ enum MenusStateShots {
             gallery("page-menu", "A menu inside its page: under a row near the top, over a row near the lower edge, scrolling on the larger side of a low page, and at the right edge of a narrow one. The outlined row is the one that opened it and stays free", width: 1_000) {
                 AnyView(pages)
             },
+            gallery("menu-columns", "The insert menu of two columns in a low window: whole rows at rest over the fade, with More below under them and no title cut at the edge", width: 560) {
+                AnyView(columns)
+            },
             floatingMenu,
             gallery("date-field-states", "The date field too narrow for the long date, which writes a shorter one, then focused with its ring outside the edge, with a wrong date and with both, where the coral edge stays under the ring", width: 420) {
                 AnyView(dateFields)
@@ -232,7 +235,28 @@ enum MenusStateShots {
         .overlay { Rectangle().strokeBorder(TranscriberTheme.listHairline, lineWidth: TranscriberTheme.hairline) }
     }
 
-    // MARK: - 5. FLOATING MENU
+    // MARK: - 5. TWO COLUMNS
+
+    /// The insert menu of a template layout in a low window, through the panel the editor draws.
+    /// The list keeps 298 points there, so the columns end over whole rows with the fade and the
+    /// More below line under them.
+    private static var columns: some View {
+        TranscriberActionPanel(
+            sections: [],
+            selectedID: nil,
+            query: .constant(""),
+            placeholder: TranscriberSlashInserterModel.searchPlaceholder,
+            width: TranscriberSlashInserterModel.width,
+            queryLabel: "Search blocks",
+            emptyMessage: "No matching blocks",
+            focusesFilterField: false,
+            columnSections: TemplateLayoutText.slashColumns(query: ""),
+            maximumHeight: TranscriberListMetrics.actionPanelSearchHeight
+                + TranscriberListMetrics.actionPanelHairline + 298,
+            onRun: { _ in })
+    }
+
+    // MARK: - 6. FLOATING MENU
 
     /// The chevron's menu as the controller builds it: the join alternatives under the gallery's
     /// own invented labels, then the capture modes as a radio group with their subtitles and the
