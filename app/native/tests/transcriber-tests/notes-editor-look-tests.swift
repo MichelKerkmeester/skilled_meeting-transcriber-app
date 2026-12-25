@@ -410,6 +410,55 @@ extension NotesBlockEditorTests {
         #expect(short.scrollView.contentInsets.bottom == 0)
     }
 
+    /// Guards against a scroll near the end that asks for the room again and again until the stack
+    /// runs out, and against a page that jumps back while it is scrolled through that room.
+    @Test("Scrolling through the end of a note moves only as far as the reader scrolls")
+    func endRestStaysPutWhileItIsWatched() throws {
+        let lines = (1...40).map { number in
+            "- [ ] Task number \(number)" + String(repeating: " with more words to wrap", count: number % 4 * 3) + "\n"
+        }.joined()
+        for height in stride(from: CGFloat(200), through: 296, by: 12) {
+            let controller = NotesBlockEditorSession(markdown: lines, width: 480).controller
+            controller.scrollView.frame.size.height = height
+            controller.fitRoomBelowLastBlock()
+            let clip = controller.scrollView.contentView
+            let base = controller.scrollView.contentInsets.bottom
+            clip.postsBoundsChangedNotifications = true
+            var asked = 0
+            // The page answers every scroll this way. The count ends a runaway before the stack does.
+            let observer = NotificationCenter.default.addObserver(
+                forName: NSView.boundsDidChangeNotification, object: clip, queue: .main) { _ in
+                MainActor.assumeIsolated {
+                    asked += 1
+                    guard asked < 1000 else { return }
+                    controller.fitRoomBelowLastBlock()
+                    controller.measureBlockFrames()
+                }
+            }
+            defer { NotificationCenter.default.removeObserver(observer) }
+            controller.scrollToEnd()
+            #expect(asked < 20, "one scroll to the end asked for the room \(asked) times")
+            let end = clip.bounds.minY
+            let whole = controller.scrollView.contentInsets.bottom
+            let maximum = end - (whole - base)
+            for y in stride(from: end, through: maximum, by: -3) {
+                clip.scroll(to: NSPoint(x: 0, y: y))
+                #expect(abs(clip.bounds.minY - y) < 1, "the pane jumped from \(y) to \(clip.bounds.minY)")
+                #expect(abs(controller.scrollView.contentInsets.bottom - whole) < 0.5)
+            }
+            clip.scroll(to: NSPoint(x: 0, y: maximum - 40))
+            #expect(abs(clip.bounds.minY - (maximum - 40)) < 1)
+            #expect(abs(controller.scrollView.contentInsets.bottom - base) < 0.5)
+            controller.scrollToEnd()
+            #expect(abs(clip.bounds.minY - end) < 1)
+            for block in controller.document.blocks {
+                if let row = controller.rowFrame(block.id) {
+                    #expect(!(row.minY < -1 && row.maxY > 1), "a row stands cut at the top edge")
+                }
+            }
+        }
+    }
+
     /// Guards against Improve by owner that shows the top of the note, without the task or its card.
     @Test("A task and its card come into view together")
     func revealShowsTheTaskAndItsCard() async throws {

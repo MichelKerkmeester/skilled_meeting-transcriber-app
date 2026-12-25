@@ -911,8 +911,10 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
     /// The room that lets a list row cut at the top edge at the end of the note leave whole.
     /// Block heights vary, so the room comes from the measured frames of the row that stands
     /// cut at the maximum offset, and it is never more than that row. It is taken only while
-    /// the pane already rests at that maximum, so a note being read or typed in elsewhere
-    /// keeps its place and its room. A note shorter than the pane has no maximum past the
+    /// the pane stands at that maximum or inside the room past it, so a note being read or typed
+    /// in elsewhere keeps its place and its room. Every offset inside the room gives the same
+    /// answer: a room that went away halfway would throw the pane back to the maximum, and the
+    /// maximum asks for the room again. A note shorter than the pane has no maximum past the
     /// rest offset and never takes this room.
     private func endRestExtraRoom(baseBelow: CGFloat) -> CGFloat {
         guard !isLayoutDocument, !scrollsWithPage, presentation == .rendered else { return 0 }
@@ -924,8 +926,7 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
         let maxWithoutExtra = textView.frame.maxY + baseBelow - paneHeight
         guard maxWithoutExtra > -rem(topGap) + 0.5 else { return 0 }
         let current = scrollView.contentView.bounds.minY
-        let effectiveMax = textView.frame.maxY + scrollView.contentInsets.bottom - paneHeight
-        guard abs(current - maxWithoutExtra) <= 0.5 || abs(current - effectiveMax) <= 0.5 else { return 0 }
+        guard current >= maxWithoutExtra - 0.5 else { return 0 }
         // The frames stand in the space of the offset they were measured at. Measure again so
         // the row at the top edge is read where the pane stands now.
         measureBlockFrames()
