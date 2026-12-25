@@ -56,8 +56,8 @@ The band is the first section of the keyboard selection: active cards in time or
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/meetings-today-overview.swift` | Handler | line 426: TodayOverviewLogic groups the day into recorded, live and upcoming cards and builds the count line and the day line |
-| `native/sources/native-app/meetings-today-overview.swift` | Handler | line 655: TodayOverviewBand draws the header, the active cards, the finished disclosure and rows, and the day line |
+| `native/sources/native-app/meetings-today-overview.swift` | Handler | line 431: TodayOverviewLogic groups the day into recorded, live and upcoming cards and builds the count line and the day line |
+| `native/sources/native-app/meetings-today-overview.swift` | Handler | line 660: TodayOverviewBand draws the header, the active cards, the finished disclosure and rows, and the day line |
 | `native/sources/native-app/today-card-action.swift` | Handler | line 60: TodayCardActionLogic resolves the footer row action and hit routing of a Today card |
 | `native/sources/native-app/today-card-action.swift` | Handler | line 153: StopRecordingWarning names the meeting and says the recording will be finalized before a stop |
 | `native/sources/native-app/meetings-view.swift` | Handler | line 3776: todayBand draws the band, or the Up next line while it is folded |
