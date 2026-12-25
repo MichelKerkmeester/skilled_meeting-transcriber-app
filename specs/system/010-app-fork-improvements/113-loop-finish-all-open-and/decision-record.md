@@ -1794,6 +1794,17 @@ Words of the operator:
 Keep using cli vibe swarm as planned, fallback to deepseek opencode go 1214 max flash if needed
 ```
 
+### Q109
+<!-- source: chat:4003cac3-4252-403c-9d5b-efee7483b9d4:2026-12-25, 07:00 -->
+
+Words of the operator:
+```text
+Try muse ember for ui work
+No sonnet
+```
+
+Answer through the ask tool to how these words are meant: "Muse Ember, no Sonnet (Recommended)". Muse Ember 1.1 builds all UI from now on and Sonnet stops completely, also for design reviews. The lead reads every change and checks the pictures.
+
 <!-- /ANCHOR:operator-answers-verbatim -->
 
 ---
