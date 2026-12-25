@@ -516,6 +516,9 @@ extension EnvironmentValues {
         get { self[MeetingNowFrozenNowKey.self] }
         set { self[MeetingNowFrozenNowKey.self] = newValue }
     }
+
+    /// True for a picture that lays the veil over a drawn desktop, as the live veil lies over the real one.
+    @Entry var meetingNowRenderCoversDesktop = false
 }
 
 // MARK: - 11. ESCAPE MONITOR
@@ -955,6 +958,7 @@ struct MeetingNowOverlay: View {
     var m = TranscriberMetrics.fixed
 
     @Environment(\.meetingNowFrozenNow) private var frozenNow
+    @Environment(\.meetingNowRenderCoversDesktop) private var renderCoversDesktop
     @Environment(\.overlayArtworkThemeOverride) private var themeOverride
     @Environment(\.overlayArtworkQualityOverride) private var qualityOverride
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -1018,7 +1022,7 @@ struct MeetingNowOverlay: View {
                 animate: frozenNow == nil,
                 urgency: urgency,
                 now: frozenNow,
-                coversDesktop: frozenNow == nil
+                coversDesktop: frozenNow == nil || renderCoversDesktop
             )
             .contentShape(Rectangle())
             .onTapGesture {}

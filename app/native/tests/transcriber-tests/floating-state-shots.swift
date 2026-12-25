@@ -26,6 +26,8 @@ enum FloatingStateShots {
             veil("56r-meeting-now-zoom-200", "Meeting now veil while the main window is at 200 percent zoom: the card at twice the size where the display holds all of it, else at actual size", zoom: .percent200),
             veil("56s-meeting-now-zoom-150", "Meeting now veil in a 1225 by 800 window: the card at actual size at 100 percent, and grown by one factor to 708 points wide at 150", size: NSSize(width: 1_225, height: 800), zoom: nil),
             veil("56u-meeting-now-all-at-once-small", "Everything at once on a 520 by 600 surface: the three line title with dots, four names and a count, Also now, the blocked notice and the held key capsule, with the card and the capsule inside the surface", size: small, crowded: true, blocked: true, heldKey: true),
+            seeThrough("56v-meeting-now-see-through-white", "Meeting now veil with Reduce transparency on over a white window: the sharp window shows through the dark ground and the opaque card reads whole", bright: true),
+            seeThrough("56w-meeting-now-see-through-dark", "The same veil over a dark window: the window shows faintly and the card keeps its edge", bright: false),
         ]
     }
 
@@ -132,6 +134,34 @@ enum FloatingStateShots {
                                       previewKeyboardHint: heldKey)
                     .environment(\.meetingNowFrozenNow, SampleLibrary.base)
                     .environment(\.overlayArtworkThemeOverride, nil)
+            )
+        }, inVeilPanel: true)
+    }
+
+    /// The live ground under Reduce transparency, over a drawn window in place of the desktop.
+    private static func seeThrough(_ name: String, _ state: String, bright: Bool) -> Shot {
+        .init(name: name, state: state, size: NSSize(width: 1_120, height: 790), zoom: nil, prepare: { fixture in
+            fixture.showMeetingNowOverlay(started: false, noLink: false)
+        }, view: { fixture in
+            AnyView(
+                ZStack {
+                    VStack(alignment: .leading, spacing: 18) {
+                        ForEach(0..<24, id: \.self) { row in
+                            Text("Row \(row + 1) of a page in another window, with words of an ordinary size")
+                                .font(.system(size: 15))
+                                .foregroundStyle(bright ? Color.black : Color.white)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    .padding(32)
+                    .background(bright ? Color.white : Color.black)
+                    MeetingDisplayContent(appState: fixture.appState, controller: fixture.controller, blocked: false,
+                                          previewKeyboardHint: false)
+                        .environment(\.meetingNowFrozenNow, SampleLibrary.base)
+                        .environment(\.meetingNowRenderCoversDesktop, true)
+                        .environment(\.overlayArtworkThemeOverride, nil)
+                        .environment(\._accessibilityReduceTransparency, true)
+                }
             )
         }, inVeilPanel: true)
     }
