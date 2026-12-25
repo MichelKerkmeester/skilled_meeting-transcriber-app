@@ -68,7 +68,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Reopen the meeting and click **Transcript** again after a minute.
-2. Click **Live** during a resumed part and check that your words appear there.
+2. Click **Transcript** (or the transcript glyph) during a resumed part and check that your words appear in the live transcript pane.
 3. Check **Microphone** in **Permissions**, then resume again and speak one full sentence.
 
 ---

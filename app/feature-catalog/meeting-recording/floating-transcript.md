@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 Hovering the recording indicator during a meeting shows a compact live transcript panel beside it.
 
-A user sees it while a meeting records and uses its header to open the notes, switch between Live meeting and In person, pause or resume, hide the panel or copy the transcript. The mode control takes the room of the "Live" word, so a live meeting keeps only the green dot and a paused one still reads "Paused".
+A user sees it while a meeting records and uses its header to open the notes, switch between Live meeting and In person, pause or resume, hide the panel or copy the transcript. With a capture mode known the header shows no dot and no "Live" word, while "Paused" appears when paused. The capture mode row under the header shows the dot with the mode label and its detail. Only while no capture mode is known does the header show the dot with "Live" or "Paused".
 
 ---
 
@@ -23,7 +23,7 @@ A user sees it while a meeting records and uses its header to open the notes, sw
 
 `FloatingIndicatorController` owns a `FloatingMeetingTranscriptPanelController` and shows the panel when the pointer rests on the recording pill. The notch indicator hosts its own instance with `usesNotchBackground` set. `FloatingMeetingTranscriptPlacement` puts the panel on the side with room next to the indicator. It applies `screenInset` and clamps the frame to the visible screen.
 
-The header shows "Live transcript" as a button that opens the meeting notes. It also shows a dot with "Live" or "Paused", a pause button with the help text "Pause meeting" or "Resume meeting", a chevron that hides the panel and a copy control. Under the header, one row holds the model control of the running meeting, and a note when a live model dropped out. The panel stays open while the model list is open. The body lists the captions in order and opens at the bottom.
+The header shows "Live transcript" as a button that opens the meeting notes. With a capture mode known it shows no dot and no "Live" word ("Paused" appears when paused), while the capture mode row under the header shows the dot with the mode label and its detail. Only while no capture mode is known does it show the dot with "Live" or "Paused". It also shows a pause button with the help text "Pause meeting" or "Resume meeting", a chevron that hides the panel and a copy control. Under the header, one row holds the model control of the running meeting, and a note when a live model dropped out. The panel stays open while the model list is open. The body lists the captions in order and opens at the bottom.
 
 The panel uses a 360 by 320 point frame from `panelSize`. `FirstMouseHostingView` accepts the first click. `FloatingMeetingTranscriptInteraction` maps a click in the header to dismiss, copy, open meeting or toggle pause by its horizontal position. The "Show transcript on hover" toggle in the Meetings settings pane hides the panel when it is off.
 

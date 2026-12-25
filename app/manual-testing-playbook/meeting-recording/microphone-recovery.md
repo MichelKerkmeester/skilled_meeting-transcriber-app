@@ -35,21 +35,21 @@ Preconditions:
 
 1. Open Skilled Transcriber, click **Meetings** in the sidebar.
 2. Press Command-N on the **Meetings** list and wait until the header shows a running timer.
-3. In a window narrower than about 880 points click **Live**, or in a wider window read the live transcript beside the notes.
+3. In a window narrower than about 880 points click **Transcript** in the path bar, or in a wider window read the live transcript beside the notes.
 4. Play the fixture audio file of part B through the Mac speakers and read part A aloud.
 5. Open System Settings, click Sound, note the current input volume of the chosen input and drag that volume to zero.
 6. Watch the space under the recording bar for ten seconds.
 7. Click **Dictionary** in the sidebar, then click the recording row in the sidebar to return.
 8. Raise the input volume back and read part A aloud again.
-9. Watch the space under the recording bar and the **Live** view for fifteen seconds.
+9. Watch the space under the recording bar and the live transcript pane for fifteen seconds.
 
 ### Expected Signals
 
 - Step 2: the new meeting opens and its header shows a red dot beside a running timer.
-- Step 4: lines from the played audio and from your voice appear in the **Live** view.
-- Step 6: an amber notice with a warning triangle appears directly under the recording bar, reading **Microphone audio is silent. This meeting transcript may miss your side.** **Pause** and **Stop** stay where they were.
+- Step 4: lines from the played audio and from your voice appear in the live transcript pane.
+- Step 6: an amber notice with a warning triangle appears directly under the recording bar, reading **Microphone audio is silent. This meeting transcript may miss your side. Check the microphone in System Settings.** **Pause** and **Stop** stay where they were.
 - Step 7: on **Dictionary** the same words stand under the sidebar's recording row.
-- Step 9: the warning is gone and new lines with your words appear in the **Live** view.
+- Step 9: the warning is gone and new lines with your words appear in the live transcript pane.
 
 ### Evidence
 

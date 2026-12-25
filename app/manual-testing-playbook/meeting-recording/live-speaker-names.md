@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the provisional name on a remote caption of the **Live** tab. A fixture voice played through the Mac's speakers stands in for the far end of a call, and the app names it after the person whose confirmed voice sample it matches. It matters because a live name is a guess for the eye only. It must show while the meeting runs, and the transcript the meeting keeps must carry a label of its own.
+This scenario checks the provisional name on a remote caption of the live transcript pane. A fixture voice played through the Mac's speakers stands in for the far end of a call, and the app names it after the person whose confirmed voice sample it matches. It matters because a live name is a guess for the eye only. It must show while the meeting runs, and the transcript the meeting keeps must carry a label of its own.
 
 ---
 
@@ -31,7 +31,7 @@ Preconditions:
 
 - Feature ID: MUE-211
 - Feature Name: Live speaker names
-- Scenario Objective: A remote caption in the **Live** tab shows `Doctor Bramble (provisional)` while the meeting records, and the saved transcript carries no provisional marking.
+- Scenario Objective: A remote caption in the live transcript pane shows `Doctor Bramble (provisional)` while the meeting records, and the saved transcript carries no provisional marking.
 - Exact Prompt: `I want to see the name of a person I know on the live captions while my meeting records.`
 
 ### Exact Command Sequence
@@ -39,7 +39,7 @@ Preconditions:
 1. Open **Settings** and choose **Meetings**.
 2. In the **Transcription** section, note the state of **Show live speaker names** and **Remember voices**, then turn both on.
 3. Click **Meetings** in the sidebar, then press Command-N to start a meeting.
-4. Click **Live** in the meeting header and keep the tab in view.
+4. Choose **Transcript** in the path bar and keep the live transcript pane in view.
 5. Play the part B fixture audio file through the Mac's speakers.
 6. Read part A of the fixture script aloud at a normal pace while part B plays.
 7. Rest the pointer on a remote caption that carries a name.
@@ -50,7 +50,7 @@ Preconditions:
 
 - Step 2: both switches are on.
 - Step 3: a meeting opens and its header shows a red dot beside a running timer.
-- Step 4: the tab shows the caption list, and **Waiting for speech…** until the first caption arrives.
+- Step 4: the pane is empty until the first caption arrives.
 - Step 5: part B is audible from the Mac's speakers.
 - Step 6: captions arrive. The lines you read carry **You**, and the played-back lines carry **Others** at first, then their label changes to `Doctor Bramble (provisional)` in front of the time of day.
 - Step 7: the help text reads **Live guess. The saved transcript is named after the meeting ends.**
@@ -63,7 +63,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when a remote caption in the **Live** tab shows `Doctor Bramble (provisional)` while the meeting records, every line you read stays **You**, and the saved transcript carries no `(provisional)` marking.
+- PASS when a remote caption in the live transcript pane shows `Doctor Bramble (provisional)` while the meeting records, every line you read stays **You**, and the saved transcript carries no `(provisional)` marking.
 - FAIL when no remote caption carries a name while both switches are on and the person holds a confirmed sample, or a line you read carries a name, or the saved transcript shows `(provisional)`.
 
 ### Failure Triage

@@ -1,6 +1,6 @@
 ---
 title: "MUE-040 -- Live transcript"
-description: "This scenario checks Live transcript for MUE-040: the Live tab fills with captions and the dictionary correction shows in them."
+description: "This scenario checks Live transcript for MUE-040: the live transcript pane fills with captions and the dictionary correction shows in them."
 version: 1.0.0.0
 ---
 
@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that the **Live** tab fills with captions while a meeting records and that the dictionary correction for the fixture product shows in those captions. The correction is only visible when the model hears the product incorrectly, so the same sentence in the saved transcript decides the result.
+This scenario checks that the live transcript pane fills with turn rows while a meeting records and that the dictionary correction for the fixture product shows in those captions. The correction is only visible when the model hears the product incorrectly, so the same sentence in the saved transcript decides the result.
 
 ---
 
@@ -27,7 +27,7 @@ Preconditions:
 
 - Feature ID: MUE-040
 - Feature Name: Live transcript
-- Scenario Objective: The **Live** tab shows captions while speech arrives, its copy control confirms and the dictionary spelling appears in the live captions and the saved transcript.
+- Scenario Objective: The live transcript pane shows captions while speech arrives, its copy control confirms and the dictionary spelling appears in the live captions and the saved transcript.
 - Exact Prompt: `I want to watch the live captions during a meeting and see my dictionary spelling in them.`
 
 ### Exact Command Sequence
@@ -47,10 +47,10 @@ Preconditions:
 
 - Step 1: the dictionary row shows `vel more` on the left and `Velmoor` on the right.
 - Step 3: the meeting header shows the coral **Recording** tag and **Stop**.
-- Step 4: the live transcript shows caption bubbles with a speaker. Solid bubbles also show a time. A dashed bubble is the model's unfinished text and has no time.
+- Step 4: the live transcript shows turn rows with an avatar, speaker, time and message. The model's unfinished text is a streaming tail whose waveform and dots appear beside the running recorded time.
 - Step 5: My notes and Live transcript sit side by side under one header line, and the path bar offers three layout glyphs. The floating notes toolbar stays in its pane when a selection brings it up, and **Pause** and **Stop** are whole.
 - Step 6: the path bar offers **Notes** and **Transcript** and one pane shows at a time. The floating toolbar moves tools into its three dots menu, the waveform gets shorter, and **Pause** and **Stop** stay whole.
-- Step 7: a new bubble appears after each spoken sentence.
+- Step 7: a new turn row appears after each spoken sentence.
 - Step 8: **Copy** changes to **Copied**.
 - Step 10: the transcript holds the same sentences.
 
@@ -60,12 +60,12 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the **Live** tab fills with captions while you speak, **Copy** confirms and every product mention in a solid bubble and in the saved transcript reads `Velmoor`.
-- FAIL when the **Live** tab stays empty, a solid caption reads `vel more` while the dictionary holds that correction, or the solid captions and the saved transcript spell the product differently. A dashed bubble may still read `vel more`.
+- PASS when the live transcript pane fills with captions while you speak, **Copy** confirms and every product mention in a turn row and in the saved transcript reads `Velmoor`.
+- FAIL when the live transcript pane stays empty, a turn row reads `vel more` while the dictionary holds that correction, or the turn rows and the saved transcript spell the product differently. The streaming tail may still read `vel more`.
 
 ### Failure Triage
 
-1. Wait for the next transcribed chunk before judging an empty tab, because captions arrive per chunk.
+1. Wait for the next transcribed chunk before judging an empty pane, because captions arrive per chunk.
 2. Check that the dictionary entry still matches `vel more` and replaces it with `Velmoor`.
 3. Compare the same sentence in **Transcript**, which separates a live view problem from a dictionary problem.
 

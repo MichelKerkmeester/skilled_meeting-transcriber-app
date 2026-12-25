@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks where a live transcript line ends when a person speaks for longer than the audio chunk limit. It matters because a cut in the middle of a sentence splits the transcript and drops words at the seam. The cut itself has no control and cannot be started by hand, so this scenario reads the line breaks in the **Live** view.
+This scenario checks where a live transcript line ends when a person speaks for longer than the audio chunk limit. It matters because a cut in the middle of a sentence splits the transcript and drops words at the seam. The cut itself has no control and cannot be started by hand, so this scenario reads the line breaks in the live transcript pane.
 
 ---
 
@@ -34,14 +34,14 @@ Preconditions:
 
 1. Open Skilled Transcriber and click **Meetings** in the sidebar.
 2. Press Command-N on the **Meetings** list and wait until the header shows a running timer.
-3. Click **Live**.
+3. Click **Transcript** (or the transcript glyph on a wide window).
 4. Read `Then we keep the Kestrelite frames and drop the painted glass` aloud slowly, so the reading lasts about seven seconds.
 5. Stop speaking and wait until a **You** line appears.
 
 ### Expected Signals
 
 - Step 2: the new meeting opens and its header shows a red dot beside a running timer.
-- Step 3: the **Live** view is empty and waits for sound.
+- Step 3: the transcript pane is empty and waits for sound.
 - Step 4: no **You** line appears during the first six seconds, while you are still speaking.
 - Step 5: one **You** line holds the whole reading.
 
@@ -58,14 +58,14 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Repeat with a stopwatch and check that the reading lasts between five and eight seconds.
 2. Read one short phrase and check that a single **You** line holds it.
-3. Check that **Live** is selected and that a line appears at all after you stop.
+3. Check that **Transcript** is selected in the path bar and that a line appears at all after you stop.
 
 ---
 
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name that blocker, for example the **Live** view stays empty because no meeting audio reaches the transcript.
+- Skip: record `SKIP` when a precondition is missing and name that blocker, for example the live transcript pane stays empty because no meeting audio reaches the transcript.
 - Undo: click **Stop**, wait until the **Notes** and **Transcript** tabs are shown, then press Command-K, choose **Delete meeting…** and confirm **Delete**.
 
 ---

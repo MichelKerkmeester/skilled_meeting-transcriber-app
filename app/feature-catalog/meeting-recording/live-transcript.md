@@ -1,6 +1,6 @@
 ---
 title: "Live transcript"
-description: "The Live tab of a recording meeting shows committed captions and provisional streaming tails while speech is transcribed."
+description: "The live transcript pane of a recording meeting shows committed captions and provisional streaming tails while speech is transcribed."
 trigger_phrases:
   - "live transcript"
   - "live captions"
@@ -13,9 +13,9 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-The Live tab of a recording meeting shows committed captions and provisional streaming tails while speech is transcribed.
+The live transcript pane of a recording meeting shows committed captions and provisional streaming tails while speech is transcribed.
 
-A user opens the active meeting and selects "Live" next to "Notes". The view shows the speaker, the time and the text of each caption while the meeting continues.
+A user opens the active meeting and chooses Transcript in the path bar's layout control (or the transcript glyph on a wide page) to open the live transcript pane. The view shows the speaker, the time and the text of each caption while the meeting continues.
 
 ---
 

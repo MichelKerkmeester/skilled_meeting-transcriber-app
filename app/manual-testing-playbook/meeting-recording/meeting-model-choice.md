@@ -44,7 +44,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 1: the control names the default model. Its sections are **Next meeting** and **Default for new meetings**.
+- Step 1: the control names the default model. Its sections are **Default for new meetings** and **Only the next meeting you start**.
 - Step 2: the control on the card names the picked model.
 - Step 3: each of those models offers **Download**.
 - Step 4: the control names the model picked in step 2.
@@ -67,7 +67,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Read the note under the recording bar. It says when a chosen model could not run and which one took over.
 2. Check in **Models** that both meeting models read **Downloaded** or **Active**.
-3. A meeting that you start without the event uses the choice under **Next meeting**.
+3. A meeting that you start without the event uses the choice under **Only the next meeting you start**.
 
 ---
 

@@ -21,7 +21,7 @@ The control sits in the floating transcript panel and in the compact quick notes
 
 ## 2. HOW IT WORKS
 
-`RecordingPauseButton` shows "Pause" with `pause.fill` during a recording. While the meeting is paused it shows "Resume" with `play.fill` and the primary button style. The control and the panel entry are disabled when no meeting records.
+`RecordingPauseButton` shows "Pause" with `pause.fill` during a recording. While the meeting is paused it shows "Resume" with `play.fill` and the same bordered secondary button style as Pause. The control and the panel entry are disabled when no meeting records.
 
 The button calls `toggleMeetingRecordingPause`. `pauseMeetingRecording` requires a session that records, is not paused and is not stopping. It calls `pause` on `activeMeetingSession`, sets the indicator to paused and reports "Meeting paused" in the status bar. Inside `MeetingSession`, `pause` sets `captureLifecycle` to paused with a boundary. At the boundary the session flushes the streaming microphone, rotates the microphone and system chunks, fills a source that is away or quiet at that moment up to the other one, marks a pause boundary in the retained recording, resets the AEC and suspends the streaming partial sessions. Resume restores the partial sessions, and from that moment both sources are due: a microphone or call audio that comes back later leaves a gap that is filled with silence, so its lines keep their time. The part before the pause was already cut, so a live model that also writes the final text writes the part after the pause as well.
 
