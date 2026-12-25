@@ -367,7 +367,6 @@ struct DesignTokenExportTests {
         ("previewGrowth", Double(TranscriberPageGrid.previewGrowth)),
         ("narrowBreakpoint", Double(TranscriberPageGrid.narrowBreakpoint)),
         ("twoColumnBreakpoint", Double(TranscriberPageGrid.twoColumnBreakpoint)),
-        ("widgetTilesBreakpoint", Double(TranscriberPageGrid.widgetTilesBreakpoint)),
     ]
 
     /// The exported key of a chart metric role: its Swift name with the `chart` prefix.

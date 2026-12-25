@@ -141,11 +141,11 @@ struct DesignTokenRoleTests {
                 "the Veil rows must stay outside the colour role map")
 
         let rows = try #require(Self.veilRows(in: text))
-        #expect(rows.count == 14, "the Veil mapping carries \(rows.count) rows, expected 14")
+        #expect(rows.count == 13, "the Veil mapping carries \(rows.count) rows, expected 13")
         let concepts = [
             "Popup row height", "List inset", "Text opacities", "Popup radius", "Menu surface glass",
             "Fourteen overlay layouts", "Theme palettes", "Bundled display fonts", "VeilPicker",
-            "Countdown ring", "Urgency glow", "Click ripples", "Widget cards", "Menu bar icon",
+            "Countdown ring", "Urgency glow", "Click ripples", "Menu bar icon",
         ]
         for concept in concepts {
             #expect(rows.contains { $0[0].contains(concept) }, "missing the Veil mapping row for \(concept)")
