@@ -114,6 +114,7 @@ These tokens extend the semantic tier for the ported overlay artwork only. Chrom
 | `TranscriberTheme.ArtworkTokens.glassFillOpacity` | 0.05 | White fill over the glass overlay surface, from `Veil/Sources/Veil/Popups/UITokens.swift:59` |
 | `TranscriberTheme.ArtworkTokens.glassBorderOpacity` | 0.2 | Border of the glass overlay surface, from `Veil/Sources/Veil/Popups/UITokens.swift:61` |
 | `TranscriberTheme.ArtworkTokens.desktopDimFloor` | 0.55 | The least the veil darkens the blurred desktop behind the Meeting now notice, set in the app |
+| `TranscriberTheme.ArtworkTokens.desktopDimReducedTransparency` | 0.75 | The plain dark layer over the sharp desktop behind the Meeting now notice when Reduce transparency is on, set in the app |
 | `TranscriberTheme.ArtworkTokens.glowRestOpacity` | 0.55 | Urgency glow at rest, from `Veil/Sources/Veil/OverlayView.swift:430` |
 | `TranscriberTheme.ArtworkTokens.glowBoost` | 0.5 | Build-up glow boost, from `Veil/Sources/Veil/Urgency.swift:135` |
 | `TranscriberTheme.ArtworkTokens.glowRadius` | 22 | Glow radius in points, from `Veil/Sources/Veil/OverlayView.swift:430` |

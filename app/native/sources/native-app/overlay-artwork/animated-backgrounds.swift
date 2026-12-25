@@ -571,6 +571,13 @@ private struct OverlayDesktopBlur: NSViewRepresentable {
     func updateNSView(_ view: NSVisualEffectView, context: Context) {}
 }
 
+/// The ground under a blur theme, including whether the desktop itself shows through.
+enum OverlayDesktopGround: Equatable {
+    case blurred(dim: Double)
+    case seeThrough(dim: Double)
+    case opaque
+}
+
 /// The full-window artwork layer behind the meeting card: the theme background, optional effect,
 /// tint, grain, vignette and urgency glow. Reduce Motion and the static tier hold every layer
 /// still, and a frozen moment produces the same pixels on every render.
@@ -589,11 +596,14 @@ struct OverlayBackgroundView: View {
 
     private var frozenNow: Date? { now ?? environmentFrozenNow }
 
-    /// How dark the ground over the blurred desktop is, nil where the ground stays opaque. The floor
-    /// keeps a bright window behind the veil dim, also under a theme that asks for no dimming.
-    static func desktopDim(style: ThemeStyle, coversDesktop: Bool, reduceTransparency: Bool) -> Double? {
-        guard style.background == .blur, coversDesktop, !reduceTransparency else { return nil }
-        return min(1, max(style.dim, TranscriberTheme.ArtworkTokens.desktopDimFloor))
+    /// macOS draws a blur view opaque under Reduce transparency, so that setting dims the sharp
+    /// desktop with a plain layer instead. No desktop behind the view keeps the opaque ground.
+    static func desktopGround(style: ThemeStyle, coversDesktop: Bool, reduceTransparency: Bool) -> OverlayDesktopGround {
+        guard style.background == .blur, coversDesktop else { return .opaque }
+        if reduceTransparency {
+            return .seeThrough(dim: TranscriberTheme.ArtworkTokens.desktopDimReducedTransparency)
+        }
+        return .blurred(dim: min(1, max(style.dim, TranscriberTheme.ArtworkTokens.desktopDimFloor)))
     }
     private var moving: Bool {
         OverlayMotion.artworkAnimates(quality: quality, reduceMotion: systemReduceMotion, frozenNow: frozenNow, animate: animate)
@@ -623,11 +633,14 @@ struct OverlayBackgroundView: View {
         let style = theme.style
         switch style.background {
         case .blur:
-            if let dim = Self.desktopDim(style: style, coversDesktop: coversDesktop,
-                                         reduceTransparency: reduceTransparency) {
+            switch Self.desktopGround(style: style, coversDesktop: coversDesktop,
+                                      reduceTransparency: reduceTransparency) {
+            case .blurred(let dim):
                 OverlayDesktopBlur()
                 Rectangle().fill(TranscriberTheme.backgroundDeep.opacity(dim))
-            } else {
+            case .seeThrough(let dim):
+                Rectangle().fill(TranscriberTheme.backgroundDeep.opacity(dim))
+            case .opaque:
                 Rectangle().fill(TranscriberTheme.backgroundDeep)
             }
         case .solid:

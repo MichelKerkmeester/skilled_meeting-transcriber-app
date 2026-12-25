@@ -1042,6 +1042,8 @@ extension TranscriberTheme {
 
         /// The least the veil darkens the blurred desktop behind it.
         static let desktopDimFloor = 0.55
+        /// The plain dark layer over the sharp desktop when macOS reduces transparency.
+        static let desktopDimReducedTransparency = 0.75
 
         /// Urgency glow at rest, the build-up boost, the radius and the radius growth.
         static let glowRestOpacity = 0.55

@@ -114,20 +114,30 @@ struct OverlayArtworkTests {
         }
     }
 
-    @Test("only a blur theme over the live desktop shows it, always dimmed, and never with reduced transparency")
-    func desktopShowsThroughTheBlurOnly() {
+    @Test("a blur theme over the live desktop uses blurred, see-through or opaque ground")
+    func desktopGroundMatchesTheThemeAndTransparencySetting() {
         for theme in OverlayThemeCatalog.builtIn {
-            let dim = OverlayBackgroundView.desktopDim(style: theme.style, coversDesktop: true, reduceTransparency: false)
-            #expect((dim != nil) == (theme.style.background == .blur), "\(theme.id)")
-            #expect(OverlayBackgroundView.desktopDim(style: theme.style, coversDesktop: false, reduceTransparency: false) == nil)
-            #expect(OverlayBackgroundView.desktopDim(style: theme.style, coversDesktop: true, reduceTransparency: true) == nil)
+            let dim = min(1, max(theme.style.dim, TranscriberTheme.ArtworkTokens.desktopDimFloor))
+            let blurred: OverlayDesktopGround = theme.style.background == .blur ? .blurred(dim: dim) : .opaque
+            #expect(OverlayBackgroundView.desktopGround(style: theme.style, coversDesktop: true, reduceTransparency: false) == blurred,
+                    "\(theme.id)")
+            let seeThrough: OverlayDesktopGround = theme.style.background == .blur
+                ? .seeThrough(dim: TranscriberTheme.ArtworkTokens.desktopDimReducedTransparency)
+                : .opaque
+            #expect(OverlayBackgroundView.desktopGround(style: theme.style, coversDesktop: true, reduceTransparency: true) == seeThrough,
+                    "\(theme.id)")
+            #expect(OverlayBackgroundView.desktopGround(style: theme.style, coversDesktop: false, reduceTransparency: false) == .opaque)
+            #expect(OverlayBackgroundView.desktopGround(style: theme.style, coversDesktop: false, reduceTransparency: true) == .opaque)
         }
         var bright = ThemeStyle()
         bright.dim = 0
-        #expect(OverlayBackgroundView.desktopDim(style: bright, coversDesktop: true, reduceTransparency: false)
-            == TranscriberTheme.ArtworkTokens.desktopDimFloor)
+        #expect(OverlayBackgroundView.desktopGround(style: bright, coversDesktop: true, reduceTransparency: false)
+            == .blurred(dim: TranscriberTheme.ArtworkTokens.desktopDimFloor))
         bright.dim = 0.9
-        #expect(OverlayBackgroundView.desktopDim(style: bright, coversDesktop: true, reduceTransparency: false) == 0.9)
+        #expect(OverlayBackgroundView.desktopGround(style: bright, coversDesktop: true, reduceTransparency: false)
+            == .blurred(dim: 0.9))
+        #expect(OverlayBackgroundView.desktopGround(style: bright, coversDesktop: true, reduceTransparency: true)
+            == .seeThrough(dim: TranscriberTheme.ArtworkTokens.desktopDimReducedTransparency))
     }
 
     // MARK: - Shaders
