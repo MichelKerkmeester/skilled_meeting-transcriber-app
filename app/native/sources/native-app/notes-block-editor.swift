@@ -951,8 +951,14 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
         measureBlockFrames()
     }
 
-    /// Scrolls as far as the content insets allow, clamped by the clip view itself.
+    /// Scrolls as far as the content insets allow, clamped by the clip view itself. A note that fits
+    /// its pane has no end to go to. Its text view still fills the pane, so the clip view would let
+    /// the room above the first line scroll away.
     private func scrollToMaximumOffset() {
+        guard rem(topGap) + documentHeight + scrollView.contentInsets.bottom > scrollView.bounds.height + 0.5 else {
+            scrollToRest()
+            return
+        }
         let clip = scrollView.contentView
         let past = NSPoint(x: clip.bounds.minX, y: textView.frame.maxY + scrollView.contentInsets.bottom)
         clip.scroll(to: clip.constrainBoundsRect(NSRect(origin: past, size: clip.bounds.size)).origin)
