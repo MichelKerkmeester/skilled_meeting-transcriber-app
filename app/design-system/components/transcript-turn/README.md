@@ -1,6 +1,6 @@
 #### Transcript turn
 
-One speaker turn of a saved or live transcript. The saved gutter gives every turn the same left edge, while the live layout puts the avatar, name and time above an indented streaming message. Tier 1, a single molecule built from the avatar, time link and shared search highlight. Follows Untitled UI's avatar and list patterns and the React Aria list semantics.
+One speaker turn of a saved or live transcript. The saved gutter holds each time by its trailing edge so the digits end on one line whatever their length, and a time without a button keeps the pill's side room so its digits end under the rest, while the live layout puts the avatar, name and time above an indented streaming message. Tier 1, a single molecule built from the avatar, time link and shared search highlight. Follows Untitled UI's avatar and list patterns and the React Aria list semantics.
 
 **Anatomy.** A time gutter with a `TranscriberTimeLink`, a fixed 118 point speaker column with a 24 point avatar and 12 point semibold name, and the 14 point message at a 22 point line height. Time, avatar, name and the first line of the message share the centre of a 24 point first line box, and later lines hang below it. The live layout stacks a 24 point avatar, 13 point semibold name, 12 point time and a 32 point indented 14 point message. A hairline separates saved rows.
 
