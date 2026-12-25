@@ -871,8 +871,8 @@ private struct CalendarEventForm: View {
             }
             if !sharesTimeRow {
                 CalendarFormRow(label: "All day") {
-                    Spacer(minLength: 0)
                     allDaySwitch
+                    Spacer(minLength: 0)
                 }
             }
             if refusedTyping {
