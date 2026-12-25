@@ -6,6 +6,8 @@ The left Setup rail of the onboarding window: the coral diamond waveform mark an
 
 **Variants and sizes.** One size with no axis. The rail is 195 points wide plus the 1 point hairline, 196 points in total. Rows have one current plate, completed rows carry a light accent check disk with no plate, upcoming rows carry a `listBorder` ring, and the shared Permissions and Meetings view draws both rows as current while the count reads `4–5 of 8`. Active steps come from the chosen use case, so a meetings-only flow shows six rows with a matching count.
 
+**Scrolling and privacy spacing.** When the rail is too short, the step list scrolls and reveals the current step on appear and whenever `currentStep` changes. `Spacer(minLength:)` keeps at least 14 points between the last step and the privacy block. The foot below that block has `minHeight` 8 and `maxHeight` 24 points and gives way before the steps.
+
 **States.** Completed, current and upcoming. Completed rows use an `accent` disk with `onAccent` check and `textSecondary` medium label. The current row uses the `surfaceSelected` plate, an `accent` numbered disk with `onAccent` ink and a `textPrimary` semibold label. Upcoming rows use a clear plate, a `listBorder` ring, `listAsh` number and medium label. The privacy block never changes.
 
 **Keyboard and accessibility.** No widget pattern, static navigation text. Each row is one combined element read in order with its state in words: Completed, Current or Upcoming. The brand mark, indicators, hairline and lock glyph are hidden from VoiceOver. The header reads Step followed by the count, and the privacy block reads as one statement.

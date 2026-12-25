@@ -4,7 +4,7 @@ A Phosphor glyph for an SF Symbol name that comes from stored data, an imported 
 
 **Anatomy.** One slot, the `glyph`, drawn by `TranscriberPhosphorIcon` at the given size and the translated weight and badge. A name with no Phosphor counterpart draws the system symbol at the same optical size without changing the stored value.
 
-**Variants and sizes.** One axis-less component in the four sizes of Icon: `glyphSmall` 14, `glyphMedium` 16, `glyphLarge` 20 and `glyphDisplay` 32. An optional `weight` override lets an empty state draw its display glyph with the Regular display weight. The translation table holds the stored names and composes a badge for the weak matches.
+**Variants and sizes.** One axis-less component in the five theme glyph sizes: `glyphMicro` 10, `glyphSmall` 14, `glyphMedium` 16, `glyphLarge` 20 and `glyphDisplay` 32. An optional `weight` override lets an empty state draw its display glyph with the Regular display weight. The translation table holds the stored names and composes a badge for the weak matches.
 
 **States.** No interaction states. The enclosing control supplies ink and state. The translation runs on read every time and is never written back to stored data.
 
