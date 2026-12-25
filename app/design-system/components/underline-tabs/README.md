@@ -12,7 +12,7 @@ The underlined tab row of a page header or pane. Tier 1, a single component. Fol
 
 **Usage.**
 
-- Use it for in-page tabs such as a Settings pane or the chat inspector.
+- Use it for in-page tabs such as the Notes and Transcript tabs above a finished meeting document.
 - Use `TranscriberToolbarTabs` for the Settings page section navigation.
 
 - Pass `scrolls` where the row can be wider than its place. The tabs then scroll in a `TranscriberTabScroller`, which keeps the open tab in sight, over a rule that stays put. While the row scrolls, each edge of the scroller holds an inset of the caret glyph and `spacing8`, outside the scrolling place, so no tab rests under a caret. A row that fits takes no inset. A caller that sizes whole tabs itself fills `TranscriberTabStripLogic.restingPlace` and passes `tabsFillRestingPlace`.
