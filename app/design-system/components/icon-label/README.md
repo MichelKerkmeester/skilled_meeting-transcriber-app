@@ -4,7 +4,7 @@ A glyph and a title set as one label from a shared control size. Tier 1, a singl
 
 **Anatomy.** Two slots in drawing order: the `icon` glyph in a fixed square frame and the `title` text beside it. The spacing defaults to `spacing6` and can be overridden.
 
-**Variants and sizes.** `size` takes `compact`, `regular` or `large`, which sets the glyph frame to the `glyphSmall`, `glyphMedium` or `glyphLarge` role. `showsTitle` hides the title while keeping the glyph slot for an icon-only label.
+**Variants and sizes.** `size` takes `compact`, `regular` or `large`, which sets the glyph frame to the `glyphSmall`, `glyphMedium` or `glyphLarge` role. `size` also sets the title type: caption medium at `compact` and `regular`, callout medium at `large`, so the words grow with the zoom as the glyph does. `showsTitle` hides the title while keeping the glyph slot for an icon-only label.
 
 **States.** No states of its own. The enclosing `Button` or row paints hover, pressed, focused, selected and disabled ink through its own component.
 

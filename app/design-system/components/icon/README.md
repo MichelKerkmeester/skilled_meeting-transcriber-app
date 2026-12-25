@@ -1,10 +1,10 @@
 #### Icon
 
-A Phosphor glyph drawn as a SwiftUI vector at one of the four design-system sizes. Tier 1, a single component. Follows Untitled UI's Button leading-icon slot for placement and Radix's Accessible Icon for the accessibility split.
+A Phosphor glyph drawn as a SwiftUI vector at one of the five design-system sizes. Tier 1, a single component. Follows Untitled UI's Button leading-icon slot for placement and Radix's Accessible Icon for the accessibility split.
 
 **Anatomy.** Two slots in drawing order: the `glyph`, a filled Phosphor path on a 256 unit grid scaled into the square frame, and the optional `badge`, a small second Phosphor glyph at the lower trailing corner. With a badge the main glyph takes 84 percent of the frame and the badge 54 percent, with an 8 percent gap cut out of the main glyph around the badge.
 
-**Variants and sizes.** Two axes. `weight` has `line` (Bold, the default), `state` (Fill, for play, pause, stop, record and check) and `display` (Regular, for 24 points and up). `badge` has `none` plus twelve composed badges: `plus`, `gear`, `warning`, `questionMark`, `arrowRight`, `microphone`, `magnifyingGlass`, `check`, `record`, `waveform`, `text` and `chat`. Four sizes: `glyphSmall` 14, `glyphMedium` 16, `glyphLarge` 20 and `glyphDisplay` 32, all `rem` roles.
+**Variants and sizes.** Two axes. `weight` has `line` (Bold, the default), `state` (Fill, for play, pause, stop, record and check) and `display` (Regular, for 24 points and up). `badge` has `none` plus twelve composed badges: `plus`, `gear`, `warning`, `questionMark`, `arrowRight`, `microphone`, `magnifyingGlass`, `check`, `record`, `waveform`, `text` and `chat`. Five sizes: `glyphMicro` 10, `glyphSmall` 14, `glyphMedium` 16, `glyphLarge` 20 and `glyphDisplay` 32, all `rem` roles.
 
 **States.** No interaction states. The glyph takes the surrounding element's foreground role. A state glyph takes the state weight and a display glyph the display weight. The app never draws hover, pressed, focused or disabled variants of a glyph.
 
