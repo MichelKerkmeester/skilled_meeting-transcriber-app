@@ -16,7 +16,7 @@ This scenario covers rolling up open action items for a week for `OPS-003`. It f
 
 ### Why This Matters
 
-The app has no roll-up of meeting action items. This roll-up is how the operator sees what is still open across the week.
+The app offers an on-demand My next steps Chat action for explicitly assigned next steps. This scenario checks the collector's deterministic unticked-checkbox roll-up and owner grouping.
 
 ---
 

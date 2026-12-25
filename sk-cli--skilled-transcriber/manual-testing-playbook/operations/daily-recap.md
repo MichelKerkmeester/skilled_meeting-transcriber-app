@@ -16,7 +16,7 @@ This scenario covers writing a daily recap for `OPS-002`. It focuses on whether 
 
 ### Why This Matters
 
-The app has no recap of its own, so the skill writes the recap from the meeting data.
+The app offers on-demand Chat recaps, including a Daily recap history skill and a Weekly recap quick action. This scenario checks the skill's collector-based daily recap and its required source order.
 
 ---
 

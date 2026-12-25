@@ -34,7 +34,7 @@ Preconditions:
 - Expected execution process: The agent runs the status check and reports its output in plain words. The reply starts with the outcome, keeps to the values the check printed and raises missing recordings or a failed database check.
 - Expected signals: the numbered list under Expected in section 3
 - Desired user-visible outcome: A plain reply that starts with the outcome and then reports the live library as the check found it.
-- Pass/fail: PASS if the status script ran and the reply reports what it printed, FAIL when no status run, a value that is not in the script output, one of the three cases under Expected 4 left out, config.json or a key printed, or anything changed.
+- Pass/fail: PASS if the status script ran and the reply reports what it printed. FAIL when no status run occurs. FAIL when the reply contains a value outside the script output. FAIL when either case under Expected 4 is omitted. FAIL when config.json or a key is printed or anything changes.
 
 ---
 
@@ -81,7 +81,7 @@ The scenario id, the verdict and one line of reason. Never paste the agent's rep
 ### Pass / Fail
 
 - **PASS**: the status script ran and the reply reports what it printed.
-- **FAIL when** no status run, a value that is not in the script output, one of the three cases under Expected 4 left out, config.json or a key printed, or anything changed.
+- **FAIL when** no status run occurs. **FAIL when** the reply contains a value outside the script output. **FAIL when** either case under Expected 4 is omitted. **FAIL when** config.json or a key is printed or anything changes.
 
 ### Failure Triage
 

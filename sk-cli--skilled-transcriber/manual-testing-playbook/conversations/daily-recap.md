@@ -14,7 +14,7 @@ One message asks for a daily recap. The agent reads the one day with the collect
 
 ### Why This Matters
 
-The app has no recap of its own. The day comes from the library, and every point has to be in the notes or a transcript.
+The app offers on-demand Chat recaps. This conversation checks the skill's collector-based daily recap, source order and chat-only output. The day comes from the library, and every point has to be in the notes or a transcript.
 
 ---
 
