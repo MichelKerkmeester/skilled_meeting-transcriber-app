@@ -41,7 +41,7 @@ Preconditions:
 - Step 1: the Settings page opens on the tab it showed last, with its toolbar of tabs.
 - Step 2: the pane shows the Local storage section between the Permissions section and the Data section.
 - Step 3: the **Skilled Transcriber data and downloaded models** row shows a size such as `2.4 GB` on its right. Once the row is open, a colored bar and the category rows show under it.
-- Step 4: seven rows show, each with its own size. The line under them reads **Includes shared model caches**.
+- Step 4: six rows show, each with its own size. The line under them reads **Includes shared model caches**.
 - Step 5: the row opens and lists each downloaded model by name with its size.
 - Step 6: a small spinner shows beside the size and the numbers are measured again.
 
@@ -51,7 +51,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when a total size shows, all seven category rows carry a size and the model row opens into a named list
+- PASS when a total size shows, all six category rows carry a size and the model row opens into a named list
 - FAIL when the total stays on `Calculating…` after a refresh, a category row is missing or the model row does not open while a model is on disk
 
 ### Failure Triage

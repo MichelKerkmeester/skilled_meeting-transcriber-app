@@ -4293,7 +4293,7 @@ Prompt: `I want to see how much disk space Skilled Transcriber and its downloade
 
 Needs: model-download
 
-Desired user-visible outcome: A total size shows, all seven category rows carry a size and the model row opens into a named list.
+Desired user-visible outcome: A total size shows, all six category rows carry a size and the model row opens into a named list.
 
 #### Test Execution
 > **Feature File:** [MUE-203](app-shell/storage-usage.md)
