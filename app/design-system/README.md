@@ -1714,11 +1714,11 @@ Component page: [Avatar](./components/avatar/README.md)
 
 #### List section header
 
-The quiet label over a group of list rows, with an optional count and fold control. Tier 1, a single static header component. Follows [Untitled UI's Sidebar navigations](https://www.untitledui.com/react/components/sidebar-navigations) for section subheadings inside a navigation list and [shadcn/ui's Sidebar](https://ui.shadcn.com/docs/components/sidebar) for a group label that names the rows below it.
+The quiet or prominent label over a group of list rows, with an optional count and fold control. Tier 1, a single header component with two forms. Follows [Untitled UI's Sidebar navigations](https://www.untitledui.com/react/components/sidebar-navigations) for section subheadings inside a navigation list and [shadcn/ui's Sidebar](https://ui.shadcn.com/docs/components/sidebar) for a group label that names the rows below it.
 
-**Anatomy.** Three slots: the `title` in the metadata medium ink in sentence case, the optional `count` in tabular figures beside it, and the optional `disclosure` control on the trailing edge that folds the group. The header is 24 points high with the page inset, and a hairline or spacing separates it from the rows below.
+**Anatomy.** Three slots: the `title` in sentence case, the optional `count` in tabular figures beside it, and the optional `disclosure` control that folds the group. The quiet form keeps the metadata medium ink and 10 point top inset. The prominent form uses 14 point semibold `headline` in `textPrimary`, 16 points above and 8 below, with an optional `listHairline` divider above the heading.
 
-**Variants and sizes.** One size and one tone, the section ink from the theme ramp. The header may show a title alone, a title with a count or a title with a disclosure. There is no axis.
+**Variants and sizes.** The `style` axis has `quiet` and `prominent`. `showsDivider` adds the prominent divider above every section but the first. The header may show a title alone, a title with a count or a title with a disclosure.
 
 **States.** Rest, and collapsed or expanded when it hosts a fold. No hovered state is drawn, and a hover shows the full title as a help tooltip. The disclosure rotates and carries its expanded value, while the header text itself takes no state. It never disables.
 
@@ -1726,11 +1726,12 @@ The quiet label over a group of list rows, with an optional count and fold contr
 
 **Usage.**
 
-- Use it above a group of list rows, such as Starters and Custom on the Templates page.
+- Use the quiet form above groups such as Starters and Custom on the Templates page.
+- Use the prominent form for the category sections in Models and the area sections in Shortcuts, with a divider above every section but the first.
 - Use `TranscriberFormSectionHeader` inside a guided form block, where a help line and trailing control belong.
 - Use `TranscriberTableGroupHeader` inside an editable table.
 
-Swift: `TranscriberListSectionHeader(title:count:countLabel:isCollapsed:onToggle:)` in `design-system/molecules/section-header.swift`.
+Swift: `TranscriberListSectionHeader(title:style:showsDivider:count:countLabel:isCollapsed:onToggle:)` in `design-system/molecules/section-header.swift`.
 
 Component page: [List section header](./components/section-header/README.md)
 

@@ -374,13 +374,24 @@
    "tier": 1,
    "swiftType": "TranscriberListSectionHeader",
    "file": "design-system/molecules/section-header.swift",
-   "axes": [],
+   "axes": [
+    {
+     "property": "style",
+     "swiftEnum": "TranscriberListSectionHeader.Style",
+     "values": [
+      "quiet",
+      "prominent"
+     ]
+    }
+   ],
    "slots": [
     "title",
     "count",
     "disclosure"
    ],
-   "parts": [],
+   "parts": [
+    "divider"
+   ],
    "model": [],
    "readme": "README.md#list-section-header",
    "html": "design-system.html#list-section-header",
