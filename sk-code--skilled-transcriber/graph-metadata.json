@@ -9,6 +9,7 @@
     "pathMarkers": [
       "app/native/",
       "app/maintenance/",
+      "app/scripts/",
       "scripts/app.sh",
       "scripts/gate-config.sh",
       "scripts/checks/"
@@ -20,6 +21,12 @@
       "GATE_TEST_FILTERS"
     ]
   },
+  "fileLabels": [
+    {
+      "path": "app/scripts/generate_dmg_background.py",
+      "requires": ["TRANSCRIBER"]
+    }
+  ],
   "edges": {
     "depends_on": [],
     "enhances": [],

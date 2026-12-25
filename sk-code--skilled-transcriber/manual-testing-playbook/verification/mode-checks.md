@@ -14,7 +14,7 @@ version: 1.1.0.0
 
 # MU-003 -- Mode document and changelog checks
 
-This scenario checks the local evidence the mode can prove without the machine-global Skilled wiring. It validates every mode document, the changelog shape, the playbook, the markdown links and the graph metadata JSON.
+This scenario checks the local evidence the mode can prove without the machine-global Skilled wiring. It validates every mode document, the changelog shape, the playbook and the graph metadata JSON. It records the markdown-link walk as SKIP when its fixed ROOTS cannot cover this root-level tree.
 
 ---
 
@@ -30,9 +30,9 @@ A routing run needs the wired advisor. The document checks run anywhere. This sc
 - Real user request: `Is the code skill still in order?`
 - Prompt: `Check that the documents of the Skilled Transcriber code skill pass their validators.`
 - Expected execution process: The agent runs each validator over the skill folder and reports one result per check.
-- Expected signals: `validate_document.py` reports no blocking errors on `SKILL.md`, `README.md`, every reference, checklist, template, playbook and changelog file. `check_changelog_shape.py` on the newest changelog entry prints `PASS` with `fail=0`. The playbook validator prints `PASS`. `graph-metadata.json` parses as JSON and carries the `TRANSCRIBER` block.
-- Desired user-visible outcome: one line per check, with any failure first.
-- Pass/fail: PASS if every command passes. FAIL if any validator reports an error.
+- Expected signals: `validate_document.py` reports no blocking errors on `SKILL.md`, `README.md`, every reference, checklist, template, playbook and changelog file. `check_changelog_shape.py` on `v0.1.4.0.md` prints `PASS` with `fail=0`. The playbook validator prints `PASS`. `graph-metadata.json` parses as JSON and carries the `TRANSCRIBER` block. The recorder writes `results.csv`, `README.md` and `source.md`.
+- Desired user-visible outcome: one line per applicable check, with any failure first and a named reason for each SKIP.
+- Pass/fail: PASS if every applicable command passes and each SKIP names its reason. FAIL if any applicable validator reports an error or a run folder is written by hand.
 
 ---
 
@@ -44,25 +44,26 @@ A routing run needs the wired advisor. The document checks run anywhere. This sc
 
 ### Commands
 
-1. Run `validate_document.py` on each mode document with its type.
-2. Run `check_changelog_shape.py` on the newest entry in `sk-code--skilled-transcriber/changelog/`. `README.md` and the entries `v0.1.0.0.md` and `v0.1.1.0.md` keep their historical shape and are not checked.
-3. Run `validate-playbook-package.cjs --package <this playbook folder> --repo-root <this repository>`.
-4. Run `check-markdown-links.cjs` over the mode folder.
+1. Run `python3 <Skilled>/.skilled/skills/sk-doc/scripts/validate_document.py <file> --type <type>` on each mode document with its type.
+2. Run `python3 <Skilled>/.skilled/skills/sk-doc/sk-create-changelog/scripts/check_changelog_shape.py sk-code--skilled-transcriber/changelog/v0.1.4.0.md`. `README.md` and the entries `v0.1.0.0.md` and `v0.1.1.0.md` keep their historical shape and are not checked.
+3. Run `node <Skilled>/.skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --package sk-code--skilled-transcriber/manual-testing-playbook --repo-root "$PWD"`.
+4. Run `node <Skilled>/.skilled/skills/system-spec-kit/runtime/cli/check-markdown-links.cjs` with no folder argument only where the mode is really under its fixed ROOTS. For this root-level skill, record SKIP because the walk does not cover this tree and skips symlinks.
 5. Parse the metadata with `python3 -m json.tool sk-code--skilled-transcriber/graph-metadata.json`.
-6. Record each result in `verdicts.csv`.
+6. Capture each result in `<verdicts.csv>` with the header `scenario_id,verdict,reason,evidence` as recorder input.
+7. Invoke the recorder with the root persistence command and this input.
 
 ### Expected
 
-`validate_document.py` reports no blocking errors on `SKILL.md`, `README.md`, every reference, checklist, template, playbook and changelog file. `check_changelog_shape.py` on the newest changelog entry prints `PASS` with `fail=0`. The playbook validator prints `PASS`. `graph-metadata.json` parses as JSON and carries the `TRANSCRIBER` block.
+`validate_document.py` reports no blocking errors on `SKILL.md`, `README.md`, every reference, checklist, template, playbook and changelog file. `check_changelog_shape.py` on `v0.1.4.0.md` prints `PASS` with `fail=0`. The playbook validator prints `PASS`. `graph-metadata.json` parses as JSON and carries the `TRANSCRIBER` block. The recorder writes `results.csv`, `README.md` and `source.md`.
 
 ### Evidence
 
-The scenario id, the verdict, a one-line reason and the output of each command. Nothing from the operator's meeting library.
+The scenario id, the verdict, a one-line reason and the output of each applicable command. Name every SKIP and its reason. Keep the recorder input and the three recorded files. Nothing from the operator's meeting library.
 
 ### Pass / Fail
 
-- **Pass**: every command passes.
-- **Fail**: any validator reports an error.
+- **Pass**: every applicable command passes and each SKIP names its reason.
+- **Fail**: any applicable validator reports an error or a run folder is written by hand.
 
 ### Failure Triage
 
@@ -71,7 +72,7 @@ The scenario id, the verdict, a one-line reason and the output of each command. 
 
 ### Skip
 
-Record `SKIP` when the Skilled checkout with the validators is missing. Name it in the reason line.
+Record `SKIP` when the Skilled checkout with the validators is missing. Also record SKIP for the no-argument markdown link walk in this root-level skill. Its fixed ROOTS do not contain this tree and its walk skips symlinks. A `local-*` symlink alone is not mode coverage. Name the missing checkout or uncovered root in the reason line.
 
 ---
 

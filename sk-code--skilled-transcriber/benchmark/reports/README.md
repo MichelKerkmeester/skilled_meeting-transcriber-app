@@ -17,18 +17,18 @@ Curated index of completed runs, newest first. Raw run evidence stays inside eac
 
 ## 1. OVERVIEW
 
-Each row is one complete run folder. A run folder holds `verdicts.csv` with the header `scenario_id,verdict,reason,evidence`. A run whose result changes gets a new folder.
+Each row is one complete run folder. The recorder is the sole run-folder writer. It validates the `scenario_id,verdict,reason,evidence` input CSV and writes `results.csv`, `README.md` and `source.md`. A run whose result changes gets a new folder.
 
 ---
 
 ## 2. RUN INDEX
 
-| Executed | Folder | Subject | Variant | Result | Verdict |
-| --- | --- | --- | --- | --- | --- |
+| Executed | Folder | Runtime | Result | Verdict | Source |
+|---|---|---|---|---|---|
 | none yet | - | - | - | - | - |
 
 ---
 
 ## 3. STORAGE RULE
 
-Run folders are named `<YYYY-MM-DD>--<subject>--<variant>`, dated by execution. The planned routing run from phase 4 of packet 077 records under a folder such as `2026-12-18--routing--local/` once the shared Skilled link is wired and the routing probe runs. It is an operator item and no run is invented here.
+Run folders are named `<YYYY-MM-DD>--manual-testing-playbook--<variant>`, dated by execution. A routing-scoped run uses `<YYYY-MM-DD>--manual-testing-playbook--routing/`, substituting the actual execution date when the run occurs. The recorder writes the folder and its index row. No run is invented here.

@@ -14,7 +14,13 @@ version: 1.1.0.0
 This playbook checks that the Skilled Transcriber surface routes, detects and verifies as designed. It holds three scenarios: two routing checks and one verification check.
 
 <!-- MANUAL_PLAYBOOK_RESULT_PERSISTENCE_CONTRACT -->
-A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and reason are saved under `sk-code--skilled-transcriber/benchmark/reports/<YYYY-MM-DD>--<subject>--<variant>/` in a `verdicts.csv` file with the header `scenario_id,verdict,reason,evidence`.
+A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and reason are saved by the recorder. Keep `scenario_id,verdict,reason,evidence` CSV only as recorder input, not as a hand-written run-folder output. Run from the repository root:
+
+```bash
+node <Skilled>/.skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/record-playbook-run.cjs --playbook sk-code--skilled-transcriber/manual-testing-playbook --results <verdicts.csv> --label manual-testing-playbook--<variant> --executor "<runtime and model>"
+```
+
+The recorder is the sole run-folder writer. It validates the input verdict CSV and writes `results.csv`, `README.md` and `source.md`.
 
 ---
 
@@ -46,8 +52,9 @@ Exercise the machine-readable routing map, the `TRANSCRIBER` surface detection a
 ## 3. GLOBAL EVIDENCE REQUIREMENTS
 
 - The scenario id, verdict and one-line reason for every scenario.
-- The exact command and its output for the routing probe.
+- The exact command and its output for every probe.
 - The paths that resolved and the paths that did not.
+- The recorder input CSV, the recorder output and the three files it wrote.
 - Nothing from the operator's meeting library.
 
 ---
@@ -55,6 +62,6 @@ Exercise the machine-readable routing map, the `TRANSCRIBER` surface detection a
 ## 4. DETERMINISTIC COMMAND NOTATION
 
 - All paths are relative to the repository root or the skill root as named.
-- An unwired probe is recorded as `SKIP` with the command and the missing link.
-- A run folder uses the `<YYYY-MM-DD>--<subject>--<variant>` grammar.
+- An unwired probe is recorded as `SKIP` with the command and the missing wiring or fixture.
+- A run folder uses the `<YYYY-MM-DD>--manual-testing-playbook--<variant>` grammar.
 - No scenario invents a run or copies a transcript.
