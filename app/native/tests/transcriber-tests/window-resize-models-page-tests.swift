@@ -65,7 +65,10 @@ struct WindowResizeModelsPageTests {
         try await fixture.stepWidths(from: 1_192, through: 392, by: -8)
         // The rows' chips came from the wide form, and SwiftUI leaves the names of three of them in
         // the accessibility tree. The page did so before its list stood still as well.
-        try await fixture.expectMatchesFreshHost(fixture.page(), label: "models narrow", leavingOut: ["Language"])
+        // The rows below the window are not built yet, so the lazy list estimates their height, here
+        // from rows it built in the wide form. Only the length of the scroll bar's knob follows that.
+        try await fixture.expectMatchesFreshHost(fixture.page(), label: "models narrow", leavingOut: ["Language"],
+                                                 comparesScrollerKnob: false)
         try await fixture.stepWidths(from: 400, through: 1_200, by: 8)
         try await fixture.expectMatchesFreshHost(fixture.page(), label: "models wide again")
     }
@@ -473,10 +476,15 @@ private final class ModelsPageWidthFixture {
     /// one, and checks that the hosted page draws the same, by its accessibility nodes and by its
     /// bitmap. Polls until they agree, at most four seconds, so a busy machine does not fail.
     /// `leavingOut` names labels of nodes without an identifier that both sides skip.
+    /// `comparesScrollerKnob` false skips the two parts a scroll bar is divided into by its knob.
     func expectMatchesFreshHost<Content: View>(_ content: Content, label: String,
-                                               leavingOut: Set<String> = []) async throws {
+                                               leavingOut: Set<String> = [],
+                                               comparesScrollerKnob: Bool = true) async throws {
         func kept(_ nodes: [PageNode]) -> [PageNode] {
-            nodes.filter { !(leavingOut.contains($0.label ?? "") && ($0.identifier ?? "").isEmpty) }
+            nodes.filter {
+                !(leavingOut.contains($0.label ?? "") && ($0.identifier ?? "").isEmpty)
+                    && (comparesScrollerKnob || $0.kind != "NSAccessibilityScrollerPart")
+            }
         }
         let freshHost = NSHostingView(rootView: AnyView(content))
         let size = window.contentRect(forFrameRect: window.frame).size
