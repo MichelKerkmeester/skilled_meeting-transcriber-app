@@ -132,6 +132,7 @@
     }
    ],
    "slots": [
+    "leading status dot",
     "leading icon",
     "label"
    ],
