@@ -48,7 +48,7 @@ Preconditions:
 11. Read the speaker column and the words of the line.
 12. Click the avatar or name of **Speaker 1**, choose **New person…**, type `Quillan Voss` in **Name** and click **Add**.
 13. Read the speaker column and open **Edit people…** with Shift-Command-P.
-14. Close the people panel. Click the avatar or name that reads `Quillan Voss`, choose **New person…**, type `captain teasel` and click **Add**.
+14. Close the people panel. Click the avatar or name that reads `Quillan Voss`, choose **New person…**, type `captain teasel` and click **Add**. Open **Edit people…** again and read the list, then close it.
 15. Read the speaker column, then click the avatar or name and choose **Clear name**.
 
 ### Expected Signals

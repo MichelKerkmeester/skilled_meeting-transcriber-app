@@ -41,10 +41,9 @@ Preconditions:
 7. Narrow the window below 760 points and read the header padding, the player card width and the rail.
 8. Widen the window again, then click the **Meetings** crumb in the path bar.
 9. Click the back chevron, then the forward chevron, then press Command-[ and Command-].
-10. Click the **Transcript** tab, then click the avatar or name of `Speaker 2` on any row.
+10. Open `Lantern Orchard check-in` again, click the **Transcript** tab, then click the avatar or name of `Speaker 2` on any row.
 11. Type the first letters of a person, choose them, then click **Undo** on the toast.
-12. Press Escape to close the picker.
-13. Press Command-K, then press Escape twice.
+12. Press Command-K, then press Escape twice.
 
 ### Expected Signals
 
@@ -58,8 +57,7 @@ Preconditions:
 - Step 9: back returns to the meeting page, forward returns to Meetings, and the two shortcuts do the same.
 - Step 10: the shared action panel has the query label **Search people** and the placeholder **Search people…**. It lists everyone in People, **New person…** and **Just this line**.
 - Step 11: every line of `Speaker 2` shows the chosen name, the All speakers filter lists it, and Undo puts `Speaker 2` back.
-- Step 12: the picker closes.
-- Step 13: The first Escape closes the panel and the second returns to Meetings when no text input holds the keyboard.
+- Step 12: The first Escape closes the panel and the second returns to Meetings when no text input holds the keyboard.
 - On a meeting whose recording is gone, decisions and chapters show no play mark and chapter times stay as text.
 
 ### Evidence
