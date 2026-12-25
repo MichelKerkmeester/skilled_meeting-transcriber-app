@@ -39,7 +39,21 @@ enum FormsStateShots {
                     footer(height: 50)
                 })
             },
+            gallery("form-slider-steps", "The stepped slider on its middle step: a tick standing proud of the track at every stop, brighter up to the thumb", width: 420) {
+                AnyView(sliderSteps)
+            },
         ]
+    }
+
+    private static var sliderSteps: some View {
+        TranscriberSteppedSlider(label: "Thinking", steps: [
+            .init(value: "none", title: "None"),
+            .init(value: "low", title: "Low"),
+            .init(value: "medium", title: "Medium"),
+            .init(value: "high", title: "High"),
+            .init(value: "maximum", title: "Maximum"),
+        ], selection: .constant(Optional("medium")))
+            .frame(width: rem(320))
     }
 
     private static var settingsRows: some View {
@@ -112,6 +126,20 @@ struct FormPartsStateTests {
         #expect(TranscriberEmptyPlacementLogic.top(content: 225, height: 263, centre: 0.45, minimum: 72, floor: 24) == 19)
         #expect(TranscriberEmptyPlacementLogic.top(content: 300, height: 320, centre: 0.45, minimum: 48, floor: 16) == 10)
         #expect(TranscriberEmptyPlacementLogic.top(content: 400, height: 320, centre: 0.45, minimum: 48, floor: 16) == 0)
+    }
+
+    @Test("a stepped slider mark stands proud of the track as a tick, not a disc inside it")
+    func sliderMarksStandProud() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("native/sources/native-app")
+        let slider = try String(contentsOf: root.appendingPathComponent("design-system/molecules/stepped-slider.swift"),
+                                encoding: .utf8)
+        #expect(slider.contains("static let markWidth: CGFloat = 2"))
+        #expect(slider.contains("static let markHeight: CGFloat = 8"))
+        #expect(slider.contains("Capsule()"))
+        #expect(!slider.contains(".frame(width: TranscriberTheme.spacing4, height: TranscriberTheme.spacing4)"))
     }
 
     @Test("the progress bar holds its value between none and all")

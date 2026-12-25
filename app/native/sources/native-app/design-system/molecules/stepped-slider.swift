@@ -130,12 +130,16 @@ private enum TranscriberSteppedSliderMetrics {
     static let thumbSide: CGFloat = 14
     /// The edge of the hollow thumb an unset step shows.
     static let unsetRingWidth: CGFloat = 2
+    /// The tick at each step, wider and taller than the track so it stands proud of it.
+    static let markWidth: CGFloat = 2
+    static let markHeight: CGFloat = 8
 }
 
 /// The track both sliders draw, so the form slider and the toolbar slider read as one
 /// component: a 4 point `borderStrong` capsule inset by half the thumb, so the empty part shows
 /// on a raised panel too, a `textSecondary` fill from the first step to the thumb, a
-/// `textTertiary` mark per step that fills as the thumb passes it,
+/// tick per step centred on the track and standing proud of it above and below, in
+/// `textSecondary` up to the thumb and `textTertiary` beyond it,
 /// and a 14 point `textPrimary` thumb with an `accentText` ring while the slider holds the
 /// keyboard. With no step chosen it draws a hollow thumb at the middle step. A drag or a click
 /// anywhere on it picks the nearest step. The parts follow React Aria's SliderTrack and
@@ -150,6 +154,8 @@ struct TranscriberSliderTrack: View {
     var body: some View {
         GeometryReader { proxy in
             let thumb = rem(TranscriberSteppedSliderMetrics.thumbSide)
+            let tickWidth = rem(TranscriberSteppedSliderMetrics.markWidth)
+            let tickHeight = rem(TranscriberSteppedSliderMetrics.markHeight)
             let usable = max(0, proxy.size.width - thumb)
             ZStack(alignment: .leading) {
                 Capsule()
@@ -163,10 +169,10 @@ struct TranscriberSliderTrack: View {
                         .padding(.leading, thumb / 2)
                 }
                 ForEach(0..<max(count, 0), id: \.self) { mark in
-                    Circle()
+                    Capsule()
                         .fill(index.map { mark <= $0 } == true ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
-                        .frame(width: TranscriberTheme.spacing4, height: TranscriberTheme.spacing4)
-                        .offset(x: thumb / 2 + offset(mark, usable: usable) - TranscriberTheme.spacing4 / 2)
+                        .frame(width: tickWidth, height: tickHeight)
+                        .offset(x: thumb / 2 + offset(mark, usable: usable) - tickWidth / 2)
                 }
                 if count > 0 {
                     // Unset reads as a hollow thumb at the middle step, the fallback's value.
