@@ -189,7 +189,7 @@ screens	28c-settings-meetings-calendar	dark	screens/dark/28c-settings-meetings-c
 screens	26d-settings-search-floating	dark	screens/dark/26d-settings-search-floating.png	940	640	stable	Settings page searched for "floating": the hit count on the Appearance tab, the other tabs dimmed, the matching rows under their heading with the word tinted
 screens	26f-settings-search-shortcuts	dark	screens/dark/26f-settings-search-shortcuts.png	940	640	stable	Settings page searched for "quill": the named header with the total and Return and Clear hints, source group headings with tab paths and counts, the first hit with its Review access recovery and readable model value, then the shortcut results with scope, availability and key caps
 screens	26e-settings-window-zoom	dark	screens/dark/26e-settings-window-zoom.png	1175	800	stable	Settings page at 125 percent zoom, its section navigation and content grown with the main window's zoom
-screens	31-models-dictation	dark	screens/dark/31-models-dictation.png	940	640	stable	Models: every model in one list by category, the first Dictation model in the pane
+screens	31-models-dictation	dark	screens/dark/31-models-dictation.png	1225	800	stable	Models: every model in one list by category, the first Dictation model in the pane
 screens	32-models-streaming	dark	screens/dark/32-models-streaming.png	940	640	stable	Models: every model in one list by category, the first Live meetings model in the pane
 screens	33-models-postprocessing	dark	screens/dark/33-models-postprocessing.png	940	640	stable	Models: every model in one list by category, the first Cleanup model in the pane
 screens	34-models-quill	dark	screens/dark/34-models-quill.png	940	640	stable	Models: every model in one list by category, the first Quill model in the pane

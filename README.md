@@ -4,7 +4,7 @@
 
 **Private meeting transcription and dictation for your Mac.**
 
-[![License](https://img.shields.io/github/license/MichelKerkmeester/meeting-transcription-agent-cli-skill?style=for-the-badge&color=7bd88f&labelColor=222222)](LICENSE)
+[![License](https://img.shields.io/github/license/MichelKerkmeester/skilled_meeting-transcriber-app?style=for-the-badge&color=7bd88f&labelColor=222222)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-macOS%2014.2%2B-555555?style=for-the-badge&logo=apple)](https://www.apple.com/macos/)
 [![Swift](https://img.shields.io/badge/Swift-6.3-f05138?style=for-the-badge&logo=swift&logoColor=white)](https://www.swift.org)
 [![On-device](https://img.shields.io/badge/on--device-by%20default-5ad4e6?style=for-the-badge&labelColor=222222)](#3-privacy-and-on-device-processing)
@@ -36,7 +36,9 @@ Runs as a macOS app at `/Applications/Skilled Transcriber.app` and as a skill in
 - **Meeting recording** - capture your microphone and system audio with speaker labels and no bot in the call.
 - **Meeting notes** - summaries, decisions, action items and a Markdown notes editor, with templates and re-summarization.
 - **Transcript turns** - one row per turn with a time gutter and a speaker column, speaker chips you can click to name and a transcript find bar.
+- **Meeting alerts** - a full screen notice before a calendar meeting starts, with join, transcribe and snooze, and a recording that can stop by itself when the call ends.
 - **Ask Meetings** - chat with your notes and transcripts, attach meetings and open cited passages.
+- **Writing help** - Quill rewrites selected text from a spoken instruction, and Cotypist suggests the next words while you type, with a model on this Mac.
 - **Local models** - such as Parakeet, Nemotron, Whisper, Qwen3 ASR, SenseVoice, Cohere, Bodhan, Apple Speech, Phonon-2.5, MedASR, Gemma 4 E2B and E4B, Granite Speech 4.1 and Voxtral Mini, with optional hosted providers such as Mistral and OpenAI.
 - **Insights** - period and lifetime totals, a daily activity chart, dictation streaks and breakdowns by app, model and meeting type, all counted from the library on this Mac.
 - **Widgets** - in-app widgets on a page of their own, clock, calendar, up next, reminders, system stats, dictation, weather, music and Bluetooth audio, with an editor in the Appearance settings.
@@ -70,6 +72,14 @@ The transcript reads as one row per turn: a time on the left, the speaker chip i
 ### Live recording
 
 Record a meeting as a Live meeting with the call and your microphone, or In person with only your microphone. Notes and the live transcript sit side by side in a wide window, and the live meeting keeps Stop on the page. Stop and discard, Option-Command-period, ends a recording you do not want without transcribing or summarizing it, after a sheet where Return cancels.
+
+### Meeting alerts and call end
+
+One minute before a calendar meeting starts, a notice can cover the whole screen with the title, the time, who is coming and a countdown. Join it, transcribe it, snooze it for a minute or press Escape. The lead time and the notice itself are choices in the Meetings settings. While a call records, the app watches the signals of that call. With **Stop recording when a meeting ends** on, a clear end stops the recording, at once with Undo or after a countdown. An unclear end only shows a notice and keeps recording.
+
+### Templates
+
+A template tells the summary which sections to write. The Templates page holds your own templates and five starters. A template can be instructions alone or a page layout with placeholders such as the title, the attendees and the action items, with a preview beside it.
 
 ### Ask Meetings
 
@@ -150,24 +160,21 @@ transcriber-cli meetings get 42
 | Need | Requirement |
 | --- | --- |
 | Mac | Apple Silicon, macOS 14.2 or later. Some models need macOS 15 or 26. |
-| App install | The latest release build of the app. |
-| Source build | Xcode 26.6 with Swift 6.3 on macOS 26, matching upstream CI. |
+| App build | Xcode 26.6 with Swift 6.3 on macOS 26. There is no ready-made download yet. |
 | Agent skill | Claude Code, OpenCode, Pi or another agent CLI that reads `AGENTS.md`, plus `python3` and `sqlite3` from macOS. |
 
 ### Install the app
 
-Download the latest build from the [releases page](https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app/releases), move Skilled Transcriber to Applications and open it once so onboarding can walk through permissions and model downloads. The app is signed and notarized for direct download.
-
-To build from source, clone this repository and run the build from its root:
+There is no published release yet, so you build the app yourself. Clone this repository and run the build from its root:
 
 ```bash
-git clone https://github.com/MichelKerkmeester/meeting-transcription-agent-cli-skill.git
-cd meeting-transcription-agent-cli-skill
+git clone https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app.git
+cd skilled_meeting-transcriber-app
 bash scripts/app.sh build
 bash scripts/app.sh install
 ```
 
-`app.sh build` builds the app from `app/`, signs it to the staging folder and prints an `ok` line with the signature, bundle ID, LocalVQE runtime, maintenance settings, maintenance markers and Shortcuts metadata. `app.sh install` replaces `/Applications/Skilled Transcriber.app` after dated backups. Quit the app before installing.
+`app.sh build` builds the app from `app/`, signs it to the staging folder and prints an `ok` line with the signature, bundle ID, LocalVQE runtime, maintenance settings, maintenance markers and Shortcuts metadata. `app.sh install` replaces `/Applications/Skilled Transcriber.app` after dated backups. Quit the app before installing. Then open it once, so onboarding can walk you through the permissions and the model downloads.
 
 ### Verify the install
 
@@ -265,7 +272,7 @@ The skill reads and files the library that Skilled Transcriber keeps on disk and
 
 ### How do the README screenshots stay current?
 
-Every picture comes from the tracked screenshot library under `app/assets/screenshots/screens/dark/`. The library is drawn from invented fixture data by `ScreenshotReferenceRenderTests`, and the README references the library files directly, so a re-render updates the page without a copy step. `scripts/checks/check_readme_images.py` runs in the build check and CI and fails when a README image is missing, unlisted, moving or older than the newest UI commit.
+Every picture comes from the tracked screenshot library under `app/assets/screenshots/screens/dark/`. The library is drawn from invented fixture data by `ScreenshotReferenceRenderTests`, and the README references the library files directly, so a new drawing updates the page without a copy step. These pictures are drawn again after every design round, the full library when a design version closes. `scripts/checks/check_readme_images.py` runs in the build check and CI and fails when a README image is missing, unlisted, moving or older than the newest UI commit.
 
 ### Where do my settings and backups live?
 
