@@ -435,13 +435,32 @@ struct SpeakerCLIReviewTests {
         #expect(exitStatus { _ = try SpeakerCLI.reviewUndo(context: world.context, batchID: batch, dryRun: false, notify: {}) } == 3)
     }
 
-    @Test("accept, reject and undo of an unknown batch id are not_found")
+    @Test("an unknown batch recovery hint preserves the custom store options")
     func unknownBatchIsNotFound() throws {
         let world = try world()
-        for decision in [SpeakerReviewDecision.accept, .reject] {
-            #expect(exitStatus { _ = try SpeakerCLI.reviewDecide(context: world.context, batchID: "no-such-batch", decision: decision, dryRun: false, notify: {}) } == 3)
+        let expectedFix = "Run `transcriber-cli speakers review list\(world.context.storeArguments)` to see the batches."
+        func expectUnknown(_ body: () throws -> Void) {
+            do {
+                try body()
+                Issue.record("An unknown batch must be refused")
+            } catch let error as CLIError {
+                #expect(error.exitCode == 3)
+                #expect(error.errorBody.code == "not_found")
+                #expect(error.errorBody.fix == expectedFix)
+                #expect(error.errorBody.fix?.contains("--db-path") == true)
+                #expect(error.errorBody.fix?.contains("--support-dir") == true)
+            } catch {
+                Issue.record("Expected a CLI error, got \(error)")
+            }
         }
-        #expect(exitStatus { _ = try SpeakerCLI.reviewUndo(context: world.context, batchID: "no-such-batch", dryRun: false, notify: {}) } == 3)
+
+        expectUnknown { _ = try SpeakerCLI.reviewShow(context: world.context, batchID: "no-such-batch") }
+        for decision in [SpeakerReviewDecision.accept, .reject] {
+            expectUnknown {
+                _ = try SpeakerCLI.reviewDecide(context: world.context, batchID: "no-such-batch", decision: decision, dryRun: false, notify: {})
+            }
+        }
+        expectUnknown { _ = try SpeakerCLI.reviewUndo(context: world.context, batchID: "no-such-batch", dryRun: false, notify: {}) }
     }
 
     @Test("an import's mixed prints are not a review, so undo refuses its batch and leaves its rows")

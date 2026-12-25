@@ -525,9 +525,9 @@ extension SpeakerCLI {
         }
     }
 
-    private static func batch(_ id: String, store: DictationStore) throws -> SpeakerReviewBatch {
+    private static func batch(_ id: String, store: DictationStore, storeArguments: String) throws -> SpeakerReviewBatch {
         guard let found = try store.speakerReviewBatches().first(where: { $0.batchID == id }) else {
-            throw CLIError.notFound("No review batch has the id \(id).", fix: "Run `transcriber-cli speakers review list` to see the batches.")
+            throw CLIError.notFound("No review batch has the id \(id).", fix: "Run `transcriber-cli speakers review list\(storeArguments)` to see the batches.")
         }
         return found
     }
@@ -555,7 +555,7 @@ extension SpeakerCLI {
 
     static func reviewShow(context: CLIContext, batchID: String) throws -> SpeakerReviewShowPayload {
         try ensureDatabaseAvailable(context, command: "transcriber-cli speakers review show")
-        let found = try batch(batchID, store: context.store)
+        let found = try batch(batchID, store: context.store, storeArguments: context.storeArguments)
         let settings = SpeakerIdentitySettings.load(supportDirectory: context.supportDirectory)
         return SpeakerReviewShowPayload(
             batchID: found.batchID,
@@ -577,7 +577,7 @@ extension SpeakerCLI {
     ) throws -> SpeakerReviewDecisionPayload {
         try ensureDatabaseAvailable(context, command: "transcriber-cli speakers review \(decision.rawValue)")
         let store = context.store
-        _ = try batch(batchID, store: store)
+        _ = try batch(batchID, store: store, storeArguments: context.storeArguments)
         let settings = SpeakerIdentitySettings.load(supportDirectory: context.supportDirectory)
         let names = try store.personDisplayNames()
         let service = SpeakerAssignmentService(store: store, settings: { settings })
@@ -667,7 +667,7 @@ extension SpeakerCLI {
     static func reviewUndo(context: CLIContext, batchID: String, dryRun: Bool, notify: () -> Void) throws -> SpeakerReviewUndoPayload {
         try ensureDatabaseAvailable(context, command: "transcriber-cli speakers review undo")
         let store = context.store
-        let found = try batch(batchID, store: store)
+        let found = try batch(batchID, store: store, storeArguments: context.storeArguments)
         let names = try store.personDisplayNames()
         let assignments = try store.speakerBatchAssignments(batchID: batchID)
         var removed: [(meetingID: Int64, rejection: SpeakerRejection)] = []
