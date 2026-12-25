@@ -5,9 +5,9 @@
 import Foundation
 import TranscriberCore
 
-/// Takes a dictionary another process (the command line) wrote to config.json into the running
+/// Takes a dictionary or folder order another process wrote to config.json into the running
 /// app's copy when that process posts its notice. The app saves its whole config from memory on
-/// any setting change, so without this its next save would write its older list over the new words.
+/// any setting change, so without this its next save would write its older values over the new ones.
 @MainActor
 final class DictionaryExternalChangeRelay {
     /// Registers the cross-process notice with the handler to run on the main actor and returns the
@@ -19,7 +19,9 @@ final class DictionaryExternalChangeRelay {
     private weak var controller: TranscriberController?
     private let configURL: URL
     private let cancellation: Cancellation
+    private let folderRefresh: FolderExternalChangeRelay.Refresh
     private var observer: NSObjectProtocol?
+    private var folderObserver: NSObjectProtocol?
 
     /// The observer holds the controller weakly and not the relay, so dropping the relay without a
     /// stop still ends the listening through `deinit`. The controller read the file before this
@@ -31,10 +33,13 @@ final class DictionaryExternalChangeRelay {
         configURL: URL,
         distributed: DistributedNotificationCenter = .default(),
         subscription: Subscription? = nil,
-        cancellation: Cancellation? = nil
+        cancellation: Cancellation? = nil,
+        folderSubscription: Subscription? = nil,
+        folderRefresh: FolderExternalChangeRelay.Refresh = { $0.refreshLibrary() }
     ) {
         self.controller = controller
         self.configURL = configURL
+        self.folderRefresh = folderRefresh
         self.observer = nil
         if let cancellation {
             self.cancellation = cancellation
@@ -54,11 +59,25 @@ final class DictionaryExternalChangeRelay {
             }
         }
         observer = subscribe(handler)
+        let folderHandler: Handler = { [weak self] in self?.handleFolderNotice() }
+        if let folderSubscription {
+            folderObserver = folderSubscription(folderHandler)
+        } else if subscription == nil {
+            folderObserver = distributed.addObserver(
+                forName: FolderChanges.crossProcessDidChange,
+                object: nil,
+                queue: .main
+            ) { _ in
+                MainActor.assumeIsolated { folderHandler() }
+            }
+        }
         Self.reload(configURL: configURL, into: controller, ignoringIDs: true)
+        FolderExternalChangeRelay.reload(configURL: configURL, into: controller, refresh: folderRefresh)
     }
 
     deinit {
         if let observer { cancellation(observer) }
+        if let folderObserver { cancellation(folderObserver) }
     }
 
     func stop() {
@@ -66,6 +85,15 @@ final class DictionaryExternalChangeRelay {
             cancellation(observer)
             self.observer = nil
         }
+        if let folderObserver {
+            cancellation(folderObserver)
+            self.folderObserver = nil
+        }
+    }
+
+    private func handleFolderNotice() {
+        guard folderObserver != nil, let controller else { return }
+        FolderExternalChangeRelay.reload(configURL: configURL, into: controller, force: true, refresh: folderRefresh)
     }
 
     private func handleNotice() {

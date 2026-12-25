@@ -2,12 +2,12 @@
 name: sk-code-skilled-transcriber
 description: "sk-code TRANSCRIBER surface: Skilled Transcriber Swift, SwiftUI, testing, build, privacy and docs rules."
 allowed-tools: [Read, Bash, Grep, Glob]
-version: 0.1.2.0
+version: 0.1.3.0
 metadata:
   family: sk-code
 ---
 
-<!-- Keywords: Skilled Transcriber, sk-code-skilled-transcriber, sk-code, TRANSCRIBER, Swift, SwiftUI, TranscriberTheme, transcriber-cli, GATE_TEST_FILTERS, LocalVQE, app.sh, privacy, docs alignment -->
+<!-- Keywords: Skilled Transcriber, sk-code-skilled-transcriber, sk-code, TRANSCRIBER, Swift, SwiftUI, TranscriberTheme, transcriber-cli, transcriber-cli folders, GATE_TEST_FILTERS, LocalVQE, app.sh, privacy, docs alignment -->
 
 # Skilled Transcriber Surface - App Evidence
 
@@ -19,6 +19,7 @@ Read-only evidence for the Skilled Transcriber app fork in this repository. This
 
 - A task touches the Skilled Transcriber app fork, its packages, its input method sources or its build wrapper.
 - The change touches `TranscriberTheme`, `transcriberSettingDefinitions`, `transcriber-cli` or `GATE_TEST_FILTERS`.
+- The change touches `transcriber-cli folders`, its checked folder store, `folder_order` writer or open-app relay.
 - The task needs Skilled Transcriber build, install, privacy, docs alignment or verification rules.
 
 ### When NOT to Use
@@ -109,6 +110,6 @@ The frontmatter allows `Read`, `Bash`, `Grep` and `Glob` only. The surface never
 - Detection and graph identity: `graph-metadata.json`.
 - Checklists: `assets/checklists/`.
 - Templates: `assets/templates/`.
-- Changelog: `changelog/v0.1.2.0.md` (earlier entries in `changelog/`).
+- Changelog: `changelog/v0.1.3.0.md` (earlier entries in `changelog/`).
 - Playbook: `manual-testing-playbook/manual-testing-playbook.md`.
 - Benchmark layout: `benchmark/README.md`.

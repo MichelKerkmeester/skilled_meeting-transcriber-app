@@ -39,6 +39,7 @@ Each release gets one file named after its version, such as `v0.1.3.0.md`. The f
 | [`v0.1.13.0.md`](./v0.1.13.0.md) | Docs that match the code: the model count, the meeting allowlist, the connector and the corrected claims |
 | [`v0.1.14.0.md`](./v0.1.14.0.md) | An optional local skill, read when it exists |
 | [`v0.1.15.0.md`](./v0.1.15.0.md) | Commands in the guide and catalog |
+| [`v0.1.16.0.md`](./v0.1.16.0.md) | Asked meeting folder management through `transcriber-cli folders`, with private backups, confirmed delete and an open-app relay |
 
 ---
 
@@ -50,7 +51,7 @@ Add a file for each release. Keep the frontmatter block, a short summary, `What'
 python3 .skilled/skills/sk-doc/sk-create-changelog/scripts/check_changelog_shape.py "<path to this folder>/v<new>.md"
 ```
 
-Expected output for the new entry: one `PASS` line and `SUMMARY files=1 pass=1 fail=0`. The entries before v0.1.13.0 predate the current shape and stay as released.
+Expected output for the new entry: one `PASS` line and `SUMMARY files=1 pass=1 fail=0`. The entries before v0.1.13.0 predate the current shape and stay as released. The v0.1.13.0 and v0.1.14.0 entries use the current shape.
 
 ---
 

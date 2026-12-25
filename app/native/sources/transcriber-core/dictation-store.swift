@@ -1688,7 +1688,7 @@ public final class DictationStore {
         return (total, byFolder, directByFolder)
     }
 
-    private func listFoldersInternal(db: OpaquePointer?) throws -> [MeetingFolder] {
+    func listFoldersInternal(db: OpaquePointer?) throws -> [MeetingFolder] {
         let sql = "SELECT id, name, parent_id, created_at FROM meeting_folders ORDER BY id ASC"
         var statement: OpaquePointer?
         guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else {
@@ -8112,7 +8112,7 @@ public final class DictationStore {
         return db
     }
 
-    private func openDatabase() throws -> OpaquePointer? {
+    func openDatabase() throws -> OpaquePointer? {
         if Thread.isMainThread { PerformanceCounters.count(.mainThreadConnection, scope: databaseURL.path) }
         if !readOnly {
             try FileManager.default.createDirectory(at: databaseURL.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -8137,7 +8137,7 @@ public final class DictationStore {
         }
     }
 
-    private func exec(_ sql: String, db: OpaquePointer?) throws {
+    func exec(_ sql: String, db: OpaquePointer?) throws {
         // Match sqlite3_exec's multi-statement behavior, but give each source
         // statement the same narrowly scoped FTS recovery as bound writes.
         try sql.withCString { start in
@@ -8158,7 +8158,7 @@ public final class DictationStore {
         }
     }
 
-    private func lastError(_ db: OpaquePointer?) -> NSError {
+    func lastError(_ db: OpaquePointer?) -> NSError {
         NSError(
             domain: "TranscriberDB",
             code: Int(sqlite3_errcode(db)),
@@ -8166,7 +8166,7 @@ public final class DictationStore {
         )
     }
 
-    private func stringColumn(_ statement: OpaquePointer?, index: Int32) -> String {
+    func stringColumn(_ statement: OpaquePointer?, index: Int32) -> String {
         guard let pointer = sqlite3_column_text(statement, index) else { return "" }
         return String(cString: pointer)
     }

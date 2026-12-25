@@ -27,6 +27,11 @@ The package manifest sets the target path to `sources/transcriber-core`, depends
 transcriber-core/
 +-- storage-models.swift              # Records shared by stores and views
 +-- dictation-store.swift             # Schema and reads/writes for transcriber.db
++-- folder-change-store.swift         # Checked folder writes, snapshots and private backups
++-- folder-order-config-file.swift    # The folder_order key alone, with backup and read-back
++-- folder-tree.swift                 # Depth-first order and branch moves shared with the app
++-- folder-changes.swift              # The content-free cross-process folder notice
++-- json-config-file.swift            # Raw settings snapshots and atomic write results
 +-- main-thread-reads.swift           # The one connection kept for main thread reads
 +-- sqlite-text.swift                 # Binds a whole text to a statement
 +-- meeting-chat-sql.swift            # Chat tables and triggers
@@ -50,6 +55,12 @@ The tree shows the main entries. The folder holds more files than it lists.
 | File | Responsibility |
 |---|---|
 | `dictation-store.swift` | `DictationStore` creates the database schema and reads and writes dictations, meetings, folders, participants, Quill conversations and sync rows. |
+| `folder-change-store.swift` | Checked folder creates, renames, moves, deletes and meeting filing in one transaction, with before and after snapshots and mode 0600 JSON backups that carry no meeting titles. |
+| `folder-order-config-file.swift` | Reads and writes only `folder_order`, using the shared byte-preserving settings writer. |
+| `folder-tree.swift` | `FolderTree` orders a broken tree without hiding rows and moves a folder branch before or after a sibling. |
+| `folder-changes.swift` | `FolderChanges` posts the immediate, content-free notice after a folder write. |
+| `dictionary-config-file.swift` | `DictionaryConfigFile` supplies the byte-layout helpers and exclusive mode 0600 backup creator used by the shared JSON writer and folder backups. |
+| `json-config-file.swift` | `JSONConfigSnapshot` and `JSONConfigWrite` carry raw settings bytes and read-back results. The same file extends `DictionaryConfigFile` with the shared raw reader, one-key renderer and atomic writer, without decoding the whole object. |
 | `main-thread-reads.swift` | `MainThreadReads` keeps one connection open for the reads the main thread repeats on every click. The app names its library with `keep` and calls `stop` at quit, and must call `stop` before anything moves, restores, deletes or replaces that library. |
 | `performance-counters.swift` | `PerformanceCounters` counts rare work in a debug build, so a test can prove that it did not happen. |
 | `sqlite-text.swift` | `SQLiteText.bind` puts a text in a statement with its length and without null characters. Every store binds its text through it, because SQLite ends a text of unknown length at the first null character. |

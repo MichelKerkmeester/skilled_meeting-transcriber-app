@@ -5,8 +5,8 @@
 # SPDX-License-Identifier: Apache-2.0
 
 """
-Move meetings into a Skilled Transcriber folder. transcriber-cli has no folder command, so
-this is the one guarded write path for filing.
+Move meetings into a Skilled Transcriber folder through this legacy closed-app path.
+New work uses transcriber-cli folders file, which has its own backup and read-back.
 
 Usage: python3 -I move_meetings.py --to "Folder" [--dry-run] [--db PATH] ID [ID ...]
        python3 -I move_meetings.py --to "Parent / Child" ID [ID ...]
@@ -142,7 +142,7 @@ def resolve_folder(paths: Dict[int, str], target: str) -> int:
         return by_name[0]
     if len(by_name) > 1:
         fail(f"{target!r} matches several folders: {[paths[f] for f in by_name]}. Use the 'Parent / Child' path.")
-    fail(f"no folder named {target!r}. Folders: {sorted(paths.values())}. Create it in Skilled Transcriber first.")
+    fail(f"no folder named {target!r}. Folders: {sorted(paths.values())}. Create it with transcriber-cli folders create on the operator's ask.")
     return -1
 
 

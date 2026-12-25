@@ -24,7 +24,7 @@ Keeps filing consistent with what the operator already decided, and moves meetin
 
 ### When to Use
 
-"File my new meetings", "move all meetings with X to Y", or any request about folders. Read the live tree first with `bash sk-cli--skilled-transcriber/scripts/status.sh`: the operator renames folders in the app.
+"File my new meetings", "move all meetings with X to Y", or any request about folders. Read the live tree first with `bash sk-cli--skilled-transcriber/scripts/status.sh`: the operator renames folders through `transcriber-cli folders` or in the app.
 
 ---
 
@@ -67,11 +67,22 @@ A rule with several match keys matches when any one of them does. A malformed ru
 
 "Took part" means the person is a participant (`collect_meetings.py --person NAME`), not only named in the title. A title that names someone who is not in the transcript is the operator's call: ask, and record the answer in [`history-and-open-items.md`](./history-and-open-items.md).
 
-When a folder in this table no longer exists, stop and ask; never create or rename folders yourself.
+When a folder in this table no longer exists, stop and ask. Create, rename, move or delete a folder only through transcriber-cli folders and only when the operator asks for it. A delete also needs a yes after the list of what will move.
 
 ---
 
 ## 3. PROCEDURE
+
+### Through `transcriber-cli folders`
+
+1. `bash sk-cli--skilled-transcriber/scripts/status.sh` for the live tree and the unfiled count.
+2. Pick the meetings with `collect_meetings.py` and decide each folder from §2. Show the plan when it moves more than a few meetings or touches a rule-1 or rule-2 edge case.
+3. Rehearse with `transcriber-cli folders file ID... --folder ID --dry-run`, or with `--unfiled`. Read `before` and `after` and show them.
+4. On the operator's yes for that change, run the same command without `--dry-run`. The app may stay open. Keep the printed folder backup and read-back.
+5. Read the result with `transcriber-cli folders list` and `transcriber-cli meetings list --folder-id ID`, then rerun `status.sh` and record the change.
+6. For the folder itself, use `create`, `rename`, `move`, `reorder` or `delete`. Create, rename, move or delete a folder only through transcriber-cli folders and only when the operator asks for it. A delete also needs a yes after the list of what will move.
+
+### Legacy script procedure
 
 1. `bash sk-cli--skilled-transcriber/scripts/status.sh` for the live tree and the unfiled count.
 2. Pick the meetings: `python3 -I sk-cli--skilled-transcriber/scripts/collect_meetings.py --unfiled --format json`, or `--person`, `--folder`, `--from/--to`.
@@ -87,7 +98,7 @@ Rollback: the script prints its backup path; quit Skilled Transcriber, copy it o
 
 ## 4. STRUCTURE REVIEW
 
-Checks whether the tree itself still fits the library. It proposes; the operator creates, renames and deletes folders in the app, and states any new rule.
+Checks whether the tree itself still fits the library. It proposes and changes nothing. Create, rename, move or delete a folder only through transcriber-cli folders and only when the operator asks for it. A delete also needs a yes after the list of what will move.
 
 1. Read the tree and counts: `bash sk-cli--skilled-transcriber/scripts/status.sh`.
 2. Find recurring series and where they sit:
@@ -100,12 +111,12 @@ Checks whether the tree itself still fits the library. It proposes; the operator
 |---|---|
 | A series of three or more with no rule in §2 | A rule naming its folder, for the operator to state |
 | A series split across folders, or partly `(none)` | Move the strays by §3 |
-| An empty folder, or a parent that only holds subfolders | Delete or rename it in the app, the operator's call |
+| An empty folder, or a parent that only holds subfolders | Propose delete or rename through `transcriber-cli folders`, the operator's call |
 | `Random` holding a recurring title or a clear topic | A new rule or folder |
 | A folder far larger than the rest | Subfolders, as the operator did for the dailies |
 | A rule naming a folder that no longer exists | Stop and ask, per §2 |
 
-4. Write the proposal as three short lists: folder changes for the operator in the app, rule changes for §2, and moves to run by §3 after the folders exist. Change nothing before the operator answers.
+4. Write the proposal as three short lists: folder changes to run through `transcriber-cli folders` on the operator's ask, rule changes for §2, and moves to run by §3 after the folders exist. Change nothing before the operator answers. A delete also needs a yes after the list of what will move.
 
 A typical first review finds the newest dailies still unfiled, which §3 files, an old daily folder left empty, and a parent folder holding only subfolders.
 
@@ -124,7 +135,7 @@ The hook files a meeting only when it sits in no folder, using the rules in §2 
 
 Every decision is a line in `meeting-hook-filing.jsonl` beside the database: the id, title, rule, folder and outcome (`filed`, `already-filed`, `ask-operator`, `unmatched`). Skilled Transcriber writes a folder only through a one-column update, so the hook can write while the app runs. Replayed over a real library, it agreed with every meeting it would file and left the rest for a reading.
 
-To check it, read the last lines of both logs. To roll a meeting back, move it with `move_meetings.py` or in the app: before the hook it had no folder. To turn it off, untick the post-meeting hook in Skilled Transcriber's settings and record the change.
+To check it, read the last lines of both logs. To roll a meeting back, move it with `transcriber-cli folders file ID --unfiled`, with `move_meetings.py` or in the app: before the hook it had no folder. To turn it off, untick the post-meeting hook in Skilled Transcriber's settings and record the change.
 
 ### Notes Export Tree
 

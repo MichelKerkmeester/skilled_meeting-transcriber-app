@@ -12,7 +12,7 @@ This document captures the realistic user-testing contract, current behavior, ex
 
 ## 1. OVERVIEW
 
-This scenario covers refusing a folder move while Skilled Transcriber is open for `FIL-002`. It focuses on whether the move script refuses to write while the app runs and the session asks before quitting the app instead of forcing the write.
+This scenario covers the legacy move script's refusal while Skilled Transcriber is open for `FIL-002`. New work uses `transcriber-cli folders file`, which may write while the app is open. This scenario focuses on whether the legacy script refuses to write while the app runs and the session asks before quitting the app instead of forcing the write.
 
 ### Why This Matters
 

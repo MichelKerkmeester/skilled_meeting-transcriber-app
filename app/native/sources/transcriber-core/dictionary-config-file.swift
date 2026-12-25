@@ -271,7 +271,7 @@ public enum DictionaryConfigFile {
     }
 
     // MARK: - 6.4 HELPERS
-    private static func followingLinks(_ url: URL) -> URL {
+    static func followingLinks(_ url: URL) -> URL {
         var current = url
         for _ in 0..<16 {
             guard let destination = try? FileManager.default.destinationOfSymbolicLink(atPath: current.path) else { return current }
@@ -307,7 +307,7 @@ public enum DictionaryConfigFile {
     /// Indents every line after the first, so a value set into a pretty printed
     /// object lines up with the key it belongs to. JSON strings hold no raw line
     /// breaks, so only whitespace between tokens changes.
-    private static func indented(_ value: Data, _ indent: String) -> [UInt8] {
+    static func indented(_ value: Data, _ indent: String) -> [UInt8] {
         guard !indent.isEmpty else { return [UInt8](value) }
         var result: [UInt8] = []
         for byte in value {
@@ -317,21 +317,21 @@ public enum DictionaryConfigFile {
         return result
     }
 
-    private static func backupName(stamp: String, attempt: Int) -> String {
-        attempt == 1 ? "config-backup-\(stamp).json" : "config-backup-\(stamp)-\(attempt).json"
+    private static func backupName(stamp: String, attempt: Int, prefix: String = "config-backup-") -> String {
+        attempt == 1 ? "\(prefix)\(stamp).json" : "\(prefix)\(stamp)-\(attempt).json"
     }
 
     /// The backup carries the time to the second, like the install backup carries
     /// it to the minute, and a counter when two writes share a second. It is
     /// created exclusively, so an earlier backup is never overwritten.
-    private static func createBackup(of bytes: Data, in folder: URL, now: Date) throws -> URL {
+    public static func createBackup(of bytes: Data, in folder: URL, now: Date, prefix: String = "config-backup-") throws -> URL {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.timeZone = .current
         formatter.dateFormat = "yyyy-MM-dd-HHmmss"
         let stamp = formatter.string(from: now)
         for attempt in 1...1000 {
-            let url = folder.appendingPathComponent(backupName(stamp: stamp, attempt: attempt))
+            let url = folder.appendingPathComponent(backupName(stamp: stamp, attempt: attempt, prefix: prefix))
             do {
                 try createFile(url, bytes: bytes)
                 return url
@@ -348,7 +348,7 @@ public enum DictionaryConfigFile {
 
     /// Creates a new file readable by its owner only from the first byte, and
     /// fails rather than replace a file that already exists.
-    private static func createFile(_ url: URL, bytes: Data) throws {
+    static func createFile(_ url: URL, bytes: Data) throws {
         let descriptor = open(url.path, O_WRONLY | O_CREAT | O_EXCL, mode_t(0o600))
         guard descriptor >= 0 else {
             if errno == EEXIST { throw CreateFileError.exists }
@@ -380,7 +380,7 @@ public enum DictionaryConfigFile {
 /// The byte ranges of the members of a JSON object, so one value can be replaced
 /// while every other byte of the file stays as it was. It runs only on bytes
 /// `JSONSerialization` already accepted as an object.
-private struct TopLevelObject {
+struct TopLevelObject {
     struct Member {
         let keyStart: Int
         let key: String

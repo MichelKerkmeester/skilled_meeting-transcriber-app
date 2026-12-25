@@ -99,6 +99,9 @@ The tree shows the main entries. The folder holds more files than it lists.
 | `controller.swift` | Defines `TranscriberController`. Owns the config store, dictation, meeting recording, hotkey monitors, the floating indicator and the meeting chat coordinator. |
 | `app-state.swift` | Defines `AppState` and the navigation enums `DashboardTab`, `SettingsPane`, `ModelsCategory` and `MeetingsNavigationState`. |
 | `config-store.swift` | Defines `ConfigStore`. Loads and saves the app configuration and keeps API keys in a `CredentialVault`. |
+| `folder-external-change-relay.swift` | Defines `FolderExternalChangeRelay`. Reads the folder order from disk after the content-free CLI notice, refreshes folders and meetings and drops navigation and visible undo that names a deleted folder, without saving the app's older order over the new one. |
+| `dictionary-external-change-relay.swift` | Defines `DictionaryExternalChangeRelay`. Subscribes to the dictionary and folder notices and calls both reloads, so the existing app startup and shutdown own both external change paths. |
+| `controller+folders.swift` | Adds `reconcileExternalFolderReferences` to `TranscriberController`, dropping selection, browser and page history and visible undo that names a deleted folder. |
 | `runtime-paths.swift` | Defines `RuntimePaths.resolve()`. Reads bundle resources or searches parent folders for a development asset root. |
 | `app-fonts.swift` | Defines `AppFonts`. Registers the Inter faces from `resources/fonts`, turns on tabular figures and caches `NSFont` instances. |
 | `design-system/tokens/palette.swift` | Defines `TranscriberPalette`, the raw values the semantic roles read. |

@@ -400,6 +400,7 @@ case "${shard}" in
       ExportFormatTests
       FloatingSurfacesTests
       FolderBrowserTests
+      FoldersCommandTests
       FolderMeetingRowsStoreTests
       FolderSectionsTests
       FolderSummaryTests

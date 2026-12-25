@@ -12,7 +12,7 @@ version: 1.0.0.0
 
 # Skilled Transcriber Data Model
 
-Read this before any database write other than a folder move, which `sk-cli--skilled-transcriber/scripts/move_meetings.py` and the post-meeting hook already handle.
+Read this before any database write other than folders or speakers, which `transcriber-cli folders`, `transcriber-cli speakers`, the legacy `sk-cli--skilled-transcriber/scripts/move_meetings.py` and the post-meeting hook already handle. Every other write still waits for a closed app and a dated backup.
 
 ---
 

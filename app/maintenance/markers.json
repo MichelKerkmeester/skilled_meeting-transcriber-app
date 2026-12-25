@@ -15,6 +15,7 @@
   "agent-terminal": "Opens a shell in the agent folder. You choose which agent to run.",
   "cli-speaker-assignment": "speakers review: meeting ",
   "cli-dictionary": "Skilled Transcriber saved its own copy of the dictionary over this change",
+  "cli-meeting-folders": "transcriber-cli folders delete",
   "main-window-zoom": "dashboard.zoom.v1",
   "two-channel-recording": "explicit AAC encode failed, using the preset export",
   "automatic-full-pass": "auto_retranscribe_after_meeting",

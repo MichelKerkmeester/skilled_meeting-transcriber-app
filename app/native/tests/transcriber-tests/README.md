@@ -112,6 +112,7 @@ No test puts a window or panel on the real screen. `HeadlessPresentationTestSupp
 | `dictation-streaming-recovery-integration-tests.swift` | Streaming recovery pipeline with a test rig, microphone and routing fakes. |
 | `dictation-test-lifecycle-tests.swift` | Dictation history clearing and stale failure handling. |
 | `dictation-word-analytics-tests.swift` | Dictation word analytics. |
+| `folders-command-tests.swift` | Folder commands on synthetic stores: tree lists, checked writes, delete confirmation, order backups and retry, filing rule warnings, notices and the open-app relay. |
 | `dictionary-browser-tests.swift` | Dictionary browsing. |
 | `drag-hand-cursor-tests.swift` | Open, closed and arrow pointer states, cleanup, one owner, system drag boundaries and the requested grip and heading integrations. |
 | `dictionary-correction-detector-tests.swift` | Correction detection, snapshot stabilization, suggestion config and substitution. |

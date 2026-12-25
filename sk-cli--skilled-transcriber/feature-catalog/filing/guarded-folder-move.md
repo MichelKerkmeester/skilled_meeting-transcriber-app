@@ -1,6 +1,6 @@
 ---
 title: "Guarded folder move"
-description: "The one write path for moving meetings between folders, which Skilled Transcriber's CLI cannot do."
+description: "The legacy closed-app write path for moving meetings between folders, beside transcriber-cli folders file."
 trigger_phrases:
   - "guarded folder move"
   - "move meetings to a folder"
@@ -12,9 +12,9 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-The one write path for moving meetings between folders, which Skilled Transcriber's CLI cannot do.
+The legacy write path for moving meetings between folders, beside `transcriber-cli folders file`.
 
-Skilled Transcriber keeps meetings in memory and writes them back, so a change made under a running app can be overwritten. The script makes the move only with the app closed and leaves a backup that undoes it.
+The script keeps its guard: it makes the move only with the app closed and leaves a backup that undoes it. New work uses `transcriber-cli folders file`, which may run while the app is open with its own backup and read-back.
 
 ---
 

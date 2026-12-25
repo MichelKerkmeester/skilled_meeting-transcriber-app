@@ -130,6 +130,8 @@ Measured on 2026-12-03 on the 14 meetings recorded in the app since 2026-11-30, 
 
 Skilled Transcriber labels voices `Speaker N`, `Local speaker N`, `Multiple speakers` or `You`. The upstream project cannot rename them (roadmap issue #638). The fork names a label through the meeting's label menu in the app and through `transcriber-cli speakers`, the procedure under Name Speakers In Past Meetings below. A name in the summary still needs the transcript evidence of this section.
 
+Create, rename, move or delete a folder only through transcriber-cli folders and only when the operator asks for it. A delete also needs a yes after the list of what will move.
+
 ### Name Lines In The Summary
 
 Evidence that names a line:
@@ -143,7 +145,7 @@ In the summary, add one sentence under Meeting Summary saying names come from th
 
 ### Name Speakers In Past Meetings
 
-For "name the speakers in my past meetings". The commands, their output and the safety rules are in [`cli-capabilities.md`](./cli-capabilities.md) §3 and §5. A voice match is a suggestion, and the operator decides every name. Until the operator settles open item 2 in [`history-and-open-items.md`](./history-and-open-items.md), a write follows the `AGENTS.md` boundary: Skilled Transcriber is closed and a dated backup exists.
+For "name the speakers in my past meetings". The commands, their output and the safety rules are in [`cli-capabilities.md`](./cli-capabilities.md) §3 and §5. A voice match is a suggestion, and the operator decides every name. Speaker writes may run while Skilled Transcriber is open, with the backups their commands take. Every other write still waits for a closed app and a dated backup.
 
 1. **Check the build.** `transcriber-cli speakers --help` must list the commands. Without them the app build with `cli-speaker-assignment` is not installed: say so and stop.
 2. **List people.** `transcriber-cli speakers people --query <first letters>` gives each person's `personID` and `voiceSamples`. A person with no voice sample cannot be suggested, so name one or two of their labels by hand first.

@@ -3943,6 +3943,22 @@ Desired user-visible outcome: The typed text turns `zentrabax` into `Zentrabox` 
 > **Feature File:** [MUE-241](command-line/dictionary-apply.md)
 > **Catalog:** [command-line/dictionary-apply.md](../feature-catalog/command-line/dictionary-apply.md)
 
+### MUE-272 | Manage meeting folders from the command line
+
+#### Description
+Every folders command runs on a scratch library with a dry run and a real write. Refusals are atomic, backups are private and carry no meeting titles, delete lists before a separate confirmation, and the open lane app follows the new tree and order.
+
+#### Scenario Contract
+Prompt: `I want to create, rearrange, file and delete meeting folders from the command line and see the changes in the open app.`
+
+Needs: none
+
+Desired user-visible outcome: List shows the tree, create, rename, move, reorder and file return before and after with private backups, an unknown meeting changes none of the list, delete without `--confirm` writes nothing and lists meeting ids and subfolder parents, and `--confirm` after a separate yes deletes only the folder. The open app refreshes and keeps the new order on its next settings save.
+
+#### Test Execution
+> **Feature File:** [MUE-272](command-line/folders.md)
+> **Catalog:** [command-line/folders.md](../feature-catalog/command-line/folders.md)
+
 ### MUE-243 | Remove an unused person
 
 #### Description
@@ -4790,3 +4806,4 @@ Retired ids, never given to another scenario: `MUE-262`, Widgets, removed on 202
 | MUE-269 | Phonon-2.5 backend | Transcription models | [MUE-269](transcription-models/phonon-backend.md) |
 | MUE-270 | Parakeet Live live caption model | Transcription models | [MUE-270](transcription-models/parakeet-live-backend.md) |
 | MUE-271 | Preview of the final model live caption backend | Transcription models | [MUE-271](transcription-models/final-model-preview.md) |
+| MUE-272 | Manage meeting folders from the command line | Command line | [MUE-272](command-line/folders.md) |

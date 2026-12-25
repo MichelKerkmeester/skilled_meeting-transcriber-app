@@ -127,15 +127,31 @@ See [`filing/filing-rules.md`](filing/filing-rules.md) for full implementation a
 
 #### Description
 
-The one write path for moving meetings between folders, which Skilled Transcriber's CLI cannot do.
+The legacy closed-app write path for moving meetings between folders, beside `transcriber-cli folders file`.
 
 #### Current Reality
 
-`sk-cli--skilled-transcriber/scripts/move_meetings.py` refuses while Skilled Transcriber runs against the live library, checks the schema columns it writes, resolves the target folder and the meeting ids, backs up the database and then moves the meetings in one transaction. It reads every id back and fails with the restore steps when one did not land. `--dry-run` shows the plan and writes nothing.
+`sk-cli--skilled-transcriber/scripts/move_meetings.py` keeps its closed-app refusal, checks the schema columns it writes, resolves the target folder and the meeting ids, backs up the database and then moves the meetings in one transaction. It reads every id back and fails with the restore steps when one did not land. `--dry-run` shows the plan and writes nothing. New work uses `transcriber-cli folders file`, which may run while the app is open with its own backup and read-back.
 
 #### Source Files
 
 See [`filing/guarded-folder-move.md`](filing/guarded-folder-move.md) for full implementation and test file listings.
+
+---
+
+### CLI meeting folders
+
+#### Description
+
+`transcriber-cli folders` lists, creates, renames, moves, reorders and deletes folders and files meetings, with dry runs, private backups and an open-app relay.
+
+#### Current Reality
+
+Every write takes `--dry-run` and answers with `before` and `after`. Checked writes are atomic and keep mode 0600 backups with no meeting titles. Reorder changes only `folder_order` and retries once. Delete without `--confirm` lists what moves and writes nothing, and a separate yes follows the list. Rename and delete warn with rule numbers only. The open app reads the new tree and order without saving its older order.
+
+#### Source Files
+
+See [`filing/cli-folders.md`](filing/cli-folders.md) for full implementation and test file listings.
 
 ---
 
@@ -263,7 +279,7 @@ What a session never does to the library, and when a write to the database or th
 
 #### Current Reality
 
-A session never edits a transcript, deletes a meeting or a recording, or creates, renames or deletes a folder. A database write other than `transcriber-cli meetings update-notes`, and a settings change, wait until Skilled Transcriber is closed and a dated backup exists. The post-meeting filing hook is the one exception for the folder of an unfiled meeting.
+A session never edits a transcript or deletes a meeting or a recording. Create, rename, move or delete a folder only through transcriber-cli folders and only when the operator asks for it. A delete also needs a yes after the list of what will move. Folders and speakers may be written while the app is open, with the backups their commands take. Every other write still waits for a closed app and a dated backup. The post-meeting filing hook sets the folder of an unfiled meeting while the app runs and logs each decision.
 
 #### Source Files
 
@@ -345,7 +361,7 @@ Checks whether the folder tree still fits the library and proposes folder, rule 
 
 #### Current Reality
 
-`references/filing.md` §4 reads the tree and counts, lists recurring series with the folders they sit in, and looks for series without a rule, strays, empty folders, an overfull `Random` or folder, and rules that name a missing folder. The output is three lists for the operator: folder changes in the app, rule changes and moves. Nothing changes before the operator answers.
+`references/filing.md` §4 reads the tree and counts, lists recurring series with the folders they sit in, and looks for series without a rule, strays, empty folders, an overfull `Random` or folder, and rules that name a missing folder. The output is three lists for the operator: folder changes to run through `transcriber-cli folders` on their ask, rule changes and moves. Nothing changes before the operator answers. A delete also needs a yes after the list of what will move.
 
 #### Source Files
 

@@ -227,6 +227,7 @@ GATE_TEST_FILTERS=(
   DictionaryConfigFileTests
   DictionaryApplyReportTests
   DictionaryExternalChangeTests
+  FoldersCommandTests
   DictionaryCLIReadTests
   DictionaryCLIWriteTests
   DictionaryCLIBinaryTests

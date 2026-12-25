@@ -18,7 +18,7 @@ Each app release gets one file named after its version, such as `v0.1.0.0.md`. T
 
 The files follow the format of `sk-create-changelog` in the Skilled repository. A small release uses the compact shape: a short summary, `What's New at a Glance` and `Upgrade`. A large one uses the expanded shape, with topical sections, `How It Was Checked` and `Upgrade Notes`.
 
-`v0.1.0.0.md` closes with `How It Was Checked` and `Upgrade Notes`. The newest entry, `v0.1.1.0.md`, is written before its packet build. It carries the topical sections and the glance list and ends in `Upgrade`. Its `How It Was Checked` section is still owed.
+`v0.1.0.0.md` closes with `How It Was Checked` and `Upgrade Notes`. The newest entry, `v0.1.1.0.md`, is written before its packet build. It carries the topical sections and the glance list and ends in `Upgrade`. Its `How It Was Checked` section is still owed. The pending entry also carries the `transcriber-cli folders` commands, their private backups, confirmed delete and open-app relay.
 
 The upstream project keeps its own release history. These files cover only what the app changes.
 

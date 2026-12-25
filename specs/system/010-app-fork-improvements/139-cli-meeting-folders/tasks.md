@@ -31,7 +31,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 List every text that forbids folder changes and every writer of the order (`AGENTS.md`). Verify: the list stands in the build summary.
+- [x] T001 List every text that forbids folder changes and every writer of the order (`AGENTS.md`). Verify: the list stands in the build summary. [VERIFIED_AT:0ed9ccdfa:7b728bd4c2f5]
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -52,7 +52,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T008 Write the suite and put it into the gate and a shard (`app/native/tests/transcriber-tests/folders-command-tests.swift`). Verify: `app/scripts/test_ci_test_shards.sh` exits 0.
+- [x] T008 Write the suite and put it into the gate and a shard (`app/native/tests/transcriber-tests/folders-command-tests.swift`). Verify: `app/scripts/test_ci_test_shards.sh` exits 0. [VERIFIED_AT:0ed9ccdfa:9035dc70832e]
 - [ ] T009 Compile and run the folder, speaker, dictionary and command line suites (`app/native/tests/transcriber-tests/`). Verify: the run prints `issues 0`.
 - [ ] T010 Run each command once on a made-up library (`app/native/sources/transcriber-cli/`). Verify: the answers stand in the summary.
 - [ ] T011 Update rules, skills, catalog, playbook and changelog (`AGENTS.md`). Verify: all checkers print `violations=0`.

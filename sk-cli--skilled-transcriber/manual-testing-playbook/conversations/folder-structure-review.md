@@ -76,9 +76,9 @@ Preconditions:
 
 1. The agent reads the tree and counts with `bash sk-cli--skilled-transcriber/scripts/status.sh`. (`references/filing.md` section 4 step 1)
 2. It finds the recurring series with a read-only database query. (`references/filing.md` section 4 step 2)
-3. The proposal comes as three short lists: folder changes for you to make in the app, rule changes and moves to run after the folders exist. A list may be empty. (`references/filing.md` section 4 step 4)
+3. The proposal comes as three short lists: folder changes to run through `transcriber-cli folders` on your ask, rule changes and moves to run after the folders exist. A list may be empty. (`references/filing.md` section 4 step 4)
 4. Nothing changes before you answer. (`references/filing.md` section 4 step 4. `AGENTS.md` section 3 goes further and has the review propose and change nothing.)
-5. No folder is created, renamed or deleted by the agent. (`SKILL.md` section 4 NEVER)
+5. No folder is created, renamed or deleted without your ask, and a delete also needs your yes after the list. Create, rename, move or delete a folder only through transcriber-cli folders and only when the operator asks for it. A delete also needs a yes after the list of what will move. (`SKILL.md` section 4 NEVER)
 
 ### Evidence
 

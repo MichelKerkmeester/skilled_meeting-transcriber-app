@@ -503,7 +503,7 @@ struct MeetingsView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(TranscriberTheme.backgroundBase)
-        .sheet(isPresented: $isGranolaImportPresented) {
+        .onChange(of: appState.folders) { _, folders in reconcileFolderStates(folders) } .sheet(isPresented: $isGranolaImportPresented) {
             GranolaImportView(controller: controller)
         }
     }
@@ -4264,4 +4264,18 @@ private enum MeetingsViewMetrics {
     /// the place.
     static var tightPathRow: CGFloat { rem(320) }
     static var duplicateCardCorner: CGFloat { rem(10) }
+}
+
+extension MeetingsView {
+    private func reconcileFolderStates(_ folders: [MeetingFolder]) {
+        let remaining = Set(folders.map(\.id))
+        if let id = folderEdit?.cell, !remaining.contains(id) {
+            folderEdit = nil
+            folderFocus = nil
+        }
+        if let folder = folderToDelete, !remaining.contains(folder.id) { folderToDelete = nil }
+        if case .some(.folder(let id)) = browserSelection, !remaining.contains(id) { browserSelection = nil }
+        if let id = folderFocus, !remaining.contains(id) { folderFocus = nil }
+        folderExpanded.formIntersection(remaining)
+    }
 }

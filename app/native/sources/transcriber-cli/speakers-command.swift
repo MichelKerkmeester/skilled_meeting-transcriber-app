@@ -231,7 +231,7 @@ enum SpeakerUndoNote {
     static let personRemoved = "No command brings back a removed person; `--create` makes a new person with another id."
     /// Transcriber keeps no copy of its database, so the only way back from a removal is a copy made before it.
     static let personRemovedBackup = personRemoved + " Skilled Transcriber keeps no backup of its own: to keep a way back, copy the database "
-        + "named in meta.dbPath before the real run, with Skilled Transcriber quit or with `sqlite3 <db> '.backup <copy>'`."
+        + "named in meta.dbPath before the real run with `sqlite3 <db> '.backup <copy>'`."
 }
 
 // MARK: - 3AA. REMOVE A PERSON

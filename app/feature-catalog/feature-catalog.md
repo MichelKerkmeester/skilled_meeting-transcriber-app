@@ -3706,6 +3706,22 @@ See [`command-line/dictionary-apply.md`](command-line/dictionary-apply.md) for f
 
 ---
 
+### Manage meeting folders from the command line
+
+#### Description
+
+The folders commands list, create, rename, move, reorder and delete meeting folders and file meetings, with dry runs, private backups, a confirmed delete and an open-app relay.
+
+#### Current Reality
+
+Added by the fork feature `cli-meeting-folders`. It starts at `FoldersCommand` in `folders-command.swift`. Every write takes `--dry-run` and answers with `before` and `after`. Folder backups carry no meeting titles. Reorder changes only `folder_order` and retries one overwritten write. Delete without `--confirm` lists what moves and writes nothing. The open app reads folders, meetings and the new order without saving its older order.
+
+#### Source Files
+
+See [`command-line/folders.md`](command-line/folders.md) for full implementation and test file listings.
+
+---
+
 ### List dictations
 
 #### Description
@@ -4446,6 +4462,7 @@ The entries below are the fork's. Each line names the fork feature, the entry an
 | `cli-dictionary` | [Import a dictionary file](command-line/dictionary-import.md) | fork-added |
 | `cli-dictionary` | [Export the dictionary](command-line/dictionary-export.md) | fork-added |
 | `cli-dictionary` | [Try the dictionary on a text](command-line/dictionary-apply.md) | fork-added |
+| `cli-meeting-folders` | [Manage meeting folders from the command line](command-line/folders.md) | fork-added |
 | `main-window-zoom` | [Main window zoom](app-shell/zoom.md) | fork-added |
 | `agent-terminal` | [Agent terminal](app-shell/agent-terminal.md) | fork-added |
 | `two-channel-recording` | [Recording file format](meeting-recording/recording-format.md) | fork-changed |

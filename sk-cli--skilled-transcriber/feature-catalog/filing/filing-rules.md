@@ -27,11 +27,11 @@ The rules came from the operator and change when the operator states a new one. 
 
 ### Reading the Live Tree
 
-The operator renames and restructures folders in the app, so the session reads the live tree from `status.sh` before filing. It picks the meetings with `collect_meetings.py --unfiled`, `--person` or `--folder`. It shows the plan when it moves more than a few meetings.
+The operator renames and restructures folders through `transcriber-cli folders` or in the app, so the session reads the live tree from `status.sh` before filing. It picks the meetings with `collect_meetings.py --unfiled`, `--person` or `--folder`. It shows the plan when it moves more than a few meetings.
 
 ### Edge Cases
 
-A meeting that matches two rules, a person named only in the title and a rule whose folder no longer exists each stop the session with a question. It never creates, renames or deletes a folder.
+A meeting that matches two rules, a person named only in the title and a rule whose folder no longer exists each stop the session with a question. Create, rename, move or delete a folder only through transcriber-cli folders and only when the operator asks for it. A delete also needs a yes after the list of what will move.
 
 ---
 

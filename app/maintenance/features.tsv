@@ -21,6 +21,7 @@ local-build-settings	-	feature
 agent-terminal	-	feature
 cli-speaker-assignment	-	feature
 cli-dictionary	-	feature
+cli-meeting-folders	-	feature
 main-window-zoom	-	feature
 two-channel-recording	-	feature
 automatic-full-pass	-	feature

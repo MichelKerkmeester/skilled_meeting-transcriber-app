@@ -563,7 +563,7 @@ struct SidebarView: View {
             }
             appState.folderDrag.clear()
         }
-        .task(id: appState.folderDrag.target) {
+        .onChange(of: appState.folders) { _, folders in reconcileFolderStates(folders) } .task(id: appState.folderDrag.target) {
             guard let target = appState.folderDrag.target, collapsedFolderIDs.contains(target),
                   case .meeting(_, let from) = appState.folderDrag.source, from != target else { return }
             try? await Task.sleep(for: .milliseconds(600))
@@ -3005,5 +3005,25 @@ extension EnvironmentValues {
     var sidebarRenderState: SidebarRenderState? {
         get { self[SidebarRenderStateKey.self] }
         set { self[SidebarRenderStateKey.self] = newValue }
+    }
+}
+
+extension SidebarView {
+    private func reconcileFolderStates(_ folders: [MeetingFolder]) {
+        let remaining = Set(folders.map(\.id))
+        if let id = renamingFolderID, !remaining.contains(id) {
+            renamingFolderID = nil
+            renamingFolderName = ""
+            renameWarning = nil
+        }
+        if let folder = folderToDelete, !remaining.contains(folder.id) {
+            folderToDelete = nil
+            showDeleteConfirmation = false
+        }
+        if let id = focusedFolder, !remaining.contains(id) { focusedFolder = nil }
+        if let id = focusedGrip, !remaining.contains(id) { focusedGrip = nil }
+        if let id = folderAwaitingFocus, !remaining.contains(id) { folderAwaitingFocus = nil }
+        if let id = hoveredFolder, !remaining.contains(id) { hoveredFolder = nil }
+        if let id = pressedFolder, !remaining.contains(id) { pressedFolder = nil }
     }
 }

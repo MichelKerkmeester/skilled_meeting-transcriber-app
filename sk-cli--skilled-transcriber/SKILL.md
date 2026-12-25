@@ -2,7 +2,7 @@
 name: sk-cli-skilled-transcriber
 description: "Run your Skilled Transcriber meeting library: file meetings, write daily and weekly recaps, roll up action items, edit notes safely."
 allowed-tools: [Read, Write, Edit, Bash, Glob, Grep]
-version: 0.1.15.0
+version: 0.1.16.0
 ---
 
 <!-- Keywords: Skilled Transcriber, meetings, meeting notes, transcript, recap, daily recap, weekly recap, action items, to-dos, decisions, file meetings, move meetings, folders, product strategy, daily, strategy person, meeting template, daily template, custom words, vocabulary, dictionary, transcriber-cli, re-transcribe, resummarize, re-summarize, regenerate summaries, batch resummarize, updated templates, recordings, biscotti import, transcription model, speaker names, improve transcript, reading copy, folder structure, export notes, meeting-notes, export tree -->
@@ -22,6 +22,7 @@ The upstream `transcriber-agent` skill covers reading meetings and replacing not
 Use this skill when the request:
 - asks for a daily or weekly recap, open action items, or what was decided in or across meetings,
 - asks to file, move or regroup meetings, or states a filing rule ("put all X meetings in Y"),
+- asks to create, rename, move, reorder or delete a folder through `transcriber-cli folders`. Create, rename, move or delete a folder only through transcriber-cli folders and only when the operator asks for it. A delete also needs a yes after the list of what will move.
 - asks to rewrite or tick off something in a meeting's notes,
 - asks about the meeting templates, the custom vocabulary or a word Skilled Transcriber keeps getting wrong,
 - asks to improve a meeting's transcript reading, speaker names or summary, or which transcription model works best,
@@ -34,7 +35,7 @@ Representative phrases: "daily recap", "weekly recap", "what's open for me", "fi
 ### When NOT to Use
 
 - Recording, joining or stopping a meeting live: the operator does that in the app.
-- Creating, renaming or nesting folders: the operator does that in the app; this skill files into the folders that exist.
+- Folder work without an operator request, or a delete before the list and its yes. Create, rename, move or delete a folder only through transcriber-cli folders and only when the operator asks for it. A delete also needs a yes after the list of what will move.
 
 ---
 
@@ -57,7 +58,7 @@ The machine router, its intent signals and resource map live in [`ROUTER.md`](./
 1. **Orient.** Read `references/system-map.md`, then the routed reference. Before a change, read `references/history-and-open-items.md`.
 2. **Check.** Run `bash sk-cli--skilled-transcriber/scripts/status.sh` (read-only, under a second). It prints the live folder tree, the counts and whether the templates and privacy settings are as expected.
 3. **Read.** Use `sk-cli--skilled-transcriber/scripts/collect_meetings.py` for ranges, people, folders and open action items, and `transcriber-cli meetings get ID` for one full meeting. Any other CLI command or option comes from `references/cli-capabilities.md`, checked against `transcriber-cli spec`.
-4. **Act with a rollback.** The summary notes (`formatted_notes`) change through `transcriber-cli meetings update-notes`; batch template-driven regeneration goes through `sk-cli--skilled-transcriber/scripts/resummarize_meetings.py` per `references/batch-resummarize.md`. The operator's written notes (`manual_notes`) have no CLI path and change per `references/data-model.md`. Folder moves go through `sk-cli--skilled-transcriber/scripts/move_meetings.py`, which refuses while Skilled Transcriber runs against the live library and backs up first. Settings and other database fields change with Skilled Transcriber closed, after a backup, per the routed reference. To restore, quit Skilled Transcriber, copy the dated backup (`transcriber-backup-<date>-before-<reason>.db`, or the path `move_meetings.py` prints) over `transcriber.db` and delete `transcriber.db-wal` and `transcriber.db-shm` beside it.
+4. **Act with a rollback.** The summary notes (`formatted_notes`) change through `transcriber-cli meetings update-notes`; batch template-driven regeneration goes through `sk-cli--skilled-transcriber/scripts/resummarize_meetings.py` per `references/batch-resummarize.md`. The operator's written notes (`manual_notes`) have no CLI path and change per `references/data-model.md`. Folder and meeting-folder writes go through `transcriber-cli folders`, with dry runs, private backups and a confirmed delete. Create, rename, move or delete a folder only through transcriber-cli folders and only when the operator asks for it. A delete also needs a yes after the list of what will move. The legacy `sk-cli--skilled-transcriber/scripts/move_meetings.py` remains a closed-app path with its own backup. Settings and other database fields change with Skilled Transcriber closed, after a backup, per the routed reference. To restore, quit Skilled Transcriber, copy the dated backup (`transcriber-backup-<date>-before-<reason>.db`, or the path the write prints) over `transcriber.db` and delete `transcriber.db-wal` and `transcriber.db-shm` beside it.
 5. **Verify.** Relaunch Skilled Transcriber when it was closed, read the change back through `transcriber-cli`, and rerun `sk-cli--skilled-transcriber/scripts/status.sh`.
 6. **Record.** Append a dated line to `references/history-and-open-items.md`, and record any new standing rule in the routed reference.
 7. **Report** in plain words: the outcome, what changed and how it was checked, and the one thing that is the operator's to do.
@@ -78,7 +79,7 @@ A recap is decision-first and short, with owners and the meeting each point came
 
 - Treat the live library as the source of truth. Read the folder tree before filing; the operator renames folders.
 - Apply the standing rules in `references/filing.md` in their order. Ask when a meeting sits on a rule's edge.
-- Quit Skilled Transcriber and take a dated backup before any write outside `update-notes`, then relaunch and read the result back.
+- Folder and speaker writes may run while Skilled Transcriber is open, with the backups their commands take. Create, rename, move or delete a folder only through transcriber-cli folders and only when the operator asks for it. A delete also needs a yes after the list of what will move. For every other write outside `update-notes`, quit Skilled Transcriber and take a dated backup, then relaunch and read the result back.
 - Build recaps only from notes and transcripts. Say when a meeting has no notes.
 - Name a speaker only where the transcript ties the line to that person (`references/improving-meetings.md` §5), and save the summary before every `update-notes`.
 - Pass the exported dictionary from `sk-cli--skilled-transcriber/scripts/vocabulary.py export` to `transcribe --dictionary`, never `config.json`.
@@ -88,7 +89,7 @@ A recap is decision-first and short, with owners and the meeting each point came
 
 - Never print `config.json` or any API key in it. Read named keys only.
 - Never edit `raw_transcript`, delete a meeting or delete a recording.
-- Never create, rename or delete a folder.
+- Create, rename, move or delete a folder only through transcriber-cli folders and only when the operator asks for it. A delete also needs a yes after the list of what will move.
 - Never turn on iCloud sync without the operator's yes, and never point the post-meeting hook at anything but `sk-cli--skilled-transcriber/scripts/file_new_meeting.py`.
 - Never re-transcribe or re-summarize a meeting unasked: re-transcribing replaces the transcript and regenerates the summary (written notes are kept), and re-summarizing replaces the summary.
 - Never run `transcribe --save-meeting` or `--summarize`, or `model-terms --accept`, without the operator's yes.
@@ -120,7 +121,7 @@ The task is complete when:
 
 ### Outputs
 
-- Recaps in the chat, notes written back to Skilled Transcriber, folder moves with backups, notes exports under `meeting-notes/` in Skilled Transcriber's folder tree, and dated lines in `references/history-and-open-items.md`.
+- Recaps in the chat, notes written back to Skilled Transcriber, folder and meeting-folder management through `transcriber-cli folders` with backups, notes exports under `meeting-notes/` in Skilled Transcriber's folder tree, and dated lines in `references/history-and-open-items.md`.
 
 ### Related Workflows
 

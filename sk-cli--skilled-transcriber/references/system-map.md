@@ -65,7 +65,7 @@ The app was installed 2026-11-28, replacing Minutes and Biscotti, both removed.
 ## 4. THE LIBRARY
 
 - **Meetings**: 127 imported from Biscotti (20 Oct to 27 Nov 2026), plus every new recording. `sk-cli--skilled-transcriber/scripts/status.sh` prints the live count and folder tree.
-- **Folders**: the operator's own tree. Typically a `Dailies` parent with one subfolder per team, topic folders such as planning and design, `Random`, the company folder and a folder for kick-offs. The folder names the hook files into are the operator's own and live in `filing_rules` in the git-ignored `local-settings.json`. The operator renames and reshapes folders in the app, so read the tree live before filing.
+- **Folders**: the operator's own tree. Typically a `Dailies` parent with one subfolder per team, topic folders such as planning and design, `Random`, the company folder and a folder for kick-offs. The folder names the hook files into are the operator's own and live in `filing_rules` in the git-ignored `local-settings.json`. The operator renames and reshapes folders through `transcriber-cli folders` or in the app, so read the tree live before filing.
 - **People**: 19 people linked across meetings by email or by name. The operator is one of them.
 - **Imported meetings** carry `source = 'meeting'`, the canonical sections, a transcript in Skilled Transcriber's `[HH:mm:ss] Name: text` form, the original audio and a row in `meeting_imports` (provider `granola`, workspace `Biscotti`) that stops a re-import from duplicating them.
 
@@ -84,6 +84,8 @@ The full data model, for writes the CLI cannot do, is [`data-model.md`](./data-m
 | Find meetings by words or date | `transcriber-cli meetings search QUERY [--limit N] [--from ISO] [--until ISO]` (every word must match, a double-quoted part stays one phrase, full title matches first then the newest; --limit 1-50, default 10; read-only, needs the index the app builds) |
 | One meeting | `transcriber-cli meetings get ID` |
 | Replace a meeting's summary notes (`formatted_notes`) | `transcriber-cli meetings update-notes ID --file notes.md` or `--stdin` |
+| List and manage folders | `transcriber-cli folders list`, `create`, `rename`, `move`, `reorder` and `delete` |
+| File meetings in a folder or as unfiled | `transcriber-cli folders file ID... --folder ID` or `--unfiled` |
 | Inspect a call source's end signals | `transcriber-cli meetings signals [--bundle ID] [--watch] [--seconds 120] [--follow-log] [--json]` (read-only, no meeting content) |
 | Split a stored long recording | `transcriber-cli meetings split ID (--at HH:mm:ss,... \| --detect-silence) --dry-run`, then `--apply` on the operator's yes |
 | Render a meeting summary in the canonical Meeting layout | `python3 -I sk-cli--skilled-transcriber/scripts/render_summary.py ID [--scope document|body] [--write]` |
@@ -91,7 +93,7 @@ The full data model, for writes the CLI cannot do, is [`data-model.md`](./data-m
 | Search across sources | `transcriber-cli history sample --from ISO --until ISO --sources meetings [--query TOPIC]` |
 | Templates and chat skills | `transcriber-cli skills list`, `transcriber-cli skills get ID` |
 
-It cannot change the operator's written notes (`manual_notes`), move a meeting between folders, create a folder, change a title, edit participants or change a setting other than the dictionary ([`cli-capabilities.md`](./cli-capabilities.md) §6).
+It cannot change the operator's written notes (`manual_notes`), a transcript, a title, participants or a setting other than the dictionary and `folder_order`. Folder trees and meeting folders go through `transcriber-cli folders` ([`cli-capabilities.md`](./cli-capabilities.md) §7).
 
 ---
 
@@ -101,11 +103,12 @@ It cannot change the operator's written notes (`manual_notes`), move a meeting b
 |---|---|---|
 | Summary notes of one meeting | `transcriber-cli meetings update-notes` | Running is fine: the CLI is Skilled Transcriber's supported write path and retries a busy database. Do not edit a meeting the operator has open in the notes editor |
 | Written notes (`manual_notes`) | A transaction per [`data-model.md`](./data-model.md), after a backup | **Closed** |
-| Folder of a meeting | `sk-cli--skilled-transcriber/scripts/move_meetings.py` | **Closed**; the script refuses otherwise and backs up first |
+| Folder of a meeting | `transcriber-cli folders file` | Running, with the command's own backup and read-back |
+| Folder of a meeting, legacy path | `sk-cli--skilled-transcriber/scripts/move_meetings.py` | **Closed**; the script refuses otherwise and backs up first |
 | Folder of a new, unfiled meeting | The post-meeting hook, `sk-cli--skilled-transcriber/scripts/file_new_meeting.py` ([`filing.md`](./filing.md) §5) | Running; Skilled Transcriber starts it |
 | Notes export into the folder tree under `meeting-notes/` | The hook starts `sk-cli--skilled-transcriber/scripts/export_notes.py`; after a notes edit or a move, run it with `--all` ([`filing.md`](./filing.md) §5) | Running; it only reads the database |
 | Re-transcribe a meeting from its saved recording | On the operator's yes only, in the app or through Code Mode ([`improving-meetings.md`](./improving-meetings.md) §4) | Running |
-| Create, rename, nest a folder | The operator, in the app | Running |
+| Create, rename, move, reorder or delete a folder | `transcriber-cli folders` | Running, only on the operator's ask and with the command's backups. A delete also needs a yes after the list of what will move |
 | Templates, custom words, a setting | Edit `config.json` from a backup, per [`templates-and-vocabulary.md`](./templates-and-vocabulary.md) | **Closed** |
 | Any other database field | A transaction per [`data-model.md`](./data-model.md), after a backup | **Closed** |
 
