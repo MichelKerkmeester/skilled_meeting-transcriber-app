@@ -177,7 +177,7 @@ struct ChatPopoverMetrics: Equatable {
     /// The "/" list drops its "Review before sending" note below this width, so the note is drawn
     /// whole or not at all. It is the foot's natural width: its side room, the Insert hint, the
     /// note, the three text buttons and the gaps between them.
-    static let slashReviewMinimumWidth: CGFloat = 424
+    static let slashReviewMinimumWidth: CGFloat = 428
 
     /// The width of the "/" and "@" lists in unzoomed points: the composer's own, so both share its
     /// edges. The described panel's width stands in only while the composer is unmeasured, and

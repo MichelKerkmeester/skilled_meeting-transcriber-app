@@ -375,10 +375,12 @@ struct ChatPopoverLayoutTests {
         #expect(!ChatPopoverMetrics.slashListShowsReviewNote(width: 396))
         #expect(ChatPopoverMetrics.slashListShowsReviewNote(width: 428))
         // Below the foot's natural width the note leaves whole instead of being cut mid-word.
-        #expect(!ChatPopoverMetrics.slashListShowsReviewNote(width: 423))
-        #expect(ChatPopoverMetrics.slashListShowsReviewNote(width: 424))
+        #expect(!ChatPopoverMetrics.slashListShowsReviewNote(width: 427))
+        #expect(ChatPopoverMetrics.slashListShowsReviewNote(width: 428))
         let view = (try? ChatPopoverTestSources.source("meeting-chat-view.swift")) ?? ""
         #expect(view.contains("slashListWidth(room: slashRoom, offered: slashOfferedWidth)"))
+        #expect(view.components(separatedBy: ".padding(.leading, TranscriberTheme.spacing12)").count == 3)
+        #expect(view.components(separatedBy: ".padding(.trailing, TranscriberTheme.spacing8)").count == 3)
         #expect(view.contains(".fixedSize()\n                }\n                Spacer(minLength: 0)"))
         #expect(!view.contains("width: TranscriberListMetrics.describedPanelWidth,\n            header: header"))
     }
@@ -444,7 +446,8 @@ struct ChatPopoverLayoutTests {
     func emptyChatGivesWayToTheComposer() throws {
         let view = try ChatPopoverTestSources.source("meeting-chat-view.swift")
         #expect(view.contains("ViewThatFits(in: .vertical) {"))
-        #expect(view.contains("emptyChat(showsGlyph: false, showsQuestions: false)\n                Color.clear"))
+        #expect(view.contains("emptyChat(showsGlyph: false, showsQuestions: false, showsDetail: false)\n                    .padding(.vertical, TranscriberTheme.spacing16)\n                Color.clear"))
+        #expect(view.components(separatedBy: ".padding(.vertical, TranscriberTheme.spacing16)").count == 5)
         #expect(view.contains(".frame(minHeight: 0, maxHeight: .infinity, alignment: .top)"))
     }
 

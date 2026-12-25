@@ -502,8 +502,13 @@ struct MeetingChatView: View {
             ViewThatFits(in: .vertical) {
                 emptyChat(showsGlyph: showsGlyph,
                           showsQuestions: metrics.emptyStateShowsQuestions(availableHeight: surfaceHeight))
+                    .padding(.vertical, TranscriberTheme.spacing16)
                 emptyChat(showsGlyph: showsGlyph, showsQuestions: false)
+                    .padding(.vertical, TranscriberTheme.spacing16)
                 emptyChat(showsGlyph: false, showsQuestions: false)
+                    .padding(.vertical, TranscriberTheme.spacing16)
+                emptyChat(showsGlyph: false, showsQuestions: false, showsDetail: false)
+                    .padding(.vertical, TranscriberTheme.spacing16)
                 Color.clear
             }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -564,9 +569,9 @@ struct MeetingChatView: View {
             aroundConversation: metrics.headerHeight * (isFinding ? 2 : 1) + composerHeight)
     }
 
-    private func emptyChat(showsGlyph: Bool, showsQuestions: Bool) -> some View {
+    private func emptyChat(showsGlyph: Bool, showsQuestions: Bool, showsDetail: Bool = true) -> some View {
         TranscriberEmptyState(symbol: "bubble.left.and.bubble.right", title: ChatPopoverCopy.emptyChatsTitle,
-                              detail: ChatPopoverCopy.emptyChatsDetail, showsGlyph: showsGlyph) {
+                              detail: showsDetail ? ChatPopoverCopy.emptyChatsDetail : nil, showsGlyph: showsGlyph) {
             if showsQuestions { preparedQuestions }
         }
     }
@@ -1188,7 +1193,8 @@ struct MeetingChatView: View {
                 }
                 .accessibilityLabel(ChatSkillsMenu.manageTitle)
             }
-            .padding(.horizontal, TranscriberTheme.spacing8)
+            .padding(.leading, TranscriberTheme.spacing12)
+            .padding(.trailing, TranscriberTheme.spacing8)
         )
         return TranscriberActionPanel(
             sections: [TranscriberActionSection(id: "slash", actions: actions)],
@@ -1274,7 +1280,8 @@ struct MeetingChatView: View {
                     .accessibilityLabel(ChatMentionCopy.narrows)
                 }
             }
-            .padding(.horizontal, TranscriberTheme.spacing8)
+            .padding(.leading, TranscriberTheme.spacing12)
+            .padding(.trailing, TranscriberTheme.spacing8)
         )
         return TranscriberActionPanel(
             sections: actions.isEmpty ? [] : [TranscriberActionSection(id: "mention", actions: actions)],
