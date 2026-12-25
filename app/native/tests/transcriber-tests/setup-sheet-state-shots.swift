@@ -8,6 +8,7 @@ import AppKit
 import Foundation
 import ScreenCaptureKit
 import SwiftUI
+import Testing
 @testable import TranscriberCore
 @testable import TranscriberApp
 
@@ -601,5 +602,32 @@ enum SetupSheetStateShots {
             meetingID: 1, title: "Lantern planning", startTime: Date(timeIntervalSince1970: 1_790_000_000),
             originalDuration: 3_600, sourceFile: "planning.wav", cuts: [1_800], segments: segments,
             totalLineCount: 80, keptLineCount: 40, movedLineCount: 40, estimatedBytes: 1_000_000)
+    }
+}
+
+@Suite("Setup sheet footers")
+@MainActor
+struct SetupSheetFooterStateTests {
+    @Test("Speaker assignment uses the shared caption medium footer actions")
+    func speakerAssignmentFooterUsesSharedActionLabel() throws {
+        let file = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("sources/native-app/meeting-speaker-assignment-view.swift")
+        let source = try String(contentsOf: file, encoding: .utf8)
+        let footer = try slice(source, from: "    private var footer: some View {", to: "    /// The name the Add row")
+        #expect(footer.contains("TranscriberSheetFooter(height: 50, horizontalPadding: TranscriberTheme.spacing16)"))
+        #expect(footer.contains("Button { onCancel() } label: { TranscriberSheetActionLabel(\"Cancel\") }"))
+        #expect(footer.contains("Text(\"Assign\")\n                        .font(TranscriberTheme.captionMedium())"))
+        #expect(footer.contains("TranscriberShortcutHint(shortcut: .returnKey)"))
+        #expect(footer.contains(".padding(.horizontal, TranscriberTheme.spacing10)"))
+        #expect(footer.contains(".frame(minHeight: TranscriberTheme.controlHeight)"))
+        #expect(!footer.contains("TranscriberTheme.headline()"))
+        #expect(!footer.contains("TranscriberTheme.spacing12"))
+    }
+
+    private func slice(_ source: String, from start: String, to end: String) throws -> String {
+        let lower = try #require(source.range(of: start))
+        let upper = try #require(source.range(of: end, range: lower.upperBound..<source.endIndex))
+        return String(source[lower.lowerBound..<upper.lowerBound])
     }
 }

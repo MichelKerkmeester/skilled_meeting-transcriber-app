@@ -416,30 +416,22 @@ struct MeetingSpeakerAssignmentView: View {
     private var footer: some View {
         TranscriberSheetFooter(height: 50, horizontalPadding: TranscriberTheme.spacing16) {
             Spacer(minLength: 0)
-            Button { onCancel() } label: { footerLabel("Cancel") }
+            Button { onCancel() } label: { TranscriberSheetActionLabel("Cancel") }
                 .buttonStyle(.transcriber(.secondary))
             Button {
                 if let target = assignTargetID { onChoose(target) }
             } label: {
                 HStack(spacing: TranscriberTheme.spacing6) {
                     Text("Assign")
-                        .font(TranscriberTheme.headline())
+                        .font(TranscriberTheme.captionMedium())
                     TranscriberShortcutHint(shortcut: .returnKey)
                 }
-                .padding(.horizontal, TranscriberTheme.spacing12)
+                .padding(.horizontal, TranscriberTheme.spacing10)
                 .frame(minHeight: TranscriberTheme.controlHeight)
             }
             .buttonStyle(.transcriber(.primary))
             .disabled(assignTargetID == nil)
         }
-    }
-
-    private func footerLabel(_ title: String) -> some View {
-        Text(title)
-            .font(TranscriberTheme.headline())
-            .lineLimit(1)
-            .padding(.horizontal, TranscriberTheme.spacing12)
-            .frame(minHeight: TranscriberTheme.controlHeight)
     }
 
     /// The name the Add row offers right now, or nil when the row is hidden.
