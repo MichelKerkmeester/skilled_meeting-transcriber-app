@@ -749,6 +749,8 @@ struct DesignSystemAtomTests {
         let source = try String(contentsOf: file, encoding: .utf8)
         #expect(source.contains("trackOnHex = TranscriberTheme.toggleAccentHex"))
         #expect(TranscriberSwitchStyle.trackOnHex == TranscriberTheme.toggleAccentHex)
+        // The system capsule leaves a tick at each end of the ring, the app's own outline does not.
+        #expect(source.contains("transcriberFocusRing(TranscriberControlShape.capsule"))
         #expect(!FileManager.default.fileExists(atPath: Self.appSourcesURL.appendingPathComponent("switch-style.swift").path))
     }
 

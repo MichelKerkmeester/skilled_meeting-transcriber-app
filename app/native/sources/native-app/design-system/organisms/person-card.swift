@@ -219,7 +219,7 @@ struct TranscriberAvatarFaces: View {
     var body: some View {
         transcriberPersonHitArea(Button(action: activate) { faces })
             .focused($isFocused)
-            .transcriberFocusRing(Capsule(), isFocused: isFocused)
+            .transcriberFocusRing(TranscriberControlShape.capsule, isFocused: isFocused)
             .background(TranscriberMenuAnchorReader(model: anchor, triggerItemID: triggerID, onOpen: { present(0) }))
             .onContinuousHover { phase in
                 switch phase {
@@ -424,7 +424,7 @@ struct TranscriberPersonTrigger: View {
             .background(chip ? TranscriberTheme.backgroundRaised : Color.clear, in: Capsule())
         })
         .focused($isFocused)
-        .transcriberFocusRing(Capsule(), isFocused: isFocused)
+        .transcriberFocusRing(TranscriberControlShape.capsule, isFocused: isFocused)
         .background(TranscriberMenuAnchorReader(model: anchor, triggerItemID: triggerID, onOpen: present))
         .onHover { hovering = $0 }
         .task(id: hovering) {

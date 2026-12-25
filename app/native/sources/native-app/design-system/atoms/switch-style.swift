@@ -127,7 +127,7 @@ struct TranscriberSwitchStyle: ToggleStyle {
                         .padding(rem(metrics.inset))
                 }
                 .opacity(interaction.looksEnabled ? 1 : TranscriberTheme.disabledGraphic)
-                .transcriberFocusRing(Capsule(), isFocused: isFocused)
+                .transcriberFocusRing(TranscriberControlShape.capsule, isFocused: isFocused)
                 .frame(minWidth: rem(TranscriberSwitchStyle.minimumHitExtent),
                        minHeight: rem(TranscriberSwitchStyle.minimumHitExtent))
                 .contentShape(Rectangle())
