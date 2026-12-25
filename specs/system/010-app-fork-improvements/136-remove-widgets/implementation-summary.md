@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Nothing is built yet. This packet holds the plan the operator asked for on 2026-12-25 while work is paused."
+description: "The Widgets page, its editor and all nine kinds are gone, and their four stored settings are deleted once at the first launch."
 trigger_phrases:
   - "remove widgets implementation summary"
 importance_tier: "normal"
@@ -10,8 +10,8 @@ _memory:
     packet_pointer: "system/010-app-fork-improvements/136-remove-widgets"
     last_updated_at: "2026-12-25T09:24:23Z"
     last_updated_by: "claude-session"
-    recent_action: "Planned the removal from the operator's words, no code changed"
-    next_safe_action: "After the pause, build packets 134 and 135 first, then delete the Widgets folder"
+    recent_action: "Removed the feature with its code, tests, texts and stored settings"
+    next_safe_action: "Run the suites and look at the pictures, then validate"
     blockers: []
     key_files:
       - "app/native/sources/native-app/widgets/widgets-page.swift"
@@ -21,7 +21,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-136-remove-widgets"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 80
     open_questions: []
     answered_questions: []
 ---
@@ -39,7 +39,7 @@ _memory:
 | Field | Value |
 |---|---|
 | **Spec Folder** | 136-remove-widgets |
-| **Completed** | Not started |
+| **Completed** | In progress |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -48,17 +48,21 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Nothing is built yet. The packet is planned only, because the operator paused all work on 2026-12-25.
+The Widgets page, its editor in Appearance and all nine kinds left the app, with the Bluetooth panel, the weather and reminder access and the half of the music code only they used. The sidebar row is gone and the number keys of the other pages have no gap.
 
-### What is planned
+The first launch deletes the four stored settings `myWidgets`, `myWidgets.unreadable`, `weatherCity` and `weatherLookupAllowed` once and writes a record of its own. A copy of an earlier library does not bring them back. An old page name or saved order opens Meetings.
 
-The Widgets page, its editor and all nine kinds leave the app, and their stored settings are deleted once. The meeting notice stays whole.
+The meeting notice with its themes, sounds and music pause, the Today cards, the calendar and dictation stay.
 
 ### Files Changed
 
-| File | Action | Purpose |
-|---|---|---|
-| None | None | No source file changed |
+| File | Purpose |
+|---|---|
+| `widgets/`, `bluetooth-audio.swift`, `bluetooth-audio-panel.swift` | Deleted |
+| `retired-feature-cleanup.swift`, `identity-migration.swift` | The one-time purge, and no copy of the settings |
+| `music-control.swift` | Only pause, resume and the Spotify start |
+| `app-state.swift`, `sidebar-order.swift`, `settings-view.swift`, `ui-command.swift` | No page, row, editor or command |
+| Suites, gate filters, catalog, playbook, design system, README, ROADMAP and both skills | Follow the removal |
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -66,7 +70,7 @@ The Widgets page, its editor and all nine kinds leave the app, and their stored 
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Not delivered. The causes were read from the source at `97bf7c579` and no code was changed.
+Three workers took code, tests and texts in worktrees of their own. The lead read each diff, joined them in that order and settled what lay between them.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -78,7 +82,7 @@ Not delivered. The causes were read from the source at `97bf7c579` and no code w
 |---|---|
 | A purge record of its own | The earlier passes are already marked done on this Mac |
 | Bluetooth goes too | Only the Bluetooth widget uses it |
-| Built last of the three packets | It touches many files the other two also change |
+| Built before the other two packets | The operator put the removal first on 2026-12-25 |
 <!-- /ANCHOR:decisions -->
 
 ---
@@ -98,6 +102,7 @@ Not delivered. The causes were read from the source at `97bf7c579` and no code w
 ## Known Limitations
 
 1. **Deleted settings do not come back** The saved layout and weather city go at the first launch of that version. The backup made before an install holds the library and not these settings.
+2. **No real launch was made** A launch would open windows on the operator's screen. The purge is proven by suites on made-up settings, and the next install is its first real run.
 <!-- /ANCHOR:limitations -->
 
 ---

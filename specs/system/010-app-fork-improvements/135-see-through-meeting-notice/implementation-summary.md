@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Nothing is built yet. This packet holds the plan the operator asked for on 2026-12-25 while work is paused."
+description: "The full screen meeting notice shows the dimmed desktop also when macOS reduces transparency."
 trigger_phrases:
   - "see through meeting notice implementation summary"
 importance_tier: "normal"
@@ -10,8 +10,8 @@ _memory:
     packet_pointer: "system/010-app-fork-improvements/135-see-through-meeting-notice"
     last_updated_at: "2026-12-25T09:24:22Z"
     last_updated_by: "claude-session"
-    recent_action: "Planned the packet from the operator's words, no code changed"
-    next_safe_action: "After the pause, add the see-through ground and draw it over a white window"
+    recent_action: "Built the see-through ground and two pictures of it"
+    next_safe_action: "Look at the pictures, then ask the operator after the next install"
     blockers: []
     key_files:
       - "app/native/sources/native-app/overlay-artwork/animated-backgrounds.swift"
@@ -20,7 +20,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-135-see-through-meeting-notice"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 80
     open_questions: []
     answered_questions: []
 ---
@@ -38,7 +38,7 @@ _memory:
 | Field | Value |
 |---|---|
 | **Spec Folder** | 135-see-through-meeting-notice |
-| **Completed** | Not started |
+| **Completed** | In progress |
 | **Level** | 1 |
 <!-- /ANCHOR:metadata -->
 
@@ -47,17 +47,16 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Nothing is built yet. The packet is planned only, because the operator paused all work on 2026-12-25.
-
-### What is planned
-
-The meeting notice shows the dimmed desktop also when macOS reduces transparency.
+With Reduce transparency on, the full screen meeting notice shows the desktop through a plain dark layer instead of an opaque black one. Without that setting the blurred ground is the same as before. The card itself stays opaque.
 
 ### Files Changed
 
-| File | Action | Purpose |
-|---|---|---|
-| None | None | No source file changed |
+| File | Purpose |
+|---|---|
+| `animated-backgrounds.swift` | Three named grounds: blurred, see-through and opaque |
+| `theme.swift` | How dark the see-through ground is |
+| `meeting-now-overlay.swift` | A render setting that lays the veil over a drawn window |
+| `overlay-artwork-tests.swift`, `floating-state-shots.swift` | The rule and two pictures |
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -65,7 +64,7 @@ The meeting notice shows the dimmed desktop also when macOS reduces transparency
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Not delivered. The causes were read from the source at `97bf7c579` and no code was changed.
+Built by one worker in its own worktree, read in full by the lead and joined with round 14. The two pictures over a white and a dark window were added after that.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -96,6 +95,7 @@ Not delivered. The causes were read from the source at `97bf7c579` and no code w
 ## Known Limitations
 
 1. **No blur under the setting** macOS blocks the blur there, so the desktop is sharp and only dimmed.
+2. **The live notice was not seen yet** The operator looks at it after the next install, and that answer closes the packet.
 <!-- /ANCHOR:limitations -->
 
 ---
