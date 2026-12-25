@@ -82,7 +82,7 @@ struct BluetoothAudioWidgetView: View {
             if isBlocked {
                 let denied = source.access == .denied
                 WidgetMessage(text: denied ? "Bluetooth is off for \(AppIdentity.displayName)" : "Switch the sound to your headphones here",
-                              action: denied ? "Open Settings" : "Allow Bluetooth") {
+                              action: denied ? "Review access" : "Allow Bluetooth") {
                     if denied { source.openSettings() } else { source.requestAccess() }
                 }
             } else if devices.isEmpty, !hasProblem {
@@ -175,6 +175,7 @@ struct BluetoothAudioWidgetView: View {
             }
             .font(TranscriberTheme.caption())
             .foregroundStyle(TranscriberTheme.textSecondary)
+            .padding(.horizontal, TranscriberTheme.spacing8)
         }
         .buttonStyle(.transcriber(.quiet, size: .compact, bordered: false))
         // The words stand on the rows' left edge, and the plate reaches into the tile's padding.

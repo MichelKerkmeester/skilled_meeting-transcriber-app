@@ -65,6 +65,8 @@ enum WidgetMetrics {
     /// The column of times beside the meetings, so their titles share a left edge.
     static var timeColumn: CGFloat { rem(32) }
     static var artwork: CGFloat { rem(36) }
+    /// How far a title and artist on one line shrink before the end of the line is cut.
+    static let joinedLineLeastScale: CGFloat = 0.85
     /// Where the tooltip of the bars stands under their top: over the weekday letters, clear of the
     /// tile's name and its count, and never further under the chart than the tile's padding.
     static func tooltipTop(bars: CGFloat, chart: CGFloat) -> CGFloat {
@@ -701,9 +703,9 @@ struct WidgetView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
-    var body: some View {
-        let size = box ?? Self.estimate(spot)
-        let scale = Self.contentScale(spot, in: size, zoom: rem(1))
+    /// The card before its box frames it. Contents higher than the design box make it grow past the
+    /// box, which would put one tile of a row out of line with the others.
+    var card: some View {
         Group {
             if cardKind == .none && !highlighted {
                 content.padding(WidgetMetrics.cardPadding)
@@ -717,6 +719,12 @@ struct WidgetView: View {
                 }
             }
         }
+    }
+
+    var body: some View {
+        let size = box ?? Self.estimate(spot)
+        let scale = Self.contentScale(spot, in: size, zoom: rem(1))
+        card
         .frame(width: size.width / scale, height: size.height / scale)
         .scaleEffect(scale, anchor: .topLeading)
         .frame(width: size.width, height: size.height, alignment: .topLeading)
@@ -946,7 +954,8 @@ struct WidgetMessage: View {
 
 /// The words a tile shows when its day holds nothing left, in the same centred form the agenda
 /// card uses, so one message reads the same in every tile. A tile too low for the glyph keeps
-/// the title alone, still centred.
+/// the words alone, still centred, in the quiet caption of every other tile message, so they never
+/// outweigh the meeting titles beside them.
 struct WidgetNothingLeft: View {
     /// For a tile that prepares one meeting, where nothing "else" would have anything to follow.
     static let noMeetingAhead = "No meeting coming up"
@@ -962,18 +971,18 @@ struct WidgetNothingLeft: View {
                 TranscriberIcon(.videoCamera, size: TranscriberTheme.glyphLarge)
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .accessibilityHidden(true)
-                titleText
+                words(TranscriberTheme.title3(), ink: TranscriberTheme.textPrimary)
             }
-            titleText
+            words(TranscriberTheme.caption(), ink: TranscriberTheme.textSecondary)
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    private var titleText: some View {
+    private func words(_ font: Font, ink: Color) -> some View {
         Text(title)
-            .font(TranscriberTheme.title3())
-            .foregroundStyle(TranscriberTheme.textPrimary)
+            .font(font)
+            .foregroundStyle(ink)
             .lineLimit(2)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -1078,12 +1087,22 @@ struct WidgetClockView: View {
     /// The time over the day's 24 hours, so a glance also says how much of the day is left.
     private var clockView: some View {
         WidgetTile(title: "Clock", symbol: WidgetSpot.Kind.clock.symbol, align: spot.align) {
-            VStack(alignment: spot.stackAlignment, spacing: WidgetMetrics.tightSpacing) {
-                WidgetFigure(text: WidgetDateFormatting.time(now, hours24: options.hours24))
-                WidgetDetail(WidgetDateFormatting.shortDay(now))
-                WidgetTicks(count: 24, filled: Calendar.current.component(.hour, from: now) + 1)
-                    .padding(.top, WidgetMetrics.tightSpacing)
+            // A small tile closes its gaps before anything is cut, so its card keeps its height.
+            ViewThatFits(in: .vertical) {
+                clockFace(spacing: WidgetMetrics.tightSpacing, tickGap: WidgetMetrics.tightSpacing)
+                clockFace(spacing: TranscriberTheme.spacing2)
+                // For a display that rounds each line of text up to a whole point.
+                clockFace(spacing: 0)
             }
+        }
+    }
+
+    private func clockFace(spacing: CGFloat, tickGap: CGFloat = 0) -> some View {
+        VStack(alignment: spot.stackAlignment, spacing: spacing) {
+            WidgetFigure(text: WidgetDateFormatting.time(now, hours24: options.hours24))
+            WidgetDetail(WidgetDateFormatting.shortDay(now))
+            WidgetTicks(count: 24, filled: Calendar.current.component(.hour, from: now) + 1)
+                .padding(.top, tickGap)
         }
     }
 
@@ -1276,11 +1295,12 @@ private struct WidgetCalendarOff: View {
 struct WidgetJoinButton: View {
     let meeting: WidgetData.Meeting
     let live: Bool
+    var size: TranscriberControlSize = .regular
 
     var body: some View {
         if let url = meeting.joinURL {
             Button { if live { NSWorkspace.shared.open(url) } } label: { TranscriberButtonLabel("Join") }
-                .buttonStyle(.transcriber(.secondary, size: .regular))
+                .buttonStyle(.transcriber(.secondary, size: size))
                 .fixedSize()
                 .accessibilityLabel("Join \(meeting.title)")
         }
@@ -1330,14 +1350,43 @@ private struct WidgetCalendarView: View {
         }
     }
 
-    /// What a low tile gives up, one step at a time: the event's notes row by row, then the faces.
-    /// The way in keeps its place beside the title and the people line always stands.
+    /// What a low tile gives up, one step at a time: the event's notes row by row, then the room
+    /// between the lines, then the height of Join where it shares the people line, then the faces.
+    /// Join and the people line always stand.
     struct PrepForm: Hashable {
+        enum Gaps { case open, close, tight }
+
         let noteRows: Int
         var faces = true
+        var gaps = Gaps.open
+        var joinSize = TranscriberControlSize.regular
 
         static func all(hasNotes: Bool) -> [PrepForm] {
-            (hasNotes ? [PrepForm(noteRows: 2), PrepForm(noteRows: 1)] : []) + [PrepForm(noteRows: 0), PrepForm(noteRows: 0, faces: false)]
+            (hasNotes ? [PrepForm(noteRows: 2), PrepForm(noteRows: 1)] : []) + [
+                PrepForm(noteRows: 0),
+                PrepForm(noteRows: 0, gaps: .close),
+                PrepForm(noteRows: 0, gaps: .tight),
+                PrepForm(noteRows: 0, gaps: .tight, joinSize: .compact),
+                PrepForm(noteRows: 0, faces: false, gaps: .tight, joinSize: .compact),
+            ]
+        }
+
+        /// Between the blocks of the tile.
+        var spacing: CGFloat {
+            switch gaps {
+            case .open: return TranscriberTheme.spacing8
+            case .close: return TranscriberTheme.spacing4
+            case .tight: return TranscriberTheme.spacing2
+            }
+        }
+
+        /// Between the title and its time.
+        var headingSpacing: CGFloat {
+            switch gaps {
+            case .open: return WidgetMetrics.tightSpacing
+            case .close: return TranscriberTheme.spacing2
+            case .tight: return 0
+            }
         }
     }
 
@@ -1368,27 +1417,40 @@ private struct WidgetCalendarView: View {
         return WidgetTile(title: "Get ready", symbol: WidgetSpot.Kind.calendar.symbol, align: spot.align, detail: detail) { built }
     }
 
+    /// Join stands beside the title while the time reads on one line next to it. A narrower tile
+    /// gives the title and the time its whole width and moves Join to the people line, so the wait
+    /// never breaks inside a phrase.
     private func prep(_ meeting: WidgetData.Meeting, form: PrepForm) -> some View {
-        VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-            HStack(spacing: TranscriberTheme.spacing8) {
-                VStack(alignment: .leading, spacing: WidgetMetrics.tightSpacing) {
-                    Text(meeting.title)
-                        .font(TranscriberTheme.headline())
-                        .lineLimit(1)
-                    // The detail wraps rather than truncating, so the wait and the end time read whole.
-                    Text(meeting.start > now
-                        ? "\(WidgetDateFormatting.time(meeting.start)) · \(WidgetDateFormatting.wait(meeting.start.timeIntervalSince(now)))"
-                        : "Now · until \(WidgetDateFormatting.time(meeting.end))")
-                        .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
-                        .lineLimit(2)
-                        .fixedSize(horizontal: false, vertical: true)
+        ViewThatFits(in: .horizontal) {
+            prep(meeting, form: form, joinBeside: true)
+            prep(meeting, form: form, joinBeside: false)
+        }
+    }
+
+    private func prep(_ meeting: WidgetData.Meeting, form: PrepForm, joinBeside: Bool) -> some View {
+        // The title, the people and the notes report no ideal width, so only the time line and Join
+        // decide which arrangement fits. Long words elsewhere end in dots or wrap as they would.
+        VStack(alignment: .leading, spacing: form.spacing) {
+            if joinBeside {
+                HStack(spacing: TranscriberTheme.spacing8) {
+                    heading(meeting, spacing: form.headingSpacing)
+                    WidgetJoinButton(meeting: meeting, live: live)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                WidgetJoinButton(meeting: meeting, live: live)
+            } else {
+                heading(meeting, spacing: form.headingSpacing)
             }
             if !meeting.people.isEmpty {
-                people(meeting, faces: form.faces ? min(3, meeting.people.count) : 0)
+                HStack(spacing: 0) {
+                    people(meeting, faces: form.faces ? min(3, meeting.people.count) : 0)
+                        .frame(idealWidth: 0, maxWidth: .infinity, alignment: .leading)
+                        .layoutPriority(1)
+                    if !joinBeside, meeting.joinURL != nil {
+                        Spacer(minLength: TranscriberTheme.spacing8)
+                        WidgetJoinButton(meeting: meeting, live: live, size: form.joinSize)
+                    }
+                }
+            } else if !joinBeside {
+                WidgetJoinButton(meeting: meeting, live: live, size: form.joinSize)
             }
             if form.noteRows > 0, let text = meeting.notes, !text.isEmpty {
                 Text(text)
@@ -1396,7 +1458,24 @@ private struct WidgetCalendarView: View {
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .lineLimit(form.noteRows)
                     .fixedSize(horizontal: false, vertical: true)
+                    .frame(idealWidth: 0, maxWidth: .infinity, alignment: .leading)
             }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func heading(_ meeting: WidgetData.Meeting, spacing: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: spacing) {
+            Text(meeting.title)
+                .font(TranscriberTheme.headline())
+                .lineLimit(1)
+                .frame(idealWidth: 0, maxWidth: .infinity, alignment: .leading)
+            Text(meeting.start > now
+                ? "\(WidgetDateFormatting.time(meeting.start)) · \(WidgetDateFormatting.wait(meeting.start.timeIntervalSince(now)))"
+                : "Now · until \(WidgetDateFormatting.time(meeting.end))")
+                .font(TranscriberTheme.caption())
+                .foregroundStyle(TranscriberTheme.textSecondary)
+                .lineLimit(1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -1520,7 +1599,7 @@ private struct WidgetRemindersView: View {
                 let denied = source.access == .denied
                 // Both states name their cause, so the tile never asks for a permission it does not say is missing.
                 WidgetMessage(text: denied ? "Reminders access is off" : "Reminders access is not on yet",
-                              action: denied ? "Open Settings" : "Allow Reminders") {
+                              action: denied ? "Review access" : "Allow Reminders") {
                     if denied { WidgetRemindersSource.openSettings() } else { source.requestAccess() }
                 }
             } else if items.isEmpty {
@@ -1987,16 +2066,10 @@ private struct WidgetWeatherView: View {
     var body: some View {
         WidgetTile(title: WidgetSpot.Kind.weather.label, symbol: WidgetSpot.Kind.weather.symbol, align: spot.align) {
             if let weather = data.weather {
-                // The picture of the sky leaves before the words beside it are cut.
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: TranscriberTheme.spacing12) {
-                        reading(weather)
-                        Spacer(minLength: 0)
-                        TranscriberStoredIcon(symbol: WidgetData.symbol(weather.code), size: WidgetMetrics.artwork)
-                            .foregroundStyle(TranscriberTheme.textSecondary)
-                            .accessibilityHidden(true)
-                    }
-                    reading(weather)
+                // A low tile closes up the lines, so the sunset stays and the card keeps its height.
+                ViewThatFits(in: .vertical) {
+                    forecast(weather, spacing: WidgetMetrics.tightSpacing)
+                    forecast(weather, spacing: 0)
                 }
             } else {
                 missing(data.weatherGap(city: city, lookupAllowed: lookupAllowed))
@@ -2004,9 +2077,23 @@ private struct WidgetWeatherView: View {
         }
     }
 
-    private func reading(_ weather: WidgetData.Weather) -> some View {
+    /// The picture of the sky leaves before the words beside it are cut.
+    private func forecast(_ weather: WidgetData.Weather, spacing: CGFloat) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 0) {
+                reading(weather, spacing: spacing)
+                Spacer(minLength: TranscriberTheme.spacing8)
+                TranscriberStoredIcon(symbol: WidgetData.symbol(weather.code), size: WidgetMetrics.artwork)
+                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .accessibilityHidden(true)
+            }
+            reading(weather, spacing: spacing)
+        }
+    }
+
+    private func reading(_ weather: WidgetData.Weather, spacing: CGFloat) -> some View {
         let line = WidgetWeatherCopy.line(city: weather.city, code: weather.code)
-        return VStack(alignment: .leading, spacing: WidgetMetrics.tightSpacing) {
+        return VStack(alignment: .leading, spacing: spacing) {
             WidgetFigure(text: "\(Int(weather.temperature.rounded()))°", size: WidgetMetrics.valueDigits)
             WidgetDetail(line)
                 .help(line)
@@ -2052,13 +2139,14 @@ private struct WidgetMusicView: View {
                 } else {
                     // A low tile gives up height before size: the times move onto the line of the
                     // bar and the buttons get smaller, then the times go beside the buttons in the
-                    // room of the note glyph, which says nothing the header does not. Play, previous,
-                    // next and the bar stay in every form.
+                    // room of the note glyph, which says nothing the header does not, and last the
+                    // title and the artist share a line. Play, previous, next and the bar stay in
+                    // every form.
                     ViewThatFits(in: .vertical) {
                         player(buttons: .regular, times: .below, spacing: TranscriberTheme.spacing8)
                         player(buttons: .compact, times: .beside, spacing: TranscriberTheme.spacing4)
                         player(buttons: .compact, times: .withButtons, spacing: TranscriberTheme.spacing4)
-                        player(buttons: .compact, times: .hidden, spacing: TranscriberTheme.spacing4)
+                        player(buttons: .compact, times: .withButtons, spacing: TranscriberTheme.spacing2, joined: true)
                     }
                 }
             }
@@ -2066,19 +2154,25 @@ private struct WidgetMusicView: View {
     }
 
     private func player(buttons: TranscriberIconButtonStyle.Size, times: WidgetSongProgress.Times,
-                        spacing: CGFloat) -> some View {
+                        spacing: CGFloat, joined: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: spacing) {
             if let track = data.track {
-                HStack(alignment: .top, spacing: TranscriberTheme.spacing8) {
+                // Without the note glyph nothing stands beside the words, so no gap is held for it
+                // and the time ends where the bar ends.
+                HStack(alignment: .top, spacing: times == .withButtons ? 0 : TranscriberTheme.spacing8) {
                     if times != .withButtons { artwork }
                     VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
-                        Text(track.title)
-                            .font(TranscriberTheme.calloutMedium())
-                            .lineLimit(1)
-                        WidgetDetail(track.artist)
+                        if joined {
+                            joinedLine(track)
+                        } else {
+                            Text(track.title)
+                                .font(TranscriberTheme.calloutMedium())
+                                .lineLimit(1)
+                            WidgetDetail(track.artist)
+                        }
                         if times == .withButtons, track.duration > 0 {
-                            HStack(spacing: TranscriberTheme.spacing8) {
-                                transport(track, size: buttons)
+                            HStack(spacing: TranscriberTheme.spacing2) {
+                                transport(track, size: buttons, spacing: TranscriberTheme.spacing2)
                                 Spacer(minLength: 0)
                                 WidgetSongTimes(position: track.position(at: now), duration: track.duration)
                             }
@@ -2097,9 +2191,21 @@ private struct WidgetMusicView: View {
         }
     }
 
+    /// The title and the artist as one line. It draws a little smaller before it ends in dots, and
+    /// the title stands first, so the artist gives way first. Help holds both whole.
+    private func joinedLine(_ track: WidgetData.Track) -> some View {
+        (Text(track.title).font(TranscriberTheme.calloutMedium())
+            + Text(" · \(track.artist)")
+            .font(TranscriberTheme.caption())
+            .foregroundStyle(TranscriberTheme.textSecondary))
+            .lineLimit(1)
+            .minimumScaleFactor(WidgetMetrics.joinedLineLeastScale)
+            .help("\(track.title) · \(track.artist)")
+    }
+
     /// macOS refused the control of the players, which only its own settings can change.
     private var blocked: some View {
-        WidgetMessage(text: "macOS blocks control of Spotify and Music", action: "Open Settings") {
+        WidgetMessage(text: "macOS blocks control of Spotify and Music", action: "Review access") {
             if live { data.openMusicSettings?() }
         }
     }
@@ -2127,8 +2233,9 @@ private struct WidgetMusicView: View {
 
     /// The transport under the artist: previous, pause and next as bare glyphs on the shared quiet
     /// icon button, in one row, with no boxed button face of their own.
-    private func transport(_ track: WidgetData.Track, size: TranscriberIconButtonStyle.Size) -> some View {
-        HStack(spacing: TranscriberTheme.spacing8) {
+    private func transport(_ track: WidgetData.Track, size: TranscriberIconButtonStyle.Size,
+                           spacing: CGFloat = TranscriberTheme.spacing8) -> some View {
+        HStack(spacing: spacing) {
             Button {
                 if live { data.stepTrack(to: false) }
             } label: {
@@ -2179,27 +2286,37 @@ private struct WidgetMusicView: View {
 }
 
 /// The played and the whole time on one line, for a tile too low to give the bar a line of times.
-/// The bar speaks both, so the words stay silent.
-private struct WidgetSongTimes: View {
+/// A narrow row keeps the played time alone, then nothing, so a time is never cut. The bar speaks
+/// both, so the words stay silent.
+struct WidgetSongTimes: View {
     let position: Double
     let duration: Double
 
     var body: some View {
-        Text("\(WidgetDateFormatting.clock(position)) / \(WidgetDateFormatting.clock(duration))")
+        ViewThatFits(in: .horizontal) {
+            line("\(WidgetDateFormatting.clock(position)) / \(WidgetDateFormatting.clock(duration))")
+            line(WidgetDateFormatting.clock(position))
+            Color.clear.frame(width: 0, height: 0)
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func line(_ text: String) -> some View {
+        Text(text)
             .font(TranscriberTheme.metadataRegular())
             .monospacedDigit()
             .foregroundStyle(TranscriberTheme.textTertiary)
             .lineLimit(1)
-            .accessibilityHidden(true)
+            .fixedSize()
     }
 }
 
 /// Where the song is. A click or a drag moves it, and so do the left and right arrows while the
 /// keyboard is on it.
 private struct WidgetSongProgress: View {
-    /// Where the played and the whole time stand: under the bar, at its two ends, beside the
-    /// buttons above it, or nowhere.
-    enum Times { case below, beside, withButtons, hidden }
+    /// Where the played and the whole time stand: under the bar, at its two ends, or beside the
+    /// buttons above it.
+    enum Times { case below, beside, withButtons }
 
     let track: WidgetData.Track
     let now: Date
@@ -2227,7 +2344,7 @@ private struct WidgetSongProgress: View {
                 bar
                 time(track.duration)
             }
-        case .withButtons, .hidden:
+        case .withButtons:
             bar
         }
     }
