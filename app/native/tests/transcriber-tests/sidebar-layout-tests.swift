@@ -851,8 +851,7 @@ struct SidebarTreeAndRailTests {
         let source = try sourceOfSidebar()
         let site = "SidebarFadingScroll(surface: surface, cue: moreBelowWords, cuesAbove: true,"
         #expect(source.components(separatedBy: site).count == 3)
-        #expect(source.components(separatedBy: "fadesBelow: wholeRowFade.fadesBelow").count == 3)
-        #expect(source.components(separatedBy: "sidebarWholeRowFade, wholeRowFade").count == 3)
+        #expect(source.components(separatedBy: "fadesOnlyCutRows: true").count == 3)
         #expect(source.contains("SidebarFadingScroll(surface: surface, cue: .caret, cuesAbove: true)"))
         #expect(source.contains("if cuesAbove { SidebarMoreAbove(reach: reach, cue: cue) }"))
         #expect(source.contains("SidebarMoreAbove(reach: reach, cue: cue)"))
@@ -883,60 +882,41 @@ struct SidebarTreeAndRailTests {
 
     /// Fails when the fade covers a whole last row at rest, and when it stays down while the
     /// foot cuts a row after scrolling, a zoom step or a resize.
-    @Test("The full column fade stands down only while its foot rests whole, also at 150 percent")
-    func wholeRestFade() {
-        func rows(shift: CGFloat) -> [CGRect] {
-            (-10...20).map { index in
-                CGRect(x: 0, y: 372 + CGFloat(index) * 29 + shift, width: 180, height: 28)
-            }
+    @Test("The foot cuts a row only while it stands inside it, also at 150 percent")
+    func footCutsRow() {
+        func cuts(_ minY: CGFloat, _ height: CGFloat, room: CGFloat = 0, viewport: CGFloat) -> Bool {
+            SidebarWholeRow.isCutAtFoot(row: CGRect(x: 0, y: minY, width: 180, height: height), room: room,
+                                        viewportHeight: viewport)
         }
-        // The row at the foot ends whole at 400 while more rows hide below the band.
-        let whole = rows(shift: 0)
-        #expect(!SidebarWholeRowFade.shouldFade(viewportHeight: 400, rows: whole, band: 24))
-        // One point of scroll still rests in the gap after that row.
-        #expect(!SidebarWholeRowFade.shouldFade(viewportHeight: 400, rows: rows(shift: -1), band: 24))
-        // Scrolling on cuts the row entering at the foot, so the fade returns at once.
-        #expect(SidebarWholeRowFade.shouldFade(viewportHeight: 400, rows: rows(shift: -10), band: 24))
-        // A smaller window cuts the same standing at its new foot, as after a resize.
-        #expect(SidebarWholeRowFade.shouldFade(viewportHeight: 350, rows: whole, band: 24))
-        // The same standing scaled once at 150 percent rests whole, and a cut brings the fade back.
-        let zoomedWhole = whole.map { CGRect(x: $0.minX * 3 / 2, y: $0.minY * 3 / 2,
-                                             width: $0.width * 3 / 2, height: $0.height * 3 / 2) }
-        #expect(!SidebarWholeRowFade.shouldFade(viewportHeight: 600, rows: zoomedWhole, band: 36))
-        let zoomedCut = zoomedWhole.map { CGRect(x: $0.minX, y: $0.minY - 15, width: $0.width, height: $0.height) }
-        #expect(SidebarWholeRowFade.shouldFade(viewportHeight: 600, rows: zoomedCut, band: 36))
-        // An unmeasured viewport keeps the fade it would otherwise stand down.
-        #expect(SidebarWholeRowFade.shouldFade(viewportHeight: 0, rows: whole, band: 24))
+        // Whole down to the foot, and wholly below it.
+        #expect(!cuts(372, 28, viewport: 400))
+        #expect(!cuts(401, 28, viewport: 400))
+        // Scrolled ten points on, and the same row in a lower window.
+        #expect(cuts(391, 28, viewport: 400))
+        #expect(cuts(343, 28, viewport: 350))
+        // A heading that asks for the room of its first row is cut with that row.
+        #expect(cuts(372, 20, room: 28, viewport: 400))
+        #expect(!cuts(558, 42, viewport: 600))
+        #expect(cuts(586.5, 42, viewport: 600))
+        // A list that is not measured yet cuts nothing.
+        #expect(!cuts(10, 28, viewport: 0))
     }
 
-    @Test("The measured fade holds its answer across scroll steps that change nothing")
+    @Test("The list says it cuts a row while at least one row is cut")
     @MainActor
-    func measuredWholeRestFade() {
-        let fade = SidebarWholeRowFade()
-        #expect(fade.fadesBelow)
-        let viewport = rem(400)
-        let step = rem(29)
-        let height = rem(28)
-        func frames(shift: CGFloat) -> [CGRect] {
-            (-10...20).map { index in
-                CGRect(x: 0, y: viewport - height + CGFloat(index) * step + shift, width: 180, height: height)
-            }
-        }
-        let ids = (0..<31).map { _ in UUID() }
-        func report(_ shift: CGFloat) {
-            for (id, frame) in zip(ids, frames(shift: shift)) {
-                fade.report(id: id, frame: frame, viewportHeight: viewport)
-            }
-        }
-        report(0)
-        #expect(!fade.fadesBelow)
-        // Scroll steps that keep a row cut hold the answer the cut set.
-        report(-rem(10))
-        #expect(fade.fadesBelow)
-        report(-rem(12))
-        #expect(fade.fadesBelow)
-        report(0)
-        #expect(!fade.fadesBelow)
+    func reachCountsCutRows() {
+        let reach = SidebarScrollReach()
+        let leaving = UUID(), entering = UUID()
+        #expect(!reach.cutsRow)
+        reach.setCut(true, row: leaving)
+        reach.setCut(true, row: entering)
+        reach.setCut(false, row: leaving)
+        #expect(reach.cutsRow)
+        reach.setCut(false, row: entering)
+        #expect(!reach.cutsRow)
+        // A row that leaves the list twice changes nothing.
+        reach.setCut(false, row: entering)
+        #expect(!reach.cutsRow)
     }
 
     private func sourceOfSidebar() throws -> String {
