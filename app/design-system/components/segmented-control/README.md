@@ -1,6 +1,6 @@
 #### Segmented control
 
-A row of mutually exclusive choices, such as the folder browser's view modes, the Settings page's section tabs or the onboarding meeting start sentence. Tier 1, a single configurable component with two styles. Follows Untitled UI's Button group for the track and segment anatomy, React Aria's ToggleButtonGroup for single selection, Ark UI's Segment Group for the radio group parts and Mantine's SegmentedControl for the sliding indicator.
+A row of mutually exclusive choices, such as the folder browser's view modes, the Meetings and People switch or the onboarding meeting start sentence. Tier 1, a single configurable component with two styles. Follows Untitled UI's Button group for the track and segment anatomy, React Aria's ToggleButtonGroup for single selection, Ark UI's Segment Group for the radio group parts and Mantine's SegmentedControl for the sliding indicator.
 
 **Anatomy.** Five slots: `segments` is the track, `segment icon` is an optional glyph, `segment label` is the 12 point label, `key cap` is the optional shortcut hint in the keyed style and `indicator` is the sliding chosen plate. In the switch style the track is `surfacePrimary` at 8 points and the chosen segment draws its button kind, in the keyed style the track is `backgroundRaised` at corner 8 and 28 points high with a `surfaceBorder` edge and the chosen segment sits on an `accent` plate with `onAccent` ink.
 
