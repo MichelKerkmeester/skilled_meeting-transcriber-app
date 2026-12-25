@@ -818,13 +818,27 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
     /// line in place. The room above the first line stands as an inset of the scroll view.
     func fitRoomBelowLastBlock() {
         let top = rem(topGap)
-        if scrollView.contentInsets.top != top { scrollView.contentInsets.top = top }
+        if scrollView.contentInsets.top != top {
+            let wasAtRest = scrollView.contentView.bounds.minY <= 0.5 - scrollView.contentInsets.top
+            scrollView.contentInsets.top = top
+            if wasAtRest { scrollToRest() }
+        }
         guard presentation == .rendered else { return }
         // A layout and an editor on a page that scrolls are as high as their text, so they keep no
         // room to scroll into.
         let room = isLayoutDocument || scrollsWithPage ? 0 : roomBelowLastBlock
         let below = max(0, min(room, documentHeight + room - scrollView.bounds.height))
         if scrollView.contentInsets.bottom != below { scrollView.contentInsets.bottom = below }
+    }
+
+    /// The start of the note, with the room above its first line in view. That room is an inset, so
+    /// the start stands above zero.
+    func scrollToRest() {
+        let clip = scrollView.contentView
+        let rest = -scrollView.contentInsets.top
+        guard clip.bounds.minY != rest else { return }
+        clip.scroll(to: NSPoint(x: 0, y: rest))
+        scrollView.reflectScrolledClipView(clip)
     }
 
     /// Keeps `height` free under a block, or gives the room back.
@@ -857,8 +871,7 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
         fitRoomBelowLastBlock()
         (scrollView as? NotesEditorScrollView)?.holdsWholeText = scrollsWithPage
         if scrollsWithPage {
-            scrollView.contentView.scroll(to: .zero)
-            scrollView.reflectScrolledClipView(scrollView.contentView)
+            scrollToRest()
         } else {
             // The text keeps the height it had as a whole page until it is asked to fit again.
             textView.sizeToFit()
@@ -3223,11 +3236,12 @@ struct NotesBlockEditor: View {
         let blocks = session.visibleBlocks
         let frames = session.blockFrames
         let numbers = NotesEditorLayout.numbers(in: blocks)
+        let ruleTargets = NotesEditorLayout.ruleTargets(in: blocks)
         return ZStack(alignment: .topLeading) {
             ZStack(alignment: .topLeading) {
                 ForEach(blocks) { block in
                     if let frame = frames[block.id] {
-                        blockDecorations(block: block, blocks: blocks, number: numbers[block.id], frame: frame, width: width)
+                        blockDecorations(block: block, ruleUnder: ruleTargets[block.id] ?? block.id, number: numbers[block.id], frame: frame, width: width)
                             .transcriberPictureState(forcedControlState(of: block.id))
                             .allowsHitTesting(!isReadOnly)
                     }
@@ -3368,7 +3382,7 @@ struct NotesBlockEditor: View {
     }
 
     @ViewBuilder
-    private func blockDecorations(block: NotesBlock, blocks: [NotesBlock], number: Int?, frame: CGRect, width: CGFloat) -> some View {
+    private func blockDecorations(block: NotesBlock, ruleUnder: UUID, number: Int?, frame: CGRect, width: CGFloat) -> some View {
         let line = session.controller.blockFirstLines[block.id]
         let middle = line?.middle ?? frame.midY
         let text = session.controller.blockTextBoxes[block.id] ?? frame
@@ -3387,7 +3401,7 @@ struct NotesBlockEditor: View {
                     .frame(width: max(width - rem(NotesEditorMetrics.taskTextInset), 0), alignment: .leading)
                     .offset(x: rem(NotesEditorMetrics.taskTextInset), y: text.maxY + TranscriberTheme.spacing8)
             }
-            rowRule(under: block, width: width)
+            rowRule(under: block.id, width: width)
         } else if case .bulletedList = block.kind {
             NotesListSign(mark: .bullet)
                 .offset(y: line.map { $0.baseline - AppFonts.font(size: TranscriberTheme.textSize(NotesEditorMetrics.bodySize)).ascender } ?? frame.minY)
@@ -3401,9 +3415,7 @@ struct NotesBlockEditor: View {
                     .offset(y: middle - rem(NotesEditorMetrics.chipHeight) / 2)
             }
             // Lines indented under the item belong to it, so its rule stands under the last of them.
-            let target = NotesEditorLayout.ruleTargets(in: blocks)[block.id]
-                .flatMap { id in blocks.first { $0.id == id } } ?? block
-            rowRule(under: target, width: width)
+            rowRule(under: ruleUnder, width: width)
         } else if case .heading = block.kind {
             if block.id == session.controller.taskHeadingID {
                 let isBelow = session.controller.taskHeadingAccessoryBelow
@@ -3484,8 +3496,8 @@ struct NotesBlockEditor: View {
 
     /// The rule under a task or a decision, across the whole text column.
     @ViewBuilder
-    private func rowRule(under block: NotesBlock, width: CGFloat) -> some View {
-        if let bottom = session.controller.blockBottom(block.id) {
+    private func rowRule(under blockID: UUID, width: CGFloat) -> some View {
+        if let bottom = session.controller.blockBottom(blockID) {
             Rectangle()
                 .fill(TranscriberTheme.listHairline)
                 .frame(width: width, height: TranscriberTheme.hairline)
@@ -4490,10 +4502,7 @@ private struct NotesBlockEditorRepresentable: NSViewRepresentable {
         session.controller.setWidth(width)
         context.coordinator.observe(session: session)
         // A layout shows all of its text, so a caret that scrolled it while it grew is put back.
-        if session.layout != nil, nsView.contentView.bounds.origin.y != 0 {
-            nsView.contentView.scroll(to: .zero)
-            nsView.reflectScrolledClipView(nsView.contentView)
-        }
+        if session.layout != nil { session.controller.scrollToRest() }
     }
 
     static func dismantleNSView(_ nsView: NSScrollView, coordinator: Coordinator) {

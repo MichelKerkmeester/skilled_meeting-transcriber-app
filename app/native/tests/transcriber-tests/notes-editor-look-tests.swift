@@ -311,6 +311,32 @@ extension NotesBlockEditorTests {
         #expect(short.scrollView.contentInsets.bottom == shortBefore)
     }
 
+    /// Guards against a note that rests with the room above its first line scrolled out of view.
+    /// That room is an inset, so a scroll to zero hides it.
+    @Test("A note at rest shows the room above its first line, also on a page that scrolls and after a zoom")
+    func restKeepsTheRoomAboveTheFirstLine() throws {
+        defer { TranscriberTheme.zoom.set(.percent100) }
+        TranscriberTheme.zoom.set(.percent100)
+        let lines = (1...40).map { "Thought \($0).\n\n" }.joined()
+        let controller = NotesBlockEditorSession(markdown: lines, width: 720, topGap: 24).controller
+        let clip = controller.scrollView.contentView
+        controller.scrollView.frame.size.height = 240
+        controller.fitRoomBelowLastBlock()
+        #expect(controller.scrollView.contentInsets.top == rem(24))
+        #expect(clip.bounds.minY == -rem(24))
+        controller.scrollsWithPage = true
+        #expect(clip.bounds.minY == -rem(24))
+        controller.scrollsWithPage = false
+        TranscriberTheme.zoom.set(.percent150)
+        controller.fitRoomBelowLastBlock()
+        #expect(clip.bounds.minY == -rem(24))
+        // A note that is being read keeps its place.
+        clip.scroll(to: NSPoint(x: 0, y: 100))
+        TranscriberTheme.zoom.set(.percent100)
+        controller.fitRoomBelowLastBlock()
+        #expect(clip.bounds.minY == 100)
+    }
+
     /// Guards against Improve by owner that shows the top of the note, without the task or its card.
     @Test("A task and its card come into view together")
     func revealShowsTheTaskAndItsCard() async throws {
