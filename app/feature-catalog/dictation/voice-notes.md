@@ -35,7 +35,7 @@ Hands-free dictation also records a voice note when the onboarding use case incl
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/dictations-view.swift` | Handler | line 451: voiceNoteButton switches between "Record voice note" and "Stop voice note" |
+| `native/sources/native-app/dictations-view.swift` | Handler | line 452: voiceNoteButton switches between "Record voice note" and "Stop voice note" |
 | `native/sources/native-app/controller.swift` | Handler | `toggleVoiceNoteRecording` starts or stops the note and `finishStandardDictationBookkeeping` saves the text |
 | `native/sources/native-app/app-state.swift` | Shared | `isVoiceNoteRecording` drives the button label and state |
 | `native/sources/native-app/models.swift` | Shared | `includesVoiceNotes` and `resolvedOnboardingUseCase` decide when the button and the empty prompt appear |

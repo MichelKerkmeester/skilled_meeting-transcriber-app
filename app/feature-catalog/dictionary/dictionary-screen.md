@@ -46,13 +46,13 @@ The Tags board governs the page. The create row Match percentage aligns with the
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/dictionary-view.swift` | Handler | line 62: DictionaryView renders the search bar, the table, the insertion row, the action panel and the action bar, and saves and reverts each cell |
-| `native/sources/native-app/dictionary-view.swift` | Handler | line 1507: DictionaryTableRow draws one word as a 36 point row of cells |
-| `native/sources/native-app/dictionary-view.swift` | Handler | line 1738: DictionaryMatchCell shows the meter, percent and band and steps the threshold with the arrow keys |
+| `native/sources/native-app/dictionary-view.swift` | Handler | line 1508: DictionaryTableRow draws one word as a 36 point row of cells |
+| `native/sources/native-app/dictionary-view.swift` | Handler | line 1739: DictionaryMatchCell shows the meter, percent and band and steps the threshold with the arrow keys |
 | `native/sources/native-app/dictionary-list-layout.swift` | Handler | line 13: DictionaryShortcuts names every key the table answers |
 | `native/sources/native-app/dictionary-list-layout.swift` | Handler | line 396: DictionaryTable names the columns, the cells Tab walks and what saving a cell stores |
 | `native/sources/native-app/dictionary-list-layout.swift` | Handler | line 729: DictionaryTableWidthMemory keeps the measured cells of the table between the steps of a window resize, keyed by the words, the zoom and the font, so a step that changes none of them only shares the new width out |
 | `native/sources/native-app/inline-table-layout.swift` | Shared | line 127: TranscriberInlineTableLayout fits the columns to the width and sorts on a header click |
-| `native/sources/native-app/design-system/organisms/editable-table.swift` | Shared | line 141: TranscriberTableHeader draws the sortable column header |
+| `native/sources/native-app/design-system/organisms/editable-table.swift` | Shared | line 168: TranscriberTableHeader draws the sortable column header |
 | `native/sources/native-app/dictionary-browser-views.swift` | Handler | The bulk edit calls on the controller live here |
 | `native/sources/transcriber-core/dictionary-browser.swift` | Shared | `DictionaryBrowser.visible` filters and sorts the rows |
 | `native/sources/native-app/controller.swift` | Handler | `addCustomWord`, `updateCustomWord` and `removeCustomWord` write the config |

@@ -34,7 +34,7 @@ A user meets it in the right rail of the finished meeting page. A page too narro
 | `native/sources/native-app/design-system/organisms/context-rail.swift` | Shared | line 15: ContextRailModel derives related rows, chapter markers and talk time |
 | `native/sources/native-app/design-system/organisms/context-rail.swift` | Shared | line 261: TranscriberContextRail renders the In folder section and its 44 point list rows |
 | `native/sources/native-app/meeting-links-line.swift` | Handler | line 49: MeetingRelatedMenu lists the same two groups on a page without the rail |
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 4043: loadContextRail reads the related rows into the context rail and its navigation opens the chosen meeting |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 4076: loadContextRail reads the related rows into the context rail and its navigation opens the chosen meeting |
 | `native/sources/native-app/controller.swift` | Handler | `relatedMeetings` reads the rows and `showRelatedMeeting` opens the chosen one |
 | `native/sources/transcriber-core/dictation-store.swift` | Shared | The participant join, the suppression filter and the ordering |
 | `native/sources/transcriber-core/storage-models.swift` | Shared | `RelatedMeeting` carries the identifier, the title, the start time and the shared names |

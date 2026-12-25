@@ -37,7 +37,7 @@ The command line accepts the model as `parakeet-eou-320ms` in `transcriber-cli t
 |---|---|---|
 | `native/sources/native-app/models.swift` | Shared | line 1084: parakeetRealtimeEOU declares the backend, line 1090: defaultBackend returns it |
 | `native/sources/native-app/meeting-streaming-partial-session.swift` | Shared | line 14: MeetingLiveCaptionModelStore holds the label, size, model id and repository |
-| `native/sources/native-app/models-view.swift` | Handler | line 967: ModelsListEntry draws the "Parakeet Live" card under "Live meetings", line 1334: liveCaptionActions offers Set active and Delete |
+| `native/sources/native-app/models-view.swift` | Handler | line 969: ModelsListEntry draws the "Parakeet Live" card under "Live meetings", line 1334: liveCaptionActions offers Set active and Delete |
 | `native/sources/native-app/meeting-model-menu.swift` | Shared | line 86: parakeetRealtimeEOU reports English as the only supported language |
 | `native/sources/transcriber-core/managed-asr-model-downloads.swift` | Shared | line 385: parakeetRealtimeEOU320 defines the download plan |
 | `native/sources/transcriber-cli/transcribe-command.swift` | Shared | line 28: parakeetEou320ms accepts the CLI value "parakeet-eou-320ms" |

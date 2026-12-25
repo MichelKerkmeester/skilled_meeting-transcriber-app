@@ -62,7 +62,7 @@ Measured on this Mac with the Homebrew MLX shader library: Granite transcribed a
 | `native/sources/native-app/models.swift` | Shared | line 11: BackendOption.graniteSpeech41 declares the "Granite Speech 4.1" row in the `experimental` list, shown under the "Transcription · Experimental" heading |
 | `native/sources/native-app/models.swift` | Shared | line 355: supportsMeetingTranscription accepts the `mlx-speech` backend |
 | `native/sources/native-app/transcription-runtime.swift` | Shared | line 2513: transcribeWithMLXSpeech sends the model and a nil language to MLXSpeechTranscriber |
-| `native/sources/native-app/models-view.swift` | Handler | line 3315: deleteModelFiles removes the Granite Speech 4.1 cache folder |
+| `native/sources/native-app/models-view.swift` | Handler | line 3343: deleteModelFiles removes the Granite Speech 4.1 cache folder |
 | `native/sources/native-app/native-file-transcriber.swift` | Shared | line 21: graniteSpeech41 maps `granite-speech-4.1` to the MLX speech backend |
 | `native/sources/transcriber-cli/transcribe-command.swift` | Handler | line 31: graniteSpeech41 accepts `--model granite-speech-4.1` |
 | `native/Package.swift` | Shared | line 29: mlx-audio-swift is pinned by revision 6fd938669e45412f5c35e011e7086ecd20397dbd, the v0.1.7 release named in the line-28 comment, the last that accepts the pinned mlx-swift 0.32.3 (line 27) and swift-transformers 1.3.2 (line 26) |

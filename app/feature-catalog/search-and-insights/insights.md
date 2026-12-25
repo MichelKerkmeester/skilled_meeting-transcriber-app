@@ -50,7 +50,7 @@ The chart footer names its peak by what a bar holds: Busiest day, Busiest week w
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/insights-view.swift` | Handler | line 681: InsightsView declares the screen, its page logic, header, totals, chart, streaks, breakdowns, words and first-dictation state |
+| `native/sources/native-app/insights-view.swift` | Handler | line 704: InsightsView declares the screen, its page logic, header, totals, chart, streaks, breakdowns, words and first-dictation state |
 | `native/sources/native-app/insights-share-view.swift` | Handler | line 89: InsightsShareRenderer draws the local aggregate PNG and the file writer saves it |
 | `native/sources/native-app/controller.swift` | Handler | `insightsSnapshot` loads the data off the main actor and `closeInsights` returns to the origin tab |
 | `native/sources/transcriber-core/dictation-store.swift` | Shared | line 3731: insightsSnapshot builds the totals, meeting type usage, first dictation and word rankings |
@@ -59,7 +59,7 @@ The chart footer names its peak by what a bar holds: Busiest day, Busiest week w
 | `native/sources/native-app/insights-snapshot-loader.swift` | Handler | `InsightsSnapshotLoader.figures(range:now:calendar:)` answers with the saved figures of the last visit at once and streams newer ones behind them, driving the "Updating figures" header detail, wired in the loadFigures closure of dashboard-root-view.swift |
 | `native/sources/native-app/design-system/molecules/stat-strip.swift` | Design system | line 64: TranscriberStatStrip draws the period cells and the inline All time row |
 | `native/sources/native-app/design-system/organisms/bar-chart.swift` | Design system | line 320: TranscriberBarChart and `TranscriberBarChartLogic` draw Daily activity |
-| `native/sources/native-app/design-system/organisms/calendar-heatmap.swift` | Design system | line 195: TranscriberCalendarHeatmap and `TranscriberCalendarHeatmapLogic` draw Dictation streaks |
+| `native/sources/native-app/design-system/organisms/calendar-heatmap.swift` | Design system | line 206: TranscriberCalendarHeatmap and `TranscriberCalendarHeatmapLogic` draw Dictation streaks |
 | `native/sources/native-app/sidebar-order.swift` | Shared | The sidebar tab is labeled "Insights" |
 | `native/sources/native-app/design-system/molecules/stats-line.swift` | Design system | `TranscriberStatsLine` figures call `onSelect` to open a section |
 

@@ -58,7 +58,7 @@ The model-ready cue plays through `playModelReady` when an onboarding model fini
 | `native/sources/native-app/music-control.swift` | Handler | line 160: MusicControl reads now-playing and pauses or resumes Spotify and Music through the controller seam, line 33: NowPlaying, line 448: NowPlayingView |
 | `native/sources/native-app/overlay-theme.swift` | Shared | line 337: ThemeStyle carries the theme sound name in its sound property |
 | `native/sources/native-app/design-system/organisms/meeting-now-overlay.swift` | Handler | line 937: MeetingNowOverlay opens the overlay sound session and closes it when the overlay leaves |
-| `native/sources/native-app/widgets/widget-editor.swift` | Handler | line 1722: WidgetEditorModel installs the live now-playing hooks on the shared widget feed |
+| `native/sources/native-app/widgets/widget-editor.swift` | Handler | line 1731: WidgetEditorModel installs the live now-playing hooks on the shared widget feed |
 
 ### Validation And Tests
 

@@ -52,7 +52,7 @@ The same group ends with the "Acknowledgements" row, which shows the count of cr
 |---|---|---|
 | `native/sources/native-app/about-view.swift` | Handler | line 8: AboutView builds the groups, rows and buttons of the "About" page |
 | `native/sources/native-app/about-acknowledgements.swift` | Shared | line 131: AboutAcknowledgements holds the app and upstream licenses, acknowledgements, model terms and notice text loader |
-| `native/sources/native-app/about-acknowledgements.swift` | Handler | line 1010: AboutNoticesView builds the full notices and model terms sheet |
+| `native/sources/native-app/about-acknowledgements.swift` | Handler | line 1012: AboutNoticesView builds the full notices and model terms sheet |
 | `native/sources/native-app/dashboard-root-view.swift` | Handler | Shows the page for the sidebar item and passes the callbacks |
 | `native/sources/native-app/controller.swift` | Handler | `openManualDiagnosticReport` and `setAutomaticDiagnosticIssuePrompts` change the report state and the config |
 | `native/sources/native-app/diagnostic-incident-reporter.swift` | Shared | `recordManualReport` builds the manual incident and stores it on the app state |

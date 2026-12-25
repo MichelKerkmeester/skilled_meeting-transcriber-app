@@ -51,7 +51,7 @@ Meetings rows, Today cards and the Up next line, the Activity and Dictations row
 | `native/sources/native-app/design-system/organisms/item-context-menu.swift` | Handler | line 608: TranscriberItemContextMenuPresenter draws the catcher and the anchored action panel |
 | `native/sources/native-app/design-system/organisms/item-context-menu.swift` | Shared | line 712: transcriberItemContextMenu attaches the anchored menu to an item view |
 | `native/sources/native-app/design-system/molecules/list-row.swift` | Shared | line 44: actionPanelWidth holds the panel width in TranscriberListMetrics |
-| `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 716: TranscriberActionPanel draws the shared panel and its section headers |
+| `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 798: TranscriberActionPanel draws the shared panel and its section headers |
 | `native/sources/native-app/list-keyboard.swift` | Handler | line 39: TranscriberListCommand carries the context menu command |
 | `native/sources/native-app/dashboard-root-view.swift` | Handler | line 546: TranscriberItemContextMenuPresenter mounts once over the window |
 | `native/sources/native-app/meetings-row-shell.swift` | Handler | line 90: transcriberItemContextMenu attaches the meeting item actions to a row |

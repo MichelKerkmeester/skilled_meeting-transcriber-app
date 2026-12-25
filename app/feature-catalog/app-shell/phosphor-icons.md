@@ -56,10 +56,10 @@ The licence is MIT, `Copyright (c) 2023 Phosphor Icons`, read from the pinned pa
 | `native/sources/native-app/design-system/tokens/theme.swift` | Shared | line 171: glyphMicro starts the five Phosphor glyph size roles |
 | `native/sources/native-app/design-system/tokens/theme.swift` | Shared | line 178: glyphWeightLine starts the three fixed glyph weights |
 | `native/sources/native-app/design-system/molecules/empty-state.swift` | Shared | line 8: TranscriberEmptyState draws its symbol at the display glyph through the translator |
-| `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 1145: TranscriberActionRow routes TranscriberAction.symbol through TranscriberStoredIcon |
+| `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 1235: TranscriberActionRow routes TranscriberAction.symbol through TranscriberStoredIcon |
 | `native/sources/native-app/menu-bar-icon-renderer.swift` | Shared | line 9: MenuBarIconRenderer.make translates the stored menu bar choice to an 18 point template |
 | `native/sources/native-app/about-acknowledgements.swift` | Shared | line 38: AboutAcknowledgement lists Phosphor Icons with its MIT notice |
-| `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 479: TranscriberStoredIcon draws the sidebar row glyph for its icon string |
+| `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 482: TranscriberStoredIcon draws the sidebar row glyph for its icon string |
 
 ### Validation And Tests
 

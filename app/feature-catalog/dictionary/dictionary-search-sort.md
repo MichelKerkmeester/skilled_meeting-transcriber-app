@@ -40,7 +40,7 @@ The table sorts by any of its five columns: "Heard as", "Write as", "Match", "Ta
 | `native/sources/transcriber-core/dictionary-browser.swift` | Shared | line 157: DictionaryBrowser applies matching and sorting to the words |
 | `native/sources/native-app/dictionary-view.swift` | Handler | line 356: scopedSections builds the filter chip Show, Tag, Threshold and Clear filters sections |
 | `native/sources/native-app/dictionary-view.swift` | Handler | line 348: sortChip draws the sort chip, compact on a narrow page |
-| `native/sources/native-app/design-system/organisms/editable-table.swift` | Shared | line 221: TranscriberTableSortChip names the sort and offers every column and direction |
+| `native/sources/native-app/design-system/organisms/editable-table.swift` | Shared | line 230: TranscriberTableSortChip names the sort and offers every column and direction |
 | `native/sources/native-app/dictionary-list-layout.swift` | Handler | line 239: scopeLabel names the active filters on the chip |
 | `native/sources/native-app/dictionary-browser-views.swift` | Handler | line 21: DictionaryBrowserState keeps the query in shared state |
 | `native/sources/native-app/dictionary-view.swift` | Handler | line 500: nothingFound shows the empty-result title and action for the search and filter state |

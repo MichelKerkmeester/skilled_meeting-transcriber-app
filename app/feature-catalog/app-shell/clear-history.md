@@ -42,7 +42,7 @@ Confirming calls `clearMeetingHistory`. It refuses with "Couldn't Clear Meeting 
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/settings-section-list.swift` | Handler | line 940: SettingsClearHistoryButton asks the question and starts the clear |
+| `native/sources/native-app/settings-section-list.swift` | Handler | line 968: SettingsClearHistoryButton asks the question and starts the clear |
 | `native/sources/native-app/settings-view.swift` | Handler | line 836: SettingsClearHistoryButton stands in the rows of the "Data" group |
 | `native/sources/native-app/controller.swift` | Handler | `clearDictationHistory` and `clearMeetingHistory` delete the history and refuse while work runs |
 | `native/sources/transcriber-core/dictation-store.swift` | Shared | `clearDictations` and `clearMeetings` blank the saved rows and mark them deleted |

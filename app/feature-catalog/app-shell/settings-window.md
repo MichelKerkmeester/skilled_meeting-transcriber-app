@@ -50,13 +50,13 @@ A status line under a Settings menu ends on the control's right edge, the word a
 | `native/sources/native-app/settings-page.swift` | Shared | line 17: SettingsTab lists the eight sections and maps a destination and a moved main window page to its section |
 | `native/sources/native-app/settings-page.swift` | Shared | line 389: SettingsSectionHistory keeps the section back and forward stacks |
 | `native/sources/native-app/settings-page.swift` | Shared | line 437: SettingsWindowSearch searches the settings index and the Shortcuts table and counts hits per section |
-| `native/sources/native-app/design-system/molecules/toolbar-tabs.swift` | Shared | line 160: TranscriberToolbarTabs draws the tab list with its keys, badges and VoiceOver reading |
+| `native/sources/native-app/design-system/molecules/toolbar-tabs.swift` | Shared | line 162: TranscriberToolbarTabs draws the tab list with its keys, badges and VoiceOver reading |
 | `native/sources/native-app/controller.swift` | Handler | line 7545: openSettings is the one route into the Settings page for every caller, and settingsPageBack and settingsPageForward step its section history |
 | `native/sources/native-app/settings-section-list.swift` | Shared | line 469: open selects the section, pane, Models category and heading of a destination and asks the Settings page to come forward |
 | `native/sources/native-app/settings-view.swift` | Handler | line 156: SettingsView draws the selected pane content in the form and the speaker rows of the "Transcription" section |
 | `native/sources/native-app/settings-definitions.swift` | Shared | line 91: add defines `speaker_voice_memory` with the label "Remember voices", plus `speaker_auto_naming` and `speaker_live_names` after it |
 | `native/sources/native-app/design-system/organisms/setting-row.swift` | Shared | Draws a settings row and group in the card, the form or the form in cards style |
-| `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 1435: settingsFootItem draws the Settings row at the foot of the sidebar with its selected state and update badge |
+| `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 1438: settingsFootItem draws the Settings row at the foot of the sidebar with its selected state and update badge |
 | `native/sources/native-app/app-state.swift` | Shared | Declares `SettingsPane`, `selectedSettingsPane`, `selectedSettingsTab`, `settingsSectionHistory` and the Settings page presenter |
 
 ### Validation And Tests

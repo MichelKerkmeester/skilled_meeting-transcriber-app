@@ -39,7 +39,7 @@ A user meets the result in the "Cleanup" category of the "Models" screen, where 
 | `native/sources/native-app/cleanup-model-release.swift` | Shared | line 74: validationFailure rejects a release that the app could not run |
 | `native/sources/native-app/controller.swift` | Handler | line 710: checkCleanupModelUpdates refreshes the catalog on the controller's schedule |
 | `native/sources/native-app/model-library-state.swift` | Shared | line 21: cleanupModelUpdates compares catalog releases with the installed ones |
-| `native/sources/native-app/models-view.swift` | Handler | line 1678: postProcessorUpdateMessage describes the download and the running model it keeps |
+| `native/sources/native-app/models-view.swift` | Handler | line 1705: postProcessorUpdateMessage describes the download and the running model it keeps |
 
 ### Validation And Tests
 
