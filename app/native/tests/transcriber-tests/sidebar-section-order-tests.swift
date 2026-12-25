@@ -170,7 +170,7 @@ struct SidebarSectionOrderTests {
         #expect(source.contains("SidebarDragSession.section == nil"))
         #expect(source.contains("SidebarDragSession.tab == nil"))
         #expect(source.contains("SidebarDragSession.begin(tab: tab)"))
-        #expect(source.contains("SidebarDragSession.begin(section: section)"))
+        #expect(source.contains("SidebarDragSession.begin(section: section, cursorHandle: cursorHandle)"))
 
         let build = try readAppFile("scripts/build_native_app.sh")
         #expect(build.contains("<string>com.skilled.transcriber.sidebar-tab</string>"))

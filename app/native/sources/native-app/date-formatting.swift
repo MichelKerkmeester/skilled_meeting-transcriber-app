@@ -78,7 +78,7 @@ enum TranscriberDateFormatting {
         return String(format: "%02d.%02d.%04d", parts.day ?? 1, parts.month ?? 1, parts.year ?? 0)
     }
 
-    /// The date of a row with its clock time, such as "25.12.2026 09:53". The clock follows the region.
+    /// The date of a row with its clock time, such as "25.12.2026 9:53". The clock follows the region.
     static func listDateTime(_ date: Date, locale: Locale = .current, timeZone: TimeZone = .current) -> String {
         var clock = Date.FormatStyle(date: .omitted, time: .shortened)
         clock.locale = locale

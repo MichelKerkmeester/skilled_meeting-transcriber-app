@@ -700,7 +700,7 @@ struct FolderBrowserTests {
         let utc = TimeZone(identifier: "UTC")!
         #expect(TranscriberDateFormatting.listDate(Date(timeIntervalSince1970: 1_759_913_600), timeZone: utc) == "08.10.2025")
         #expect(TranscriberDateFormatting.listDateTime(Date(timeIntervalSince1970: 1_759_913_600), locale: Locale(identifier: "en_GB"), timeZone: utc)
-            == "08.10.2025 08:53")
+            == "08.10.2025 8:53")
         #expect(FolderBrowserLogic.latestLabel(archive, now: FolderFixture.now, calendar: FolderFixture.calendar) == "No meetings")
         #expect(FolderBrowserLogic.latestLabel(unfiled, now: FolderFixture.now, calendar: FolderFixture.calendar).hasPrefix("Loose note, "))
         #expect(FolderBrowserLogic.locationMeta(location: .library, summaries: summaries, folders: FolderFixture.folders, totalMeetings: 7) == "3 folders, 7 meetings")

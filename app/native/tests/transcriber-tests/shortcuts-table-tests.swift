@@ -379,8 +379,7 @@ struct ShortcutsTableTests {
         await probe.settle(12)
         #expect(controller.isCapturingShortcut)
         // The recorder speaks its state as its value, which stands in for the words it draws.
-        #expect(probe.nodes.contains { $0.label == "Hold to edit with Quill" && $0.value == "Recording" },
-                "\(probe.nodes.filter { $0.value != nil || ($0.label ?? "").contains("Quill") }.map { "\($0.label ?? "-") = \($0.value ?? "-")" })")
+        #expect(probe.nodes.contains { $0.label == "Quill shortcut key" && $0.value == "Recording" })
 
         let escape = try #require(NSEvent.keyEvent(
             with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
