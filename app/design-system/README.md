@@ -3730,9 +3730,10 @@ icon. The action bar heads the page, above the search bar, with Paste into the
 app that was in front (Paste to front app when none is known) ⌘↵, Return, Ask
 and Actions.
 The activity menu shows its selected value without a separate visible label;
-retain its accessible name. Insights is reached through the figures of that
-line, not a sidebar destination. Saved sidebar orders
-ignore the retired Insights entry while preserving the other positions.
+retain its accessible name. The figures of that line open the Insights
+sections, and Insights also stands as a Capture sidebar row, Command-7 in the
+default order. Saved sidebar orders keep it while preserving the other
+positions.
 
 Timeline does not display the inline iCloud companion/setup/status card. The
 app formatting invitation and, on Dictations, the iPhone sync invitation show as
