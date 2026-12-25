@@ -151,10 +151,16 @@ delta. Row IDs stay in memory; the pending total survives history deletion.
 
 ### Credentials outside SQLite
 
-`ConfigStore` retains hydrated provider credentials in memory but serializes empty
-credential fields to `config.json`. OpenAI, Anthropic, Mistral, custom API keys,
-custom credential commands and request headers share a typed Keychain item. ChatGPT
-OAuth and Google Calendar OAuth use separate items. A stored OpenRouter
+`ConfigStore` keeps hydrated provider credentials in memory and writes `config.json`
+without credential keys. The sanitizer removes `openai_api_key`, `anthropic_api_key`,
+`custom_llm_api_key`, `custom_llm_api_key_command` and `custom_llm_headers`.
+`mistralAPIKey` has no `CodingKey`, so it is absent as well. OpenAI, Anthropic,
+Mistral, custom API keys, custom credential commands and request headers share a
+typed Keychain item. ChatGPT OAuth and Google Calendar OAuth use separate items.
+Microsoft Calendar OAuth uses a separate `microsoft-calendar-auth.<accountID>` item
+for each connected account, written and read by
+`MicrosoftCalendarAuth.saveTokens/loadTokens` through the same
+support-directory-scoped vault. A stored OpenRouter
 credential from an earlier version is removed on load. The service namespace
 is derived from the standardized application-support directory, separating stable
 and development lanes while allowing the app and its bundled CLI to share access.
@@ -435,7 +441,7 @@ it does not alter sync state or infer a device from unrelated imported meetings.
 | `meeting_speaker_voiceprints` | One voice print per meeting speaker: route (`system`, `microphone`, `mixed`), transcript label, speaker key, person once confirmed, confirmed flag, Float32 vector BLOB with its dimension and model key, speech seconds, sample range, batch id | `id`; unique `(meeting_id, route, speaker_label)`; deleted with its meeting and by clear meetings | Local-only |
 | `meeting_speaker_assignments` | The person named for a meeting speaker, with score, source (`user`, `voice`), state (`suggested`, `applied`), lock and batch id | `(meeting_id, route, speaker_label)`; deleted with its meeting and by clear meetings | Local-only |
 | `meeting_speaker_rejections` | A person the user said a meeting speaker is not | `(meeting_id, route, speaker_label, person_id)`; deleted with its meeting and by clear meetings | Local-only |
-| `meeting_people_merge_speaker_rows` | Original person of each voice print, assignment or rejection a confirmed people merge moved, so undo can restore it | `(merge_id, kind, row_key)`; cleared by clear meetings | Local-only |
+| `meeting_people_merge_speaker_rows` | Original person of each voice print, assignment or rejection a confirmed people merge moved, so undo can restore it | `(merge_id, kind, row_key)`, deleted with its meeting and by clear meetings | Local-only |
 | `meeting_speaker_dropped_names` | A confirmed person a re-transcription could not place on any new label, kept until a confirm or a dismiss | `(meeting_id, person_id)`; deleted with its meeting and by clear meetings; a people merge moves it to the target and a merge undo moves it back | Local-only |
 | `meeting_people_merge_dropped_names` | Which dropped names a confirmed people merge moved and whether the target already had one, so undo can move them back | `(merge_id, meeting_id)`; deleted with its meeting and by clear meetings | Local-only |
 | `meeting_participant_suggestions` | Reviewable AI candidate name and quoted transcript or manual-note evidence, source fingerprint, and review state | Meeting, fingerprint and candidate name; cascades with its meeting | Local-only |
@@ -493,11 +499,15 @@ a calendar attendee sets `is_suppressed` so a later EventKit refresh does not ma
 that row visible again; removing a manually added Contact deletes its row. Only
 unsuppressed associations on undeleted meetings are shown in People or related
 meetings. Clearing meetings also clears local people, identifiers and emails.
-Deleting an individual meeting removes its participant snapshots and suggestions,
-but retains canonical people, source identifiers, email provenance and merge
-journals, including for people with no remaining visible meetings. This preserves
-identity and undo history if the person appears again; clearing meetings removes
-these local records. People with no visible meetings are omitted from the directory.
+Deleting an individual meeting removes its participant snapshots and suggestions.
+Canonical people, source identifiers, email provenance and the remaining people-merge
+and association journals stay, including for people with no remaining visible
+meetings. The meeting's speaker rows and its entries in
+`meeting_people_merge_speaker_rows` and `meeting_people_merge_dropped_names` are
+deleted, so undo cannot restore that deleted speaker evidence. This preserves
+identity and the remaining undo history if the person appears again. Clearing
+meetings removes all of these local records. People with no visible meetings are
+omitted from the directory.
 Use the store APIs to update these records so identities, provenance, search indexes,
 and meeting-level invalidation stay consistent. People data, Contacts identifiers,
 and suggestion evidence are local-only; do not add them to CloudKit, telemetry,
@@ -561,8 +571,11 @@ bookmark and original byte count. Sandboxed hosts create security-scoped bookmar
 the unsandboxed app uses ordinary bookmarks without needing an app-scope key.
 Both forms decode without a record migration. Existing image/PDF records decode unchanged.
 The bookmark contains original-location metadata; it is private local state.
-There are no attachment blobs, copied originals, thumbnails, extracted text or
-base64 payloads in SQLite, exports, sync or telemetry. Session references describe
+SQLite stores no attachment-content payloads, copied originals, thumbnails or
+extracted-text payloads. Its JSON session and turn bodies contain attachment
+metadata and base64-encoded original-location bookmark `Data` because
+`ChatFileReference.bookmark` is `Data` encoded by `JSONEncoder`.
+Session references describe
 unsent composer selection; immutable turn references describe that request. An
 accepted send consumes only the matching session selection through the store API;
 a later selection cannot be erased by a delayed earlier send. The composer hides
@@ -711,7 +724,7 @@ Stores the local nested Meetings sidebar hierarchy.
 
 - Primary key: `id`
 - Parent relationship: `parent_id -> meeting_folders.id`
-- Ordering: `sort_order`
+- Ordering: local AppConfig JSON `folder_order`, a list of folder IDs. `FolderTree.ordered` and `TranscriberController.treeOrderedFolders` apply that order depth-first, using ascending ID order for missing IDs. The legacy `sort_order` SQL column remains and is copied into folder backups, but does not drive current app or CLI ordering.
 - Meetings reference folders through `meetings.folder_id`
 - Local-only; folder membership is not part of `SyncTextRecord`
 
@@ -790,9 +803,17 @@ data folders `visual-memory/` and `feedback-captures/` under the support
 directory and drops their feature-only tables `vidshots`, `feedback_captures`
 and `time_turner_*` with their indexes from `transcriber.db`.
 `changelog/v0.1.1.0.md` names both folders. The cleanup never moves anything to
-the Trash, keeps no backup, records that it ran and never fails the launch. A
-database that has not launched since still holds the old tables on disk, and
-nothing reads them.
+the Trash and keeps no backup. It records `retiredFeatureCleanup.v1` only after
+a pass with no failures. Folder, database and table failures are logged and never
+fail launch. Because the completion key remains unset, the next launch retries
+the pass. A database that has not launched since still holds the old tables on
+disk. Nothing reads them.
+
+`TranscriberController.start` calls `RetiredFeatureCleanup.removeWidgets` on every
+launch. Unless `retiredWidgetsCleanup.v1` is already set, the call deletes the
+bundle-local `myWidgets`, `myWidgets.unreadable`, `weatherCity` and
+`weatherLookupAllowed` preferences and then records `retiredWidgetsCleanup.v1`.
+It touches no files and does not fail launch.
 
 ---
 
@@ -815,11 +836,26 @@ tombstones, cache invalidation, and application-level invariants.
 
 ### Sidebar order outside SQLite
 
-Navigation order is a local UserDefaults string (`dashboard.sidebar.order.v1`),
-containing comma-separated stable DashboardTab IDs. Missing or malformed preferences
-fall back to the default order; fixed utility tabs, duplicate and unknown IDs are ignored and missing
-known destinations are appended. This presentation preference does not change
-AppConfig, SQLite, CloudKit, exports or CLI output.
+Navigation order is a local UserDefaults string (`dashboard.sidebar.order.v1`).
+`SidebarOrder.encode` writes `section:<id>` tokens before the tab IDs.
+`SidebarOrder.sectionOrder(from:)` deduplicates known sections, discards unknown
+tokens and appends missing sections in the default Library, Capture and App order.
+All three sections are movable. `tabs(from:)` independently reconciles tab IDs and
+ignores section tokens. Missing or malformed preferences fall back to the default
+order. Duplicate and unknown tab IDs are ignored and missing known destinations are
+appended. The Settings footer and pinned header controls remain fixed. This
+presentation preference does not change AppConfig, SQLite, CloudKit, exports or CLI
+output.
+
+### Insights card layout outside SQLite
+
+`InsightsLayoutStore` owns the bundle-local UserDefaults string
+`insightsCardLayout.v1`. Its JSON contains `order` and `hidden` arrays of stable
+`InsightsCard` names. Older comma-separated orders still decode. Reads
+deduplicate known cards, restore missing cards to their standard positions and
+discard unknown order and hidden names without rewriting the stored value until the
+user makes a choice. The preference contains no figures or meeting content and is
+not AppConfig, SQLite, CloudKit, export or CLI data.
 
 ### Global search
 
@@ -921,13 +957,13 @@ cursor remains follow-up work. Existing destination-specific search tools remain
 available in their own views.
 
 `GlobalSearchPresentation` discards superseded requests and preserves the selected
-source identity during live refresh. While visible, the panel checks persistent
-read connections' SQLite `data_version` every five seconds and reruns only the
-bounded current query when either source database changes. Partial responses show
-a compact availability notice and Retry action alongside usable results. Partial
-queries also retry every 30 seconds without requiring a source write; changing the
-query cancels that polling task. Empty partial responses are distinguished from
-complete zero-match responses. Navigation resolves
+source identity during live refresh. While visible, the panel calls the worker's
+`changeToken` every five seconds. The worker's single persistent main-database
+monitor derives that revision from SQLite `data_version` and file identity. The panel
+reruns the bounded current query when the revision changes and retries partial
+responses every 30 seconds. Partial responses show a compact availability notice and
+Retry action alongside usable results. Changing the query cancels that polling task.
+Empty partial responses are distinguished from complete zero-match responses. Navigation resolves
 fresh records through source-owned APIs on `GlobalSearchWorker`; deleted sources
 cannot open from old snippets. Short writing records open as selectable text,
 while meetings and chats open their existing destinations.
@@ -941,8 +977,14 @@ text preview to the system clipboard at the user's request.
 
 ### Shared history task access (no additional history tables)
 
-`TranscriberHistoryAccess` and `TranscriberHistoryReader` are shared by app history tasks and
-`transcriber-cli history sample/read`. They reuse existing source tables, not a copied history database. `TranscriberHistorySource` preserves the existing
+`transcriber-cli history sample` calls `TranscriberHistoryAccess.sample`.
+`transcriber-cli history read` calls `TranscriberHistoryReader.read`. App Chat
+discovery and pagination use `ChatLibraryTools` with `GlobalSearchIndex.historyIDs`.
+Its document loader uses `TranscriberHistoryReader.read` with `fullText: true` for
+dictations, commands and chat, but direct `DictationStore` reads for Quill and
+Cotypist. These paths have different bounds and validation and are not one shared
+app/CLI sampler. They reuse existing source tables, not a copied history database.
+`TranscriberHistorySource` preserves the existing
 history object's JSON keys and kind values; its revision includes the entire
 source text even when the returned text is truncated at 16 KB. CLI consumers must
 honor `textIsTruncated` and the packet's explicit partial-coverage notice.
@@ -950,8 +992,14 @@ honor `textIsTruncated` and the packet's explicit partial-coverage notice.
 Versioned task definitions live in code (`TranscriberHistoryTask`/`TranscriberHistorySkill`),
 not in SQLite. Resume work, Project brief and Follow-ups invoked in Chat use ordinary
 persisted chat turns, history and evidence dependencies; they add no separate
-task-results table or CloudKit field. App/CLI sampling selects the same bounded source set and uses the same
-source validation. CLI exports are explicit commands; no background export occurs.
+task-results table or CloudKit field.
+
+CLI exports are explicit commands. Separately, when `autoExportMarkdownEnabled` is
+true, `MeetingMarkdownAutoExporter.exportIfConfigured` schedules detached utility
+work after meeting persistence. With a nonempty absolute
+`autoExportMarkdownFolderPath`, it writes the completed meeting in the format
+selected by `autoExportFileFormat` to that folder. Its `meeting-markdown-export.log`
+and `meeting-markdown-export-index.json` files live in Application Support.
 
 Tagged skill requests are ordinary local meeting chat turns.
 Session JSON records `allowsRequestedMeetingDiscovery` for new implicit drafts. A manual scope choice clears it; older sessions without the field keep their existing scope. The per-turn discovery permission is stored in `skillRecentMeetingScope` for ordinary and tagged turns. Discovered title citations use the `title` source kind and the meeting revision. Model-supplied date filters are tool arguments scoped to a single call. Older turns may also carry their original selection in `composerScopeAtSend`.
