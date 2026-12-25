@@ -36,10 +36,10 @@ Apply them in this order; the first that matches wins. The rules name the operat
 |---|---|---|
 | 1 | Anything about partnerships (title or topic) | `Partnerships` |
 | 2 | **The strategy person took part**, unless rule 1 matched | `Roadmap Planning` |
-| 3 | Title starts `Daily - Platform team`, or `Retro - Platform team` | `Dailies / D. Platform` |
-| 4 | Title starts `Daily - Mobile team`, or `Retro - Mobile team` | `Dailies / D. Mobile` |
-| 5 | Title starts `Daily - Growth` | `Dailies / D. Growth` |
-| 6 | Any other daily stand-up, such as `Research daily` | `Dailies / D. Research` |
+| 3 | Title starts `Daily - Platform team`, or `Retro - Platform team` | `Daily / D. Platform` |
+| 4 | Title starts `Daily - Mobile team`, or `Retro - Mobile team` | `Daily / D. Mobile` |
+| 5 | Title starts `Daily - Growth` | `Daily / D. Growth` |
+| 6 | Any other daily stand-up, such as `Research daily` | `Daily / D. Research` |
 | 7 | `Roadmap sync`, `Priorities weekly`, `Weekly review - Engineering`, product data and metrics sessions | `Roadmap Planning` |
 | 8 | `Brand + Design - Review`, design system, UI QC and brand work | `Design Review` |
 | 9 | Company-wide sessions: `[Mandatory]`, monthly wrap-ups and snapshots | the company folder |
@@ -74,6 +74,8 @@ When a folder in this table no longer exists, stop and ask. Create, rename, move
 ## 3. PROCEDURE
 
 ### Through `transcriber-cli folders`
+
+An installed app from before this command answers with a usage error. Use the legacy script then.
 
 1. `bash sk-cli--skilled-transcriber/scripts/status.sh` for the live tree and the unfiled count.
 2. Pick the meetings with `collect_meetings.py` and decide each folder from §2. Show the plan when it moves more than a few meetings or touches a rule-1 or rule-2 edge case.
@@ -139,7 +141,7 @@ To check it, read the last lines of both logs. To roll a meeting back, move it w
 
 ### Notes Export Tree
 
-Skilled Transcriber writes each new meeting's notes flat into `meeting-notes/`. The tree under it mirrors the folders in Skilled Transcriber: `meeting-notes/Dailies/D. Growth/2026-12-02-daily-growth-notes.md`, with unfiled meetings at the top level.
+Skilled Transcriber writes each new meeting's notes flat into `meeting-notes/`. The tree under it mirrors the folders in Skilled Transcriber: `meeting-notes/Daily/D. Growth/2026-12-02-daily-growth-notes.md`, with unfiled meetings at the top level.
 
 - After filing, the hook starts `sk-cli--skilled-transcriber/scripts/export_notes.py --wait-for ID` in the background, so Skilled Transcriber is never held. It waits up to five minutes for a new export of the meeting, then moves every export that is proven to be a meeting's own into that meeting's folder. A resumed meeting's filed export does not end the wait. Its output goes to `meeting-hook-export.log` beside the database.
 - One rule holds for every file. The script replaces, moves or deletes it only when its bytes are, at that moment, exactly the ones the script or the app last wrote for the same meeting. A stored hash of the content with the meeting's id and start proves that, never a title, a date, a size or a time. In every other case the file stays where it is, the new export takes a free name and the run prints one `kept` line for the file. A name is free when no file in the folder has it, compared without case and accents.

@@ -20,7 +20,7 @@ Keeps the facts of one library in one git-ignored folder that every session read
 
 **Inputs:** `check`, or nothing to build or extend. Typed after the command: `$ARGUMENTS`
 
-**Outputs:** {out} The reply ends with one `STATUS=` line.
+**Outputs:** The built, extended or checked local skill, with each open finding. The reply ends with one `STATUS=` line.
 
 **Limits:**
 

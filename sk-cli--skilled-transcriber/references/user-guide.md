@@ -95,7 +95,7 @@ With the example values the rules read like this:
 |---|---|
 | Partnerships | Partnerships |
 | The strategy person took part (except Partnerships) | Roadmap Planning |
-| Daily - Platform team / Mobile team / Growth | Dailies, in the matching subfolder |
+| Daily - Platform team / Mobile team / Growth | Daily, in the matching subfolder |
 | Roadmap syncs, priorities, weekly reviews | Roadmap Planning |
 | Design and brand reviews | Design Review |
 | Company-wide sessions | the company folder |
@@ -115,7 +115,7 @@ Without `local-settings.json` the hook files nothing and every new meeting waits
 | A call is followed by another after 60 seconds or more | The finished meeting transcribes first and a new meeting starts for the next call; a gap under 10 seconds stays in one recording |
 | A recording ends | Skilled Transcriber transcribes it and writes notes with Meeting, through Claude Code |
 | Right after that | The filing hook puts the meeting in its folder when a rule clearly decides it. The rest stay unfiled until you say "file my new meetings" |
-| Right after that | Skilled Transcriber saves the meeting's notes as a Markdown file in `meeting-notes/` in this folder, and the hook moves it into the subfolder that matches the meeting's folder in Skilled Transcriber, such as `meeting-notes/Dailies/D. Growth/`. Unfiled meetings stay at the top |
+| Right after that | Skilled Transcriber saves the meeting's notes as a Markdown file in `meeting-notes/` in this folder, and the hook moves it into the subfolder that matches the meeting's folder in Skilled Transcriber, such as `meeting-notes/Daily/D. Growth/`. Unfiled meetings stay at the top |
 
 Nothing else runs on a schedule: recaps happen when you ask. To see what the hook decided, read the last lines of `meeting-hook-filing.jsonl` in Skilled Transcriber's data folder.
 

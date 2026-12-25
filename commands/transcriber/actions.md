@@ -20,7 +20,7 @@ Gathers unticked items so none stays behind in one meeting.
 
 **Inputs:** A person, a range, both or neither. Empty means everyone over the last 14 days. Typed after the command: `$ARGUMENTS`
 
-**Outputs:** {out} The reply ends with one `STATUS=` line.
+**Outputs:** The open items per owner, each with its meeting. The reply ends with one `STATUS=` line.
 
 **Limits:**
 

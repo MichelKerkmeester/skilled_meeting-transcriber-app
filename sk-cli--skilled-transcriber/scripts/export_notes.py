@@ -122,7 +122,7 @@ class Meeting:
 
         Args:
             row: (id, title, start_time, duration_seconds, word_count, template, notes, source, written notes).
-            folder: The folder path such as 'Dailies/D. Growth', or '' when unfiled.
+            folder: The folder path such as 'Daily/D. Growth', or '' when unfiled.
         """
         self.id, title, start, self.duration, self.words, self.template, notes, self.source, written = row
         self.title, self.notes, self.written = title or "", notes or "", written or ""
@@ -545,7 +545,7 @@ def export_folder() -> Path:
 
 
 def folder_paths(db: sqlite3.Connection) -> Dict[int, str]:
-    """Map folder id to its path on disk, such as 'Dailies/D. Growth'.
+    """Map folder id to its path on disk, such as 'Daily/D. Growth'.
 
     Args:
         db: An open connection to a Skilled Transcriber library.

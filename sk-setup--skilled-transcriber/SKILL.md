@@ -2,7 +2,7 @@
 name: sk-setup-skilled-transcriber
 description: "Set up a private local skill with your own people, folders, meeting names and sharing rules for Skilled Transcriber."
 allowed-tools: [Read, Write, Edit, Bash, Glob, Grep]
-version: 0.1.2.0
+version: 0.1.3.0
 ---
 
 <!-- Keywords: set up my local skill, create a local skill, personal skill, private skill, local folders and names, teach the agent my team, sk-local, Skilled Transcriber setup -->

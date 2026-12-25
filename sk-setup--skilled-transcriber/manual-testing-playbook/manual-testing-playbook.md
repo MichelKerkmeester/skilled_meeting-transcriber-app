@@ -6,12 +6,12 @@ trigger_phrases:
   - "local skill playbook"
 importance_tier: "normal"
 contextType: "general"
-version: 1.0.0.0
+version: 1.1.0.0
 ---
 
 # sk-setup-skilled-transcriber: Manual Testing Playbook
 
-Three scenarios show that a local skill builds cleanly, loads when present and stays invisible when absent.
+These scenarios show that a local skill builds cleanly, loads when present, stays invisible when absent and can be checked with its command.
 
 <!-- MANUAL_PLAYBOOK_RESULT_PERSISTENCE_CONTRACT -->
 A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and reason are saved under `sk-setup--skilled-transcriber/benchmark/reports/<YYYY-MM-DD>--<subject>--<variant>/` in a `verdicts.csv` file with the header `scenario_id,verdict,reason,evidence`.
@@ -24,9 +24,10 @@ A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and r
 
 | ID | Category | Intent | File |
 | --- | --- | --- | --- |
-| LS-001 | setup | SETUP | [setup/LS-001-build-a-local-skill.md](./setup/LS-001-build-a-local-skill.md) |
-| LS-002 | routing | CONTRACT | [routing/LS-002-local-skill-present.md](./routing/LS-002-local-skill-present.md) |
-| LS-003 | routing | CONTRACT | [routing/LS-003-local-skill-absent.md](./routing/LS-003-local-skill-absent.md) |
+| LS-001 | setup | SETUP | [setup/build-a-local-skill.md](./setup/build-a-local-skill.md) |
+| LS-002 | routing | CONTRACT | [routing/local-skill-present.md](./routing/local-skill-present.md) |
+| LS-003 | routing | CONTRACT | [routing/local-skill-absent.md](./routing/local-skill-absent.md) |
+| LS-004 | setup | CONTRACT | [setup/local-skill-command.md](./setup/local-skill-command.md) |
 
 ---
 

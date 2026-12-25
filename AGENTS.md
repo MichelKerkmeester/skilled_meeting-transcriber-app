@@ -93,18 +93,7 @@ Always load:
 - `sk-cli--skilled-transcriber/references/system-map.md`
 - `sk-cli--skilled-transcriber/references/history-and-open-items.md` in a session that will change something
 
-Load on demand through `sk-cli--skilled-transcriber/ROUTER.md`, which names the topic references in `sk-cli--skilled-transcriber/references/`:
-
-- `filing.md` for folders, moves, filing rules and the folder structure review.
-- `recaps-and-actions.md` for daily and weekly recaps, action items and questions across meetings.
-- `templates-and-vocabulary.md` for notes edits, the meeting templates, custom words and the vocabulary review.
-- `improving-meetings.md` for a meeting's transcript reading, speaker names, summary review and model comparison.
-- `batch-resummarize.md` for re-summarizing many or all meetings from updated Meeting and Daily templates.
-- `cli-capabilities.md` for any `transcriber-cli` command, flag or transcription model, and what this setup keeps off.
-- `data-model.md` for the schema, and for any other database write.
-- `history-and-open-items.md` also on demand, read only, for what changed, settled decisions and the open items.
-
-Do not bulk-read the reference set.
+Every other reference loads on demand. `sk-cli--skilled-transcriber/ROUTER.md` picks at most two for the request, and section 7 of the skill says what each one covers. Never load the whole reference set.
 
 ## Request Registry
 
@@ -122,74 +111,20 @@ Do not bulk-read the reference set.
 | `set up my local skill` / `check my local skill` | The interview, scaffolder and check in `sk-setup--skilled-transcriber/SKILL.md` |
 | `/transcriber:NAME` | The command file `commands/transcriber/NAME.md`, which hands over to one of the skills. `doctor` checks the whole setup |
 | `review my folder structure` | The structure review in `sk-cli--skilled-transcriber/references/filing.md` §4, which proposes and changes nothing |
-
-## Document Loading Order
-
-```text
-AGENTS.md
-  -> sk-cli--skilled-transcriber/SKILL.md
-  -> sk-local--skilled-transcriber/SKILL.md, only when it exists
-  -> sk-cli--skilled-transcriber/references/system-map.md
-  -> sk-cli--skilled-transcriber/ROUTER.md picks at most two topic references
-  -> sk-cli--skilled-transcriber/scripts/status.sh and live reads
-  -> change, verify, record
-```
-
-## Full DAG With File Paths
-
-```text
-AGENTS.md
-  |
-  +-> sk-cli--skilled-transcriber/SKILL.md
-  +-> sk-cli--skilled-transcriber/ROUTER.md
-  +-> sk-local--skilled-transcriber/SKILL.md and ROUTER.md (optional, git-ignored)
-  +-> sk-setup--skilled-transcriber/SKILL.md (only to build or check the local skill)
-  |
-  +-> sk-cli--skilled-transcriber/references/system-map.md
-  +-> sk-cli--skilled-transcriber/references/history-and-open-items.md
-  |
-  +-> sk-cli--skilled-transcriber/references/filing.md
-  +-> sk-cli--skilled-transcriber/references/recaps-and-actions.md
-  +-> sk-cli--skilled-transcriber/references/templates-and-vocabulary.md
-  +-> sk-cli--skilled-transcriber/references/data-model.md
-  +-> sk-cli--skilled-transcriber/references/improving-meetings.md
-  +-> sk-cli--skilled-transcriber/references/batch-resummarize.md
-  +-> sk-cli--skilled-transcriber/references/cli-capabilities.md
-  |
-  +-> sk-cli--skilled-transcriber/scripts/status.sh
-  +-> sk-cli--skilled-transcriber/scripts/collect_meetings.py
-  +-> sk-cli--skilled-transcriber/scripts/render_summary.py
-  +-> sk-cli--skilled-transcriber/scripts/resummarize_meetings.py
-  +-> sk-cli--skilled-transcriber/scripts/move_meetings.py
-  +-> sk-cli--skilled-transcriber/scripts/file_new_meeting.py
-  +-> sk-cli--skilled-transcriber/scripts/export_notes.py
-  +-> sk-cli--skilled-transcriber/scripts/vocabulary.py
-  +-> scripts/app.sh
-  +-> scripts/gate-config.sh
-  +-> scripts/checks/
-  +-> app/maintenance/
-  +-> sk-cli--skilled-transcriber/assets/config-snapshot/
-```
-
-**DAG Rule:** no document may trigger bulk loading of the whole reference set. `sk-cli--skilled-transcriber/SKILL.md` is the routing authority. `AGENTS.md` is the entry point and enforcement wrapper. `sk-cli--skilled-transcriber/references/user-guide.md` is the operator's guide, and `specs/system/` holds the build history and evidence.
+| A change to the app, a bug in it or a question about its code | `sk-code--skilled-transcriber/SKILL.md`, then the app rules in `app/AGENTS.md`. The boundaries in section 1 hold there too. The change protocol in section 2 is for the library, not for code |
 
 ---
 
 # 4. PROCESSING HIERARCHY
 
-> Execute these steps in strict order for every request.
+> Execute these steps in strict order for every request about the library.
 
-| Step | Action | Details |
-| --- | --- | --- |
-| 1 | Context Override | Apply the boundaries above. |
-| 2 | Skill Logic | Read `sk-cli--skilled-transcriber/SKILL.md` or use the loaded skill, then the local skill when it exists. |
-| 3 | Required References | Load the system map, the history before a change and the routed reference. |
-| 4 | Check | Run `sk-cli--skilled-transcriber/scripts/status.sh`. |
-| 5 | Clarify | Ask one consolidated question only for a decision, a yes or an app step that is the operator's. |
-| 6 | Act | Follow the Strict Sequence in Section 2. |
-| 7 | Verify | Read the change back and rerun `sk-cli--skilled-transcriber/scripts/status.sh`. |
-| 8 | Record | Update the files in the Records table. |
-| 9 | Respond | Outcome first, the proof, then the operator's one thing. |
+1. **Override.** Apply the boundaries in section 1.
+2. **Load.** Read the skill, the local skill when it exists, and the references section 3 names.
+3. **Check.** Run `sk-cli--skilled-transcriber/scripts/status.sh`.
+4. **Clarify.** Ask one consolidated question, only for a decision, a yes or an app step that is the operator's.
+5. **Act, verify and record.** Follow the Strict Sequence in section 2.
+6. **Respond.** Use the Chat Response rules in section 2.
 
 ---
 

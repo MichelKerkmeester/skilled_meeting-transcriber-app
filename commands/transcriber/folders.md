@@ -20,11 +20,11 @@ Finds empty, overfull and overlapping folders, and rules that name a folder that
 
 **Inputs:** none. Any argument is refused.
 
-**Outputs:** {out} The reply ends with one `STATUS=` line.
+**Outputs:** One proposed structure with the reason for each change. The reply ends with one `STATUS=` line.
 
 **Limits:**
 
-- Changes nothing. The operator changes folders in the app.
+- Changes nothing. A folder change is a separate request, and a delete needs its own yes.
 
 ---
 
@@ -43,7 +43,7 @@ Finds empty, overfull and overlapping folders, and rules that name a folder that
 ### Step 3: Propose
 
 - Recommend one structure and give the reason per change.
-- List what the operator does in the app, and which filing rules change afterwards.
+- List the folder changes to ask for, and which filing rules change afterwards.
 
 ### Step 4: Return Status
 

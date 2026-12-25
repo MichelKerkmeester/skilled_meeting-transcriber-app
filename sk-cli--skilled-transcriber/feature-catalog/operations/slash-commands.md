@@ -48,8 +48,17 @@ Claude Code reads `.claude/commands/transcriber`, a tracked link to `commands/tr
 
 | File | Type | Role |
 |---|---|---|
-| `sk-setup--skilled-transcriber/tests/test_link_commands.py` | Automated test | The linker, every path a command names and the command contract |
+| `sk-setup--skilled-transcriber/tests/test_link_commands.py` | Automated test | The linker, every path a command names, the command contract and a scenario for every command |
 | `manual-testing-playbook/operations/doctor-command.md` | Manual playbook | OPS-004 |
+| `manual-testing-playbook/conversations/recap-command.md` | Manual playbook | CONV-013 |
+| `manual-testing-playbook/conversations/actions-command.md` | Manual playbook | CONV-014 |
+| `manual-testing-playbook/conversations/file-command.md` | Manual playbook | CONV-015 |
+| `manual-testing-playbook/conversations/folders-command.md` | Manual playbook | CONV-016 |
+| `manual-testing-playbook/conversations/improve-command.md` | Manual playbook | CONV-017 |
+| `manual-testing-playbook/conversations/resummarize-command.md` | Manual playbook | CONV-018 |
+| `manual-testing-playbook/conversations/vocabulary-command.md` | Manual playbook | CONV-019 |
+| `manual-testing-playbook/conversations/share-command.md` | Manual playbook | CONV-020 |
+| `sk-setup--skilled-transcriber/manual-testing-playbook/setup/local-skill-command.md` | Manual playbook | LS-004 |
 
 ---
 

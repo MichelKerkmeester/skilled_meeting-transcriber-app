@@ -16,7 +16,7 @@ This scenario covers target discovery, template mapping and validation for batch
 
 ### Why This Matters
 
-A template update can touch many meetings. Listing the targets, mapping Dailies to Daily and running the synthetic validation before any write keeps the batch predictable and protects excluded meetings.
+A template update can touch many meetings. Listing the targets, mapping the stand-up folder to Daily and running the synthetic validation before any write keeps the batch predictable and protects excluded meetings.
 
 ---
 
@@ -24,7 +24,7 @@ A template update can touch many meetings. Listing the targets, mapping Dailies 
 
 Operators run the exact prompt and command sequence for `NOTE-004` and confirm the expected signals without contradictory evidence.
 
-- Objective: confirm the helper lists targets without writing, maps Dailies folders to Daily, and its tests cover validation and mapping
+- Objective: confirm the helper lists targets without writing, maps the stand-up folder to Daily, and its tests cover validation and mapping
 - Real user request: `What would re-summarizing all meetings with the updated templates touch, excluding meeting <id>?`
 - Prompt: `List the batch resummarization targets for the updated templates, excluding meeting <id>, without changing anything.`
 - Expected execution process: bash: python3 -I sk-cli--skilled-transcriber/tests/test_resummarize_meetings.py -> bash: python3 -I sk-cli--skilled-transcriber/scripts/resummarize_meetings.py --list --exclude <id> --print-ids -> agent: report the target_count, daily and meeting counts and confirm no writes

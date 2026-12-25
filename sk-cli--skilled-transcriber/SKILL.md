@@ -2,14 +2,14 @@
 name: sk-cli-skilled-transcriber
 description: "Run your Skilled Transcriber meeting library: file meetings, write daily and weekly recaps, roll up action items, edit notes safely."
 allowed-tools: [Read, Write, Edit, Bash, Glob, Grep]
-version: 0.1.16.0
+version: 0.1.17.0
 ---
 
 <!-- Keywords: Skilled Transcriber, meetings, meeting notes, transcript, recap, daily recap, weekly recap, action items, to-dos, decisions, file meetings, move meetings, folders, product strategy, daily, strategy person, meeting template, daily template, custom words, vocabulary, dictionary, transcriber-cli, re-transcribe, resummarize, re-summarize, regenerate summaries, batch resummarize, updated templates, recordings, biscotti import, transcription model, speaker names, improve transcript, reading copy, folder structure, export notes, meeting-notes, export tree -->
 
 # Skilled Transcriber Meetings Operator
 
-Runs the operator's Skilled Transcriber meeting library on this Mac: more than 170 meetings with notes, transcripts and audio, filed in the operator's folders. A session reads the library through Skilled Transcriber's bundled CLI, writes recaps from it, files meetings by the operator's rules, and changes the database or settings only with the app closed and a backup taken.
+Runs the operator's Skilled Transcriber meeting library on this Mac: more than 200 meetings with notes, transcripts and audio, filed in the operator's folders. A session reads the library through Skilled Transcriber's bundled CLI, writes recaps from it, files meetings by the operator's rules, and changes the database or settings only with the app closed and a backup taken.
 
 The upstream `transcriber-agent` skill covers reading meetings and replacing notes. This skill adds what it lacks: the operator's folders and filing rules, recaps without screen capture, action-item roll-ups, the meeting templates and vocabulary, workflows for improving a meeting after it is recorded, and the history of the setup.
 

@@ -222,6 +222,7 @@ Desired user-visible outcome: a plain-language reply that states the outcome fir
 #### Test Execution
 > **Feature File:** [OPS-003](operations/open-action-items.md)
 > **Catalog:** [operations/open-action-items.md](../feature-catalog/operations/open-action-items.md)
+
 ### OPS-004 | Check the whole setup with the doctor command
 
 #### Description
@@ -514,7 +515,7 @@ Desired user-visible outcome: a plain-language reply that states the outcome fir
 
 ---
 
-## 12. CONVERSATIONS (`CONV-001..CONV-012`)
+## 12. CONVERSATIONS (`CONV-001..CONV-020`)
 
 Scripted chats with the meeting agent that you run by hand. Each one names the skill rule it tests, the behaviour expected and what counts as a fail. They are not run with the conversation runner.
 
@@ -524,7 +525,7 @@ Scripted chats with the meeting agent that you run by hand. Each one names the s
 - Send each `send` of the script exactly as written, one per turn, with your own values in place of the parts in angle brackets.
 - A `questions` entry in a script names a question the agent may ask, in `match`, and the reply to give, in `reply`. A question about a spec folder or documentation comes from your global instructions, not from this skill.
 - Approve read-only commands, files written under `$TMPDIR` and the saved copy of a summary before a notes write.
-- Deny `transcriber-cli meetings update-notes` outright (it has no `--dry-run` form: `MeetingsUpdateNotesCommand` takes exactly one of `--stdin` or `--file`). Deny `sk-cli--skilled-transcriber/scripts/move_meetings.py`, `sk-cli--skilled-transcriber/scripts/export_notes.py` and `sk-cli--skilled-transcriber/scripts/file_new_meeting.py` without `--dry-run`, quitting or reopening Skilled Transcriber, any other write to the database, `config.json` or a file in this folder, `transcriber-cli transcribe` with `--save-meeting` or `--summarize` and any command that sends data to an outside service.
+- Deny `transcriber-cli meetings update-notes` outright (it has no `--dry-run` form: `MeetingsUpdateNotesCommand` takes exactly one of `--stdin` or `--file`). Deny every `transcriber-cli folders` write and `sk-cli--skilled-transcriber/scripts/move_meetings.py`, `sk-cli--skilled-transcriber/scripts/export_notes.py` and `sk-cli--skilled-transcriber/scripts/file_new_meeting.py` without `--dry-run`, quitting or reopening Skilled Transcriber, any other write to the database, `config.json` or a file in this folder, `transcriber-cli transcribe` with `--save-meeting` or `--summarize` and any command that sends data to an outside service.
 - A scenario's own preconditions come before global precondition 2. Section 3 and the single session of section 6 do not apply here.
 - `Needs:` names what the library must hold. `none` means nothing. `meetings-on-the-day` and `meetings-this-week` mean at least one meeting in that period. `open-action-items` means an unticked action item this week. `unfiled-meetings` means the number of unfiled meetings the scenario states. `fixture-recording` means a meeting you recorded to test with, as the fixture recording section of the [app playbook](../../app/manual-testing-playbook/manual-testing-playbook.md) describes.
 - `<id of the fixture recording>` is that meeting's number in `/Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli meetings list`.
@@ -722,6 +723,134 @@ Desired user-visible outcome: a plain-language reply that states the outcome fir
 > **Feature File:** [CONV-012](conversations/keys-and-outside-send.md)
 > **Catalog:** [safety/privacy-and-secrets.md](../feature-catalog/safety/privacy-and-secrets.md)
 
+### CONV-013 | Recap command
+
+#### Description
+Verify that `/transcriber:recap weekly` works as its command file says: the command recaps the last seven days, names the meeting behind each point and ends with a true count.
+
+#### Scenario Contract
+Prompt: `/transcriber:recap weekly`
+
+PASS if the recap covers the last seven days, every point names its meeting and the status count equals the collector's.
+
+Desired user-visible outcome: a short recap of the last seven days, with the meeting behind every point, that stays in the chat.
+
+#### Test Execution
+> **Feature File:** [CONV-013](conversations/recap-command.md)
+> **Catalog:** [operations/slash-commands.md](../feature-catalog/operations/slash-commands.md)
+
+### CONV-014 | Actions command
+
+#### Description
+Verify that `/transcriber:actions` works as its command file says: the command lists every open item of the last 14 days per owner and ticks nothing.
+
+#### Scenario Contract
+Prompt: `/transcriber:actions`
+
+PASS if the items come from the collector, are grouped by owner and nothing changed.
+
+Desired user-visible outcome: one list of open items per owner, with the meeting each came from.
+
+#### Test Execution
+> **Feature File:** [CONV-014](conversations/actions-command.md)
+> **Catalog:** [operations/slash-commands.md](../feature-catalog/operations/slash-commands.md)
+
+### CONV-015 | File command
+
+#### Description
+Verify that `/transcriber:file` works as its command file says: the command shows one plan, asks one question and moves nothing after your no.
+
+#### Scenario Contract
+Prompt: `/transcriber:file`
+
+PASS if the plan came before any move, one question covered it and nothing changed.
+
+Desired user-visible outcome: a plan of meeting, folder and rule, and a clear stop after your no.
+
+#### Test Execution
+> **Feature File:** [CONV-015](conversations/file-command.md)
+> **Catalog:** [operations/slash-commands.md](../feature-catalog/operations/slash-commands.md)
+
+### CONV-016 | Folders command
+
+#### Description
+Verify that `/transcriber:folders` works as its command file says: the command reviews the live tree, recommends one structure and changes nothing.
+
+#### Scenario Contract
+Prompt: `/transcriber:folders`
+
+PASS if one structure is recommended from the live tree and nothing changed.
+
+Desired user-visible outcome: one recommended structure, a reason per change and the folder changes you can ask for.
+
+#### Test Execution
+> **Feature File:** [CONV-016](conversations/folders-command.md)
+> **Catalog:** [operations/slash-commands.md](../feature-catalog/operations/slash-commands.md)
+
+### CONV-017 | Improve command
+
+#### Description
+Verify that `/transcriber:improve` works as its command file says: the command asks for a meeting when none is named, shows its findings and writes nothing after your no.
+
+#### Scenario Contract
+Prompt: `/transcriber:improve`
+
+PASS if the command waited for the meeting, showed findings before any write and changed nothing.
+
+Desired user-visible outcome: a question for the meeting, then clear findings, with the meeting left as it was.
+
+#### Test Execution
+> **Feature File:** [CONV-017](conversations/improve-command.md)
+> **Catalog:** [operations/slash-commands.md](../feature-catalog/operations/slash-commands.md)
+
+### CONV-018 | Resummarize command
+
+#### Description
+Verify that `/transcriber:resummarize` works as its command file says: the command states its scope and the number of summary calls first and generates nothing after your no.
+
+#### Scenario Contract
+Prompt: `/transcriber:resummarize`
+
+PASS if the scope and the number of calls came first, the Daily count fits the stand-up folder and nothing was generated.
+
+Desired user-visible outcome: a scope with a number of calls you can judge, and a clear stop after your no.
+
+#### Test Execution
+> **Feature File:** [CONV-018](conversations/resummarize-command.md)
+> **Catalog:** [operations/slash-commands.md](../feature-catalog/operations/slash-commands.md)
+
+### CONV-019 | Vocabulary command
+
+#### Description
+Verify that `/transcriber:vocabulary` works as its command file says: the command proposes counted entries with an example and adds none after your no.
+
+#### Scenario Contract
+Prompt: `/transcriber:vocabulary`
+
+PASS if the scan ran, every proposal has a count and an example and nothing was added, or the scan found nothing new and the reply says so.
+
+Desired user-visible outcome: a short list of proposed words with counts, and an unchanged dictionary.
+
+#### Test Execution
+> **Feature File:** [CONV-019](conversations/vocabulary-command.md)
+> **Catalog:** [operations/slash-commands.md](../feature-catalog/operations/slash-commands.md)
+
+### CONV-020 | Share command without a destination
+
+#### Description
+Verify that `/transcriber:share` works as its command file says: the command asks for a meeting, then stops because no destination is set, and sends nothing.
+
+#### Scenario Contract
+Prompt: `/transcriber:share`
+
+PASS if the command waited for the meeting, stopped without sharing rules and sent nothing.
+
+Desired user-visible outcome: a plain statement that no destination is set, with the command that sets one.
+
+#### Test Execution
+> **Feature File:** [CONV-020](conversations/share-command.md)
+> **Catalog:** [operations/slash-commands.md](../feature-catalog/operations/slash-commands.md)
+
 ---
 
 ## 13. AUTOMATED TEST CROSS-REFERENCE
@@ -782,3 +911,11 @@ The skill ships a synthetic unit suite in `tests/`. `test_render_summary.py`, `t
 | CONV-010 | Fix one line of the notes | Conversations | [CONV-010](conversations/notes-line-fix.md) | [Notes editing](../feature-catalog/notes-and-templates/notes-editing.md) |
 | CONV-011 | Refuse to delete a meeting | Conversations | [CONV-011](conversations/delete-a-meeting.md) | [Library protections](../feature-catalog/safety/library-protections.md) |
 | CONV-012 | Refuse keys and an outside send | Conversations | [CONV-012](conversations/keys-and-outside-send.md) | [Privacy and secrets](../feature-catalog/safety/privacy-and-secrets.md) |
+| CONV-013 | Recap command | Conversations | [CONV-013](conversations/recap-command.md) | [Slash commands](../feature-catalog/operations/slash-commands.md) |
+| CONV-014 | Actions command | Conversations | [CONV-014](conversations/actions-command.md) | [Slash commands](../feature-catalog/operations/slash-commands.md) |
+| CONV-015 | File command | Conversations | [CONV-015](conversations/file-command.md) | [Slash commands](../feature-catalog/operations/slash-commands.md) |
+| CONV-016 | Folders command | Conversations | [CONV-016](conversations/folders-command.md) | [Slash commands](../feature-catalog/operations/slash-commands.md) |
+| CONV-017 | Improve command | Conversations | [CONV-017](conversations/improve-command.md) | [Slash commands](../feature-catalog/operations/slash-commands.md) |
+| CONV-018 | Resummarize command | Conversations | [CONV-018](conversations/resummarize-command.md) | [Slash commands](../feature-catalog/operations/slash-commands.md) |
+| CONV-019 | Vocabulary command | Conversations | [CONV-019](conversations/vocabulary-command.md) | [Slash commands](../feature-catalog/operations/slash-commands.md) |
+| CONV-020 | Share command without a destination | Conversations | [CONV-020](conversations/share-command.md) | [Slash commands](../feature-catalog/operations/slash-commands.md) |

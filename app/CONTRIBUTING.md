@@ -6,7 +6,7 @@ Thank you for wanting to improve Skilled Transcriber. This guide covers the cont
 
 ## 1. OVERVIEW
 
-Fork the repository and clone it. The local development build, test commands, telemetry, release signing and SwiftPM cache rules live in the private local mode at [`../sk-code--skilled-transcriber/SKILL.md`](../sk-code--skilled-transcriber/SKILL.md). Follow [Code style](#2-code-style), sign every non-merge commit as [Commit messages](#3-commit-messages) describes, and open a pull request with the details [Pull requests](#4-pull-requests) asks for. [What to contribute](#5-what-to-contribute) lists the changes the project wants most, and [Questions and security](#6-questions-and-security) covers help and private reports.
+Fork the repository and clone it. The local development build, test commands, telemetry, release signing and SwiftPM cache rules live in the sk-code surface at [`../sk-code--skilled-transcriber/SKILL.md`](../sk-code--skilled-transcriber/SKILL.md). Follow [Code style](#2-code-style), sign every non-merge commit as [Commit messages](#3-commit-messages) describes, and open a pull request with the details [Pull requests](#4-pull-requests) asks for. [What to contribute](#5-what-to-contribute) lists the changes the project wants most, and [Questions and security](#6-questions-and-security) covers help and private reports.
 
 Local checks and CI verify the change. Every non-merge commit also needs a valid Developer Certificate of Origin sign-off and a pull request must disclose material AI assistance.
 

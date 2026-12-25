@@ -1,10 +1,10 @@
 ---
 title: "Skilled Transcriber Docs Alignment"
-description: "The app docs rules: feature catalog anchors, playbook scenarios, both changelog folders at 0.1.0.0, screenshot index, README alignment, checkers and the land DOCS line."
+description: "The app docs rules: feature catalog anchors, playbook scenarios, the changelog folders, screenshot index, README alignment, checkers and the land DOCS line."
 trigger_phrases:
   - "skilled transcriber docs alignment"
   - "feature catalog and playbook scenario rules"
-  - "changelog at 0.1.0.0"
+  - "changelog folders and versions"
   - "DOCS line and checkers"
 importance_tier: important
 contextType: implementation
@@ -21,7 +21,7 @@ Open this when a change alters behaviour or documentation and must leave the cat
 
 ### Purpose
 
-State what every change owes the docs: one catalog entry with anchored source and symbol, one playbook scenario per entry, a changelog bullet in both changelog folders, the screenshot index, README alignment, the four land checkers and the land `DOCS` line.
+State what every change owes the docs: one catalog entry with anchored source and symbol, one playbook scenario per entry, a changelog bullet in the folder that owns the change, the screenshot index, README alignment, the four land checkers and the land `DOCS` line.
 
 ### When to Use
 
@@ -50,12 +50,11 @@ State what every change owes the docs: one catalog entry with anchored source an
 
 ---
 
-## 3. CHANGELOGS AT 0.1.0.0
+## 3. CHANGELOGS
 
-- Both changelogs start at `0.1.0.0` on the pre-release line per 073: the skill changelog at `changelog/` and the app changelog at `app/changelog/`.
-- A scan of `changelog/README.md` shows `v0.1.0.0.md` as the first entry and `SKILL.md` version equals the newest entry.
+- The app keeps its changelog in `app/changelog/`, and each `sk-*` skill keeps its own in its `changelog/` folder. All of them started at `0.1.0.0` on the pre-release line per 073 and moved on separately since.
+- Each `changelog/README.md` lists every entry from `v0.1.0.0.md` on, and a skill's `SKILL.md` version equals its newest entry.
 - The app changelog file names its version and the app changes that landed since the previous entry.
-- The three changelog folders elsewhere, such as the local mode, keep the same pre-release line.
 - Check a changelog with `python3 <Skilled>/.skilled/skills/sk-doc/sk-create-changelog/scripts/check_changelog_shape.py <files>` and expect `PASS` with `fail=0`.
 
 ---

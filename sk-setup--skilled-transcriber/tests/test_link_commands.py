@@ -79,6 +79,21 @@ class LinkTests(unittest.TestCase):
                 self.assertLessEqual(set(re.findall(r"/transcriber:([a-z-]+)", text)), names)
                 self.assertIn(f"/transcriber:{command.stem}`", index)
 
+    def test_no_command_keeps_a_template_placeholder(self):
+        for command in COMMANDS:
+            self.assertEqual(re.findall(r"\{+[A-Za-z_]+\}+", command.read_text()), [], command.name)
+
+    def test_every_command_has_a_playbook_scenario(self):
+        tested = set()
+        for skill in ("sk-cli", "sk-setup"):
+            playbook = ROOT / f"{skill}--skilled-transcriber/manual-testing-playbook"
+            index = (playbook / "manual-testing-playbook.md").read_text()
+            for scenario in playbook.glob("*/*.md"):
+                found = re.search(r"^- Prompt: `/transcriber:([a-z-]+)", scenario.read_text(), re.M)
+                if found and f"{scenario.parent.name}/{scenario.name})" in index:
+                    tested.add(found[1])
+        self.assertEqual(tested, {command.stem for command in COMMANDS})
+
 
 if __name__ == "__main__":
     unittest.main()

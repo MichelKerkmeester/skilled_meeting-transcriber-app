@@ -6,7 +6,7 @@ trigger_phrases:
   - "transcriber surface routing playbook"
 importance_tier: "normal"
 contextType: "general"
-version: 1.0.0.0
+version: 1.1.0.0
 ---
 
 # sk-code-skilled-transcriber: Manual Testing Playbook
@@ -28,9 +28,9 @@ Exercise the machine-readable routing map, the `TRANSCRIBER` surface detection a
 
 | ID | Category | Intent | File |
 | --- | --- | --- | --- |
-| MU-001 | routing | IMPLEMENTATION | [routing/MU-001-workspace-surface-routing.md](./routing/MU-001-workspace-surface-routing.md) |
-| MU-002 | routing | DEBUGGING | [routing/MU-002-advisor-route.md](./routing/MU-002-advisor-route.md) |
-| MU-003 | verification | VERIFICATION | [verification/MU-003-mode-checks.md](./verification/MU-003-mode-checks.md) |
+| MU-001 | routing | IMPLEMENTATION | [routing/workspace-surface-routing.md](./routing/workspace-surface-routing.md) |
+| MU-002 | routing | DEBUGGING | [routing/advisor-route.md](./routing/advisor-route.md) |
+| MU-003 | verification | VERIFICATION | [verification/mode-checks.md](./verification/mode-checks.md) |
 
 ---
 
@@ -55,6 +55,6 @@ Exercise the machine-readable routing map, the `TRANSCRIBER` surface detection a
 ## 4. DETERMINISTIC COMMAND NOTATION
 
 - All paths are relative to the repository root or the skill root as named.
-- An unwired probe is recorded as `NOT RUN` with the command and reason.
+- An unwired probe is recorded as `SKIP` with the command and the missing link.
 - A run folder uses the `<YYYY-MM-DD>--<subject>--<variant>` grammar.
 - No scenario invents a run or copies a transcript.

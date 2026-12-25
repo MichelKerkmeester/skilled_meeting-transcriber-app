@@ -20,7 +20,7 @@ Turns the meetings of a period into a short recap you can act on.
 
 **Inputs:** A period. Empty or `daily` means the last working day, `weekly` the last seven days. Typed after the command: `$ARGUMENTS`
 
-**Outputs:** {out} The reply ends with one `STATUS=` line.
+**Outputs:** One recap in the chat, with decisions, owners and sources. The reply ends with one `STATUS=` line.
 
 **Limits:**
 

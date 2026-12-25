@@ -14,7 +14,7 @@ version: 2.0.0.0
 
 # Code Conventions
 
-This file is a pointer. The app's code convention contract moved into the private local sk-code surface `sk-code--skilled-transcriber/`.
+This file is a pointer. The app's code convention contract moved into the sk-code surface `sk-code--skilled-transcriber/`.
 
 ---
 

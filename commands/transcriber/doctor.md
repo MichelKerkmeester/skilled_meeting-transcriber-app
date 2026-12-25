@@ -20,7 +20,7 @@ Shows what is healthy and names the one step that repairs each failure.
 
 **Inputs:** One target, or nothing for all five. Typed after the command: `$ARGUMENTS`
 
-**Outputs:** {out} The reply ends with one `STATUS=` line.
+**Outputs:** One line per target, with a repair for each failure. The reply ends with one `STATUS=` line.
 
 **Limits:**
 

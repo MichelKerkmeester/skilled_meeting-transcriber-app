@@ -2,7 +2,7 @@
 name: sk-code-skilled-transcriber
 description: "sk-code TRANSCRIBER surface: Skilled Transcriber Swift, SwiftUI, testing, build, privacy and docs rules."
 allowed-tools: [Read, Bash, Grep, Glob]
-version: 0.1.3.0
+version: 0.1.4.0
 metadata:
   family: sk-code
 ---

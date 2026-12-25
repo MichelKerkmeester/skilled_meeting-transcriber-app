@@ -20,7 +20,7 @@ Brings older summaries up to the current templates without losing the old ones.
 
 **Inputs:** Meeting ids or a range. Empty means propose a scope and wait. Typed after the command: `$ARGUMENTS`
 
-**Outputs:** {out} The reply ends with one `STATUS=` line.
+**Outputs:** The scope, one trial summary, then what was applied after your yes. The reply ends with one `STATUS=` line.
 
 **Limits:**
 

@@ -20,7 +20,7 @@ Applies your filing rules and asks only about the meetings no rule decides.
 
 **Inputs:** Meeting ids. Empty means every unfiled meeting. Typed after the command: `$ARGUMENTS`
 
-**Outputs:** {out} The reply ends with one `STATUS=` line.
+**Outputs:** The filing plan, then what moved after your yes. The reply ends with one `STATUS=` line.
 
 **Limits:**
 
@@ -45,7 +45,7 @@ Applies your filing rules and asks only about the meetings no rule decides.
 
 - List the meetings with `python3 -I sk-cli--skilled-transcriber/scripts/collect_meetings.py --unfiled --format json`.
 - Pick a folder per meeting by the rules, and name the rule.
-- Rehearse with `python3 -I sk-cli--skilled-transcriber/scripts/move_meetings.py --dry-run --to FOLDER ID`.
+- Rehearse with `transcriber-cli folders file ID --folder FOLDER-ID --dry-run`. When the installed app does not know `folders` yet, use `python3 -I sk-cli--skilled-transcriber/scripts/move_meetings.py --dry-run --to FOLDER ID`.
 
 ### Step 4: Ask Before Writing
 
@@ -54,8 +54,8 @@ Applies your filing rules and asks only about the meetings no rule decides.
 
 ### Step 5: Move And Read Back
 
-- Follow section 3 of that reference: close the app, move, reopen and read each folder back.
-- To undo, follow the rollback in the same section.
+- Follow section 3 of that reference for the path you rehearsed, and read each folder back. Only the script needs the app closed.
+- To undo, move the meetings back to where they were, or follow the rollback in that section.
 
 ### Step 6: Return Status
 

@@ -98,6 +98,21 @@ class ResummarizeTests(unittest.TestCase):
         self.assertEqual(weekly["name"], "Meeting")
         self.assertEqual(path2, "Roadmap Planning")
 
+    def test_the_stand_up_folder_may_be_called_daily_or_have_a_name_of_its_own(self):
+        con = make_db()
+        for name, named in (("Daily", None), ("Stand-ups", "Stand-ups")):
+            with self.subTest(name=name):
+                con.execute("UPDATE meeting_folders SET name=? WHERE id=1", (name,))
+                self.assertEqual(rm.template_for_meeting(con, 1, TEMPLATES, named)[0]["name"], "Daily")
+                self.assertEqual(rm.template_for_meeting(con, 2, TEMPLATES, named)[0]["name"], "Meeting")
+
+    def test_a_folder_that_only_starts_or_ends_with_the_name_is_no_stand_up_folder(self):
+        con = make_db()
+        con.execute("UPDATE meeting_folders SET name='Daily planning' WHERE id=1")
+        self.assertEqual(rm.template_for_meeting(con, 1, TEMPLATES)[0]["name"], "Meeting")
+        con.execute("UPDATE meeting_folders SET name='Daily', parent_id=3 WHERE id=1")
+        self.assertEqual(rm.template_for_meeting(con, 1, TEMPLATES)[0]["name"], "Meeting")
+
     def test_participant_filter_and_roster_format(self):
         con = make_db()
         self.assertEqual(rm.participant_names(con, 1), ["Taylor"])
@@ -160,6 +175,21 @@ class RunTests(unittest.TestCase):
 
     def rows(self, column):
         return [row[0] for row in self.db.execute(f"SELECT {column} FROM meetings ORDER BY id")]
+
+    def test_a_library_without_the_stand_up_folder_gets_a_warning(self):
+        self.assertEqual(self.run_script("--list").stderr, "")
+        self.db.execute("UPDATE meeting_folders SET name='Stand-ups' WHERE id=1")
+        self.db.commit()
+        done = self.run_script("--list")
+        self.assertIn("--daily-folder", done.stderr)
+        self.assertIn("daily= 0", done.stdout)
+        done = self.run_script("--list", "--daily-folder", "Stand-ups")
+        self.assertEqual((done.returncode, done.stderr), (0, ""))
+        self.assertIn("daily= 3", done.stdout)
+
+    def test_a_named_folder_that_does_not_exist_stops_the_run(self):
+        self.assertEqual(self.run_script("--apply-templates", "--daily-folder", "Dialy").returncode, 1)
+        self.assertEqual(self.rows("selected_template_name"), ["Old", "Old", "Old"])
 
     def test_an_excluded_meeting_stays_out_when_ids_name_it(self):
         self.assertEqual(self.run_script("--apply-notes", "--ids", "1,2", "--exclude", "2").returncode, 0)

@@ -1,6 +1,6 @@
 # AGENTS.md
 
-This app folder is the source of Skilled Transcriber. The app engineering rules now live in the private local sk-code surface at [`../sk-code--skilled-transcriber/SKILL.md`](../sk-code--skilled-transcriber/SKILL.md).
+This app folder is the source of Skilled Transcriber. The app engineering rules now live in the sk-code surface at [`../sk-code--skilled-transcriber/SKILL.md`](../sk-code--skilled-transcriber/SKILL.md).
 
 ## App Rules Pointer
 

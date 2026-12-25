@@ -18,7 +18,7 @@ version: 1.0.0.0
 
 ## 2. HOW IT WORKS
 
-- `--list [--exclude ID ...] [--print-ids]` counts live meetings with a non-empty transcript and splits them by folder: `Dailies` and its children map to Daily; all others map to Meeting. Empty transcripts are skipped.
+- `--list [--exclude ID ...] [--print-ids]` counts live meetings with a non-empty transcript and splits them by folder: the top-level folder `Daily` or `Dailies`, or the one `--daily-folder` names, and its children map to Daily; all others map to Meeting. It warns when the library has no such folder. Empty transcripts are skipped.
 - `--generate --out-dir DIR` builds Skilled Transcriber's exact summary instructions and user prompt from live templates, participant roster and speaker-named transcript; writes `generated/<id>.md` and `.json` without printing content. It supports `--engine claude-code` (configured backend parity) and an operator-approved `--engine opencode --model <provider/model#variant>`. Batch slices use `--batch-index` and `--batch-count` together, and one without the other stops the run. Existing outputs skip unless `--force`; meetings with written notes are refused.
 - `--validate --out-dir DIR` checks the required headings and order for each mapped template, failure markers and minimum length.
 - `--apply-notes --out-dir DIR [--dry-run]` backs up each current summary to `notes-backup-ID-<date>-pre-resummarize.md`, calls `transcriber-cli meetings update-notes`, reads back, and confirms `rawTranscript` is unchanged. It refuses a meeting that has written notes by now, and one whose summary or transcript changed since `--generate`.

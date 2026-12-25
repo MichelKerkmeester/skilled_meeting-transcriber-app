@@ -5,7 +5,7 @@ trigger_phrases:
   - "sk-setup-skilled-transcriber"
   - "local skill setup"
   - "private skill for my meetings"
-version: 0.1.2.0
+version: 0.1.3.0
 ---
 
 # sk-setup-skilled-transcriber: Local Skill Setup

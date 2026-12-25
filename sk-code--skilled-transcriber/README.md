@@ -1,16 +1,16 @@
 ---
 title: "sk-code-skilled-transcriber: Skilled Transcriber sk-code surface"
-description: "The private read-only sk-code TRANSCRIBER surface for the Skilled Transcriber app fork: what it covers, how routing works, how to verify it and related documents."
+description: "The read-only sk-code TRANSCRIBER surface for the Skilled Transcriber app fork: what it covers, how routing works, how to verify it and related documents."
 trigger_phrases:
   - "sk-code-skilled-transcriber"
   - "skilled transcriber sk-code surface"
   - "transcriber surface mode"
-version: 0.1.3.0
+version: 0.1.4.0
 ---
 
 # sk-code-skilled-transcriber: Skilled Transcriber sk-code surface
 
-A private local `sk-code` surface for the Skilled Transcriber app fork. It carries the app-specific rules that the shared `sk-code` hub does not own and points at shared doctrine for everything generic.
+A read-only `sk-code` surface for the Skilled Transcriber app fork. It carries the app-specific rules that the shared `sk-code` hub does not own and points at shared doctrine for everything generic.
 
 ---
 

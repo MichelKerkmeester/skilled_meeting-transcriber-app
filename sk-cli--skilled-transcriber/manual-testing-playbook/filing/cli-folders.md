@@ -1,7 +1,7 @@
 ---
 title: "FIL-005 -- Manage folders through transcriber-cli"
 description: "This scenario checks every folders command on an invented library, with dry runs, atomic refusals, private backups, delete confirmation and filing rule number warnings."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # FIL-005 -- Manage folders through transcriber-cli
@@ -34,6 +34,8 @@ This scenario writes only to the invented library in `<scratch>`. It never uses 
 
 ## 3. TEST EXECUTION
 
+### Commands
+
 1. Create a synthetic database and support folder in `<scratch>` and pass them with `--db-path` and `--support-dir` on every command.
 2. Run `folders list`, then `create Synthetic reviews --dry-run` and `create Synthetic reviews`.
 3. Run `file 41 42 --folder <new-id> --dry-run`, then the real file command. Repeat with one unknown id and prove both meetings stay put.
@@ -41,6 +43,16 @@ This scenario writes only to the invented library in `<scratch>`. It never uses 
 5. Run `delete <new-id>` without `--confirm`. Show the meeting ids and count, subfolder parents and the statement that no meeting and no recording is deleted. Ask for a separate yes.
 6. Only after that yes, run `delete <new-id> --confirm`. Read both meetings and their recording paths back.
 7. Rename and delete with a synthetic `--filing-rules` file. Expect rule numbers only and no rule text.
+
+### Evidence
+
+The output and exit status of each command, the file mode of each backup, and the rows of both meetings before and after. All of it is invented data.
+
+### Failure Triage
+
+1. When `folders` is an unknown command, the installed app is older than the command. Record `SKIP` and name the missing command in the reason line.
+2. When a dry run changed something, compare the database file in `<scratch>` with a copy made before the run.
+3. When a real write is refused, read the error first. An unknown id, a cycle, or an empty or duplicate name is refused on purpose.
 
 ---
 

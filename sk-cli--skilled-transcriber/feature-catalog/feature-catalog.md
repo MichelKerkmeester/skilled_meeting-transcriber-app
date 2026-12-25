@@ -245,7 +245,7 @@ Re-summarize many or all existing Skilled Transcriber meetings from updated Meet
 
 #### Current Reality
 
-`sk-cli--skilled-transcriber/scripts/resummarize_meetings.py` lists targets with transcripts and maps Dailies-folder meetings to Daily and others to Meeting; it generates summaries through the configured Claude Code backend or an operator-approved alternate engine, validates headings and order, backs up and applies notes via `transcriber-cli meetings update-notes`, and updates template metadata in one closed-app transaction after a backup. The reference holds the full approvals, batch orchestration, rollback and re-export procedure.
+`sk-cli--skilled-transcriber/scripts/resummarize_meetings.py` lists targets with transcripts and maps meetings in the stand-up folder to Daily and others to Meeting; it generates summaries through the configured Claude Code backend or an operator-approved alternate engine, validates headings and order, backs up and applies notes via `transcriber-cli meetings update-notes`, and updates template metadata in one closed-app transaction after a backup. The reference holds the full approvals, batch orchestration, rollback and re-export procedure.
 
 #### Source Files
 

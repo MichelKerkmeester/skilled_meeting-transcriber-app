@@ -43,9 +43,15 @@ A change to a title, participants, a recording path, a duration or anything else
 | `saved_recording_path` | Absolute path of the playable audio; enables Re-transcribe |
 | `selected_template_id/name/kind` | The template the notes were made with; NULL means Auto |
 | `selected_template_prompt/skeleton` | The prompt and output skeleton snapshotted when the notes were made, NULL when the template had none. Updated together with id/name/kind by the batch resummarize metadata update |
+| `calendar_event_id`, `calendar_occurrence_key`, `calendar_source`, `calendar_id`, `calendar_series_id`, `calendar_occurrence_start` | The calendar event the recording was matched to. Read only |
+| `mic_audio_path`, `system_audio_path` | The separate microphone and system tracks, beside the playable audio in `saved_recording_path`. Read only |
+| `capture_mode`, `capture_mode_segments`, `meeting_pauses` | How the meeting was recorded and where it was paused. Read only |
+| `follow_up_to_id` | The meeting this one follows, or NULL. Read only |
 | `transcription_model` | The model or models that made the transcript, as `backend:model` ids joined with commas. NULL for a meeting from before the column. Read only |
 | `deleted_at` | Set when deleted; the app's read paths and this skill's scripts filter `deleted_at IS NULL` |
 | `updated_at`, `sync_dirty` | Set `updated_at = strftime('%s','now')` and `sync_dirty = 1` on every write |
+
+This lists the columns that matter for a write. `PRAGMA table_info(meetings)` gives all of them, and [`app/database-schema.md`](../../app/database-schema.md) describes the other tables.
 
 ---
 
@@ -53,7 +59,7 @@ A change to a title, participants, a recording path, a duration or anything else
 
 | Table | Shape |
 |---|---|
-| `meeting_folders` | `id`, `name`, `sort_order`, `parent_id` (one level of nesting is in use) |
+| `meeting_folders` | `id`, `name`, `sort_order`, `parent_id` (folders nest to any depth, and the live tree has three levels) |
 | `meeting_participants` | Per meeting: `participant_identifier`, `display_name`, `email_address`, `insertion_order`, `source` (`manual` or `calendar`), `is_suppressed`, `person_id` |
 | `meeting_people` | `id` (`person:<UUID>`), `display_name`; one row per person across meetings |
 | `meeting_person_identifiers` | `identifier` to `person_id`; identifiers are `email:<address>`, `manual:<uuid>`, `contact:<id>` or `calendar:<id>`, all written through `resolveMeetingPerson` |

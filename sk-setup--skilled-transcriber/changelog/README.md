@@ -4,7 +4,7 @@ description: "Release notes for the local skill setup, one file per version on t
 trigger_phrases:
   - "sk-setup-skilled-transcriber changelog"
   - "local skill setup release notes"
-version: 0.1.2.0
+version: 0.1.3.0
 ---
 
 # Changelog
@@ -23,6 +23,7 @@ Each release gets one file named after its version on the pre-release `0.1.x` li
 
 | File | Release |
 | --- | --- |
+| [`v0.1.3.0.md`](./v0.1.3.0.md) | Test scenarios for every command |
 | [`v0.1.2.0.md`](./v0.1.2.0.md) | Stricter commands |
 | [`v0.1.1.0.md`](./v0.1.1.0.md) | Ten slash commands and a linker for OpenCode and Pi |
 | [`v0.1.0.0.md`](./v0.1.0.0.md) | The first release: interview, templates, scaffolder and check |

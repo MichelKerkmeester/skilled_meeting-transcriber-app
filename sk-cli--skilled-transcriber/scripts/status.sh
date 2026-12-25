@@ -86,10 +86,16 @@ if [[ -f "${DB}" ]]; then
     fi
 
     printf 'ok    folders:\n'
-    query "SELECT '        ' || CASE WHEN f.parent_id IS NULL THEN '' ELSE p.name || ' / ' END || f.name || ' (' ||
-             (SELECT count(*) FROM meetings m WHERE m.folder_id = f.id AND m.deleted_at IS NULL) || ')'
-           FROM meeting_folders f LEFT JOIN meeting_folders p ON p.id = f.parent_id
-           ORDER BY coalesce(f.parent_id, f.id), f.parent_id IS NOT NULL, f.sort_order;"
+    # Folders nest to any depth. A folder whose parent is gone still prints, as a top-level one.
+    query "WITH RECURSIVE tree(id, path, place) AS (
+             SELECT id, name, printf('%010d', id) FROM meeting_folders
+             WHERE parent_id IS NULL OR parent_id NOT IN (SELECT id FROM meeting_folders)
+             UNION ALL
+             SELECT f.id, t.path || ' / ' || f.name, t.place || printf('/%010d.%010d', f.sort_order, f.id)
+             FROM meeting_folders f JOIN tree t ON f.parent_id = t.id)
+           SELECT '        ' || path || ' (' ||
+             (SELECT count(*) FROM meetings m WHERE m.folder_id = tree.id AND m.deleted_at IS NULL) || ')'
+           FROM tree ORDER BY place;"
 fi
 
 if [[ -f "${CONFIG}" ]]; then

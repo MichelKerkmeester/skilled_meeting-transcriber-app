@@ -28,7 +28,7 @@ Adds or updates a summary by the sharing rules in your local skill.
 
 **Inputs:** One or more meeting ids or titles.
 
-**Outputs:** {out} The reply ends with one `STATUS=` line.
+**Outputs:** The page of each shared meeting, and the meetings left out. The reply ends with one `STATUS=` line.
 
 **Limits:**
 

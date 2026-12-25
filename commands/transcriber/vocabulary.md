@@ -20,7 +20,7 @@ Counts misheard forms and proposes entries for the dictionary.
 
 **Inputs:** Words to look for. Empty means a full review. Typed after the command: `$ARGUMENTS`
 
-**Outputs:** {out} The reply ends with one `STATUS=` line.
+**Outputs:** The proposed entries with their counts, then what was added after your yes. The reply ends with one `STATUS=` line.
 
 **Limits:**
 

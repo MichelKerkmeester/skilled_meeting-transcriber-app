@@ -28,7 +28,7 @@ Finds what is wrong in one meeting and applies the fixes you choose.
 
 **Inputs:** A meeting id or part of a title.
 
-**Outputs:** {out} The reply ends with one `STATUS=` line.
+**Outputs:** The findings for one meeting, then what was fixed after your yes. The reply ends with one `STATUS=` line.
 
 **Limits:**
 

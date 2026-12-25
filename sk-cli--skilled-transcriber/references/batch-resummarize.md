@@ -49,7 +49,7 @@ Replace a summary only on the operator's yes, save the prior summary first, vali
 Ask before starting and record the answers:
 
 - **Which meetings:** Which IDs to exclude, and whether to skip meetings with no transcript (the script always skips empty transcripts and any ID passed to `--exclude`).
-- **Template mapping:** Default: folder path `Dailies` or under `Dailies /` uses **Daily**; every other meeting uses **Meeting**. Confirm if a folder or specific meeting is an exception.
+- **Template mapping:** The top-level folder `Daily` or `Dailies` and everything under it uses **Daily**; every other meeting uses **Meeting**. When the stand-up folder has another name, pass it with `--daily-folder NAME` on every mode. Confirm if a folder or specific meeting is an exception.
 - **Summary backend:** Skilled Transcriber's configured `claude_code` backend is the default in the app and in `--engine claude-code`. If it is unavailable (for example a weekly limit), any other engine/provider is an outside-service change for this task and needs the operator's explicit yes and the chosen model string. Never print meeting content in a subagent prompt or status output.
 
 Confirm the operator's yes for replacing summaries. Written notes (`manual_notes`) are preserved by Skilled Transcriber's app regeneration; this batch script refuses meetings that have written notes and asks for the app path or explicit handling. Complete sections 2 through 5 in order, checking each named validation checkpoint before moving on.
@@ -65,7 +65,7 @@ Confirm the operator's yes for replacing summaries. Written notes (`manual_notes
    ```bash
    python3 -I sk-cli--skilled-transcriber/scripts/resummarize_meetings.py --list --exclude <excluded-id>
    ```
-   Expect `target_count`, `daily`, `meeting`. The script counts live meetings with a non-empty transcript; empty transcripts are skipped. Use `--print-ids` for the ID list without meeting content.
+   Expect `target_count`, `daily`, `meeting`. Stop at the warning that no stand-up folder was found, or at a `daily` count that does not fit the folder tree. The script counts live meetings with a non-empty transcript; empty transcripts are skipped. Use `--print-ids` for the ID list without meeting content.
 5. Read [`improving-meetings.md`](./improving-meetings.md) §2 for save/rollback rules and [`history-and-open-items.md`](./history-and-open-items.md) before changing anything.
 
 **Validation**: `preflight_clean` - `status.sh` exits 0 with no `FAIL` line, the target count and template split match the operator's scope, and the dated database backup exists.
@@ -168,7 +168,7 @@ The script writes `<scratch>/generated/<id>.md` and `<id>.json` (template, folde
 
 `--ids` narrows every mode, `--apply-templates` included, and an id that is no target stops the run before it changes anything. `--exclude` wins over `--ids`. `--batch-index` and `--batch-count` only work together.
 
-Common options: `--exclude ID` (repeatable), `--ids`, `--batch-index`, `--batch-count`, `--engine claude-code|opencode`, `--model`, `--db`, `--config`.
+Common options: `--exclude ID` (repeatable), `--ids`, `--batch-index`, `--batch-count`, `--engine claude-code|opencode`, `--model`, `--db`, `--config`, `--daily-folder`.
 
 ---
 

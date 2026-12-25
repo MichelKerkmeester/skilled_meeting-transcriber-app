@@ -18,10 +18,11 @@ Usage:
        [--dry-run] [--db PATH]
   resummarize_meetings.py --apply-templates [--ids 1,2] [--exclude ID ...] [--dry-run]
        [--db PATH]
-  Shared options: [--cli PATH] [--config FILE]
+  Shared options: [--cli PATH] [--config FILE] [--daily-folder NAME]
        --cli defaults to $TRANSCRIBER_CLI or
        /Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli
        --config defaults to ~/Library/Application Support/Skilled Transcriber/config.json
+       --daily-folder names the top-level stand-up folder when it is not Daily or Dailies
 
 Output:
   IDs, template names, counts and error lines only. Meeting content is never printed.
@@ -29,8 +30,9 @@ Output:
 Behavior:
   - Targets are live meetings with a non-empty raw_transcript. --ids narrows them and
     stops at an id that is none. IDs passed to --exclude are always skipped.
-  - Meetings whose folder path is Dailies or under Dailies / use Daily;
-    all others use Meeting.
+  - Meetings in the top-level folder Daily or Dailies, or under it, use Daily;
+    all others use Meeting. --list warns when the library has no such folder, and
+    a --daily-folder that does not exist stops the run.
   - --generate builds the summary instructions and user prompt from the live
     templates and writes generated/<id>.md and generated/<id>.json. The instructions
     always append "Follow this note template exactly:" and the template prompt, which
@@ -72,7 +74,7 @@ MEETING_TEMPLATE_ID = "7B1E6A52-3C4D-4E8F-9A10-BA57E2000001"
 DAILY_TEMPLATE_ID = "7B1E6A52-3C4D-4E8F-9A10-BA57E2000002"
 MEETING_TEMPLATE_NAME = "Meeting"
 DAILY_TEMPLATE_NAME = "Daily"
-DEFAULT_DAILY_ROOT = "Dailies"
+DEFAULT_DAILY_ROOTS = ("Daily", "Dailies")
 DEFAULT_TIMEOUT_SECONDS = 600
 GENERATION_ATTEMPTS = 2
 RETRY_BACKOFF_SECONDS = 3
@@ -245,9 +247,23 @@ def source_hash(meeting: dict) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+def daily_roots(con: sqlite3.Connection, named: Optional[str] = None) -> List[str]:
+    """Return the top-level stand-up folders this library has.
+
+    Raises:
+        ValueError: When a folder was named and no top-level folder has that name.
+    """
+    top = {name for (name,) in con.execute("SELECT name FROM meeting_folders WHERE parent_id IS NULL")}
+    if named is not None and named not in top:
+        # A typing error must not give every stand-up the Meeting template.
+        raise ValueError(f"no top-level folder is called {named!r}")
+    wanted = DEFAULT_DAILY_ROOTS if named is None else (named,)
+    return [name for name in wanted if name in top]
+
+
 def template_for_meeting(con: sqlite3.Connection, meeting_id: int, templates: Dict[str, dict],
-                         daily_root: str = DEFAULT_DAILY_ROOT) -> Tuple[dict, str]:
-    """Choose Daily under the Dailies folder and Meeting elsewhere."""
+                         daily_folder: Optional[str] = None) -> Tuple[dict, str]:
+    """Choose Daily in or under the stand-up folder and Meeting elsewhere."""
     row = con.execute(
         "SELECT m.folder_id, coalesce(f.name,'') FROM meetings m "
         "LEFT JOIN meeting_folders f ON f.id=m.folder_id WHERE m.id=?",
@@ -257,7 +273,7 @@ def template_for_meeting(con: sqlite3.Connection, meeting_id: int, templates: Di
         raise RuntimeError(f"meeting {meeting_id} not found")
     folder_id, _ = row
     path = folder_paths(con).get(folder_id, "") if folder_id is not None else ""
-    is_daily = path == daily_root or path.startswith(daily_root + " / ")
+    is_daily = any(path == root or path.startswith(root + " / ") for root in daily_roots(con, daily_folder))
     return templates[DAILY_TEMPLATE_ID if is_daily else MEETING_TEMPLATE_ID], path
 
 
@@ -445,7 +461,7 @@ def generate_one(meeting_id: int, con: sqlite3.Connection, templates: Dict[str, 
     """
     cli = args.cli
     meeting = run_cli(["meetings", "get", str(meeting_id)], cli, args.db)["data"]
-    template, folder = template_for_meeting(con, meeting_id, templates)
+    template, folder = template_for_meeting(con, meeting_id, templates, args.daily_folder)
     transcript = meeting.get("rawTranscript") or ""
     if not transcript.strip():
         raise RuntimeError("no transcript")
@@ -564,7 +580,7 @@ def summary_validate_mode(args: argparse.Namespace) -> int:
             bad.append((mid, ["missing_file"]))
             continue
         text = path.read_text(encoding="utf-8")
-        tpl, _ = template_for_meeting(con, mid, templates)
+        tpl, _ = template_for_meeting(con, mid, templates, args.daily_folder)
         if tpl["name"] == DAILY_TEMPLATE_NAME:
             daily += 1
         else:
@@ -588,9 +604,12 @@ def summary_list_mode(args: argparse.Namespace) -> int:
     con = sqlite3.connect(f"{db_path.as_uri()}?mode=ro", uri=True)
     templates = load_templates(args.config)
     ids = select_ids(con, args)
+    if not daily_roots(con, args.daily_folder):
+        print("Warning: no top-level folder is called Daily or Dailies, so every meeting gets the Meeting "
+              "template. Name your stand-up folder with --daily-folder", file=sys.stderr)
     counts = {DAILY_TEMPLATE_NAME: 0, MEETING_TEMPLATE_NAME: 0}
     for mid in ids:
-        tpl, _ = template_for_meeting(con, mid, templates)
+        tpl, _ = template_for_meeting(con, mid, templates, args.daily_folder)
         counts[tpl["name"]] += 1
     print(f"target_count={len(ids)}")
     print(f"daily= {counts[DAILY_TEMPLATE_NAME]}")
@@ -699,7 +718,7 @@ def summary_apply_notes_mode(args: argparse.Namespace) -> int:
             failed.append((mid, "missing_file"))
             continue
         text = path.read_text(encoding="utf-8")
-        tpl, _ = template_for_meeting(con, mid, templates)
+        tpl, _ = template_for_meeting(con, mid, templates, args.daily_folder)
         issues = validate_text(text, tpl["name"])
         if issues:
             failed.append((mid, ",".join(issues)))
@@ -764,7 +783,7 @@ def summary_apply_templates_mode(args: argparse.Namespace) -> int:
     ids = select_ids(con, args)
     rows = []
     for mid in ids:
-        tpl, _ = template_for_meeting(con, mid, templates)
+        tpl, _ = template_for_meeting(con, mid, templates, args.daily_folder)
         rows.append((mid, tpl["id"], tpl["name"], tpl["kind"], tpl["prompt"], tpl["skeleton"]))
     if args.dry_run:
         print(f"would update template metadata for {len(rows)} meetings")
@@ -816,6 +835,7 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     parser.add_argument("--cli", default=os.environ.get("TRANSCRIBER_CLI", DEFAULT_CLI))
     parser.add_argument("--db")
     parser.add_argument("--config", type=Path, default=CONFIG_PATH)
+    parser.add_argument("--daily-folder")
     return parser.parse_args(argv)
 
 
