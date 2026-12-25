@@ -5,7 +5,6 @@
 // Veil source: Sources/Veil/Sounds.swift lines 127-239
 import AppKit
 import Foundation
-import SwiftUI
 
 // MARK: - 1. MODEL
 
@@ -29,48 +28,6 @@ enum MusicPlaybackState: String, Sendable {
     case stopped
 }
 
-/// One song a player reports, with the position estimate that moves between polls.
-struct NowPlaying: Equatable, Sendable {
-    var app: MusicApp
-    var title: String
-    var artist: String
-    var album: String = ""
-    var playing: Bool
-    var position: Double = 0
-    var duration: Double = 0
-    var artworkURL: URL? = nil
-    var url: URL? = nil
-    var shuffling: Bool = false
-    var repeating: Bool = false
-    var volume: Double = 0
-    var readAt: Date = Date()
-
-    /// Where the song is now, estimated since the last poll.
-    func position(at now: Date) -> Double {
-        guard duration > 0 else { return 0 }
-        return min(duration, position + (playing ? max(0, now.timeIntervalSince(readAt)) : 0))
-    }
-
-    /// The same song in the widget feed's shape.
-    var widgetTrack: WidgetData.Track {
-        return WidgetData.Track(
-            title: title,
-            artist: artist,
-            playing: playing,
-            app: app.rawValue,
-            artwork: artworkURL,
-            position: position,
-            duration: duration,
-            url: url,
-            shuffling: shuffling,
-            album: album,
-            repeating: repeating,
-            volume: volume,
-            readAt: readAt
-        )
-    }
-}
-
 // MARK: - 2. SEAMS
 
 /// What one AppleScript run reports back. A blocked run means macOS refused the Automation grant.
@@ -85,21 +42,17 @@ protocol MusicScriptRunning: AnyObject {
     func isRunning(_ app: MusicApp) -> Bool
     func runScript(_ script: String) -> MusicScriptOutcome
     func enqueue(_ work: @escaping @Sendable () -> Void)
-    func openAutomationSettings()
 }
 
-/// What the overlay sound player needs from music control. The controller seam keeps the
-/// pause flag and now-playing tests on a fake controller with no AppleScript behind it.
+/// What the overlay sound player needs from music control. A fake controller keeps the
+/// pause and Spotify start tests away from real players.
 @MainActor
 protocol MusicControlling: AnyObject {
     var spotifyInstalled: Bool { get }
-    var isBlocked: Bool { get }
     func pauseForOverlay(skipSpotify: Bool)
     func resumeAfterOverlay()
     func pauseSpotify()
     func playSpotify(_ uri: String)
-    func nowPlaying() async -> NowPlaying?
-    func openAutomationSettings()
 }
 
 // MARK: - 3. APPLE SCRIPT RUNNER
@@ -144,27 +97,17 @@ final class AppleScriptMusicRunner: MusicScriptRunning {
     func enqueue(_ work: @escaping @Sendable () -> Void) {
         queue.async(execute: work)
     }
-
-    func openAutomationSettings() {
-        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Automation") {
-            NSWorkspace.shared.open(url)
-        }
-    }
 }
 
 // MARK: - 4. MUSIC CONTROL
 
-/// Controls Spotify and Music through AppleScript. Now-playing reads the same fields as the
-/// widget feed, ported from `Sources/Veil/Widgets.swift` lines 114-224.
+/// Controls Spotify and Music through AppleScript for the meeting notice.
 @MainActor
 final class MusicControl: MusicControlling {
     static let shared = MusicControl()
-    static let spotifyID = MusicApp.spotify.bundleID
-    static let musicID = MusicApp.music.bundleID
 
     let runner: MusicScriptRunning
     private(set) var pausedByOverlay: Set<MusicApp> = []
-    private(set) var isBlocked = false
     private var pendingCommand: Task<Void, Never>?
 
     init(runner: MusicScriptRunning = AppleScriptMusicRunner()) {
@@ -216,17 +159,9 @@ final class MusicControl: MusicControlling {
         return "spotify:\(parts[0]):\(parts[1])"
     }
 
-    /// Maps a playable spotify: URI back to its public web address.
-    nonisolated static func openURL(spotifyURI uri: String) -> URL? {
-        let parts = uri.split(separator: ":")
-        guard parts.count == 3, parts[0] == "spotify" else { return nil }
-        return URL(string: "https://open.spotify.com/\(parts[1])/\(parts[2])")
-    }
-
     func playbackState(of app: MusicApp) async -> MusicPlaybackState {
         guard runner.isRunning(app) else { return .stopped }
         let outcome = await queuedScript("tell application id \"\(app.bundleID)\" to return player state as string")
-        record(outcome)
         let value = (outcome.output ?? "").trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         return MusicPlaybackState(rawValue: value) ?? .stopped
     }
@@ -241,8 +176,7 @@ final class MusicControl: MusicControlling {
                 if app == .spotify && skipSpotify { continue }
                 guard !self.pausedByOverlay.contains(app), self.runner.isRunning(app) else { continue }
                 guard await self.playbackState(of: app) == .playing else { continue }
-                let outcome = await self.queuedScript("tell application id \"\(app.bundleID)\" to pause")
-                self.record(outcome)
+                _ = await self.queuedScript("tell application id \"\(app.bundleID)\" to pause")
                 self.pausedByOverlay.insert(app)
             }
         }
@@ -255,8 +189,7 @@ final class MusicControl: MusicControlling {
             self.pausedByOverlay.removeAll()
             for app in MusicApp.allCases where paused.contains(app) {
                 guard self.runner.isRunning(app) else { continue }
-                let outcome = await self.queuedScript("tell application id \"\(app.bundleID)\" to play")
-                self.record(outcome)
+                _ = await self.queuedScript("tell application id \"\(app.bundleID)\" to play")
             }
         }
     }
@@ -264,8 +197,7 @@ final class MusicControl: MusicControlling {
     func pauseSpotify() {
         enqueueCommand { [weak self] in
             guard let self, self.runner.isRunning(.spotify) else { return }
-            let outcome = await self.queuedScript("tell application id \"\(MusicApp.spotify.bundleID)\" to pause")
-            self.record(outcome)
+            _ = await self.queuedScript("tell application id \"\(MusicApp.spotify.bundleID)\" to pause")
         }
     }
 
@@ -296,221 +228,5 @@ final class MusicControl: MusicControlling {
                 _ = runner.runScript(play)
             }
         }
-    }
-
-    func openAutomationSettings() {
-        runner.openAutomationSettings()
-    }
-
-    /// Reads the current song from Spotify first, then Music, mirroring the widget feed.
-    /// Paused Spotify keeps its place when Music is silent, and a stopped player reads as nil.
-    func nowPlaying() async -> NowPlaying? {
-        await nowPlaying(readAt: Date())
-    }
-
-    /// Reads now-playing with a fixed read time, so position estimates are deterministic in tests.
-    func nowPlaying(readAt: Date) async -> NowPlaying? {
-        var found: NowPlaying?
-        if runner.isRunning(.spotify) {
-            let script = """
-            tell application id "\(MusicApp.spotify.bundleID)"
-                if player state is stopped then return ""
-                set t to current track
-                return (name of t) & "\\n" & (artist of t) & "\\n" & ((player state is playing) as string) & "\\n" & (artwork url of t) & "\\n" & (player position as string) & "\\n" & ((duration of t) as string) & "\\n" & (spotify url of t) & "\\n" & (shuffling as string) & "\\n" & (album of t) & "\\n" & (repeating as string) & "\\n" & (sound volume as string)
-            end tell
-            """
-            let outcome = await queuedScript(script)
-            record(outcome)
-            if let output = outcome.output {
-                found = Self.parseSpotifyNowPlaying(output, readAt: readAt)
-            }
-        }
-        if found?.playing != true, runner.isRunning(.music) {
-            let script = """
-            tell application id "\(MusicApp.music.bundleID)"
-                if player state is stopped then return ""
-                return (name of current track) & "\\n" & (artist of current track) & "\\n" & ((player state is playing) as string)
-            end tell
-            """
-            let outcome = await queuedScript(script)
-            record(outcome)
-            if let output = outcome.output, let music = Self.parseMusicNowPlaying(output, readAt: readAt) {
-                if music.playing || found == nil { found = music }
-            }
-        }
-        return found
-    }
-
-    /// Forwards a widget control to the running player. The widget hook carries the command name.
-    func handleWidgetCommand(_ command: String) async {
-        if command == "playpause" || command == "previous" || command == "next" {
-            let app = await nowPlaying()?.app ?? MusicApp.allCases.first { runner.isRunning($0) }
-            guard let app else { return }
-            let script: String
-            switch command {
-            case "previous": script = "tell application id \"\(app.bundleID)\" to previous track"
-            case "next": script = "tell application id \"\(app.bundleID)\" to next track"
-            default: script = "tell application id \"\(app.bundleID)\" to playpause"
-            }
-            let outcome = await queuedScript(script)
-            record(outcome)
-            return
-        }
-        guard command.hasPrefix("seek:"), let seconds = Double(String(command.dropFirst(5))) else { return }
-        let app = await nowPlaying()?.app ?? MusicApp.allCases.first { runner.isRunning($0) }
-        guard let app else { return }
-        let value = String(format: "%.2f", locale: Locale(identifier: "en_US_POSIX"), max(0, seconds))
-        let outcome = await queuedScript("tell application id \"\(app.bundleID)\" to set player position to \(value)")
-        record(outcome)
-    }
-
-    /// Points the shared widget feed at live Spotify and Music now-playing. Nothing runs until a
-    /// live music widget asks for the track.
-    static func installWidgetHooks(on data: WidgetData) {
-        data.trackLoader = { [weak data] in
-            let track = await MusicControl.shared.nowPlaying()?.widgetTrack
-            data?.musicBlocked = track == nil && MusicControl.shared.isBlocked
-            return track
-        }
-        data.openMusicSettings = { MusicControl.shared.openAutomationSettings() }
-        data.musicCommand = { command in
-            Task { @MainActor in await MusicControl.shared.handleWidgetCommand(command) }
-        }
-    }
-
-    // MARK: 4.1 PARSERS
-
-    /// Reads the eleven fields of the Spotify script, one per line. Spotify reports duration in
-    /// milliseconds and its volume on a 0 to 100 scale.
-    nonisolated static func parseSpotifyNowPlaying(_ output: String, readAt: Date = Date()) -> NowPlaying? {
-        let fields = output.components(separatedBy: "\n")
-        guard fields.count >= 11, !fields[0].isEmpty else { return nil }
-        let number = { (text: String) in Double(text.replacingOccurrences(of: ",", with: ".")) ?? 0 }
-        let artwork = URL(string: fields[3]).flatMap { $0.scheme == "https" ? $0 : nil }
-        return NowPlaying(
-            app: .spotify,
-            title: fields[0],
-            artist: fields[1],
-            album: fields[8],
-            playing: fields[2] == "true",
-            position: number(fields[4]),
-            duration: number(fields[5]) / 1000,
-            artworkURL: artwork,
-            url: openURL(spotifyURI: fields[6]),
-            shuffling: fields[7] == "true",
-            repeating: fields[9] == "true",
-            volume: number(fields[10]),
-            readAt: readAt
-        )
-    }
-
-    /// Reads the three fields of the Music script. Music reports no artwork, length or link.
-    nonisolated static func parseMusicNowPlaying(_ output: String, readAt: Date = Date()) -> NowPlaying? {
-        let fields = output.components(separatedBy: "\n")
-        guard fields.count >= 3, !fields[0].isEmpty else { return nil }
-        return NowPlaying(
-            app: .music,
-            title: fields[0],
-            artist: fields[1],
-            playing: fields[2] == "true",
-            readAt: readAt
-        )
-    }
-
-    // MARK: 4.2 PRIVATE
-
-    private func record(_ outcome: MusicScriptOutcome) {
-        if outcome.output != nil || outcome.blocked {
-            isBlocked = outcome.blocked
-        }
-    }
-}
-
-// MARK: - 5. NOW PLAYING MODEL AND VIEW
-
-/// Pulls the current song through the music controller seam, so a view or test can follow
-/// either real players or a fake controller without duplicating the read rules.
-@MainActor
-final class NowPlayingModel: ObservableObject {
-    @Published private(set) var track: NowPlaying?
-    let controller: MusicControlling
-
-    init(controller: MusicControlling = MusicControl.shared) {
-        self.controller = controller
-    }
-
-    func refresh() async {
-        track = await controller.nowPlaying()
-    }
-}
-
-private enum NowPlayingMetrics {
-    static var progressWidth: CGFloat { rem(64) }
-    static var progressHeight: CGFloat { rem(4) }
-}
-
-/// The now-playing line on the design system roles. It shows either player's song, or the
-/// quiet nothing-playing state, and it never starts a player by itself.
-struct NowPlayingView: View {
-    let track: NowPlaying?
-    var now: Date = Date()
-
-    var body: some View {
-        HStack(spacing: TranscriberTheme.spacing8) {
-            TranscriberStoredIcon(symbol: "music.note", size: TranscriberTheme.glyphMedium)
-                .foregroundStyle(TranscriberTheme.accentText)
-            if let track {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(track.title)
-                        .font(TranscriberTheme.headline())
-                        .foregroundStyle(TranscriberTheme.textPrimary)
-                        .lineLimit(1)
-                    Text("\(track.artist) · \(track.app.rawValue)")
-                        .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
-                        .lineLimit(1)
-                }
-                Spacer(minLength: TranscriberTheme.spacing4)
-                if track.duration > 0 {
-                    progress(track)
-                }
-                TranscriberStoredIcon(
-                    symbol: track.playing ? "pause.fill" : "play.fill",
-                    size: TranscriberTheme.glyphSmall,
-                    label: track.playing ? "Playing" : "Paused"
-                )
-                .foregroundStyle(TranscriberTheme.textPrimary)
-            } else {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text("Nothing playing")
-                        .font(TranscriberTheme.callout())
-                        .foregroundStyle(TranscriberTheme.textPrimary)
-                        .lineLimit(1)
-                    Text("Spotify or Music")
-                        .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
-                        .lineLimit(1)
-                }
-                Spacer(minLength: 0)
-            }
-        }
-        .padding(TranscriberTheme.spacing8)
-        .background(
-            RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                .fill(TranscriberTheme.surfacePrimary)
-        )
-        .accessibilityElement(children: .combine)
-    }
-
-    private func progress(_ track: NowPlaying) -> some View {
-        let fraction = min(max(track.position(at: now) / track.duration, 0), 1)
-        return GeometryReader { proxy in
-            ZStack(alignment: .leading) {
-                Capsule().fill(TranscriberTheme.chartTrack)
-                Capsule().fill(TranscriberTheme.accentText).frame(width: proxy.size.width * fraction)
-            }
-        }
-        .frame(width: NowPlayingMetrics.progressWidth, height: NowPlayingMetrics.progressHeight)
-        .accessibilityHidden(true)
     }
 }
