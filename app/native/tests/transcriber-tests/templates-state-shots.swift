@@ -256,11 +256,47 @@ enum TemplatesStateShots {
         shot.terms.showsScrollBars = true
         shot.afterLayout = { _, window in
             // The sidebar's own list starts on the window's left edge and is passed by.
-            WidgetsStateShots.ShotScrollKnob.lay(over: window) {
+            ShotScrollKnob.lay(over: window) {
                 $0.convert($0.bounds, to: nil).minX > window.frame.width / 10
             }
         }
         return shot
+    }
+
+    /// A picture taken off screen paints no scroller, so this draws the knob in the room the page's
+    /// own scroll view keeps for it. It reads that view as it is captured, and draws nothing where
+    /// all of the page is in sight.
+    final class ShotScrollKnob: NSView {
+        private weak var scroll: NSScrollView?
+
+        /// Lays a knob on every scroll view of the window that `picks` takes.
+        static func lay(over window: NSWindow, where picks: (NSScrollView) -> Bool) {
+            func scrolls(_ view: NSView) -> [NSScrollView] {
+                (view as? NSScrollView).map { [$0] } ?? view.subviews.flatMap(scrolls)
+            }
+            for scroll in window.contentView.map(scrolls) ?? [] where picks(scroll) {
+                let knob = ShotScrollKnob(frame: scroll.bounds)
+                knob.scroll = scroll
+                scroll.addSubview(knob, positioned: .above, relativeTo: nil)
+            }
+        }
+
+        override var isFlipped: Bool { true }
+
+        override func draw(_ dirtyRect: NSRect) {
+            guard let scroll, let document = scroll.documentView else { return }
+            let seen = scroll.contentView.bounds
+            let length = document.frame.height
+            guard length > seen.height + 1 else { return }
+            let room = NSScroller.scrollerWidth(for: .regular, scrollerStyle: .legacy)
+            let height = bounds.height * seen.height / length
+            let offset = document.isFlipped ? seen.origin.y : length - seen.maxY
+            let travelled = min(1, max(0, offset / (length - seen.height)))
+            let knob = NSRect(x: bounds.width - room, y: (bounds.height - height) * travelled,
+                              width: room, height: height).insetBy(dx: room / 4, dy: 2)
+            NSColor(white: 1, alpha: 0.3).setFill()
+            NSBezierPath(roundedRect: knob, xRadius: knob.width / 2, yRadius: knob.width / 2).fill()
+        }
     }
 
     /// Opens the menu of one trigger once the page stands, so it hangs where its button is.

@@ -3,6 +3,7 @@
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
 import Foundation
+import SwiftUI
 import TranscriberCore
 import Testing
 @testable import TranscriberApp
@@ -483,6 +484,41 @@ struct CalendarAccountLoopTests {
         #expect(model.draft.title == "Review")
         model.draft.end = model.draft.start.addingTimeInterval(1800)
         #expect(model.canCreate)
+    }
+
+    @Test("a calendar card too narrow for its title and actions trails them on the content's right line",
+          arguments: [CGFloat(372), 220])
+    func wrappedCalendarActionsTrail(width: CGFloat) async throws {
+        let card = CalendarCard(title: "Calendar accounts") {
+            Button {} label: { TranscriberButtonLabel("Connect Google") }
+                .buttonStyle(.transcriber(.secondary, size: .regular))
+            Button {} label: { TranscriberButtonLabel("Connect Microsoft") }
+                .buttonStyle(.transcriber(.secondary, size: .regular))
+        } content: {
+            EmptyView()
+        }
+        let probe = RenderedViewProbe(card, width: rem(width), height: rem(200))
+        await probe.settle()
+        defer { probe.close() }
+        let title = try #require(probe.node(containing: "Calendar accounts"))
+        let google = try #require(probe.node(label: "Connect Google"))
+        let microsoft = try #require(probe.node(label: "Connect Microsoft"))
+        let rightLine = probe.window.frame.maxX - CalendarCardMetrics.innerPadding
+        #expect(microsoft.frame.maxY <= title.frame.minY, "the actions did not wrap")
+        #expect(abs(microsoft.frame.maxX - rightLine) <= 1.5, "\(microsoft.frame.maxX) of \(rightLine)")
+        // Under each other, both end on that line.
+        if google.frame.minY >= microsoft.frame.maxY {
+            #expect(abs(google.frame.maxX - rightLine) <= 1.5, "\(google.frame.maxX) of \(rightLine)")
+        }
+    }
+
+    @Test("the typed time keeps the leading zero of a 24 hour clock")
+    func typedTimeText() throws {
+        let zone = try #require(TimeZone(identifier: "Europe/Amsterdam"))
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = zone
+        let early = try #require(calendar.date(from: DateComponents(year: 2027, month: 3, day: 9, hour: 3, minute: 46)))
+        #expect(CalendarTimeEntry.text(early, locale: Locale(identifier: "en_150"), timeZone: zone) == "03:46")
     }
 
     @Test("a typed event time reads in the common forms and a new day keeps the hour")

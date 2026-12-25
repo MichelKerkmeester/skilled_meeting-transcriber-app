@@ -445,15 +445,10 @@ GATE_TEST_FILTERS=(
   MicrosoftCalendarClientTests
   CalendarAccountLoopTests
   CalendarMeetingsTests
-  WidgetDataTests
-  WidgetLayoutTests
-  WidgetsPageTests
-  WidgetPageClockTests
   OverlaySoundsTests
   MusicControlTests
   ConnectorProtocolTests
   ConnectorToolTests
-  BluetoothAudioTests
   RetiredFeatureCleanupTests
   MistralTranscriptionTests
   MistralRecordedTranscriptionTests

@@ -365,7 +365,6 @@ case "${shard}" in
       AgentTerminalFolderPreparerTests
       AgentTerminalGuardrailTests
       AgentTerminalLaunchPlanTests
-      BluetoothAudioTests
       CalendarAccountLoopTests
       CalendarMeetingsTests
       CalendarReaderTests
@@ -642,11 +641,6 @@ case "${shard}" in
       UIInspectionTests
       UIPolishConventionTests
       VeilProvenanceTests
-      WidgetDataTests
-      WidgetLayoutTests
-      WidgetPageClockTests
-      WidgetsMoveModeTests
-      WidgetsPageTests
       WindowResizeRepairTests
       WindowResizeBodyRunsTests
       WindowResizePageWidthsTests
