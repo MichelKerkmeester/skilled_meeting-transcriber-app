@@ -3916,11 +3916,11 @@ struct SettingsView: View {
     private func calendarSourceTitle(_ group: CalendarSourceGroup) -> some View {
         VStack(alignment: .leading, spacing: SettingsViewMetrics.calendarSourceTitleSpacing) {
             Text(group.title)
-                .font(TranscriberTheme.captionSemibold())
+                .font(TranscriberTheme.body())
                 .foregroundStyle(TranscriberTheme.textPrimary)
                 .lineLimit(1)
             Text(group.subtitle)
-                .font(TranscriberTheme.metadata())
+                .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .lineLimit(1)
         }

@@ -352,6 +352,19 @@ struct SettingsReviewTests {
         #expect(abs(cardHeight([], refreshing: true) - loaded) <= 1)
     }
 
+    // Fails when a calendar source reads smaller than the account row above it and every
+    // other description on the page.
+    @Test("A calendar source title and subtitle use the page body and caption")
+    func calendarSourceTitleUsesPageFaces() throws {
+        let view = try Self.source("settings-view.swift")
+        let title = try #require(view.range(of: "calendarSourceTitle(_ group:"))
+        let rest = view[title.lowerBound...]
+        let subtitle = try #require(rest.range(of: "Text(group.subtitle)"))
+        let head = rest[..<subtitle.lowerBound]
+        #expect(head.contains(".font(TranscriberTheme.body())"))
+        #expect(rest[subtitle.lowerBound...].prefix(300).contains(".font(TranscriberTheme.caption())"))
+    }
+
     @Test("The glyph buttons of a header row and of the hook script carry spoken names")
     func glyphButtonsAreNamed() throws {
         let view = try Self.source("settings-view.swift")
