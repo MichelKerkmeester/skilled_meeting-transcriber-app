@@ -1083,9 +1083,16 @@ struct MeetingPageTests {
     @Test("The column with the notes draws over its neighbour, so an open menu stands whole")
     func notesMenusLieOverTheNextColumn() throws {
         let page = try Self.source("meeting-detail-view.swift")
-        let trailing = try #require(page.range(of: ".padding(.trailing, trailing)"))
-        let rail = try #require(page.range(of: "if railWidth > 0 {", range: trailing.upperBound..<page.endIndex))
-        #expect(page[trailing.upperBound..<rail.lowerBound].contains(".zIndex(1)"))
+        let shells = try Self.source("meeting-page-shells.swift")
+        // The trailing padding moved into the width follower, which still has to stand on the
+        // finished page's column before the rail so its menus draw over the rail.
+        let follower = try Self.slice(shells, from: "struct MeetingFinishedPageColumn",
+                                      to: "struct MeetingFinishedRailFrame")
+        #expect(follower.contains(".padding(.trailing, widths.finishedTrailing)"))
+        let column = try #require(page.range(
+            of: ".modifier(MeetingFinishedPageColumn(status: meeting.status, railIsKnownEmpty: railIsKnownEmpty))"))
+        let rail = try #require(page.range(of: "if showsRail {", range: column.upperBound..<page.endIndex))
+        #expect(page[column.upperBound..<rail.lowerBound].contains(".zIndex(1)"))
         let pane = try #require(page.range(of: "                    recordingNotesPane(meeting)\n"))
         let next = try #require(page.range(of: "if effective == .sideBySide {", range: pane.upperBound..<page.endIndex))
         #expect(page[pane.upperBound..<next.lowerBound].contains(".zIndex(1)"))

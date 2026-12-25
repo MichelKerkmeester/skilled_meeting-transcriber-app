@@ -81,16 +81,21 @@ struct ActionBarHeaderTests {
         // The meeting page leads with the same bar and puts the path row under it, so Ask and Back
         // keep their place when a meeting opens.
         let meeting = try ActionBarHeaderSources.source("meeting-detail-view.swift")
-        #expect(meeting.contains("pageActionBar(meeting)\n                .transcriberWindowDragArea()\n                .dashboardReachesTopEdge()\n            GeometryReader { viewport in\n                ScrollView {\n                    VStack(alignment: .leading, spacing: 0) {\n                        pagePathBar(meeting)\n"))
+        #expect(meeting.contains("pageActionBar(meeting)\n                .transcriberWindowDragArea()\n                .dashboardReachesTopEdge()\n            MeetingScrollFrame(content: pageScrollContent(meeting),\n"))
+        let page = try #require(meeting.range(of: "func pageScrollContent(_ meeting: MeetingRecord)"))
+        let lead = try #require(meeting.range(of: "VStack(alignment: .leading, spacing: 0) {\n",
+                                              range: page.upperBound..<meeting.endIndex))
+        #expect(meeting[lead.upperBound...].hasPrefix("            pagePathBar(meeting)\n"))
         // The header leads the block under the path row.
-        let path = try #require(meeting.range(of: "                        pagePathBar(meeting)\n"))
+        let path = try #require(meeting.range(of: "            pagePathBar(meeting)\n",
+                                              range: page.upperBound..<meeting.endIndex))
         let block = try #require(meeting.range(of: "VStack(alignment: .leading, spacing: 0) {\n",
                                                range: path.upperBound..<meeting.endIndex))
         #expect(meeting[path.upperBound..<block.lowerBound].split(separator: "\n").allSatisfy {
             let line = $0.drop { $0 == " " }
             return line.isEmpty || line.hasPrefix("//")
         })
-        #expect(meeting[block.upperBound...].hasPrefix("                            pageHeader(meeting)"))
+        #expect(meeting[block.upperBound...].hasPrefix("                pageHeader(meeting, "))
         #expect(!meeting.contains("placement: .footer"))
         // Its panel hangs under that bar over the path row, never over the opposite corner.
         #expect(meeting.contains(".overlay(alignment: TranscriberActionBarPlacement.header.panelAlignment) {\n                if panel.isOpen"))
