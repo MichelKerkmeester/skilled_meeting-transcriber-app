@@ -4438,3 +4438,33 @@ struct OpenAIDictationProviderTests {
         #expect(chunked == oneShot)
     }
 }
+
+@Suite("Models pane facts")
+struct ModelsPaneFactsTests {
+    // Fails when the pane's bar reads another share than the row beside it.
+    @Test("A download without a byte total takes the featured file's share, as the row does")
+    func shareWithoutTotal() {
+        func snapshot(currentFileTotalBytes: Int64?) -> ModelDownloadProgress {
+            ModelDownloadProgress(
+                modelID: "model", phase: .downloading, currentFile: "weights.bin",
+                completedBytes: 0, totalBytes: nil,
+                currentFileCompletedBytes: 100, currentFileTotalBytes: currentFileTotalBytes,
+                bytesPerSecond: 0, estimatedSecondsRemaining: nil, retryCount: 0, message: nil)
+        }
+        func percent(_ snapshot: ModelDownloadProgress?) -> String {
+            ModelsDownloadLogic.summary(modelID: "model", variantID: "model", snapshot: snapshot,
+                                        fallbackProgress: 0.42, isDownloading: true).percentText
+        }
+        #expect(percent(snapshot(currentFileTotalBytes: 300)) == "33%")
+        #expect(percent(snapshot(currentFileTotalBytes: nil)) == "42%")
+        #expect(percent(nil) == "42%")
+    }
+
+    @Test("Used for starts with a capital and the purposes stay lower case")
+    func usedForValue() {
+        #expect(ModelsHostedLogic.usedForValue([]) == "Nothing yet")
+        #expect(ModelsHostedLogic.usedForValue([.finalTranscript]) == "Final transcripts")
+        #expect(ModelsHostedLogic.usedForValue([.liveText, .dictation]) == "Live text, dictation")
+        #expect(ModelsHostedUse.finalTranscript.purpose == "final transcripts")
+    }
+}

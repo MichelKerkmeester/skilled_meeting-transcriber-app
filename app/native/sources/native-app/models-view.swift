@@ -828,7 +828,7 @@ struct ModelsView: View {
             ModelsPaneFacts(rows: [
                 ("Audio", MistralSettingsCopy.sendsAudio),
                 ("Status", entry.status.paneLabel),
-                ("Used for", used.isEmpty ? "Nothing yet" : used.map(\.purpose).joined(separator: ", ")),
+                ("Used for", ModelsHostedLogic.usedForValue(used)),
             ])
             // The plain word Use says what it sets before it is pressed.
             if let first = buttons.first, first.title == ModelsHostedLogic.useTitle, let use = first.use {
@@ -1935,7 +1935,7 @@ struct ModelsView: View {
                 // Each use stands whole above the list's fade or is not drawn.
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(uses.enumerated()), id: \.element.id) { index, use in
-                        VStack(alignment: .leading, spacing: 0) {
+                        let row = VStack(alignment: .leading, spacing: 0) {
                             if index > 0 {
                                 Rectangle()
                                     .fill(TranscriberTheme.listHairline)
@@ -1944,7 +1944,13 @@ struct ModelsView: View {
                             }
                             TranscriberModelUseList(uses: [use])
                         }
-                        .modifier(SidebarWholeRow(room: TranscriberTheme.spacing24))
+                        // The first use stays with its heading, under the fade if need be.
+                        // Hidden, it would leave a plate with a title and nothing in it.
+                        if index > 0 {
+                            row.modifier(SidebarWholeRow(room: TranscriberTheme.spacing24))
+                        } else {
+                            row
+                        }
                     }
                 }
                 if ModelsQuillChangeLogic.showsPopup(for: model) {
@@ -2189,16 +2195,9 @@ struct ModelsView: View {
     private func downloadSummary(for modelID: String, variantID: String, fallbackProgress: Double,
                                  isDownloading: Bool,
                                  snapshot externalSnapshot: ModelDownloadProgress? = nil) -> ModelsDownloadSummary {
-        let snapshot = externalSnapshot ?? downloadSnapshots[modelID]
-        if let snapshot, (snapshot.totalBytes ?? 0) > 0 {
-            return ModelsDownloadLogic.summary(modelID: modelID, variantID: variantID, phase: snapshot.phase,
-                                               completedBytes: snapshot.completedBytes,
-                                               totalBytes: snapshot.totalBytes)
-        }
-        // Without a total there is no share to work out, so the last known one stands.
-        let phase = snapshot?.phase ?? (isDownloading ? .downloading : .failed)
-        return ModelsDownloadLogic.summary(modelID: modelID, variantID: variantID, phase: phase,
-                                           fraction: fallbackProgress)
+        ModelsDownloadLogic.summary(modelID: modelID, variantID: variantID,
+                                    snapshot: externalSnapshot ?? downloadSnapshots[modelID],
+                                    fallbackProgress: fallbackProgress, isDownloading: isDownloading)
     }
 
     /// A running or paused download: the bar, how much has arrived when that is known and one
@@ -3439,7 +3438,31 @@ private struct ModelsPaneFacts: View {
     }
 }
 
+extension ModelsHostedLogic {
+    /// The value of the pane's "Used for" fact. It starts its own line, so its first letter is a
+    /// capital. The purposes stay lower case for the sentences and button titles they end.
+    static func usedForValue(_ uses: [ModelsHostedUse]) -> String {
+        guard !uses.isEmpty else { return "Nothing yet" }
+        let joined = uses.map(\.purpose).joined(separator: ", ")
+        return joined.prefix(1).uppercased() + joined.dropFirst()
+    }
+}
+
 extension ModelsDownloadLogic {
+    /// The presentation of one download from what is known of it. A total gives the bytes. Without
+    /// one the share is that of the featured file, and only then the last one stored, which is the
+    /// rule the list rows follow, so a row and the pane's bar read the same percent.
+    static func summary(modelID: String, variantID: String, snapshot: ModelDownloadProgress?,
+                        fallbackProgress: Double, isDownloading: Bool) -> ModelsDownloadSummary {
+        if let snapshot, (snapshot.totalBytes ?? 0) > 0 {
+            return summary(modelID: modelID, variantID: variantID, phase: snapshot.phase,
+                           completedBytes: snapshot.completedBytes, totalBytes: snapshot.totalBytes)
+        }
+        let phase = snapshot?.phase ?? (isDownloading ? .downloading : .failed)
+        return summary(modelID: modelID, variantID: variantID, phase: phase,
+                       fraction: snapshot?.fractionCompleted ?? fallbackProgress)
+    }
+
     /// The one line under the pane's bar: how much has arrived, or that the model is still being
     /// prepared. A row on screen carries the percent, so it stands here only where there is no row
     /// and no amount to say.
