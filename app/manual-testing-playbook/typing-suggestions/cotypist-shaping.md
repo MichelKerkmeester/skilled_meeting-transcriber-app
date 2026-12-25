@@ -16,11 +16,12 @@ Two settings shape every suggestion and a third allows one inside a half-typed w
 
 ## 2. SCENARIO CONTRACT
 
-Needs: model-download
+Needs: model-download, permission
 
 Preconditions:
 - Skilled Transcriber is open in a build that includes Cotypist.
 - **Typeahead suggestions** is on and its typeahead model is downloaded.
+- Screen Recording permission is granted for Skilled Transcriber in System Settings, so the **Use on-screen text** switch is enabled.
 - **Suggestion length** is **Up to a sentence**, **How often to suggest** is **Balanced** and **Finish half-typed words** is on.
 - TextEdit is open with an empty document.
 - The **Privacy** switch in the search row of **Meetings** is off.

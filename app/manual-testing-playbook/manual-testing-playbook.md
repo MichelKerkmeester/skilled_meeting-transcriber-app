@@ -481,7 +481,7 @@ Prompt: `I want to download a Whisper model and watch the progress, pause it onc
 
 Needs: model-download
 
-Desired user-visible outcome: The download shows live progress, stops on **Pause**, continues when **Download** is pressed again and ends with the **Downloaded** badge.
+Desired user-visible outcome: The download shows live progress, stops on **Pause download**, continues when **Resume download** is pressed again and ends with the **Downloaded** badge.
 
 #### Test Execution
 > **Feature File:** [MUE-021](transcription-models/model-downloads.md)
@@ -3045,7 +3045,7 @@ Prompt: `I want to try the other typeahead model and check that the app still su
 
 Needs: model-download
 
-Desired user-visible outcome: The active badge and the **Model** row both move to **Qwen 3.5 2B** and a suggestion still appears when you type.
+Desired user-visible outcome: The **Active** status in the **Qwen 3.5 2B** row and its pane, and the **Model** row, move to **Qwen 3.5 2B** and a suggestion still appears when you type.
 
 #### Test Execution
 > **Feature File:** [MUE-148](typing-suggestions/cotypist-engine.md)
@@ -3091,7 +3091,7 @@ The length setting caps the ghost at one word or lets it grow past it and the pa
 #### Scenario Contract
 Prompt: `I want to choose how long the suggestions are and how often they appear.`
 
-Needs: model-download
+Needs: model-download, permission
 
 Desired user-visible outcome: The ghost is one word under **One word**, grows past the first word under **Up to a sentence**, the frequency row keeps the value you set and **Finish half-typed words** off removes **Pause before completing** and stops the ghost inside a word.
 

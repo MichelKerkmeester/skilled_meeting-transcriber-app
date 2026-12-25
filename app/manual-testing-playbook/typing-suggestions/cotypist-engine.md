@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-The typeahead runs one local model at a time. This scenario checks that choosing another downloaded model moves the active badge and the **Model** row and that a suggestion still arrives afterwards. A switch that quietly left the old model in place would look the same on screen.
+The typeahead runs one local model at a time. This scenario checks that choosing another downloaded model moves the **Active** status in the model list and the **Model** row and that a suggestion still arrives afterwards. A switch that quietly left the old model in place would look the same on screen.
 
 ---
 
@@ -34,20 +34,20 @@ Preconditions:
 
 1. Open Skilled Transcriber, click **Settings** in the sidebar, choose **Experimental** and scroll to the **Cotypist** section.
 2. Read the **Model** row.
-3. Click **Change** beside it.
-4. Read the cards under the **Cotypist** category.
-5. Click **Use for Cotypist** on the **Qwen 3.5 2B** card.
-6. Read the three cards again.
+3. Click **Change** beside it. The Models page opens with the **Qwen 3.5 0.8B** row selected in the **Cotypist** group.
+4. Read the three **Cotypist** rows and the pane of the selected **Qwen 3.5 0.8B**.
+5. Click the **Qwen 3.5 2B** row and click **Use for Cotypist** in its pane.
+6. Click the **Qwen 3.5 0.8B** row and read that row and the pane again.
 7. Click **Settings** in the sidebar, choose **Experimental** and read the **Model** row.
 8. Switch to TextEdit, click in the document and type `The Kestrelite frames cost ` with a space at the end.
 
 ### Expected Signals
 
 - Step 2: the **Model** row shows the label **Qwen 3.5 0.8B**.
-- Step 3: the window moves to **Models** with the **Cotypist** category selected.
-- Step 4: **Qwen 3.5 0.8B** carries **Recommended** and **Active**. **Qwen 3.5 2B** carries **Downloaded** and **Use for Cotypist**. A third card, **Gemma 4 E2B Base**, shows its own download state.
-- Step 5: the **Qwen 3.5 2B** card takes the **Active** badge.
-- Step 6: **Qwen 3.5 0.8B** shows **Downloaded** with a **Use for Cotypist** button and no active badge. The **Gemma 4 E2B Base** card keeps the state it showed in step 4.
+- Step 3: the window moves to **Models** with the category chip reading **All categories** and the **Qwen 3.5 0.8B** row selected in the **Cotypist** group.
+- Step 4: the **Qwen 3.5 0.8B** row reads **Active** in the status column and its pane shows **Recommended** and the **Status** fact **Active**. The **Qwen 3.5 2B** row reads **Downloaded** in the status column. **Gemma 4 E2B Base** reads **Not downloaded** (or its own download state).
+- Step 5: the **Qwen 3.5 2B** row reads **Active** (green dot) and its pane shows the **Status** fact **Active**.
+- Step 6: the **Qwen 3.5 0.8B** row reads **Downloaded** and its pane offers **Use for Cotypist**, with no Active dot. The **Gemma 4 E2B Base** row keeps its state.
 - Step 7: the **Model** row shows **Qwen 3.5 2B**.
 - Step 8: grey text appears after the caret within a few seconds.
 
@@ -57,12 +57,12 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the active badge and the **Model** row both move to **Qwen 3.5 2B** and a suggestion still appears when you type.
-- FAIL when the active badge and the **Model** row do not both move to **Qwen 3.5 2B** or no suggestion appears after the switch.
+- PASS when the **Active** status in the **Qwen 3.5 2B** row and its pane and the **Model** row both move to **Qwen 3.5 2B** and a suggestion still appears when you type.
+- FAIL when the **Active** status in the **Qwen 3.5 2B** row and its pane and the **Model** row do not both move to **Qwen 3.5 2B** or no suggestion appears after the switch.
 
 ### Failure Triage
 
-1. Check that both cards carry **Downloaded** or **Active** before the switch.
+1. Check that both rows read **Downloaded** or **Active** before the switch.
 2. Check that **Typeahead suggestions** is still on and that the **Privacy** switch in **Meetings** is off.
 3. Type one more word that ends with a space in TextEdit and wait three seconds.
 
@@ -71,8 +71,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name that blocker, for example the second model is not downloaded, so its card offers **Download** instead of **Use for Cotypist**.
-- Undo: click **Change** in the **Model** row, click **Use for Cotypist** on the **Qwen 3.5 0.8B** card so the default model is selected again, then delete the TextEdit document without saving.
+- Skip: record `SKIP` when a precondition is missing and name that blocker, for example the second model is not downloaded, so its row reads **Not downloaded** and its pane offers the **Download · 1.08 GB** button instead of **Use for Cotypist**.
+- Undo: click **Change** in the **Model** row, select the **Qwen 3.5 0.8B** row, click **Use for Cotypist** in its pane so the default model is selected again, then delete the TextEdit document without saving.
 
 ---
 
