@@ -872,11 +872,19 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
         }
     }
 
+    /// True while the room is being fitted, so a scroll it causes does not fit it again.
+    private var isFittingRoom = false
+
     /// The text system leaves out the room below the last line of the page, and a card or a line of
     /// chips can stand there. The page then scrolls that much further, but only as far as the
     /// pane being shorter than the text needs, so a short note in a tall pane keeps its first
     /// line in place. The room above the first line stands as an inset of the scroll view.
     func fitRoomBelowLastBlock() {
+        // A changed inset scrolls the clip view at once, and that scroll asks for the room again
+        // from inside this call. Answering there let two offsets call each other without end.
+        guard !isFittingRoom else { return }
+        isFittingRoom = true
+        defer { isFittingRoom = false }
         let top = rem(topGap)
         if scrollView.contentInsets.top != top {
             let clip = scrollView.contentView
