@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 Meeting folders group meetings into a tree of named folders that the first column of the meetings browser shows.
 
-The user meets folders in column 1 of the Meetings page, under All meetings and Unfiled. Each folder row shows its name over its newest meeting, its meeting count and a chevron. Every row that opens a place, All meetings and Unfiled included, has that second line and the same height, and an empty one says "No meetings". The sidebar keeps one Meetings row and lists no folders.
+The user meets folders in column 1 of the Meetings page, under All meetings and Unfiled. Each folder row shows its name over its newest meeting, its meeting count and a chevron. Every row that opens a place, All meetings and Unfiled included, has that second line and the same height, and an empty one says "No meetings". The sidebar's Meetings row shows the nested, collapsible folder tree under it, and column 1 holds the same tree.
 
 ---
 

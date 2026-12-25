@@ -37,7 +37,7 @@ Preconditions:
 5. Click the play button once more.
 6. Click the button whose help text reads **Back 15 seconds** twice.
 7. Read the speed menu at the right of the bar.
-8. Choose **1.5x** from that menu.
+8. Choose **1.5×** from that menu.
 9. Press Space.
 10. Click in the notes area and press Space.
 
@@ -49,8 +49,8 @@ Preconditions:
 - Step 4: while hovering, a thin line follows the pointer, the bars up to it brighten and a small tag shows the time there; after the drag the readout jumps to a later time and the bright part of the waveform ends where you dragged.
 - Step 5: the audio plays on from that later time.
 - Step 6: the readout falls by about half a minute and the filled part of the waveform moves back with it.
-- Step 7: the menu reads `1x`, and its list holds `1x`, `1.25x`, `1.5x` and `2x` with a checkmark beside `1x`.
-- Step 8: the menu reads `1.5x` and the audio runs faster.
+- Step 7: the menu reads `1×`, and its list holds `1×`, `1.25×`, `1.5×` and `2×` with a checkmark beside `1×`.
+- Step 8: the menu reads `1.5×` and the audio runs faster.
 - Step 9: the audio swaps between playing and paused with no click on a button.
 - Step 10: a space appears in the notes and the audio keeps the state it had.
 

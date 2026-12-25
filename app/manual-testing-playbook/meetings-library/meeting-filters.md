@@ -40,7 +40,7 @@ Preconditions:
 8. Type `lantern` into the field whose placeholder reads **Search meetings…**.
 9. Clear that field.
 10. Choose **Last 2 days** in **Date range** and type `zzz` into the search field.
-11. Press Command-K and choose **Clear filters**, or use the **Clear filters** button in the empty state.
+11. Press Command-K and choose **Clear filters**.
 
 ### Expected Signals
 
@@ -53,6 +53,7 @@ Preconditions:
 - Step 8: the list narrows to the fixture row while the date range stays as it was.
 - Step 9: the full list of that range returns.
 - Step 10: the empty state appears with a **Clear filters** button.
+- The **Clear filters** button in the empty state clears the date range, source and person filter but keeps the typed words, leaving **Clear search** as the next step.
 - Step 11: the date range is **All time**, the search field is empty and every meeting is back.
 
 ### Evidence

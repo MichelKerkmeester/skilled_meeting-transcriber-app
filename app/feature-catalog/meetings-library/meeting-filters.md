@@ -27,7 +27,7 @@ The search field and the scope menu sit on top of the "Meetings" list; the date 
 
 The scope menu lists the sources when `showsDeviceOriginFilter` is true: "All sources", "This Mac" and "From iPhone". The selection calls `filterMeetings`, which stores the choice in `meetingOriginFilter` and reloads the rows through `recentMeetings`.
 
-The search field, "Search meetings…", narrows the rows through `titleQuery`, matching titles without regard to case or accents, and it works beside the date range and the source. The action bar names an active date range, sort order or source after the meeting count. When the three of them hide every meeting, the empty state offers "Clear filters", which `MeetingBrowserLogic.emptyStateActions` asks for as soon as one filter is on, and that button puts the date range back on "All time", the source on "All" and the title field on empty.
+The search field, "Search meetings…", narrows the rows through `titleQuery`, matching titles without regard to case or accents, and it works beside the date range and the source. The action bar names an active date range, sort order or source after the meeting count. When these hide every meeting, `MeetingsEmptyCause.actions` returns `.clearFilters`, and the empty state's "Clear filters" button resets the date range to "All time", the source to "All" and the person filter, while keeping the typed words. The Command-K "Clear filters" action also empties the title field.
 
 ---
 

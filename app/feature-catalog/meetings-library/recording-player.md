@@ -29,7 +29,7 @@ Playback runs through `AVAudioPlayer`. A timer keeps the readout and the playhea
 
 Dragging on the waveform seeks. `RecordingWaveformView` reads the drag position and calls the seek handler with the fraction of the width. The peaks come from `RecordingWaveformData`. `RecordingWaveformCache` keeps them in a cache file under the support folder so a later open reuses them. A file that cannot be read shows "Recording unavailable".
 
-Beside the play button sit a back button and a forward button that move the recording 15 seconds at a time, and a speed menu, drawn as the search bar's scope chip, that offers 1x, 1.25x, 1.5x and 2x. The menu shows the speed in force as its own label, and `MeetingPlaybackModel.rateLabel` drops the decimal of a whole speed.
+Beside the play button sit a back button and a forward button that move the recording 15 seconds at a time, and a speed menu, drawn as the search bar's scope chip, that offers 1×, 1.25×, 1.5× and 2×. The menu shows the speed in force as its own label, and `MeetingPlaybackModel.rateLabel` drops the decimal of a whole speed.
 
 `MeetingPlaybackModel` holds the one player of the open recording, so every surface that shows that recording drives the same sound. A `space` key cap at the end of the row says that a press on Space plays or pauses while the player is on screen. "Play or pause recording" (Option-Command-P) in the Command-K panel does the same. Space plays or pauses while the player is on screen and the recording is loaded, and the key stays with the text when a text view holds the keyboard focus, so a space typed into a note never moves the audio.
 

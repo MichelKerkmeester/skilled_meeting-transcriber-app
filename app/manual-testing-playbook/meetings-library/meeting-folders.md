@@ -47,7 +47,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 1: the sidebar shows one **Meetings** row with no folders under it. Column 1 lists All meetings, Unfiled, a hairline, a **Folders** header with a plus button and the top-level folders.
+- Step 1: the sidebar shows the **Meetings** row with its nested, collapsible folder tree under it and the selected folder highlighted. Column 1 lists All meetings, Unfiled, a hairline, a **Folders** header with a plus button and the top-level folders.
 - Step 3: a folder row named `Lantern Orchard` appears in column 1 with a count of `0`.
 - Step 4: the next column reads `Lantern Orchard` with its own plus button and the empty state **Empty folder**. The header path reads Meetings, Lantern Orchard.
 - Step 6: a card over the list shows "Moved to Lantern Orchard" with **Undo** for about twelve seconds and the row's folder chip reads `Lantern Orchard`.
@@ -75,8 +75,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the folder count goes from `0` to `1` as the meeting moves in, the folder's column lists the meeting as a row in a date group, a search narrows the folder, Escape reverts a rename, deleting the folder leaves the meeting in Unfiled, the sidebar lists no folders, the narrow window switches to List and VoiceOver reads the rows and the plus button.
-- FAIL when the count never changes, the folder's column does not list the moved meeting, a meeting draws as a tile, a folder row appears in the sidebar, deleting a folder takes the meeting out of the library, or the narrow window or VoiceOver check misses its expected signal.
+- PASS when the folder count goes from `0` to `1` as the meeting moves in, the folder's column lists the meeting as a row in a date group, a search narrows the folder, Escape reverts a rename, deleting the folder leaves the meeting in Unfiled, the sidebar folder tree follows the folder and shows its count, the narrow window switches to List and VoiceOver reads the rows and the plus button.
+- FAIL when the count never changes, the folder's column does not list the moved meeting, a meeting draws as a tile, the sidebar folder tree does not match column 1, deleting a folder takes the meeting out of the library, or the narrow window or VoiceOver check misses its expected signal.
 
 ### Failure Triage
 

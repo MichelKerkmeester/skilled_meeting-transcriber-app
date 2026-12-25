@@ -41,10 +41,10 @@ Preconditions:
 7. Turn the **Remember voices** switch in **Settings**, under **Meetings**, back on. Click **People** in the sidebar, press Command-K and choose **Voice settings and calibration…**.
 8. Click **Review…** in the **Older meetings** section and read the line under the description.
 9. Click **Start review** only when that line reads **1 meeting to review** With any other number, record `SKIP` and go to the Undo line.
-10. Click **Accept** on the row that names `Captain Teasel`, then click **Undo this review** and the host **Done**.
+10. Click **Accept** on the row that names `Captain Teasel`, then click **Undo this review**.
 11. Press Command-K, choose **Review older meetings…**, click **Start review** again, and when one row appears click **Accept** on it and click the host **Done**.
 12. Press Command-K, choose **Voice settings and calibration…**, read the **Older meetings** section, read the row **Undo last review** and click **Undo**.
-13. Click **Review…**, read the line under the description and click **Done**.
+13. Click **Review…**, read the line under the description and press Escape to close the sheet.
 
 ### Expected Signals
 
@@ -57,7 +57,7 @@ Preconditions:
 - Step 7: the **Remember voices** switch is on again, and the voice settings sheet opens with its **Older meetings** section.
 - Step 8: a sheet opens with the heading **Review older meetings**, its description and the line **1 meeting to review**. **Start review** is enabled.
 - Step 9: a progress bar and the line **Meeting 1 of 1** show with a **Cancel** button. When the run ends, one row appears whose first line is the title of the second imported meeting and whose second line reads **Speaker 1 may be Captain Teasel** or **Speaker 2 may be Captain Teasel**, beside **Accept** and **Not this person**. **Accept all**, **Undo this review** and the note **Undo also removes names you accepted in this review.** stand under the row.
-- Step 10: the row reads **Accepted**. **Undo this review** removes it and the line reads **1 meeting to review** again, then **Done** closes the sheet.
+- Step 10: the row reads **Accepted**. **Undo this review** removes it and the line reads **1 meeting to review** again. Escape (or **Cancel**) closes the sheet.
 - Step 11: the sheet reopens on the line **1 meeting to review**, the run ends with one row, **Accept** marks the row **Accepted** and **Done** closes the sheet.
 - Step 12: the row **Undo last review** is visible after the sheet closed and disappears after **Undo**.
 - Step 13: the line reads **1 meeting to review** again.

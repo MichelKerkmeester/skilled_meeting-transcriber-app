@@ -47,7 +47,7 @@ Preconditions:
 ### Expected Signals
 
 - Step 1: the page has no title. One header row with back, forward, the path and the view switch sits at the top, the row with **New folder**, **Move**, **Copy notes**, **Export** and **Ask** under it, then the search field with the sort chip, **All meetings**, **Privacy** and the date menu on its right, the **Up next** card when an event is coming up, and the list holds a title-first row for `Lantern Orchard check-in` with the folder on its secondary line, its people, its start time and its length. An empty library spans the unused panes with one empty state, **Start meeting** first with the Command-N key cap and **Import audio** beside it.
-- Step 2: the pane keeps the title, **Date**, **People**, **Folder** and **Template** in place while the notes under a small **Notes** label scroll to their last line with nothing cut, headings, bullets, checkboxes, quotes, tables and code drawn as on the meeting page. A table narrows its columns to fit the pane as far as its words allow. A table still too wide, and a code line too long for the pane, scroll sideways inside their box with a fade at the right edge. The **People** row shows each person as a chip with initials and name, two to a line when both whole names fit and one to a line in the narrower pane, with no name cut to a few letters. The action bar at the top reads the place name on the left, and **Open meeting** with a Return key cap and **Actions** with Command-K on the right. **Ask** stands in the row of page actions.
+- Step 2: the pane keeps the title, **Date**, **People**, **Folder** and **Template** in place while the notes under a small **Notes** label scroll to their last line with nothing cut, headings, bullets, checkboxes, quotes, tables and code drawn as on the meeting page. A table narrows its columns to fit the pane as far as its words allow. A table still too wide scrolls sideways inside its box with a fade at the right edge. A long code line in the preview pane wraps inside its box so the whole line reads. The **People** row shows each person as a chip with initials and name, two to a line when both whole names fit and one to a line in the narrower pane, with no name cut to a few letters. The action bar at the top reads the place name on the left, and **Open meeting** with a Return key cap and **Actions** with Command-K on the right. **Ask** stands in the row of page actions.
 - Step 3: the highlight moves one row per press and Return replaces the list with the meeting page, with a **Meetings ›** crumb and the title at the top.
 - Step 4: the meeting list is back on screen with the same row highlighted.
 - Step 5: the rows give way to a search field that reads **Search people…**.
@@ -73,7 +73,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 1. Click the search field first, since the arrow keys move the highlight only while no other text field holds the keyboard.
 2. Quit and reopen Skilled Transcriber, then open the row again, since a fresh window rebuilds the list.
 3. Check the sidebar shows **Meetings** highlighted, since another page can hold a stale meeting page.
-4. Widen the window past about 820 points when the pane and its copy button are missing, since a narrower window hides the pane; Shift-Command-C still copies there.
+4. Widen the window to at least 667 points when the pane and its copy button are missing, since a narrower window hides the pane. Shift-Command-C still copies there.
 
 ---
 

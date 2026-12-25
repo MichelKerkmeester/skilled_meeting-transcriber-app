@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the approved meeting page: the path bar, the 104 point header with the title, metadata, folder chip and people control, the inset player card, the Notes and Transcript tabs, the notes reading surface with decision and action item rows, the context rail and the action bar in the header under the path bar. It also checks that the Command-K action panel opens under the Actions button, Return to copy the shown document and Escape to go back. The meeting page shows the notes block editor with its block handle and the floating notes toolbar that comes with a selection, and the visible page actions beside the tabs.
+This scenario checks the approved meeting page: the path bar, the 80 point header with the title, metadata, folder chip and people control, the inset player card, the Notes and Transcript tabs, the notes reading surface with decision and action item rows, the context rail and the action bar in the header under the path bar. It also checks that the Command-K action panel opens under the Actions button, Return to copy the shown document and Escape to go back. The meeting page shows the notes block editor with its block handle and the floating notes toolbar that comes with a selection, and the visible page actions beside the tabs.
 
 ---
 

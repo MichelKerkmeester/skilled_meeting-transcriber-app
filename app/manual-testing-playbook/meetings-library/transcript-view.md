@@ -1,6 +1,6 @@
 ---
 title: "MUE-084 -- Meeting transcript view"
-description: "This scenario checks Meeting transcript view for MUE-084: a finished meeting opens on its transcript as speaker gutter turns with time links, a find bar using the shared search highlight, a context rail and following playback, keeps a line added to the end, and a meeting being processed shows both tabs."
+description: "This scenario checks Meeting transcript view for MUE-084: a finished meeting opens on its transcript as speaker gutter turns with time links, a find bar using the shared search highlight, a context rail and following playback, keeps a line added to the end, and a meeting being processed shows no document tabs."
 version: 1.0.0.0
 ---
 
@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the transcript side of a finished meeting: speaker gutter turns with a fixed time gutter and speaker column, the find bar with the shared search highlight and the speaker filter, following playback, the context rail and an edit that survives a reopen. It ends with a meeting that is still being processed, which shows the same tabs. The fixture meeting was never summarized, so the page opens on the transcript and the added line sits at the end of the text. The transcript tab carries the visible page actions Add to notes and Export, with Copy transcript, Ask and Actions once in the shared header action bar.
+This scenario checks the transcript side of a finished meeting: speaker gutter turns with a fixed time gutter and speaker column, the find bar with the shared search highlight and the speaker filter, following playback, the context rail and an edit that survives a reopen. It ends with a meeting that is still being processed, which shows no document tabs. The fixture meeting was never summarized, so the page opens on the transcript and the added line sits at the end of the text. The transcript tab carries the visible page actions Add to notes and Export, with Copy transcript, Ask and Actions once in the shared header action bar.
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 
 - Feature ID: MUE-084
 - Feature Name: Meeting transcript view
-- Scenario Objective: The page opens on **Transcript** with one bubble per turn and a speaker chip apart from the words. A line typed into the transcript editor is still the last bubble after reopening, and a meeting being processed shows both tabs.
+- Scenario Objective: The page opens on **Transcript** with one bubble per turn and a speaker chip apart from the words. A line typed into the transcript editor is still the last bubble after reopening, and a meeting being processed shows no document tabs.
 - Exact Prompt: `I want to read a meeting transcript and add a line to the end of it.`
 
 ### Exact Command Sequence
@@ -46,8 +46,8 @@ Preconditions:
 13. Move the pointer over the clock time at the right of a line that continues a speaker's run, then click it.
 14. Click **Meetings ›** at the top, open the meeting that holds notes and no transcript, and press Command F.
 15. Press Escape, then start a new meeting with Command N, speak one sentence, and stop it with the **Stop** button.
-16. While the page shows the **Processing on this Mac** banner, click **Transcript** over the document.
-17. Wait until the **Processing on this Mac** banner is gone.
+16. While the page shows the **Processing on this Mac** banner, read the page and confirm there are no Notes or Transcript tabs, only the progress banner and the notes area.
+17. Wait until the **Processing on this Mac** banner is gone and the meeting finishes.
 
 ### Expected Signals
 
@@ -62,8 +62,8 @@ Preconditions:
 - Step 12: the field empties and the tint leaves the words.
 - Step 13: the saved audio starts at that turn's moment and the bubble the audio has reached is tinted.
 - Step 14: the global search panel opens, because that meeting has no transcript to search.
-- Step 16: the page shows the **Notes** and **Transcript** tabs. **Transcript** shows **Transcribing** with a line that says the transcript appears when processing finishes and a small spinner, and no made-up lines.
-- Step 17: the same **Transcript** tab fills with the bubbles of the new meeting without a click.
+- Step 16: the page shows the **Processing on this Mac** banner with **Recording saved**, **Transcription** (**Transcribing**) and **Summary** (**Waiting for transcript**) rows, the notes area (**No notes for this meeting** with **Add notes** when the new meeting has no typed notes), and no **Notes** or **Transcript** tabs.
+- Step 17: the banner is gone and the page now shows the **Notes** and **Transcript** tabs. Clicking **Transcript** shows the new meeting's bubbles.
 
 ### Evidence
 
@@ -71,8 +71,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the meeting opens on **Transcript** with a bubble per turn and a speaker chip apart from the words, the line added in the editor is still the last bubble after a reopen, and the processing meeting shows both tabs with the waiting state.
-- FAIL when the page opens on **Notes**, the pane shows no bubbles, a speaker's name sits inside the words, the added line is gone after the reopen, or the processing meeting shows no tabs.
+- PASS when the meeting opens on **Transcript** with a bubble per turn and a speaker chip apart from the words, the line added in the editor is still the last bubble after a reopen, and the processing meeting shows no document tabs.
+- FAIL when the page opens on **Notes**, the pane shows no bubbles, a speaker's name sits inside the words, the added line is gone after the reopen, or the processing meeting shows document tabs.
 
 ### Failure Triage
 

@@ -25,6 +25,8 @@ While a screen recording runs for the open meeting, `MeetingScreenRecordingRow` 
 
 `MeetingScreenVideoCard` lists the clips that `MeetingScreenRecordingController` holds for the meeting. It is one row that names the length or the number of parts, and it starts closed. "Show video" opens the player under it and "Hide video" closes it. With more than one clip a "Part" picker lists them as "Part 1 · time" and so on. The chosen clip plays in `MeetingVideoPlayerView`, which hosts an `AVPlayerView` with inline controls. A file that is gone shows "Screen recording unavailable".
 
+On a short page whose audio player is present, a closed screen recording draws as the `MeetingScreenVideoLine` in the head beside the linked meetings (or under them when the head is narrow), not as a card under the player. "Show video" opens the card under the player. "Hide video" returns it to the line. Tall pages and a meeting with only a video keep the card.
+
 The audio player and the video stand under each other, so neither hides the other. Starting one pauses the other.
 
 ---
