@@ -31,11 +31,12 @@ A private local `sk-code` surface for the Skilled Transcriber app fork. It carri
 
 ### How routing works
 
-`graph-metadata.json` declares `family: sk-code` and a `surface_detection` block with label `TRANSCRIBER`, role `specific`, repository path markers and content markers. The advisor reads `domains` and `intent_signals`. The shared `sk-code` hub reads the `surface_detection` block ahead of its `SKILLED` fallback. `SKILL.md` section 2b holds the machine-readable `INTENT_SIGNALS` and `RESOURCE_MAP`.
+`graph-metadata.json` declares `family: sk-code` and a `surface_detection` block with label `TRANSCRIBER`, role `specific`, repository path markers and content markers. The advisor reads `domains` and `intent_signals`. The shared `sk-code` hub reads the `surface_detection` block ahead of its `SKILLED` fallback. `ROUTER.md` holds the machine-readable `INTENT_SIGNALS` and `RESOURCE_MAP`.
 
 ### Related documents
 
 - [`SKILL.md`](./SKILL.md): contract, detection markers and routing map.
+- [`ROUTER.md`](./ROUTER.md): machine-readable intent signals, resource map and router pseudocode.
 - [`graph-metadata.json`](./graph-metadata.json): advisor identity and surface detection.
 - [`references/verification.md`](./references/verification.md): the checks before a completion claim.
 - [`changelog/v0.1.0.0.md`](./changelog/v0.1.0.0.md): first release.

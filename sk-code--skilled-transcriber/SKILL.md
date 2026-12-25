@@ -31,92 +31,18 @@ Read-only evidence for the Skilled Transcriber app fork in this repository. This
 
 ## 2. SMART ROUTING
 
-The reference map below is the human view. The machine-readable block in section 2b is the complete routing map for this skill. No other skill projects it and no drift guard mirrors it.
+The `sk-code` hub routes a request here when the `TRANSCRIBER` surface detection matches, through the path markers or content markers in `graph-metadata.json`.
+This surface covers `app/`, the packages under `app/native/`, the input method sources at `app/native/sources/cotypist-input-method/` and `scripts/app.sh`.
+The operator-facing skill lives in `sk-cli--skilled-transcriber/` at the repository root.
 
-The surface covers `app/`, the packages under `app/native/`, the input method sources at `app/native/sources/cotypist-input-method/` and `scripts/app.sh`. The operator-facing skill lives in `sk-cli--skilled-transcriber/` at the repository root.
+Read [`ROUTER.md`](./ROUTER.md) before selecting skill-local resources and open only the matched files.
+`ROUTER.md` holds the `DEFAULT_RESOURCE`, `INTENT_SIGNALS` and `RESOURCE_MAP` block and the guarded router pseudocode for all intents.
 
-- Implementation and quality: `references/swift/skilled-transcriber-swift.md`, `references/swiftui/design-system.md`, `references/swiftui/components.md`, `references/swiftui/settings-and-finite.md`.
-- Testing and debugging: `references/testing/swift-testing.md`, `references/testing/gate.md`, `references/testing/screenshots.md`, `references/debugging.md`, `references/verification.md`.
-- Build, land and app internals: `references/build-and-land.md`, `references/app-internals.md`, `references/python-and-shell.md`.
-- Privacy and docs: `references/privacy.md`, `references/docs-alignment.md`.
-- Shared implement, debug and verify doctrine: `references/workflow-implement.md`, `references/workflow-debug.md`, `references/workflow-verify.md`.
+Implementation and quality requests start at `references/swift/skilled-transcriber-swift.md` and the SwiftUI references under `references/swiftui/`.
+Testing, debugging and verification requests start at the references under `references/testing/`, `references/debugging.md` and `references/verification.md`.
+Build, app internals, privacy, docs alignment and the shared workflow doctrine live in the remaining files under `references/`.
 
-### 2b. Machine-readable routing
-
-```python
-# sk-code-skilled-transcriber owns its intent to reference routing. Paths are relative to
-# this skill root. It is the only routing map for this skill.
-DEFAULT_RESOURCE = [
-    "references/swift/skilled-transcriber-swift.md",
-    "references/verification.md",
-]
-
-INTENT_SIGNALS = {
-    "IMPLEMENTATION":      {"weight": 1, "keywords": ["implement", "build", "add feature", "change the app", "swift view", "app source"]},
-    "CODE_QUALITY":        {"weight": 1, "keywords": ["quality gate", "code quality", "comment rules", "kebab case", "header comment", "convention"]},
-    "DEBUGGING":           {"weight": 1, "keywords": ["debug", "broken", "failing test", "gate failure", "flake", "build error"]},
-    "VERIFICATION":        {"weight": 1, "keywords": ["verify", "done", "completion claim", "gate twice", "checker", "proof"]},
-    "TESTING":             {"weight": 1, "keywords": ["swift testing", "unit test", "test suite", "GATE_TEST_FILTERS", "screenshot render", "fixture"]},
-    "BUILD_AND_LAND":      {"weight": 1, "keywords": ["app.sh", "build the app", "install the app", "LocalVQE", "xcodebuild", "land the change"]},
-    "UI_DESIGN_SYSTEM":    {"weight": 1, "keywords": ["TranscriberTheme", "design system", "rem token", "dark only", "component", "SettingsRow", "action panel"]},
-    "SETTINGS":            {"weight": 1, "keywords": ["Skilled Transcriber setting", "settings definition", "TranscriberSettingControl", "SettingsPresentationCatalog", "voice restriction", "Finite Settings"]},
-    "PRIVACY":             {"weight": 1, "keywords": ["privacy", "fixture only", "meeting-notes", "local-settings.json", "config.json", "public repo", "telemetry"]},
-    "DOCS_ALIGNMENT":      {"weight": 1, "keywords": ["feature catalog", "playbook scenario", "changelog", "checker", "DOCS line", "screenshot index"]},
-    "LANGUAGE_STANDARDS":  {"weight": 1, "keywords": ["swift", "objective-c", "shell script", "python script", "shellcheck", "convention check"]},
-}
-
-RESOURCE_MAP = {
-    "IMPLEMENTATION": [
-        "references/swift/skilled-transcriber-swift.md",
-        "references/swiftui/design-system.md",
-        "references/swiftui/components.md",
-        "references/swiftui/settings-and-finite.md",
-        "references/app-internals.md",
-        "references/workflow-implement.md",
-    ],
-    "CODE_QUALITY": [
-        "references/swift/skilled-transcriber-swift.md",
-        "references/python-and-shell.md",
-    ],
-    "DEBUGGING": [
-        "references/debugging.md",
-        "assets/checklists/skilled-transcriber-debugging-checklist.md",
-        "references/workflow-debug.md",
-    ],
-    "VERIFICATION": [
-        "references/verification.md",
-        "assets/checklists/skilled-transcriber-verification-checklist.md",
-        "references/workflow-verify.md",
-    ],
-    "TESTING": [
-        "references/testing/swift-testing.md",
-        "references/testing/gate.md",
-        "references/testing/screenshots.md",
-    ],
-    "BUILD_AND_LAND": [
-        "references/build-and-land.md",
-        "references/python-and-shell.md",
-    ],
-    "UI_DESIGN_SYSTEM": [
-        "references/swiftui/design-system.md",
-        "references/swiftui/components.md",
-    ],
-    "SETTINGS": [
-        "references/swiftui/settings-and-finite.md",
-        "references/swiftui/components.md",
-    ],
-    "PRIVACY": [
-        "references/privacy.md",
-    ],
-    "DOCS_ALIGNMENT": [
-        "references/docs-alignment.md",
-    ],
-    "LANGUAGE_STANDARDS": [
-        "references/swift/skilled-transcriber-swift.md",
-        "references/python-and-shell.md",
-    ],
-}
-```
+A request that matches no intent returns `UNKNOWN_FALLBACK` with the router checklist instead of a silent default.
 
 ---
 
@@ -179,6 +105,7 @@ The frontmatter allows `Read`, `Bash`, `Grep` and `Glob` only. The surface never
 ## 7. REFERENCES AND RELATED RESOURCES
 
 - Entry: `README.md`.
+- Machine router: `ROUTER.md`.
 - Detection and graph identity: `graph-metadata.json`.
 - Checklists: `assets/checklists/`.
 - Templates: `assets/templates/`.
