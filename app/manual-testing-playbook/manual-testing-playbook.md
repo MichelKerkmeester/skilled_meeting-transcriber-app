@@ -3138,7 +3138,7 @@ Desired user-visible outcome: `Velmoor` appears with the insertion point on the 
 ### MUE-154 | Cursor overlay
 
 #### Description
-A run that clicks and types keeps the words and the stop control in the floating indicator while no marker bubble replaces them.
+The spoken words appear before the actions. Concrete action statuses such as Typing can then replace them. Cursor feedback cannot replace the indicator or its ✕ while the run is stoppable.
 
 #### Scenario Contract
 Prompt: `I want to see where Skilled Transcriber is working, without losing the words I said or the button that stops it.`
@@ -3170,14 +3170,14 @@ Desired user-visible outcome: The panel shows **Your answer**, the option button
 ### MUE-156 | Computer use settings
 
 #### Description
-The section shows its rows, the timeout keeps a new value after leaving the pane and a command ends on Failed while Enable planner is off.
+The section shows Enable planner, Planner provider, Planner model and Execution timeout, plus Thinking only when the planner is non-local and ReasoningEffortPolicy.selectableEfforts(for: plannerModel) is nonempty. A missing Thinking row when that condition is false is not a failure. The timeout keeps a new value after leaving the pane. With Enable planner off, the desktop request Open TextEdit ends on Failed with "CUA planner is disabled."
 
 #### Scenario Contract
 Prompt: `I want to look at the computer use settings, shorten the timeout and see what happens when I switch the planner off.`
 
 Needs: network-backend, permission
 
-Desired user-visible outcome: The rows named in step 2 appear with their values, the timeout keeps 30 after leaving the pane and the spoken command ends on **Failed** with TextEdit staying closed.
+Desired user-visible outcome: PASS requires Enable planner, Planner provider, Planner model and Execution timeout, plus Thinking only when the planner is non-local and ReasoningEffortPolicy.selectableEfforts(for: plannerModel) is nonempty. A missing Thinking row when that condition is false is not a failure. The timeout keeps 30 after leaving the pane. With Enable planner off, the desktop request Open TextEdit ends on **Failed** with "CUA planner is disabled." and TextEdit stays closed.
 
 #### Test Execution
 > **Feature File:** [MUE-156](computer-use/computer-use-settings.md)
@@ -3381,7 +3381,7 @@ Desired user-visible outcome: The imported meeting shows **Imported from Granola
 
 ---
 
-## 21. COMMAND LINE (`MUE-169..MUE-182`, `MUE-221..MUE-241`, `MUE-243`, `MUE-249`)
+## 21. COMMAND LINE (`MUE-169..MUE-182`, `MUE-221..MUE-241`, `MUE-243`, `MUE-249`, `MUE-272`)
 
 ### MUE-169 | Show the command spec
 
@@ -4110,14 +4110,14 @@ Desired user-visible outcome: The switch stays on, Skilled Transcriber appears i
 ### MUE-190 | Application menus
 
 #### Description
-The **View** and **Edit** commands select the named dashboard pages and present the search field, and the meeting commands stay greyed while no meeting records.
+The **View** and **Edit** commands select the named dashboard pages and present the search field. Stop Recording stays greyed while no meeting records. Discard and Stop Processing… is greyed only when there is no recording and no discardable stop. It is enabled for a discardable stopped meeting even though no meeting is recording.
 
 #### Scenario Contract
 Prompt: `I want to move between the main pages from the menu bar and find the search field there.`
 
 Needs: none
 
-Desired user-visible outcome: **Dictations** and **Meetings** select those sidebar pages, Command-3 selects **People**, the third row in the default order, Command-F shows the search field and, in the chat window, Find in chat, and both meeting commands stay greyed while no meeting records.
+Desired user-visible outcome: **Dictations** and **Meetings** select those sidebar pages. Command-3 selects **People**, the third row in the default order. Command-F shows the search field and, in the chat window, Find in chat. Stop Recording stays greyed while no meeting records. Discard and Stop Processing… is greyed only when there is no recording and no discardable stop. It is enabled for a discardable stopped meeting even though no meeting is recording.
 
 #### Test Execution
 > **Feature File:** [MUE-190](app-shell/app-menus.md)
@@ -4129,7 +4129,7 @@ Desired user-visible outcome: **Dictations** and **Meetings** select those sideb
 Setup shows eight steps in seven views. It offers **Continue** for a model already on disk and ends on the **Meetings** page of the dashboard.
 
 #### Scenario Contract
-Prompt: `I am starting Skilled Transcriber for the first time and want setup for meeting notes without granting every permission now.`
+Prompt: `I am starting Skilled Transcriber for the first time and want setup for meeting notes and dictation without granting every permission now.`
 
 Needs: model-download
 
@@ -4190,14 +4190,14 @@ Desired user-visible outcome: The guide appears over System Settings with the dr
 ### MUE-195 | Shortcuts screen
 
 #### Description
-The table lists every shortcut under prominent area headings, Escape during a capture keeps the saved dictation key, a captured chord replaces it in its cell and a taken key shows an amber conflict note. One conflict starts Replace shortcut, and several conflicts are visited in table order and wrap.
+The table lists every shortcut under prominent area headings, Escape during a capture keeps the saved dictation key, a captured chord replaces it in its cell and a non-exempt taken key shows an amber conflict note. One conflict starts Replace shortcut, and several conflicts are visited in table order and wrap. The exact shipped meeting-recording key is exempt only from the common-key warning on a fresh default configuration. Other global, menu and list conflicts still apply, and custom chords undergo the common-key check normally.
 
 #### Scenario Contract
 Prompt: `I want to give dictation a different key and see what happens when I change my mind halfway.`
 
 Needs: none
 
-Desired user-visible outcome: The cell takes the captured chord, Escape leaves the key from step 2 in place, Command-J on Quill shows a conflict note, one conflict starts Replace shortcut and Escape keeps the old keys, several conflicts are visited in table order and wrap, and the search finds rows by key.
+Desired user-visible outcome: The cell takes the captured chord. Escape leaves the key from step 2 in place. Command-J on Quill shows a conflict note. One conflict starts Replace shortcut and Escape keeps the old keys. Several conflicts are visited in table order and wrap. The search finds rows by key. The shipped meeting key has no common-key warning on the fresh default configuration, while a custom chord does.
 
 #### Test Execution
 > **Feature File:** [MUE-195](app-shell/shortcuts-screen.md)
@@ -4213,7 +4213,7 @@ Prompt: `I want to check that Skilled Transcriber is always dark and looks like 
 
 Needs: none
 
-Desired user-visible outcome: The pane offers the overlay theme picker in its **Themes** section while having no accent or light theme choice, the window stays dark when the Mac is set to Light, controls are gray or white with no blue or green, sidebar text is not cut off, and the three text levels stay distinct.
+Desired user-visible outcome: The pane offers the overlay theme picker in its **Themes** section while having no accent or light theme choice, the window stays dark when the Mac is set to Light, plain controls are gray or white with no blue, and switches that are on have a green track. Sidebar text is not cut off, and the three text levels stay distinct.
 
 #### Test Execution
 > **Feature File:** [MUE-196](app-shell/theme.md)
@@ -4401,11 +4401,11 @@ Desired user-visible outcome: Each button opens its own named alert, **Cancel** 
 Right-clicking, Control-clicking or pressing Shift-F10 on an item opens the shared action panel anchored to it with only that item's actions, and Command-K labels its item and page groups.
 
 #### Scenario Contract
-Prompt: `I want to right-click a meeting and see its own actions in the action panel below it, not the menu bar or the whole page.`
+Prompt: `I want to right-click a meeting and see its own actions in a floating action panel, not the menu bar or the whole page.`
 
 Needs: none
 
-Desired user-visible outcome: The item's actions open below the row, flip above near the bottom edge, close on outside click, Escape, scroll, resize and window resign with focus back in the list, a disabled row opens no menu, VoiceOver lands in the search field, and Command-K labels both groups.
+Desired user-visible outcome: The item's actions open in a floating panel at the derived screen point whose x is the secondary click's `pointX` and whose y comes from the item anchor's `minY`. The panel flips and clamps inside the screen visible frame with the 12-point context margin. Outside click, Escape, resize and window resign close it with focus back in the list. No menu opens for a disabled item or empty resolved item sections. An editable row keeps its menu when one action is disabled. VoiceOver lands in the search field. Command-K labels both groups.
 
 #### Test Execution
 > **Feature File:** [MUE-255](app-shell/item-context-menu.md)
@@ -4417,7 +4417,7 @@ Desired user-visible outcome: The item's actions open below the row, flip above 
 A narrow window starts with the 68 point icon rail, opens the full sidebar as an overlay above the detail and closes it on every path while remembering the wide collapse choice.
 
 #### Scenario Contract
-Prompt: `When it gets narrow the sidebar should start as the rail and open over the page, then close when I touch outside, press the close button or Escape, pick a destination or widen the window again.`
+Prompt: `When it gets narrow the sidebar should start as the rail and open over the page, then close when I touch outside, press the close button, Escape or Control-Command-S, pick a destination or widen the window again.`
 
 Needs: none
 
@@ -4430,7 +4430,7 @@ Desired user-visible outcome: The compact window starts as the rail, the overlay
 ### MUE-258 | Phosphor icons
 
 #### Description
-Every changeable glyph in the app is a generated Phosphor SwiftUI vector: Bold for line glyphs, Fill for state glyphs, Regular for display sizes of 24 points and up, with composed badges for the weak matches and a read-time translation for stored SF Symbol names.
+Every changeable glyph in the app is a generated Phosphor SwiftUI vector: Bold for line glyphs, Fill for state glyphs, Regular for display sizes of 24 points and up, with composed badges on the sixteen weak matches and a read-time translation for stored SF Symbol names.
 
 #### Scenario Contract
 Prompt: `I want all the icons in the app to come from the Phosphor library, with bold line icons, filled state icons and the same meaning for the old badge icons.`
@@ -4446,7 +4446,7 @@ Desired user-visible outcome: Every shared icon surface draws Phosphor glyphs in
 ### MUE-242 | Main window zoom
 
 #### Description
-A zoom scales the main window and nothing else, keeps a running recording, an input method composition and the notes undo stack intact, answers its shortcuts on both layouts and leaves a usable page at 200 percent at the window minimum.
+A zoom scales the main window and its presented surfaces, the Agent terminal font in the separate chat window and the onboarding window, while the documented floating exemptions stay fixed. It keeps a running recording, an input method composition and the notes undo stack intact, answers its shortcuts on both layouts and leaves a usable page at 200 percent at the window minimum.
 
 #### Scenario Contract
 Prompt: `I want to make the Skilled Transcriber window larger and smaller like a web page, also while a meeting records.`
