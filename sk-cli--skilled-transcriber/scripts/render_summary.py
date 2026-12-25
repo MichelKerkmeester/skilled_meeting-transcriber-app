@@ -67,7 +67,7 @@ import tempfile
 import time
 from datetime import date, datetime
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, List, Optional, Sequence, Set, Tuple
 
 DEFAULT_CLI = "/Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli"
 DEFAULT_SUPPORT = Path.home() / "Library/Application Support/Skilled Transcriber"
@@ -1060,6 +1060,21 @@ def render_one(cli: str, meeting_id: int, speaker_map: Optional[Dict[str, str]],
     return meeting, meta, body, warnings, word_count
 
 
+def select_all_meeting_ids(cli: str, db_path: Optional[str], excluded: Set[int]) -> List[int]:
+    """Read every live meeting id, widening the CLI window until it is not full."""
+    limit = 10000
+    selected: Dict[int, None] = {}
+    while True:
+        listed = run_cli(cli, ["meetings", "list", "--limit", str(limit)], db_path)
+        rows = listed.get("data") or []
+        for row in rows:
+            if isinstance(row, dict) and "id" in row and int(row["id"]) not in excluded:
+                selected[int(row["id"])] = None
+        if len(rows) < limit:
+            return list(selected)
+        limit += 10000
+
+
 def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     """Parse command-line options."""
     parser = argparse.ArgumentParser(description="Render a meeting summary in the canonical format.")
@@ -1145,11 +1160,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             return 1
 
         if args.all:
-            listed = run_cli(cli, ["meetings", "list", "--limit", "10000"], args.db_path)
-            rows = listed.get("data") or []
-            excluded = set(args.exclude)
-            ids = [int(row["id"]) for row in rows
-                   if isinstance(row, dict) and "id" in row and int(row["id"]) not in excluded]
+            ids = select_all_meeting_ids(cli, args.db_path, set(args.exclude))
             changed = 0
             errors = 0
             for mid in ids:

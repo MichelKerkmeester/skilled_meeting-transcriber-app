@@ -748,6 +748,18 @@ class ExportTreeTests(unittest.TestCase):
         self.assertEqual(self.run_script("--all").returncode, 0)
         self.assertIn("version two", self.text(PLAIN))
 
+    def test_a_new_write_with_an_unsaved_record_exits_one(self):
+        self.meeting(1)
+
+        def fail_save(record):
+            record.error = OSError(errno.EIO, "Input/output error")
+
+        with mock.patch.object(export_notes.Record, "save", fail_save):
+            done = self.run_script("--all")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("Warning: the record of written files was not saved", done.stderr)
+        self.assertIn("body 1", self.text(PLAIN))
+
     def test_a_replace_the_disk_refuses_is_done_by_the_next_run(self):
         self.start_over()
         self.run_script("--all")

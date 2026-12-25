@@ -729,16 +729,19 @@ def summary_apply_notes_mode(args: argparse.Namespace) -> int:
             failed.append((mid, str(exc)[:ERROR_DETAIL_CHARS]))
             continue
         old_notes = meeting.get("formattedNotes") or ""
-        if old_notes == text:
-            skipped += 1
-            print(f"skip {mid} unchanged")
-            continue
         if has_written_notes(meeting):
             failed.append((mid, "written_notes"))
             continue
         made_from = generated_source(generated / f"{mid}.json")
-        if made_from and made_from != source_hash(meeting):
+        if not made_from:
+            failed.append((mid, "missing_source"))
+            continue
+        if made_from != source_hash(meeting):
             failed.append((mid, "changed_since_generate"))
+            continue
+        if old_notes == text:
+            skipped += 1
+            print(f"skip {mid} unchanged")
             continue
         if args.dry_run:
             print(f"would-apply {mid}")

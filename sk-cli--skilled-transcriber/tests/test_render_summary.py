@@ -9,6 +9,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -390,6 +391,21 @@ class NothingIsLostTests(unittest.TestCase):
             body, _, again = render(notes, ("Meeting", "Daily", "", "Stand-up")[case % 4])
             self.assertEqual(set(re.findall(r"word\d+", notes)), set(re.findall(r"word\d+", body)), notes)
             self.assertEqual(body, again, notes)
+
+
+class SelectAllTests(unittest.TestCase):
+    def test_selection_widens_until_every_live_meeting_is_covered(self):
+        first = [{"id": number} for number in range(1, 10001)]
+        second = [{"id": 10001}, {"id": 2}]
+        with mock.patch.object(rs, "run_cli", side_effect=[{"data": first}, {"data": second}]) as run:
+            ids = rs.select_all_meeting_ids("fixture", None, {2})
+        self.assertEqual(len(ids), 10000)
+        self.assertEqual(ids[-1], 10001)
+        self.assertNotIn(2, ids)
+        self.assertEqual([call.args[1] for call in run.call_args_list], [
+            ["meetings", "list", "--limit", "10000"],
+            ["meetings", "list", "--limit", "20000"],
+        ])
 
 
 class WriteTests(unittest.TestCase):

@@ -159,6 +159,8 @@ class RunTests(unittest.TestCase):
                             "selected_template_skeleton) VALUES (?, 'Invented', ?, 1, 'Old', '## Old layout')",
                             (number, "## Old\nold"))
             (self.home / "out" / "generated" / f"{number}.md").write_text(NEW)
+            source = rm.source_hash({"formattedNotes": "## Old\nold", "rawTranscript": "[09:00:01] Speaker 1: hi"})
+            (self.home / "out" / "generated" / f"{number}.json").write_text(json.dumps({"source": source}))
         self.db.commit()
         templates = [{"id": rm.MEETING_TEMPLATE_ID, "name": "Meeting", "prompt": "new meeting prompt"},
                      {"id": rm.DAILY_TEMPLATE_ID, "name": "Daily", "prompt": "new daily prompt", "skeleton": "## New layout"}]
@@ -238,6 +240,23 @@ class RunTests(unittest.TestCase):
         self.assertIn("FAIL 1 written_notes", done.stdout)
         self.assertIn("FAIL 2 written_notes", done.stdout)
         self.assertEqual(self.rows("formatted_notes")[:2], before[:2])
+
+    def test_a_missing_or_malformed_source_is_not_treated_as_fresh(self):
+        for content in (None, "not json", "{}", '{"source": ""}'):
+            with self.subTest(content=content):
+                path = self.home / "out" / "generated" / "1.json"
+                if content is None:
+                    path.unlink()
+                else:
+                    path.write_text(content)
+                before = self.rows("formatted_notes")
+                for extra in ([], ["--dry-run"]):
+                    done = self.run_script("--apply-notes", "--ids", "1", *extra)
+                    self.assertEqual(done.returncode, 1)
+                    self.assertIn("FAIL 1 missing_source", done.stdout)
+                    self.assertEqual(self.rows("formatted_notes"), before)
+                source = rm.source_hash({"formattedNotes": "## Old\nold", "rawTranscript": "[09:00:01] Speaker 1: hi"})
+                path.write_text(json.dumps({"source": source}))
 
     def test_a_summary_edited_after_the_generation_is_not_replaced(self):
         made_from = {"formattedNotes": "## Old\nold", "rawTranscript": self.rows("raw_transcript")[0]}

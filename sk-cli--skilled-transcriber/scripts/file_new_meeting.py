@@ -600,14 +600,18 @@ def main() -> int:
         return 1
     else:
         # Start the move only after a filing that returned, so a failed filing leaves the export alone.
+        failed = False
         try:
             start_export_move(meeting_id, db_path, args.dry_run)
         except OSError as exc:
+            failed = True
             print(f"Error: meeting {meeting_id}: export move not started: {exc}", file=sys.stderr)
         try:
             start_summary_format(meeting_id, db_path, args.dry_run)
         except OSError as exc:
+            failed = True
             print(f"Error: meeting {meeting_id}: summary formatter not started: {exc}", file=sys.stderr)
+        return 1 if failed else 0
     return 0
 
 

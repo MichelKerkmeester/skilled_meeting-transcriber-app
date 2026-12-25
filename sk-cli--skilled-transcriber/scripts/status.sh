@@ -118,10 +118,12 @@ print("|".join([
     str(cfg.get("meeting_hook_path") or ""),
     str(cfg.get("auto_export_markdown_enabled")),
     str(cfg.get("auto_export_markdown_folder_path") or ""),
+    str(cfg.get("auto_export_markdown_content") if cfg.get("auto_export_markdown_content") in ("notes", "transcript", "full_meeting") else "notes"),
+    str(cfg.get("auto_export_file_format") if cfg.get("auto_export_file_format") in ("markdown", "pdf", "markdown_and_pdf") else "markdown"),
 ]))
 PY
 )"
-    IFS='|' read -r templates default words icloud backend hook hook_path export_on export_path <<<"${summary}"
+    IFS='|' read -r templates default words icloud backend hook hook_path export_on export_path export_content export_format <<<"${summary}"
     if [[ ",${templates}," == *",Meeting,"* && ",${templates}," == *",Daily,"* ]]; then
         ok "templates: ${templates}; default ${default}; summaries via ${backend}"
     else
@@ -142,10 +144,12 @@ PY
     fi
     if [[ "${export_on}" == "False" ]]; then
         ok "export: off"
-    elif [[ "${export_path}" == "${EXPORT_DIR}" ]]; then
-        ok "export: on, notes to meeting-notes/"
-    else
+    elif [[ "${export_path}" != "${EXPORT_DIR}" ]]; then
         bad "export: on to ${export_path:-no folder}, only the repository-root meeting-notes/ is approved"
+    elif [[ "${export_format}" == "pdf" ]]; then
+        bad "export: on, ${export_content} as pdf to meeting-notes/, but no Markdown is written"
+    else
+        ok "export: on, ${export_content} as ${export_format} to meeting-notes/"
     fi
 else
     bad "config: ${CONFIG} is missing"

@@ -11,6 +11,7 @@ invented folders and titles, so the tests prove every rule kind without any
 real folder or meeting title in the repository.
 """
 
+import io
 import json
 import os
 import sqlite3
@@ -155,6 +156,33 @@ class HookRunTests(unittest.TestCase):
             con.close()
             entry = json.loads((Path(tmp) / hook.JOURNAL_NAME).read_text().splitlines()[-1])
             self.assertEqual((entry["outcome"], entry["rule"], entry["folder"]), ("filed", 5, "Dailies / D. Growth"))
+
+
+class HookMainTests(unittest.TestCase):
+    def test_helper_start_failures_return_one_after_both_attempts(self):
+        event = json.dumps({"schemaVersion": 1, "event": "meeting.completed", "kind": "meeting", "id": 7})
+        for export_error, summary_error in ((True, False), (False, True), (True, True)):
+            with self.subTest(export_error=export_error, summary_error=summary_error):
+                with mock.patch.object(hook, "run"), \
+                        mock.patch.object(hook, "start_export_move", side_effect=OSError("export") if export_error else None) as export, \
+                        mock.patch.object(hook, "start_summary_format", side_effect=OSError("summary") if summary_error else None) as summary, \
+                        mock.patch.object(sys, "argv", ["file_new_meeting.py"]), \
+                        mock.patch("sys.stdin", io.StringIO(event)), \
+                        mock.patch("sys.stderr", io.StringIO()):
+                    self.assertEqual(hook.main(), 1)
+                export.assert_called_once()
+                summary.assert_called_once()
+
+    def test_helper_start_success_returns_zero(self):
+        event = json.dumps({"schemaVersion": 1, "event": "meeting.completed", "kind": "meeting", "id": 7})
+        with mock.patch.object(hook, "run"), \
+                mock.patch.object(hook, "start_export_move") as export, \
+                mock.patch.object(hook, "start_summary_format") as summary, \
+                mock.patch.object(sys, "argv", ["file_new_meeting.py"]), \
+                mock.patch("sys.stdin", io.StringIO(event)):
+            self.assertEqual(hook.main(), 0)
+        export.assert_called_once()
+        summary.assert_called_once()
 
 
 if __name__ == "__main__":

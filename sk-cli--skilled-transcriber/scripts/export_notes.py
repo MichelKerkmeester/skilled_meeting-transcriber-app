@@ -1334,7 +1334,7 @@ def main() -> int:
         print(f"Warning: the record of written files was not saved: {reason}", file=sys.stderr)
     changes = sum(1 for line in report if line.split(" ", 1)[0] in ("wrote", "updated", "moved", "replaced", "removed"))
     print(f"{'dry run: ' if args.dry_run else ''}{changes} changes, {unplaced} left in place")
-    return 1 if unplaced else 0
+    return 1 if unplaced or library.record.error is not None else 0
 
 
 if __name__ == "__main__":
