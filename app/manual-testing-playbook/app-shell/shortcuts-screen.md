@@ -47,7 +47,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 1: one search field, **Search settings and shortcuts…**, the columns **Action**, **Shortcut** and **Scope**, groups starting with **Recording**, **Dictation** and **Quill and Computer Use**, and rows such as **Quit Skilled Transcriber** marked **Fixed**.
+- Step 1: one search field, **Search settings and shortcuts…**, the columns **Action**, **Shortcut**, **Scope** and **Availability**, groups starting with **Recording**, **Dictation** and **Quill and Computer Use**, and rows such as **Quit Skilled Transcriber** marked **Fixed**.
 - Step 2: the **Hold to dictate** row shows one key cap and the scope **Global**.
 - Step 3: the cell reads **Press keys…** with a coral dot and the action bar reads **Recording: press the new keys** with **Clear** and **Cancel**, and **Actions** in the Settings header shows no key cap.
 - Step 4: the cell shows the key from step 2 again and the action bar shows the shortcut count.
