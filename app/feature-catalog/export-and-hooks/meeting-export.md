@@ -21,13 +21,21 @@ The Export menu on a meeting writes its notes, transcript or full record to a Ma
 
 ## 2. HOW IT WORKS
 
+### Core behavior
+
 `MeetingExporter.export` builds the Markdown with `buildMarkdown` and opens a save panel named after the meeting. `suggestedFilename` keeps the alphanumeric parts of the title in lowercase and adds `-notes`, `-transcript` or nothing. For a note-only meeting or a Granola import the notes item exports the notes the meeting view displays, through `notesExportOverride`.
+
+### Speaker names
 
 The meeting view passes the applied speaker names to the export. `buildMarkdown` runs the stored transcript through `SpeakerNameLayer.resolve`, so a label such as "Speaker 2" at the start of a line shows the applied name. A name that is empty or is only an address or a phone number is left out. The stored transcript keeps its numbered labels.
 
 Notes that a person typed into the transcript of a meeting without a summary export with the applied names. When their copy of the transcript is older or cut, the whole transcript follows them.
 
+### Formats
+
 The format is chosen on the Export page, where each content has a row for PDF and one for Markdown, and the save panel opens with that format. Markdown writes a `.md` file. PDF renders the Markdown through `buildAttributedString` and `writePDF`. Both paths open the finished file, and both report "Export Failed" when the write fails.
+
+### File header
 
 The header of the file holds the title, the date, the duration and the word count, and it adds the template name when the meeting has one. A Granola import shows "Created in Granola" and "Source: Imported from Granola" in place of the date and the duration. `MeetingExportBranding` appends a logo footer to the Markdown and stamps the same footer on each PDF page.
 

@@ -21,13 +21,23 @@ The user meets it in Settings, in the "Advanced" section, where "Enable post-mee
 
 ## 2. HOW IT WORKS
 
+### Payload
+
 `MeetingHookRunner` builds a `MeetingHookEvent` in `dispatchCompletedMeetingHook`, with `schemaVersion` 1, the event "meeting.completed", the kind "meeting", the meeting id and the completion time. It then runs the hook away from the work that saved the meeting.
+
+### Running the hook
 
 `executeIfConfigured` needs `meetingHookEnabled` and an absolute `meetingHookPath` that names an existing runnable file. It starts the file directly, writes the JSON payload to standard input, discards standard output and keeps up to `maxLoggedStandardErrorBytes` of standard error. It closes standard input after the write. An empty path, a relative path, a missing file or a file that is not runnable each end the run with a log line.
 
+### When the hook cannot run
+
 A hook that is on and cannot run is not only a log line. The Meetings page shows the notice "Your post-meeting script needs attention" with the reason and **Open settings**. The notice goes when the script can run or the hook is off.
 
+### The moved filing script
+
 `MovedSkillPaths` follows one known move. The filing script `scripts/file_new_meeting.py` of the Skilled Transcriber skill went into the folder `sk-cli--skilled-transcriber/` of the same repository. When the file at the stored path is gone and the stored path still names the old script location, and the script is at the new place, the app runs it there and stores the new path. No other path is changed. When the repository still holds the earlier script, the app passes `--db` with its own library, so the meeting is filed in the library that holds it.
+
+### Timeout and log
 
 The runner waits up to `meetingHookTimeoutSeconds`, never less than 1. On timeout it sends `SIGTERM` to the process group the hook leads or to the hook alone when it does not lead a group. It waits up to one second and then sends `SIGKILL`, to a group in every case and to a lone hook only when it still runs. The log names each step. A successful run writes "started" and then "completed" with `exit=0`. A failed run writes "failed" with the exit status or the signal. A timeout writes "timed out". A failed or timed out run adds a bounded `stderr=` excerpt. The system log gets the same lines without the path of the script, the excerpt and the text of an error, because those can name the account or a meeting. Past `maxLogBytes` the log moves to `meeting-hook.log.1`.
 
