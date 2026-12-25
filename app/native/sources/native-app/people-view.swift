@@ -219,7 +219,8 @@ struct PeopleView: View {
                         query: Binding(get: { list.panel.query }, set: { list.panel.query = $0 }),
                         onQueryChanged: { list.panel.selection = nil },
                         onRun: { runPanelAction($0) },
-                        onDismiss: { list.panel.close() }
+                        onDismiss: { list.panel.close() },
+                        listedSections: list.panel.currentSections(root: state.root)
                     )
                 }
             }

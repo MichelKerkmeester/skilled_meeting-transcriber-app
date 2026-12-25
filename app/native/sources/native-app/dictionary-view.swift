@@ -1129,6 +1129,7 @@ struct DictionaryView: View {
                 sections: panel.visibleSections(root: root),
                 selectedID: panel.selectedID(root: root),
                 query: $panel.query,
+                listedSections: panel.currentSections(root: root),
                 onRun: run
             )
             .transcriberActionPanelInset()

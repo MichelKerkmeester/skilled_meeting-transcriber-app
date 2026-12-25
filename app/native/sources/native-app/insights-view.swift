@@ -1984,6 +1984,7 @@ struct InsightsView: View {
                 placeholder: "Search insights actions…",
                 queryLabel: "Search insights actions",
                 onBack: { panel.back() },
+                listedSections: panel.currentSections(root: root),
                 onRun: runPanelAction
             )
             .transcriberActionPanelInset()
