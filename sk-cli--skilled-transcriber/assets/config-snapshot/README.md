@@ -31,7 +31,7 @@ The live copies in Skilled Transcriber are the ones that work. A session reads t
 
 Restore a snapshot with Skilled Transcriber closed and a dated backup taken, as [`../../references/templates-and-vocabulary.md`](../../references/templates-and-vocabulary.md) explains. Refresh a snapshot whenever you change a template or a word in Skilled Transcriber, and update its `snapshot_date`.
 
-To make the skill yours, replace these files with your own templates, words and recording defaults. The example custom words are placeholders; export your live words to replace them. `sk-cli--skilled-transcriber/scripts/status.sh` checks for the template names, so change them there too.
+To make the skill yours, replace the prompts, skeletons and recording defaults in these files, keeping the two template ids 7B1E6A52-3C4D-4E8F-9A10-BA57E2000001 (Meeting) and 7B1E6A52-3C4D-4E8F-9A10-BA57E2000002 (Daily). `scripts/resummarize_meetings.py` matches the templates by those ids (`MEETING_TEMPLATE_ID`, `DAILY_TEMPLATE_ID`), requires both, and validates against `DAILY_HEADINGS` only for the template named `Daily` (`DAILY_TEMPLATE_NAME`). `scripts/status.sh` checks the names `Meeting` and `Daily`. `scripts/render_summary.py` treats only the `CANONICAL_TEMPLATES` names `""`, `"auto"`, `"meeting"` and `"daily"` as canonical. A different id or name needs those constants and name checks changed too. The example custom words are placeholders. Replace entries under `custom_words` with your own, keeping each entry's id and the file's `snapshot_date` (`scripts/vocabulary.py export` writes the portable array for `transcriber-cli transcribe --dictionary`, not this snapshot's wrapped shape).
 
 ---
 
