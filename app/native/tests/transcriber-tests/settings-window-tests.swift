@@ -322,6 +322,18 @@ struct SettingsWindowRoutingTests {
         #expect(SettingsSectionEmphasis.rest.weight == .regular)
     }
 
+    // Fails when the open section greys in the header tabs during a search without results,
+    // while it stays white and plated in the side list.
+    @Test("The open section keeps the primary ink in the header tabs during a search")
+    func openSectionKeepsPrimaryInkInTabs() throws {
+        let open = TranscriberToolbarTab(id: "general", title: "General", symbol: "gear", isHit: true)
+        #expect(open.ink(isSelected: false) == TranscriberTheme.textPrimary)
+        let page = try SettingsWindowTestSources.source("settings-page.swift")
+        #expect(page.contains("isDimmed: searching && hits[tab] == nil && tab != appState.selectedSettingsTab"))
+        #expect(page.contains("isHit: searching && (hits[tab] != nil || tab == appState.selectedSettingsTab)"))
+        #expect(page.contains("showsSelection: !searching"))
+    }
+
     // Fails when a Jump to section panel is handed more height than is left under its top.
     @Test("The jump panel's room ends 12 above its surface, counted before the zoom")
     func jumpPanelRoom() {

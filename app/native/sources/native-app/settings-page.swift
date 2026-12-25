@@ -886,8 +886,8 @@ struct SettingsPageView: View {
         let tabs = SettingsTab.allCases.map { tab in
             TranscriberToolbarTab(id: tab, title: tab.title, symbol: tab.symbol,
                                   badge: searching ? hits[tab].map { .count($0) } : updateBadge(tab),
-                                  isDimmed: searching && hits[tab] == nil,
-                                  isHit: searching && hits[tab] != nil)
+                                  isDimmed: searching && hits[tab] == nil && tab != appState.selectedSettingsTab,
+                                  isHit: searching && (hits[tab] != nil || tab == appState.selectedSettingsTab))
         }
         return TranscriberToolbarTabs(tabs: tabs, selection: tabSelection, accessibilityLabel: "Settings sections",
                                       distributesWidth: true, showsSelection: !searching, scrolls: true)
