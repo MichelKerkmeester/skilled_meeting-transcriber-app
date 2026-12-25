@@ -209,20 +209,6 @@ enum InsightsCardEditingMetrics {
     static var dragMinimumDistance: CGFloat { rem(2) }
 }
 
-/// Hides what a card control draws while the control itself stays whole. SwiftUI takes a button of
-/// no opacity away from the keyboard and from VoiceOver, and the grip is where both reach the card.
-/// A nearly clear button stays with them too, but every card's controls are then drawn for nobody,
-/// and the streak squares of a fresh page took seconds longer to reach their size.
-struct InsightsCardControlStyle: ButtonStyle {
-    let base: TranscriberButtonStyle
-    let isVisible: Bool
-
-    func makeBody(configuration: Configuration) -> some View {
-        base.makeBody(configuration: configuration)
-            .opacity(isVisible ? 1 : 0)
-    }
-}
-
 // MARK: - 4. CARD FLOW LAYOUT
 /// Places every card as a direct child of one layout, so a reorder moves its identity rather than
 /// rebuilding it inside a new row. The packing rule is the same pure rule the layout tests read.
@@ -394,8 +380,8 @@ struct InsightsEditableCard<Content: View>: View {
                            height: InsightsCardEditingMetrics.controlHeight)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(InsightsCardControlStyle(base: .transcriber(.quiet, compresses: false),
-                                                  isVisible: showsControls))
+            .buttonStyle(TranscriberRevealedButtonStyle(base: .transcriber(.quiet, compresses: false),
+                                                        isVisible: showsControls))
             .insightsCardDrag(actions, dragSession: dragSession, source: .grip)
             .dragHandCursor(identifier: "insights-card-grip-\(card.rawValue)",
                             isDragging: gripDragging, isVisible: showsControls)
@@ -418,7 +404,7 @@ struct InsightsEditableCard<Content: View>: View {
             Button(action: actions.hide) {
                 TranscriberButtonLabel("Hide", leading: .eyeSlash)
             }
-            .buttonStyle(InsightsCardControlStyle(base: .transcriber(.secondary), isVisible: showsControls))
+            .buttonStyle(TranscriberRevealedButtonStyle(base: .transcriber(.secondary), isVisible: showsControls))
             .accessibilityLabel("Hide \(card.title)")
             .accessibilityIdentifier("insights-card-hide-\(card.rawValue)")
             .transcriberForcedFocus()

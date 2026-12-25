@@ -16,6 +16,7 @@ The one filled, tinted, bordered or quiet action control. Tier 1, a single compo
 - Use `recording` only for a live stop or record action.
 - Use `destructive` or `destructiveTinted` for a destructive action, or pass `role: .destructive`.
 - Use `TranscriberIconButtonStyle` for an icon-only action and `TranscriberTextButton` for a text link action.
+- Use `TranscriberRevealedButtonStyle(base:isVisible:)` for a button that shows on hover or keyboard focus only. It hides the drawing at rest and keeps the button for VoiceOver and the keyboard. Never rest such a button at a nearly clear opacity, because it is then still drawn.
 - Never pass a bare string label to a filled or bordered button, because its text would touch the edge. Use `TranscriberButtonLabel`.
 - Never add a private `ButtonStyle` in a screen.
 

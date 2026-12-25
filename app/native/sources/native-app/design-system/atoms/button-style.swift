@@ -95,6 +95,20 @@ struct TranscriberButtonStyle: ButtonStyle {
     }
 }
 
+/// The Transcriber button style for a control that shows on hover or keyboard focus only. It hides
+/// what the control draws while the control itself stays whole. SwiftUI takes a button of no opacity
+/// away from the keyboard and from VoiceOver. A nearly clear button stays with them, but it is still
+/// drawn for nobody, and on a page of many cards that held back the charts' entrance by seconds.
+struct TranscriberRevealedButtonStyle: ButtonStyle {
+    let base: TranscriberButtonStyle
+    let isVisible: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        base.makeBody(configuration: configuration)
+            .opacity(isVisible ? 1 : 0)
+    }
+}
+
 // MARK: - 2. TRANSCRIBER BUTTON STYLE SHORTHAND
 extension ButtonStyle where Self == TranscriberButtonStyle {
     static func transcriber(
