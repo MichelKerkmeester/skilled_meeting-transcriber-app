@@ -1859,6 +1859,11 @@ Said on 25 December at about 08:54: "Only use muse ember btw as its vheaper than
 - Q126, 25 December about 10:45, to whether the pause should stay: "Vibe has api usage left in subcription plan if you use cli pi bolt itnwill use that, but lets only ise mistral 5 flash high through it". Work goes on. Every worker, screens included, is Mistral 5 Flash at high through Pi on the allowance of the plan. Nothing runs on opencode-go, which replaces Q109 and Q115 for now and cancels the model comparison of Q112. When the allowance ends all workers pause and nothing is bought.
 - Q127, 25 December about 10:55: "Prioritie widget depreciation". Packet 136 is built at once, before packet 134.
 
+### Q128 and Q129
+
+- Q128, 25 December about 11:25, four messages: "btw for insights, we want the dashboard to be editable with drag n drop feature where you can drag n drop cards around the grid, and decide to add or hide certain cards", "SImilar to widgets idea but for insights", "I want it all be able to be done from existing insights page so no new edit page", "just upgrade insights so all cards are drag n droppable and has controls etc to access avaialble cards, hide one etc". Read as: no editing mode and no edit page. Every card can always be dragged and hidden, and one Cards button lists all cards. Card sizes stay fixed. Packet 137.
+- Q129, 25 December about 11:28: "we also want to be able to drag the side bar nav categories, currently you can only drag n drop items within a category, but should also be possible to for example place capture above library". Library, Capture and App all move, Settings stays at the foot. Packet 138.
+
 ## Appendix: Goal Decisions Before the 2026-12-21 Cut
 
 The goal was over its size limit, so its decisions were shortened. These are the earlier rows word for word. Where a row differs from `goal.md`, `goal.md` wins.
