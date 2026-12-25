@@ -129,7 +129,7 @@ struct MeetingChatSourcesView: View {
                             TranscriberIcon(.fileText, size: TranscriberTheme.glyphMedium).foregroundStyle(TranscriberTheme.textSecondary)
                             Text(group.title).font(TranscriberTheme.font(.callout).weight(.medium)).lineLimit(2)
                             Spacer(minLength: 0)
-                            Text(group.startDate, format: .dateTime.month(.abbreviated).day().year())
+                            Text(TranscriberDateFormatting.listDate(group.startDate))
                                 .font(TranscriberTheme.font(.caption2)).foregroundStyle(TranscriberTheme.textSecondary).fixedSize()
                         }
                         ForEach(group.passages) { passage in

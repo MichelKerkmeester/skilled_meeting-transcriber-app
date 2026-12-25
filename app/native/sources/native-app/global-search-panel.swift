@@ -384,8 +384,6 @@ struct GlobalSearchPanel: View {
     @Environment(\.globalSearchRenderState) private var renderState
     /// The one kind button a picture rings, as Tab would focus it. Nil leaves focus to the app.
     @Environment(\.globalSearchPictureFocusedStartScope) private var pictureFocusedStartScope: GlobalSearchScope?
-    /// A fixed clock for the reference pictures; the live panel reads the time of day.
-    @Environment(\.meetingsTodayNow) private var fixedNow
     @State private var analyticsOpenedResult = false
     /// The fitted height of the last search that finished, held while the next one loads, so
     /// the sheet does not shrink and regrow on every keystroke.
@@ -784,7 +782,7 @@ struct GlobalSearchPanel: View {
     }
 
     private func resultRow(_ result: GlobalSearchResult, highlightTerms: [String]) -> some View {
-        let row = GlobalSearchRowLogic.row(for: result, now: fixedNow ?? Date())
+        let row = GlobalSearchRowLogic.row(for: result)
         return TranscriberListRow(
             icon: row.icon,
             title: row.title,
@@ -811,7 +809,7 @@ struct GlobalSearchPanel: View {
         }
         guard let selection = model.selection,
               let result = model.results.first(where: { $0.id == selection }) else { return nil }
-        return GlobalSearchRowLogic.row(for: result, now: fixedNow ?? Date()).title
+        return GlobalSearchRowLogic.row(for: result).title
     }
 
     // MARK: - Actions

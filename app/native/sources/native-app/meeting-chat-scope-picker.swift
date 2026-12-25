@@ -77,7 +77,7 @@ struct MeetingChatScopePicker: View {
                 }
                 List(meetings.filter { query.isEmpty || $0.title.localizedCaseInsensitiveContains(query) }) { meeting in
                     Toggle(isOn: Binding(get: { selected.contains(meeting.id) }, set: { if $0 { selected.insert(meeting.id) } else { selected.remove(meeting.id) } })) {
-                        VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) { Text(meeting.title).font(TranscriberTheme.calloutMedium()).foregroundStyle(TranscriberTheme.textPrimary).lineLimit(1); Text(meeting.startDate.formatted(date: .abbreviated, time: .shortened)).font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textSecondary) }
+                        VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) { Text(meeting.title).font(TranscriberTheme.calloutMedium()).foregroundStyle(TranscriberTheme.textPrimary).lineLimit(1); Text(TranscriberDateFormatting.listDateTime(meeting.startDate)).font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textSecondary) }
                     }.toggleStyle(ZoomedCheckboxStyle(showsLabel: true))
                 }.frame(height: rem(Self.meetingListHeight))
             }

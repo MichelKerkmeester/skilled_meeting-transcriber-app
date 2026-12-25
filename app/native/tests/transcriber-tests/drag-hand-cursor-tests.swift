@@ -188,7 +188,7 @@ struct DragHandCursorTests {
         ]
         for path in paths {
             let text = try source(path)
-            #expect(!text.contains(".dragHandCursor"), path)
+            #expect(!text.contains(".dragHandCursor"), "\(path)")
         }
     }
 

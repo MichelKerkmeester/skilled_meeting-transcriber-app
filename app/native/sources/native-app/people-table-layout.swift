@@ -532,17 +532,12 @@ enum PeopleTable {
         samples == 0 ? "No voice yet" : PeopleListLogic.count(samples, "sample")
     }
 
-    /// The Last met cell: "Today", or the day and short month, with the year when it is not this one.
-    static func lastMetLabel(_ date: Date, now: Date = Date(), locale: Locale = .current,
-                             timeZone: TimeZone = .current) -> String {
+    /// The Last met cell: "Today", or a date such as "09.12.2026".
+    static func lastMetLabel(_ date: Date, now: Date = Date(), timeZone: TimeZone = .current) -> String {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
         if calendar.isDate(date, inSameDayAs: now) { return "Today" }
-        let style = Date.FormatStyle(locale: locale, timeZone: timeZone)
-        if calendar.component(.year, from: date) == calendar.component(.year, from: now) {
-            return date.formatted(style.day().month(.abbreviated))
-        }
-        return date.formatted(style.day().month(.abbreviated).year())
+        return TranscriberDateFormatting.listDate(date, timeZone: timeZone)
     }
 
     /// What VoiceOver reads for a person's row: every field in column order.

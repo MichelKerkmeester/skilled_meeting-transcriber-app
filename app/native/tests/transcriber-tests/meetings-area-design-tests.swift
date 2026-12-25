@@ -764,8 +764,8 @@ struct MeetingsAreaDesignTests {
         #expect(row.badge == TranscriberRowBadge(text: "Interrupted", tone: .warning))
         #expect(row.subtitle == "Workshops · 2 matches")
         // A missing length keeps its place, so the columns of the rows around it stay on one line.
-        #expect(MeetingsListLogic.tightRow([.column("Wed 28", .time), .column("", .length)], subtitle: "Unfiled").accessories
-            == [.column("Wed 28", .time), .column("", .length)])
+        #expect(MeetingsListLogic.tightRow([.column("28.10.2026", .date), .column("", .length)], subtitle: "Unfiled").accessories
+            == [.column("28.10.2026", .date), .column("", .length)])
     }
 
     @Test func aBadgeThatWouldSqueezeTheTitleMovesUnderIt() {

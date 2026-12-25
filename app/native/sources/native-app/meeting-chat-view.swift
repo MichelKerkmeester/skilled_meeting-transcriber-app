@@ -782,7 +782,7 @@ struct MeetingChatView: View {
             return TranscriberAction(id: "chat-session-\(session.id.uuidString)", title: session.title,
                                 symbol: "bubble.left", isEnabled: pending == nil,
                                 subtitle: pending.map(Self.pendingLabel)
-                                    ?? session.updatedAt.formatted(.dateTime.month(.abbreviated).day()),
+                                    ?? TranscriberDateFormatting.listDate(session.updatedAt),
                                 mark: coordinator.selectedSessionID == session.id ? .on : .off) {
                 coordinator.selectChat(id: session.id)
                 expanded = true
@@ -809,7 +809,7 @@ struct MeetingChatView: View {
                                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
                                     Text(session.title).font(TranscriberTheme.caption()).lineLimit(2)
                                         .foregroundStyle(coordinator.selectedSessionID == session.id ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
-                                    Text(pending.map(Self.pendingLabel) ?? session.updatedAt.formatted(.dateTime.month(.abbreviated).day()))
+                                    Text(pending.map(Self.pendingLabel) ?? TranscriberDateFormatting.listDate(session.updatedAt))
                                         .font(TranscriberTheme.metadataRegular()).foregroundStyle(TranscriberTheme.textTertiary)
                                 }
                                 Spacer(minLength: 0)
@@ -1260,7 +1260,7 @@ struct MeetingChatView: View {
             TranscriberAction(id: "mention:\(meeting.id)", title: meeting.title, symbol: "waveform",
                          badges: attached.contains(meeting.id)
                              ? [TranscriberActionBadge(text: ChatMentionCopy.attached, symbol: "checkmark")] : [],
-                         subtitle: meeting.startDate.formatted(.dateTime.month(.abbreviated).day().year()),
+                         subtitle: TranscriberDateFormatting.listDate(meeting.startDate),
                          highlightTerms: highlight) {
                 attachMeeting(meeting, mention: mention)
             }

@@ -179,7 +179,7 @@ struct DictionaryTableTests {
     func addedLabels() {
         let utc = TimeZone(identifier: "UTC")!
         let date = Date(timeIntervalSince1970: 1_796_169_600)
-        #expect(DictionaryTable.addedLabel(date, locale: Locale(identifier: "en_GB"), timeZone: utc) == "2 Dec 2026")
+        #expect(DictionaryTable.addedLabel(date, timeZone: utc) == "02.12.2026")
         #expect(DictionaryTable.addedLabel(nil).isEmpty)
         let label = DictionaryTable.accessibilityLabel(words[3])
         #expect(label.hasPrefix("Telodo, written the same as heard, match 78%, Loose, tags Team"))

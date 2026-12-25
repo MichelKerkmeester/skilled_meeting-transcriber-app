@@ -116,10 +116,10 @@ enum TranscriberListIcon: Hashable {
 /// A trailing column of a list row. A time and a length are as wide as the widest value they can
 /// show, so values of one kind end on one x down the list and a missing value keeps its place.
 enum TranscriberListColumn: Hashable, Sendable {
-    /// A result's short date, as wide as the widest short date the locale shows, so dates line
-    /// up across rows and no date is cut at the column's edge.
+    /// The date of a row, such as 25.12.2026, or the word that stands for a near day. One width
+    /// holds both, so dates line up across rows and none is cut at the column's edge.
     case date
-    /// A weekday with its day, such as Wed 28, or a clock time.
+    /// A clock time.
     case time
     /// A recorded length, up to `longestLength`.
     case length
@@ -138,36 +138,18 @@ enum TranscriberListColumn: Hashable, Sendable {
         }
     }
 
-    /// The widest values the time column shows in `locale`: every weekday with a two-digit day,
-    /// and the clock at the hours that can carry the widest hour or day period.
+    /// The widest values the time column shows in `locale`: the clock at the hours that can carry
+    /// the widest hour or day period.
     static func timeSamples(locale: Locale) -> [String] {
         let zone = TimeZone(identifier: "UTC") ?? .current
-        var day = Date.FormatStyle().weekday(.abbreviated).day()
-        day.locale = locale
-        day.timeZone = zone
         var clock = Date.FormatStyle(date: .omitted, time: .shortened)
         clock.locale = locale
         clock.timeZone = zone
-        // 22 to 28 January 1970 hold every weekday once.
-        let days = (21...27).map { Date(timeIntervalSince1970: Double($0) * 86_400 + 43_200).formatted(day) }
-        let clocks = [0, 10, 12, 20, 22].map { Date(timeIntervalSince1970: Double($0) * 3_600 + 3_480).formatted(clock) }
-        return days + clocks
+        return [0, 10, 12, 20, 22].map { Date(timeIntervalSince1970: Double($0) * 3_600 + 3_480).formatted(clock) }
     }
 
-    /// The short dates a result row shows: every month once at a two-digit day, in the day and
-    /// month form the search rows draw, so the widest month abbreviation of the locale sets the
-    /// column and a date never cuts at its edge.
-    static func dateSamples(locale: Locale) -> [String] {
-        let zone = TimeZone(identifier: "UTC") ?? .current
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = zone
-        var style = Date.FormatStyle().day().month(.abbreviated)
-        style.locale = locale
-        style.timeZone = zone
-        return (1...12).compactMap { month in
-            calendar.date(from: DateComponents(year: 2026, month: month, day: 28))
-        }.map { $0.formatted(style) }
-    }
+    /// Tabular figures make every date as wide as the next, so one date and the longest word do.
+    static let dateSamples = ["28.12.2026", "Yesterday"]
 
     @MainActor private static var measured: [String: CGFloat] = [:]
 
@@ -178,7 +160,7 @@ enum TranscriberListColumn: Hashable, Sendable {
         if let width = Self.measured[key] { return width }
         let samples: [String]
         switch self {
-        case .date: samples = Self.dateSamples(locale: locale)
+        case .date: samples = Self.dateSamples
         case .time: samples = Self.timeSamples(locale: locale)
         case .length: samples = [Self.longestLength]
         case .matchCount: samples = [Self.longestMatchCount]
@@ -676,7 +658,7 @@ struct TranscriberListRow: View {
                     }
                     avatars
                         .opacity(shapeOpacity)
-                    ForEach(Array((avatars == nil ? [] : accessories.filter { !$0.isMeter && $0.isClockOrDuration }).enumerated()), id: \.offset) { _, accessory in
+                    ForEach(Array((avatars == nil ? [] : accessories.filter { !$0.isMeter && $0.isTrailingFigure }).enumerated()), id: \.offset) { _, accessory in
                         accessoryView(accessory)
                     }
                 }
@@ -701,7 +683,7 @@ struct TranscriberListRow: View {
     private func trailingAccessories(showsFolder: Bool) -> [TranscriberListAccessory] {
         accessories.filter { accessory in
             if accessory.isMeter || (accessory.isFolder && !showsFolder) { return false }
-            return avatars == nil || !accessory.isClockOrDuration
+            return avatars == nil || !accessory.isTrailingFigure
         }
     }
 
@@ -1075,9 +1057,9 @@ private struct TranscriberRowEndMeasure: ViewModifier {
 }
 
 private extension TranscriberListAccessory {
-    var isClockOrDuration: Bool {
+    var isTrailingFigure: Bool {
         if case .text = self { return true }
-        if case .column(_, let column) = self { return column != .date }
+        if case .column = self { return true }
         return false
     }
 

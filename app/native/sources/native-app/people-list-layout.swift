@@ -141,11 +141,6 @@ enum PeopleListLogic {
         count == 1 ? "1 person" : "\(count) people"
     }
 
-    /// "11 Dec": the day and the short month, as a folded-out meeting and a sample show a date.
-    static func dayMonth(_ date: Date, locale: Locale = .current, timeZone: TimeZone = .current) -> String {
-        date.formatted(Date.FormatStyle(locale: locale, timeZone: timeZone).day().month(.abbreviated))
-    }
-
     /// "0:06": a sample's length in minutes and seconds.
     static func sampleLength(_ sample: PersonVoiceSample) -> String {
         let seconds: Double
@@ -252,11 +247,11 @@ enum PeopleListLogic {
 
     /// Every kept sample as a row that plays it, for a person with more than one. The row table
     /// itself plays the newest, so a single sample needs no page.
-    static func sampleRows(_ samples: [PersonVoiceSample], playingID: Int64?, locale: Locale = .current,
+    static func sampleRows(_ samples: [PersonVoiceSample], playingID: Int64?,
                            timeZone: TimeZone = .current) -> [SampleRow] {
         guard samples.count > 1 else { return [] }
         return samples.map { sample in
-            let name = sampleTitle(sample, locale: locale, timeZone: timeZone)
+            let name = sampleTitle(sample, timeZone: timeZone)
             let playing = playingID == sample.id
             return SampleRow(sample: sample, title: playing ? "Stop \(name)" : name,
                              note: sample.recordingURL == nil ? sampleNotKeptNote : nil, isPlaying: playing)
@@ -264,8 +259,8 @@ enum PeopleListLogic {
     }
 
     /// One stored sample as a menu names it: its meeting, the day and how long it runs.
-    static func sampleTitle(_ sample: PersonVoiceSample, locale: Locale = .current, timeZone: TimeZone = .current) -> String {
-        "\(sample.meetingTitle), \(dayMonth(sample.createdAt, locale: locale, timeZone: timeZone)) · \(sampleLength(sample))"
+    static func sampleTitle(_ sample: PersonVoiceSample, timeZone: TimeZone = .current) -> String {
+        "\(sample.meetingTitle), \(TranscriberDateFormatting.listDate(sample.createdAt, timeZone: timeZone)) · \(sampleLength(sample))"
     }
 }
 

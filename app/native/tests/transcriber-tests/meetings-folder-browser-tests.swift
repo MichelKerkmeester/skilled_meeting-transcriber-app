@@ -690,13 +690,17 @@ struct FolderBrowserTests {
         #expect(FolderBrowserLogic.tileInfoLabel(archive) == "0 meetings")
         #expect(FolderBrowserLogic.tileAccessibilityLabel(archive, now: FolderFixture.now, calendar: FolderFixture.calendar) == "Archive, Empty folder")
         #expect(FolderBrowserLogic.tileAccessibilityLabel(dailies, now: FolderFixture.now, calendar: FolderFixture.calendar).hasPrefix("Dailies folder, 5 meetings, last meeting Today"))
-        #expect(FolderBrowserLogic.shortDate(FolderFixture.date(day: 17), now: FolderFixture.now, calendar: FolderFixture.calendar,
-                                             locale: Locale(identifier: "en_150"), timeZone: TimeZone(identifier: "UTC")!) == "Today")
-        #expect(FolderBrowserLogic.shortDate(FolderFixture.date(day: 16), now: FolderFixture.now, calendar: FolderFixture.calendar,
-                                             locale: Locale(identifier: "en_150"), timeZone: TimeZone(identifier: "UTC")!) == "Yesterday")
-        let past = FolderBrowserLogic.shortDate(FolderFixture.date(day: 15), now: FolderFixture.now, calendar: FolderFixture.calendar,
-                                                locale: Locale(identifier: "en_150"), timeZone: TimeZone(identifier: "UTC")!)
-        #expect(past.contains("15") && past.contains("Dec"))
+        func said(_ day: Int) -> String {
+            FolderBrowserLogic.shortDate(FolderFixture.date(day: day), now: FolderFixture.now, calendar: FolderFixture.calendar)
+        }
+        #expect(said(17) == "Today")
+        #expect(said(16) == "Yesterday")
+        #expect(said(15) == "15.12.2026")
+        // A year says itself in every date, and one digit days keep the length of the others.
+        let utc = TimeZone(identifier: "UTC")!
+        #expect(TranscriberDateFormatting.listDate(Date(timeIntervalSince1970: 1_759_913_600), timeZone: utc) == "08.10.2025")
+        #expect(TranscriberDateFormatting.listDateTime(Date(timeIntervalSince1970: 1_759_913_600), locale: Locale(identifier: "en_GB"), timeZone: utc)
+            == "08.10.2025 08:53")
         #expect(FolderBrowserLogic.latestLabel(archive, now: FolderFixture.now, calendar: FolderFixture.calendar) == "No meetings")
         #expect(FolderBrowserLogic.latestLabel(unfiled, now: FolderFixture.now, calendar: FolderFixture.calendar).hasPrefix("Loose note, "))
         #expect(FolderBrowserLogic.locationMeta(location: .library, summaries: summaries, folders: FolderFixture.folders, totalMeetings: 7) == "3 folders, 7 meetings")

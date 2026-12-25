@@ -204,7 +204,7 @@ enum MeetingsListLogic {
     }
 
     /// A start with its day: "Today 9:53" and "Yesterday 14:00" as the day headers say them,
-    /// "Mon 6 Oct 9:53" within the year and "6 Oct 2025 9:53" before it.
+    /// "06.10.2026 9:53" for any other day.
     static func datedStart(_ start: Date, now: Date, locale: Locale = .current, timeZone: TimeZone = .current) -> String {
         var calendar = Calendar(identifier: .gregorian)
         calendar.locale = locale
@@ -216,12 +216,7 @@ enum MeetingsListLogic {
         if let relative = MeetingBrowserLogic.relativeDay(for: start, now: now, calendar: calendar) {
             return "\(relative) \(clock)"
         }
-        var day = calendar.isDate(start, equalTo: now, toGranularity: .year)
-            ? Date.FormatStyle().weekday(.abbreviated).day().month(.abbreviated)
-            : Date.FormatStyle().day().month(.abbreviated).year()
-        day.locale = locale
-        day.timeZone = timeZone
-        return "\(start.formatted(day)) \(clock)"
+        return "\(TranscriberDateFormatting.listDate(start, timeZone: timeZone)) \(clock)"
     }
 
     /// The match counts of meeting results by meeting id.
@@ -2833,16 +2828,6 @@ enum FolderBrowserLogic {
 
     // MARK: PRESENTATION
 
-    /// The tile's date label: "Today" or "15 Dec".
-    static func tileDateLabel(_ date: Date, now: Date, calendar: Calendar = .current,
-                              locale: Locale = .current, timeZone: TimeZone = .current) -> String {
-        if calendar.isDate(date, inSameDayAs: now) { return "Today" }
-        var style = Date.FormatStyle().day().month(.abbreviated)
-        style.locale = locale
-        style.timeZone = timeZone
-        return date.formatted(style)
-    }
-
     /// "22h 47m", or "55m" under an hour; nil when there is nothing recorded to add up.
     static func recordedLabel(_ seconds: TimeInterval) -> String? {
         let minutes = Int((seconds / 60).rounded())
@@ -2874,16 +2859,10 @@ enum FolderBrowserLogic {
         return parts.joined(separator: ", ")
     }
 
-    /// "Today" or "Yesterday", or "Tue 15 Dec" within the year, or "15 Dec 2025" before it.
-    static func shortDate(_ date: Date, now: Date, calendar: Calendar = .current,
-                          locale: Locale = .current, timeZone: TimeZone = .current) -> String {
-        if let relative = MeetingBrowserLogic.relativeDay(for: date, now: now, calendar: calendar) { return relative }
-        var style = calendar.isDate(date, equalTo: now, toGranularity: .year)
-            ? Date.FormatStyle().weekday(.abbreviated).day().month(.abbreviated)
-            : Date.FormatStyle().day().month(.abbreviated).year()
-        style.locale = locale
-        style.timeZone = timeZone
-        return date.formatted(style)
+    /// "Today" or "Yesterday", or "15.12.2026" for any other day.
+    static func shortDate(_ date: Date, now: Date, calendar: Calendar = .current) -> String {
+        MeetingBrowserLogic.relativeDay(for: date, now: now, calendar: calendar)
+            ?? TranscriberDateFormatting.listDate(date, timeZone: calendar.timeZone)
     }
 
     /// The Latest column: the newest meeting's title and date, or "No meetings".
@@ -2896,19 +2875,6 @@ enum FolderBrowserLogic {
     static func latestParts(_ summary: FolderSummary, now: Date, calendar: Calendar = .current) -> (title: String, date: String?) {
         guard let latest = summary.newestMeetings.first else { return ("No meetings", nil) }
         return (latest.title, shortDate(latest.date, now: now, calendar: calendar))
-    }
-
-    /// The shortest date a place row can end on: "Today", "Yesterday" or "7 Oct", with the year
-    /// for an older one.
-    static func compactDate(_ date: Date, now: Date, calendar: Calendar = .current,
-                            locale: Locale = .current, timeZone: TimeZone = .current) -> String {
-        if let relative = MeetingBrowserLogic.relativeDay(for: date, now: now, calendar: calendar) { return relative }
-        var style = calendar.isDate(date, equalTo: now, toGranularity: .year)
-            ? Date.FormatStyle().day().month(.abbreviated)
-            : Date.FormatStyle().day().month(.abbreviated).year()
-        style.locale = locale
-        style.timeZone = timeZone
-        return date.formatted(style)
     }
 
     /// A place's quiet figure: folders and meetings at the root, direct

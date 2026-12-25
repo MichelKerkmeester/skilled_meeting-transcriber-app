@@ -68,6 +68,24 @@ enum TranscriberDateFormatting {
         days == 1 ? "1 day" : "\(days) days"
     }
 
+    /// The date of a row in a list, such as "25.12.2026". Day, month and year always stand in this
+    /// order and at this length, whatever the region or the year, so dates line up down a list and
+    /// a day never has to be guessed.
+    static func listDate(_ date: Date, timeZone: TimeZone = .current) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        let parts = calendar.dateComponents([.day, .month, .year], from: date)
+        return String(format: "%02d.%02d.%04d", parts.day ?? 1, parts.month ?? 1, parts.year ?? 0)
+    }
+
+    /// The date of a row with its clock time, such as "25.12.2026 09:53". The clock follows the region.
+    static func listDateTime(_ date: Date, locale: Locale = .current, timeZone: TimeZone = .current) -> String {
+        var clock = Date.FormatStyle(date: .omitted, time: .shortened)
+        clock.locale = locale
+        clock.timeZone = timeZone
+        return "\(listDate(date, timeZone: timeZone)) \(date.formatted(clock))"
+    }
+
     private static func monthName(_ month: Int?) -> String {
         shortMonthNames[min(max((month ?? 1) - 1, 0), 11)]
     }

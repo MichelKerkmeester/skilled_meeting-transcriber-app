@@ -131,9 +131,7 @@ struct FolderTile: View {
         let now = summary.timelineWindow.end
         return HStack(alignment: .top, spacing: 0) {
             if tier != .small, let newest {
-                Text(tier == .large
-                     ? FolderBrowserLogic.shortDate(newest.date, now: now)
-                     : FolderBrowserLogic.tileDateLabel(newest.date, now: now))
+                Text(FolderBrowserLogic.shortDate(newest.date, now: now))
                     .font(TranscriberTheme.metadata())
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .lineLimit(1)
@@ -519,8 +517,6 @@ struct FolderBrowserColumnRow: View {
     /// The date of that meeting apart from its title, so a narrow row cuts the title and keeps the
     /// date. Nil while `latest` says it all.
     var latestDate: String? = nil
-    /// The same date without its weekday, for a row too narrow to leave the title readable beside it.
-    var latestShortDate: String? = nil
     var showsChevron = false
     var isSelected = false
     var accessibilityLabel: String? = nil
@@ -566,12 +562,7 @@ struct FolderBrowserColumnRow: View {
                 }
                 Group {
                     if let latestDate {
-                        // The whole date where the title keeps a readable stretch beside it, else
-                        // the date without its weekday.
-                        ViewThatFits(in: .horizontal) {
-                            latestLine(date: latestDate)
-                            latestLine(date: latestShortDate ?? latestDate)
-                        }
+                        latestLine(date: latestDate)
                     } else {
                         // A blank keeps the line's room while there is nothing to say yet.
                         Text(latest.isEmpty ? " " : latest)
@@ -606,12 +597,10 @@ struct FolderBrowserColumnRow: View {
         .background(TranscriberSelectionPlate(isSelected: isSelected, isHovering: isHovered, radius: TranscriberTheme.cornerSmall))
     }
 
-    /// The newest meeting on one line: the title is cut, the date never. Asked for its ideal width,
-    /// the title claims about ten characters, which is what decides between the two date forms.
+    /// The newest meeting on one line: the title is cut, the date never.
     private func latestLine(date: String) -> some View {
-        let readable = min(TranscriberListColumn.tabularWidth(latest), rem(FolderBrowserViewMetrics.readableTitleWidth))
-        return HStack(spacing: 0) {
-            Text(latest).frame(idealWidth: readable, alignment: .leading)
+        HStack(spacing: 0) {
+            Text(latest)
             Text(", \(date)").fixedSize().layoutPriority(1)
         }
     }
@@ -625,7 +614,6 @@ extension FolderBrowserColumnRow: Equatable {
         left.nameEditor == nil && right.nameEditor == nil
             && left.symbol == right.symbol && left.title == right.title && left.trailing == right.trailing
             && left.latest == right.latest && left.latestDate == right.latestDate
-            && left.latestShortDate == right.latestShortDate
             && left.showsChevron == right.showsChevron && left.isSelected == right.isSelected
             && left.accessibilityLabel == right.accessibilityLabel
     }
@@ -691,7 +679,6 @@ private enum FolderBrowserViewMetrics {
     static var factLabelSpacing: CGFloat { TranscriberTheme.spacing10 }
     static var factRowVerticalInset: CGFloat { rem(1.75) }
     static var rowTitleDetailSpacing: CGFloat { rem(1) }
-    static let readableTitleWidth: CGFloat = 80
     static var tilePadSmall: CGFloat { rem(5) }
     static var tilePadMedium: CGFloat { rem(9) }
     static var tilePadLarge: CGFloat { rem(12) }

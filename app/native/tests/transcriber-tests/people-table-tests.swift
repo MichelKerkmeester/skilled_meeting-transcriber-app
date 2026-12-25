@@ -14,7 +14,6 @@ import Testing
 @Suite("People table")
 struct PeopleTableTests {
     private let utc = TimeZone(identifier: "UTC")!
-    private let gb = Locale(identifier: "en_GB")
     private let now = Date(timeIntervalSince1970: 1_765_447_200)
 
     private func person(_ id: String, _ name: String, email: String? = nil, source: MeetingPersonSource = .local,
@@ -198,9 +197,9 @@ struct PeopleTableTests {
         #expect(PeopleTable.voiceLabel(0) == "No voice yet")
         #expect(PeopleTable.voiceLabel(1) == "1 sample")
         #expect(PeopleTable.voiceLabel(3) == "3 samples")
-        #expect(PeopleTable.lastMetLabel(now, now: now, locale: gb, timeZone: utc) == "Today")
-        #expect(PeopleTable.lastMetLabel(now.addingTimeInterval(-86_400 * 2), now: now, locale: gb, timeZone: utc) == "9 Dec")
-        #expect(PeopleTable.lastMetLabel(now.addingTimeInterval(-86_400 * 400), now: now, locale: gb, timeZone: utc) == "6 Nov 2024")
+        #expect(PeopleTable.lastMetLabel(now, now: now, timeZone: utc) == "Today")
+        #expect(PeopleTable.lastMetLabel(now.addingTimeInterval(-86_400 * 2), now: now, timeZone: utc) == "09.12.2025")
+        #expect(PeopleTable.lastMetLabel(now.addingTimeInterval(-86_400 * 400), now: now, timeZone: utc) == "06.11.2024")
         #expect(PeopleTable.barDetail(people: 6, unnamed: 0) == "6 people")
         #expect(PeopleTable.barDetail(people: 1, unnamed: 1) == "1 person, 1 voice needs a name")
         #expect(PeopleTable.barDetail(people: 6, unnamed: 2) == "6 people, 2 voices need a name")
@@ -509,7 +508,7 @@ extension PeopleTableTests {
         }
         let samples = [sample(1, seconds: 6, path: "/tmp/a.wav"), sample(2, seconds: 75, path: "/tmp/a.wav"),
                        sample(3, seconds: 9, path: nil)]
-        let rows = PeopleListLogic.sampleRows(samples, playingID: 2, locale: gb, timeZone: utc)
+        let rows = PeopleListLogic.sampleRows(samples, playingID: 2, timeZone: utc)
         // Fails when only the newest sample can be heard, or two of one meeting read the same.
         #expect(rows.count == 3 && Set(rows.map(\.title)).count == 3)
         #expect(rows[0].title.hasPrefix("Planning, ") && rows[0].title.hasSuffix("· 0:06"))

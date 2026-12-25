@@ -697,15 +697,9 @@ enum DictionaryTable {
         return (threshold - range.lowerBound) / (range.upperBound - range.lowerBound)
     }
 
-    /// The date a word was added, as "2 Dec 2026" in an English region, or nothing for a word
-    /// imported without one.
-    static func addedLabel(_ date: Date?, locale: Locale = .current, timeZone: TimeZone = .current) -> String {
-        guard let date else { return "" }
-        let formatter = DateFormatter()
-        formatter.locale = locale
-        formatter.timeZone = timeZone
-        formatter.setLocalizedDateFormatFromTemplate("dMMMyyyy")
-        return formatter.string(from: date)
+    /// The date a word was added, such as "02.12.2026", or nothing for a word imported without one.
+    static func addedLabel(_ date: Date?, timeZone: TimeZone = .current) -> String {
+        date.map { TranscriberDateFormatting.listDate($0, timeZone: timeZone) } ?? ""
     }
 
     /// The line VoiceOver reads for a word's row.

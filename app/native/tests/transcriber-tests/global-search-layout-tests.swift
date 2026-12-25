@@ -11,7 +11,6 @@ import Testing
 // MARK: - 1. HELPERS
 private enum SearchFixture {
     static let utc = TimeZone(identifier: "UTC")!
-    static let gb = Locale(identifier: "en_GB")
     static let morning = Date(timeIntervalSince1970: 1_760_003_580)
 
     static func result(
@@ -88,23 +87,13 @@ struct GlobalSearchRowTests {
     func resultRow() {
         let row = GlobalSearchRowLogic.row(
             for: SearchFixture.result(excerpt: "Send the notes\nto finance", app: "Mail"),
-            locale: SearchFixture.gb, timeZone: SearchFixture.utc)
+            timeZone: SearchFixture.utc)
         #expect(row.icon == .symbol("mic"))
         #expect(row.title == "Weekly review")
         #expect(row.subtitle == "Send the notes to finance")
         #expect(row.accessories.first == .text("Mail"))
         #expect(row.accessories.count == 2)
         if case .column(let date, _) = row.accessories.last { #expect(date.contains("2025")) } else { Issue.record("no date column") }
-    }
-
-    @Test("A date in the current year reads as day and short month; another year adds the year")
-    func shortDate() {
-        let sameYear = SearchFixture.morning.addingTimeInterval(86_400 * 30)
-        #expect(GlobalSearchRowLogic.shortDate(SearchFixture.morning, now: sameYear,
-                                               locale: SearchFixture.gb, timeZone: SearchFixture.utc) == "9 Oct")
-        let nextYear = SearchFixture.morning.addingTimeInterval(86_400 * 400)
-        #expect(GlobalSearchRowLogic.shortDate(SearchFixture.morning, now: nextYear,
-                                               locale: SearchFixture.gb, timeZone: SearchFixture.utc) == "9 Oct 2025")
     }
 
     @Test("A subtitle that only repeats the title is dropped; a real excerpt stays")
@@ -116,7 +105,7 @@ struct GlobalSearchRowTests {
         #expect(GlobalSearchRowLogic.subtitle(excerpt: "agreed to ship\nthe beta", title: "Vantor budget review")
             == "agreed to ship the beta")
         let row = GlobalSearchRowLogic.row(for: SearchFixture.result(title: "Send the notes", excerpt: "Send the notes"),
-                                           locale: SearchFixture.gb, timeZone: SearchFixture.utc)
+                                           timeZone: SearchFixture.utc)
         #expect(row.subtitle.isEmpty)
     }
 
@@ -279,7 +268,7 @@ struct GlobalSearchRowTests {
     @Test("An untitled result shows its kind")
     func untitledResult() {
         let row = GlobalSearchRowLogic.row(for: SearchFixture.result(.meeting, title: "", media: true),
-                                           locale: SearchFixture.gb, timeZone: SearchFixture.utc)
+                                           timeZone: SearchFixture.utc)
         #expect(row.title == "Meetings")
         #expect(row.icon == .symbol("waveform"))
         #expect(GlobalSearchScope.kind(.meeting).symbol == "person.wave.2")

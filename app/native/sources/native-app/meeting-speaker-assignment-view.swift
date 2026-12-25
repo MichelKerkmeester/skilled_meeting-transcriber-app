@@ -328,7 +328,7 @@ struct MeetingSpeakerAssignmentView: View {
 
         var cueText: String {
             guard let cue else { return "" }
-            let date = MeetingSpeakerAssignmentView.cueDateText(cue.startTime)
+            let date = TranscriberDateFormatting.listDate(cue.startTime)
             return cue.title.isEmpty ? date : cue.title + " · " + date
         }
 
@@ -651,14 +651,6 @@ struct MeetingSpeakerAssignmentView: View {
         } catch {
             return addFailureMessage(error)
         }
-    }
-
-    /// The short meeting date on a person cue, day and short month without a year.
-    static func cueDateText(_ date: Date, locale: Locale = .current, timeZone: TimeZone = .current) -> String {
-        var style = Date.FormatStyle().day().month(.abbreviated)
-        style.locale = locale
-        style.timeZone = timeZone
-        return date.formatted(style)
     }
 
     private func chooseAdd(_ name: String) {

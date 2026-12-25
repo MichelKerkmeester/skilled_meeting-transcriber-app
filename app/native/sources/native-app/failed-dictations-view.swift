@@ -100,7 +100,7 @@ struct FailedDictationsView: View {
 
     private func recording(_ record: FailedDictation) -> some View {
         let isOpen = expandedID == record.id
-        let day = record.startedAt.formatted(date: .abbreviated, time: .shortened)
+        let day = TranscriberDateFormatting.listDateTime(record.startedAt)
         return VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
             HStack(spacing: TranscriberTheme.spacing8) {
                 Button {

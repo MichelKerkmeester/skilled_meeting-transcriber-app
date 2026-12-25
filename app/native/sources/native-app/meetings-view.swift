@@ -2937,7 +2937,7 @@ private struct MeetingPeopleDirectory: View {
                         HStack {
                             VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
                                 Text(meeting.title).font(TranscriberTheme.headline())
-                                Text(meeting.date.formatted(date: .abbreviated, time: .shortened))
+                                Text(TranscriberDateFormatting.listDateTime(meeting.date))
                                     .font(TranscriberTheme.caption()).foregroundStyle(TranscriberTheme.textSecondary)
                             }
                             Spacer()
@@ -3303,7 +3303,6 @@ private extension MeetingsView {
             let unfiled = entries.unfiled.map { FolderBrowserLogic.latestParts($0, now: now) }
             FolderBrowserColumnRow(symbol: "calendar", title: "All meetings", trailing: "\(total)",
                                    latest: newest.title, latestDate: newest.date,
-                                   latestShortDate: all.newestMeetings.first.map { FolderBrowserLogic.compactDate($0.date, now: now) },
                                    showsChevron: true, isSelected: highlighted == .all,
                                    onSelect: { folderNavigate(to: .all) }, onOpen: { folderNavigate(to: .all) })
                 .equatable()
@@ -3312,9 +3311,6 @@ private extension MeetingsView {
             managedFolder(.unfiled) {
                 FolderBrowserColumnRow(symbol: "tray", title: "Unfiled", trailing: "\(entries.unfiled?.count ?? 0)",
                                        latest: unfiled?.title ?? "No meetings", latestDate: unfiled?.date,
-                                       latestShortDate: entries.unfiled?.newestMeetings.first.map {
-                                           FolderBrowserLogic.compactDate($0.date, now: now)
-                                       },
                                        showsChevron: true, isSelected: highlighted == .unfiled,
                                        onSelect: { folderNavigate(to: .unfiled) }, onOpen: { folderNavigate(to: .unfiled) })
                     .equatable()
@@ -3480,7 +3476,6 @@ private extension MeetingsView {
         let newest = FolderBrowserLogic.latestParts(folder, now: now)
         return FolderBrowserColumnRow(symbol: "folder", title: folder.name, trailing: "\(folder.count)",
                                latest: newest.title, latestDate: newest.date,
-                               latestShortDate: folder.newestMeetings.first.map { FolderBrowserLogic.compactDate($0.date, now: now) },
                                showsChevron: true, isSelected: highlighted == .folder(id),
                                accessibilityLabel: FolderBrowserLogic.tileAccessibilityLabel(folder, now: now),
                                onSelect: { folderNavigate(to: .folder(id)) },
@@ -3545,8 +3540,8 @@ private extension MeetingsView {
                                                   fixedColumns: true, now: context.now)
         if location.folderID != nil, let date = MeetingBrowserLogic.parseDate(meeting.startTime) {
             // A folder groups by week, so its rows name the day.
-            let day = date.formatted(.dateTime.weekday(.abbreviated).day())
-            shown = shown.map { if case .column(_, .time) = $0 { return .column(day, .time) } else { return $0 } }
+            let day = FolderBrowserLogic.shortDate(date, now: context.now)
+            shown = shown.map { if case .column(_, .time) = $0 { return .column(day, .date) } else { return $0 } }
         }
         var subtitle = MeetingsListLogic.rowSubtitle(folder: folder, matchCount: matchCounts[meeting.id])
         var badge: TranscriberRowBadge?
@@ -3559,7 +3554,12 @@ private extension MeetingsView {
             && rowCrowdsTitle(meeting.title, accessories: shown, people: links.count,
                               faceLimit: faceLimit, listWidth: listWidth)
         if compact {
-            shown = shown.filter { if case .column(_, .time) = $0 { return true } else { return false } }
+            shown = shown.filter {
+                switch $0 {
+                case .column(_, .time), .column(_, .date): return true
+                default: return false
+                }
+            }
         } else if tight || crowded {
             (shown, badge, subtitle) = MeetingsListLogic.tightRow(shown, subtitle: subtitle)
         }

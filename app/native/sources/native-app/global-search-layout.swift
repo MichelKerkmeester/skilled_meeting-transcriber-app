@@ -127,14 +127,12 @@ struct GlobalSearchRow: Equatable {
 enum GlobalSearchRowLogic {
     static func row(
         for result: GlobalSearchResult,
-        now: Date = Date(),
-        locale: Locale = .current,
         timeZone: TimeZone = .current
     ) -> GlobalSearchRow {
         var accessories: [TranscriberListAccessory] = []
         if !result.appName.isEmpty { accessories.append(.text(result.appName)) }
         if let count = TranscriberMatchCount.accessory(result.matchCount) { accessories.append(count) }
-        accessories.append(.column(shortDate(result.date, now: now, locale: locale, timeZone: timeZone)))
+        accessories.append(.column(TranscriberDateFormatting.listDate(result.date, timeZone: timeZone)))
         let title = result.title.isEmpty ? result.kind.searchLabel : result.title
         return GlobalSearchRow(
             id: result.id,
@@ -144,18 +142,6 @@ enum GlobalSearchRowLogic {
                                titleIsText: result.kind == .dictation || result.kind == .command),
             accessories: accessories
         )
-    }
-
-    /// A result's date as Raycast's list accessory: day and short month, "9 Oct", with the year
-    /// only for a date outside the current year.
-    static func shortDate(_ date: Date, now: Date = Date(), locale: Locale = .current, timeZone: TimeZone = .current) -> String {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = timeZone
-        var style = Date.FormatStyle().day().month(.abbreviated)
-        if calendar.component(.year, from: date) != calendar.component(.year, from: now) { style = style.year() }
-        style.locale = locale
-        style.timeZone = timeZone
-        return date.formatted(style)
     }
 
     /// The flattened excerpt without the title it repeats: nothing when the excerpt is the title,

@@ -115,12 +115,10 @@ struct TranscriberSearchBarTests {
 
     @Test("A global result shows its count before the date, and an uncounted one shows none")
     func globalRowCount() {
-        let counted = GlobalSearchRowLogic.row(for: Self.result(.meeting, "1", count: 50), now: Self.morning,
-                                               locale: Self.gb, timeZone: Self.utc)
-        #expect(counted.accessories == [.column("50 matches", .matchCount), .column("9 Oct")])
-        let uncounted = GlobalSearchRowLogic.row(for: Self.result(.meeting, "2", count: nil), now: Self.morning,
-                                                 locale: Self.gb, timeZone: Self.utc)
-        #expect(uncounted.accessories == [.column("9 Oct")])
+        let counted = GlobalSearchRowLogic.row(for: Self.result(.meeting, "1", count: 50), timeZone: Self.utc)
+        #expect(counted.accessories == [.column("50 matches", .matchCount), .column("09.10.2025")])
+        let uncounted = GlobalSearchRowLogic.row(for: Self.result(.meeting, "2", count: nil), timeZone: Self.utc)
+        #expect(uncounted.accessories == [.column("09.10.2025")])
     }
 
     @Test("A meeting row and an activity row end their gray text with the count")

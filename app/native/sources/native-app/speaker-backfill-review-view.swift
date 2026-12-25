@@ -32,17 +32,14 @@ enum SpeakerBackfillReviewCopy {
         MeetingsListFormatting.recordingLength(seconds) ?? "0s"
     }
 
-    /// A recording's date and length, such as "8 Oct 2026 · 32m".
+    /// A recording's date and length, such as "08.10.2026 · 32m".
     static func meetingDetail(startTime: String, durationSeconds: Double,
-                              locale: Locale = .current, timeZone: TimeZone = .current) -> String {
+                              timeZone: TimeZone = .current) -> String {
         let standard = ISO8601DateFormatter()
         let fractional = ISO8601DateFormatter()
         fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         let date = standard.date(from: startTime) ?? fractional.date(from: startTime)
-        var style = Date.FormatStyle().day().month(.abbreviated).year()
-        style.locale = locale
-        style.timeZone = timeZone
-        let dateText = date.map { $0.formatted(style) } ?? startTime
+        let dateText = date.map { TranscriberDateFormatting.listDate($0, timeZone: timeZone) } ?? startTime
         return dateText + " · " + durationLabel(durationSeconds)
     }
 

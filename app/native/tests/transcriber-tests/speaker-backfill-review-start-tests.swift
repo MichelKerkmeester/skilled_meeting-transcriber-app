@@ -199,8 +199,7 @@ struct SpeakerBackfillReviewStartTests {
         #expect(SpeakerBackfillReviewCopy.countLabel(1) == "1 meeting to review")
         #expect(SpeakerBackfillReviewCopy.countLabel(2) == "2 meetings to review")
         #expect(SpeakerBackfillReviewCopy.meetingDetail(startTime: "2026-10-08T10:00:00Z", durationSeconds: 1_920,
-                                                        locale: Locale(identifier: "en_GB"),
-                                                        timeZone: TimeZone(identifier: "UTC")!) == "8 Oct 2026 · 32m")
+                                                        timeZone: TimeZone(identifier: "UTC")!) == "08.10.2026 · 32m")
     }
 
     @Test("A reopened review keeps Start off until the earlier undo finishes")

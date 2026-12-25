@@ -6158,7 +6158,7 @@ enum ComponentCatalog {
                     row("disclosure, folded and open") {
                         HStack { TranscriberTableDisclosure(isExpanded: false, label: "meetings") {}; TranscriberTableDisclosure(isExpanded: true, label: "meetings") {} }
                     }
-                    row("child row") { TranscriberTableChildRow(title: SampleLibrary.meetingTitles[1], detail: "11 Dec", indent: 24, guideOffset: 8) {}.frame(width: rem(420)) }
+                    row("child row") { TranscriberTableChildRow(title: SampleLibrary.meetingTitles[1], detail: "11.12.2026", indent: 24, guideOffset: 8) {}.frame(width: rem(420)) }
                     row("show more") { TranscriberTableChildRow(title: "Show 20 more", indent: 24, guideOffset: 8, style: .showMore) {}.frame(width: rem(420)) }
                 })
             },

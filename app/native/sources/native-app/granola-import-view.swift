@@ -245,7 +245,7 @@ struct GranolaImportView: View {
             Text(record.title.isEmpty ? "Untitled document" : record.title)
                 .font(TranscriberTheme.headline())
                 .foregroundStyle(TranscriberTheme.textPrimary)
-            Text("Created \(record.createdAt.formatted(date: .abbreviated, time: .shortened)) · \(record.workspace)")
+            Text("Created \(TranscriberDateFormatting.listDateTime(record.createdAt)) · \(record.workspace)")
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textSecondary)
         }

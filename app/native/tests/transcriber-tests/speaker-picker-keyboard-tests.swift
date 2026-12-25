@@ -90,9 +90,6 @@ struct SpeakerPickerKeyboardTests {
         #expect(MeetingSpeakerAssignmentView.assignTarget(highlighted: "p1", explicit: nil, names: names) == nil)
         #expect(MeetingSpeakerAssignmentView.assignTarget(highlighted: "p1", explicit: "p2", names: names) == "p2")
         #expect(MeetingSpeakerAssignmentView.assignTarget(highlighted: "p3", explicit: nil, names: names) == "p3")
-        #expect(MeetingSpeakerAssignmentView.cueDateText(Date(timeIntervalSince1970: 1_759_913_600),
-                                                       locale: Locale(identifier: "en_GB"),
-                                                       timeZone: TimeZone(identifier: "UTC")!) == "8 Oct")
         let picker = try String(contentsOf: Self.sourceFile("meeting-speaker-assignment-view.swift"), encoding: .utf8)
         let row = try #require(picker.range(of: "private func personRow(_ row: Row)"))
         let next = try #require(picker.range(of: "private func addButton", range: row.upperBound..<picker.endIndex))
