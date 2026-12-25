@@ -871,12 +871,15 @@ struct TranscriberListRow: View {
         }
     }
 
-    private func titleText(_ title: String, size: CGFloat = TranscriberListMetrics.titleSize) -> Text {
-        guard !titleHighlights.isEmpty else { return Text(title) }
-        return Text(TranscriberSearchHighlightLogic.attributed(
-            title, terms: titleHighlights,
-            font: TranscriberTheme.font(size: size, weight: titleWeight),
-            wholeWords: titleMatchesWholeWords))
+    @ViewBuilder
+    private func titleText(_ title: String, size: CGFloat = TranscriberListMetrics.titleSize) -> some View {
+        let marks = titleHighlights.isEmpty ? [] : TranscriberSearchHighlightLogic.ranges(
+            in: title, terms: titleHighlights, wholeWords: titleMatchesWholeWords)
+        if marks.isEmpty {
+            Text(title)
+        } else {
+            TranscriberRowMarkedTitle(title: title, marks: marks, size: size, weight: titleWeight)
+        }
     }
 
     /// The title with an inline subtitle after it, for the first line of a two-line row.
@@ -1090,7 +1093,84 @@ private extension TranscriberListAccessory {
     }
 }
 
-// MARK: - 2. FOLDER CHIP ROOM
+// MARK: - 2. MARKED TITLE
+/// The letters of a title that stand before an ellipsis in a width, with the matches they still
+/// hold. The matches are found in the whole title, so a cut word never turns into a whole one.
+enum TranscriberRowTitleCut {
+    static func visible(_ title: String, marks: [Range<String.Index>], width: CGFloat,
+                        font: NSFont, markFont: NSFont) -> (letters: String, marks: [Range<String.Index>]) {
+        func cut(to count: Int) -> (letters: String, marks: [Range<String.Index>]) {
+            var letters = String(title.prefix(count))
+            while letters.last?.isWhitespace == true { letters.removeLast() }
+            let kept = marks.compactMap { mark -> Range<String.Index>? in
+                let lower = title.distance(from: title.startIndex, to: mark.lowerBound)
+                let upper = min(title.distance(from: title.startIndex, to: mark.upperBound), letters.count)
+                guard lower < upper else { return nil }
+                return letters.index(letters.startIndex, offsetBy: lower)..<letters.index(letters.startIndex, offsetBy: upper)
+            }
+            return (letters, kept)
+        }
+        func drawnWidth(_ count: Int) -> CGFloat {
+            let part = cut(to: count)
+            let drawn = NSMutableAttributedString(string: part.letters + "\u{2026}", attributes: [.font: font])
+            for mark in part.marks {
+                drawn.addAttribute(.font, value: markFont, range: NSRange(mark, in: part.letters))
+            }
+            return drawn.size().width
+        }
+        var fits = 0
+        var over = title.count
+        while over - fits > 1 {
+            let middle = (fits + over) / 2
+            if drawnWidth(middle) <= width { fits = middle } else { over = middle }
+        }
+        return cut(to: fits)
+    }
+}
+
+/// A row title with search matches. One too long for its room is cut before it is marked, so the
+/// ellipsis never wears the plate of a match. VoiceOver reads the whole title.
+private struct TranscriberRowMarkedTitle: View {
+    let title: String
+    let marks: [Range<String.Index>]
+    let size: CGFloat
+    let weight: Font.Weight
+
+    var body: some View {
+        // The hidden line takes the room a plain title would, and the drawn one stands in it.
+        marked(title, marks)
+            .hidden()
+            .overlay(alignment: .leading) {
+                GeometryReader { room in
+                    ViewThatFits(in: .horizontal) {
+                        marked(title, marks).fixedSize()
+                        cutTitle(to: room.size.width).fixedSize()
+                    }
+                    .frame(width: room.size.width, height: room.size.height, alignment: .leading)
+                }
+            }
+            .accessibilityRepresentation { Text(title) }
+    }
+
+    private func marked(_ text: String, _ ranges: [Range<String.Index>]) -> Text {
+        Text(attributed(text, ranges))
+    }
+
+    private func attributed(_ text: String, _ ranges: [Range<String.Index>]) -> AttributedString {
+        TranscriberSearchHighlightLogic.attributed(text, ranges: ranges,
+                                                   font: TranscriberTheme.font(size: size, weight: weight))
+    }
+
+    private func cutTitle(to width: CGFloat) -> Text {
+        let part = TranscriberRowTitleCut.visible(
+            title, marks: marks, width: width,
+            font: TranscriberTheme.nativeFont(size: size, weight: weight),
+            markFont: TranscriberTheme.nativeFont(size: size, weight: TranscriberSearchHighlightLogic.matchWeight))
+        return Text(attributed(part.letters, part.marks) + AttributedString("\u{2026}"))
+    }
+}
+
+// MARK: - 3. FOLDER CHIP ROOM
 /// Caps what a view asks for while the row is measured, where no width is offered yet. Once the
 /// row is laid out the view takes whatever it is offered, as without the cap.
 private struct TranscriberCappedIdealWidth: Layout {

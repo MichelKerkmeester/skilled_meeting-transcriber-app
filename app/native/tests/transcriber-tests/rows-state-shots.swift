@@ -100,6 +100,21 @@ struct TranscriberRowPartTests {
         #expect(TranscriberAvatarStack.overflow(5, shown: 2) == 3)
     }
 
+    @Test("a title cut inside a match keeps the letters it shows marked and no mark for the ellipsis")
+    @MainActor
+    func cutTitleMarksOnlyItsLetters() throws {
+        let title = "Check whether the vendor contract renews at the end of the month"
+        let marks = TranscriberSearchHighlightLogic.ranges(in: title, terms: ["the"])
+        let font = TranscriberTheme.nativeFont(size: TranscriberListMetrics.titleSize, weight: .medium)
+        let shown = "Check whether the vendor contract renews at th"
+        let width = ((shown + "\u{2026}") as NSString).size(withAttributes: [.font: font]).width
+        let cut = TranscriberRowTitleCut.visible(title, marks: marks, width: width + 0.5, font: font, markFont: font)
+        #expect(cut.letters == shown)
+        #expect(cut.marks.map { String(cut.letters[$0]) } == ["the", "the", "th"])
+        let whole = TranscriberRowTitleCut.visible(title, marks: marks, width: width * 4, font: font, markFont: font)
+        #expect(whole.marks.count == marks.count)
+    }
+
     @Test("a column that must be whole leaves before it is cut")
     func wholeColumnDrops() {
         var columns = [
