@@ -39,7 +39,7 @@ A `status` icon draws its glyph in the hue of its state, coral for recording and
 - Use `TranscriberActionRow` inside a Menu panel and `TranscriberSettingRow` inside Settings.
 - Add a new accessory to the enum when the shared row needs it instead of a new row struct.
 
-Swift: `TranscriberListRow(icon:title:subtitle:detail:subtitleBelowTitle:excerpt:titleColumnWidth:titleHighlights:titleMatchesWholeWords:subtitleLine:subtitleBadge:subtitleLineHighlights:metaLine:metaLineHighlights:subtitleHighlights:excerptHighlights:stacksSubtitle:leadingText:accessories:avatars:titleInk:rowHeight:titleWeight:isSelected:accessibilityHint:isInteractive:layout:horizontalInset:trailing:onAccessoryAction:caret:reservesCaretSlot:showsDropLine:onRaisedSurface:drawsPlate:onEndWidthChange:onSelect:onActivate:)` in `design-system/molecules/list-row.swift`.
+Swift: `TranscriberListRow(icon:title:subtitle:detail:subtitleBelowTitle:stacksSubtitle:excerpt:subtitleLine:subtitleBadge:subtitleLineHighlights:metaLine:metaLineHighlights:titleColumnWidth:titleHighlights:subtitleHighlights:excerptHighlights:leadingText:accessories:avatars:titleInk:rowHeight:titleWeight:isSelected:accessibilityHint:isInteractive:layout:horizontalInset:trailing:onAccessoryAction:caret:reservesCaretSlot:showsDropLine:onRaisedSurface:onSelect:onActivate:)` in `design-system/molecules/list-row.swift`.
 
 ---
 
