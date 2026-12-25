@@ -4551,9 +4551,19 @@ private struct MeetingHeaderBlock: Layout {
             plan.peopleProposal = ProposedViewSize(width: max(width - wholeTitle - gap, 0), height: nil)
         }
         plan.people = subviews[2].sizeThatFits(plan.peopleProposal)
+        let metaWidth = twoLineWidth(subviews)
+        let besideMeta = width - metaWidth - gap
+        if collapsesPeople, plan.people.width > besideMeta + 0.5, besideMeta > 0 {
+            // Folded people beside both lines read better than whole ones pushed up to the title.
+            let folded = subviews[2].sizeThatFits(ProposedViewSize(width: besideMeta, height: nil))
+            if folded.width <= besideMeta + 0.5 {
+                plan.peopleProposal = ProposedViewSize(width: besideMeta, height: nil)
+                plan.people = folded
+            }
+        }
         plan.titleWidth = max(width - plan.people.width - (plan.people.width > 0 ? gap : 0), 0)
         plan.title = subviews[0].sizeThatFits(ProposedViewSize(width: plan.titleWidth, height: nil))
-        let sharesRow = twoLineWidth(subviews) <= plan.titleWidth + 0.5
+        let sharesRow = metaWidth <= plan.titleWidth + 0.5
         plan.metaWidth = sharesRow ? plan.titleWidth : width
         plan.meta = subviews[1].sizeThatFits(ProposedViewSize(width: plan.metaWidth, height: nil))
         plan.peopleMiddle = (sharesRow ? plan.title.height + plan.meta.height : plan.title.height) / 2
