@@ -35,7 +35,7 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Click **Settings** in the sidebar, choose **Experimental** and check that the switch in the **Rewrite selected text** row is on.
-2. Click **Shortcuts** in the sidebar and note the key shown beside **Quill**.
+2. Click **Shortcuts** in the sidebar and note the key shown on the **Hold to edit with Quill** row.
 3. Click once on the desktop so that no text field has focus.
 4. Hold the Quill key, say `greet me in one short line` and release the key.
 5. Wait for the panel at the top of the screen and read it.

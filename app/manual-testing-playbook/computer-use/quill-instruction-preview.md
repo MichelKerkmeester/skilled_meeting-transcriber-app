@@ -33,7 +33,7 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Click **Settings** in the sidebar, choose **Experimental** and check that the switch in the **Rewrite selected text** row is on.
-2. Click **Shortcuts** in the sidebar and note the key shown beside **Quill**.
+2. Click **Shortcuts** in the sidebar and note the key shown on the **Hold to edit with Quill** row.
 3. Open TextEdit, press Command and N and type `We keep the Kestrelite frames and drop the painted glass.`
 4. Select that sentence with Command and A.
 5. Hold the Quill key, say `replace the word painted with varnished and keep every other word exactly as it is` and release the key.

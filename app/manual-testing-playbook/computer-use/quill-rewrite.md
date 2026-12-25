@@ -36,7 +36,7 @@ Preconditions:
 
 1. Click **Settings** in the sidebar, choose **Experimental** and find the **Quill** section.
 2. Read the **Rewrite selected text** row and the **Writing model source** row.
-3. Click **Shortcuts** in the sidebar and note the key shown beside **Quill**.
+3. Click **Shortcuts** in the sidebar and note the key shown on the **Hold to edit with Quill** row.
 4. Open TextEdit, press Command and N and type `We keep the Kestrelite frames and drop the painted glass.`
 5. Select that sentence with Command and A.
 6. Hold the Quill key, say `replace the word painted with varnished` and release the key.
