@@ -169,6 +169,17 @@ enum TranscriberCalendarHeatmapLogic {
     }
 }
 
+// MARK: - 3b. GRID PLACE
+/// Where the week rows of a calendar stand, for a card that draws its own shapes over a hidden
+/// one, such as loading placeholders that must not move when the days arrive.
+struct TranscriberCalendarHeatmapGridKey: PreferenceKey {
+    static let defaultValue: Anchor<CGRect>? = nil
+
+    static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) {
+        value = value ?? nextValue()
+    }
+}
+
 // MARK: - 4. HEATMAP METRICS
 enum TranscriberCalendarHeatmapMetrics {
     static var gap: CGFloat { TranscriberChartMetrics.cellGap }
@@ -262,6 +273,7 @@ struct TranscriberCalendarHeatmap: View {
                        unitName: unitName, singularUnitName: singularUnitName,
                        onHover: { date in if let date { cursor.hover(date) } else { cursor.endHover() } },
                        onActivate: { date in cursor.hover(date) })
+                .anchorPreference(key: TranscriberCalendarHeatmapGridKey.self, value: .bounds) { $0 }
                 .overlay(alignment: .topTrailing) {
                     if let activeDay {
                         tooltip(activeDay)

@@ -11,7 +11,7 @@ import Testing
 
 /// Where the header bar and the cards stand while the page loads and after, in a hosted page whose
 /// scroll bar takes space. The page is measured at the zoom the process already has, so the suite
-/// never changes it.
+/// changes it only in the check that asks for it through the environment.
 @MainActor
 @Suite("Insights layout", .serialized)
 struct InsightsLayoutTests {
@@ -78,7 +78,8 @@ struct InsightsLayoutTests {
         let scroll = try #require(probe.scrollViews.first)
         #expect((scroll.documentView?.frame.height ?? 0) > scroll.contentView.bounds.height)
         #expect(scroll.contentView.bounds.width < scroll.frame.width)
-        for id in ["bar", "strip", "chart", "streak"] {
+        // The streak grid is the placeholder cells while loading and the week rows afterwards.
+        for id in ["bar", "strip", "chart", "streak", "streak-grid"] {
             let before = try #require(loading[id], "\(id) before")
             let after = try #require(loaded[id], "\(id) after")
             #expect(abs(before.minX - after.minX) <= 1, "\(id) moved across: \(before) to \(after)")
@@ -96,6 +97,14 @@ struct InsightsLayoutTests {
         let leading = strip.minX - bar.minX
         let trailing = bar.maxX - strip.maxX
         #expect(abs(leading - trailing) <= 1, "gutters \(leading) and \(trailing)")
+    }
+
+    @Test("the loading calendar stands where the loaded weeks do at 150 percent",
+          .enabled(if: ProcessInfo.processInfo.environment["TRANSCRIBER_ZOOM_GLOBAL_TESTS"] == "1"))
+    func loadingCalendarKeepsItsPlaceZoomed() async throws {
+        TranscriberTheme.zoom.set(.percent150)
+        defer { TranscriberTheme.zoom.set(.percent100) }
+        try await loadingKeepsEveryPlace(width: 1000)
     }
 
     @Test("a date within a label's width of the period end gives its place to it")

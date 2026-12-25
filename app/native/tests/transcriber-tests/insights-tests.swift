@@ -911,7 +911,8 @@ struct InsightsTests {
     }
 
     /// Invented figures for a drawn page: eight apps, eight meeting types and three models.
-    private static func pageSnapshot(cotypist: InsightsCotypistTotals? = nil, models: [InsightsUsage]? = nil) -> InsightsSnapshot {
+    private static func pageSnapshot(cotypist: InsightsCotypistTotals? = nil, models: [InsightsUsage]? = nil,
+                                     apps usedApps: [InsightsUsage]? = nil) -> InsightsSnapshot {
         let now = Date(timeIntervalSince1970: 1_797_681_600)
         let totals = InsightsTotals(dictationWords: 900, dictationSessions: 36, meetingWords: 500, meetings: 36, averageWPM: 120)
         let apps = (1...8).map { InsightsUsage(id: "name:app \($0)", name: "App \($0)", sessions: 9 - $0, words: 100 * (9 - $0)) }
@@ -925,7 +926,7 @@ struct InsightsTests {
             range: .thirtyDays, generatedAt: now, lifetime: totals, selected: totals,
             dailyActivity: [InsightsDailyActivity(date: now, words: 900, meetings: 3, meetingWords: 500)],
             currentStreakDays: 1, longestStreakDays: 2, activeDaysInRange: 1, dictationWords: [], meetingWords: [],
-            modelUsage: usedModels, appUsage: apps, meetingTypeUsage: types, cotypist: cotypist)
+            modelUsage: usedModels, appUsage: usedApps ?? apps, meetingTypeUsage: types, cotypist: cotypist)
     }
 
     @MainActor
@@ -1053,6 +1054,35 @@ struct InsightsTests {
         #expect(InsightsPageLogic.isModelTight(pageWidth: InsightsPageMetrics.modelTightBreakpoint - 1))
         #expect(!InsightsPageLogic.isModelTight(pageWidth: InsightsPageMetrics.modelTightBreakpoint))
         #expect(!InsightsPageLogic.isModelTight(pageWidth: nil))
+    }
+
+    @Test("the activity words name what one bar holds: a day, a week or a month")
+    func activityWordsFollowTheBars() {
+        // Fails when weekly bars are still read as the words of one day.
+        func words(_ range: InsightsRange, _ metric: InsightsMetric) -> String {
+            metric.subtitle(per: InsightsPageLogic.chartAggregation(for: range))
+        }
+        #expect(words(.thirtyDays, .words) == "Words dictated per day")
+        #expect(words(.twelveMonths, .words) == "Words dictated per week")
+        #expect(words(.allTime, .words) == "Words dictated per month")
+        #expect(words(.twelveMonths, .meetings) == "Meetings recorded per week")
+    }
+
+    @Test("the app name column follows its longest name, stops at its most and never drops under the label width")
+    func appColumnFollowsItsNames() {
+        func rows(_ name: String) -> [InsightsBreakdownRow] {
+            InsightsPageLogic.appRows(Self.pageSnapshot(apps: [InsightsUsage(id: "name:a", name: name, sessions: 4,
+                                                                             words: 10)]))
+        }
+        let least = InsightsPageMetrics.rowLabelWidth
+        let medium = InsightsPageLogic.appColumnWidth(rows("Invented Notepad"), cardContent: 1_000)
+        #expect(medium > least && medium <= InsightsPageMetrics.appLabelMaximum)
+        #expect(InsightsPageLogic.appColumnWidth(rows(String(repeating: "Invented ", count: 12)), cardContent: 1_000)
+            == InsightsPageMetrics.appLabelMaximum)
+        #expect(InsightsPageLogic.appColumnWidth(rows("Notes"), cardContent: 1_000) == least)
+        #expect(InsightsPageLogic.appColumnWidth(rows("Invented Notepad"),
+                                                 cardContent: least + InsightsPageMetrics.modelRowReserve) == least)
+        #expect(InsightsPageLogic.appColumnWidth(rows("Invented Notepad"), cardContent: nil) == least)
     }
 
     @MainActor

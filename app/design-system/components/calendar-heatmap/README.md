@@ -6,6 +6,8 @@ A numbered calendar of daily counts: Monday to Sunday weekday columns, week rows
 
 **Variants and sizes.** One axis, `size`, with `regular` and `compact`. Regular uses the 298 point grid and 24 point cells, compact the 266 point grid and 20 point cells for the narrow layout. The day numbers are 11 point medium with tabular digits. The default copy names dictation words, and `unitName`, `singularUnitName` and `accessibilityLabel` let another count reuse the same calendar.
 
+**Grid place.** The week rows publish their bounds through `TranscriberCalendarHeatmapGridKey`, so a card that hides the calendar while it loads can draw its placeholder cells where the days will stand.
+
 **States.** Rest, hover, keyboard focus, today, dimmed neighbours, the reveal sweep and Reduce Motion. While a day is active the fill of every other cell dims to 0.3 while its day number stays in `textSecondary` and the tooltip names that day's count and date. Cells sweep in left to right over the sweep window with a 450 ms settle. Reduce Motion places the cells at once.
 
 **Keyboard and accessibility.** The grid is one focusable element: the left and right arrows move the focused day by one day and the up and down arrows by one week, and its accessibility value reads the focused day's date and count. Every cell is its own accessibility element with the date and count in words, so the number never depends on the colour step alone.

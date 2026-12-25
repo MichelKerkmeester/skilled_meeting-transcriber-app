@@ -19,10 +19,17 @@ enum InsightsMetric: String, CaseIterable, Hashable {
         }
     }
 
-    var subtitle: String {
+    /// Names what one bar of the chart holds, since a long period draws weeks or months.
+    func subtitle(per aggregation: TranscriberBarChartAggregation) -> String {
+        let period: String
+        switch aggregation {
+        case .daily: period = "day"
+        case .weekly: period = "week"
+        case .monthly: period = "month"
+        }
         switch self {
-        case .words: return "Words dictated per day"
-        case .meetings: return "Meetings recorded per day"
+        case .words: return "Words dictated per \(period)"
+        case .meetings: return "Meetings recorded per \(period)"
         }
     }
 
@@ -65,6 +72,8 @@ enum InsightsPageMetrics {
     static var streakTop: CGFloat { TranscriberTheme.spacing4 }
     static var streakBottom: CGFloat { TranscriberTheme.spacing8 }
     static var rowLabelWidth: CGFloat { rem(94) }
+    /// The most the app names take before they end in an ellipsis, so the meters keep their length.
+    static var appLabelMaximum: CGFloat { rem(160) }
     /// From this width Most-used words stands in two columns.
     static var wordsColumnsBreakpoint: CGFloat { rem(760) }
     /// The room the fold row's hover plate keeps left and right of its text.
@@ -437,6 +446,20 @@ enum InsightsPageLogic {
         // The two points of air keep a line that measures exactly the column from being cut.
         let wanted = max(least, widest + TranscriberTheme.spacing2)
         return max(least, min(wanted, cardContent - InsightsPageMetrics.modelRowReserve))
+    }
+
+    /// The name column of the app card: wide enough for its longest app name, never past the
+    /// most an app name takes, and never so wide that the meter and the figures lose their room.
+    static func appColumnWidth(_ rows: [InsightsBreakdownRow], cardContent: CGFloat?) -> CGFloat {
+        let least = InsightsPageMetrics.rowLabelWidth
+        guard let cardContent else { return least }
+        let font = TranscriberTheme.nativeFont(size: TranscriberListMetrics.titleSize, weight: .medium)
+        let widest = rows.filter { $0.sessions > 0 }
+            .map { ($0.name as NSString).size(withAttributes: [.font: font]).width.rounded(.up) }
+            .max() ?? 0
+        let wanted = max(least, widest + TranscriberTheme.spacing2)
+        let room = min(InsightsPageMetrics.appLabelMaximum, cardContent - InsightsPageMetrics.modelRowReserve)
+        return max(least, min(wanted, room))
     }
 
     static func unrecordedModelNote(_ snapshot: InsightsSnapshot) -> String? {
@@ -886,6 +909,7 @@ struct InsightsView: View {
             narrow: narrow, tight: tight, cardGap: cardGap, freeHeight: isEmpty ? freeHeight(detailHeight) : 0,
             modelTight: tight || InsightsPageLogic.isModelTight(pageWidth: viewportWidth),
             modelColumnWidth: snapshot.map { modelColumnWidth($0, narrow: narrow) } ?? InsightsPageMetrics.modelLabelWidth,
+            appColumnWidth: snapshot.map { appColumnWidth($0, narrow: narrow) } ?? InsightsPageMetrics.rowLabelWidth,
             wordsColumns: (viewportWidth ?? 0) >= InsightsPageMetrics.wordsColumnsBreakpoint,
             zoom: TranscriberTheme.zoom.factor, day: Calendar.current.startOfDay(for: clock()),
             openBreakdowns: openBreakdowns, pinnedDay: pinnedDay, streakPageIndex: streakPageIndex,
@@ -1020,7 +1044,8 @@ struct InsightsView: View {
                 periodStrip(data, narrow: narrow)
                 chartRow(data, narrow: narrow, cardGap: inputs.cardGap)
                 if data.firstDictation == nil {
-                    breakdownRow(data, narrow: narrow, tight: tight, cardGap: inputs.cardGap)
+                    breakdownRow(data, narrow: narrow, tight: tight, cardGap: inputs.cardGap,
+                                 appColumnWidth: inputs.appColumnWidth)
                     modelRow(data, inputs: inputs)
                 } else {
                     appBreakdownCard(data, tight: tight)
@@ -1172,6 +1197,10 @@ struct InsightsView: View {
                 .modifier(InsightsLayoutReport(id: "chart", report: onLayout))
                 .id(initialSection == .meetings ? InsightsSection.meetings : .words),
             streaks: streaksCard(data, narrow: narrow)
+                .overlayPreferenceValue(TranscriberCalendarHeatmapGridKey.self) { grid in
+                    // Only a layout test asks where the loaded grid stands.
+                    if onLayout != nil { atCalendarGrid(grid) { _ in Color.clear } }
+                }
                 .modifier(InsightsLayoutReport(id: "streak", report: onLayout))
                 .id(InsightsSection.streak))
     }
@@ -1210,9 +1239,11 @@ struct InsightsView: View {
 
     private func dailyActivityCard(_ data: InsightsSnapshot, narrow: Bool) -> some View {
         let points = InsightsPageLogic.chartPoints(snapshot: data, range: range, metric: metric)
+        let aggregation = InsightsPageLogic.chartAggregation(for: range)
+        let subtitle = metric.subtitle(per: aggregation)
         let footer = InsightsPageLogic.busiestFooter(points: points, firstDictation: data.firstDictation,
                                                      now: data.generatedAt, unitName: metric.unitName,
-                                                     aggregation: InsightsPageLogic.chartAggregation(for: range))
+                                                     aggregation: aggregation)
         let padding = InsightsPageMetrics.cardPadding
         let picker = TranscriberSegmentedControl(
             options: InsightsMetric.allCases,
@@ -1228,7 +1259,7 @@ struct InsightsView: View {
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
                         panelTitle("Daily activity")
-                        panelCaption(metric.subtitle).fixedSize()
+                        panelCaption(subtitle).fixedSize()
                         Spacer(minLength: TranscriberTheme.spacing8)
                         picker
                     }
@@ -1238,13 +1269,13 @@ struct InsightsView: View {
                             Spacer()
                             picker
                         }
-                        panelCaption(metric.subtitle)
+                        panelCaption(subtitle)
                     }
                 }
                 TranscriberBarChart(
                     points: points,
                     plotHeight: TranscriberChartMetrics.plotHeight,
-                    accessibilityLabel: metric == .words ? "Daily words dictated chart" : "Daily meetings recorded chart",
+                    accessibilityLabel: "\(subtitle) chart",
                     emptyMessage: metric == .words ? "No dictation words in this period yet." : "No meetings in this period yet.",
                     unitName: metric.unitName,
                     ramp: metric == .words ? .heat : .cool,
@@ -1393,13 +1424,15 @@ struct InsightsView: View {
     }
 
     /// The apps beside the meeting types. An opened list lets the other card keep its own height.
-    private func breakdownRow(_ data: InsightsSnapshot, narrow: Bool, tight: Bool, cardGap: CGFloat) -> some View {
+    private func breakdownRow(_ data: InsightsSnapshot, narrow: Bool, tight: Bool, cardGap: CGFloat,
+                              appColumnWidth: CGFloat) -> some View {
         let stretches = openBreakdowns.isDisjoint(with: [.apps, .meetingTypes])
         let layout = pairLayout(narrow: narrow, cardGap: cardGap)
         return layout {
             appBreakdownCard(data, tight: tight, stretches: stretches)
             meetingTypeCard(data, tight: tight, stretches: stretches)
         }
+        .environment(\.insightsAppColumnWidth, appColumnWidth)
         // Side by side, the legend takes the pitch of the ranked rows, so both lists end on one line.
         .environment(\.transcriberDonutLegendRowHeight, narrow ? nil : InsightsPageMetrics.breakdownRowMinHeight)
         // Side by side, both cards take the height of the taller one.
@@ -1454,10 +1487,13 @@ struct InsightsView: View {
                 } else if rows.isEmpty {
                     emptyBreakdown(title: "No dictations yet", message: "Dictate once to see your apps here.")
                 } else {
-                    VStack(spacing: 0) {
-                        ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
-                            breakdownListRow(row, card: .apps, icon: appIcon(for: row),
-                                             color: InsightsPageLogic.appRowColor(row, index: index), tight: tight)
+                    InsightsAppNameColumn { nameWidth in
+                        VStack(spacing: 0) {
+                            ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
+                                breakdownListRow(row, card: .apps, icon: appIcon(for: row),
+                                                 color: InsightsPageLogic.appRowColor(row, index: index), tight: tight,
+                                                 titleWidth: nameWidth)
+                            }
                         }
                     }
                 }
@@ -1465,6 +1501,17 @@ struct InsightsView: View {
             .frame(maxWidth: .infinity, maxHeight: stretches ? .infinity : nil, alignment: .topLeading)
         }
         .frame(maxWidth: .infinity)
+    }
+
+    /// The name column of the app card at the width the page has now.
+    private func appColumnWidth(_ data: InsightsSnapshot, narrow: Bool) -> CGFloat {
+        let rows = InsightsPageLogic.appRows(data, isOpen: openBreakdowns.contains(.apps))
+        let cardContent = viewportWidth.map { width in
+            let content = InsightsPageLogic.column(detailWidth: width).content
+            let card = narrow ? content : (content - cardGap) / 2
+            return card - 2 * InsightsPageMetrics.cardPadding
+        }
+        return InsightsPageLogic.appColumnWidth(rows, cardContent: cardContent)
     }
 
     /// The words column of the model card at the width the page has now.
@@ -1780,7 +1827,7 @@ struct InsightsView: View {
                 narrow: narrow, cardGap: cardGap,
                 chart: skeletonCard(dailyActivityCard(shape, narrow: narrow))
                     .modifier(InsightsLayoutReport(id: "chart", report: onLayout)),
-                streaks: skeletonCard(streaksCard(shape, narrow: narrow)) { _ in skeletonCalendar }
+                streaks: skeletonCard(streaksCard(shape, narrow: narrow))
                     .modifier(InsightsLayoutReport(id: "streak", report: onLayout)))
             let skeletonPair = pairLayout(narrow: narrow, cardGap: cardGap)
             skeletonPair {
@@ -1831,6 +1878,10 @@ struct InsightsView: View {
                     .fill(TranscriberTheme.backgroundRaised)
             }
             .overlayPreferenceValue(TranscriberStatStripColumnsKey.self, alignment: .bottom) { shapes($0) }
+            // Only the streak card holds a calendar. Its week rows say where theirs stand.
+            .overlayPreferenceValue(TranscriberCalendarHeatmapGridKey.self) { grid in
+                atCalendarGrid(grid) { skeletonCalendar(height: $0.height) }
+            }
             .modifier(InsightsShimmer(reduceMotion: reduceMotion))
             .accessibilityHidden(true)
     }
@@ -1839,10 +1890,29 @@ struct InsightsView: View {
         skeletonCard(real) { _ in EmptyView() }
     }
 
-    /// The streak card's calendar grid, five weeks of seven days.
-    private var skeletonCalendar: some View {
-        VStack(spacing: TranscriberChartMetrics.cellGap) {
-            ForEach(0..<5, id: \.self) { _ in
+    /// Draws `content` over a calendar's week rows, at their place and width, and reports that
+    /// place. A card with no calendar draws nothing.
+    private func atCalendarGrid(_ grid: Anchor<CGRect>?,
+                                @ViewBuilder content: @escaping (CGRect) -> some View) -> some View {
+        GeometryReader { proxy in
+            if let grid {
+                let frame = proxy[grid]
+                content(frame)
+                    .frame(width: frame.width, height: frame.height, alignment: .top)
+                    .modifier(InsightsLayoutReport(id: "streak-grid", report: onLayout))
+                    .padding(.leading, frame.minX)
+                    .padding(.top, frame.minY)
+            }
+        }
+        .allowsHitTesting(false)
+    }
+
+    /// Placeholder cells for as many weeks as fill `height`, seven days each.
+    private func skeletonCalendar(height: CGFloat) -> some View {
+        let gap = TranscriberChartMetrics.cellGap
+        let weeks = max(1, Int(((height + gap) / (TranscriberChartMetrics.cellHeight + gap)).rounded()))
+        return VStack(spacing: gap) {
+            ForEach(0..<weeks, id: \.self) { _ in
                 HStack(spacing: TranscriberChartMetrics.cellGap) {
                     ForEach(0..<TranscriberCalendarHeatmapLogic.columnCount, id: \.self) { _ in
                         RoundedRectangle(cornerRadius: TranscriberChartMetrics.cellCornerRadius)
@@ -1852,7 +1922,6 @@ struct InsightsView: View {
                 }
             }
         }
-        .padding(InsightsPageMetrics.cardPadding)
     }
 
     /// A failed initial read keeps the overview row above and offers the same period again,
@@ -2291,6 +2360,7 @@ private struct InsightsCardsInputs: Equatable {
     let freeHeight: CGFloat
     let modelTight: Bool
     let modelColumnWidth: CGFloat
+    let appColumnWidth: CGFloat
     let wordsColumns: Bool
     let zoom: CGFloat
     /// The day the page is drawn on. The dates shown before the first figures arrive read the clock
@@ -2328,6 +2398,28 @@ private struct InsightsCards<Content: View>: View, Equatable {
     var body: some View {
         let _ = PerformanceCounters.count(.insightsCardRuns, scope: counterScope)
         content(inputs)
+    }
+}
+
+private struct InsightsAppColumnWidthKey: EnvironmentKey {
+    static let defaultValue: CGFloat? = nil
+}
+
+private extension EnvironmentValues {
+    /// The measured name column of the app card, nil where the card takes the shared label width.
+    var insightsAppColumnWidth: CGFloat? {
+        get { self[InsightsAppColumnWidthKey.self] }
+        set { self[InsightsAppColumnWidthKey.self] = newValue }
+    }
+}
+
+/// Hands the app card's rows the name column the page measured for them.
+private struct InsightsAppNameColumn<Content: View>: View {
+    @Environment(\.insightsAppColumnWidth) private var width
+    @ViewBuilder let content: (CGFloat?) -> Content
+
+    var body: some View {
+        content(width)
     }
 }
 
