@@ -430,7 +430,7 @@ struct DesignReviewExperimentalTests {
     }
 
     // Guards an empty library that opens a folder without saying so: New meeting then files into
-    // a folder while the page still marks All meetings.
+    // a folder while no row names that folder.
     @Test("the empty library marks the folder it opened and names it in the path")
     func pristineMarksTheOpenFolder() async throws {
         let support = FileManager.default.temporaryDirectory
@@ -448,7 +448,7 @@ struct DesignReviewExperimentalTests {
         func pathNames(_ part: String) -> Bool {
             probe.nodes.contains { $0.role == NSAccessibility.Role.staticText.rawValue && $0.text.contains(part) }
         }
-        #expect(row("All meetings")?.isSelected == true)
+        #expect(row("All meetings")?.isSelected == false)
         #expect(row("Fixture folder")?.isSelected == false)
         #expect(!pathNames("Fixture folder"))
         #expect(try #require(row("Fixture folder")).press())
