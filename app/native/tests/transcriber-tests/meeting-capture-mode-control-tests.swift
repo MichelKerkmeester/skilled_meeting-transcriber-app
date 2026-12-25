@@ -129,10 +129,14 @@ struct MeetingCaptureModeControlTests {
                                                               keyboardNavigation: false, isEnabled: true))
         #expect(!MeetingCaptureModeControl.showsGroupFocusRing(isAnySegmentFocused: false, forced: nil,
                                                                keyboardNavigation: true, isEnabled: true))
-        #expect(!MeetingCaptureModeControl.showsGroupFocusRing(isAnySegmentFocused: true, forced: .focused,
-                                                               keyboardNavigation: true, isEnabled: false))
-        #expect(!MeetingCaptureModeControl.showsGroupFocusRing(isAnySegmentFocused: true, forced: .disabled,
-                                                               keyboardNavigation: true, isEnabled: true))
+        // Read before the check: with a forced state in the call, the check reports true for a rule
+        // that returned false.
+        let ringWhileOff = MeetingCaptureModeControl.showsGroupFocusRing(
+            isAnySegmentFocused: true, forced: .focused, keyboardNavigation: true, isEnabled: false)
+        let ringWhileForcedOff = MeetingCaptureModeControl.showsGroupFocusRing(
+            isAnySegmentFocused: true, forced: .disabled, keyboardNavigation: true, isEnabled: true)
+        #expect(!ringWhileOff)
+        #expect(!ringWhileForcedOff)
         #expect(MeetingCaptureModeSwitchMetrics.inset == 2)
         #expect(MeetingCaptureModeSwitchMetrics.minimumHitHeight == 24)
 

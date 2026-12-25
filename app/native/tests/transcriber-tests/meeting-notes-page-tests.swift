@@ -33,10 +33,11 @@ struct MeetingNotesPageTests {
         let controller = NotesBlockEditorSession(markdown: "## Action items\n\(tasks)\n", width: 720).controller
         controller.scrollsWithPage = true
         // As the page does, the editor takes the whole height, and then nothing in it scrolls.
-        controller.scrollView.frame.size.height = controller.wholePageHeight
+        let page = rem(controller.topGap) + controller.wholePageHeight
+        controller.scrollView.frame.size.height = page
         controller.scrollToEnd()
         let foot = try #require(controller.addRowTop) + rem(NotesEditorMetrics.groupAddRowHeight)
-        #expect(controller.wholePageHeight - foot >= rem(NotesEditorMetrics.documentBottomGap) - 1)
+        #expect(page - foot >= rem(NotesEditorMetrics.documentBottomGap) - 1)
     }
 
     private struct Library {
