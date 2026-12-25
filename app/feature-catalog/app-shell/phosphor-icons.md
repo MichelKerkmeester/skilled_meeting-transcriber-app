@@ -65,7 +65,7 @@ The licence is MIT, `Copyright (c) 2023 Phosphor Icons`, read from the pinned pa
 
 | File | Type | Role |
 |---|---|---|
-| `native/tests/transcriber-tests/phosphor-icon-tests.swift` | Automated test | Checks the glyph tokens, the 255-row translation table, the 17 composed badges, the weight rules, the menu bar choices, the 200 generated cases and the pinned manifest |
+| `native/tests/transcriber-tests/phosphor-icon-tests.swift` | Automated test | Checks the glyph tokens, the 255-row translation table, the 16 badged weak matches, the weight rules, the menu bar choices, the 200 generated cases and the pinned manifest |
 | `native/tests/transcriber-tests/ui-polish-convention-tests.swift` | Automated test | Bans a new Image(systemName:) or NSImage(systemSymbolName:) outside App Shortcuts, apple.logo and the translator fallback |
 | `native/tests/transcriber-tests/icon-geometry-tests.swift` | Automated test | Checks geometry of every name in each weight, badge bounds, the manifest hashes and that every Phosphor name resolves |
 | `native/tests/transcriber-tests/about-acknowledgements-tests.swift` | Automated test | Checks the Phosphor notice path and the third-party notice parity |
