@@ -105,6 +105,30 @@ struct ShortcutsTableTests {
         #expect(!TranscriberPageGrid.isBelow(ShortcutsTableMetrics.compactBreakpoint, width: 930, factor: 1.5))
     }
 
+    @Test("A blocked row with one grant missing does not say it again under the row")
+    func oneMissingGrantIsSaidOnce() throws {
+        func repeats(accessibility: Bool, inputMonitoring: Bool, kind: ShortcutAvailabilityKind = .blocked,
+                     recovery: String? = "Review access", message: String? = nil) throws -> Bool {
+            let permissions = OnboardingPermissionSnapshot(
+                microphone: true, accessibility: accessibility, inputMonitoring: inputMonitoring,
+                systemAudio: true, screenRecording: true)
+            let gate = ShortcutPermissionGate.standard(feature: "meeting recording")
+            let state = ShortcutRowState(availability: "Accessibility access needed", kind: kind, reason: nil,
+                                         recoveryTitle: recovery, conflictNote: nil, replacementTitle: nil)
+            let sentence = try #require(message ?? ShortcutFeatureEnablementPolicy.missingPermissionsMessage(
+                for: permissions, grants: gate.grants))
+            return ShortcutsRowDetail.repeatsBlockedWord(sentence, state: state, gate: gate, permissions: permissions)
+        }
+        #expect(try repeats(accessibility: false, inputMonitoring: true))
+        // The word names one grant, so the sentence is all that names the second.
+        #expect(try !repeats(accessibility: false, inputMonitoring: false))
+        // An off row reads "Off", and a row without Review access says nothing about a grant.
+        #expect(try !repeats(accessibility: false, inputMonitoring: true, kind: .off))
+        #expect(try !repeats(accessibility: false, inputMonitoring: true, recovery: nil))
+        // Any other message is about something else.
+        #expect(try !repeats(accessibility: false, inputMonitoring: true, message: "Push to Talk is turned off."))
+    }
+
     @Test("The two scrolls of the page go through the shared motion, which Reduce Motion stops")
     func scrollsHonourReduceMotion() throws {
         #expect(TranscriberMotion.animation(TranscriberMotion.navigation, reduceMotion: true) == nil)

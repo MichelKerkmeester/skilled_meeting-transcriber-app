@@ -410,7 +410,14 @@ struct ShortcutsView: View {
                 return competitor.map({ competitor in competitor.sentence })
                     ?? ShortcutConflictLogic.sentence(for: assignment, config: appState.config, menu: menu)
             }
-            if var line = assignment.flatMap({ detailLine(for: $0, definitions: state.definitions) }) {
+            let line = assignment.flatMap { detailLine(for: $0, definitions: state.definitions) }
+            let gate = assignment.flatMap { assignment in
+                state.definitions.first { $0.id == assignment.enableSettingID }?.permissionGate?(appState.config)
+            }
+            let repeatsWord = line.map {
+                ShortcutsRowDetail.repeatsBlockedWord($0.text, state: rowState, gate: gate, permissions: state.permissions)
+            } == true
+            if !repeatsWord, var line {
                 // The row itself already offers Review access.
                 if rowState.offersRecovery { line.reviewAccess = nil }
                 line.conflictSentence = sentence
@@ -1108,6 +1115,16 @@ struct ShortcutsRowDetail {
     var onReplace: (() -> Void)? = nil
     /// A conflict sentence that stands under the explanation, not instead of it.
     var conflictSentence: String? = nil
+
+    /// With one grant missing, the blocked word beside Review access already names what the
+    /// permission sentence would. A row that is off, or short of several grants, keeps it.
+    static func repeatsBlockedWord(_ message: String, state: ShortcutRowState, gate: ShortcutPermissionGate?,
+                                   permissions: OnboardingPermissionSnapshot) -> Bool {
+        guard state.kind == .blocked, state.offersRecovery,
+              ShortcutFeatureEnablementPolicy.isMissingPermissionsMessage(message),
+              let gate else { return false }
+        return gate.grants.filter { !$0.isHeld(in: permissions) }.count == 1
+    }
 }
 
 /// One 36 point line of the table: the action name, the shortcut cell with its amber mark and
