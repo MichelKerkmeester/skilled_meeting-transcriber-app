@@ -110,7 +110,7 @@ struct TranscriberBlockHandle: View {
 
 // MARK: - 3. GRIP GLYPH
 
-/// The six dots that say a thing can be dragged, on a notes block and on a widget tile.
+/// The six dots that say a thing can be dragged, on a notes block or a sidebar row.
 struct TranscriberGripDots: View {
     var body: some View {
         VStack(spacing: rem(NotesEditorMetrics.handleGripDotSize)) {

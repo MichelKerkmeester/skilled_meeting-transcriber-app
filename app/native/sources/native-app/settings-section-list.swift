@@ -333,7 +333,6 @@ enum SettingsSearchIndex {
             .init("Show keyboard shortcut on hover", setting: "show_hotkey_hover"),
         ]),
         .init(heading: "Themes", destination: .pane(.appearance)),
-        .init(heading: "Widgets", destination: .pane(.appearance)),
         .init(heading: "Computer Use", destination: .pane(.experimental), rows: [
             .init("Enable planner", setting: "cua_planner"),
             .init("Planner provider", setting: "cua_backend"),

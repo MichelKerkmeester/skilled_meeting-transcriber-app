@@ -33,7 +33,7 @@ enum TranscriberPageGrid {
     static let readingColumn: CGFloat = MeetingPageMetrics.contentColumnWidth
     static let readingText: CGFloat = MeetingPageMetrics.readingMaxWidth
     static let formColumn: CGFloat = 784
-    /// The widest list, table, chart or widget page, centred beyond it.
+    /// The widest list, table or chart page, centred beyond it.
     static let wideColumn: CGFloat = 1240
     /// The least a main list keeps while other panes stand beside it.
     static let mainListMinimum: CGFloat = 400
@@ -45,11 +45,9 @@ enum TranscriberPageGrid {
     static let previewGrowth: CGFloat = 0.28
 
     // MARK: - 4. BREAKPOINTS
-    /// One column below this page width. Insights and Templates change at `twoColumnBreakpoint`,
-    /// the widget tiles at `widgetTilesBreakpoint`.
+    /// One column below this page width. Insights and Templates change at `twoColumnBreakpoint`.
     static let narrowBreakpoint: CGFloat = 760
     static let twoColumnBreakpoint: CGFloat = 900
-    static let widgetTilesBreakpoint: CGFloat = 528
 
     /// Whether a pane is under a breakpoint. `width` is the raw width of the pane, so the
     /// breakpoint grows with the zoom: at 150 percent a pane of 930 points is a pane of 620.

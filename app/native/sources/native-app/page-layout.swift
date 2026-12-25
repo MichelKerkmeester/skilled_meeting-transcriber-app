@@ -33,7 +33,7 @@ extension View {
             .frame(maxWidth: .infinity, alignment: .top)
     }
 
-    /// The widest list, table, chart or widget page: content under the page bar stops growing at
+    /// The widest list, table or chart page: content under the page bar stops growing at
     /// `pageWideMaxWidth` and stays centred, while the bar and its rule keep the full width. It
     /// adds no inset, because each page brings its own.
     func transcriberPageColumn() -> some View {

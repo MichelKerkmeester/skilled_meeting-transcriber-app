@@ -723,8 +723,7 @@ enum CalendarTimeEntry {
     }
 }
 
-/// A typed clock time. What cannot be read keeps the last time and marks the field. The countdown
-/// widget asks for its time with it too.
+/// A typed clock time. What cannot be read keeps the last time and marks the field.
 struct CalendarTimeField: View {
     let label: String
     @Binding var date: Date

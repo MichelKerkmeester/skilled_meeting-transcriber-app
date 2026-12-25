@@ -217,7 +217,7 @@ struct TranscriberActionBar: View {
     var history: TranscriberActionBarHistory? = nil
     /// The ink of the standing key hint, primary when the hint is the bar's main copying action.
     var hintInk: Color = TranscriberTheme.textSecondary
-    /// The page's own creation action, drawn filled before Ask, such as Edit widgets. It
+    /// The page's own creation action, drawn filled before Ask, such as New meeting. It
     /// is the one filled control in the bar, so a page passes it only for its main way in.
     var pageActionLabel: String? = nil
     var pageActionSymbol: TranscriberPhosphorName = .plus

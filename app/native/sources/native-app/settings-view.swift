@@ -190,7 +190,6 @@ struct SettingsView: View {
     @Environment(\.settingsMeetingsJumpRender) private var meetingsJumpRender
     @Environment(\.settingsKeyOwner) private var keyOwner
     @Environment(\.settingsFormRenderLoading) private var renderLoading
-    @Environment(\.widgetsEditorRenderState) private var widgetsEditorRender
 
     /// Before the first model availability scan lands, rows would show guessed availability, so
     /// the form shows its loading placeholder under the section title instead.
@@ -503,9 +502,7 @@ struct SettingsView: View {
                 .padding(.top, rem(SettingsFormMetrics.formTopInset))
                 .padding(.bottom, TranscriberTheme.spacing32)
                 .frame(maxWidth: .infinity)
-                .coordinateSpace(name: SettingsFormArea.name)
-                // The scroll view runs to the window's edge. The form stays by the side list and
-                // only the Widgets editor reaches into this margin.
+                // The scroll view runs to the window's edge while the form stays by the side list.
                 .padding(.trailing, trailingRoom)
             }
             .background(TranscriberTheme.backgroundBase)
@@ -745,16 +742,6 @@ struct SettingsView: View {
                                          forms: ObjectIdentifier(state.forms),
                                          jumpSection: state.jumpSection)
         }
-        let widgetsInputs = widgetsEditorRender.map { state in
-            SettingsWidgetsEditorRenderInputs(startsMoving: state.startsMoving, loading: state.loading,
-                                              initialHover: state.initialHover, initialConflict: state.initialConflict,
-                                              initialVisit: state.initialVisit,
-                                              refusedColumns: state.initialRefusedStep?.columns,
-                                              refusedRows: state.initialRefusedStep?.rows,
-                                              selected: state.selected, screen: state.screen?.rawValue,
-                                              now: state.now, usesSamples: state.usesSamples,
-                                              calendarAllowed: state.calendarAllowed)
-        }
         return SettingsPaneInputs(
             selectedPane: selectedPane,
             controlWidth: controlWidth,
@@ -773,7 +760,6 @@ struct SettingsView: View {
             isShowingMeetingsJump: isShowingMeetingsJump,
             meetingsJumpRender: meetingsJumpRender,
             keyOwner: keyOwner,
-            widgetsEditorRender: widgetsInputs,
             meetingsJumpIndex: meetingsJumpIndex,
             meetingsJumpCurrent: meetingsJumpCurrent,
             meetingsJumpTriggerFocused: meetingsJumpTriggerFocused,
@@ -3044,25 +3030,6 @@ struct SettingsView: View {
             }
             .settingsFormColumn()
 
-            // The editor carries its own heading and surfaces, so it stands without a card and
-            // keeps the anchor that Edit widgets scrolls to.
-            SettingsWidgetsOverhang {
-                WidgetSettingsSection(
-                    events: appState.upcomingCalendarEvents,
-                    calendarAllowed: CalendarAccountsPresentation.suppliesMeetings(
-                        macAccess: calendarPermission.granted, accounts: appState.calendarAccounts),
-                    onReviewCalendar: requestCalendarPermission,
-                    screen: appState.widgetsPageScreen,
-                    revealInspector: { appState.settingsSearchAnchor = "widget-inspector" },
-                    onOpenPage: controller.openWidgetsPage,
-                    renderState: widgetsEditorRender
-                )
-                .padding(.top, rem(SettingsFormMetrics.cardHeadingTopSpacing))
-                .id(SettingsSearchIndex.anchor("Widgets"))
-                .accessibilityElement(children: .contain)
-                .accessibilityLabel("Widgets")
-            }
-
             if appState.config.maraudersMapUnlocked {
                 settingsSection("Marauder\u{2019}s Map") {
                     settingsRow("Meeting countdown audio") {
@@ -4607,40 +4574,7 @@ private extension SettingsView {
     }
 }
 
-// MARK: - 9. WIDGETS OVERHANG
-
-/// The name of the form area the Widgets editor measures itself against.
-private enum SettingsFormArea {
-    static let name = "settings.formArea"
-}
-
-/// The Widgets editor alone grows past the form's column into the room the page leaves on its
-/// right. It measures the form area and the overhang here, so a width step lays the editor out
-/// again without describing the Appearance pane.
-private struct SettingsWidgetsOverhang<Content: View>: View {
-    @Environment(\.transcriberPageWidth) private var pageWidth
-    @Environment(\.settingsTrailingRoom) private var trailingRoom
-    /// The width the form is centred in, which places the editor.
-    @State private var areaWidth: CGFloat = 0
-    @ViewBuilder let content: Content
-
-    var body: some View {
-        let overhang = SettingsPageMetrics.widgetsOverhang(
-            area: areaWidth, room: trailingRoom,
-            gutter: TranscriberFluidLength.pageGutter.points(width: pageWidth),
-            factor: TranscriberTheme.zoom.factor)
-        content
-            .padding(.leading, -overhang.leading)
-            .padding(.trailing, -overhang.trailing)
-            .onGeometryChange(for: CGFloat.self) { proxy in
-                proxy.bounds(of: .named(SettingsFormArea.name))?.width ?? 0
-            } action: { width in
-                if areaWidth != width { areaWidth = width }
-            }
-    }
-}
-
-// MARK: - 10. SETTINGS PANE SHELL
+// MARK: - 9. SETTINGS PANE SHELL
 
 /// The typeahead state the Experimental pane reads, kept apart from the shared observable object
 /// so the shell compares its value.
@@ -4667,23 +4601,6 @@ private struct SettingsCalendarRenderInputs: Equatable {
     let pendingConsent: CalendarAccount?
     let forms: ObjectIdentifier
     let jumpSection: String?
-}
-
-/// What the Widgets editor reads from the render fixture, compared by value so a change of the
-/// fixture describes the Appearance pane again.
-private struct SettingsWidgetsEditorRenderInputs: Equatable {
-    let startsMoving: Bool
-    let loading: Bool
-    let initialHover: Int?
-    let initialConflict: String?
-    let initialVisit: Int?
-    let refusedColumns: Int?
-    let refusedRows: Int?
-    let selected: Int?
-    let screen: String?
-    let now: Date?
-    let usesSamples: Bool
-    let calendarAllowed: Bool?
 }
 
 /// The calendar source refresh progress the Meetings pane draws, as a value the shell compares.
@@ -4715,7 +4632,6 @@ private struct SettingsPaneInputs: Equatable {
     let isShowingMeetingsJump: Bool
     let meetingsJumpRender: String?
     let keyOwner: SettingsKeyOwner
-    let widgetsEditorRender: SettingsWidgetsEditorRenderInputs?
     let meetingsJumpIndex: Int
     let meetingsJumpCurrent: String?
     let meetingsJumpTriggerFocused: Bool
@@ -4749,7 +4665,6 @@ private struct SettingsPaneInputs: Equatable {
             && left.isShowingMeetingsJump == right.isShowingMeetingsJump
             && left.meetingsJumpRender == right.meetingsJumpRender
             && left.keyOwner == right.keyOwner
-            && left.widgetsEditorRender == right.widgetsEditorRender
             && left.meetingsJumpIndex == right.meetingsJumpIndex
             && left.meetingsJumpCurrent == right.meetingsJumpCurrent
             && left.meetingsJumpTriggerFocused == right.meetingsJumpTriggerFocused

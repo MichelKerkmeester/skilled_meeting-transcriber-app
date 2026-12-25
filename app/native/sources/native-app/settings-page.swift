@@ -188,8 +188,8 @@ enum SettingsPageMetrics {
         return max(0, min((pageWidth - group) / 2, window - groupingWindowWidth))
     }
 
-    /// Where a column wider than the form stands, such as the Widgets editor or the Models rows,
-    /// in the area the form is centred in. `room` is the margin left free beyond that area,
+    /// Where the wide Models and Shortcuts rows stand in the area the form is centred in.
+    /// `room` is the margin left free beyond that area,
     /// `gutter` the form's side margin and `inset` the one the wide column keeps. Without room the
     /// column stands centred on the form. With room its left edge moves to the form's and it grows
     /// to the right, so the side list stays by the page without narrowing the column.
@@ -206,16 +206,6 @@ enum SettingsPageMetrics {
     /// The width the form's column is drawn at in an area.
     private static func formSpan(area: CGFloat, gutter: CGFloat, factor: CGFloat) -> CGFloat {
         max(0, min(area - 2 * gutter, TranscriberMetrics(factor: factor).rem(TranscriberPageGrid.formColumn)))
-    }
-
-    /// How far the Widgets editor reaches past the form column on each side.
-    static func widgetsOverhang(area: CGFloat, room: CGFloat, gutter: CGFloat,
-                                factor: CGFloat) -> (leading: CGFloat, trailing: CGFloat) {
-        guard area > 2 * gutter else { return (0, 0) }
-        let form = formSpan(area: area, gutter: gutter, factor: factor)
-        let formLeading = (area - form) / 2
-        let wide = wideColumnPlacement(area: area, room: room, gutter: gutter, inset: gutter, factor: factor)
-        return (formLeading - wide.leading, wide.leading + wide.width - formLeading - form)
     }
 
     /// The side insets that place Models and Shortcuts, which set their rows in the wide column,
@@ -709,7 +699,7 @@ struct SettingsPageView: View {
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 }
-                // The open section takes the right margin itself, since the Widgets editor grows into it.
+                // The open section takes the right margin itself, since wide sections grow into it.
                 .padding(.leading, margin)
             }
             .onPreferenceChange(SettingsSectionCapturesKeysKey.self) { sectionCapturesKeys = $0 }

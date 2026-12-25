@@ -5,7 +5,7 @@
 // The floating Menu panel surface for the app's custom picker content: the speaker picker, the
 // tag picker, the template icon grid and any choice list whose body is not rows alone. It uses
 // the same borderless panel window, anchors and close triggers as the Menu panel host. A menu that
-// has to stay inside its page, over a note or a widget, uses the page panel at the end.
+// has to stay inside its page or over a note, uses the page panel at the end.
 // MARK: - 1. IMPORTS
 import AppKit
 import SwiftUI
