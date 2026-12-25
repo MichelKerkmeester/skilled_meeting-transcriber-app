@@ -440,14 +440,13 @@ Permission dialogs must allow AppKit termination so System Settings' Quit &
 Reopen and the shared restart notice reach normal shutdown safeguards. If a quit
 is rejected before shutdown starts, clear the pending restart and allow retry.
 
-Empty states use the shared Inter hierarchy: a 20pt medium
-title, 14pt body detail and semantic primary/secondary text colors. Glyphs draw
+Empty states use the shared Inter hierarchy: an 18pt medium title3 title, 14pt body detail and semantic primary/secondary text colors. Glyphs draw
 through the Phosphor Icon like everywhere else. Do not use the platform's default empty-state
 text styling, which differs from the dashboard typography.
 
 Main window empty states use `TranscriberEmptyState(symbol:title:detail:showsGlyph:action:)`: an
 optional 32pt Phosphor Regular glyph (`glyphDisplay`, display weight) in `textTertiary`, the title in `title3` and `textPrimary`, one
-`callout` line in `textSecondary` at most 320pt wide, and an optional action slot.
+`callout` line in `textSecondary` at most 340pt wide, and an optional action slot.
 `ContentUnavailableView` is not used in the main window.
 
 Page titles go through `PageTitle`, or `PageHeader(title:subtitle:trailing:)` when
@@ -1453,20 +1452,20 @@ Component page: [Button](./components/button/README.md)
 
 #### Floating glass button
 
-The sidebar collapse and expand control on macOS 26 and later, the one place the app adopts native Liquid Glass. Tier 1, a single button style. Follows [Untitled UI's Buttons](https://www.untitledui.com/react/components/buttons) for the button label slot and reserved hit area, with the glass treatment coming from the platform rather than from web styling.
+The limited native Liquid Glass prototype for a floating navigation control on macOS 26 and later. No production screen uses it today and the sidebar toggle uses `SidebarRowButtonStyle`. Tier 1, a single button style. Follows the platform glass affordance rather than a web reference.
 
-**Anatomy.** One slot, the `label`, a single Phosphor glyph at `glyphMedium` in `textTertiary` inside a 26 point square target. The sidebar toggle is its only caller.
+**Anatomy.** One slot, the `label`, drawn inside the chosen glass shape. `TranscriberFloatingGlassButtonStyle` applies native regular glass on macOS 26 and later only when Reduce Transparency and Increase Contrast are off and the control is enabled. Otherwise it falls back to `TranscriberButtonStyle(kind: .raised)`.
 
-**Variants and sizes.** One axis, `shape`, with the same `rounded`, `capsule` and `circle` forms as Button, drawn at the native regular glass size. One size on purpose, so the sidebar toggle keeps its exact dimensions and focus ring.
+**Variants and sizes.** One axis, `shape`, with `rounded`, `capsule` and `circle` forms. The label owns the control geometry.
 
-**States.** Rest, hover and pressed use native glass reactions. Disabled, Reduce Transparency, Increase Contrast and macOS before 26 fall back to the solid raised style with the shared button states. It never uses a custom bevel, blur or layered shadow behind native glass.
+**States.** Rest, hover and pressed use native glass reactions when glass applies. Reduce Motion disables interactive glass reactions while the pressed wash stays. Disabled, Reduce Transparency, Increase Contrast and macOS before 26 use the solid raised fallback with the shared button states. It never uses a custom bevel, blur or layered shadow behind native glass.
 
-**Keyboard and accessibility.** The native button role with Space or Return activation and the shared focus ring after keyboard navigation only, exactly as Button. VoiceOver reads the sidebar toggle's own label, "Hide sidebar" or "Show sidebar", and its tooltip adds the Control-Command-S key. The glyph is hidden and the label names the action.
+**Keyboard and accessibility.** The native button role with Space or Return activation and the shared focus ring after keyboard navigation only. The label names the action.
 
 **Usage.**
 
-- Use it only for the sidebar collapse and expand toggle on macOS 26 and later.
-- Use `.raised` Button where the glass is unavailable or the surface is not a navigation affordance.
+- Keep the style as a prototype until native visual, accessibility and performance validation supports production use.
+- Use `TranscriberButtonStyle` or `TranscriberIconButtonStyle` on production screens.
 - Do not place it on reading surfaces, list rows or the chat editor.
 
 Swift: `TranscriberFloatingGlassButtonStyle()` in `design-system/atoms/floating-glass-button-style.swift`.
@@ -2841,7 +2840,7 @@ Swift: `TranscriberNotesToolbar` and `NotesToolbarModel` in `design-system/organ
 
 #### Selection bubble
 
-The floating formatting bubble above selected notes text. The notes block editor no longer draws it: the floating Notes toolbar is its selection surface, and this component keeps its writing-skills gallery only. Tier 2, a data-driven Root over `SelectionBubbleModel`. Follows [Untitled UI Button Group](https://www.untitledui.com/react/components/button-groups) and [Radix Popover](https://www.radix-ui.com/primitives/docs/components/popover).
+In the standard notes block editor (layout == nil), the two-row TranscriberSelectionBubble is drawn above a non-empty selection when the floating bar's column width is at least rem(NotesEditorMetrics.selectionBubbleWidth), 460 unzoomed points. Narrower columns and template layouts (layout != nil) use TranscriberNotesToolbar. Tier 2, a data-driven Root over `SelectionBubbleModel`. Follows [Untitled UI Button Group](https://www.untitledui.com/react/components/button-groups) and [Radix Popover](https://www.radix-ui.com/primitives/docs/components/popover).
 
 **Anatomy.** A 460 point wide raised bubble with a 12 point corner, 1 point border, shadow and 6 by 4 point padding. The first 32 point row holds the block type button with chevron, mark controls for Bold, Italic, Underline, Strikethrough, Inline code and Link, and Ask. A hairline separates the 36 point second row with Improve writing, Proofread, Shorten and Make action item.
 
