@@ -31,16 +31,16 @@ Preconditions:
 
 1. Click **Settings** in the sidebar.
 2. Choose the **General** tab in the Settings page's section navigation.
-3. Scroll down to the Local storage section, wait until the size stops reading `Calculating…`, then click the **Skilled Transcriber data and downloaded models** row.
+3. Scroll down to the Local storage section, wait until the size stops reading `Calculating…`, then click the **App data and downloaded models** row.
 4. Count the category rows that sit under the colored bar.
 5. Click the **Downloaded models** row.
 6. Click the refresh button whose help text reads **Refresh storage usage**.
 
 ### Expected Signals
 
-- Step 1: the Settings page opens on the tab it showed last, with its toolbar of tabs.
+- Step 1: the Settings page opens on the tab it showed last, with its section navigation (the side list, or the header tabs below 1024 points).
 - Step 2: the pane shows the Local storage section between the Permissions section and the Data section.
-- Step 3: the **Skilled Transcriber data and downloaded models** row shows a size such as `2.4 GB` on its right. Once the row is open, a colored bar and the category rows show under it.
+- Step 3: the **App data and downloaded models** row shows a size such as `2.4 GB` on its right. Once the row is open, a colored bar and the category rows show under it.
 - Step 4: six rows show, each with its own size. The line under them reads **Includes shared model caches**.
 - Step 5: the row opens and lists each downloaded model by name with its size.
 - Step 6: a small spinner shows beside the size and the numbers are measured again.
