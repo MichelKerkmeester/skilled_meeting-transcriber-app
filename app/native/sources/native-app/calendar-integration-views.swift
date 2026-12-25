@@ -721,9 +721,22 @@ struct CalendarFormRow<Control: View>: View {
     /// control starts on the x of the menus and ends on the card's inner edge. An event form
     /// passes none and gives the control the rest of the line.
     var controlColumn: CGFloat? = nil
+    /// Words under the line that start where the control does, so the label stays beside the control.
+    var note: AnyView? = nil
     @ViewBuilder let control: Control
 
     var body: some View {
+        // The row stands in this stack with or without a note, so a note that comes and goes
+        // never rebuilds the fields and drops what is being typed in them.
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+            row
+            if let note {
+                note.padding(.leading, CalendarCardMetrics.formLabelWidth + CalendarCardMetrics.formLabelGap)
+            }
+        }
+    }
+
+    @ViewBuilder private var row: some View {
         if let controlColumn {
             // A card too narrow for the column keeps the label column and the control in the rest.
             ViewThatFits(in: .horizontal) {

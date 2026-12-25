@@ -768,14 +768,15 @@ struct TranscriberDateField: View {
                 TranscriberIcon(.calendarBlank, size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(looksEnabled && (isOpen || isFocused)
                         ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
-                    .frame(width: TranscriberTheme.glyphLarge, height: TranscriberTheme.glyphLarge)
+                    .frame(width: TranscriberDateFieldMetrics.calendarButton,
+                           height: TranscriberDateFieldMetrics.calendarButton)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.transcriber(.quiet))
             .accessibilityLabel("Choose \(label ?? "date") from a calendar")
         }
         .padding(.leading, TranscriberDateFieldMetrics.fieldLeadingInset)
-        .padding(.trailing, TranscriberTheme.spacing8)
+        .padding(.trailing, TranscriberTheme.spacing6)
         .frame(width: fillsWidth ? nil : rem(resolvedWidth), height: rem(TranscriberMenuTriggerLayout.popUpHeight))
         .frame(maxWidth: fillsWidth ? .infinity : nil)
         .background {
@@ -896,6 +897,8 @@ private enum TranscriberDateFieldMetrics {
     static var dayGridSpacing: CGFloat { TranscriberTheme.spacing2 }
     static var panelCorner: CGFloat { rem(12) }
     static var fieldLeadingInset: CGFloat { TranscriberTheme.spacing10 }
+    /// The least square a pointer target may have, inside the closed field's height.
+    static var calendarButton: CGFloat { rem(24) }
     static var dayColumnWidth: CGFloat { rem(28) }
     static var weekdayRowHeight: CGFloat { rem(20) }
     static var panelWidth: CGFloat { rem(252) }

@@ -269,4 +269,35 @@ struct DateFieldCalendarTests {
         await probe.settle()
         #expect(fieldText() == long)
     }
+
+    // Fails when the calendar button is only as large as its glyph.
+    @Test("the calendar button is a 24 point square inside the field")
+    func calendarButtonTarget() async throws {
+        let day = date(2025, 10, 9, calendar: calendar("en_GB"))
+        let probe = RenderedViewProbe(
+            TranscriberDateField(itemID: "date", label: "Start date", selection: .constant(day), width: 200),
+            width: rem(240), height: rem(60))
+        defer { probe.close() }
+        await probe.settle()
+        let button = try #require(probe.node(label: "Choose Start date from a calendar"))
+        #expect(abs(button.frame.width - rem(24)) <= 1 && abs(button.frame.height - rem(24)) <= 1,
+                "the target is \(button.frame.size)")
+    }
+
+    // Fails when the note shares the control's column, so the label centres on the two together.
+    @Test("a note under a form row starts where the control does and leaves the label beside the control")
+    func formRowNote() async throws {
+        let probe = RenderedViewProbe(
+            CalendarFormRow(label: "Time", note: AnyView(Text("Amsterdam"))) {
+                Text("04:01").frame(height: TranscriberTheme.controlHeight)
+            },
+            width: rem(360), height: rem(80))
+        defer { probe.close() }
+        await probe.settle()
+        let label = try #require(probe.node(containing: "Time"))
+        let control = try #require(probe.node(containing: "04:01"))
+        let note = try #require(probe.node(containing: "Amsterdam"))
+        #expect(abs(label.frame.midY - control.frame.midY) <= 1)
+        #expect(abs(note.frame.minX - control.frame.minX) <= 1)
+    }
 }
