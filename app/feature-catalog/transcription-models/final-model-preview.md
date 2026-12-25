@@ -27,7 +27,7 @@ A user meets it as a row of the live model list behind the meeting model control
 
 ### Availability
 
-The backend is available only when the final model can preview. `supportsBufferedLiveTranscription` holds for the Parakeet, Whisper and Bodhan families, and the live model list and the Settings choice ask for that support together with a downloaded final model. When the final model cannot preview, the list keeps the row with the blocked reason "The final model on this Mac has no preview" and the Settings choice says "Select a downloaded Parakeet, Whisper, or Bodhan final meeting model first."
+The backend is available only when the final model can preview. `supportsBufferedLiveTranscription` holds for the Parakeet, Whisper and Bodhan families, and the live model list and the Settings choice ask for that support together with a downloaded final model. When the final model cannot preview, the list keeps the row with the blocked reason "The final model on this Mac has no preview" and the Settings choice says "Needs a downloaded Parakeet, Whisper or Bodhan final model"
 
 ### Running the preview
 

@@ -23,7 +23,7 @@ A person meets the alert when they download MedASR from the "Models" screen or w
 
 `MedASRTermsPresentation.request` reads the `isAccepted` record from `MedASRLicense` off the main actor. When the record is already accepted it calls `onAccepted()` at once. Otherwise it loads `MedASRLicense.agreementText()` and builds an alert titled "MedASR terms" with the text "Review Google's terms before using MedASR.", the buttons "Agree & Continue" and "Cancel", and a scroll view that holds the agreement. The call returns before the person answers, so the caller is not blocked.
 
-Only the first button records acceptance. It runs `license.accept()`, which writes the version and the acceptance time to the record file, and then calls `onAccepted()`, which resumes the action the person started. Any other answer records nothing and resumes nothing. A read or write failure opens a second alert built from the error.
+Only the first button records acceptance. It runs `license.accept()`, which writes the version and the acceptance time to the record file, and then calls `onAccepted()`, which resumes the action the person started. Any other answer records nothing and resumes nothing. An agreement-text read failure opens an error alert directly; a failure while recording acceptance opens a second error alert after the terms alert.
 
 `MedASRTermsState` holds the snapshot the views read. `refresh` reads the record on a detached task and ignores a result that a newer refresh or an explicit `didAccept()` has replaced. In `ModelsView` the MedASR card shows a "Review terms" button while the model is active and the record is missing, and `startDownload` asks for acceptance before it begins a MedASR download.
 

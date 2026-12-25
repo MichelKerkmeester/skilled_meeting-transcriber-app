@@ -40,7 +40,7 @@ The strip shows the share that was sent, then that Mistral is transcribing. Canc
 
 ### Errors
 
-A missing key, a refused key, no access, a payment that is needed, a rate limit, no network, a file Mistral cannot read and a file that is too large each have their own message. Only a rate limit, a dropped connection, a timeout and a server error are tried again, four attempts at most. A payment error is never retried on its own.
+A missing key, a refused key, no access, a payment that is needed, a rate limit, no network, a file Mistral cannot read and a file that is too large each have their own message. At most four attempts are made only for retryable rate limits (never Free mode or Retry-After above the 60-second maximumDelay), dropped connections, timeouts and server errors. Payment errors are not retried.
 
 ---
 
