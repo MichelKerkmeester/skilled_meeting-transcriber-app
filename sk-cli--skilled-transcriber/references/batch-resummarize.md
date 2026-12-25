@@ -116,7 +116,7 @@ The script writes `<scratch>/generated/<id>.md` and `<id>.json` (template, folde
    python3 -I sk-cli--skilled-transcriber/scripts/resummarize_meetings.py --apply-notes --out-dir <scratch> --exclude <excluded-id>
    ```
    Require `failed=0`. The transcript and written notes are never touched. `written_notes` names a meeting that has typed notes by now, and `changed_since_generate` one whose summary or transcript changed after step 3. Generate the second kind again with `--force --ids`.
-3. **Update template metadata** so future Regenerate notes and the `Template` header use the new prompts. Quit Skilled Transcriber first; the script backs up the database (`transcriber-backup-<date>-before-template-update.db`, numbered for each further run that day), updates `selected_template_id/name/kind/prompt/skeleton`, `updated_at` and `sync_dirty` in one transaction, and checks `PRAGMA integrity_check`:
+3. **Update template metadata** so future Regenerate summary and the `Template` header use the new prompts. Quit Skilled Transcriber first; the script backs up the database (`transcriber-backup-<date>-before-template-update.db`, numbered for each further run that day), updates `selected_template_id/name/kind/prompt/skeleton`, `updated_at` and `sync_dirty` in one transaction, and checks `PRAGMA integrity_check`:
    ```bash
    python3 -I sk-cli--skilled-transcriber/scripts/resummarize_meetings.py --apply-templates --exclude <excluded-id> --dry-run
    # quit Skilled Transcriber, then:

@@ -9,7 +9,7 @@ version: 0.1.13.0
 
 # Skilled Transcriber Meetings Operator
 
-Runs the operator's Skilled Transcriber meeting library on this Mac: about 130 meetings with notes, transcripts and audio, filed in the operator's folders. A session reads the library through Skilled Transcriber's bundled CLI, writes recaps from it, files meetings by the operator's rules, and changes the database or settings only with the app closed and a backup taken.
+Runs the operator's Skilled Transcriber meeting library on this Mac: more than 170 meetings with notes, transcripts and audio, filed in the operator's folders. A session reads the library through Skilled Transcriber's bundled CLI, writes recaps from it, files meetings by the operator's rules, and changes the database or settings only with the app closed and a backup taken.
 
 The upstream `transcriber-agent` skill covers reading meetings and replacing notes. This skill adds what it lacks: the operator's folders and filing rules, recaps without screen capture, action-item roll-ups, the meeting templates and vocabulary, workflows for improving a meeting after it is recorded, and the history of the setup.
 

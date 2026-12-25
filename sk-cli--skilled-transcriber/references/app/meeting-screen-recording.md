@@ -48,7 +48,7 @@ Taken from `app/docs/meeting-screen-recording.md` on 2026-12-04.
 
 ## 2. STARTING AND ANNOUNCEMENT
 
-Start a meeting, choose **Record Screen…**, select a window or entire display from the preview grid, and confirm. Preview images are transient. System utility windows and the app's own windows are excluded from the window list. The operator starts this mode in the app, and the skill never starts it.
+Start a meeting, choose **Record screen…**, select a window or entire display from the preview grid, and confirm with **Record screen**. Preview images are transient. System utility windows and the app's own windows are excluded from the window list. The operator starts this mode in the app, and the skill never starts it.
 
 The optional announcement is a bundled AIFF generated locally with macOS Samantha text-to-speech. `NSSound` plays it on the Mac's selected output; it is not injected into the remote meeting. Announcement failure displays a warning and does not stop capture.
 
