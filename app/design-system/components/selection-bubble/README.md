@@ -10,7 +10,7 @@ Tier 2, a data-driven Root over `SelectionBubbleModel` in `design-system/organis
 
 **Variants and sizes.** One shared component with the variants named in `components.json`. Its sizes follow the notes editor metrics and scale through `rem()`.
 
-**Placement.** Above the selection where the page has room, else below it. Below, it also clears the line of words right under the selection, so it hides none. A template layout clips nothing, so its bar may reach past the last line.
+**Placement.** Above the selection where the page has room, else below it. Below, it also clears the line of words right under the selection, so it hides none.
 
 **States.** A mark or a list that holds for all of the selected text stands on a plate. Rest, hover, pressed, focused, disabled, selected and active as the shared Button and surface roles provide. Reduce Motion snaps every reveal.
 
