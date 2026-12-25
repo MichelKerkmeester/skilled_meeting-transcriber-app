@@ -57,7 +57,7 @@ A click on a checkbox square in a finished meeting's notes ticks or unticks that
 | `native/sources/native-app/design-system/molecules/decision-row.swift` | Shared | line 11: TranscriberDecisionRow draws a numbered decision with its time link |
 | `native/sources/native-app/design-system/molecules/action-item-row.swift` | Shared | line 133: TranscriberActionItemRow draws an action item with owner and due columns |
 | `native/sources/native-app/design-system/atoms/time-link.swift` | Shared | line 40: TranscriberTimeLink draws the note source-time pill |
-| `native/sources/native-app/meeting-page-models.swift` | Shared | line 273: MeetingNotesStructure parses decisions, action items and chapter markers |
+| `native/sources/native-app/meeting-page-models.swift` | Shared | line 281: MeetingNotesStructure parses decisions, action items and chapter markers |
 | `native/sources/native-app/design-system/organisms/markdown-block.swift` | Shared | line 12: TranscriberMarkdownBlock parses the blocks for the notes and for Chat answers |
 | `native/sources/native-app/design-system/organisms/markdown-layout.swift` | Shared | `TranscriberMarkdownBox`, `TranscriberMarkdownTableLayout` and `TranscriberMarkdownQuoteBars` lay out code, tables and quotes for the notes and for Chat answers |
 | `native/sources/native-app/meeting-detail-view.swift` | Handler | `notesContent` chooses the notes source and hosts the editor |

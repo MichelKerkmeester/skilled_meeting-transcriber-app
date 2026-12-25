@@ -43,7 +43,7 @@ Hiding a skill removes it from the menu, the "/" list and the plus menu only. Ch
 | `native/sources/native-app/chat-skills-menu.swift` | Shared | line 18: ChatSkillsMenu groups, orders, hides and matches skills and writes the preview |
 | `native/sources/native-app/chat-skills-manager-view.swift` | Handler | line 42: ChatSkillsManagerView holds the Manage skills sheet |
 | `native/sources/native-app/meeting-chat-view.swift` | Handler | Opens the skills menu from the sparkle, shows the "/" list and presents the sheet |
-| `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 1139: TranscriberActionRow draws a Menu panel row with its description line |
+| `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 1145: TranscriberActionRow draws a Menu panel row with its description line |
 | `native/sources/transcriber-core/history-skill.swift` | Shared | line 51: catalog gives each skill its source, line and origin |
 | `native/sources/transcriber-core/meeting-templates.swift` | Shared | Holds the built-in template lines and a custom template's description and origin |
 

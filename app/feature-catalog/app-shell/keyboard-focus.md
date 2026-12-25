@@ -39,11 +39,11 @@ The shared button chrome behind `TranscriberButtonStyle` and `TranscriberIconBut
 | `native/sources/native-app/design-system/tokens/focus-modality.swift` | Shared | line 74: TranscriberFocusModality observes the local pointer and keyboard event monitor |
 | `native/sources/native-app/design-system/tokens/focus-modality.swift` | Shared | line 166: transcriberTabButtonFocus binds a tab button to its row's focus state |
 | `native/sources/native-app/app-delegate.swift` | Handler | line 39: TranscriberFocusModality installs the focus modality monitor at launch |
-| `native/sources/native-app/design-system/atoms/button-style.swift` | Shared | line 200: showsFocus gates the shared button ring on keyboard navigation |
+| `native/sources/native-app/design-system/atoms/button-style.swift` | Shared | line 203: showsFocus gates the shared button ring on keyboard navigation |
 | `native/sources/native-app/design-system/atoms/screen-control-styles.swift` | Shared | line 144: TranscriberUnderlineTabButtonStyle routes each tab through its own focus chrome |
 | `native/sources/native-app/design-system/molecules/underline-tabs.swift` | Shared | line 341: TranscriberUnderlineTabButtonStyle rings the focused tab button or the selected tab while the row holds focus |
-| `native/sources/native-app/design-system/molecules/toolbar-tabs.swift` | Shared | line 375: TranscriberToolbarTabButtonStyle rings the focused tab button or the open tab while the row holds focus |
-| `native/sources/native-app/design-system/molecules/toolbar-tabs.swift` | Shared | line 375: TranscriberToolbarTabButtonStyle gates the toolbar tab ring on keyboard navigation |
+| `native/sources/native-app/design-system/molecules/toolbar-tabs.swift` | Shared | line 378: TranscriberToolbarTabButtonStyle rings the focused tab button or the open tab while the row holds focus |
+| `native/sources/native-app/design-system/molecules/toolbar-tabs.swift` | Shared | line 378: TranscriberToolbarTabButtonStyle gates the toolbar tab ring on keyboard navigation |
 
 ### Validation And Tests
 

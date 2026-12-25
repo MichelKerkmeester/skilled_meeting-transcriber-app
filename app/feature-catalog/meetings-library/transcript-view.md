@@ -52,10 +52,10 @@ The clock time beside each bubble plays the saved recording. A click on the time
 | `native/sources/native-app/transcript-bubble.swift` | Shared | The bubble surface, colors and hover copy button the live and the finished transcript share |
 | `native/sources/native-app/meeting-transcript-view.swift` | Handler | line 287: MeetingTranscriptView draws the speaker gutter, find bar and following playback |
 | `native/sources/native-app/design-system/molecules/transcript-turn.swift` | Shared | line 16: TranscriberTranscriptTurn draws one saved gutter turn or live turn with its time link and highlight slot |
-| `native/sources/native-app/design-system/molecules/search-highlight.swift` | Shared | line 222: TranscriberSearchHighlight and TranscriberSearchHighlightLogic draw every transcript find match |
+| `native/sources/native-app/design-system/molecules/search-highlight.swift` | Shared | line 236: TranscriberSearchHighlight and TranscriberSearchHighlightLogic draw every transcript find match |
 | `native/sources/native-app/design-system/atoms/time-link.swift` | Shared | line 40: TranscriberTimeLink draws the transcript time pill and seeks in place |
 | `native/sources/native-app/meeting-speaker-assignment-view.swift` | Handler | `MeetingSpeakerChip` draws the speaker chip and opens the person picker for a numbered label |
-| `native/sources/native-app/meeting-page-models.swift` | Handler | line 217: MeetingDocumentTabsPolicy gives the tabs to a finished meeting only |
+| `native/sources/native-app/meeting-page-models.swift` | Handler | line 225: MeetingDocumentTabsPolicy gives the tabs to a finished meeting only |
 | `native/sources/native-app/controller.swift` | Handler | `saveTranscriptEdit` stores transcript edits |
 | `native/sources/transcriber-core/dictation-store.swift` | Shared | `updateRawTranscript` writes the raw transcript column while it still holds the text the edit knows |
 | `native/sources/native-app/meeting-playback-model.swift` | Shared | `MeetingPlaybackModel` is the one player the header and the transcript lines share, so a line's time moves the header player |

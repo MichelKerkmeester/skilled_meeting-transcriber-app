@@ -37,11 +37,11 @@ A live switch calls `setActiveMeetingCaptureMode`. `MeetingCaptureModeSwitchStat
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/meeting-capture-mode-control.swift` | Handler | line 16: MeetingCaptureModeSwitchState keeps a switch in flight and a refusal |
-| `native/sources/native-app/design-system/molecules/capture-mode-switch.swift` | Component | line 156: MeetingCaptureModeSwitch draws the icon and named styles with visible Live meeting and In person segments |
+| `native/sources/native-app/design-system/molecules/capture-mode-switch.swift` | Component | line 158: MeetingCaptureModeSwitch draws the icon and named styles with visible Live meeting and In person segments |
 | `native/sources/native-app/meetings-today-overview.swift` | Handler | line 1474: timeLine puts the control at the end of a card's time line |
 | `native/sources/native-app/controller.swift` | Handler | line 11139: setCaptureMode keeps an event's choice; line 11007: setActiveMeetingCaptureMode switches the live meeting |
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 1823: liveCaptureMode feeds the recording bar and the page state |
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 1823: liveCaptureMode feeds the capture mode chip beside Stop and the menu it opens |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 1828: liveCaptureMode feeds the recording bar and the page state |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 1828: liveCaptureMode feeds the capture mode chip beside Stop and the menu it opens |
 | `native/sources/native-app/meeting-capture-mode-control.swift` | Handler | line 16: MeetingCaptureModeSwitchState keeps a switch in flight and a refusal |
 | `native/sources/native-app/floating-meeting-transcript-panel.swift` | Handler | line 75: action returns the panel's hit zones for the two segments of the capture mode control |
 | `native/sources/native-app/meeting-notification-controller.swift` | Handler | line 69: captureModeMenuEntries builds the Record as section |

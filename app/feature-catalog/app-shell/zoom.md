@@ -69,7 +69,7 @@ A sheet or popover the main window opens is capped by `sheetContentSize` at 90 p
 | `native/sources/native-app/zoom.swift` | Shared | line 208: TranscriberZoomWindowSizing scales a window minimum and caps it at 90 percent of the screen |
 | `native/sources/native-app/zoom.swift` | Shared | line 225: sheetContentSize caps a zoomed sheet at the screen share and at the presenting window |
 | `native/sources/native-app/dashboard-root-view.swift` | Shared | line 117: zoomPresentingContentSize carries the main window's content size to its sheets |
-| `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 682: pinnedFooterMinimumHeight is the column height below which the sidebar scrolls as one |
+| `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 683: pinnedFooterMinimumHeight is the column height below which the sidebar scrolls as one |
 | `native/sources/native-app/design-system/tokens/chat-theme.swift` | Shared | line 26: metric maps a design size of the message bubble to the host's zoomed size |
 | `native/sources/native-app/design-system/tokens/theme.swift` | Shared | TranscriberMetrics scales the type, spacing, corner, control-height and icon tokens by the zoom factor |
 | `native/sources/native-app/design-system/tokens/theme.swift` | Shared | controlSize steps a native control through the control sizes |

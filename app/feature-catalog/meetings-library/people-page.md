@@ -114,7 +114,7 @@ The Meetings column also leaves whenever the Name column is narrower than an unn
 | `native/sources/native-app/people-view.swift` | Handler | line 757: store saves a typed email or keeps the field open with the format error |
 | `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1383: renamePerson stores a new name and refuses an empty, taken or Contacts name |
 | `native/sources/native-app/sidebar-order.swift` | Shared | line 12: SidebarOrder keeps the saved order that decides where "People" sits |
-| `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 1379: sidebarItem draws the navigation row that opens a destination, with its drag source and its reorder menu |
+| `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 1382: sidebarItem draws the navigation row that opens a destination, with its drag source and its reorder menu |
 | `native/sources/native-app/dashboard-root-view.swift` | Handler | Routes the "People" destination to `PeopleView` and draws its action bar |
 
 ### Validation And Tests

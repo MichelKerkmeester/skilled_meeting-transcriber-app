@@ -35,7 +35,7 @@ The audio player and the video stand under each other, so neither hides the othe
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/meeting-media-view.swift` | Handler | line 32: MeetingScreenVideoCard shows the clips of a finished meeting, and `MeetingScreenRecordingRow` the controls of a running one |
+| `native/sources/native-app/meeting-media-view.swift` | Handler | line 33: MeetingScreenVideoCard shows the clips of a finished meeting, and `MeetingScreenRecordingRow` the controls of a running one |
 | `native/sources/native-app/meeting-screen-recording-controller.swift` | Shared | Holds the captured clips, the capture state and the file URL of a clip |
 | `native/sources/transcriber-core/meeting-video-store.swift` | Shared | `MeetingVideoClip` with its `meetingVideo` kind |
 | `native/sources/native-app/controller.swift` | Handler | `startMeetingScreenRecording`, `stopMeetingScreenRecording` and `toggleMeetingScreenPause` |

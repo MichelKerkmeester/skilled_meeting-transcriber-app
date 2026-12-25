@@ -52,7 +52,7 @@ One name per widget kind stands on page and tile: the agenda is headed Calendar,
 | `native/sources/native-app/bluetooth-audio.swift` | Shared | line 63: BluetoothAudio reads paired devices through the hardware seam, asks permission only from Allow, connects, switches the sound output, cancels and retries; line 37: BluetoothAudioSourceing; line 312: SystemBluetoothAudioSource |
 | `native/sources/native-app/widgets/bluetooth-audio-widget.swift` | Shared | line 60: BluetoothAudioWidgetView draws the Allow Bluetooth and Open Settings states and hands the devices to the panel |
 | `native/sources/native-app/design-system/organisms/bluetooth-audio-panel.swift` | Shared | line 158: TranscriberBluetoothAudioPanel draws the header, device rows with their explicit actions, loading, empty and error states; line 21: TranscriberBluetoothAudioLogic picks the body and each row action |
-| `native/sources/native-app/settings-view.swift` | Handler | line 3581: settingsSection adds the Widgets section to the Appearance pane after Themes |
+| `native/sources/native-app/settings-view.swift` | Handler | line 3580: settingsSection adds the Widgets section to the Appearance pane after Themes |
 | `native/sources/native-app/settings-section-list.swift` | Shared | line 336: Widgets heading added to the Settings search index in entries |
 
 ### Validation And Tests

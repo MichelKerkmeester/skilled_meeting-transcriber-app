@@ -36,7 +36,7 @@ Every candidate becomes a finite toggle whose ID is `cotypist_quiet_app.` plus t
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/cotypist-quiet-apps.swift` | Shared | line 13: CotypistQuietApps builds the candidates from quiet, chosen, recommended and running apps |
-| `native/sources/native-app/settings-view.swift` | Handler | line 2269: cotypistQuietApps draws the chips, the add menu and the suggested apps |
+| `native/sources/native-app/settings-view.swift` | Handler | line 2268: cotypistQuietApps draws the chips, the add menu and the suggested apps |
 | `native/sources/native-app/settings-definitions.swift` | Shared | Declares one `cotypist_quiet_app.` toggle per candidate and groups them for voice discovery |
 | `native/sources/native-app/cotypist-service.swift` | Handler | Refuses a request from an app on the list before any model work |
 | `native/sources/native-app/models.swift` | Shared | Holds `cotypistDisabledApps` in `AppConfig` |
