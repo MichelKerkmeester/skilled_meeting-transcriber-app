@@ -389,9 +389,7 @@
     "count",
     "disclosure"
    ],
-   "parts": [
-    "divider"
-   ],
+   "parts": [],
    "model": [],
    "readme": "README.md#list-section-header",
    "html": "design-system.html#list-section-header",
