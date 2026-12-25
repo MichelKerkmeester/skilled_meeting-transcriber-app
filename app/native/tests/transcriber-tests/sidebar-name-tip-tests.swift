@@ -5,6 +5,7 @@
 import AppKit
 import SwiftUI
 import Testing
+import TranscriberCore
 @testable import TranscriberApp
 
 @MainActor
