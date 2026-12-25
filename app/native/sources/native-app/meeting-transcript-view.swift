@@ -717,7 +717,7 @@ struct MeetingTranscriptView: View {
                 } label: {
                     TranscriberButtonLabel(TranscriptFollowingState.resumeLabel)
                 }
-                .buttonStyle(.transcriber(.quiet))
+                .buttonStyle(.transcriber(.quiet, size: .regular))
                 .fixedSize()
                 .help("Resume following the transcript")
                 .accessibilityLabel(TranscriptFollowingState.resumeLabel)

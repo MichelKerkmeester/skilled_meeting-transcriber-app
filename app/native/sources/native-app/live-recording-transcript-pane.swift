@@ -182,7 +182,7 @@ struct LiveRecordingTranscriptPane: View {
                     .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
             }
         }
-        .buttonStyle(.transcriber(.quiet))
+        .buttonStyle(.transcriber(.quiet, size: .regular))
         .fixedSize()
         .disabled(copyText.isEmpty)
         .help(showsCopied ? "Copied" : "Copy transcript")
@@ -250,7 +250,7 @@ struct LiveRecordingTranscriptPane: View {
             } label: {
                 TranscriberButtonLabel(TranscriptFollowingState.resumeLabel)
             }
-            .buttonStyle(.transcriber(.quiet))
+            .buttonStyle(.transcriber(.quiet, size: .regular))
             .fixedSize()
         } else {
             Text("Following live")
