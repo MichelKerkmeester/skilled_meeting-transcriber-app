@@ -66,7 +66,7 @@ If you used an AI coding tool or agent, you remain responsible for every contrib
 
 ### Checks
 
-CI runs the conversion checker tests, the convention check and the README screenshot check, which verifies that the README screenshots match the screenshot library. The Swift test shards run only in the local Mac gate. The local app gate runs on a Mac through `bash scripts/app.sh build` from the repository root.
+CI runs the conversion checker tests, the convention check and the README screenshot check, which verifies that the README screenshots match the screenshot library. The Swift test shards run only on a local Mac through the hand-written filtered swift test command in [maintenance/README.md](maintenance/README.md#3-wrapper-commands). bash scripts/app.sh build builds and verifies the app but does not run run_tests.
 
 ### What Reviewers Look For
 
