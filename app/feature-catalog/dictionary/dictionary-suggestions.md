@@ -35,8 +35,6 @@ The "Suggestions" section lists the stored `dictionarySuggestions` as one line e
 
 `addDictionarySuggestion` stores a new pair at the front of the list or increments the count of an existing pair. `acceptDictionarySuggestion` appends the pair as a dictionary entry unless the dictionary already holds it. In this fork the new entry carries an added date. A dismissed pair goes to `dismissedDictionarySuggestionKeys` and is not offered again while it is among the newest `maxDismissedDictionarySuggestionKeys` keys. The stored list is cut to `maxDictionarySuggestions` entries.
 
----
-
 The suggestions row explains under its label what turning suggestions on does ("Suggest corrections for words that dictation gets wrong.") and hands VoiceOver the label, the switch value and the hint together as one control. The empty dictionary centers below the suggestions row, Add word leads in the action bar as its primary action with Shift-Command-N, Import dictionary is the one button in the group, bordered, with Shift-Command-I and a visible focus ring, and cancelling the file panel returns focus to Import dictionary.
 
 ---
