@@ -35,7 +35,7 @@ final class DictionaryExternalChangeRelay {
         subscription: Subscription? = nil,
         cancellation: Cancellation? = nil,
         folderSubscription: Subscription? = nil,
-        folderRefresh: FolderExternalChangeRelay.Refresh = { $0.refreshLibrary() }
+        folderRefresh: @escaping FolderExternalChangeRelay.Refresh = { $0.refreshLibrary() }
     ) {
         self.controller = controller
         self.configURL = configURL

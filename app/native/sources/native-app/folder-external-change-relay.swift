@@ -22,7 +22,7 @@ enum FolderExternalChangeRelay {
         let order = FolderOrderConfigFile.readBack(configURL)
         let changed = order.map { $0 != controller.config.folderOrder } ?? false
         guard changed || force else { return false }
-        if changed, let order { controller.config.folderOrder = order }
+        if changed, let order { controller.adoptStoredFolderOrder(order) }
         controller.reconcileExternalFolderReferences()
         refresh(controller)
         return true

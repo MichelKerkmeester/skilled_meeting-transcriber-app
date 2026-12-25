@@ -69,7 +69,7 @@ struct FoldersCommandTests {
             let databaseURL = root.appendingPathComponent("transcriber.db")
             store = DictationStore(databaseURL: databaseURL)
             try store.migrateIfNeeded()
-            global = GlobalOptions(dbPath: databaseURL.path, supportDir: root.path)
+            global = try GlobalOptions.parse(["--db-path", databaseURL.path, "--support-dir", root.path])
             configURL = root.appendingPathComponent("config.json")
             try setOrder([])
         }
@@ -635,7 +635,7 @@ struct FoldersCommandTests {
             "folders list", "folders create", "folders rename", "folders move",
             "folders reorder", "folders file", "folders delete",
         ] {
-            #expect(names.contains(name), name)
+            #expect(names.contains(name), "\(name)")
         }
         let poster = FolderNoticePoster()
         FolderChanges.postAcrossProcesses(through: poster)

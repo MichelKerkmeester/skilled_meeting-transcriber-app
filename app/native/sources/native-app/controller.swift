@@ -19145,3 +19145,12 @@ final class BufferedDictationCaptureAudio: @unchecked Sendable {
         }
     }
 }
+
+extension TranscriberController {
+    /// Takes a folder order another process already wrote to disk into memory without saving it,
+    /// so the next save of any setting carries that order instead of the older one.
+    func adoptStoredFolderOrder(_ order: [Int64]) {
+        config.folderOrder = order
+        appState.config.folderOrder = order
+    }
+}
