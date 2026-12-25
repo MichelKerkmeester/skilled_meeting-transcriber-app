@@ -40,6 +40,8 @@ struct MeetingSystemAudioNotice: View {
     let controller: TranscriberController
     /// False while the microphone warning stands above this note.
     var microphoneIsHeard = true
+    /// A page too low for its notices keeps a third of its height for the panes under them.
+    var isShort = false
 
     var body: some View {
         if let note = MeetingStartCopy.systemAudioNote(status, isPaused: isPaused, microphoneIsHeard: microphoneIsHeard) {
@@ -54,7 +56,8 @@ struct MeetingSystemAudioNotice: View {
             )
             // The recording bar's edges, which the notice stands under.
             .transcriberPageGutter()
-            .padding(.vertical, TranscriberTheme.spacing8)
+            .padding(.top, isShort ? TranscriberTheme.spacing4 : TranscriberTheme.spacing8)
+            .padding(.bottom, isShort ? 0 : TranscriberTheme.spacing8)
         }
     }
 }

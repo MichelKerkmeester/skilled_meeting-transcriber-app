@@ -50,13 +50,16 @@ enum MeetingAudioWarningRules {
 struct MeetingAudioWarningNotice: View {
     let appState: AppState
     let meetingID: Int64
+    /// A page too low for its notices keeps a third of its height for the panes under them.
+    var isShort = false
 
     var body: some View {
         if let message = MeetingAudioWarningRules.message(appState.activeMeetingAudioWarning, meetingID: meetingID) {
             TranscriberNotice(style: .warning, message: message)
                 // The recording bar's edges, which the notice stands under.
                 .transcriberPageGutter()
-                .padding(.vertical, TranscriberTheme.spacing8)
+                .padding(.top, isShort ? TranscriberTheme.spacing4 : TranscriberTheme.spacing8)
+                .padding(.bottom, isShort ? 0 : TranscriberTheme.spacing8)
         }
     }
 }
