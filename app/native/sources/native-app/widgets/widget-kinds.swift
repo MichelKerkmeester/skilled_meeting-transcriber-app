@@ -2051,11 +2051,13 @@ private struct WidgetMusicView: View {
                     blocked
                 } else {
                     // A low tile gives up height before size: the times move onto the line of the
-                    // bar and the buttons get smaller, then the times leave. Play, previous,
+                    // bar and the buttons get smaller, then the times go beside the buttons in the
+                    // room of the note glyph, which says nothing the header does not. Play, previous,
                     // next and the bar stay in every form.
                     ViewThatFits(in: .vertical) {
                         player(buttons: .regular, times: .below, spacing: TranscriberTheme.spacing8)
                         player(buttons: .compact, times: .beside, spacing: TranscriberTheme.spacing4)
+                        player(buttons: .compact, times: .withButtons, spacing: TranscriberTheme.spacing4)
                         player(buttons: .compact, times: .hidden, spacing: TranscriberTheme.spacing4)
                     }
                 }
@@ -2068,13 +2070,21 @@ private struct WidgetMusicView: View {
         VStack(alignment: .leading, spacing: spacing) {
             if let track = data.track {
                 HStack(alignment: .top, spacing: TranscriberTheme.spacing8) {
-                    artwork
+                    if times != .withButtons { artwork }
                     VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
                         Text(track.title)
                             .font(TranscriberTheme.calloutMedium())
                             .lineLimit(1)
                         WidgetDetail(track.artist)
-                        transport(track, size: buttons)
+                        if times == .withButtons, track.duration > 0 {
+                            HStack(spacing: TranscriberTheme.spacing8) {
+                                transport(track, size: buttons)
+                                Spacer(minLength: 0)
+                                WidgetSongTimes(position: track.position(at: now), duration: track.duration)
+                            }
+                        } else {
+                            transport(track, size: buttons)
+                        }
                     }
                     Spacer(minLength: 0)
                 }
@@ -2168,11 +2178,28 @@ private struct WidgetMusicView: View {
     }
 }
 
+/// The played and the whole time on one line, for a tile too low to give the bar a line of times.
+/// The bar speaks both, so the words stay silent.
+private struct WidgetSongTimes: View {
+    let position: Double
+    let duration: Double
+
+    var body: some View {
+        Text("\(WidgetDateFormatting.clock(position)) / \(WidgetDateFormatting.clock(duration))")
+            .font(TranscriberTheme.metadataRegular())
+            .monospacedDigit()
+            .foregroundStyle(TranscriberTheme.textTertiary)
+            .lineLimit(1)
+            .accessibilityHidden(true)
+    }
+}
+
 /// Where the song is. A click or a drag moves it, and so do the left and right arrows while the
 /// keyboard is on it.
 private struct WidgetSongProgress: View {
-    /// Where the played and the whole time stand: under the bar, at its two ends, or nowhere.
-    enum Times { case below, beside, hidden }
+    /// Where the played and the whole time stand: under the bar, at its two ends, beside the
+    /// buttons above it, or nowhere.
+    enum Times { case below, beside, withButtons, hidden }
 
     let track: WidgetData.Track
     let now: Date
@@ -2200,7 +2227,7 @@ private struct WidgetSongProgress: View {
                 bar
                 time(track.duration)
             }
-        case .hidden:
+        case .withButtons, .hidden:
             bar
         }
     }
