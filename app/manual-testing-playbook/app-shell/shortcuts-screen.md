@@ -22,7 +22,7 @@ Preconditions:
 - Skilled Transcriber is installed and open, and setup is finished.
 - Push to Talk is on for this copy, which the **Dictation** choice during setup sets, so the **Hold to dictate** row shows a key to change.
 - No dictation and no meeting recording is running.
-- The **Quill shortcut** switch under **Options** is off.
+- The switch in the Availability column of the **Hold to edit with Quill** row is off.
 - Note the key cap of the **Hold to dictate** row before step 3, so that Undo can put it back.
 
 - Feature ID: MUE-195
@@ -38,7 +38,7 @@ Preconditions:
 4. Press Escape.
 5. Click the key cap again and then press and release Control-Option-J.
 6. Wait a few seconds and then read the key cap again.
-7. Turn on the **Quill shortcut** switch under **Options**, click the key cap of the **Hold to edit with Quill** row and press and release Command-J.
+7. Turn on the switch in the Availability column of the **Hold to edit with Quill** row, click the key cap of that row and press and release Command-J.
 8. Type `command j` into the **Search settings and shortcuts…** field.
 9. Replace the search with `meeting` and click **1 conflict**.
 10. Type `meeting` again, press Command-K and choose **Show first conflict**.
