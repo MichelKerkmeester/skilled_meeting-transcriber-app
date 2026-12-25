@@ -672,7 +672,7 @@ struct MeetingsView: View {
                                   explanationGrowsFromLeading: leadsLine)
             .frame(height: height)
         StatlineDateMenu(filters: filters.isEmpty ? availableFilters : filters, current: selectedFilter, all: .all,
-                         showsChip: true, label: { $0.label }) { selectedFilter = $0 }
+                         showsChip: true, showsGlyph: !shortNames, label: { $0.label }) { selectedFilter = $0 }
             .frame(height: height)
     }
 

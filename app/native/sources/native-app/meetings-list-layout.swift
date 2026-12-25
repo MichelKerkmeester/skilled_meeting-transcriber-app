@@ -3309,10 +3309,14 @@ struct MeetingsCappedLabel: Layout {
 enum MeetingsDetailPaneMetrics {
     static var paneHorizontalInset: CGFloat { rem(18) }
     static var factRowSpacing: CGFloat { rem(10) }
+    /// A pane under this width uses the narrow label column.
+    static var narrowPane: CGFloat { rem(250) }
+    static var narrowFactLabel: CGFloat { rem(56) }
+    static var wideFactLabel: CGFloat { rem(80) }
     /// The fact label column as drawn: a narrow pane gives the values the room a wide label
     /// would take, so a date or a folder name stands on fewer lines.
     static func factLabelWidth(paneWidth: CGFloat) -> CGFloat {
-        paneWidth < rem(250) ? rem(56) : rem(80)
+        paneWidth < narrowPane ? narrowFactLabel : wideFactLabel
     }
     static var factRowVerticalInset: CGFloat { rem(1.75) }
     /// The least room under the facts for the notes to stand on a scroll of their own. Below it

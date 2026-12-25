@@ -502,6 +502,8 @@ struct StatlineDateMenu<Filter: Hashable>: View {
     /// True in the Meetings search row, where a chosen range wears the chip face of the
     /// controls beside it. The statline keeps its accent capsule.
     var showsChip = false
+    /// False in the short form of a crowded row, where the words and the caret stand without the funnel.
+    var showsGlyph = true
     let label: (Filter) -> String
     let onPick: (Filter) -> Void
 
@@ -519,9 +521,11 @@ struct StatlineDateMenu<Filter: Hashable>: View {
             if narrowed && showsChip {
                 // The search row face: funnel and words in the chip type, the caret drawn by the chip.
                 HStack(spacing: TranscriberTheme.spacing6) {
-                    TranscriberTheme.menuLabelSymbol("line.3.horizontal.decrease",
-                                                ink: TranscriberTheme.textSecondary)
-                        .font(TranscriberTheme.metadataRegular())
+                    if showsGlyph {
+                        TranscriberTheme.menuLabelSymbol("line.3.horizontal.decrease",
+                                                    ink: TranscriberTheme.textSecondary)
+                            .font(TranscriberTheme.metadataRegular())
+                    }
                     Text(label(current))
                         .font(TranscriberTheme.captionMedium())
                         .foregroundStyle(TranscriberTheme.textPrimary)
