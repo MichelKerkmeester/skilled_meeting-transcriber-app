@@ -666,9 +666,11 @@ struct ModelsView: View {
                                 // stands only over a list of models alone.
                                 cuesAbove: inputs.settingsMatches == nil) {
                 LazyVStack(alignment: .leading, spacing: 0) {
-                    ForEach(inputs.sections) { section in
-                        TranscriberListSectionHeader(title: section.title)
-                            // A heading leaves with its first row, so none stands alone over "More below".
+                    ForEach(Array(inputs.sections.enumerated()), id: \.element.id) { index, section in
+                        TranscriberListSectionHeader(
+                            title: section.title, style: .prominent, showsDivider: index > 0
+                        )
+                            // A heading and its rule leave with the first row, so none stands alone over "More below".
                             .modifier(SidebarWholeRow(room: section.entries.first.map {
                                 ModelsListRowLayout.drawnHeight($0, makerWidth: inputs.makerWidth,
                                                                 nameWidth: inputs.nameWidths?[$0.id])
