@@ -6422,7 +6422,7 @@ enum ComponentCatalog {
                     row("pressed") { todayActionBand(forced: .pressed) }
                 })
             },
-            gallery("today-card-action-rows-focused", "Today card action rows forced to focused: the focus ring on the live Stop row and the upcoming Join only row", width: 960) { _ in
+            gallery("today-card-action-rows-focused", "Today card action rows forced to focused: the focus ring on the live Stop row and the upcoming Join only row, with one ring around each capture mode switch", width: 960) { _ in
                 AnyView(VStack(alignment: .leading, spacing: rem(10)) {
                     row("focused") { todayActionBand(forced: .focused) }
                 })
