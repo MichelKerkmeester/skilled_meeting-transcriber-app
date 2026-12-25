@@ -486,7 +486,6 @@ private final class FakeMusicController: MusicControlling {
     var resumeCount = 0
     var pauseSpotifyCount = 0
     var playedURIs: [String] = []
-    var nowPlayingResult: NowPlaying?
     var openAutomationCount = 0
 
     func pauseForOverlay(skipSpotify: Bool) {
@@ -503,10 +502,6 @@ private final class FakeMusicController: MusicControlling {
 
     func playSpotify(_ uri: String) {
         playedURIs.append(uri)
-    }
-
-    func nowPlaying() async -> NowPlaying? {
-        nowPlayingResult
     }
 
     func openAutomationSettings() {
