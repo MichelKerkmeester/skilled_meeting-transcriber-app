@@ -848,25 +848,32 @@ struct MeetingsDetailPane: View {
     @State private var copiedMeetingID: Int64?
     /// The measured height of the pinned facts, so a short pane can tell how much room they leave.
     @State private var factsHeight: CGFloat = 0
+    @State private var paneHeight: CGFloat = 0
+    /// The label column of the facts, already scaled. It follows the width of the pane.
+    @State private var factLabelWidth = MeetingsDetailPaneMetrics.factLabelWidth(paneWidth: .infinity)
 
     var body: some View {
-        GeometryReader { proxy in
-            VStack(alignment: .leading, spacing: 0) {
-                if let meeting {
-                    meetingDetail(meeting, paneWidth: proxy.size.width, paneHeight: proxy.size.height)
-                } else if let event {
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 0) { eventDetail(event, paneWidth: proxy.size.width) }
-                            .padding(.horizontal, MeetingsDetailPaneMetrics.paneHorizontalInset)
-                            .padding(.vertical, TranscriberTheme.spacing16)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                } else {
-                    MeetingsNothingSelected()
+        VStack(alignment: .leading, spacing: 0) {
+            if let meeting {
+                meetingDetail(meeting)
+            } else if let event {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) { eventDetail(event) }
+                        .padding(.horizontal, MeetingsDetailPaneMetrics.paneHorizontalInset)
+                        .padding(.vertical, TranscriberTheme.spacing16)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
+            } else {
+                MeetingsNothingSelected()
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        // Only the label column the width asks for is kept, so a width step that keeps it draws
+        // no fact and no note again.
+        .onGeometryChange(for: CGFloat.self) {
+            MeetingsDetailPaneMetrics.factLabelWidth(paneWidth: $0.size.width)
+        } action: { factLabelWidth = $0 }
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { paneHeight = $0 }
         .background(TranscriberTheme.backgroundBase)
         .task(id: meeting?.id) {
             copiedMeetingID = nil
@@ -883,7 +890,7 @@ struct MeetingsDetailPane: View {
     }
 
     @ViewBuilder
-    private func meetingDetail(_ meeting: MeetingRecord, paneWidth: CGFloat, paneHeight: CGFloat) -> some View {
+    private func meetingDetail(_ meeting: MeetingRecord) -> some View {
         let header = VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: TranscriberTheme.spacing8) {
                 heading(meeting.title, status: meeting.status.displayLabel,
@@ -897,11 +904,11 @@ struct MeetingsDetailPane: View {
                 }
             }
             keyGrid {
-                field("Date", Self.dateLine(meeting), paneWidth: paneWidth)
-                peopleField(paneWidth: paneWidth)
-                field("Folder", MeetingsListLogic.folderFact(meeting.folderID, folders: folders), paneWidth: paneWidth)
+                field("Date", Self.dateLine(meeting))
+                peopleField
+                field("Folder", MeetingsListLogic.folderFact(meeting.folderID, folders: folders))
                 if let template = meeting.selectedTemplateName, !template.isEmpty {
-                    field("Template", template, paneWidth: paneWidth)
+                    field("Template", template)
                 }
             }
             // A label like the fact keys, so it never reads as a heading beside the notes' own.
@@ -911,14 +918,8 @@ struct MeetingsDetailPane: View {
         }
         .padding(.horizontal, MeetingsDetailPaneMetrics.paneHorizontalInset)
         .padding(.top, TranscriberTheme.spacing16)
-        .background {
-            // The room under the facts decides the scroll, so the pane measures them as drawn.
-            GeometryReader { probe in
-                Color.clear
-                    .onAppear { factsHeight = probe.size.height }
-                    .onChange(of: probe.size.height) { _, height in factsHeight = height }
-            }
-        }
+        // The room under the facts decides the scroll, so the pane measures them as drawn.
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { factsHeight = $0 }
         let notes = Self.notesMarkdown(meeting)
         if MeetingsDetailPaneMetrics.scrollsTogether(paneHeight: paneHeight, factsHeight: factsHeight) {
             // Too little room stands under the facts for a scroll of their own, so the facts and
@@ -1008,12 +1009,12 @@ struct MeetingsDetailPane: View {
 
     /// Everybody in the meeting: a chip each where the people are known, else their names.
     @ViewBuilder
-    private func peopleField(paneWidth: CGFloat) -> some View {
+    private var peopleField: some View {
         Group {
             if links.isEmpty {
                 let shown = Self.peopleNames(people)
                 HStack(alignment: .firstTextBaseline, spacing: MeetingsDetailPaneMetrics.factRowSpacing) {
-                    peopleLabel.frame(width: MeetingsDetailPaneMetrics.factLabelWidth(paneWidth: paneWidth), alignment: .leading)
+                    peopleLabel.frame(width: factLabelWidth, alignment: .leading)
                     // The pane names everybody. Only a list row counts the rest.
                     fieldValue(shown.isEmpty ? "No one added" : shown.joined(separator: ", "))
                         .fixedSize(horizontal: false, vertical: true)
@@ -1023,7 +1024,7 @@ struct MeetingsDetailPane: View {
                 // a line. Where even one does not fit beside the label, the label moves above and
                 // the chips take the pane's whole width, so a name is never cut to a few letters.
                 ViewThatFits(in: .horizontal) {
-                    besidePeopleLabel(paneWidth: paneWidth) {
+                    besidePeopleLabel {
                         Grid(alignment: .leading, horizontalSpacing: TranscriberTheme.spacing8,
                              verticalSpacing: TranscriberTheme.spacing8) {
                             ForEach(Array(stride(from: 0, to: links.count, by: 2)), id: \.self) { start in
@@ -1035,7 +1036,7 @@ struct MeetingsDetailPane: View {
                             }
                         }
                     }
-                    besidePeopleLabel(paneWidth: paneWidth) { personColumn }
+                    besidePeopleLabel { personColumn }
                     VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
                         peopleLabel
                         personColumn
@@ -1053,9 +1054,9 @@ struct MeetingsDetailPane: View {
             .foregroundStyle(TranscriberTheme.textTertiary)
     }
 
-    private func besidePeopleLabel<Chips: View>(paneWidth: CGFloat, @ViewBuilder chips: () -> Chips) -> some View {
+    private func besidePeopleLabel<Chips: View>(@ViewBuilder _ chips: () -> Chips) -> some View {
         HStack(alignment: .top, spacing: MeetingsDetailPaneMetrics.factRowSpacing) {
-            peopleLabel.frame(width: MeetingsDetailPaneMetrics.factLabelWidth(paneWidth: paneWidth), alignment: .leading)
+            peopleLabel.frame(width: factLabelWidth, alignment: .leading)
             chips()
         }
     }
@@ -1075,13 +1076,13 @@ struct MeetingsDetailPane: View {
     }
 
     @ViewBuilder
-    private func eventDetail(_ event: UnifiedCalendarEvent, paneWidth: CGFloat) -> some View {
+    private func eventDetail(_ event: UnifiedCalendarEvent) -> some View {
         heading(event.title, status: "Coming up")
         keyGrid {
-            field("Time", "\(event.startDate.formatted(date: .abbreviated, time: .shortened)) to \(event.endDate.formatted(date: .omitted, time: .shortened))", paneWidth: paneWidth)
-            field("People", event.attendees.isEmpty ? "No one listed" : event.attendees.map(\.displayName).joined(separator: ", "), paneWidth: paneWidth)
+            field("Time", "\(event.startDate.formatted(date: .abbreviated, time: .shortened)) to \(event.endDate.formatted(date: .omitted, time: .shortened))")
+            field("People", event.attendees.isEmpty ? "No one listed" : event.attendees.map(\.displayName).joined(separator: ", "))
             if let host = event.meetingURL?.host() {
-                field("Link", host, help: host, paneWidth: paneWidth)
+                field("Link", host, help: host)
             }
         }
     }
@@ -1117,12 +1118,12 @@ struct MeetingsDetailPane: View {
         .padding(.vertical, TranscriberTheme.spacing12)
     }
 
-    private func field(_ label: String, _ value: String, help: String? = nil, paneWidth: CGFloat) -> some View {
+    private func field(_ label: String, _ value: String, help: String? = nil) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: MeetingsDetailPaneMetrics.factRowSpacing) {
             Text(label)
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textTertiary)
-                .frame(width: MeetingsDetailPaneMetrics.factLabelWidth(paneWidth: paneWidth), alignment: .leading)
+                .frame(width: factLabelWidth, alignment: .leading)
             if let help {
                 // A long value gives way on one line instead of growing the row; the help carries it whole.
                 fieldValue(value)
@@ -3319,7 +3320,7 @@ enum MeetingsDetailPaneMetrics {
     static var singleScrollRoom: CGFloat { rem(120) }
 
     static func scrollsTogether(paneHeight: CGFloat, factsHeight: CGFloat) -> Bool {
-        factsHeight > 0 && paneHeight - factsHeight < singleScrollRoom
+        paneHeight > 0 && factsHeight > 0 && paneHeight - factsHeight < singleScrollRoom
     }
 }
 
