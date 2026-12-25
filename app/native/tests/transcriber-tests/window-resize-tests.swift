@@ -271,7 +271,10 @@ private final class WindowResizeMeasure {
     /// Hosts one page in the never-shown window and steps its width through one drag, printing
     /// the table line for the page. `prepare` puts the app state where the page draws, before the
     /// first layout of the new host.
+    /// `loaded` counts a page that has all it shows. Without it a busy machine resizes the loading
+    /// picture, which costs almost three times as much as the page itself.
     private func measure(page name: String, preset: MeetingsFolderBrowserRenderState? = nil,
+                         loaded: PerformanceCounters.Name? = nil,
                          prepare: () -> Void) async throws {
         let root = DashboardRootView(appState: state, controller: controller)
         let content: AnyView
@@ -283,10 +286,21 @@ private final class WindowResizeMeasure {
         host = NSHostingView(rootView: content)
         window.contentView = host
         host.frame = NSRect(origin: .zero, size: window.contentRect(forFrameRect: window.frame).size)
+        let loadsBefore = loaded.map { PerformanceCounters.value($0) } ?? 0
         prepare()
         draw()
         try await settle(400)
         draw()
+        if let loaded {
+            for _ in 0..<600 where PerformanceCounters.value(loaded) == loadsBefore {
+                try await settle(50)
+                draw()
+            }
+            try #require(PerformanceCounters.value(loaded) > loadsBefore, "\(name) never had its content")
+            // The entrance of the new content ends before the drag starts.
+            try await settle(1_000)
+            draw()
+        }
 
         let height = window.contentRect(forFrameRect: window.frame).height
         let publicationsBefore = zoom.publicationCount
@@ -362,17 +376,20 @@ private final class WindowResizeMeasure {
             state.meetingsNavigationState = .browser
             state.selectedTab = .dictations
         })
-        try await measure(page: "insights", prepare: {
+        try await measure(page: "insights", loaded: .insightsLoads, prepare: {
             state.meetingsNavigationState = .browser
             state.selectedTab = .insights
         })
         try await measure(page: "models", prepare: {
             state.meetingsNavigationState = .browser
             state.selectedTab = .models
+            // The tab alone opens the section shown last, which is General.
+            state.selectedSettingsTab = .models
         })
         try await measure(page: "settings", prepare: {
             state.meetingsNavigationState = .browser
             state.selectedTab = .settings
+            state.selectedSettingsTab = .general
         })
         try await measure(page: "widgets", prepare: {
             state.meetingsNavigationState = .browser
