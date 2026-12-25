@@ -835,8 +835,39 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
         // A layout and an editor on a page that scrolls are as high as their text, so they keep no
         // room to scroll into.
         let room = isLayoutDocument || scrollsWithPage ? 0 : roomBelowLastBlock
-        let below = max(0, min(room, documentHeight + room - scrollView.bounds.height))
+        let baseBelow = max(0, min(room, documentHeight + room - scrollView.bounds.height))
+        let below = baseBelow + endRestExtraRoom(baseBelow: baseBelow)
         if scrollView.contentInsets.bottom != below { scrollView.contentInsets.bottom = below }
+    }
+
+    /// The room that lets a list row cut at the top edge at the end of the note leave whole.
+    /// Block heights vary, so the room comes from the measured frames of the row that stands
+    /// cut at the maximum offset, and it is never more than that row. It is taken only while
+    /// the pane already rests at that maximum, so a note being read or typed in elsewhere
+    /// keeps its place and its room. A note shorter than the pane has no maximum past the
+    /// rest offset and never takes this room.
+    private func endRestExtraRoom(baseBelow: CGFloat) -> CGFloat {
+        guard !isLayoutDocument, !scrollsWithPage, presentation == .rendered else { return 0 }
+        let paneHeight = scrollView.bounds.height
+        guard paneHeight > 0 else { return 0 }
+        // The maximum the clip view can take, from the document view frame it constrains
+        // against, which is not the text height when a trailing line stays empty.
+        let maxWithoutExtra = textView.frame.maxY + baseBelow - paneHeight
+        guard maxWithoutExtra > -rem(topGap) + 0.5 else { return 0 }
+        let current = scrollView.contentView.bounds.minY
+        let effectiveMax = textView.frame.maxY + scrollView.contentInsets.bottom - paneHeight
+        guard abs(current - maxWithoutExtra) <= 0.5 || abs(current - effectiveMax) <= 0.5 else { return 0 }
+        // The frames stand in the space of the offset they were measured at. Measure again so
+        // the row at the top edge is read where the pane stands now.
+        measureBlockFrames()
+        let shift = current - maxWithoutExtra
+        for block in page.visibleBlocks where NotesEditorLayout.isRow(block.kind) {
+            guard let top = (rowFrame(block.id)?.minY ?? blockFrames[block.id]?.minY).map({ $0 + shift }),
+                  let bottom = blockBottom(block.id).map({ $0 + shift }) else { continue }
+            if top < -0.5, bottom > 0.5 { return min(bottom, bottom - top) }
+            if top >= -0.5 { break }
+        }
+        return 0
     }
 
     /// The start of the note, with the room above its first line in view. That room is an inset, so
@@ -911,11 +942,20 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
         textView.layoutSubtreeIfNeeded()
         scrollView.tile()
         measureBlockFrames()
+        scrollToMaximumOffset()
+        // Standing at the maximum is the one place the room below may grow, by the cut row at
+        // the top edge alone. Scrolling to the new maximum then lands the end on a whole row.
+        fitRoomBelowLastBlock()
+        scrollToMaximumOffset()
+        measureBlockFrames()
+    }
+
+    /// Scrolls as far as the content insets allow, clamped by the clip view itself.
+    private func scrollToMaximumOffset() {
         let clip = scrollView.contentView
         let past = NSPoint(x: clip.bounds.minX, y: textView.frame.maxY + scrollView.contentInsets.bottom)
         clip.scroll(to: clip.constrainBoundsRect(NSRect(origin: past, size: clip.bounds.size)).origin)
         scrollView.reflectScrolledClipView(clip)
-        measureBlockFrames()
     }
 
     /// Scrolls a block to the top of the view, or as near to it as the page reaches.
@@ -3253,7 +3293,7 @@ struct NotesBlockEditor: View {
             ZStack(alignment: .topLeading) {
                 ForEach(blocks) { block in
                     if let frame = frames[block.id] {
-                        blockDecorations(block: block, ruleUnder: ruleTargets[block.id] ?? block.id, number: numbers[block.id], frame: frame, width: width)
+                        blockDecorations(block: block, ruleUnder: ruleTargets[block.id] ?? block.id, number: numbers[block.id], frame: frame, width: width, clipHeight: height)
                             .transcriberPictureState(forcedControlState(of: block.id))
                             .allowsHitTesting(!isReadOnly)
                     }
@@ -3394,7 +3434,8 @@ struct NotesBlockEditor: View {
     }
 
     @ViewBuilder
-    private func blockDecorations(block: NotesBlock, ruleUnder: UUID, number: Int?, frame: CGRect, width: CGFloat) -> some View {
+    private func blockDecorations(block: NotesBlock, ruleUnder: UUID, number: Int?, frame: CGRect, width: CGFloat,
+                                  clipHeight: CGFloat = .greatestFiniteMagnitude) -> some View {
         let line = session.controller.blockFirstLines[block.id]
         let middle = line?.middle ?? frame.midY
         let text = session.controller.blockTextBoxes[block.id] ?? frame
@@ -3413,7 +3454,7 @@ struct NotesBlockEditor: View {
                     .frame(width: max(width - rem(NotesEditorMetrics.taskTextInset), 0), alignment: .leading)
                     .offset(x: rem(NotesEditorMetrics.taskTextInset), y: text.maxY + TranscriberTheme.spacing8)
             }
-            rowRule(under: block.id, width: width)
+            rowRule(under: block.id, width: width, clipHeight: clipHeight)
         } else if case .bulletedList = block.kind {
             NotesListSign(mark: .bullet)
                 .offset(y: line.map { $0.baseline - AppFonts.font(size: TranscriberTheme.textSize(NotesEditorMetrics.bodySize)).ascender } ?? frame.minY)
@@ -3427,7 +3468,7 @@ struct NotesBlockEditor: View {
                     .offset(y: middle - rem(NotesEditorMetrics.chipHeight) / 2)
             }
             // Lines indented under the item belong to it, so its rule stands under the last of them.
-            rowRule(under: ruleUnder, width: width)
+            rowRule(under: ruleUnder, width: width, clipHeight: clipHeight)
         } else if case .heading = block.kind {
             if block.id == session.controller.taskHeadingID {
                 let isBelow = session.controller.taskHeadingAccessoryBelow
@@ -3506,10 +3547,22 @@ struct NotesBlockEditor: View {
         .contentShape(Rectangle())
     }
 
+    /// Whether the rule under a row stands in the visible clip. A row scrolled out at the top
+    /// keeps no rule in the pane, or its hairline would stand alone above the next row while
+    /// its tick, words and chips are out of sight. A row drawn in the clip keeps its rule.
+    static func rowRuleIsVisible(frame: CGRect?, bottom: CGFloat?, clipHeight: CGFloat) -> Bool {
+        guard let bottom, bottom > 0 else { return false }
+        guard frame.map({ $0.maxY > 0 && $0.minY < clipHeight }) ?? true else { return false }
+        return bottom - TranscriberTheme.hairline < clipHeight
+    }
+
     /// The rule under a task or a decision, across the whole text column.
     @ViewBuilder
-    private func rowRule(under blockID: UUID, width: CGFloat) -> some View {
-        if let bottom = session.controller.blockBottom(blockID) {
+    private func rowRule(under blockID: UUID, width: CGFloat,
+                         clipHeight: CGFloat = .greatestFiniteMagnitude) -> some View {
+        let bottom = session.controller.blockBottom(blockID)
+        if Self.rowRuleIsVisible(frame: session.controller.blockFrames[blockID], bottom: bottom,
+                                 clipHeight: clipHeight), let bottom {
             Rectangle()
                 .fill(TranscriberTheme.listHairline)
                 .frame(width: width, height: TranscriberTheme.hairline)

@@ -357,6 +357,59 @@ extension NotesBlockEditorTests {
         #expect(String(after[..<offset.lowerBound]).contains("Write a note, or type / for a list"))
     }
 
+    /// Guards against a rule that stands alone in the pane for a row that has scrolled out,
+    /// and against a drawn row losing the rule under it.
+    @Test("A row rule draws only while its row stands in the visible clip")
+    func rowRuleStandsOnlyInTheClip() {
+        let clip: CGFloat = 200
+        func visible(_ frame: CGRect?, _ bottom: CGFloat?) -> Bool {
+            NotesBlockEditor.rowRuleIsVisible(frame: frame, bottom: bottom, clipHeight: clip)
+        }
+        // Whole and cut at the top while scrolling: the rule belongs to the visible part.
+        #expect(visible(CGRect(x: 0, y: 80, width: 720, height: 40), 120))
+        #expect(visible(CGRect(x: 0, y: -20, width: 720, height: 40), 20))
+        #expect(visible(nil, 100))
+        // Out of the clip at the top or the bottom, or with no bottom at all: no lone hairline.
+        #expect(!visible(CGRect(x: 0, y: -40, width: 720, height: 40), 0))
+        #expect(!visible(CGRect(x: 0, y: -50, width: 720, height: 40), -10))
+        #expect(!visible(CGRect(x: 0, y: 220, width: 720, height: 40), 260))
+        #expect(!visible(CGRect(x: 0, y: 190, width: 720, height: 40), 230))
+        #expect(!visible(CGRect(x: 0, y: 80, width: 720, height: 40), nil))
+    }
+
+    /// Guards against a note that rests at its end with a task row sliced at the top edge, and
+    /// against room taken while the reader stands in the middle of the note.
+    @Test("At the end a cut task row leaves whole, and mid-note the room stays put")
+    func endRestLeavesTheCutRowWhole() throws {
+        let lines = (1...60).map { "- [ ] Task number \($0)\n" }.joined()
+        let controller = NotesBlockEditorSession(markdown: lines, width: 720).controller
+        controller.scrollView.frame.size.height = 240
+        controller.fitRoomBelowLastBlock()
+        let base = controller.scrollView.contentInsets.bottom
+        let clip = controller.scrollView.contentView
+        clip.scroll(to: NSPoint(x: 0, y: 500))
+        controller.fitRoomBelowLastBlock()
+        #expect(controller.scrollView.contentInsets.bottom == base)
+        #expect(clip.bounds.minY == 500)
+        controller.scrollToEnd()
+        let extra = controller.scrollView.contentInsets.bottom - base
+        #expect(extra >= 0 && extra < rem(NotesEditorMetrics.taskRowHeight) + 1)
+        let maximum = controller.textView.frame.maxY + controller.scrollView.contentInsets.bottom
+            - controller.scrollView.bounds.height
+        #expect(abs(clip.bounds.minY - maximum) < 1)
+        for block in controller.document.blocks {
+            if let row = controller.rowFrame(block.id) {
+                #expect(!(row.minY < -1 && row.maxY > 1), "a row stands cut at the top edge")
+            }
+        }
+        // A note shorter than its pane never scrolls past the room above its first line.
+        let short = NotesBlockEditorSession(markdown: "- [ ] Only task\n", width: 720).controller
+        short.scrollView.frame.size.height = 600
+        short.scrollToEnd()
+        #expect(short.scrollView.contentView.bounds.minY == -rem(short.topGap))
+        #expect(short.scrollView.contentInsets.bottom == 0)
+    }
+
     /// Guards against Improve by owner that shows the top of the note, without the task or its card.
     @Test("A task and its card come into view together")
     func revealShowsTheTaskAndItsCard() async throws {
