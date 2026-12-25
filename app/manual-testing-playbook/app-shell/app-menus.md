@@ -36,7 +36,7 @@ Preconditions:
 4. Open the **View** menu, read the destination items, then press Command-2 and Command-3.
 5. On any page but Settings, press Command-F.
 6. Press Escape to close the search sheet, press Command-J on **Meetings**, click the chat composer, press Command-F, then close the chat window.
-7. Open the **Meeting** menu and look at **Stop Recording** and **Stop and Discard Recording…**.
+7. Open the **Meeting** menu and look at **Stop Recording** and **Discard and Stop Processing…**.
 8. Open the **Window** menu and look at **Minimize**, **Zoom**, **Close Window** and **Bring All to Front**.
 9. Open the application menu and choose **Settings…**.
 
@@ -47,7 +47,7 @@ Preconditions:
 - Step 4: the menu lists the sidebar rows in sidebar order with ⌘1 to ⌘8, the same numbers each row shows on hover, and in the default order Command-2 makes the sidebar highlight **Templates**, the second row, Command-3 **People**, the third, and Command-5 opens **Widgets**. After dragging a row to a new place, the menu and the hover hints renumber to match.
 - Step 5: a search sheet appears over the dashboard with a field that shows **Search all history…**.
 - Step 6: the sheet closes and the dashboard returns to its page. In the chat window Command-F opens **Find in chat…**, and the dashboard behind it stays on its page with no search sheet.
-- Step 7: **Stop Recording** and **Stop and Discard Recording…** are greyed out and cannot be chosen, with a separator between them and ⌥⌘. on the discard item.
+- Step 7: **Stop Recording** and **Discard and Stop Processing…** are greyed out and cannot be chosen, with a separator between them and ⌥⌘. on the discard item.
 - Step 8: all four window items appear in that menu.
 - Step 9: the dashboard comes forward and the sidebar highlights **Settings**.
 
