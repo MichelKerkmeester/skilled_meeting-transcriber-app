@@ -65,7 +65,7 @@ Where the date line wraps, the people control stands at the end of the date and 
 | `native/sources/native-app/design-system/molecules/action-item-row.swift` | Shared | line 133: TranscriberActionItemRow draws an action item with owner and due columns |
 | `native/sources/native-app/design-system/molecules/transcript-turn.swift` | Shared | line 16: TranscriberTranscriptTurn draws a saved gutter turn or live turn |
 | `native/sources/native-app/design-system/organisms/recording-bar.swift` | Shared | line 183: TranscriberRecordingBar draws the recording state row and controls |
-| `native/sources/native-app/design-system/organisms/context-rail.swift` | Shared | line 261: TranscriberContextRail draws People, Chapters and In folder sections |
+| `native/sources/native-app/design-system/organisms/context-rail.swift` | Shared | line 256: TranscriberContextRail draws People, Chapters and In folder sections |
 | `native/sources/native-app/design-system/molecules/notice.swift` | Shared | line 139: TranscriberNotice draws the progress banner and status rows |
 | `native/sources/native-app/design-system/tokens/meeting-page-metrics.swift` | Shared | line 9: MeetingPageMetrics holds the shared meeting page sizes |
 

@@ -60,8 +60,8 @@ The band is the first section of the keyboard selection: active cards in time or
 | `native/sources/native-app/meetings-today-overview.swift` | Handler | line 660: TodayOverviewBand draws the header, the active cards, the finished disclosure and rows, and the day line |
 | `native/sources/native-app/today-card-action.swift` | Handler | line 60: TodayCardActionLogic resolves the footer row action and hit routing of a Today card |
 | `native/sources/native-app/today-card-action.swift` | Handler | line 153: StopRecordingWarning names the meeting and says the recording will be finalized before a stop |
-| `native/sources/native-app/meetings-view.swift` | Handler | line 3941: todayBand draws the band, or the Up next line while it is folded |
-| `native/sources/native-app/meetings-view.swift` | Handler | line 4127: handleTodayKey walks the band with the arrows and answers Command-T |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 3939: todayBand draws the band, or the Up next line while it is folded |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 4125: handleTodayKey walks the band with the arrows and answers Command-T |
 | `native/sources/native-app/today-finished-group.swift` | Handler | line 33: TodayFinishedGroupLogic splits active and finished cards, caps the expanded rows and resolves the Command-T target |
 | `native/sources/native-app/meetings-list-layout.swift` | Handler | line 59: MeetingsListLogic orders active cards, the finished disclosure, expanded finished rows and the list rows and resolves Command-T |
 | `native/sources/native-app/app-state.swift` | Shared | `todayBandEvents` holds the calendar events the band reads and `calendarAccessNotice` the row about calendar access |

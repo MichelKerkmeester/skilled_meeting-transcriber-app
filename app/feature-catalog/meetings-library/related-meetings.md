@@ -32,7 +32,7 @@ A user meets it in the right rail of the finished meeting page. A page too narro
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/design-system/organisms/context-rail.swift` | Shared | line 15: ContextRailModel derives related rows, chapter markers and talk time |
-| `native/sources/native-app/design-system/organisms/context-rail.swift` | Shared | line 261: TranscriberContextRail renders the In folder section and its 44 point list rows |
+| `native/sources/native-app/design-system/organisms/context-rail.swift` | Shared | line 256: TranscriberContextRail renders the In folder section and its 44 point list rows |
 | `native/sources/native-app/meeting-links-line.swift` | Handler | line 49: MeetingRelatedMenu lists the same two groups on a page without the rail |
 | `native/sources/native-app/meeting-detail-view.swift` | Handler | line 4422: loadContextRail reads the related rows into the context rail and its navigation opens the chosen meeting |
 | `native/sources/native-app/controller.swift` | Handler | `relatedMeetings` reads the rows and `showRelatedMeeting` opens the chosen one |
