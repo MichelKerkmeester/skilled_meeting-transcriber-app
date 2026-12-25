@@ -81,6 +81,7 @@ The full data model, for writes the CLI cannot do, is [`data-model.md`](./data-m
 |---|---|
 | Paths and schema | `transcriber-cli info` |
 | Find meetings | `transcriber-cli meetings list --limit N [--folder-id ID]` (no date or text filter) |
+| Find meetings by words or date | `transcriber-cli meetings search QUERY [--limit N] [--from ISO] [--until ISO]` (every word must match, a double-quoted part stays one phrase, full title matches first then the newest; --limit 1-50, default 10; read-only, needs the index the app builds) |
 | One meeting | `transcriber-cli meetings get ID` |
 | Replace a meeting's summary notes (`formatted_notes`) | `transcriber-cli meetings update-notes ID --file notes.md` or `--stdin` |
 | Inspect a call source's end signals | `transcriber-cli meetings signals [--bundle ID] [--watch] [--seconds 120] [--follow-log] [--json]` (read-only, no meeting content) |
