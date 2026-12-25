@@ -2205,7 +2205,7 @@ private struct WidgetMusicView: View {
 
     /// macOS refused the control of the players, which only its own settings can change.
     private var blocked: some View {
-        WidgetMessage(text: "macOS blocks control of Spotify and Music", action: "Review access") {
+        WidgetMessage(text: "Music control is blocked", action: "Review access") {
             if live { data.openMusicSettings?() }
         }
     }
