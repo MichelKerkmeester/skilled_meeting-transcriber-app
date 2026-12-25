@@ -13,7 +13,7 @@ A Phosphor glyph drawn directly as a SwiftUI vector at a final frame size, with 
 **Usage.**
 
 - Use `TranscriberPhosphorIcon` for a Phosphor glyph drawn in SwiftUI at an arbitrary frame size.
-- Use `TranscriberIcon` for the four design-system glyph sizes and weight roles, and `TranscriberStoredIcon` for a symbol name from stored data.
+- Use `TranscriberIcon` for the five design-system glyph sizes and weight roles: `glyphMicro` 10, `glyphSmall` 14, `glyphMedium` 16, `glyphLarge` 20 and `glyphDisplay` 32. Use `TranscriberStoredIcon` for a symbol name from stored data.
 - Do not hand-draw a path or substitute an SF Symbol where a Phosphor name exists.
 
 Swift: `TranscriberPhosphorIcon(_:size:weight:badge:isDecorative:)` in `design-system/atoms/phosphor-icon.swift`.
