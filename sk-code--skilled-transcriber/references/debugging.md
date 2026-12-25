@@ -66,15 +66,19 @@ Collect the app-specific debugging facts: how to read a gate log and flake rerun
 
 ## 4. TRANSCRIBER-CLI UI INSPECTION
 
-`transcriber-cli` is `/Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli` and is not on `PATH`.
+`transcriber-cli` is not on `PATH`. Define the executable once in the shell:
 
-- Run `transcriber-cli ui --help` first. Every build of this tree carries the `ui` command. The CLI target compiles all of `sources/transcriber-cli` and `cli.swift` registers `UICommand` unconditionally. The staged-app check in `scripts/app.sh` fails when the `cli-ui-inspection` marker of `app/maintenance/markers.json` is in no file of `Contents/MacOS/`.
+```bash
+CLI="/Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli"
+```
+
+- Run `"$CLI" ui --help` first. Every build of this tree carries the `ui` command. The CLI target compiles all of `sources/transcriber-cli` and `cli.swift` registers `UICommand` unconditionally. The staged-app check in `scripts/app.sh` fails when the `cli-ui-inspection` marker of `app/maintenance/markers.json` is in no file of `Contents/MacOS/`.
 - The app answers only when launched with `TRANSCRIBER_UI_INSPECTION=1` or after `defaults write com.skilled.transcriber TranscriberUIInspection -bool true` and a relaunch. Switching it on or off is a settings change and waits for the operator's yes. `defaults delete com.skilled.transcriber TranscriberUIInspection` with a relaunch switches it off.
 - With it off every `ui` command exits 10 `ui_inspection_disabled` (`UIInspectionReply.disabledCode`, mapped in `UICLIFailure.exitCode`). With the app closed or slow it exits 9 `app_unavailable` after `--timeout` seconds, 5 by default. A window that refuses key exit 11 `ui_failed`.
 - `ui windows`, `ui tree [--window W]` and `ui focus [--window W]` read the windows, one window's accessibility tree and the keyboard focus. `--window` takes `main`, `search`, `sheet`, `settings`, `key`, `front` or `#<number>`, the order of `UIWindowSelector.names` in `app/native/sources/transcriber-core/ui-inspection.swift`. `sheet` is an alias that selects the search window. `--app BUNDLE-ID` picks a dev lane. `--json` prints the envelope.
 - `ui snapshot --out FILE.png` makes the running app draw its own window into a PNG. It is not a screen capture. Write only to a new file under `$TMPDIR`. The picture can show meetings and never goes into this repository.
 - `ui key` and `ui click` act on the real app and bring it to the front. `ui navigate` opens a destination through the sidebar route. The main-window sidebar and Settings destinations bring the app forward. `chat` opens the separate Chat window, which orders front without activating an inactive app, and then also presents the main window, which activates the app. `ui navigate` takes `dictations`, `insights`, `meetings`, `templates`, `chat`, `people`, `dictionary`, `models`, `shortcuts`, `settings` or `about`, the order of `UIInspectionScreen.allCases` in `app/native/sources/transcriber-core/ui-inspection.swift`. The aliases `timeline` (opens meetings) and `meeting-chat` (opens chat) also parse. Ask first. Never press a delete, send, record or setting control.
-- Examples: `transcriber-cli ui navigate chat`, then `transcriber-cli ui tree --json` to read a row frame. `transcriber-cli ui key cmd+k`, then `transcriber-cli ui focus`.
+- Examples: `"$CLI" ui navigate chat`, then `"$CLI" ui tree --json` to read a row frame. `"$CLI" ui key cmd+k`, then `"$CLI" ui focus`.
 
 ---
 

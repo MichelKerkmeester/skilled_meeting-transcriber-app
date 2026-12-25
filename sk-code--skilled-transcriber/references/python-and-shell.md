@@ -45,7 +45,7 @@ Distilled from `references/code-conventions.md` lines 213-252 at commit `2a15bfa
 ## 3. REPOSITORY SCRIPT RULES
 
 - Python files open with a shebang and encoding line when present, then three `#` lines: `# ` plus 63 `─` characters, `# MODULE: <Name>` and the same rule line. The name is the stem in title case, such as `Build Native App`.
-- A Python docstring does not apply. Do not add or edit one.
+- During a comment-only conversion, do not add or edit a module docstring because it changes `__doc__`. Ordinary script authoring follows the shared Python docstring rules.
 - Shell files open with line 1 unchanged, then three `#` lines: the rule line, `# COMPONENT: <NAME IN CAPITALS>` and the rule line. The header is lines 2 to 4.
 - A shell script carries exactly one `# SPDX-License-Identifier: Apache-2.0` line directly under the three-line header. Every script in `scripts/` and `app/scripts/` keeps that line today.
 - The checker enforces only a non-empty name after the prefix, so the exceptions below are convention, not checked rule.

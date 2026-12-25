@@ -73,7 +73,7 @@ The frontmatter allows `Read`, `Bash`, `Grep` and `Glob` only. The surface never
 
 ### NEVER
 
-- Never add a native `Menu`, menu-style `Picker`, `NSPopUpButton`, `NSMenu` or `.contextMenu` for a dropdown. Use the shared action panel (`TranscriberActionPanel`).
+- Never add a native `Menu`, menu-style `Picker`, `NSPopUpButton`, `NSMenu`, `.contextMenu` or `.popover` for a dropdown or choice list. Use `TranscriberActionPanel` for a menu. Native popovers remain for cards and editors, such as the meeting-chat citation, not for choice lists.
 - Never hardcode colours or sizes outside the design-system tokens.
 - Never read `meeting-notes/`, `local-settings.json`, `config.json` or `~/Library/Application Support/Skilled Transcriber` while working on app code.
 - Never install or relaunch the app without the operator's yes.
@@ -110,6 +110,6 @@ The frontmatter allows `Read`, `Bash`, `Grep` and `Glob` only. The surface never
 - Detection and graph identity: `graph-metadata.json`.
 - Checklists: `assets/checklists/`.
 - Templates: `assets/templates/`.
-- Changelog: `changelog/v0.1.3.0.md` (earlier entries in `changelog/`).
+- Changelog: `changelog/v0.1.4.0.md` (earlier entries in `changelog/`).
 - Playbook: `manual-testing-playbook/manual-testing-playbook.md`.
 - Benchmark layout: `benchmark/README.md`.

@@ -103,7 +103,7 @@ A file of 200 lines or more takes numbered ALL-CAPS dividers, one line each.
 - Shell header is three `#` lines below line 1. Line 1 stays untouched. The name is the stem in capitals, such as `BUILD NATIVE APP`. The header is lines 2 to 4.
 - Shell strict mode does not apply to existing scripts. Do not add `set -euo pipefail` and do not change the shebang.
 - Shell dividers are one `#` line in the numbered ALL-CAPS form.
-- Python header applies and sits after a shebang and encoding line when present. The name is the stem in title case. The module docstring does not apply, so do not add or edit one.
+- Python header applies and sits after a shebang and encoding line when present. The name is the stem in title case. During a comment-only conversion, do not add or edit a module docstring because it changes `__doc__`. Ordinary script authoring follows the shared Python docstring rules.
 - The checker enforces only a non-empty name after the prefix, so the exceptions below are convention, not checked rule.
 - A shell test script may move TEST to the end of the name or shorten the stem: `APP INSTALL TEST` for `test_app_install.sh`, `UPDATE FEED PUBLICATION TEST` for `test_update_feed_publication.sh` and `DEV SEED TEST` for `test_dev_seed_from_prod.sh`.
 - A shell wrapper may carry a descriptive name: `APP WRAPPER` for `app.sh` and `TRANSCRIBER SPM CACHE` for `spm_cache.sh`.
