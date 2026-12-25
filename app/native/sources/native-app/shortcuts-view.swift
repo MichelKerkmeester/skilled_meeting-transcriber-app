@@ -313,7 +313,7 @@ struct ShortcutsView: View {
                     if state.showsOptions {
                         optionsSection(definitions: state.definitions)
                             .padding(.horizontal, TranscriberTheme.spacing6)
-                            .padding(.bottom, TranscriberTheme.spacing12)
+                            .padding(.bottom, TranscriberTheme.spacing16)
                     }
                     // Matching settings have no columns either, and follow in the same list.
                     if let settingsMatches {

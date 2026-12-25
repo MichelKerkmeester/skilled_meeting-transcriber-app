@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import AppKit
 import Foundation
+import SwiftUI
 import TranscriberCore
 import Testing
 @testable import TranscriberApp
@@ -15,7 +16,7 @@ struct ShortcutsTableTests {
 
     // MARK: Page end
 
-    @Test("Scrolled to its end the page draws its rows and the last Options row")
+    @Test("Scrolled to its end the small page keeps the Quill delay whole below the conflict chip")
     func pageEndInSight() async throws {
         try await expectShortcutsPageEndInSight()
     }
@@ -372,7 +373,7 @@ struct ShortcutsTableTests {
 @Suite("Shortcuts page end at zoom", .serialized,
        .enabled(if: ProcessInfo.processInfo.environment["TRANSCRIBER_ZOOM_GLOBAL_TESTS"] == "1"))
 struct ShortcutsScrollZoomTests {
-    @Test("At 150 percent the page scrolled to its end draws its rows and the last Options row")
+    @Test("At 150 percent the small page keeps the Quill delay whole below the conflict chip")
     func pageEndInSight() async throws {
         func setZoom(_ step: TranscriberZoomStep) {
             TranscriberTheme.zoom.set(step)
@@ -394,14 +395,25 @@ private func expectShortcutsPageEndInSight() async throws {
     let database = DictationStore(databaseURL: directory.appendingPathComponent("test.db"))
     try database.migrateIfNeeded()
     let configStore = makeTestConfigStore(supportDirectory: directory)
-    configStore.save(AppConfig())
+    var config = AppConfig()
+    config.enableMeetingRecordingHotkey = true
+    config.enableQuilMode = true
+    config.enableComputerUseHotkey = true
+    config.meetingRecordingHotkey = .combination(modifiers: [.command], keyCode: 45)
+    config.dictationHotkey = .combination(modifiers: [.command], keyCode: 49)
+    config.quilHotkey = .combination(modifiers: [.control, .option], keyCode: 15)
+    config.computerUseHotkey = .combination(modifiers: [.control, .option], keyCode: 15)
+    configStore.save(config)
     let controller = TranscriberController(runtime: .init(repoRoot: directory, menuIcon: nil, appIcon: nil, bundlePath: nil),
                                            dictationStore: database, configStore: configStore)
 
     let clock = ContinuousClock()
     let start = clock.now
-    let probe = RenderedViewProbe(ShortcutsView(appState: controller.appState, controller: controller),
-                                  width: 900, height: 620)
+    let query = Binding<String>(get: { "" }, set: { _ in })
+    let probe = RenderedViewProbe(
+        ShortcutsView(appState: controller.appState, controller: controller, pageQuery: query)
+            .environment(\.settingsPageQuery, query),
+        width: 520, height: 600)
     let firstLayout = start.duration(to: clock.now)
     defer { probe.close() }
     await probe.settle()
@@ -430,6 +442,22 @@ private func expectShortcutsPageEndInSight() async throws {
 
     #expect(document.frame.height > clip.bounds.height, "the page has to overflow for its end to be a jump")
     #expect(inSight.contains { $0.contains("Reset all shortcuts to defaults") })
+
+    // The delay row and its field stay whole below the fixed chip, not cut by its lower edge.
+    let quill = try #require(probe.nodes.first { $0.label == "Quill" })
+    let conflictChip = try #require(probe.nodes.first {
+        ($0.label ?? "").hasPrefix("Select the first conflict,")
+    })
+    let delayFields = probe.nodes.filter { $0.label == "Activation delay in milliseconds" }
+    let quillField = try #require(delayFields.min {
+        abs($0.frame.midY - quill.frame.midY) < abs($1.frame.midY - quill.frame.midY)
+    })
+    #expect(quillField.text.contains("250"))
+    #expect(quillField.frame.minY < quill.frame.maxY && quillField.frame.maxY > quill.frame.minY)
+    #expect(quill.frame.minY >= window.minY - 1 && quill.frame.maxY <= window.maxY + 1)
+    #expect(quillField.frame.minY >= window.minY - 1 && quillField.frame.maxY <= window.maxY + 1)
+    #expect(quill.frame.minY >= conflictChip.frame.maxY - 1)
+    #expect(quillField.frame.minY >= conflictChip.frame.maxY - 1)
 
     // The tree can name a row that was never drawn, so the pixels are read as well: a blank page
     // holds no light ink at all.
