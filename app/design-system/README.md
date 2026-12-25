@@ -1990,9 +1990,9 @@ Component page: [Underline tabs](./components/underline-tabs/README.md)
 
 The loading placeholder of a Settings pane: the shape of its first two groups while the first model availability scan runs. Tier 1, a single component. Follows [Untitled UI's Loading indicators](https://www.untitledui.com/react/components/loading-indicators) for the role and [shadcn/ui's Skeleton](https://ui.shadcn.com/docs/components/skeleton) for the bars in place of content.
 
-**Anatomy.** Slots in drawing order, once per group: the `heading bar`, 10 points high on `surfaceSelected` at `cornerSmall`, then a raised `card` (`TranscriberCard`) of 46 point rows, each holding one `row bar` on the same fill. The bars differ in length the way real labels do.
+**Anatomy.** Slots in drawing order, once per group: the `heading bar`, 10 points high on `surfaceSelected` at `cornerSmall`, then a raised `card` (`TranscriberCard`) of 46 point rows, each holding one `row bar` on the same fill. The bars differ in length the way real labels do. In a narrow form a menu row stacks its label bar, in the height of the label's line, over a menu bar as wide as the column, and a switch row stays side by side.
 
-**Variants and sizes.** No variant axis. It draws two groups, one of two rows and one of six, on the insets and row height of the form in cards, so the rows land without a jump.
+**Variants and sizes.** No variant axis. It draws two groups, one of two rows and one of six, on the insets and row height of the form in cards, so the rows land without a jump. A row is 46 points high at least, and a stacked menu row as high as its two lines and their padding.
 
 **States.** Rest only. It takes no pointer. The shared shimmer light crosses the bars unless Reduce Motion holds them still. The pane replaces it with the form when the scan lands.
 
@@ -2314,7 +2314,7 @@ The one renderer of a settings row's control, driven by the canonical setting de
 - Use `SettingsRow` with `TranscriberSettingAvailability` when the reason belongs in the label column, and pass `showsUnavailableReason: false` so the slots are never drawn twice.
 - Use `TranscriberPopUpButton` directly when a finite choice appears outside Settings.
 - Never build a per-screen switch or menu binding for a setting already in the definitions.
-- Give a choice that cannot run yet a `choiceHint` with its fixing step, so it stays usable. Without one it is drawn disabled.
+- Give a choice that cannot run yet a `choiceHint` with its fixing step, so it stays usable. Without one it is drawn disabled, and its second line gives the definition's reason in place of what the choice does.
 
 Swift: `TranscriberSettingControl(controller:id:allowedChoiceIDs:onShortcutCapture:showsUnavailableReason:)` in `setting-control.swift`.
 
