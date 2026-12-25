@@ -52,7 +52,7 @@ Preconditions:
 - Step 6: every `Speaker 2` speaker column reads `Doctor Bramble`.
 - Step 7: **Voices** lists `Captain Teasel` and `Doctor Bramble`, each with **1** under **Meetings**, a day under **Last met** and a play button, the sample drawn as bars and **1 sample** under **Voice**. The `Captain Teasel` row is selected.
 - Step 8: the play button turns into a stop button, the Mac plays the stored part of that meeting, then the sound stops and the play button returns.
-- Step 9: **Delete a sample** lists the sample by meeting, date and length. The chosen sample opens a dialog titled **Delete this voice sample?** that says **The meeting and its transcript stay as they are.** and offers **Delete sample** and **Cancel**. After **Delete sample** **Voices** no longer holds `Captain Teasel`, still holds `Doctor Bramble`, and `Doctor Bramble` is selected.
+- Step 9: **Delete a sample** lists the sample by meeting, date and length. The chosen sample opens a dialog titled **Delete this voice sample?** that says **The meeting and its transcript stay as they are.** and offers **Delete sample** and **Cancel**. After **Delete sample** **Voices** no longer holds `Captain Teasel` and still holds `Doctor Bramble`. `Doctor Bramble` is selected.
 
 ### Evidence
 

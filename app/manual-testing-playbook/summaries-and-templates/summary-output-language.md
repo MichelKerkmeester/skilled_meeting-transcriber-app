@@ -20,7 +20,7 @@ Needs: none
 
 Preconditions:
 - Skilled Transcriber is installed and open.
-- No running precondition can make this scenario eligible, because `meeting_summary_output_language` has no app control.
+- No running precondition qualifies this scenario, because `meeting_summary_output_language` has no app control.
 
 - Feature ID: MUE-100
 - Feature Name: Summary output language
@@ -29,7 +29,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Record `SKIP` with `meeting_summary_output_language has no control in Skilled Transcriber`. Do not execute any meeting or summary step.
+1. Record `SKIP` with `meeting_summary_output_language has no control in Skilled Transcriber`. Never execute any meeting or summary step.
 
 ### Expected Signals
 
@@ -52,7 +52,7 @@ No running triage exists. The setting has no app control, so there is no scenari
 
 ## 3. TEST EXECUTION
 
-- Run: do not execute meeting or summary steps. Record `SKIP` always with `meeting_summary_output_language has no control in Skilled Transcriber`.
+- Run: never execute meeting or summary steps. Record `SKIP` always with `meeting_summary_output_language has no control in Skilled Transcriber`.
 - Skip: record `SKIP` always with `meeting_summary_output_language has no control in Skilled Transcriber`, whether the stored value is unset or already set.
 - Undo: nothing to undo, because no running steps execute.
 

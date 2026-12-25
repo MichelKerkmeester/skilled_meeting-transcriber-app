@@ -59,7 +59,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Check that **Summary provider** is not ChatGPT or Claude Code when reading or changing the row, because those backends hide the output-limit block.
-2. Open **Advanced** again, because the disclosure starts folded. Other Claude Code settings can have their own **Advanced** disclosure and do not make the output-limit row visible.
+2. Open **Advanced** again, because the disclosure starts folded. Other Claude Code settings can have their own **Advanced** disclosure and leave the output-limit row hidden.
 3. Read the choice list for a limit set in an earlier run, because a saved limit adds a choice of its own.
 
 ---
@@ -68,7 +68,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example the initial provider hides the output-limit row or Claude Code is unavailable.
-- Undo: while a provider that shows the row is selected, restore the recorded **Output token limit** exactly. Then set **Summary provider** back to the recorded original provider. Do not leave **No added limit (default)** unless that was the recorded value.
+- Undo: while a provider that shows the row is selected, restore the recorded **Output token limit** exactly. Then set **Summary provider** back to the recorded original provider. Never leave **No added limit (default)** unless that was the recorded value.
 
 ---
 

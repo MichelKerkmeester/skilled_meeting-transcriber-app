@@ -74,7 +74,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name the blocker or the unmet range and history state, for example no meeting AI provider is configured, the fixture records are not alone inside the 30-day range or no older second eligible dictation exists outside it.
+- Skip: record `SKIP` when a precondition is missing and name the blocker or the unmet range and history state, for example no meeting AI provider is configured, fixture records share the 30-day range with other records or no older second eligible dictation exists outside it.
 - Undo: Nothing to undo.
 
 ---

@@ -60,7 +60,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Check that Ollama answers on this Mac and holds the `qwen3.5` model.
-2. Read the **Ollama URL** row. If it differs from the noted value, record `SKIP` rather than overwriting a customized URL. Restore the noted provider and any URL actually changed during triage.
+2. Read the **Ollama URL** row. If it differs from the noted value, record `SKIP` rather than overwriting a customized URL. Restore the noted provider and any URL changed during triage.
 3. Open the meeting again and repeat the re-summarize once before reporting a failure.
 
 ---
@@ -69,7 +69,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example Ollama is not running on this Mac with the `qwen3.5` model or a saved local URL or model differs from the code defaults.
-- Undo: choose the noted service in the **Summary provider** pop-up and restore any URL actually changed during triage to its noted value. Delete the fixture recording after every run, whether you recorded it for this run or reused an earlier fixture: open it, press Command-K, choose **Delete meeting…** and confirm **Delete**.
+- Undo: choose the noted service in the **Summary provider** pop-up and restore any URL changed during triage to its noted value. Delete the fixture recording after every run, whether you recorded it for this run or reused an earlier fixture: open it, press Command-K, choose **Delete meeting…** and confirm **Delete**.
 
 ---
 

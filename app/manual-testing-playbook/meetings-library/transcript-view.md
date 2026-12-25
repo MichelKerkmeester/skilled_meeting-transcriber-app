@@ -71,7 +71,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the meeting opens on **Transcript** with a leading time-link pill, an avatar and name in the speaker column and message text beside them, the line added in the editor is still the last gutter turn after a reopen, and the processing meeting shows no document tabs.
+- PASS when the meeting opens on **Transcript** with a leading time-link pill, an avatar and name in the speaker column and message text beside them. The line added in the editor is still the last gutter turn after a reopen and the processing meeting shows no document tabs.
 - FAIL when the page opens on **Notes**, the pane shows no gutter turns, the time or speaker column is missing, the added line is gone after the reopen, or the processing meeting shows document tabs.
 
 ### Failure Triage

@@ -68,7 +68,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name the blocker or the unmet range and history state, for example no dictation can be made without **Microphone** access, the active 30-day range lacks activity or fewer than two eligible lifetime dictations existed before the run.
+- Skip: record `SKIP` when a precondition is missing and name the blocker or the unmet range and history state, for example no dictation can be made without **Microphone** access, an active 30-day range without activity or insufficient eligible lifetime history before the run.
 - Undo: Nothing to undo.
 
 ---

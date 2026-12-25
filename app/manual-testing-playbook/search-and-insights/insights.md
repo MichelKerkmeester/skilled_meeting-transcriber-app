@@ -40,7 +40,7 @@ Preconditions:
 5. Click **90 days**, then click **30 days**.
 6. In **Daily activity** click **Meetings** and point at a bar. Click the bar, move the pointer away, then click **Clear selection**. Pin a bar again and press Escape.
 7. Scroll to **Dictation streaks** and point at a day cell.
-8. If Other apps is present, click it and then Show fewer; otherwise verify that no fold row appears. Read **Dictations by model** and, with an accepted typing suggestion in the period, **Typing suggestions**. Scroll to **Most-used words** and **Curiosities**.
+8. If Other apps is present, click it and then Show fewer. Otherwise verify that no fold row appears. Read **Dictations by model** and, with an accepted typing suggestion in the period, **Typing suggestions**. Scroll to **Most-used words** and **Curiosities**.
 9. Point at **Daily activity** and drag its grip below **Dictations by app**. Watch the other cards close the gap and the drop mark, then press Escape to cancel a second drag.
 10. Move the keyboard to the grip of **Most-used words** and press Down. Use its VoiceOver action **Move earlier**, then right-click it and choose **Move later**.
 11. Choose **Hide** on **Curiosities** and **Most-used words**. Open **Cards** in the Overview row and read both unmarked rows. Press **Most-used words** to restore it, then press **Curiosities** to restore that too.
@@ -83,7 +83,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name the unmet range, layout or history state, for example no completed fixture inside the 30-day range, no reset layout or fewer than two eligible lifetime dictations.
+- Skip: record `SKIP` when a precondition is missing and name the unmet range, layout or history state, for example a missing completed fixture inside the 30-day range, an unreset layout or insufficient eligible lifetime history.
 - Undo: Choose **Reset layout** at the end of the Cards menu to restore the standard order and unhide every card. Delete the fixture recording and dictation when the run ends.
 
 ---

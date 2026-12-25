@@ -1632,7 +1632,7 @@ Meeting notes are an always-editable notes block editor: blocks render as styled
 
 #### Current Reality
 
-Upstream feature that the fork feature meeting-notes-toolbar changed. Editable notes start at NotesBlockEditor in notes-block-editor.swift, hosted by MeetingDetailView.documentReader; MeetingNotesView in meeting-notes-view.swift remains for read-only previews and imports.
+Upstream feature that the fork feature meeting-notes-toolbar changed. Editable notes start at NotesBlockEditor in notes-block-editor.swift, hosted by MeetingDetailView.documentReader. MeetingNotesView in meeting-notes-view.swift remains for read-only previews and imports.
 
 #### Source Files
 
@@ -2778,7 +2778,7 @@ The search results view shows dictation and meeting matches in two tabs and open
 
 #### Current Reality
 
-Unreachable upstream code. SearchResultsView remains in search-results-view.swift, but no app code instantiates it and performSearch(query:) has no callers; the dashboard routes search to GlobalSearchOverlay.
+Unreachable upstream code. SearchResultsView remains in search-results-view.swift, but no app code instantiates it and performSearch(query:) has no callers. The dashboard routes search to GlobalSearchOverlay.
 
 #### Source Files
 

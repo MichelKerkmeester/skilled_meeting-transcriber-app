@@ -17,7 +17,7 @@ version: 1.0.0.0
 
 A meeting template gives the summary model the sections to follow for one meeting, as a prompt alone or as a prompt plus a structured output skeleton with placeholders.
 
-A user picks a template in the template menu of a recording meeting or an eligible finished meeting showing its document, sets a default in the "Meeting notes" section of the "Meetings" pane of Settings, or manages the same custom templates and read-only starters on the dedicated **Templates** page under Library in the sidebar. A Granola import does not show the finished-meeting template action. The Templates page shows the five built-in starters with their skeletons and keeps Auto prompt-only.
+A user picks a template in the template menu of a recording meeting or an eligible finished meeting showing its document. The user sets a default in the "Meeting notes" section of the "Meetings" pane of Settings or manages the same custom templates and read-only starters on the dedicated **Templates** page under Library in the sidebar. A Granola import does not show the finished-meeting template action. The Templates page shows the five built-in starters with their skeletons and keeps Auto prompt-only.
 
 ---
 

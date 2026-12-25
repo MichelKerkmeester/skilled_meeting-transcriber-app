@@ -20,7 +20,7 @@ Needs: recording
 
 Preconditions:
 - Skilled Transcriber is installed and open.
-- A fixture meeting with one recording of more than two minutes and at least three transcript lines exists in the library; note its real Int64 id as ID.
+- A fixture meeting with one recording of more than two minutes and at least three transcript lines exists in the library. Note its real Int64 id as ID.
 - The same source recording is available to create a second, distinct fixture meeting. It must remain never split until the setup step below records its real Int64 id as COPY.
 - Note the fixture recording path shown by `transcriber-cli meetings get ID`.
 - No meeting is recording.

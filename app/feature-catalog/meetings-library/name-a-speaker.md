@@ -25,7 +25,7 @@ A user meets it on the approved meeting page. Every saved turn keeps its time li
 
 `MeetingTranscriptView.transcriptTurn` builds each saved row through `TranscriberTranscriptTurn`. It wraps the avatar and name in `TranscriptSpeakerPicker.trigger`, so a click on either one opens the shared action panel. `MeetingSpeakerChip.title` only supplies the display name for that column. It does not draw a separate chip above the message.
 
-A generic numbered label can take a whole-speaker pick. A reserved label such as You or Others and a label that already holds a name take a per-line pick instead. The panel explains when only one line can change.
+Whole-speaker picks apply only to generic numbered labels. Reserved labels such as You or Others and labels that already hold a name use per-line picks instead. The panel explains when only one line can change.
 
 ### The shared action panel
 

@@ -58,7 +58,7 @@ Where the date line wraps, the people control stands at the end of the date and 
 | `native/sources/native-app/meeting-page-models.swift` | Shared | line 14: MeetingPageLayout holds the breakpoints and narrow rules |
 | `native/sources/native-app/design-system/molecules/underline-tabs.swift` | Shared | line 215: TranscriberUnderlineTabs draws the document tabs with their Mist rule, key caps, tooltips and focus ring |
 | `native/sources/native-app/meeting-detail-view.swift` | Handler | line 344: MeetingDetailView builds the header, the content modes and the actions |
-| `native/sources/native-app/meeting-detail-chrome.swift` | Shared | line 105: MeetingDetailPrimaryAction picks what Shift-Command-C and the bar's Copy button copy; Return runs nothing. |
+| `native/sources/native-app/meeting-detail-chrome.swift` | Shared | line 105: MeetingDetailPrimaryAction picks what Shift-Command-C and the bar's Copy button copy. Return runs nothing. |
 | `native/sources/native-app/meeting-detail-chrome.swift` | Shared | line 162: MeetingDetailActionLogic lists the panel actions for each state |
 | `native/sources/native-app/meeting-detail-chrome.swift` | Shared | line 15: MeetingDetailShortcuts names every key of the page |
 | `native/sources/native-app/design-system/atoms/time-link.swift` | Shared | line 40: TranscriberTimeLink draws the shared source-time control |

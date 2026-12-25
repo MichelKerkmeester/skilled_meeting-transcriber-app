@@ -34,7 +34,7 @@ Preconditions:
 1. Click **Insights** in the sidebar.
 2. Scroll down to the **Achievements** card.
 3. Read the count at the top right of the card.
-4. Click the dated tile of an unlocked but incomplete track with a next tier. Do not choose a complete track, which shows **Every tier** instead.
+4. Click the dated tile of an unlocked but incomplete track with a next tier, not a complete track that shows **Every tier**.
 5. Read the card that opens.
 6. Click **Close**.
 7. Click the grey tile with a lock on a still-locked track and read its card.
@@ -67,7 +67,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name that blocker, for example the library is empty, no unlocked but incomplete track has an unlock date and next tier or no still-locked track exists.
+- Skip: record `SKIP` when a precondition is missing and name that blocker, for example an empty library or a missing unlocked-incomplete or still-locked track state.
 - Undo: Nothing to undo.
 
 ---

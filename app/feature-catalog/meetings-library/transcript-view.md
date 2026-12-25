@@ -67,7 +67,7 @@ The time-link pill in the leading time gutter plays the saved recording. A click
 | `native/tests/transcriber-tests/meeting-edit-guard-tests.swift` | Automated test | Checks that an open edit never writes over a resumed part, that a refused edit is kept, and that an offer comes back at the next start |
 | `native/tests/transcriber-tests/meeting-exporter-tests.swift` | Automated test | Checks the default document mode for meetings without structured notes |
 | `native/tests/transcriber-tests/transcript-speaker-row-tests.swift` | Automated test | Checks when a line opens a speaker turn and when it continues the one before |
-| `native/tests/transcriber-tests/transcript-turns-tests.swift` | Automated test | Checks the turn split (no prefix, several prefixes, a colon in speech, names with spaces, word order, citations, a long transcript), the processing tabs and waiting state, and the speaker-column display name |
+| `native/tests/transcriber-tests/transcript-turns-tests.swift` | Automated test | Checks the turn split (no prefix, several prefixes, a colon in speech, names with spaces, word order, citations, a long transcript), the processing tabs and waiting state and the speaker-column display name |
 | `native/tests/transcriber-tests/transcript-find-tests.swift` | Automated test | Checks the match ids, the speaker filter, the counter, the stepping, the Command F target and when an open meeting offers find |
 | `native/tests/transcriber-tests/transcript-play-from-line-tests.swift` | Automated test | Checks the offset a line gives the player and the line the clock marks as speaking |
 | `native/tests/transcriber-tests/meeting-page-tests.swift` | Automated test | Checks the speaker gutter, find bar, shared highlight, time seek and following playback |
