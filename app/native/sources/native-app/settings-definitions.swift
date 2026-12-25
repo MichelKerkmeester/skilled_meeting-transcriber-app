@@ -754,9 +754,14 @@ extension TranscriberController {
                 if value == MeetingLiveCaptionBackend.selectedModelBuffered.rawValue {
                     let selected = self.appState.selectedMeetingTranscriptionBackend
                     return selected.supportsBufferedLiveTranscription && (availability?.contains(selected) ?? selected.isDownloaded)
-                        ? nil : "Select a downloaded Parakeet, Whisper, or Bodhan final meeting model first."
+                        ? nil : "Needs a downloaded Parakeet, Whisper or Bodhan final model"
                 }
-                return value == "off" || (availability.map { $0.liveCaptionIDs.contains(value) } ?? (MeetingLiveCaptionBackend(rawValue: value)?.isDownloaded == true)) ? nil : SettingAvailabilityReason.notDownloaded
+                if value == "off" || (availability.map { $0.liveCaptionIDs.contains(value) } ?? (MeetingLiveCaptionBackend(rawValue: value)?.isDownloaded == true)) { return nil }
+                // Apple Speech has no download of ours, so a missing one means this Mac cannot run it.
+                if value == MeetingLiveCaptionBackend.appleSpeech.rawValue {
+                    return BackendOption.appleSpeechAnalyzer.incompatibilityReason() ?? "Not available on this Mac"
+                }
+                return SettingAvailabilityReason.notDownloaded
             }) { value in
             guard let model = MeetingLiveModel(id: value) else { return }
             guard model.isHosted else {

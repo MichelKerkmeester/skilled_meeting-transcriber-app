@@ -161,7 +161,8 @@ struct TranscriberSettingControl: View {
             var action = TranscriberAction(id: choice.id, title: choice.label, symbol: "",
                                            isEnabled: !unavailable || hint?.fix != nil)
             let maker = ModelMaker.of(settingID: setting.id, choiceID: choice.id)
-            action.subtitle = ModelMaker.line(maker, hint?.detail)
+            action.subtitle = Self.choiceSubtitle(maker: maker, hint: hint,
+                                                  blockedReason: unavailable ? state.unavailable[choice.id] : nil)
             if unavailable, let fixTitle = hint?.fixTitle {
                 action.valueText = fixTitle
                 // The step the whole row runs wears the outlined button, so it never reads as disabled.
@@ -170,6 +171,14 @@ struct TranscriberSettingControl: View {
             choices.append(action)
         }
         return choices
+    }
+
+    /// The line under a choice: its maker and what it does. A row that cannot run and offers no
+    /// step says why instead, since a dimmed name alone gives no way on.
+    static func choiceSubtitle(maker: String?, hint: TranscriberSetting.ChoiceHint?,
+                               blockedReason: String?) -> String? {
+        let why = hint?.fix == nil ? blockedReason : nil
+        return ModelMaker.line(maker, why ?? hint?.detail)
     }
 
     private func filteredSnapshot(_ setting: TranscriberSetting) -> TranscriberSetting.Snapshot {

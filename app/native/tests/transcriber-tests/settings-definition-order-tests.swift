@@ -22,6 +22,22 @@ struct SettingsDefinitionOrderTests {
         return (controller, directory)
     }
 
+    // Fails when a dimmed menu row with no step to take stops saying why.
+    @Test("A choice that cannot run and offers no step says why under its name")
+    func blockedChoiceSubtitle() {
+        let role = TranscriberSetting.ChoiceHint(detail: "Live and final transcript")
+        let step = TranscriberSetting.ChoiceHint(detail: "Not downloaded", fixTitle: "Download", fix: {})
+        let why = "Not available on this Mac"
+        #expect(TranscriberSettingControl.choiceSubtitle(maker: "Apple", hint: role, blockedReason: why)
+                == "Apple · Not available on this Mac")
+        #expect(TranscriberSettingControl.choiceSubtitle(maker: nil, hint: nil, blockedReason: why) == why)
+        #expect(TranscriberSettingControl.choiceSubtitle(maker: "Apple", hint: role, blockedReason: nil)
+                == "Apple · Live and final transcript")
+        // A row with a step keeps its own line beside the button.
+        #expect(TranscriberSettingControl.choiceSubtitle(maker: "NVIDIA", hint: step, blockedReason: "Not downloaded")
+                == "NVIDIA · Not downloaded")
+    }
+
     @Test("Every choice list leads with Off, Automatic or All when it has one, and scales ascend")
     func choiceOrder() throws {
         let (controller, directory) = try makeController()
