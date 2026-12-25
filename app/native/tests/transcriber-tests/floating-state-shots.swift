@@ -48,7 +48,7 @@ enum FloatingStateShots {
             sheet("quill-answer-long", "Quill answer panel with a long answer at its 420 point maximum: the text scrolls and the footer stays in view, with the Copy glyph on the line of the text", width: 500) {
                 quill(answer: longAnswer)
             },
-            sheet("quill-answer-footer", "Quill answer footer at rest, under the pointer and with the keyboard focus: Copy and New conversation as compact quiet capsules beside the bordered Follow up", width: 660) {
+            sheet("quill-answer-footer", "Quill answer footer at rest, under the pointer and with the keyboard focus: Copy and New conversation as compact quiet capsules, with the New conversation ring clear of the bordered Follow up", width: 660) {
                 VStack(alignment: .leading, spacing: 16) {
                     row("rest") { quill(answer: shortAnswer) }
                     row("hover") { quill(answer: shortAnswer) }.environment(\.transcriberForcedInteractionState, .hover)
@@ -318,5 +318,22 @@ enum FloatingStateShots {
             secondaryActionLabel: model.secondaryActionLabel, platform: .slack, notice: model)
         let size = MeetingNotificationController.previewCard(preview).frame.size
         return AppKitNoticeHost(preview: preview).frame(width: size.width, height: size.height)
+    }
+}
+
+@Suite("Quill answer footer")
+@MainActor
+struct QuillAnswerFooterStateTests {
+    @Test("Quill footer leaves room for the New conversation focus ring")
+    func quillFooterFocusRingClearance() throws {
+        let file = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("sources/native-app/design-system/organisms/quill-answer-panel.swift")
+        let source = try String(contentsOf: file, encoding: .utf8)
+        #expect(source.contains("HStack(spacing: QuillAssistantLayout.footerActionGap)"))
+        #expect(source.contains("Spacer(minLength: QuillAssistantLayout.footerActionGap)"))
+        #expect(!source.contains(".padding(.trailing, -QuillAssistantLayout.quietActionPadding)"))
+        #expect(source.contains("label(\"New conversation\", glyph: .notePencil, padding: QuillAssistantLayout.quietActionPadding)"))
+        #expect(source.contains("label(\"Follow up\", glyph: .microphone, padding: TranscriberTheme.fixed.spacing10)"))
     }
 }

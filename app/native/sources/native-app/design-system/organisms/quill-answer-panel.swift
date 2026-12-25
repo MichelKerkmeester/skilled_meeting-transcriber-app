@@ -129,8 +129,8 @@ enum QuillAssistantLayout {
 /// The footer row of the answer panel: Copy on the left with inline Copied feedback, then the
 /// labelled New conversation control with its pencil glyph, grouped apart by a gap from the
 /// bordered Follow up capsule with its microphone glyph. Copy and New conversation draw no plate
-/// at rest. Their side padding reaches out over the inset and the gap, so the words stay in
-/// place and the hover plate has room around them.
+/// at rest. Copy reaches over the leading inset and each quiet action keeps room around its
+/// words, so the New conversation ring stands clear of Follow up.
 struct QuillAssistantFooter: View {
     let answer: String
     let onNewConversation: () -> Void
@@ -155,7 +155,6 @@ struct QuillAssistantFooter: View {
                 label("New conversation", glyph: .notePencil, padding: QuillAssistantLayout.quietActionPadding)
             }
             .buttonStyle(.transcriber(.quiet, size: .compact, shape: .capsule))
-            .padding(.trailing, -QuillAssistantLayout.quietActionPadding)
             .accessibilityLabel("New conversation")
             .help("New conversation")
             Button(action: onFollowUp) {
