@@ -552,6 +552,17 @@ enum ModelsPageLayout {
 }
 
 // MARK: - 6. ROW CHIPS
+/// The measured text columns of the Models list, worked out once for one list of entries at one
+/// zoom. Measuring the status words and the widest mark, maker and size of every row is the costly
+/// part of describing the rows again, so a width step reads the same widths.
+struct ModelsListColumnWidths: Equatable {
+    let mark: CGFloat
+    let maker: CGFloat
+    let size: CGFloat
+    let status: CGFloat
+    let narrowStatus: CGFloat
+}
+
 /// The fixed widths and field order of a Models row: the status column, glyph, name, chips and
 /// the trailing size. The column measures its widest status word as drawn, so rows align and the
 /// name keeps whatever the word does not need.
@@ -567,20 +578,90 @@ enum ModelsListRowLayout {
     /// The column fits its widest word in the face the row draws it in. That face holds at the
     /// text floor while other lengths shrink with the window, so a width measured at actual size
     /// and scaled would cut the word. Already scaled: never pass it to `rem`.
+    @MainActor
     static var statusColumnWidth: CGFloat {
-        statusWords.map { TranscriberListColumn.tabularWidth($0) }.max() ?? 0
+        measuredStatusColumns().status
     }
     /// The column of a narrow list, as wide as its longest single word, so a two word state takes
     /// two lines and the name keeps the difference. Already scaled, as the wide column is.
+    @MainActor
     static var narrowStatusColumnWidth: CGFloat {
-        statusWords.flatMap { $0.split(separator: " ") }
+        measuredStatusColumns().narrow
+    }
+
+    /// Everything the measured face depends on. The zoom step stands beside the factor, because the
+    /// text floor follows the step alone and a step and a window scale can give one factor.
+    private struct FaceKey: Hashable {
+        let factor: CGFloat
+        let step: CGFloat
+
+        @MainActor static var current: FaceKey {
+            let factor = TranscriberTheme.zoom.factor
+            return FaceKey(factor: factor, step: TranscriberTheme.stepFactor(for: factor))
+        }
+    }
+
+    private struct ColumnKey: Hashable {
+        let face: FaceKey
+        let entries: String
+    }
+
+    private struct MeasuredStatusColumns {
+        let face: FaceKey
+        let status: CGFloat
+        let narrow: CGFloat
+    }
+
+    @MainActor private static var statusColumns: MeasuredStatusColumns?
+    @MainActor private static var columnCache: [ColumnKey: ModelsListColumnWidths] = [:]
+
+    /// The measured columns of one list, worked out once per entries and zoom.
+    @MainActor
+    static func columnWidths(for entries: [ModelsListEntry]) -> ModelsListColumnWidths {
+        let key = ColumnKey(face: .current, entries: entrySignature(entries))
+        if let cached = columnCache[key] { return cached }
+        let status = measuredStatusColumns()
+        let widths = ModelsListColumnWidths(
+            mark: measureMarkColumnWidth(entries),
+            maker: measureMakerColumnWidth(entries),
+            size: measureSizeColumnWidth(entries),
+            status: status.status,
+            narrowStatus: status.narrow
+        )
+        // The scales of one resize and a search fit easily, and an old catalog never piles up.
+        if columnCache.count >= 32 { columnCache.removeAll(keepingCapacity: true) }
+        columnCache[key] = widths
+        return widths
+    }
+
+    @MainActor
+    private static func measuredStatusColumns() -> (status: CGFloat, narrow: CGFloat) {
+        let face = FaceKey.current
+        if let measured = statusColumns, measured.face == face {
+            return (measured.status, measured.narrow)
+        }
+        let status = statusWords.map { TranscriberListColumn.tabularWidth($0) }.max() ?? 0
+        let narrow = statusWords.flatMap { $0.split(separator: " ") }
             .map { TranscriberListColumn.tabularWidth(String($0)) }.max() ?? 0
+        statusColumns = MeasuredStatusColumns(face: face, status: status, narrow: narrow)
+        return (status, narrow)
+    }
+
+    private static func entrySignature(_ entries: [ModelsListEntry]) -> String {
+        entries.map { entry in
+            [entry.title, entry.logo ?? "", entry.maker ?? "", entry.size].joined(separator: "\u{1F}")
+        }.joined(separator: "\u{1E}")
     }
 
     /// The one column the marks stand in, so names keep one x: a logo's side, or the widest
     /// letters among the models drawn without a logo. Already scaled.
     @MainActor
     static func markColumnWidth(_ entries: [ModelsListEntry]) -> CGFloat {
+        columnWidths(for: entries).mark
+    }
+
+    @MainActor
+    private static func measureMarkColumnWidth(_ entries: [ModelsListEntry]) -> CGFloat {
         entries.filter { !ModelsGlyph.drawsImage($0.logo) }
             .map { ModelsGlyph.letterMarkWidth(ModelsGlyph.initials($0.title), size: ModelsGlyph.listSize) }
             .max() ?? rem(ModelsGlyph.listSize)
@@ -598,12 +679,22 @@ enum ModelsListRowLayout {
     /// The company column, as wide as the longest company among the rows. Already scaled.
     @MainActor
     static func makerColumnWidth(_ entries: [ModelsListEntry]) -> CGFloat {
+        columnWidths(for: entries).maker
+    }
+
+    @MainActor
+    private static func measureMakerColumnWidth(_ entries: [ModelsListEntry]) -> CGFloat {
         entries.compactMap(\.maker).map { TranscriberListColumn.tabularWidth($0) }.max() ?? 0
     }
 
     /// The size column beside it, so the companies keep one left edge whatever the sizes read.
     @MainActor
     static func sizeColumnWidth(_ entries: [ModelsListEntry]) -> CGFloat {
+        columnWidths(for: entries).size
+    }
+
+    @MainActor
+    private static func measureSizeColumnWidth(_ entries: [ModelsListEntry]) -> CGFloat {
         entries.map { TranscriberListColumn.tabularWidth(ModelsDownloadLogic.sizeText($0.size)) }.max() ?? 0
     }
 

@@ -31,6 +31,8 @@ struct ModelDownloadGenerationState: Equatable {
 struct ModelsView: View {
     let appState: AppState
     let controller: TranscriberController
+    /// Keeps the counts of one test's page apart from pages other tests draw at the same time.
+    private let counterScope: String
     var pageQuery: Binding<String>? = nil
     /// The settings that match the page's query, listed under the matching models at this width.
     var settingsMatches: SettingsSectionMatches? = nil
@@ -151,9 +153,10 @@ struct ModelsView: View {
     @Environment(\.modelsRenderPreview) private var renderPreview
     @Environment(\.settingsKeyOwner) private var keyOwner
 
-    init(appState: AppState, controller: TranscriberController) {
+    init(appState: AppState, controller: TranscriberController, counterScope: String = "") {
         self.appState = appState
         self.controller = controller
+        self.counterScope = counterScope
 
         let active = appState.selectedBackend
         _selectedParakeetModel = State(initialValue: BackendOption.parakeetFamily.contains(active) ? active.model : BackendOption.parakeetUnified.model)
@@ -210,6 +213,44 @@ struct ModelsView: View {
 
     private var pageContent: some View {
         let state = listState
+        let definitions = presentationCatalog.definitions(for: controller)
+        let catalogRevision = presentationCatalog.rebuildCount
+        let chipSettings = rowChipSettings(from: definitions)
+        let columnWidths = ModelsListRowLayout.columnWidths(for: state.entries)
+        let cotypistStates = cotypistModelStates
+        let cotypistProgress = cotypistDownloadProgress
+        let queryWords = query
+        let parakeetSelection = selectedParakeetModel
+        let whisperSelection = selectedWhisperModel
+        let bodhanCoreSelection = selectedBodhanCoreModel
+        let bodhanFlexSelection = selectedBodhanFlexModel
+        let speechLanguages = appleSpeechLanguageOptions
+        let rowsHoldDetails = detailsReplaceList
+        let settingsMatchesBox = settingsMatches.map(ModelsSettingsMatchesBox.init)
+        let paneInputs = state.entry.map { entry in
+            ModelsPaneInputs(
+                entry: entry,
+                selectedParakeetModel: parakeetSelection,
+                selectedWhisperModel: whisperSelection,
+                selectedBodhanCoreModel: bodhanCoreSelection,
+                selectedBodhanFlexModel: bodhanFlexSelection,
+                appleSpeechLanguageOptions: speechLanguages,
+                detailsReplaceList: rowsHoldDetails,
+                cotypistStates: cotypistStates,
+                cotypistProgress: cotypistProgress,
+                catalogRevision: catalogRevision
+            )
+        }
+        func makeListInputs(width: CGFloat, opensDetails: Bool, factor: CGFloat) -> ModelsListInputs {
+            listInputs(
+                state: state, listWidth: width, opensDetails: opensDetails, factor: factor,
+                query: queryWords, columnWidths: columnWidths, chipSettings: chipSettings,
+                selectedParakeetModel: parakeetSelection, selectedWhisperModel: whisperSelection,
+                selectedBodhanCoreModel: bodhanCoreSelection, selectedBodhanFlexModel: bodhanFlexSelection,
+                cotypistStates: cotypistStates, settingsMatchesBox: settingsMatchesBox,
+                catalogRevision: catalogRevision
+            )
+        }
         return GeometryReader { proxy in
             let factor = TranscriberTheme.zoom.factor
             let beside = ModelsPageLayout.showsPaneBeside(width: proxy.size.width, factor: factor)
@@ -219,16 +260,18 @@ struct ModelsView: View {
                     noResults
                 } else if beside {
                     HStack(spacing: 0) {
-                        listColumn(state, listWidth: ModelsPageLayout.listWidth(proxy.size.width, factor: factor),
-                                   opensDetails: false)
+                        listColumn(makeListInputs(
+                            width: ModelsPageLayout.listWidth(proxy.size.width, factor: factor),
+                            opensDetails: false, factor: factor))
                         Rectangle().fill(TranscriberTheme.listHairline).frame(width: 1).accessibilityHidden(true)
-                        pane(state.entry, leading: TranscriberFluidLength.columnGap.points(width: proxy.size.width))
+                        pane(state.entry, inputs: paneInputs,
+                             leading: TranscriberFluidLength.columnGap.points(width: proxy.size.width))
                             .frame(width: ModelsPageLayout.paneWidth(proxy.size.width, factor: factor))
                     }
                 } else if showsDetails, let entry = state.entry {
-                    details(entry)
+                    details(entry, inputs: paneInputs)
                 } else {
-                    listColumn(state, listWidth: proxy.size.width, opensDetails: true)
+                    listColumn(makeListInputs(width: proxy.size.width, opensDetails: true, factor: factor))
                 }
             }
             .frame(maxWidth: rem(TranscriberPageGrid.wideColumn))
@@ -381,7 +424,7 @@ struct ModelsView: View {
 
     /// The details as their own view: the way back stays above them while they scroll, with the
     /// category chip at the far end of its line.
-    private func details(_ entry: ModelsListEntry) -> some View {
+    private func details(_ entry: ModelsListEntry, inputs: ModelsPaneInputs?) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: TranscriberTheme.spacing8) {
                 Button { showsDetails = false } label: {
@@ -407,7 +450,7 @@ struct ModelsView: View {
             .padding(.vertical, TranscriberTheme.spacing8)
             .background(TranscriberTheme.backgroundBase)
             Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1).accessibilityHidden(true)
-            pane(entry)
+            pane(entry, inputs: inputs)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
@@ -519,50 +562,117 @@ struct ModelsView: View {
         }
     }
 
-    private func listColumn(_ state: ListState, listWidth: CGFloat, opensDetails: Bool) -> some View {
-        let definitions = presentationCatalog.definitions(for: controller)
-        let chipSettings = rowChipSettings(from: definitions)
-        let terms = TranscriberSearchHighlightLogic.terms(in: query)
+    /// The cotypist states the rows and the pane read. Cotypist publishes through ObservableObject,
+    /// so its values reach the shells as inputs.
+    private var cotypistModelStates: [CotypistModel: CotypistSetup.ModelState] {
+        Dictionary(uniqueKeysWithValues: CotypistModel.allCases.map { model in
+            (model, cotypist.state(of: model))
+        })
+    }
+
+    private var cotypistDownloadProgress: [CotypistModel: ModelsCotypistProgress] {
+        cotypist.downloadSnapshots.mapValues { ModelsCotypistProgress($0) }
+    }
+
+    private func listInputs(
+        state: ListState,
+        listWidth: CGFloat,
+        opensDetails: Bool,
+        factor: CGFloat,
+        query: String,
+        columnWidths: ModelsListColumnWidths,
+        chipSettings: [String: ModelsRowChipResolver.SettingState],
+        selectedParakeetModel: String,
+        selectedWhisperModel: String,
+        selectedBodhanCoreModel: String,
+        selectedBodhanFlexModel: String,
+        cotypistStates: [CotypistModel: CotypistSetup.ModelState],
+        settingsMatchesBox: ModelsSettingsMatchesBox?,
+        catalogRevision: Int
+    ) -> ModelsListInputs {
         // Below the page's list minimum a two word state takes two lines and the name keeps the rest.
-        let compact = listWidth < TranscriberPageGrid.mainListMinimum * TranscriberTheme.zoom.factor
-        let markWidth = ModelsListRowLayout.markColumnWidth(state.entries)
+        let compact = listWidth < TranscriberPageGrid.mainListMinimum * factor
+        let markWidth = columnWidths.mark
         // The room the rows get: the list less its own inset and a scroll bar that always shows.
         let scrollBar = systemScrollBarWidth
         let rowsWidth = listWidth - 2 * TranscriberTheme.spacing6 - scrollBar
         func showsBadge(_ entry: ModelsListEntry) -> Bool {
             isRecommended(entry) && ModelsRecommendedLogic.repeatsInRow(
-                title: entry.title, width: listWidth / TranscriberTheme.zoom.factor)
+                title: entry.title, width: listWidth / factor)
         }
+        let recommendedIDs = Set(state.entries.filter(showsBadge).map(\.id))
         func nameWidth(_ entry: ModelsListEntry, mark: CGFloat?) -> CGFloat {
             ModelsNameLayout.columnWidth(listWidth: rowsWidth, markWidth: mark, size: entry.size,
-                                         showsRecommended: showsBadge(entry),
+                                         showsRecommended: recommendedIDs.contains(entry.id),
                                          hasChips: !rowChips(for: entry, settings: chipSettings).isEmpty,
                                          hasCaret: opensDetails)
         }
-        let showsMakers = ModelsListRowLayout.showsMakerColumn(listWidth: listWidth, factor: TranscriberTheme.zoom.factor)
-        let makerWidth = showsMakers ? ModelsListRowLayout.makerColumnWidth(state.entries) : nil
-        let sizeWidth = showsMakers ? ModelsListRowLayout.sizeColumnWidth(state.entries) : nil
+        let showsMakers = ModelsListRowLayout.showsMakerColumn(listWidth: listWidth, factor: factor)
+        let wideNames: [String: CGFloat]? = compact
+            ? Dictionary(uniqueKeysWithValues: state.entries.map { entry in
+                (entry.id, nameWidth(entry, mark: markWidth))
+            })
+            : nil
         // The names say what the marks say, so the marks leave before a word of a name is cut.
         let showsMarks = !compact || state.entries.allSatisfy { entry in
-            ModelsNameLayout.wordsFit(entry.title, width: nameWidth(entry, mark: markWidth),
+            ModelsNameLayout.wordsFit(entry.title, width: wideNames?[entry.id] ?? 0,
                                       measure: ModelsNameLayout.textWidth)
         }
+        let nameWidths: [String: CGFloat]?
+        if let wideNames {
+            nameWidths = showsMarks ? wideNames : Dictionary(uniqueKeysWithValues: state.entries.map { entry in
+                (entry.id, nameWidth(entry, mark: nil))
+            })
+        } else {
+            nameWidths = nil
+        }
+        let listMatches = settingsMatchesBox?.matches
+        return ModelsListInputs(
+            entries: state.entries, sections: state.sections, order: state.order, selection: state.selection,
+            query: query, opensDetails: opensDetails, compact: compact, showsMakers: showsMakers,
+            showsMarks: showsMarks, recommendedIDs: recommendedIDs, nameWidths: nameWidths,
+            markWidth: markWidth,
+            makerWidth: showsMakers ? columnWidths.maker : nil,
+            sizeWidth: showsMakers ? columnWidths.size : nil,
+            chipSettings: chipSettings,
+            selectedParakeetModel: selectedParakeetModel,
+            selectedWhisperModel: selectedWhisperModel,
+            selectedBodhanCoreModel: selectedBodhanCoreModel,
+            selectedBodhanFlexModel: selectedBodhanFlexModel,
+            cotypistStates: cotypistStates,
+            settingsMatches: settingsMatchesBox,
+            settingsMatchCursor: listMatches?.cursor.wrappedValue,
+            settingsMatchTargetID: listMatches?.targetID,
+            settingsMatchWidth: settingsMatchesBox.map { _ in listWidth - 2 * TranscriberTheme.spacing16 },
+            catalogRevision: catalogRevision
+        )
+    }
+
+    private func listColumn(_ inputs: ModelsListInputs) -> some View {
+        ModelsListShell(inputs: inputs, counterScope: counterScope) { inputs in
+            listContent(inputs)
+        }
+        .equatable()
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private func listContent(_ inputs: ModelsListInputs) -> some View {
+        let terms = TranscriberSearchHighlightLogic.terms(in: inputs.query)
         return ScrollViewReader { proxy in
             SidebarFadingScroll(surface: TranscriberTheme.backgroundBase,
                                 cue: .words(leadingInset: TranscriberTheme.spacing16),
                                 keepsSystemScroller: true) {
                 LazyVStack(alignment: .leading, spacing: 0) {
-                    ForEach(state.sections) { section in
+                    ForEach(inputs.sections) { section in
                         TranscriberListSectionHeader(title: section.title)
                             // A heading leaves with its first row, so none stands alone over "More below".
                             .modifier(SidebarWholeRow(room: rem(TranscriberListMetrics.avatarRowHeight)))
                         ForEach(section.entries) { entry in
                             let actions = entryActions(entry)
-                            let rowNameWidth = compact
-                                ? nameWidth(entry, mark: showsMarks ? markWidth : nil) : nil
-                            ModelsListRow(entry: entry, isSelected: state.selection == entry.id && settingsMatches?.cursor.wrappedValue == nil,
+                            ModelsListRow(entry: entry,
+                                          isSelected: inputs.selection == entry.id && inputs.settingsMatchCursor == nil,
                                           primaryLabel: primaryAction(for: entry)?.title,
-                                          chips: rowChips(for: entry, settings: chipSettings),
+                                          chips: rowChips(for: entry, settings: inputs.chipSettings),
                                           controller: controller,
                                           onChooseBodhanVariant: { model in chooseBodhanVariant(model) },
                                           onSelect: { list.selection = entry.id },
@@ -570,15 +680,15 @@ struct ModelsView: View {
                                               list.selection = entry.id
                                               runPrimary(entry)
                                           },
-                                          showsRecommended: showsBadge(entry),
+                                          showsRecommended: inputs.recommendedIDs.contains(entry.id),
                                           searchTerms: terms,
-                                          onShowDetails: opensDetails ? { openDetails(entry) } : nil,
-                                          compact: compact,
-                                          markWidth: markWidth,
-                                          showsGlyph: showsMarks,
-                                          nameWidth: rowNameWidth,
-                                          makerWidth: makerWidth,
-                                          sizeWidth: sizeWidth)
+                                          onShowDetails: inputs.opensDetails ? { openDetails(entry) } : nil,
+                                          compact: inputs.compact,
+                                          markWidth: inputs.markWidth,
+                                          showsGlyph: inputs.showsMarks,
+                                          nameWidth: inputs.nameWidths?[entry.id],
+                                          makerWidth: inputs.makerWidth,
+                                          sizeWidth: inputs.sizeWidth)
                             .transcriberItemContextMenu(
                                 itemID: entry.id,
                                 title: entry.title,
@@ -592,14 +702,14 @@ struct ModelsView: View {
                             .background {
                                 Color.clear
                                     .padding(.horizontal, TranscriberTheme.spacing4)
-                                    .featureTourTarget(tourTarget(for: entry, in: state.entries))
+                                    .featureTourTarget(tourTarget(for: entry, in: inputs.entries))
                             }
                             // A row the window would cut waits until it stands whole.
                             .modifier(SidebarWholeRow())
                         }
                     }
-                    if let settingsMatches {
-                        settingsMatches.content(listWidth - 2 * TranscriberTheme.spacing16)
+                    if let matches = inputs.settingsMatches?.matches {
+                        matches.content(inputs.settingsMatchWidth ?? 0)
                             .padding(.horizontal, TranscriberTheme.spacing10)
                     }
                 }
@@ -614,19 +724,18 @@ struct ModelsView: View {
                 proxy.scrollTo(target, anchor: pendingCenteredScroll == target ? .center : nil)
                 pendingCenteredScroll = nil
             }
-            .onChange(of: settingsMatches?.targetID) { _, target in
-                if let target { proxy.scrollTo(target) } else if let row = state.selection { proxy.scrollTo(row) }
+            .onChange(of: inputs.settingsMatchTargetID) { _, target in
+                if let target { proxy.scrollTo(target) } else if let row = inputs.selection { proxy.scrollTo(row) }
             }
             // A model picked with the pointer takes the keys back from the settings.
-            .onChange(of: list.selection) { settingsMatches?.cursor.wrappedValue = nil }
+            .onChange(of: list.selection) { inputs.settingsMatches?.matches.cursor.wrappedValue = nil }
             .onAppear {
                 // The first row needs no scroll, which would cut the heading above it. Any other
                 // rests mid list, clear of both fades.
-                guard let target = list.scrollTarget ?? state.selection, target != state.order.first else { return }
+                guard let target = list.scrollTarget ?? inputs.selection, target != inputs.order.first else { return }
                 proxy.scrollTo(target, anchor: .center)
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     /// The tour steps that point at a model now point at its row: the step's card shows in the
@@ -647,24 +756,33 @@ struct ModelsView: View {
 
     /// The details of `entry` in the column its caller sizes.
     @ViewBuilder
-    private func pane(_ entry: ModelsListEntry?, leading: CGFloat = TranscriberTheme.spacing16) -> some View {
-        if let entry {
+    private func pane(_ entry: ModelsListEntry?, inputs: ModelsPaneInputs?,
+                      leading: CGFloat = TranscriberTheme.spacing16) -> some View {
+        if let entry, let inputs {
             ModelsPaneColumn(leading: leading) {
-                VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
-                    paneHeader(entry)
-                    // Above the facts and fields, so the cause and Retry download need no scroll.
-                    if let message = paneFailureMessage(entry) { downloadStoppedNotice(message) }
-                    if case .hosted(let model) = entry.kind,
-                       model.uses.contains(where: { $0.settingID == appState.meetingModels.consentSettingID }) {
-                        MistralConsentNotice(onConfirm: controller.confirmHostedSetting,
-                                             onCancel: { appState.meetingModels.consentSettingID = nil })
-                    }
-                    paneBody(entry)
+                ModelsPaneShell(inputs: inputs, counterScope: counterScope) { inputs in
+                    paneContent(inputs)
                 }
+                .equatable()
             }
             .id(entry.id)
         } else {
             Color.clear.frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+
+    private func paneContent(_ inputs: ModelsPaneInputs) -> some View {
+        let entry = inputs.entry
+        return VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
+            paneHeader(entry)
+            // Above the facts and fields, so the cause and Retry download need no scroll.
+            if let message = paneFailureMessage(entry) { downloadStoppedNotice(message) }
+            if case .hosted(let model) = entry.kind,
+               model.uses.contains(where: { $0.settingID == appState.meetingModels.consentSettingID }) {
+                MistralConsentNotice(onConfirm: controller.confirmHostedSetting,
+                                     onCancel: { appState.meetingModels.consentSettingID = nil })
+            }
+            paneBody(entry)
         }
     }
 
@@ -3349,6 +3467,143 @@ enum ModelsQuillChangeLogic {
             $0 != model && !downloaded.contains(BackendOption.gemma4LiteRT($0).model)
         }
     }
+}
+
+/// Carries the settings matches into the list shell. They hold a closure nobody can compare, so
+/// every new description of the page counts as a change and the list never shows old matches. While
+/// a search lists settings here, the list therefore runs as often as the page does.
+private final class ModelsSettingsMatchesBox: Equatable {
+    let matches: SettingsSectionMatches
+
+    init(_ matches: SettingsSectionMatches) {
+        self.matches = matches
+    }
+
+    static func == (left: ModelsSettingsMatchesBox, right: ModelsSettingsMatchesBox) -> Bool {
+        left === right
+    }
+}
+
+/// Everything the Models list draws that belongs to the page value. The rows are described again
+/// only when one of these changes, so a resize step inside one layout class leaves them alone
+/// while a changed search, selection, zoom or model state still reaches them.
+private struct ModelsListInputs: Equatable {
+    let entries: [ModelsListEntry]
+    let sections: [ModelsListLogic.Section]
+    let order: [String]
+    let selection: String?
+    let query: String
+    let opensDetails: Bool
+    let compact: Bool
+    let showsMakers: Bool
+    let showsMarks: Bool
+    /// The rows whose Recommended badge fits beside the name at this width.
+    let recommendedIDs: Set<String>
+    /// The name column of each row while a narrow list sets its own lines, nil otherwise.
+    let nameWidths: [String: CGFloat]?
+    let markWidth: CGFloat
+    let makerWidth: CGFloat?
+    let sizeWidth: CGFloat?
+    let chipSettings: [String: ModelsRowChipResolver.SettingState]
+    let selectedParakeetModel: String
+    let selectedWhisperModel: String
+    let selectedBodhanCoreModel: String
+    let selectedBodhanFlexModel: String
+    /// Cotypist publishes through ObservableObject, so its model states come in as inputs.
+    let cotypistStates: [CotypistModel: CotypistSetup.ModelState]
+    let settingsMatches: ModelsSettingsMatchesBox?
+    let settingsMatchCursor: Int?
+    let settingsMatchTargetID: String?
+    let settingsMatchWidth: CGFloat?
+    /// The settings definitions revision the row chips were built from.
+    let catalogRevision: Int
+}
+
+/// The fields of a cotypist download the pane draws, as a value two runs compare.
+private struct ModelsCotypistProgress: Equatable {
+    let phase: ModelDownloadPhase
+    let fraction: Double?
+    let message: String?
+    let currentFile: String?
+    let completedBytes: Int64
+    let totalBytes: Int64?
+    let currentFileCompletedBytes: Int64
+    let currentFileTotalBytes: Int64?
+    let bytesPerSecond: Double
+    let estimatedSecondsRemaining: Double?
+    let retryCount: Int
+    let completedFileCount: Int
+    let totalFileCount: Int
+
+    init(_ progress: ModelDownloadProgress) {
+        phase = progress.phase
+        fraction = progress.fractionCompleted
+        message = progress.message
+        currentFile = progress.currentFile
+        completedBytes = progress.completedBytes
+        totalBytes = progress.totalBytes
+        currentFileCompletedBytes = progress.currentFileCompletedBytes
+        currentFileTotalBytes = progress.currentFileTotalBytes
+        bytesPerSecond = progress.bytesPerSecond
+        estimatedSecondsRemaining = progress.estimatedSecondsRemaining
+        retryCount = progress.retryCount
+        completedFileCount = progress.completedFileCount
+        totalFileCount = progress.totalFileCount
+    }
+}
+
+/// Everything the Models details pane draws that belongs to the page value.
+private struct ModelsPaneInputs: Equatable {
+    let entry: ModelsListEntry
+    let selectedParakeetModel: String
+    let selectedWhisperModel: String
+    let selectedBodhanCoreModel: String
+    let selectedBodhanFlexModel: String
+    let appleSpeechLanguageOptions: [AppleSpeechLanguageOption]
+    /// The details take the list's place, so the pane line leaves the percent to no row.
+    let detailsReplaceList: Bool
+    let cotypistStates: [CotypistModel: CotypistSetup.ModelState]
+    let cotypistProgress: [CotypistModel: ModelsCotypistProgress]
+    let catalogRevision: Int
+}
+
+/// Describes the Models list only when its inputs change.
+private struct ModelsListShell<Content: View>: View, Equatable {
+    let inputs: ModelsListInputs
+    let counterScope: String
+    @ViewBuilder let content: (ModelsListInputs) -> Content
+
+    static func == (left: Self, right: Self) -> Bool {
+        left.inputs == right.inputs
+    }
+
+    var body: some View {
+        let _ = PerformanceCounters.count(.modelsListRuns, scope: counterScope)
+        content(inputs)
+    }
+}
+
+/// Describes the Models details pane only when its inputs change.
+private struct ModelsPaneShell<Content: View>: View, Equatable {
+    let inputs: ModelsPaneInputs
+    let counterScope: String
+    @ViewBuilder let content: (ModelsPaneInputs) -> Content
+
+    static func == (left: Self, right: Self) -> Bool {
+        left.inputs == right.inputs
+    }
+
+    var body: some View {
+        let _ = PerformanceCounters.count(.modelsPaneRuns, scope: counterScope)
+        content(inputs)
+    }
+}
+
+extension PerformanceCounters.Name {
+    /// The Models list was described again.
+    static let modelsListRuns = PerformanceCounters.Name(rawValue: "modelsListRuns")
+    /// The Models details pane was described again.
+    static let modelsPaneRuns = PerformanceCounters.Name(rawValue: "modelsPaneRuns")
 }
 
 private extension View {
