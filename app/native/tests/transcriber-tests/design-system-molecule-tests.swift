@@ -377,7 +377,8 @@ struct DesignSystemMoleculeTests {
         #expect(!TranscriberSegmentedControlLogic.showsSelectionOutline(isSelected: false, selectedKind: .primary,
                                                                    isEnabled: true, isUnset: true))
         let source = try Self.source("native/sources/native-app/design-system/molecules/segmented-control.swift")
-        #expect(source.contains(".buttonStyle(.transcriber(kind, shape: .rounded(segmentRadius), disabledPlate: false, usesDefaultHeight: false))"))
+        #expect(source.contains(".buttonStyle(.transcriber(kind, shape: .rounded(segmentRadius), disabledPlate: false,"))
+        #expect(source.contains("usesDefaultHeight: false,"))
         // The calendar button stands inside a boxed field too, so it draws no plate of its own either.
         let dateField = try Self.source("native/sources/native-app/design-system/organisms/date-field.swift")
         #expect(dateField.contains(".buttonStyle(.transcriber(.quiet, disabledPlate: false))"))

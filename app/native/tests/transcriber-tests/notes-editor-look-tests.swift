@@ -344,14 +344,14 @@ extension NotesBlockEditorTests {
         let app = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent()
         let editor = try String(contentsOf: app.appendingPathComponent(
-            "native/sources/native-app/notes-block-editor.swift"), encoding: .utf8)
+            "sources/native-app/notes-block-editor.swift"), encoding: .utf8)
         let hint = try #require(editor.range(of: "layout?.emptyHint"))
         let after = String(editor[hint.lowerBound...])
         #expect(after.contains(".offset(x: handleMargin, y: rem(topGap))"))
         // The layout box keeps its pullback, so the hint offset is what carries it below the
         // well border and onto the text column there as well.
         let box = try String(contentsOf: app.appendingPathComponent(
-            "native/sources/native-app/meeting-templates-view.swift"), encoding: .utf8)
+            "sources/native-app/meeting-templates-view.swift"), encoding: .utf8)
         #expect(box.contains(".padding(.top, -rem(barRoom))"))
         let offset = try #require(after.range(of: ".offset(x: handleMargin, y: rem(topGap))"))
         #expect(String(after[..<offset.lowerBound]).contains("Write a note, or type / for a list"))
