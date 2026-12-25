@@ -26,7 +26,7 @@ When a refresh of the history totals crosses a new tier, the dashboard shows one
 
 `AchievementLedger` keeps the unlock dates in `AppConfig` under `achievement_ledger`. Its first complete scan seeds every tier the library already reached without a celebration, so a long-time user never sees a burst of old milestones. A later scan that crosses several tiers celebrates only the highest one, and the earlier track in order breaks a tie. A date stays after a deletion lowers a count. The ledger also stores which track still waits for its celebration, so a tier reached while no window is open, or just before the app quits, is celebrated on a later launch until the user answers the card. `refreshAchievements` shows at most one celebration per launch, and further unlocks in that launch wait in Insights. A gallery tile of an earned tier shows its date and how close the next tier is, or Every tier when none is left. A measure Insights also totals has the colour of its total. Share image on the detail card waits, with its reason, until the period has something to draw.
 
-The star and coffee asks open the fork repository and the maintainer's coffee page. A click is stored in `contributionGitHubStarClicked` or `contributionBuyMeCoffeeClicked`, and the cards stop showing that ask. The sidebar share for a completed thousand words keeps its X and LinkedIn text from `ContributionSocialShare`.
+The star and coffee asks open the fork repository and the maintainer's coffee page. A click is stored in `contributionGitHubStarClicked` or `contributionBuyMeCoffeeClicked`, and the cards stop showing that ask. The Spread the word group of the About page, shown once the library has at least 1,000 dictated words, keeps its Post on X and LinkedIn text from `ContributionSocialShare`.
 
 ---
 
@@ -42,7 +42,7 @@ The star and coffee asks open the fork repository and the maintainer's coffee pa
 | `native/sources/native-app/dashboard-root-view.swift` | Handler | Shows the celebration card |
 | `native/sources/native-app/insights-view.swift` | Handler | Places the Achievements section and the detail card |
 | `native/sources/transcriber-core/dictation-store.swift` | Shared | `achievementTotals` reads the meeting based tracks |
-| `native/sources/native-app/contribution-milestone-prompt.swift` | Shared | line 9: ContributionMilestoneAction keeps the support links and the share text |
+| `native/sources/native-app/contribution-milestone-prompt.swift` | Shared | line 9: ContributionMilestoneAction keeps the support links. Line 30: ContributionSocialShare keeps the word-milestone share text and URLs |
 | `native/sources/native-app/models.swift` | Shared | `AppConfig` stores the ledger and the clicked flags |
 
 ### Validation And Tests

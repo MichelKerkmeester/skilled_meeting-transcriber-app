@@ -33,7 +33,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open Skilled Transcriber, click **Meetings** in the sidebar and click the **words** figure.
+1. Open Skilled Transcriber, click **Meetings** in the sidebar, choose **All activity** in the scope menu, then click the **words** figure.
 2. Scroll to **Most-used words** and read the **Meetings** chip row.
 3. Look for the fixture words and for any speaker label.
 4. Read the count beside `kestrelite` in the Meetings chip row.

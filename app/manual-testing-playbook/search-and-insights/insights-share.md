@@ -31,7 +31,7 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Open Skilled Transcriber and click **Meetings** in the sidebar.
-2. Click the **words** figure to open Insights and read the four totals under **Overview**.
+2. Choose **All activity** in the scope menu, then click the **words** figure to open Insights and read the four totals under **Overview**.
 3. Click **Save image** in the header.
 4. Choose a folder and file name in the save panel and save.
 5. Open the saved file in Finder and read its size and contents.

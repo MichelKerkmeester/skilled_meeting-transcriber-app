@@ -38,7 +38,7 @@ Preconditions:
 6. In **Daily activity** click **Meetings** and point at a bar. Click the bar, move the pointer away, then click **Clear selection**. Pin a bar again and press Escape.
 7. Scroll to **Dictation streaks** and point at a day cell.
 8. Under **Dictations by app** click **Other apps**, then **Show fewer**. Read **Dictations by model** and, with an accepted typing suggestion in the period, **Typing suggestions**. Scroll to **Most-used words** and **Curiosities**, then click **Actions**.
-9. Click **Copy summary** in the **Overview** row, close the panel and press Escape.
+9. Choose **Copy summary** in the open action panel, then press Escape.
 
 ### Expected Signals
 

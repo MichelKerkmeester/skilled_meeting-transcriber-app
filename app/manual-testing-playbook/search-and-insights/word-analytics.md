@@ -30,7 +30,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open Skilled Transcriber and click **About** in the sidebar.
+1. Open **Settings** from the sidebar's **Settings** row and choose the **About** tab.
 2. Check that the page has no analytics switch or analytics card.
 3. Click **Meetings** in the sidebar and choose **All activity** in the scope menu.
 4. Click the **words** figure and read the **Words dictated** value under **Overview** and the **All time** row.
@@ -39,7 +39,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 1: the About page opens with its Support, Local data and licenses, Acknowledgements and Spread the word groups.
+- Step 1: the About page opens with its **Support** and **Local data and licenses** groups. The **Acknowledgements** row inside Local data and licenses expands to its Acknowledgements group, and **Spread the word** shows only once the library's dictated words reach 1,000.
 - Step 2: no analytics switch appears anywhere on the About page.
 - Step 3: the activity feed opens with its figures in one gray line under the search field, above the list.
 - Step 4: the Insights header reads **Insights** with its chart glyph, and **Overview** shows a whole number for **Words dictated** with its session count, while **All time** shows the lifetime words dictated.
