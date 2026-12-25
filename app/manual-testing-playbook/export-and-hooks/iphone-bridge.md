@@ -56,7 +56,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Check that **Settings** opens on **General** with the **iCloud sync** section in view.
 2. Check that the subtitle reads **Scan the code with the iPhone or iPad camera. This window closes when your device connects.**, because that line marks the setup window.
-3. Check that no phone with Skilled Transcriber open sits near the Mac, because a linked phone closes the window.
+3. Keep the precondition that no iPhone or iPad is linked. Physical proximity is irrelevant. The sheet closes automatically when `iCloudBridgeCompanionDeviceName != nil`, and this local-only build returns before discovery starts.
 
 ---
 

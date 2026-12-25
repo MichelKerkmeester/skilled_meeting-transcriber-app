@@ -33,7 +33,7 @@ Preconditions:
 
 1. Open Skilled Transcriber and click **Settings** in the sidebar.
 2. Choose the **Meetings** tab in the Settings page's section navigation.
-3. Turn on **Auto-export meetings**, then check that **Content** reads **Notes** and **File format** reads **Markdown**.
+3. Turn on **Auto-export meetings**, note the current **Content** and **File format** values, then choose **Notes** for **Content** and **Markdown** for **File format**.
 4. Click the folder button whose help text reads **Choose destination folder** and make a new empty folder named `lantern-exports` on your Desktop.
 5. Click **Meetings** in the sidebar, then double click the row of the fixture recording to open it.
 6. Press Option-Command-R to resume, say two lines of the fixture script and click **Stop**.
@@ -71,7 +71,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example microphone access is denied for Skilled Transcriber.
-- Undo: turn off **Auto-export meetings**, click the x whose help text reads **Clear destination folder**, delete the `lantern-exports` folder with its files and delete the fixture recording.
+- Undo: restore the noted **Content** and **File format** values, then turn off **Auto-export meetings**. Click the x whose help text reads **Clear destination folder**, delete the `lantern-exports` folder with its files and delete the fixture recording.
 
 ---
 

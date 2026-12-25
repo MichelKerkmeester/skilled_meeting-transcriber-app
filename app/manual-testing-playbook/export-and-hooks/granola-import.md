@@ -68,7 +68,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example the CSV file is not accepted as a Granola export.
-- Undo: open the **Granola** folder, select the imported row, press Command-K and choose **Delete meeting…**, then confirm in the **Delete Meeting** alert. Right-click the empty **Granola** folder, choose **Delete** and confirm. Delete `lantern-orchard.csv` from the Desktop.
+- Undo: open the **Granola** folder, select the imported row, press Command-K and choose **Delete meeting…**, then confirm in the **Delete Meeting** alert. Right-click the empty **Granola** folder, choose **Delete folder…** and confirm **Delete** in the **Delete folder?** alert. Delete `lantern-orchard.csv` from the Desktop.
 
 ---
 

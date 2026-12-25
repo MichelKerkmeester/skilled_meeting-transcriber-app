@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the origin badge that marks where a record came from. A meeting cannot arrive from a phone in this build, because the app has no iCloud entitlement, so the check uses the Granola import this app marks and a recording made here, which carries no origin badge. The **Record source** picker stays hidden and the blocker names that.
+This scenario checks the origin badge that marks where a record came from. A meeting cannot arrive from a phone in this build, because the app has no iCloud entitlement, so the check uses the Granola import this app marks and a recording made here, which carries no origin badge. The **Record source** picker is hidden only when no iPhone or iPad companion is linked and `hasMobileOriginHistory` is false.
 
 ---
 
@@ -22,6 +22,8 @@ Preconditions:
 - Skilled Transcriber is open.
 - A meeting imported from the fixture Granola CSV is in the library, as MUE-165 leaves it.
 - A fixture recording of the fixture script, made on this Mac, is in the library.
+- No iPhone or iPad companion is linked.
+- No mobile-origin history is present.
 
 - Feature ID: MUE-168
 - Feature Name: Record origin badge
@@ -56,7 +58,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Check the row in the folder you are in, because the badge stays on the row while the **Granola** folder itself is open.
 2. Check that the row is the imported one by its badge and by its missing duration.
-3. Open **Settings**, then **General** and read the **iCloud sync** section, because the **Record source** picker needs a linked phone.
+3. Check that no iPhone or iPad companion is linked and no mobile-origin history is present. `showsDeviceOriginFilter` is true when either `iCloudBridgeCompanionDeviceName != nil` or `hasMobileOriginHistory` is true.
 
 ---
 
