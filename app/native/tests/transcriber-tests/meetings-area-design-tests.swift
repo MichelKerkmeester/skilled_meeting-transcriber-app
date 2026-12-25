@@ -798,13 +798,15 @@ struct MeetingsAreaDesignTests {
         // The longest title that is cut beside two faces and whole beside one and the count, because
         // the width of the clock column decides which one that is.
         let words = "Zorvane quarterly planning and review"
-        // Found outside the macro, whose expansion would leave the main actor.
-        let fitting = words.indices.reversed().map { String(words[...$0]) }.first { title in
-            func cuts(_ faceAndCount: Bool) -> Bool {
-                MeetingsListLogic.cutsTitle(title, rowWidth: row, accessories: columns, people: 3, faceLimit: faces,
-                                            faceAndCount: faceAndCount)
-            }
-            return cuts(false) && !cuts(true)
+        // Found in a loop: a closure or a macro around the check would leave the main actor.
+        var fitting: String?
+        for end in words.indices.reversed() where fitting == nil {
+            let candidate = String(words[...end])
+            let cutBesideFaces = MeetingsListLogic.cutsTitle(candidate, rowWidth: row, accessories: columns, people: 3,
+                                                             faceLimit: faces, faceAndCount: false)
+            let cutBesideCount = MeetingsListLogic.cutsTitle(candidate, rowWidth: row, accessories: columns, people: 3,
+                                                             faceLimit: faces, faceAndCount: true)
+            if cutBesideFaces && !cutBesideCount { fitting = candidate }
         }
         let title = try #require(fitting)
         let cut = MeetingsListLogic.cutsTitle(title, rowWidth: row, accessories: columns, people: 3, faceLimit: faces)
