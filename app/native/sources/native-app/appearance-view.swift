@@ -173,7 +173,7 @@ struct AppearanceThemesView: View {
             }
             Text("Themes restyle the meeting overlay artwork only. Settings, lists and every other window keep the app's design roles.")
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textTertiary)
+                .foregroundStyle(TranscriberTheme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
