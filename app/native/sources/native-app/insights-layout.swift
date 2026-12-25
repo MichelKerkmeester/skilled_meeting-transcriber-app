@@ -96,7 +96,7 @@ struct InsightsCardLayout: Codable, Equatable, Sendable {
             }
             seen.insert(card)
         }
-        order = resolved
+        self.order = resolved
         self.hidden = hidden.intersection(InsightsCard.allCases)
     }
 
