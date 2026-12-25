@@ -1,6 +1,6 @@
 ---
 title: "MUE-198 -- App updates"
-description: "This scenario checks App updates for MUE-198: the update command stays disabled and the About page says where to check."
+description: "This scenario checks App updates for MUE-198: the update command stays disabled and the About tab version card shows the installed version with no update action."
 version: 1.0.0.0
 ---
 
@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that a local build without an update feed offers no working update check. It covers the application menu, the menu bar icon menu and the **Updates** row on **About**.
+This scenario checks that a local build without an update feed offers no working update check. It covers the application menu, the menu bar icon menu and the version card on the **About** tab of Settings.
 
 Design wave check: the sidebar Settings row carries the compact Update capsule at its label size while the whole label fits and shows only the arrow indicator before the label could wrap, with update availability announced on the same row.
 
@@ -27,7 +27,7 @@ Preconditions:
 
 - Feature ID: MUE-198
 - Feature Name: App updates
-- Scenario Objective: Confirm that **Check for Updates…** is disabled in both menus and that **About** points to the menu bar.
+- Scenario Objective: Confirm that **Check for Updates…** is disabled in both menus and that the **About** tab version card shows the installed version with no update action.
 - Exact Prompt: `I want to check for an app update and see what this build offers.`
 
 ### Exact Command Sequence
@@ -38,7 +38,7 @@ Preconditions:
 4. Click the app icon in the menu bar to open its menu.
 5. Look at **Check for Updates…** in that menu.
 6. Try to choose **Check for Updates…** in that menu.
-7. Click **About** in the sidebar and read the **App info** card.
+7. Click **Settings** in the sidebar and choose the **About** tab. Read the version card.
 
 ### Expected Signals
 
@@ -46,7 +46,7 @@ Preconditions:
 - Step 3: nothing happens and no update window or alert appears.
 - Step 5: the same item is grey in the menu bar menu.
 - Step 6: nothing happens and no update window appears.
-- Step 7: **App info** shows **Version** with a version value and **Updates** reading **Use the menu bar icon > Check for Updates...**.
+- Step 7: the version card shows **Version <installed version from CFBundleShortVersionString>** (0.2.0 when the bundle has no version) over **Installed on this Mac** with a check and no update action. No menu bar guidance shows in this idle state, since that guidance joins only a failed card that has no updater button of its own.
 
 ### Evidence
 
@@ -54,13 +54,13 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the item is greyed in both menus and **About** shows the menu bar guidance in the **Updates** row.
+- PASS when the item is greyed in both menus and the **About** tab version card shows the installed version over **Installed on this Mac** with no update action.
 - FAIL when **Check for Updates…** can be chosen in either menu or an update window or update banner appears.
 
 ### Failure Triage
 
 1. Check the menu bar icon menu as well, because the two menus build the item separately.
-2. Open **About** and check whether a banner appears above **App info**.
+2. Open the **About** tab and check the version card for a banner or an update action.
 3. Quit and reopen Skilled Transcriber and look at both menus again, because the updater is created only at launch.
 
 ---

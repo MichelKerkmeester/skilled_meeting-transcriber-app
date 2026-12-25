@@ -4222,14 +4222,14 @@ Desired user-visible outcome: No cue is heard with the switch off and one short 
 ### MUE-198 | App updates
 
 #### Description
-Confirm that **Check for Updates…** is disabled in both menus and that **About** points to the menu bar.
+Confirm that **Check for Updates…** is disabled in both menus and that the **About** tab version card shows the installed version with no update action.
 
 #### Scenario Contract
 Prompt: `I want to check for an app update and see what this build offers.`
 
 Needs: none
 
-Desired user-visible outcome: The item is greyed in both menus and **About** shows the menu bar guidance in the **Updates** row.
+Desired user-visible outcome: The item is greyed in both menus and the About tab version card shows **Version <installed version>** over **Installed on this Mac** with no update action (menu bar guidance joins only a failed card with no updater button of its own).
 
 #### Test Execution
 > **Feature File:** [MUE-198](app-shell/updates.md)
