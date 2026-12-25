@@ -40,7 +40,7 @@ One pass builds a `MeetingSignalSnapshot` from the microphone flag, the camera f
 | `native/sources/native-app/control-center-sensor-attribution-monitor.swift` | Shared | ControlCenterSensorAttributionMonitor reads the Control Center mic and camera attributions and reports changes to MeetingMonitor |
 | `native/sources/native-app/meeting-candidate-resolver.swift` | Shared | line 327: MeetingCandidateResolver turns a signal snapshot into one candidate |
 | `native/sources/native-app/meeting-prompt-state-machine.swift` | Shared | line 42: MeetingPromptStateMachine decides when the card may appear |
-| `native/sources/native-app/controller.swift` | Handler | line 14033: presentMeetingDetection shows the detection for a candidate |
+| `native/sources/native-app/controller.swift` | Handler | line 14041: presentMeetingDetection shows the detection for a candidate |
 
 ### Validation And Tests
 

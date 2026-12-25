@@ -36,7 +36,7 @@ When the user stops, `finishStandardDictationStop` closes the delivery and `deli
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/buffered-dictation-preview-delivery.swift` | Handler | line 11: BufferedDictationPreviewDelivery keeps one pending preview per revision and delivers committed text one write at a time |
-| `native/sources/native-app/controller.swift` | Handler | line 16332: beginBufferedDictationIfNeeded captures the target app and connects the buffered session and delivery |
+| `native/sources/native-app/controller.swift` | Handler | line 16340: beginBufferedDictationIfNeeded captures the target app and connects the buffered session and delivery |
 | `native/sources/native-app/live-dictation-text-target.swift` | Shared | Writes and rewrites the owned text range in the focused editor |
 | `native/sources/native-app/buffered-dictation-finalizer.swift` | Shared | BufferedDictationFinalizer.deliver writes the final transcript through the live target |
 | `native/sources/native-app/settings-definitions.swift` | Handler | Defines the `buffered_live_dictation` switch and its model requirements |

@@ -41,7 +41,7 @@ Continue stays disabled until the required permissions for the chosen use case a
 | `native/sources/native-app/onboarding-progress.swift` | Shared | line 18: OnboardingPermissionGate answers the per use case checks and line 72: resumeStep gates resuming past the shared view |
 | `native/sources/native-app/onboarding-view.swift` | Handler | line 1521: accessView draws the permission rows, requests access, polls the system state and shows the Meeting setup card |
 | `native/sources/native-app/onboarding-setup-state.swift` | Shared | line 693: permissionRows builds the rows, status labels and waiting state for the chosen use case |
-| `native/sources/native-app/controller.swift` | Handler | line 6853: completeOnboarding persists the meeting start choice and prepares the window before a native prompt |
+| `native/sources/native-app/controller.swift` | Handler | line 6861: completeOnboarding persists the meeting start choice and prepares the window before a native prompt |
 
 ### Validation And Tests
 

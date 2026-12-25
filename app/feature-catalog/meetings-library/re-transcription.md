@@ -44,13 +44,13 @@ A two-channel recording takes the fork's per-channel pass of `two-channel-record
 | `native/sources/native-app/meeting-recording-transcriber.swift` | Shared | line 293: MeetingRecordingTranscriber reads bounded windows and joins their overlapping words |
 | `native/sources/native-app/meeting-detail-view.swift` | Handler | The "Re-transcribe" menu, the confirmation dialog and the status strip |
 | `native/sources/native-app/controller.swift` | Handler | Runs the job, gates it with `canRetranscribeMeeting` and publishes `MeetingRetranscriptionProgress` |
-| `native/sources/native-app/controller.swift` | Handler | line 8214: StereoRecordingFullPass runs when the saved recording has two channels |
+| `native/sources/native-app/controller.swift` | Handler | line 8222: StereoRecordingFullPass runs when the saved recording has two channels |
 | `native/sources/transcriber-core/dictation-store.swift` | Shared | line 1871: restoreFinishedMeetings puts a finished meeting back after a run that was cut off |
 | `native/sources/native-app/stereo-recording-full-pass.swift` | Shared | line 15: StereoRecordingFullPass transcribes each channel apart and merges the sides |
 | `native/sources/native-app/transcript-reconciler.swift` | Shared | line 26: TranscriptReconciler keeps the microphone turns and the system segments apart |
 | `native/sources/native-app/transcript-formatter.swift` | Shared | line 11: TranscriptFormatter labels the microphone lines "You" or "Local speaker N" and the system lines "Speaker N" |
 | `native/sources/native-app/speaker-retranscription-naming.swift` | Handler | line 37: prepare plans one route for each diarized channel |
-| `native/sources/native-app/controller.swift` | Handler | line 8377: SpeakerRetranscriptionNaming.prepare re-matches the new speaker labels by voice before the summary |
+| `native/sources/native-app/controller.swift` | Handler | line 8385: SpeakerRetranscriptionNaming.prepare re-matches the new speaker labels by voice before the summary |
 
 ### Validation And Tests
 

@@ -49,7 +49,7 @@ The suggestions row explains under its label what turning suggestions on does ("
 | `native/sources/native-app/dictation-correction-monitor.swift` | Handler | line 976: DictationCorrectionMonitor polls focused text and emits suggestions |
 | `native/sources/native-app/dictation-correction-monitor.swift` | Handler | line 31: DictionaryCorrectionDetector selects the correction pairs |
 | `native/sources/native-app/dictionary-view.swift` | Handler | line 715: handleDictionaryCorrectionPromptsToggle routes the switch through the controller |
-| `native/sources/native-app/controller.swift` | Handler | line 5825: addDictionarySuggestion stores a suggestion and queues the prompt |
+| `native/sources/native-app/controller.swift` | Handler | line 5833: addDictionarySuggestion stores a suggestion and queues the prompt |
 | `native/sources/native-app/models.swift` | Shared | line 1708: DictionarySuggestion carries the observed and replacement text |
 
 ### Validation And Tests

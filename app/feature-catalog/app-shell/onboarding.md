@@ -63,7 +63,7 @@ A speech model that cannot run is dimmed, and the line that says why keeps its r
 | `native/sources/native-app/onboarding-flow.swift` | Shared | line 7: OnboardingFlow orders the eight steps in seven views, the shared access pair, counts and the Finish destination |
 | `native/sources/native-app/onboarding-progress.swift` | Shared | line 91: OnboardingProgress stores the schema five resume file and line 177: migratedStep maps old saved steps |
 | `native/sources/native-app/onboarding-window-controller.swift` | Handler | line 28: OnboardingWindowController builds the 800 by 560 window and hands the view the saved progress |
-| `native/sources/native-app/controller.swift` | Handler | line 6853: completeOnboarding saves the choices, meeting start choice and completion tab and opens the dashboard |
+| `native/sources/native-app/controller.swift` | Handler | line 6861: completeOnboarding saves the choices, meeting start choice and completion tab and opens the dashboard |
 | `native/sources/native-app/design-system/molecules/setup-steps.swift` | Shared | line 110: TranscriberSetupSteps draws the Setup rail and line 58: TranscriberSetupStepsLogic resolves its states and count |
 
 ### Validation And Tests

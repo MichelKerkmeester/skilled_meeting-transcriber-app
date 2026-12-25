@@ -56,7 +56,7 @@ The drawn layout numbers its source lines and rings its well while the keyboard 
 | `native/sources/transcriber-core/meeting-templates.swift` | Shared | line 149: MeetingTemplates declares the auto template, the built-ins, the skeletons and the resolution rules |
 | `native/sources/transcriber-core/meeting-template-skeleton.swift` | Shared | line 373: MeetingTemplateSkeleton owns the placeholder engine, validation, instruction block and fixture preview |
 | `native/sources/native-app/meeting-summary-client.swift` | Shared | line 713: summaryInstructions places the prompt or the structured skeleton block in the summary instructions |
-| `native/sources/native-app/controller.swift` | Handler | line 4467: createCustomMeetingTemplate stores a new template with its optional skeleton |
+| `native/sources/native-app/controller.swift` | Handler | line 4475: createCustomMeetingTemplate stores a new template with its optional skeleton |
 | `native/sources/native-app/meeting-detail-view.swift` | Handler | Shows the template menu on a recording meeting |
 | `native/sources/native-app/settings-definitions.swift` | Handler | Declares the `meeting_template` default setting |
 
