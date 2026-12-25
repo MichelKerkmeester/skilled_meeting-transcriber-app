@@ -34,7 +34,7 @@ Preconditions:
 
 1. Click **Settings** in the sidebar, choose **Dictation** and check under **Dictation cleanup** that **AI transcript cleanup** is off.
 2. Open TextEdit and click in a new document.
-3. Hold the dictation shortcut and say `uh, um, we keep the Kestrelite frames and we move the lanterns to the south path` then release.
+3. Hold the dictation shortcut and say `uh, um, hmm, we keep the Kestrelite frames and we move the lanterns to the south path` then release.
 4. Read the inserted sentence.
 5. Click **Dictations** in the sidebar and read the newest row.
 

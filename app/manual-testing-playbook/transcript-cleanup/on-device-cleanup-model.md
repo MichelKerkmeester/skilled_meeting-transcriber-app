@@ -21,14 +21,14 @@ Needs: model-download, recording, permission
 Preconditions:
 - Skilled Transcriber is installed and open.
 - Skilled Transcriber has Microphone and Accessibility access.
-- The **Skilled Transcriber Cleanup Lite** model is downloaded but not selected. Its card in **Models** under **Cleanup** shows **Downloaded** and the **Qwen Basic Cleanup** card shows **Active**.
+- The **Skilled Transcriber Cleanup Lite** model is downloaded but not selected. Its row shows **Downloaded** with pane **Status** **Downloaded**, or **Update** with pane **Status** **Downloaded, update available**. The selected **Qwen Basic Cleanup** row shows **Active**, or **Update** with the green active dot.
 - **AI transcript cleanup** is off.
 - The words you dictate come from the fixture script.
 - You know your dictation shortcut. The **Dictation** section of **Shortcuts** shows **Hold to dictate**.
 
 - Feature ID: MUE-135
 - Feature Name: On-device cleanup model
-- Scenario Objective: The **Skilled Transcriber Cleanup Lite** card turns to **Active**, the **Cleanup model** row follows it and a dictation is cleaned after the files load.
+- Scenario Objective: Before selection, the **Skilled Transcriber Cleanup Lite** row reads **Downloaded** with pane **Status** **Downloaded**, or **Update** with pane **Status** **Downloaded, update available**. After selection, it reads **Active**, or **Update** with the green active dot, with pane **Status** **Active** or **Active, update available**. The **Cleanup model** row follows it and a dictation is cleaned after the files load.
 - Exact Prompt: `I want to pick a downloaded cleanup model and see it clean my dictation.`
 
 ### Exact Command Sequence
@@ -42,8 +42,8 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 2: the **Skilled Transcriber Cleanup Lite** row shows a size and the **Downloaded** chip. The **Qwen Basic Cleanup** row reads **Active** and its pane **Status** reads **Active**.
-- Step 3: the **Skilled Transcriber Cleanup Lite** chip becomes **Active** and its pane **Status** reads **Active**.
+- Step 2: the **Skilled Transcriber Cleanup Lite** row shows a size and either **Downloaded** with pane **Status** **Downloaded**, or **Update** with pane **Status** **Downloaded, update available**. The **Qwen Basic Cleanup** row reads **Active**, or **Update** with the green active dot, and its pane **Status** reads **Active** or **Active, update available**.
+- Step 3: the **Skilled Transcriber Cleanup Lite** row reads **Active**, or **Update** with the green active dot, and its pane **Status** reads **Active** or **Active, update available**.
 - Step 4: **Cleanup model** reads **Skilled Transcriber Cleanup Lite**.
 - Step 6: the insertion contains `drop the painted glass` and no `scratch that`.
 
@@ -53,8 +53,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the card turns to **Active**, the settings row follows it and the dictation drops `scratch that` and the dropped choice.
-- FAIL when the card offers no cleanup button, the settings row keeps the old model or the insertion keeps `scratch that` and both choices.
+- PASS when the card begins as **Downloaded** with pane **Status** **Downloaded**, or **Update** with pane **Status** **Downloaded, update available**, then reads **Active**, or **Update** with the green active dot, with pane **Status** **Active** or **Active, update available**. The settings row follows it and the dictation drops `scratch that` and the dropped choice.
+- FAIL when the card offers no cleanup button, the settings row keeps the old model, or the insertion keeps scratch that or keeps both choices.
 
 ### Failure Triage
 

@@ -1,6 +1,6 @@
 ---
 title: "MUE-134 -- Cleanup model source"
-description: "This scenario checks Cleanup model source for MUE-134: the cleanup model in use is marked active in the Cleanup category and an update is offered only with a newer signed release."
+description: "This scenario checks Cleanup model source for MUE-134: the cleanup model in use shows its active state in the Cleanup category and an update is offered only with a newer signed release."
 version: 1.0.0.0
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 
 - Feature ID: MUE-134
 - Feature Name: Cleanup model source
-- Scenario Objective: The selected cleanup model is marked **Active** in the **Cleanup** category and any **Update** offer names the download size and the model it keeps running.
+- Scenario Objective: The selected cleanup model's row reads **Active**, or **Update** with the green active dot, its pane **Status** reads **Active** or **Active, update available** and any update prompt names the download size and the model it keeps running.
 - Exact Prompt: `I want to see which cleanup model my dictations use and whether a newer build is waiting.`
 
 ### Exact Command Sequence
@@ -48,7 +48,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the selected model's card is marked **Active** and, if an **Update** is offered, its prompt names a download size and keeps the current model until the update finishes.
+- PASS when the selected model's row reads **Active**, or **Update** with the green active dot, its pane **Status** reads **Active** or **Active, update available** and, if an update is offered, its prompt names a download size and keeps the current model until the update finishes.
 - FAIL when the card marks another model active, an **Update** button starts a download without a prompt or the prompt names no download size.
 
 ### Failure Triage

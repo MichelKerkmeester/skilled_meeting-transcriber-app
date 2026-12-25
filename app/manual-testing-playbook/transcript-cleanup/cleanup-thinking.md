@@ -57,7 +57,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Pass/Fail Criteria
 
 - PASS when the **Thinking** row shows **High**, hides for **Chat Latest (Instant)**, returns as **High** and the dictation is cleaned.
-- FAIL when the row is missing for a model that lists levels, the level resets or the dictation keeps `scratch that` and both choices.
+- FAIL when the row is missing for a model that lists levels, the level resets, or the dictation keeps scratch that or keeps both choices.
 
 ### Failure Triage
 

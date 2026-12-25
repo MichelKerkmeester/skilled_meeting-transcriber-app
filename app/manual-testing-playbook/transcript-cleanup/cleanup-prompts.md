@@ -38,6 +38,7 @@ Preconditions:
 5. Check the new row under **Custom presets** and click **Done**.
 6. Read the **Cleanup preset** row and the prompt preview under it.
 7. Click **Manage presets…**, click **Delete** on `Lantern cleanup` and confirm with **Delete**.
+8. Click Done and read the Cleanup preset row and its preview.
 
 ### Expected Signals
 
@@ -45,7 +46,8 @@ Preconditions:
 - Step 3: an editor opens with **Name** and **Prompt** already filled.
 - Step 4: `Lantern cleanup` appears under **Custom presets** with **Active**.
 - Step 6: the **Cleanup preset** row reads `Lantern cleanup` and the preview shows the typed instruction.
-- Step 7: the row is gone, **Default Cleanup** is marked **Active** and the preview returns to the default text.
+- Step 7: the deleted row is gone and **Default Cleanup** is marked **Active**.
+- Step 8: the **Cleanup preset** row reads **Default Cleanup** and its preview returns to the default text.
 
 ### Evidence
 
