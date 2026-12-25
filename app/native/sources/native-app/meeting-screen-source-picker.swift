@@ -133,7 +133,7 @@ struct MeetingScreenSourcePicker: View {
                                    height: MeetingScreenSourcePickerMetrics.sourceIconSide) }
                         Text(source.title).font(TranscriberTheme.font(.headline)).lineLimit(1)
                     }
-                    Text(source.subtitle).font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textSecondary).lineLimit(1)
+                    Text(source.subtitle).font(TranscriberTheme.font(.caption)).transcriberCardInk(TranscriberTheme.textSecondary).lineLimit(1)
                 }
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { labelsHeight = $0 }
             }

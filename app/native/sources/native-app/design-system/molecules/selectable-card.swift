@@ -18,31 +18,38 @@ struct TranscriberSelectableCardStyle: ButtonStyle {
     }
 }
 
-private struct TranscriberCardInkMaskKey: EnvironmentKey {
+private struct TranscriberCardIsDisabledKey: EnvironmentKey {
     static let defaultValue = false
 }
 
 private extension EnvironmentValues {
-    /// True in the copy of a label that shapes a disabled card's darkening.
-    var transcriberDrawsCardInkMask: Bool {
-        get { self[TranscriberCardInkMaskKey.self] }
-        set { self[TranscriberCardInkMaskKey.self] = newValue }
+    /// True on the label of a selectable card while the card is disabled.
+    var transcriberCardIsDisabled: Bool {
+        get { self[TranscriberCardIsDisabledKey.self] }
+        set { self[TranscriberCardIsDisabledKey.self] = newValue }
     }
 }
 
-private struct TranscriberKeptCardInk: ViewModifier {
-    @Environment(\.transcriberDrawsCardInkMask) private var drawsMask
+private struct TranscriberCardInk: ViewModifier {
+    let ink: Color
+    @Environment(\.transcriberCardIsDisabled) private var isDisabled
 
     func body(content: Content) -> some View {
-        content.opacity(drawsMask ? 0 : 1)
+        content.foregroundStyle(isDisabled ? TranscriberTheme.textTertiary : ink)
     }
 }
 
 extension View {
+    /// The ink of a word or glyph on a selectable card, which turns tertiary while the card is
+    /// disabled. A label names its own inks, so the card cannot replace them from outside.
+    func transcriberCardInk(_ ink: Color) -> some View {
+        modifier(TranscriberCardInk(ink: ink))
+    }
+
     /// Leaves this part of a selectable card's label in its own ink while the card is disabled,
     /// for the line that says why it is.
     func transcriberKeepsInkOnDisabledCard() -> some View {
-        modifier(TranscriberKeptCardInk())
+        environment(\.transcriberCardIsDisabled, false)
     }
 }
 
@@ -60,19 +67,7 @@ private struct TranscriberSelectableCardFace: View {
         let interaction = TranscriberInteraction(isHovered: isHovered, isPressed: configuration.isPressed,
                                                  isFocused: showsFocus, isEnabled: isEnabled, forced: forced)
         configuration.label
-            .overlay {
-                // The label names its own inks, which an outer foreground style cannot replace.
-                // Darken brings every lighter ink down to the tertiary one and leaves darker parts.
-                if !isEnabled {
-                    TranscriberTheme.textTertiary
-                        .mask { configuration.label.environment(\.transcriberDrawsCardInkMask, true) }
-                        .blendMode(.darken)
-                        .allowsHitTesting(false)
-                        .accessibilityHidden(true)
-                }
-            }
-            // Keeps the blend on the label, off the fill behind it.
-            .compositingGroup()
+            .environment(\.transcriberCardIsDisabled, !isEnabled)
             .background {
                 ZStack {
                     shape.fill(fill)

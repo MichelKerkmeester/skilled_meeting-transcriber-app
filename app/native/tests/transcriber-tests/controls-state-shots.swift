@@ -34,13 +34,13 @@ enum ControlsStateShots {
                             Button {} label: {
                                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
                                     TranscriberIcon(.microphone, size: TranscriberTheme.glyphLarge)
-                                        .foregroundStyle(TranscriberTheme.textSecondary)
+                                        .transcriberCardInk(TranscriberTheme.textSecondary)
                                     Text("Meetings")
                                         .font(TranscriberTheme.headline())
-                                        .foregroundStyle(TranscriberTheme.textPrimary)
+                                        .transcriberCardInk(TranscriberTheme.textPrimary)
                                     Text("On this Mac")
                                         .font(TranscriberTheme.caption())
-                                        .foregroundStyle(TranscriberTheme.textSecondary)
+                                        .transcriberCardInk(TranscriberTheme.textSecondary)
                                 }
                                 .padding(TranscriberTheme.spacing16)
                             }

@@ -635,18 +635,18 @@ struct OnboardingView: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
                     TranscriberIcon(card.icon, size: TranscriberTheme.glyphLarge)
-                        .foregroundStyle(selected ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
+                        .transcriberCardInk(selected ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
                     Spacer(minLength: 0)
                     welcomeCheckbox(selected: selected)
                 }
                 Color.clear.frame(height: TranscriberTheme.spacing12)
                 Text(card.title)
                     .font(TranscriberTheme.headline())
-                    .foregroundStyle(TranscriberTheme.textPrimary)
+                    .transcriberCardInk(TranscriberTheme.textPrimary)
                 Color.clear.frame(height: TranscriberTheme.spacing4)
                 Text(card.subtitle)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .transcriberCardInk(TranscriberTheme.textSecondary)
             }
             .padding(.vertical, TranscriberTheme.setupCardVerticalPadding)
             .padding(.horizontal, TranscriberTheme.spacing16)
@@ -758,19 +758,19 @@ struct OnboardingView: View {
         } label: {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
                 HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
-                    modelRadio(selected: selected)
+                    modelRadio(selected: selected, disabled: incompatible)
                     Text(card.name)
                         .font(TranscriberTheme.headline())
-                        .foregroundStyle(TranscriberTheme.textPrimary)
+                        .transcriberCardInk(TranscriberTheme.textPrimary)
                     Spacer(minLength: TranscriberTheme.spacing8)
                     Text(card.sizeLabel)
                         .font(TranscriberTheme.captionMedium())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .transcriberCardInk(TranscriberTheme.textSecondary)
                 }
                 if let maker = card.option.maker {
                     Text(maker)
                         .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .transcriberCardInk(TranscriberTheme.textSecondary)
                         .padding(.leading, TranscriberTheme.setupRadioSize + TranscriberTheme.spacing8)
                 }
                 Color.clear.frame(height: TranscriberTheme.spacing20)
@@ -778,10 +778,10 @@ struct OnboardingView: View {
                     ForEach(card.features, id: \.text) { feature in
                         HStack(spacing: TranscriberTheme.spacing8) {
                             TranscriberIcon(feature.icon, size: TranscriberTheme.glyphMedium)
-                                .foregroundStyle(TranscriberTheme.textSecondary)
+                                .transcriberCardInk(TranscriberTheme.textSecondary)
                             Text(feature.text)
                                 .font(TranscriberTheme.calloutMedium())
-                                .foregroundStyle(TranscriberTheme.textPrimary)
+                                .transcriberCardInk(TranscriberTheme.textPrimary)
                         }
                     }
                 }
@@ -818,18 +818,19 @@ struct OnboardingView: View {
         } else if let footnote = card.footnote {
             Text(footnote)
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .transcriberCardInk(TranscriberTheme.textSecondary)
         }
     }
 
-    private func modelRadio(selected: Bool) -> some View {
-        ZStack {
+    private func modelRadio(selected: Bool, disabled: Bool = false) -> some View {
+        let mark = disabled ? TranscriberTheme.textTertiary : TranscriberTheme.accent
+        return ZStack {
             Circle()
-                .strokeBorder(selected ? TranscriberTheme.accent : TranscriberTheme.textTertiary,
+                .strokeBorder(selected ? mark : TranscriberTheme.textTertiary,
                               lineWidth: TranscriberTheme.hairline)
             if selected {
                 Circle()
-                    .fill(TranscriberTheme.accent)
+                    .fill(mark)
                     .frame(width: TranscriberTheme.setupRadioDotSize,
                            height: TranscriberTheme.setupRadioDotSize)
             }

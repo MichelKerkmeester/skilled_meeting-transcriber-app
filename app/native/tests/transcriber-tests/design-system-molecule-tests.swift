@@ -755,12 +755,13 @@ struct DesignSystemMoleculeTests {
         }
     }
 
+    /// Guards a disabled card whose words were drawn twice and read as outlined.
     @Test("a disabled card draws its words in the tertiary ink")
     @MainActor
     func disabledCardDimsItsWords() throws {
         func brightest(disabled: Bool) throws -> UInt8 {
             let card = Button {} label: {
-                Text("HHHH").foregroundStyle(TranscriberTheme.textPrimary).padding(16)
+                Text("HHHH").transcriberCardInk(TranscriberTheme.textPrimary).padding(16)
             }
             .buttonStyle(TranscriberSelectableCardStyle())
             .disabled(disabled)
@@ -780,7 +781,7 @@ struct DesignSystemMoleculeTests {
     func disabledCardKeepsItsReason() throws {
         func reddest(disabled: Bool, keeps: Bool) throws -> UInt8 {
             let card = Button {} label: {
-                let reason = Text("HHHH").foregroundStyle(TranscriberTheme.destructiveText)
+                let reason = Text("HHHH").transcriberCardInk(TranscriberTheme.destructiveText)
                 Group {
                     if keeps { reason.transcriberKeepsInkOnDisabledCard() } else { reason }
                 }
@@ -796,7 +797,7 @@ struct DesignSystemMoleculeTests {
         }
         let enabled = try reddest(disabled: false, keeps: true)
         #expect(abs(Int(try reddest(disabled: true, keeps: true)) - Int(enabled)) <= 3)
-        // Without the mark the line darkens with the rest of the label.
+        // Without the mark the line turns tertiary with the rest of the label.
         #expect(Int(try reddest(disabled: true, keeps: false)) < Int(enabled) - 30)
     }
 
