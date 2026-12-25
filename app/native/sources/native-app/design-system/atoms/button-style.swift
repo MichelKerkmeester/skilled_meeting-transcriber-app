@@ -59,6 +59,9 @@ struct TranscriberButtonStyle: ButtonStyle {
     /// Extra click room over and under the drawn control, in plain points, for a control whose
     /// neighbours stand too close to grow sideways.
     var verticalHitOutset: CGFloat = 0
+    /// True leaves the focus ring to a group that draws one ring for the whole control, so
+    /// neighbouring segments never draw rings that cross at their divider.
+    var suppressesFocusRing = false
 
     /// How far the hit area reaches past the drawn control on each side, in plain points. A named
     /// size drawn under the hit floor reaches it without being asked.
@@ -79,7 +82,8 @@ struct TranscriberButtonStyle: ButtonStyle {
             disabledPlate: disabledPlate,
             hitOutset: Self.hitOutset(size: size, extendsHitArea: extendsHitArea),
             usesDefaultHeight: usesDefaultHeight,
-            verticalHitOutset: verticalHitOutset
+            verticalHitOutset: verticalHitOutset,
+            suppressesFocusRing: suppressesFocusRing
         )
     }
 
@@ -102,12 +106,14 @@ extension ButtonStyle where Self == TranscriberButtonStyle {
         disabledPlate: Bool = true,
         extendsHitArea: Bool = false,
         usesDefaultHeight: Bool = true,
-        verticalHitOutset: CGFloat = 0
+        verticalHitOutset: CGFloat = 0,
+        suppressesFocusRing: Bool = false
     ) -> TranscriberButtonStyle {
         TranscriberButtonStyle(kind: kind, size: size, shape: shape, bordered: bordered, compresses: compresses,
                                disabledPlate: disabledPlate, extendsHitArea: extendsHitArea,
                                usesDefaultHeight: usesDefaultHeight,
-                               verticalHitOutset: verticalHitOutset)
+                               verticalHitOutset: verticalHitOutset,
+                               suppressesFocusRing: suppressesFocusRing)
     }
 }
 /// The size of the button style, handed to the label so a compact button takes compact type and
@@ -199,6 +205,8 @@ struct TranscriberButtonChrome: View {
     var hitOutset: CGFloat = 0
     var usesDefaultHeight = true
     var verticalHitOutset: CGFloat = 0
+    /// True draws no ring of its own because a surrounding group draws the one ring.
+    var suppressesFocusRing = false
     @Environment(\.transcriberLooksEnabled) private var isEnabled
     @TranscriberKeyboardFocus private var showsFocus
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -329,7 +337,7 @@ struct TranscriberButtonChrome: View {
                     .allowsHitTesting(false)
                 }
             }
-            .transcriberFocusRing(face, isFocused: showsFocus)
+            .transcriberFocusRing(face, isFocused: showsFocus && !suppressesFocusRing)
             .modifier(TranscriberPressCompression(isPressed: compresses && state == .pressed))
             // Outside the scale effect: the full unscaled shape stays clickable while pressed.
             .contentShape(TranscriberButtonHitShape(face: face, outset: m.rem(hitOutset),

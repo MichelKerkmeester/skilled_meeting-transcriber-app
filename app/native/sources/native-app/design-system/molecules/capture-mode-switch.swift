@@ -120,6 +120,18 @@ enum MeetingCaptureModeControl {
         return sourceExplanation(for: mode)
     }
 
+    /// Whether the whole switch draws the focus ring. The ring stands around the track while a
+    /// segment holds keyboard focus or a picture forces focus, and never for a pointer press or
+    /// while disabled.
+    static func showsGroupFocusRing(isAnySegmentFocused: Bool,
+                                    forced: TranscriberForcedInteractionState?,
+                                    keyboardNavigation: Bool, isEnabled: Bool) -> Bool {
+        TranscriberFocusRingLogic.shows(isFocused: isAnySegmentFocused,
+                                        keyboardNavigation: keyboardNavigation,
+                                        forced: forced == .focused,
+                                        isEnabled: isEnabled && forced != .disabled)
+    }
+
     static let pendingMessage = "Waiting for call audio."
     static let refusalMessage = "Call audio is off."
     static let retryTitle = "Try again"
@@ -181,11 +193,25 @@ struct MeetingCaptureModeSwitch: View {
     var standsAlone = true
     let onSelect: (MeetingCaptureMode) -> Void
     @Environment(\.transcriberLooksEnabled) private var isEnabled
+    @Environment(\.transcriberForcedInteractionState) private var forcedInteraction
     @Environment(\.transcriberZoomExempt) private var exempt
+    @FocusState private var focusedSegment: MeetingCaptureMode?
+    @State private var focusModality = TranscriberFocusModality.shared
     private var m: TranscriberMetrics { exempt ? .fixed : .live }
 
     private var inset: CGFloat { m.rem(MeetingCaptureModeSwitchMetrics.inset) }
     private var radius: CGFloat { m.cornerSmall }
+    /// Concentric with the track so the ring and the track border share one outline.
+    private var trackRadius: CGFloat { radius + inset }
+
+    /// One ring for the whole track while any segment shows focus, after the shared focus rule.
+    private var showsGroupFocusRing: Bool {
+        MeetingCaptureModeControl.showsGroupFocusRing(
+            isAnySegmentFocused: focusedSegment != nil,
+            forced: forcedInteraction,
+            keyboardNavigation: focusModality.lastInput == .keyboard,
+            isEnabled: isEnabled)
+    }
     private var namedHeight: CGFloat {
         standsAlone ? MeetingCaptureModeControl.namedAloneSegmentHeight : MeetingCaptureModeControl.namedSegmentHeight
     }
@@ -207,13 +233,14 @@ struct MeetingCaptureModeSwitch: View {
         }
         .padding(inset)
         .background {
-            RoundedRectangle(cornerRadius: radius + inset).fill(TranscriberTheme.surfacePrimary)
+            RoundedRectangle(cornerRadius: trackRadius).fill(TranscriberTheme.surfacePrimary)
         }
         .overlay {
-            RoundedRectangle(cornerRadius: radius + inset)
+            RoundedRectangle(cornerRadius: trackRadius)
                 .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1)
                 .allowsHitTesting(false)
         }
+        .transcriberFocusRing(RoundedRectangle(cornerRadius: trackRadius), isFocused: showsGroupFocusRing)
         .fixedSize()
         .help(MeetingCaptureModeControl.controlHelp(current: mode, notice: notice))
         .accessibilityElement(children: .contain)
@@ -228,29 +255,33 @@ struct MeetingCaptureModeSwitch: View {
             help: MeetingCaptureModeControl.help(for: option),
             isSelected: isSelected,
             radius: radius,
-            hitOutset: hitOutset
-        ) {
-            guard option != mode else { return }
-            onSelect(option)
-        } label: {
-            Group {
-                if style == .named {
-                    HStack(spacing: m.rem(MeetingCaptureModeSwitchMetrics.namedSpacing)) {
+            hitOutset: hitOutset,
+            suppressesFocusRing: showsGroupFocusRing,
+            action: {
+                guard option != mode else { return }
+                onSelect(option)
+            },
+            label: {
+                Group {
+                    if style == .named {
+                        HStack(spacing: m.rem(MeetingCaptureModeSwitchMetrics.namedSpacing)) {
+                            TranscriberStoredIcon(symbol: MeetingCaptureModeControl.symbol(for: option), size: m.glyphSmall)
+                            Text(MeetingCaptureModeControl.segmentTitle(for: option))
+                                .font(m.font(size: MeetingCaptureModeControl.namedLabelSize, weight: .medium))
+                                .lineLimit(1)
+                        }
+                        .frame(width: namedWidth(for: option), height: segmentSize.height)
+                    } else {
                         TranscriberStoredIcon(symbol: MeetingCaptureModeControl.symbol(for: option), size: m.glyphSmall)
-                        Text(MeetingCaptureModeControl.segmentTitle(for: option))
-                            .font(m.font(size: MeetingCaptureModeControl.namedLabelSize, weight: .medium))
-                            .lineLimit(1)
+                            .frame(width: segmentSize.width, height: segmentSize.height)
                     }
-                    .frame(width: namedWidth(for: option), height: segmentSize.height)
-                } else {
-                    TranscriberStoredIcon(symbol: MeetingCaptureModeControl.symbol(for: option), size: m.glyphSmall)
-                        .frame(width: segmentSize.width, height: segmentSize.height)
                 }
+                .foregroundStyle(ink(selected: isSelected))
+                .transcriberSelectionOutline(isSelected, radius: radius)
+                .contentShape(Rectangle())
             }
-            .foregroundStyle(ink(selected: isSelected))
-            .transcriberSelectionOutline(isSelected, radius: radius)
-            .contentShape(Rectangle())
-        }
+        )
+        .focused($focusedSegment, equals: option)
     }
 
     /// How far a segment's click area reaches over and under its drawn height, in plain points.
@@ -284,6 +315,8 @@ struct MeetingCaptureModeSegmentButton<Label: View>: View {
     let radius: CGFloat
     /// Extra click room over and under the drawn segment, in plain points.
     var hitOutset: CGFloat = 0
+    /// True leaves the ring to the switch, which draws one ring around the whole track.
+    var suppressesFocusRing = false
     let action: () -> Void
     @ViewBuilder let label: () -> Label
 
@@ -292,7 +325,8 @@ struct MeetingCaptureModeSegmentButton<Label: View>: View {
             label()
         }
         .buttonStyle(.transcriber(isSelected ? .tinted : .quiet, shape: .rounded(radius),
-                                  usesDefaultHeight: false, verticalHitOutset: hitOutset))
+                                  usesDefaultHeight: false, verticalHitOutset: hitOutset,
+                                  suppressesFocusRing: suppressesFocusRing))
         .help(help)
         .accessibilityLabel(title)
         .accessibilityAddTraits(isSelected ? .isSelected : [])

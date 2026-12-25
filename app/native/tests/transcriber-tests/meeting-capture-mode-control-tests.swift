@@ -119,6 +119,36 @@ struct MeetingCaptureModeControlTests {
             == "Live meeting: call audio plus your mic, speakers split. Switch to In person with Command-L.")
     }
 
+    @Test("the capture switch draws one ring around the track while a segment shows focus")
+    func groupFocusRing() throws {
+        #expect(MeetingCaptureModeControl.showsGroupFocusRing(isAnySegmentFocused: true, forced: nil,
+                                                              keyboardNavigation: true, isEnabled: true))
+        #expect(!MeetingCaptureModeControl.showsGroupFocusRing(isAnySegmentFocused: true, forced: nil,
+                                                               keyboardNavigation: false, isEnabled: true))
+        #expect(MeetingCaptureModeControl.showsGroupFocusRing(isAnySegmentFocused: false, forced: .focused,
+                                                              keyboardNavigation: false, isEnabled: true))
+        #expect(!MeetingCaptureModeControl.showsGroupFocusRing(isAnySegmentFocused: false, forced: nil,
+                                                               keyboardNavigation: true, isEnabled: true))
+        #expect(!MeetingCaptureModeControl.showsGroupFocusRing(isAnySegmentFocused: true, forced: .focused,
+                                                               keyboardNavigation: true, isEnabled: false))
+        #expect(!MeetingCaptureModeControl.showsGroupFocusRing(isAnySegmentFocused: true, forced: .disabled,
+                                                               keyboardNavigation: true, isEnabled: true))
+        #expect(MeetingCaptureModeSwitchMetrics.inset == 2)
+        #expect(MeetingCaptureModeSwitchMetrics.minimumHitHeight == 24)
+
+        let designSystem = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("sources/native-app/design-system")
+        let captureSource = try String(contentsOf: designSystem
+            .appendingPathComponent("molecules/capture-mode-switch.swift"), encoding: .utf8)
+        #expect(captureSource.contains("suppressesFocusRing: showsGroupFocusRing"))
+        #expect(captureSource.contains(".focused($focusedSegment, equals: option)"))
+        #expect(captureSource.contains(
+            ".transcriberFocusRing(RoundedRectangle(cornerRadius: trackRadius), isFocused: showsGroupFocusRing)"))
+        let buttonSource = try String(contentsOf: designSystem
+            .appendingPathComponent("atoms/button-style.swift"), encoding: .utf8)
+        #expect(buttonSource.contains("isFocused: showsFocus && !suppressesFocusRing"))
+    }
+
     @Test("an upcoming card shows its own choice, else the default against its link")
     func eventResolution() {
         let choices: [String: MeetingCaptureMode] = ["linked": .inPerson]

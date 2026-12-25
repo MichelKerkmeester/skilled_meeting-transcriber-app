@@ -61,6 +61,19 @@ enum ControlsStateShots {
                     }
                 })
             },
+            gallery("capture-mode-switch-states", "The capture mode switch in icon and named forms, at rest, under the pointer, pressed, focused and disabled, with one ring around the whole switch while focused") {
+                AnyView(VStack(alignment: .leading, spacing: rem(12)) {
+                    stateRow { _ in
+                        MeetingCaptureModeSwitch(mode: .call) { _ in }
+                    }
+                    stateRow { _ in
+                        MeetingCaptureModeSwitch(mode: .inPerson, size: .mini) { _ in }
+                    }
+                    stateRow { _ in
+                        MeetingCaptureModeSwitch(mode: .call, style: .named, onSelect: { _ in })
+                    }
+                })
+            },
             gallery("key-cap-chosen", "A preview key cap at rest, chosen and held") {
                 AnyView(HStack(spacing: rem(16)) {
                     TranscriberKeyCap(glyph: "\u{2325}", name: "option", style: .preview)
