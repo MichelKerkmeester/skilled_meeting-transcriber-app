@@ -295,6 +295,9 @@ This table is the audit trail across all phases. Each child's `plan.md` and `tas
 | 130 | 130-app-performance/ | A performance budget in the gate, a paused recording that costs nothing and the further items of the checked plan | In progress: the budget is written for the tree of packet 129, not compiled and not run |
 | 131 | 131-remove-board/ | The whole Board leaves the app: tasks, notes, their editor, the sidebar row and their code, with the stored data deleted once | Built, not installed |
 | 132 | 132-research-app-speed-and-memory/ | Deep research into slow window resizing, memory, energy use and Rust per part, read only on app code | Complete: ten ranked findings, no proven leak, no part that needs Rust. The repairs become tasks of packet 130 |
+| 134 | 134-settings-section-headings-and-conflict-button/ | Section names that stand out in Models and Shortcuts, and a conflict button that acts | Planned on 2026-12-25, not built |
+| 135 | 135-see-through-meeting-notice/ | The full screen meeting notice shows the dimmed desktop also with Reduce transparency on | Planned on 2026-12-25, not built |
+| 136 | 136-remove-widgets/ | The Widgets page, its editor and all nine kinds leave the app with their stored settings | Planned on 2026-12-25, not built |
 
 ### Phase Transition Rules
 

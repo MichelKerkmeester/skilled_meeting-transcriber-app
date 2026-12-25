@@ -1,0 +1,24 @@
+{
+  "specFolder": "system/010-app-fork-improvements/134-settings-section-headings-and-conflict-button",
+  "description": "Clear section headings in Models and Shortcuts and a conflict button that acts",
+  "keywords": [
+    "clear",
+    "section",
+    "headings",
+    "models",
+    "shortcuts",
+    "conflict",
+    "button",
+    "acts"
+  ],
+  "lastUpdated": "2026-12-25T09:24:22.392Z",
+  "specId": "134",
+  "folderSlug": "settings-section-headings-and-conflict-button",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}
