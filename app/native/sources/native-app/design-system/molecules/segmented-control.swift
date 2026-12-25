@@ -138,6 +138,18 @@ struct TranscriberSegmentedControl<Option: Hashable>: View {
         case .control(let size): return m.rem(size.height) - trackInset * 2
         }
     }
+
+    /// The track inset in plain points, so hit maths stays unzoomed until the button style scales it once.
+    private var plainTrackInset: CGFloat { TranscriberMetrics.fixed.spacing2 }
+
+    /// The drawn segment height in plain points, before the zoom.
+    private var plainSegmentHeight: CGFloat {
+        switch size {
+        case .compact: return TranscriberControlSize.compact.height - plainTrackInset * 2
+        case .regular: return Self.aloneHeight - plainTrackInset * 2
+        case .control(let size): return size.height - plainTrackInset * 2
+        }
+    }
     private var segmentPadding: CGFloat { size == .compact || size == .control(.compact) ? m.spacing8 : m.spacing12 }
 
     var body: some View {
@@ -204,7 +216,9 @@ struct TranscriberSegmentedControl<Option: Hashable>: View {
                 forcedInteraction: forcedInteraction, isUnset: isUnset), radius: segmentRadius)
         }
         // The track is the plate, so a disabled segment draws no second box inside it.
-        .buttonStyle(.transcriber(kind, shape: .rounded(segmentRadius), disabledPlate: false, usesDefaultHeight: false))
+        .buttonStyle(.transcriber(kind, shape: .rounded(segmentRadius), disabledPlate: false,
+                                  usesDefaultHeight: false,
+                                  verticalHitOutset: TranscriberHitFloor.verticalOutset(height: plainSegmentHeight)))
         .focused($focusedOption, equals: option)
         .segmentedControlKeys(option, selection: $selection, focused: $focusedOption, options: options)
         // An icon-only segment names itself on hover, as a macOS toolbar glyph button does.

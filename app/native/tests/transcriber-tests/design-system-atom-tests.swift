@@ -942,6 +942,24 @@ struct DesignSystemAtomTests {
             .path(in: CGRect(x: 0, y: 0, width: compact, height: compact)).boundingRect
         #expect(hit.height == TranscriberHitFloor.height && hit.width == compact)
 
+        let plainSegment = compact - 4
+        let segmentOutset = TranscriberHitFloor.verticalOutset(height: plainSegment)
+        #expect(segmentOutset == 3)
+        let segmentHit = TranscriberButtonHitShape(face: .rounded(6), verticalOutset: segmentOutset)
+            .path(in: CGRect(x: 0, y: 0, width: 40, height: plainSegment)).boundingRect
+        #expect(segmentHit.height == TranscriberHitFloor.height && segmentHit.width == 40)
+        #expect(TranscriberHitFloor.verticalOutset(height: 30 - 4) == 0)
+        for controlSize in TranscriberControlSize.allCases {
+            let drawn = controlSize.height - 4
+            let controlHit = TranscriberButtonHitShape(face: .rounded(6),
+                                                       verticalOutset: TranscriberHitFloor.verticalOutset(height: drawn))
+                .path(in: CGRect(x: 0, y: 0, width: 40, height: drawn)).boundingRect
+            #expect(controlHit.height == max(TranscriberHitFloor.height, drawn))
+        }
+        let segmented = Self.height(TranscriberSegmentedControl(
+            options: ["Day", "Week"], selection: .constant("Day"), accessibilityLabel: "Period", size: .compact, title: { $0 }))
+        #expect(abs(segmented - compact) < 0.5, "compact segmented control is \(segmented) high")
+
         let icon = Self.height(Button {} label: { Color.clear.frame(width: 14, height: 14) }
             .buttonStyle(.transcriberIcon(size: .compact)))
         #expect(abs(icon - compact) < 0.5, "compact icon button is \(icon) high")
@@ -953,6 +971,9 @@ struct DesignSystemAtomTests {
         #expect(iconSource.contains("verticalHitOutset: TranscriberHitFloor.verticalOutset(height: size.height)"))
         let chipSource = try String(contentsOf: atoms.appendingPathComponent("trigger-chrome.swift"), encoding: .utf8)
         #expect(chipSource.contains("verticalOutset: m.rem(hitOutset)"))
+        let segmentedSource = try String(contentsOf: Self.appSourcesURL
+            .appendingPathComponent("design-system/molecules/segmented-control.swift"), encoding: .utf8)
+        #expect(segmentedSource.contains("verticalHitOutset: TranscriberHitFloor.verticalOutset(height: plainSegmentHeight)"))
     }
 
     @Test("a disabled key cap dims its glyph once")
