@@ -31,7 +31,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Read the rule and its tests on the joined head (`app/native/sources/native-app/overlay-artwork/animated-backgrounds.swift`). Verify: `rg -n "reduceTransparency" app/native/sources/native-app/overlay-artwork/animated-backgrounds.swift` prints the rule.
+- [x] T001 Read the rule and its tests on the joined head (`app/native/sources/native-app/overlay-artwork/animated-backgrounds.swift`). Verify: `rg -n "reduceTransparency" app/native/sources/native-app/overlay-artwork/animated-backgrounds.swift` prints the rule. [VERIFIED_AT:e2eb79918:02130ac3328f]
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -50,7 +50,7 @@ contextType: "implementation"
 ## Phase 3: Verification
 
 - [ ] T005 Draw the notice over a white and a dark ground and look at both (`app/assets/screenshots/`). Verify: title, times and buttons read in both.
-- [ ] T006 Update design system, catalog and changelog (`app/`). Verify: `scripts/checks/convention_check.py app` prints `violations=0`.
+- [x] T006 Update design system, catalog and changelog (`app/`). Verify: `scripts/checks/convention_check.py app` prints `violations=0`. [VERIFIED_AT:e2eb79918:1ceef24cccfd]
 - [ ] T007 Ask the operator to look at the live notice after the next install (`implementation-summary.md`). Verify: the answer is quoted there.
 - [ ] T008 Validate this packet (`spec.md`). Verify: `validate.sh --strict --quiet` prints `RESULT: PASSED`.
 <!-- /ANCHOR:phase-3 -->
