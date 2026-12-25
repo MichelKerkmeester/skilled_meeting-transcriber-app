@@ -174,6 +174,7 @@ case "${shard}" in
       FillerWordFilterTests
       JaroWinklerTests
       CustomWordMatcherApplyTests
+      CustomWordMatcherPerfTests
       StreamingDictationControllerTests
       DeltaPasteTests
       TranscriptAccumulationTests
@@ -255,6 +256,7 @@ case "${shard}" in
       StereoRecordingFullPassTests
       SystemChunkPurityTests
       SystemRepairRangeReaderTests
+      SystemRepairSpeechWalkTests
       TranscriptionCoordinatorIdleTests
       WavRecordingFileTests
       WavWriterChannelTests
@@ -411,6 +413,7 @@ case "${shard}" in
       ItemContextMenuTests
       LateWriteAndMigrationTests
       LibraryRefreshTests
+      LibraryReadCacheTests
       LiveSpeakerGrouperTests
       LiveSpeakerNamingTests
       MainThreadReadsTests
@@ -640,6 +643,8 @@ case "${shard}" in
       WidgetsMoveModeTests
       WidgetsPageTests
       WindowResizeRepairTests
+      WindowResizeBodyRunsTests
+      MeetingsRowBodyRunsTests
       WindowResizeTests
     )
     ;;
