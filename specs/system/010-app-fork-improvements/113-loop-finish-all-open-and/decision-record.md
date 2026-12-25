@@ -1840,6 +1840,10 @@ Speed round 5 ran on DeepSeek V4.1 Flash 1214 max and round 6 runs on Muse Ember
 
 Asked on 25 December at about 08:28: "Cap speed at 10". The speed loop ends after round 10 at the latest. Before that the limit was 15.
 
+### Q114
+
+Asked on 25 December at about 08:35 whether the design rounds should stop at round 16, answered: "Yes". Until then they had no maximum. Round 14 finishes as planned. Rounds 15 and 16 repair serious faults and quick polish. What is left after round 16 goes on a list for later, and the full test and the landing follow. The install keeps its own question.
+
 ## Appendix: Goal Decisions Before the 2026-12-21 Cut
 
 The goal was over its size limit, so its decisions were shortened. These are the earlier rows word for word. Where a row differs from `goal.md`, `goal.md` wins.
