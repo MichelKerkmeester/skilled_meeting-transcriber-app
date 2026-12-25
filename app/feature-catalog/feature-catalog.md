@@ -2866,8 +2866,6 @@ See [`search-and-insights/contribution-milestone.md`](search-and-insights/contri
 
 ---
 
-## 12. SCREEN MEMORY
-
 ## 13. TYPING SUGGESTIONS
 
 ### Inline typing suggestions
