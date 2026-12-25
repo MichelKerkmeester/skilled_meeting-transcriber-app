@@ -2577,6 +2577,13 @@ final class VerticallyCentredTextFieldCell: NSTextFieldCell {
 
 /// NSTextField subclass that handles Cmd+V/C/X/A without needing a standard Edit menu.
 class EditableNSTextField: NSTextField {
+    // The field builds its own cell, so AppKit gives it the setup of an editable field. A cell set
+    // from outside starts as a label that takes no typing.
+    override class var cellClass: AnyClass? {
+        get { VerticallyCentredTextFieldCell.self }
+        set {}
+    }
+
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         if event.modifierFlags.contains(.command) {
             switch event.charactersIgnoringModifiers {

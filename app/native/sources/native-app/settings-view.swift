@@ -4222,6 +4222,11 @@ final class VerticallyCentredSecureTextFieldCell: NSSecureTextFieldCell {
 /// Required because the app runs as .accessory (no menu bar), so key equivalents
 /// don't route to text fields by default.
 class EditableNSSecureTextField: NSSecureTextField {
+    override class var cellClass: AnyClass? {
+        get { VerticallyCentredSecureTextFieldCell.self }
+        set {}
+    }
+
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         if event.modifierFlags.contains(.command) {
             switch event.charactersIgnoringModifiers {
@@ -4279,7 +4284,6 @@ struct PastableSecureField: NSViewRepresentable {
 
     func makeNSView(context: Context) -> EditableNSSecureTextField {
         let field = EditableNSSecureTextField()
-        field.cell = VerticallyCentredSecureTextFieldCell(textCell: "")
         field.font = AppFonts.font(size: TranscriberTheme.textSize(13, factor: zoom))
         field.setPlaceholder(placeholder)
         context.coordinator.appliedZoom = zoom
@@ -4380,7 +4384,6 @@ struct PastableTextField: NSViewRepresentable {
 
     func makeNSView(context: Context) -> EditableNSTextField {
         let field = EditableNSTextField()
-        field.cell = VerticallyCentredTextFieldCell(textCell: "")
         field.font = AppFonts.font(size: TranscriberTheme.textSize(13, factor: zoom))
         field.setPlaceholder(placeholder)
         context.coordinator.appliedZoom = zoom

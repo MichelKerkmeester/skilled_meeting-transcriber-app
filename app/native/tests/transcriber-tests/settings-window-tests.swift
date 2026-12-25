@@ -1479,6 +1479,7 @@ struct SettingsPageRenderedTests {
                 host.layoutSubtreeIfNeeded()
                 let field = try #require(textFields(in: host).first)
                 let cell = try #require(field.cell as? NSTextFieldCell)
+                #expect(field.isEditable && field.isSelectable, "a field that takes no typing")
                 if field is NSSecureTextField {
                     #expect(cell is VerticallyCentredSecureTextFieldCell)
                 } else {
