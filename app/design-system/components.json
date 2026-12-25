@@ -1048,7 +1048,7 @@
   },
   {
    "name": "Pull-down button",
-   "tier": 2,
+   "tier": 1,
    "swiftType": "TranscriberMenuButton",
    "file": "design-system/organisms/item-context-menu.swift",
    "axes": [
@@ -1071,16 +1071,8 @@
     "label",
     "indicator"
    ],
-   "parts": [
-    {
-     "slot": "trigger",
-     "swiftType": "TranscriberMenuTrigger"
-    }
-   ],
-   "model": [
-    "TranscriberMenuPanelModel",
-    "TranscriberMenuPanelLayout"
-   ],
+   "parts": [],
+   "model": [],
    "readme": "README.md#pull-down-button",
    "html": "design-system.html#pull-down-button",
    "page": "components/pull-down-button/README.md",

@@ -1286,13 +1286,13 @@ Component page: [Pop-up button](./components/pop-up-button/README.md)
 
 #### Pull-down button
 
-The trigger that opens a List variant below itself and shows its action or filter. Tier 2, a behaviour model and a Root with named slots. Follows Untitled UI's Dropdown trigger (Button, Dropdown, Menu, Section, SectionHeader, Item, Separator) and React Aria's MenuTrigger.
+The trigger that opens a List variant below itself and shows its action or filter. Tier 1, a single configurable component whose variants are the `kind` enum (`TranscriberButtonStyle.Kind`). Follows Untitled UI's Dropdown trigger (Button, Dropdown, Menu, Section, SectionHeader, Item, Separator) and React Aria's MenuTrigger.
 
-**Anatomy.** `label` (the caller's text, chip or icon only button) and an optional `indicator` (`caretDown` at 8 points in `textTertiary`, only when the label has no glyph of its own). The `transcriberMenuButton` modifier wraps any custom label, `TranscriberMenuTrigger` is the generic form and `TranscriberMenuButton` is the plain text label in a Skilled Transcriber button kind.
+**Anatomy.** `label` (the fixed `title` text in the shared chip menu label, 12 point medium) and its trailing `indicator` (a `caretDown` at 12 points in `textSecondary`, or `textTertiary` when disabled). The `transcriberMenuButton` modifier wraps any custom label, `TranscriberMenuTrigger` is the generic form and `TranscriberMenuButton` is the plain text label in a Skilled Transcriber button kind.
 
-**Variants and sizes.** No variant axis. `TranscriberMenuTrigger` picks the List variant when the trigger carries no field and the List with field variant when it carries a placeholder, footer or tip. Labels keep the chip style through `transcriberScopeChip()`, or a Skilled Transcriber button kind through the `kind` parameter.
+**Variants and sizes.** One axis, `kind`, with the eight `TranscriberButtonStyle.Kind` values and `quiet` as the default. The quiet kind draws only its chip face and each other kind draws its Skilled Transcriber button style. The button always opens the List variant below itself. `title` names the panel and VoiceOver. `sections` holds the commands and `keepsSectionTitles` keeps the group headings.
 
-**States.** The trigger keeps its label's own states. While its panel is open the panel draws over the anchor. Disabled follows the label's own disabled drawing.
+**States.** Rest, hover, pressed, focused, open and disabled. The quiet chip face stays filled while the panel is open and the other kinds draw their button style states. While its panel is open the panel draws over the anchor. Disabled follows the label's own disabled drawing.
 
 **Keyboard and accessibility.** Maps to the WAI-ARIA menu button: a click, Return, Space or Down opens the List variant below the trigger, at least as wide as the trigger, with left edges aligned and a 4 point gap, flipping above when there is no room, with the panel's arrows, type-to-select, Return and Escape. VoiceOver reads the trigger's title as a button with the hint Opens a menu. The opened panel is a real accessibility menu through `TranscriberMenuPanelAccessibilityView`.
 
@@ -3306,6 +3306,7 @@ Each shared component has a standalone page under [`components/`](./components/)
 - [Player controls](./components/player-controls/README.md)
 - [Pop-up button](./components/pop-up-button/README.md)
 - [Popover title](./components/popover-title/README.md)
+- [Pull-down button](./components/pull-down-button/README.md)
 - [Reasoning](./components/reasoning/README.md)
 - [Recording bar](./components/recording-bar/README.md)
 - [Sample notes preview](./components/sample-notes-preview/README.md)
@@ -3358,7 +3359,6 @@ Each shared component has a standalone page under [`components/`](./components/)
 - [Notch instruction](./components/notch-instruction/README.md)
 - [Notes toolbar](./components/notes-toolbar/README.md)
 - [Person card](./components/person-card/README.md)
-- [Pull-down button](./components/pull-down-button/README.md)
 - [Quill answer panel](./components/quill-answer-panel/README.md)
 - [Recording indicator style picker](./components/recording-indicator-style-picker/README.md)
 - [Selection bubble](./components/selection-bubble/README.md)
