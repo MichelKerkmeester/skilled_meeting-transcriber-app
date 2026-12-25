@@ -68,6 +68,10 @@ Insights composes its existing `TranscriberCard` content with the page-local `In
 
 Notes blocks and Insights cards own their drag gestures. Their tracking view reasserts the closed hand after mouse events and releases it on release, Escape, disappearance, hiding and key-window loss. Folder grips and sidebar section headings use system drags. `FolderDragSession` and `SidebarDragSession` request the closed hand only at their existing boundaries and clear it with the provider, because macOS owns the pointer during those drags. `DragHandCursorTests` covers the owner with an injected setter and reads the integration sources. It uses no preference domain, library or notification bus. A person still needs to see the actual pointer, especially during a system drag.
 
+### Whole names of cut sidebar rows
+
+`SidebarNameProbe`, `SidebarNameTipKey` and `SidebarNameTipOverlay` in `design-system/organisms/sidebar-view.swift` show a cut folder name or running meeting title whole. The probe stands only behind the name under the pointer, because measuring every row would cost each step of a window resize. The window draws the name from an anchor preference, so the narrow column never clips it. Leave the system `.help` empty while the name is cut, or two tooltips show.
+
 ## 5. NATIVE UI, INPUT AND RECORDING LIFECYCLE
 
 - Reuse the design system in `app/native/sources/native-app/design-system/` for chat presentation and icons. Keep provider, settings and persistence policy in Skilled Transcriber. Preserve upstream credits and licences and update the component documentation when adding adapted components.

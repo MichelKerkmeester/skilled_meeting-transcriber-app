@@ -1,0 +1,20 @@
+{
+  "specFolder": "system/010-app-fork-improvements/142-sidebar-full-names",
+  "description": "Show a cut folder name whole in the sidebar",
+  "keywords": [
+    "sidebar",
+    "folder",
+    "tooltip",
+    "name"
+  ],
+  "lastUpdated": "2026-12-25T12:30:00.000Z",
+  "specId": "142",
+  "folderSlug": "sidebar-full-names",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}
