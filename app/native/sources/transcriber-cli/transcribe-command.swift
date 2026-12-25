@@ -1395,8 +1395,9 @@ enum CLISummaryClient {
     private static let defaultAnthropicModel = "claude-sonnet-5-5"
 
     static func summarize(transcript: String, title: String, config: CLISummaryConfig) async throws -> String {
-        let backend = config.meetingSummaryBackend.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        switch backend.isEmpty ? "chatgpt" : backend {
+        let configuredBackend = config.meetingSummaryBackend.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let backend = configuredBackend.isEmpty ? "chatgpt" : configuredBackend
+        switch backend {
         case "claude_code":
             return try await ClaudeCodeSummarizer.run(
                 instructions: "You are a meeting notes assistant. Summarize the transcript as concise Markdown. Include decisions, action items with owners when stated, and open questions. Do not invent facts. Return only the notes.",
@@ -1519,7 +1520,7 @@ enum CLISummaryClient {
                 extraHeaders: extraHeaders
             )
         default:
-            throw CLISummaryError.unavailable("The configured ChatGPT session summary backend is app-only in headless CLI mode. Select Claude Code, OpenAI, Anthropic, Ollama, LM Studio, or Custom LLM in Skilled Transcriber settings for `transcriber-cli transcribe --summarize`.")
+            throw CLISummaryError.unavailable("The configured \(backend) summary backend is unavailable in headless CLI mode. Select Claude Code, OpenAI, Anthropic, Ollama, LM Studio, or Custom LLM in Skilled Transcriber settings for `transcriber-cli transcribe --summarize`.")
         }
     }
 

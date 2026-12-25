@@ -421,6 +421,27 @@ struct TranscriberCLITests {
         #expect(config.anthropicModel == "claude-opus-5-5")
     }
 
+    @Test("unsupported summary errors name the normalized backend")
+    func unsupportedSummaryErrorNamesBackend() async {
+        let cases = ["gemma_mlx": "gemma_mlx", " Mystery ": "mystery", " ": "chatgpt"]
+        for (configured, normalized) in cases {
+            var config = CLISummaryConfig()
+            config.meetingSummaryBackend = configured
+            do {
+                _ = try await CLISummaryClient.summarize(transcript: "Transcript", title: "Test", config: config)
+                Issue.record("An unsupported backend must be refused")
+            } catch let error as CLISummaryError {
+                guard case .unavailable(let message) = error else {
+                    Issue.record("Expected an unavailable backend, got \(error)")
+                    continue
+                }
+                #expect(message == "The configured \(normalized) summary backend is unavailable in headless CLI mode. Select Claude Code, OpenAI, Anthropic, Ollama, LM Studio, or Custom LLM in Skilled Transcriber settings for `transcriber-cli transcribe --summarize`.")
+            } catch {
+                Issue.record("Expected a summary error, got \(error)")
+            }
+        }
+    }
+
     @Test("CLI summary config decodes app-generated custom LLM settings")
     func cliSummaryConfigDecodesAppGeneratedSettings() throws {
         let directory = FileManager.default.temporaryDirectory
