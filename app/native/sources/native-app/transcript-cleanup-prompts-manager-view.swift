@@ -88,12 +88,16 @@ struct CleanupPromptsEditorPreviewState {
     var draftPrompt = ""
     var nameValidationMessage: String? = nil
     var showsPromptValidationError = false
+    /// True on a render whose window does not hand the name field first responder, so the field
+    /// still draws its focus ring.
+    var forcesNameFocus = false
 }
 
 struct TranscriptCleanupPromptsManagerView: View {
     let appState: AppState
     let controller: TranscriberController
     let onClose: () -> Void
+    private let forcesNameFocus: Bool
     @Environment(\.zoomPresentingContentSize) private var presentingContentSize
 
     @State private var isCreatingPrompt: Bool
@@ -111,6 +115,7 @@ struct TranscriptCleanupPromptsManagerView: View {
         self.appState = appState
         self.controller = controller
         self.onClose = onClose
+        self.forcesNameFocus = previewState?.forcesNameFocus ?? false
         _isCreatingPrompt = State(initialValue: previewState?.isCreating ?? false)
         _editingPromptID = State(initialValue: previewState?.editingPromptID)
         _draftPromptName = State(initialValue: previewState?.draftName ?? "")
@@ -394,7 +399,7 @@ struct TranscriptCleanupPromptsManagerView: View {
                     .textFieldStyle(.plain)
                     .focused($nameFocused)
                     .onAppear { nameFocused = true }
-                    .transcriberField("Context-aware cleanup", value: draftPromptName, isFocused: nameFocused,
+                    .transcriberField("Context-aware cleanup", value: draftPromptName, isFocused: nameFocused || forcesNameFocus,
                                   isInvalid: shownNameError != nil, accessibilityLabel: "Prompt name")
                     .onChange(of: draftPromptName) { oldValue, newValue in
                         if TranscriptCleanupPromptsManagerLogic.wasEmptied(from: oldValue, to: newValue) {

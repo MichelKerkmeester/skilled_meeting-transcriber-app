@@ -348,13 +348,14 @@ enum SetupSheetStateShots {
         return [
             cleanupSheet("41b-cleanup-presets-creating",
                          "Cleanup presets with the New preset form open: the empty name field carries the focus, the prompt is empty and Create preset rests dim beside Cancel",
-                         previewState: CleanupPromptsEditorPreviewState(isCreating: true)),
+                         previewState: CleanupPromptsEditorPreviewState(isCreating: true, forcesNameFocus: true)),
             cleanupSheet("41c-cleanup-presets-editing-errors",
                          "Cleanup presets editing a preset with both errors showing: the cleared name and the cleared prompt each carry their error sentence under the field and Save changes rests dim",
                          previewState: CleanupPromptsEditorPreviewState(
                              editingPromptID: "fixture-preset-interview",
                              nameValidationMessage: TranscriptCleanupPromptsManagerLogic.nameRequiredError,
-                             showsPromptValidationError: true)),
+                             showsPromptValidationError: true,
+                             forcesNameFocus: true)),
             cleanupSheet("41d-cleanup-presets-six-long",
                          "Cleanup presets with six long custom presets, the third marked Active: three lines per prompt, Show full prompt only where the text is cut, every row's buttons on one right edge and More below over the footer",
                          prepare: sixLong),
