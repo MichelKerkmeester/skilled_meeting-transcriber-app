@@ -117,7 +117,7 @@ struct SkillsList: ParsableCommand {
     }
 }
 struct SkillsGet: ParsableCommand {
-    static let configuration = CommandConfiguration(commandName: "get", abstract: "Read transcriber-history or a task ID. --markdown exports an installable SKILL.md; never installs or executes it.")
+    static let configuration = CommandConfiguration(commandName: "get", abstract: "Read transcriber-history or a task ID. --markdown exports instruction Markdown for review; never installs or executes it.")
     @OptionGroup var options: GlobalOptions
     @Argument var id: String
     @Flag(name: .long) var markdown = false

@@ -48,6 +48,10 @@ struct TranscriberHistorySkillTests {
         #expect(try HistorySample.date("2026-11-04T12:00:00+05:30") == HistorySample.date("2026-11-04T06:30:00Z"))
     }
 
+    @Test func markdownExportIsDescribedForReview() {
+        #expect(SkillsGet.configuration.abstract == "Read transcriber-history or a task ID. --markdown exports instruction Markdown for review; never installs or executes it.")
+    }
+
     @Test func historySampleSpecRequiresASource() throws {
         let spec = try #require(TranscriberCLI.specPayload().commands.first { $0.name == "history sample" })
         #expect(spec.usage.contains(" --sources <meetings,dictations,commands,quill,cotypist,chat>"))
