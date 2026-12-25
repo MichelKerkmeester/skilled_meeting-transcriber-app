@@ -44,6 +44,13 @@ enum MistralSettingsCopy {
 
     static func keyNotSaved(_ reason: String) -> String { "The key is not saved. \(reason)" }
     static func keyNotRemoved(_ reason: String) -> String { "The key is still in your Keychain. \(reason)" }
+    static let refusedKeyHere = "Mistral refused the key. Paste a current one."
+
+    /// The core sentence sends a person to this page to check the key. Where they already
+    /// stand on it, that trip is noise, so the refusal stands without it.
+    static func failureNote(_ message: String) -> String {
+        message == MistralTranscriptionError.refusedKey.localizedDescription ? refusedKeyHere : message
+    }
 
     static func useTitle(_ use: MistralUse) -> String {
         switch use {
@@ -212,7 +219,7 @@ struct MistralConnectionSection: View {
             }
             .onChange(of: shownKey) { _, _ in draft = nil }
             if case .failed(let message) = state {
-                SettingsNote(message, tone: .error)
+                SettingsNote(MistralSettingsCopy.failureNote(message), tone: .error)
                     .padding(.bottom, TranscriberTheme.spacing4)
             }
             SettingsDivider()

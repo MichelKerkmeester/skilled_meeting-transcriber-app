@@ -437,6 +437,18 @@ struct SettingsReviewTests {
         #expect(section.contains(".disabled(!canConnect)"))
     }
 
+    // Fails when the refused-key error sends a person on this page back to this page.
+    @Test("A refused key on its own page drops the trip back to that page")
+    func refusedKeyNoteStaysOnPage() throws {
+        #expect(MistralSettingsCopy.failureNote(MistralTranscriptionError.refusedKey.localizedDescription)
+                == "Mistral refused the key. Paste a current one.")
+        #expect(MistralSettingsCopy.failureNote(MistralTranscriptionError.offline.localizedDescription)
+                == MistralTranscriptionError.offline.localizedDescription)
+        #expect(MistralTranscriptionError.refusedKey.localizedDescription.contains("Settings"))
+        let section = try Self.source("mistral-connection-settings.swift")
+        #expect(section.contains("SettingsNote(MistralSettingsCopy.failureNote(message), tone: .error)"))
+    }
+
     @Test("The Quill prerequisite sits in the label column, before any Models navigation")
     func quillPrerequisiteInLabelColumn() throws {
         #expect(SettingsExperimentalCopy.prerequisiteReason(feature: "Quill", isAvailable: false)
