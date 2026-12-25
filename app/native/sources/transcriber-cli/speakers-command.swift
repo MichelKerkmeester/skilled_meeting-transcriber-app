@@ -823,9 +823,9 @@ extension SpeakerCLI {
         return try resolvePerson(text, names: names, required: true, storeArguments: storeArguments)
     }
 
-    /// The prefixes of the ids the store gives a person and a participant: `person:` for a person, and a
-    /// typed name's, a contact's, a calendar attendee's and an address's identifier.
-    static let personIDPrefixes = ["person:", "manual:", "contact:", "calendar:", "email:"]
+    /// The prefixes of the ids the store gives a person and a participant, including a typed name,
+    /// a hand-set address and the participant drafts that the meeting header constructs.
+    static let personIDPrefixes = ["person:", "manual:", "contact:", "calendar:", "email:", "manual-email:", "name:"]
 
     /// Whether the text has the shape of an id rather than a name, so --create never makes it a display name.
     static func isPersonIDShaped(_ text: String) -> Bool {

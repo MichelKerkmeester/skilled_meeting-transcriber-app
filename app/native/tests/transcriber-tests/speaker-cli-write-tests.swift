@@ -1607,15 +1607,17 @@ struct SpeakerCLIWriteTests {
         #expect(try world.fixture.store.personDisplayNames()[cleo] == nil, "the undo removed the person")
         let before = try people(world)
 
-        for value in [cleo, "person:SYNTHETIC-GONE", "manual:gone", "contact:gone", "calendar:gone", "email:gone"] {
-            for dryRun in [true, false] {
-                let error = refused(3, "not_found") { try self.run(world, .assign, person: value, dryRun: dryRun, create: true) }
-                #expect(error?.errorBody.message == "No person is called \"\(value)\".", "\(value)")
-                #expect(error?.errorBody.fix?.contains("--create takes a name, never a person id") == true, "\(value)")
+        for value in [cleo, "person:SYNTHETIC-GONE", "manual:gone", "contact:gone", "calendar:gone", "email:gone", "manual-email:gone", "name:gone"] {
+            for create in [false, true] {
+                for dryRun in [true, false] {
+                    let error = refused(3, "not_found") {
+                        try self.run(world, .assign, person: value, dryRun: dryRun, create: create)
+                    }
+                    #expect(error?.errorBody.message == "No person is called \"\(value)\".", "\(value)")
+                    #expect(error?.errorBody.fix?.contains("--create takes a name, never a person id") == create, "\(value)")
+                    #expect(error?.errorBody.fix?.contains("pass --create") == false, "\(value)")
+                }
             }
-            // Without --create the fix does not offer to make the id into a person either.
-            let plain = refused(3, "not_found") { try self.run(world, .assign, person: value) }
-            #expect(plain?.errorBody.fix?.contains("pass --create") == false, "\(value)")
         }
         // An id-shaped address is not found too, and is never echoed.
         let address = refused(3, "not_found") { try self.run(world, .assign, person: "email:cleo@example.invalid", create: true) }
