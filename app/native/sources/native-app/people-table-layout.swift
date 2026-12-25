@@ -76,6 +76,8 @@ enum PeopleTable {
     /// The room the Email column keeps for its address in points before the zoom, so a short
     /// address shows whole even in a narrower column.
     static let emailWholeWidth: CGFloat = 180
+    /// The least a long name keeps when it gives the Email column its width, in points before the zoom.
+    static let readableNameWidth: CGFloat = 240
     /// The width the Voice column's play button and bars need, in points before the zoom, so the
     /// bars stay whenever the play button draws.
     static let voiceBarsWidth: CGFloat = 104
@@ -230,15 +232,32 @@ enum PeopleTable {
         var measured = measurements.widths
         let result = TranscriberInlineTableLayout.layout(shown, tableWidth: tableWidth, scale: scale,
                                                      measuredWidths: measured)
-        guard let width = result.width(.email) else { return result }
+        guard shown.contains(where: { $0.key == .email }) else { return result }
         let need = max(measurements.typedEmailWidth, emailWholeWidth * scale).rounded(.down)
-        guard width < need else { return result }
+        if let width = result.width(.email), width >= need { return result }
         // A long address makes Email the greediest column, which the shared layout cuts first.
         // Asking only for what it needs lets the other columns give up their share instead.
         measured[.email] = min(measured[.email] ?? 0, need)
-        let modest = TranscriberInlineTableLayout.layout(shown, tableWidth: tableWidth, scale: scale,
+        if result.shows(.email) {
+            let modest = TranscriberInlineTableLayout.layout(shown, tableWidth: tableWidth, scale: scale,
+                                                         measuredWidths: measured)
+            if let modestWidth = modest.width(.email), modestWidth >= need { return modest }
+        }
+        // A long name asks for most of the room too. It gives the address its width while it keeps
+        // a readable width of its own, and no other column leaves for it.
+        let firm = shown.map { column in
+            var column = column
+            if column.key == .email { column.minWidth = need / scale }
+            return column
+        }
+        let shared = TranscriberInlineTableLayout.layout(firm, tableWidth: tableWidth, scale: scale,
                                                      measuredWidths: measured)
-        if let modestWidth = modest.width(.email), modestWidth >= need { return modest }
+        let nameFloor = min(measured[.name] ?? 0, max(readableNameWidth * scale, measurements.titleWidth))
+        if let sharedWidth = shared.width(.email), sharedWidth >= need,
+           result.columns.allSatisfy({ shared.shows($0.key) }),
+           (shared.width(.name) ?? 0) >= nameFloor.rounded(.down) {
+            return TranscriberTableColumnLayout(columns: shown.filter { shared.shows($0.key) }, widths: shared.widths)
+        }
         return TranscriberInlineTableLayout.layout(shown.filter { $0.key != .email },
                                                tableWidth: tableWidth, scale: scale,
                                                measuredWidths: measured)
