@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/139-cli-meeting-folders",
+  "spec_folder": "system/010-app-fork-improvements/139-cli-meeting-folders",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "cli meeting folders",
+      "transcriber-cli folders",
+      "cli meeting folders plan",
+      "cli meeting folders tasks",
+      "cli meeting folders acceptance criteria",
+      "cli meeting folders implementation summary"
+    ],
+    "key_topics": [
+      "cli",
+      "meeting",
+      "folders",
+      "transcriber-cli",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "implementation",
+      "summary",
+      "session",
+      "read"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "A session can read the folder of a meeting but cannot make or change one",
+    "created_at": "2026-12-25T09:24:24Z",
+    "last_save_at": "2026-12-25T10:57:11.212Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:aae8e5bf4552f1d19e101b03b553818a376e79be1047c0694ffd00d6fd24e548",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "efcb3fb6b00ffe455e404654edb0a627a29ca617b7d2d0f7f44e99c4448e0e76",
+      "plan.md": "c097ea7a890b3fc6c813fd820b02ed503bb92bcd5d9da547261ae7ea784c9773",
+      "tasks.md": "7ea90451252beb10afa8b76da199ed7accd9607814af4295da3e27a86178420f",
+      "implementation-summary.md": "5f746789e2b8aff86eb33bfdec99d301efec2165eb24bb75a99558574d9097c2"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}
