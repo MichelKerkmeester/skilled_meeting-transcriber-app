@@ -41,10 +41,10 @@ Hold the post-076 build and land rules: the `app.sh` commands `status`, `build`,
 
 ## 2. APP.SH COMMANDS
 
-- `bash scripts/app.sh status` reports the maintenance marker count, the shared filter suite count and package path, the installed app and any staged build. It writes nothing and exits 0, or 1 when `markers.json` cannot be read.
+- `bash scripts/app.sh status` reports the maintenance marker count, the shared filter suite count and package path, the installed app and any staged build. It writes no files and returns 0 after the required inspections. Marker-map, gate-config, installed-version PlistBuddy or codesign failures can terminate it nonzero, potentially after earlier status lines were printed.
 - `bash scripts/app.sh build` runs the README image check, syncs the build copy, builds and signs to the cache staging folder, then verifies the staged app. It runs no tests.
 - `bash scripts/app.sh previews` builds the Debug SwiftUI previews with xcodebuild.
-- `bash scripts/app.sh install` replaces the app in `TRANSCRIBER_APPLICATIONS_DIR` (default `/Applications`) with the staged build after dated backups and launches it unless `TRANSCRIBER_NO_OPEN=1`. It exits 2 when refused before any change, including while Skilled Transcriber runs. `--dry-run` checks and changes nothing.
+- `bash scripts/app.sh install` replaces the app in `TRANSCRIBER_APPLICATIONS_DIR` (default `/Applications`) with the staged build after dated backups and launches it unless `TRANSCRIBER_NO_OPEN=1`. Initial refusals happen before changes. A second running-app check after the install record and backups can also exit 2. In that case the app is not replaced and the record and backups already written remain. `--dry-run` checks and changes nothing.
 - The upstream project is an ideas reference only. No command fetches or applies upstream code and no repin flow exists after `076-retire-upstream-repin`.
 
 ---
@@ -102,9 +102,11 @@ No identity is hardcoded because the repository is public.
 
 ## 7. INSTALL RULES
 
-- `install` refuses while Skilled Transcriber runs. When to quit is the operator's call.
-- It verifies the staged app, then writes dated backups to `~/Library/Application Support/Skilled Transcriber Backups/Skilled Transcriber-<stamp>.app` and `~/Library/Application Support/Skilled Transcriber Backups/config-<stamp>.json`, plus `earlier-config-<stamp>.json` when an earlier library config exists and the `install-<stamp>.txt` record of the install. The stamp is to the minute. It refuses if a backup for that stamp exists.
-- It replaces the installed app in `TRANSCRIBER_APPLICATIONS_DIR` (default `/Applications`), verifies the signature again, adds only maintenance settings the config does not set yet, launches the app unless `TRANSCRIBER_NO_OPEN=1` and prints a one-line undo.
+- `install` refuses while Skilled Transcriber runs. When to quit is the operator's call. Initial refusals happen before changes.
+- After the pre-install checks pass, a non-dry-run install writes `install-<stamp>.txt` under `~/Library/Application Support/Skilled Transcriber Backups`. It writes `Skilled Transcriber-<stamp>.app` only when an installed app exists, `config-<stamp>.json` only when the current config exists and `earlier-config-<stamp>.json` only when the earlier library config exists. The stamp is to the minute. It refuses if a backup for that stamp exists.
+- A second running-app check after the install record and backups can also exit 2. In that case the app is not replaced and the record and backups already written remain.
+- It replaces the installed app in `TRANSCRIBER_APPLICATIONS_DIR` (default `/Applications`) and verifies the signature again. It adds only maintenance settings missing from `config.json` when that file exists. Otherwise it adds no settings and tells the reader that the app creates the config at first launch. It launches the app unless `TRANSCRIBER_NO_OPEN=1`.
+- It prints rollback instructions, which can span several lines and include config restoration and earlier-app guidance when applicable. It can print no undo command when there is no app or earlier app to restore.
 - Install only on the operator's yes and after a check through `transcriber-cli` that nothing is recording. Record `INSTALL installed` or `INSTALL deferred <reason>` in the land note.
 - The installed binary must equal the staged build. The retired `node-check.sh` checked that with `cmp -s` and that no Swift file is newer than the staged binary. Treat it as a record, not a runnable check.
 

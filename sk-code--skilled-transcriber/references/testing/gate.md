@@ -59,7 +59,7 @@ Describe the filtered gate: the suite list in `scripts/gate-config.sh`, the by-h
 
 ## 4. CHECKERS AND BASELINES
 
-- `run_checkers` in `scripts/app.sh` calls `python3 -I scripts/checks/check_readme_images.py --root <repo>` before every build.
+- `run_checkers` in `scripts/app.sh` calls `python3 -I scripts/checks/check_readme_images.py --root <repo>` before `cmd_build` and `run_tests`, but not `cmd_previews`.
 - `scripts/checks/` holds five Python checkers (`convention_check.py`, `check_catalog_anchors.py`, `check_playbook_scenarios.py`, `check_readme_images.py` and `check_notice_lines.py`) plus the shell checker `check_notes_page.sh`. A land runs the four listed in `references/verification.md` section 3, and `scripts/check_licenses.sh` runs `check_notice_lines.py`.
 - The retired `node-check.sh` held the loop baselines in `ANCHOR_MAX`, `PLAYBOOK_MAX`, `CONV_HEADER_MAX`, `CONV_SPDX_MAX`, `CONV_LOWERCASE_MAX`, `CONV_TRAILING_MAX` and `CONV_ISSUE_ID_MAX`. The current baselines live in the packet `done-check.sh` scripts, such as `MIN_TESTS`, `CATALOG_VIOLATION_BASELINE`, `PLAYBOOK_VIOLATION_BASELINE` and `CONVENTION_VIOLATION_BASELINE` in `115-design-review-wave/001-meeting-page/scripts/done-check.sh`.
 - A land may lower a checker count and never raise it. Record the baseline before and the count after.
