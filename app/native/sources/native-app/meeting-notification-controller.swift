@@ -614,8 +614,7 @@ final class MeetingNotificationController {
         var sections: [TranscriberActionSection] = []
         let joinRows = alternatives.enumerated().map { index, action in
             TranscriberAction(id: "join-\(index)", title: labels[action] ?? action.buttonLabel,
-                             // Transcribing alone joins no call, so it wears the waveform of a meeting.
-                             symbol: action == .recordOnly ? action.symbolName : "video") {
+                              symbol: action.symbolName) {
                 onAction(action)
             }
         }
