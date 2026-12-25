@@ -26,6 +26,14 @@ struct TranscriberToolbarTab<ID: Hashable>: Identifiable {
     /// A tab that holds nothing for the current search draws in the tertiary ink, but stays
     /// selectable, so the reader can still open it.
     var isDimmed = false
+    /// A tab that holds something for the current search draws in the primary ink, as the open
+    /// tab does, but takes no plate.
+    var isHit = false
+
+    func ink(isSelected: Bool) -> Color {
+        if isSelected || isHit { return TranscriberTheme.textPrimary }
+        return isDimmed ? TranscriberTheme.textTertiary : TranscriberTheme.textSecondary
+    }
 }
 
 // MARK: - 2. METRICS AND KEYS
@@ -295,11 +303,6 @@ struct TranscriberToolbarTabButton<ID: Hashable>: View {
     let action: () -> Void
     @State private var isHovering = false
 
-    private var ink: Color {
-        if isSelected { return TranscriberTheme.textPrimary }
-        return tab.isDimmed ? TranscriberTheme.textTertiary : TranscriberTheme.textSecondary
-    }
-
     var body: some View {
         Button(action: action) {
             VStack(spacing: rem(TranscriberToolbarTabsMetrics.iconLabelSpacing)) {
@@ -312,7 +315,7 @@ struct TranscriberToolbarTabButton<ID: Hashable>: View {
                     .lineLimit(1)
                     .fixedSize()
             }
-            .foregroundStyle(ink)
+            .foregroundStyle(tab.ink(isSelected: isSelected))
             .padding(.horizontal, distributesWidth
                      ? rem(TranscriberToolbarTabsMetrics.distributedLabelPadding)
                      : TranscriberTheme.spacing8)

@@ -472,6 +472,19 @@ struct SettingsWindowSearchTests {
 // MARK: - 4. TOOLBAR TABS KEYBOARD
 @Suite("Toolbar tabs keyboard")
 struct TranscriberToolbarTabsKeysTests {
+    // Fails when a search draws the tabs that hold hits in the grey of the others again.
+    @Test("A tab that holds hits takes the primary ink without the plate, an empty one the quietest")
+    @MainActor
+    func tabInk() {
+        func tab(isHit: Bool = false, isDimmed: Bool = false) -> TranscriberToolbarTab<Int> {
+            TranscriberToolbarTab(id: 0, title: "General", symbol: "gearshape", isDimmed: isDimmed, isHit: isHit)
+        }
+        #expect(tab().ink(isSelected: false) == TranscriberTheme.textSecondary)
+        #expect(tab().ink(isSelected: true) == TranscriberTheme.textPrimary)
+        #expect(tab(isHit: true).ink(isSelected: false) == TranscriberTheme.textPrimary)
+        #expect(tab(isDimmed: true).ink(isSelected: false) == TranscriberTheme.textTertiary)
+    }
+
     @Test("Left and Right move one tab and wrap at the ends; Home and End jump")
     func arrows() {
         #expect(TranscriberToolbarTabsKeys.moved(from: 0, count: 8, key: .next) == 1)
