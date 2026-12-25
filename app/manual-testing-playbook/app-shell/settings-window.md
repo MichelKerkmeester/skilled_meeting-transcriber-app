@@ -46,7 +46,7 @@ Preconditions:
 ### Expected Signals
 
 - Step 1: the main window shows the Settings page in its content area beside the sidebar, under the Settings header with **Find**, **Ask** and **Actions**, with the full-width **Search settings…** header below it. In a window of 1024 points or more the sections **General**, **Dictation**, **Meetings**, **Appearance**, **Experimental**, **Models**, **Shortcuts** and **About** form a side list beside the section's title and its groups in cards. The sidebar Settings row sits on the selected fill. No separate window opens.
-- Step 2: the **Appearance** tab sits on the selected fill and the page shows the **Recording indicator** and **Appearance** sections.
+- Step 2: the **Appearance** tab sits on the selected fill and the page shows the **Menu bar and sounds**, **Recording indicator**, **Themes** and **Widgets** sections.
 - Step 3: the selection moves to **Experimental**, then **Models**, and each section opens at once.
 - Step 4: back steps to **Experimental** and then **Appearance**.
 - Step 5: forward returns to **Experimental**.

@@ -40,7 +40,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 2: the pane shows a **Recording indicator** section and an **Appearance** section.
+- Step 2: the pane shows the **Menu bar and sounds** and **Recording indicator** sections (and **Themes**).
 - Step 3: the row holds a line of small icon tiles and the current choice carries an outline.
 - Step 4: the outline moves to the **Microphone** tile.
 - Step 5: the menu bar shows a microphone symbol where the Skilled Transcriber mark was.

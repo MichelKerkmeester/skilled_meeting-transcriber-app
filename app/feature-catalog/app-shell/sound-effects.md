@@ -18,7 +18,7 @@ version: 1.0.0.0
 
 The app plays cue sounds for dictation, Quill and model preparation events.
 
-The user meets the cues during dictation, Quill and onboarding. The "Play sound effects" toggle sits in the Appearance section of Settings and the "Play Quill sounds" toggle sits in the Quill section of the Experimental pane.
+The user meets the cues during dictation, Quill and onboarding. The "Play sound effects" toggle sits in the **Menu bar and sounds** section of the Appearance pane and the "Play Quill sounds" toggle sits in the Quill section of the Experimental pane.
 
 The fork adds Veil's overlay sound system beside the recording cues. Opening the meeting overlay can play a choice from None, the theme's own sound, fourteen synthesized chimes, nine Mac system sounds, a custom audio file or a Spotify song. The setting lives in UserDefaults under `sound`, `soundVolume` (default 0.8), `pauseMusic` (default off), `customSoundPath`, `customSoundName` and `spotifyLink`. Nothing plays at launch.
 

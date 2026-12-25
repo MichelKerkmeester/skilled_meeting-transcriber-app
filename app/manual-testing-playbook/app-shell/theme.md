@@ -20,7 +20,7 @@ Needs: none
 
 Preconditions:
 - Skilled Transcriber is installed and open, and setup is finished.
-- At least one switch in the **Appearance** section is on, for example **Play sound effects**, so that the on state is visible.
+- At least one switch in the **Menu bar and sounds** section is on, for example **Play sound effects**, so that the on state is visible.
 
 - Feature ID: MUE-196
 - Feature Name: Theme and appearance
@@ -30,7 +30,7 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Click **Settings** in the sidebar and then click **Appearance**.
-2. Read the **Appearance** section.
+2. Read the **Menu bar and sounds** section.
 3. With the Mac set to Light in System Settings, look at the window and then read the switches on the page.
 4. Read the **Overlay artwork quality** control in the **Themes** section, choose **Static** and then **Full**.
 5. Click **Meetings** in the sidebar and look at the segmented control, the sort menu, the folder chips and any primary button.
@@ -39,7 +39,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 1: the pane shows the sections **Themes**, **Recording indicator** and **Appearance**. The **Themes** section has the **Designed**, **Minimal** and **Mine** tiers, the theme tiles with their artwork thumbnails, an **In use** badge on the active theme, **Import...** and **Export...** actions, and the **Overlay artwork quality** control offering **Full**, **Reduced** and **Static**. The **Appearance** section lists **Menu bar icon**, **Show hotkey in menu bar**, **Play sound effects** and **Show next meeting in menu bar**, with no **Accent color** row and no light theme tile.
+- Step 1: the pane shows the **Menu bar and sounds**, **Recording indicator** and **Themes** sections plus the **Widgets** editor. The **Themes** section has the **Designed**, **Minimal** and **Mine** tiers, the theme tiles with their artwork thumbnails, an **In use** badge on the active theme, **Import...** and **Export...** actions, and the **Overlay artwork quality** control offering **Full**, **Reduced** and **Static**. The **Menu bar and sounds** section lists **Menu bar icon**, **Show hotkey in menu bar**, **Play sound effects** and **Show next meeting in menu bar**, with no **Accent color** row and no light theme tile.
 - Step 2: the sidebar shows no light, system or dark switcher, and the sidebar text starts at its left margin with no letters cut off.
 - Step 3: the window stays dark, with warm off-black backgrounds and white text, the switches that are on have a green track with a white knob, and the switches that are off stay gray.
 - Step 4: the chosen quality segment takes the selection plate, and the choice survives closing and reopening Settings, so the overlay artwork later draws at that tier.
