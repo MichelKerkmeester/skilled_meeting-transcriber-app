@@ -1526,19 +1526,19 @@ struct TemplatesPage: View {
     @ViewBuilder
     private var listRows: some View {
         customHeader
-            .modifier(SidebarWholeRow())
+            .modifier(TemplatesWholeRow())
         ForEach(customTemplates) { template in
             customRow(template)
-                .modifier(SidebarWholeRow())
+                .modifier(TemplatesWholeRow())
         }
         TranscriberListSectionHeader(title: MeetingTemplatesPageLogic.startersHeading, count: starters.count,
                                      countLabel: "\(starters.count) starters")
             // A heading never stands at the foot without the first row it names.
-            .modifier(SidebarWholeRow(room: rem(MeetingTemplatesPageLogic.rowHeight(hasSubtitle: false))))
+            .modifier(TemplatesWholeRow(room: rem(MeetingTemplatesPageLogic.rowHeight(hasSubtitle: false))))
             .padding(.top, customTemplates.isEmpty ? TranscriberTheme.spacing8 : TranscriberTheme.spacing16)
         ForEach(starters) { definition in
             starterRow(definition)
-                .modifier(SidebarWholeRow())
+                .modifier(TemplatesWholeRow())
         }
     }
 
@@ -1552,12 +1552,12 @@ struct TemplatesPage: View {
                 noSelectionState
                     .frame(minHeight: TemplatesViewMetrics.invitationRoom)
             }
-            TemplatesMarginScroll(margin: margin, isList: true) {
+            TemplatesMarginScroll(margin: margin, isList: true, snapsToWholeRows: false) {
                 VStack(alignment: .leading, spacing: 0) {
                     listRows
                     emptyBlock(showsGlyph: false)
                         .frame(maxWidth: .infinity)
-                        .padding(.top, rem(TranscriberEmptyPlacementLogic.minimumTop))
+                        .padding(.top, TranscriberTheme.spacing16)
                         .padding(.bottom, TranscriberTheme.spacing16)
                 }
             }
@@ -3477,27 +3477,100 @@ struct TemplatesPage: View {
 }
 
 // MARK: - 10b. MARGIN SCROLL
+/// Fits a scrolling list to the last row that stands whole above its fade and cue band. The
+/// measured row ends include headings and one-line rows, so the cut does not assume they all
+/// have the two-line height. Before the first measurement, the shared row height gives the estimate.
+enum TemplatesMarginScrollLogic {
+    static func fittedHeight(contentHeight: CGFloat, rowEnds: [CGFloat], availableHeight: CGFloat,
+                             rowHeight: CGFloat, cueHeight: CGFloat) -> CGFloat {
+        let roundingSlack: CGFloat = 0.5
+        guard availableHeight > 0 else { return 0 }
+        guard contentHeight > availableHeight + roundingSlack else { return availableHeight }
+        let reserved = cueHeight * 2
+        let viewport = max(availableHeight - reserved, 0)
+        let last: CGFloat?
+        if rowEnds.isEmpty {
+            guard rowHeight > 0 else { return availableHeight }
+            let rows = (viewport / rowHeight).rounded(.down)
+            last = rows > 0 ? rows * rowHeight : nil
+        } else {
+            last = rowEnds.filter { $0 > 0 && $0 <= viewport + roundingSlack }.max()
+        }
+        guard let last else { return availableHeight }
+        return min(last + reserved, availableHeight)
+    }
+}
+
+private let templatesListContentSpace = "templatesListContent"
+
+private struct TemplatesListRowFramesKey: EnvironmentKey {
+    static let defaultValue: Binding<[UUID: CGRect]> = .constant([:])
+}
+
+extension EnvironmentValues {
+    fileprivate var templatesListRowFrames: Binding<[UUID: CGRect]> {
+        get { self[TemplatesListRowFramesKey.self] }
+        set { self[TemplatesListRowFramesKey.self] = newValue }
+    }
+}
+
+/// Keeps the shared whole-row behaviour and reports the row's place in the unscrolled content.
+private struct TemplatesWholeRow: ViewModifier {
+    var room: CGFloat = 0
+    @Environment(\.templatesListRowFrames) private var frames
+    @State private var rowID = UUID()
+
+    func body(content: Content) -> some View {
+        content
+            .modifier(SidebarWholeRow(room: room))
+            .onGeometryChange(for: CGRect.self) { proxy in
+                var frame = proxy.frame(in: .named(templatesListContentSpace))
+                frame.size.height += room
+                return frame
+            } action: { frame in
+                frames.wrappedValue[rowID] = frame
+            }
+            .onDisappear { frames.wrappedValue.removeValue(forKey: rowID) }
+    }
+}
+
 /// A scroll view whose bar stands in the margin beside its content, so the content keeps one
 /// right edge with the rows above it, whether or not it scrolls.
 private struct TemplatesMarginScroll<Content: View>: View {
     let margin: CGFloat
     /// A list of rows rests on whole rows under a fade, with "More below" in its own band.
     var isList = false
+    /// The invitation scrolls as one block instead of ending at a template row.
+    var snapsToWholeRows = true
     @ViewBuilder let content: () -> Content
+    @State private var contentHeight: CGFloat = 0
+    @State private var rowFrames: [UUID: CGRect] = [:]
 
     var body: some View {
         GeometryReader { proxy in
             let room = TranscriberInlineTableLayout.scrollerRoom(scrollerStyle: NSScroller.preferredScrollerStyle)
             let width = MeetingTemplatesPageLogic.scrollContentWidth(proxy.size.width, margin: margin,
                                                                      scrollerRoom: room)
+            let rowHeight = rem(MeetingTemplatesPageLogic.rowHeight(hasSubtitle: true))
+            let cueHeight = TranscriberTheme.spacing24
+            let height = isList && snapsToWholeRows
+                ? TemplatesMarginScrollLogic.fittedHeight(
+                    contentHeight: contentHeight,
+                    rowEnds: rowFrames.values.map(\.maxY),
+                    availableHeight: proxy.size.height,
+                    rowHeight: rowHeight,
+                    cueHeight: cueHeight)
+                : proxy.size.height
             // The scroll view reaches a ring's width further left and pads its content back, so
             // the focus ring of a field on the content's edge is not cut.
             Group {
                 if isList {
                     SidebarFadingScroll(surface: TranscriberTheme.backgroundBase,
                                         cue: .words(leadingInset: TemplatesViewMetrics.moreBelowInset),
-                                        keepsSystemScroller: true) {
-                        placed(width: width)
+                                        keepsSystemScroller: true,
+                                        cuesAbove: snapsToWholeRows,
+                                        fadesOnlyCutRows: snapsToWholeRows) {
+                        listed(width: width)
                     }
                 } else {
                     ScrollView {
@@ -3505,9 +3578,17 @@ private struct TemplatesMarginScroll<Content: View>: View {
                     }
                 }
             }
-            .frame(width: proxy.size.width + margin + TemplatesViewMetrics.ringRoom)
+            .frame(width: proxy.size.width + margin + TemplatesViewMetrics.ringRoom, height: height)
             .offset(x: -TemplatesViewMetrics.ringRoom)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
+    }
+
+    private func listed(width: CGFloat) -> some View {
+        placed(width: width)
+            .coordinateSpace(.named(templatesListContentSpace))
+            .environment(\.templatesListRowFrames, $rowFrames)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
     }
 
     private func placed(width: CGFloat) -> some View {
@@ -3716,8 +3797,43 @@ private struct TemplateLayoutFocusRing: View {
     }
 }
 
+/// Places the numbers of blank lines without moving the number of a written line. A written line
+/// keeps the frame its own text measured, and a blank line takes a number only when the gap has
+/// one full line pitch for every interval. The trailing empty line has no written text to stand beside.
+enum TemplateLayoutLineNumberLogic {
+    struct Row: Identifiable, Equatable {
+        let id: Int
+        let middle: CGFloat
+    }
+
+    static func rows(found: [Row], written: [String], linePitch: CGFloat,
+                     trailingEmptyLine: Bool) -> [Row] {
+        var numbered: [Row] = []
+        for row in found {
+            let isTrailingEmpty = trailingEmptyLine && row.id == found.last?.id
+                && written.indices.contains(row.id - 1)
+                && written[row.id - 1].allSatisfy(\.isWhitespace)
+            if isTrailingEmpty { continue }
+            if let last = numbered.last, row.id > last.id + 1 {
+                let intervals = row.id - last.id
+                let distance = row.middle - last.middle
+                if linePitch > 0, distance >= CGFloat(intervals) * linePitch {
+                    let step = distance / CGFloat(intervals)
+                    for line in (last.id + 1)..<row.id
+                    where line <= written.count && written[line - 1].allSatisfy(\.isWhitespace) {
+                        numbered.append(Row(id: line, middle: last.middle + step * CGFloat(line - last.id)))
+                    }
+                }
+            }
+            // Every written line keeps its own frame, including an error line.
+            numbered.append(row)
+        }
+        return numbered
+    }
+}
+
 /// The source line numbers of a layout drawn as a document, each beside the first row of its line,
-/// as the plain text editor numbers the same lines. A blank line draws no row and so no number.
+/// as the plain text editor numbers the same lines.
 private struct TemplateLayoutLineNumbers: View {
     @ObservedObject var session: NotesBlockEditorSession
     let errorLine: Int?
@@ -3725,22 +3841,17 @@ private struct TemplateLayoutLineNumbers: View {
     /// The room the editor keeps above its text.
     let topInset: CGFloat
 
-    private struct Row: Identifiable {
-        let id: Int
-        let middle: CGFloat
-    }
-
-    private var rows: [Row] {
+    private var rows: [TemplateLayoutLineNumberLogic.Row] {
         let controller = session.controller
         let document = controller.document
         let sources = document.blocks.map { $0.serializedSource(lineEnding: document.lineEnding) }
         let starts = TranscriberLineNumberedEditorLogic.startLines(prefix: document.prefix, parts: sources,
                                                                    gaps: document.gaps)
         let shown = controller.textView.string as NSString
-        var found: [Row] = []
+        var found: [TemplateLayoutLineNumberLogic.Row] = []
         for (index, block) in document.blocks.enumerated() {
             guard let first = controller.blockFirstLines[block.id]?.middle else { continue }
-            found.append(Row(id: starts[index], middle: first))
+            found.append(TemplateLayoutLineNumberLogic.Row(id: starts[index], middle: first))
             // A block of several lines is numbered line by line while it shows each of them. A drawn
             // one, such as a table, has the number of its first line.
             guard !controller.drawnBlockIDs.contains(block.id),
@@ -3755,27 +3866,18 @@ private struct TemplateLayoutLineNumbers: View {
             for (offset, line) in lines.enumerated() {
                 if offset > 0, !line.isEmpty,
                    let frame = controller.frame(of: NSRange(location: location, length: 1)) {
-                    found.append(Row(id: starts[index] + offset, middle: frame.midY))
+                    found.append(TemplateLayoutLineNumberLogic.Row(id: starts[index] + offset, middle: frame.midY))
                 }
                 location += line.utf16.count + 1
             }
         }
-        // A blank line draws no row, so its number stands evenly between the numbers around it.
-        let written = (document.prefix + sources.indices.map {
-            sources[$0] + ($0 < document.gaps.count ? document.gaps[$0] : "")
-        }.joined()).split(omittingEmptySubsequences: false, whereSeparator: \.isNewline)
-        var numbered: [Row] = []
-        for row in found {
-            if let last = numbered.last, row.id > last.id + 1 {
-                let step = (row.middle - last.middle) / CGFloat(row.id - last.id)
-                for line in (last.id + 1)..<row.id
-                where line <= written.count && written[line - 1].allSatisfy(\.isWhitespace) {
-                    numbered.append(Row(id: line, middle: last.middle + step * CGFloat(line - last.id)))
-                }
-            }
-            numbered.append(row)
-        }
-        return numbered
+        let writtenText = document.serialized()
+        let written = writtenText.components(separatedBy: "\n")
+        return TemplateLayoutLineNumberLogic.rows(
+            found: found,
+            written: written,
+            linePitch: TranscriberLineNumberedEditor.linePitch,
+            trailingEmptyLine: writtenText.hasSuffix("\n"))
     }
 
     var body: some View {

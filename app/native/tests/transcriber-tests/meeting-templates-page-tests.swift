@@ -288,6 +288,22 @@ struct MeetingTemplatesPageTests {
         #expect(MeetingTemplatesPageLogic.scrollContentWidth(600, margin: 24, scrollerRoom: 0) == 600)
     }
 
+    @Test("A long templates list ends above its fade and More below band")
+    func templatesListFitsWholeRows() {
+        let ends: [CGFloat] = [36, 80, 124, 168, 212, 256, 300, 344, 388, 432, 476, 520]
+        let height = TemplatesMarginScrollLogic.fittedHeight(
+            contentHeight: 1000, rowEnds: ends, availableHeight: 500, rowHeight: 44, cueHeight: 24)
+        #expect(height == 480)
+        #expect(ends.filter { $0 <= height - 48 }.max() == 432)
+        #expect(TemplatesMarginScrollLogic.fittedHeight(
+            contentHeight: 400, rowEnds: ends, availableHeight: 500, rowHeight: 44, cueHeight: 24) == 500)
+        #expect(TemplatesMarginScrollLogic.fittedHeight(
+            contentHeight: 1000, rowEnds: [], availableHeight: 500, rowHeight: 44, cueHeight: 24) == 488)
+        // The scaled inputs already include the zoom, so the fit applies no second factor.
+        #expect(TemplatesMarginScrollLogic.fittedHeight(
+            contentHeight: 1500, rowEnds: [], availableHeight: 750, rowHeight: 66, cueHeight: 36) == 732)
+    }
+
     // Guards a Cancel that looked ready on an unchanged template and did nothing.
     @Test("Cancel rests exactly when Escape has nothing to do and no leave guard is open")
     func cancelFollowsEscape() {
@@ -814,7 +830,9 @@ extension MeetingTemplatesPageTests {
                               encoding: .utf8)
         #expect(view.contains("TemplatesMarginScroll(margin: margin, isList: true)"))
         #expect(view.contains("keepsSystemScroller: true"))
-        #expect(view.contains(".modifier(SidebarWholeRow())"))
+        #expect(view.contains(".modifier(TemplatesWholeRow())"))
+        #expect(view.contains("cuesAbove: snapsToWholeRows"))
+        #expect(view.contains("fadesOnlyCutRows: snapsToWholeRows"))
         #expect(view.contains("TemplatesStarterNotice(title: notice.title, message: notice.message)"))
         #expect(!view.contains("TranscriberNotice(style: .info, presentation: .panel, title: notice.title"))
     }
@@ -831,6 +849,12 @@ extension MeetingTemplatesPageTests {
         #expect(view.contains("emptyBlock(showsGlyph: false)"))
         #expect(view.contains("showsGlyph: showsGlyph"))
         #expect(view.contains("emptyBlock()\n            .transcriberEmptyPlacement"))
+        let parts = view.components(
+            separatedBy: "TemplatesMarginScroll(margin: margin, isList: true, snapsToWholeRows: false)")
+        let scrolling = try #require(parts.last?.components(separatedBy: "private var customHeader").first)
+        #expect(scrolling.contains(".padding(.top, TranscriberTheme.spacing16)"))
+        #expect(scrolling.contains(".padding(.bottom, TranscriberTheme.spacing16)"))
+        #expect(!scrolling.contains("TranscriberEmptyPlacementLogic.minimumTop"))
     }
 
     @Test("the one column editor names the kind of template beside Back")
@@ -2000,6 +2024,51 @@ extension MeetingTemplatesPageTests {
         }
         #expect(TranscriberLineNumberedEditorLogic.startLines(prefix: "", parts: ["a\r\n", "b"], gaps: ["\r\n"])
             == [1, 3])
+    }
+
+    @Test("Blank layout numbers yield when the gap is tight and written lines keep their frames")
+    func blankLayoutNumbersYield() {
+        typealias Row = TemplateLayoutLineNumberLogic.Row
+        let found = [Row(id: 1, middle: 10), Row(id: 2, middle: 15), Row(id: 4, middle: 50)]
+        let rows = TemplateLayoutLineNumberLogic.rows(
+            found: found,
+            written: ["A", "{{owner}}", "", "B"],
+            linePitch: 20,
+            trailingEmptyLine: false)
+        #expect(rows == found)
+    }
+
+    @Test("Blank layout numbers share a gap only when every interval has a full line pitch")
+    func blankLayoutNumbersShareEnoughRoom() {
+        typealias Row = TemplateLayoutLineNumberLogic.Row
+        let found = [Row(id: 1, middle: 10), Row(id: 4, middle: 70)]
+        let rows = TemplateLayoutLineNumberLogic.rows(
+            found: found,
+            written: ["A", "", "", "B"],
+            linePitch: 20,
+            trailingEmptyLine: false)
+        #expect(rows.map(\.id) == [1, 2, 3, 4])
+        #expect(rows.map(\.middle) == [10, 30, 50, 70])
+    }
+
+    @Test("The trailing empty layout line takes no number")
+    func trailingEmptyLayoutLineTakesNoNumber() {
+        typealias Row = TemplateLayoutLineNumberLogic.Row
+        let found = [Row(id: 1, middle: 10), Row(id: 3, middle: 50), Row(id: 4, middle: 70)]
+        let rows = TemplateLayoutLineNumberLogic.rows(
+            found: found,
+            written: ["A", "", "B", ""],
+            linePitch: 20,
+            trailingEmptyLine: true)
+        #expect(rows.map(\.id) == [1, 2, 3])
+        #expect(rows.map(\.middle) == [10, 30, 50])
+        let withoutEmptyRow = TemplateLayoutLineNumberLogic.rows(
+            found: Array(found.prefix(2)),
+            written: ["A", "", "B", ""],
+            linePitch: 20,
+            trailingEmptyLine: true)
+        #expect(withoutEmptyRow.map(\.id) == [1, 2, 3])
+        #expect(withoutEmptyRow.map(\.middle) == [10, 30, 50])
     }
 
     @Test("The formatting bar of a layout stands over a selection from the second line on, and under the first")
