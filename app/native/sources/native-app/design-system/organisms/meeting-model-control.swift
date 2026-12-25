@@ -114,13 +114,9 @@ struct MeetingModelControl: View {
         }
         .padding(.horizontal, m.rem(MeetingModelControlMetrics.horizontalInset))
         .frame(height: m.rem(size.controlSize.height))
-        .background(RoundedRectangle(cornerRadius: m.cornerSmall).fill(TranscriberTheme.surfacePrimary))
-        .overlay {
-            RoundedRectangle(cornerRadius: m.cornerSmall)
-                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
-                .allowsHitTesting(false)
-        }
-        .contentShape(Rectangle())
+        // The shared trigger face owns the fill, the edge, hover, open and the keyboard ring, and
+        // its hit shape reaches the control floor where this chip stands lower.
+        .transcriberTriggerChrome(.chip, size: size.controlSize)
     }
 
     @ViewBuilder
