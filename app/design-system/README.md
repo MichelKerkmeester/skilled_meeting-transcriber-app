@@ -1435,7 +1435,7 @@ The action control every page and sheet uses, from the one main action of a dial
 
 **Variants and sizes.** Three axes. `kind` has `primary`, `recording`, `secondary`, `raised`, `tinted`, `destructive`, `destructiveTinted` and `quiet`. `shape` has `rounded`, `capsule` and `circle` through `TranscriberControlShape.Form`. `state` has `rest`, `highlighted`, `pressed` and `disabled`. Primary, recording and success are lifted with a lower lip and an inset rim, secondary and raised carry a neutral edge, tinted carries a softer accent rim, and quiet, destructive and destructiveTinted stay flat. There is one size, so two actions beside each other always weigh the same.
 
-**States.** Rest, hover, pressed, keyboard focus and disabled are all read from one state record. Hover and keyboard focus raise one flat color step and press a second. Quiet controls show hover and press as neutral fills, never outlines, and only keyboard navigation draws a 2 point ring while a mouse click leaves none. Disabled controls render once, flat, as `surfacePrimary` with `textTertiary` and no extra opacity. A label's weight never changes with selection.
+**States.** Rest, hover, pressed, keyboard focus and disabled are all read from one state record. Hover and keyboard focus raise one flat color step and press a second. Quiet controls show hover and press as neutral fills, never outlines, and only keyboard navigation draws a 2 point ring while a mouse click leaves none. A button that opens a menu or panel stays filled as a pressed one, with a `borderStrong` edge, while that is open. Disabled controls render once, flat, as `surfacePrimary` with `textTertiary` and no extra opacity. A label's weight never changes with selection.
 
 **Keyboard and accessibility.** Maps to the native button role, with Space or Return running the action and the platform focus ring replaced by the shared 2 point `accentText` ring, which shows only after keyboard navigation moved focus. VoiceOver reads the label, the button trait and the disabled state. An icon-only control carries its own accessibility label and help text, because a decorative glyph is hidden from VoiceOver. The action never waits for the press animation, and Reduce Motion removes the scale and color fades while keeping the instant state change.
 
@@ -2372,7 +2372,7 @@ The Menu panel's generic pull-down trigger: any label that opens the List or Lis
 
 **Variants and sizes.** No visual axis. The trigger picks the `list` variant when it carries no field and the `listWithField` variant when it carries a placeholder, footer or tip. A caller may pass a wider width in unzoomed points, `footerActions` for the fixed clickable footer, `selectedID` for the row highlighted on open, and `header` for content above the list. The label keeps its own chip, field or button styling, with an optional Skilled Transcriber button kind applied through the modifier.
 
-**States.** The trigger keeps its label's own rest, hover, pressed, focused and disabled states. While its panel is open, the panel draws over the anchor and the surface keeps its trigger drawn. Disabled follows the label's own disabled drawing. The opened rows carry the Menu panel states.
+**States.** The trigger keeps its label's own rest, hover, pressed, focused and disabled states. Every open trigger reads as pressed and has a `borderStrong` edge. While its panel is open, the panel draws over the anchor and the surface keeps its trigger drawn. Disabled follows the label's own disabled drawing. The opened rows carry the Menu panel states.
 
 **Keyboard and accessibility.** Maps to the WAI-ARIA menu button. A click, Return, Space or Down opens the List variant below the trigger, left edges aligned with a 4 point gap and the trigger width as the floor, flipping above when there is no room. Inside, the panel owns arrows, type-to-select, Return and Escape. VoiceOver reads the trigger's title as a button with the hint Opens a menu. The opened panel is a real accessibility menu through `TranscriberMenuPanelAccessibilityView`.
 
@@ -2919,7 +2919,7 @@ The one control that picks how a meeting listens, Live meeting or In person. Tie
 
 **Anatomy.** A track on `surfacePrimary` with a 1 point `surfaceBorder` edge holding one segment per offered mode. Each segment is a glyph and, in the named style, a visible label. The selected segment takes the tinted plate and selection outline.
 
-**Variants and sizes.** One axis, `style`, with `icon` and `named`, and one axis, `size`, with `mini` and `compact`. Named segments are 132 points wide for Live meeting and 112 for In person at 26 points high. A no-link event offers In person alone.
+**Variants and sizes.** One axis, `style`, with `icon` and `named`, and one axis, `size`, with `mini` and `compact`. Named segments are 132 points wide for Live meeting and 112 for In person. The track with its 2 point inset stands at a control height, so a named segment is 26 points high alone in its row and 24 beside another control, and an icon segment 18. A no-link event offers In person alone.
 
 **States.** Rest, hover, pressed, focused and selected from `TranscriberButtonStyle`. Disabled glyphs use `textTertiary`. Selected text is `accentText` and unselected `textSecondary`.
 
