@@ -47,6 +47,10 @@ other than `DEFAULT_RESOURCE` loads before an intent selects it.
 - **`RESUMMARIZE`**: resummarize, re-summarize, regenerate summaries, regenerate all summaries, resummarize meetings, re-summarize meetings, resummarize all meetings, re-summarize all meetings, updated template, updated templates, refresh summaries, rebuild summaries, batch summaries, batch resummarize. Loads `references/batch-resummarize.md`.
 - **`CLI`**: transcriber-cli, Skilled Transcriber cli, the cli, cli command, cli help, transcription model, which model, transcribe, dictation, Skilled Transcriber templates, model terms. Loads `references/cli-capabilities.md`.
 - **`HISTORY`**: setup to-do, open items of the setup, to-do list, todo list, what changed, history, decided, biscotti, minutes app, trash, automatic, automatically, turn on. Loads `references/history-and-open-items.md`.
+- **`USER_GUIDE`**: Skilled Transcriber user guide, Skilled Transcriber steps, Skilled Transcriber keyboard shortcuts, meeting filing rules, Skilled Transcriber help. Loads `references/user-guide.md`.
+- **`REVIEW_STANDARDS`**: review standards, Skilled Transcriber review, code review checklist, review severity levels, review priorities. Loads `references/review-standards.md`.
+- **`CODE_CONVENTIONS`**: code conventions, fork code conventions, swift header comment rules, kebab case file names, sk-code-skilled-transcriber swift reference. Loads `references/code-conventions.md`.
+- **`UPSTREAM_IDEAS`**: upstream ideas, review upstream releases, upstream project ideas. Loads `references/upstream-ideas.md`.
 - **`APP`**: app reference, `Skilled Transcriber app`, fork, keychain, where are my api keys, chat architecture, ask meetings, history skills, slash skills, typography, font, medasr, phonon, cleanup model, cleanup models, screen recording. Loads `references/app/README.md`, whose table picks the one app reference a request needs.
 
 Every route loads `references/system-map.md` first as `DEFAULT_RESOURCE`.
@@ -78,6 +82,10 @@ INTENT_SIGNALS = {
     "RESUMMARIZE": {"weight": 5, "keywords": ["resummarize", "re-summarize", "regenerate summaries", "regenerate all summaries", "resummarize meetings", "re-summarize meetings", "resummarize all meetings", "re-summarize all meetings", "updated template", "updated templates", "refresh summaries", "rebuild summaries", "batch summaries", "batch resummarize"]},
     "CLI": {"weight": 3, "keywords": ["transcriber-cli", "Skilled Transcriber cli", "the cli", "cli command", "cli help", "transcription model", "which model", "transcribe", "dictation", "Skilled Transcriber templates", "model terms"]},
     "HISTORY": {"weight": 3, "keywords": ["setup to-do", "open items of the setup", "to-do list", "todo list", "what changed", "history", "decided", "biscotti", "minutes app", "trash", "automatic", "automatically", "turn on"]},
+    "USER_GUIDE": {"weight": 3, "keywords": ["Skilled Transcriber user guide", "Skilled Transcriber steps", "Skilled Transcriber keyboard shortcuts", "meeting filing rules", "Skilled Transcriber help"]},
+    "REVIEW_STANDARDS": {"weight": 4, "keywords": ["review standards", "Skilled Transcriber review", "code review checklist", "review severity levels", "review priorities"]},
+    "CODE_CONVENTIONS": {"weight": 4, "keywords": ["code conventions", "fork code conventions", "swift header comment rules", "kebab case file names", "sk-code-skilled-transcriber swift reference"]},
+    "UPSTREAM_IDEAS": {"weight": 4, "keywords": ["upstream ideas", "review upstream releases", "upstream project ideas"]},
     "APP": {"weight": 4, "keywords": ["app reference", "Skilled Transcriber app", "fork", "keychain", "where are my api keys", "chat architecture", "ask meetings", "history skills", "slash skills", "typography", "font", "medasr", "phonon", "cleanup model", "cleanup models", "screen recording"]},
 }
 
@@ -92,6 +100,10 @@ RESOURCE_MAP = {
     "RESUMMARIZE": ["references/batch-resummarize.md"],
     "CLI": ["references/cli-capabilities.md"],
     "HISTORY": ["references/history-and-open-items.md"],
+    "USER_GUIDE": ["references/user-guide.md"],
+    "REVIEW_STANDARDS": ["references/review-standards.md"],
+    "CODE_CONVENTIONS": ["references/code-conventions.md"],
+    "UPSTREAM_IDEAS": ["references/upstream-ideas.md"],
     "APP": ["references/app/README.md"],
 }
 
@@ -116,6 +128,7 @@ def _guard_in_skill(relative_path: str) -> str:
     return resolved.relative_to(SKILL_ROOT).as_posix()
 
 def _keyword_matches(keyword, text):
+    keyword = keyword.lower()
     # Whole words only, so "move" never fires inside "remove", "the cli" never inside
     # "the client" and "transcribe" never inside "re-transcribe". A trailing s, es, d
     # or ed counts, and so does ing, with a final e dropped: "folders", "moved",

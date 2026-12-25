@@ -1,0 +1,13 @@
+{
+  "workflowMode": "sk-cli--skilled-transcriber",
+  "packet": ".",
+  "leafRoots": [
+    "references",
+    "assets",
+    "feature-catalog",
+    "manual-testing-playbook"
+  ],
+  "excludeIndexFiles": true,
+  "resourceContractVersion": 1,
+  "_note": "Standalone single-mode manifest config. Scripts and tests are runtime code rather than documentation leaves. Run ci-skill-root-metadata.cjs --fix to generate leaf-manifest.json and leaf-aliases.json together."
+}
