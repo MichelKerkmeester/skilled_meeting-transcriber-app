@@ -27,7 +27,7 @@ enum TodayStateShots {
                  events: 1),
             shot("today-band-many", "The compact Today band with nine meetings coming up: one row with a soft edge and the two arrows",
                  events: 9, isCompact: true),
-            shot("today-band-paused", "The live card of a paused meeting: Paused in amber, the recorded length standing still and Stop",
+            shot("today-band-paused", "The live card of a paused meeting at the narrow card width: Paused in amber, the recorded length standing still and the word Stop without its key cap",
                  meetings: [meeting(1, "Quillet standup", hour: 10, status: .recording)],
                  events: 1, recordingID: 1, isPaused: true),
             shot("today-band-mode-switch", "A capture mode switch in flight: the mode signs of the live card and the next one are off until it is applied",

@@ -1583,8 +1583,8 @@ private struct TodayCardView: View {
     }
 
     private func liveFooter(_ form: TodayLiveFooterForm, rowAction: TodayCardRowAction) -> some View {
-        // Tight enough that the badge, Stop and its key cap stand together on a narrow card.
-        HStack(spacing: TranscriberTheme.spacing4) {
+        // The tight row gives a paused card its badge and Stop word before the key cap.
+        HStack(spacing: TranscriberTheme.spacing2) {
             if form.showsBadge {
                 TranscriberBadge(text: "● " + TranscriberRecordingBarLogic.stateLabel(isPaused: isLivePaused),
                                  tone: isLivePaused ? .warning : .destructive)
@@ -1596,17 +1596,17 @@ private struct TodayCardView: View {
     }
 
     /// The action row is the one control of the footer that stops or joins, with its word and key
-    /// cap as its click target. Stop, the next card and the selected one draw it as a bordered
-    /// button as high as the footer, the others once the pointer is on the card. The card's named action reads
-    /// `spokenShortcut` in words while the visible row stays hidden from VoiceOver, so one action
+    /// cap as its click target. Stop draws a bordered compact button, and the next card and the
+    /// selected one draw theirs as high as the footer. The others appear once the pointer is on the
+    /// card. The card's named action reads `spokenShortcut` in words while the visible row stays hidden from VoiceOver, so one action
     /// is read per card and the row is not read twice. A button that leads the footer hangs its face
     /// into the card's inset, so its word stands on the line of the time and the title whether or
     /// not the face is drawn. One that follows the badge stays clear of it.
     private func rowButton(_ row: TodayCardRowAction, showsLabel: Bool, showsShortcut: Bool,
                            leadsFooter: Bool) -> some View {
         let showsFace = row.action == .stop || isNext || isSelected || isHovering
-        // The compact footer is as low as the compact button, which keeps the regular click area.
-        let size: TranscriberControlSize = isCompact ? .compact : .regular
+        // Stop keeps the compact face in either footer, with the regular click area.
+        let size: TranscriberControlSize = isCompact || row.action == .stop ? .compact : .regular
         return Button { runRowAction(row) } label: {
             rowLabel(row, showsLabel: showsLabel, showsShortcut: showsShortcut)
         }
@@ -1834,7 +1834,7 @@ private enum MeetingsTodayOverviewMetrics {
     static var cardHorizontalInset: CGFloat { TranscriberTheme.spacing12 }
     /// The side room inside the face of the row button, which a button that leads the footer hangs back.
     static var rowLabelInset: CGFloat { TranscriberTheme.spacing8 }
-    static var stopLabelInset: CGFloat { TranscriberTheme.spacing4 }
+    static var stopLabelInset: CGFloat { TranscriberTheme.spacing2 }
     static let wideCardWidth: CGFloat = 180
     static var disclosureIconBox: CGFloat { rem(TodayHeaderLogic.disclosureIconBox) }
     static var disclosureCorner: CGFloat { rem(7) }

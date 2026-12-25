@@ -996,6 +996,19 @@ struct TodayBandPageTests {
         ])
     }
 
+    @Test("The paused footer keeps Paused and the Stop word while its key cap leaves")
+    func pausedFooterKeepsBadgeAndStopWord() throws {
+        let forms = TodayCardFooterLogic.liveForms(isPaused: true)
+        let withoutShortcut = try #require(forms.first { $0.showsBadge && $0.showsStopLabel && !$0.showsShortcut })
+        #expect(withoutShortcut == TodayLiveFooterForm())
+        let source = try String(contentsOf: URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("sources/native-app/meetings-today-overview.swift"), encoding: .utf8)
+        #expect(source.contains("HStack(spacing: TranscriberTheme.spacing2) {\n            if form.showsBadge"))
+        #expect(source.contains("static var stopLabelInset: CGFloat { TranscriberTheme.spacing2 }"))
+        #expect(source.contains("let size: TranscriberControlSize = isCompact || row.action == .stop ? .compact : .regular"))
+    }
+
     @Test("On a very wide page a card and a meeting row stop growing",
           arguments: [FolderBrowserViewMode.list, .columns])
     func veryWidePage(view: FolderBrowserViewMode) async throws {
