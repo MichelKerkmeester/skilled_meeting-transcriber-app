@@ -119,6 +119,7 @@ private struct TranscriberTriggerChrome: ViewModifier {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.transcriberZoomExempt) private var exempt
     @State private var isHovered = false
+    @State private var modality = TranscriberFocusModality.shared
     private var m: TranscriberMetrics { exempt ? .fixed : .live }
 
     func body(content: Content) -> some View {
@@ -128,6 +129,10 @@ private struct TranscriberTriggerChrome: ViewModifier {
             isHovered: isHovered, isOpen: open, isPressed: isPressed || environmentPressed,
             isEnabled: isEnabled, forced: forced)
         let shape = RoundedRectangle(cornerRadius: face.cornerRadius(m))
+        // A click focuses a trigger too, and must leave no edge on a bare one.
+        let keyboardFocused = TranscriberFocusRingLogic.shows(
+            isFocused: focused, keyboardNavigation: modality.lastInput == .keyboard,
+            forced: interaction.showsFocus, isEnabled: interaction.looksEnabled)
         let height = size?.height ?? face.minimumHeight
         // A face that keeps the height of its label has no known height to make up.
         let hitOutset = height.map { TranscriberHitFloor.verticalOutset(height: $0) } ?? 0
@@ -145,8 +150,9 @@ private struct TranscriberTriggerChrome: ViewModifier {
                            value: interaction)
             }
             .overlay {
-                if face.showsBorder(isHovered: interaction.showsHover, isOpen: open,
-                                    isFocused: focused || interaction.showsFocus) {
+                // A press keeps the edge that hover showed.
+                if face.showsBorder(isHovered: interaction.showsHover || interaction.showsPressed, isOpen: open,
+                                    isFocused: keyboardFocused) {
                     shape.strokeBorder(TranscriberTriggerChromeLogic.edge(isOpen: open, looksEnabled: interaction.looksEnabled),
                                        lineWidth: TranscriberTheme.hairline)
                         .allowsHitTesting(false)

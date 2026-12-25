@@ -311,4 +311,66 @@ struct ItemContextMenuTests {
         let focused = try pixels(.focused)
         #expect(focused != rest, "the focused label draws as at rest")
     }
+
+    // MARK: - OPEN TRIGGERS
+
+    /// Guards a button trigger that looked closed while its menu was open.
+    @Test("an open button trigger is filled as a pressed one and takes an edge", arguments: [
+        TranscriberButtonStyle.Kind.secondary, .raised, .quiet,
+    ])
+    func openButtonTriggerReadsAsPressed(kind: TranscriberButtonStyle.Kind) throws {
+        func drawn(isOpen: Bool = false, state: TranscriberForcedInteractionState? = nil) throws -> NSBitmapImageRep {
+            let button = Button {} label: { Color.clear.frame(width: 60, height: 28) }
+                .buttonStyle(.transcriber(kind))
+                .environment(\.transcriberTriggerIsOpen, isOpen)
+                .environment(\.transcriberForcedInteractionState, state)
+            let renderer = ImageRenderer(content: button)
+            renderer.scale = 2
+            return NSBitmapImageRep(cgImage: try #require(renderer.cgImage))
+        }
+        func centre(_ image: NSBitmapImageRep) -> NSColor? {
+            image.colorAt(x: image.pixelsWide / 2, y: image.pixelsHigh / 2)
+        }
+        let rest = try drawn()
+        let open = try drawn(isOpen: true)
+        #expect(centre(open) == centre(try drawn(state: .pressed)))
+        #expect(centre(open) != centre(rest))
+        let edge = try #require(open.colorAt(x: open.pixelsWide / 2, y: 0))
+        let fill = try #require(centre(open))
+        #expect(edge != fill, "the open trigger has no edge")
+    }
+
+    /// Guards a model chip that answered its open panel with a faint fill and no edge.
+    @Test("the menu chip label is bare at rest and takes an edge while its panel is open")
+    func menuChipLabelShowsItsOpenPanel() throws {
+        func alphas(isOpen: Bool) throws -> (edge: CGFloat, fill: CGFloat) {
+            let label = TranscriberMenuChipLabel(glyph: "sparkles", text: "Model")
+                .environment(\.transcriberTriggerIsOpen, isOpen)
+            let renderer = ImageRenderer(content: label)
+            renderer.scale = 2
+            let image = NSBitmapImageRep(cgImage: try #require(renderer.cgImage))
+            let edge = try #require(image.colorAt(x: image.pixelsWide / 2, y: 0))
+            // Inside the edge and left of the glyph.
+            let fill = try #require(image.colorAt(x: 4, y: image.pixelsHigh / 2))
+            return (edge.alphaComponent, fill.alphaComponent)
+        }
+        let rest = try alphas(isOpen: false)
+        #expect(rest.edge == 0 && rest.fill == 0)
+        let open = try alphas(isOpen: true)
+        #expect(open.fill > 0)
+        #expect(open.edge > open.fill)
+    }
+
+    /// Guards a pressed label that lost the edge its hover had shown.
+    @Test("a pressed bare trigger keeps its edge")
+    func pressedBareTriggerKeepsItsEdge() throws {
+        let label = Color.clear.frame(width: 60, height: 20)
+            .transcriberTriggerChrome(.bare, isPressed: true, isFocused: false)
+        let renderer = ImageRenderer(content: label)
+        renderer.scale = 2
+        let image = NSBitmapImageRep(cgImage: try #require(renderer.cgImage))
+        let edge = try #require(image.colorAt(x: image.pixelsWide / 2, y: 0))
+        let fill = try #require(image.colorAt(x: image.pixelsWide / 2, y: image.pixelsHigh / 2))
+        #expect(edge.alphaComponent > fill.alphaComponent)
+    }
 }

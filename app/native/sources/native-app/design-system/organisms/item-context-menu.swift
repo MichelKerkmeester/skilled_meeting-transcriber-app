@@ -879,6 +879,8 @@ private struct TranscriberTriggerButton<Label: View>: View {
         if let kind, face == nil {
             Button(action: action) { openAwareLabel }
                 .buttonStyle(.transcriber(kind))
+                // The button style draws the face here, outside the label.
+                .environment(\.transcriberTriggerIsOpen, isOpen)
         } else {
             // The press style draws nothing and, unlike the system's plain style, dims nothing: a
             // label that is off mutes its own inks, once, and a page behind a panel keeps its look.
@@ -1087,13 +1089,9 @@ struct TranscriberMenuFieldLabel: View {
 struct TranscriberMenuChipLabel: View {
     let glyph: String
     let text: String
-    @State private var hovering = false
-    @Environment(\.isFocused) private var isFocused
     @Environment(\.transcriberLooksEnabled) private var isEnabled
-    @Environment(\.transcriberTriggerIsOpen) private var isOpen
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
         HStack(spacing: TranscriberMenuChipMetrics.contentSpacing) {
             TranscriberStoredIcon(symbol: glyph, size: TranscriberTheme.glyphSmall)
                 .accessibilityHidden(true)
@@ -1108,11 +1106,9 @@ struct TranscriberMenuChipLabel: View {
         .foregroundStyle(isEnabled ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
         .padding(.horizontal, TranscriberTheme.spacing4)
         .frame(height: TranscriberMenuChipMetrics.height)
-        .background((hovering || isOpen) && isEnabled ? TranscriberTheme.backgroundHover : Color.clear, in: shape)
-        // The trigger's press style draws nothing, so the chip draws the ring itself.
-        .transcriberFocusRing(shape, isFocused: isFocused)
-        .contentShape(shape)
-        .onHover { hovering = $0 }
+        // The bare face: nothing at rest, and the same answer to hover, press and an open panel as
+        // every other trigger.
+        .transcriberTriggerChrome(.bare)
     }
 }
 

@@ -102,7 +102,10 @@ extension DesignSystemAtomTests {
         #expect(source.contains("m.rem(size.sidePadding)"))
         #expect(TranscriberButtonStyle.hitOutset(size: .compact, extendsHitArea: true) == 3)
         #expect(TranscriberButtonStyle.hitOutset(size: .regular, extendsHitArea: true) == 0)
-        #expect(TranscriberButtonStyle.hitOutset(size: .compact, extendsHitArea: false) == 0)
+        // A compact button reaches the hit floor on its own and draws no larger.
+        #expect(TranscriberButtonStyle.hitOutset(size: .compact, extendsHitArea: false) == 1)
+        #expect(TranscriberButtonStyle.hitOutset(size: .regular, extendsHitArea: false) == 0)
+        #expect(TranscriberButtonStyle.hitOutset(size: nil, extendsHitArea: false) == 0)
         #expect(TranscriberButtonLabel("Save").trailing == nil)
     }
 

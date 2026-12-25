@@ -50,7 +50,8 @@ struct TranscriberButtonStyle: ButtonStyle {
     /// the plate.
     var disabledPlate = true
     /// True for a compact recovery action in the main window: the hit area becomes as high as a
-    /// regular control while the drawn size stays.
+    /// regular control while the drawn size stays. Without it a compact one still takes the hit
+    /// floor.
     var extendsHitArea = false
     /// False lets a caller own the height of a filled or bordered button, such as a segment
     /// framed inside its track, instead of keeping the regular 28 point minimum.
@@ -59,10 +60,12 @@ struct TranscriberButtonStyle: ButtonStyle {
     /// neighbours stand too close to grow sideways.
     var verticalHitOutset: CGFloat = 0
 
-    /// How far the hit area reaches past the drawn control on each side, in plain points.
+    /// How far the hit area reaches past the drawn control on each side, in plain points. A named
+    /// size drawn under the hit floor reaches it without being asked.
     static func hitOutset(size: Size?, extendsHitArea: Bool) -> CGFloat {
-        guard extendsHitArea else { return 0 }
-        return max(0, Size.regular.height - (size ?? .compact).height) / 2
+        if extendsHitArea { return max(0, Size.regular.height - (size ?? .compact).height) / 2 }
+        guard let size else { return 0 }
+        return TranscriberHitFloor.verticalOutset(height: size.height)
     }
 
     func makeBody(configuration: Configuration) -> some View {
@@ -202,6 +205,7 @@ struct TranscriberButtonChrome: View {
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
     @Environment(\.transcriberZoomExempt) private var exempt
     @Environment(\.transcriberForcedInteractionState) private var forcedInteraction
+    @Environment(\.transcriberTriggerIsOpen) private var isTriggerOpen
     @Environment(\.controlSize) private var controlSize
     @Environment(\.font) private var inheritedFont
     /// Actual size under the notch, floating panels and guides; the main window zoom elsewhere.
@@ -216,6 +220,12 @@ struct TranscriberButtonChrome: View {
     }
 
     private var state: TranscriberControlState { interaction.state }
+
+    private var showsOpen: Bool { isTriggerOpen && interaction.looksEnabled }
+
+    /// The state the face is painted in. An open trigger reads as pressed. It does not compress,
+    /// because that answers the pointer alone.
+    private var paintState: TranscriberControlState { showsOpen ? .pressed : state }
 
     /// The minimum the style keeps, so a filled or bordered button without an explicit size
     /// stands at the regular 28 point height its regular label is set for.
@@ -301,12 +311,16 @@ struct TranscriberButtonChrome: View {
                             .allowsHitTesting(false)
                     }
                 }
-                .animation(TranscriberMotion.stateColorAnimation(pressed: state == .pressed, reduceMotion: reduceMotion), value: state)
+                .animation(TranscriberMotion.stateColorAnimation(pressed: paintState == .pressed, reduceMotion: reduceMotion), value: paintState)
             }
             .overlay {
                 // The focus ring takes the place of the border, so the two never draw at once.
                 if showsFocus {
                     EmptyView()
+                } else if showsOpen {
+                    // Also for a kind with no resting edge, so open never looks like a press.
+                    face.strokeBorder(TranscriberTheme.borderStrong, lineWidth: TranscriberTheme.hairline)
+                        .allowsHitTesting(false)
                 } else if bordered && isStyleEnabled {
                     face.strokeBorder(
                         kind == .destructiveTinted ? TranscriberTheme.recording.opacity(0.2) : TranscriberTheme.surfaceBorder,
@@ -349,9 +363,9 @@ struct TranscriberButtonChrome: View {
         }
     }
 
-    /// Depth shows at rest and on hover/focus only; pressed and disabled controls are flat.
+    /// Depth shows at rest and on hover/focus only; pressed, open and disabled controls are flat.
     private var isRaised: Bool {
-        state == .rest || state == .highlighted
+        paintState == .rest || paintState == .highlighted
     }
 
     private var lipOpacity: Double {
@@ -385,7 +399,7 @@ struct TranscriberButtonChrome: View {
         // textTertiary label, so a disabled control never carries a second dimming pass.
         if isBare { return .clear }
         if !isStyleEnabled || state == .disabled { return TranscriberTheme.surfacePrimary }
-        switch (kind, state) {
+        switch (kind, paintState) {
         case (.primary, _):
             return TranscriberTheme.accent
         case (.recording, _):
@@ -413,7 +427,7 @@ struct TranscriberButtonChrome: View {
 
     /// Neutral feedback steps; accent fills shade away from their label instead.
     private var stateOverlay: Color {
-        switch (kind, state) {
+        switch (kind, paintState) {
         case (.primary, .pressed), (.recording, .pressed):
             return TranscriberTheme.shadow.opacity(TranscriberTheme.stateOverlayPressed)
         case (.primary, .highlighted), (.recording, .highlighted):
