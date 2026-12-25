@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 The Parakeet Live model is the default live caption backend and writes fast English captions during meetings.
 
-A person meets it as the "Parakeet Live" card under the "Live meetings" heading of the "Models" screen. The card carries a "~430 MB" size label and the summary "Fast English captions during meetings." It is the backend the app picks when nothing else is chosen, and the command line accepts it as `parakeet-eou-320ms`.
+A person meets it as the "Parakeet Live" card under the "Live meetings" heading of the "Models" screen. The card carries a "~430 MB" size label and its pane reads "Fast English captions during meetings. This is a preview. Your meeting model creates the transcript you keep." It is the backend the app picks when nothing else is chosen, and the command line accepts it as `parakeet-eou-320ms`.
 
 ---
 
@@ -23,7 +23,7 @@ A person meets it as the "Parakeet Live" card under the "Live meetings" heading 
 
 `MeetingLiveCaptionBackend.parakeetRealtimeEOU` declares the backend with the raw value `parakeet_realtime_eou`, and `defaultBackend` returns it, so a setup that never chose a live caption backend uses this one. The model store `MeetingLiveCaptionModelStore` holds the label "Parakeet Live", the size label "~430 MB", the model id `ModelSourceTable.parakeetRealtimeEOU320` and the repository `Repo.parakeetEou320`. Its download plan is `ManagedASRModelPlans.parakeetRealtimeEOU320()`.
 
-The "Models" screen draws the card under the "Live meetings" heading with the summary "Fast English captions during meetings." When the model is downloaded but not active, the pane offers "Set active", which calls `setLiveBackend(.parakeetRealtimeEOU)`. A "Delete" action removes the downloaded files after a confirmation. The model supports English only, which `MeetingModelMenu.supported` reports for this backend.
+The "Models" screen draws the card under the "Live meetings" heading with the pane text "Fast English captions during meetings. This is a preview. Your meeting model creates the transcript you keep." When the model is downloaded but not active, the pane offers "Set active" (and the action panel offers the same action), which sets `meetingLiveCaptionBackend` to `parakeet_realtime_eou` and turns on `enableLiveStreamingPartials`. A "Delete" action removes the downloaded files after a confirmation. The model supports English only, which `MeetingModelLanguages.supported(by:)` reports for this backend.
 
 The command line accepts the model as `parakeet-eou-320ms` in `transcriber-cli transcribe --model` and routes it to the streaming transcriber.
 

@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 The Phonon-2.5 backend loads a FluidAudio Core ML model and transcribes dictation in 25 languages on the Mac.
 
-A person meets it as the "Phonon-2.5" card on the "Models" screen. The card carries a "~290 MB" size label, a Fermion Research attribution line with a CC BY 4.0 license link and the same variant and language controls as the other FluidAudio models. The command line accepts it as `phonon-2.5`.
+A person meets it as the "Phonon-2.5" card on the "Models" screen. The card carries a "~290 MB" size label, a Fermion Research attribution line with a CC BY 4.0 license link and the same "Language" menu as the other FluidAudio models. The command line accepts it as `phonon-2.5`.
 
 ---
 
@@ -25,7 +25,7 @@ A person meets it as the "Phonon-2.5" card on the "Models" screen. The card carr
 
 `FluidAudioModel.plan` maps the model id to `ManagedASRModelPlans.phonon25()`, which downloads the preprocessor, encoder, decoder, joint decision and vocabulary files from the project's mirror and validates them before the model loads. `ParakeetRuntimePolicy.requiresMacOS15` returns true for this model, so `FluidAudioTranscriber` throws `TranscriberError.requiresMacOS15("Phonon-2.5")` on an older macOS before it downloads anything. `ParakeetRuntimePolicy.encoderComputeUnits` picks the CPU and GPU compute units for its dense encoder.
 
-The card's pane shows a "Language" menu that filters the writing script, the same control the other FluidAudio models carry. Below the actions the card shows a terms line that names Fermion Research, links to the model page on Hugging Face and states the Core ML conversion under CC BY 4.0. The command line accepts the model as `phonon-2.5` in `transcriber-cli transcribe --model`.
+The card's pane shows a "Language" menu that filters the writing script, the same control the other FluidAudio models carry. Under the Size and Status facts the card shows a terms line that names Fermion Research, links to the model page on Hugging Face and states the Core ML conversion under CC BY 4.0, above the "Language" menu and the action buttons. The command line accepts the model as `phonon-2.5` in `transcriber-cli transcribe --model`.
 
 ---
 

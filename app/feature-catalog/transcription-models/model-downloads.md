@@ -26,7 +26,7 @@ The `download` method on `ModelDownloadCoordinator` takes a `ModelDownloadManife
 
 `ModelDownloadManifest` holds the files for one model revision. Each `ModelDownloadFile` carries a relative path, a remote URL, an optional expected size and an optional SHA-256 digest. A path that would leave the destination directory is rejected. The coordinator checks free disk space before the transfer starts when every file states its size. It asks for the bytes that are still missing plus 512 MB, so a paused download needs no room for what it already has. It writes each file to a partial file, and moves the partial file into place with `moveAtomically` when it is complete. A transient failure is retried with a growing pause. `ModelDownloadError` reports a stalled transfer, a size or checksum mismatch, a changed ETag and a conflicting in-flight download as readable text.
 
-Progress arrives as `ModelDownloadProgress` snapshots. `ModelDownloadPhase` runs through `downloading`, `preparing`, `ready`, `paused` and `failed`. A snapshot carries the current file, `completedBytes`, `totalBytes`, `bytesPerSecond`, `estimatedSecondsRemaining` and `retryCount`. `fractionCompleted` returns a value between zero and one, or nil when no total is known. In the "Models" screen the card shows a progress bar, a phase label such as "Downloading" or "Preparing", the current file name and the byte and time detail, and a "Pause" button stops the transfer.
+Progress arrives as `ModelDownloadProgress` snapshots. `ModelDownloadPhase` runs through `downloading`, `preparing`, `ready`, `paused` and `failed`. A snapshot carries the current file, `completedBytes`, `totalBytes`, `bytesPerSecond`, `estimatedSecondsRemaining` and `retryCount`. `fractionCompleted` returns a value between zero and one, or nil when no total is known. In the "Models" screen the card shows a progress bar, a phase label such as "Downloading" or "Preparing", the current file name and the byte and time detail, and a "Pause download" button stops the transfer.
 
 ---
 
@@ -39,7 +39,7 @@ Progress arrives as `ModelDownloadProgress` snapshots. `ModelDownloadPhase` runs
 | `native/sources/transcriber-core/model-download-coordinator.swift` | Shared | line 288: ModelDownloadCoordinator runs one shared job per model and destination, resumes partial files and reports progress |
 | `native/sources/transcriber-core/managed-asr-model-downloads.swift` | Shared | ManagedASRModelDownloader resolves the manifest and passes the destination and the progress handlers to the coordinator |
 | `native/sources/transcriber-core/hugging-face-model-manifest-resolver.swift` | Shared | HuggingFaceModelManifestResolver turns a repository tree into a size-aware manifest |
-| `native/sources/native-app/models-view.swift` | Handler | The model card shows the progress bar, the phase label and the "Pause" button |
+| `native/sources/native-app/models-view.swift` | Handler | The model card shows the progress bar, the phase label and the "Pause download" button |
 
 ### Validation And Tests
 
