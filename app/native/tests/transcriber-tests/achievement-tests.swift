@@ -138,7 +138,7 @@ struct AchievementTests {
         // 99,600 of 100,000 words must not read as the goal reached.
         let close = Achievement(track: .words, count: 99_600, unlockedTiers: 4, unlocked: Self.day1)
         let line = try #require(AchievementPresentation.tileLine(close, now: Self.day1))
-        #expect(line == "\(day) · \(99_600.formatted(compact)) of \(100_000.formatted(compact))")
+        #expect(line == "\(day) · \(99_600.formatted(compact))\u{00A0}of\u{00A0}\(100_000.formatted(compact))")
         #expect(99_600.formatted(compact) != 100_000.formatted(compact))
         let done = Achievement(track: .streak, count: 140, unlockedTiers: 6, unlocked: Self.day1)
         #expect(AchievementPresentation.tileLine(done, now: Self.day1) == "\(day) · Every tier")

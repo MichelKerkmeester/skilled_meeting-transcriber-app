@@ -197,6 +197,9 @@ struct TranscriberStatStrip: View {
                 label(item)
             }
             value(item)
+                // A grid keeps one row height whether its lines fit or not, so the page stays put
+                // when longer figures replace the loading ones.
+                .frame(minHeight: isGrid ? TranscriberChartMetrics.sparklineHeight : nil)
             caption(item)
         }
         .padding(.leading, TranscriberStatStripMetrics.cardPadding)

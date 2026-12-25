@@ -653,7 +653,7 @@ struct SettingsReviewTests {
         let view = try? Self.source("models-view.swift")
         #expect(view?.contains("ModelsDownloadLogic.summary") == true)
         #expect(view?.contains("summary.transferredText") == true)
-        #expect(view?.contains("fraction: fallbackProgress") == true)
+        #expect(view?.contains("fallbackProgress: fallbackProgress") == true)
         #expect(view?.contains("pauseOnReturn") != true)
     }
 
