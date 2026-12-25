@@ -8,7 +8,7 @@ The inline editable table of the Dictionary and People pages: a sortable header,
 
 **States.** Rest, hover, focused, open, editing, selected and disabled. A cell whose panel is open, such as the Dictionary's Match value, wears the pressed fill with a `borderStrong` edge. A focused cell shows the edit field with the shared focus ring inside it, hover shows the cell hairline and a selected row uses the selection plate. An invalid cell shows the destructive edge, inside the ring while it is focused. Text never moves between these states.
 
-**Keyboard and accessibility.** Grid semantics with arrow navigation between cells, Return or Space to edit, Tab to commit and move, Escape to leave the cell, Command-A, and type-ahead. VoiceOver reads the column, value and sort state. A row with a drag or context menu keeps the shared keyboard path.
+**Keyboard and accessibility.** Up and Down move the selected row when no cell holds the keyboard. Arrows stay with the caret in an open cell. Return edits a row where supported and commits an open cell. On People it opens an unnamed voice's meeting. Marked Dictionary words open Set match instead. Tab and Shift-Tab commit and move through editable cells. Escape reverts changed text first and leaves on the next press. On People, Space plays or stops the selected voice only when the query is empty and no cell is editing. Left and Right fold rows under the same condition. Command-A marks shown words only in Dictionary, when not editing and either no text field has focus or the field is empty. VoiceOver reads the column, value and sort state. A row with a drag or context menu keeps the shared keyboard path.
 
 **Usage.**
 

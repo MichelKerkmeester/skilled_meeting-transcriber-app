@@ -6,7 +6,7 @@ The timeline tile of the folder browser icon view, at three tiers with rest, hov
 
 **Variants and sizes.** Axes are `tier` (`small`, `medium`, `large`, chosen from the unzoomed width) and `state` (`rest`, `hover`, `selected`). Medium adds the newest date and large adds the length and two month marks. Empty shows an unfilled dashed plate with no text on the tile at any tier, and the page's info line under the name reads `0 meetings` through `FolderBrowserLogic.tileInfoLabel(_:)`. Unfiled keeps the filled plate with a dashed edge.
 
-**States.** Rest, hover, selected and empty. Hover lifts the plate to `backgroundHover` with `surfaceBorder`. Selected moves to `surfaceSelected` and the `borderStrong` edge. An empty tile keeps the dashed edge, `borderStrong` when selected. Unfiled ends the grid.
+**States.** Rest, hover, selected and empty. Hover lifts the plate to `backgroundHover` with `surfaceBorder`. Selected moves to `surfaceSelected` and the `borderStrong` edge. An empty tile keeps the dashed edge, `borderStrong` when selected. Unfiled is a pinned full row above the folder tiles, not a tile at the end of the grid.
 
 **Keyboard and accessibility.** The enclosing grid owns the keyboard. The tile reads a spoken summary with the folder name, meeting count and latest meeting, and an empty folder reads "Empty folder" even though the tile has no visible label. The timeline is hidden from VoiceOver because the summary carries its facts.
 

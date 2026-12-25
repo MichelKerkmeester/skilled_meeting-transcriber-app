@@ -2,7 +2,7 @@
 
 The shell of a keyboard list screen: a search bar on top, the list content below and an optional footer. Tier 1, a single component. Follows Raycast's List screen composition.
 
-**Anatomy.** Three slots in drawing order: `search` for the `TranscriberSearchBar`, `content` for the stats line, list, table or empty state, and an optional `footer`. The page's action bar is the first row above the shell. The shell stacks them in a zero-spacing vertical stack, fills the available area and paints the page background.
+**Anatomy.** Three slots in drawing order: `search` for the `TranscriberSearchBar`, `content` for the stats line, list, table or empty state, and an optional `footer`. The shell only stacks search, content and footer in a zero-spacing vertical stack, fills the available area and paints the page background. Meetings supplies its header and page action row inside the search slot. Other callers supply their own search and content views.
 
 **Variants and sizes.** No variant axis. Each slot accepts any view, including `EmptyView`. The shell fills the parent size and uses the page background role. Screen-specific bands such as Today, the stats line and the player stay inside the content or above the shell.
 

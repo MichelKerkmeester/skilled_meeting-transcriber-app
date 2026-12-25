@@ -6,7 +6,7 @@ Progressive disclosure for tool activity, provider summaries or sources. Tier 1,
 
 **Variants and sizes.** Two row heights. A chat row is 24 points high when `metric` is nil. A page row is 28 points high when a page passes a metric such as `{ rem($0) }`, the regular control size height. `initiallyExpanded` sets the starting state and the icon is optional.
 
-**States.** Collapsed and expanded. The caret rotates, the content appears, and the trigger announces Expanded or Collapsed as its accessibility value.
+**States.** Collapsed and expanded. Hover brightens the title and caret to `textPrimary`. Keyboard focus draws the shared inside ring. The caret rotates and the content appears. The trigger announces `Expanded` or `Collapsed` as its accessibility value.
 
 **Keyboard and accessibility.** The trigger is a plain button with the shared focus ring, operable with Space and Return, and carries the expanded value for VoiceOver.
 
