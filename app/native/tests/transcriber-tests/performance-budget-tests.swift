@@ -481,6 +481,7 @@ private final class PerformanceBudget {
                 controller.showMeetingDocument(id: id)
             }
             limit("transcript builds on \(name)", opened.transcripts, atMost: Budget.transcriptBuildsOnNotes)
+            limit("connections on \(name)", opened.connections, atMost: Budget.connections)
         }
         // A page that opens on its transcript builds it, or none above would prove nothing.
         let buildsBefore = PerformanceCounters.value(.transcriptBuild)

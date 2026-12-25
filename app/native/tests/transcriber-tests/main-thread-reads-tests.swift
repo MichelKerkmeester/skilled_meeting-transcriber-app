@@ -172,4 +172,106 @@ struct MainThreadReadsTests {
         #expect(controller.meeting(id: inParent)?.title == "In parent")
         #expect(opened(store) == before)
     }
+
+    @Test("the reads behind opening a meeting use the kept connection and see later writes")
+    func openingReadsUseKeptConnection() throws {
+        let store = try makeStore()
+        let start = Date(timeIntervalSince1970: 1_784_092_800)
+        let transcript = "[00:00:01] Speaker 1: invented first line\n[00:00:02] Speaker 2: invented second line"
+        let rootID = try store.insertMeeting(
+            title: "Root", calendarEventID: nil, startTime: start, endTime: start.addingTimeInterval(120),
+            rawTranscript: transcript, formattedNotes: "", micAudioPath: nil, systemAudioPath: nil)
+        let plainID = try store.insertMeeting(
+            title: "Plain", calendarEventID: nil, startTime: start.addingTimeInterval(7_200),
+            endTime: start.addingTimeInterval(7_320),
+            rawTranscript: transcript, formattedNotes: "", micAudioPath: nil, systemAudioPath: nil)
+        let meetingID = try store.insertMeeting(
+            title: "Main", calendarEventID: nil, startTime: start.addingTimeInterval(3_600),
+            endTime: start.addingTimeInterval(3_720),
+            rawTranscript: transcript, formattedNotes: "", micAudioPath: nil, systemAudioPath: nil,
+            savedRecordingPath: "/invented/main.wav")
+        let childID = try store.createLiveMeeting(
+            title: "Follow-up", calendarEventID: nil, startTime: start.addingTimeInterval(5_400),
+            followUpToID: rootID)
+        try store.addSessionRecording(meetingID: meetingID, path: "/invented/extra-one.wav", hasNoText: false)
+        try store.addSessionRecording(meetingID: rootID, path: "/invented/root-extra.wav", hasNoText: false)
+        try store.addSessionRecording(meetingID: meetingID, path: "/invented/extra-two.wav", hasNoText: false)
+        try store.addSessionRecording(meetingID: meetingID, path: "/invented/no-text.wav")
+        let personID = try store.confirmSpeakerAsNewPerson(
+            meetingID: meetingID, route: .system, label: "Speaker 1", name: "Invented Person")
+        var vector = [Float](repeating: 0, count: SpeakerVoiceprintModel.dimension)
+        vector[0] = 0.25
+        try store.insertSpeakerVoiceprints([
+            SpeakerVoiceprint(
+                meetingID: meetingID, route: .system, speakerLabel: "Speaker 1", speakerKey: "system:1",
+                personID: personID, confirmed: true, embedding: vector,
+                modelKey: SpeakerVoiceprintModel.currentKey, speechSeconds: 12)
+        ])
+        let meeting = try #require(try store.meeting(id: meetingID))
+        let rootMeeting = try #require(try store.meeting(id: rootID))
+
+        // The answers a fresh connection gives, before any kept connection exists.
+        let expectedNavigation = try store.meetingThreadNavigation(containing: childID)
+        let expectedNames = try store.speakerDisplayNames(meetingID: meetingID)
+        let expectedPrints = try store.speakerVoiceprints(meetingID: meetingID)
+        let expectedSessions = try store.sessionRecordings(meetingID: meetingID)
+        let expectedUntranscribed = try store.untranscribedRecordings(meetingID: meetingID)
+        let expectedHoldsMain = try store.recordingHoldsTranscript(of: meeting)
+        let expectedHoldsRoot = try store.recordingHoldsTranscript(of: rootMeeting)
+        let expectedRecordedMain = try store.recordedSession(
+            meetingID: meetingID, path: "/invented/main.wav", transcript: transcript)
+        let expectedRecordedRoot = try store.recordedSession(
+            meetingID: rootID, path: "/invented/root-extra.wav", transcript: transcript)
+        let expectedRecordedPlain = try store.recordedSession(
+            meetingID: plainID, path: "/invented/plain.wav", transcript: transcript)
+
+        #expect(expectedNavigation == MeetingThreadNavigation(predecessorID: rootID, successorIDs: [], count: 2))
+        #expect(expectedNames == ["Speaker 1": "Invented Person"])
+        #expect(expectedPrints.map(\.speakerLabel) == ["Speaker 1"])
+        #expect(expectedSessions == ["/invented/extra-one.wav", "/invented/extra-two.wav", "/invented/no-text.wav"])
+        #expect(expectedUntranscribed == ["/invented/no-text.wav"])
+        #expect(expectedHoldsMain)
+        #expect(!expectedHoldsRoot)
+        #expect(expectedRecordedMain == .at(0))
+        #expect(expectedRecordedRoot == .unknown)
+        #expect(expectedRecordedPlain == .at(0))
+
+        MainThreadReads.shared.keep(store.resolvedDatabaseURL)
+        defer { MainThreadReads.shared.stop() }
+
+        // The first round opens the kept connection. Every read in it, recordedSession and
+        // recordingHoldsTranscript included, must share that one connection.
+        let warmBefore = opened(store)
+        _ = try store.meetingThreadNavigation(containing: childID)
+        _ = try store.speakerDisplayNames(meetingID: meetingID)
+        _ = try store.speakerVoiceprints(meetingID: meetingID)
+        _ = try store.sessionRecordings(meetingID: meetingID)
+        _ = try store.untranscribedRecordings(meetingID: meetingID)
+        _ = try store.recordingHoldsTranscript(of: meeting)
+        _ = try store.recordingHoldsTranscript(of: rootMeeting)
+        _ = try store.recordedSession(meetingID: meetingID, path: "/invented/main.wav", transcript: transcript)
+        _ = try store.recordedSession(meetingID: rootID, path: "/invented/root-extra.wav", transcript: transcript)
+        _ = try store.recordedSession(meetingID: plainID, path: "/invented/plain.wav", transcript: transcript)
+        #expect(opened(store) == warmBefore + 1)
+
+        let before = opened(store)
+        #expect(try store.meetingThreadNavigation(containing: childID) == expectedNavigation)
+        #expect(try store.speakerDisplayNames(meetingID: meetingID) == expectedNames)
+        #expect(try store.speakerVoiceprints(meetingID: meetingID) == expectedPrints)
+        #expect(try store.sessionRecordings(meetingID: meetingID) == expectedSessions)
+        #expect(try store.untranscribedRecordings(meetingID: meetingID) == expectedUntranscribed)
+        #expect(try store.recordingHoldsTranscript(of: meeting) == expectedHoldsMain)
+        #expect(try store.recordingHoldsTranscript(of: rootMeeting) == expectedHoldsRoot)
+        #expect(try store.recordedSession(meetingID: meetingID, path: "/invented/main.wav", transcript: transcript) == expectedRecordedMain)
+        #expect(try store.recordedSession(meetingID: rootID, path: "/invented/root-extra.wav", transcript: transcript) == expectedRecordedRoot)
+        #expect(try store.recordedSession(meetingID: plainID, path: "/invented/plain.wav", transcript: transcript) == expectedRecordedPlain)
+        #expect(opened(store) == before)
+
+        // A write from another connection is seen by the next kept read, with no new connection.
+        try DictationStore(databaseURL: store.resolvedDatabaseURL)
+            .addSessionRecording(meetingID: plainID, path: "/invented/late.wav", hasNoText: false)
+        let beforeLateRead = opened(store)
+        #expect(try store.sessionRecordings(meetingID: plainID) == ["/invented/late.wav"])
+        #expect(opened(store) == beforeLateRead)
+    }
 }

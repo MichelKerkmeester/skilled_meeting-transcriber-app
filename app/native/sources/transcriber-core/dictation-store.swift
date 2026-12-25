@@ -3394,16 +3394,17 @@ public final class DictationStore {
     /// Parent, direct child follow-ups, and chronological position for `id`.
     /// Returns nil for meetings that are not part of a follow-up thread.
     public func meetingThreadNavigation(containing id: Int64) throws -> MeetingThreadNavigation? {
-        let db = try openDatabase()
-        defer { sqlite3_close(db) }
-
-        let thread = try meetingThreadIDs(containing: id, db: db)
-        guard thread.count > 1, thread.contains(id) else { return nil }
-        return MeetingThreadNavigation(
-            predecessorID: try meetingPredecessorID(of: id, db: db),
-            successorIDs: try meetingSuccessorIDs(of: id, db: db),
-            count: thread.count
-        )
+        // Pure reads only, so the kept main thread connection can serve them. The helpers take
+        // the connection and finalize each statement before they return.
+        try withReadDatabase { db in
+            let thread = try meetingThreadIDs(containing: id, db: db)
+            guard thread.count > 1, thread.contains(id) else { return nil }
+            return MeetingThreadNavigation(
+                predecessorID: try meetingPredecessorID(of: id, db: db),
+                successorIDs: try meetingSuccessorIDs(of: id, db: db),
+                count: thread.count
+            )
+        }
     }
 
     /// The follow-up tree containing `id`, ordered chronologically. A meeting
@@ -4945,7 +4946,7 @@ public final class DictationStore {
         // A meeting of an earlier version tells what its recording holds by its times, which the resume changes.
         let source = try resumeSnapshotSource(meetingID: id, db: db)
         let holdsText = try RecordedSession.count(in: source.rawTranscript) == 1
-            && recordedSession(meetingID: id, path: source.savedRecordingPath, transcript: source.rawTranscript) == .at(0)
+            && recordedSession(meetingID: id, path: source.savedRecordingPath, transcript: source.rawTranscript, db: db) == .at(0)
         guard sqlite3_exec(db, "BEGIN IMMEDIATE", nil, nil, nil) == SQLITE_OK else {
             throw lastError(db)
         }
@@ -5187,7 +5188,20 @@ public final class DictationStore {
     /// The recordings of a meeting beside the one its row names, one for each other session, in the
     /// order they were stored.
     public func sessionRecordings(meetingID: Int64) throws -> [String] {
-        try allSessionRecordings().filter { $0.meetingID == meetingID }.map(\.path)
+        try withReadDatabase { db in try sessionRecordings(meetingID: meetingID, db: db) }
+    }
+
+    /// The recordings of one meeting beside the one its row names, asked for by meeting so only
+    /// its rows come back. The order is the stored order the whole table read kept.
+    private func sessionRecordings(meetingID: Int64, db: OpaquePointer?) throws -> [String] {
+        var paths: [String] = []
+        guard try hasTable("meeting_session_recordings", db: db) else { return paths }
+        try withStatement(
+            "SELECT path FROM meeting_session_recordings WHERE meeting_id = ? ORDER BY id",
+            db: db,
+            bind: { sqlite3_bind_int64($0, 1, meetingID) },
+            row: { paths.append(self.stringColumn($0, index: 0)) })
+        return paths
     }
 
     public func allSessionRecordings() throws -> [(meetingID: Int64, path: String)] {
@@ -5310,8 +5324,16 @@ public final class DictationStore {
 
     /// Which session of `transcript` the recording at `path` holds.
     public func recordedSession(meetingID: Int64, path: String?, transcript: String) throws -> RecordedSession {
-        let db = try openDatabase()
-        defer { sqlite3_close(db) }
+        try withReadDatabase { db in
+            try recordedSession(meetingID: meetingID, path: path, transcript: transcript, db: db)
+        }
+    }
+
+    /// Runs on the caller's connection, so a read inside this read never opens a second one. The
+    /// helpers finalize each statement before they return, which leaves the connection idle.
+    private func recordedSession(
+        meetingID: Int64, path: String?, transcript: String, db: OpaquePointer?
+    ) throws -> RecordedSession {
         let count = RecordedSession.count(in: transcript)
         let places = try recordedText(meetingID: meetingID, db: db)
         if let path, let place = places[path] {
@@ -5321,7 +5343,7 @@ public final class DictationStore {
         }
         if count == 0 { return .at(0) }
         // One session with text can stand beside the audio of another one that had none.
-        guard count == 1, places.isEmpty, try sessionRecordings(meetingID: meetingID).isEmpty else { return .unknown }
+        guard count == 1, places.isEmpty, try sessionRecordings(meetingID: meetingID, db: db).isEmpty else { return .unknown }
         let earlier = try earlierResume(meetingID: meetingID, path: path, db: db)
         return earlier.isCertain || earlier.isPossible ? .unknown : .at(0)
     }
@@ -5360,28 +5382,33 @@ public final class DictationStore {
     /// in its audio. A meeting of an earlier version is refused only when it was resumed for certain.
     public func recordingHoldsTranscript(of meeting: MeetingRecord) throws -> Bool {
         guard TranscriptTimeBase.sessions(of: meeting.rawTranscript).count == 1 else { return false }
-        let recorded = try recordedSession(
-            meetingID: meeting.id, path: meeting.savedRecordingPath, transcript: meeting.rawTranscript)
-        guard recorded == .unknown else { return recorded == .at(0) }
-        let db = try openDatabase()
-        defer { sqlite3_close(db) }
-        return try recordedText(meetingID: meeting.id, db: db).isEmpty
-            && sessionRecordings(meetingID: meeting.id).isEmpty
-            && !earlierResume(meetingID: meeting.id, path: meeting.savedRecordingPath, db: db).isCertain
+        // One connection for the whole read, with the helpers above sharing it. Each helper
+        // finalizes its statements before it returns, so the kept connection stays idle.
+        return try withReadDatabase { db in
+            let recorded = try recordedSession(
+                meetingID: meeting.id, path: meeting.savedRecordingPath, transcript: meeting.rawTranscript, db: db)
+            guard recorded == .unknown else { return recorded == .at(0) }
+            guard try recordedText(meetingID: meeting.id, db: db).isEmpty else { return false }
+            guard try sessionRecordings(meetingID: meeting.id, db: db).isEmpty else { return false }
+            let earlier = try earlierResume(meetingID: meeting.id, path: meeting.savedRecordingPath, db: db)
+            return !earlier.isCertain
+        }
     }
 
     /// The recordings of a meeting whose session has no text in the transcript, in the order they were stored.
     public func untranscribedRecordings(meetingID: Int64) throws -> [String] {
-        let db = try openDatabase()
-        defer { sqlite3_close(db) }
-        var paths: [String] = []
-        try withStatement("""
-            SELECT path FROM meeting_recording_text WHERE meeting_id = ?1 AND session IS NULL
-              AND (path IN (SELECT path FROM meeting_session_recordings WHERE meeting_id = ?1)
-                OR path = (SELECT saved_recording_path FROM meetings WHERE id = ?1))
-            ORDER BY rowid
-            """, db: db, bind: { sqlite3_bind_int64($0, 1, meetingID) }, row: { paths.append(self.stringColumn($0, index: 0)) })
-        return paths
+        // A pure read, so the kept main thread connection can serve it. The statement is
+        // finalized by withStatement before it returns.
+        try withReadDatabase { db in
+            var paths: [String] = []
+            try withStatement("""
+                SELECT path FROM meeting_recording_text WHERE meeting_id = ?1 AND session IS NULL
+                  AND (path IN (SELECT path FROM meeting_session_recordings WHERE meeting_id = ?1)
+                    OR path = (SELECT saved_recording_path FROM meetings WHERE id = ?1))
+                ORDER BY rowid
+                """, db: db, bind: { sqlite3_bind_int64($0, 1, meetingID) }, row: { paths.append(self.stringColumn($0, index: 0)) })
+            return paths
+        }
     }
 
     /// Writes down which session a recording holds after its text went from `prior` to `transcript`, and

@@ -406,7 +406,9 @@ extension DictationStore {
     }
 
     public func speakerVoiceprints(meetingID: Int64) throws -> [SpeakerVoiceprint] {
-        try withChatDatabase { db in
+        // A pure read, so the kept main thread connection can serve it. The rows helper
+        // finalizes its statement before it returns.
+        try withReadDatabase { db in
             try speakerVoiceprints(meetingID: meetingID, db: db)
         }
     }
@@ -1410,7 +1412,9 @@ extension DictationStore {
     /// resolve. When one label holds an applied name on two routes, the most
     /// recent decision wins.
     public func speakerDisplayNames(meetingID: Int64) throws -> [String: String] {
-        try withChatDatabase { db in
+        // A pure read, so the kept main thread connection can serve it. The rows helper
+        // finalizes its statement before it returns.
+        try withReadDatabase { db in
             let rows = try MeetingChatSQL.rows(
                 """
                 SELECT a.speaker_label, p.display_name
