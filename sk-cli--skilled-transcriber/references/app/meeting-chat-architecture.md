@@ -206,9 +206,12 @@ use several meetings.
 | `meeting_chat_dependencies` | Every source revision disclosed to a turn, including inherited history and uncited evidence |
 | `meeting_chat_passages` and index tables | Rebuildable local retrieval data |
 
-The anchor records where a conversation started; it is independent of the current set of selected meetings. Timeline, Dictations and Meetings share one
-dashboard-level composer. General Chat, Timeline and Dictations start new drafts with no meetings selected. An unused new draft shown in a meeting document
-starts scoped to that meeting; one shown in a meeting folder starts scoped to that folder only. The all-meetings browser never implies archive-wide access.
+The anchor records where a conversation started. It is independent of the current set of selected meetings.
+
+`MeetingsBottomEdge.layout` gives a document `panel` when Chat is open and `collapsed` otherwise. Only Dictations, Meetings and People participate on other screens. `searchActive` or People and Meetings navigation outside `.browser` gives `docked`. The remaining participating screens give `panel` when Chat is open and `collapsed` otherwise. Other tabs give `none`.
+
+One structural location keeps the native editor mounted while browsing. Folding it or moving it into a panel changes its frame and chrome, not its place in the tree. Draft text, selection and the undo stack survive those changes.
+
 Context suggestions follow only an empty, implicit draft: explicit selections (including empty), typed text, attached files and established conversations keep
 their scope, editor and undo identity during navigation. Users can select individual meetings through the default Specific meetings picker or `@` attachments;
 All saved meetings and Folder remain explicit options. Clearing every individual selection is valid and never widens to all meetings. Date filters are optional,
@@ -249,16 +252,9 @@ Chat storage is local SQLite. These records are not yet part of CloudKit synchro
 
 ## 7. NATIVE PRESENTATION
 
-The interface uses SwiftUI and the existing Skilled Transcriber theme: differentiated user messages, readable answer width, block Markdown, context selection, conversation
-history, actual tool activity, source disclosures, and copy and export actions. Sidebar Chat shows previous threads with the same persistent composer beneath
-them; choosing a thread opens its conversation. New chat clears the current draft in place. The persistent composer occupies one bottom safe-area inset across
-Timeline, Dictations and Meetings, keeping the last content rows reachable. It is a real editable input, not a collapsed launcher. The idle dock uses a slim
-single-line density across the available width with 24-point side margins. Focus or draft text reveals the footer and attachments without remounting the native
-editor; empty, unfocused input contracts again. "What's on your mind?" is a non-hit-testing placeholder shown only for an empty draft, including after typing,
-paste or dictation. Sending opens an inline conversation above the composer; hiding the conversation leaves the editor mounted. The composer grows with its
-content from 34 to 144 points. Citations group by meeting while retaining each original numbered passage, source type, timestamp when present, and an excerpt
-preview that opens the exact passage. The design system in the app target supplies chat components and generated Phosphor icons, including brain and chevron
-reasoning disclosures and wrench and status tool cards. Apache-2.0 and MIT licenses and notices are retained in the app resources licenses folder and the repository NOTICE.
+The interface uses SwiftUI and the existing Skilled Transcriber theme. `ChatPresentationSurface.panel` and `.window` share the header, message views and composer chrome. `ChatWindowController` presents a separate non-modal Chat window with a remembered frame and an optional history sidebar. Both surfaces use `MeetingChatView`, so citations, tool activity, source disclosures and copy and export actions keep the same behavior.
+
+Citations group by meeting. They retain each original numbered passage, its source type and timestamp when present. An excerpt preview opens the exact passage. The design system in the app target supplies chat components and generated Phosphor icons, including brain and chevron reasoning disclosures and wrench and status tool cards. Apache-2.0 and MIT licenses and notices are retained in the app resources licenses folder and the repository NOTICE.
 
 [AI Elements tools](https://elements.ai-sdk.dev/components/tool) and [sources](https://elements.ai-sdk.dev/components/sources) provide useful interaction
 patterns, rather than code that can be directly ported from React. The UI shows operations actually executed. During provider waits, neutral status phrases
@@ -288,8 +284,7 @@ a new private conversation. No private conversation is promoted to durable histo
 
 ## 9. ORIGINAL-FILE ATTACHMENTS
 
-The paperclip sits on the right of the bottom controls row, immediately before Send or Stop, and accepts images, PDFs, Markdown (`.md` or `.markdown`) and plain
-text (`.txt`). The controls expand when the composer is focused or has a draft. Skilled Transcriber stores original-file bookmarks (security scoped in sandboxed
+The leading plus menu has the exact rows `Attach files…`, `Choose meetings…`, `@ Attach a meeting…`, `Prepare a question…` and `Skills…`. The editor follows that leading control, with Send or Stop on the right. Attachments accept images, PDFs, Markdown (`.md` or `.markdown`) and plain text (`.txt`). The controls expand when the composer is focused or has a draft. Skilled Transcriber stores original-file bookmarks (security scoped in sandboxed
 hosts; ordinary bookmarks in the unsandboxed app), not managed copies, so the original must remain available when a chat is reopened. Identical bytes selected
 twice use one attachment slot. Reattaching a changed original replaces its composer reference; earlier answers remain tied to the version actually supplied.
 Removal from the composer preserves valid conversation history, while missing or changed evidence invalidates dependent history and memory. File-only questions

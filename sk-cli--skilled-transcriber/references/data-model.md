@@ -12,7 +12,7 @@ version: 1.0.0.0
 
 # Skilled Transcriber Data Model
 
-Read this before any database write other than folders or speakers, which `transcriber-cli folders`, `transcriber-cli speakers`, the legacy `sk-cli--skilled-transcriber/scripts/move_meetings.py` and the post-meeting hook already handle. Every other write still waits for a closed app and a dated backup.
+Read this before any database write outside the guarded CLI paths. Folders and speakers may be written while the app is open with their command backups. `transcriber-cli meetings update-notes` may also run while the app is open after the original `formattedNotes` is saved and the operator approves the edit. Every other write still waits for a closed app and a dated backup.
 
 ---
 
@@ -24,7 +24,7 @@ Names the fields a session may need to change, how Skilled Transcriber reads the
 
 ### When to Use
 
-A change to a title, participants, a recording path, a duration or anything else the CLI does not expose. Learned from Skilled Transcriber's source (`native/sources/transcriber-core/dictation-store.swift`, `storage-models.swift`) and the live database on 2026-11-28.
+A change to a title, participants, a recording path, a duration or anything else the CLI does not expose. Learned from Skilled Transcriber's source (`app/native/sources/transcriber-core/dictation-store.swift`, `app/native/sources/transcriber-core/storage-models.swift`) and the live database on 2026-11-28.
 
 ---
 
@@ -35,7 +35,7 @@ A change to a title, participants, a recording path, a duration or anything else
 | `id`, `title` | Row id used by the CLI; the title shown in the app |
 | `start_time`, `end_time` | ISO-8601 UTC, `YYYY-MM-DDTHH:MM:SSZ` |
 | `duration_seconds` | Shown in the app for native meetings |
-| `raw_transcript` | One line per turn: `[HH:mm:ss] Speaker: text`, local clock time. Never rewrite it to change wording |
+| `raw_transcript` | One `[HH:mm:ss] Speaker: text` line per turn. Stamps may be local wall-clock time or recording-relative time counting from `00:00:00` for imports and passes. Never edit it directly. Only approved app re-transcription or guarded `transcriber-cli meetings repair-transcript` may replace it |
 | `formatted_notes` | Markdown with the sections from the applied template |
 | `manual_notes` | The operator's own written notes, separate from the summary; `update-notes` never touches it |
 | `source` | `meeting` (native, and the Biscotti imports), `audio_import`, `granola_import`, `ios`. `granola_import` hides the duration and labels the date "Created" |
@@ -70,11 +70,17 @@ This lists the columns that matter for a write. `PRAGMA table_info(meetings)` gi
 
 ## 4. TRIGGERS
 
-Insert, update and delete triggers on `meetings` and `meeting_participants` rebuild the meeting's row in `global_search_documents` and mark it dirty for the meeting chat index. A plain `UPDATE` therefore keeps search and chat current; do not touch those tables by hand.
+`GlobalSearchIndex.installAvailableSources()` installs the global-search triggers independently. Meeting `INSERT`, `UPDATE` and `DELETE` refresh the meeting's row in `global_search_documents`. Participant `INSERT` and `DELETE` refresh it too. Participant `UPDATE` is limited to `UPDATE OF display_name, email_address, is_suppressed, meeting_id`. The global-search meeting `UPDATE` trigger is not column-limited.
+
+`MeetingChatSQL.migrate/replaceIndexTriggers` installs the chat-index triggers separately. Meeting `INSERT` and `UPDATE OF title, start_time, folder_id, raw_transcript, manual_notes, formatted_notes, meeting_status, source` mark the meeting dirty. Participant `INSERT`, `UPDATE` and `DELETE` also mark it dirty. Participant `INSERT` and `UPDATE` use `NEW.meeting_id` for the dirty-marking insert, while `DELETE` uses `OLD.meeting_id`. Moving a participant by updating `meeting_id` therefore marks only the new meeting and can leave the old meeting's chat index unmarked. Use the store's write path for that move rather than a plain `UPDATE`.
+
+These separate installations and their column lists do not make arbitrary SQL safe. Use the store's write paths and read back dependent search and chat state after every write.
 
 ---
 
 ## 5. WRITE PROCEDURE
+
+Use the store's write paths rather than arbitrary SQL, and read back the dependent state as well as the edited row.
 
 1. Quit Skilled Transcriber and confirm `pgrep -f 'Skilled Transcriber.app/Contents/MacOS'` prints nothing.
 2. Back up: `sqlite3 "$DB" ".backup '$SUPPORT/transcriber-backup-<date>-before-<reason>.db'"`.

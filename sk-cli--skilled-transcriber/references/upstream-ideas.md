@@ -12,7 +12,7 @@ version: 1.0.0.0
 
 # Upstream Ideas: Reviewing the Upstream Project for Ideas Only
 
-The upstream project at the project it grew from is an ideas reference only. The fork's source is `app/` and it is edited directly. The base this fork was built from is upstream `v0.8.6`, noted here once.
+The upstream project is an ideas reference only. The fork's source is `app/`, edited directly. The base is upstream `v0.8.6`.
 
 ---
 

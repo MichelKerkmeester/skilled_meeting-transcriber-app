@@ -33,7 +33,7 @@ Changes notes, templates and vocabulary without breaking the app's view of them 
 
 - `transcriber-cli meetings update-notes ID --file notes.md` replaces the whole summary (`formatted_notes`). Start from `formattedNotes` in `transcriber-cli meetings get ID` and change only what was asked.
 - The operator's written notes (`manual_notes`) have no CLI path; change them per `data-model.md` with Skilled Transcriber closed, or leave them to the operator.
-- Keep the sections and their order from the template the meeting uses. Never put the transcript in the notes, and never edit `raw_transcript`.
+- Keep the sections and their order from the template the meeting uses. Never put the transcript in the notes. Never edit `raw_transcript` directly. Only approved app re-transcription or guarded `transcriber-cli meetings repair-transcript` may replace it. CLI repair needs the operator's yes, a dry run before apply, the sidecar backup and the compare-and-swap guard. It leaves the summary and recording untouched. App re-transcription replaces the transcript and regenerates the summary while keeping written notes.
 - Skilled Transcriber can also regenerate the summary in the app (pick a template, then summarize). That replaces the whole summary; the operator does it, or asks for it. Written notes are kept.
 
 ### Canonical Meeting Layout
@@ -41,11 +41,11 @@ Changes notes, templates and vocabulary without breaking the app's view of them 
 `sk-cli--skilled-transcriber/scripts/render_summary.py` renders a meeting's summary into the canonical Meeting or Daily layout deterministically, using `***` section dividers. It reads `transcriber-cli meetings get ID` and, when the fork's `speakers` command is present, maps speaker labels to names from `transcriber-cli speakers show ID`. It saves the previous notes as `notes-backup-ID-YYYY-MM-DD.md` before calling `update-notes`, reads the notes back, and confirms the transcript is unchanged.
 
 - `ID --scope document` (the default) prints the reference document: the date title, meeting title, Date/Duration/Words/Template header and dividers around the canonical body.
-- `ID --scope body` prints the canonical notes body. `ID --write` writes that body to `formatted_notes`; `--all --write` processes every live meeting with notes, and `--exclude ID` (repeatable) skips an excluded meeting.
+- `ID --scope body` prints the canonical notes body. `ID --write` writes that body to `formatted_notes`. `--all --write` processes every live meeting with a summary heading. `--exclude ID` (repeatable) skips an excluded meeting.
 - The Meeting order is Meeting Summary, In Short, Action Items (grouped by owner), Discussion Points (each bold topic becomes a `#### **Topic**` subheading), Decisions Made, Notable Quotes (grouped by speaker) and Meeting Feedback (Sentiment & Tone, Did well, Could improve). Daily keeps Meeting Summary, In Short, Action Items, Progress Updates, Blockers and Decisions Made. Missing sections are omitted with a warning; plain Discussion Points bullets are kept rather than inventing topics.
 - No text is dropped. The operator's written notes stay last and word for word, a section of the other template is laid out too, and a section neither template knows follows at the end. A failed summary, and notes of another template with sections of its own, are left as they are. Every line of a code block or a toggle stays. A list section with a table, a toggle, a callout, an image or a quote in it keeps its own lines, so none of them turns into a task. Otherwise each numbered or plain line under Action Items becomes a task with its own owner and state.
 - `--mentions FILE` accepts a JSON name-to-header map for ClickUp mention lines; plain names are the default.
-- The post-meeting hook starts `render_summary.py --wait-for ID` in the background. It waits for the meeting's automatic full pass to finish and the transcript and notes to stay stable for 30 seconds before formatting, so it never races that pass.
+- The post-meeting hook starts `render_summary.py --wait-for ID` in the background. It currently waits for completed status, structured notes and stable transcript and notes hashes for 30 seconds. An automatic full pass can still write after that signal, so quiet notes do not prove final settlement.
 
 ---
 
