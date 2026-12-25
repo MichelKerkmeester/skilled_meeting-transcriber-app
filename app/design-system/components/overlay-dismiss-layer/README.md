@@ -8,7 +8,7 @@ The invisible layer behind a popover, menu panel or overlay that closes it on an
 
 **States.** Active while the overlay is open and removed when it closes. It draws nothing and takes no resting state.
 
-**Keyboard and accessibility.** Hidden from assistive technology and the pointer hit test over the floating content. Escape triggers the named action when the overlay owns the key. A text field in composition keeps its keys. `TranscriberOverlayFocusKeeper` beside the layer remembers what held the keyboard, and gives it back with the caret in place when the overlay goes, unless something else took it.
+**Keyboard and accessibility.** Hidden from assistive technology and the pointer hit test over the floating content. Escape triggers the named action when the overlay owns the key. A text field being edited inside the protected frame takes Escape first, so the innermost editor receives the key before the overlay closes. Marked-text composition also keeps Escape. `TranscriberOverlayFocusKeeper` beside the layer remembers what held the keyboard, and gives it back with the caret in place when the overlay goes, unless something else took it.
 
 **Usage.**
 
