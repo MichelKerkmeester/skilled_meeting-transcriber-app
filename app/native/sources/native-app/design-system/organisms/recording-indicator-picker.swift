@@ -135,7 +135,7 @@ struct RecordingIndicatorStylePicker: View {
                 Text(RecordingIndicatorStyleLogic.headers[2])
                     .frame(maxWidth: rem(RecordingIndicatorStyleMetrics.previewFieldSize.width))
             }
-            Spacer(minLength: 0)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .font(TranscriberTheme.caption())
         .foregroundStyle(TranscriberTheme.textSecondary)

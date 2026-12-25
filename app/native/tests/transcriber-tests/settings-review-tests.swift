@@ -431,6 +431,19 @@ struct SettingsReviewTests {
         #expect(control.contains("state.unavailable[\"on\"] ?? state.unavailable[\"off\"]"))
     }
 
+    // Fails when the At rest and Recording headers stand off centre over their preview
+    // fields in a narrow card, because a trailing spacer took an extra gap.
+    @Test("The indicator headers share the preview row widths")
+    func indicatorHeadersSharePreviewWidths() throws {
+        let preview = try Self.source("design-system/organisms/recording-indicator-picker.swift")
+        let header = try #require(preview.range(of: "headerRow(stacked: Bool)"))
+        let rest = preview[header.lowerBound...]
+        let close = try #require(rest.range(of: "// MARK: - SELECTABLE ROW"))
+        let segment = rest[..<close.lowerBound]
+        #expect(segment.contains(".frame(maxWidth: .infinity, alignment: .leading)"))
+        #expect(!segment.contains("Spacer(minLength: 0)"))
+    }
+
     // Fails when the planner row describes readiness instead of saying it, or says "backend".
     @Test("The planner row says its readiness, apart from the alternative setup")
     func plannerReadinessReadsAsState() throws {
