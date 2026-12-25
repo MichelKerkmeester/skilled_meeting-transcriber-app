@@ -34,10 +34,10 @@ Each release gets one file named after its version on the pre-release `0.1.x` li
 Check the shape from the repository root:
 
 ```bash
-python3 <Skilled>/.skilled/skills/sk-doc/sk-create-changelog/scripts/check_changelog_shape.py sk-code--skilled-transcriber/changelog/*.md
+python3 <Skilled>/.skilled/skills/sk-doc/sk-create-changelog/scripts/check_changelog_shape.py sk-code--skilled-transcriber/changelog/v0.1.2.0.md
 ```
 
-Expected output: one `PASS` line per file and `fail=0`.
+Expected output: `PASS` with `fail=0` for this entry. `README.md` and the dated earlier entries `v0.1.0.0.md` and `v0.1.1.0.md` keep their historical shape and are not shape-checked as entries.
 
 ---
 

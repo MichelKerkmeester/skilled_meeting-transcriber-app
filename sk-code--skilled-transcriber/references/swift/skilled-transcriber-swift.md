@@ -109,7 +109,7 @@ A file of 200 lines or more takes numbered ALL-CAPS dividers, one line each.
 - A shell wrapper may carry a descriptive name: `APP WRAPPER` for `app.sh` and `TRANSCRIBER SPM CACHE` for `spm_cache.sh`.
 - A Python test under `scripts/checks/` uses the `<Name> Tests` form, such as `Convention Check Tests` for `test_convention_check.py`, while the `app/scripts/` test files keep Test first.
 - A Python script may carry a descriptive name: `Check Screenshot Set` for `check_set.py`.
-- A shell or Python line comment that is not the header takes the comment rules. A trailing comment in Swift, Objective-C or C is reported as `comment-trailing`. In shell files the checker returns after the header and SPDX checks, and in Python a trailing comment is never a violation, so in shell and Python files a trailing comment is not reported.
+- A Python line comment that is not the header takes the comment rules. A trailing comment in Python is never reported as `comment-trailing`. A trailing comment in Swift, Objective-C or C is reported as `comment-trailing` unless it starts with a directive. In shell files the checker returns after the header and SPDX checks, so no shell comment rule is reported.
 - A comment-only conversion pass is a review rule, not a checker rule today: it must leave the Python `ast.dump` equal and insert only blank or `#` lines in shell. No command in this repository runs that comparison.
 
 ---
