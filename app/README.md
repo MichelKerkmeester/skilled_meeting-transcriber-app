@@ -20,7 +20,7 @@ version: 1.0.0.0
 
 Skilled Transcriber is a native SwiftUI and AppKit app for on-device dictation and meeting transcription. Its source lives in `app/`, split into the Swift package `native`, the Cotypist input method, the Xcode project spec and the bundled resources. The app records your microphone and system audio, transcribes on-device by default, stores the library in SQLite and exposes the library to agents through `transcriber-cli`.
 
-First run opens the onboarding window at 800 by 560 with the Setup rail and eight steps in seven views: Welcome, Speech model, Shortcut, the shared Permissions and Meetings view, Try it, Calendar and Finish. The design system components it uses are documented in [design-system/DESIGN.md](design-system/DESIGN.md) and [design-system/README.md](design-system/README.md).
+First run opens the onboarding window at 800 by 560 with the Setup rail. The default Dictation use case has six steps in six views. Meetings alone has six steps in five views because Permissions and Meetings share one access view. A use case that includes both push-to-talk and meetings has eight steps in seven views for the same reason. The design system components it uses are documented in [design-system/DESIGN.md](design-system/DESIGN.md) and [design-system/README.md](design-system/README.md).
 
 The public product page, feature screenshots and user-facing install steps live in the [root README](../README.md). This page covers the app source, local builds and tests.
 
@@ -53,7 +53,7 @@ cd app
 TRANSCRIBER_SKIP_SIGN=1 ./scripts/dev-test.sh
 ```
 
-This installs an unsigned development app with a separate bundle ID and app data folder. Signed packages require a complete LocalVQE runtime in addition to the committed model. `scripts/app.sh build` from the repository root builds and signs the staged app, then verifies its signature, bundle ID, empty update feed, LocalVQE runtime, maintenance settings, maintenance markers and Shortcuts metadata.
+This installs a locally signed development app with a separate bundle ID and app data folder. The signature is ad hoc unless `TRANSCRIBER_SIGN_IDENTITY` names a local identity. Signed packages require a complete LocalVQE runtime in addition to the committed model. `scripts/app.sh build` from the repository root builds and signs the staged app, then verifies its signature, bundle ID, empty update feed, LocalVQE runtime, maintenance settings, maintenance markers and Shortcuts metadata.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for build, signing, cache and test instructions, and [ARCHITECTURE.md](ARCHITECTURE.md) for the package topology and the dictation and meeting flows.
 
