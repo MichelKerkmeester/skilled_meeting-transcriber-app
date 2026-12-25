@@ -802,7 +802,7 @@ struct ModelsView: View {
     private func paneContent(_ inputs: ModelsPaneInputs) -> some View {
         let entry = inputs.entry
         return VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
-            paneHeader(entry)
+            paneHeader(entry).modifier(SidebarWholeRow())
             // Above the facts and fields, so the cause and Retry download need no scroll.
             if let message = paneFailureMessage(entry) { downloadStoppedNotice(message) }
             if case .hosted(let model) = entry.kind,
@@ -3655,7 +3655,7 @@ private struct ModelsPaneColumn<Content: View>: View {
 
     var body: some View {
         SidebarFadingScroll(surface: TranscriberTheme.backgroundBase, cue: .words(leadingInset: leading),
-                            keepsSystemScroller: true, bottomInset: TranscriberTheme.spacing16) {
+                            keepsSystemScroller: true, cuesAbove: true, bottomInset: TranscriberTheme.spacing16) {
             VStack(alignment: .leading, spacing: 0) { content }
                 .padding(.leading, leading)
                 .padding(.trailing, TranscriberTheme.spacing16)

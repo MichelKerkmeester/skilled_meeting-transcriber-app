@@ -4467,4 +4467,23 @@ struct ModelsPaneFactsTests {
         #expect(ModelsHostedLogic.usedForValue([.liveText, .dictation]) == "Live text, dictation")
         #expect(ModelsHostedUse.finalTranscript.purpose == "final transcripts")
     }
+
+    @Test("The pane header hides whole under the top cue")
+    func headerLeavesWhole() throws {
+        let view = try String(contentsOf: URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("sources/native-app/models-view.swift"), encoding: .utf8)
+        let content = try #require(view.range(of: "private func paneContent"))
+        let contentEnd = try #require(view.range(of: "/// The name takes the pane's width",
+                                                range: content.upperBound..<view.endIndex))
+        let contentBody = view[content.upperBound..<contentEnd.lowerBound]
+        // Fails when the title greys in place under the cue instead of leaving whole.
+        #expect(contentBody.contains("paneHeader(entry).modifier(SidebarWholeRow())"))
+
+        let column = try #require(view.range(of: "private struct ModelsPaneColumn"))
+        let columnEnd = try #require(view.range(of: "/// One line of the pane:",
+                                               range: column.upperBound..<view.endIndex))
+        let columnBody = view[column.upperBound..<columnEnd.lowerBound]
+        #expect(columnBody.contains("cuesAbove: true"))
+    }
 }
