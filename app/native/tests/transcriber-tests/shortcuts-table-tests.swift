@@ -483,6 +483,8 @@ private func expectShortcutsPageEndInSight() async throws {
     configStore.save(config)
     let controller = TranscriberController(runtime: .init(repoRoot: directory, menuIcon: nil, appIcon: nil, bundlePath: nil),
                                            dictationStore: database, configStore: configStore)
+    // The page reads its settings from the app state, which a controller fills only once it starts.
+    controller.publishConfig()
 
     let clock = ContinuousClock()
     let start = clock.now
@@ -521,7 +523,7 @@ private func expectShortcutsPageEndInSight() async throws {
     #expect(inSight.contains { $0.contains("Reset all shortcuts to defaults") })
 
     // The delay row and its field stay whole below the fixed chip, not cut by its lower edge.
-    let quill = try #require(probe.nodes.first { $0.label == "Quill" })
+    let quill = try #require(probe.nodes.first { $0.text.contains("Quill") })
     let conflictChip = try #require(probe.nodes.first {
         ($0.label ?? "").hasPrefix("Show next conflict,")
     })
