@@ -1130,6 +1130,7 @@ struct GlobalSearchPanel: View {
                 selectedID: actions.selectedID(root: root),
                 query: $actions.query,
                 maximumHeight: GlobalSearchPanelLayout.actionPanelMaximumHeight(panelHeight: drawnHeight / TranscriberTheme.zoom.factor),
+                listedSections: actions.currentSections(root: root),
                 onRun: { run($0) }
             )
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { actionPanelHeight = $0 }

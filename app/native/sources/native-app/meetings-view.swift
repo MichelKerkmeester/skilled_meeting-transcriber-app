@@ -2556,6 +2556,7 @@ struct MeetingsView: View {
                     query: $panel.query,
                     width: width,
                     header: AnyView(TranscriberActionSectionHeader(title: title)),
+                    listedSections: panel.currentSections(root: root),
                     onRun: { run($0) }
                 )
                 .transcriberActionPanelInset()

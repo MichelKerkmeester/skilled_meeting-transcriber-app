@@ -1017,7 +1017,7 @@
     },
     {
      "slot": "more below",
-     "swiftType": "TranscriberActionPanelMoreBelow"
+     "swiftType": "TranscriberActionPanelMore"
     },
     {
      "slot": "reorderable row",

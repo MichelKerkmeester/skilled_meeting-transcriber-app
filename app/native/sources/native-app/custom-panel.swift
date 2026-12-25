@@ -511,7 +511,8 @@ struct TranscriberPageMenu: View {
                         selectedID: state.selectedID(root: sections), query: $state.query, placeholder: placeholder,
                         width: min(width, pageWidth), header: header, queryLabel: queryLabel, emptyMessage: emptyMessage,
                         showsFilterField: showsField, onBack: { state.back() }, maximumHeight: maximumHeight,
-                        onHover: { state.selection = $0 }, onRun: { choose($0) })
+                        onHover: { state.selection = $0 }, listedSections: state.currentSections(root: sections),
+                        onRun: { choose($0) })
                 }
             }
             .onChange(of: state.query) { _, query in

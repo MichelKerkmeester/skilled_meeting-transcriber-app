@@ -2205,6 +2205,7 @@ extension MeetingDetailView {
                 pagePlaceholder: search?.placeholder ?? "Search…",
                 pageQueryLabel: search?.label,
                 emptyMessage: search?.emptyMessage ?? TranscriberActionPanelEmpty.defaultMessage,
+                listedSections: panel.currentSections(root: root),
                 onRun: { run($0) }
             )
             .transcriberActionPanelInset()

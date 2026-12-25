@@ -524,7 +524,8 @@ struct ChatHistorySidebar: View {
                     onQueryChanged: { index.panel.selection = nil },
                     onRun: { index.run($0) },
                     onDismiss: { index.panel.close() },
-                    placement: .footer
+                    placement: .footer,
+                    listedSections: index.panel.currentSections(root: state.root)
                 ) }
             }
         )

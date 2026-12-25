@@ -703,11 +703,14 @@ struct MenuPanelV2Tests {
             return TranscriberMenuPanelLayout.shownRowOffset(offset, sections: sections, cap: cap)
         }
         #expect(shown(2) == TranscriberMenuPanelLayout.chosenRowOffsetFromTop(rowIndex: 2, showsMarkColumn: true))
-        #expect(shown(20) == fit.rowsHeight / 2)
-        // The last row stands at the end of the list, above its padding, in a viewport that has
-        // taken the More below line's place.
-        let atEnd = TranscriberActionPanelLogic.viewportHeight(fit, showsListEnd: true)
-        #expect(atEnd == fit.rowsHeight + TranscriberListMetrics.actionPanelMoreHeight)
+        // A row far down stands near the middle. The list opens on a row's edge, so it is off by less
+        // than a row.
+        #expect(abs(shown(20) - fit.rowsHeight / 2) < TranscriberListMetrics.actionPanelRowHeight)
+        // The last row stands at the end of the list, above its padding, in a viewport that
+        // starts on a row's edge.
+        let atEnd = TranscriberActionPanelLogic.viewportHeight(
+            fit, showsListEnd: true, spans: TranscriberActionPanelLogic.rowSpans(of: sections))
+        #expect(atEnd <= fit.rowsHeight + TranscriberListMetrics.actionPanelMoreHeight)
         #expect(shown(39) == atEnd - TranscriberListMetrics.actionPanelPadding - TranscriberListMetrics.actionPanelRowHeight / 2)
     }
 

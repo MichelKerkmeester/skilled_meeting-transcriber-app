@@ -336,17 +336,19 @@ enum TranscriberMenuPanelLayout {
                                          flippedAbove: frame.flippedAbove, flippedLeft: frame.flippedLeft)
     }
 
-    /// Where the chosen row of a pop-up shows once its list scrolled to it, from the top of the
-    /// panel. A row that ends above the fold keeps its place. The list centers any other one, so
-    /// the panel still opens with that row over its trigger.
+    /// Where the chosen row of a pop-up shows once its list opened on it, from the top of the
+    /// panel. A row that shows from the top keeps its place. Any other list opens on the top edge
+    /// of an earlier row, so the panel still opens with the chosen row over its trigger.
     static func shownRowOffset(_ offset: CGFloat, sections: [TranscriberActionSection], cap: CGFloat) -> CGFloat {
         let edges = TranscriberActionPanelLogic.rowEdges(of: sections)
         let fit = TranscriberActionPanelLogic.listFit(edges: edges, cap: cap)
-        guard fit.continues, let last = edges.last, let bottom = edges.first(where: { $0 >= offset }),
-              bottom > fit.rowsHeight else { return offset }
-        // At the end of the list the rows also take the More below line's place.
-        let end = max(last + TranscriberListMetrics.actionPanelPadding - TranscriberActionPanelLogic.viewportHeight(fit, showsListEnd: true), 0)
-        return offset - min(max(offset - fit.rowsHeight / 2, 0), end)
+        let actions = TranscriberActionPanelLogic.flattened(sections)
+        let spans = TranscriberActionPanelLogic.rowSpans(of: sections)
+        guard fit.continues, let index = edges.firstIndex(where: { $0 >= offset }),
+              let first = TranscriberActionPanelLogic.openingRowID(actions[index].id, in: sections, spans: spans,
+                                                                   rowsHeight: fit.rowsHeight),
+              let top = actions.firstIndex(where: { $0.id == first }) else { return offset }
+        return offset - spans[top].top
     }
 
     /// The trigger's title inset, which a pop-up panel's row title lines up with.
@@ -1194,6 +1196,7 @@ struct TranscriberMenuPanelHostedView: View {
             drawsSurface: true,
             roomCap: model.roomCap,
             onHover: { model.hover($0) },
+            listedSections: model.currentSections,
             onRun: { model.run($0) }
         )
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { model.onHeightChange($0) }

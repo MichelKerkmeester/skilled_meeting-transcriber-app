@@ -266,7 +266,7 @@ struct TranscriberSegmentedControl<Option: Hashable>: View {
             }
             .contentShape(Rectangle())
         }
-        .buttonStyle(.transcriber(.quiet))
+        .buttonStyle(.transcriber(.quiet, disabledPlate: false))
         .focused($focusedOption, equals: option)
         .segmentedControlKeys(option, selection: $selection, focused: $focusedOption, options: options)
         .help(key.map { "\(name) (\($0.label))" } ?? name)

@@ -3858,6 +3858,7 @@ struct NotesBlockEditor: View {
                     onBack: { session.menu.back() },
                     maximumHeight: maximumHeight,
                     onHover: { if !isBeside { session.menu.selection = $0 } },
+                    listedSections: isBeside ? root : state.currentSections(root: root),
                     onRun: { action in
                         // A press on the first list leaves the page beside it.
                         if isBeside { session.menu.pages = [] }
@@ -3876,6 +3877,7 @@ struct NotesBlockEditor: View {
                         onBack: { session.menu.back() },
                         maximumHeight: max(maximumHeight - step / rem(1), 0),
                         onHover: { session.menu.selection = $0 },
+                        listedSections: state.currentSections(root: root),
                         onRun: { choose($0, root: root) })
                     .padding(.top, step)
                 }

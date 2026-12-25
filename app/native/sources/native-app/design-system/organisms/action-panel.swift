@@ -1228,20 +1228,6 @@ struct TranscriberActionPanelBackRow: View {
 }
 
 // MARK: - 7a. MENU PANEL PARTS
-/// The fade and the More below line laid over the end of a list, for one whose rows cannot give
-/// the line a place of its own. The panel itself stops on whole rows and draws the line under them.
-struct TranscriberActionPanelMoreBelow: View {
-    var body: some View {
-        VStack(spacing: 0) {
-            TranscriberActionPanelFade(edge: .bottom)
-            TranscriberActionPanelMore()
-                .background(TranscriberTheme.backgroundRaised)
-        }
-        // The wheel and the pointer reach the list under it.
-        .allowsHitTesting(false)
-    }
-}
-
 /// One row of the Menu panel: the mark column, the icon slot, the title with its badges, an
 /// optional description line under it, the current value and the trailing key, return key or
 /// chevron. Lists that show Menu panel rows outside the panel, such as the chat's "/"

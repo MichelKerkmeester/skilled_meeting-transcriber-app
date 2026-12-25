@@ -377,7 +377,7 @@ struct ChatSkillsPanelTests {
         #expect(view.contains("TranscriberTextButton(ChatSkillsMenu.manageTitle)"))
         #expect(ChatPopoverCopy.skillsLabel == "Skills (/)")
         let chrome = try ChatSkillsTestSources.source("chat-popover-chrome.swift")
-        #expect(chrome.contains("isOpen ? TranscriberTheme.surfaceSelected"))
+        #expect(chrome.contains("ChatHeaderOpenFace()"))
     }
 
     @Test("Manage skills gives reorder, visibility and detail separate keyboard targets and restores focus after Done")

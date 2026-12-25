@@ -47,7 +47,7 @@ struct TranscriberButtonStyle: ButtonStyle {
     var compresses = true
     /// False draws a disabled control as its bare glyph in `textTertiary`, with no fill and no
     /// edge, for a history chevron or another icon beside its working twin. A text button keeps
-    /// the plate.
+    /// the plate, unless it sits inside a boxed control that is the plate.
     var disabledPlate = true
     /// True for a compact recovery action in the main window: the hit area becomes as high as a
     /// regular control while the drawn size stays. Without it a compact one still takes the hit
