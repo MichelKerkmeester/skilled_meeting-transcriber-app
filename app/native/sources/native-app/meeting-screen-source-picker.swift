@@ -85,6 +85,9 @@ struct MeetingScreenSourcePicker: View {
                         }
                     }.padding(MeetingScreenSourcePickerMetrics.gridInset)
                 }
+                // The grid keeps its ring padding inside, so the scroll gives it back and the
+                // cards and the cue start and end on the sheet inset.
+                .padding(.horizontal, -MeetingScreenSourcePickerMetrics.gridInset)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { gridHeight = $0 }
             }
             TranscriberDivider(tone: .surface)
@@ -113,6 +116,7 @@ struct MeetingScreenSourcePicker: View {
                 .buttonStyle(.transcriber(.primary))
             }
         }
+        .foregroundStyle(TranscriberTheme.textPrimary)
         .frame(width: sheetSize.width, height: sheetSize.height)
         .background(TranscriberTheme.backgroundBase)
         .font(TranscriberTheme.body())

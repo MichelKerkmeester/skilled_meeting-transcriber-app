@@ -380,3 +380,30 @@ struct OnboardingFlowTests {
         #expect(!source.contains("privacyBottomPadding"))
     }
 }
+
+@Suite("Setup sheet alignment")
+struct SetupSheetAlignmentTests {
+    private func source(_ relative: String) throws -> String {
+        try String(contentsOf: URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("sources/native-app/" + relative), encoding: .utf8)
+    }
+
+    @Test("The source picker cards and its cue start on the sheet inset and its title takes the primary ink")
+    func sourcePickerStartsOnTheSheetInset() throws {
+        let source = try source("meeting-screen-source-picker.swift")
+        #expect(source.contains(".padding(.horizontal, -MeetingScreenSourcePickerMetrics.gridInset)"))
+        #expect(source.contains(".foregroundStyle(TranscriberTheme.textPrimary)"))
+    }
+
+    @Test("Show full prompt starts on the prompt text line and editing a preset names the change")
+    func cleanupPromptStartsOnTheTextLine() throws {
+        let source = try source("transcript-cleanup-prompts-manager-view.swift")
+        #expect(source.contains(".padding(.leading, -TranscriberTheme.spacing8)"))
+        #expect(source.contains("TranscriptCleanupPromptsManagerLogic.detail(editing: editingPromptID != nil)"))
+        #expect(TranscriptCleanupPromptsManagerLogic.detail(editing: true)
+            == "Change the name or the prompt of this preset.")
+        #expect(TranscriptCleanupPromptsManagerLogic.detail(editing: false)
+            == TranscriptCleanupPromptsManagerLogic.detail)
+    }
+}

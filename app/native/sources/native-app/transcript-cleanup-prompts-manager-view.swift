@@ -40,6 +40,11 @@ enum TranscriptCleanupPromptsManagerLogic {
         return editing ? "Edit preset" : title
     }
 
+    /// The sentence under the heading. Editing a preset changes it rather than creating one.
+    static func detail(editing: Bool) -> String {
+        editing ? "Change the name or the prompt of this preset." : detail
+    }
+
     static func saveTitle(creating: Bool) -> String {
         creating ? "Create preset" : "Save changes"
     }
@@ -212,7 +217,7 @@ struct TranscriptCleanupPromptsManagerView: View {
                 Text(TranscriptCleanupPromptsManagerLogic.heading(creating: isCreatingPrompt, editing: editingPromptID != nil))
                     .font(TranscriberTheme.title2())
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                Text(TranscriptCleanupPromptsManagerLogic.detail)
+                Text(TranscriptCleanupPromptsManagerLogic.detail(editing: editingPromptID != nil))
                     .font(TranscriberTheme.callout())
                     .foregroundStyle(TranscriberTheme.textSecondary)
             }
@@ -612,6 +617,8 @@ private struct CleanupPresetPromptText: View {
                         : TranscriptCleanupPromptsManagerLogic.showFullPrompt, size: .compact)
                 }
                 .buttonStyle(.transcriber(.quiet, size: .compact, extendsHitArea: true))
+                // The label starts on the prompt text line, and the hover plate still surrounds it.
+                .padding(.leading, -TranscriberTheme.spacing8)
             }
         }
     }
