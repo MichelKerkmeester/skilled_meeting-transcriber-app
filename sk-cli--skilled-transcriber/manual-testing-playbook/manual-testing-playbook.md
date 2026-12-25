@@ -267,7 +267,7 @@ Verify that the hook files an unfiled daily by its title rule, leaves a filed me
 #### Scenario Contract
 Prompt: `Test the post-meeting filing hook on a copy of my library.`
 
-PASS if the copy's meeting lands in `D. Growth`, the rerun changes nothing, the bad event exits 2 and the live library is untouched.
+PASS if the copy's meeting lands in the folder the machine's local-settings.json names for its title, the rerun changes nothing, the bad event exits 2 and the live library is untouched.
 
 Desired user-visible outcome: a plain-language reply that states the outcome first.
 
