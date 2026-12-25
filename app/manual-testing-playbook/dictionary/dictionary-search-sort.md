@@ -35,8 +35,7 @@ Preconditions:
 3. Type `Kestrelite` into **New word**, which kept the caret, press Tab, type `lantern frame` into **Write as**, press Return and then Escape.
 4. Type `lantern` into the search field at the top of the page.
 5. Click the **Heard as** column header.
-6. Click the **Heard as** column header again.
-   Confirm that VoiceOver announces the column and order and the panel marks the active choices.
+6. Click the **Heard as** column header again and confirm that VoiceOver announces the column and order.
 7. Open the filter chip on the right of the search field and choose **Plain words** under **Show**.
 8. Click **Clear filters**.
 9. Without the mouse, press Command-K, choose **Sort** with the arrow keys and Return, then choose **Write as** and press Return.
@@ -65,7 +64,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Choose **Clear filters** in the filter chip and check that both fixture rows are still in the list before trying again.
+1. Press Escape in the search field or click its clear button, then check that both fixture rows are still in the list before trying again.
 2. Check that no other word or replacement holds `lantern`, which would keep that word in the search result.
 3. Check that the filter chip reads **All words**.
 
@@ -75,7 +74,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example a dictionary word already uses the spelling `Velmoor` and must stay.
-- Undo: choose **Clear filters** in the filter chip, Command-click the `Velmoor` and `Kestrelite` rows, click **Delete…** in the action bar and click **Delete** in the dialog.
+- Undo: Press Escape in the search field to clear `x` (or click its clear button), click the `Velmoor` row, Command-click the `Kestrelite` row, click **Delete…** and confirm **Delete**.
 
 ---
 

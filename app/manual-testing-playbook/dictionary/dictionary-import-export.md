@@ -21,7 +21,7 @@ Needs: none
 Preconditions:
 - Skilled Transcriber is installed and open.
 - No dictionary word is spelled `Velmoor`.
-- A folder the tester can write to is open, for example the Desktop.
+- Run `mktemp -d` in Terminal and record the new empty folder path before the run.
 - The Dictionary screen shows no active filter.
 
 - Feature ID: MUE-126
@@ -34,17 +34,17 @@ Preconditions:
 1. Open Skilled Transcriber and click **Dictionary** in the sidebar.
 2. Note how many rows the word list shows.
 3. Press Shift-Command-N, type `Velmoor` into the **New word** field and press Return.
-4. Press Command-K, choose **Export dictionary…**, choose the Desktop and keep the name `transcriber-dictionary.json`, then click **Export** in the panel.
+4. Press Command-K, choose **Export dictionary…**, choose the new temporary folder and keep the name `transcriber-dictionary.json`, then click **Export** in the panel. Read the **Dictionary** alert and click **OK**. Require that alert to be dismissed before Failure Triage or Undo continues.
 5. Select the `Velmoor` row, press Control-X and click **Delete** in the dialog.
-6. Press Command-K, choose **Import dictionary…** and choose the `transcriber-dictionary.json` file on the Desktop.
-7. Check the alert titled **Dictionary**.
+6. Press Command-K, choose **Import dictionary…** and choose `transcriber-dictionary.json` inside the new temporary folder.
+7. Read the **Dictionary** alert and click **OK**. Require that alert to be dismissed before Failure Triage or Undo continues.
 
 ### Expected Signals
 
 - Step 3: a `Velmoor` row appears in the list and the count label beside the **Dictionary** title in the action bar shows one more word.
-- Step 4: the alert titled **Dictionary** gives the number of entries it exported and `transcriber-dictionary.json` is on the Desktop.
+- Step 4: the alert titled **Dictionary** gives the number of entries it exported and `transcriber-dictionary.json` is inside the new temporary folder.
 - Step 5: the `Velmoor` row disappears.
-- Step 7: the alert reports one new entry and the `Velmoor` row is back in the list.
+- Step 7: the alert reports one new entry before you dismiss it and the `Velmoor` row is back in the list.
 
 ### Evidence
 
@@ -52,7 +52,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the file lands in the chosen folder, the export alert names the number of entries and the import restores `Velmoor` with a report of one new entry.
+- PASS when the file lands in the new temporary folder, the export alert names the number of entries and the import restores `Velmoor` with a report of one new entry.
 - FAIL when no file is written, or the import alert reports no new entry, or the `Velmoor` row stays missing.
 
 ### Failure Triage
@@ -61,13 +61,15 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 2. Press Command-E a second time and compare the reported number with the row count of the word list.
 3. Check that the name in the save panel ends with `.json` before saving.
 
+Read each **Dictionary** alert and click **OK** before continuing to Undo.
+
 ---
 
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example a word spelled `Velmoor` already exists and must stay.
-- Undo: select the `Velmoor` row, press Control-X and click **Delete** in the dialog, then move `transcriber-dictionary.json` from the Desktop to the Trash.
+- Undo: select the `Velmoor` row, press Control-X and click **Delete** in the dialog, then move only the new temporary folder recorded in setup, with its `transcriber-dictionary.json` export, to the Trash. Never remove a shared or pre-existing pathname.
 
 ---
 

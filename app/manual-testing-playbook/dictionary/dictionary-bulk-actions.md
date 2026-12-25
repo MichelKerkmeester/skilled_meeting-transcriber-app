@@ -24,7 +24,7 @@ Preconditions:
 
 - Feature ID: MUE-130
 - Feature Name: Dictionary bulk actions
-- Scenario Objective: Two selected fixture words take one tag, the count follows a filter and the delete dialog removes both after it names them.
+- Scenario Objective: Two selected fixture words take one tag, the count follows a filter and the delete dialog removes both after it shows the title `Delete 2 words?`.
 - Exact Prompt: `I want to tag several dictionary words at once and then delete them together.`
 
 ### Exact Command Sequence

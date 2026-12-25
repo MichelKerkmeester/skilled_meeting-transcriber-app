@@ -1,16 +1,16 @@
 ---
-title: "MUE-121 -- Vocabulary prompt for meeting models"
-description: "This scenario checks Vocabulary prompt for meeting models for MUE-121: a Whisper meeting model spells the fixture product correctly in a recorded meeting"
+title: "MUE-121 -- Dictionary replacement after Whisper meetings"
+description: "This scenario checks Dictionary replacement after Whisper meetings for MUE-121: a dictionary entry replaces the fixture product spelling after transcription"
 version: 1.0.0.0
 ---
 
-# MUE-121 -- Vocabulary prompt for meeting models
+# MUE-121 -- Dictionary replacement after Whisper meetings
 
 ---
 
 ## 1. OVERVIEW
 
-This scenario sets a Whisper model as the meeting model, adds a dictionary entry that turns the misspelled product name into the real one and records the fixture script. The dictionary terms reach a Whisper model as a vocabulary prompt that no screen in the app shows, so the check is the spelling of the product in the finished transcript. A correct spelling can also come from the replacement that runs after transcription, which is why the prompt itself cannot be proven from this run alone.
+This scenario sets a Whisper model as the meeting model, adds a dictionary entry that turns the misspelled product name into the real one and records the fixture script. It checks only the replacement that runs after transcription. Transcript spelling cannot prove that the vocabulary prompt reached the model, so this scenario does not pass or fail that prompt. The automated meeting vocabulary tests cover prompt tokens separately.
 
 ---
 
@@ -26,9 +26,9 @@ Preconditions:
 - The **Microphone** and **System Audio** rows under **Settings** and **General** show that access is granted.
 
 - Feature ID: MUE-121
-- Feature Name: Vocabulary prompt for meeting models
-- Scenario Objective: A meeting recorded with a Whisper meeting model and the entry `vel more` in the dictionary spells the product `Velmoor` in the finished transcript.
-- Exact Prompt: `I want my Whisper meeting model to know the names my meetings use.`
+- Feature Name: Dictionary replacement after Whisper meetings
+- Scenario Objective: A meeting recorded with a Whisper meeting model and the entry `vel more` in the dictionary spells the product `Velmoor` after post-transcription replacement.
+- Exact Prompt: `I want my dictionary to fix product names after a Whisper meeting is transcribed.`
 
 ### Exact Command Sequence
 
@@ -36,7 +36,7 @@ Preconditions:
 2. Choose **Whisper Small Multilingual** in the **Final transcript** row.
 3. Click **Dictionary** in the sidebar, press Shift-Command-N, type `vel more` into the **New word** field, press Tab, type `Velmoor` into the **Write as** field and press Return.
 4. Open the Skilled Transcriber menu in the menu bar and choose **Start meeting recording**.
-5. Read part A and part B of the fixture script aloud at a normal pace, then click **Stop** and wait until the meeting finishes processing.
+5. Read part A and part B of the fixture script aloud at a normal pace. Click **Stop**, click **Stop and process** in the **Stop recording?** sheet, then wait until the meeting finishes processing.
 6. Click **Meetings** in the sidebar, open the meeting you just recorded and click **Transcript** next to **Notes**.
 7. Read the lines that mention the product.
 
@@ -55,7 +55,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the finished transcript of the Whisper meeting spells the product `Velmoor` in every line that mentions it.
+- PASS when post-transcription replacement leaves the product `Velmoor` in every line that mentions it. This verdict does not assess vocabulary prompt tokens.
 - FAIL when the transcript spells the product in another way, such as `vel more`.
 
 ### Failure Triage
@@ -79,7 +79,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`dictionary/whisper-meeting-vocabulary.md`](../../feature-catalog/dictionary/whisper-meeting-vocabulary.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [`dictionary/whisper-meeting-vocabulary.md`](../../feature-catalog/dictionary/whisper-meeting-vocabulary.md) | Feature catalog entry with the prompt behavior, the source files and the tests |
+| [`meeting-vocabulary-tests.swift`](../../native/tests/transcriber-tests/meeting-vocabulary-tests.swift) | Automated coverage for vocabulary prompt tokens, kept separate from this replacement scenario |
 
 ---
 

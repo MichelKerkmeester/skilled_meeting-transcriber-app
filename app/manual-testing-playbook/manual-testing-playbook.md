@@ -2607,17 +2607,17 @@ Desired user-visible outcome: The live caption and the finished transcript both 
 > **Feature File:** [MUE-120](dictionary/meeting-custom-words.md)
 > **Catalog:** [dictionary/meeting-custom-words.md](../feature-catalog/dictionary/meeting-custom-words.md)
 
-### MUE-121 | Vocabulary prompt for meeting models
+### MUE-121 | Dictionary replacement after Whisper meetings
 
 #### Description
-A meeting recorded with a Whisper meeting model and the entry `vel more` in the dictionary spells the product `Velmoor` in the finished transcript.
+A meeting recorded with a Whisper meeting model and the entry `vel more` in the dictionary spells the product `Velmoor` after post-transcription replacement. Automated tests cover vocabulary prompt tokens separately.
 
 #### Scenario Contract
-Prompt: `I want my Whisper meeting model to know the names my meetings use.`
+Prompt: `I want my dictionary to fix product names after a Whisper meeting is transcribed.`
 
 Needs: recording, model-download, permission
 
-Desired user-visible outcome: The finished transcript of the Whisper meeting spells the product `Velmoor` in every line that mentions it.
+Desired user-visible outcome: Post-transcription replacement leaves the product `Velmoor` in every line that mentions it. This scenario does not assess vocabulary prompt tokens.
 
 #### Test Execution
 > **Feature File:** [MUE-121](dictionary/whisper-meeting-vocabulary.md)
@@ -2754,7 +2754,7 @@ Desired user-visible outcome: The chip shows on the row and the tag filter leave
 ### MUE-130 | Dictionary bulk actions
 
 #### Description
-Two selected fixture words take one tag, the count follows a filter and the delete dialog removes both after it names them.
+Two selected fixture words take one tag, the count follows a filter and the delete dialog removes both after it shows the title `Delete 2 words?`.
 
 #### Scenario Contract
 Prompt: `I want to tag several dictionary words at once and then delete them together.`
@@ -4657,7 +4657,7 @@ Retired ids, never given to another scenario: `MUE-262`, Widgets, removed on 202
 | MUE-118 | Chat passage retrieval | Meeting chat | [MUE-118](meeting-chat/chat-retrieval.md) |
 | MUE-119 | Chat sessions | Meeting chat | [MUE-119](meeting-chat/chat-sessions.md) |
 | MUE-120 | Dictionary in meeting transcripts | Dictionary | [MUE-120](dictionary/meeting-custom-words.md) |
-| MUE-121 | Vocabulary prompt for meeting models | Dictionary | [MUE-121](dictionary/whisper-meeting-vocabulary.md) |
+| MUE-121 | Dictionary replacement after Whisper meetings | Dictionary | [MUE-121](dictionary/whisper-meeting-vocabulary.md) |
 | MUE-122 | Dictionary screen | Dictionary | [MUE-122](dictionary/dictionary-screen.md) |
 | MUE-123 | Custom word matching | Dictionary | [MUE-123](dictionary/word-matching.md) |
 | MUE-124 | Matching threshold | Dictionary | [MUE-124](dictionary/matching-threshold.md) |

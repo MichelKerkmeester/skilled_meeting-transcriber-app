@@ -37,7 +37,7 @@ Preconditions:
 4. In the meeting window that opens, click **Transcript** next to **Notes** (the recording-layout segment, on a wide window the segment whose accessibility title is **Transcript only**), so the window stops showing the notes and shows the live captions.
 5. Read part A and part B of the fixture script aloud at a normal pace.
 6. Find the caption for the lantern sentence and read it.
-7. Click **Stop** and wait until the meeting finishes processing.
+7. Click **Stop**, click **Stop and process** in the **Stop recording?** sheet, then wait until the meeting finishes processing.
 8. Click **Meetings** in the sidebar, open the meeting you just recorded and click **Transcript** next to **Notes**.
 
 ### Expected Signals

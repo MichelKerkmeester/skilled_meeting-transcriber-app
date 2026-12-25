@@ -21,7 +21,7 @@ Needs: none
 Preconditions:
 - Skilled Transcriber is installed and open.
 - No word in the dictionary is spelled `lantern`.
-- A folder you can write to is open in Finder for the exported file.
+- Run `mktemp -d` in Terminal and record the new empty folder path before the run.
 
 - Feature ID: MUE-125
 - Feature Name: Word replacements
@@ -33,10 +33,10 @@ Preconditions:
 1. Click **Dictionary** in the sidebar.
 2. Press Shift-Command-N, type `lantern` into the **New word** field, leave the **Write as** field empty and press Return.
 3. Press Escape to close the insertion row.
-4. Press Command-E and save the file as `transcriber-dictionary.json` in the folder from the preconditions.
+4. Press Command-E and save the file as `transcriber-dictionary.json` inside the new temporary folder.
 5. Read the alert titled **Dictionary** and click **OK**.
 6. Click the **Write as** cell of the `lantern` row, type `lantern frame` and press Return.
-7. Press Shift-Command-I and choose the file you saved in step 4.
+7. Press Shift-Command-I and choose `transcriber-dictionary.json` inside the new temporary folder.
 8. Read the message in the alert and click **OK**.
 
 ### Expected Signals
@@ -68,7 +68,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example a word spelled `lantern` already exists and must stay.
-- Undo: select the `lantern` row, press Control-X and click **Delete** in the dialog, then delete `transcriber-dictionary.json` from that folder.
+- Undo: select the `lantern` row, press Control-X and click **Delete** in the dialog, then move only the new temporary folder recorded in setup, with its fixture export, to the Trash. Never remove a shared or pre-existing pathname.
 
 ---
 
