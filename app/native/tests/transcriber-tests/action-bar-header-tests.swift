@@ -264,14 +264,11 @@ struct ActionBarHeaderTests {
         // The tab is at its least width with the glyph in the middle. Up to just past that middle
         // the glyph stands alone, whatever the count.
         let glyphSide = Int(rem(TranscriberToolbarTabsMetrics.tabMinWidth / 2 + 4))
-        let coversGlyph = (0..<glyphSide).contains { x in
+        let changed = (0..<one.pixelsWide).filter { x in
             (0..<one.pixelsHigh).contains { y in one.colorAt(x: x, y: y) != two.colorAt(x: x, y: y) }
         }
-        #expect(!coversGlyph)
-        let drawsBoth = (glyphSide..<one.pixelsWide).contains { x in
-            (0..<one.pixelsHigh).contains { y in one.colorAt(x: x, y: y) != two.colorAt(x: x, y: y) }
-        }
-        #expect(drawsBoth, "the two counts drew alike")
+        let firstChanged = try #require(changed.first, "the two counts drew alike")
+        #expect(firstChanged >= glyphSide, "columns \(changed) of \(one.pixelsWide) changed")
     }
 
     @Test("The main action stands before the second action and the key hint")

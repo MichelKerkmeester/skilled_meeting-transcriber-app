@@ -244,6 +244,8 @@ private struct PageNode: Equatable {
     let label: String?
     let identifier: String?
     let frame: CGRect
+    /// The class of the node, for the words of a failure.
+    var kind = ""
 }
 
 /// The complete content of one hosted page: its accessibility nodes and its bitmap.
@@ -408,7 +410,8 @@ private final class ModelsPageWidthFixture {
                   screen.minY.isFinite, screen.maxY.isFinite else { continue }
             nodes.append(PageNode(label: element.label, identifier: element.identifier,
                                   frame: CGRect(x: screen.minX - origin.x, y: screen.minY - origin.y,
-                                                width: screen.width, height: screen.height)))
+                                                width: screen.width, height: screen.height),
+                                  kind: String(describing: type(of: element.node))))
         }
         nodes.sort { a, b in
             if a.frame.minY != b.frame.minY { return a.frame.minY < b.frame.minY }
@@ -504,7 +507,18 @@ private final class ModelsPageWidthFixture {
                 let pair = zip(kept(mine.nodes), kept(theirs.nodes)).first {
                     $0.label != $1.label || $0.identifier != $1.identifier || !framesEqual($0.frame, $1.frame)
                 }
-                difference = "\(mine.nodes.count) and \(theirs.nodes.count) nodes, first \(String(describing: pair))"
+                // Counted, because two nodes without a label can stand at one place.
+                func words(_ nodes: [PageNode]) -> Set<String> {
+                    var seen: [String: Int] = [:]
+                    return Set(nodes.map { node in
+                        let name = "\(node.kind) \(node.label ?? "no label") at \(node.frame)"
+                        seen[name, default: 0] += 1
+                        return "\(name) no. \(seen[name, default: 0])"
+                    })
+                }
+                let (hosted, fresh) = (words(kept(mine.nodes)), words(kept(theirs.nodes)))
+                difference = "\(mine.nodes.count) and \(theirs.nodes.count) nodes, first \(String(describing: pair)), "
+                    + "only hosted \(hosted.subtracting(fresh).sorted()), only fresh \(fresh.subtracting(hosted).sorted())"
             }
             if nodesEqual && bitmapEqual { return }
             if ContinuousClock.now >= deadline { break }

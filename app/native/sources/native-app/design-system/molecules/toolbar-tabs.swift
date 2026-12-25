@@ -349,22 +349,11 @@ struct TranscriberToolbarTabButton<ID: Hashable>: View {
     private var badge: some View {
         switch tab.badge {
         case .count(let hits):
-            let overlap = rem(TranscriberToolbarTabsMetrics.countOverlap)
-            // The chip fill alone nearly matches the toolbar and the selected fill, so the capsule
-            // takes an edge to read as a badge on both.
-            Text("\(hits)")
-                .font(TranscriberTheme.font(size: TranscriberToolbarTabsMetrics.countTextSize, weight: .semibold))
-                .foregroundStyle(TranscriberTheme.textPrimary)
-                .monospacedDigit()
-                .padding(.horizontal, rem(TranscriberToolbarTabsMetrics.countPadding))
-                .frame(minWidth: rem(TranscriberToolbarTabsMetrics.countHeight),
-                       minHeight: rem(TranscriberToolbarTabsMetrics.countHeight))
-                .background(TranscriberTheme.surfacePrimary, in: Capsule())
-                .overlay { Capsule().strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline) }
-                .fixedSize()
-                .offset(y: rem(TranscriberToolbarTabsMetrics.countRise))
-                // Pinned by its leading edge: a trailing pin would grow extra digits over the glyph.
-                .alignmentGuide(.trailing) { $0[.leading] + overlap }
+            // Pinned by its leading edge to a thin strip at the glyph's corner: pinned by its trailing
+            // edge, a second digit would grow back over the glyph.
+            Color.clear
+                .frame(width: rem(TranscriberToolbarTabsMetrics.countOverlap), height: 0)
+                .overlay(alignment: .topLeading) { countCapsule(hits) }
         case .dot:
             Circle()
                 .fill(TranscriberTheme.accent)
@@ -374,6 +363,22 @@ struct TranscriberToolbarTabButton<ID: Hashable>: View {
         case nil:
             EmptyView()
         }
+    }
+
+    /// The chip fill alone nearly matches the toolbar and the selected fill, so the capsule takes an
+    /// edge to read as a badge on both.
+    private func countCapsule(_ hits: Int) -> some View {
+        Text("\(hits)")
+            .font(TranscriberTheme.font(size: TranscriberToolbarTabsMetrics.countTextSize, weight: .semibold))
+            .foregroundStyle(TranscriberTheme.textPrimary)
+            .monospacedDigit()
+            .padding(.horizontal, rem(TranscriberToolbarTabsMetrics.countPadding))
+            .frame(minWidth: rem(TranscriberToolbarTabsMetrics.countHeight),
+                   minHeight: rem(TranscriberToolbarTabsMetrics.countHeight))
+            .background(TranscriberTheme.surfacePrimary, in: Capsule())
+            .overlay { Capsule().strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline) }
+            .fixedSize()
+            .offset(y: rem(TranscriberToolbarTabsMetrics.countRise))
     }
 }
 
