@@ -1805,6 +1805,17 @@ No sonnet
 
 Answer through the ask tool to how these words are meant: "Muse Ember, no Sonnet (Recommended)". Muse Ember 1.1 builds all UI from now on and Sonnet stops completely, also for design reviews. The lead reads every change and checks the pictures.
 
+### Q110
+
+Answers of 25 December, about 07:36, through the ask tool, each for the change it names:
+
+- Is resizing smooth enough in the installed version, above all on a meeting page: "Not tried yet".
+- Is the blurred desktop behind the full screen meeting notice right: "Not seen yet".
+- The Today header at 150 percent: "Hint back, shorter date (Recommended)".
+- A folder path of four columns or more: "Keep the column (Recommended)".
+
+The first two are asked again after the next install.
+
 <!-- /ANCHOR:operator-answers-verbatim -->
 
 ---
