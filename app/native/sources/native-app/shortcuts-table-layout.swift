@@ -448,7 +448,11 @@ enum ShortcutConflictLogic {
         }
         switch ShortcutHotkeyPolicy.commonGlobalShortcutWarning(for: hotkey) {
         case ShortcutHotkeyPolicy.commandSpaceWarning?: return "Conflicts with Spotlight"
-        case .some: return "Often used by other apps"
+        case .some:
+            // The shipped meeting key is intentional and overlaps no fixed page key, so a fresh
+            // installation does not report it as a conflict. A custom chord keeps the warning.
+            if assignment == .meetingRecording && hotkey == .meetingRecordingDefault { return nil }
+            return "Often used by other apps"
         case nil: return nil
         }
     }

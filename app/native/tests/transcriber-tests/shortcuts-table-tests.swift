@@ -232,8 +232,12 @@ struct ShortcutsTableTests {
 
     @Test("Fresh default keys have no conflict and Resume recording alone owns Option-Command-R")
     func defaultKeysAvoidConflicts() {
-        let config = AppConfig()
-        #expect(ShortcutConflictLogic.conflicting(config: config, menu: menu).isEmpty)
+        let fresh = AppConfig()
+        #expect(ShortcutConflictLogic.conflicting(config: fresh, menu: menu).isEmpty)
+        var enabled = fresh
+        enabled.enableMeetingRecordingHotkey = true
+        #expect(ShortcutConflictLogic.conflicting(config: enabled, menu: menu).isEmpty)
+        let config = enabled
         #expect(MeetingDetailShortcuts.resume == TranscriberShortcut("r", [.command, .option]))
         #expect(MeetingDetailShortcuts.pageShortcuts.filter { $0 == MeetingDetailShortcuts.resume }.count == 1)
         #expect(ShortcutsTableLogic.screenShortcuts.filter { $0 == MeetingDetailShortcuts.resume }.count == 1)
