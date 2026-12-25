@@ -398,6 +398,7 @@ struct TranscriberCLITests {
         var app = AppConfig()
         app.openAIAPIKey = "synthetic-openai"; app.anthropicAPIKey = "synthetic-anthropic"
         app.customLLMAPIKey = "synthetic-custom"
+        app.customLLMAPIKeyCommand = "synthetic-credential-command"
         app.customLLMHeaders = [.init(name: "X-Synthetic-Auth", value: "synthetic-header")]
         #expect(store.save(app))
         let file = try Data(contentsOf: store.configPath())
@@ -406,6 +407,7 @@ struct TranscriberCLITests {
         #expect(loaded.openAIAPIKey == app.openAIAPIKey)
         #expect(loaded.anthropicAPIKey == app.anthropicAPIKey)
         #expect(loaded.customLLMAPIKey == app.customLLMAPIKey)
+        #expect(loaded.customLLMAPIKeyCommand == app.customLLMAPIKeyCommand)
         #expect(loaded.customLLMHeaders.map(\.value) == app.customLLMHeaders.map(\.value))
     }
 
@@ -444,6 +446,7 @@ struct TranscriberCLITests {
         #expect(cliConfig.meetingSummaryBackend == "custom_llm")
         #expect(cliConfig.customLLMURL == "https://gateway.example.com/v1")
         #expect(cliConfig.customLLMAPIKey == "static-key")
+        #expect(cliConfig.customLLMAPIKeyCommand == "/usr/local/bin/credential-helper")
         #expect(cliConfig.customLLMHeaders.map(\.name) == ["source"])
         #expect(cliConfig.customLLMHeaders.map(\.value) == ["Skilled Transcriber"])
         #expect(cliConfig.customLLMModel == "custom-model")

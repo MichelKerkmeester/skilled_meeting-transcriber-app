@@ -1301,6 +1301,7 @@ struct CLISummaryConfig: Decodable {
     var lmStudioModel = ""
     var customLLMURL = ""
     var customLLMAPIKey = ""
+    var customLLMAPIKeyCommand = ""
     var customLLMHeaders: [CustomLLMRequestHeader] = []
     var customLLMModel = ""
     var customLLMFormat = "openai"
@@ -1321,6 +1322,7 @@ struct CLISummaryConfig: Decodable {
         case lmStudioModel = "lmstudio_model"
         case customLLMURL = "custom_llm_url"
         case customLLMAPIKey = "custom_llm_api_key"
+        case customLLMAPIKeyCommand = "custom_llm_api_key_command"
         case customLLMHeaders = "custom_llm_headers"
         case customLLMModel = "custom_llm_model"
         case customLLMFormat = "custom_llm_format"
@@ -1349,6 +1351,7 @@ struct CLISummaryConfig: Decodable {
         lmStudioModel = try container.decodeIfPresent(String.self, forKey: .lmStudioModel) ?? lmStudioModel
         customLLMURL = try container.decodeIfPresent(String.self, forKey: .customLLMURL) ?? customLLMURL
         customLLMAPIKey = try container.decodeIfPresent(String.self, forKey: .customLLMAPIKey) ?? customLLMAPIKey
+        customLLMAPIKeyCommand = try container.decodeIfPresent(String.self, forKey: .customLLMAPIKeyCommand) ?? customLLMAPIKeyCommand
         customLLMHeaders = try container.decodeIfPresent([CustomLLMRequestHeader].self, forKey: .customLLMHeaders) ?? customLLMHeaders
         customLLMModel = try container.decodeIfPresent(String.self, forKey: .customLLMModel) ?? customLLMModel
         customLLMFormat = try container.decodeIfPresent(String.self, forKey: .customLLMFormat) ?? customLLMFormat
@@ -1364,7 +1367,9 @@ struct CLISummaryConfig: Decodable {
         if let data = try? vault.read(ConfigCredentials.account),
            let secrets = try? JSONDecoder().decode(ConfigCredentials.self, from: data) {
             config.openAIAPIKey = secrets.openAI; config.anthropicAPIKey = secrets.anthropic
-            config.customLLMAPIKey = secrets.custom; config.customLLMHeaders = secrets.customHeaders
+            config.customLLMAPIKey = secrets.custom
+            config.customLLMAPIKeyCommand = secrets.customCommand
+            config.customLLMHeaders = secrets.customHeaders
         }
         return config
     }
@@ -1474,11 +1479,15 @@ enum CLISummaryClient {
             } catch {
                 throw CLISummaryError.unavailable(error.localizedDescription)
             }
-            let apiKey = (ProcessInfo.processInfo.environment["CUSTOM_LLM_API_KEY"]
+            let fallback = (ProcessInfo.processInfo.environment["CUSTOM_LLM_API_KEY"]
                 .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
                 .flatMap { $0.isEmpty ? nil : $0 }
                 ?? config.customLLMAPIKey)
                 .trimmingCharacters(in: .whitespacesAndNewlines)
+            let apiKey = try await CredentialCommandRunner.resolve(
+                command: config.customLLMAPIKeyCommand,
+                fallback: fallback
+            ).trimmingCharacters(in: .whitespacesAndNewlines)
             if config.customLLMFormat == "anthropic" {
                 guard let url = resolveEndpointURL(config.customLLMURL.isEmpty ? "https://api.anthropic.com" : config.customLLMURL, endpointSuffix: "v1/messages") else {
                     throw CLISummaryError.unavailable("Invalid Custom LLM URL.")

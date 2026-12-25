@@ -481,6 +481,54 @@ struct CustomLLMHeaderPropagationTests {
         #expect(result == "CLI notes")
     }
 
+    @Test("CLI summary resolves credential commands and selected fallbacks in both API formats",
+          arguments: ["openai", "anthropic"])
+    func cliCredentialCommand(format: String) async throws {
+        let previousAPIKey = getenv("CUSTOM_LLM_API_KEY").map { String(cString: $0) }
+        unsetenv("CUSTOM_LLM_API_KEY")
+        defer {
+            if let previousAPIKey {
+                setenv("CUSTOM_LLM_API_KEY", previousAPIKey, 1)
+            } else {
+                unsetenv("CUSTOM_LLM_API_KEY")
+            }
+        }
+
+        var expectedKey = "command-key"
+        CustomLLMHeaderPropagationURLProtocol.install { request in
+            if format == "anthropic" {
+                #expect(request.value(forHTTPHeaderField: "x-api-key") == expectedKey)
+            } else {
+                #expect(request.value(forHTTPHeaderField: "Authorization") == "Bearer \(expectedKey)")
+            }
+            if request.httpMethod == "GET" { return .init(data: Data(#"{"max_tokens":64000}"#.utf8)) }
+            let response = format == "anthropic"
+                ? #"{"content":[{"type":"text","text":"CLI notes"}]}"#
+                : #"{"choices":[{"message":{"content":"CLI notes"}}]}"#
+            return .init(data: Data(response.utf8))
+        }
+        defer { CustomLLMHeaderPropagationURLProtocol.uninstall() }
+
+        var config = CLISummaryConfig()
+        config.meetingSummaryBackend = "custom_llm"
+        config.customLLMURL = "https://headers.example.test/v1"
+        config.customLLMAPIKey = " \t static-key \n"
+        config.customLLMAPIKeyCommand = "printf '  command-key  '"
+        config.customLLMFormat = format
+        config.customLLMModel = "custom-model"
+        config.meetingSummaryMaxOutputTokens = 5_000
+
+        #expect(try await CLISummaryClient.summarize(transcript: "Test transcript", title: "Test", config: config) == "CLI notes")
+
+        config.customLLMAPIKeyCommand = "exit 1"
+        expectedKey = "static-key"
+        #expect(try await CLISummaryClient.summarize(transcript: "Test transcript", title: "Test", config: config) == "CLI notes")
+
+        setenv("CUSTOM_LLM_API_KEY", " \t environment-key \n", 1)
+        expectedKey = "environment-key"
+        #expect(try await CLISummaryClient.summarize(transcript: "Test transcript", title: "Test", config: config) == "CLI notes")
+    }
+
     @Test("Custom LLM errors do not reflect credentials or additional headers")
     func reflectedSecretsAreRedacted() async {
         let previousAPIKey = getenv("CUSTOM_LLM_API_KEY").map { String(cString: $0) }
