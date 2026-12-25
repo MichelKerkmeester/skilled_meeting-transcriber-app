@@ -2453,3 +2453,31 @@ extension PerformanceCounters.Name {
     /// An Insights page has all its figures, saved and new ones.
     static let insightsLoads = PerformanceCounters.Name(rawValue: "insightsLoads")
 }
+
+// MARK: - 13. FORCED FOCUS
+private struct TranscriberPanelFocusForcedKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    /// Buttons take the keyboard only while the Mac's keyboard navigation setting is on, which a
+    /// test process cannot change. A test sets this to let the panel's controls take it anyway.
+    var transcriberPanelFocusForced: Bool {
+        get { self[TranscriberPanelFocusForcedKey.self] }
+        set { self[TranscriberPanelFocusForcedKey.self] = newValue }
+    }
+}
+
+private struct TranscriberForcedFocusModifier: ViewModifier {
+    @Environment(\.transcriberPanelFocusForced) private var forced
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if forced { content.focusable() } else { content }
+    }
+}
+
+extension View {
+    /// Lets a button take the keyboard in a test that asks for it. In the app nothing changes.
+    func transcriberForcedFocus() -> some View { modifier(TranscriberForcedFocusModifier()) }
+}

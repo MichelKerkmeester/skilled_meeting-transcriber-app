@@ -14,7 +14,7 @@ enum SidebarOrder {
     /// The saved order. Chat keeps its place here so saved orders stay valid, and draws in the
     /// App section, which the saved order does not arrange.
     static let defaults: [DashboardTab] = [
-        .dictations, .insights, .meetings, .templates, .people, .meetingChat, .dictionary, .widgets
+        .dictations, .insights, .meetings, .templates, .people, .meetingChat, .dictionary
     ]
 
     /// A saved order may name a destination that is gone, such as the Board or the Timeline that
@@ -107,7 +107,7 @@ enum SidebarSection: String, CaseIterable {
 
     static func of(_ tab: DashboardTab) -> SidebarSection {
         switch tab {
-        case .meetings, .templates, .widgets, .people, .dictionary: return .library
+        case .meetings, .templates, .people, .dictionary: return .library
         case .dictations, .insights: return .capture
         case .meetingChat, .models, .shortcuts, .settings, .about: return .app
         }
@@ -144,7 +144,7 @@ enum SidebarShortcuts {
     /// The App rows that take a number, in the order the footer draws them.
     static let numberedFooter: [DashboardTab] = SidebarOrder.footer.filter { $0 != .settings }
 
-    /// Every numbered row from the top of the sidebar, Command-1 to Command-8, for a saved order.
+    /// Every numbered row from the top of the sidebar, for a saved order.
     static func destinations(in saved: String) -> [(tab: DashboardTab, shortcut: TranscriberShortcut)] {
         let rows = SidebarOrder.displayOrder(from: saved) + numberedFooter
         return zip(rows.prefix(9), 1...9).map { ($0, TranscriberShortcut(String($1), .command)) }
@@ -414,7 +414,6 @@ extension DashboardTab {
         case .dictations: "Dictations"
         case .meetings: "Meetings"
         case .templates: "Templates"
-        case .widgets: "Widgets"
         case .meetingChat: "Chat"
         case .people: "People"
         case .insights: "Insights"
@@ -431,7 +430,6 @@ extension DashboardTab {
         case .dictations: "mic"
         case .meetings: "person.wave.2"
         case .templates: "doc.text"
-        case .widgets: "square.grid.2x2"
         case .meetingChat: "bubble.left.and.bubble.right"
         case .people: "person.text.rectangle"
         case .insights: "chart.bar.xaxis"

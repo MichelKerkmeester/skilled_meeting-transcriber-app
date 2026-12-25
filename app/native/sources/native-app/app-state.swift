@@ -13,7 +13,6 @@ enum DashboardTab: String, CaseIterable {
     case insights
     case meetings
     case templates
-    case widgets
     case meetingChat
     case people
     case dictionary
@@ -22,10 +21,9 @@ enum DashboardTab: String, CaseIterable {
     case settings
     case about
 
-    /// Reads a destination from a stored or typed name. The Timeline page folded into Meetings and
-    /// the Board is gone, so a name saved or scripted for either opens Meetings.
+    /// Reads a destination from a stored or typed name. A retired page opens Meetings.
     static func restored(_ raw: String) -> DashboardTab? {
-        ["timeline", "board"].contains(raw) ? .meetings : DashboardTab(rawValue: raw)
+        RetiredFeatureCleanup.isRetiredPageName(raw) ? .meetings : DashboardTab(rawValue: raw)
     }
 }
 
@@ -477,8 +475,6 @@ final class AppState {
     var meetingChatDocumentTarget: MeetingChatDocumentTarget?
     /// Set when global search opens a meeting, so the meeting shows the match.
     var meetingSearchTarget: MeetingSearchTarget?
-    /// The board the Widgets page shows, for as long as the app runs.
-    var widgetsPageScreen: WidgetScreen = .widgets
     /// The page Insights was opened from, where Escape goes back to.
     var insightsReturnTab: DashboardTab = .meetings
     /// What the Meetings page lists: its meetings, or the activity feed of one kind or every kind.

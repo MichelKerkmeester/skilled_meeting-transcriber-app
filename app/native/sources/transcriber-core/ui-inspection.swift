@@ -375,18 +375,15 @@ public enum UIWindowSelector: Equatable, Sendable {
 // MARK: - 8. SCREENS
 /// The sidebar destinations `ui navigate` opens, by the name a person reads in the sidebar.
 public enum UIInspectionScreen: String, CaseIterable, Sendable {
-    case dictations, insights, meetings, templates, widgets, chat, people
+    case dictations, insights, meetings, templates, chat, people
     case dictionary, models, shortcuts, settings, about
 
     public static func parse(_ text: String) -> UIInspectionScreen? {
         let key = text.trimmingCharacters(in: .whitespaces).lowercased()
             .replacingOccurrences(of: " ", with: "-").replacingOccurrences(of: "_", with: "-")
-        switch key {
-        // The Timeline folded into Meetings; scripts that name it land there.
-        case "timeline": return .meetings
-        case "meeting-chat": return .chat
-        default: return UIInspectionScreen(rawValue: key)
-        }
+        if RetiredFeatureCleanup.isRetiredPageName(key) { return .meetings }
+        if key == "meeting-chat" { return .chat }
+        return UIInspectionScreen(rawValue: key)
     }
 }
 

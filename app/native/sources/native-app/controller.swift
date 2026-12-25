@@ -1089,7 +1089,7 @@ public final class TranscriberController: NSObject {
                                   databaseURL: dictationStore.resolvedDatabaseURL)
         RetiredFeatureCleanup.removeRetiredModel(in: RetiredFeatureCleanup.modelsRoot)
         RetiredFeatureCleanup.removeBoard(in: configStore.supportDirectory())
-        RetiredFeatureCleanup.removeWidgets(in: configStore.supportDirectory())
+        RetiredFeatureCleanup.removeRetiredPageSettings(in: configStore.supportDirectory())
         installPageHistoryMonitor()
         Task { await medASRTerms.refresh() }
         TranscriberController.current = self

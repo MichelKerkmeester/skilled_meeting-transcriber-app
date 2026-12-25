@@ -391,7 +391,6 @@ struct DashboardRootView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var featureTourTargetFrames: [FeatureTourTarget: CGRect] = [:]
     @State private var sidebarPresentation: DashboardSidebarPresentation
-    @State private var calendarPermission = CalendarPermissionState()
     @State private var presentingContentSize = PresentingContentSize()
     @State private var meetingsChrome = MeetingsListChrome()
 
@@ -465,8 +464,7 @@ struct DashboardRootView: View {
                     DashboardDetailContentView(
                         appState: appState,
                         controller: controller,
-                        meetingsChrome: meetingsChrome,
-                        calendarPermission: calendarPermission
+                        meetingsChrome: meetingsChrome
                     )
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .environment(\.settingsWindowWidth, proxy.size.width)
@@ -829,23 +827,9 @@ private struct DashboardDetailContentView: View {
     let appState: AppState
     let controller: TranscriberController
     let meetingsChrome: MeetingsListChrome
-    let calendarPermission: CalendarPermissionState
 
     var body: some View {
         detailContent
-    }
-
-    /// Asks for calendar access, or opens System Settings once macOS will not ask again.
-    private func reviewCalendarPermission() {
-        calendarPermission.refresh()
-        guard calendarPermission.canRequest else {
-            CalendarIntegration.openPrivacy()
-            return
-        }
-        Task { @MainActor in
-            await calendarPermission.requestAccess()
-            if calendarPermission.granted { await controller.calendarAccessDidChange() }
-        }
     }
 
     @ViewBuilder
@@ -905,21 +889,6 @@ private struct DashboardDetailContentView: View {
                 MeetingsView(appState: appState, controller: controller, chrome: meetingsChrome)
             case .templates:
                 TemplatesPage(appState: appState, controller: controller)
-            case .widgets:
-                WidgetsPage(
-                    screen: Binding(get: { appState.widgetsPageScreen }, set: { appState.widgetsPageScreen = $0 }),
-                    events: appState.upcomingCalendarEvents,
-                    calendarAllowed: CalendarAccountsPresentation.suppliesMeetings(
-                        macAccess: calendarPermission.granted, accounts: appState.calendarAccounts),
-                    onReviewCalendar: reviewCalendarPermission,
-                    onEdit: { controller.openSettings(.pane(.appearance), anchor: SettingsSearchIndex.anchor("Widgets")) },
-                    onAsk: { controller.showMeetingChatWindow() }
-                )
-                .onAppear { calendarPermission.refresh() }
-                // Access can change in System Settings while the page is open.
-                .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-                    calendarPermission.refresh()
-                }
             case .meetingChat:
                 MeetingsView(appState: appState, controller: controller, chrome: meetingsChrome)
             case .people:

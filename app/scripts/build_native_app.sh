@@ -413,8 +413,6 @@ cat > "$STAGED_APP_DIR/Contents/Info.plist" <<PLIST
   <string>$APP_DISPLAY_NAME reads calendar events to help with meeting recordings.</string>
   <key>NSContactsUsageDescription</key>
   <string>$APP_DISPLAY_NAME lets you add people from Contacts to meeting notes.</string>
-  <key>NSBluetoothAlwaysUsageDescription</key>
-  <string>$APP_DISPLAY_NAME reads paired headphones and speakers to switch the sound output from the Bluetooth audio widget.</string>
   <key>SUFeedURL</key>
   <string>$SPARKLE_FEED_URL</string>
   <key>SUPublicEDKey</key>

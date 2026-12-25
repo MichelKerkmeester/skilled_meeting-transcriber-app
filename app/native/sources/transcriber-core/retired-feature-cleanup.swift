@@ -238,11 +238,11 @@ public enum RetiredFeatureCleanup {
     static let widgetsCompletionKey = "retiredWidgetsCleanup.v1"
     static let widgetsPreferenceKeys = ["myWidgets", "myWidgets.unreadable", "weatherCity", "weatherLookupAllowed"]
 
-    /// Deletes the settings of the removed Widgets page, once and for good. The support folder
+    /// Deletes the settings of a retired page, once and for good. The support folder
     /// matches the other retired-feature passes, and no file is touched.
     @discardableResult
-    public static func removeWidgets(in supportDirectory: URL, defaults: UserDefaults = .standard,
-                                     log: (String) -> Void = { line in fputs(line + "\n", stderr) }) -> Report {
+    public static func removeRetiredPageSettings(in supportDirectory: URL, defaults: UserDefaults = .standard,
+                                                 log: (String) -> Void = { line in fputs(line + "\n", stderr) }) -> Report {
         var report = Report()
         guard !defaults.bool(forKey: widgetsCompletionKey) else {
             report.completed = true
@@ -258,6 +258,13 @@ public enum RetiredFeatureCleanup {
         defaults.set(true, forKey: widgetsCompletionKey)
         report.completed = true
         return report
+    }
+
+    /// Deletes the four settings of the removed Widgets page through the retired-page pass.
+    @discardableResult
+    public static func removeWidgets(in supportDirectory: URL, defaults: UserDefaults = .standard,
+                                     log: (String) -> Void = { line in fputs(line + "\n", stderr) }) -> Report {
+        removeRetiredPageSettings(in: supportDirectory, defaults: defaults, log: log)
     }
 
     private static func purgeTables(databaseURL: URL, report: inout Report, log: (String) -> Void) {
