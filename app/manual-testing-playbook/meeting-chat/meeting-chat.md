@@ -58,7 +58,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Pass/Fail Criteria
 
 - PASS when both questions show as messages, the first answer appears under the first question and remains after the second send, Find highlights the typed query and the stopped second turn shows **Request stopped** and **Try again** without its incomplete answer text.
-- FAIL when the first answer never appears or disappears after the second send, Find does not highlight the query, or the stopped turn keeps the incomplete answer text.
+- FAIL when the first answer never appears or disappears after the second send. Find does not highlight the query or the stopped turn keeps the incomplete answer text.
 
 ### Failure Triage
 

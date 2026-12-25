@@ -29,7 +29,7 @@ Preconditions:
 
 - Feature ID: MUE-252
 - Feature Name: Meeting now overlay
-- Scenario Objective: The veil covers the whole active display one minute before the fixture event starts, shows the selected theme artwork behind its card, shows the title, time, people, countdown, split action, capture switch, **Snooze 1 min** and **Dismiss**, and turns the artwork and urgency motion still under Reduce Motion. The blocked linked variant offers Join only and the blocked no-link variant offers no primary action.
+- Scenario Objective: The veil covers the whole active display one minute before the fixture event starts, shows the selected theme artwork behind its card, shows the title, time, people, countdown, split action, capture switch, **Snooze 1 min** and **Dismiss** and turns the artwork and urgency motion still under Reduce Motion. The blocked linked variant offers Join only and the blocked no-link variant offers no primary action.
 - Exact Prompt: `I want Skilled Transcriber to stop me with a prompt over my whole screen when my meeting is about to start, whatever app I am in.`
 
 ### Exact Command Sequence

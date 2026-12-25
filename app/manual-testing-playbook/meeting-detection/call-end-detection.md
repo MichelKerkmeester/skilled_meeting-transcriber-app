@@ -56,7 +56,7 @@ The verdict and one line of reason. Copy no transcript, note text, name, URL tex
 
 ### Pass/Fail Criteria
 
-- PASS when the diagnostic output carries every signal group and no meeting content, each new recording has its own armed source, a reliable end stops once with no prompt and Undo, an unreliable end shows the live countdown with both actions, and the silence net stops only after both streams stay quiet past the recorded threshold and through the configured countdown.
+- PASS when the diagnostic output carries every signal group and no meeting content and each new recording has its own armed source. A reliable end stops once with no prompt and Undo. An unreliable end shows the live countdown with both actions. The silence net stops only after both streams stay quiet past the recorded threshold and through the configured countdown.
 - FAIL when the diagnostic output names a meeting title, URL text or file path, a reliable end shows a pre-stop prompt, the countdown lacks Keep recording or Stop now, or a stale attribution keeps a released source alive.
 
 ### Failure Triage

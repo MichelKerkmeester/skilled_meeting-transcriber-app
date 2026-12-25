@@ -68,7 +68,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the switch stays on, the command lists each new meeting as `recording` with its own armed source, the diagnostic output names the signals without meeting content, a reliable source stops at once with **Undo**, an unreliable source counts down with **Keep recording** and **Stop now**, and the silence net stops only after both streams stay quiet past the recorded threshold and through the configured countdown.
+- PASS when the switch stays on and the command lists each new meeting as `recording` with its own armed source. The diagnostic output names the signals without meeting content. A reliable source stops at once with **Undo** and an unreliable source counts down with **Keep recording** and **Stop now**. The silence net stops only after both streams stay quiet past the recorded threshold and through the configured countdown.
 - FAIL when the switch turns itself off, no recording starts, a reliable end prompts or fails to stop, the countdown has no Keep recording or Stop now, or Undo fails to restore the recording.
 
 ### Failure Triage
