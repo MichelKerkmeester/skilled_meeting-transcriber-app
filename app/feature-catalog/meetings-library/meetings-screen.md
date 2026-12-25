@@ -53,7 +53,7 @@ A pristine library with no meetings, query or filter merges the results and prev
 | File | Layer | Role |
 |---|---|---|
 | `native/tests/transcriber-tests/design-review-experimental-tests.swift` | Automated test | line 16: DesignReviewExperimentalTests covers the pristine Meetings pane and the compact rail decisions |
-| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 3475: MeetingsEmptyLibraryLogic and MeetingsCompactRailLogic decide the pristine library and compact rail |
+| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 3479: MeetingsEmptyLibraryLogic and MeetingsCompactRailLogic decide the pristine library and compact rail |
 | `native/sources/native-app/meetings-view.swift` | Handler | line 367: MeetingsView builds the path header, the page actions, the search row, the rows, the detail pane and the action bar |
 | `native/sources/native-app/meetings-view.swift` | Handler | line 549: searchRow draws the search field, the chips, the Privacy switch, the date menu and the privacy note |
 | `native/sources/native-app/design-system/molecules/stats-line.swift` | Shared | line 85: TranscriberPrivacyControl binds the Privacy switch to `private_mode` |
