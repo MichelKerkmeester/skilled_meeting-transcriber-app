@@ -1,6 +1,6 @@
 ---
 name: sk-cli-skilled-transcriber
-description: "Run your Skilled Transcriber meeting library: file meetings, write daily and weekly recaps, roll up action items, edit notes safely."
+description: "Run Skilled Transcriber's meeting library: file meetings, write daily and weekly recaps, roll up action items, edit notes safely."
 allowed-tools: [Read, Write, Edit, Bash, Glob, Grep]
 version: 0.1.17.0
 ---
@@ -9,7 +9,7 @@ version: 0.1.17.0
 
 # Skilled Transcriber Meetings Operator
 
-Runs the operator's Skilled Transcriber meeting library on this Mac: more than 200 meetings with notes, transcripts and audio, filed in the operator's folders. A session reads the library through Skilled Transcriber's bundled CLI, writes recaps from it, files meetings by the operator's rules, and changes the database or settings only with the app closed and a backup taken.
+Runs the operator's Skilled Transcriber meeting library on this Mac: more than 200 meetings with notes, transcripts and audio, filed in the operator's folders. A session reads the library through Skilled Transcriber's bundled CLI. It writes recaps from it and files meetings by the operator's rules. It uses the guarded write paths. Writes wait for a closed app and a dated backup except for the documented open-app paths.
 
 The upstream `transcriber-agent` skill covers reading meetings and replacing notes. This skill adds what it lacks: the operator's folders and filing rules, recaps without screen capture, action-item roll-ups, the meeting templates and vocabulary, workflows for improving a meeting after it is recorded, and the history of the setup.
 
@@ -79,16 +79,17 @@ A recap is decision-first and short, with owners and the meeting each point came
 
 - Treat the live library as the source of truth. Read the folder tree before filing; the operator renames folders.
 - Apply the standing rules in `references/filing.md` in their order. Ask when a meeting sits on a rule's edge.
-- Folder and speaker writes may run while Skilled Transcriber is open, with the backups their commands take. Create, rename, move or delete a folder only through transcriber-cli folders and only when the operator asks for it. A delete also needs a yes after the list of what will move. For every other write outside `update-notes`, quit Skilled Transcriber and take a dated backup, then relaunch and read the result back.
+- Folders and speakers may be written while the app is open with their command backups. `transcriber-cli meetings update-notes` may also run while the app is open after the original `formattedNotes` is saved and the operator has approved the edit. Every other write still waits for a closed app and a dated backup. Create, rename, move or delete a folder only through transcriber-cli folders and only when the operator asks for it. A delete also needs a yes after the list of what will move.
 - Build recaps only from notes and transcripts. Say when a meeting has no notes.
 - Name a speaker only where the transcript ties the line to that person (`references/improving-meetings.md` §5), and save the summary before every `update-notes`.
 - Pass the exported dictionary from `sk-cli--skilled-transcriber/scripts/vocabulary.py export` to `transcribe --dictionary`, never `config.json`.
-- Keep meeting content, names and email addresses in the chat, Skilled Transcriber and this private folder. The one exception is Skilled Transcriber's own summary call to the backend the operator set, and `transcribe --summarize` waits for the operator's yes.
+- Meeting data and recordings are stored on this Mac, but content can leave through a configured remote summary backend or approved hosted Mistral transcription/check. The approved remote summary backends are `chatgpt`, `openai`, `anthropic`, `claude_code` and a remote `custom_llm`. Local summary backends such as `gemma_mlx`, `ollama`, `lmstudio` and a local `custom_llm` keep the summary call on this Mac. `transcribe --summarize` waits for the operator's yes. Model and catalog downloads are inbound fetches, not outbound meeting-content exceptions.
+- Before `transcribe FILE --model voxtral-small-3.1`, with or without `--send-audio-to-mistral`, or `mistral-check FILE... [--realtime]`, get the operator's yes for that audio file. Stored consent and the flag are not the operator's yes. Privacy mode hard-refuses every hosted send, with or without the flag.
 
 ### ❌ NEVER
 
 - Never print `config.json` or any API key in it. Read named keys only.
-- Never edit `raw_transcript`, delete a meeting or delete a recording.
+- Never edit `raw_transcript` directly. Only approved app re-transcription or guarded `transcriber-cli meetings repair-transcript` may replace it. The CLI path requires the operator's yes, `--dry-run` before `--apply`, the sidecar backup and the compare-and-swap guard. Recording mode requires a saved two-channel recording and handles a resumed meeting one session at a time. CLI repair leaves the summary and recording untouched. App re-transcription replaces the transcript and regenerates the summary while keeping written notes. Never delete a meeting or a recording.
 - Create, rename, move or delete a folder only through transcriber-cli folders and only when the operator asks for it. A delete also needs a yes after the list of what will move.
 - Never turn on iCloud sync without the operator's yes, and never point the post-meeting hook at anything but `sk-cli--skilled-transcriber/scripts/file_new_meeting.py`.
 - Never re-transcribe or re-summarize a meeting unasked: re-transcribing replaces the transcript and regenerates the summary (written notes are kept), and re-summarizing replaces the summary.

@@ -1,6 +1,6 @@
 ---
 title: "Improving Skilled Transcriber Meetings"
-description: "How to check a recorded meeting, get a corrected reading of its audio, compare transcription models, name speakers on evidence and review the summary, without ever rewriting the stored transcript."
+description: "How to check a recorded meeting, get a corrected reading of its audio, compare transcription models, name speakers on evidence and review the summary through guarded write paths."
 trigger_phrases:
   - "improve a meeting transcript"
   - "label speakers in Skilled Transcriber"
@@ -14,7 +14,7 @@ version: 1.0.0.0
 
 # Improving Skilled Transcriber Meetings
 
-Five workflows for one meeting after it is recorded: check it, read it better, compare models, name the speakers, review the summary. The stored transcript is evidence and stays as Skilled Transcriber wrote it.
+Five workflows for one meeting after it is recorded: check it, read it better, compare models, name the speakers, review the summary. Never edit the stored transcript directly. Only approved app re-transcription or guarded `transcriber-cli meetings repair-transcript` may replace it.
 
 ---
 
@@ -22,7 +22,7 @@ Five workflows for one meeting after it is recorded: check it, read it better, c
 
 ### Purpose
 
-Turns "the transcript is bad" or "who said this?" into a checked, reversible procedure. The output is a better summary in Skilled Transcriber and a clear report to the operator, never an edited transcript.
+Turns "the transcript is bad" or "who said this?" into a checked, reversible procedure. The output is a better summary in Skilled Transcriber and a clear report to the operator. Any transcript replacement uses an approved guarded path.
 
 ### When to Use
 
@@ -32,7 +32,7 @@ Turns "the transcript is bad" or "who said this?" into a checked, reversible pro
 
 ## 2. RULES
 
-- `raw_transcript` stays read only except through `transcriber-cli meetings repair-transcript` on the operator's yes, after a dry run and with its sidecar backup. This is the one text-based repair path on the microphone route; it drops only sentences that repeat the system route in the padded window and never changes the summary or the recording.
+- Never edit `raw_transcript` directly. Only approved app re-transcription or guarded `transcriber-cli meetings repair-transcript` may replace it. The CLI path requires the operator's yes, `--dry-run` before `--apply`, the sidecar backup and the compare-and-swap guard. Recording mode requires a saved two-channel recording and handles a resumed meeting one session at a time. CLI repair leaves the summary and recording untouched. App re-transcription replaces the transcript and regenerates the summary while keeping written notes. Filter mode drops only sentences that repeat the system route in the padded window.
 - A reading copy is written to `$TMPDIR` and deleted when the work is done. It is saved as a meeting only on the operator's yes (`--save-meeting` makes a second meeting).
 - `transcriber-cli` in this file stands for `/Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli`, which is not on `PATH`. Type the full path or set `CLI="/Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli"` and use `"$CLI"`.
 - Before `update-notes`, save the current summary to `"$HOME/Library/Application Support/Skilled Transcriber/notes-backup-ID-YYYY-MM-DD.md"`. After it, read the meeting back and compare.
@@ -96,7 +96,7 @@ Measured in the operator's library on four clips of 60 to 70 seconds from differ
 
 One clip in three changed language, which rules Whisper out for meetings unattended. Among the meeting models, `parakeet-v3` beat `parakeet-unified` on two of three clips, and the operator made it the meeting model.
 
-Changing the meeting model is a setting: the operator picks it in Skilled Transcriber's settings, or a session changes `meeting_transcription_backend` per the closed-app procedure in [`templates-and-vocabulary.md`](./templates-and-vocabulary.md) §3. It affects new meetings only.
+Prefer the Settings model menu. Finished meetings are unchanged. For a closed-app local-default edit, back up `config.json` and set both `meeting_transcription_backend` and `meeting_transcription_model` to the chosen `BackendOption`'s exact backend and model. Set `meeting_final_hosted_model` to `""`. For the hosted default, set that key to the exact `MeetingFinalModel.mistralID` value `"mistral:voxtral-small-transcribe-3-1"` while retaining the local fallback pair and required consent. Do not edit `custom_meeting_templates` for this setting. `selectMeetingTranscriptionBackend` calls `updateActiveMeetingBackend` for a running meeting only when `finalSource == .standard`. A meeting with its own pick keeps that pick. Stored and during-meeting choices use `meeting_model_choices`, whose targets and live choices are in [`cli-capabilities.md`](./cli-capabilities.md) §4.
 
 ### Repair Microphone Bleed
 

@@ -42,7 +42,7 @@ Every session. When this file and the live library disagree, trust the library (
 | Code map | `app/ARCHITECTURE.md` describes the one Swift package of the app, `native` at `app/native/Package.swift`, and its four products, TranscriberCore, TranscriberAppCore, TranscriberApp and transcriber-cli, with their targets and dependencies, the dictation and meeting flows and the build. A folder under `app/` that holds source files has a `README.md` for them. The `include/` header folders and `xcode` with the Xcode project spec have none |
 | Feature catalog | `app/feature-catalog/feature-catalog.md` lists what the forked app does, one entry per feature in 15 category folders. Each entry names its source files, at least one line and symbol as an anchor and whether the feature is upstream's or the fork's. `scripts/checks/check_catalog_anchors.py` checks the anchors, and it must run after a change to the source tree, because a changed file moves lines |
 | Item actions | Right-click, Control-click or Shift-F10 on an item opens the shared action panel anchored below it (flipped above near the bottom edge) with only that item's actions; Command K labels the item group with the item's title and the global group with the page name. The action panel's anchored context menu lives in `app/native/sources/native-app/design-system/organisms/item-context-menu.swift` |
-| Sync | iCloud sync **off**. Nothing leaves the Mac except Skilled Transcriber's own summary call to the chosen backend, the one exception the boundary in `AGENTS.md` names, and the signed cleanup model catalog fetched over HTTPS at launch and when the Models page opens ([`app/cleanup-model-updates.md`](./app/cleanup-model-updates.md)) |
+| Sync | iCloud sync **off**. Meeting data and recordings are stored on this Mac, but content can leave through a configured remote summary backend or approved hosted Mistral transcription/check. Local summary backends keep their calls on this Mac. Model and catalog downloads are inbound fetches, not outbound meeting-content exceptions. The signed cleanup model catalog is fetched over HTTPS at launch and when the Models page opens ([`app/cleanup-model-updates.md`](./app/cleanup-model-updates.md)) |
 
 The app was installed 2026-11-28, replacing Minutes and Biscotti, both removed.
 
@@ -93,7 +93,7 @@ The full data model, for writes the CLI cannot do, is [`data-model.md`](./data-m
 | Search across sources | `transcriber-cli history sample --from ISO --until ISO --sources meetings [--query TOPIC]` |
 | Templates and chat skills | `transcriber-cli skills list`, `transcriber-cli skills get ID` |
 
-It cannot change the operator's written notes (`manual_notes`), a transcript, a title, participants or a setting other than the dictionary and `folder_order`. Folder trees and meeting folders go through `transcriber-cli folders` ([`cli-capabilities.md`](./cli-capabilities.md) §7).
+It has no general `manual_notes`, title or arbitrary-config editor. `meetings update-notes` changes `formatted_notes`. `meetings repair-transcript` changes `raw_transcript`, including recording-mode re-transcription. `meetings split` makes its transactional transcript and meeting changes. `speakers` changes labels, meeting people and review data. `folders` changes folder trees and placements, while `folders reorder` changes `folder_order`. `dictionary` changes `custom_words`. `connector` changes the theme library and selected default theme. `model-terms medasr --accept` records MedASR acceptance. `transcribe --save-meeting` creates a new imported meeting. [`cli-capabilities.md`](./cli-capabilities.md) §8 holds the boundary and approvals.
 
 ---
 
@@ -101,7 +101,7 @@ It cannot change the operator's written notes (`manual_notes`), a transcript, a 
 
 | Change | How | App state |
 |---|---|---|
-| Summary notes of one meeting | `transcriber-cli meetings update-notes` | Running is fine: the CLI is Skilled Transcriber's supported write path and retries a busy database. Do not edit a meeting the operator has open in the notes editor |
+| Summary notes of one meeting | `transcriber-cli meetings update-notes` | Running is fine after the original `formattedNotes` is saved and the operator approves the edit. The CLI retries a busy database. Do not edit a meeting the operator has open in the notes editor |
 | Written notes (`manual_notes`) | A transaction per [`data-model.md`](./data-model.md), after a backup | **Closed** |
 | Folder of a meeting | `transcriber-cli folders file` | Running, with the command's own backup and read-back |
 | Folder of a meeting, legacy path | `sk-cli--skilled-transcriber/scripts/move_meetings.py` | **Closed**; the script refuses otherwise and backs up first |
