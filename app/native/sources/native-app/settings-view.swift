@@ -858,7 +858,7 @@ struct SettingsView: View {
             }
             .help("Open Login Items in System Settings")
         }
-        .padding(.bottom, TranscriberTheme.spacing8)
+        .padding(.bottom, TranscriberTheme.spacing12)
     }
 
     private var syncSettingsPane: some View {

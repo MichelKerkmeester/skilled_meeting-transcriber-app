@@ -365,6 +365,18 @@ struct SettingsReviewTests {
         #expect(rest[subtitle.lowerBound...].prefix(300).contains(".font(TranscriberTheme.caption())"))
     }
 
+    // Fails when the approval line crowds the hairline under it with half the room its row
+    // label keeps above it.
+    @Test("The login approval line keeps the described row padding under it")
+    func loginApprovalKeepsRowPadding() throws {
+        let view = try Self.source("settings-view.swift")
+        let prompt = try #require(view.range(of: "launchAtLoginApprovalPrompt: some View"))
+        let rest = view[prompt.lowerBound...]
+        let close = try #require(rest.range(of: ".padding(.bottom, TranscriberTheme.spacing12)"))
+        let next = try #require(rest.range(of: "syncSettingsPane"))
+        #expect(close.lowerBound < next.lowerBound)
+    }
+
     @Test("The glyph buttons of a header row and of the hook script carry spoken names")
     func glyphButtonsAreNamed() throws {
         let view = try Self.source("settings-view.swift")
