@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the **Stop recording when a meeting ends** switch and what a call end does to a running recording. A tracked browser call stops at once and shows the **Meeting stopped** notice with **Undo**. An untracked call shows a countdown titled **Recording stops in 10 seconds** with **Keep recording** and **Stop now**. With the switch off or an unconfirmed end, the quiet notice reads **The call seems to have ended** over **Recording is still running.** with **Stop recording** while the recording runs on. The **Meeting signal lost** advisory reads **Recording continues even if this notice closes.** and keeps its **Stop recording** button, but it appears only for a source with no end rule, so closing a browser tab never raises it. A silent automatic stop needs the call app to hold its own system sleep assertion, which a written run cannot force, so this run checks the notices and the stops they offer.
+This scenario checks the **Stop recording when a meeting ends** switch and what a call end does to a running recording. A tracked browser call stops at once and shows the **Meeting stopped** notice with **Undo**. An untracked call shows the configured countdown with **Keep recording** and **Stop now**. With the switch off or an unconfirmed end, the quiet notice reads **The call seems to have ended** over **Recording is still running.** with **Stop recording** while the recording runs on. The **Meeting signal lost** advisory reads **Recording continues even if this notice closes.** and keeps its **Stop recording** button, but it appears only for a source with no end rule, so closing a browser tab never raises it. The silence-net check records the configured threshold and countdown. It keeps both streams quiet past that threshold and through the resulting countdown before it judges the stop.
 
 ---
 
@@ -25,6 +25,7 @@ Preconditions:
 - Chrome is open and no tab is on a meeting link.
 - No meeting is recording.
 - No calendar event in Skilled Transcriber carries the fixture meeting link.
+- `auto_record_detected_meeting_platforms` does not list the fixture sources, so each source offers its detected-meeting prompt.
 
 - Feature ID: MUE-067
 - Feature Name: Stop recording when a meeting ends
@@ -33,7 +34,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. In **Settings**, click **Meetings**, scroll to the **Recording** section and note whether **Stop recording when a meeting ends** is on.
+1. In **Settings**, click **Meetings**, scroll to the **Recording** section and note whether **Stop recording when a meeting ends** is on. Record `call_end_silence_threshold_seconds` and `call_end_countdown_seconds` under **Advanced call-end timing**. The silence threshold defaults to 600 seconds and is clamped to 300...1800. The countdown defaults to 10 seconds.
 2. Turn the **Stop recording when a meeting ends** switch on and read the description under the row.
 3. Open a Chrome tab at `https://meet.google.com/abc-defg-hij` and keep that tab in the front window.
 4. Click the Skilled Transcriber window, then click the Chrome window again and wait for a **meeting detected** prompt.
@@ -42,10 +43,10 @@ Preconditions:
 7. Run `transcriber-cli meetings signals --bundle com.google.Chrome --watch --seconds 60 --follow-log` before closing the Chrome tab and again after it closes.
 8. Close the Chrome tab and wait thirty seconds.
 9. Run `transcriber-cli meetings list --limit 3` and read the meeting of step 6.
-10. Start a Slack desktop call with the Slack app and end it, running `transcriber-cli meetings signals --bundle com.tinyspeck.slackmacgap --watch --seconds 60 --follow-log` before and after the call ends.
-11. Start a Slack huddle in a Chrome tab and end it, running `transcriber-cli meetings signals --bundle com.google.Chrome --watch --seconds 60 --follow-log` before and after the huddle ends.
-12. Start and end a FaceTime call, running `transcriber-cli meetings signals --bundle com.apple.FaceTime --watch --seconds 60 --follow-log` before and after the call ends.
-13. Take and end a call on another audio device, running `transcriber-cli meetings signals --watch --seconds 60 --follow-log` before and after the call ends.
+10. Stop the prior recording if it is still running. Start a Slack desktop call and wait for its detected-meeting prompt. Click **Start transcribing**, verify the new meeting's **Recording** tag and the armed Slack source in `transcriber-cli meetings signals --bundle com.tinyspeck.slackmacgap --watch --seconds 60 --follow-log`, then end the call while the diagnostic capture runs before and after the end.
+11. Stop the prior recording if it is still running. Start a Slack huddle in a Chrome tab and wait for its detected-meeting prompt. Click **Start transcribing**, verify the new meeting's **Recording** tag and the armed browser source in `transcriber-cli meetings signals --bundle com.google.Chrome --watch --seconds 60 --follow-log`, then end the huddle while the diagnostic capture runs before and after the end.
+12. Stop the prior recording if it is still running. Start a FaceTime call and wait for its detected-meeting prompt. Click **Start transcribing**, verify the new meeting's **Recording** tag and the armed FaceTime source in `transcriber-cli meetings signals --bundle com.apple.FaceTime --watch --seconds 60 --follow-log`, then end the call while the diagnostic capture runs before and after the end.
+13. Stop the prior recording if it is still running. Take a call on another audio device and wait for its detected-meeting prompt. Click **Start transcribing**, verify the new meeting's **Recording** tag and the armed other-device source in `transcriber-cli meetings signals --watch --seconds 60 --follow-log`, then end the call. Keep both streams quiet past the recorded `call_end_silence_threshold_seconds` and through the resulting `call_end_countdown_seconds` countdown before judging the stop.
 14. Where a source has no reliable end signal, click **Keep recording** in the countdown once, then let a later countdown end the call or click **Stop now**.
 15. After a reliable stop, click **Undo** in the **Meeting stopped** notice.
 
@@ -55,9 +56,9 @@ Preconditions:
 - Step 5: the **meeting detected** prompt closes.
 - Step 6: the command exits with status 0 and its newest entry carries the status `recording`.
 - Step 7: the diagnostic command prints the assertion names, mic clients, camera attribution, room state and default output state without a meeting title, URL text or file path; the followed `call_signal` line shows the live mic and system buckets fall after the tab closes.
-- Step 10: after the Slack call ends the recording stops with no prompt and shows **Meeting stopped** with **Undo**.
-- Step 11 and step 12: the browser huddle and FaceTime calls stop the same way when their mic client is tracked.
-- Step 13: the other-device call shows the countdown titled **Recording stops in 10 seconds** over the state **Call ended** and the message **still recording**, with **Keep recording** and **Stop now** (singular **Recording stops in 1 second** when one second remains), and the silence safety net stops it after 10 quiet minutes.
+- Step 10: the new recording carries the **Recording** tag and is armed to Slack before the call ends. A tracked Slack source stops with no prompt and shows **Meeting stopped** with **Undo**. Without a tracked client, the unreliable source uses silence and takes the countdown and silence-net path.
+- Step 11 and step 12: each new recording carries the **Recording** tag and is armed to its own browser or FaceTime source before that call ends. The browser huddle and FaceTime calls stop the same way when their mic client is tracked.
+- Step 13: the new recording is armed to the other audio device. After both streams stay quiet past the recorded `call_end_silence_threshold_seconds` (600 seconds by default, clamped to 300...1800), the unreliable end takes the configured countdown path. The countdown uses `call_end_countdown_seconds` (10 seconds by default), shows **Keep recording** and **Stop now** and then stops the recording. The title reads **Recording stops in 10 seconds** at the default and **Recording stops in 1 second** when one second remains.
 - Step 14: **Keep recording** keeps the recording running and the next countdown still ends the call; **Stop now** stops at once.
 - Step 15: a recording runs again within a second or two of the click. While the stopped meeting is still processing it is a new **Follow-up** meeting in the same folder, linked to the first one. When the stopped meeting is already finished, that meeting reopens and records on.
 
@@ -67,7 +68,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the switch stays on, the command lists the meeting as `recording`, the diagnostic output names the signals without meeting content, a reliable source stops at once with **Undo**, an unreliable source counts down with **Keep recording** and **Stop now**, and the silence net stops only after both streams stay quiet past the threshold.
+- PASS when the switch stays on, the command lists each new meeting as `recording` with its own armed source, the diagnostic output names the signals without meeting content, a reliable source stops at once with **Undo**, an unreliable source counts down with **Keep recording** and **Stop now**, and the silence net stops only after both streams stay quiet past the recorded threshold and through the configured countdown.
 - FAIL when the switch turns itself off, no recording starts, a reliable end prompts or fails to stop, the countdown has no Keep recording or Stop now, or Undo fails to restore the recording.
 
 ### Failure Triage
@@ -82,7 +83,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example no detected recording ever starts so there is no call signal to lose.
-- Undo: set **Stop recording when a meeting ends** back to the value you noted in step 1, then select the fixture meeting row in **Meetings**, press Control-X and confirm with **Delete**.
+- Undo: set **Stop recording when a meeting ends** back to the value you noted in step 1. Restore `call_end_silence_threshold_seconds` and `call_end_countdown_seconds` to the values recorded in step 1. Then select each fixture meeting row in **Meetings**, press Control-X and confirm with **Delete**.
 
 ---
 

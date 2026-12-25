@@ -40,8 +40,9 @@ Preconditions:
 5. Click **Start transcribing** before the countdown ends.
 6. Click the Skilled Transcriber icon in the menu bar.
 7. Stop the recording from the menu, then open the same Meet link in Chrome and in Arc and read the card in each browser.
-8. Open a browser tab that runs microphone input without a call, such as a dictation or voice memo web app, and wait one minute.
-9. Start a huddle in the Slack desktop app and wait one minute.
+8. Close the Meet tabs in Safari, Chrome and Arc, then confirm that the browser used for the dictation tab has no meeting URL open.
+9. Open a browser tab that runs microphone input without a call, such as a dictation or voice memo web app, and wait one minute. Keep every Meet tab closed until the no-call control finishes, then close the dictation tab.
+10. Start a huddle in the Slack desktop app and wait one minute.
 
 ### Expected Signals
 
@@ -51,8 +52,9 @@ Preconditions:
 - Step 5: the card fades out and disappears.
 - Step 6: the menu lists **Stop meeting recording** in place of **Start meeting recording**.
 - Step 7: the card shows **Google Meet** over **now · meeting detected** in Chrome and in Arc as it did in Safari.
-- Step 8: no card appears for the tab that runs microphone input without a call.
-- Step 9: the card names **Slack**, or the recording starts with no card when Slack is listed for automatic recording.
+- Step 8: every Meet tab is closed and the browser used for the dictation tab has no meeting URL open.
+- Step 9: no card appears for the tab that runs microphone input without a call while every Meet tab stays closed.
+- Step 10: the card names **Slack**, or the recording starts with no card when Slack is listed for automatic recording.
 
 ### Evidence
 
@@ -65,9 +67,9 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Check that the browser of the failing step is the frontmost app and that its address bar still shows the fixture link, and for step 9 that the Slack huddle is still running.
+1. Check that the browser of the failing step is the frontmost app and that its address bar still shows the fixture link, and for step 10 that the Slack huddle is still running.
 2. Check the **Final transcript** row and the **Microphone** permission, since a missing model stops the recording with an alert instead.
-3. Check that Google Meet is not listed for automatic recording, since a listed platform records with no card at all, and that the Slack listing matches the branch step 9 expects.
+3. Check that Google Meet is not listed for automatic recording, since a listed platform records with no card at all, and that the Slack listing matches the branch step 10 expects.
 4. For the false start check, confirm the tab really holds the microphone and that no meeting URL is open in that browser, then read the detector log for the audio candidate it saw.
 
 ---

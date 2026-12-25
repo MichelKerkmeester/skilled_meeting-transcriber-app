@@ -1449,7 +1449,7 @@ Prompt: `I want Skilled Transcriber to stop each call when its own source says t
 
 Needs: recording, permission
 
-Desired user-visible outcome: The diagnostic output names the signal groups with no meeting content, a reliable end stops with no prompt and Undo, and an unreliable end shows the countdown **Recording stops in 10 seconds** with both actions.
+Desired user-visible outcome: The diagnostic output names the signal groups with no meeting content, each new recording has its own armed source, a reliable end stops with no prompt and Undo, and an unreliable end shows the configured countdown with both actions after both streams stay quiet past the recorded threshold.
 
 #### Test Execution
 > **Feature File:** [MUE-254](meeting-detection/call-end-detection.md)
@@ -1506,14 +1506,14 @@ Desired user-visible outcome: The fixture event leaves the meeting list once its
 ### MUE-071 | Upcoming meetings window
 
 #### Description
-An event set for tomorrow is absent under **Today only**, appears under **Three days** and is absent again once the value returns.
+An event set for tomorrow is absent under **Today only** and appears under **Three days**. Restoring `originalValue` gives the visibility that value allows.
 
 #### Scenario Contract
 Prompt: `I want to see how far ahead Skilled Transcriber lists my meetings and change that range.`
 
 Needs: calendar-event, permission
 
-Desired user-visible outcome: The event set for tomorrow is missing under **Today only**, shows under **Tomorrow** after choosing **Three days** and is missing again once the saved value returns.
+Desired user-visible outcome: The event set for tomorrow is missing under **Today only** and shows under **Tomorrow** after choosing **Three days**. It disappears on restoration only when `originalValue` excludes tomorrow and remains visible when `originalValue` is **Three days**.
 
 #### Test Execution
 > **Feature File:** [MUE-071](meeting-detection/upcoming-meetings-window.md)
@@ -1618,14 +1618,14 @@ Desired user-visible outcome: The event leaves the **Up next** line and the menu
 ### MUE-252 | Meeting now overlay
 
 #### Description
-One minute before the fixture event starts, the Meeting now veil covers the whole active display above the app in front with the meeting card, a 60 second snooze brings it back while the event runs and Escape closes it without stopping an established recording.
+One minute before the fixture event starts, the Meeting now veil covers the whole active display above the app in front with the meeting card. A 60 second snooze brings it back while the event runs and Escape closes it.
 
 #### Scenario Contract
 Prompt: `I want Skilled Transcriber to stop me with a prompt over my whole screen when my meeting is about to start, whatever app I am in.`
 
-Needs: calendar-event, model-download, permission, recording
+Needs: calendar-event, model-download, permission
 
-Desired user-visible outcome: The overlay appears at the lead time with the title, time, people, countdown, split action, capture switch, **Snooze 1 min** and **Dismiss**, returns after 60 seconds and closes on Escape while a running recording stays recording.
+Desired user-visible outcome: The overlay appears at the lead time with the title, time, people, countdown, split action, capture switch, **Snooze 1 min** and **Dismiss**, returns after 60 seconds and closes on Escape. The blocked linked event offers Join only and the blocked no-link event offers no primary action.
 
 #### Test Execution
 > **Feature File:** [MUE-252](meeting-detection/meeting-now-overlay.md)

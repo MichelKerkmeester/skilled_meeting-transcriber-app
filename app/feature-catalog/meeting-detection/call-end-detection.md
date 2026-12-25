@@ -28,7 +28,7 @@ The operator's Slack call and closed Google Meet tab cases share one fix: the re
 
 | Source | Default class | Primary end signal | Corroboration | Stop path |
 |---|---|---|---|---|
-| Slack desktop | Reliable | Tracked input release | None named, no assertion target | Stop at once with Undo |
+| Slack desktop | Reliable when tracked, otherwise unreliable | Tracked input release, else silence | None named, no assertion target | Stop at once when tracked, else countdown and silence net |
 | Slack in a browser | Reliable when a mic client is tracked, otherwise unreliable | Browser mic client release, else assertion clear | Room URL leaves the window, required with assertion clear when untracked, closed connection counts down while the room is present or unknown | Stop at once, else countdown, single signal notice |
 | Google Meet in a browser | Reliable when a mic client is tracked, otherwise unreliable | Browser mic client release, else assertion clear | Room URL leaves the window, required with assertion clear when untracked, closed connection counts down while the room is present or unknown | Stop at once, else countdown, single signal notice |
 | Zoom app | Reliable when tracked, otherwise corroborated | Tracked input release | Assertion clear when readable, holds release while held or inside grace | Stop at once, else countdown, assertion clear alone notice |
@@ -67,7 +67,7 @@ The settings are `meeting_auto_stop` (on by default for a new configuration, whi
 | `native/sources/native-app/meeting-signal-refresh-policy.swift` | Shared | `MeetingMonitoringMode.allowsTrackedAudioRefresh` allows tracked rechecks in discovery and source liveness (not while suspended). In discovery they run only when the audio episode matches and full attribution did not refresh, and prompt suppression never gates them |
 | `native/sources/native-app/controller.swift` | Handler | `handleCallEndDecision` routes reliable stops and countdown stops to stopMeetingRecording |
 | `native/sources/native-app/meeting-notification-controller.swift` | Handler | line 14: MeetingNotificationController shows the countdown, Keep recording, Stop now and post-stop Undo through TranscriberCallNotice |
-| `native/sources/native-app/design-system/organisms/call-notice.swift` | Component | line 291: TranscriberCallNotice draws every floating notice card. line 90: TranscriberCallNoticeLogic holds the approved copy, the prompt words and the strip rules |
+| `native/sources/native-app/design-system/organisms/call-notice.swift` | Handler | line 291: TranscriberCallNotice draws every floating notice card. line 90: TranscriberCallNoticeLogic holds the approved copy, the prompt words and the strip rules |
 | `native/sources/native-app/meeting-notification-controller.swift` | Handler | line 39: MeetingCountdownNoticeState holds the live count and cancellation state |
 | `native/sources/transcriber-cli/cli.swift` | Script | line 922: MeetingsSignalsCommand exposes meetings signals |
 | `native/sources/transcriber-cli/meetings-end-command.swift` | Script | `MeetingsSignalsRunner` samples one source and groups the signal rows |

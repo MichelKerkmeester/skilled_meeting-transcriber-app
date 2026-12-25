@@ -1,6 +1,6 @@
 ---
 title: "Stop recording when a meeting ends"
-description: "The app stops a meeting recording only on certain end evidence: a reliable release stops at once with Undo, a corroborated source counts down and has a silence safety net, and a likely end shows a quiet notice with Stop recording while the recording continues."
+description: "The app stops a meeting recording on certain end evidence. A reliable release stops at once with Undo. A corroborated source counts down and an unreliable source counts down with the silence safety net. A likely end shows a quiet notice with Stop recording while recording continues."
 trigger_phrases:
   - "stop recording when a meeting ends"
   - "meeting auto stop"
@@ -13,7 +13,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-The app stops a meeting recording only when the call end evidence is certain: a reliable release stops at once with Undo, a corroborated source counts down with Keep recording and the silence safety net backs it. When the evidence is only likely the app shows the quiet notice "The call seems to have ended" with Stop recording and keeps recording, and that notice comes back after a new sign. The setting is on by default for a person who never chose, while a stored false is left as stored.
+The app stops a meeting recording only when the call end evidence is certain. A reliable release stops at once with Undo. A corroborated source counts down with Keep recording. An unreliable source counts down with Keep recording and the silence safety net, which backs unreliable sources only. When the evidence is only likely the app shows the quiet notice "The call seems to have ended" with Stop recording and keeps recording, and that notice comes back after a new sign. The setting is on by default for a person who never chose, while a stored false is left as stored.
 
 The toggle sits in the "Recording" section of the Meetings settings under "Stop recording when a meeting ends". The row explains: "On by default. Stops recording when a call ends with confidence. A certain end stops at once with Undo or counts down first, and an unconfirmed end shows a quiet notice with Stop recording while the recording continues. The silence safety net stops a recording that stays quiet. With this off, a call end shows the notice and the recording continues."
 
@@ -29,7 +29,7 @@ Every automatic stop, the reliable stop and the countdown finish, goes through `
 
 | Source | Class | End signal | Stop path |
 |---|---|---|---|
-| Slack desktop | Reliable | Tracked input release, no assertion target so no corroboration named | Stop at once with Undo |
+| Slack desktop | Reliable when tracked, otherwise unreliable | Tracked input release, else silence | Stop at once when tracked, else countdown and silence net |
 | Slack in a browser | Reliable when tracked, otherwise unreliable | Mic client release with room check, else assertion clear and room gone | Stop at once, else countdown, single signal notice |
 | Google Meet in a browser | Reliable when tracked, otherwise unreliable | Mic client release with room check, else assertion clear and room gone | Stop at once, else countdown, single signal notice |
 | Zoom app | Reliable when tracked, otherwise corroborated | Input release with assertion check when readable | Stop at once, assertion clear alone notice |

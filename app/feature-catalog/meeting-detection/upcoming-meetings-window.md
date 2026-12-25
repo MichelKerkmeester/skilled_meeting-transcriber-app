@@ -1,6 +1,6 @@
 ---
 title: "Upcoming meetings window"
-description: "The upcoming meetings window sets how far ahead the app lists meetings and checks their reminders."
+description: "The upcoming meetings window sets how far ahead the menu bar and reminder checks reach. The calendar cache and Meetings Today band can also show later events from the widest three-day read."
 trigger_phrases:
   - "upcoming meetings window"
   - "next 6 hours"
@@ -13,7 +13,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-The upcoming meetings window sets how far ahead the app lists meetings and checks their reminders.
+The upcoming meetings window sets how far ahead the menu bar and reminder checks reach. The calendar cache and Meetings Today band can also show later events from the widest three-day read.
 
 A person picks it under "Upcoming meetings" in the "Calendars" section of Settings. The row text reads "How far ahead to show meetings and check reminders."
 
@@ -23,7 +23,7 @@ A person picks it under "Upcoming meetings" in the "Calendars" section of Settin
 
 The choices are "Next 6 hours", "Next 12 hours", "Today only", "Two days" and "Three days". An hour choice ends the window a number of hours from now. A day choice ends it at the start of the day that many days from today. Every choice reaches at least two hours ahead, so late in the evening a meeting just after midnight still shows and still gets its reminder. The default is "Today only".
 
-`updateUpcomingMeetingsWindow` stores `upcomingMeetingsDayCount` and `upcomingMeetingsHourCount`, then refreshes the upcoming events, checks the scheduled meeting notifications and refreshes meeting detection. `upcomingEvents` on `CalendarMonitor` uses `endDate` on `UpcomingMeetingsWindow` to bound its event query. `staleHiddenEventIDs` prunes hidden event IDs only when the selected window reaches `maxDayCount`.
+`updateUpcomingMeetingsWindow` stores `upcomingMeetingsDayCount` and `upcomingMeetingsHourCount`, then refreshes the upcoming events, checks the scheduled meeting notifications and refreshes meeting detection. `refreshUpcomingCalendarEvents` reads `UpcomingMeetingsWindow.maxDayCount` (3). `publishUpcomingCalendarEvents` applies `isInUpcomingWindow` to split `upcomingCalendarEvents` from `laterCalendarEvents`. `CalendarMonitor.upcomingEvents` applies `UpcomingMeetingsWindow.endDate` to the day and hour values passed for each read. `staleHiddenEventIDs` prunes hidden event IDs only when the selected window reaches `maxDayCount`.
 
 ---
 
@@ -39,6 +39,8 @@ The choices are "Next 6 hours", "Next 12 hours", "Today only", "Two days" and "T
 | `native/sources/native-app/settings-definitions.swift` | Handler | Defines the `upcoming_meetings` setting |
 | `native/sources/native-app/settings-view.swift` | Handler | Shows the "Upcoming meetings" row in the "Calendars" section |
 | `native/sources/native-app/calendar-monitor.swift` | Shared | `upcomingEvents` uses the window end date for the event query |
+| `native/sources/native-app/app-state.swift` | Shared | `laterCalendarEvents` and `todayBandEvents` keep later cache entries available to the Meetings Today band |
+| `native/sources/native-app/status-bar-controller.swift` | Handler | The menu bar reads `visibleUpcomingCalendarEvents` only |
 
 ### Validation And Tests
 

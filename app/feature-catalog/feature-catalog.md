@@ -1290,7 +1290,7 @@ See [`meeting-detection/auto-record-detected.md`](meeting-detection/auto-record-
 
 #### Description
 
-The app stops a meeting recording only on certain end evidence: a reliable release stops at once with Undo, a corroborated source counts down and has a silence safety net, and a likely end shows a quiet notice with Stop recording while the recording continues.
+The app stops a meeting recording on certain end evidence. A reliable release stops at once with Undo. A corroborated source counts down and an unreliable source counts down with the silence safety net. A likely end shows a quiet notice with Stop recording while recording continues.
 
 #### Current Reality
 
@@ -1370,7 +1370,7 @@ See [`meeting-detection/calendar-include-hide.md`](meeting-detection/calendar-in
 
 #### Description
 
-The upcoming meetings window sets how far ahead the app lists meetings and checks their reminders.
+The upcoming meetings window sets how far ahead the menu bar and reminder checks reach. The calendar cache and Meetings Today band can also show later events from the widest three-day read.
 
 #### Current Reality
 
