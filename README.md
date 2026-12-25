@@ -87,7 +87,7 @@ Ask Meetings opens the separate chat window with Command J. The Ask button in th
 
 ### Dictation and the notch
 
-Dictation works anywhere: hold the hotkey, double-tap for hands-free recording or press to toggle. Dictations collect in one searchable list, Return copies the text and Command Return pastes it. During dictation and live meetings the notch indicator shows that recording is live, with the floating indicator as an option.
+Dictation works anywhere: hold the hotkey, double-tap for hands-free recording or press to toggle. Dictations collect in one searchable list, Return copies the text and Command Return pastes it. During dictation and live meetings a recording indicator shows that recording is live: the classic floating capsule by default, with Minimal and the Notch style around the camera notch as options in Settings.
 
 <p align="center">
   <img src="app/assets/screenshots/screens/dark/15-dictations.png" alt="The Dictations list with one-line dictations under the search field" width="900" />
