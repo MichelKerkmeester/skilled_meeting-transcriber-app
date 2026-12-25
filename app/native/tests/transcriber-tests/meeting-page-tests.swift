@@ -2008,7 +2008,9 @@ extension MeetingPageTests {
         let narrow = try await Self.headerFrames(width: CGFloat(width))
         let wide = try await Self.headerFrames(width: 1_225)
         #expect(narrow.folder.maxX <= CGFloat(width) + 1)
-        #expect(narrow.people.maxX <= CGFloat(width) - MeetingPageLayout.headerHorizontalPadding(width: CGFloat(width), factor: 1) + 1)
+        // The plate of the people button hangs its side room outside the margin, the word ends on it.
+        #expect(abs(narrow.people.maxX - TranscriberTheme.spacing8
+                    - (CGFloat(width) - MeetingPageLayout.headerHorizontalPadding(width: CGFloat(width), factor: 1))) <= 1)
         #expect(!narrow.people.intersects(narrow.folder))
         // People on the title line would stand further above the date than on a wide page.
         #expect(abs((narrow.date.midY - narrow.people.midY) - (wide.date.midY - wide.people.midY)) <= 1.5)
