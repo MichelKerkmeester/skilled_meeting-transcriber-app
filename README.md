@@ -85,7 +85,7 @@ Dictation works anywhere: hold the hotkey, double-tap for hands-free recording o
 
 ### Models
 
-Models opens on one searchable list grouped as Transcription, Live meetings, Cleanup, Quill and Cotypist. Each row shows its size and state, and the pane on the right holds the variant, language, progress and buttons. Choose Parakeet for English, multilingual models for other languages and local or hosted cleanup when you want it. One small control names the live and the final model of a meeting. You can change either before the meeting, while it runs, afterwards with Re-transcribe or as the default.
+Models opens on one searchable list grouped as Transcription, Live meetings, Cleanup, Quill and Cotypist. Each row shows its maker, size and state, and the pane on the right holds the variant, language, progress and buttons. The two hosted Mistral rows show their connection state (Not connected, Connected, Active, Off in Privacy mode) and offer Connect or Use. Choose Parakeet for English, multilingual models for other languages and local or hosted cleanup when you want it. One small control names the live and the final model of a meeting. You can change either before the meeting, while it runs, afterwards with Re-transcribe or as the default.
 
 With your own Mistral key, the Voxtral 3.1 models can write dictation, live text and finished transcripts with speaker labels. They stay off until you choose one, and the first choice asks before any audio leaves your Mac. The live test with a real key is still open.
 
