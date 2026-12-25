@@ -890,7 +890,7 @@ One notice model for the in-window notices and the action-bar toast, now includi
 
 **Anatomy.** A style, an optional title, a message and optional actions. The panel style draws a tinted tag with an optional leading glyph. The failure panel adds the warning glyph and the stronger red-tint edge. The warning panel adds the warning glyph, the warning tint and border and an optional trailing Retry action. The progress banner draws a small `ProgressView`, a semibold title, a caption status line, a cancel action and the raised card chrome. Its `statusRows` slot draws `ProgressStatusRow` rows, so the transcription row shows a determinate bar and count only from reported processed audio seconds and otherwise stays indeterminate with no made-up fraction. The bar style draws one line with an optional leading glyph, an inline title in primary ink, an optional secondary action and an optional close button. The blocker style draws a raised 472 point card with a leading status glyph, a semibold title, a secondary message and an optional primary action. The outcome style draws the raised result card a page shows over its list after a move or a reorder: a leading glyph, a semibold title, a secondary message, one trailing secondary button and a close button.
 
-**Variants and sizes.** One axis, `style`, with `info`, `success`, `failure`, `warning`, `progress` and `neutral`. `presentation` picks `panel`, `bar`, `banner`, `outcome`, `toast`, `progressBanner`, `blocker` or `compact`. `actionTitle` and `action` add one action, including a trailing Retry on failure, warning and progress panels. `secondaryActionTitle` and `secondaryAction` add a second way on to a failure or warning panel, and both buttons then stand in a row under the text. `onDismiss` adds the close button and `dismissHelp` names it. `symbol` overrides the leading glyph. There is one text size per presentation from the type ramp.
+**Variants and sizes.** One axis, `style`, with `info`, `success`, `failure`, `warning`, `progress` and `neutral`. `presentation` picks `panel`, `bar`, `banner`, `outcome`, `toast`, `progressBanner`, `blocker` or `compact`. `actionTitle` and `action` add one action, including a trailing Retry on failure, warning and progress panels. `secondaryActionTitle` and `secondaryAction` add a second way on to a failure or warning panel, and both buttons then stand in a row under the text. `onDismiss` adds the close button and `dismissHelp` names it. `symbol` overrides the leading glyph. `glyph` swaps a panel's or outcome card's mark while the style keeps its inks. There is one text size per presentation from the type ramp.
 
 **States.** Rest only. An enabled or disabled action follows the shared secondary button style. A progress notice is moving by nature and is announced as a status.
 
@@ -2551,7 +2551,7 @@ A numbered calendar of daily counts. Tier 2, a behaviour model and a Root with n
 
 **Variants and sizes.** Axis `size`: `regular` (298 point grid, 24 point cells) and `compact` (266 point grid, 20 point cells). Corners and gaps are 4 points. The default copy names dictation words, and `unitName`, `singularUnitName` and `accessibilityLabel` let another count reuse the same calendar.
 
-**States.** Rest, hover and keyboard focus on a day, today, dimmed neighbours at 0.3, the column sweep and Reduce Motion. Reduce Motion places the cells at once.
+**States.** Rest, hover and keyboard focus on a day, today, neighbours whose fill dims to 0.3 while their numbers stay readable, the column sweep and Reduce Motion. Reduce Motion places the cells at once.
 
 **Keyboard and accessibility.** The grid is one focusable element where the arrows move the focused day by a day or a week, and each cell reads its date and count in words.
 
@@ -2591,7 +2591,7 @@ Component page: [Sparkline](./components/sparkline/README.md)
 
 A donut of shares with its legend. Tier 2, a behaviour model and a Root with named slots. Follows [Untitled UI's Pie charts](https://www.untitledui.com/react/components/charts) for the ring, centre figure and legend rows and bklit's pie chart for the clockwise sweep, tick ring and hover growth.
 
-**Anatomy.** Slots: the tick ring, the slices, the centre figure and caption, and the legend rows with dot, label, count and share. Slices draw the categorical roles `chartCategory1` to `chartCategory6` in breakdown order, with `chartCategoryRest` for the folded remainder. The tick ring uses `chartGrid`.
+**Anatomy.** Slots: the tick ring, the slices, the centre figure and caption, and the legend rows with dot, label, count and share. An optional footer stands under the ring and ends on the bottom of the legend's last row, or follows the legend when stacked. Slices draw the categorical roles `chartCategory1` to `chartCategory6` in breakdown order, with `chartCategoryRest` for the folded remainder. The tick ring uses `chartGrid`.
 
 **Variants and sizes.** No variant axis. The `narrow` flag swaps the `donutSize` ring for the `donutSizeNarrow` ring in a narrow window. The ring is `donutThickness` wide with a `donutSliceGap` between slices.
 
@@ -2605,7 +2605,7 @@ A donut of shares with its legend. Tier 2, a behaviour model and a Root with nam
 - Use the list row meters for a ranked breakdown with many rows, such as Dictations by app.
 - Keep angles, hit testing, shares and dimming in `TranscriberDonutLogic`.
 
-Swift: `TranscriberDonutChart(slices:caption:narrow:)` in `donut-chart.swift`.
+Swift: `TranscriberDonutChart(slices:caption:narrow:stacked:restingHighlight:footer:)` in `donut-chart.swift`.
 
 Component page: [Donut chart](./components/donut-chart/README.md)
 
