@@ -311,7 +311,7 @@ struct ShortcutsView: View {
                     // Options have no columns and stand after the block, which takes the column
                     // headings away with it.
                     if state.showsOptions {
-                        optionsSection(definitions: state.definitions)
+                        optionsSection(definitions: state.definitions, showsDivider: !state.sections.isEmpty)
                             .padding(.horizontal, TranscriberTheme.spacing6)
                             .padding(.bottom, TranscriberTheme.spacing16)
                     }
@@ -371,8 +371,10 @@ struct ShortcutsView: View {
 
     private func tableRows(_ state: TableState, narrow: Bool, compact: Bool, tight: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            ForEach(state.sections) { section in
-                TranscriberListSectionHeader(title: section.area.rawValue)
+            ForEach(Array(state.sections.enumerated()), id: \.element.id) { index, section in
+                TranscriberListSectionHeader(
+                    title: section.area.rawValue, style: .prominent, showsDivider: index > 0
+                )
                 if ShortcutsTableLogic.showsPageNumberNote(section) {
                     Text(ShortcutsTableLogic.pageNumberNote)
                         .font(TranscriberTheme.caption())
@@ -562,11 +564,11 @@ struct ShortcutsView: View {
         }
     }
 
-    private func optionsSection(definitions: [TranscriberSetting]) -> some View {
+    private func optionsSection(definitions: [TranscriberSetting], showsDivider: Bool) -> some View {
         // Permission grants can change availability without changing saved config.
         let _ = appState.interactionPermissionSnapshot
         return VStack(alignment: .leading, spacing: 0) {
-            TranscriberListSectionHeader(title: "Options")
+            TranscriberListSectionHeader(title: "Options", style: .prominent, showsDivider: showsDivider)
             if optionMatches("Recording mode " + Self.dictationModeDetail) {
             optionRow("Recording mode", detail: Self.dictationModeDetail) {
                 TranscriberSettingControl(controller: controller, id: "dictation_activation",
