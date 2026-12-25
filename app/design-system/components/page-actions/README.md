@@ -1,10 +1,10 @@
 #### Page actions
 
-The always-visible page action row with an optional 15 point title and trailing labelled action buttons, including the tinted Ask action.
+The always-visible page action row with an optional 15 point title and trailing labelled action buttons.
 
 Tier 1, a single molecule in `design-system/molecules/page-actions.swift`. Follows the component references named in the approved design notes.
 
-**Anatomy.** The always-visible page action row with an optional 15 point title and trailing labelled action buttons, including the tinted Ask action. The component reads its sizes from `NotesEditorMetrics` and the semantic roles from `TranscriberTheme`.
+**Anatomy.** The always-visible page action row with an optional 15 point title and trailing labelled action buttons. The component reads its sizes from `NotesEditorMetrics` and the semantic roles from `TranscriberTheme`.
 
 **Variants and sizes.** One shared component with the variants named in `components.json`. Its sizes follow the notes editor metrics and scale through `rem()`. `wordInset` says how far the first and the last word stand from the ends of the row. At 0 the words end on the edge of the column under them and the hover plate hangs outside it, as the meeting page needs. A resting action draws no plate.
 
