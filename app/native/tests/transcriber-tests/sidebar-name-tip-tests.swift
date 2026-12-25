@@ -11,7 +11,7 @@ import TranscriberCore
 @MainActor
 @Suite("Sidebar name tip", .serialized)
 struct SidebarNameTipTests {
-    private let font = TranscriberTheme.nativeFont(size: 13)
+    private let font = TranscriberTheme.nativeCallout
 
     private func folder(_ id: Int64, _ name: String, parent: Int64? = nil) -> MeetingFolder {
         MeetingFolder(id: id, name: name, parentID: parent, createdAt: "")

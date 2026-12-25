@@ -363,7 +363,7 @@ struct SidebarView: View {
                     .lineLimit(1)
                     .truncationMode(.tail)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background { nameProbe(for: .liveMeeting, name: title, font: TranscriberTheme.nativeFont(size: 12, weight: .medium)) }
+                    .background { nameProbe(for: .liveMeeting, name: title, font: TranscriberTheme.nativeCaptionMedium) }
                 HStack(spacing: TranscriberTheme.spacing6) {
                     dot
                     // Whole beside any title, which alone gives way to the pill edge.
@@ -1162,7 +1162,7 @@ struct SidebarView: View {
                 .foregroundStyle(isSelected ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background { nameProbe(for: .folder(id), name: label, font: TranscriberTheme.nativeFont(size: 13)) }
+                .background { nameProbe(for: .folder(id), name: label, font: TranscriberTheme.nativeCallout) }
                 .padding(.leading, TranscriberTheme.spacing6)
             SidebarCount(text: formattedCount(count), holdsSelection: drawsHeldCaret)
                 .padding(.leading, drawsHeldCaret ? TranscriberTheme.spacing2 : TranscriberTheme.spacing4)

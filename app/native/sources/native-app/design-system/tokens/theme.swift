@@ -601,6 +601,10 @@ enum TranscriberTheme {
         return AppFonts.font(size: pointSize, weight: nsWeight(weight))
     }
 
+    /// The AppKit faces of `callout()` and `captionMedium()`, for measuring a text drawn in them.
+    static var nativeCallout: NSFont { nativeFont(size: 13) }
+    static var nativeCaptionMedium: NSFont { nativeFont(size: 12, weight: .medium) }
+
     /// A system text style that follows the zoom. Keep chained modifiers such as `.weight`.
     static func textStyle(_ style: Font.TextStyle) -> Font { metrics.textStyle(style) }
     /// A native control size that steps with the zoom.

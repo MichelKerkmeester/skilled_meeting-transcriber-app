@@ -787,7 +787,7 @@ struct MeetingsAreaDesignTests {
     }
 
     @Test("At the Columns list width of a 1120 window the faces narrow to one and the count before the title is cut")
-    func facesNarrowInTheColumnsListAt1120() {
+    func facesNarrowInTheColumnsListAt1120() throws {
         // The window less the sidebar and its line.
         let panes = MeetingsPaneWidths.resolve(pane: 1_120 - DashboardWindowLayout.sidebarWidth - 1)
         #expect(panes.list == 419 && panes.preview > 0)
@@ -795,7 +795,16 @@ struct MeetingsAreaDesignTests {
         let columns: [TranscriberListAccessory] = [.column("9:53", .time), .column("25m", .length)]
         let faces = TranscriberAvatarStack.listFaces(width: panes.list)
         #expect(faces == 2)
-        let title = "Zorvane quarterly planning"
+        // The longest title that is cut beside two faces and whole beside one and the count, because
+        // the width of the clock column decides which one that is.
+        let words = "Zorvane quarterly planning and review"
+        let title = try #require(words.indices.reversed().map { String(words[...$0]) }.first { title in
+            func cuts(_ faceAndCount: Bool) -> Bool {
+                MeetingsListLogic.cutsTitle(title, rowWidth: row, accessories: columns, people: 3, faceLimit: faces,
+                                            faceAndCount: faceAndCount)
+            }
+            return cuts(false) && !cuts(true)
+        })
         let cut = MeetingsListLogic.cutsTitle(title, rowWidth: row, accessories: columns, people: 3, faceLimit: faces)
         #expect(cut)
         // One face and the count of two more take less, and leave the title whole.
