@@ -204,3 +204,76 @@ struct MenuPanelTriggerTests {
         #expect(frame.minX == window.frame.minX)
     }
 }
+
+@Suite("Menu panel lists at rest")
+struct MenuPanelListRestTests {
+    private typealias Logic = TranscriberActionPanelLogic
+
+    private func rows(_ count: Int) -> [TranscriberActionSection] {
+        [TranscriberActionSection(id: "rows", actions: (0..<count).map {
+            TranscriberAction(id: "r\($0)", title: "Row \($0)", symbol: "")
+        }, kind: .radio)]
+    }
+
+    @Test("A list that opens near its end starts on a whole row and ends on its last")
+    func openingNearTheEnd() throws {
+        let sections = rows(26)
+        let cap = TranscriberListMetrics.actionPanelScrollCap
+        let fit = Logic.listFit(edges: Logic.rowEdges(of: sections), cap: cap)
+        let spans = Logic.rowSpans(of: sections)
+        let first = try #require(Logic.openingRowID("r23", in: sections, spans: spans, rowsHeight: fit.rowsHeight))
+        let top = try #require(Logic.endViewTop(spans: spans, rowsHeight: fit.rowsHeight))
+        let index = try #require(spans.firstIndex { $0.top == top })
+        #expect(first == "r\(index)")
+        #expect(index <= 23)
+        let height = Logic.viewportHeight(fit, showsListEnd: true, spans: spans)
+        let end = try #require(spans.last).bottom + TranscriberListMetrics.actionPanelPadding
+        #expect(height == end - top)
+        #expect(height <= fit.rowsHeight + TranscriberListMetrics.actionPanelMoreHeight)
+        #expect(Logic.showsListEnd(end: end - top, fit: fit))
+    }
+
+    @Test("A list that opens mid-list starts on a row and keeps the ticked one in view")
+    func openingMidList() throws {
+        let sections = rows(26)
+        let fit = Logic.listFit(edges: Logic.rowEdges(of: sections), cap: TranscriberListMetrics.actionPanelScrollCap)
+        let spans = Logic.rowSpans(of: sections)
+        let first = try #require(Logic.openingRowID("r12", in: sections, spans: spans, rowsHeight: fit.rowsHeight))
+        let index = try #require(Int(first.dropFirst()))
+        #expect(index > 0 && index < 12)
+        #expect(spans[12].bottom - spans[index].top <= fit.rowsHeight)
+        // Its end is out of view, so the More below line stays.
+        let end = try #require(spans.last).bottom + TranscriberListMetrics.actionPanelPadding
+        #expect(!Logic.showsListEnd(end: end - spans[index].top, fit: fit))
+        #expect(Logic.openingRowID("r2", in: sections, spans: spans, rowsHeight: fit.rowsHeight) == nil)
+    }
+
+    @Test("The two columns of the Templates insert menu never rest on half a row")
+    @MainActor
+    func templateColumnsRestOnWholeRows() throws {
+        let columns = TemplateLayoutText.slashColumns(query: "")
+        let spans = Logic.columnSpans(of: columns)
+        let end = try #require(spans.map(\.bottom).max()) + TranscriberListMetrics.actionPanelPadding
+        // 298 is what the list gets in a window of 1410 by 690 at 150 percent.
+        for cap in [CGFloat(298)] + Array(stride(from: CGFloat(180), through: 360, by: 4)) {
+            let fit = Logic.columnFit(spans: spans, cap: cap)
+            #expect(fit.continues, "\(cap)")
+            #expect(fit.rowsHeight <= cap - TranscriberListMetrics.actionPanelMoreHeight, "\(cap)")
+            #expect(Logic.cutsNoRow(at: fit.rowsHeight, spans: spans), "\(cap)")
+            let top = try #require(Logic.endViewTop(spans: spans, rowsHeight: fit.rowsHeight))
+            #expect(Logic.cutsNoRow(at: top, spans: spans), "\(cap)")
+            #expect(Logic.viewportHeight(fit, showsListEnd: true, spans: spans) == end - top, "\(cap)")
+        }
+        #expect(!Logic.columnFit(spans: spans, cap: end).continues)
+    }
+
+    @Test("The mark column follows the listed rows, not the rows only a search finds")
+    func markColumnFollowsListedRows() {
+        var hidden = TranscriberAction(id: "hidden", title: "Hidden", symbol: "", mark: .on)
+        hidden.isSearchOnly = true
+        let sections = [TranscriberActionSection(id: "a", actions: [
+            TranscriberAction(id: "plain", title: "Plain", symbol: ""), hidden,
+        ])]
+        #expect(!Logic.showsMarkColumn(Logic.filtered(sections, query: "")))
+    }
+}

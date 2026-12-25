@@ -154,10 +154,17 @@ struct TranscriberActionPanelListFit: Equatable {
     let continues: Bool
 }
 
-/// The bottom edge of one drawn row, in points from the top of the list.
+/// The edges of one drawn row, in points from the top of the list.
 struct TranscriberActionPanelRowEdge: Equatable {
     let id: String
     let maxY: CGFloat
+    var minY: CGFloat? = nil
+}
+
+/// Where one row starts and ends, in unzoomed points from the top of the list.
+struct TranscriberActionPanelRowSpan: Equatable {
+    let top: CGFloat
+    let bottom: CGFloat
 }
 
 enum TranscriberActionPanelLogic {
@@ -170,6 +177,7 @@ enum TranscriberActionPanelLogic {
     /// Centers the selected row in the panel's scroll view, so keyboard movement always brings
     /// a whole row into view and never leaves the next command as a sliver at the edge.
     static let selectedRowScrollAnchor: UnitPoint = .center
+
     /// The room a panel has under or over its bar, in unzoomed points, from the height on screen
     /// of the surface it hangs over. `covered` is the part of that height, from the top and in
     /// drawn points, that the panel has to leave in sight.
@@ -227,10 +235,83 @@ enum TranscriberActionPanelLogic {
     }
 
     /// The height of the list's viewport. A longer list stands on whole rows over its More below
-    /// line. Once its end is in view there is nothing more to say, so the rows take the line's
-    /// place and the panel keeps its height without an empty band under the last row.
-    static func viewportHeight(_ fit: TranscriberActionPanelListFit, showsListEnd: Bool) -> CGFloat {
-        fit.continues && showsListEnd ? fit.rowsHeight + TranscriberListMetrics.actionPanelMoreHeight : fit.rowsHeight
+    /// line. Once its end is in view there is nothing more to say, so the rows may take the line's
+    /// place too. The viewport then starts on a row's top edge, so it is as high as the rows from
+    /// there to the end. Without the rows it takes the whole of the line's place.
+    static func viewportHeight(_ fit: TranscriberActionPanelListFit, showsListEnd: Bool,
+                               spans: [TranscriberActionPanelRowSpan] = []) -> CGFloat {
+        guard fit.continues, showsListEnd else { return fit.rowsHeight }
+        let room = fit.rowsHeight + TranscriberListMetrics.actionPanelMoreHeight
+        guard let last = spans.map(\.bottom).max(),
+              let top = endViewTop(spans: spans, rowsHeight: fit.rowsHeight) else { return room }
+        return min(last + TranscriberListMetrics.actionPanelPadding - top, room)
+    }
+
+    /// Where every row starts and ends, in list order: by the drawn edges once they belong to these
+    /// rows, else by the shared heights.
+    static func rowSpans(of sections: [TranscriberActionSection],
+                         measured: [TranscriberActionPanelRowEdge] = []) -> [TranscriberActionPanelRowSpan] {
+        let actions = flattened(sections)
+        let bottoms = edges(of: sections, measured: measured)
+        let isDrawn = measured.map(\.id) == actions.map(\.id)
+        return actions.indices.map { index in
+            let height = actions[index].subtitle == nil
+                ? TranscriberListMetrics.actionPanelRowHeight : TranscriberListMetrics.actionPanelTwoLineRowHeight
+            let top = isDrawn ? measured[index].minY : nil
+            return TranscriberActionPanelRowSpan(top: top ?? bottoms[index] - height, bottom: bottoms[index])
+        }
+    }
+
+    /// The rows of columns side by side, each column measured from the same top.
+    static func columnSpans(of columns: [[TranscriberActionSection]],
+                            measured: [TranscriberActionPanelRowEdge] = []) -> [TranscriberActionPanelRowSpan] {
+        columns.flatMap { column in
+            let ids = Set(flattened(column).map(\.id))
+            return rowSpans(of: column, measured: measured.filter { ids.contains($0.id) })
+        }
+    }
+
+    /// Whether a list can be cut at `y` without cutting a row. Half a point of rounding is no cut.
+    static func cutsNoRow(at y: CGFloat, spans: [TranscriberActionPanelRowSpan]) -> Bool {
+        !spans.contains { $0.top < y - 0.5 && $0.bottom > y + 0.5 }
+    }
+
+    /// How columns side by side fit under `cap`. Their rows end at different heights, so a longer
+    /// page stops on the lowest row end that cuts no row of either column.
+    static func columnFit(spans: [TranscriberActionPanelRowSpan], cap: CGFloat) -> TranscriberActionPanelListFit {
+        guard let last = spans.map(\.bottom).max(), last > cap else {
+            return TranscriberActionPanelListFit(rowsHeight: cap, continues: false)
+        }
+        let room = cap - TranscriberListMetrics.actionPanelMoreHeight
+        let line = spans.map(\.bottom).filter { $0 <= room && cutsNoRow(at: $0, spans: spans) }.max()
+        return TranscriberActionPanelListFit(rowsHeight: line ?? room, continues: true)
+    }
+
+    /// The top edge of the first whole row in the view that holds the end of a longer list.
+    static func endViewTop(spans: [TranscriberActionPanelRowSpan], rowsHeight: CGFloat) -> CGFloat? {
+        guard let last = spans.map(\.bottom).max() else { return nil }
+        let end = last + TranscriberListMetrics.actionPanelPadding
+        return spans.map(\.top).filter {
+            listEndIsInView(end: end - $0, rowsHeight: rowsHeight) && cutsNoRow(at: $0, spans: spans)
+        }.min()
+    }
+
+    /// The row a list that opens puts at its top, so the row `id` shows near its middle between
+    /// whole rows, or with the rows up to the end. Nil where that row shows from the top.
+    static func openingRowID(_ id: String?, in sections: [TranscriberActionSection],
+                             spans: [TranscriberActionPanelRowSpan], rowsHeight: CGFloat) -> String? {
+        let actions = flattened(sections)
+        guard endsBelowFold(id, in: sections, edges: spans.map(\.bottom), rowsHeight: rowsHeight),
+              let index = actions.firstIndex(where: { $0.id == id }), spans.indices.contains(index) else { return nil }
+        let row = spans[index]
+        let wanted = (row.top + row.bottom - rowsHeight) / 2
+        var first = (0...index).filter { row.bottom - spans[$0].top <= rowsHeight }
+            .min { abs(spans[$0].top - wanted) < abs(spans[$1].top - wanted) } ?? index
+        if let top = endViewTop(spans: spans, rowsHeight: rowsHeight),
+           let endFirst = spans.firstIndex(where: { $0.top == top }) {
+            first = min(first, endFirst)
+        }
+        return actions[first].id
     }
 
     /// A child page is already headed by its own name, so a group that repeats it draws no title.
@@ -687,7 +768,8 @@ extension TranscriberActionPanelState {
                 resolved?.perform()
             },
             onDismiss: { panel.wrappedValue.close() },
-            trailingInset: trailingInset
+            trailingInset: trailingInset,
+            listedSections: panel.wrappedValue.currentSections(root: root)
         )
     }
 }
@@ -762,6 +844,8 @@ struct TranscriberActionPanel: View {
     var roomCap: CGFloat? = nil
     /// Called when the pointer enters a row, so the pointer and the keyboard share one highlight.
     var onHover: ((String) -> Void)? = nil
+    /// The rows before the typed filter, for a host that filters `sections` itself. Nil takes `sections`.
+    var listedSections: [TranscriberActionSection]? = nil
     let onRun: (TranscriberAction) -> Void
     @Environment(\.transcriberActionPanelRoom) private var insetRoom
     @Environment(\.transcriberActionPanelLimit) private var insetLimit
@@ -776,9 +860,8 @@ struct TranscriberActionPanel: View {
     /// The drawn row edges in unzoomed points, kept from the first drawing of a set of rows, so the
     /// panel holds its height while the selection moves and a selected description wraps.
     @State private var measuredEdges: [TranscriberActionPanelRowEdge] = []
-    /// True while rows lie below the cut edge of two columns taller than their room. A single list
-    /// says so with its More line.
-    @State private var hasRowsBelow = false
+    /// Names the whole list, for a scroll to its very end.
+    private static let listContentID = "actionPanel.content"
     /// What the empty filter field asks for on the page that is open.
     var fieldPrompt: String { pageTitle == nil ? placeholder : pagePlaceholder }
 
@@ -815,10 +898,17 @@ struct TranscriberActionPanel: View {
             noticeReserved: above)
     }
 
-    /// The rows that show at once. The two columns of the slash inserter end their rows at
-    /// different heights, so that page keeps the plain cap.
+    private var rowSpans: [TranscriberActionPanelRowSpan] {
+        guard let columnSections else {
+            return TranscriberActionPanelLogic.rowSpans(of: drawnSections, measured: measuredEdges)
+        }
+        return TranscriberActionPanelLogic.columnSpans(
+            of: columnSections.map { TranscriberActionPanelLogic.filtered($0, query: query) }, measured: measuredEdges)
+    }
+
+    /// The rows that show at once.
     private var listFit: TranscriberActionPanelListFit {
-        guard columnSections == nil else { return TranscriberActionPanelListFit(rowsHeight: listCap, continues: false) }
+        guard columnSections == nil else { return TranscriberActionPanelLogic.columnFit(spans: rowSpans, cap: listCap) }
         return TranscriberActionPanelLogic.listFit(
             edges: TranscriberActionPanelLogic.edges(of: drawnSections, measured: measuredEdges), cap: listCap)
     }
@@ -831,8 +921,10 @@ struct TranscriberActionPanel: View {
         return selected?.alternate.map { "↵ Choose   ⌘↵ " + $0.title } ?? "↵ Choose"
     }
 
+    /// Decided from every listed row, so typing a filter never moves the rows sideways.
     private var showsMarkColumn: Bool {
-        TranscriberActionPanelLogic.showsMarkColumn(drawnSections)
+        TranscriberActionPanelLogic.showsMarkColumn(
+            TranscriberActionPanelLogic.filtered(listedSections ?? sections, query: ""))
     }
 
     @ViewBuilder
@@ -856,15 +948,7 @@ struct TranscriberActionPanel: View {
                                 showsReturnHint: showsRowReturnHint,
                                 onHover: onHover.map { hover in { hover(action.id) } }) { onRun(action) }
                     .id(action.id)
-                    .background {
-                        GeometryReader { row in
-                            Color.clear.preference(
-                                key: TranscriberActionPanelRowEdgesKey.self,
-                                value: [TranscriberActionPanelRowEdge(
-                                    id: action.id,
-                                    maxY: row.frame(in: .named(TranscriberActionPanelRowEdgesKey.space)).maxY)])
-                        }
-                    }
+                    .measuresActionPanelRow(action.id)
             }
         }
     }
@@ -872,6 +956,8 @@ struct TranscriberActionPanel: View {
     var body: some View {
         let fit = listFit
         let showsListEnd = TranscriberActionPanelLogic.showsListEnd(end: listEnd, fit: fit)
+        let viewport = TranscriberActionPanelLogic.viewportHeight(fit, showsListEnd: showsListEnd,
+                                                                  spans: showsListEnd ? rowSpans : [])
         VStack(spacing: 0) {
             if let pageTitle {
                 TranscriberActionPanelBackRow(title: pageTitle) { onBack?() }
@@ -934,6 +1020,7 @@ struct TranscriberActionPanel: View {
                                                             showsReturnHint: showsRowReturnHint,
                                                             onHover: onHover.map { hover in { hover(action.id) } }) { onRun(action) }
                                                 .id(action.id)
+                                                .measuresActionPanelRow(action.id)
                                         }
                                     }
                                 }
@@ -941,7 +1028,8 @@ struct TranscriberActionPanel: View {
                             }
                         }
                         .padding(m.rem(TranscriberListMetrics.actionPanelPadding))
-                        .onRowsBelowChange { hasRowsBelow = $0 }
+                        .measuresActionPanelList()
+                        .id(Self.listContentID)
                     } else {
                         // Every row is measured, except in a list so long that only the rows in view are built.
                         Group {
@@ -952,15 +1040,8 @@ struct TranscriberActionPanel: View {
                             }
                         }
                         .padding(m.rem(TranscriberListMetrics.actionPanelPadding))
-                        .coordinateSpace(name: TranscriberActionPanelRowEdgesKey.space)
-                        .background {
-                            GeometryReader { content in
-                                let frame = content.frame(in: .named(TranscriberActionPanelListEndKey.space))
-                                Color.clear
-                                    .preference(key: TranscriberActionPanelListEndKey.self, value: frame.maxY)
-                                    .preference(key: TranscriberActionPanelListStartKey.self, value: frame.minY)
-                            }
-                        }
+                        .measuresActionPanelList()
+                        .id(Self.listContentID)
                     }
                 }
                 .coordinateSpace(name: TranscriberActionPanelListEndKey.space)
@@ -978,34 +1059,41 @@ struct TranscriberActionPanel: View {
                 .onPreferenceChange(TranscriberActionPanelRowEdgesKey.self) { rows in
                     guard !TranscriberActionPanelLogic.drawsLazily(drawnSections),
                           rows.map(\.id) != measuredEdges.map(\.id) else { return }
-                    measuredEdges = rows.map { TranscriberActionPanelRowEdge(id: $0.id, maxY: $0.maxY / m.rem(1)) }
+                    measuredEdges = rows.map { row in
+                        TranscriberActionPanelRowEdge(id: row.id, maxY: row.maxY / m.rem(1),
+                                                      minY: row.minY.map { $0 / m.rem(1) })
+                    }
                 }
-                .frame(maxHeight: m.rem(TranscriberActionPanelLogic.viewportHeight(fit, showsListEnd: showsListEnd)))
+                .frame(maxHeight: m.rem(viewport))
                 .fixedSize(horizontal: false, vertical: true)
                 // At rest the list ends on a whole row under the fade, which says that rows remain. Once
-                // it moves, both edges can cut one. Two columns carry their More below line in here.
+                // it moves, both edges can cut one.
                 .overlay(alignment: .top) {
                     if isScrolled { TranscriberActionPanelFade(edge: .top) }
                 }
                 .overlay(alignment: .bottom) {
                     if fit.continues, !showsListEnd {
                         TranscriberActionPanelFade(edge: .bottom)
-                    } else if columnSections != nil, hasRowsBelow {
-                        TranscriberActionPanelMoreBelow()
                     }
                 }
                 .onAppear {
                     // A list can open on a row far down, such as the chosen language. The change
                     // below does not fire for that first value, which is set before the view exists.
-                    // Two columns have no single row order to measure, so only their page scrolls.
-                    let below = columnSections == nil
-                        ? TranscriberActionPanelLogic.endsBelowFold(
-                            selectedID, in: drawnSections,
-                            edges: TranscriberActionPanelLogic.edges(of: drawnSections, measured: measuredEdges),
-                            rowsHeight: fit.rowsHeight)
-                        : pageTitle != nil
-                    guard below, let selectedID else { return }
-                    proxy.scrollTo(selectedID, anchor: TranscriberActionPanelLogic.selectedRowScrollAnchor)
+                    // It opens with a row's top edge at its own, never on half a row. Two columns
+                    // have no single row order, so only their page scrolls.
+                    if columnSections == nil {
+                        if let first = TranscriberActionPanelLogic.openingRowID(
+                            selectedID, in: drawnSections, spans: rowSpans, rowsHeight: fit.rowsHeight) {
+                            proxy.scrollTo(first, anchor: .top)
+                        }
+                    } else if pageTitle != nil, let selectedID {
+                        proxy.scrollTo(selectedID, anchor: TranscriberActionPanelLogic.selectedRowScrollAnchor)
+                    }
+                }
+                .onChange(of: showsListEnd) { _, ends in
+                    // Rows of two heights can make the view of the end shorter than the rows at
+                    // rest. The scroll view stops short of it on its own, so it is taken there.
+                    if ends, viewport < fit.rowsHeight { proxy.scrollTo(Self.listContentID, anchor: .bottom) }
                 }
                 .onChange(of: selectedID) { _, id in
                     guard let id else { return }
@@ -1079,13 +1167,30 @@ struct TranscriberActionPanel: View {
 }
 
 private extension View {
-    /// Reports whether this scrolled list goes on below the edge of its scroll view.
-    func onRowsBelowChange(_ action: @escaping (Bool) -> Void) -> some View {
-        onGeometryChange(for: Bool.self) { proxy in
-            guard let visible = proxy.bounds(of: .scrollView) else { return false }
-            return TranscriberActionPanelLogic.hasRowsBelow(contentHeight: proxy.size.height,
-                                                            visibleBottom: visible.maxY)
-        } action: { action($0) }
+    /// Reports where this row stands in its list.
+    func measuresActionPanelRow(_ id: String) -> some View {
+        background {
+            GeometryReader { row in
+                let frame = row.frame(in: .named(TranscriberActionPanelRowEdgesKey.space))
+                Color.clear.preference(
+                    key: TranscriberActionPanelRowEdgesKey.self,
+                    value: [TranscriberActionPanelRowEdge(id: id, maxY: frame.maxY, minY: frame.minY)])
+            }
+        }
+    }
+
+    /// Makes this the space its rows are measured in, and reports where it starts and ends
+    /// against its scroll view.
+    func measuresActionPanelList() -> some View {
+        coordinateSpace(name: TranscriberActionPanelRowEdgesKey.space)
+            .background {
+                GeometryReader { content in
+                    let frame = content.frame(in: .named(TranscriberActionPanelListEndKey.space))
+                    Color.clear
+                        .preference(key: TranscriberActionPanelListEndKey.self, value: frame.maxY)
+                        .preference(key: TranscriberActionPanelListStartKey.self, value: frame.minY)
+                }
+            }
     }
 }
 
@@ -1123,9 +1228,8 @@ struct TranscriberActionPanelBackRow: View {
 }
 
 // MARK: - 7a. MENU PANEL PARTS
-/// The foot of two columns taller than their room: the fade and the More below line of a one-column
-/// list, laid over the end of the columns, since their rows end at different heights and the line
-/// cannot take the place of whole rows. It goes once the end is in view.
+/// The fade and the More below line laid over the end of a list, for one whose rows cannot give
+/// the line a place of its own. The panel itself stops on whole rows and draws the line under them.
 struct TranscriberActionPanelMoreBelow: View {
     var body: some View {
         VStack(spacing: 0) {
@@ -1502,8 +1606,8 @@ private struct TranscriberActionPanelRowEdgesKey: PreferenceKey {
 }
 
 /// The line under a list that is longer than its panel. It goes once the last row is in view, and
-/// the list takes its place, so the panel never changes height while the list scrolls. A list that
-/// a panel cuts at its top says so with the same line over it.
+/// the list takes as much of its place as holds whole rows. A list that a panel cuts at its top
+/// says so with the same line over it.
 struct TranscriberActionPanelMore: View {
     var edge: VerticalEdge = .bottom
     @Environment(\.transcriberZoomExempt) private var exempt
@@ -1728,6 +1832,8 @@ struct TranscriberActionPanelOverlay: View {
     /// points, or nil for the shared inset. A page whose content stands inside a grid gutter
     /// passes that gutter, so the panel ends on the content's right line and not on the window's.
     var trailingInset: CGFloat? = nil
+    /// The rows before the typed filter, so the panel keeps its mark column while one is typed.
+    var listedSections: [TranscriberActionSection]? = nil
     @Environment(\.transcriberZoomExempt) private var exempt
     /// Actual size in a menu of a floating surface, the main window zoom elsewhere.
     private var m: TranscriberMetrics { exempt ? .fixed : .live }
@@ -1752,6 +1858,7 @@ struct TranscriberActionPanelOverlay: View {
                     width: width,
                     maximumHeight: maximumHeight,
                     roomCap: TranscriberActionPanelLogic.room(surfaceHeight: surface.size.height),
+                    listedSections: listedSections,
                     onRun: onRun
                 )
                 .transcriberActionPanelInset(placement, trailingInset: trailingInset)

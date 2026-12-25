@@ -40,6 +40,29 @@ extension TranscriberZoomGlobalTests {
         #expect(abs(row - parts) <= m.spacing4, "\(row) against \(parts)")
     }
 
+    @Test("A typed filter that hides the ticked row keeps the mark column")
+    func filterKeepsTheMarkColumn() async throws {
+        func picture(ticked: Bool) async throws -> Data {
+            let sections = [TranscriberActionSection(id: "rows", actions: [
+                TranscriberAction(id: "rename", title: "Rename", symbol: "pencil"),
+                TranscriberAction(id: "person", title: "In person", symbol: "person.2", mark: ticked ? .on : .none),
+            ])]
+            let panel = TranscriberActionPanel(sections: sections, selectedID: "rename", query: .constant("ren"),
+                                               showsFilterField: false, onRun: { _ in })
+            let probe = RenderedViewProbe(panel, width: 300, height: 120)
+            defer { probe.close() }
+            await probe.settle()
+            let view = try #require(probe.window.contentView)
+            let bitmap = try #require(view.bitmapImageRepForCachingDisplay(in: view.bounds))
+            view.cacheDisplay(in: view.bounds, to: bitmap)
+            return try #require(bitmap.tiffRepresentation)
+        }
+        // Only Rename is drawn in both. It stands further right where a listed row is ticked.
+        let marked = try await picture(ticked: true)
+        let plain = try await picture(ticked: false)
+        #expect(marked != plain)
+    }
+
     @Test("Move to folder keeps its key cap in the panel of a 520 window at 150 percent")
     func keyCapStaysInTheNarrowWindow() async throws {
         setGlobalZoom(.percent150)
