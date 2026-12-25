@@ -394,7 +394,7 @@ The Parakeet backend loads a FluidAudio Core ML model and decodes dictation, liv
 
 #### Current Reality
 
-Upstream feature. It starts at `FluidAudioTranscriber` in `fluid-audio-backend.swift`.
+Upstream feature. It starts at `FluidAudioTranscriber` in `fluid-audio-backend.swift` for v2, v3 and Redux, and at `ParakeetUnifiedTranscriber` in `parakeet-unified-backend.swift` for Unified. Unified is also the AppConfig dictation default and CLI default.
 
 #### Source Files
 
@@ -406,11 +406,11 @@ See [`transcription-models/parakeet-backend.md`](transcription-models/parakeet-b
 
 #### Description
 
-The Phonon-2.5 backend loads a FluidAudio Core ML model and transcribes dictation in 25 languages on the Mac.
+The Phonon-2.5 backend loads a FluidAudio Core ML model and transcribes dictation and meeting audio in 25 languages on the Mac.
 
 #### Current Reality
 
-Upstream feature. It starts at `BackendOption.phonon25` in `models.swift`.
+Upstream feature. It starts at `BackendOption.phonon25` in `models.swift`, with meeting selection through `supportsMeetingTranscription` and meeting-language reporting through `MeetingModelLanguages.supported(by:)` in `meeting-model-menu.swift`.
 
 #### Source Files
 
@@ -2676,7 +2676,7 @@ See [`transcript-cleanup/cleanup-prompts.md`](transcript-cleanup/cleanup-prompts
 
 #### Description
 
-The app reads the newest on-device cleanup model builds from a signed catalog and keeps the bundled builds when that catalog cannot be verified.
+The app reads the newest on-device cleanup model builds from a signed catalog and keeps the last verified release set, initially the bundled builds, when that catalog cannot be verified.
 
 #### Current Reality
 
@@ -2740,7 +2740,7 @@ See [`transcript-cleanup/app-formatting.md`](transcript-cleanup/app-formatting.m
 
 #### Description
 
-The App Formatting settings section lets a user add an app, pick a template and set capitalization and the final period for that app.
+The App formatting settings section lets a user add an app, pick a template and set capitalization and the final period for that app.
 
 #### Current Reality
 

@@ -458,14 +458,14 @@ Desired user-visible outcome: The chosen device stays on the row after a restart
 ### MUE-020 | Models page
 
 #### Description
-Prominent category headings and their rules stay with the first rows, the category control switches the model list and a delete action asks for confirmation before it removes a downloaded model.
+Prominent category headings and their rules stay with the first rows, the category control switches the model list and a delete action asks for confirmation before it removes a downloaded model. Idle release keeps the downloaded status and the next dictation and meeting load their models again.
 
 #### Scenario Contract
 Prompt: `I want to see the models Skilled Transcriber offers, find one, and check what I can do with each from the list.`
 
-Needs: model-download
+Needs: recording, model-download, permission
 
-Desired user-visible outcome: The prominent headings and their rules stay with the first rows, the search and the category menu narrow the list, the **Parakeet** variant menu lists its four variants and cancelling the **Whisper** delete confirmation leaves the row unchanged.
+Desired user-visible outcome: The prominent headings and their rules stay with the first rows, the search and the category menu narrow the list, the **Parakeet** variant menu lists its four variants and cancelling the **Whisper** delete confirmation leaves the row unchanged. The downloaded status survives idle release and the next dictation and meeting reload their models without losing the opening word.
 
 #### Test Execution
 > **Feature File:** [MUE-020](transcription-models/models-page.md)
@@ -538,14 +538,14 @@ Desired user-visible outcome: The meeting transcript comes from **Whisper Small 
 ### MUE-025 | Qwen3 ASR backend
 
 #### Description
-The **Qwen3 ASR** card installs the model, sets it active with **Auto-detect** and the installed model returns a transcript of the fixture audio file.
+The **Qwen3 ASR** card installs the model, sets it active with **Auto-detect** and the app returns a transcript of a dictation longer than 30 seconds through `DictationAudioWindow`.
 
 #### Scenario Contract
-Prompt: `I want to try the experimental Qwen model, make it my dictation model and check that it transcribes my audio file.`
+Prompt: `I want to try the experimental Qwen model, make it my dictation model and check that it transcribes a long dictation.`
 
-Needs: recording, model-download
+Needs: recording, model-download, permission
 
-Desired user-visible outcome: The card installs the model, shows it as **Active** with **Auto-detect** and the command returns a transcript through `qwen3-asr`.
+Desired user-visible outcome: The card installs the model, shows it as **Active** with **Auto-detect** and the app returns a transcript of the long dictation through its 28-second windows.
 
 #### Test Execution
 > **Feature File:** [MUE-025](transcription-models/qwen3-backend.md)
@@ -762,14 +762,14 @@ Desired user-visible outcome: The **Bodhan language** row lists no **Chhattisgar
 ### MUE-269 | Phonon-2.5 backend
 
 #### Description
-The **Phonon-2.5** card installs the model, shows the Fermion Research terms line, becomes the active dictation model and transcribes the fixture audio file.
+The **Phonon-2.5** card installs the model, shows the Fermion Research terms line, becomes the active dictation model and transcribes the fixture audio file. **Final transcript** selects it and re-transcription returns the fixture recording's transcript.
 
 #### Scenario Contract
-Prompt: `I want to install the Phonon-2.5 model, make it my dictation model and check that it transcribes my audio file.`
+Prompt: `I want to install Phonon-2.5, use it for dictation and my final meeting transcript and check both transcriptions.`
 
 Needs: recording, model-download
 
-Desired user-visible outcome: The card shows the **~290 MB** size and the Fermion Research terms line, installs the model, shows it as **Active** and the command returns a transcript through `phonon-2.5`.
+Desired user-visible outcome: The card shows the **~290 MB** size and the Fermion Research terms line, installs the model, shows it as **Active** and returns a command-line transcript. It also re-transcribes the fixture recording after **Final transcript** selects it.
 
 #### Test Execution
 > **Feature File:** [MUE-269](transcription-models/phonon-backend.md)
@@ -801,7 +801,7 @@ Prompt: `I want the live meeting text to preview the model I picked for the fina
 
 Needs: model-download
 
-Desired user-visible outcome: The menu lists **Preview of the final model**, the line under the row reads **Previews the selected Parakeet or Whisper model while recording. Completed segments remain authoritative.** while the final model can preview and the row names the reason **Select a downloaded Parakeet, Whisper, or Bodhan final meeting model first.** when it cannot.
+Desired user-visible outcome: The menu lists **Preview of the final model**, the line under the row reads **Previews the selected Parakeet or Whisper model while recording. Completed segments remain authoritative.** while the final model can preview and the row names the reason **Needs a downloaded Parakeet, Whisper or Bodhan final model** when it cannot.
 
 #### Test Execution
 > **Feature File:** [MUE-271](transcription-models/final-model-preview.md)
@@ -2806,14 +2806,14 @@ Desired user-visible outcome: The duplicated preset is renamed, marked **Active*
 ### MUE-134 | Cleanup model source
 
 #### Description
-The selected cleanup model is marked **Active** in the **Cleanup** category and any **Update** offer names the download size and the model it keeps running.
+The selected cleanup model's row reads **Active**, or **Update** with the green active dot, its pane **Status** reads **Active** or **Active, update available** and any **Update** offer names the download size and the model it keeps running.
 
 #### Scenario Contract
 Prompt: `I want to see which cleanup model my dictations use and whether a newer build is waiting.`
 
 Needs: model-download
 
-Desired user-visible outcome: The selected model's card is marked **Active** and, if an **Update** is offered, its prompt names a download size and keeps the current model until the update finishes.
+Desired user-visible outcome: The selected model's row reads **Active**, or **Update** with the green active dot, its pane **Status** reads **Active** or **Active, update available** and, if an update is offered, its prompt names a download size and keeps the current model until the update finishes.
 
 #### Test Execution
 > **Feature File:** [MUE-134](transcript-cleanup/cleanup-source.md)
@@ -2822,14 +2822,14 @@ Desired user-visible outcome: The selected model's card is marked **Active** and
 ### MUE-135 | On-device cleanup model
 
 #### Description
-The **Skilled Transcriber Cleanup Lite** card turns to **Active**, the **Cleanup model** row follows it and a dictation is cleaned after the files load.
+Before selection, the **Skilled Transcriber Cleanup Lite** row reads **Downloaded** with pane **Status** **Downloaded**, or **Update** with pane **Status** **Downloaded, update available**. After selection, it reads **Active**, or **Update** with the green active dot, with pane **Status** **Active** or **Active, update available**. The **Cleanup model** row follows it and a dictation is cleaned after the files load.
 
 #### Scenario Contract
 Prompt: `I want to pick a downloaded cleanup model and see it clean my dictation.`
 
 Needs: model-download, recording, permission
 
-Desired user-visible outcome: The card turns to **Active**, the settings row follows it and the dictation drops `scratch that` and the dropped choice.
+Desired user-visible outcome: The card begins as **Downloaded** with pane **Status** **Downloaded**, or **Update** with pane **Status** **Downloaded, update available**, then reads **Active**, or **Update** with the green active dot, with pane **Status** **Active** or **Active, update available**. The settings row follows it and the dictation drops `scratch that` and the dropped choice.
 
 #### Test Execution
 > **Feature File:** [MUE-135](transcript-cleanup/on-device-cleanup-model.md)
