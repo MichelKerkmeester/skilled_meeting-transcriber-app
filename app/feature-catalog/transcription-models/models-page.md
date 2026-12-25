@@ -7,7 +7,7 @@ trigger_phrases:
   - "download a speech model"
   - "set active model"
   - "delete a model"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Models page
@@ -24,7 +24,7 @@ It is the "Models" tab of the Settings page. A person opens it from that tab, fr
 
 ### Search, categories and grouping
 
-The Settings page's one search field, "Search settings and models…", filters the list, and a category menu stands above the list as a chip, "All categories" or one of the categories `ModelsCategory` defines: "Transcription", "Live meetings", "Cleanup", "Quill" and "Cotypist". With words in the field the matching models stay the list's own rows, with their buttons and selection, and the matching settings and shortcuts follow them in the same list. When no model matches and a setting or shortcut does, the settings results take the list's place. While a model is open in one column the category chip stands at the far end of the All models line. A section drawn on its own brings its own "Search models…" field. The list groups the rows by category, with the experimental dictation models under "Transcription · Experimental" and installed models this macOS cannot run under "Unavailable on this Mac". "Cotypist" appears only when `settingsModelAvailability` reports Cotypist in the build. A search keeps the rows whose name, company, description, size or category holds every word. The same download can show in two categories, as Gemma 4 does under Cleanup and Quill.
+The Settings page's one search field, "Search settings and models…", filters the list, and a category menu stands above the list as a chip, "All categories" or one of the categories `ModelsCategory` defines: "Transcription", "Live meetings", "Cleanup", "Quill" and "Cotypist". With words in the field the matching models stay the list's own rows, with their buttons and selection, and the matching settings and shortcuts follow them in the same list. When no model matches and a setting or shortcut does, the settings results take the list's place. While a model is open in one column the category chip stands at the far end of the All models line. A section drawn on its own brings its own "Search models…" field. Category headings use the prominent shared heading form, with 14 point semibold primary ink and a hairline above every section but the first. Each heading and its hairline leave with the first row when the list is short. The list groups the rows by category, with the experimental dictation models under "Transcription · Experimental" and installed models this macOS cannot run under "Unavailable on this Mac". "Cotypist" appears only when `settingsModelAvailability` reports Cotypist in the build. A search keeps the rows whose name, company, description, size or category holds every word. The same download can show in two categories, as Gemma 4 does under Cleanup and Quill.
 
 ### The company on every row
 
@@ -59,12 +59,13 @@ Speech models leave memory after thirty minutes without use. The transcription c
 | `native/sources/native-app/app-state.swift` | Shared | line 66: ModelsCategory declares the category titles and their order |
 | `native/sources/native-app/models.swift` | Shared | BackendOption holds the label, the size label, the description, the installed check and the compatibility check for each model |
 | `native/sources/native-app/model-availability-folders.swift` | Shared | line 12: ModelAvailabilityFolders holds the known model folders and the cheap look at their modification dates |
-| `native/sources/native-app/settings-page.swift` | Handler | line 1066: modelsSection draws ModelsView (line 1076) for the models tab that case .models (line 1053) routes to |
+| `native/sources/native-app/settings-page.swift` | Handler | line 1066: modelsSection draws ModelsView (line 1067) for the models tab that case .models (line 1044) routes to |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
+| `native/tests/transcriber-tests/design-system-molecule-tests.swift` | Automated test | Checks the prominent heading's bright pixels, type role, spacing and divider |
 | `native/tests/transcriber-tests/models-tests.swift` | Automated test | Suite "BackendOption" checks that BackendOption.compatibleOptions keeps only the options the running macOS supports |
 | `native/tests/transcriber-tests/models-list-layout-tests.swift` | Automated test | Suites "Models list layout", "Models row chip resolver", "Models list row layout", "Models row chip actions" and "Models list row accessibility" check the status chips, grouping, search, resolver chip rules, fixed status column, row order, chip click routing, Language readback and row accessibility labels |
 | `native/tests/transcriber-tests/model-maker-tests.swift` | Automated test | Suites "Model maker" and "Models hosted rows" check that every model names a company, the menus carry it and the hosted rows have their categories, states and buttons |

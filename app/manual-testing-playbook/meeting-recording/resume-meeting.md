@@ -1,7 +1,7 @@
 ---
 title: "MUE-054 -- Resume a finished meeting"
 description: "This scenario checks Resume a finished meeting for MUE-054: a finished meeting reopens for more recording and the new words join the earlier transcript on the same meeting."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # MUE-054 -- Resume a finished meeting
@@ -35,7 +35,7 @@ Preconditions:
 1. Open Skilled Transcriber, click **Meetings** in the sidebar.
 2. Click the fixture meeting of the Lantern Orchard recording.
 3. Note the duration shown beside the date in the header, click at the end of the AI notes and type `Call the supplier`.
-4. Press Shift-Command-R, which the Command-K panel lists as **Resume recording**.
+4. Press Option-Command-R, which the Command-K panel lists as **Resume recording**.
 5. Wait until the header shows a running timer and say the last line of the fixture script aloud.
 6. Click **Stop** in the header.
 7. Wait until the **Notes** and **Transcript** tabs are shown again and compare the duration with the one you noted.
@@ -46,7 +46,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 3: the gray line under the title shows the meeting date and a duration, and the Command-K panel lists **Resume recording** with `⇧⌘R`.
+- Step 3: the gray line under the title shows the meeting date and a duration, and the Command-K panel lists **Resume recording** with `⌥⌘R`.
 - Step 4: the **Stop** control appears and the header shows **Preparing** or a running timer.
 - Step 5: the timer in the header keeps running for as long as you speak.
 - Step 6: the status chip reads **Processing** briefly.

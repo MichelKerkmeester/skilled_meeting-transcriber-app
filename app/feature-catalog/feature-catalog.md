@@ -342,7 +342,7 @@ See [`dictation/microphone-selection.md`](dictation/microphone-selection.md) for
 
 #### Description
 
-The Models screen lists every speech, meeting, cleanup, Quill and Cotypist model in one searchable list grouped by category, with a fixed status column and setting chips per row and the selected model's options and actions in a pane on the right.
+The Models screen lists every speech, meeting, cleanup, Quill and Cotypist model in one searchable list grouped by prominent category headings, with a fixed status column and setting chips per row and the selected model's options and actions in a pane on the right.
 
 #### Current Reality
 
@@ -4016,7 +4016,7 @@ See [`app-shell/accessibility-guide.md`](app-shell/accessibility-guide.md) for f
 
 #### Description
 
-The Shortcuts screen lists every shortcut of the app in one table grouped by area and records a new key for a global shortcut in its key-cap cell.
+The Shortcuts screen lists every shortcut of the app in one table grouped by prominent area headings and records a new key for a global shortcut in its key-cap cell. One conflict starts Replace shortcut, and several conflicts are visited in table order.
 
 #### Current Reality
 

@@ -6,7 +6,7 @@ trigger_phrases:
   - "resume recording"
   - "continue recording a meeting"
   - "append to a meeting transcript"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Resume a finished meeting
@@ -23,7 +23,7 @@ A person uses it to add a second part to a meeting that already ended. The recor
 
 ### Core behavior
 
-A completed meeting lists "Resume recording" (Shift-Command-R) in its Command-K panel when no other recording or editing workflow is active. Return never resumes; it copies what the page shows. `canResumeFinishedMeeting` combines `MeetingResumePolicy` and an empty retranscription queue. The policy allows only the completed status, so a meeting that is recording, processing, note only or failed shows no resume control.
+A completed meeting lists "Resume recording" (Option-Command-R) in its Command-K panel when no other recording or editing workflow is active. Return never resumes. It copies what the page shows. `canResumeFinishedMeeting` combines `MeetingResumePolicy` and an empty retranscription queue. The policy allows only the completed status, so a meeting that is recording, processing, note only or failed shows no resume control.
 
 `resumeFinishedMeeting` first stores the edits of the page that still wait. It requires a transcription model. It calls `prepareMeetingForResume`, which saves a resume snapshot, deletes the live transcript checkpoints and sets the row back to recording. Skilled Transcriber reuses the existing row and does not create a new meeting.
 

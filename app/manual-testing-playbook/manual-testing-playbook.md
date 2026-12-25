@@ -458,14 +458,14 @@ Desired user-visible outcome: The chosen device stays on the row after a restart
 ### MUE-020 | Models page
 
 #### Description
-The category control switches the model list and a delete action asks for confirmation before it removes a downloaded model.
+Prominent category headings and their rules stay with the first rows, the category control switches the model list and a delete action asks for confirmation before it removes a downloaded model.
 
 #### Scenario Contract
 Prompt: `I want to see the models Skilled Transcriber offers, find one, and check what I can do with each from the list.`
 
 Needs: model-download
 
-Desired user-visible outcome: The search and the category menu narrow the list, the **Parakeet** variant menu lists its four variants and cancelling the **Whisper** delete confirmation leaves the row unchanged.
+Desired user-visible outcome: The prominent headings and their rules stay with the first rows, the search and the category menu narrow the list, the **Parakeet** variant menu lists its four variants and cancelling the **Whisper** delete confirmation leaves the row unchanged.
 
 #### Test Execution
 > **Feature File:** [MUE-020](transcription-models/models-page.md)
@@ -4174,14 +4174,14 @@ Desired user-visible outcome: The guide appears over System Settings with the dr
 ### MUE-195 | Shortcuts screen
 
 #### Description
-The table lists every shortcut, Escape during a capture keeps the saved dictation key, a captured chord replaces it in its cell and a taken key shows an amber conflict note.
+The table lists every shortcut under prominent area headings, Escape during a capture keeps the saved dictation key, a captured chord replaces it in its cell and a taken key shows an amber conflict note. One conflict starts Replace shortcut, and several conflicts are visited in table order and wrap.
 
 #### Scenario Contract
 Prompt: `I want to give dictation a different key and see what happens when I change my mind halfway.`
 
 Needs: none
 
-Desired user-visible outcome: The cell takes the captured chord, Escape leaves the key from step 2 in place, Command-J on Quill shows a conflict note and the search finds rows by key.
+Desired user-visible outcome: The cell takes the captured chord, Escape leaves the key from step 2 in place, Command-J on Quill shows a conflict note, one conflict starts Replace shortcut and Escape keeps the old keys, several conflicts are visited in table order and wrap, and the search finds rows by key.
 
 #### Test Execution
 > **Feature File:** [MUE-195](app-shell/shortcuts-screen.md)

@@ -1,7 +1,7 @@
 ---
 title: "MUE-163 -- Automatic Markdown export"
 description: "This scenario checks Automatic Markdown export for MUE-163: a finished meeting lands in the chosen folder and a second export of the same meeting replaces that file instead of adding a copy."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # MUE-163 -- Automatic Markdown export
@@ -36,9 +36,9 @@ Preconditions:
 3. Turn on **Auto-export meetings**, then check that **Content** reads **Notes** and **File format** reads **Markdown**.
 4. Click the folder button whose help text reads **Choose destination folder** and make a new empty folder named `lantern-exports` on your Desktop.
 5. Click **Meetings** in the sidebar, then double click the row of the fixture recording to open it.
-6. Press Shift-Command-R to resume, say two lines of the fixture script and click **Stop**.
+6. Press Option-Command-R to resume, say two lines of the fixture script and click **Stop**.
 7. When the meeting is idle again, look in `lantern-exports` and read the file name.
-8. Press Shift-Command-R to resume, say one line of the script and click **Stop**.
+8. Press Option-Command-R to resume, say one line of the script and click **Stop**.
 9. When the meeting is idle again, look in `lantern-exports` once more.
 
 ### Expected Signals
