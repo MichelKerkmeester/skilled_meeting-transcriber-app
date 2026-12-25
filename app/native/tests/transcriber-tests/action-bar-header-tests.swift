@@ -183,7 +183,7 @@ struct ActionBarHeaderTests {
         #expect(["Rename", "Ask", "Actions"].allSatisfy(footer.contains), "\(footer)")
     }
 
-    @Test("A bar that gets narrower gives things up in one order, and nothing comes back")
+    @Test("A bar on one line that gets narrower gives things up in one order, and nothing comes back")
     @MainActor
     func partsLeaveInOrder() async {
         var previous = ["Edit email", "Rename", "Ask", "Actions"]
@@ -209,6 +209,44 @@ struct ActionBarHeaderTests {
             #expect(shows("Open meeting") && shows("Actions"), "\(width)")
             #expect(shows("Ask") == keepsAsk, "\(width)")
         }
+    }
+
+    @Test("A bar on two lines keeps the second action on its action line")
+    @MainActor
+    func twoLineBarKeepsTheSecondAction() async {
+        let bar = TranscriberActionBar(title: "Client workshops and planning", secondaryLabel: "Move",
+                                       secondaryShortcut: MeetingsBottomEdge.moveShortcut,
+                                       primaryLabel: "Open meeting", onAsk: {}, placement: .headerWithRule)
+        // Too narrow for the name beside the actions, wide enough for the actions alone.
+        for width in [CGFloat(350), 320] {
+            let probe = RenderedViewProbe(bar, width: width, height: 120)
+            await probe.settle()
+            defer { probe.close() }
+            for name in ["Open meeting", "Move", "Ask", "Actions"] {
+                #expect(probe.nodes.contains { $0.label?.hasPrefix(name) == true }, "\(name) at \(width)")
+            }
+        }
+    }
+
+    @Test("A history footer keeps its key cap down to a 16 point gap before Actions")
+    @MainActor
+    func footerKeepsItsKeyCapInANarrowColumn() async throws {
+        let bar = TranscriberActionBar(title: "Chat", detail: "0 chats", titleSymbol: DashboardTab.meetingChat.barSymbol,
+                                       onActions: {}, placement: .footer,
+                                       barHeight: TranscriberChatLayout.historyFooterHeight)
+        func frames(_ width: CGFloat) async throws -> (name: CGRect, actions: CGRect) {
+            let probe = RenderedViewProbe(bar, width: width, height: 60)
+            await probe.settle()
+            defer { probe.close() }
+            let name = try #require(probe.node(label: "Chat, 0 chats")).frame
+            let actions = try #require(probe.nodes.first { $0.label?.hasPrefix("Actions") == true }).frame
+            return (name, actions)
+        }
+        let wide = try await frames(400)
+        // Give up all the free room but a few points, which is less than a 24 point gap would ask.
+        let free = wide.actions.minX - wide.name.maxX - 2 * TranscriberTheme.spacing8
+        let narrow = try await frames(400 - free + 5)
+        #expect(abs(narrow.actions.width - wide.actions.width) < 0.5, "\(narrow.actions) against \(wide.actions)")
     }
 
     @Test("A count badge with more digits grows away from its tab's glyph")

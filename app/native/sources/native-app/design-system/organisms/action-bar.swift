@@ -348,6 +348,8 @@ struct TranscriberActionBar: View {
                 bar(.withoutSecondary)
                 bar(.nameOnly)
                 // Ask leaves last: the actions take a second line with it before any form drops it.
+                // That line has room of its own, so the second action comes back where it fits.
+                twoLineBar(.nameOnly, showsSecondary: true)
                 twoLineBar(.nameOnly)
                 bar(.withoutAsk)
                 // The last form keeps the page name, main action and Actions on two lines.
@@ -428,7 +430,8 @@ struct TranscriberActionBar: View {
             HStack(spacing: TranscriberTheme.spacing8) {
                 leadingLabel(room)
                     .modifier(TranscriberActionBarLeadingFocus())
-                Spacer(minLength: TranscriberTheme.spacing8)
+                // A footer stands in a narrow column, where a wider least gap would cost a key cap.
+                Spacer(minLength: placement == .footer ? 0 : TranscriberTheme.spacing8)
                 actions(room, showsAsk: showsAsk)
             }
             .frame(height: rem(barHeight))
@@ -437,7 +440,8 @@ struct TranscriberActionBar: View {
 
     /// The bar on two lines as one candidate of a page's ladder: its label with the whole width, then
     /// the actions at the trailing edge. A line that does not fit moves the ladder on.
-    private func twoLineBar(_ room: Room, showsAsk: Bool = true) -> some View {
+    /// `showsSecondary` keeps the second action in a room that would drop it from one line.
+    private func twoLineBar(_ room: Room, showsAsk: Bool = true, showsSecondary: Bool = false) -> some View {
         surface {
             VStack(spacing: 0) {
                 HStack(spacing: TranscriberTheme.spacing8) {
@@ -449,7 +453,7 @@ struct TranscriberActionBar: View {
                 .frame(height: rem(Self.editLabelLineHeight))
                 HStack(spacing: TranscriberTheme.spacing8) {
                     Spacer(minLength: 0)
-                    actions(room, showsAsk: showsAsk)
+                    actions(room, showsAsk: showsAsk, showsSecondary: showsSecondary)
                 }
                 .frame(height: rem(barHeight))
             }
@@ -660,13 +664,13 @@ struct TranscriberActionBar: View {
     /// The actions on the trailing side, as many as the room allows. One divider stands between
     /// the page's own actions and the ones every page shares.
     @ViewBuilder
-    private func actions(_ room: Room, showsAsk: Bool = true) -> some View {
+    private func actions(_ room: Room, showsAsk: Bool = true, showsSecondary: Bool = false) -> some View {
         // A toast passes, so it never costs Ask its place.
         let hasAsk = showsAsk && (room.showsAsk || toast != nil) && onAsk != nil
         let keys = room.showsKeyCaps
         let drawsHint = room.showsHint && hintLabel != nil
-        let drawsSecondary = room.showsSecondary && secondaryLabel != nil
-        let active = defaultFocusedSlot(room: room, showsAsk: showsAsk)
+        let drawsSecondary = (room.showsSecondary || showsSecondary) && secondaryLabel != nil
+        let active = defaultFocusedSlot(room: room, showsAsk: showsAsk, drawsSecondary: drawsSecondary)
         let hasOwn = editSession != nil || !itemActions.isEmpty || drawsHint || drawsSecondary
             || primaryLabel != nil || pageActionLabel != nil
         if let editSession {
@@ -723,13 +727,14 @@ struct TranscriberActionBar: View {
     }
 
     /// The control a forced focus rings: the main action unless the bar has none of its own.
-    private func defaultFocusedSlot(room: Room, showsAsk: Bool) -> TranscriberActionBarFocusedSlot {
+    private func defaultFocusedSlot(room: Room, showsAsk: Bool,
+                                    drawsSecondary: Bool) -> TranscriberActionBarFocusedSlot {
         if let pictureFocusedSlot { return pictureFocusedSlot }
         if !itemActions.isEmpty { return .item(itemActions[0].id) }
         if editSession != nil { return .save }
         if primaryLabel != nil { return .primary }
         if pageActionLabel != nil { return .pageAction }
-        if room.showsSecondary, secondaryLabel != nil { return .secondary }
+        if drawsSecondary { return .secondary }
         if room.showsHint, hintLabel != nil { return .hint }
         if showsAsk, (room.showsAsk || toast != nil), onAsk != nil { return .ask }
         if showsActions { return .actions }

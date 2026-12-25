@@ -15,7 +15,7 @@ enum FrameStateShots {
 
     static func components() -> [Shot] {
         [
-            gallery("page-bar-widths", "The page bar at 1200, 903, 760, 620, 480 and 451 points: the notice, the hint, the key caps, the second action and the count leave in this order", width: 1240) {
+            gallery("page-bar-widths", "The page bar at 1200, 903, 760, 620, 480 and 451 points: the notice, the hint, the key caps, the second action and the count leave in this order. A bar that takes a second line for its actions keeps the second action on it, without its key cap", width: 1240) {
                 AnyView(widths { width in bar(width) { listBar } })
             },
             gallery("page-bar-edit-widths", "An open draft with an error at the same widths. The page, the field, Unsaved and the error count stay whole while the actions take a second line, and the item's name drops whole before any word is cut", width: 1240) {
