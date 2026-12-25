@@ -479,18 +479,18 @@ struct SidebarSectionReorderModifier: ViewModifier {
         if neighbors.above != nil, neighbors.below != nil {
             configured
                 .accessibilityAction(named: "Move section up") {
-                    if let above = neighbors.above { moveSection(section, above) }
+                    if let above = neighbors.above { moveSection(section, to: above) }
                 }
                 .accessibilityAction(named: "Move section down") {
-                    if let below = neighbors.below { moveSection(section, below) }
+                    if let below = neighbors.below { moveSection(section, to: below) }
                 }
         } else if neighbors.above != nil {
             configured.accessibilityAction(named: "Move section up") {
-                if let above = neighbors.above { moveSection(section, above) }
+                if let above = neighbors.above { moveSection(section, to: above) }
             }
         } else if neighbors.below != nil {
             configured.accessibilityAction(named: "Move section down") {
-                if let below = neighbors.below { moveSection(section, below) }
+                if let below = neighbors.below { moveSection(section, to: below) }
             }
         } else {
             configured
