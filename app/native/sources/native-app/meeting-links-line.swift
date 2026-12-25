@@ -176,9 +176,13 @@ struct MeetingLinksLine: View {
                 TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textTertiary)
             }
+            // The side padding sits inside the open plate, so the plate never touches the word or the caret.
+            .padding(.horizontal, TranscriberTheme.spacing8)
             .frame(minHeight: rem(MeetingPageMetrics.linksLineHeight))
             .contentShape(Rectangle())
         }
         .fixedSize()
+        // The plate hangs outside the text line, so no word moves.
+        .padding(.horizontal, -TranscriberTheme.spacing8)
     }
 }

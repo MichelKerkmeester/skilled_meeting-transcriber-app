@@ -642,3 +642,21 @@ struct MeetingsListGapTests {
         #expect(TodayEventPrimary.alternatives(hasMeetingURL: false, joinDefault: .joinAndRecord, isRecordingBusy: false).isEmpty)
     }
 }
+
+// MARK: - 9. LINKS LINE PLATE
+@Suite("Meeting links line plate")
+struct MeetingLinksLinePlateTests {
+    private static func source(_ relative: String) throws -> String {
+        let app = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+        return try String(contentsOf: app.appendingPathComponent("native/sources/native-app/\(relative)"), encoding: .utf8)
+    }
+
+    @Test("The Related and follow-ups triggers pad inside the plate and hang the plate outside the text line")
+    func triggerPlate() throws {
+        let line = try Self.source("meeting-links-line.swift")
+        #expect(line.contains(".padding(.horizontal, TranscriberTheme.spacing8)"))
+        #expect(line.contains(".padding(.horizontal, -TranscriberTheme.spacing8)"))
+    }
+}
