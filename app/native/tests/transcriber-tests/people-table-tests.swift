@@ -169,16 +169,18 @@ struct PeopleTableTests {
 
     @Test("A narrow window drops Source, Email, Last met and Meetings in turn, and keeps the name and the voice")
     func narrowWindowKeepsNameAndVoice() {
-        let wide = TranscriberInlineTableLayout.layout(PeopleTable.columns, tableWidth: 900)
+        // The compact form retains the established drop order when full bars would cost a column.
+        let columns = PeopleTable.compactColumns
+        let wide = TranscriberInlineTableLayout.layout(columns, tableWidth: 900)
         #expect(wide.columns.map(\.key) == PeopleSortKey.allCases)
-        let middle = TranscriberInlineTableLayout.layout(PeopleTable.columns, tableWidth: 650)
+        let middle = TranscriberInlineTableLayout.layout(columns, tableWidth: 650)
         #expect(!middle.shows(.source) && middle.shows(.email))
-        let narrow = TranscriberInlineTableLayout.layout(PeopleTable.columns, tableWidth: 470)
+        let narrow = TranscriberInlineTableLayout.layout(columns, tableWidth: 470)
         #expect(narrow.columns.map(\.key) == [.name, .meetings, .voice])
-        let minimum = TranscriberInlineTableLayout.layout(PeopleTable.columns, tableWidth: 312)
+        let minimum = TranscriberInlineTableLayout.layout(columns, tableWidth: 312)
         #expect(minimum.columns.map(\.key) == [.name, .voice])
         // At 200 percent the same columns give way at the same unzoomed width.
-        let zoomed = TranscriberInlineTableLayout.layout(PeopleTable.columns, tableWidth: 1300, scale: 2)
+        let zoomed = TranscriberInlineTableLayout.layout(columns, tableWidth: 1300, scale: 2)
         #expect(zoomed.columns.map(\.key) == middle.columns.map(\.key))
     }
 
@@ -366,14 +368,16 @@ extension PeopleTableTests {
     func unnamedVoiceKeepsPlayAtMinimumWidth() {
         let voice = UnnamedVoiceRow(id: 3, meetingID: 7, meetingTitle: "Zorvane quarterly planning",
                                     speakerLabel: "Speaker 3", createdAt: now)
-        let narrow = TranscriberInlineTableLayout.layout(PeopleTable.columns, tableWidth: 312)
-        let wide = TranscriberInlineTableLayout.layout(PeopleTable.columns, tableWidth: 900)
+        let factor = TranscriberTheme.zoom.factor
+        let items: [PeopleListItem] = [.voice(voice)]
+        let narrow = PeopleTable.layout(for: items, tableWidth: 312 * factor, scale: factor)
+        let wide = PeopleTable.layout(for: items, tableWidth: 1_600 * factor, scale: factor)
         let narrowRow = PeopleTable.unnamedVoicePresentation(voice, layout: narrow)
         let wideRow = PeopleTable.unnamedVoicePresentation(voice, layout: wide)
         #expect(narrow.columns.map(\.key) == [.name, .voice])
         #expect(narrowRow.showsMeetingLine && narrowRow.showsPlay)
-        // The bars stay whenever the play button renders, also when Meetings has given way.
-        #expect(narrowRow.showsDecorativeBars)
+        // The minimum keeps the compact count form rather than squeezing the name for bars.
+        #expect(!narrowRow.showsDecorativeBars)
         #expect(wideRow.showsDecorativeBars)
         #expect(PeopleShortcuts.play.label == "Space")
     }
@@ -411,6 +415,24 @@ extension PeopleTableTests {
         #expect(try #require(long.width(.name)) > name)
     }
 
+    @Test("An unnamed voice title ends at the Last met inset after using the empty cells")
+    func unnamedMeetingTitleUsesEmptyCells() throws {
+        let factor = TranscriberTheme.zoom.factor
+        let columns = PeopleTable.columns.filter { $0.key != .meetings }
+        let layout = TranscriberTableColumnLayout(columns: columns, widths: [
+            .name: 170 * factor,
+            .email: 180 * factor,
+            .source: 76 * factor,
+            .lastMet: 88 * factor,
+            .voice: PeopleTable.voiceBarsWidth,
+        ])
+        let dateLeading = try #require(PeopleTable.foldedMeetingDateLeading(layout: layout))
+        let titleWidth = PeopleTable.meetingLineFrameWidth(dateLeading: dateLeading)
+        let titleTrailing = PeopleTable.meetingLineLeading + titleWidth
+        #expect(abs(titleTrailing - (dateLeading - rem(TranscriberInlineTableMetrics.cellInset))) < 0.001)
+        #expect(titleWidth > (layout.width(.name) ?? 0))
+    }
+
     @Test("A folded-out meeting date starts at the person's Last met x, measured from the leading edge")
     func foldedMeetingDateAlignsWithLastMet() {
         let wide = TranscriberInlineTableLayout.layout(PeopleTable.columns, tableWidth: 900)
@@ -428,6 +450,44 @@ extension PeopleTableTests {
         let narrow = TranscriberInlineTableLayout.layout(PeopleTable.columns, tableWidth: 312)
         #expect(PeopleTable.foldedMeetingDateColumn(layout: narrow) == nil)
         #expect(PeopleTable.foldedMeetingDateLeading(layout: narrow) == nil)
+    }
+
+    @Test("Voice measures the play button, bars, widest count and cell insets exactly once")
+    func voiceWidthIncludesEveryPart() throws {
+        let factor = TranscriberTheme.zoom.factor
+        let expected = TranscriberTheme.glyphLarge + TranscriberTheme.spacing6 + rem(32)
+            + TranscriberTheme.spacing6
+            + TranscriberTableMeasurement.textWidth(PeopleTable.voiceWidthSample, size: TranscriberInlineTableMetrics.headerLabelSize,
+                                                      weight: .medium)
+            + 2 * rem(TranscriberInlineTableMetrics.cellInset)
+        #expect(abs(PeopleTable.voiceBarsWidth - expected) < 0.001)
+        let column = try #require(PeopleTable.columns.first { $0.key == .voice })
+        // The unscaled minimum and the live measurement can differ by a point of font rounding.
+        #expect(abs(column.minWidth * factor - expected) < 1.5)
+        let measured = PeopleTable.measuredWidths(for: [])
+        #expect((measured[.voice] ?? 0) + 0.001 >= expected)
+    }
+
+    @Test("Voice uses bars only when the full cell fits without taking a column")
+    func voiceBarsHaveACompactFallback() {
+        let factor = TranscriberTheme.zoom.factor
+        let items: [PeopleListItem] = [.person(person("a", "Avery Quinn", samples: 3))]
+        let measurements = PeopleTable.measure(for: items)
+        for width in [CGFloat(312), 470, 650, 900, 1_200, 1_410, 1_440, 1_600] {
+            let compact = PeopleTable.compactLayout(measurements: measurements, tableWidth: width * factor, scale: factor)
+            let chosen = PeopleTable.layout(measurements: measurements, tableWidth: width * factor, scale: factor)
+            for column in compact.columns {
+                #expect(chosen.shows(column.key), "column \(column.key) at \(width)")
+            }
+            if !PeopleTable.showsVoiceBars(layout: chosen) {
+                #expect(chosen == compact, "compact form at \(width)")
+            }
+        }
+        let narrow = PeopleTable.layout(measurements: measurements, tableWidth: 312 * factor, scale: factor)
+        let wide = PeopleTable.layout(measurements: measurements, tableWidth: 1_600 * factor, scale: factor)
+        #expect(!PeopleTable.showsVoiceBars(layout: narrow))
+        #expect(PeopleTable.showsVoiceBars(layout: wide))
+        #expect((wide.width(.voice) ?? 0) + 0.5 >= PeopleTable.voiceBarsWidth)
     }
 
     @Test("Meetings right-aligns, and Meetings and Voice keep one width whatever the rows hold")

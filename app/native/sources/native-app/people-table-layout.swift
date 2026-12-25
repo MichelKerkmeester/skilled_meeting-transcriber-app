@@ -61,26 +61,63 @@ enum PeopleTable {
     /// Name and the voice always show. Source, Email, Last met and then Meetings give way in a
     /// narrow window, as the Dictionary's Tags and Added do, so the name that edits and the voice
     /// that plays stay at every width.
-    static let columns: [TranscriberTableColumn<PeopleSortKey>] = [
-        TranscriberTableColumn(key: .name, title: PeopleSortKey.name.title, minWidth: 170),
-        TranscriberTableColumn(key: .email, title: PeopleSortKey.email.title, minWidth: 120, dropOrder: 2, wholeWidth: 180),
-        TranscriberTableColumn(key: .source, title: PeopleSortKey.source.title, minWidth: 76, dropOrder: 1),
-        TranscriberTableColumn(key: .meetings, title: PeopleSortKey.meetings.title, minWidth: 72,
-                          dropOrder: 4, sortStyle: .number, alignsTrailing: true),
-        TranscriberTableColumn(key: .lastMet, title: PeopleSortKey.lastMet.title, minWidth: 88,
-                          dropOrder: 3, sortStyle: .date),
-        TranscriberTableColumn(key: .voice, title: PeopleSortKey.voice.title, minWidth: 104,
-                          sortStyle: .number),
-    ]
+    static let columns: [TranscriberTableColumn<PeopleSortKey>] = columnDefinitions(voiceMinWidth: voiceColumnMinWidth)
+
+    /// The compact Voice form keeps the column set of the table before waveform bars were
+    /// reserved. It is the fallback when the full form would take a column away.
+    static let compactColumns: [TranscriberTableColumn<PeopleSortKey>] = columnDefinitions(voiceMinWidth: compactVoiceMinWidth)
+
+    private static func columnDefinitions(voiceMinWidth: CGFloat) -> [TranscriberTableColumn<PeopleSortKey>] {
+        [
+            TranscriberTableColumn(key: .name, title: PeopleSortKey.name.title, minWidth: 170),
+            TranscriberTableColumn(key: .email, title: PeopleSortKey.email.title, minWidth: 120, dropOrder: 2, wholeWidth: 180),
+            TranscriberTableColumn(key: .source, title: PeopleSortKey.source.title, minWidth: 76, dropOrder: 1),
+            TranscriberTableColumn(key: .meetings, title: PeopleSortKey.meetings.title, minWidth: 72,
+                              dropOrder: 4, sortStyle: .number, alignsTrailing: true),
+            TranscriberTableColumn(key: .lastMet, title: PeopleSortKey.lastMet.title, minWidth: 88,
+                              dropOrder: 3, sortStyle: .date),
+            TranscriberTableColumn(key: .voice, title: PeopleSortKey.voice.title, minWidth: voiceMinWidth,
+                              sortStyle: .number),
+        ]
+    }
 
     /// The room the Email column keeps for its address in points before the zoom, so a short
     /// address shows whole even in a narrower column.
     static let emailWholeWidth: CGFloat = 180
     /// The least a long name keeps when it gives the Email column its width, in points before the zoom.
     static let readableNameWidth: CGFloat = 240
-    /// The width the Voice column's play button and bars need, in points before the zoom, so the
-    /// bars stay whenever the play button draws.
-    static let voiceBarsWidth: CGFloat = 104
+    /// The count label used to reserve Voice chrome, alongside the empty state.
+    static let voiceWidthSample = "99 samples"
+    static let voiceWidthSamples = [voiceWidthSample, "No voice yet"]
+
+    /// The compact column floor and cell chrome used by the fallback layout.
+    private static let compactVoiceMinWidth: CGFloat = 104
+    private static let compactVoiceChromeWidth: CGFloat = 64
+    private static let voiceSampleBarsWidth: CGFloat = 32
+
+    /// The play button, its two gaps and the waveform, at the current zoom.
+    private static var voiceChromeWidth: CGFloat {
+        TranscriberTheme.glyphLarge + TranscriberTheme.spacing6 + rem(voiceSampleBarsWidth) + TranscriberTheme.spacing6
+    }
+
+    /// The full Voice cell, including its label and both cell insets, at the current zoom.
+    static var voiceBarsWidth: CGFloat {
+        voiceChromeWidth + TranscriberTableMeasurement.textWidth(voiceWidthSample, size: TranscriberInlineTableMetrics.headerLabelSize,
+                                                                  weight: .medium)
+            + 2 * rem(TranscriberInlineTableMetrics.cellInset)
+    }
+
+    /// The unzoomed form of the same token formula. The table applies the live scale once.
+    private static let voiceColumnMinWidth: CGFloat = {
+        let font = AppFonts.font(size: TranscriberInlineTableMetrics.headerLabelSize, weight: .medium)
+        let labelWidth = ceil((voiceWidthSample as NSString).size(withAttributes: [.font: font]).width)
+        return TranscriberTheme.fixed.glyphLarge + TranscriberTheme.fixed.spacing6 + TranscriberTheme.fixed.rem(voiceSampleBarsWidth)
+            + TranscriberTheme.fixed.spacing6 + labelWidth + 2 * TranscriberInlineTableMetrics.cellInset
+    }()
+
+    private enum VoiceForm {
+        case full, compact
+    }
 
     /// The cells Tab walks: a person's name, then their email.
     static let editableColumns: [PeopleSortKey] = [.name, .email]
@@ -89,13 +126,19 @@ enum PeopleTable {
     /// hold, so a count and the play button sit at one x in every row and on every visit instead
     /// of shifting between "1 sample" and "3 samples" or between a short and a long list.
     static let meetingsWidthSample = "9999"
-    static let voiceWidthSamples = ["99 samples", "No voice yet"]
 
     /// The preferred width of each column in points at the current zoom, measured from the
     /// header and every row in the current sections, not only the rows a lazy stack has drawn.
     /// While an address is being typed its typed text is measured in place of the stored one.
     static func measuredWidths(for items: [PeopleListItem],
                                editingEmail: (personID: String, text: String)? = nil) -> [PeopleSortKey: CGFloat] {
+        widthMeasurements(for: items, editingEmail: editingEmail).full
+    }
+
+    /// Measure both Voice forms together, so a resize only shares the kept widths.
+    private static func widthMeasurements(for items: [PeopleListItem],
+                                          editingEmail: (personID: String, text: String)? = nil)
+        -> (full: [PeopleSortKey: CGFloat], compact: [PeopleSortKey: CGFloat]) {
         let sortable: (PeopleSortKey) -> Bool = { key in
             columns.first { $0.key == key }?.isSortable ?? false
         }
@@ -126,7 +169,7 @@ enum PeopleTable {
                 voices.append(voiceLabel(1))
             }
         }
-        return [
+        let common: [PeopleSortKey: CGFloat] = [
             .name: TranscriberTableMeasurement.preferredWidth(
                 header: PeopleSortKey.name.title, values: names,
                 cellSize: TranscriberListMetrics.titleSize, cellWeight: .medium,
@@ -143,19 +186,36 @@ enum PeopleTable {
             .lastMet: TranscriberTableMeasurement.preferredWidth(
                 header: PeopleSortKey.lastMet.title, values: lastMets,
                 cellSize: TranscriberListMetrics.titleSize, sortable: sortable(.lastMet)),
-            .voice: TranscriberTableMeasurement.preferredWidth(
-                header: PeopleSortKey.voice.title, values: voices,
-                cellSize: 11, cellWeight: .medium, sortable: sortable(.voice), extra: 64),
         ]
+        func voiceWidth(extra: CGFloat) -> CGFloat {
+            TranscriberTableMeasurement.preferredWidth(
+                header: PeopleSortKey.voice.title, values: voices,
+                cellSize: 11, cellWeight: .medium, sortable: sortable(.voice), extra: extra)
+        }
+        var full = common
+        var compact = common
+        // `preferredWidth` adds the insets and scales `extra`, so the chrome returns to unzoomed points here.
+        full[.voice] = max(voiceWidth(extra: voiceChromeWidth / TranscriberTheme.zoom.factor), voiceBarsWidth)
+        compact[.voice] = voiceWidth(extra: compactVoiceChromeWidth)
+        return (full, compact)
+    }
+
+    /// Where the meeting title starts, past the disclosure, monogram and the name cell's inset.
+    static var meetingLineLeading: CGFloat {
+        rem(disclosureSlotWidth) + rem(monogramSlotWidth)
+            + 2 * TranscriberTheme.spacing4 + TranscriberTheme.spacing2
+            + rem(TranscriberInlineTableMetrics.cellInset)
     }
 
     /// The width the Name column needs to draw an unnamed voice's meeting title whole, in points at
     /// the current zoom: the disclosure slot and the monogram, then the title.
     static func meetingLineWidth(_ title: String) -> CGFloat {
-        rem(disclosureSlotWidth) + rem(monogramSlotWidth)
-            + 2 * TranscriberTheme.spacing4 + TranscriberTheme.spacing2
-            + rem(TranscriberInlineTableMetrics.cellInset)
-            + TranscriberTableMeasurement.textWidth(title, size: meetingLineTextSize)
+        meetingLineLeading + TranscriberTableMeasurement.textWidth(title, size: meetingLineTextSize)
+    }
+
+    /// The title may use the empty cells before Last met, but stops at that date's cell inset.
+    static func meetingLineFrameWidth(dateLeading: CGFloat) -> CGFloat {
+        max(dateLeading - rem(TranscriberInlineTableMetrics.cellInset) - meetingLineLeading, 0)
     }
 
     private static let meetingLineTextSize: CGFloat = 11
@@ -170,9 +230,18 @@ enum PeopleTable {
     /// open edit, the day, the zoom or the font change.
     struct Measurements: Equatable {
         let widths: [PeopleSortKey: CGFloat]
+        let compactWidths: [PeopleSortKey: CGFloat]
         let titleWidth: CGFloat
         /// The width the address being typed needs to stand whole, or zero while none is typed.
         var typedEmailWidth: CGFloat = 0
+
+        init(widths: [PeopleSortKey: CGFloat], titleWidth: CGFloat, typedEmailWidth: CGFloat = 0,
+             compactWidths: [PeopleSortKey: CGFloat]? = nil) {
+            self.widths = widths
+            self.compactWidths = compactWidths ?? widths
+            self.titleWidth = titleWidth
+            self.typedEmailWidth = typedEmailWidth
+        }
     }
 
     /// The cells these rows need, measured once.
@@ -196,8 +265,9 @@ enum PeopleTable {
                 header: PeopleSortKey.email.title, values: [text],
                 cellSize: TranscriberListMetrics.titleSize, sortable: emailSortable)
         } ?? 0
-        return Measurements(widths: measuredWidths(for: items, editingEmail: editingEmail), titleWidth: titleWidth,
-                            typedEmailWidth: typedWidth)
+        let widths = widthMeasurements(for: items, editingEmail: editingEmail)
+        return Measurements(widths: widths.full, titleWidth: titleWidth,
+                            typedEmailWidth: typedWidth, compactWidths: widths.compact)
     }
 
     /// The People columns at `tableWidth` from cells measured earlier. The Meetings column leaves
@@ -207,11 +277,35 @@ enum PeopleTable {
     /// this and never sets a cell in type again.
     static func layout(measurements: Measurements, tableWidth: CGFloat, scale: CGFloat)
         -> TranscriberTableColumnLayout<PeopleSortKey> {
-        let result = fittedLayout(columns, measurements: measurements, tableWidth: tableWidth, scale: scale)
+        let compact = compactLayout(measurements: measurements, tableWidth: tableWidth, scale: scale)
+        let full = layout(measurements: measurements, tableWidth: tableWidth, scale: scale, form: .full)
+        let keepsColumns = full.columns.map(\.key) == compact.columns.map(\.key)
+        let requiredVoiceWidth = max(voiceBarsWidth, measurements.widths[.voice] ?? 0)
+        // Full bars win only when every label fits without taking a column or squeezing the Voice cell.
+        guard keepsColumns, (full.width(.voice) ?? 0) + 0.5 >= requiredVoiceWidth else { return compact }
+        return full
+    }
+
+    /// The established column layout used when the full Voice cell does not fit.
+    static func compactLayout(measurements: Measurements, tableWidth: CGFloat, scale: CGFloat)
+        -> TranscriberTableColumnLayout<PeopleSortKey> {
+        layout(measurements: measurements, tableWidth: tableWidth, scale: scale, form: .compact)
+    }
+
+    private static func layout(measurements: Measurements, tableWidth: CGFloat, scale: CGFloat, form: VoiceForm)
+        -> TranscriberTableColumnLayout<PeopleSortKey> {
+        let columnSet = form == .full ? columns : compactColumns
+        let result = fittedLayout(columnSet, measurements: measurements, tableWidth: tableWidth, scale: scale, form: form)
         guard result.shows(.meetings),
               let name = result.width(.name), name < measurements.titleWidth else { return result }
-        return fittedLayout(columns.filter { $0.key != .meetings && result.shows($0.key) },
-                            measurements: measurements, tableWidth: tableWidth, scale: scale)
+        return fittedLayout(columnSet.filter { $0.key != .meetings && result.shows($0.key) },
+                            measurements: measurements, tableWidth: tableWidth, scale: scale, form: form)
+    }
+
+    /// The row reads the form from the column definition, so every row makes the same choice.
+    static func showsVoiceBars(layout: TranscriberTableColumnLayout<PeopleSortKey>) -> Bool {
+        guard let column = layout.columns.first(where: { $0.key == .voice }) else { return false }
+        return column.minWidth == voiceColumnMinWidth
     }
 
     /// The People columns at `tableWidth`, measured from these rows.
@@ -227,9 +321,9 @@ enum PeopleTable {
     /// address is never cut: the column holds it whole, or the field moves to the line under the
     /// name.
     private static func fittedLayout(_ shown: [TranscriberTableColumn<PeopleSortKey>], measurements: Measurements,
-                                     tableWidth: CGFloat, scale: CGFloat)
+                                     tableWidth: CGFloat, scale: CGFloat, form: VoiceForm)
         -> TranscriberTableColumnLayout<PeopleSortKey> {
-        var measured = measurements.widths
+        var measured = form == .full ? measurements.widths : measurements.compactWidths
         let result = TranscriberInlineTableLayout.layout(shown, tableWidth: tableWidth, scale: scale,
                                                      measuredWidths: measured)
         guard shown.contains(where: { $0.key == .email }) else { return result }
@@ -464,8 +558,8 @@ enum PeopleTable {
     }
 
     /// How an unnamed voice row draws at one column layout: the two-line name cell is always
-    /// the speaker label plus meeting title, decorative sample bars give way at a narrow name
-    /// column before the title does, and Play stays beside the name while a sample exists.
+    /// the speaker label plus meeting title, decorative bars follow the table's Voice form,
+    /// and Play stays beside the name while a sample exists.
     struct UnnamedVoicePresentation: Equatable {
         let speakerLabel: String
         let meetingLine: String
@@ -482,7 +576,7 @@ enum PeopleTable {
             speakerLabel: voice.speakerLabel,
             meetingLine: voice.meetingTitle,
             showsMeetingLine: true,
-            showsDecorativeBars: layout.shows(.voice),
+            showsDecorativeBars: showsVoiceBars(layout: layout),
             showsPlay: layout.shows(.voice)
         )
     }

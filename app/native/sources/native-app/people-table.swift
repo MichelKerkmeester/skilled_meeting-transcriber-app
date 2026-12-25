@@ -153,6 +153,7 @@ struct PeopleTableRow: View {
                 .accessibilityLabel("Last met \(date)")
         case .voice:
             PeopleVoiceCell(samples: person.sampleCount, isPlaying: isPlaying, label: person.displayName,
+                            showsBars: PeopleTable.showsVoiceBars(layout: layout),
                             forcesFocus: isKeyboardFocused, onPlay: onPlay)
         }
     }
@@ -315,8 +316,8 @@ struct PeopleVoiceCell: View {
     let samples: Int
     let isPlaying: Bool
     let label: String
-    /// Decorative sample bars draw whenever the play button renders. In a tight column they give way
-    /// before the count loses its word.
+    /// Decorative sample bars draw in the full table form. The compact form keeps Play and the
+    /// count when bars would cost a column.
     var showsBars = true
     /// True on a picture's keyboard-focused row, which rings the play button alone.
     var forcesFocus = false
@@ -327,30 +328,36 @@ struct PeopleVoiceCell: View {
             if samples > 0 {
                 playButton
             }
-            ViewThatFits(in: .horizontal) {
-                if samples > 0, showsBars {
-                    HStack(spacing: TranscriberTheme.spacing6) {
-                        bars
-                        Text(PeopleTable.voiceLabel(samples))
-                    }
-                }
-                Text(PeopleTable.voiceLabel(samples))
-                if samples > 0, showsBars {
-                    HStack(spacing: TranscriberTheme.spacing6) {
-                        bars
-                        Text(String(samples))
-                    }
-                }
-                Text(String(samples))
-            }
-            .font(TranscriberTheme.metadata())
-            .foregroundStyle(samples > 0 ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
-            .monospacedDigit()
-            .lineLimit(1)
-            .accessibilityLabel(PeopleTable.voiceLabel(samples))
+            sampleLabel
+                .font(TranscriberTheme.metadata())
+                .foregroundStyle(samples > 0 ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
+                .monospacedDigit()
+                .lineLimit(1)
+                .accessibilityLabel(PeopleTable.voiceLabel(samples))
         }
         .padding(.horizontal, rem(TranscriberInlineTableMetrics.cellInset))
         .frame(minHeight: rem(TranscriberInlineTableMetrics.cellHeight))
+    }
+
+    /// The full form keeps the label-only candidate out of the fit chain, so a longer count cannot
+    /// displace the bars. The compact form is chosen once by the table and stays identical on every row.
+    @ViewBuilder
+    private var sampleLabel: some View {
+        if samples > 0, showsBars {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: TranscriberTheme.spacing6) {
+                    bars
+                    Text(PeopleTable.voiceLabel(samples))
+                }
+                HStack(spacing: TranscriberTheme.spacing6) {
+                    bars
+                    Text(String(samples))
+                }
+                Text(String(samples))
+            }
+        } else {
+            Text(PeopleTable.voiceLabel(samples))
+        }
     }
 
     private var bars: some View {
@@ -424,13 +431,19 @@ struct PeopleVoiceTableRow: View {
                         .lineLimit(1)
                     if presentation.showsMeetingLine {
                         // No glyph leads it, so the title starts on the line of the names.
-                        Text(presentation.meetingLine)
+                        let line = Text(presentation.meetingLine)
                             .font(TranscriberTheme.metadata())
                             .foregroundStyle(TranscriberTheme.textSecondary)
                             .lineLimit(1)
                             .truncationMode(.tail)
                             .help(presentation.meetingLine)
                             .accessibilityLabel("Meeting \(presentation.meetingLine)")
+                        // Empty neighbouring cells lend their room, while Last met keeps its own inset.
+                        if let dateLeading = PeopleTable.foldedMeetingDateLeading(layout: layout) {
+                            line.frame(width: PeopleTable.meetingLineFrameWidth(dateLeading: dateLeading), alignment: .leading)
+                        } else {
+                            line
+                        }
                     }
                 }
                 // A person's name sits inside its cell's inset, so an unnamed voice starts there too.
