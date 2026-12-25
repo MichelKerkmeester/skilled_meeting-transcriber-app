@@ -94,7 +94,7 @@ struct UIInspectionClient {
         throw UICLIFailure(
             code: "app_unavailable",
             message: "Skilled Transcriber did not answer within \(UIRect.number(timeout)) seconds.",
-            fix: "Open Skilled Transcriber. It answers only when it was launched with \(UIInspection.environmentKey)=1 or after `defaults write \(app ?? "com.skilled.transcriber") \(UIInspection.defaultsKey) -bool true`."
+            fix: "Open Skilled Transcriber after setting \(UIInspection.environmentKey)=1, true, yes or on, or after `defaults write \(app ?? "com.skilled.transcriber") \(UIInspection.defaultsKey) -bool true`. Environment case and surrounding whitespace are ignored. Any other environment value leaves the default to decide."
         )
     }
 }

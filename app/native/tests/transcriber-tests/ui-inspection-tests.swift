@@ -45,13 +45,17 @@ struct UIInspectionTests {
         return (window, button, field)
     }
 
-    @Test("The gate is on only for the variable or the default, and off by default")
+    @Test("The gate accepts explicit true values and otherwise uses the default")
     func gate() {
         #expect(!UIInspection.isEnabled(environment: [:], defaultsValue: false))
-        #expect(UIInspection.isEnabled(environment: ["TRANSCRIBER_UI_INSPECTION": "1"], defaultsValue: false))
-        #expect(UIInspection.isEnabled(environment: ["TRANSCRIBER_UI_INSPECTION": " true "], defaultsValue: false))
-        #expect(!UIInspection.isEnabled(environment: ["TRANSCRIBER_UI_INSPECTION": "0"], defaultsValue: false))
         #expect(UIInspection.isEnabled(environment: [:], defaultsValue: true))
+        for value in ["1", "true", " TRUE ", "yes", " On "] {
+            #expect(UIInspection.isEnabled(environment: ["TRANSCRIBER_UI_INSPECTION": value], defaultsValue: false))
+        }
+        for value in ["0", "false", "off", "unknown"] {
+            #expect(!UIInspection.isEnabled(environment: ["TRANSCRIBER_UI_INSPECTION": value], defaultsValue: false))
+            #expect(UIInspection.isEnabled(environment: ["TRANSCRIBER_UI_INSPECTION": value], defaultsValue: true))
+        }
         let defaults = UserDefaults(suiteName: "ui-inspection-tests-\(UUID().uuidString)")!
         #expect(!UIInspectionServer.enabledAtLaunch(environment: [:], defaults: defaults))
         defaults.set(true, forKey: UIInspection.defaultsKey)
@@ -369,6 +373,8 @@ struct UIInspectionTests {
         } catch let failure as UICLIFailure {
             #expect(failure.code == "app_unavailable")
             #expect(failure.exitCode == 9)
+            #expect(failure.fix?.contains("1, true, yes or on") == true)
+            #expect(failure.fix?.contains("Any other environment value leaves the default to decide.") == true)
         }
         #expect(UICLIFailure.invalid("x").exitCode == 4)
         #expect(UICLIFailure(code: UIInspectionReply.notFoundCode, message: "x", fix: nil).exitCode == 3)
