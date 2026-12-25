@@ -261,7 +261,7 @@ private struct DragHandCursorRepresentable: NSViewRepresentable {
 
 @MainActor
 private final class DragHandCursorView: NSView {
-    private let identifier: String
+    private let claimID: String
     private let owner: DragHandCursorOwner
     private let dragBinding: Binding<Bool>
     private let resetsBinding: Bool
@@ -278,7 +278,7 @@ private final class DragHandCursorView: NSView {
 
     init(identifier: String, owner: DragHandCursorOwner, dragBinding: Binding<Bool>,
          resetsBinding: Bool) {
-        self.identifier = identifier
+        self.claimID = identifier
         self.owner = owner
         self.dragBinding = dragBinding
         self.resetsBinding = resetsBinding
@@ -294,7 +294,7 @@ private final class DragHandCursorView: NSView {
         if let localMonitor { NSEvent.removeMonitor(localMonitor) }
         if let globalMonitor { NSEvent.removeMonitor(globalMonitor) }
         for observer in observers { NotificationCenter.default.removeObserver(observer) }
-        owner.remove(identifier: identifier)
+        owner.remove(identifier: claimID)
     }
 
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
@@ -320,7 +320,7 @@ private final class DragHandCursorView: NSView {
         removeObservers()
         if let trackingArea { removeTrackingArea(trackingArea) }
         trackingArea = nil
-        owner.remove(identifier: identifier)
+        owner.remove(identifier: claimID)
     }
 
     override func viewWillMove(toWindow newWindow: NSWindow?) {
@@ -331,7 +331,7 @@ private final class DragHandCursorView: NSView {
         }
         removeObservers()
         stopMonitors()
-        owner.cancel(identifier: identifier)
+        owner.cancel(identifier: claimID)
     }
 
     override func viewDidMoveToWindow() {
@@ -371,40 +371,40 @@ private final class DragHandCursorView: NSView {
         super.resetCursorRects()
         guard !visibleRect.isEmpty else { return }
         guard hasVisibleAlpha else { return }
-        addCursorRect(visibleRect, cursor: owner.pointer(for: identifier).appKitCursor)
+        addCursorRect(visibleRect, cursor: owner.pointer(for: claimID).appKitCursor)
     }
 
     override func cursorUpdate(with event: NSEvent) {
         let location = convert(event.locationInWindow, from: nil)
         isHovered = visibleRect.contains(location)
-        owner.setHovered(isHovered, for: identifier)
-        owner.reassert(identifier: identifier)
+        owner.setHovered(isHovered, for: claimID)
+        owner.reassert(identifier: claimID)
         updateMonitors()
     }
 
     override func mouseEntered(with event: NSEvent) {
         isHovered = true
-        owner.setHovered(true, for: identifier)
-        owner.reassert(identifier: identifier)
+        owner.setHovered(true, for: claimID)
+        owner.reassert(identifier: claimID)
         updateMonitors()
     }
 
     override func mouseExited(with event: NSEvent) {
         isHovered = false
-        owner.setHovered(false, for: identifier)
-        owner.reassert(identifier: identifier)
+        owner.setHovered(false, for: claimID)
+        owner.reassert(identifier: claimID)
         updateMonitors()
     }
 
     override func mouseMoved(with event: NSEvent) {
         isHovered = true
-        owner.setHovered(true, for: identifier)
-        owner.reassert(identifier: identifier)
+        owner.setHovered(true, for: claimID)
+        owner.reassert(identifier: claimID)
         updateMonitors()
     }
 
     override func mouseDragged(with event: NSEvent) {
-        owner.reassert(identifier: identifier)
+        owner.reassert(identifier: claimID)
     }
 
     private var hasVisibleAlpha: Bool {
@@ -425,19 +425,19 @@ private final class DragHandCursorView: NSView {
         }
         let visible = attached && !visibleRect.isEmpty
         if !visible { isHovered = false }
-        owner.setWindowKey(windowIsKey, for: identifier)
-        owner.setVisible(visible, for: identifier)
-        owner.setDragging(isDragging && !needsDragReset, for: identifier)
+        owner.setWindowKey(windowIsKey, for: claimID)
+        owner.setVisible(visible, for: claimID)
+        owner.setDragging(isDragging && !needsDragReset, for: claimID)
     }
 
     private func windowKeyChanged() {
         guard !isRemoved, let window else { return }
-        owner.setWindowKey(window.isKeyWindow, for: identifier)
+        owner.setWindowKey(window.isKeyWindow, for: claimID)
         if !window.isKeyWindow {
             // A window that loses the key also releases a held pointer claim.
             if isDragging { notifyDragReset() }
             needsDragReset = isDragging || needsDragReset
-            owner.cancel(identifier: identifier)
+            owner.cancel(identifier: claimID)
         }
         updateMonitors()
         invalidateCursorRects()
@@ -448,7 +448,7 @@ private final class DragHandCursorView: NSView {
             && hasVisibleAlpha && !visibleRect.isEmpty
         let dragActive = isDragging && !needsDragReset && canTrack
         let hoverActive = !dragActive && isHovered && canTrack
-            && owner.pointer(for: identifier) == .openHand
+            && owner.pointer(for: claimID) == .openHand
         guard dragActive || hoverActive else {
             stopMonitors()
             return
@@ -484,7 +484,7 @@ private final class DragHandCursorView: NSView {
             // Reassert after AppKit dispatches the event and chooses its own cursor.
             Task { @MainActor [weak self] in
                 guard let self else { return }
-                self.owner.reassert(identifier: self.identifier)
+                self.owner.reassert(identifier: self.claimID)
             }
         default:
             break
@@ -493,7 +493,7 @@ private final class DragHandCursorView: NSView {
 
     private func finishDrag() {
         needsDragReset = true
-        owner.cancel(identifier: identifier)
+        owner.cancel(identifier: claimID)
         stopMonitors()
         invalidateCursorRects()
         notifyDragReset()
@@ -520,6 +520,6 @@ private final class DragHandCursorView: NSView {
     }
 
     private func invalidateCursorRects() {
-        window?.invalidateCursorRects(forView: self)
+        window?.invalidateCursorRects(for: self)
     }
 }
