@@ -2024,6 +2024,8 @@ Upstream feature. It starts at `ChatGPTAuthManager` in `chatgpt-auth-manager.swi
 
 See [`summaries-and-templates/chatgpt-sign-in.md`](summaries-and-templates/chatgpt-sign-in.md) for full implementation and test file listings.
 
+---
+
 ### Custom LLM endpoint
 
 #### Description
