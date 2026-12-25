@@ -48,7 +48,7 @@ The flow adopts the approved Mobbin patterns per step and avoids accounts, upsel
 
 Setup also shows when `config.json` exists but cannot be read. The app then keeps that file as `config-unreadable-<date>.json` beside it before its first save, and a message names the copy and offers Show in Finder. One unreadable word, template, cleanup prompt or suggestion no longer empties its list: the app leaves that entry out, keeps the rest and keeps a copy of the file in the same way.
 
-A speech model that cannot run is dimmed, and the line that says why keeps its red. Without a microphone the practice card names No microphone. An expired pairing code dims Copy setup link and points to Try again.
+A speech model that cannot run is dimmed, and the line that says why keeps its red. Without a microphone the practice card names No microphone.
 
 ---
 
