@@ -19,6 +19,8 @@ A user reaches it from the Meeting context picker in the chat settings inspector
 
 The inspector places the Search saved meetings switch directly beneath the Meeting context picker with the explanation "This chat can search your entire meeting library, including unattached meetings." That permission sits apart from the sources an answer actually uses. When it is on, the composer shows a search glyph with "Can search all meetings" beside the full meeting chip.
 
+A single selected meeting draws a waveform beside the inspector's Meeting context label. Multiple meeting chips scroll sideways, fading under a trailing caret while more chips follow.
+
 ---
 
 ## 2. HOW IT WORKS

@@ -1,6 +1,6 @@
 ---
 title: "Chat model choice"
-description: "The model chip opens a searchable picker grouped by provider, and the chat settings panel sets this chat's model, thinking, creativity, instructions and tools."
+description: "The model chip opens a searchable picker grouped by provider, and the chat settings panel sets this chat's model, thinking, creativity, instructions and whether this chat may search saved meetings."
 trigger_phrases:
   - "chat model choice"
   - "meeting chat model"
@@ -14,7 +14,7 @@ version: 1.1.0.0
 
 ## 1. OVERVIEW
 
-The model chip opens a searchable picker grouped by provider, and the chat settings panel sets this chat's model, thinking, creativity, instructions and tools.
+The model chip opens a searchable picker grouped by provider, and the chat settings panel sets this chat's model, thinking, creativity, instructions and whether this chat may search saved meetings.
 
 A user opens the picker from the model chip on the second line of the chat header, next to the chat title, or with Option-Command-M. The sliders button in the header, or Option-Command-I, opens the chat settings panel. A chat keeps its own model, so a change in one chat never moves the next meeting summary.
 

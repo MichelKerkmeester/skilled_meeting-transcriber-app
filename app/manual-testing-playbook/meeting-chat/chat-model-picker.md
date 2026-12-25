@@ -21,6 +21,7 @@ Needs: none
 Preconditions:
 - Skilled Transcriber is installed and open.
 - At least one connected provider lists two or more models in the picker.
+- Any explicit default recorded in step 1 remains available in the model picker. If it is unavailable, record `SKIP` before step 6 rather than overwriting it.
 
 - Feature ID: MUE-114
 - Feature Name: Chat model choice
@@ -46,7 +47,7 @@ Preconditions:
 - Step 4: the list narrows as you type, and Right opens the model's settings page with **Creativity** and **Make default for new chats**, plus **Thinking** when the model has levels.
 - Step 5: Left returns to the same highlighted model and keeps its disclosure chevron. Return closes the panel and the chip shows the model you chose.
 - Step 6: the panel closes and the chip keeps the model from step 5.
-- Step 7: the **Chat settings** panel opens beside the conversation at 1040 points with the **This chat** badge, an Esc key cap, **Meeting context** first, **Search saved meetings** directly under it with **This chat can search your entire meeting library, including unattached meetings.**, **Provider default** as a distinct unset state with the slider only under Custom, the notice **Files are read when attached. Meeting content goes only to the selected model. Web search is off.** and the footer actions Reset and **Use for new chats**.
+- Step 7: the **Chat settings** panel opens beside the conversation at 1040 points with the **This chat** badge, a key cap reading **esc**, **Meeting context** first, **Search saved meetings** directly under it with **This chat can search your entire meeting library, including unattached meetings.**, **Provider default** as a distinct unset state with the slider only under Custom, the notice **Files are read when attached. Meeting content goes only to the selected model. Web search is off.** and the footer actions Reset and **Use for new chats**.
 - Step 8: at 720 points the inspector overlays, history hides temporarily, the conversation keeps 420 points behind the light scrim, and Escape or an outside click restores the sidebar, reading position and Settings trigger focus without closing the window.
 - Step 9: at 1040 points the panel docks beside the conversation again.
 - Step 10: the meeting summary model is the one you wrote down in step 1, and **Chat default model** names the model from step 6.
@@ -71,8 +72,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name that blocker, for example the selected provider lists only one model.
-- Undo: in **Settings**, **Meetings**, click **Use summary model** beside **Chat default model** if it was "Same as meeting summaries" in step 1. In the chat, choose the model you wrote down in step 3 from the chip.
+- Skip: record `SKIP` when a precondition is missing and name that blocker, for example the selected provider lists only one model. Skip before step 6 when an explicit default from step 1 is unavailable in the picker.
+- Undo: in **Settings**, **Meetings**, click **Use summary model** beside **Chat default model** only if step 1 found "Same as meeting summaries". If step 1 named an explicit default, open the chat model picker with Option-Command-M, highlight that provider and model and press Command-Return to restore `chatDefault`. Then highlight the chat's own model from step 3 and press Return to restore it.
 
 ---
 

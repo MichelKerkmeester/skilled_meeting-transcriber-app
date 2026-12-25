@@ -2336,7 +2336,7 @@ See [`meeting-chat/chat-attachments.md`](meeting-chat/chat-attachments.md) for f
 
 #### Description
 
-The model chip opens a searchable picker grouped by provider, and the chat settings panel sets this chat's model, thinking, creativity, instructions and tools.
+The model chip opens a searchable picker grouped by provider, and the chat settings panel sets this chat's model, thinking, creativity, instructions and whether this chat may search saved meetings.
 
 #### Current Reality
 

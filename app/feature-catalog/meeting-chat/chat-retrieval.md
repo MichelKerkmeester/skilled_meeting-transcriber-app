@@ -33,7 +33,7 @@ When the user sends a question, `retrieve` limits the index to the chat scope. T
 
 ### Evidence and coverage
 
-The evidence records each used meeting with its revision, and the store rejects an answer when a revision changes before completion. The packet also carries the speaker names each used meeting shows, read once for the request. The excerpts the model reads show those names in place of the stored speaker labels, and the stored passages keep their labels. The coverage counts the eligible meetings and the meetings that supplied a passage. In a broad recap, or in a chat scope with specific meetings when the caller asks for scope context, it marks a partial recap when the candidate set or the packet limit cuts the source set.
+The evidence records each used meeting with its revision, and the store rejects an answer when a revision changes before completion. For retrieved meeting passages, `SpeakerNameChatInput.attachingNames` reads current speaker names afresh when initial selected-scope evidence is prepared and after each `MeetingChatWorker.execute` tool call, including subsequent searches. The excerpts the model reads show those names in place of the stored speaker labels. Stored passages keep their original labels. The coverage counts the eligible meetings and the meetings that supplied a passage. In a broad recap, or in a chat scope with specific meetings when the caller asks for scope context, it marks a partial recap when the candidate set or the packet limit cuts the source set.
 
 ---
 

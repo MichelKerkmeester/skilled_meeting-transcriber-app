@@ -2414,14 +2414,14 @@ Desired user-visible outcome: The Output token limit row reads No added limit (d
 ### MUE-110 | Chat about meetings
 
 #### Description
-Two questions about the fixture recording are sent, a progress line shows while each runs and an answer appears under each question.
+Two questions about the fixture recording are sent, the first answer completes and Find highlights a query in it. Escape closes Find and then stops the second answer.
 
 #### Scenario Contract
 Prompt: `I want to ask a question about my recorded meeting and see the answer under it.`
 
 Needs: recording, network-backend
 
-Desired user-visible outcome: Each of the two questions shows as a message and answer text shows under it, and the first answer is still shown after the second send.
+Desired user-visible outcome: Both questions show as messages and the first answer remains after the second send. Find highlights the typed query and the stopped second turn shows **Request stopped** and **Try again** without its incomplete answer text.
 
 #### Test Execution
 > **Feature File:** [MUE-110](meeting-chat/meeting-chat.md)
@@ -2581,7 +2581,7 @@ Prompt: `I want to see what each chat skill does, hide one I never use and still
 
 Needs: none
 
-Desired user-visible outcome: The menu shows **From your history**, **Meeting templates** and **Yours** with a line per skill, **Hiring** leaves the menu once hidden and a search still finds it marked **Hidden**, and picking it only tags the draft.
+Desired user-visible outcome: The menu shows each non-empty group with a line per skill and includes **Yours** only when a visible custom template exists. **Hiring** is absent from the unfiltered menu and a search still finds it marked **Hidden**. Adjacent visible rows change order and picking a skill only tags the draft.
 
 #### Test Execution
 > **Feature File:** [MUE-256](meeting-chat/chat-skills.md)
