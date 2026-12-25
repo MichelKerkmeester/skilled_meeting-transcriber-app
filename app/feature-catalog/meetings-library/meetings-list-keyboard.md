@@ -54,8 +54,8 @@ Command-K opens the action panel under the action bar: 330 points wide with a 12
 | `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 576: TranscriberActionPanelState keeps the open panel's pages, filter and selection for each screen |
 | `native/sources/native-app/meetings-list-layout.swift` | Handler | line 529: MeetingsBottomEdge decides whether the action bar or the composer shows and names the list shortcuts |
 | `native/sources/native-app/today-card-action.swift` | Handler | line 60: TodayCardActionLogic resolves the Today card row action, the hit routing and the Stop warning |
-| `native/sources/native-app/meetings-view.swift` | Handler | line 2453: folderActionSections builds the actions of the selected item and the screen |
-| `native/sources/native-app/meetings-view.swift` | Handler | line 2728: handleFolderKey routes the list keys, the panel keys and the shortcuts |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 2455: folderActionSections builds the actions of the selected item and the screen |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 2730: handleFolderKey routes the list keys, the panel keys and the shortcuts |
 | `native/sources/native-app/meetings-list-layout.swift` | Handler | line 59: MeetingsListLogic orders active cards, the finished disclosure, expanded finished rows and the list rows and resolves Command-T |
 | `native/sources/native-app/design-system/molecules/search-bar.swift` | Shared | `TranscriberSearchBar` draws the search line, and `TranscriberSearchFieldLogic` decides what Escape does |
 | `native/sources/native-app/dashboard-root-view.swift` | Handler | `bottomEdge` keeps the one composer mounted, folds it on the Meetings list and a meeting page, floats it as a panel over the page, and `headerBar` draws the action bar as the first row |
