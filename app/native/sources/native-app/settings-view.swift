@@ -4280,6 +4280,13 @@ struct PastableSecureField: NSViewRepresentable {
         context.coordinator.synchronize(nsView, text: text)
     }
 
+    /// The field takes exactly its cell height, so the chrome centres the cell in the face
+    /// instead of centring a taller box whose text stands near its top.
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView: EditableNSSecureTextField, context: Context) -> CGSize? {
+        let width = proposal.width.flatMap { $0.isFinite ? $0 : nil } ?? nsView.fittingSize.width
+        return CGSize(width: width, height: ceil(nsView.cell?.cellSize.height ?? nsView.fittingSize.height))
+    }
+
     func makeCoordinator() -> PastableTextField.Coordinator {
         PastableTextField.Coordinator(text: text, commitsOnEndEditing: commitsOnEndEditing, showsFullValueOnHover: false,
                                      onBeginEditing: nil, onChange: onChange)
@@ -4371,6 +4378,13 @@ struct PastableTextField: NSViewRepresentable {
         context.coordinator.onBeginEditing = onBeginEditing
         context.coordinator.onChange = onChange
         context.coordinator.synchronize(nsView, text: text)
+    }
+
+    /// The field takes exactly its cell height, so the chrome centres the cell in the face
+    /// instead of centring a taller box whose text stands near its top.
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView: EditableNSTextField, context: Context) -> CGSize? {
+        let width = proposal.width.flatMap { $0.isFinite ? $0 : nil } ?? nsView.fittingSize.width
+        return CGSize(width: width, height: ceil(nsView.cell?.cellSize.height ?? nsView.fittingSize.height))
     }
 
     func makeCoordinator() -> Coordinator {

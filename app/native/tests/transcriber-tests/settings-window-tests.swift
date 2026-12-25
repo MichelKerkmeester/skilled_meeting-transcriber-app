@@ -1402,4 +1402,36 @@ struct SettingsPageRenderedTests {
         #expect(forms.last == MistralLanguageChoices.name("nl") + ", …")
         #expect(forms.count == 3)
     }
+
+    // Fails when the pasted text rides high in its face again, as it did at 150 percent, since
+    // the field then takes a taller box than its cell and the chrome centres the box.
+    @Test("Pasted fields take their cell height and stand centred in the face at both zooms")
+    func pastedFieldsCentreInFace() throws {
+        defer { TranscriberTheme.zoom.set(.percent100) }
+        func textFields(in view: NSView) -> [NSTextField] {
+            ([view as? NSTextField].compactMap { $0 }) + view.subviews.flatMap { textFields(in: $0) }
+        }
+        for step in [TranscriberZoomStep.percent100, .percent150] {
+            TranscriberTheme.zoom.set(step)
+            let fields: [AnyView] = [
+                AnyView(PastableTextField(text: "https://models.example.test/v1", placeholder: "Address",
+                                          commitsOnEndEditing: true, onChange: { _ in }, drawsBezel: false)
+                    .settingsFieldChrome()),
+                AnyView(PastableSecureField(text: "synthetic-key", placeholder: "Paste your key",
+                                            commitsOnEndEditing: true, onChange: { _ in }, drawsBezel: false)
+                    .settingsFieldChrome())
+            ]
+            for fieldView in fields {
+                let host = NSHostingView(rootView: fieldView.frame(width: 320))
+                host.frame = NSRect(x: 0, y: 0, width: 320, height: host.fittingSize.height)
+                host.layoutSubtreeIfNeeded()
+                let field = try #require(textFields(in: host).first)
+                let cellHeight = ceil(field.cell?.cellSize.height ?? 0)
+                let placed = field.convert(field.bounds, to: host)
+                #expect(cellHeight > 0)
+                #expect(abs(field.frame.height - cellHeight) <= 1.5)
+                #expect(abs(placed.midY - host.bounds.height / 2) <= 2)
+            }
+        }
+    }
 }
