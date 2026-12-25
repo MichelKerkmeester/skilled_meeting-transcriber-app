@@ -209,6 +209,7 @@ enum MeetingModelShots {
             }
             MistralConnectionSection(apiKey: "", languages: [], state: .failed(refusedSave), unsavedKey: "synthetic")
         }
+        .environment(\.settingsGroupStyle, .formCard)
     }
 
     private static var useStates: some View {
@@ -235,6 +236,7 @@ enum MeetingModelShots {
             section(off, refused: .dictation)
             section(off, private: true)
         }
+        .environment(\.settingsGroupStyle, .formCard)
     }
 
     static func components() -> [ScreenshotReferenceRenderTests.Shot] {
@@ -291,7 +293,8 @@ enum MeetingModelShots {
                     MistralConnectionSection(apiKey: "synthetic", languages: ["nl"],
                                              state: .failed(MistralTranscriptionError.billing(detail: nil).localizedDescription))
                     MistralConnectionSection(apiKey: "synthetic", languages: ["nl"], state: .idle, isPrivateMode: true)
-                })
+                }
+                .environment(\.settingsGroupStyle, .formCard))
             },
             gallery("mistral-connect-key", keyStatesTitle, width: 640) { _ in AnyView(keyStates) },
             zoomed("mistral-connect-key-150", keyStatesTitle) { AnyView(keyStates) },
