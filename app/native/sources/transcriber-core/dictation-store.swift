@@ -8079,6 +8079,13 @@ public final class DictationStore {
         return try operation(db)
     }
 
+    /// The version of the library as the kept main thread connection sees it, or nil when there is
+    /// no kept connection to ask, after a failed open for example, or when the pragma fails.
+    /// One pragma on a connection that is already open. Nil means the caller reads the store.
+    public func keptLibraryVersion() -> KeptLibraryVersion? {
+        MainThreadReads.shared.keptVersion(databaseURL, open: openKeptConnection)
+    }
+
     /// For the reads the main thread repeats on every click. Pair it with `closeAfterReading`, and
     /// finalize the statements first. A caller that writes uses `openDatabase`.
     private func openForReading() throws -> OpaquePointer? {

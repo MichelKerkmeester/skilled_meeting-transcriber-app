@@ -461,6 +461,8 @@ public final class TranscriberController: NSObject {
     let configStore: ConfigStore
     let dictationStore: DictationStore
     private let libraryFreshness = LibraryFreshness()
+    /// Keeps the reads `syncAppState` repeats, so an unchanged library costs no store reads.
+    private lazy var libraryReadCache = LibraryReadCache(store: dictationStore)
     private let downloadedBackendOptions: () -> [BackendOption]
     /// Whether a model is on this Mac, by the list the controller was given, so a test can say so too.
     func hasDownloaded(_ option: BackendOption) -> Bool { downloadedBackendOptions().contains(option) }
@@ -2107,39 +2109,45 @@ public final class TranscriberController: NSObject {
         if hasStarted && !hasCheckedMobileHistory { refreshMobileHistoryEvidence() }
         appState.clearUnavailableDeviceOriginFilters()
         storedMeetingChatCoordinator?.refreshForSourceChanges()
-        let timelineRows = (try? dictationStore.timelineEntries(
+        // One version for the whole refresh, read before the reads. Nil without a kept connection,
+        // and then every read goes to the store.
+        let readVersion = dictationStore.keptLibraryVersion()
+        let timelineRows = (try? libraryReadCache.timelineEntries(
             limit: appState.timelinePageSize,
             offset: 0,
             fromDate: appState.timelineFromDate,
             toDate: appState.timelineToDate,
             origin: appState.timelineOriginFilter,
-            targetApplication: appState.timelineApplicationFilter
+            targetApplication: appState.timelineApplicationFilter,
+            version: readVersion
         )) ?? []
         appState.timelineRows = timelineRows
         appState.hasMoreTimelineEntries = timelineRows.count >= appState.timelinePageSize
-        let rows = (try? dictationStore.recentDictations(
+        let rows = (try? libraryReadCache.recentDictations(
             limit: appState.dictationPageSize,
             offset: 0,
             fromDate: appState.dictationFromDate,
             toDate: appState.dictationToDate,
             origin: appState.dictationOriginFilter,
-            targetApplication: appState.dictationApplicationFilter
+            targetApplication: appState.dictationApplicationFilter,
+            version: readVersion
         )) ?? []
         appState.dictationRows = rows
         appState.hasMoreDictations = rows.count >= appState.dictationPageSize
-        appState.dictationTargetApplications = (try? dictationStore.dictationTargetApplications()) ?? []
-        appState.timelineTargetApplications = (try? dictationStore.timelineTargetApplications()) ?? []
-        appState.meetingRows = (try? dictationStore.recentMeetings(
+        appState.dictationTargetApplications = (try? libraryReadCache.dictationTargetApplications(version: readVersion)) ?? []
+        appState.timelineTargetApplications = (try? libraryReadCache.timelineTargetApplications(version: readVersion)) ?? []
+        appState.meetingRows = (try? libraryReadCache.recentMeetings(
             limit: 200,
             folderID: appState.selectedFolderID,
-            origin: appState.meetingOriginFilter
+            origin: appState.meetingOriginFilter,
+            version: readVersion
         )) ?? []
-        appState.folderBrowserMeetings = (try? dictationStore.folderMeetingRows(origin: appState.meetingOriginFilter)) ?? []
-        appState.browserPeople = (try? dictationStore.browserParticipants()) ?? [:]
+        appState.folderBrowserMeetings = (try? libraryReadCache.folderMeetingRows(origin: appState.meetingOriginFilter, version: readVersion)) ?? []
+        appState.browserPeople = (try? libraryReadCache.browserParticipants(version: readVersion)) ?? [:]
         appState.meetingPeopleByMeeting = appState.browserPeople.mapValues { $0.map(\.displayName) }
         appState.eventCaptureModes = meetingCaptureModeChoices.modes
         publishMeetingCaptureMode()
-        let counts = (try? dictationStore.meetingCounts(origin: appState.meetingOriginFilter))
+        let counts = (try? libraryReadCache.meetingCounts(origin: appState.meetingOriginFilter, version: readVersion))
             ?? (total: 0, byFolder: [:], directByFolder: [:])
         appState.totalMeetingCount = counts.total
         appState.meetingCountsByFolder = counts.byFolder
@@ -2151,7 +2159,7 @@ public final class TranscriberController: NSObject {
         } else {
             appState.selectedMeetingRecord = nil
         }
-        let allFolders = (try? dictationStore.listFolders()) ?? []
+        let allFolders = (try? libraryReadCache.listFolders(version: readVersion)) ?? []
         if config.folderOrder.isEmpty && !allFolders.isEmpty {
             updateConfig { $0.folderOrder = allFolders.map(\.id) }
         }

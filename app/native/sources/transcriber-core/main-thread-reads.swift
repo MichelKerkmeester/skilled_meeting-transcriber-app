@@ -5,6 +5,21 @@
 import Foundation
 import SQLite3
 
+/// The version of the library as one kept connection sees it. `dataVersion` is SQLite's
+/// data_version, asked on a connection that never writes: it moves when another connection or
+/// process committed since the last time it was asked. A checkpoint moves it too, which costs one
+/// read more and nothing else. The value compares only on the
+/// connection that read it, so `generation` counts that connection and a replaced one reads as new.
+public struct KeptLibraryVersion: Equatable, Sendable {
+    public let generation: Int
+    public let dataVersion: Int64
+
+    public init(generation: Int, dataVersion: Int64) {
+        self.generation = generation
+        self.dataVersion = dataVersion
+    }
+}
+
 /// Keeps one library connection open for the reads the main thread does on every click.
 ///
 /// A new connection parses the whole schema again, about 1.3 ms for each read against 0.01 ms on
@@ -36,6 +51,8 @@ public final class MainThreadReads: @unchecked Sendable {
     private var db: OpaquePointer?
     private var identity: FileIdentity?
     private var isLent = false
+    /// Counts the connections opened here, because data_version compares only on one connection.
+    private var generation = 0
 
     init() {}
 
@@ -65,6 +82,7 @@ public final class MainThreadReads: @unchecked Sendable {
             guard let current, let opened = try? open() else { return nil }
             db = opened
             identity = current
+            generation += 1
         }
         isLent = true
         return db
@@ -75,14 +93,29 @@ public final class MainThreadReads: @unchecked Sendable {
         guard Thread.isMainThread, isLent, connection == db else { return false }
         isLent = false
         // An open transaction would hold an old view of the library and keep its log from shrinking.
-        let isIdle = sqlite3_get_autocommit(connection) != 0
+        // A statement that was not finalized holds that view too, and data_version would stand still.
+        let isIdle = sqlite3_get_autocommit(connection) != 0 && sqlite3_next_stmt(connection, nil) == nil
         let isHealthy = [SQLITE_OK, SQLITE_ROW, SQLITE_DONE].contains(sqlite3_errcode(connection))
         if path == nil || !isIdle || !isHealthy { close() }
         return true
     }
 
+    /// The version the kept connection sees now, or nil when this read must open its own
+    /// connection or the pragma fails. Borrows the connection the way a read does, so the file
+    /// identity check and the health check on the way back apply here too.
+    func keptVersion(_ databaseURL: URL, open: () throws -> OpaquePointer?) -> KeptLibraryVersion? {
+        guard let db = lend(databaseURL, open: open) else { return nil }
+        defer { _ = takeBack(db) }
+        var statement: OpaquePointer?
+        defer { sqlite3_finalize(statement) }
+        guard sqlite3_prepare_v2(db, "PRAGMA data_version", -1, &statement, nil) == SQLITE_OK,
+              sqlite3_step(statement) == SQLITE_ROW else { return nil }
+        return KeptLibraryVersion(generation: generation, dataVersion: sqlite3_column_int64(statement, 0))
+    }
+
     private func close() {
-        sqlite3_close(db)
+        // Closes also with a statement still open, once that statement ends.
+        sqlite3_close_v2(db)
         db = nil
         identity = nil
     }
