@@ -246,6 +246,19 @@ struct InsightsLayoutTests {
         #expect(x(.below, at: 0, within: -10...70) == 30)
     }
 
+    // At 800 no line fits beside a whole figure in four cells, and each still fits beside its value.
+    @Test("four cells too narrow for a line beside a figure keep their lines under the labels")
+    func narrowCellsKeepTheirLines() async {
+        let items = InsightsPageLogic.periodItems(Self.snapshot())
+        let probe = RenderedViewProbe(TranscriberStatStrip(items: items, size: .regular),
+                                      width: 800 * TranscriberTheme.zoom.factor, height: 200 * TranscriberTheme.zoom.factor)
+        defer { probe.close() }
+        await probe.settle()
+        let lines = probe.nodes.filter { $0.label?.hasSuffix(" trend") == true }
+        #expect(lines.count == 4, "\(probe.strings)")
+        #expect(Set(lines.map { $0.frame.midY.rounded() }).count == 1, "\(lines.map(\.frame))")
+    }
+
     @Test("a totals strip too narrow for two labels takes one column")
     func narrowStripTakesOneColumn() {
         let items = InsightsPageLogic.periodItems(Self.snapshot())

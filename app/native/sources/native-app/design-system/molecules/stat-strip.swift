@@ -95,8 +95,9 @@ struct TranscriberStatStrip: View {
 
     // MARK: - 3a. CELLS
     /// Every cell takes one trend width, the widest the narrowest cell has room for, so the lines
-    /// match across the strip. A strip too narrow for any drops them all before a label truncates,
-    /// then takes fewer columns, down to one.
+    /// match across the strip. Where no line fits beside a whole figure, the label takes a line of
+    /// its own and the narrow trend stands beside the value alone. A strip too narrow even for that
+    /// drops the lines together before a label truncates, then takes fewer columns, down to one.
     private var cellsBody: some View {
         let columns = isGrid ? 2 : max(1, items.count)
         let hasTrend = items.contains(where: \.showsTrend)
@@ -104,6 +105,7 @@ struct TranscriberStatStrip: View {
             if hasTrend {
                 cells(columns: columns, sparklineWidth: TranscriberChartMetrics.sparklineWidth)
                 cells(columns: columns, sparklineWidth: TranscriberChartMetrics.sparklineWidthNarrow)
+                cells(columns: columns, sparklineWidth: TranscriberChartMetrics.sparklineWidthNarrow, labelSpans: true)
             }
             cells(columns: columns, sparklineWidth: nil)
             if columns > 2 {
@@ -128,11 +130,11 @@ struct TranscriberStatStrip: View {
     }
 
     @ViewBuilder
-    private func cells(columns: Int, sparklineWidth: CGFloat?) -> some View {
+    private func cells(columns: Int, sparklineWidth: CGFloat?, labelSpans: Bool = false) -> some View {
         let isStacked = columns < items.count
         let layout = EqualCells(columns: columns, columnSpacing: 0, rowSpacing: TranscriberTheme.spacing16) {
             ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
-                cell(item, sparklineWidth: sparklineWidth)
+                cell(item, sparklineWidth: sparklineWidth, labelSpans: labelSpans)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                     .overlay(alignment: .leading) {
                         if !index.isMultiple(of: columns) {
@@ -157,15 +159,15 @@ struct TranscriberStatStrip: View {
     }
 
     @ViewBuilder
-    private func cell(_ item: TranscriberStatStripItem, sparklineWidth: CGFloat?) -> some View {
-        if let sparklineWidth, item.showsTrend {
+    private func cell(_ item: TranscriberStatStripItem, sparklineWidth: CGFloat?, labelSpans: Bool) -> some View {
+        if let sparklineWidth, labelSpans {
+            spanningFigure(item, sparklineWidth: sparklineWidth)
+                .padding(.trailing, TranscriberStatStripMetrics.cardPadding)
+        } else if let sparklineWidth, item.showsTrend {
             HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
                 figure(item, showsIcon: false)
                 Spacer(minLength: 0)
-                TranscriberSparkline(points: item.trend, color: item.trendColor, accessibilityLabel: "\(item.label) trend",
-                                     restingIndex: restingTrend?.id == item.id ? restingTrend?.index : nil, width: sparklineWidth,
-                                     // Above, it would cover the label of its own cell.
-                                     tooltipSide: .below)
+                sparkline(item, width: sparklineWidth)
             }
             .padding(.trailing, TranscriberStatStripMetrics.cardPadding)
         } else {
@@ -174,35 +176,85 @@ struct TranscriberStatStrip: View {
         }
     }
 
+    private func sparkline(_ item: TranscriberStatStripItem, width: CGFloat) -> some View {
+        TranscriberSparkline(points: item.trend, color: item.trendColor, accessibilityLabel: "\(item.label) trend",
+                             restingIndex: restingTrend?.id == item.id ? restingTrend?.index : nil, width: width,
+                             // Above, it would cover the label of its own cell.
+                             tooltipSide: .below)
+    }
+
+    private var figureGap: CGFloat {
+        size == .compact ? TranscriberStatStripMetrics.compactGap : TranscriberStatStripMetrics.regularGap
+    }
+
     private func figure(_ item: TranscriberStatStripItem, showsIcon: Bool) -> some View {
-        let compact = size == .compact
-        return VStack(alignment: .leading, spacing: compact ? TranscriberStatStripMetrics.compactGap : TranscriberStatStripMetrics.regularGap) {
+        VStack(alignment: .leading, spacing: figureGap) {
             HStack(spacing: TranscriberStatStripMetrics.inlineItemGap) {
-                if !compact && showsIcon {
+                if size == .regular && showsIcon {
                     TranscriberIcon(item.symbol, size: TranscriberTheme.glyphSmall)
                         .foregroundStyle(TranscriberTheme.textSecondary)
                 }
-                Text(item.label)
-                    .font(TranscriberTheme.calloutMedium())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
-                    .lineLimit(1)
+                label(item)
             }
-            Text(item.value)
-                .font(TranscriberTheme.title1())
-                .tracking(TranscriberStatStripMetrics.valueTracking)
-                .monospacedDigit()
-                .contentTransition(.numericText())
-                .foregroundStyle(TranscriberTheme.textPrimary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-            Text(item.caption)
-                .font(TranscriberTheme.captionMedium())
-                .foregroundStyle(TranscriberTheme.textTertiary)
-                .lineLimit(1)
+            value(item)
+            caption(item)
         }
         .padding(.leading, TranscriberStatStripMetrics.cardPadding)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(item.label), \(item.value), \(item.caption)")
+        .accessibilityLabel(spokenFigure(item))
+    }
+
+    /// The label over the whole cell and the trend beside the value only. Every cell holds the
+    /// height of a trend there, so the captions of a strip stay level. The label speaks for the
+    /// figure, which leaves the trend an element of its own.
+    private func spanningFigure(_ item: TranscriberStatStripItem, sparklineWidth: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: figureGap) {
+            label(item)
+                .accessibilityLabel(spokenFigure(item))
+            HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
+                value(item)
+                    .accessibilityHidden(true)
+                Spacer(minLength: 0)
+                if item.showsTrend {
+                    sparkline(item, width: sparklineWidth)
+                }
+            }
+            .frame(minHeight: TranscriberChartMetrics.sparklineHeight)
+            // The caption follows this row, and the trend's tooltip has to draw over it.
+            .zIndex(1)
+            caption(item)
+                .accessibilityHidden(true)
+        }
+        .padding(.leading, TranscriberStatStripMetrics.cardPadding)
+    }
+
+    private func spokenFigure(_ item: TranscriberStatStripItem) -> String {
+        "\(item.label), \(item.value), \(item.caption)"
+    }
+
+    private func label(_ item: TranscriberStatStripItem) -> some View {
+        Text(item.label)
+            .font(TranscriberTheme.calloutMedium())
+            .foregroundStyle(TranscriberTheme.textSecondary)
+            .lineLimit(1)
+    }
+
+    private func value(_ item: TranscriberStatStripItem) -> some View {
+        Text(item.value)
+            .font(TranscriberTheme.title1())
+            .tracking(TranscriberStatStripMetrics.valueTracking)
+            .monospacedDigit()
+            .contentTransition(.numericText())
+            .foregroundStyle(TranscriberTheme.textPrimary)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+    }
+
+    private func caption(_ item: TranscriberStatStripItem) -> some View {
+        Text(item.caption)
+            .font(TranscriberTheme.captionMedium())
+            .foregroundStyle(TranscriberTheme.textTertiary)
+            .lineLimit(1)
     }
 
     // MARK: - 3b. INLINE
