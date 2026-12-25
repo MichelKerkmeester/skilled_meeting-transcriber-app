@@ -141,6 +141,113 @@ struct NotesEditorResizeTests {
         })
     }
 
+    @Test("decoration rows stand still over twenty widths and a hover")
+    @MainActor
+    func decorationRowsOnlyMoveWithGeometry() async throws {
+        let fixture = NotesEditorResizeFixture(markdown: Self.inventedNote, width: 760)
+        defer { fixture.close() }
+        fixture.draw()
+        try await fixture.settled()
+        let session = try fixture.session()
+        let scope = session.controller.counterScope
+        let initialRuns = PerformanceCounters.value(.notesDecorationRowsRuns, scope: scope)
+        try #require(initialRuns > 0)
+        let task = try #require(session.visibleBlocks.first { $0.kind == .task })
+        let above = (1...10).map { 760 - CGFloat($0 * 2) }
+        let below = (1...10).map { 710 - CGFloat($0 * 20) }
+        #expect(above.allSatisfy { $0 > NotesEditorMetrics.proseWidth })
+        #expect(below.allSatisfy { $0 < NotesEditorMetrics.proseWidth })
+
+        for width in above + below {
+            fixture.setWidth(width)
+            fixture.draw()
+            try await fixture.settle(20)
+        }
+        try await fixture.settled()
+        #expect(PerformanceCounters.value(.notesDecorationRowsRuns, scope: scope) == initialRuns)
+
+        session.hoveredBlockID = task.id
+        fixture.draw()
+        try await fixture.settled()
+        #expect(PerformanceCounters.value(.notesDecorationRowsRuns, scope: scope) == initialRuns)
+    }
+
+    @Test("dragged decoration accessibility matches fresh editors before and after a task toggle")
+    @MainActor
+    func draggedDecorationAccessibilityMatchesFreshEditors() async throws {
+        let fixture = NotesEditorResizeFixture(markdown: Self.inventedNote, width: 900)
+        defer { fixture.close() }
+        fixture.draw()
+        try await fixture.settled()
+        #expect(fixture.frames(label: "Mark as done").count == 1)
+        #expect(!fixture.frames(label: "Owner, Avery Quinn").isEmpty)
+        #expect(!fixture.frames(label: "Play from 05:00").isEmpty)
+        #expect(!fixture.frames(label: "Play from 06:00").isEmpty)
+        #expect(!fixture.frames(label: "•").isEmpty)
+        #expect(!fixture.frames(label: "01").isEmpty)
+        let widths: [CGFloat] = [900, 700, 520, 420]
+
+        for width in widths {
+            fixture.setWidth(width)
+            fixture.draw()
+            try await fixture.settled()
+            try await compareDecorationAccessibilityWithFreshEditor(fixture, width: width,
+                                                                    togglesTask: false,
+                                                                    label: "before toggle at \(width)")
+        }
+
+        #expect(fixture.pressLabel("Mark as done"), "the invented open task has no tick")
+        fixture.draw()
+        try await fixture.settled()
+        let toggledWidths: [CGFloat] = [420, 520, 700, 900]
+        for width in toggledWidths {
+            fixture.setWidth(width)
+            fixture.draw()
+            try await fixture.settled()
+            try await compareDecorationAccessibilityWithFreshEditor(fixture, width: width,
+                                                                    togglesTask: true,
+                                                                    label: "after toggle at \(width)")
+        }
+    }
+
+    @Test("an owner change redraws the decoration rows")
+    @MainActor
+    func ownerChangeRedrawsDecorationRows() async throws {
+        let fixture = NotesEditorResizeFixture(markdown: Self.inventedNote, width: 700)
+        defer { fixture.close() }
+        fixture.draw()
+        try await fixture.settled()
+        let session = try fixture.session()
+        let task = try #require(session.visibleBlocks.first {
+            $0.kind == .task && $0.task?.ownerSlug != nil
+        })
+        let scope = session.controller.counterScope
+        let runs = PerformanceCounters.value(.notesDecorationRowsRuns, scope: scope)
+        try #require(runs > 0)
+
+        session.setOwner(blockID: task.id, person: "Jordan Vale")
+        fixture.draw()
+        try await fixture.settled()
+        #expect(PerformanceCounters.value(.notesDecorationRowsRuns, scope: scope) > runs)
+        #expect(fixture.labels().contains("Owner, Jordan Vale"))
+    }
+
+    @MainActor
+    private func compareDecorationAccessibilityWithFreshEditor(_ moved: NotesEditorResizeFixture,
+                                                               width: CGFloat, togglesTask: Bool,
+                                                               label: String) async throws {
+        let fresh = NotesEditorResizeFixture(markdown: moved.markdown, width: width)
+        defer { fresh.close() }
+        fresh.draw()
+        try await fresh.settled()
+        if togglesTask {
+            #expect(fresh.pressLabel("Mark as done"), "the fresh invented open task has no tick")
+            fresh.draw()
+            try await fresh.settled()
+        }
+        expectSameDecorationAccessibility(moved, fresh, label: label)
+    }
+
     @MainActor
     private func compareWithFreshEditor(_ moved: NotesEditorResizeFixture, width: CGFloat,
                                         label: String) async throws {
@@ -163,7 +270,7 @@ struct NotesEditorResizeTests {
             "  - Invented nested bullet one\n  - Invented nested bullet two",
             "- [ ] Invented task with details @owner(avery-quinn) @due(2030-01-02) [05:00](#t=300)",
             "- [x] Invented done task",
-            "1. Invented numbered point one",
+            "1. Invented numbered point one [06:00](#t=360)",
             "2. Invented numbered point two",
             "---",
             "| Invented name | Invented value |\n| --- | --- |\n| Alpha | Beta |",
@@ -278,7 +385,33 @@ private final class NotesEditorResizeFixture {
     }
 
     func frames(label: String) -> [CGRect] {
-        NotesEditorAccessibilityNode.all(host).filter { $0.label == label }.map(\.frame)
+        NotesEditorAccessibilityNode.all(host).filter { $0.words == label }.map(\.frame)
+    }
+
+    func decorationAccessibilityFrames() -> [String: [CGRect]] {
+        var result: [String: [CGRect]] = [:]
+        for node in NotesEditorAccessibilityNode.all(host) {
+            guard let label = node.label, Self.isDecorationLabel(label) else { continue }
+            let frame = node.frame
+            guard !frame.isNull else { continue }
+            result[label, default: []].append(frame)
+        }
+        for label in result.keys {
+            result[label]?.sort { left, right in
+                if left.minY != right.minY { return left.minY < right.minY }
+                if left.minX != right.minX { return left.minX < right.minX }
+                if left.width != right.width { return left.width < right.width }
+                return left.height < right.height
+            }
+        }
+        return result
+    }
+
+    private static func isDecorationLabel(_ label: String) -> Bool {
+        if label == "•" { return true }
+        if label.count == 2, label.allSatisfy({ $0.isNumber }) { return true }
+        let prefixes = ["Mark as ", "Owner,", "Due date,", "Play from ", "Seek from "]
+        return prefixes.contains { label.hasPrefix($0) }
     }
 
     func pressLabel(_ label: String) -> Bool {
@@ -316,6 +449,8 @@ private struct NotesEditorAccessibilityNode {
     }
 
     var label: String? { object("accessibilityLabel") as? String }
+    /// A plain text says its words as its value.
+    var words: String? { label ?? object("accessibilityValue") as? String }
     var children: [Any] { object("accessibilityChildren") as? [Any] ?? [] }
 
     var frame: CGRect {
@@ -382,6 +517,22 @@ private struct NotesEditorSnapshot {
             }
         }
         lineEnds = placed(ends)
+    }
+}
+
+@MainActor
+private func expectSameDecorationAccessibility(_ moved: NotesEditorResizeFixture,
+                                               _ fresh: NotesEditorResizeFixture, label: String) {
+    let actual = moved.decorationAccessibilityFrames()
+    let expected = fresh.decorationAccessibilityFrames()
+    #expect(Set(actual.keys) == Set(expected.keys), "\(label) accessibility labels")
+    for key in Set(actual.keys).intersection(expected.keys) {
+        let left = actual[key] ?? []
+        let right = expected[key] ?? []
+        #expect(left.count == right.count, "\(label) \(key) frame count")
+        for (index, pair) in zip(left, right).enumerated() {
+            expectRect(pair.0, pair.1, label: "\(label) \(key) frame \(index)")
+        }
     }
 }
 

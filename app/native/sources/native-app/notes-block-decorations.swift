@@ -57,7 +57,7 @@ struct NotesEditorGeometry: Equatable {
 }
 
 /// Every value drawn by one of the equatable decoration parts. Frames, offsets and clip heights
-/// deliberately do not appear here. The editor applies those outside the equatable view.
+/// deliberately do not appear here. The decoration layout applies those outside the equatable rows.
 struct NotesBlockDecorationInput: Equatable {
     let blockID: UUID
     let kind: NotesBlockKind
@@ -83,7 +83,7 @@ struct NotesBlockDecorationActions {
     let seek: (UUID) -> Void
 }
 
-enum NotesBlockDecorationPart: Equatable {
+enum NotesBlockDecorationPart: Hashable {
     case taskCheckbox
     case taskChips
     case decisionNumber
@@ -91,6 +91,199 @@ enum NotesBlockDecorationPart: Equatable {
     case bullet
     case divider
     case rule
+}
+
+/// The content and the parts of one block. The part order is the drawing order of the old stack.
+struct NotesDecorationRow: Equatable {
+    let input: NotesBlockDecorationInput
+    let parts: [NotesBlockDecorationPart]
+}
+
+/// The stable identity of one decoration, independent of where the current geometry puts it.
+struct NotesDecorationKey: Hashable {
+    let blockID: UUID
+    let part: NotesBlockDecorationPart
+}
+
+private struct NotesDecorationKeyValue: LayoutValueKey {
+    static let defaultValue: NotesDecorationKey? = nil
+}
+
+/// A position, an anchor and the size proposal that produced the old frame for one part.
+struct NotesDecorationPlacement: Equatable {
+    let point: CGPoint
+    let anchor: UnitPoint
+    let proposal: ProposedViewSize
+}
+
+/// Places every decoration from one geometry snapshot. Only this value follows a width change.
+struct NotesDecorationLayout: Layout {
+    let placements: [NotesDecorationKey: NotesDecorationPlacement]
+    let containerSize: CGSize
+
+    init(geometry: NotesEditorGeometry, width: CGFloat, clipHeight: CGFloat,
+         rows: [NotesDecorationRow], ruleTargets: [UUID: UUID]) {
+        containerSize = CGSize(width: width, height: clipHeight)
+        var placements: [NotesDecorationKey: NotesDecorationPlacement] = [:]
+        for row in rows {
+            for part in row.parts {
+                let key = NotesDecorationKey(blockID: row.input.blockID, part: part)
+                placements[key] = Self.placement(for: part, input: row.input, geometry: geometry,
+                                                 width: width, clipHeight: clipHeight,
+                                                 ruleTargets: ruleTargets)
+            }
+        }
+        self.placements = placements
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        CGSize(width: proposal.width ?? containerSize.width,
+               height: proposal.height ?? containerSize.height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        for subview in subviews {
+            guard let key = subview[NotesDecorationKeyValue.self], let placement = placements[key] else { continue }
+            // The place call applies the anchor after the child answers the proposal. A separate
+            // measurement here would only repeat that work.
+            subview.place(at: CGPoint(x: bounds.minX + placement.point.x,
+                                      y: bounds.minY + placement.point.y),
+                          anchor: placement.anchor, proposal: placement.proposal)
+        }
+    }
+
+    private static func placement(for part: NotesBlockDecorationPart, input: NotesBlockDecorationInput,
+                                  geometry: NotesEditorGeometry, width: CGFloat, clipHeight: CGFloat,
+                                  ruleTargets: [UUID: UUID]) -> NotesDecorationPlacement {
+        let id = input.blockID
+        guard let frame = geometry.frames[id] else { return hiddenPlacement(clipHeight: clipHeight) }
+        let metrics = TranscriberMetrics(factor: geometry.scale)
+        let line = geometry.firstLines[id]
+        let middle = line?.middle ?? frame.midY
+        let text = geometry.textBoxes[id] ?? frame
+        let boxSize = metrics.rem(NotesEditorMetrics.taskCheckboxSize)
+        let chipHeight = metrics.rem(NotesEditorMetrics.chipHeight)
+
+        switch part {
+        case .taskCheckbox:
+            let tapSize = metrics.rem(NotesEditorMetrics.taskCheckboxTapSize)
+            let controlMiddle = geometry.pairMiddles[id] ?? middle
+            return NotesDecorationPlacement(
+                point: CGPoint(x: -metrics.rem(NotesEditorMetrics.taskCheckboxTapSize
+                                               - NotesEditorMetrics.taskCheckboxSize) / 2,
+                               y: controlMiddle - tapSize / 2),
+                anchor: .topLeading,
+                proposal: ProposedViewSize(width: tapSize, height: tapSize))
+        case .taskChips:
+            let controlMiddle = geometry.pairMiddles[id] ?? middle
+            if geometry.chipPlacement == .trailing {
+                return NotesDecorationPlacement(
+                    point: CGPoint(x: width, y: controlMiddle - chipHeight / 2),
+                    anchor: .topTrailing,
+                    proposal: ProposedViewSize(width: width, height: nil))
+            }
+            let inset = metrics.rem(NotesEditorMetrics.taskTextInset)
+            return NotesDecorationPlacement(
+                point: CGPoint(x: inset, y: text.maxY + metrics.spacing8),
+                anchor: .topLeading,
+                proposal: ProposedViewSize(width: max(width - inset, 0), height: nil))
+        case .decisionNumber:
+            return NotesDecorationPlacement(
+                point: CGPoint(x: 0, y: middle - boxSize / 2),
+                anchor: .topLeading,
+                proposal: ProposedViewSize(width: nil, height: boxSize))
+        case .decisionTime:
+            return NotesDecorationPlacement(
+                point: CGPoint(x: width, y: middle - chipHeight / 2),
+                anchor: .topTrailing,
+                proposal: ProposedViewSize(width: width, height: nil))
+        case .bullet:
+            let font = AppFonts.font(size: TranscriberTheme.textSize(NotesEditorMetrics.bodySize,
+                                                                     factor: geometry.scale))
+            return NotesDecorationPlacement(
+                point: CGPoint(x: 0, y: line.map { $0.baseline - font.ascender } ?? frame.minY),
+                anchor: .topLeading,
+                proposal: .unspecified)
+        case .divider:
+            return NotesDecorationPlacement(
+                point: CGPoint(x: 0, y: text.midY),
+                anchor: .topLeading,
+                proposal: ProposedViewSize(width: width, height: TranscriberTheme.hairline))
+        case .rule:
+            let under = ruleTargets[id] ?? id
+            let bottom = geometry.blockBottoms[under]
+            guard let bottom, rowRuleIsVisible(
+                frame: geometry.frames[under], bottom: bottom, clipHeight: clipHeight)
+            else { return hiddenPlacement(clipHeight: clipHeight) }
+            return NotesDecorationPlacement(
+                point: CGPoint(x: 0, y: bottom - TranscriberTheme.hairline),
+                anchor: .topLeading,
+                proposal: ProposedViewSize(width: width, height: TranscriberTheme.hairline))
+        }
+    }
+
+    /// A row outside the clip keeps no rule that could stand alone above the next visible row.
+    static func rowRuleIsVisible(frame: CGRect?, bottom: CGFloat?, clipHeight: CGFloat) -> Bool {
+        guard let bottom, bottom > 0 else { return false }
+        guard frame.map({ $0.maxY > 0 && $0.minY < clipHeight }) ?? true else { return false }
+        return bottom - TranscriberTheme.hairline < clipHeight
+    }
+
+    /// An invisible rule keeps its identity without leaving a hairline or an accessibility frame.
+    private static func hiddenPlacement(clipHeight: CGFloat) -> NotesDecorationPlacement {
+        NotesDecorationPlacement(
+            point: CGPoint(x: 0, y: clipHeight + 1_000_000),
+            anchor: .topLeading,
+            proposal: .zero)
+    }
+}
+
+/// Describes all decoration content once. Geometry stays in the layout around this equatable view.
+struct NotesDecorationRows: View, Equatable {
+    let rows: [NotesDecorationRow]
+    let isReadOnly: Bool
+    let isLayoutDocument: Bool
+    let counterScope: String
+    let actions: NotesBlockDecorationActions
+
+    static func == (left: Self, right: Self) -> Bool {
+        left.rows == right.rows && left.isReadOnly == right.isReadOnly
+            && left.isLayoutDocument == right.isLayoutDocument
+    }
+
+    var body: some View {
+        let _ = PerformanceCounters.count(.notesDecorationRowsRuns, scope: counterScope)
+        return ForEach(rows, id: \.input.blockID) { row in
+            ForEach(row.parts, id: \.self) { part in
+                decoration(part: part, input: row.input)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func decoration(part: NotesBlockDecorationPart, input: NotesBlockDecorationInput) -> some View {
+        if part == .taskChips, isLayoutDocument, let task = input.task,
+           task.ownerSlug == nil, task.dueDate == nil, task.timestamp == nil {
+            // A task of a template has no owner or date to assign, so its empty chips stay away.
+            EmptyView()
+        } else {
+            NotesBlockDecorationView(part: part, input: input, actions: actions)
+                .equatable()
+                .transcriberPictureState(input.forcedPictureState)
+                .allowsHitTesting(hitTests(part))
+                .accessibilityHidden(part == .rule || part == .divider)
+                .layoutValue(key: NotesDecorationKeyValue.self,
+                             value: NotesDecorationKey(blockID: input.blockID, part: part))
+        }
+    }
+
+    private func hitTests(_ part: NotesBlockDecorationPart) -> Bool {
+        guard !isReadOnly else { return false }
+        switch part {
+        case .taskCheckbox, .taskChips, .decisionTime: return true
+        case .decisionNumber, .bullet, .divider, .rule: return false
+        }
+    }
 }
 
 /// One cheap-to-compare piece of a block's overlay. The parent owns its placement and identity.
@@ -107,7 +300,7 @@ struct NotesBlockDecorationView: View, Equatable {
         let _ = PerformanceCounters.count(.notesDecorationRuns)
         // The block scope attributes a run to its row while the unscoped count measures the overlay.
         let _ = PerformanceCounters.count(.notesDecorationRuns, scope: input.blockID.uuidString)
-        return content.transcriberPictureState(input.forcedPictureState)
+        return content
     }
 
     private var metrics: TranscriberMetrics { TranscriberMetrics(factor: input.zoomFactor) }
@@ -169,4 +362,6 @@ extension PerformanceCounters.Name {
     static let notesEditorRestyles = PerformanceCounters.Name(rawValue: "notesEditorRestyles")
     /// One equatable block decoration described its content again.
     static let notesDecorationRuns = PerformanceCounters.Name(rawValue: "notesDecorationRuns")
+    /// The single equatable list of decoration rows described its content again.
+    static let notesDecorationRowsRuns = PerformanceCounters.Name(rawValue: "notesDecorationRowsRuns")
 }

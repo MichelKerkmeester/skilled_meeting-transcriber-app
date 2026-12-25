@@ -3401,11 +3401,22 @@ struct NotesBlockEditor: View {
         let frames = geometry.frames
         let numbers = NotesEditorLayout.numbers(in: blocks)
         let ruleTargets = NotesEditorLayout.ruleTargets(in: blocks)
+        let rows = decorationRows(blocks: blocks, numbers: numbers, geometry: geometry)
         return ZStack(alignment: .topLeading) {
             ZStack(alignment: .topLeading) {
-                ForEach(blocks, id: \.id) { block in
+                NotesDecorationLayout(geometry: geometry, width: width, clipHeight: height,
+                                      rows: rows, ruleTargets: ruleTargets) {
+                    NotesDecorationRows(rows: rows, isReadOnly: isReadOnly,
+                                        isLayoutDocument: layout != nil,
+                                        counterScope: session.controller.counterScope,
+                                        actions: decorationActions)
+                        .equatable()
+                }
+                // Only the few blocks that draw more than the parts above, so the others cost nothing here.
+                ForEach(blocks.filter { $0.id == geometry.taskHeadingID || $0.kind == .toggle || geometry.drawnBlockIDs.contains($0.id) },
+                        id: \.id) { block in
                     if let frame = frames[block.id] {
-                        blockDecorations(block: block, ruleUnder: ruleTargets[block.id] ?? block.id, number: numbers[block.id], frame: frame, width: width, clipHeight: height, geometry: geometry)
+                        blockDecorations(block: block, frame: frame, width: width, geometry: geometry)
                             .transcriberPictureState(forcedControlState(of: block.id))
                             .allowsHitTesting(!isReadOnly)
                     }
@@ -3575,67 +3586,45 @@ struct NotesBlockEditor: View {
             seek: { id in session.seekTime(for: id) })
     }
 
+    /// The content inputs stay independent of geometry, so a width or hover only moves the layout.
+    private func decorationRows(blocks: [NotesBlock], numbers: [UUID: Int],
+                                geometry: NotesEditorGeometry) -> [NotesDecorationRow] {
+        blocks.compactMap { block in
+            guard geometry.frames[block.id] != nil else { return nil }
+            let input = decorationInput(for: block, number: numbers[block.id], geometry: geometry)
+            var parts: [NotesBlockDecorationPart] = []
+            switch block.kind {
+            case .task:
+                if block.task != nil { parts = [.taskCheckbox, .taskChips, .rule] }
+            case .bulletedList:
+                parts = [.bullet]
+            case .numberedList:
+                parts = [.decisionNumber]
+                if input.timestamp != nil { parts.append(.decisionTime) }
+                // Lines indented under the item belong to it, so its rule stands under the last.
+                parts.append(.rule)
+            case .divider:
+                parts = [.divider]
+            default:
+                break
+            }
+            return NotesDecorationRow(input: input, parts: parts)
+        }
+    }
+
     @ViewBuilder
-    private func blockDecorations(block: NotesBlock, ruleUnder: UUID, number: Int?, frame: CGRect, width: CGFloat,
-                                  clipHeight: CGFloat, geometry: NotesEditorGeometry) -> some View {
+    private func blockDecorations(block: NotesBlock, frame: CGRect, width: CGFloat,
+                                  geometry: NotesEditorGeometry) -> some View {
         let line = geometry.firstLines[block.id]
         let middle = line?.middle ?? frame.midY
         let text = geometry.textBoxes[block.id] ?? frame
-        let input = decorationInput(for: block, number: number, geometry: geometry)
-        let actions = decorationActions
-        if case .task = block.kind, let metadata = block.task {
-            let controlMiddle = geometry.pairMiddles[block.id] ?? middle
-            NotesBlockDecorationView(part: .taskCheckbox, input: input, actions: actions)
-                .equatable()
-                .offset(x: -rem(NotesEditorMetrics.taskCheckboxTapSize - NotesEditorMetrics.taskCheckboxSize) / 2,
-                        y: controlMiddle - rem(NotesEditorMetrics.taskCheckboxTapSize) / 2)
-            // A task of a template has no owner or date to assign, so its empty chips stay away.
-            if layout != nil, metadata.ownerSlug == nil, metadata.dueDate == nil, metadata.timestamp == nil {
-                EmptyView()
-            } else if geometry.chipPlacement == .trailing {
-                NotesBlockDecorationView(part: .taskChips, input: input, actions: actions)
-                    .equatable()
-                    .frame(width: width, alignment: .trailing)
-                    .offset(y: controlMiddle - rem(NotesEditorMetrics.chipHeight) / 2)
-            } else {
-                NotesBlockDecorationView(part: .taskChips, input: input, actions: actions)
-                    .equatable()
-                    .frame(width: max(width - rem(NotesEditorMetrics.taskTextInset), 0), alignment: .leading)
-                    .offset(x: rem(NotesEditorMetrics.taskTextInset), y: text.maxY + TranscriberTheme.spacing8)
-            }
-            rowRule(under: block.id, width: width, clipHeight: clipHeight, geometry: geometry, input: input, actions: actions)
-        } else if case .bulletedList = block.kind {
-            NotesBlockDecorationView(part: .bullet, input: input, actions: actions)
-                .equatable()
-                .offset(y: line.map { $0.baseline - AppFonts.font(size: TranscriberTheme.textSize(NotesEditorMetrics.bodySize)).ascender } ?? frame.minY)
-                .allowsHitTesting(false)
-        } else if case .numberedList = block.kind {
-            NotesBlockDecorationView(part: .decisionNumber, input: input, actions: actions)
-                .equatable()
-                .offset(y: middle - rem(NotesEditorMetrics.taskCheckboxSize) / 2)
-                .allowsHitTesting(false)
-            if input.timestamp != nil {
-                NotesBlockDecorationView(part: .decisionTime, input: input, actions: actions)
-                    .equatable()
-                    .frame(width: width, alignment: .trailing)
-                    .offset(y: middle - rem(NotesEditorMetrics.chipHeight) / 2)
-            }
-            // Lines indented under the item belong to it, so its rule stands under the last of them.
-            rowRule(under: ruleUnder, width: width, clipHeight: clipHeight, geometry: geometry, input: input, actions: actions)
-        } else if case .heading = block.kind {
+        if case .heading = block.kind {
             if block.id == geometry.taskHeadingID {
                 let isBelow = geometry.taskHeadingAccessoryBelow
                 taskHeadingAccessory(isGrouped: false)
                     .frame(width: width, height: rem(NotesEditorMetrics.chipHeight), alignment: isBelow ? .leading : .trailing)
                     .offset(y: isBelow ? text.maxY + TranscriberTheme.spacing8 : middle - rem(NotesEditorMetrics.chipHeight) / 2)
             }
-        } else if block.kind == .divider {
-            NotesBlockDecorationView(part: .divider, input: input, actions: actions)
-                .equatable()
-                .frame(width: width, height: TranscriberTheme.hairline)
-                .offset(x: 0, y: text.midY)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
         } else if block.kind == .toggle {
             // The body always shows below the summary, so the caret points down.
             TranscriberIcon(.caretDown, size: rem(NotesEditorMetrics.dueChipGlyphSize))
@@ -3704,29 +3693,7 @@ struct NotesBlockEditor: View {
     /// keeps no rule in the pane, or its hairline would stand alone above the next row while
     /// its tick, words and chips are out of sight. A row drawn in the clip keeps its rule.
     static func rowRuleIsVisible(frame: CGRect?, bottom: CGFloat?, clipHeight: CGFloat) -> Bool {
-        guard let bottom, bottom > 0 else { return false }
-        guard frame.map({ $0.maxY > 0 && $0.minY < clipHeight }) ?? true else { return false }
-        return bottom - TranscriberTheme.hairline < clipHeight
-    }
-
-    /// The rule under a task or a decision, across the whole text column. Its visibility and
-    /// position remain outside the equatable content.
-    @ViewBuilder
-    private func rowRule(under blockID: UUID, width: CGFloat, clipHeight: CGFloat,
-                         geometry: NotesEditorGeometry, input: NotesBlockDecorationInput,
-                         actions: NotesBlockDecorationActions) -> some View {
-        let bottom = geometry.blockBottoms[blockID]
-        if Self.rowRuleIsVisible(frame: geometry.frames[blockID], bottom: bottom,
-                                 clipHeight: clipHeight), let bottom {
-            NotesBlockDecorationView(part: .rule, input: input, actions: actions)
-                .equatable()
-                .frame(width: width, height: TranscriberTheme.hairline)
-                .offset(x: 0, y: bottom - TranscriberTheme.hairline)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-        } else {
-            EmptyView()
-        }
+        NotesDecorationLayout.rowRuleIsVisible(frame: frame, bottom: bottom, clipHeight: clipHeight)
     }
 
     private func taskChips(block: NotesBlock, metadata: NotesTaskMetadata) -> some View {
