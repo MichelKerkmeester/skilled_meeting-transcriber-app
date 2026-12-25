@@ -3057,7 +3057,7 @@ struct SettingsView: View {
                     onOpenPage: controller.openWidgetsPage,
                     renderState: widgetsEditorRender
                 )
-                .padding(.top, rem(SettingsFormMetrics.headinglessTopSpacing))
+                .padding(.top, rem(SettingsFormMetrics.cardHeadingTopSpacing))
                 .id(SettingsSearchIndex.anchor("Widgets"))
                 .accessibilityElement(children: .contain)
                 .accessibilityLabel("Widgets")

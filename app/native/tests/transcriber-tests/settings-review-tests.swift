@@ -377,6 +377,15 @@ struct SettingsReviewTests {
         #expect(close.lowerBound < next.lowerBound)
     }
 
+    // Fails when the Widgets heading crowds the Themes card and reads as part of it.
+    @Test("The Widgets heading keeps the card heading gap above it")
+    func widgetsHeadingKeepsCardGap() throws {
+        #expect(SettingsFormMetrics.cardHeadingTopSpacing == 24)
+        let view = try Self.source("settings-view.swift")
+        #expect(view.contains(".padding(.top, rem(SettingsFormMetrics.cardHeadingTopSpacing))\n                .id(SettingsSearchIndex.anchor(\"Widgets\"))"))
+        #expect(!view.contains(".padding(.top, rem(SettingsFormMetrics.headinglessTopSpacing))\n                .id(SettingsSearchIndex.anchor(\"Widgets\"))"))
+    }
+
     @Test("The glyph buttons of a header row and of the hook script carry spoken names")
     func glyphButtonsAreNamed() throws {
         let view = try Self.source("settings-view.swift")
