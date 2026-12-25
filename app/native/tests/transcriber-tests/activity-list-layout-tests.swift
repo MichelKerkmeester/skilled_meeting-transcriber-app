@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import AppKit
 import Foundation
+import SwiftUI
 import TranscriberCore
 import Testing
 @testable import TranscriberApp
@@ -420,6 +421,41 @@ extension ActivityRowTests {
         let window = probe.window.frame
         #expect(abs((text.frame.minX - window.minX) - 76 * factor) <= 2, "detail starts at \(text.frame.minX - window.minX)")
         #expect(text.frame.maxX <= window.maxX - 140 * factor + 2, "detail ends at \(text.frame.maxX - window.maxX)")
+    }
+
+    @Test("An opened dictation starts its text on the row's own line, clear of what ends the line")
+    @MainActor
+    func openedTextSharesTheRowLine() async throws {
+        let factor = TranscriberTheme.zoom.factor
+        let caretRoom = rem(TranscriberListMetrics.caretHitSize) + TranscriberTheme.spacing10
+        let base = rem(140)
+        #expect(ActivityRowView.openedTrailingInset(base: base, endWidth: 0, caretRoom: caretRoom) == base)
+        #expect(ActivityRowView.openedTrailingInset(base: base, endWidth: rem(40), caretRoom: caretRoom) == base)
+        // A search adds its count's columns, which carry the app chip past the usual inset.
+        #expect(ActivityRowView.openedTrailingInset(base: base, endWidth: rem(135), caretRoom: caretRoom)
+            == rem(TranscriberListMetrics.rowInset) + caretRoom + rem(135) + TranscriberTheme.spacing8)
+
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("activity-opened-\(UUID())")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let database = DictationStore(databaseURL: directory.appendingPathComponent("test.db"))
+        try database.migrateIfNeeded()
+        let configStore = makeTestConfigStore(supportDirectory: directory)
+        configStore.save(AppConfig())
+        let controller = TranscriberController(runtime: .init(repoRoot: directory, menuIcon: nil, appIcon: nil, bundlePath: nil),
+                                               dictationStore: database, configStore: configStore)
+        let entry = ActivityFixture.dictation(text: "Send the harbour notes to the design channel.", app: "Notes")
+        let row = ActivityListLogic.row(for: entry, showsKind: false, locale: ActivityFixture.gb, timeZone: ActivityFixture.utc)
+        let view = ActivityRowView(row: row, entry: entry, isSelected: true, isExpanded: true, controller: controller,
+                                   onSelect: {}, onActivate: {}, showsCaret: true)
+        let probe = RenderedViewProbe(view.frame(maxHeight: .infinity, alignment: .top),
+                                      width: 700 * factor, height: 240 * factor)
+        defer { probe.close() }
+        await probe.settle()
+        let text = try #require(probe.nodes.first { ($0.label ?? $0.value ?? "").contains("harbour") })
+        // Under the line it would start a whole row height and a gap down.
+        let top = probe.window.frame.maxY - text.frame.maxY
+        #expect(top >= 0 && top < rem(TranscriberListMetrics.rowHeight) / 2, "the text starts \(top) down")
     }
 
     @Test("The notice close button keeps a 24 point target and the Dictations bar counts the whole filtered library")

@@ -7,6 +7,15 @@ import CoreText
 import SwiftUI
 
 // MARK: - 1. LIST ROW
+extension VerticalAlignment {
+    private enum TranscriberLeadingTextBaseline: AlignmentID {
+        static func defaultValue(in context: ViewDimensions) -> CGFloat { context[.firstTextBaseline] }
+    }
+
+    /// The baseline of a list row's leading time, for what a caller starts on the row's own line.
+    static let transcriberLeadingTextBaseline = VerticalAlignment(TranscriberLeadingTextBaseline.self)
+}
+
 /// The numbers of a Raycast list: one 36 point line per item, a 13 point title and a 56 point
 /// time column.
 enum TranscriberListMetrics {
@@ -405,6 +414,9 @@ struct TranscriberListRow: View {
     var titleColumnWidth: CGFloat? = nil
     /// Words of a search to highlight in the title, so a reader sees why a row came back.
     var titleHighlights: [String] = []
+    /// True marks a title's matches only where they are whole words, for a row whose match count
+    /// was made word by word. A row listed for part of a word keeps marking that part.
+    var titleMatchesWholeWords = false
     /// Words of a search to highlight in the subtitle, so a reader sees why a row came back.
     var subtitleHighlights: [String] = []
     /// Words of a search to highlight in the excerpt line.
@@ -443,6 +455,10 @@ struct TranscriberListRow: View {
     var showsDropLine = false
     /// True for a row of a raised panel or sheet.
     var onRaisedSurface = false
+    /// False for a row whose caller lights a taller plate, around the line and what it opens.
+    var drawsPlate = true
+    /// Reports the drawn width of the trailing accessories, for a caller that sets text beside them.
+    var onEndWidthChange: ((CGFloat) -> Void)? = nil
     let onSelect: () -> Void
     let onActivate: () -> Void
     @State private var isHovering = false
@@ -549,8 +565,12 @@ struct TranscriberListRow: View {
         .frame(maxWidth: .infinity,
                minHeight: rem(rowHeight ?? ((avatars == nil && lines.belowForm == nil) ? TranscriberListMetrics.rowHeight : TranscriberListMetrics.avatarRowHeight)),
                alignment: .leading)
-        .background(TranscriberSelectionPlate(isSelected: showsSelected, isHovering: showsHovering,
-                                         radius: TranscriberTheme.cornerMedium, onRaisedSurface: onRaisedSurface))
+        .background {
+            if drawsPlate {
+                TranscriberSelectionPlate(isSelected: showsSelected, isHovering: showsHovering,
+                                     radius: TranscriberTheme.cornerMedium, onRaisedSurface: onRaisedSurface)
+            }
+        }
         .transcriberFocusRing(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium),
                               isFocused: isFocused, placement: .inside)
         .overlay(alignment: .top) {
@@ -583,6 +603,7 @@ struct TranscriberListRow: View {
                     .foregroundStyle(ink(TranscriberTheme.listAsh))
                     .lineLimit(1)
                     .frame(width: rem(TranscriberListMetrics.leadingTextWidth), alignment: .leading)
+                    .alignmentGuide(.transcriberLeadingTextBaseline) { $0[.firstTextBaseline] }
             }
             if let icon {
                 iconView(icon)
@@ -665,6 +686,7 @@ struct TranscriberListRow: View {
                 // time column stays whole beside the higher-priority title. On a one line row
                 // the tags hold their whole word themselves, so there the title gives way.
                 .layoutPriority(1)
+                .modifier(TranscriberRowEndMeasure(report: onEndWidthChange))
             }
             if let caret {
                 caretButton(caret)
@@ -853,7 +875,8 @@ struct TranscriberListRow: View {
         guard !titleHighlights.isEmpty else { return Text(title) }
         return Text(TranscriberSearchHighlightLogic.attributed(
             title, terms: titleHighlights,
-            font: TranscriberTheme.font(size: size, weight: titleWeight)))
+            font: TranscriberTheme.font(size: size, weight: titleWeight),
+            wholeWords: titleMatchesWholeWords))
     }
 
     /// The title with an inline subtitle after it, for the first line of a two-line row.
@@ -1030,6 +1053,20 @@ struct TranscriberListRow: View {
         case .success: return TranscriberTheme.successText
         case .info: return TranscriberTheme.info
         case .accent, .neutral: return TranscriberTheme.listAsh
+        }
+    }
+}
+
+/// Measures a row's trailing accessories only where a caller asks, so other rows carry no geometry read.
+private struct TranscriberRowEndMeasure: ViewModifier {
+    let report: ((CGFloat) -> Void)?
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if let report {
+            content.onGeometryChange(for: CGFloat.self) { $0.size.width } action: { report($0) }
+        } else {
+            content
         }
     }
 }

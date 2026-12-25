@@ -63,6 +63,40 @@ struct TranscriberSearchHighlightTests {
         #expect(apart.count == 2)
     }
 
+    @Test("Whole words leaves a match inside a longer word unmarked, and part of a word marks without it")
+    func wholeWordsOnly() {
+        let text = "Check whether the theme fits, then the2 and (the) end of the."
+        func marked(_ terms: [String], wholeWords: Bool) -> [String] {
+            TranscriberSearchHighlightLogic.ranges(in: text, terms: terms, wholeWords: wholeWords).map { String(text[$0]) }
+        }
+        #expect(marked(["the"], wholeWords: true) == ["the", "the", "the"])
+        #expect(marked(["the"], wholeWords: false).count == 7)
+        // A half typed word has no whole match, so the list that filters by substring asks for parts.
+        #expect(marked(["wheth"], wholeWords: false) == ["wheth"])
+        #expect(marked(["wheth"], wholeWords: true).isEmpty)
+        let tinted = TranscriberSearchHighlightLogic.attributed("whether the end", terms: ["the"], wholeWords: true)
+        #expect(tinted.runs.filter { $0.backgroundColor != nil }.map { String(tinted[$0.range].characters) } == ["the"])
+        let joined = "the team\u{2019}s follow-up"
+        let terms = TranscriberSearchHighlightLogic.terms(in: "team's follow up")
+        #expect(TranscriberSearchHighlightLogic.ranges(in: joined, terms: terms, wholeWords: true)
+            .map { String(joined[$0]) } == ["team\u{2019}s", "follow-up"])
+    }
+
+    @Test("A list row marks whole words in its title only when its caller asks")
+    @MainActor
+    func rowTitleWholeWords() throws {
+        func pixels(_ terms: [String], wholeWords: Bool) throws -> Data {
+            let row = TranscriberListRow(icon: nil, title: "whether", titleHighlights: terms,
+                                         titleMatchesWholeWords: wholeWords, isSelected: false,
+                                         onSelect: {}, onActivate: {})
+            let renderer = ImageRenderer(content: row.frame(width: 240))
+            return try #require(renderer.cgImage?.dataProvider?.data) as Data
+        }
+        let plain = try pixels([], wholeWords: false)
+        #expect(try pixels(["the"], wholeWords: false) != plain)
+        #expect(try pixels(["the"], wholeWords: true) == plain)
+    }
+
     @Test("Explicit match ranges are accepted and merged like term matches")
     func explicitRanges() {
         let text = "Ship the Quillet beta"

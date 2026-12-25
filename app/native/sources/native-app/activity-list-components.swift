@@ -168,16 +168,25 @@ struct ActivityRowView: View {
     /// Draws the row's line only while it stands whole, for a list that ends over "More below".
     /// What the row opens under its line is never hidden.
     var wholeOnly = false
+    /// The drawn width of the line's trailing accessories, read while the row is open.
+    @State private var lineEndWidth: CGFloat = 0
+    @State private var isHoveringOpened = false
 
     /// The searched row's match count, or nil where nothing is counted.
     private var matchCount: Int? {
         row.fixedMatchCount.flatMap { $0 > 0 ? $0 : nil }
     }
 
-    /// An open dictation stands whole under its row, so the cut line above it goes.
-    private var lineTitle: String {
-        isExpanded && row.kind == .dictation && !(row.text ?? "").isEmpty ? "" : row.title
+    /// An open dictation with text, which stands whole in place of its cut line.
+    private var showsOpenedText: Bool {
+        isExpanded && row.kind == .dictation && !(row.text ?? "").isEmpty
     }
+
+    private var lineTitle: String { showsOpenedText ? "" : row.title }
+
+    /// A row that leads with its time stands empty once opened, so the text starts on that line.
+    /// A row with a glyph ends in its time columns, which the text's trailing edge does not clear.
+    private var opensOnItsLine: Bool { showsOpenedText && row.icon == nil }
 
     private var caret: TranscriberRowCaret? {
         guard showsCaret, row.hasDetails else { return nil }
@@ -198,8 +207,28 @@ struct ActivityRowView: View {
         hasIcon ? ActivityListComponentsMetrics.detailsTrailingInset : ActivityListComponentsMetrics.appColumnRoom
     }
 
+    /// The trailing inset of text that shares the row's line: the usual one, widened where the
+    /// accessories reach further in, as a search's count moves the app chip.
+    static func openedTrailingInset(base: CGFloat, endWidth: CGFloat, caretRoom: CGFloat) -> CGFloat {
+        guard endWidth > 0 else { return base }
+        return max(base, rem(TranscriberListMetrics.rowInset) + caretRoom + endWidth + TranscriberTheme.spacing8)
+    }
+
+    /// Asks the line for the width of its end only while text shares the line.
+    private var endWidthReport: ((CGFloat) -> Void)? {
+        guard opensOnItsLine else { return nil }
+        return { lineEndWidth = $0 }
+    }
+
     private var detailsLeadingInset: CGFloat {
         Self.detailsLeadingInset(hasIcon: row.icon != nil)
+    }
+
+    private var detailsTrailingInset: CGFloat {
+        let base = Self.detailsTrailingInset(hasIcon: row.icon != nil)
+        // A line that lost its accessories reports no new width, so the last one no longer holds.
+        return opensOnItsLine && !accessories.isEmpty
+            ? Self.openedTrailingInset(base: base, endWidth: lineEndWidth, caretRoom: caretRoom) : base
     }
 
     /// The accessories, with the empty columns that hold the match count's room.
@@ -213,17 +242,25 @@ struct ActivityRowView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        // One set of children under either layout, so opening a row never rebuilds its line.
+        let layout = opensOnItsLine
+            ? AnyLayout(ZStackLayout(alignment: Alignment(horizontal: .leading,
+                                                          vertical: .transcriberLeadingTextBaseline)))
+            : AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+        layout {
             TranscriberListRow(
                 icon: row.icon,
                 title: lineTitle,
                 titleHighlights: highlightTerms.isEmpty ? row.searchTerms : highlightTerms,
+                titleMatchesWholeWords: matchCount != nil,
                 leadingText: row.icon == nil ? ActivityListLogic.alignedTime(row.time) : nil,
                 accessories: accessories,
                 isSelected: isSelected,
                 accessibilityHint: row.primary.label,
                 caret: caret,
                 reservesCaretSlot: reservesCaretSlot,
+                drawsPlate: !opensOnItsLine,
+                onEndWidthChange: endWidthReport,
                 onSelect: onSelect,
                 onActivate: onActivate
             )
@@ -250,15 +287,24 @@ struct ActivityRowView: View {
                 onSelect: onSelect,
                 onClose: onMenuClose
             )
+            // The line alone: what it opens is drawn also while the window's edge cuts the line.
             .modifier(ActivityWholeLine(isOn: wholeOnly))
             if isExpanded {
                 ActivityDetailsView(entry: entry, controller: controller)
                     .padding(.leading, detailsLeadingInset)
                     // The text ends before the app chip's column.
-                    .padding(.trailing, Self.detailsTrailingInset(hasIcon: row.icon != nil))
-                    .padding(.vertical, TranscriberTheme.spacing8)
+                    .padding(.trailing, detailsTrailingInset)
+                    .padding(.top, opensOnItsLine ? 0 : TranscriberTheme.spacing8)
+                    .padding(.bottom, TranscriberTheme.spacing8)
             }
         }
+        // Text that starts on the line shares its plate, so the plate's edge never crosses the words.
+        .background {
+            if opensOnItsLine {
+                TranscriberSelectionPlate(isSelected: isSelected, isHovering: isHoveringOpened)
+            }
+        }
+        .onHover { isHoveringOpened = opensOnItsLine && $0 }
     }
 }
 

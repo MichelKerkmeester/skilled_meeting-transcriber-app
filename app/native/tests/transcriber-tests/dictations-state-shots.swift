@@ -80,11 +80,11 @@ enum DictationsStateShots {
         }).opening { fixture, _ in fixture.appState.failedDictations = failed }
     }
 
-    /// The long dictation opened in place, so its whole text stands below the cleared row line.
+    /// The long dictation opened in place, so its whole text starts on the cleared row line.
     private static func longOpen() -> Shot {
         let text = String(repeating: "The harbour lantern draft needs one more pass before the review on Friday. ", count: 14)
         return Shot(name: "15j-dictations-long-open",
-                    state: "The long dictation opened among the short ones: the row line clears and its whole text stands under it 76 u inside the plate",
+                    state: "The long dictation opened among the short ones: its whole text starts on the row line, on the baseline of the time and 76 u inside the plate",
                     size: window, view: { _ in
             guard let fixture = try? Fixture.make(empty: true) else {
                 Issue.record("15j-dictations-long-open has no library")

@@ -72,8 +72,9 @@ enum TranscriberSearchHighlightLogic {
     }
 
     /// Ranges in `text` that match any term, case and diacritic insensitive, merged where they
-    /// overlap, touch or sit across one joining mark, in text order.
-    static func ranges(in text: String, terms: [String]) -> [Range<String.Index>] {
+    /// overlap, touch or sit across one joining mark, in text order. `wholeWords` keeps only the
+    /// matches that are words of their own, for a surface whose count was made word by word.
+    static func ranges(in text: String, terms: [String], wholeWords: Bool = false) -> [Range<String.Index>] {
         var found: [Range<String.Index>] = []
         for term in terms where !term.isEmpty {
             var start = text.startIndex
@@ -100,6 +101,8 @@ enum TranscriberSearchHighlightLogic {
                 }
             }
         }
+        // Each match is judged before the merge, so a word inside another never widens a run.
+        if wholeWords { found.removeAll { !standsAlone($0, in: text) } }
         return merged(found, in: text)
     }
 
@@ -115,8 +118,10 @@ enum TranscriberSearchHighlightLogic {
     /// as well as on a plain one. Passing `font` also sets a medium weight font on each match so
     /// a SwiftUI `Text` draws the weight directly.
     static func attributed(_ text: String, terms: [String], font: Font? = nil,
-                           background: Color = TranscriberTheme.searchHighlight) -> AttributedString {
-        attributed(text, ranges: ranges(in: text, terms: terms), font: font, background: background)
+                           background: Color = TranscriberTheme.searchHighlight,
+                           wholeWords: Bool = false) -> AttributedString {
+        attributed(text, ranges: ranges(in: text, terms: terms, wholeWords: wholeWords), font: font,
+                   background: background)
     }
 
     static func attributed(_ text: String, ranges explicitRanges: [Range<String.Index>], font: Font? = nil,
@@ -184,6 +189,15 @@ enum TranscriberSearchHighlightLogic {
         // The custom weight attribute does not reach SwiftUI's text renderer, so a passed font
         // also sets the medium weight on the range directly, as the attributed builder does.
         if let font { result[range].font = font.weight(matchWeight) }
+    }
+
+    /// Whether no letter or number stands directly before or after the match.
+    private static func standsAlone(_ range: Range<String.Index>, in text: String) -> Bool {
+        func isWordCharacter(_ character: Character) -> Bool { character.isLetter || character.isNumber }
+        if range.lowerBound > text.startIndex, isWordCharacter(text[text.index(before: range.lowerBound)]) {
+            return false
+        }
+        return range.upperBound == text.endIndex || !isWordCharacter(text[range.upperBound])
     }
 
     /// Whether one joining mark alone sits between two matches, as the hyphen of "follow-up"
