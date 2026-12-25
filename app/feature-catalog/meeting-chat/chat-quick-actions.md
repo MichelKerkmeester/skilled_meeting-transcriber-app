@@ -27,7 +27,7 @@ The menu lists the actions by label: "My next steps", "Decisions", "Draft follow
 
 "Weekly recap" narrows the current date filter to the last seven days and names the start and end dates in the question. When the filter does not overlap those days, the prepared text asks the user to adjust the date filter and the prepared scope keeps an empty range instead of widening.
 
-A new chat also shows four first questions. They stand in one row only where each column has 160 points, else in two rows of two.
+A new chat also shows four first questions. They stand in one row only where each column has 160 points, else in two rows of two, else in one column of four rows.
 
 ---
 
