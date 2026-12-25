@@ -1848,7 +1848,7 @@ Asked on 25 December at about 08:35 whether the design rounds should stop at rou
 
 Said on 25 December at about 08:54: "Only use muse ember btw as its vheaper than deepseek on opencode go". DeepSeek is no longer used, as a fallback or for the comparison. This cancels the DeepSeek design round and the identical briefs of Q112 before any of them had a result. The one judge compares speed round 5, which DeepSeek had finished building, with speed round 6 on Muse Ember. For design there is no comparison left, and rounds 14 to 16 all run on Muse Ember.
 
-### Q116 to Q126
+### Q116 to Q127
 
 - Q116, 25 December about 09:51: "btw opencode go is running out of usage so we need to pause all work". Every loop stopped until 10:45.
 - Q117 and Q121: clearer section names in Models and Shortcuts, and a conflict button that acts. Planned as packet 134. Q123 settles its open point: Shift-Command-R stays with "Start or stop meeting recording", Resume recording moves to Option-Command-R.
@@ -1857,6 +1857,7 @@ Said on 25 December at about 08:54: "Only use muse ember btw as its vheaper than
 - Q120: "reduce , make transparent", the full screen notice is see-through also with Reduce transparency on. Planned as packet 135.
 - Q125, about the version installed at 10:16: resizing is "Still laggy". Resizing stays first in the speed loop, which now has to measure what a person sees.
 - Q126, 25 December about 10:45, to whether the pause should stay: "Vibe has api usage left in subcription plan if you use cli pi bolt itnwill use that, but lets only ise mistral 5 flash high through it". Work goes on. Every worker, screens included, is Mistral 5 Flash at high through Pi on the allowance of the plan. Nothing runs on opencode-go, which replaces Q109 and Q115 for now and cancels the model comparison of Q112. When the allowance ends all workers pause and nothing is bought.
+- Q127, 25 December about 10:55: "Prioritie widget depreciation". Packet 136 is built at once, before packet 134.
 
 ## Appendix: Goal Decisions Before the 2026-12-21 Cut
 
