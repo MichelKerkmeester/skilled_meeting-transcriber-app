@@ -39,9 +39,9 @@ While a meeting records, the path bar layout chooser selects My notes only, the 
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/live-transcript-view.swift` | Handler | line 333: LiveTranscriptView renders the live caption list and its copy control |
-| `native/sources/native-app/live-transcript-view.swift` | Handler | line 164: LiveTranscriptPresentationModel appends new captions to the message rows |
-| `native/sources/native-app/live-transcript-view.swift` | Handler | line 541: LiveProvisionalSpeakerNames keeps a display-only name for each remote line a voice match recognized |
+| `native/sources/native-app/live-transcript-view.swift` | Handler | line 477: LiveTranscriptView renders the live caption list and its copy control |
+| `native/sources/native-app/live-transcript-view.swift` | Handler | line 177: LiveTranscriptPresentationModel appends new captions to the message rows |
+| `native/sources/native-app/live-transcript-view.swift` | Handler | line 687: LiveProvisionalSpeakerNames keeps a display-only name for each remote line a voice match recognized |
 | `native/sources/native-app/live-recording-transcript-pane.swift` | Handler | line 27: LiveRecordingTranscriptPane passes the saved transcript prefix and the live text to the view |
 | `native/sources/native-app/controller.swift` | Handler | Appends transcribed chunks and streaming tails to the app state |
 | `native/sources/native-app/app-state.swift` | Shared | line 314: liveMeetingTranscript holds the committed live text |

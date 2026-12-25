@@ -38,7 +38,7 @@ With voice memory off a confirmed name still follows its voice to the new label.
 | `native/sources/native-app/speaker-retranscription-naming.swift` | Handler | line 17: SpeakerRetranscriptionNaming plans the new rows before the summary and applies them once the transcript is saved |
 | `native/sources/native-app/speaker-retranscription-remap.swift` | Shared | line 11: SpeakerRetranscriptionRemap derives the rows from the voices of the new pass instead of its labels |
 | `native/sources/native-app/meeting-dropped-speaker-names-view.swift` | Handler | line 137: MeetingDroppedSpeakerNamesList draws each unmatched person with the "Assign to…" menu and the dismiss button |
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 489: droppedSpeakerNames holds the model the transcript view reads |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 495: droppedSpeakerNames holds the model the transcript view reads |
 | `native/sources/native-app/controller.swift` | Handler | Runs the plan after diarization and again after the transcript and the notes are saved |
 | `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | Reads the unmatched people of a meeting and deletes one when the user dismisses it |
 
