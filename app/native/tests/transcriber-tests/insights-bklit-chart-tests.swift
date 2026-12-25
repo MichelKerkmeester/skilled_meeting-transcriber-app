@@ -448,7 +448,7 @@ struct InsightsBklitChartTests {
         let modelRow = try #require(view.range(of: "private func modelRow"))
         let modelEnd = try #require(view.range(of: "private func pairLayout", range: modelRow.upperBound..<view.endIndex))
         let models = String(view[modelRow.lowerBound..<modelEnd.lowerBound])
-        #expect(models.contains("modelBreakdownCard(data, narrow: narrow, tight: tight, stretches: stretches)"))
+        #expect(models.contains("modelBreakdownCard(data, inputs: inputs, stretches: stretches)"))
     }
 
     @Test("Breakdown rows stay visual and the chart tooltip fades with the tooltip roles")
