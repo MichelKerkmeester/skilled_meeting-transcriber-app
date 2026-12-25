@@ -2777,7 +2777,7 @@ Swift: `TranscriberTranscriptTurn` in `design-system/molecules/transcript-turn.s
 
 #### Recording bar
 
-The live recording state row of the meeting page. Tier 1, a single molecule. Follows [Untitled UI button](https://www.untitledui.com/react/components/buttons) and badge patterns.
+The live recording state row of the meeting page. Tier 1, a single organism. Follows [Untitled UI button](https://www.untitledui.com/react/components/buttons) and badge patterns.
 
 **Anatomy.** A recording dot, state word, tabular timer, divider, capture mode chip, the wave of what the meeting records and the Mark, Pause and Stop buttons.
 
