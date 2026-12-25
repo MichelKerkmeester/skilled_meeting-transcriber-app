@@ -46,7 +46,7 @@ An "Options" section of its own under the table, which the column headings leave
 |---|---|---|
 | `native/sources/native-app/shortcuts-view.swift` | Handler | line 16: ShortcutsView declares the table, the record and save path, the Options group and the action panel |
 | `native/sources/native-app/shortcuts-table-layout.swift` | Shared | `ShortcutsTableLogic` builds the rows from the global shortcuts, the main menu and the list keys. `ShortcutConflictLogic` writes the conflict note and `nextConflict` visits each conflict in table order |
-| `native/sources/native-app/shortcuts-table-layout.swift` | Shared | line 711: ShortcutsTableWidthDecisions holds the three width classes and the whole-point width the table decides from its page, so a resize step inside one class and one whole point writes nothing and builds no row again |
+| `native/sources/native-app/shortcuts-table-layout.swift` | Shared | line 715: ShortcutsTableWidthDecisions holds the three width classes and the whole-point width the table decides from its page, so a resize step inside one class and one whole point writes nothing and builds no row again |
 | `native/sources/native-app/hotkey-shortcut-recorder.swift` | Shared | `HotkeyShortcutRecorder` captures the key press, reports the held modifiers and a rejected chord, clears on Delete and releases the capture |
 | `native/sources/native-app/shortcut-assignment.swift` | Shared | `ShortcutAssignment` names each target with its setting id and its stored key |
 | `native/sources/native-app/controller.swift` | Handler | `applySetting` verifies and stores a captured shortcut. `resetShortcutDefaults` restores the defaults |
