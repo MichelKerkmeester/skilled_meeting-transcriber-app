@@ -14,7 +14,7 @@ version: 1.1.0.0
 
 ## 1. OVERVIEW
 
-Achievements turn library milestones into tiered badges on eight tracks: meetings captured, hours transcribed, words dictated, notes written, people met, dictionary terms, templates used and day streaks. Each track has six tiers with a count, a title and the date it was unlocked.
+Achievements turn library milestones into tiered badges on eight tracks: meetings captured, hours transcribed, words dictated, notes written, people met, dictionary terms, templates used and day streak. Each track has six tiers with a count, a title and the date it was unlocked.
 
 When a refresh of the history totals crosses a new tier, the dashboard shows one celebration card for the highest new tier. The card carries the badge, the tier title, what the next tier asks, a progress bar, the tier steps, the GitHub star and coffee asks the user has not given yet, Later and View in Insights. Insights lists every track in its Achievements section, and a tile opens the same card as a detail with Share image.
 

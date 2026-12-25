@@ -61,7 +61,7 @@ The chart footer names its peak by what a bar holds: Busiest day, Busiest week w
 | `native/sources/native-app/design-system/organisms/bar-chart.swift` | Design system | line 320: TranscriberBarChart and `TranscriberBarChartLogic` draw Daily activity |
 | `native/sources/native-app/design-system/organisms/calendar-heatmap.swift` | Design system | line 195: TranscriberCalendarHeatmap and `TranscriberCalendarHeatmapLogic` draw Dictation streaks |
 | `native/sources/native-app/sidebar-order.swift` | Shared | The sidebar tab is labeled "Insights" |
-| `native/sources/native-app/design-system/molecules/stats-line.swift` | Handler | `TranscriberStatsLine` figures call `onSelect` to open a section |
+| `native/sources/native-app/design-system/molecules/stats-line.swift` | Design system | `TranscriberStatsLine` figures call `onSelect` to open a section |
 
 ### Validation And Tests
 
