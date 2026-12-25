@@ -9,7 +9,6 @@ trigger_phrases:
   - "block handle"
 version: 1.0.0.0
 ---
----
 
 # Rich text notes editor
 
@@ -62,6 +61,8 @@ The Action items heading carries the count of done tasks, a meter and the **By o
 | `native/tests/transcriber-tests/notes-markdown-corpus-tests.swift` | Automated test | Checks the byte-identical Markdown round trip and extensions |
 | `native/tests/transcriber-tests/notes-block-editor-spike-tests.swift` | Automated test | Checks the TextKit 2 single-view engine capabilities |
 | `native/tests/transcriber-tests/meeting-mark-moment-tests.swift` | Automated test | Checks the clock prefix of a mark, its zero padding, its time zone and the new line it starts |
+
+---
 
 ## 4. SOURCE METADATA
 
