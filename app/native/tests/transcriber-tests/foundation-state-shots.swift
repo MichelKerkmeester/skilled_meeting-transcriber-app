@@ -277,6 +277,7 @@ enum FoundationStateShots {
                         TranscriberListRow(icon: .symbol("folder"), title: folder, isSelected: folder == "Hiring", onSelect: {}, onActivate: {})
                     }
                 }
+                .padding(.horizontal, TranscriberTheme.spacing12)
                 .frame(width: rem(268))
                 TranscriberDivider(orientation: .vertical, tone: .list)
                 emptyGroup(actions: 1).frame(maxWidth: .infinity, maxHeight: .infinity)
