@@ -27,7 +27,7 @@ A computer use run reaches these tools when the planner chooses a browser action
 
 `listTabs` reads the title, the URL and the active flag of every tab and returns one line per tab. With no open tab it returns "No browser tabs". `activateTab` selects a tab and brings its window to the front. `openNewTab` opens a tab in the front window. `navigate` writes the address into the requested tab. `navigateScript` falls back to the active tab when the index is out of range and reports "used active tab fallback".
 
-`pageText` returns the body text of the tab. `queryDOM` returns the matched nodes with their text and the requested attributes. Both run read-only JavaScript through Apple Events. A navigation to an address that is not http or https returns "Confirm: unsafe navigation URL" instead of navigating.
+`pageText` returns the body text of the tab. `queryDOM` returns the matched nodes with their text and the requested attributes. Both run read-only JavaScript through Apple Events. A navigation to an address that is not http or https fails validation before it runs: the executor returns `unsupported` with "navigate_url requires a safe http or https url" ("navigate_active_browser_tab requires a safe http or https url" for the active-tab call) and the run ends failed with that message.
 
 ### Process and failures
 
