@@ -303,27 +303,31 @@ enum TodayHeaderLogic {
     static let wordsGap: CGFloat = 6
     static let disclosureIconBox: CGFloat = 15
 
+    /// How the date reads: the weekday and month in full, both shortened, or not at all.
+    enum DateForm: Hashable {
+        case full, short, none
+    }
+
     /// What the next-meeting key draws as: the cap with its words, the bare cap, or nothing.
     /// The key itself works in every form.
     enum Hint: Hashable {
         case words, cap, none
     }
 
-    /// One one-row form of the header: whether the date stands, how many parts of the count line
+    /// One one-row form of the header: how the date reads, how many parts of the count line
     /// stay from the leading end, what the next-meeting hint draws and whether the name of the next
     /// meeting is cut.
     struct Form: Hashable {
-        let showsDate: Bool
+        let date: DateForm
         let parts: Int
         let hint: Hint
         var shortensTitle = false
     }
 
-    /// The one-row forms, widest first. The hint leaves before the date, because the date stands
-    /// nowhere else while the key is listed with the shortcuts and the next card shows what it
-    /// joins. With the date kept, the count line loses its parts from the trailing end, and each
-    /// shorter line takes the hint back where it fits beside the date. The bare cap stands last,
-    /// so it never stands without its words beside a date.
+    /// The one-row forms, widest first. The next-meeting hint is an action to click, so it stays as
+    /// long as it can: the date shortens for it, then its words leave and the bare cap stands, and
+    /// then the count line loses its parts from the trailing end. Only a header without any count
+    /// drops the hint, and the date leaves last, because it stands nowhere else.
     ///
     /// The line that names the next meeting is no part to drop, since that meeting stands nowhere
     /// else. The counts leave before it, then its name is cut while the time stays whole, and where
@@ -332,13 +336,14 @@ enum TodayHeaderLogic {
     static func forms(parts: Int, namesNext: Bool = false) -> [Form] {
         let counts = stride(from: parts, through: 0, by: -1)
         if namesNext {
-            return counts.map { Form(showsDate: true, parts: $0, hint: .none) }
-                + [Form(showsDate: true, parts: 0, hint: .none, shortensTitle: true)]
+            return counts.map { Form(date: .full, parts: $0, hint: .none) }
+                + [Form(date: .full, parts: 0, hint: .none, shortensTitle: true)]
         }
-        return counts.flatMap { [Form(showsDate: true, parts: $0, hint: .words),
-                                 Form(showsDate: true, parts: $0, hint: .none)] }
-            + counts.map { Form(showsDate: false, parts: $0, hint: .words) }
-            + [Form(showsDate: false, parts: 0, hint: .cap)]
+        return counts.flatMap { [Form(date: .full, parts: $0, hint: .words),
+                                 Form(date: .short, parts: $0, hint: .words),
+                                 Form(date: .short, parts: $0, hint: .cap)] }
+            + [Form(date: .short, parts: 0, hint: .none),
+               Form(date: .none, parts: 0, hint: .cap)]
     }
 
     /// What stands before the name of the next meeting: the counts that are left.
@@ -799,9 +804,9 @@ struct TodayOverviewBand: View {
         .accessibilityLabel("Today")
     }
 
-    /// The header gives up its parts in one order, each part whole: the next-meeting hint before a
-    /// part of the count line, the parts from the trailing end, and only then the date. The hint
-    /// returns wherever it fits beside the date. The Finished disclosure, the arrows and the fold caret
+    /// The header gives up its parts in one order, each part whole: the date shortens, the hint of the
+    /// next meeting keeps its cap without its words, the counts leave from the trailing end, and only
+    /// then the hint and the date go. The Finished disclosure, the arrows and the fold caret
     /// stay whole, and no word is cut mid-word, except the name of a next meeting on a later day,
     /// which ends in an ellipsis so that its time stays. Each form asks for the width
     /// `TodayHeaderLogic` gives it, so one pane width picks one form at every zoom.
@@ -810,7 +815,7 @@ struct TodayOverviewBand: View {
         let next = overview.next
         return ViewThatFits(in: .horizontal) {
             ForEach(TodayHeaderLogic.forms(parts: parts.count, namesNext: next != nil), id: \.self) { form in
-                headerRow(parts: Array(parts.prefix(form.parts)), showsDate: form.showsDate, hint: form.hint,
+                headerRow(parts: Array(parts.prefix(form.parts)), date: form.date, hint: form.hint,
                           next: next, shortensTitle: form.shortensTitle)
             }
             twoLineHeader(parts: parts, next: next)
@@ -825,11 +830,11 @@ struct TodayOverviewBand: View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
             HStack(spacing: MeetingsTodayOverviewMetrics.headerSpacing) {
                 ViewThatFits(in: .horizontal) {
-                    headerText(parts, showsDate: true)
-                    headerText(Array(parts.prefix(1)), showsDate: true)
-                    headerText([], showsDate: true)
-                    headerText(Array(parts.prefix(1)), showsDate: false)
-                    headerText([], showsDate: false)
+                    headerText(parts, date: .full)
+                    headerText(Array(parts.prefix(1)), date: .full)
+                    headerText([], date: .full)
+                    headerText(Array(parts.prefix(1)), date: .none)
+                    headerText([], date: .none)
                 }
                 Spacer(minLength: 0)
                 if !overview.isEmpty { foldButton }
@@ -861,18 +866,22 @@ struct TodayOverviewBand: View {
         return parts
     }
 
-    private var dayText: String {
-        overview.day.formatted(.dateTime.weekday(.wide).day().month(.wide))
+    private func dayText(_ form: TodayHeaderLogic.DateForm) -> String? {
+        switch form {
+        case .full: overview.day.formatted(.dateTime.weekday(.wide).day().month(.wide))
+        case .short: overview.day.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
+        case .none: nil
+        }
     }
 
-    private func headerRow(parts: [String], showsDate: Bool, hint: TodayHeaderLogic.Hint,
+    private func headerRow(parts: [String], date: TodayHeaderLogic.DateForm, hint: TodayHeaderLogic.Hint,
                            next: TodayNextLine?, shortensTitle: Bool) -> some View {
         let showsControls = !overview.isEmpty
         let showsFinished = showsControls && disclosureInHeader && !foldsAway && finishedGroup.showsDisclosure
         let showsHint = showsControls && hint != .none
             && TodayFinishedGroupLogic.showsNextMeetingHint(upcomingCount: overview.upcomingCount)
         let width = TodayHeaderLogic.rowWidth(
-            date: showsDate ? dayText : nil, parts: parts,
+            date: dayText(date), parts: parts,
             finished: showsFinished ? finishedGroup.disclosureLabel : nil,
             showsArrows: showsControls && !foldsAway && showsStripArrows,
             shortcut: showsHint ? MeetingsBottomEdge.todayShortcut.label : nil,
@@ -881,7 +890,7 @@ struct TodayOverviewBand: View {
             showsFold: showsControls && onToggleFold != nil,
             next: next, shortensTitle: shortensTitle)
         return HStack(spacing: 0) {
-            headerText(parts, showsDate: showsDate, next: next, shortensTitle: shortensTitle)
+            headerText(parts, date: date, next: next, shortensTitle: shortensTitle)
                 .layoutPriority(1)
             Spacer(minLength: rem(TodayHeaderLogic.wordsGap))
             if showsControls {
@@ -896,7 +905,7 @@ struct TodayOverviewBand: View {
         .frame(idealWidth: rem(width), maxWidth: .infinity, alignment: .leading)
     }
 
-    private func headerText(_ parts: [String], showsDate: Bool, next: TodayNextLine? = nil,
+    private func headerText(_ parts: [String], date: TodayHeaderLogic.DateForm, next: TodayNextLine? = nil,
                             shortensTitle: Bool = false) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: MeetingsTodayOverviewMetrics.headerSpacing) {
             Text("Today")
@@ -904,11 +913,12 @@ struct TodayOverviewBand: View {
                 .foregroundStyle(TranscriberTheme.textPrimary)
                 .accessibilityAddTraits(.isHeader)
                 .fixedSize()
-            if showsDate {
-                Text(dayText)
+            if let day = dayText(date) {
+                Text(day)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .fixedSize(horizontal: true, vertical: false)
+                    .accessibilityLabel(dayText(.full) ?? day)
             }
             if let next {
                 nextMeetingLine(parts, next, shortensTitle: shortensTitle)

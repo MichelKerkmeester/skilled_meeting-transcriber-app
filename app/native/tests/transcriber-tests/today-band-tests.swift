@@ -848,34 +848,49 @@ struct TodayBandPageTests {
         #expect(source.contains(".padding(.bottom, TranscriberTheme.spacing4)\n            .frame(maxWidth: .infinity, alignment: .topLeading)"))
     }
 
-    @Test("A tight header drops the Command-T hint, then the count parts, and only then the date")
+    @Test("A tight header shortens the date and the Command-T hint before a count leaves, and drops the date last")
     func headerLadder() {
         typealias Form = TodayHeaderLogic.Form
         #expect(TodayHeaderLogic.forms(parts: 3) == [
-            Form(showsDate: true, parts: 3, hint: .words),
-            Form(showsDate: true, parts: 3, hint: .none),
-            Form(showsDate: true, parts: 2, hint: .words),
-            Form(showsDate: true, parts: 2, hint: .none),
-            Form(showsDate: true, parts: 1, hint: .words),
-            Form(showsDate: true, parts: 1, hint: .none),
-            Form(showsDate: true, parts: 0, hint: .words),
-            Form(showsDate: true, parts: 0, hint: .none),
-            Form(showsDate: false, parts: 3, hint: .words),
-            Form(showsDate: false, parts: 2, hint: .words),
-            Form(showsDate: false, parts: 1, hint: .words),
-            Form(showsDate: false, parts: 0, hint: .words),
-            Form(showsDate: false, parts: 0, hint: .cap),
+            Form(date: .full, parts: 3, hint: .words),
+            Form(date: .short, parts: 3, hint: .words),
+            Form(date: .short, parts: 3, hint: .cap),
+            Form(date: .full, parts: 2, hint: .words),
+            Form(date: .short, parts: 2, hint: .words),
+            Form(date: .short, parts: 2, hint: .cap),
+            Form(date: .full, parts: 1, hint: .words),
+            Form(date: .short, parts: 1, hint: .words),
+            Form(date: .short, parts: 1, hint: .cap),
+            Form(date: .full, parts: 0, hint: .words),
+            Form(date: .short, parts: 0, hint: .words),
+            Form(date: .short, parts: 0, hint: .cap),
+            Form(date: .short, parts: 0, hint: .none),
+            Form(date: .none, parts: 0, hint: .cap),
         ])
+    }
+
+    /// 588 points is the page at 150 percent in a window of 1225 points.
+    @Test("At 150 percent a busy day keeps every count and the Command-T cap beside a short date")
+    func headerKeepsTheHint() {
+        let counts = ["2 recorded", "1 live", "3 coming up"]
+        let dates: [TodayHeaderLogic.DateForm: String] = [.full: "Thursday, 9 October", .short: "Thu, 9 Oct"]
+        let first = TodayHeaderLogic.forms(parts: 3).first { form in
+            TodayHeaderLogic.rowWidth(
+                date: dates[form.date], parts: Array(counts.prefix(form.parts)), finished: "Finished (1)",
+                showsArrows: true, shortcut: form.hint == .none ? nil : MeetingsBottomEdge.todayShortcut.label,
+                hintWords: form.hint == .words ? "next meeting" : nil, showsFold: true) <= 588
+        }
+        #expect(first == TodayHeaderLogic.Form(date: .short, parts: 3, hint: .cap))
     }
 
     @Test("A named next meeting outlasts the counts, keeps the date and is cut before it moves down")
     func headerLadderWithNextMeeting() {
         typealias Form = TodayHeaderLogic.Form
         #expect(TodayHeaderLogic.forms(parts: 2, namesNext: true) == [
-            Form(showsDate: true, parts: 2, hint: .none),
-            Form(showsDate: true, parts: 1, hint: .none),
-            Form(showsDate: true, parts: 0, hint: .none),
-            Form(showsDate: true, parts: 0, hint: .none, shortensTitle: true),
+            Form(date: .full, parts: 2, hint: .none),
+            Form(date: .full, parts: 1, hint: .none),
+            Form(date: .full, parts: 0, hint: .none),
+            Form(date: .full, parts: 0, hint: .none, shortensTitle: true),
         ])
         let next = TodayNextLine(title: "Quillet weekly sync with the whole launch group", time: ", tomorrow 9:30")
         func width(_ shortens: Bool) -> CGFloat {

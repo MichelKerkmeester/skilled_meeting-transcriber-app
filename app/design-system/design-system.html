@@ -1854,7 +1854,7 @@
   <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px"><code>TodayOverviewBand</code> above the meetings browser, across the full width. Every meeting of the local day in time order, built by <code>TodayOverviewLogic</code> from the library and the upcoming calendar events. Shown at All meetings and at the Meetings root, in every view, with no search and no person filter. A folder with a meeting of today shows its own meetings there.</p>
   <table>
     <tr><th>Property</th><th>Value</th></tr>
-    <tr><td>Header</td><td>"Today" 15pt semibold, the date and a count line in secondary text, such as "2 recorded &middot; 1 live &middot; 3 coming up", then the Command-T cap and the fold caret. A narrow header leaves out the date first, then the counts</td></tr>
+    <tr><td>Header</td><td>"Today" 15pt semibold, the date and a count line in secondary text, such as "2 recorded &middot; 1 live &middot; 3 coming up", then the Command-T cap and the fold caret. A narrow header shortens the date, then keeps the cap without its words, then leaves out the counts</td></tr>
     <tr><td>Cards</td><td>Adaptive grid, 176pt minimum, 8pt corner, <code>surfacePrimary</code> fill, 1pt border, selection plate when selected. More than two rows become one row that scrolls sideways</td></tr>
     <tr><td>Compact</td><td>Below 620pt of page height at actual size: one row of cards at one width, the Finished disclosure in the header, less padding</td></tr>
     <tr><td>Folded</td><td>The header caret folds the band to the Up next line, or to its header when nothing is coming up. The choice is remembered</td></tr>
