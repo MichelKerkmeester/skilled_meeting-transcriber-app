@@ -20,7 +20,7 @@ Needs: none
 
 Preconditions:
 - Skilled Transcriber is installed and open.
-- No capture is running, because the cards are disabled while a capture owns the microphone.
+- In **Appearance**, note the earlier value of **Keep visible when idle**, then turn it on so the idle indicator stays visible.
 - In **Appearance**, the **Recording indicator** style is **Classic** and the **Position** row reads **Middle right**.
 
 - Feature ID: MUE-011
@@ -57,16 +57,15 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Click each card once more and watch whether the circle moves with the click.
-2. Check that no capture is running, because the cards are disabled while a capture owns the microphone.
-3. Quit and reopen Skilled Transcriber, then read which card holds the filled circle.
+2. Quit and reopen Skilled Transcriber, then read which card holds the filled circle.
 
 ---
 
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name that blocker, for example a capture owns the microphone, so the cards cannot be clicked.
-- Undo: Nothing to undo.
+- Skip: record `SKIP` when a precondition is missing and name that blocker.
+- Undo: In **Appearance**, set **Keep visible when idle** back to the value noted before setup, leave the final style on **Classic** and set **Position** back to **Middle right**.
 
 ---
 

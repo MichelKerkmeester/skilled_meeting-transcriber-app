@@ -25,6 +25,7 @@ Preconditions:
 - A local dictation model is downloaded from **Models**.
 - Microphone and Accessibility are granted to Skilled Transcriber in System Settings.
 - The **Privacy** switch on the **Meetings** page is off.
+- Note the active **Date range** filter on **Dictations** before the run.
 - TextEdit is open with an empty document.
 
 - Feature ID: MUE-015
@@ -46,12 +47,12 @@ Preconditions:
 ### Expected Signals
 
 - Step 2: the words you read appear in TextEdit.
-- Step 3: the action bar heads the page with the search field under it and a gray line of figures under it, and a **Today** header sits above a one-line row with the time on the left, the start of what you read and **TextEdit** on the right. The row is highlighted and the action bar reads **Copy** with a Return key cap.
+- Step 3: the action bar heads the page with the search field under it and a gray line of figures under it, and a **Today** header sits above a one-line row with the time on the left, the start of what you read and **TextEdit** on the right. No row is highlighted at rest. The action bar reads **Copy** with a Return key cap.
 - Step 4: the whole text shows under the row.
 - Step 5: the action bar at the top reads **Copied** for about three seconds.
 - Step 6: the field shows only its caret with no colored ring or border, the row ends its gray text with a count such as **3 matches**, and the search bar shows the total after the field. The first Escape empties the field and the second takes the caret out of it.
 - Step 7: the panel lists **Copy**, **Paste to front app** with Command-Return, **Hide details** with Command-Y and **Delete dictation…** in coral with Control-X, and an alert titled **Delete dictation** appears with the text **Are you sure you want to delete this dictation? This cannot be undone.**
-- Step 8: the row leaves the list and, when no row is left, the list shows **No dictations yet**.
+- Step 8: the row leaves the list and, when no row is left, the empty state is titled **Dictate into any text field** and the action bar reads **No dictations yet**.
 - Library page review: the date filter is a labelled chip beside All apps, the stats strip starts with the period, search highlights every occurrence with a fixed trailing count, the panel header names time and source, paste names the destination, Setup groups formatting and sync, and dismissing a setup tip keeps the slot quiet for the session.
 
 ### Evidence
@@ -66,7 +67,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Reopen **Dictations** and check whether the row is still missing. Click the search field once if a key does nothing, since the list keys work only while the keyboard sits in the window.
-2. Open the date menu and choose **All time** in case a time range hides the row.
+2. Open the date menu and choose **All time** in case a time range hides the row. Restore the filter noted before the run after this check.
 3. Check the app filter menu reads **All apps** in case an app filter hides the row.
 
 ---
@@ -75,7 +76,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example no local dictation model is downloaded.
-- Undo: delete the take with **Delete dictation…** in the action panel, choose **All time** in the date menu and close the TextEdit document without saving.
+- Undo: delete the take with **Delete dictation…** in the action panel, restore the date filter to the value noted before the run and close the TextEdit document without saving.
 
 ---
 

@@ -57,7 +57,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Check that no headphones are connected, because a headphone output is skipped.
-2. Check that sound was playing when the dictation started, because a Mac that plays nothing is skipped.
+2. Check that the default output is not a headphone route and that another process is running output. Ducking does not query Now Playing, so paused or silent media can still be muted. A headphone-like route or inactive output is skipped, while active or unknown output is ducked.
 3. Change the level during the dictation and then release. The level you set should stay, because Skilled Transcriber writes back only a value it muted.
 
 ---

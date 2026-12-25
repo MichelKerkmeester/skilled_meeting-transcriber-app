@@ -22,7 +22,7 @@ Preconditions:
 - Skilled Transcriber is installed and open.
 - A local dictation model is downloaded and selected. A short test dictation already works.
 - Microphone, Accessibility and Input Monitoring are granted.
-- In **Appearance**, the **Recording indicator** style is **Classic** and **Keep visible when idle** is on. It is off on a new install, so turn it on first.
+- In **Appearance**, the **Recording indicator** style is **Classic**. Note the earlier value of **Keep visible when idle**, then turn it on. It is off on a new install.
 - The **Position** row reads **Middle right**.
 
 - Feature ID: MUE-009
@@ -71,7 +71,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example the recording indicator style is **Notch**, so no floating pill shows.
-- Undo: In **Appearance**, set **Position** back to **Middle right** and leave the style on **Classic**.
+- Undo: In **Appearance**, set **Keep visible when idle** back to the value noted before setup (off on a new install). Set **Position** back to **Middle right** and leave the style on **Classic**.
 
 ---
 
