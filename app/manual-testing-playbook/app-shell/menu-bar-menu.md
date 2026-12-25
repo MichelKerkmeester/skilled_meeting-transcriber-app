@@ -1,6 +1,6 @@
 ---
 title: "MUE-183 -- Menu bar menu"
-description: "This scenario checks Menu bar menu for MUE-183: the menu lists the recording row, the recent dictations, the model submenus and the item that opens settings."
+description: "This scenario checks Menu bar menu for MUE-183: the menu lists the recording row, opens the recent dictations and model pages on click and reaches settings from its Settings item."
 version: 1.0.0.0
 ---
 
@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the menu that opens from the menu bar icon. The menu must show the recording row, the recent dictations and the dictation and meeting model submenus. Its Settings item must open the Settings screen.
+This scenario checks the panel that opens from the menu bar icon. The panel must show the recording row, and **Recent dictations**, **Dictation model**, **Cleanup model** and **Meeting summary provider** must each open their own page on a click. Its Settings item must open the Settings page.
 
 ---
 
@@ -31,20 +31,20 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Click the menu bar icon.
-2. Check that the menu shows **Start meeting recording** near the top and **Recent dictations**, **Dictation model** and **Meeting summary provider** below it.
-3. Move the pointer over **Recent dictations**.
-4. Move the pointer over **Dictation model**.
-5. Move the pointer over **Meeting summary provider**.
+2. Check that the panel shows **Start meeting recording** near the top and **Recent dictations**, **Dictation model**, **Cleanup model** and **Meeting summary provider** below it.
+3. Click **Recent dictations** to open its page, then go back with the Back row or Left.
+4. Click **Dictation model** to open its page, then go back with the Back row or Left.
+5. Click **Cleanup model** to open its page, go back with the Back row or Left, then click **Meeting summary provider** and go back with the Back row or Left.
 6. Click **Settings…**.
 7. Click the menu bar icon again.
 
 ### Expected Signals
 
-- Step 2: the menu lists those rows in that order, with **Settings…** and **Quit Skilled Transcriber** near the bottom.
-- Step 3: the submenu shows **No dictations yet** when no dictation was saved, otherwise a short list of recent dictation texts.
-- Step 4: the submenu opens with an **On this Mac** heading and lists the local models that are on disk.
-- Step 5: the submenu lists the meeting backends such as **ChatGPT** and **Anthropic**, with a tick in front of the current one.
-- Step 6: the Settings page opens with its toolbar of tabs and the **Search settings…** field at the toolbar's trailing edge.
+- Step 2: the panel lists those rows in that order, with **Settings…** and **Quit Skilled Transcriber** near the bottom. Hovering over a page row opens nothing.
+- Step 3: clicking **Recent dictations** opens its page, which shows **No dictations yet** when empty and otherwise a short list of recent dictation texts. The Back row or Left returns to the root page.
+- Step 4: clicking **Dictation model** opens its page with an **On this Mac** section and the local models that are on disk. The Back row or Left returns to the root page.
+- Step 5: clicking **Cleanup model** opens its page, and clicking **Meeting summary provider** opens a page that lists the meeting backends with the current one marked. Go back with the Back row or Left after each page.
+- Step 6: the Settings page opens with the **Find**, **Ask** and **Actions** header and the full-width search header below it. The placeholder reads **Search settings…** on General, **Search settings and models…** on Models and **Search settings and shortcuts…** on Shortcuts.
 - Step 7: the same rows are listed again.
 
 ### Evidence
@@ -53,8 +53,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the menu lists the recording row and the three submenus, each submenu opens and the Settings item opens the Settings screen.
-- FAIL when a row is missing, a submenu does not open or the Settings item does not open the Settings screen.
+- PASS when the panel lists the recording row and the four page rows, each page opens on a click and goes back with the Back row or Left, and the Settings item opens the Settings page.
+- FAIL when a row is missing, a page does not open on a click, a page opens on hover alone or the Settings item does not open the Settings page.
 
 ### Failure Triage
 

@@ -32,7 +32,7 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Click the menu bar status icon.
-2. Press Down three times, then Right on the Cleanup model row, then Left and Escape.
+2. Press Down until the **Cleanup model** row is highlighted (the fifth row when no upcoming calendar events are shown), then press Right, then Left and Escape.
 3. On the Meetings page click the scope chip, press Down and type two letters of a folder name, then pick that folder's row with Return.
 4. Right-click a meeting row and move the pointer over a row.
 5. Open Settings and click a finite setting pop-up, then press Down and Return.

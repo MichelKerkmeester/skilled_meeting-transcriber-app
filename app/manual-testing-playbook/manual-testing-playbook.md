@@ -3989,7 +3989,7 @@ Prompt: `I want to see what the menu bar icon offers and open the Skilled Transc
 
 Needs: none
 
-Desired user-visible outcome: The menu lists the recording row and the three submenus, each submenu opens and the Settings item opens the Settings screen.
+Desired user-visible outcome: The menu lists **Start meeting recording**, **Recent dictations**, **Dictation model**, **Cleanup model** and **Meeting summary provider**. Each of the four rows opens its page and the Settings item opens the Settings page.
 
 #### Test Execution
 > **Feature File:** [MUE-183](app-shell/menu-bar-menu.md)
