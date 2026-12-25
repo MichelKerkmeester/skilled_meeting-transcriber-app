@@ -36,7 +36,7 @@ The Action items heading carries the count of done tasks, a meter and the **By o
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/notes-block-editor.swift` | Handler | line 2827: NotesBlockEditor is the single TextKit 2 notes block editor with its toolbar, selection bubble, panels and suggestion card |
+| `native/sources/native-app/notes-block-editor.swift` | Handler | line 2828: NotesBlockEditor is the single TextKit 2 notes block editor with its toolbar, selection bubble, panels and suggestion card |
 | `native/sources/native-app/notes-block-document.swift` | Handler | line 973: NotesBlockDocument parses and serializes the lossless Markdown blocks, task metadata and editor presentation |
 | `native/sources/native-app/notes-block-page.swift` | Handler | line 24: NotesBlockPage takes every typed edit and command into the notes without a view |
 | `native/sources/native-app/notes-block-interactions.swift` | Handler | line 9: NotesBlockInteractions holds pure block moves, drops, conversions, marks, links and slash commands |
