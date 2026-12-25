@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Three rounds are done and six repairs are kept. The loop waits for its worker engine, which is at a weekly limit."
+description: "Four rounds are done and nine repairs are kept. Round 5 works on the meeting page and the live transcript."
 trigger_phrases:
   - "loop performance implementation summary"
 importance_tier: "normal"
@@ -8,13 +8,12 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/133-loop-performance"
-    last_updated_at: "2026-12-25T02:05:00Z"
+    last_updated_at: "2026-12-25T05:10:00Z"
     last_updated_by: "loop-lead"
-    recent_action: "Closed round 3 with the library refresh kept"
-    next_safe_action: "Review the Insights repair on perf-loop-insights, then run round 4"
+    recent_action: "Closed round 4 with Insights, Settings and Models kept"
+    next_safe_action: "Join the meeting page and the live transcript in round 5"
     packet_purpose: "Purpose: Find, build, measure and keep speed and memory repairs until two rounds in a row gain less than the bar, and write down what was kept and what was dropped."
-    blockers:
-      - "Vibe is at its weekly limit until 2026-12-30 09:55 UTC and the brief allows no other engine"
+    blockers: []
     key_files:
       - "spec.md"
       - "plan.md"
@@ -23,7 +22,7 @@ _memory:
       fingerprint: "sha256:b92fa7ac9f810653f1807b3b2d266d62ff76a1271f1c87f239ac5741a4d832b4"
       session_id: "scaffold-133-loop-performance"
       parent_session_id: null
-    completion_pct: 40
+    completion_pct: 50
     open_questions: []
     answered_questions: []
 ---
@@ -41,7 +40,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 133-loop-performance |
-| **Completed** | Not completed. Three rounds are done and six repairs are kept |
+| **Completed** | Not completed. Four rounds are done and nine repairs are kept |
 | **Level** | 1 |
 <!-- /ANCHOR:metadata -->
 
@@ -50,7 +49,7 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Three rounds are done. Every number is the median of five runs, in million processor instructions.
+Four rounds are done. Every number is the median of five runs, in million processor instructions.
 
 | Round | Repair | Before | After |
 |-------|--------|--------|-------|
@@ -60,6 +59,9 @@ Three rounds are done. Every number is the median of five runs, in million proce
 | 2 | The header, the foot and the page each read their own values, not the window root (`dashboard-root-view.swift`) | 1,115 to open a folder | 988 |
 | 2 | An arrow key draws the rows that change and builds no closed panel (`meetings-row-shell.swift`, `meetings-view.swift`) | 264 for a key | 223 |
 | 3 | A click reads the library again only when something was written (`library-read-cache.swift`, `controller.swift`, `main-thread-reads.swift`) | 35 for a refresh without a change | 7 |
+| 4 | The Insights cards stand still while the window changes its size (`insights-view.swift`) | 172 for one step | 119 |
+| 4 | The open settings section stands still too (`settings-view.swift`) | 182 | 157 |
+| 4 | The Models list and its details stand still too, and the columns are measured once (`models-view.swift`, `models-list-layout.swift`) | 299 | 214 |
 
 ### Phase 133: loop-performance
 
@@ -104,10 +106,12 @@ A worker wrote this packet at the start of round 1. The lead agent owns the loop
 | Check | Result |
 |-------|--------|
 | Base measure of ten pages | Done, five runs each, and again after each round |
-| Repairs built and kept | Six, each with a test or counter of its own and a review |
+| Repairs built and kept | Nine, each with a test or counter of its own and a review |
 | Suites of round 3 | 23 batches, 0 issues |
 | Taken out in round 3 | The Settings and Models width repairs moved 0 percent. The action bar repair was stopped before the join, because its forms would draw over each other |
 | `validate.sh --strict` on this packet | `RESULT: PASSED` |
+| Suites of round 4 | 28 batches, 0 issues |
+| Measure repaired in round 4 | The Models number was General settings until then, and Insights was sometimes measured while it loaded |
 | Main measure of round 3 | Going to Meetings 1,073 to 1,045, back to the list 1,110 to 1,080. All other steps within 2 percent |
 <!-- /ANCHOR:verification -->
 
@@ -116,8 +120,8 @@ A worker wrote this packet at the start of round 1. The lead agent owns the loop
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **The loop waits for its workers.** Vibe is at its weekly limit until 30 December 2026 and the brief allows no other engine, so round 4 has not started.
-2. **One repair waits for its review.** Insights needs 23 percent less work for a step of a resize (172 to 132). It is tested and measured and stands on the branch `perf-loop-insights`.
+1. **The worker engine changed.** Vibe is at its weekly limit until 30 December 2026. DeepSeek takes the jobs until then, which the operator allowed.
+2. **A shell needs its list kept true.** The three pages compare a list of values they draw from. A new value of the page has to join that list, or its change shows late. Tests compare each page with a fresh one.
 3. **The start of the app is not measured.** No launch line was found in the system log of this Mac, so the gain of a change there is not known.
 <!-- /ANCHOR:limitations -->
 
