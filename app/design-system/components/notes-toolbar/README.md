@@ -8,15 +8,17 @@ Tier 2, a data-driven Root over `NotesToolbarModel` in `design-system/organisms/
 
 **Variants and sizes.** To-do, Quote, Callout and Divider sit in More formatting at every width. In a template layout, where `showsMeetingActions` is false, Insert timestamp, the Ask button and the four writing skills of More formatting all stay out. A template layout clips nothing, so its bar may reach past the last line. Numbered, Bulleted and the six marks move there one at a time in `overflowOrder` as the row stops fitting. `NotesToolbarModel.fittingSteps` lists the rows and the view draws the widest one that fits. In a meeting the toolbar shows only below the 460 points of `NotesEditorMetrics.selectionBubbleWidth`. A wider column shows the Selection bubble. Only a template layout draws the toolbar at any width. Sizes follow the notes editor metrics and scale through `rem()`.
 
-**States.** Hidden with no selection or with a caret alone. Shown over a selection, where each button takes rest, hover, pressed, focused, disabled and active from the shared Button and surface roles. Its own panels open directly under it. Reduce Motion snaps every reveal.
+**States.** Hidden with no selection or with a caret alone. Shown over a selection, where each button takes rest, hover, pressed, focused, disabled and active from the shared Button and surface roles. Its own panels open directly under it. The floating bar always applies `.transition(.opacity)`.
 
-**Keyboard and accessibility.** The help text of a mark names its key. Link names none, because Command-K opens Actions elsewhere on the page. Every button is at least 24 points wide. Every control is a Button with a spoken label and tooltip. The component is operable by click and keyboard and never hides a common action only behind a shortcut menu.
+**Keyboard and accessibility.** The help text of a mark names its key. Link's help names no key because Command-K opens Actions elsewhere on the page, but Command-K still applies Link to selected text. Every button is at least 24 points wide. Every control is a Button with a spoken label and tooltip. The component is operable by click and keyboard and never hides a common action only behind a shortcut menu.
 
 **Usage.**
 
 - Use `TranscriberNotesToolbar` for its notes editor surface and keep page-local copies out of screens.
 - Read the sizes from `NotesEditorMetrics` and the tokens from `TranscriberTheme`.
 - Update `components.json`, this page, the README entry and the gallery together with the code.
+
+Swift: `TranscriberNotesToolbar(model:onMore:onCommand:)` in `design-system/organisms/notes-toolbar.swift`. `onMore` runs before More opens with the model of the row on screen, so the panel lists its hidden commands. `onCommand` receives the chosen command.
 
 ---
 

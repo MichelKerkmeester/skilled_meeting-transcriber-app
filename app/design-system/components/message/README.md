@@ -12,7 +12,7 @@ A message layout: a restrained surface for the user and flat assistant content. 
 
 **Usage.**
 
-- Use `TranscriberMessage` for every chat message bubble.
+- No production screen uses `TranscriberMessage` today. Meeting chat draws `ChatMessageView` for user and assistant turns.
 - Put Markdown through `TranscriberMarkdownResponse` inside the content slot, not beside it.
 
 Swift: `TranscriberMessage(role:content:)` in `design-system/molecules/message.swift`.
