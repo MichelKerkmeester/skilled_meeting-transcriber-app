@@ -89,6 +89,22 @@ See [`operations/setup-to-do-list.md`](operations/setup-to-do-list.md) for full 
 
 ---
 
+### Slash commands
+
+#### Description
+
+Ten `/transcriber` commands that start the skill's procedures, with a read-only doctor for the whole setup.
+
+#### Current Reality
+
+Each file in `commands/transcriber/` parses its arguments, hands over to a reference of this skill or the setup skill and ends with one `STATUS=` line. A command that writes asks for a yes first. Claude Code finds them through `.claude/commands/transcriber`, and `link_commands.py` links them for OpenCode and Pi.
+
+#### Source Files
+
+See [`operations/slash-commands.md`](operations/slash-commands.md) for full implementation and test file listings.
+
+---
+
 ## 3. FILING
 
 ### Filing rules

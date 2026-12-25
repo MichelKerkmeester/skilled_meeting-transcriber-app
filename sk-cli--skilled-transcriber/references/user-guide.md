@@ -43,7 +43,9 @@ Everything lives on this Mac. Type each command on one line in the Terminal, fro
 
 ## 2. THE EASIEST WAY: ASK CLAUDE
 
-Open Claude Code in this folder (`AI Systems/AI Systems/Skilled Transcriber Meeting Transcriptions`) and say what you want: "daily recap", "weekly recap", "what's open for me", "file my new meetings", "status" or "send the to-do list". To improve things: "label the speakers in today's meeting", "check the notes of <meeting>", "which transcription model is best", "review my vocabulary" or "review my folder structure".
+Open Claude Code in this folder (the one that holds `sk-cli--skilled-transcriber/`) and say what you want: "daily recap", "weekly recap", "what's open for me", "file my new meetings", "status" or "send the to-do list". To improve things: "label the speakers in today's meeting", "check the notes of <meeting>", "which transcription model is best", "review my vocabulary" or "review my folder structure".
+
+The same tasks have commands: `/transcriber:recap`, `/transcriber:actions`, `/transcriber:file`, `/transcriber:improve`, `/transcriber:vocabulary` and `/transcriber:folders`. Start with `/transcriber:doctor` when something looks wrong. `/transcriber:local-skill` teaches Claude your own names and folders. The full list is in [`commands/README.md`](../../commands/README.md).
 
 When Claude needs Skilled Transcriber closed for a change, it quits and relaunches the app itself and tells you. Don't record a meeting during that minute.
 

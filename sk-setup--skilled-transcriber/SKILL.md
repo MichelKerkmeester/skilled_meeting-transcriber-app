@@ -2,7 +2,7 @@
 name: sk-setup-skilled-transcriber
 description: "Set up a private local skill with your own people, folders, meeting names and sharing rules for Skilled Transcriber."
 allowed-tools: [Read, Write, Edit, Bash, Glob, Grep]
-version: 0.1.1.0
+version: 0.1.2.0
 ---
 
 <!-- Keywords: set up my local skill, create a local skill, personal skill, private skill, local folders and names, teach the agent my team, sk-local, Skilled Transcriber setup -->
@@ -117,6 +117,7 @@ One folder at the repository root that git ignores, with no placeholder left. Th
 
 - [Setup workflow](./references/setup-workflow.md) - the interview and the build.
 - [Local skill contract](./references/local-skill-contract.md) - what goes in, how it loads and how it stays private.
+- [Commands](../commands/README.md) - `/transcriber:local-skill` starts this skill, and `/transcriber:doctor` runs its check.
 
 ### Templates and Assets
 

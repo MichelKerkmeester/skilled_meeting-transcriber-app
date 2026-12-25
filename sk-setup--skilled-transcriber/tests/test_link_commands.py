@@ -57,6 +57,28 @@ class LinkTests(unittest.TestCase):
             for name in re.findall(r"(?:sk-cli|sk-setup)--skilled-transcriber/[\w./-]*\w|scripts/app\.sh", command.read_text()):
                 self.assertTrue((ROOT / name).exists(), f"{command.name}: {name}")
 
+    def test_every_command_keeps_the_command_contract(self):
+        approved = {"PURPOSE", "CONTRACT", "ARGUMENT ROUTING", "INSTRUCTIONS", "EXAMPLES", "RELATED COMMANDS"}
+        index = (ROOT / "commands/README.md").read_text()
+        names = {command.stem for command in COMMANDS}
+        for command in COMMANDS:
+            with self.subTest(command=command.name):
+                text = command.read_text()
+                front = dict(re.findall(r'^([a-z-]+): "?(.*?)"?$', text.split("---")[1], re.M))
+                self.assertLessEqual(len(front["description"]), 110)
+                self.assertLessEqual(len(front["argument-hint"]), 140)
+                self.assertTrue(front["allowed-tools"])
+                self.assertEqual("<" in front["argument-hint"], "### MANDATORY INPUT GATE" in text)
+                heads = re.findall(r"^## (\d+)\. (.+)$", text, re.M)
+                self.assertEqual([int(number) for number, _ in heads], list(range(1, len(heads) + 1)))
+                self.assertLessEqual({title for _, title in heads}, approved)
+                steps = [int(number) for number in re.findall(r"^### Step (\d+): ", text, re.M)]
+                self.assertEqual(steps, list(range(1, len(steps) + 1)))
+                self.assertIn("STATUS=OK", text)
+                self.assertIn("STATUS=FAIL", text)
+                self.assertLessEqual(set(re.findall(r"/transcriber:([a-z-]+)", text)), names)
+                self.assertIn(f"/transcriber:{command.stem}`", index)
+
 
 if __name__ == "__main__":
     unittest.main()

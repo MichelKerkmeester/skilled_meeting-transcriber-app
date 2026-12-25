@@ -1,7 +1,7 @@
 ---
 description: "File unfiled meetings by your folder rules, with a plan first and a backup."
-argument-hint: "[meeting ids] (default: all unfiled)"
-allowed-tools: Read, Bash, Grep, Glob
+argument-hint: "[meeting-id ...]"
+allowed-tools: Read, Edit, Bash
 ---
 
 # /transcriber:file
@@ -12,32 +12,70 @@ Put new meetings in the right folder.
 
 ## 1. PURPOSE
 
-Applies the filing rules and asks about the unclear ones.
+Applies your filing rules and asks only about the meetings no rule decides.
 
 ---
 
 ## 2. CONTRACT
 
-**Inputs:** `$ARGUMENTS`: meeting ids, or nothing for every unfiled meeting.
+**Inputs:** Meeting ids. Empty means every unfiled meeting. Typed after the command: `$ARGUMENTS`
 
-**Outputs:** Old and new folder per meeting, and the backup path.
+**Outputs:** {out} The reply ends with one `STATUS=` line.
+
+**Limits:**
+
+- Never closes the app while it records.
+- Never creates, renames or deletes a folder.
+- Moves nothing before a yes on the plan.
 
 ---
 
 ## 3. INSTRUCTIONS
 
-Work from the Skilled Transcriber repository root, the folder that holds `sk-cli--skilled-transcriber/`. When the session started above it, find it with `find . -maxdepth 4 -type d -name sk-cli--skilled-transcriber -not -path '*/node_modules/*'` and go there first.
+### Step 1: Open The Library Folder
 
-Read `AGENTS.md` there and follow its boundaries and loading order, with the local skill when it exists. Then:
+- Work from the folder that holds `sk-cli--skilled-transcriber/`. When the session started above it, find it with `find . -maxdepth 4 -type d -name sk-cli--skilled-transcriber -not -path '*/node_modules/*'` and go there.
+- Read `AGENTS.md` and follow its boundaries and loading order, with the local skill when it exists.
 
-1. Read `sk-cli--skilled-transcriber/references/filing.md`.
-2. List them with `python3 -I sk-cli--skilled-transcriber/scripts/collect_meetings.py --unfiled`.
-3. Show the folder per meeting and the rule behind it. Ask only about meetings no rule decides.
-4. After a yes, follow section 3 of that reference: dry run, close the app, move, reopen, read back.
+### Step 2: Load The Rules
+
+- Read `sk-cli--skilled-transcriber/references/filing.md`.
+
+### Step 3: Plan
+
+- List the meetings with `python3 -I sk-cli--skilled-transcriber/scripts/collect_meetings.py --unfiled --format json`.
+- Pick a folder per meeting by the rules, and name the rule.
+- Rehearse with `python3 -I sk-cli--skilled-transcriber/scripts/move_meetings.py --dry-run --to FOLDER ID`.
+
+### Step 4: Ask Before Writing
+
+- Show the folder and rule per meeting, with the undecided ones apart.
+- Ask one question for the whole plan and wait. Without a yes, write nothing.
+
+### Step 5: Move And Read Back
+
+- Follow section 3 of that reference: close the app, move, reopen and read each folder back.
+- To undo, follow the rollback in the same section.
+
+### Step 6: Return Status
+
+- Success: `STATUS=OK MOVED=<count> BACKUP=<path>`
+- Nothing to file: `STATUS=OK MOVED=0`
+- Declined at the question: `STATUS=CANCELLED ACTION=cancelled`
+- Failure: `STATUS=FAIL ERROR="<message>"`
 
 ---
 
-## 4. RULES
+## 4. EXAMPLES
 
-- Never close the app while it records.
-- Never create, rename or delete a folder.
+| Invocation | Result |
+|---|---|
+| `/transcriber:file` | Plans every unfiled meeting |
+| `/transcriber:file 212 214` | Plans only these two |
+
+---
+
+## 5. RELATED COMMANDS
+
+- `/transcriber:folders`: reviews the folders themselves
+- `/transcriber:doctor library`: shows how many are unfiled

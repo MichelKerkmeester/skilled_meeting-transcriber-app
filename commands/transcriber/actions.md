@@ -1,41 +1,71 @@
 ---
 description: "List open action items across your meetings, grouped by owner."
-argument-hint: "[person] [period]"
-allowed-tools: Read, Bash, Grep, Glob
+argument-hint: "[person] [YYYY-MM-DD..YYYY-MM-DD]"
+allowed-tools: Read, Bash
 ---
 
 # /transcriber:actions
 
-Everything still open, in one list.
+List everything still open, grouped by owner.
 
 ---
 
 ## 1. PURPOSE
 
-Gathers unticked items so nothing stays behind in one meeting.
+Gathers unticked items so none stays behind in one meeting.
 
 ---
 
 ## 2. CONTRACT
 
-**Inputs:** `$ARGUMENTS`: a person, a period, both or neither. Nothing means everyone over the last two weeks.
+**Inputs:** A person, a range, both or neither. Empty means everyone over the last 14 days. Typed after the command: `$ARGUMENTS`
 
-**Outputs:** A list per owner.
+**Outputs:** {out} The reply ends with one `STATUS=` line.
+
+**Limits:**
+
+- Ticks nothing off. That needs the item named and a yes.
+- An item without an owner is listed as unassigned.
 
 ---
 
 ## 3. INSTRUCTIONS
 
-Work from the Skilled Transcriber repository root, the folder that holds `sk-cli--skilled-transcriber/`. When the session started above it, find it with `find . -maxdepth 4 -type d -name sk-cli--skilled-transcriber -not -path '*/node_modules/*'` and go there first.
+### Step 1: Open The Library Folder
 
-Read `AGENTS.md` there and follow its boundaries and loading order, with the local skill when it exists. Then:
+- Work from the folder that holds `sk-cli--skilled-transcriber/`. When the session started above it, find it with `find . -maxdepth 4 -type d -name sk-cli--skilled-transcriber -not -path '*/node_modules/*'` and go there.
+- Read `AGENTS.md` and follow its boundaries and loading order, with the local skill when it exists.
 
-1. Read `sk-cli--skilled-transcriber/references/recaps-and-actions.md`.
-2. Run `python3 -I sk-cli--skilled-transcriber/scripts/collect_meetings.py --open-actions --from DATE --to DATE`.
-3. Group by owner, with the meeting and date of each item. Mark an item without an owner as unassigned.
+### Step 2: Load The Procedure
+
+- Read `sk-cli--skilled-transcriber/references/recaps-and-actions.md`.
+
+### Step 3: Collect The Items
+
+- Run `python3 -I sk-cli--skilled-transcriber/scripts/collect_meetings.py --open-actions --from DATE --to DATE`.
+- Filter by the owner of the item, not by who attended.
+
+### Step 4: Group By Owner
+
+- Put the operator first, then the others, then unassigned.
+
+### Step 5: Return Status
+
+- Success: `STATUS=OK ITEMS=<count>`
+- Failure: `STATUS=FAIL ERROR="<message>"`
 
 ---
 
-## 4. RULES
+## 4. EXAMPLES
 
-- Tick nothing off unless the operator names the item.
+| Invocation | Result |
+|---|---|
+| `/transcriber:actions` | Everyone, last 14 days |
+| `/transcriber:actions Robin` | Only items Robin owns |
+| `/transcriber:actions 2026-12-01..2026-12-05` | Everyone in that range |
+
+---
+
+## 5. RELATED COMMANDS
+
+- `/transcriber:recap`: adds the decisions around the items

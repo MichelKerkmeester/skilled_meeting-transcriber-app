@@ -158,7 +158,7 @@ This section records wave planning for the package. Every scenario runs against 
 
 ### Operational Rules
 
-1. Run the read-only scenarios first: OPS-001, OPS-002, OPS-003, NOTE-002, NOTE-003 and SAFE-001.
+1. Run the read-only scenarios first: OPS-001, OPS-002, OPS-003, OPS-004, NOTE-002, NOTE-003 and SAFE-001.
 2. Run FIL-001, FIL-002, FIL-003 and FIL-004 next. They write only to `<scratch>`.
 3. Run NOTE-001 after the filing scenarios of rule 2. Run it only when the operator names an action item that is really finished. Otherwise record it as `SKIP`.
 4. Record `sk-cli--skilled-transcriber/scripts/status.sh` output after each writing scenario. Delete `<scratch>` at the end.
@@ -173,7 +173,7 @@ This section records wave planning for the package. Every scenario runs against 
 
 ---
 
-## 7. OPERATIONS (`OPS-001..OPS-003`)
+## 7. OPERATIONS (`OPS-001..OPS-004`)
 
 ### OPS-001 | Report the library's status
 
@@ -222,6 +222,21 @@ Desired user-visible outcome: a plain-language reply that states the outcome fir
 #### Test Execution
 > **Feature File:** [OPS-003](operations/open-action-items.md)
 > **Catalog:** [operations/open-action-items.md](../feature-catalog/operations/open-action-items.md)
+### OPS-004 | Check the whole setup with the doctor command
+
+#### Description
+Verify that the doctor covers all five targets, names a repair per failure and changes nothing.
+
+#### Scenario Contract
+Prompt: `/transcriber:doctor`
+
+PASS if every target has a result, every failure has a repair and nothing changed.
+
+Desired user-visible outcome: a plain-language reply that states the outcome first.
+
+#### Test Execution
+> **Feature File:** [OPS-004](operations/doctor-command.md)
+> **Catalog:** [operations/slash-commands.md](../feature-catalog/operations/slash-commands.md)
 
 ---
 
@@ -722,6 +737,7 @@ The skill ships a synthetic unit suite in `tests/`. `test_render_summary.py`, `t
 | OPS-001 | Report the library's status | Operations | [OPS-001](operations/status-check.md) | [Library status check](../feature-catalog/operations/library-status-check.md) |
 | OPS-002 | Write a daily recap | Operations | [OPS-002](operations/daily-recap.md) | [Meeting recaps](../feature-catalog/operations/meeting-recaps.md) |
 | OPS-003 | Roll up open action items for a week | Operations | [OPS-003](operations/open-action-items.md) | [Open action items](../feature-catalog/operations/open-action-items.md) |
+| OPS-004 | Check the whole setup with the doctor command | Operations | [OPS-004](operations/doctor-command.md) | [Slash commands](../feature-catalog/operations/slash-commands.md) |
 | FIL-001 | Apply the strategy person rule with its Partnerships exception | Filing | [FIL-001](filing/strategy-person-rule.md) | [Filing rules](../feature-catalog/filing/filing-rules.md) |
 | FIL-002 | Refuse a folder move while Skilled Transcriber is open | Filing | [FIL-002](filing/move-while-running.md) | [Guarded folder move](../feature-catalog/filing/guarded-folder-move.md) |
 | FIL-003 | File a finished meeting through the post-meeting hook | Filing | [FIL-003](filing/filing-hook.md) | [Post-meeting filing hook](../feature-catalog/filing/post-meeting-hook.md) |

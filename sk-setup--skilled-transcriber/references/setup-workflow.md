@@ -75,7 +75,7 @@ The sharing answer is a permission. Write down the destination, the meetings it 
 python3 -I sk-setup--skilled-transcriber/scripts/check_local_skill.py
 ```
 
-Fix every `FAIL` line and read each `note`. Then ask the operator to open a new session and name one of their own meeting series. The answer should use the local folder and name.
+Fix every `FAIL` line and read each `note`. `/transcriber:local-skill check` runs the same check later. Then ask the operator to open a new session and name one of their own meeting series. The answer should use the local folder and name.
 
 ---
 

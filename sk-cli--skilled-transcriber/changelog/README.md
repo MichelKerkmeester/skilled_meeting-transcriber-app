@@ -38,6 +38,7 @@ Each release gets one file named after its version, such as `v0.1.3.0.md`. The f
 | [`v0.1.12.0.md`](./v0.1.12.0.md) | One name for the skill, the app and the command line, with the library under the app's own identity |
 | [`v0.1.13.0.md`](./v0.1.13.0.md) | Docs that match the code: the model count, the meeting allowlist, the connector and the corrected claims |
 | [`v0.1.14.0.md`](./v0.1.14.0.md) | An optional local skill, read when it exists |
+| [`v0.1.15.0.md`](./v0.1.15.0.md) | Commands in the guide and catalog |
 
 ---
 

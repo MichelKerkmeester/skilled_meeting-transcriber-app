@@ -135,7 +135,6 @@ Nothing syncs to a cloud account. The app sends no network analytics. The local 
 
 The skill sits in `sk-cli--skilled-transcriber/` at the repository root and loads in Claude Code, OpenCode and Pi, or any agent CLI that reads `AGENTS.md`. It teaches an agent how your library is laid out, which folders a meeting belongs in and which changes need the app closed and a dated backup first.
 
-- **Slash commands** - `/transcriber:doctor` checks the whole setup, and [nine more commands](commands/README.md) start a recap, filing, a summary fix and the rest.
 - **Your own local skill** - say "set up my local skill" and [the setup skill](sk-setup--skilled-transcriber/README.md) builds a private, git-ignored one with your colleagues, folders and meeting names.
 - **Daily and weekly recaps** - built from meeting notes and transcripts instead of screen capture, decision-first, with owners and sources.
 - **Open action items** - unticked items from app summaries and your written notes, grouped by owner.
@@ -143,6 +142,25 @@ The skill sits in `sk-cli--skilled-transcriber/` at the repository root and load
 - **Guarded folder moves** - the move the CLI does not expose, done with the app closed, after a backup, with a read-back per meeting.
 - **Safe notes edits** - one summary line changed through `transcriber-cli meetings update-notes`, while your written notes stay untouched.
 - **Improvement workflows** - reading copies, speaker names only where the transcript proves them, model comparisons and batch re-summarization.
+
+### Slash commands
+
+Ask in your own words, or start a task with a command. They work in Claude Code when you open it in this folder. [Commands](commands/README.md) explains OpenCode and Pi.
+
+| Command | What it does |
+|---|---|
+| [`/transcriber:doctor`](commands/transcriber/doctor.md) | Check the library, app, skills, local skill and commands |
+| [`/transcriber:local-skill`](commands/transcriber/local-skill.md) | Build or check a private skill with your own names and folders |
+| [`/transcriber:recap`](commands/transcriber/recap.md) | Daily or weekly recap |
+| [`/transcriber:actions`](commands/transcriber/actions.md) | Open action items per owner |
+| [`/transcriber:file`](commands/transcriber/file.md) | File new meetings by your rules |
+| [`/transcriber:folders`](commands/transcriber/folders.md) | Review the folder structure |
+| [`/transcriber:improve`](commands/transcriber/improve.md) | Check and fix one meeting |
+| [`/transcriber:resummarize`](commands/transcriber/resummarize.md) | Regenerate many summaries |
+| [`/transcriber:vocabulary`](commands/transcriber/vocabulary.md) | Find misheard words |
+| [`/transcriber:share`](commands/transcriber/share.md) | Put a summary on the page you allowed |
+
+### The CLI
 
 The CLI binary is `transcriber-cli` inside the app bundle. It reads meetings, notes, transcripts, speakers, dictations and the dictionary as JSON, and it transcribes audio files with any installed model. Read the [Skill](sk-cli--skilled-transcriber/SKILL.md), the [User Guide](sk-cli--skilled-transcriber/references/user-guide.md), the [CLI capabilities](sk-cli--skilled-transcriber/references/cli-capabilities.md) and the [system map](sk-cli--skilled-transcriber/references/system-map.md) for the full contract.
 
@@ -321,6 +339,7 @@ Our own code and documentation are licensed under the [Apache License 2.0](LICEN
 - [User Guide](sk-cli--skilled-transcriber/references/user-guide.md) - your own steps in Skilled Transcriber.
 - [Skill](sk-cli--skilled-transcriber/SKILL.md) - workflow, rules and references for the agent skill.
 - [Local Skill Setup](sk-setup--skilled-transcriber/README.md) - build a private skill for your own people and folders.
+- [Commands](commands/README.md) - the ten slash commands and how each agent finds them.
 - [Agent Bootstrap](AGENTS.md) - identity, boundaries and the change protocol.
 - [Router](sk-cli--skilled-transcriber/ROUTER.md) - intents, resources and loading rules.
 - [System Map](sk-cli--skilled-transcriber/references/system-map.md) - where the app keeps its data and how each part changes.
@@ -345,6 +364,7 @@ Our own code and documentation are licensed under the [Apache License 2.0](LICEN
 
 - [Roadmap](ROADMAP.md) - what is planned next.
 - [Skill Changelog](sk-cli--skilled-transcriber/changelog/) - release notes for the skill.
+- [Setup Skill Changelog](sk-setup--skilled-transcriber/changelog/) - release notes for the setup skill and the commands.
 - [App Changelog](app/changelog/) - release notes for the app.
 
 **Legal**
