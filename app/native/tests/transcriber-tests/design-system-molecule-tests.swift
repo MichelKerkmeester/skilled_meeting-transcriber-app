@@ -654,6 +654,26 @@ struct DesignSystemMoleculeTests {
         #expect(abs(box - text) <= 4, "checkbox \(box) and text \(text) in pixel rows")
     }
 
+    /// Guards a wrapped two-line stacked task whose tick stayed on the first line because the
+    /// halfway baseline guide stood inside the text frame, where the stack never received it.
+    @Test("the checkbox of a wrapped two-line stacked row stands between the lines")
+    @MainActor
+    func stackedCheckboxCentresOnWrappedLines() throws {
+        let row = TranscriberActionItemRow(text: "Check the dictionary import on a clean install", layout: .stacked)
+        let renderer = ImageRenderer(content: row.frame(width: rem(243)))
+        renderer.scale = 2
+        let image = try #require(renderer.cgImage)
+        let pixels = try #require(Self.rgba(image))
+        let rows = 0..<(image.height - 4)
+        let wordColumns = Int(rem(28) * 2)..<image.width
+        let words = try #require(Self.inkMiddle(image, columns: wordColumns, rows: rows))
+        let inked = rows.filter { row in wordColumns.contains { pixels[(row * image.width + $0) * 4 + 3] > 96 } }
+        // The words really take two lines, so their middle lies between the lines.
+        #expect(CGFloat(try #require(inked.last) - try #require(inked.first)) > rem(20) * 2)
+        let box = try #require(Self.inkMiddle(image, columns: 0..<Int(rem(16) * 2), rows: rows))
+        #expect(abs(box - words) <= rem(2) * 2, "checkbox \(box) and words \(words) in pixel rows")
+    }
+
     @Test("the words of a task row and of a decision row start one task column in")
     @MainActor
     func taskAndDecisionWordsShareOneColumn() throws {

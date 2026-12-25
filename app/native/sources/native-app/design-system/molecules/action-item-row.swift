@@ -213,12 +213,15 @@ struct TranscriberActionItemRow: View {
         let date = TranscriberActionItemRowLogic.stackedDue(isDone: isDone, due: due)
         return VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
             // Exactly two lines of words centre the tick between them, as in the sample preview.
+            // The guide stands on the framed text, a direct child of this stack, so the stack
+            // hands the halfway baseline to the row. A guide inside the frame is absorbed by it
+            // and the tick stays on the first line.
             itemText
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .alignmentGuide(.firstTextBaseline) {
                     TranscriberSampleNotesPreview.rowBaseline(first: $0[.firstTextBaseline],
                                                               last: $0[.lastTextBaseline], height: $0.height)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
             if name != nil || date != nil {
                 TranscriberTaskChips(owner: name, due: date, isDone: isDone, reservesTime: false,
                                      keepsEmptyColumns: false)
