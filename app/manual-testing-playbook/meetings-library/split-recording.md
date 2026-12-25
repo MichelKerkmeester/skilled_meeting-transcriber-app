@@ -20,7 +20,8 @@ Needs: recording
 
 Preconditions:
 - Skilled Transcriber is installed and open.
-- A fixture meeting with one recording of more than two minutes and at least three transcript lines exists in the library; note its id.
+- A fixture meeting with one recording of more than two minutes and at least three transcript lines exists in the library; note its real Int64 id as ID.
+- The same source recording is available to create a second, distinct fixture meeting. It must remain never split until the setup step below records its real Int64 id as COPY.
 - Note the fixture recording path shown by `transcriber-cli meetings get ID`.
 - No meeting is recording.
 
@@ -35,20 +36,22 @@ Preconditions:
 2. Run `transcriber-cli meetings split ID --detect-silence --min-silence 30 --dry-run` and read the cuts, segment counts, line counts and estimated sizes.
 3. Run `transcriber-cli meetings split ID --detect-silence --min-silence 30 --apply` and read the printed backup path, undo path and segment meeting ids.
 4. Run `transcriber-cli meetings split ID --detect-silence --min-silence 30 --apply` a second time and confirm it reports no change.
-5. Run `transcriber-cli meetings split COPY --at 00:00:10 --dry-run` on a copy of the fixture that was never split and read the refusal with its fix sentence.
-6. Run `transcriber-cli meetings split ID --at 00:01:30 --dry-run` on the fixture that step 3 split and read the refusal.
-7. Select the copy in **Meetings**, press Command-K, choose **Split recording** and confirm. Wait until the notice is gone, choose **Split recording** on the first part again and choose **Undo split**.
-8. Restore the library from the printed backup and remove the new segment meetings.
+5. Create a second fixture meeting from the same source recording, wait until it is completed and record its real Int64 meeting ID as COPY. Confirm that this second fixture has never been split.
+6. Run `transcriber-cli meetings split COPY --at 00:00:10 --dry-run` on the second fixture and read the refusal with its fix sentence.
+7. Run `transcriber-cli meetings split ID --at 00:01:30 --dry-run` on the fixture that step 3 split and read the refusal.
+8. Select the second fixture in **Meetings**, press Command-K, choose **Split recording** and confirm. Wait until the notice is gone, choose **Split recording** on the first part again and choose **Undo split**.
+9. Restore the library from the printed backup and remove the new segment meetings.
 
 ### Expected Signals
 
 - Step 2: the command exits 0, prints the same cuts and segment counts as step 3 and writes nothing.
 - Step 3: the command prints one backup path and one undo path, the segment durations rejoin to the original duration, the original `.m4a` still exists, and the original meeting summary is unchanged.
 - Step 4: the command reports no change and writes no second backup.
-- Step 5: the command exits with an input refusal and a fix sentence that asks for a longer side or `--force`.
-- Step 6: the command exits with an input refusal that names the cuts of the earlier split.
-- Step 7: the action reports the kept and moved line counts and leaves the summary untouched. The second time the app asks "Undo the earlier split?" and shows no new cuts, and **Undo split** brings the one meeting back.
-- Step 8: the original audio and summary are back and the new rows are removed.
+- Step 5: the second fixture is completed, has a different real meeting ID from ID and has never been split.
+- Step 6: the command exits with an input refusal and a fix sentence that asks for a longer side or `--force`.
+- Step 7: the command exits with an input refusal that names the cuts of the earlier split.
+- Step 8: the action reports the kept and moved line counts and leaves the summary untouched. The second time the app asks "Undo the earlier split?" and shows no new cuts, and **Undo split** brings the one meeting back.
+- Step 9: the original audio and summary are back and the new rows are removed.
 
 ### Evidence
 
@@ -71,7 +74,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example no fixture recording is long enough to split.
-- Undo: restore the fixture recording from the printed backup copy, set the original row's transcript and summary back from the backup record, and delete the new segment meetings with Control-X and **Delete**.
+- Undo: restore the fixture recording from the printed backup copy, set the original row's transcript and summary back from the backup record, and delete the new segment meetings and both fixture meetings with Control-X and **Delete**.
 
 ---
 

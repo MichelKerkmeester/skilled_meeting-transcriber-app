@@ -1,6 +1,6 @@
 ---
 title: "Name a speaker"
-description: "The speaker chip of a meeting transcript opens the picker that names the person who spoke."
+description: "The avatar or name in a transcript row's speaker column opens the shared people panel that names the person who spoke."
 trigger_phrases:
   - "name a speaker"
   - "who is this speaker"
@@ -13,35 +13,31 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-The speaker chip of a meeting transcript opens the picker that names the person who spoke.
+The avatar or name in a transcript row's speaker column opens the shared people panel that names the person who spoke.
 
-A user meets it in the transcript of a meeting, where a speaker chip sits above the first bubble of each speaker's run, apart from the words.
+A user meets it on the approved meeting page. Every saved turn keeps its time link in the leading gutter, its avatar and name in the speaker column and its message text beside them.
 
 ---
 
 ## 2. HOW IT WORKS
 
-### The speaker label
+### The speaker column
 
-The chip above a speaker's run is a button with a small chevron. Only a numbered label carries it, as in "Speaker 1" or "Local speaker 2". A label that reads "You", "Others", "Local speaker", "Multiple speakers", a name written into the transcript, or a line with no speaker, which reads "Unknown speaker", gets a quiet chip with no action. The chip shows the name the meeting holds for that speaker, and stays clickable once named. A click opens the person picker. When the label holds an applied name, two buttons sit above the list. The first puts the word "Not" before the shown name. The second reads "Clear name". Right after a switch to another meeting, the labels show no names until that meeting's names are read, so a menu never writes to the meeting shown before.
+`MeetingTranscriptView.transcriptTurn` builds each saved row through `TranscriberTranscriptTurn`. It wraps the avatar and name in `TranscriptSpeakerPicker.trigger`, so a click on either one opens the shared action panel. `MeetingSpeakerChip.title` only supplies the display name for that column. It does not draw a separate chip above the message.
 
-### The picker
+A generic numbered label can take a whole-speaker pick. A reserved label such as You or Others and a label that already holds a name take a per-line pick instead. The panel explains when only one line can change.
 
-A click on the chip opens a popover headed "Who is Speaker 1?" for the label it sits on. The shared boxed `TranscriberSearchField` reads "Search or add a name" and lists the people of the meetings with a meeting cue of their newest shared meeting and date, and takes the keyboard focus when the popover opens. The search waits 200 milliseconds after the last keystroke and asks for up to 50 names. The list grows by one 44 point `TranscriberListRow` per name with a 22 point avatar and the meeting cue under the name, up to 8 rows, then scrolls, and the caption under the list reads "↑ ↓  Choose a person". An explicit choice shows a checkmark and the keyboard highlight stays distinct from it. The person already ticked for the label is the list's chosen row and where the keyboard starts, so Return before moving does not rename the speaker. The Just this line page has no current person and starts on the first row. Up and Down move the highlight and stop at the ends. Return commits an explicitly chosen person or an unambiguous highlighted name, but an ambiguous display name shared by two people requires the explicit choice first. Return reads only the names for the text now in the field, so a Return typed during the 200 millisecond wait never picks from the list of the earlier text. Keys are ignored while an input method is composing. Cancel and Assign sit in a fixed 50 point footer, and Escape and "Cancel" close the popover. Until the first search lands, the list shows a small progress indicator. An empty list then reads "No people yet. Add people to a meeting first." or "No one matches that search.". A failed read of the list reads "People could not be loaded.".
+### The shared action panel
 
-### The Add row
+The panel has the query label "Search people" and the placeholder "Search people…". It lists the people, "New person…" and "Just this line". A named speaker also has "Clear name". "New person…" opens the "New person" alert with a Name field and Add and Cancel buttons. An existing typed name chooses that person instead of creating a duplicate.
 
-When the field holds a name nobody has, the list ends with a row that reads `Add "Quillan Voss"`, with the typed text trimmed. The row shows only once the list has been read for the text now in the field, so it never offers a half-typed name. It stays hidden for an empty or blank field, when a listed person has the same name without regard to case or accents, and when the text is an address, a phone number, a numbered speaker label such as "Speaker 2" or a reserved label such as "Others". It takes the row style of the person rows, sits after the people and is reached with Down like a person row. With no matching people it takes the place of the "No one matches that search." line, in the same 64 point height, so the popover does not change size. Up and Down stop at the Add row as at any end of the list. With people listed the highlight stays on the first match, so Return still picks the best match, and a highlight on the Add row gives way to the best match once a read lists people. Return and a click both choose it, and Return never chooses it from a list that answers earlier text. An empty field draws the picker exactly as it was.
+A whole-speaker pick assigns and locks the name and teaches the voice. The applied name appears in the speaker column without changing the stored words. "Clear name" removes the applied name and stops that label's stored voice from teaching the person.
 
-Choosing the row adds the typed name to the meeting's people and names the label after the new person in one write, the same write `transcriber-cli speakers assign --create` makes, and closes the popover like a chosen person. The write checks the name again without regard to case or accents. When someone has it by then, or the write fails, the popover stays open, writes nothing and shows "Someone already has that name." or "That person could not be added." above "Cancel". Typing again clears the line.
+### One stored line
 
-### A chosen name
+"Just this line" opens the same people choices for one stored line. The writer moves that line to a fresh numbered label before it assigns the person, so the other lines keep their speaker. The saved toast offers Undo. Undo restores the earlier label and name when the store accepts the write.
 
-Picking a person writes an applied name for the label and locks it, so a later automatic pass leaves the name alone. The stored voice of the label on that route becomes a teaching sample for the person, so the voice is remembered. The name shows on the label at once, unless the stored name is empty or is only an address or a phone number. The saved transcript text does not change. A name that came from a stored voice carries a waveform mark with the text "Named from a stored voice". A name the user chose carries no mark. A person made from the Add row is a name the user chose, so it is locked and carries no mark. A name from a stored voice is not locked, so a later automatic pass can withdraw it.
-
-### A name taken back or a save that fails
-
-The item that reads "Not" and then the shown name says the person is not that speaker. The name goes from every route of the label and the stored voice stops teaching that person, so a later match does not propose the person for the label again. "Clear name" removes the shown name and stops the stored voice of the label from teaching that person. A failed change leaves the label as the store has it and shows "That change could not be saved." above the transcript. A failed read shows "Speaker names could not be loaded." and keeps the names already on screen.
+A failed write leaves the stored label and name as they were and shows the failure in the toast. A line that moved or changed before the write is not rewritten.
 
 ---
 
@@ -51,24 +47,22 @@ The item that reads "Not" and then the shown name says the person is not that sp
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/meeting-speaker-assignment-view.swift` | Handler | `MeetingSpeakerChip` draws the speaker chip and owns the popover it opens |
-| `native/sources/native-app/meeting-speaker-assignment-view.swift` | Shared | line 13: MeetingSpeakerNamesModel reads the names of one meeting and runs the three changes off the main actor |
-| `native/sources/native-app/meeting-speaker-assignment-view.swift` | Handler | line 574: addRowName decides when the picker offers the Add row, and performAdd runs the write and turns a failure into the error line |
-| `native/sources/transcriber-core/speaker-assignment-service.swift` | Shared | line 32: assign refuses a reserved or unnumbered label and hands the chosen person to the store |
-| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 887: confirmSpeaker writes the applied and locked name, records the voice print as teaching evidence and drops the same label on other routes |
-| `native/sources/transcriber-core/speaker-name-layer.swift` | Shared | line 18: isGenericSpeakerLabel decides which labels the layer can name |
-| `native/sources/transcriber-core/speaker-name-layer.swift` | Shared | line 63: newPersonNameProblem refuses an address, a number, a speaker label or a reserved label as a new person's name, for the Add row and for the command line's `--create` |
-| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 922: confirmSpeakerAsNewPerson adds the typed name to the meeting's people and names the label in one transaction, and refuses a name someone has |
-| `native/sources/native-app/meeting-speaker-assignment-view.swift` | Handler | line 783: MeetingSpeakerChip sits on the speaker line of a transcript bubble beside the time of day |
+| `native/sources/native-app/meeting-transcript-view.swift` | Handler | line 287: MeetingTranscriptView.transcriptTurn wraps the row avatar and name in the speaker picker trigger |
+| `native/sources/native-app/transcript-speaker-picker.swift` | Handler | line 59: TranscriptSpeakerPicker.trigger opens Search people and TranscriptSpeakerPicker.sections builds the people, New person, Just this line and Clear name choices |
+| `native/sources/native-app/transcript-speaker-picker.swift` | Handler | line 249: TranscriptSpeakerPickWriter saves a whole-speaker or one-line pick and its Undo |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | `speakerSections` supplies the people and `applySpeakerPick` writes the choice and offers Undo |
+| `native/sources/native-app/design-system/molecules/transcript-turn.swift` | Shared | line 16: TranscriberTranscriptTurn draws the leading time gutter, speaker column and message text |
+| `native/sources/native-app/meeting-speaker-assignment-view.swift` | Shared | line 783: MeetingSpeakerChip.title is only the display-name helper |
+| `native/sources/native-app/meeting-speaker-assignment-view.swift` | Handler | line 22: MeetingSpeakerNamesModel.assign assigns a person and addOrChoosePerson adds or chooses a typed name |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `native/tests/transcriber-tests/speaker-assignment-service-tests.swift` | Automated test | Checks that a chosen name is applied and locked, that it teaches the voice, and that a reserved or unnumbered label is refused |
-| `native/tests/transcriber-tests/speaker-meeting-view-tests.swift` | Automated test | Checks that a confirmed name reaches the meeting view and follows a rename |
-| `native/tests/transcriber-tests/speaker-view-render-tests.swift` | Automated test | Checks that the picker draws its empty state and a stored person after its search |
-| `native/tests/transcriber-tests/speaker-picker-add-person-tests.swift` | Automated test | Checks when the Add row shows and hides, that the keys and a click reach it, that Return never chooses it from stale rows, the write and its refusal of a taken name, the error line and that an empty field draws the picker as before |
+| `native/tests/transcriber-tests/transcript-turns-tests.swift` | Automated test | Checks the speaker-column choices, whole-speaker and one-line picks, Clear name and label restoration |
+| `native/tests/transcriber-tests/speaker-picker-add-person-tests.swift` | Automated test | Checks New person, an existing typed name, saved writes, Undo and refused writes |
+| `native/tests/transcriber-tests/speaker-assignment-service-tests.swift` | Automated test | Checks that a chosen name is applied and locked and that it teaches the voice |
+| `native/tests/transcriber-tests/meeting-page-tests.swift` | Automated test | Checks the saved gutter row and its speaker picker on the meeting page |
 
 ---
 
@@ -81,5 +75,5 @@ The item that reads "Not" and then the shown name says the person is not that sp
 
 Related references:
 - [speaker-name-suggestions.md](speaker-name-suggestions.md) - Proposed names that wait above the transcript for review
-- [transcript-view.md](transcript-view.md) - The transcript whose lines carry the speaker label
+- [transcript-view.md](transcript-view.md) - The transcript whose gutter rows carry the speaker column
 - [../meeting-recording/speaker-labels.md](../meeting-recording/speaker-labels.md) - Where the generic labels come from

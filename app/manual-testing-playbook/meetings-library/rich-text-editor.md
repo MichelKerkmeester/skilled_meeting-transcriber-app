@@ -48,7 +48,7 @@ Preconditions:
 14. Type `last words` at the end of the notes and at once click **Dictations** in the sidebar. Press Command-[ and read the notes. Then click **Meetings** in the path bar, open the same meeting again and read the notes.
 15. Press Command-A and Backspace, then paste these five lines from TextEdit: `## Action items`, `- [ ] Pack the Harbor lamp`, `- [ ] Count the frames`, `| Part | Count |` and `| --- | --- |`. Leave an empty line in TextEdit before the table. Point at the **Action items** heading, click **By owner**, then click **In order**. Click **Add action item**, type `Label the box` and press Return.
 16. Click **Meetings** in the path bar, open the same meeting again and look at the table, then click into it. Make the window as narrow as it goes, point at a task and its grip. Drag the grip a short distance and press Escape, then open the grip menu.
-17. Click **Stop**.
+17. Click **Stop**. Read the warning and confirm Stop recording (or press Command-Delete).
 
 ### Expected Signals
 
@@ -67,7 +67,7 @@ Preconditions:
 - Step 14: both times every line typed since step 4 is there, unchanged, also `10:30 Call the supplier` and `last words`, and `Sam` is still bold with no stars in view.
 - Step 15: the heading shows the count of done tasks. By owner shows both tasks under one group of people without an owner, and In order brings the note back as it was. The new task stands directly under the last task of the list.
 - Step 16: the table is drawn with a header row until you click into it, then its source shows. The grip shows an open hand on hover and a closed hand during its own drag, and Escape restores the arrow without moving the block. The **+** keeps the arrow. In the narrow window no chip or control covers the words of a task, and the menu of the grip still holds **Insert below** when no **+** stands beside it.
-- Step 17: the timer and the **Stop** button leave the header.
+- Step 17: the warning offers **Stop recording** and **Cancel**, with **Cancel** as the default. Cancel, Return or Escape leaves the recording running. Only after confirmation do the timer and the **Stop** button leave the header.
 
 ### Evidence
 

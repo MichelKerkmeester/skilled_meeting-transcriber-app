@@ -125,7 +125,7 @@ The Meetings column also leaves whenever the Name column is narrower than an unn
 | `native/tests/transcriber-tests/people-list-layout-tests.swift` | Automated test | Checks the two sections, unnamed first, the scope, the search, the bar words, Return and the first selection, the keys against the app menu, the bottom edge, the meeting counts, the rename rules and the model's rename and merge |
 | `native/tests/transcriber-tests/action-bar-header-tests.swift` | Automated test | Checks that the action bar heads the page with the smaller title and that the panel drops from it |
 | `native/tests/transcriber-tests/people-view-model-tests.swift` | Automated test | Checks the people list with its sample counts, an unnamed voice row, a forgotten voice, the calibration summary and that each switch writes the same config field as Settings |
-| `native/tests/transcriber-tests/people-sidebar-order-tests.swift` | Automated test | Checks that "People" sits between "Meetings" and "Chat", that an older saved order gains it at the end and that it moves like any other destination |
+| `native/tests/transcriber-tests/people-sidebar-order-tests.swift` | Automated test | Checks that People sits between Templates and Chat in SidebarOrder.defaults, that an older saved order gains it at the end and that it moves like any other destination. |
 | `native/tests/transcriber-tests/speaker-people-page-tests.swift` | Automated test | Checks the failed first read, the sample read error that clears on a new selection, the 20 row limit on unnamed voices, a failed forget that keeps the selection, and a failed forget that keeps the calibration summary |
 
 ---

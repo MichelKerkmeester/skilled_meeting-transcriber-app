@@ -23,7 +23,7 @@ Preconditions:
 - A meeting transcription model is downloaded in **Models**.
 - **Remember voices** in **Settings** under **Meetings** is **On**, so the voice of each label becomes a sample for the person. Note your value first.
 - A fixture audio file of the fixture script exists in a folder you choose. Part A is read by one person and part B by another. The file plays with speech.
-- A finished meeting made from that file is in **Meetings**. Its bubbles read **Speaker 1** and **Speaker 2** and no name. Press Command-K and choose **Import audio file…** if the library has none.
+- A finished meeting made from that file is in **Meetings**. Its speaker columns read **Speaker 1** and **Speaker 2** and no name. Press Command-K and choose **Import audio file…** if the library has none.
 - That meeting lists `Captain Teasel` and `Doctor Bramble`. Add a missing one with **Edit people…** (Shift-Command-P) on the meeting page, then **Add person** and **Enter a name…**, then click **Add** in the alert that opens.
 - **Summary provider** in **Settings** under **Meeting summaries** is set to a provider that answers and its key is saved. Meeting chat uses the same model.
 
@@ -35,9 +35,9 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Click **Meetings** in the sidebar and open the imported fixture meeting on **Transcript**.
-2. Click the **Speaker 1** label above a bubble, then click `Captain Teasel` in the list.
-3. Click the **Speaker 2** label above another bubble, then click `Doctor Bramble` in the list.
-4. Click an empty part of the page and press Return, which the bar names **Copy transcript**, then open TextEdit and paste into a new document.
+2. Click the **Speaker 1** avatar or name in a row's speaker column, type in **Search people** and click `Captain Teasel`.
+3. Click the **Speaker 2** avatar or name in another row's speaker column, type in **Search people** and click `Doctor Bramble`.
+4. Click an empty part of the page and press Shift-Command-C, or click **Copy transcript**, then open TextEdit and paste into a new document.
 5. Press Command-E, choose **Export transcript as Markdown** and click Save.
 6. Press Command-K, choose **Regenerate with** and then the item that begins **Use Settings**.
 7. Click **Notes** and read the summary that replaced the earlier notes.
@@ -47,9 +47,9 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 1: **Transcript** is the selected segment and the pane holds a stack of bubbles. Each bubble carries a small line above it with a speaker label and a time, and those labels read **Speaker 1** and **Speaker 2**.
-- Step 2: the label opens a menu. The popover it opens is headed **Who is Speaker 1?**, its field reads **Search or add a name** and the list under it holds `Captain Teasel`. After the click the popover closes and the line above that bubble reads `Captain Teasel`.
-- Step 3: the same happens for **Who is Speaker 2?**. Every named bubble shows `Captain Teasel` or `Doctor Bramble` and no named bubble shows a numbered label. A bubble whose label is **Multiple speakers** or **Unknown speaker** keeps that label.
+- Step 1: **Transcript** is the selected tab and the pane holds speaker gutter turns. Each turn has a leading time-link pill, an avatar and name in the fixed speaker column and message text beside them. The speaker columns read **Speaker 1** and **Speaker 2**.
+- Step 2: the avatar or name opens the shared action panel with the query label **Search people** and the placeholder **Search people…**. The list holds `Captain Teasel`. After the click the panel closes and that speaker column reads `Captain Teasel`.
+- Step 3: the same panel opens for the other speaker. Every named speaker column shows `Captain Teasel` or `Doctor Bramble` and no named column shows a numbered label. A column whose label is **Multiple speakers** or **Unknown speaker** keeps that label.
 - Step 4: the new document holds the meeting title as a heading, then a line for the date, the duration and the word count, then the transcript. Every spoken line replaces its numbered label with `Captain Teasel:` or `Doctor Bramble:`, after the time when the line carries one, and no line still reads **Speaker 1** or **Speaker 2** there.
 - Step 5: a save panel opens with a name built from the meeting title and the word `transcript`. After Save the file opens in a window of its own with the heading `## Raw Transcript` and the two names where the spoken lines carried a label.
 - Step 6: the **Regenerate with** page lists the summary provider and choosing an item starts the run. A small spinner then sits in the meeting header.
@@ -69,8 +69,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Click **Transcript** and read the line above each bubble, since a name that is not on the label cannot reach a reader.
-2. The summary and the answer are written by a model, so their wording follows the text they read. If one leaves a speaker unnamed, read the bubble labels and press Command-R once more before you judge that step.
+1. Click **Transcript** and read each speaker column, since a name that is not there cannot reach a reader.
+2. The summary and the answer are written by a model, so their wording follows the text they read. If one leaves a speaker unnamed, read the speaker columns and press Command-R once more before you judge that step.
 3. Open a person in **People** and read the line under the name, since a sample is kept only with **Remember voices** set to **On** and a label with at least ten seconds of speech. A person without a sample still carries a name you confirmed by hand.
 
 ---

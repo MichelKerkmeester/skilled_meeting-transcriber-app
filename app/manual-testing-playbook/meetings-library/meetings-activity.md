@@ -1,6 +1,6 @@
 ---
 title: "MUE-141 -- Meetings activity feed"
-description: "This scenario checks the Meetings activity feed for MUE-141: the Meetings scope menu turns the page into one keyboard list of the fixture meeting and the fixture dictation by day, its search, scope and date menu narrow it, and a meeting opens with the meetings column."
+description: "This scenario checks the Meetings activity feed for MUE-141: the Meetings scope menu turns the page into one keyboard list of the fixture meeting and the fixture dictation by day, its search, scope and date menu narrow it, and a meeting opens with the full meeting page, its path and page actions and no separate meetings column."
 version: 1.0.0.0
 ---
 
@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that the Meetings page's activity scope shows the fixture recording and a dictation in one day-grouped list of one-line rows, and that the search field, the scope menu and the date menu each narrow it. It also checks that Return opens the meeting on the full meeting page with the meetings column, that a figure in the gray line opens the matching Insights section and that the Timeline page is gone from the sidebar. The feed is how a person finds an earlier recording without knowing which page holds it.
+This scenario checks that the Meetings page's activity scope shows the fixture recording and a dictation in one day-grouped list of one-line rows, and that the search field, the scope menu and the date menu each narrow it. It also checks that Return opens the meeting on the full meeting page, its path and page actions and no separate meetings column, that a figure in the gray line opens the matching Insights section and that the Timeline page is gone from the sidebar. The feed is how a person finds an earlier recording without knowing which page holds it.
 
 ---
 
@@ -27,7 +27,7 @@ Preconditions:
 
 - Feature ID: MUE-141
 - Feature Name: Meetings activity feed
-- Scenario Objective: The feed shows both fixture records by day, the search, the scope and the date menu each narrow it, Return opens the meeting with its column and the sidebar has no Timeline row.
+- Scenario Objective: The feed shows both fixture records by day, the search, the scope and the date menu each narrow it, Return opens the meeting with the full meeting page, its path and page actions and no separate meetings column and the sidebar has no Timeline row.
 - Exact Prompt: `I want to see everything I recorded in one list and narrow it down to one word or one day.`
 
 ### Exact Command Sequence
@@ -49,7 +49,7 @@ Preconditions:
 - Step 3: the header is **Today** or **Yesterday** or a date. The meeting row beneath it looks as it does on the meetings list: the waveform glyph, the fixture meeting title, then its start time and its length on the right.
 - Step 4: the list narrows to the rows whose text holds `Kestrelite` and the dictation row drops out. Each row ends its gray text with a count such as **2 matches**, and the search bar shows the total after the field.
 - Step 5: only dictation rows remain, the chip reads **Dictations** and the search text is still there.
-- Step 6: the action bar at the top reads **Open meeting**, Return opens the fixture meeting page with the meetings column on its left and the path that starts at **Meetings**, and Escape returns to the feed, still on **All activity**.
+- Step 6: the action bar at the top reads **Open meeting**, Return opens the fixture meeting with the full meeting page, its path and page actions and no separate meetings column, and Escape returns to the feed, still on **All activity**.
 - Step 7: the list holds entries from the last two days only and the date menu now shows the words **Last 2 days**.
 - Step 8: the Command-K panel names the scope submenu **Activity type** with the current activity beside it, and choosing **Meetings** brings the meetings list back with the chip reading **All meetings**.
 - Step 9: the Insights screen opens with a header bar titled **Insights** and no back link. Escape is the way back and returns to the page Insights was opened from.
@@ -60,8 +60,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the sidebar has no Timeline row, the feed groups the fixture records by day, each of the three controls narrows it, Return opens the meeting with its column and the figure opens Insights. The fixture meeting stays listed while it falls inside the chosen range.
-- FAIL when a **Timeline** row shows, the search word does not narrow the feed, the **Dictations** choice leaves a meeting row, the date menu leaves an entry older than two days, Return opens a meeting page without the meetings column, or the figure opens nothing.
+- PASS when the sidebar has no Timeline row, the feed groups the fixture records by day, each of the three controls narrows it, Return opens the meeting with the full meeting page, its path and page actions and no separate meetings column and the figure opens Insights. The fixture meeting stays listed while it falls inside the chosen range.
+- FAIL when a **Timeline** row shows, the search word does not narrow the feed, the **Dictations** choice leaves a meeting row, the date menu leaves an entry older than two days, Return opens a meeting page with a separate meetings column or without the full meeting page, its path or page actions, or the figure opens nothing.
 
 ### Failure Triage
 

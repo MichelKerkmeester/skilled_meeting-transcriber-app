@@ -27,7 +27,7 @@ The automatic pass stores a waiting suggestion for a label that clears the sugge
 
 ### What a chip says
 
-The chip joins the speaker label, the words "may be" and the display name of the person, so one reads "Speaker 1 may be" followed by that name, which is set in medium weight. When the stored name of the person cannot be read, the chip falls back to "a known voice". A checkmark and an xmark close the chip. Their help text is "Use this name" and "Not this person".
+The chip joins the speaker label, the words "may be" and the display name of the person, so one reads "Speaker 1 may be" followed by that name, which is set in medium weight. When the stored name of the person cannot be read, the chip falls back to "a known voice". A Use button accepts the suggestion, with help text Use this name. The wide form has a Not this person button and the narrow form an xmark, both with help text Not this person.
 
 ### Accepting and rejecting
 
@@ -45,7 +45,7 @@ A suggestion never changes any text. The saved transcript keeps its generic spea
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/meeting-speaker-assignment-view.swift` | Handler | line 942: MeetingSpeakerSuggestionChips draws one chip per waiting name and hands the checkmark and the xmark to the model |
+| `native/sources/native-app/meeting-speaker-assignment-view.swift` | Handler | line 942: MeetingSpeakerSuggestionChips draws one row per waiting name with Use and Not this person controls |
 | `native/sources/native-app/meeting-speaker-assignment-view.swift` | Handler | line 135: suggestions keeps only the rows that still wait and orders them by speaker label |
 | `native/sources/transcriber-core/speaker-assignment-service.swift` | Handler | line 60: accept turns the waiting row into a stated name and keeps its batch |
 | `native/sources/transcriber-core/speaker-assignment-service.swift` | Handler | line 95: reject records the refusal and then lets the store drop the name |
@@ -72,6 +72,6 @@ A suggestion never changes any text. The saved transcript keeps its generic spea
 - Origin: fork-added (speaker-identification)
 
 Related references:
-- [name-a-speaker.md](name-a-speaker.md) - Names a speaker from the transcript label menu
+- [name-a-speaker.md](name-a-speaker.md) - Names a speaker from the speaker column through Search people
 - [people-directory.md](people-directory.md) - The people a waiting name can belong to
 - [../meeting-recording/voice-memory.md](../meeting-recording/voice-memory.md) - The stored voices behind a suggestion

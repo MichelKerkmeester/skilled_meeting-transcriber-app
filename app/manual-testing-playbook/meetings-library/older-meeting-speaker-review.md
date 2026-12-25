@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the review that names the speakers of an older meeting. It imports the fixture audio file once while voice memory is on and names one of its labels with the speaker chip. It then imports the same file again while voice memory is off, so the second meeting keeps no voice sample. The review diarizes that second meeting again and proposes the name the first import taught. It matters because a meeting saved before voice memory was on holds no stored voice, so its labels can never be named by any other route.
+This scenario checks the review that names the speakers of an older meeting. It imports the fixture audio file once while voice memory is on and names one of its speakers through the speaker column and **Search people**. It then imports the same file again while voice memory is off, so the second meeting keeps no voice sample. The review diarizes that second meeting again and proposes the name the first import taught. It matters because a meeting saved before voice memory was on holds no stored voice, so its labels can never be named by any other route.
 
 ---
 
@@ -35,7 +35,7 @@ Preconditions:
 1. Click **Meetings** in the sidebar, press Command-K and choose **Import audio file…**, then pick the fixture audio file.
 2. Press Shift-Command-P for **Edit people…**, choose **Add person** and **Enter a name…**, type `Captain Teasel` and click **Add**.
 3. Press Shift-Command-P, choose **Add person** and **Enter a name…**, type `Doctor Bramble` and click **Add**.
-4. Click **Transcript**, click the **Speaker 1** label above a transcript line, then click `Captain Teasel`.
+4. Click **Transcript**, click the **Speaker 1** avatar or name in a row's speaker column, then click `Captain Teasel` in **Search people**.
 5. Click **Settings** in the sidebar, click **Meetings** and click the switch on the **Remember voices** row to turn it off.
 6. Click **Meetings** in the sidebar, press Command-K and choose **Import audio file…**, then pick the same fixture audio file again.
 7. Turn the **Remember voices** switch in **Settings**, under **Meetings**, back on. Click **People** in the sidebar, press Command-K and choose **Voice settings and calibration…**.
@@ -51,9 +51,9 @@ Preconditions:
 - Step 1: the action panel lists **Import audio file…**. The panel is titled **Import Audio File for Transcription**. The new meeting opens with **Notes** selected.
 - Step 2: the header control opens a popover titled **People** whose **Add person** menu offers **Enter a name…**. The alert is titled **Add person** with a **Name** field and an **Add** button. The header control then reads `Captain Teasel`.
 - Step 3: the header control adds **+1** beside the first name.
-- Step 4: a picker titled **Who is Speaker 1?** lists `Captain Teasel` and `Doctor Bramble`. After the click that label reads `Captain Teasel`.
+- Step 4: the shared action panel has the query label **Search people** and lists `Captain Teasel` and `Doctor Bramble`. After the click the speaker column reads `Captain Teasel`.
 - Step 5: the switch on the **Remember voices** row is off.
-- Step 6: a second meeting opens with **Notes** selected and the gray line under its title names no people. Click **Transcript** and its lines start with **Speaker 1** and **Speaker 2**.
+- Step 6: a second meeting opens with **Notes** selected and the metadata line under its title names no people. Click **Transcript** and its speaker columns read **Speaker 1** and **Speaker 2**.
 - Step 7: the **Remember voices** switch is on again, and the voice settings sheet opens with its **Older meetings** section.
 - Step 8: a sheet opens with the heading **Review older meetings**, its description and the line **1 meeting to review**. **Start review** is enabled.
 - Step 9: a progress bar and the line **Meeting 1 of 1** show with a **Cancel** button. When the run ends, one row appears whose first line is the title of the second imported meeting and whose second line reads **Speaker 1 may be Captain Teasel** or **Speaker 2 may be Captain Teasel**, beside **Accept** and **Not this person**. **Accept all**, **Undo this review** and the note **Undo also removes names you accepted in this review.** stand under the row.

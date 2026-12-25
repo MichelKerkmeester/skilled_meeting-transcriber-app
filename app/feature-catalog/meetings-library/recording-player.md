@@ -15,13 +15,15 @@ version: 1.0.0.0
 
 The recording player plays the saved audio of a meeting and draws its waveform so the user can drag to another point.
 
-A user meets it in the media area of a meeting, where the saved audio plays when there is no screen clip or when the "Media" picker stands on "Audio".
+A user meets it in the inset player card above the Notes and Transcript tabs, whether or not the meeting also has a screen clip.
 
 ---
 
 ## 2. HOW IT WORKS
 
 On the approved meeting page the finished meeting places `MeetingRecordingPlayerView` inside the 58 point inset `TranscriberCard` player card above the tabs, with the playback controls, waveform, time readout, speed menu and space key cap. The card keeps its position and transport across the Notes and Transcript tabs. A resumed meeting with more than one saved recording shows a "Recording part" menu above the card, and each part names when its audio was saved. A live recording uses `TranscriberRecordingBar` for its state row instead. The owner method and its parts are documented below.
+
+The finished screen video card starts closed with Show video. On a short page with an audio player the closed line is in the head and Show video opens the card under the player. Starting either playback pauses the other.
 
 The player is one raised row in the list style: the back and forward buttons around a filled Mist play button with an Iron glyph, the primary button treatment, the waveform, and a readout of the current position in white against the full duration in gray. The played part of the waveform and the playhead are Mist and the rest white at 36 percent, 3.32 to 1 on the row, so the player carries no hue: the color ledger in `design-system/styles/mapping.md` keeps Info Blue for agent activity, and coral stays with live recording. Hovering the waveform draws a thin line at the pointer, brightens the bars up to it and shows the time there; a click or drag seeks to it. The button carries `play.fill` while the audio rests and `pause.fill` while it runs.
 
@@ -65,5 +67,5 @@ Beside the play button sit a back button and a forward button that move the reco
 - Origin: fork-changed (transcript-and-player-review)
 
 Related references:
-- [meeting-media.md](meeting-media.md) - Switches between the video and the audio of a meeting
+- [meeting-media.md](meeting-media.md) - Places the expandable screen video below the audio player, or as a closed line in the head on a short page.
 - [meeting-detail.md](meeting-detail.md) - The meeting detail view that hosts the media area

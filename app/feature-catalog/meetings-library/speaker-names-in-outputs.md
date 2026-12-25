@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 An applied speaker name stands in for its speaker label wherever the transcript is read, while the saved transcript keeps the label.
 
-A user meets the names in the meeting view, in "Copy" and in the export menu. The same names reach the command line, the generated summary, meeting chat and the answers that cite a meeting.
+A user meets the names in the meeting view, in "Copy transcript" and in the export menu. The same names reach the command line, the generated summary, meeting chat and the answers that cite a meeting.
 
 ---
 
@@ -27,7 +27,7 @@ A user meets the names in the meeting view, in "Copy" and in the export menu. Th
 
 ### Where the name appears
 
-The meeting view shows the name over the label of each transcript bubble, and the notes pane shows it in the raw transcript fallback. "Copy transcript", the Return action of the transcript, writes the named transcript when no edit is in progress. The export items "Export transcript", "Export notes" and "Export full meeting" write the named text, the PDF file renders from that same text and the automatic export writes it to its folder when a meeting is saved. `transcriber-cli meetings get` and `transcriber-cli meetings update-notes` return the transcript with the names in their JSON payload. A fresh transcription has no saved meeting, so its summary receives the text as transcribed.
+The meeting view shows the applied name in the fixed speaker column and in the raw-transcript fallback. The Copy transcript button and Shift-Command-C write the named transcript when no edit is in progress. Return runs nothing. The export items "Export transcript", "Export notes" and "Export full meeting" write the named text, the PDF file renders from that same text and the automatic export writes it to its folder when a meeting is saved. `transcriber-cli meetings get` and `transcriber-cli meetings update-notes` return the transcript with the names in their JSON payload. A fresh transcription has no saved meeting, so its summary receives the text as transcribed.
 
 The summary reads the named transcript when a meeting stops and on "Re-summarize". An import names its summary only when voice memory and automatic naming are on and a stored voice matches. A re-transcription names the transcript that its planning step hands to the summary. Meeting chat gives the model named passage text while the stored passage keeps its label. A citation popover, the previews in the sources list and the chat export show the named excerpt, and the history query tool names the meeting rows before it runs the model's SQL.
 

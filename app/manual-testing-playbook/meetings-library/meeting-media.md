@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the screen capture controls of a meeting and the video they produce. It records a display during the fixture script, pauses and resumes the capture, stops it and plays the clip back. It matters because the capture is the only record of what was on screen.
+This scenario checks the screen capture controls of a meeting and the video they produce. It records a display during the fixture script, pauses and resumes the capture, stops it and then stops the meeting. After the meeting finishes it opens the closed video card and plays the clip. It matters because the capture is the only record of what was on screen.
 
 ---
 
@@ -36,18 +36,22 @@ Preconditions:
 3. Press Command-K and choose **Record screen…**.
 4. In the sheet choose **Entire displays**, pick a display and click **Record screen**.
 5. Click **Pause screen**, then click **Resume screen**.
-6. Click **Stop screen**.
-7. Click the play button on the video that appears in the media area.
-8. Click the Skilled Transcriber icon in the menu bar and choose **Stop meeting recording** from the panel that opens.
+6. Click **Stop screen** and wait for **Saving screen recording…** to finish.
+7. Click the Skilled Transcriber icon in the menu bar and choose **Stop meeting recording** from the panel that opens. Read the warning and confirm Stop recording (or press Command-Delete).
+8. Wait until the meeting has finished and read the closed **Screen recording** card with **Show video**, or the closed head line on a short page.
+9. Click **Show video**.
+10. Click play and read the inline player and controls.
 
 ### Expected Signals
 
 - Step 3: a sheet that reads **Choose what to record** opens.
 - Step 4: the media area shows **Recording screen** beside a **Pause screen** button and a **Stop screen** button.
 - Step 5: the label reads **Screen paused** with a **Resume screen** button, then **Recording screen** with **Pause screen** again.
-- Step 6: **Saving screen recording…** shows for a moment while the **Recording screen** label is still there. Then both go away and a video appears in the media area.
-- Step 7: the clip plays with its inline controls.
-- Step 8: the panel shows **Start meeting recording** again, so the recording has stopped.
+- Step 6: **Saving screen recording…** shows, then the live recording row goes away. The finished video card does not appear while the meeting is still recording.
+- Step 7: the warning offers **Stop recording** and **Cancel**, with **Cancel** as the default. Cancel, Return or Escape leaves the meeting recording running. Only after confirmation does the meeting stop and the panel show **Start meeting recording** again when it is ready.
+- Step 8: the finished page shows a closed **Screen recording** card with **Show video**, or the closed head line on a short page. Its player is not loaded yet.
+- Step 9: **Show video** opens the card under the audio player and loads the inline player.
+- Step 10: the clip plays with its inline controls.
 
 ### Evidence
 
@@ -55,8 +59,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the capture starts only after the sheet, the label switches between **Recording screen** and **Screen paused**, and the stopped clip plays in the media area.
-- FAIL when **Record screen…** opens no sheet, or the label never changes on pause, or no video appears or plays after **Stop screen**.
+- PASS when the capture starts only after the sheet, the label switches between **Recording screen** and **Screen paused**, **Stop screen** only saves the clip and removes the live row, and the finished meeting opens a closed video card whose **Show video** control loads a playing inline player.
+- FAIL when **Record screen…** opens no sheet, the label never changes on pause, a finished video player appears immediately after **Stop screen** while the meeting is still recording, the meeting stops without confirmation, or no closed card and **Show video** sequence leads to a playing clip after the meeting finishes.
 
 ### Failure Triage
 

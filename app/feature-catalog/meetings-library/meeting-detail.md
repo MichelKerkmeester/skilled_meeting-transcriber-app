@@ -53,11 +53,12 @@ Where the date line wraps, the people control stands at the end of the date and 
 | `native/sources/native-app/meeting-detail-view.swift` | Handler | line 4256: processingPage draws the progress banner and editable My notes |
 | `native/sources/native-app/meeting-transcript-view.swift` | Handler | line 287: MeetingTranscriptView draws the speaker gutter, find bar and following playback |
 | `native/sources/native-app/meeting-transcript-view.swift` | Shared | line 184: TranscriptPlayback places transcript times in the saved recording |
-| `native/sources/native-app/meeting-notes-view.swift` | Handler | line 8: MeetingNotesView draws the reading surface, decision rows, action item rows and shared highlight |
+| `native/sources/native-app/meeting-notes-view.swift` | Handler | line 8: MeetingNotesView draws read-only list previews and imported manual notes |
+| `native/sources/native-app/notes-block-editor.swift` | Handler | line 2940: NotesBlockEditor hosts the always-editable meeting notes surface |
 | `native/sources/native-app/meeting-page-models.swift` | Shared | line 14: MeetingPageLayout holds the breakpoints and narrow rules |
 | `native/sources/native-app/design-system/molecules/underline-tabs.swift` | Shared | line 215: TranscriberUnderlineTabs draws the document tabs with their Mist rule, key caps, tooltips and focus ring |
 | `native/sources/native-app/meeting-detail-view.swift` | Handler | line 344: MeetingDetailView builds the header, the content modes and the actions |
-| `native/sources/native-app/meeting-detail-chrome.swift` | Shared | line 105: MeetingDetailPrimaryAction picks what Return copies |
+| `native/sources/native-app/meeting-detail-chrome.swift` | Shared | line 105: MeetingDetailPrimaryAction picks what Shift-Command-C and the bar's Copy button copy; Return runs nothing. |
 | `native/sources/native-app/meeting-detail-chrome.swift` | Shared | line 162: MeetingDetailActionLogic lists the panel actions for each state |
 | `native/sources/native-app/meeting-detail-chrome.swift` | Shared | line 15: MeetingDetailShortcuts names every key of the page |
 | `native/sources/native-app/design-system/atoms/time-link.swift` | Shared | line 40: TranscriberTimeLink draws the shared source-time control |
@@ -76,7 +77,7 @@ Where the date line wraps, the people control stands at the end of the date and 
 | `native/tests/transcriber-tests/meeting-page-tests.swift` | Automated test | Checks the page frame, header, player, notes, decisions, action items, rail, transcript, find bar, following playback, recording, processing and narrow rules |
 | `native/tests/transcriber-tests/meeting-exporter-tests.swift` | Automated test | Checks the default document mode and the notes content choice |
 | `native/tests/transcriber-tests/meeting-chat-notes-action-tests.swift` | Automated test | Checks notes saving and citation handling |
-| `native/tests/transcriber-tests/meeting-detail-chrome-tests.swift` | Automated test | Checks the Return rule, the panel actions for each state, Escape and the page keys against the app menu |
+| `native/tests/transcriber-tests/meeting-detail-chrome-tests.swift` | Automated test | Checks that Return runs nothing, the panel actions for each state, Escape and the page keys against the app menu |
 
 ---
 

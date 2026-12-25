@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the samples a person collects on the **People** page. A name confirmed on a speaker label of an imported file stores that label as one sample. The person row then opens the sample with its meeting, its label, its length and its date. It matters because the samples are the only place where a user can hear the voice the app keeps and remove one sample without touching the meeting.
+This scenario checks the samples a person collects on the **People** page. A name confirmed in a transcript row's speaker column stores that speaker as one sample. The person row then opens the sample with its meeting, length and date. When a person has more than one sample, **Play a sample…** lists the choices. **Delete a sample** lists samples by meeting, date and length. It matters because the samples are the only place where a user can hear the voice the app keeps and remove one sample without touching the meeting.
 
 ---
 
@@ -36,11 +36,11 @@ Preconditions:
 2. In the panel titled **Import Audio File for Transcription**, choose the fixture audio file and click Open.
 3. Press Shift-Command-P for **Edit people…**, choose **Add person** then **Enter a name…**, type `Captain Teasel` and click **Add**.
 4. Click `Captain Teasel` in the meeting header, choose **Add person** then **Enter a name…**, type `Doctor Bramble` and click **Add**.
-5. Click the `Speaker 1` label on a transcript line, then pick `Captain Teasel`.
-6. Click the `Speaker 2` label on a transcript line, then pick `Doctor Bramble`.
+5. Click the `Speaker 1` avatar or name in a transcript row's speaker column, then pick `Captain Teasel` in **Search people** through the shared action panel.
+6. Click the `Speaker 2` avatar or name in a transcript row's speaker column, then pick `Doctor Bramble` in **Search people** through the shared action panel.
 7. Click **People** in the sidebar, then click the `Captain Teasel` row under **Voices**.
 8. Click the play button in the **Voice** column of that row.
-9. Press Command-K, choose **Delete a sample**, choose the one sample listed, then click **Delete sample**.
+9. Press Command-K, choose **Delete a sample**, read the sample listed by meeting, date and length, choose it, then click **Delete sample**.
 
 ### Expected Signals
 
@@ -48,11 +48,11 @@ Preconditions:
 - Step 2: the **Meetings** page shows **Starting**, then the new meeting opens with **Notes** selected. Click **Transcript** to see lines that carry `Speaker 1` and `Speaker 2`.
 - Step 3: Shift-Command-P opens a popover headed **People**. Choosing **Enter a name…** opens an alert titled **Add person** with a **Name** field. After **Add**, the header shows `Captain Teasel`.
 - Step 4: the header shows `Captain Teasel +1`.
-- Step 5: the speaker chip opens the picker straight away. The picker is headed **Who is Speaker 1?** with a **Search or add a name** field that lists both names. After the choice, the label reads `Captain Teasel` with no waveform mark.
-- Step 6: every `Speaker 2` line reads `Doctor Bramble`.
+- Step 5: the avatar or name opens the shared action panel with the query label **Search people** and the placeholder **Search people…**. The panel lists both names. After the choice, the speaker column reads `Captain Teasel`.
+- Step 6: every `Speaker 2` speaker column reads `Doctor Bramble`.
 - Step 7: **Voices** lists `Captain Teasel` and `Doctor Bramble`, each with **1** under **Meetings**, a day under **Last met** and a play button, the sample drawn as bars and **1 sample** under **Voice**. The `Captain Teasel` row is selected.
 - Step 8: the play button turns into a stop button, the Mac plays the stored part of that meeting, then the sound stops and the play button returns.
-- Step 9: a dialog titled **Delete this voice sample?** says **The meeting and its transcript stay as they are.** and offers **Delete sample** and **Cancel**. After **Delete sample** **Voices** no longer holds `Captain Teasel`, still holds `Doctor Bramble`, and `Doctor Bramble` is selected.
+- Step 9: **Delete a sample** lists the sample by meeting, date and length. The chosen sample opens a dialog titled **Delete this voice sample?** that says **The meeting and its transcript stay as they are.** and offers **Delete sample** and **Cancel**. After **Delete sample** **Voices** no longer holds `Captain Teasel`, still holds `Doctor Bramble`, and `Doctor Bramble` is selected.
 
 ### Evidence
 
@@ -66,8 +66,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Check **Remember voices** in **Settings**, under **Meetings**. With it off no sample is kept, so a confirmed name leaves nothing to open.
-2. Check that the transcript carries `Speaker 1` and `Speaker 2`. A file that the diarizer hears as one voice gives one label. Only a numbered label carries the menu.
-3. Check that the name shows on the transcript label after the picker closes, since the sample belongs to that confirmed name. A label that never took the name stores no sample for the person.
+2. Check that the transcript carries `Speaker 1` and `Speaker 2`. A file that the diarizer hears as one voice gives one label. The avatar or name of a numbered speaker opens **Search people**.
+3. Check that the name shows in the speaker column after the shared action panel closes, since the sample belongs to that confirmed name. A label that never took the name stores no sample for the person.
 4. Check the speech length on the sample row. A label with a second or two of speech still stores a sample, but it is a weak match for later meetings.
 5. Check that the meeting still shows its audio player under the title. A meeting without the kept recording cannot play the sample.
 

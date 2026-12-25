@@ -1641,7 +1641,7 @@ Desired user-visible outcome: Return opens the meeting page, Escape returns to t
 A new folder made in column 1 of the meetings browser shows an empty column and a count of `0`. Moving the meeting into it raises the count to `1` and lists it in the folder's date groups, and deleting the folder leaves the meeting in Unfiled.
 
 #### Scenario Contract
-Prompt: `I want to put a meeting into a new folder and then remove the folder again.`
+Prompt: `I want to put a meeting into a new folder, see it there and then remove the folder again.`
 
 Needs: recording
 
@@ -1670,14 +1670,14 @@ Desired user-visible outcome: **Oldest first** reverses the order and **Last 2 d
 ### MUE-081 | Meeting detail view
 
 #### Description
-The header shows the crumb, the title and a gray line with the start time and the length. Return copies the shown document, Option-Command-1 and Option-Command-2 swap it, Command-K lists every action, the meetings column resizes with the mouse and Escape goes back.
+The approved page has an 80-point title and metadata header, an inset player and visible tab actions. Shift-Command-C or the Copy button copies the shown document and Escape goes back.
 
 #### Scenario Contract
 Prompt: `I want to read one meeting and drive its page from the keyboard.`
 
 Needs: recording
 
-Desired user-visible outcome: The header is the crumb, the title and the gray line alone, the Notes and Transcript tabs sit directly over the document, Return copies the shown document with a toast, the tab keys swap the document, the panel lists the former header actions with their keys, the column's hairline resizes it and keeps the width across a relaunch, and Escape goes back.
+Desired user-visible outcome: The 80-point header shows the title on its own line with metadata below it. The inset player sits above the tabs and their visible page actions. Shift-Command-C or the Copy button copies the shown document with a toast and Escape goes back.
 
 #### Test Execution
 > **Feature File:** [MUE-081](meetings-library/meeting-detail.md)
@@ -1702,14 +1702,14 @@ Desired user-visible outcome: The typed line renders as a checkbox row and is st
 ### MUE-083 | Rich text notes editor
 
 #### Description
-The commands give the first line a large bold heading, one word bold, the third line a bullet marker and the last line a checkbox marker.
+Empty notes show Add notes and no toolbar, the floating bar shows only over a selection, a *** line shows as a divider and Copy notes writes *** back.
 
 #### Scenario Contract
 Prompt: `I want to take notes in a live meeting and shape them with the formatting buttons.`
 
 Needs: recording, model-download, permission
 
-Desired user-visible outcome: The commands give the first line a large bold heading, one word bold, the third line a `•` marker and the last line a `☐` marker.
+Desired user-visible outcome: Empty notes show Add notes and no toolbar, the floating bar shows only over a selection, a *** line shows as a divider and Copy notes writes *** back.
 
 #### Test Execution
 > **Feature File:** [MUE-083](meetings-library/rich-text-editor.md)
@@ -1718,14 +1718,14 @@ Desired user-visible outcome: The commands give the first line a large bold head
 ### MUE-084 | Meeting transcript view
 
 #### Description
-The page opens on **Transcript** with one bubble per turn and a speaker chip apart from the words. A line typed into the transcript editor is still the last bubble after reopening, and a meeting being processed shows both tabs.
+The page opens on **Transcript** with speaker gutter turns. A line typed into the transcript editor is still the last turn after reopening. A processing meeting shows no document tabs, only its progress banner and notes, with tabs appearing when processing completes.
 
 #### Scenario Contract
 Prompt: `I want to read a meeting transcript and add a line to the end of it.`
 
 Needs: recording
 
-Desired user-visible outcome: The meeting opens on **Transcript** with a bubble per turn, the line added in the editor is still the last bubble after a reopen, and a processing meeting's **Transcript** tab waits with **Transcribing** and then fills in place.
+Desired user-visible outcome: The meeting opens on **Transcript** with a leading time-link pill, an avatar and name in the speaker column and message text beside them. The line added in the editor is still the last gutter turn after a reopen. A processing meeting shows no document tabs, only its progress banner and notes, with tabs appearing when processing completes.
 
 #### Test Execution
 > **Feature File:** [MUE-084](meetings-library/transcript-view.md)
@@ -1894,14 +1894,14 @@ Desired user-visible outcome: The capture starts only after the sheet, the label
 ### MUE-141 | Meetings activity feed
 
 #### Description
-The feed shows both fixture records by day, the search, the scope and the date menu each narrow it, Return opens the meeting with its column and the sidebar has no Timeline row.
+The feed shows both fixture records by day, the search, the scope and the date menu each narrow it, Return opens the meeting with the full meeting page, its path and page actions and no separate meetings column and the sidebar has no Timeline row.
 
 #### Scenario Contract
 Prompt: `I want to see everything I recorded in one list and narrow it down to one word or one day.`
 
 Needs: recording
 
-Desired user-visible outcome: The sidebar has no Timeline row, the feed groups the fixture records by day, each of the three controls narrows it, Return opens the meeting with its column and the figure opens Insights. The fixture meeting stays listed while it falls inside the chosen range.
+Desired user-visible outcome: The sidebar has no Timeline row, the feed groups the fixture records by day, each of the three controls narrows it, Return opens the meeting with the full meeting page, its path and page actions and no separate meetings column and the figure opens Insights. The fixture meeting stays listed while it falls inside the chosen range.
 
 #### Test Execution
 > **Feature File:** [MUE-141](meetings-library/meetings-activity.md)
@@ -1917,7 +1917,7 @@ Prompt: `I want to name the speaker on a transcript line so I can read who said 
 
 Needs: model-download
 
-Desired user-visible outcome: The speaker chip takes `Captain Teasel` from the picker and reads **Speaker 1** again after **Clear name**, with the words of the line unchanged.
+Desired user-visible outcome: The speaker-column avatar or name takes Captain Teasel from the Search people panel and reads Speaker 1 again after Clear name, with the words of the line unchanged.
 
 #### Test Execution
 > **Feature File:** [MUE-212](meetings-library/name-a-speaker.md)
@@ -2013,7 +2013,7 @@ Prompt: `I want to hear the voice my Mac kept for a person and remove that sampl
 
 Needs: recording, model-download
 
-Desired user-visible outcome: The sample row shows the meeting, the label, a length and a date, the play control plays that part of the recording and **Delete sample** removes the sample and returns to **Voices** without that person. The meeting keeps its transcript and `Captain Teasel` still stands on its `Speaker 1` line.
+Desired user-visible outcome: The sample row shows the meeting, a length and a date, the play control plays that part of the recording and **Delete sample** removes the sample and returns to **Voices** without that person. The meeting keeps its transcript and `Captain Teasel` still stands on its `Speaker 1` line.
 
 #### Test Execution
 > **Feature File:** [MUE-218](meetings-library/voice-samples.md)
@@ -2054,14 +2054,14 @@ Desired user-visible outcome: The **Calibration** card shows the sample and meet
 ### MUE-247 | Today overview
 
 #### Description
-The Today band shows the fixture event as a card, folds to the Up next line and remembers it, says what is missing without calendar access, steps aside for a search and in Unfiled, shows a folder its own meetings, and a live card keeps Stop behind its warning.
+The Today band shows the fixture event as a card, folds to the Up next line and remembers it and says what is missing without calendar access. When Unfiled has a meeting of today, it shows that meeting and no calendar events. A search or person filter hides the band. A folder shows its own meetings of today and its band is hidden when the day's overview is empty. A live card keeps Stop behind its warning.
 
 #### Scenario Contract
-Prompt: `I want to see what is coming up next at the top of my meetings.`
+Prompt: `I want to see my meetings of today at the top of my meetings.`
 
 Needs: recording, calendar-event
 
-Desired user-visible outcome: The **Up next** line names the fixture event, its count and its armed action, Unfiled and a search hide it, a live meeting row stops only after its warning, and the deleted event leaves the line within a minute.
+Desired user-visible outcome: The **Up next** line names the fixture event, its count and its armed action. When Unfiled has a meeting of today, it shows that meeting and no calendar events. A search or person filter hides the band. A folder shows its own meetings of today and its band is hidden when the day's overview is empty. A live meeting row stops only after its warning and the deleted event leaves the line within a minute.
 
 #### Test Execution
 > **Feature File:** [MUE-247](meetings-library/today-overview.md)

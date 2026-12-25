@@ -1612,7 +1612,7 @@ See [`meetings-library/meeting-filters.md`](meetings-library/meeting-filters.md)
 
 #### Description
 
-The meeting detail view shows one meeting under a slim header, with the action bar under its path bar and every action in the Command-K panel.
+The approved meeting page shows one meeting with a path bar, a title header with people, an inset player card, Notes and Transcript tabs with always-visible page actions, the always-editable notes block editor with its block handles and the floating Notes toolbar over a selection, a context rail, recording and processing surfaces and a 38 point action bar.
 
 #### Current Reality
 
@@ -1628,11 +1628,11 @@ See [`meetings-library/meeting-detail.md`](meetings-library/meeting-detail.md) f
 
 #### Description
 
-Meeting notes render a meeting's full Markdown, headings, nested lists, checkboxes, tables, code, rules and inline formatting, and save edits to the meeting.
+Meeting notes are an always-editable notes block editor: blocks render as styled text, hover and focus block handles, a floating Notes toolbar over a selection, a selection bubble and page actions, round-trip Markdown losslessly and save edits to the meeting.
 
 #### Current Reality
 
-Upstream feature that the fork feature `meeting-notes-toolbar` changed. It starts at `MeetingNotesView` in `meeting-notes-view.swift`.
+Upstream feature that the fork feature meeting-notes-toolbar changed. Editable notes start at NotesBlockEditor in notes-block-editor.swift, hosted by MeetingDetailView.documentReader; MeetingNotesView in meeting-notes-view.swift remains for read-only previews and imports.
 
 #### Source Files
 
@@ -1660,7 +1660,7 @@ See [`meetings-library/rich-text-editor.md`](meetings-library/rich-text-editor.m
 
 #### Description
 
-The meeting transcript view shows a meeting's transcript as speaker bubbles and allows transcript edits.
+The meeting transcript view shows a meeting's transcript as speaker gutter turns with a find bar and following playback, a visible transcript action bar with page actions such as Add to notes, and allows transcript edits.
 
 #### Current Reality
 
@@ -1836,11 +1836,11 @@ See [`meetings-library/meeting-media.md`](meetings-library/meeting-media.md) for
 
 #### Description
 
-The speaker chip of a meeting transcript opens the picker that names the person who spoke.
+The avatar or name in a transcript row's speaker column opens the shared people panel that names the person who spoke.
 
 #### Current Reality
 
-Added by the fork feature `speaker-identification`. It starts at `MeetingSpeakerChip` in `meeting-speaker-assignment-view.swift`.
+Added by the fork feature `speaker-identification`. It starts at `MeetingTranscriptView.transcriptTurn` in `meeting-transcript-view.swift` and `TranscriptSpeakerPicker.trigger` in `transcript-speaker-picker.swift`. `MeetingSpeakerChip.title` remains only the display-name helper.
 
 #### Source Files
 

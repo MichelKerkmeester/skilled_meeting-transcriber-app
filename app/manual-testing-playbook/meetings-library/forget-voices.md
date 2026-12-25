@@ -22,7 +22,7 @@ Preconditions:
 - Skilled Transcriber is open.
 - **Remember voices** and **Name speakers automatically** are on in **Settings**, under **Meetings**, in **Transcription**. The **Speaker names** row on **People** links there. Both start on. A voice is kept and matched only while they are on, so note your values first.
 - A fixture audio file of the fixture script exists in a folder you choose and it plays with speech. Part A and part B are read by two different people and each part holds at least 10 seconds of speech.
-- **Meetings** holds an earlier import of that fixture audio file whose two labels were named with the speaker chip: `Captain Teasel` on the label of part A and `Doctor Bramble` on the label of part B. **People** lists both under **Voices**. Press Command-K and choose **Import audio file…** to import the file, and name its two labels first if the library has no such import. Add both people with Shift-Command-P (**Edit people…**), which opens the popover under the meta line.
+- **Meetings** holds an earlier import of that fixture audio file whose two speakers were named through the speaker column: `Captain Teasel` for part A and `Doctor Bramble` for part B. Click each avatar or name in the speaker column and choose the person in **Search people**. **People** lists both under **Voices**. Press Command-K and choose **Import audio file…** to import the file, and name its two speakers first if the library has no such import. Add both people with Shift-Command-P (**Edit people…**).
 - A meeting transcription model is downloaded and selected in Settings.
 
 - Feature ID: MUE-219
@@ -41,20 +41,20 @@ Preconditions:
 7. Press Command-K, choose **Forget voice…**, read the dialog and click **Forget voice**.
 8. Read the list after the dialog closes.
 9. Click **Meetings** in the sidebar, double click the row of the meeting imported at step 2 and click **Transcript**.
-10. Double click the row of the earlier fixture import from the preconditions, click **Transcript** and read the speaker label on the first bubble.
+10. Double click the row of the earlier fixture import from the preconditions, click **Transcript** and read the speaker column of the first gutter turn.
 
 ### Expected Signals
 
 - Step 1: the action panel lists **Import audio file…**.
 - Step 2: the panel closes and the **Meetings** page shows a **Starting** banner.
-- Step 3: every transcript line carries a speaker label, the lines of part A carry `Captain Teasel`, the lines of part B carry `Doctor Bramble` and both labels show a waveform mark whose help text reads **Named from a stored voice**.
+- Step 3: every transcript gutter turn carries a speaker label in its speaker column. The turns of part A read `Captain Teasel` and the turns of part B read `Doctor Bramble`.
 - Step 4: the **Voices** section lists `Captain Teasel` and `Doctor Bramble` with a count of samples each.
 - Step 5: the dialog is titled **Forget all voices?** and holds **Forget all voices**, **Cancel** and the message "Deletes every stored voice sample, automatic speaker name and rejection on this Mac. Names you confirmed, meetings, people and transcripts stay." After **Cancel** both people are still listed.
 - Step 6: the `Captain Teasel` row is selected and its **Voice** cell counts the samples, such as **2 samples**, beside a play button.
 - Step 7: the dialog is titled **Forget the voice of Captain Teasel?** and holds **Forget voice**, **Cancel** and the message "Deletes every stored voice sample of this person and the automatic speaker names and rejections that came with them. Names you confirmed and transcripts stay as they are." The dialog then closes.
 - Step 8: **Voices** no longer lists `Captain Teasel`, the bar briefly reads **Voice forgotten**, and `Doctor Bramble` stays in the list and is selected.
 - Step 9: the label on the lines of part A reads its plain number again, **Speaker 1** or **Speaker 2**, while the label on the lines of part B still reads `Doctor Bramble`.
-- Step 10: the label on the first bubble still reads `Captain Teasel`.
+- Step 10: the speaker column of the first gutter turn still reads `Captain Teasel`.
 
 ### Evidence
 
@@ -69,7 +69,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Check that **Remember voices** and **Name speakers automatically** are on, then open **People**, select each fixture person, press Command-K, choose **Delete a sample** and check that its sample is listed, then press Escape. Each part needs at least 10 seconds of speech, since a confirmed sample teaches a voice only from that length.
 2. If only one label of the import took a name, check that part A and part B were read by two different people and that each part holds at least 3 seconds of speech, since a shorter label is never matched.
-3. If the label of the forgotten voice keeps its name, check whether that name was set with the speaker chip in that meeting, since a name you confirmed stays by design. If the page shows **That voice could not be forgotten.**, the delete did not land and the samples and the names are as they were.
+3. If the speaker column of the forgotten voice keeps its name, check whether that name was set through **Search people** in that meeting, since a name you confirmed stays by design. If the page shows **That voice could not be forgotten.**, the delete did not land and the samples and the names are as they were.
 
 ---
 

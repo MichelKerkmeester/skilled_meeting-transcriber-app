@@ -35,11 +35,11 @@ Preconditions:
 
 1. Click **Meetings** in the sidebar, press Command-K and choose **Import audio file…**. Choose the fixture audio file in the panel titled **Import Audio File for Transcription** and click Open.
 2. When the new meeting opens, press Shift-Command-P for **Edit people…**, click **Add person**, choose **Enter a name…**, type `Captain Teasel` in **Name** and click **Add**. Then click the same header control again and add `Doctor Bramble` the same way.
-3. Click **Transcript**, then click the `Speaker 1` label at the top of a bubble, then click `Captain Teasel`.
-4. Click the `Speaker 2` label at the top of a bubble, then click `Doctor Bramble`.
+3. Click **Transcript**, then click the `Speaker 1` avatar or name in the row's speaker column and choose `Captain Teasel` in **Search people**.
+4. Click the `Speaker 2` avatar or name in the row's speaker column and choose `Doctor Bramble` in **Search people**.
 5. Click **People** in the sidebar, click the `Doctor Bramble` row under **Voices**, press Command-K, choose **Forget voice…**, then confirm **Forget voice**.
 6. Click **Meetings** in the sidebar, open the imported meeting and click **Transcript**.
-7. Click **Re-transcribe** in the meeting header and choose the downloaded meeting model.
+7. Press Command-K, choose Re-transcribe and choose the downloaded meeting model.
 8. Click **Re-transcribe** in the dialog.
 9. Watch the strip below the header until it reads **Re-transcription complete**.
 10. Read the speaker labels in the transcript, then click **Assign to…** on the `Doctor Bramble` row and choose a label from the menu.
@@ -48,11 +48,11 @@ Preconditions:
 
 - Step 1: the panel closes, the **Meetings** page shows a **Starting** banner and the new meeting opens with an audio player under the title.
 - Step 2: the gray line under the title names both people.
-- Step 3: the label above the first bubble reads `Captain Teasel`.
-- Step 4: the other label reads `Doctor Bramble`.
+- Step 3: the shared action panel has the query label **Search people** and the placeholder **Search people…**. After the choice the speaker column reads `Captain Teasel`.
+- Step 4: the other speaker column reads `Doctor Bramble`.
 - Step 5: the page shows `Doctor Bramble`, **1 sample**, and the Command-K panel lists **Forget voice…**. After **Forget voice** the **Voices** list no longer lists `Doctor Bramble`.
-- Step 6: the transcript shows `Captain Teasel` on one label and `Doctor Bramble` on the other. The **Transcript** side of the picker is selected.
-- Step 7: a menu lists the names of the downloaded meeting models.
+- Step 6: the transcript gutter turns show `Captain Teasel` in one speaker column and `Doctor Bramble` in the other. The **Transcript** tab is selected.
+- Step 7: the action-panel page lists the downloaded meeting models with the current model marked.
 - Step 8: a dialog titled **Re-transcribe saved recording?** opens with a **Re-transcribe** button and a **Cancel** button. After the click the dialog closes and the strip reads **Preparing model…** with a **Cancel** button.
 - Step 9: the strip shows a growing percentage and the first words of the new text, then reads **Re-transcription complete** and offers **Dismiss**.
 - Step 10: above the transcript the heading **Not matched after re-transcription** lists `Doctor Bramble`, with an **Assign to…** menu that offers only the numbered labels of the new transcript which hold no name, and a dismiss button whose tooltip reads **Dismiss**. No label reads `Doctor Bramble` and one label reads `Captain Teasel`. After the choice the row leaves the list and the label you chose reads `Doctor Bramble`.
@@ -70,7 +70,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Open **People** and check that `Captain Teasel` holds one voice sample with 10 s of speech or more and that `Doctor Bramble` holds none. The steps forget his voice on purpose.
 2. Check that **Remember voices** and **Name speakers automatically** are **On** in **Settings**, under **Meetings**, in **Transcription**.
-3. If the transcript shows a chip reading `Speaker 1 may be Captain Teasel` instead of the name, the match only reached the suggestion floor. Accept it with the checkmark whose help text reads **Use this name** and run the re-transcription again.
+3. If the transcript shows a suggestion reading `Speaker 1 may be Captain Teasel` instead of the name, the match only reached the suggestion floor. Accept it with **Use**, whose help text reads **Use this name**, and run the re-transcription again.
 
 ---
 

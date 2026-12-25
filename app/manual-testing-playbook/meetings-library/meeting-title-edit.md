@@ -38,7 +38,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 1: the title sits on the header line with the start time and the duration of the meeting beside it.
+- Step 1: The title sits on its own header line, with the start time and duration in the metadata line below it.
 - Step 3: the title becomes an editable field with the cursor in it.
 - Step 4: the field shows `Lantern Orchard budget`.
 - Step 5: the meeting list shows a row titled `Lantern Orchard budget`.

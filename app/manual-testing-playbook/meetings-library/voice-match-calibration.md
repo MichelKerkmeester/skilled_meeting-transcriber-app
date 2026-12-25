@@ -36,10 +36,10 @@ Preconditions:
 2. In the panel titled **Import Audio File for Transcription** choose the fixture audio file and click Open.
 3. In the meeting that opens, press Shift-Command-P for **Edit people…**, choose **Add person** and then **Enter a name…**, type `Captain Teasel` and click **Add**.
 4. Click the control that shows `Captain Teasel`, choose **Add person** and then **Enter a name…**, type `Doctor Bramble` and click **Add**.
-5. Click **Transcript**, click the label **Speaker 1**, then pick `Captain Teasel` in **Search or add a name**.
-6. Click the label **Speaker 2**, then pick `Doctor Bramble`.
+5. Click **Transcript**, click the **Speaker 1** avatar or name in the speaker column, then pick `Captain Teasel` in **Search people**.
+6. Click the **Speaker 2** avatar or name in the speaker column, then pick `Doctor Bramble` in **Search people**.
 7. Click **Meetings** in the sidebar, press Command-K and choose **Import audio file…**, then import the same fixture audio file again.
-8. In the second meeting click **Transcript**. The automatic pass may already show both names. Open each label, then pick the same person again so this meeting confirms its own samples.
+8. In the second meeting click **Transcript**. The automatic pass may already show both names. Click each avatar or name in the speaker column, then pick the same person again in **Search people** so this meeting confirms its own samples.
 9. Click **People** in the sidebar, press Command-K, choose **Voice settings and calibration…** and scroll to the **Calibration** card.
 
 ### Expected Signals
@@ -48,10 +48,10 @@ Preconditions:
 - Step 2: the panel closes and the imported meeting opens once the transcription finishes.
 - Step 3: **Edit people…** opens a popover headed **People**. **Enter a name…** opens an alert titled **Add person** with a **Name** field and an **Add** button. After **Add** the control reads `Captain Teasel`.
 - Step 4: the popover lists `Captain Teasel` first. After **Add** the control shows `Captain Teasel` with `+1` beside it.
-- Step 5: the speaker chip opens the picker straight away. The popover is headed **Who is Speaker 1?** and holds the field **Search or add a name**. After the pick the label reads `Captain Teasel`.
-- Step 6: the label **Speaker 2** then reads `Doctor Bramble`.
+- Step 5: the avatar or name opens the shared action panel with the query label **Search people** and the placeholder **Search people…**. After the pick the speaker column reads `Captain Teasel`.
+- Step 6: the speaker column for **Speaker 2** then reads `Doctor Bramble`.
 - Step 7: the panel titled **Import Audio File for Transcription** opens again and a second meeting opens.
-- Step 8: after you pick each name on its label, **Voices** on the **People** page shows two samples for each person, because only a pick confirms a sample.
+- Step 8: after you pick each name in the speaker column, **Voices** on the **People** page shows two samples for each person, because only a pick confirms a sample.
 - Step 9: the **Calibration** card counts the confirmed samples and the meetings they come from. That meeting count is at least two. Under the line sits a grid whose columns are **Threshold**, **Right**, **Wrong** and **No name**. The grid holds eight rows from `0.40` to `0.75` in steps of `0.05`. Each rate column shows a whole percentage and one row is drawn in the accent color with the word **Current** beside it. Under the grid the card reads "The row marked Current is the automatic naming threshold. Rates count samples, never names." No name appears anywhere in the card.
 - Step 9 columns: **Right** counts the samples named with the person they were taught as, **Wrong** counts the samples named with another person and **No name** counts the samples the replay left unnamed.
 

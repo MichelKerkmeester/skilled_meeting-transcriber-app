@@ -35,23 +35,21 @@ Preconditions:
 
 1. Click **Meetings** in the sidebar and open the fixture recording.
 2. Click **Transcript** and read how the transcript spells the product name.
-3. Click **Re-transcribe** in the meeting header.
-4. Choose the downloaded meeting model from the menu.
-5. Click **Re-transcribe** in the dialog.
-6. Watch the strip below the header while it runs.
-7. Wait until the strip reads **Re-transcription complete**.
-8. Read the product name in the transcript again.
-9. Read the speaker labels in the transcript. The microphone lines read **You**, or **Local speaker N** when the room held several voices, and the system lines read **Speaker N**.
+3. Press Command-K, choose Re-transcribe and choose the downloaded meeting model.
+4. Click **Re-transcribe** in the dialog.
+5. Watch the strip below the header while it runs.
+6. Wait until the strip reads **Re-transcription complete**.
+7. Read the product name in the transcript again.
+8. Read the speaker labels in the transcript. The microphone lines read **You**, or **Local speaker N** when the room held several voices, and the system lines read **Speaker N**.
 
 ### Expected Signals
 
-- Step 3: a list shows the meeting models, with the model that made the transcript marked. A model that is not downloaded offers **Download**.
-- Step 4: a dialog titled **Re-transcribe saved recording?** opens with a **Re-transcribe** button and a **Cancel** button.
-- Step 5: the dialog closes and the strip reads **Preparing model…** with a **Cancel** button.
-- Step 6: the strip shows a growing percentage and the first words of the new text.
-- Step 7: the strip reads **Re-transcription complete** and offers **Dismiss**.
-- Step 8: the transcript spells the product `Velmoor`.
-- Step 9: the local side reads **You**, or **Local speaker N** when the room held several voices, and the remote side reads **Speaker N**.
+- Step 3: the action-panel page lists the meeting models, with the current model marked. A model that is not downloaded offers **Download**. Choosing the downloaded model opens the confirmation dialog.
+- Step 4: the dialog titled **Re-transcribe saved recording?** has a **Re-transcribe** button and a **Cancel** button. After the click the dialog closes and the strip reads **Preparing model…** with a **Cancel** button.
+- Step 5: the strip shows a growing percentage and the first words of the new text.
+- Step 6: the strip reads **Re-transcription complete** and offers **Dismiss**.
+- Step 7: the transcript spells the product `Velmoor`.
+- Step 8: the local side reads **You**, or **Local speaker N** when the room held several voices, and the remote side reads **Speaker N**.
 
 ### Evidence
 
@@ -60,7 +58,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Pass/Fail Criteria
 
 - PASS when the run ends with **Re-transcription complete**, the new transcript spells the product `Velmoor`, and a two-channel recording keeps the local and remote lines apart.
-- FAIL when no **Re-transcribe** menu appears, or the run never reaches **Re-transcription complete**, or the finished transcript still spells the product `vel more`, or every line reads one mixed speaker.
+- FAIL when Command-K offers no **Re-transcribe** action or model page, or the run never reaches **Re-transcription complete**, or the finished transcript still spells the product `vel more`, or every line reads one mixed speaker.
 
 ### Failure Triage
 

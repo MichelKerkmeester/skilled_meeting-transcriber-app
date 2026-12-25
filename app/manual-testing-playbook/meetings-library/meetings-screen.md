@@ -70,7 +70,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Click the search field first, since the arrow keys move the highlight only while no other text field holds the keyboard.
+1. If the arrows do not move the highlight, close any sheet or multi-line editor first. The Meetings search field itself does not block Up and Down.
 2. Quit and reopen Skilled Transcriber, then open the row again, since a fresh window rebuilds the list.
 3. Check the sidebar shows **Meetings** highlighted, since another page can hold a stale meeting page.
 4. Widen the window to at least 667 points when the pane and its copy button are missing, since a narrower window hides the pane. Shift-Command-C still copies there.
