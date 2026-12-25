@@ -849,7 +849,8 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
     private func endRestExtraRoom(baseBelow: CGFloat) -> CGFloat {
         guard !isLayoutDocument, !scrollsWithPage, presentation == .rendered else { return 0 }
         let paneHeight = scrollView.bounds.height
-        guard paneHeight > 0 else { return 0 }
+        // The text view is never lower than its pane, so its own height cannot tell a short note.
+        guard paneHeight > 0, rem(topGap) + documentHeight + baseBelow > paneHeight + 0.5 else { return 0 }
         // The maximum the clip view can take, from the document view frame it constrains
         // against, which is not the text height when a trailing line stays empty.
         let maxWithoutExtra = textView.frame.maxY + baseBelow - paneHeight

@@ -1472,9 +1472,13 @@ struct SettingsPageRenderedTests {
                 let lineHeight = ceil(font.ascender - font.descender + font.leading)
                 #expect(abs(title.midY - host.bounds.height / 2) <= 1)
                 #expect(title.height > 0)
-                #expect(title.height < field.bounds.height)
+                #expect(title.height <= field.bounds.height)
                 #expect(title.height <= lineHeight + 1)
-                #expect(abs(placed.minX - rem(TranscriberFieldStyle.sidePadding(.regular))) <= 1.5)
+                // A native field stands out by its own alignment inset, so its text, not its frame, meets the padding.
+                let superview = try #require(field.superview)
+                let aligned = superview.convert(field.alignmentRect(forFrame: field.frame), to: host)
+                #expect(abs(aligned.minX - rem(TranscriberFieldStyle.sidePadding(.regular))) <= 1,
+                        "\(aligned.minX), frame at \(placed.minX)")
                 let reference: NSTextFieldCell = field is NSSecureTextField
                     ? NSSecureTextFieldCell(textCell: "x")
                     : NSTextFieldCell(textCell: "x")

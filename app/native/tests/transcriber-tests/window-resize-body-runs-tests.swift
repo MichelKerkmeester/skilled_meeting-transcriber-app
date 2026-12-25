@@ -351,7 +351,7 @@ private final class ResizeBodyFixture {
         }
         let root = dashboard.environment(\.meetingsListOpenPanel, opensChat ? .chat : .none)
         host = NSHostingView(rootView: AnyView(root))
-        window = NSWindow(
+        window = PinnedScaleWindow(
             contentRect: NSRect(x: -20_000, y: -20_000, width: width, height: contentHeight),
             styleMask: [.titled, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
@@ -610,7 +610,7 @@ private final class FreshHost {
             .environment(\.meetingsListOpenPanel, .chat)
         host = NSHostingView(rootView: AnyView(root))
         let size = fixture.window.contentRect(forFrameRect: fixture.window.frame).size
-        window = NSWindow(
+        window = PinnedScaleWindow(
             contentRect: NSRect(x: -20_000, y: -20_000, width: size.width, height: size.height),
             styleMask: [.titled, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false

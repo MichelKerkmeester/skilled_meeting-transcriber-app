@@ -329,7 +329,7 @@ private final class ModelsPageWidthFixture {
     /// Hosts one page in a window far outside every screen that is never ordered in.
     func host<Content: View>(_ content: Content, width: CGFloat) {
         host = NSHostingView(rootView: AnyView(content))
-        window = NSWindow(
+        window = PinnedScaleWindow(
             contentRect: NSRect(x: -20_000, y: -20_000, width: width, height: contentHeight),
             styleMask: [.titled, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
@@ -488,7 +488,7 @@ private final class ModelsPageWidthFixture {
         }
         let freshHost = NSHostingView(rootView: AnyView(content))
         let size = window.contentRect(forFrameRect: window.frame).size
-        let freshWindow = NSWindow(
+        let freshWindow = PinnedScaleWindow(
             contentRect: NSRect(x: -20_000, y: -20_000, width: size.width, height: size.height),
             styleMask: [.titled, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
         freshWindow.isReleasedWhenClosed = false
