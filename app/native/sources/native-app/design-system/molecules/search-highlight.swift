@@ -235,23 +235,34 @@ enum TranscriberSearchHighlightLogic {
 /// separate states and never use this component.
 struct TranscriberSearchHighlight: View {
     let attributed: AttributedString
+    /// The line's own font. The unmarked words need it too, or they would inherit another size
+    /// than the matches and one line would mix two. Nil leaves the whole line to the caller.
+    let font: Font?
 
     init(_ text: String, terms: [String], font: Font? = nil,
          background: Color = TranscriberTheme.searchHighlight) {
         self.attributed = TranscriberSearchHighlightLogic.attributed(text, terms: terms, font: font, background: background)
+        self.font = font
     }
 
     init(_ text: String, explicitRanges: [Range<String.Index>], font: Font? = nil,
          background: Color = TranscriberTheme.searchHighlight) {
         self.attributed = TranscriberSearchHighlightLogic.attributed(text, ranges: explicitRanges, font: font, background: background)
+        self.font = font
     }
 
     init(attributed: AttributedString, terms: [String], font: Font? = nil,
          background: Color = TranscriberTheme.searchHighlight) {
         self.attributed = TranscriberSearchHighlightLogic.highlighted(attributed, terms: terms, font: font, background: background)
+        self.font = font
     }
 
     var body: some View {
-        Text(attributed)
+        // No font modifier without a font, so such a caller's own still reaches the line.
+        if let font {
+            Text(attributed).font(font)
+        } else {
+            Text(attributed)
+        }
     }
 }

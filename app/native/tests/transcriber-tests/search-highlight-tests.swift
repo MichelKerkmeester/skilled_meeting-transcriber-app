@@ -147,6 +147,26 @@ struct TranscriberSearchHighlightTests {
         #expect(without.runs.first { $0.backgroundColor != nil }?.font == nil)
     }
 
+    @Test("The view draws the words outside a match in the passed font, on every input route")
+    @MainActor
+    func passedFontReachesEveryWord() throws {
+        func size(_ view: some View) throws -> CGSize {
+            let image = try #require(ImageRenderer(content: view).cgImage)
+            return CGSize(width: image.width, height: image.height)
+        }
+        let large = Font.system(size: 24)
+        let small = Font.system(size: 10)
+        let text = "Ship the beta"
+        let expected = try size(Text(text).font(large))
+        // With no match, only the view's own font can make the words large inside a small context.
+        #expect(try size(TranscriberSearchHighlight(text, terms: [], font: large).font(small)) == expected)
+        #expect(try size(TranscriberSearchHighlight(text, explicitRanges: [], font: large).font(small)) == expected)
+        #expect(try size(TranscriberSearchHighlight(attributed: AttributedString(text), terms: [], font: large)
+            .font(small)) == expected)
+        // Without a font the caller's still reaches the line.
+        #expect(try size(TranscriberSearchHighlight(text, terms: []).font(large)) == expected)
+    }
+
     @Test("Existing attributed content keeps its links, inline styles and other attributes")
     func attributedContentPreservesLinksAndStyles() {
         var content = AttributedString("Read the beta notes")
