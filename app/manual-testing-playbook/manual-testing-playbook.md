@@ -4133,7 +4133,7 @@ Prompt: `I want to see how Skilled Transcriber asks for microphone access before
 
 Needs: model-download, permission
 
-Desired user-visible outcome: The step shows one title and a counter per permission, the primary button stays disabled while access is missing, and **Set up later** ends setup with the dashboard open.
+Desired user-visible outcome: The shared **Set up access on your Mac** view shows the permission rows with purpose, status and an **Allow access** action. The primary button stays disabled while access is missing, and **Set up later** continues to **Try dictation**, where **Skip test** and **Open Dictations** end setup with the dashboard on **Dictations**.
 
 #### Test Execution
 > **Feature File:** [MUE-192](app-shell/onboarding-permissions.md)

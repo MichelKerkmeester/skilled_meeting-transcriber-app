@@ -20,7 +20,7 @@ Needs: model-download, permission
 
 Preconditions:
 - Setup has not been finished on this Mac, so the setup window still opens in place of the dashboard.
-- Microphone access is already granted to this Skilled Transcriber copy, so the permission step opens on **Accessibility**.
+- Microphone access is already granted to this Skilled Transcriber copy, so the **Microphone** row reads **Allowed** and the **Accessibility** row is **Off**.
 - Accessibility access is not granted to this Skilled Transcriber copy, because the guide only appears while it is missing.
 - At least one transcription model is already on disk, and the model on the first card of the model step is that one, so the step offers **Continue**.
 - The System Settings page is at its normal size, because the guide places itself only over a large enough window.
@@ -34,8 +34,8 @@ Preconditions:
 
 1. Start Skilled Transcriber and type `Captain Teasel` into **Enter your name**.
 2. Click the **Dictation** card and then click **Continue**.
-3. On **Choose your transcription model** click the button that reads **Continue**, then click **Continue** on the **Dictation Shortcut** step.
-4. On the **Accessibility** step click **Grant Permission**.
+3. On **Choose a speech model** click **Continue**, then on **Set your dictation shortcut** click **Continue**.
+4. On **Set up access on your Mac** click **Allow access** on the **Accessibility** row.
 5. In the macOS dialog click the button that opens System Settings. If no dialog appeared, click the app button that now reads **Open Settings**.
 6. Look at the System Settings page.
 7. Drag the row that carries the Skilled Transcriber icon from the floating panel into the list of apps in System Settings and let go inside that list.
@@ -43,9 +43,9 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 2: the window shows **Choose your transcription model**.
-- Step 3: the window shows **Dictation Shortcut** and, after its **Continue**, the permission step with the title **Accessibility** and the line **Paste transcribed text into other apps**.
-- Step 4: the app button changes to **Waiting for macOS...** and a few seconds later to **Open Settings** while the permission is still missing, and macOS may show its own dialog about the permission.
+- Step 2: the window shows **Choose a speech model**.
+- Step 3: the window shows **Set your dictation shortcut** and, after its **Continue**, the shared **Set up access on your Mac** view. The **Microphone** row reads **Allowed** and the **Accessibility** row reads **Off** with the purpose **Insert dictated text into other apps.** and **Allow access**.
+- Step 4: the **Accessibility** row shows **Waiting** with **Open Settings** while the permission is still missing, and macOS may show its own dialog about the permission.
 - Step 5: System Settings opens in front and the setup window hides behind it.
 - Step 6: a dark rounded panel with an arrow shows **Drag this row up into this list** or **Drag this row down into this list**, and a wide row under that text carries the Skilled Transcriber icon and name.
 - Step 7: the row follows the pointer while the panel stays where it is.

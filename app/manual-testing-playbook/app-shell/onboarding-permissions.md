@@ -1,6 +1,6 @@
 ---
 title: "MUE-192 -- Onboarding permission gate"
-description: "This scenario checks Onboarding permission gate for MUE-192: the permission step asks for one system permission at a time, keeps the primary button disabled until the last one is granted and lets Set up later end setup without it."
+description: "This scenario checks Onboarding permission gate for MUE-192: the shared permission view lists each access row with its purpose and status, keeps the primary button disabled while access is missing and lets Set up later continue to the dictation test."
 version: 1.0.0.0
 ---
 
@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the permission step of setup with the **Dictation** use case: one permission at a time, a counter, a button that follows the macOS prompt and a primary button that cannot be pressed while access is still missing. It also checks the escape hatch, because a user who will not grant access has to be able to finish setup. The gate is the only thing standing between a new user and a dictation shortcut that silently does nothing.
+This scenario checks the permission step of setup with the **Dictation** use case. The shared **Set up access on your Mac** view lists each permission with its purpose, its status and an action, and the primary button cannot be pressed while access is still missing. It also checks the escape hatch, because a user who will not grant access has to be able to finish setup. The gate is the only thing standing between a new user and a dictation shortcut that silently does nothing.
 
 ---
 
@@ -21,7 +21,7 @@ Needs: model-download, permission
 Preconditions:
 - Setup has not been finished on this Mac, so the setup window still opens in place of the dashboard.
 - Microphone access is not granted to this Skilled Transcriber copy yet, so macOS still shows its prompt at step 5.
-- The transcription model on the first card of the model step is already on disk, so that step offers **Continue** rather than **Download & Continue**.
+- The transcription model on the first card of the model step is already on disk, so that step offers **Continue**.
 - No meeting is recording and no dictation is running.
 
 - Feature ID: MUE-192
@@ -33,22 +33,22 @@ Preconditions:
 
 1. Start Skilled Transcriber and type `Captain Teasel` into **Enter your name**.
 2. Click the **Dictation** card and then click **Continue**.
-3. On **Choose your transcription model** click the button that reads **Continue**, then click **Continue** on the **Dictation Shortcut** step.
-4. Look at the permission step and read its title and the counter above it.
-5. Click **Grant Permission** and allow the macOS prompt that appears.
-6. Wait until the title changes and the counter counts up.
-7. Check that the primary button cannot be pressed, then click **Set up later**.
-8. Look at the window that opens.
+3. On **Choose a speech model** click **Continue**, then on **Set your dictation shortcut** click **Continue**.
+4. On **Set up access on your Mac** read the rows **Microphone** (**Hear your voice for dictation and meetings.**), **Accessibility** (**Insert dictated text into other apps.**) and **Input Monitoring** (**Notice your dictation shortcut in any app.**), each **Off** with **Allow access**.
+5. Click **Allow access** on the **Microphone** row and allow the one macOS prompt.
+6. Read the **Microphone** row while the prompt is open and after it settles.
+7. Check that **Continue** stays disabled while **Accessibility** and **Input Monitoring** are **Off**, then click **Set up later**.
+8. On **Try dictation** click **Skip test**, then click **Open Dictations** on the Finish view.
 
 ### Expected Signals
 
-- Step 2: the window shows **Choose your transcription model**.
-- Step 3: the window shows **Dictation Shortcut** and, after its **Continue**, the permission step.
-- Step 4: the title reads **Microphone** with the line **Record audio for voice notes, dictation, and meetings**, the counter reads `Permission 1 of 3` and the primary button cannot be pressed.
-- Step 5: a macOS dialog asks for microphone access, and the button under the title turns to **Open Settings** while it is open.
-- Step 6: **Granted** shows briefly with a check mark, then the title reads **Accessibility** with **Paste transcribed text into other apps** and the counter reads `Permission 2 of 3`.
-- Step 7: the line **You can set up permissions later in Settings. Features that need access stay unavailable until you allow them.** is on screen, the primary button still cannot be pressed and **Set up later** can.
-- Step 8: the setup window closes and the dashboard opens with **Dictations** highlighted in the sidebar, since the **Dictation** use case records no meetings.
+- Step 2: the window shows **Choose a speech model**.
+- Step 3: the window shows **Set your dictation shortcut** and, after its **Continue**, the shared **Set up access on your Mac** view with the subtitle **You can change these permissions later in System Settings.**
+- Step 4: the rows read **Microphone** with **Hear your voice for dictation and meetings.**, **Accessibility** with **Insert dictated text into other apps.** and **Input Monitoring** with **Notice your dictation shortcut in any app.**, each **Off** with **Allow access**.
+- Step 5: a macOS dialog asks for microphone access.
+- Step 6: the **Microphone** row shows **Waiting** with **Open Settings** while the prompt is open, then **Allowed** with no action once access is granted.
+- Step 7: **Continue** stays disabled while **Accessibility** and **Input Monitoring** are **Off**, and **Set up later** can be clicked.
+- Step 8: **Try dictation** opens, **Skip test** leads to the Finish view and **Open Dictations** closes setup with the dashboard on **Dictations**.
 
 ### Evidence
 
@@ -56,13 +56,13 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the step shows one title and a counter per permission, the primary button stays disabled while access is missing, and **Set up later** ends setup with the dashboard open.
-- FAIL when the primary button can be pressed while a permission is missing, the title stays on **Microphone** after the prompt is allowed, or **Set up later** leaves the setup window open.
+- PASS when the shared view shows the three rows with purpose, status and **Allow access**, the **Microphone** row moves from **Waiting** to **Allowed**, **Continue** stays disabled while access is missing and **Set up later** continues to **Try dictation** and on to the dashboard on **Dictations**.
+- FAIL when **Continue** can be pressed while a permission is missing, the **Microphone** row does not reach **Allowed** after the prompt is allowed, or **Set up later** does not continue to **Try dictation**.
 
 ### Failure Triage
 
-1. Check whether microphone access was already granted to this copy, because then step 4 starts on **Accessibility** and the counter counts from one for a different title.
-2. Give the one second permission poll a moment before judging the title.
+1. Check whether microphone access was already granted to this copy, because then the **Microphone** row already reads **Allowed** at step 4 and no prompt appears at step 5.
+2. Give the one second permission poll a moment before judging the row status.
 3. Check that Skilled Transcriber is in front when the macOS prompt appears, because a prompt behind another window looks like missing access.
 
 ---
