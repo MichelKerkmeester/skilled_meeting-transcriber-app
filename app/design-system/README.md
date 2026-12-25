@@ -305,7 +305,7 @@ or a `rem` step.
     selected trait.
   - [Radix Tabs](https://www.radix-ui.com/primitives/docs/components/tabs)
     gives the part split and Home and End, which move to the first or last tab and
-    open it. Its Root, List, Trigger and Content map to `SettingsWindowContent`,
+    open it. Its Root, List, Trigger and Content map to `SettingsPageView`,
     `TranscriberToolbarTabs`, `TranscriberToolbarTabButton` and the open page.
 
 - **Header.** `TranscriberActionBar` in its `headerWithRule` placement: the
@@ -937,7 +937,7 @@ A Phosphor glyph for an SF Symbol name that comes from stored data, an imported 
 
 **Anatomy.** One slot: the `glyph`, drawn by `TranscriberPhosphorIcon` at the given size and the translated weight and badge. A name with no Phosphor counterpart draws the system symbol at the same optical size instead, without changing the stored value.
 
-**Variants and sizes.** One axis-less component in the five sizes of Icon: `glyphMicro` 10, `glyphSmall` 14 (default callers choose), `glyphMedium` 16, `glyphLarge` 20 and `glyphDisplay` 32. An optional `weight` override lets an empty state draw its display glyph with the Regular display weight. The translation table holds 255 SF names and composes a badge for the 17 weak matches.
+**Variants and sizes.** One axis-less component in the five sizes of Icon: `glyphMicro` 10, `glyphSmall` 14 (default callers choose), `glyphMedium` 16, `glyphLarge` 20 and `glyphDisplay` 32. An optional `weight` override lets an empty state draw its display glyph with the Regular display weight. The translation table holds 255 SF names and composes a badge for the 16 weak matches.
 
 **States.** No interaction states. The enclosing control supplies ink and state. The translation runs on read every time and is never written back to stored data.
 
@@ -1503,7 +1503,7 @@ A drawn key that names a keyboard shortcut. Tier 1, a single component with thre
 
 **Variants and sizes.** Axes `style` has `inline`, `preview` and `chip`, and `size` has `inline` and `prompt`. The inline cap is the compact metadata size used in bars and menus. The chip cap is the onboarding shortcut chip. The preview cap is the enlarged keyboard teaching cap, widths such as 76, 188, 76, 64 and 60 unzoomed points are passed per key. The prompt size is the taller raised cap with a two point lip and a `cornerSmall` radius that sets a configured binding inside a hold-and-speak sentence, such as the Dictations empty state's Right Option cap. `TranscriberShortcutHint` wraps the same cap for a `TranscriberShortcut` model, reads the shortcut text once to VoiceOver and can space the glyphs for onboarding quick-reference caps.
 
-**States.** Rest and pressed for the preview style. A resting cap uses `surfacePrimary` fill, `surfaceBorder` edge, `listBorder` lip and `textSecondary` glyph and name. A pressed cap uses `accent` fill and edge, `listAsh` lip and `onAccent` glyph and name. Inline and chip caps are static, not controls.
+**States.** Rest, chosen and pressed for the preview style. A chosen, unpressed preview cap (isChosen) keeps its surfacePrimary resting fill and takes a 1 point accent edge. A resting cap uses `surfacePrimary` fill, `surfaceBorder` edge, `listBorder` lip and `textSecondary` glyph and name. A pressed cap uses `accent` fill and edge, `listAsh` lip and `onAccent` glyph and name. Inline and chip caps are static, not controls.
 
 **Keyboard and accessibility.** No widget pattern, static content. `TranscriberKeyCap` lets its glyph be read as text, while `TranscriberShortcutHint` hides the glyph children and reads the full shortcut label once. The cap never handles the key it names, the panel or monitor does.
 
@@ -1514,7 +1514,7 @@ A drawn key that names a keyboard shortcut. Tier 1, a single component with thre
 - Use `TranscriberKeyCap` with `style: .preview` for the onboarding keyboard preview and pass `isPressed` from the live key state.
 - Use a text hint without a cap for an inline sentence, not a fake cap.
 
-Swift: `TranscriberKeyCap(glyph:name:width:style:isPressed:)` and `TranscriberShortcutHint(shortcut:style:spaced:)` in `design-system/atoms/key-cap.swift`.
+Swift: `TranscriberKeyCap(glyph: String, name: String? = nil, width: CGFloat? = nil, style: Style = .inline, isPressed: Bool = false, size: Size = .inline, isChosen: Bool = false)` and `TranscriberShortcutHint(shortcut:style:spaced:)` in `design-system/atoms/key-cap.swift`.
 
 Component page: [Key cap](./components/key-cap/README.md)
 
@@ -1660,7 +1660,7 @@ The one-line keyboard list item, the taller setup row and the display-only row: 
 
 - Use the list layout for a keyboard or mouse list of meetings, dictations, people, folders and searchable items.
 - Use the setup layout for onboarding permission rows, quick-reference rows and other 64 point cards with a trailing status or action.
-- Use `TranscriberActionRow` inside a Menu panel and `TranscriberSettingRow` inside Settings.
+- Use TranscriberActionRow inside a Menu panel and SettingsRow inside Settings.
 - Add a new accessory to the enum when the shared row needs it instead of a new row struct.
 
 Swift: `TranscriberListRow(icon:title:subtitle:subtitleBelowTitle:excerpt:titleColumnWidth:titleHighlights:subtitleLine:subtitleLineHighlights:metaLine:metaLineHighlights:subtitleHighlights:excerptHighlights:stacksSubtitle:leadingText:accessories:avatars:titleInk:rowHeight:titleWeight:isSelected:accessibilityHint:isInteractive:layout:trailing:onAccessoryAction:onSelect:onActivate:)` in `design-system/molecules/list-row.swift`.
@@ -3738,7 +3738,7 @@ app that was in front (Paste to front app when none is known) ⌘↵, Return, As
 and Actions.
 The activity menu shows its selected value without a separate visible label;
 retain its accessible name. The figures of that line open the Insights
-sections, and Insights also stands as a Capture sidebar row, Command-7 in the
+sections, and Insights also stands as a Capture sidebar row, Command-6 in the
 default order. Saved sidebar orders keep it while preserving the other
 positions.
 
