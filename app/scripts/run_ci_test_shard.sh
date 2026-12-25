@@ -251,6 +251,7 @@ case "${shard}" in
       ModelsListLayoutTests
       ModelsListRowAccessibilityTests
       ModelsListRowLayoutTests
+      ModelsPaneFactsTests
       ModelsRowChipActionTests
       ModelsRowChipResolverTests
       StereoRecordingFullPassTests
@@ -523,6 +524,7 @@ case "${shard}" in
       PhosphorIconTests
       PlaceMemoryTests
       PlacesColumnHeadingTests
+      PlacesColumnRestTests
       RecordingBarOrderTests
       RecordingSideBySideTests
       ResponsiveSidebarTests

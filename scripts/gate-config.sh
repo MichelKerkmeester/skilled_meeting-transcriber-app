@@ -387,6 +387,8 @@ GATE_TEST_FILTERS=(
   ModelsListRowLayoutTests
   ModelsRowChipActionTests
   ModelsListRowAccessibilityTests
+  ModelsPaneFactsTests
+  PlacesColumnRestTests
   ModelMakerTests
   ModelsHostedRowTests
   ModelAvailabilityReturnTests
