@@ -352,6 +352,14 @@ struct SettingsReviewTests {
         #expect(abs(cardHeight([], refreshing: true) - loaded) <= 1)
     }
 
+    @Test("The glyph buttons of a header row and of the hook script carry spoken names")
+    func glyphButtonsAreNamed() throws {
+        let view = try Self.source("settings-view.swift")
+        for name in ["Remove header", "Choose hook script", "Clear hook script"] {
+            #expect(view.contains(".accessibilityLabel(\"\(name)\")"), "\(name)")
+        }
+    }
+
     // MARK: - Appearance and Experimental
 
     @Test("The Appearance icon grid stands in even rows of six with focus and accessible names")

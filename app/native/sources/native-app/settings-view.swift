@@ -1989,10 +1989,9 @@ struct SettingsView: View {
                         } label: {
                             TranscriberIcon(.trash, size: TranscriberTheme.glyphSmall)
                                 .foregroundStyle(TranscriberTheme.textSecondary)
-                                .frame(width: SettingsViewMetrics.removeGlyphWidth,
-                                       height: TranscriberTheme.compactControlHeight)
                         }
-                        .buttonStyle(.transcriber(.quiet))
+                        .buttonStyle(.transcriberIcon(size: .regular, tone: .quiet))
+                        .accessibilityLabel("Remove header")
                         .help("Remove header")
                     }
                 }
@@ -3994,6 +3993,7 @@ struct SettingsView: View {
                         .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
                 }
                 .buttonStyle(.transcriber(.secondary))
+                .accessibilityLabel("Clear hook script")
                 .help("Clear hook script")
             }
 
@@ -4004,6 +4004,7 @@ struct SettingsView: View {
                     .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
             }
             .buttonStyle(.transcriber(.secondary))
+            .accessibilityLabel("Choose hook script")
             .help("Choose hook script")
         }
         .frame(maxWidth: .infinity, alignment: .trailing)
@@ -4456,7 +4457,6 @@ private enum SettingsViewMetrics {
     static var linkedDeviceTile: CGFloat { rem(30) }
     static var statusDot: CGFloat { rem(6) }
     static var keycapSide: CGFloat { rem(20) }
-    static var removeGlyphWidth: CGFloat { rem(20) }
     static var quietAppColumn: CGFloat { rem(168) }
     static var disclosureRule: CGFloat { rem(2) }
     static var mutedCheckColumn: CGFloat { rem(16) }
