@@ -590,4 +590,20 @@ struct FailedDictationsLayoutTests {
         #expect(FailedDictationsLayout.scrollCap(preferred: 300, freeHeight: 200, around: 150, factor: 1.5) == 42)
         #expect(FailedDictationsLayout.scrollCap(preferred: 300, freeHeight: 0, around: 150, factor: 1.5) == 300)
     }
+
+    @Test("The block ends under its last whole row, so no blank stands over More below")
+    func endsUnderTheLastWholeRow() {
+        // The date row, the reason, the transcript's title and words, the player and the Finder button.
+        let rows = [(0, 28), (36, 18), (62, 18), (88, 20), (116, 64), (188, 28)]
+            .map { CGRect(x: 0, y: $0.0, width: 500, height: $0.1) }
+        func height(_ cap: CGFloat, content: CGFloat = 216, rows: [CGRect]) -> CGFloat {
+            FailedDictationsLayout.blockHeight(contentHeight: content, cap: cap, rows: rows, band: 24)
+        }
+        #expect(height(224, rows: rows) == 216)
+        #expect(height(176, rows: rows) == 132)
+        #expect(height(176, rows: []) == 176)
+        // Words taller than the viewport are drawn cut, so the block keeps its room for them.
+        let long = [rows[0], CGRect(x: 0, y: 36, width: 500, height: 300)]
+        #expect(height(176, content: 336, rows: long) == 176)
+    }
 }

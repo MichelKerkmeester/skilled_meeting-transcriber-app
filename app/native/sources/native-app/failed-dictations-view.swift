@@ -18,6 +18,8 @@ struct FailedDictationsView: View {
     @State private var noticeHeight: CGFloat = 0
     @State private var pendingDiscard: FailedDictation?
     @State private var contentHeight: CGFloat = 0
+    /// Where each row of the open and folded recordings stands in the content.
+    @State private var rowFrames: [String: CGRect] = [:]
 
     /// The room from the top of this block to the foot of the window, zero until it is measured.
     private var freeHeight: CGFloat { windowHeight > 0 ? max(windowHeight - top, 0) : 0 }
@@ -59,10 +61,15 @@ struct FailedDictationsView: View {
                     } action: { height in
                         contentHeight = height
                     }
+                    // Measured in the content, which is the scroll's own space at rest. A height that
+                    // followed the scroll position would move the sign under the pointer.
+                    .coordinateSpace(.named(FailedDictationsMetrics.contentSpace))
                 }
                 // Three folded rows and the sign at rest, so the list under the card keeps its room in a
                 // zoomed window.
-                .frame(height: min(contentHeight, scrollCap))
+                .frame(height: FailedDictationsLayout.blockHeight(
+                    contentHeight: contentHeight, cap: scrollCap, rows: Array(rowFrames.values),
+                    band: TranscriberTheme.spacing24))
             }
             .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { top = $0 }
             .background { FailedDictationsWindowReader { windowHeight = $0 }.accessibilityHidden(true) }
@@ -128,35 +135,55 @@ struct FailedDictationsView: View {
                     .disabled(!canDiscard)
                 }
             }
-            .modifier(SidebarWholeRow())
+            .modifier(wholeRow("\(record.id) head"))
             if isOpen {
                 Text(record.failureMessage)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                    .modifier(SidebarWholeRow())
+                    .modifier(wholeRow("\(record.id) reason"))
                 if let partial = record.partialTranscript {
                     Text("Available transcript (may be incomplete)")
                         .font(TranscriberTheme.captionMedium())
                         .foregroundStyle(TranscriberTheme.textSecondary)
-                        .modifier(SidebarWholeRow())
+                        .modifier(wholeRow("\(record.id) partial title"))
                     Text(partial)
                         .font(TranscriberTheme.body())
                         .textSelection(.enabled)
                         .fixedSize(horizontal: false, vertical: true)
-                        .modifier(SidebarWholeRow())
+                        .modifier(wholeRow("\(record.id) partial"))
                 }
                 MeetingRecordingPlayerView(recordingPath: controller.failedDictationAudioURL(record).path)
-                    .modifier(SidebarWholeRow())
+                    .modifier(wholeRow("\(record.id) player"))
                 button("Show recording in Finder") { controller.revealFailedDictation(record) }
-                    .modifier(SidebarWholeRow())
+                    .modifier(wholeRow("\(record.id) reveal"))
             }
         }
+    }
+
+    /// A row the block draws only while it stands whole, and whose place it remembers under `key`.
+    private func wholeRow(_ key: String) -> FailedDictationsRow {
+        FailedDictationsRow { rowFrames[key] = $0 }
     }
 
     private func button(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) { TranscriberButtonLabel(title) }
             .buttonStyle(.transcriber(.secondary, size: .regular))
+    }
+}
+
+/// Holds a row back while the block's edge would cut it, and reports its frame in the content.
+private struct FailedDictationsRow: ViewModifier {
+    /// Nil once the row has left the content.
+    let report: (CGRect?) -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .modifier(SidebarWholeRow())
+            .onGeometryChange(for: CGRect.self) {
+                $0.frame(in: .named(FailedDictationsMetrics.contentSpace))
+            } action: { report($0) }
+            .onDisappear { report(nil) }
     }
 }
 
@@ -182,6 +209,17 @@ enum FailedDictationsLayout {
     static let listRoom: CGFloat = 30 + 36
     /// One folded recording, in plain points.
     static let leastHeight: CGFloat = 28
+
+    /// The height the block takes: all of the recordings where they fit under `cap`, else down to the
+    /// last row that stands whole, with `band` under it, so no blank room stands over "More below".
+    /// A row taller than the viewport is drawn cut, so one that starts in sight keeps the whole cap.
+    static func blockHeight(contentHeight: CGFloat, cap: CGFloat, rows: [CGRect], band: CGFloat) -> CGFloat {
+        guard contentHeight > cap else { return contentHeight }
+        let viewport = cap - band
+        guard !rows.contains(where: { $0.height > viewport && $0.minY < viewport }),
+              let last = rows.map(\.maxY).filter({ $0 <= viewport + 0.5 }).max() else { return cap }
+        return min(last + band, cap)
+    }
 
     /// The most the recordings may take, with the band under them that says more hide below.
     /// `preferred` is the room for the recordings alone, `band` that band as drawn and `around`
@@ -236,6 +274,7 @@ private struct FailedDictationsWindowReader: NSViewRepresentable {
 // MARK: - FAILED DICTATIONS METRICS
 /// The height of the recovery list. The theme applies the window zoom when it reads a length.
 private enum FailedDictationsMetrics {
+    static let contentSpace = "failedDictations"
     static var restingHeight: CGFloat { rem(100) }
     static var openHeight: CGFloat { rem(200) }
 }
