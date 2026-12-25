@@ -391,9 +391,9 @@ private final class WindowResizeMeasure {
             state.selectedTab = .settings
             state.selectedSettingsTab = .general
         })
-        try await measure(page: "widgets", prepare: {
+        try await measure(page: "templates", prepare: {
             state.meetingsNavigationState = .browser
-            state.selectedTab = .widgets
+            state.selectedTab = .templates
         })
         print("RESIZE done")
     }

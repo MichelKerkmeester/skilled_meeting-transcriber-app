@@ -178,7 +178,7 @@ struct UIInspectionTests {
         #expect(replies[2].failure?.code == UIInspectionReply.notFoundCode)
         #expect(DashboardTab(inspectionScreen: .chat) == .meetingChat)
         #expect(DashboardTab(inspectionScreen: .templates) == .templates)
-        #expect(DashboardTab(inspectionScreen: .widgets) == .widgets)
+        #expect(DashboardTab(inspectionScreen: .dictionary) == .dictionary)
     }
 
     @Test("The tree reports roles, identifiers and frames from the window's top-left corner")
@@ -303,7 +303,8 @@ struct UIInspectionTests {
         #expect(UIWindowSelector.parse("nowhere") == nil)
         #expect(UIInspectionScreen.parse("Meeting Chat") == .chat)
         #expect(UIInspectionScreen.parse("templates") == .templates)
-        #expect(UIInspectionScreen.parse("Widgets") == .widgets)
+        #expect(UIInspectionScreen.parse("Dictionary") == .dictionary)
+        #expect(UIInspectionScreen.parse("Widgets") == nil)
         #expect(UIInspectionScreen.parse("nowhere") == nil)
     }
 
@@ -331,7 +332,8 @@ struct UIInspectionTests {
         #expect(throws: UICLIFailure.self) { try UIClickCommand.parse(["--point", "x"]).makeRequest(replyPath: "/r") }
         #expect(try UINavigateCommand.parse(["Chat"]).makeRequest(replyPath: "/r").screen == "chat")
         #expect(try UINavigateCommand.parse(["templates"]).makeRequest(replyPath: "/r").screen == "templates")
-        #expect(try UINavigateCommand.parse(["widgets"]).makeRequest(replyPath: "/r").screen == "widgets")
+        #expect(try UINavigateCommand.parse(["dictionary"]).makeRequest(replyPath: "/r").screen == "dictionary")
+        #expect(throws: UICLIFailure.self) { try UINavigateCommand.parse(["widgets"]).makeRequest(replyPath: "/r") }
         #expect(throws: UICLIFailure.self) { try UINavigateCommand.parse(["nowhere"]).makeRequest(replyPath: "/r") }
     }
 

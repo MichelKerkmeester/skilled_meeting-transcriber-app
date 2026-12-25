@@ -293,8 +293,6 @@ struct SettingsSectionListTests {
         // The Marauder's Map section is a hidden extra, unlocked rather than looked up.
         headings.remove("Marauder\\u{2019}s Map")
         if settings.contains("MistralConnectionSettings(") { headings.insert(MistralSettingsCopy.heading) }
-        // The Widgets editor stands without a card group and keeps the section anchor itself.
-        if settings.contains("SettingsSearchIndex.anchor(\"Widgets\")") { headings.insert("Widgets") }
         #expect(headings.count >= 20)
         let paneEntries = SettingsSearchIndex.entries.filter { if case .pane = $0.destination { true } else { false } }
         let indexed = Set(paneEntries.map(\.heading))
@@ -364,16 +362,15 @@ struct SettingsSectionListTests {
         #expect(data.rows.map(\.title) == SettingsHistory.allCases.map(\.rawValue))
     }
 
-    // Fails when Appearance opens on themes again, or Edit widgets loses the anchor it scrolls to.
-    @Test("Appearance starts with the menu bar and keeps the Widgets anchor")
+    // Fails when Appearance opens on themes again or its remaining sections move out of order.
+    @Test("Appearance starts with the menu bar and keeps its section order")
     func appearanceOrder() throws {
         let headings = SettingsSearchIndex.entries.filter { $0.destination == .pane(.appearance) }.map(\.heading)
-        #expect(headings == ["Menu bar and sounds", "Recording indicator", "Themes", "Widgets"])
+        #expect(headings == ["Menu bar and sounds", "Recording indicator", "Themes"])
         let url = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("sources/native-app/settings-view.swift")
         let view = try String(contentsOf: url, encoding: .utf8)
-        #expect(view.contains("SettingsSearchIndex.anchor(\"Widgets\")"))
         #expect(view.contains("showsTitle: false"))
     }
 }

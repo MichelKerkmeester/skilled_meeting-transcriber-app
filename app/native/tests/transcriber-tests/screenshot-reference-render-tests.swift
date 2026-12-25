@@ -809,15 +809,10 @@ final class Fixture {
     /// The settled scroll state of the Today band's card row for one picture, in cards; nil
     /// leaves the live scroll geometry in charge.
     var stripRender: TodayStripRenderState?
-    /// The state the widgets editor draws in on the real Appearance page; nil leaves the live
-    /// editor in charge.
-    var widgetsEditorRender: WidgetsEditorRenderState?
     /// The list stop one picture highlights without a click; nil leaves the list selection in charge.
     var renderSelection: MeetingsListItemID?
     /// Invented meetings added on a fixture day for a picture, deleted again by reset.
     private var seededTodayMeetingIDs: [Int64] = []
-    /// The shared widget store's own boards before a picture seeded it, put back by reset.
-    private var seededWidgetsOriginal: MyWidgets.Stored?
     var openPanel: MeetingsListOpenPanel = .none
     /// Whether the chat panel draws opened on its conversation, for the expanded panel picture.
     var chatPanelExpanded = false
@@ -1131,7 +1126,6 @@ final class Fixture {
         state.meetingsActivity = .meetings
         controller.insightsRenderSnapshot = nil
         state.insightsReturnTab = .meetings
-        state.widgetsPageScreen = .widgets
         state.insightsInitialSection = .words
         state.privateMode = false
         state.pendingFeatureTourInvitation = nil
@@ -1164,13 +1158,6 @@ final class Fixture {
         todayNow = SampleLibrary.base
         finishedExpanded = nil
         stripRender = nil
-        widgetsEditorRender = nil
-        if let original = seededWidgetsOriginal {
-            // The widgets pictures seed the shared store, so the next picture reads the operator's
-            // own boards back, not the seeded ones.
-            MyWidgets.shared.replace(original)
-            seededWidgetsOriginal = nil
-        }
         collapsedSections = nil
         renderSelection = nil
         openPanel = .none
@@ -1594,7 +1581,6 @@ final class Fixture {
                 .environment(\.shortcutsRenderPreview, shortcutsPreview)
                 .environment(\.transcriberPresetSearch, listSearch)
                 .environment(\.settingsCalendarRenderState, calendarRender)
-                .environment(\.widgetsEditorRenderState, widgetsEditorRender)
         )
     }
 
@@ -1671,7 +1657,6 @@ final class Fixture {
                 .environment(\.overlayArtworkThemeOverride, overlayThemeID.map { OverlayThemeCatalog.named($0) })
                 .environment(\.meetingsTodayFinishedExpanded, finishedExpanded)
                 .environment(\.meetingsTodayStripRender, stripRender)
-                .environment(\.widgetsEditorRenderState, widgetsEditorRender)
                 .environment(\.meetingsListRenderSelection, renderSelection)
                 .environment(\.meetingsListCollapsedSections, collapsedSections)
                 .environment(\.meetingsFolderBrowserRender, browserRender)
@@ -1782,25 +1767,6 @@ final class Fixture {
                 meetingURL: URL(string: "https://meet.example.com/abc-defg-\(index)")
             )
         }
-    }
-
-    /// Seeds the shared widget store with a board of the given kinds for one picture, keeping the
-    /// store's own boards to put back on reset. The looks set each tile's options in order, and
-    /// the board is laid out on the editor's design page, as the editor fits it on appear.
-    func seedWidgets(_ kinds: [WidgetSpot.Kind], looks: [String?] = [], screen: WidgetScreen = .widgets) {
-        if seededWidgetsOriginal == nil { seededWidgetsOriginal = MyWidgets.shared.stored }
-        let suite = UserDefaults(suiteName: "widgets-render-\(UUID().uuidString)") ?? .standard
-        let store = MyWidgets(defaults: suite)
-        let session = WidgetEditSession(store: store, screen: screen)
-        session.fit(to: WidgetEditorModel.defaultPage)
-        for kind in kinds { session.add(kind) }
-        for (index, look) in looks.enumerated() {
-            session.update(index) { spot in
-                spot.options = look.map { WidgetOptions(style: $0) } ?? WidgetOptions(metrics: ["cpu", "memory", "network"])
-            }
-        }
-        session.save()
-        MyWidgets.shared.replace(store.stored)
     }
 
     /// Adds one invented meeting on the shown day with its status, and tracks it so reset
@@ -2940,7 +2906,7 @@ enum ScreenCatalog {
         "01-meetings-list", "02-meetings-today", "04-meeting-notes", "05-meeting-transcript", "07-meeting-recording-side-by-side",
         "12-people", "14-meetings-activity", "15-dictations", "17-dictionary", "21-insights", "22-shortcuts", "23-about",
         "26-settings-general", "27-settings-dictation", "28-settings-meetings", "29-settings-appearance", "30-settings-experimental",
-        "31-models-dictation", "57-templates-structured", "59-widgets-page",
+        "31-models-dictation", "57-templates-structured",
     ]
 
     private static func page(_ name: String, _ state: String, size: NSSize = window, zoom: TranscriberZoomStep? = nil,
@@ -3081,52 +3047,6 @@ enum ScreenCatalog {
                 reveal("Checking calendar access", in: window)
             default:
                 fixture.appState.settingsSearchAnchor = SettingsMeetingsCopy.jumpAnchor(forSection: "Calendars")
-            }
-        }
-    }
-
-    /// A widgets editor picture on the real Appearance page in the main window: the shared store
-    /// seeded with the board, the editor state pinned through the render input, and the page
-    /// scrolled to the Widgets section once the pane has laid out. Wide pictures draw at the
-    /// editor's design page, 1440 by 900, and at the standard window, 1225 by 800, where the
-    /// editor stacks its panel under the board instead of beside it.
-    private static func widgetsPage(
-        _ name: String,
-        _ state: String,
-        size: NSSize = NSSize(width: 1440, height: 900),
-        screen: WidgetScreen = .widgets,
-        select: Int? = nil,
-        kinds: [WidgetSpot.Kind] = WidgetSpot.Kind.gallery,
-        looks: [String?] = [],
-        calendarAllowed: Bool = true,
-        moving: Bool = false,
-        loading: Bool = false,
-        hover: Int? = nil,
-        visit: Int? = nil,
-        conflict: String? = nil,
-        refusedStep: (columns: Int, rows: Int)? = nil,
-        scrollsToEnd: Bool = false
-    ) -> ScreenshotReferenceRenderTests.Shot {
-        let shot = ScreenshotReferenceRenderTests.Shot(
-            name: name, state: state, size: size,
-            prepare: { fixture in
-                fixture.seedWidgets(kinds, looks: looks, screen: screen)
-                fixture.widgetsEditorRender = WidgetsEditorRenderState(
-                    startsMoving: moving, loading: loading, initialHover: hover, initialConflict: conflict,
-                    initialVisit: visit, initialRefusedStep: refusedStep, selected: select,
-                    screen: screen, now: SampleLibrary.base, usesSamples: true,
-                    calendarAllowed: calendarAllowed)
-                fixture.appState.selectedSettingsPane = .appearance
-                fixture.show(.settings)
-            },
-            view: { $0.dashboard })
-        return shot.opening { fixture, window in
-            if scrollsToEnd {
-                scrollToEnd(window)
-            } else {
-                // The Widgets section stands below the fold of the Appearance page, so the
-                // picture scrolls the real page to it once the pane has laid out.
-                fixture.appState.settingsSearchAnchor = SettingsSearchIndex.anchor("Widgets")
             }
         }
     }
@@ -3569,37 +3489,6 @@ enum ScreenCatalog {
             calendarShot("28g-calendar-loading", "Settings page, Calendars section, while the accounts are checked: a shimmer block in the account card above the Mac calendars card", .loading),
             calendarShot("28h-calendar-jump", "Settings page, Meetings section, back at the top with Jump to section open again after an earlier jump to Calendars, which stays marked", .jump),
             calendarShot("28i-calendar-denied", "Settings page, Calendars section, with Mac calendar access off: Review access in the Mac card while the account controls stay available", .denied),
-            widgetsPage("57-widgets-editor", "Widgets section of the Appearance pane: the screen picker, Saved on this Mac and Undo above a quiet board well with eight widget tiles and one dashed Add widget tile, the Add a widget list beside it and the hint below"),
-            widgetsPage("57-widgets-editor-1225x800", "Widgets section of the Appearance pane at 1225 by 800: the screen picker, Saved on this Mac and Undo above a quiet board well with eight widget tiles and one dashed Add widget tile, the Add a widget list beside it and the hint below", size: NSSize(width: 1225, height: 800)),
-            widgetsPage("57b-widgets-editor-inspector", "Widgets section with the clock widget selected: the ring and grip on its tile, and the inspector in place of the gallery with Display, Card, Text alignment, 24-hour time, the size steppers, Move widget, the grid position, Remove and Done", select: 0),
-            widgetsPage("57b-widgets-editor-inspector-1225x800", "Widgets section at 1225 by 800 with the clock widget selected: the ring and grip on its tile, and the inspector in place of the gallery with Display, Card, Text alignment, 24-hour time, the size steppers, Move widget, the grid position, Remove and Done", size: NSSize(width: 1225, height: 800), select: 0),
-            widgetsPage("57c-widgets-editor-home", "Widgets section on the Up next screen: the middle columns kept for the agenda with the next meeting, a date and a dictation tile beside it and dashed Add widget tiles in the free places", screen: .home, kinds: [.clock, .dictation]),
-            widgetsPage("57c-widgets-editor-home-1225x800", "Widgets section at 1225 by 800 on the Up next screen: the middle columns kept for the agenda with the next meeting, a date and a dictation tile beside it and dashed Add widget tiles in the free places", size: NSSize(width: 1225, height: 800), screen: .home, kinds: [.clock, .dictation]),
-            widgetsPage("57d-widgets-bluetooth", "Widgets section with the Bluetooth audio widget alone on the board: sample paired devices with the current output first and dashed Add widget tiles in the free places", kinds: [.bluetooth]),
-            widgetsPage("57d-widgets-bluetooth-1225x800", "Widgets section at 1225 by 800 with the Bluetooth audio widget alone on the board: sample paired devices with the current output first and dashed Add widget tiles in the free places", size: NSSize(width: 1225, height: 800), kinds: [.bluetooth]),
-            widgetsPage("57e-widgets-editor-move", "Widgets section moving the clock widget: dotted guides in the well, Place clock here in the free tile, and Finish moving with the arrow, Return and Escape help in the inspector", select: 0, kinds: Array(WidgetSpot.Kind.gallery.dropLast()), moving: true),
-            widgetsPage("57e-widgets-editor-move-1225x800", "Widgets section at 1225 by 800 moving the clock widget: dotted guides in the well, Place clock here in the free tile, and Finish moving with the arrow, Return and Escape help in the inspector", size: NSSize(width: 1225, height: 800), select: 0, kinds: Array(WidgetSpot.Kind.gallery.dropLast()), moving: true),
-            widgetsPage("57f-widgets-editor-permission", "Widgets section with calendar access off: the Calendar and Up next tiles and gallery rows say Calendar access is off and offer Review", calendarAllowed: false),
-            widgetsPage("57f-widgets-editor-permission-1225x800", "Widgets section at 1225 by 800 with calendar access off: the Calendar and Up next tiles and gallery rows say Calendar access is off and offer Review", size: NSSize(width: 1225, height: 800), calendarAllowed: false),
-            widgetsPage("57g-widgets-editor-empty", "Widgets section with no widgets: Add your first widget with its Add clock button in the well and the gallery beside it", kinds: []),
-            widgetsPage("57g-widgets-editor-empty-1225x800", "Widgets section at 1225 by 800 with no widgets: Add your first widget with its Add clock button in the well and the gallery beside it", size: NSSize(width: 1225, height: 800), kinds: []),
-            widgetsPage("57h-widgets-editor-narrow", "Widgets section in a narrow window: the board above a two column gallery", size: NSSize(width: 720, height: 940)),
-            widgetsPage("57i-widgets-hover", "Widgets section with the clock under the pointer: the grip on its tile and the clock row lit in the gallery, one slot free so the gallery is not full", kinds: Array(WidgetSpot.Kind.gallery.dropLast()), hover: 0),
-            widgetsPage("57i-widgets-hover-1225x800", "Widgets section at 1225 by 800 with the clock under the pointer: the grip on its tile and the clock row lit in the gallery, one slot free so the gallery is not full", size: NSSize(width: 1225, height: 800), kinds: Array(WidgetSpot.Kind.gallery.dropLast()), hover: 0),
-            widgetsPage("57o-widgets-keyboard", "Widgets section with the keyboard on the board: the dashed ring on the clock the arrow keys reached, before Return opens its options", visit: 0),
-            widgetsPage("57o-widgets-keyboard-1225x800", "Widgets section at 1225 by 800 with the keyboard on the board: the dashed ring on the clock the arrow keys reached, before Return opens its options", size: NSSize(width: 1225, height: 800), visit: 0),
-            widgetsPage("57j-widgets-loading", "Widgets section while the board loads: eight shimmer tiles and one dashed Add widget tile beside the gallery", kinds: Array(WidgetSpot.Kind.gallery.dropLast()), loading: true),
-            widgetsPage("57j-widgets-loading-1225x800", "Widgets section at 1225 by 800 while the board loads: eight shimmer tiles and one dashed Add widget tile beside the gallery", size: NSSize(width: 1225, height: 800), kinds: Array(WidgetSpot.Kind.gallery.dropLast()), loading: true),
-            widgetsPage("57k-widgets-conflict", "Widgets section on the Up next screen moving the date tile onto the agenda columns: the warning line under the board names the date tile and the tile keeps its last place, with Finish moving and the arrow, Return and Escape help in the inspector",
-                        screen: .home, select: 0, kinds: [.clock, .dictation], moving: true,
-                        refusedStep: (columns: 2, rows: 0)),
-            widgetsPage("57k-widgets-conflict-1225x800", "Widgets section at 1225 by 800 on the Up next screen moving the date tile onto the agenda columns: the warning line under the board names the date tile and the tile keeps its last place, with Finish moving and the arrow, Return and Escape help in the inspector",
-                        size: NSSize(width: 1225, height: 800), screen: .home, select: 0, kinds: [.clock, .dictation], moving: true,
-                        refusedStep: (columns: 2, rows: 0)),
-            widgetsPage("57l-widgets-narrow-scrolled", "Widgets section in a narrow window scrolled to the two column gallery below the board", size: NSSize(width: 720, height: 780), scrollsToEnd: true),
-            widgetsPage("57m-widgets-narrow-selected", "Widgets section in a narrow window with the clock selected: the two column inspector below the board", size: NSSize(width: 720, height: 800), select: 0),
-            widgetsPage("57n-widgets-looks", "The other widget looks on one board: date, world clocks, meeting preparation, countdown, system readings and the compact music tile", kinds: [.clock, .clock, .calendar, .upNext, .systemStats, .music], looks: ["date", "world", "prep", "countdown", nil, "compact"]),
-            widgetsPage("57n-widgets-looks-1225x800", "The other widget looks on one board at 1225 by 800: date, world clocks, meeting preparation, countdown, system readings and the compact music tile", size: NSSize(width: 1225, height: 800), kinds: [.clock, .clock, .calendar, .upNext, .systemStats, .music], looks: ["date", "world", "prep", "countdown", nil, "compact"]),
             page("02j-meetings-today-live-actions", "The Today band with the live card selected and the action panel filtered by \"stop\": Stop recording in Recording and Stop and discard in the Delete group") { fixture in
                 fixture.showToday()
                 fixture.seedTodayEvents()
@@ -4412,7 +4301,7 @@ enum ScreenCatalog {
             let state = entry.0 == .meetings
                 ? "Settings page, Meetings section, with the calendar accounts card showing the fixture Google and Microsoft account rows, their Show boxes and editing consent, the connect buttons, the folded Microsoft Graph setup row, and the Mac calendars card"
                 : entry.0 == .appearance
-                    ? "Settings page, Appearance section, with the Themes section open on the Minimal tier showing the Midnight, Ink and Dusk theme tiles and their artwork thumbnails, the Overlay artwork quality control, and the Widgets section with its board and gallery"
+                    ? "Settings page, Appearance section, with the Themes section open on the Minimal tier showing the Midnight, Ink and Dusk theme tiles and their artwork thumbnails, and the Overlay artwork quality control"
                     : "Settings page, \(entry.1) section"
             shots.append(settings("\(number)-settings-\(entry.0.rawValue)", state) { fixture in
                 fixture.appState.selectedSettingsPane = entry.0
@@ -5814,7 +5703,7 @@ enum ComponentCatalog {
                     row("disabled") { TranscriberSegmentedControl(options: ["Notes", "Transcript"], selection: .constant("Notes"), accessibilityLabel: "View", title: { $0 }).disabled(true) }
                     row("keyed") { TranscriberSegmentedControl(options: ["Notes", "Transcript"], selection: .constant("Notes"), accessibilityLabel: "Document", style: .keyed, title: { $0 },
                                                                shortcut: { $0 == "Notes" ? TranscriberShortcut(key: .character("1"), .command) : TranscriberShortcut("2", .command) }) }
-                    row("full width") { TranscriberSegmentedControl(options: ["Left", "Centre", "Right"], selection: .constant("Left"), accessibilityLabel: "Widget alignment", size: .compact, fillsWidth: true, title: { $0 }).frame(width: rem(320)) }
+                    row("full width") { TranscriberSegmentedControl(options: ["Left", "Centre", "Right"], selection: .constant("Left"), accessibilityLabel: "Template alignment", size: .compact, fillsWidth: true, title: { $0 }).frame(width: rem(320)) }
                 })
             },
             badgeGallery,
@@ -5997,8 +5886,8 @@ enum ComponentCatalog {
                                         primaryLabel: "Open meeting", onAsk: {}, onActions: {}).frame(width: rem(700))
                     }
                     row("page action") {
-                        TranscriberActionBar(title: "Widgets", detail: "Widgets", titleSymbol: DashboardTab.widgets.barSymbol,
-                                        pageActionLabel: "Edit widgets", pageActionSymbol: .pencilSimple, onPageAction: {}, onAsk: {}, onActions: {}).frame(width: rem(700))
+                        TranscriberActionBar(title: "Templates", detail: "Templates", titleSymbol: DashboardTab.templates.barSymbol,
+                                        pageActionLabel: "Edit template", pageActionSymbol: .pencilSimple, onPageAction: {}, onAsk: {}, onActions: {}).frame(width: rem(700))
                     }
                     row("detail glyph") {
                         TranscriberActionBar(title: "Insights", detail: "All stats stay on this Mac.",
@@ -7077,7 +6966,7 @@ enum ComponentCatalog {
                 AnyView(TranscriberSelectionBubble(model: SelectionBubbleModel(blockType: .todo, activeMarks: [.bold], isVisible: true),
                                               onBlockType: {}, onMark: { _ in }, onAsk: {}, onSkill: { _ in }))
             },
-            gallery("block-handle", "Block handle: rest, active, the quiet form beside the block with the caret, the grip alone under 44 points of margin, and the grip dots alone as a widget tile draws them", width: 320) { _ in
+            gallery("block-handle", "Block handle: rest, active, the quiet form beside the block with the caret, the grip alone under 44 points of margin, and the grip dots alone as a template row draws them", width: 320) { _ in
                 AnyView(HStack(spacing: rem(24)) {
                     TranscriberBlockHandle(blockName: "Summary", isVisible: true, isActive: false, onInsert: {}, onActions: {})
                     TranscriberBlockHandle(blockName: "Draft release note", isVisible: true, isActive: true, onInsert: {}, onActions: {})
@@ -7144,37 +7033,6 @@ enum ComponentCatalog {
                     .environment(\.meetingNowFrozenNow, now)
                     .frame(width: rem(520), height: rem(600))
                 )
-            },
-            gallery("bluetooth-audio-panel", "Bluetooth audio panel in its five states at the 436 point preview card: Devices with the Output check, Use as output and Connect, Loading with the reserved list height, Connecting with Cancel beside the pending speaker and the check unmoved, Error with Speaker unavailable and Retry beside the failed row, and Empty with Open Bluetooth settings, each over the footnote", width: 660) { _ in
-                let rows = [
-                    TranscriberBluetoothAudioRow(id: "g1", name: "Studio headphones", symbol: "headphones", connected: true, isOutput: true),
-                    TranscriberBluetoothAudioRow(id: "g2", name: "Desk earbuds", symbol: "headphones", connected: true, isOutput: false),
-                    TranscriberBluetoothAudioRow(id: "g3", name: "Kitchen speaker", symbol: "hifispeaker.fill", connected: false, isOutput: false),
-                ]
-                func card(_ panel: TranscriberBluetoothAudioPanel) -> some View {
-                    panel
-                        .padding(TranscriberBluetoothAudioMetrics.inset)
-                        .frame(width: rem(436))
-                        .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerLarge))
-                        .overlay {
-                            RoundedRectangle(cornerRadius: TranscriberTheme.cornerLarge)
-                                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
-                        }
-                }
-                return AnyView(VStack(alignment: .leading, spacing: rem(20)) {
-                    row("devices") { card(TranscriberBluetoothAudioPanel(rows: rows)) }
-                    row("loading") { card(TranscriberBluetoothAudioPanel(rows: [], hasRead: false)) }
-                    row("connecting") { card(TranscriberBluetoothAudioPanel(rows: rows, pendingID: "g3")) }
-                    row("error") {
-                        card(TranscriberBluetoothAudioPanel(rows: rows, problem: "Speaker unavailable. Check its power and range."))
-                    }
-                    row("empty") { card(TranscriberBluetoothAudioPanel(rows: [])) }
-                    row("footnote") {
-                        Text(TranscriberBluetoothAudioLogic.footnote)
-                            .font(TranscriberTheme.caption())
-                            .foregroundStyle(TranscriberTheme.textSecondary)
-                    }
-                })
             },
             gallery("recording-island", "Recording island while a meeting records: the floating capsule clear of the screen edge on a display without a camera housing with close, the Meeting label, nine live waveform bars, pause and red stop on one even gap, the same capsule paused with the bars held as a flat line and Paused and the standing recorded time as the label, the island beside a camera housing with the black camera gap between the left wing and pause and stop, and both islands widened to the left by a notice that reads in full, which names the meeting on a second line beside the housing, every row at the x its geometry gives it on one shared screen space so a notice widens the island to the left and pause and stop keep their x", width: 1120, actualSize: true) { _ in
                 let icon = MenuBarIconRenderer.make(choice: AppConfig().menuBarIcon)

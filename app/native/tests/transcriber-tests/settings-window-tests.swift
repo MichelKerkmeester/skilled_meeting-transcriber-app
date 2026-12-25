@@ -205,25 +205,6 @@ struct SettingsWindowRoutingTests {
         #expect(abs(4920 - 2 * withBar - group - 15) < 1)
     }
 
-    // Fails when grouping the page narrows the Widgets editor, moves its left edge off the form's
-    // in a very wide window, or moves it in a window that is not grouped.
-    @Test("The Widgets editor keeps the form's left edge and grows into the free margin")
-    func widgetsEditorOverhang() {
-        func overhang(area: CGFloat, room: CGFloat) -> [CGFloat] {
-            let reach = SettingsPageMetrics.widgetsOverhang(area: area, room: room, gutter: 24, factor: 1)
-            return [reach.leading, reach.trailing]
-        }
-        // No free margin: centred on the form, at most 1240 wide.
-        #expect(overhang(area: 1000, room: 0) == [84, 84])
-        #expect(overhang(area: 1500, room: 0) == [228, 228])
-        // Grouped: the area is the form and its gutters.
-        #expect(overhang(area: 832, room: 200) == [0, 200])
-        #expect(overhang(area: 832, room: 1500) == [0, 456])
-        // Between the two the left edge has reached the form's and the width stays 1240.
-        #expect(overhang(area: 1232, room: 280) == [0, 456])
-        #expect(overhang(area: 0, room: 100) == [0, 0])
-    }
-
     // Fails when grouping the page narrows Models or Shortcuts to the form's width.
     @Test("Models and Shortcuts keep their wide column once the page is grouped")
     func wideSectionsKeepTheirWidth() {
