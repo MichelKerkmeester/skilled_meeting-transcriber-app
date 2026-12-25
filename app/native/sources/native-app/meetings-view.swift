@@ -1994,19 +1994,12 @@ struct MeetingsView: View {
         }
     }
 
-    /// The library's places beside a list, with the one the list stands in marked.
+    /// The library's places beside a list. Like every list of places it marks only the row a person
+    /// moved to. The path already names the place the list stands in.
     private func listPlacesColumn(_ root: FolderBrowserColumn, context: FolderContext) -> some View {
-        let marked: FolderBrowserItem?
-        switch context.location {
-        case .library: marked = nil
-        case .all: marked = .all
-        case .unfiled: marked = .unfiled
-        case .folder(let id):
-            marked = FolderBrowserLogic.ancestorChain(of: id, in: appState.folders).first.map { .folder($0.id) }
-        }
-        return meetingsFadingList(leadingInset: rem(TranscriberPageGrid.listTextInset)) {
+        meetingsFadingList(leadingInset: rem(TranscriberPageGrid.listTextInset)) {
             LazyVStack(alignment: .leading, spacing: 0) {
-                columnPlaces(root, all: context.allSummary, highlighted: marked, now: context.now,
+                columnPlaces(root, all: context.allSummary, highlighted: context.chosen, now: context.now,
                              offersNewFolder: context.isNarrow, wholeOnly: true)
             }
             .padding(.horizontal, MeetingsViewMetrics.plateInset)
@@ -3672,9 +3665,12 @@ private extension MeetingsView {
         return location == .library ? .all : location
     }
 
-    /// The row the empty library marks. The library root marks none, since nobody chose a row there.
-    var pristineMarkedLocation: MeetingsFolderLocation {
-        appState.selectedFolderID.map { MeetingsFolderLocation.folder($0) } ?? appState.folderBrowserLocation
+    /// The row the empty library marks. The library root and All meetings mark none, since either
+    /// is where the page rests and nobody chose a row there.
+    var pristineMarkedLocation: MeetingsFolderLocation? {
+        let location = appState.selectedFolderID.map { MeetingsFolderLocation.folder($0) }
+            ?? appState.folderBrowserLocation
+        return location == .all || location == .library ? nil : location
     }
 
     var pristineFolderColumn: some View {

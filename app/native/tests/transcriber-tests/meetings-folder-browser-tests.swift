@@ -3,6 +3,7 @@
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
 import Foundation
+import SwiftUI
 import TranscriberCore
 import Testing
 @testable import TranscriberApp
@@ -1063,5 +1064,34 @@ struct PlaceMemoryTests {
         _ = memory.sections(rows, weekly: false, now: now, sort: .default)
         #expect(memory.sections(renamed, weekly: false, now: now, sort: .default).flatMap(\.rows).contains { $0.title == "Monthly" })
         #expect(memory.sectionsMade == 2)
+    }
+}
+
+@MainActor
+@Suite("Places column at rest", .serialized)
+struct PlacesColumnRestTests {
+    @Test("Beside a list inside All meetings no place is marked before a person moves")
+    func nothingMarkedAtRest() async throws {
+        let library = SampleLibrary.preview()
+        defer { try? FileManager.default.removeItem(at: library.support) }
+        let suite = library.support.lastPathComponent
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        // All meetings as a list, the view that draws the places column beside it.
+        defaults.set(#"{"defaults":{"iconSize":"medium","sort":{"key":"lastMeeting","ascending":false}},"folders":{"all":{"pickedView":"list","sort":{"key":"lastMeeting","ascending":false},"iconSize":"medium"}}}"#,
+                     forKey: MeetingsFolderBrowserMemory.storageKey)
+        defaults.set(true, forKey: MeetingsFolderBrowserMemory.storageKey + ".responsive")
+        library.controller.openFolderBrowser(.all)
+        let probe = RenderedViewProbe(
+            MeetingsView(appState: library.controller.appState, controller: library.controller, chrome: MeetingsListChrome())
+                .defaultAppStorage(defaults),
+            width: rem(1_400), height: rem(800))
+        defer { probe.close() }
+        await probe.settle(20)
+        let places = probe.nodes.filter {
+            ($0.label == "All meetings" || $0.label == "Unfiled") && $0.value?.hasPrefix("Latest, ") == true
+        }
+        #expect(places.count == 2, "The places column is not drawn")
+        #expect(places.allSatisfy { !$0.isSelected }, "A place looks chosen at rest")
     }
 }
