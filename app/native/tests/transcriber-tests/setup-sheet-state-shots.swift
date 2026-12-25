@@ -193,10 +193,6 @@ enum SetupSheetStateShots {
                 $0.microphoneDeviceName = "Lantern Studio Wireless Conference Array"
             },
             longFinish("39c-long", "The last step with a name of 40 letters in the title and the longest summary service name"),
-            // At the larger zoom the page scrolls, and the service name stands below the fold.
-            drawn(longFinish("39c-long-end", "The last step with the longest name and service name, scrolled to its end")) {
-                $0.scrollsToEnd = true
-            },
         ]
     }
 

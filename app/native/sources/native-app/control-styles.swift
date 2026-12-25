@@ -76,7 +76,7 @@ struct TranscriberPressCompression: ViewModifier {
 
 // MARK: - 9. TRANSCRIBER CONTROL DEPTH
 /// Resting depth for enabled, compressing buttons: solid 1pt edges, no shadows or gradients.
-/// - `lifted` (primary, success, recording): keeps its darker lower lip plus inset rim.
+/// - `lifted` (primary, recording): keeps its darker lower lip plus inset rim.
 /// - `edge` (secondary, raised): now carries a 1 pt white highlight along its top edge, the
 ///   inset key-cap stroke of the Raycast style, instead of a lip, because a black lip does
 ///   not read on near-black surfaces.
