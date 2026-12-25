@@ -20,7 +20,7 @@ Needs: none
 
 Preconditions:
 - Skilled Transcriber is installed and open.
-- No custom template is named `Orchard recap` or `Orchard recap Copy`.
+- **Custom** contains no pre-existing templates before step 1. Record `SKIP` otherwise, so ordering, deletion, default selection and the duplicate name stay deterministic.
 - The default template is noted before step 12 so it can be restored.
 
 - Feature ID: MUE-103
@@ -39,13 +39,13 @@ Preconditions:
 7. Click at the end of the **Lantern Budget** heading in the **Output layout** document, press Return, then open **Insert placeholder** and choose **Summary**.
 8. Under **Sample result**, click **Customer call** and then **Planning session** beside **Sample meeting**. Then click **Show as text** and **Show as document**.
 9. Press Command-S.
-10. Right-click the `Orchard recap` row and choose **Duplicate**, type `Orchard recap Copy duplicate` into the name field and press Command-S.
+10. Right-click the `Orchard recap` row and choose **Duplicate**. Keep the automatic unique name `Orchard recap Copy` and just press Command-S.
 11. Right-click the `Orchard recap` row and choose **Move down**.
-12. Open `Orchard recap` and switch on **Use for new meetings**.
+12. Open `Orchard recap` and switch on **Use for new meetings**. Keep the switch staged as **Unsaved** until you press Command-S. Then open **Settings → Meetings** and verify **Default template** before continuing to step 13.
 13. Click **Meetings** in the sidebar, press Command-K, choose **Meeting templates…**, then read that the **Templates** page opens again with the same list.
 14. Open `Orchard recap`, add ` Kept` to **Instructions**, click **Meetings** and then **Templates**, and read that the edit and **Unsaved** return without a question. Press Command-S.
-15. Right-click the `Orchard recap` row, choose **Delete** and confirm **Delete**.
-16. Delete `Orchard recap Copy duplicate` the same way.
+15. Right-click the `Orchard recap` row, choose **Delete…** and confirm **Delete**.
+16. Delete `Orchard recap Copy` the same way, using **Delete…** for the row action and **Delete** for the confirmation button.
 
 ### Expected Signals
 
@@ -57,9 +57,9 @@ Preconditions:
 - Step 7: a **Summary** chip lands on the new line under **Lantern Budget**, at the cursor, not at the end of the layout. Command-Z removes it. The action bar reads **Templates** with a warning dot and **Unsaved**, and **Save** is filled.
 - Step 8: the invented sample notes card captioned **Sample meeting** holds the two headings and the switch beside the caption changes its meeting, without saving. The text view shows `## Lantern Budget` with `{{summary}}` under it, and the document comes back unchanged.
 - Step 9: the row `Orchard recap` appears last in **Custom** with **Custom layout** under its name, and **Unsaved** leaves the action bar. A new template is appended to the custom list and the list draws that order.
-- Step 10: the second template is named `Orchard recap Copy duplicate`, carries the same **Custom layout** line and shows the same layout and instructions.
-- Step 11: `Orchard recap` sits below `Orchard recap Copy duplicate` in the **Custom** list.
-- Step 12: the switch is on and the bar reads **Unsaved**. After Command-S the row reads **Default for new meetings** under its name and **Settings** under **Meetings** shows the same **Default template**.
+- Step 10: the second template keeps the automatic unique name `Orchard recap Copy`, carries the same **Custom layout** line and shows the same layout and instructions.
+- Step 11: `Orchard recap` sits below `Orchard recap Copy` in the **Custom** list.
+- Step 12: the switch is staged as **Unsaved** until Command-S. After Command-S the row reads **Default for new meetings** under its name and **Settings → Meetings** shows the same **Default template**. Leaving the page is not presented as saving the default.
 - Step 13: the **Templates** page opens again with the same list.
 - Step 14: the added word and **Unsaved** return when the page reopens, with no leave question. Command-S saves the edit and **Unsaved** leaves.
 - Step 16: both custom rows are gone and the detail shows the **Auto** starter.
@@ -87,8 +87,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name that blocker, for example the Templates page does not open.
-- Undo: click **Delete** on each `Orchard recap` row and confirm, then set the **Default template** row back to the name noted before step 12.
+- Skip: record `SKIP` when a precondition is missing and name that blocker, for example the Templates page does not open or **Custom** already contains a template.
+- Undo: choose **Delete…** on each `Orchard recap` row and confirm **Delete**, then set the **Default template** row back to the name noted before step 12.
 
 ---
 

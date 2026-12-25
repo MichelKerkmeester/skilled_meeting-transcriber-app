@@ -71,7 +71,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example no ChatGPT account is signed in.
-- Undo: set the **Default template** row back to the name noted in step 2, then press Command-T on the meeting, choose **Auto** and apply it the same way with Command-R.
+- Undo: restore the noted **Default template**. Open the fixture, press Command-K, choose **Delete meeting…** and confirm **Delete**. Do not run an additional Auto re-summary, because deleting the invented fixture makes snapshot restoration unnecessary.
 
 ---
 

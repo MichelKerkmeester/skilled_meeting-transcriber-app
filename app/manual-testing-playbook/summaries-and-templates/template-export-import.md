@@ -20,7 +20,7 @@ Needs: none
 
 Preconditions:
 - Skilled Transcriber is installed and open.
-- No custom template named `Lantern Recap` exists.
+- **Custom** contains no pre-existing templates before step 1. Record `SKIP` otherwise, so the export contains only the invented `Lantern Recap` and reports `Exported 1 templates.`
 - No file named `transcriber-templates.json` exists on the Desktop.
 - The Desktop is available for the exported file.
 
@@ -73,8 +73,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name that blocker, for example the Desktop is not available for the export file.
-- Undo: click **Delete** on each `Lantern Recap` row and confirm. Remove `transcriber-templates.json` and its copy from the Desktop in Finder.
+- Skip: record `SKIP` when a precondition is missing and name that blocker, for example the Desktop is not available for the export file or **Custom** already contains a template.
+- Undo: choose **Delete…** on each `Lantern Recap` row and confirm **Delete**. Remove `transcriber-templates.json` and its copy from the Desktop in Finder.
 
 ---
 

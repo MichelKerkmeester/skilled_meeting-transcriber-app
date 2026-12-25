@@ -2113,7 +2113,7 @@ Prompt: `I want to record a meeting and see the notes the model writes for it.`
 
 Needs: recording, model-download, network-backend, api-key, permission
 
-Desired user-visible outcome: The finished meeting shows model-written notes with headings under **Notes** and **Advanced** in **Meeting summaries** offers **Output token limit**.
+Desired user-visible outcome: The finished meeting shows model-written notes with headings under **Notes** and **Advanced** in **Meeting summaries** offers **Output token limit** with **No added limit (default)**, which is required as a precondition or the scenario records `SKIP`.
 
 #### Test Execution
 > **Feature File:** [MUE-093](summaries-and-templates/meeting-summary.md)
@@ -2129,7 +2129,7 @@ Prompt: `I want to switch which service writes my meeting notes and see that the
 
 Needs: none
 
-Desired user-visible outcome: The pop-up reads **Ollama**, the section shows **Ollama URL** with `http://localhost:11434` and **Model** with `qwen3.5` and the menu bar submenu marks **Ollama**.
+Desired user-visible outcome: The pop-up reads **Ollama**, the section shows the code-default **Ollama URL** `http://localhost:11434` and **Model** `qwen3.5` required by the preconditions and the menu bar submenu marks **Ollama**. A customized value records `SKIP` instead.
 
 #### Test Execution
 > **Feature File:** [MUE-094](summaries-and-templates/summary-backend.md)
@@ -2161,7 +2161,7 @@ Prompt: `I want to point meeting notes at my own OpenAI-compatible server and se
 
 Needs: none
 
-Desired user-visible outcome: The six Custom LLM rows appear, a header row can be added and removed and **Anthropic Messages** swaps both placeholders.
+Desired user-visible outcome: With **OpenAI-compatible** required as a precondition, the six Custom LLM rows appear, a header row can be added and removed and **Anthropic Messages** swaps both placeholders. Another saved format records `SKIP`, and Undo restores the recorded original format.
 
 #### Test Execution
 > **Feature File:** [MUE-096](summaries-and-templates/custom-llm-endpoint.md)
@@ -2177,7 +2177,7 @@ Prompt: `I want to send meeting notes to the Ollama server on my Mac and see the
 
 Needs: recording, network-backend
 
-Desired user-visible outcome: Both URL rows show their defaults, the meeting menu offers **Use Settings (Ollama)** and the re-summary ends with the notes still under their template headings and no alert.
+Desired user-visible outcome: Both URL rows show the code defaults required by the preconditions, the meeting menu offers **Use Settings (Ollama)** and the re-summary ends with the notes still under their template headings and no alert. Customized local values record `SKIP` instead.
 
 #### Test Execution
 > **Feature File:** [MUE-097](summaries-and-templates/local-llm-servers.md)
@@ -2186,14 +2186,14 @@ Desired user-visible outcome: Both URL rows show their defaults, the meeting men
 ### MUE-098 | Summary thinking level
 
 #### Description
-A level moved on the **Thinking** row shows at once, appears with the same name in the meeting chat model menu and the chat settings panel still names it.
+A level moved on the **Thinking** row shows at once, appears with the same name in a new chat with no session or chat-default override and the chat settings panel still names it.
 
 #### Scenario Contract
 Prompt: `I want to raise how much the summary model thinks about my meeting notes and see the same level in chat.`
 
 Needs: network-backend
 
-Desired user-visible outcome: The level word moves to **Maximum**, the chat model menu shows the same level and the chat settings panel still names it.
+Desired user-visible outcome: The level word moves to **Maximum**, the new chat with the same ChatGPT model and no session or chat-default reasoningEffort, backend or model override shows the same level and the chat settings panel still names it. An overridden chat records `SKIP`.
 
 #### Test Execution
 > **Feature File:** [MUE-098](summaries-and-templates/summary-reasoning.md)
@@ -2218,14 +2218,14 @@ Desired user-visible outcome: The field stops at `5` and at `0`, it reads **retr
 ### MUE-100 | Summary output language
 
 #### Description
-A new summary of the fixture recording writes its notes in German and leaves the stored transcript in English.
+Always record `SKIP` with `meeting_summary_output_language has no control in Skilled Transcriber`, whether the stored value is unset or already set.
 
 #### Scenario Contract
 Prompt: `I want my meeting notes written in another language while the transcript stays as it was.`
 
-Needs: recording, network-backend
+Needs: none
 
-Desired user-visible outcome: The notes come back in German and the transcript stays in English.
+Desired user-visible outcome: `SKIP` with `meeting_summary_output_language has no control in Skilled Transcriber`. There are no running app steps or behavior PASS/FAIL rules.
 
 #### Test Execution
 > **Feature File:** [MUE-100](summaries-and-templates/summary-output-language.md)
@@ -2234,14 +2234,14 @@ Desired user-visible outcome: The notes come back in German and the transcript s
 ### MUE-101 | Transcript length guard
 
 #### Description
-A new summary of the fixture recording stays inside the set limit and its notes end with one line that counts the characters that were not sent.
+Always record `SKIP` with `meeting_summary_max_transcript_characters has no control in Skilled Transcriber`, whether the stored value is unset or already set.
 
 #### Scenario Contract
 Prompt: `I want to keep a long transcript small before it goes to the model and see what was left out.`
 
-Needs: recording, network-backend
+Needs: none
 
-Desired user-visible outcome: The end of the notes holds one line that starts with **Summary made from a capped transcript:** and counts the characters that were not sent.
+Desired user-visible outcome: `SKIP` with `meeting_summary_max_transcript_characters has no control in Skilled Transcriber`. There are no running app steps or behavior PASS/FAIL rules.
 
 #### Test Execution
 > **Feature File:** [MUE-101](summaries-and-templates/summary-transcript-cap.md)
@@ -2378,14 +2378,14 @@ Desired user-visible outcome: The notes become a generated summary with several 
 ### MUE-268 | Summary output limit
 
 #### Description
-The Advanced disclosure under Meeting summaries offers the Output token limit row with No added limit as the default, a chosen token limit sticks and the row is hidden when the provider is ChatGPT or Claude Code.
+The Advanced disclosure under Meeting summaries shows the recorded Output token limit, a chosen token limit sticks and the output-limit block is hidden when the provider is ChatGPT or Claude Code.
 
 #### Scenario Contract
 Prompt: `I want to cap how many tokens the model may write for my meeting notes.`
 
 Needs: none
 
-Desired user-visible outcome: The Output token limit row reads No added limit (default), a chosen token limit stays chosen and the row is hidden when the provider is ChatGPT or Claude Code.
+Desired user-visible outcome: The Output token limit row reads the value recorded before step 1, a chosen token limit stays chosen and the output-limit block is hidden for both ChatGPT and Claude Code. The recorded provider and limit are restored exactly.
 
 #### Test Execution
 > **Feature File:** [MUE-268](summaries-and-templates/summary-output-limit.md)

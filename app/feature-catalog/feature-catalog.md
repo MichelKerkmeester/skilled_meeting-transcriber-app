@@ -2062,11 +2062,11 @@ See [`summaries-and-templates/local-llm-servers.md`](summaries-and-templates/loc
 
 #### Description
 
-The summary thinking setting sets the reasoning effort that the ChatGPT and OpenAI summary models receive with a notes request.
+The summary thinking setting sets the reasoning effort that ChatGPT and OpenAI receive with meeting-summary and meeting-chat requests.
 
 #### Current Reality
 
-Upstream feature. It starts at `meetingSummaryReasoningEffort` in `models.swift`.
+Upstream feature. It starts at `meetingSummaryReasoningEffort` in `models.swift`. `ChatRequestOverlay.config` in `chat-model-catalog.swift` applies session settings over chatDefault over the summary settings for meeting chat.
 
 #### Source Files
 

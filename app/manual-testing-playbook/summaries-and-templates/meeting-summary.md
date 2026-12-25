@@ -24,6 +24,7 @@ Preconditions:
 - A meeting transcription model is downloaded and selected in Settings → **Meetings** → **Transcription**.
 - In **Meeting summaries**, the **Summary provider** reads **OpenAI** and its **API key** row holds a working key.
 - A post-meeting hook or an automatic export, if either is configured, also acts on the fixture recording. Leave both settings as they are.
+- **Output token limit** reads **No added limit (default)** before step 1. Record `SKIP` instead when a saved limit is present.
 
 - Feature ID: MUE-093
 - Feature Name: Meeting notes by a model
@@ -69,7 +70,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name that blocker, for example no OpenAI key is saved, so no notes are written.
+- Skip: record `SKIP` when a precondition is missing and name that blocker, for example no OpenAI key is saved or **Output token limit** holds a saved value instead of **No added limit (default)**.
 - Undo: delete the fixture recording: open it, press Command-K, choose **Delete meeting…** and confirm with **Delete**. Leave **Summary provider** and **Output token limit** as they were.
 
 ---

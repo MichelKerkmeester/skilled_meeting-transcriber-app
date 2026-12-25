@@ -22,6 +22,7 @@ Preconditions:
 - Skilled Transcriber is installed and open.
 - **Custom LLM** holds no endpoint, no model and no key, so its fields show their placeholders.
 - The service named in the **Summary provider** pop-up is written down for Undo.
+- Note the original **API format** before step 3. It must be **OpenAI-compatible** (raw value `openai`) for the expected placeholders. Record `SKIP` instead when **Anthropic Messages** (raw value `anthropic`) or another format is saved.
 
 - Feature ID: MUE-096
 - Feature Name: Custom LLM endpoint
@@ -68,8 +69,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name that blocker, for example a Custom LLM endpoint or key is already saved, so the empty placeholders do not show.
-- Undo: remove any header row you added with its trash button, choose **OpenAI-compatible** in the **API format** pop-up and choose the noted service in the **Summary provider** pop-up.
+- Skip: record `SKIP` when a precondition is missing and name that blocker, for example a Custom LLM endpoint or key is already saved or the original API format is not **OpenAI-compatible**.
+- Undo: remove any header row you added with its trash button, restore the original **API format** noted before step 3 and choose the noted service in the **Summary provider** pop-up.
 
 ---
 

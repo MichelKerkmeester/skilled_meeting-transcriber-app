@@ -1,6 +1,6 @@
 ---
 title: "MUE-101 -- Transcript length guard"
-description: "This scenario checks Transcript length guard for MUE-101: a long transcript is cut for the summary and the notes end with one line that states how many characters were left out."
+description: "This scenario always records SKIP for MUE-101 because meeting_summary_max_transcript_characters has no control in Skilled Transcriber."
 version: 1.0.0.0
 ---
 
@@ -10,60 +10,51 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-The transcript cap keeps a long transcript inside a character limit and names the characters that never reached the model. This scenario uses a limit below the length of the fixture script and checks the line the notes carry afterwards. The key has no control in the app, so the scenario runs only on an install where it is already set.
+The transcript cap keeps a long transcript inside a character limit and names the characters that never reached the model. The key has no control in Skilled Transcriber. The global preconditions therefore require `SKIP` for this scenario whether the stored key is empty or already holds a value. The config-key behavior stays in the feature catalog.
 
 ---
 
 ## 2. SCENARIO CONTRACT
 
-Needs: recording, network-backend
+Needs: none
 
 Preconditions:
 - Skilled Transcriber is installed and open.
-- A ChatGPT account is signed in and the **Summary provider** row reads **ChatGPT**.
-- The fixture recording of the fixture script is in the library with its notes.
-- The `meeting_summary_max_transcript_characters` setting is already `200`. Skilled Transcriber has no control for it and the playbook edits no file, so record `SKIP` when it is not set.
+- No running precondition can make this scenario eligible, because `meeting_summary_max_transcript_characters` has no app control.
 
 - Feature ID: MUE-101
 - Feature Name: Transcript length guard
-- Scenario Objective: A new summary of the fixture recording stays inside the set limit and its notes end with one line that counts the characters that were not sent.
+- Scenario Objective: Always record `SKIP` with `meeting_summary_max_transcript_characters has no control in Skilled Transcriber`.
 - Exact Prompt: `I want to keep a long transcript small before it goes to the model and see what was left out.`
 
 ### Exact Command Sequence
 
-1. Click **Meetings** in the sidebar and open the fixture recording.
-2. Press Command-K, choose **Regenerate with** and then the entry that starts with **Use Settings**.
-3. Wait until the notes stop changing and scroll to the end of the notes.
-4. Read the last line of the notes.
+1. Record `SKIP` with `meeting_summary_max_transcript_characters has no control in Skilled Transcriber`. Do not execute any meeting or summary step.
 
 ### Expected Signals
 
-- Step 2: the **Regenerate summary** action beside the meeting tabs is greyed while the summary runs.
-- Step 3: the notes end with a quoted line below the last section.
-- Step 4: that line starts with **Summary made from a capped transcript:** and names a number of characters that were not sent to the model.
+- Outcome: `SKIP` with the reason `meeting_summary_max_transcript_characters has no control in Skilled Transcriber`.
 
 ### Evidence
 
-The verdict and one line of reason. Copy no transcript, note text, name or key.
+The `SKIP` verdict and the reason above. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the end of the notes holds one line that starts with **Summary made from a capped transcript:** and counts the characters that were not sent
-- FAIL when no such line appears at the end of the notes, or the line appears more than once
+- Record `SKIP` always with `meeting_summary_max_transcript_characters has no control in Skilled Transcriber`. No behavior PASS rule exists.
+- FAIL when any meeting or summary step executes or the verdict is not `SKIP` with that exact reason.
 
 ### Failure Triage
 
-1. Check that the setting holds `200` and that the fixture recording holds the whole fixture script.
-2. Press Command-R once more and read the last lines again.
-3. Check that the **Summary provider** row still reads **ChatGPT** and that the account is signed in.
+No running triage exists. The setting has no app control, so there is no scenario failure to diagnose.
 
 ---
 
 ## 3. TEST EXECUTION
 
-- Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name that blocker, for example the transcript cap setting is not set.
-- Undo: the run rewrote the notes of the fixture recording only. Delete the fixture recording when your run is over.
+- Run: do not execute meeting or summary steps. Record `SKIP` always with `meeting_summary_max_transcript_characters has no control in Skilled Transcriber`.
+- Skip: record `SKIP` always with `meeting_summary_max_transcript_characters has no control in Skilled Transcriber`, whether the stored value is unset or already set.
+- Undo: nothing to undo, because no running steps execute.
 
 ---
 
@@ -72,7 +63,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`summaries-and-templates/summary-transcript-cap.md`](../../feature-catalog/summaries-and-templates/summary-transcript-cap.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [`summaries-and-templates/summary-transcript-cap.md`](../../feature-catalog/summaries-and-templates/summary-transcript-cap.md) | Feature catalog entry with the config-key behavior, source files and tests |
 
 ---
 

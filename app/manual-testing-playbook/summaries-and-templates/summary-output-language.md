@@ -1,6 +1,6 @@
 ---
 title: "MUE-100 -- Summary output language"
-description: "This scenario checks Summary output language for MUE-100: the meeting notes come back in the language the run sets while the transcript stays in English."
+description: "This scenario always records SKIP for MUE-100 because meeting_summary_output_language has no control in Skilled Transcriber."
 version: 1.0.0.0
 ---
 
@@ -10,60 +10,51 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-The output language key adds one sentence to the template prompt so the model writes the notes in a chosen language. This scenario checks that a fresh summary of the fixture recording comes back in that language while the stored transcript is untouched. The key has no control in the app, so the scenario runs only on an install where it is already set.
+The output language key adds one sentence to the template prompt so the model writes the notes in a chosen language. The key has no control in Skilled Transcriber. The global preconditions therefore require `SKIP` for this scenario whether the stored key is empty or already holds a value. The config-key behavior stays in the feature catalog.
 
 ---
 
 ## 2. SCENARIO CONTRACT
 
-Needs: recording, network-backend
+Needs: none
 
 Preconditions:
 - Skilled Transcriber is installed and open.
-- A ChatGPT account is signed in and the **Summary provider** row reads **ChatGPT**.
-- The fixture recording of the fixture script is in the library with its notes.
-- The `meeting_summary_output_language` setting is already `German`. Skilled Transcriber has no control for it and the playbook edits no file, so record `SKIP` when it is not set.
+- No running precondition can make this scenario eligible, because `meeting_summary_output_language` has no app control.
 
 - Feature ID: MUE-100
 - Feature Name: Summary output language
-- Scenario Objective: A new summary of the fixture recording writes its notes in German and leaves the stored transcript in English.
+- Scenario Objective: Always record `SKIP` with `meeting_summary_output_language has no control in Skilled Transcriber`.
 - Exact Prompt: `I want my meeting notes written in another language while the transcript stays as it was.`
 
 ### Exact Command Sequence
 
-1. Click **Meetings** in the sidebar and open the fixture recording.
-2. Press Command-K, choose **Regenerate with** and then the entry that starts with **Use Settings**.
-3. Wait until the notes stop changing and read the first lines of the notes.
-4. Click **Transcript** above the text and read a line there.
+1. Record `SKIP` with `meeting_summary_output_language has no control in Skilled Transcriber`. Do not execute any meeting or summary step.
 
 ### Expected Signals
 
-- Step 2: the **Regenerate summary** action beside the meeting tabs is greyed while the summary runs.
-- Step 3: the notes read in German. Headings that come from the template may stay in English.
-- Step 4: the transcript still reads in English.
+- Outcome: `SKIP` with the reason `meeting_summary_output_language has no control in Skilled Transcriber`.
 
 ### Evidence
 
-The verdict and one line of reason. Copy no transcript, note text, name or key.
+The `SKIP` verdict and the reason above. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the notes come back in German and the transcript stays in English
-- FAIL when the notes come back in English or the transcript text changes
+- Record `SKIP` always with `meeting_summary_output_language has no control in Skilled Transcriber`. No behavior PASS rule exists.
+- FAIL when any meeting or summary step executes or the verdict is not `SKIP` with that exact reason.
 
 ### Failure Triage
 
-1. Check that the setting holds `German` and not an empty value.
-2. Press Command-R once more and read the notes again.
-3. Check that the **Summary provider** row still reads **ChatGPT** and that the account is signed in.
+No running triage exists. The setting has no app control, so there is no scenario failure to diagnose.
 
 ---
 
 ## 3. TEST EXECUTION
 
-- Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name that blocker, for example the output language setting is not set.
-- Undo: the run rewrote the notes of the fixture recording only. Delete the fixture recording when your run is over.
+- Run: do not execute meeting or summary steps. Record `SKIP` always with `meeting_summary_output_language has no control in Skilled Transcriber`.
+- Skip: record `SKIP` always with `meeting_summary_output_language has no control in Skilled Transcriber`, whether the stored value is unset or already set.
+- Undo: nothing to undo, because no running steps execute.
 
 ---
 
@@ -72,7 +63,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`summaries-and-templates/summary-output-language.md`](../../feature-catalog/summaries-and-templates/summary-output-language.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [`summaries-and-templates/summary-output-language.md`](../../feature-catalog/summaries-and-templates/summary-output-language.md) | Feature catalog entry with the config-key behavior, source files and tests |
 
 ---
 

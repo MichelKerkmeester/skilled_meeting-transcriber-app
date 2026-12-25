@@ -21,6 +21,7 @@ Needs: none
 Preconditions:
 - Skilled Transcriber is installed and open.
 - The service named in the **Summary provider** pop-up is written down for Undo.
+- Before step 4, **Ollama URL** is `http://localhost:11434` and **Model** is `qwen3.5`. These code defaults are required for the expected signals. Record `SKIP` instead when either value is customized.
 
 - Feature ID: MUE-094
 - Feature Name: Meeting summary provider
@@ -63,7 +64,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name that blocker, for example the Skilled Transcriber icon is hidden by other menu bar items, so the submenu cannot be checked.
+- Skip: record `SKIP` when a precondition is missing and name that blocker, for example the Skilled Transcriber icon is hidden by other menu bar items or the saved Ollama URL or model differs from the code defaults.
 - Undo: choose the noted service in the **Summary provider** pop-up.
 
 ---

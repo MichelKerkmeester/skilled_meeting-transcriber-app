@@ -58,5 +58,5 @@ The "Model" row follows the Claude Code model preference by default. "Advanced" 
 - Origin: upstream
 
 Related references:
-- [summary-backend.md](summary-backend.md) - Meeting summary backend
+- [summary-backend.md](summary-backend.md) - Meeting summary provider
 - [anthropic-api.md](anthropic-api.md) - Anthropic API summaries

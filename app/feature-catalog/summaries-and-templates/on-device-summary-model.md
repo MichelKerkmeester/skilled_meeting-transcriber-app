@@ -58,5 +58,5 @@ The choice is stored in `gemmaChatModel`. The `gemmaMLX` backend reads it as its
 - Origin: upstream
 
 Related references:
-- [summary-backend.md](summary-backend.md) - Meeting summary backend
+- [summary-backend.md](summary-backend.md) - Meeting summary provider
 - [meeting-summary.md](meeting-summary.md) - Meeting notes by a model

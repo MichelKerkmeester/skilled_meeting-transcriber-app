@@ -25,7 +25,7 @@ In this fork the `meeting_summary_output_language` key sets that language for ev
 
 The `summarize` function of `MeetingSummaryClient` passes the value to `templateSnapshot`. The function keeps the first 40 characters and trims them. It returns the template unchanged when nothing remains. Otherwise it copies the template and appends a sentence that starts with "Write the notes in" and ends with the language and a period.
 
-`summaryInstructions` closes the system prompt with "Follow this note template exactly:" and the prompt of the snapshot, so the language sentence is the last instruction the model reads. The text goes in as written, so the user names the language themselves.
+For a prompt-only template, `summaryInstructions` ends with "Follow this note template exactly:" and the template prompt, including any language sentence. For a structured template, `MeetingTemplateSkeleton.instructionBlock` appends "Use this output skeleton exactly…", "Model placeholders:" and "Output skeleton:" after that prompt and language sentence. The text goes in as written, so the user names the language themselves.
 
 ---
 

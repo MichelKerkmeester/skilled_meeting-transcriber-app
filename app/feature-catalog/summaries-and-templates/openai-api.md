@@ -56,5 +56,5 @@ A user selects "OpenAI" as the "Summary provider" and enters an API key in the "
 - Origin: upstream
 
 Related references:
-- [summary-backend.md](summary-backend.md) - Meeting summary backend
+- [summary-backend.md](summary-backend.md) - Meeting summary provider
 - [anthropic-api.md](anthropic-api.md) - Anthropic API summaries

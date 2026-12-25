@@ -57,5 +57,5 @@ A user selects "Anthropic" as the "Summary provider" and enters a key from the C
 - Origin: upstream
 
 Related references:
-- [summary-backend.md](summary-backend.md) - Meeting summary backend
+- [summary-backend.md](summary-backend.md) - Meeting summary provider
 - [openai-api.md](openai-api.md) - OpenAI API summaries
