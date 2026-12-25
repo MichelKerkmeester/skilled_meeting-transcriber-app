@@ -90,6 +90,7 @@ struct NewMeetingContactView: View {
                 contactField("Last name", text: $draft.familyName, field: .lastName)
                 contactField(NewMeetingContactCopy.emailLabel, text: $draft.emailAddress, field: .email)
             }
+            .disabled(isSaving)
         }
     }
 
@@ -113,6 +114,7 @@ struct NewMeetingContactView: View {
             Button { dismiss() } label: { TranscriberSheetActionLabel(NewMeetingContactCopy.cancel) }
                 .buttonStyle(.transcriber(.secondary))
                 .keyboardShortcut(.cancelAction)
+                .disabled(isSaving)
 
             Button { save() } label: { TranscriberSheetActionLabel(NewMeetingContactCopy.save) }
                 .buttonStyle(.transcriber(.primary))

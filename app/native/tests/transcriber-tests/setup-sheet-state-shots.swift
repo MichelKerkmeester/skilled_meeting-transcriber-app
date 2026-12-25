@@ -368,7 +368,7 @@ enum SetupSheetStateShots {
                 AnyView(NewMeetingContactView(previewState: NewContactPreviewState(draft: longContactDraft)) { _ in })
             },
             sheet("42c-new-contact-saving",
-                  "New contact while it saves: the spinner and Saving to Contacts stand in the footer and Save contact is dimmed") {
+                  "New contact while it saves: the spinner and Saving to Contacts stand in the footer, the typed values stay, the fields and Cancel are dimmed, and no field keeps its focus ring") {
                 AnyView(NewMeetingContactView(previewState: NewContactPreviewState(draft: longContactDraft, isSaving: true)) { _ in })
             },
             granolaSheet("44b-granola-import-one-meeting",
@@ -623,6 +623,23 @@ struct SetupSheetFooterStateTests {
         #expect(footer.contains(".frame(minHeight: TranscriberTheme.controlHeight)"))
         #expect(!footer.contains("TranscriberTheme.headline()"))
         #expect(!footer.contains("TranscriberTheme.spacing12"))
+    }
+
+    @Test("New contact dims fields and Cancel while saving and restores them after failure")
+    func newContactSavingRestoresInputAfterFailure() throws {
+        let file = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("sources/native-app/new-meeting-contact-view.swift")
+        let source = try String(contentsOf: file, encoding: .utf8)
+        let grid = try slice(source, from: "            Grid(alignment: .leading",
+                             to: "        }\n    }\n\n    private var footer")
+        #expect(grid.contains(".disabled(isSaving)"))
+        let cancel = try slice(source, from: "            Button { dismiss() }", to: "            Button { save() }")
+        #expect(cancel.contains(".disabled(isSaving)"))
+        let save = try slice(source, from: "    private func save()", to: "    private func openContactsPrivacyPane()")
+        #expect(save.contains("defer { isSaving = false }"))
+        let failure = try slice(save, from: "            } catch {", to: "        }\n    }")
+        #expect(!failure.contains("draft ="))
     }
 
     private func slice(_ source: String, from start: String, to end: String) throws -> String {
