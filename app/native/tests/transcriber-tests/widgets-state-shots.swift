@@ -58,7 +58,7 @@ enum WidgetsStateShots {
             inspector("59o-widgets-options-reminders", "Widgets section with reminders selected: the List menu on All lists", wide, WidgetSpot(kind: .reminders), scalesHeightWithZoom: true),
             inspector("59p-widgets-options-reminders-narrow", "Widgets section in a narrow window with reminders selected: the List menu beside its caption", narrow, WidgetSpot(kind: .reminders), scalesHeightWithZoom: true),
             inspector("59q-widgets-options-minimum", "Widgets section at the smallest window with the clock selected: every caption above its choices, and the size steppers under each other", NSSize(width: 520, height: 1_300), WidgetSpot(kind: .clock), scalesHeightWithZoom: true),
-            inspector("59r-widgets-options-150", "Widgets section at 150 percent with the clock selected: the choices stand over the size and the buttons in one column", NSSize(width: 720, height: 1_300), WidgetSpot(kind: .clock), zoom: .percent150),
+            inspector("59r-widgets-options-150", "Widgets section at 150 percent with the clock selected: the choices stand over the size and the buttons in one column", NSSize(width: 720, height: 1_950), WidgetSpot(kind: .clock), zoom: .percent150, scalesHeightWithZoom: true),
         ]
     }
 
