@@ -132,7 +132,6 @@ struct TranscriberSetupSteps: View {
         static let rowLabelSize: CGFloat = 13
         static let privacySpacing: CGFloat = 6
         static let privacyTopPadding: CGFloat = 16
-        static let privacyBottomPadding: CGFloat = 24
         static let privacyTitleSize: CGFloat = 12
         static let privacyBodySize: CGFloat = 12
         static let privacyLineHeight: CGFloat = 18
@@ -161,8 +160,11 @@ struct TranscriberSetupSteps: View {
                     }
                 }
                 .layoutPriority(1)
-                Spacer(minLength: 0)
+                // The last step keeps its room above the privacy line in a capped window, and the
+                // line keeps a flexible foot that gives way before the steps do.
+                Spacer(minLength: rem(14))
                 privacyBlock
+                Color.clear.frame(minHeight: rem(8), maxHeight: rem(24))
             }
             .frame(width: rem(TranscriberSetupStepsLogic.railWidth), alignment: .leading)
             Rectangle()
@@ -297,7 +299,6 @@ struct TranscriberSetupSteps: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.top, rem(Metrics.privacyTopPadding))
-        .padding(.bottom, rem(Metrics.privacyBottomPadding))
         .overlay(alignment: .top) {
             Rectangle()
                 .fill(TranscriberTheme.listHairline)

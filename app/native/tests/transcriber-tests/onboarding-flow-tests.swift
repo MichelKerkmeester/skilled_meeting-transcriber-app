@@ -358,4 +358,25 @@ struct OnboardingFlowTests {
             completedFileCount: 0, totalFileCount: 2, message: nil)
         #expect(ModelDownloadDisplayFormatting.indicatorMessage(unknown, modelName: "Model") == "Downloading Model")
     }
+
+    @Test("A running download on the practice step is a plain line and paused or failed cases keep the warning")
+    func runningPracticeDownloadReadsPlain() {
+        #expect(OnboardingView.practiceShowsPlainDownloadMessage(showsDownload: true, download: .downloading))
+        #expect(!OnboardingView.practiceShowsPlainDownloadMessage(showsDownload: true, download: .paused))
+        #expect(!OnboardingView.practiceShowsPlainDownloadMessage(showsDownload: true, download: .failed))
+        #expect(!OnboardingView.practiceShowsPlainDownloadMessage(showsDownload: true, download: .preparing))
+        #expect(!OnboardingView.practiceShowsPlainDownloadMessage(showsDownload: true, download: .ready))
+        #expect(!OnboardingView.practiceShowsPlainDownloadMessage(showsDownload: false, download: .downloading))
+    }
+
+    @Test("The setup rail keeps the last step clear of the privacy line in a capped window")
+    func setupRailKeepsPrivacyRoom() throws {
+        let source = try String(contentsOf: URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("sources/native-app/design-system/molecules/setup-steps.swift"), encoding: .utf8)
+        #expect(source.contains("Spacer(minLength: rem(14))"))
+        #expect(source.contains("Color.clear.frame(minHeight: rem(8), maxHeight: rem(24))"))
+        #expect(source.contains("Color.clear.frame(height: rem(Metrics.brandToSetupSpacing))"))
+        #expect(!source.contains("privacyBottomPadding"))
+    }
 }

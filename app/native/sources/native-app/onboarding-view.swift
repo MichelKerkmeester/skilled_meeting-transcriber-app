@@ -2034,7 +2034,16 @@ struct OnboardingView: View {
     private func practiceTranscriptView(_ presentation: OnboardingPracticePresentation) -> some View {
         switch presentation.phase {
         case .unavailable(let message):
-            TranscriberNotice(style: .warning, message: message)
+            Group {
+                if Self.practiceShowsPlainDownloadMessage(showsDownload: practiceShowsDownload(presentation),
+                                                          download: modelDownloadPresentation.phase) {
+                    Text(message)
+                        .font(TranscriberTheme.captionMedium())
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                } else {
+                    TranscriberNotice(style: .warning, message: message)
+                }
+            }
         case .failure(let message):
             TranscriberNotice(style: .failure, message: message)
         default:
@@ -2072,6 +2081,13 @@ struct OnboardingView: View {
     static func practiceShowsRetry(canRetry: Bool, showsDownload: Bool,
                                    download: OnboardingModelDownloadPresentation.Phase) -> Bool {
         canRetry && !(showsDownload && download == .downloading)
+    }
+
+    /// A download that is running reads as a plain line under its own progress bar, so it does
+    /// not look like a fault. Paused and failed downloads and a missing microphone keep the warning.
+    static func practiceShowsPlainDownloadMessage(showsDownload: Bool,
+                                                  download: OnboardingModelDownloadPresentation.Phase) -> Bool {
+        showsDownload && download == .downloading
     }
 
     private func practiceBottomRow(_ presentation: OnboardingPracticePresentation) -> some View {
