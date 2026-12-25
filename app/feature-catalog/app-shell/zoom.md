@@ -87,8 +87,8 @@ A sheet or popover the main window opens is capped by `sheetContentSize` at 90 p
 | `native/sources/native-app/recent-history-window-controller.swift` | Handler | line 283: reportContentWidth passes the main window's content width to the zoom model |
 | `native/sources/native-app/agent-terminal-view.swift` | Handler | line 85: applyZoom resizes the terminal font and keeps the view and its shell |
 | `native/sources/native-app/insights-share-view.swift` | Handler | line 161: InsightsShareCard draws the exported card at fixed sizes |
-| `native/sources/native-app/notes-block-editor.swift` | Handler | line 566: scale restyles the notes editor at the live zoom factor while keeping its text, selection and undo stack |
-| `native/sources/native-app/floating-meeting-transcript-panel.swift` | Handler | line 417: transcriberZoomExempt keeps the floating transcript panel at 100 percent |
+| `native/sources/native-app/notes-block-editor.swift` | Handler | line 573: scale restyles the notes editor at the live zoom factor while keeping its text, selection and undo stack |
+| `native/sources/native-app/floating-meeting-transcript-panel.swift` | Handler | line 430: transcriberZoomExempt keeps the floating transcript panel at 100 percent |
 
 ### Validation And Tests
 

@@ -59,8 +59,8 @@ A missing key, a refused key, no access, a payment that is needed, a rate limit,
 | `native/sources/native-app/mistral-realtime-client.swift` | Shared | line 384: MistralHostedDictationSession is the dictation provider |
 | `native/sources/native-app/mistral-realtime-client.swift` | Shared | line 421: MistralMeetingPartialEngine writes the live text of one side of a meeting |
 | `native/sources/native-app/meeting-model-choice.swift` | Shared | line 293: MistralAccess holds the one rule for key, consent and Privacy mode |
-| `native/sources/native-app/mistral-connection-settings.swift` | Handler | line 150: MistralConnectionSection draws the key, the connection and the languages |
-| `native/sources/native-app/mistral-connection-settings.swift` | Handler | line 520: MistralConsentNotice asks the one question under a settings row |
+| `native/sources/native-app/mistral-connection-settings.swift` | Handler | line 157: MistralConnectionSection draws the key, the connection and the languages |
+| `native/sources/native-app/mistral-connection-settings.swift` | Handler | line 532: MistralConsentNotice asks the one question under a settings row |
 | `native/sources/transcriber-core/credential-vault.swift` | Shared | line 21: ConfigCredentials keeps the key in the Keychain item |
 | `native/sources/transcriber-cli/mistral-command.swift` | Handler | line 168: MistralCheckCommand is the live check a person runs by hand |
 

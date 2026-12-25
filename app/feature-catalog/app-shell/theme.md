@@ -62,7 +62,7 @@ A configuration that still holds `dark_mode`, `follow_system_appearance` or `ult
 | `native/sources/native-app/overlay-theme.swift` | Shared | OverlayThemeCatalog, OverlayThemeLibrary and OverlayTheme define the three theme tiers, the role resolution and the local library |
 | `native/sources/native-app/overlay-theme-codec.swift` | Shared | ThemeSharing reads and writes `.veiltheme` files and `veil://theme` links and refuses light themes and hostile values |
 | `native/sources/native-app/appearance-view.swift` | Shared | AppearanceThemesView lists the theme tiers with artwork thumbnails and applies, imports and exports themes |
-| `native/sources/native-app/settings-view.swift` | Handler | line 3644: settingsSection draws the Appearance pane with its Themes, Recording indicator and Appearance sections |
+| `native/sources/native-app/settings-view.swift` | Handler | line 3654: settingsSection draws the Appearance pane with its Themes, Recording indicator and Appearance sections |
 
 ### Validation And Tests
 

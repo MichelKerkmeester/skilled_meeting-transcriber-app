@@ -45,7 +45,7 @@ A split button is one face with one hairline between its halves, which are squar
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/design-system/organisms/meeting-now-overlay.swift` | Shared | line 19: MeetingNowLeadTime defines the lead choices; line 56: MeetingNowCandidate holds the due event and its lines; line 102: MeetingNowLogic selects the candidate and next boundary; line 183: peopleLine caps names and hides emails |
-| `native/sources/native-app/design-system/organisms/meeting-now-overlay.swift` | Handler | line 937: MeetingNowOverlay draws the approved card, status line, platform, attendee stack, named Capture block, microphone notice and action group over the selected theme's artwork layer; line 1425: MeetingDisplayPanel covers the active display above every app; line 1617: MeetingDisplayContent feeds the card from the app state and the microphone access |
+| `native/sources/native-app/design-system/organisms/meeting-now-overlay.swift` | Handler | line 936: MeetingNowOverlay draws the approved card, status line, platform, attendee stack, named Capture block, microphone notice and action group over the selected theme's artwork layer; line 1425: MeetingDisplayPanel covers the active display above every app; line 1617: MeetingDisplayContent feeds the card from the app state and the microphone access |
 | `native/sources/native-app/veil-keyboard.swift` | Shared | VeilKeyboardRule picks the window that has the keyboard; VeilKeyboardReader reads the windows, the clicked window and the Accessibility focus |
 | `native/sources/native-app/overlay-artwork/animated-backgrounds.swift` | Shared | OverlayBackgroundView, OverlayAnimatedLayer and OverlayArtworkQuality draw the theme backgrounds, Canvas effects and quality tiers |
 | `native/sources/native-app/overlay-artwork/shader-background.swift` | Shared | OverlayShaderPipelines, OverlayShaderLayer and OverlayShaderScaleController compile and draw the Metal effects, fall back to Canvas and hold the frame budget |
@@ -56,7 +56,7 @@ A split button is one face with one hairline between its halves, which are squar
 | `native/sources/native-app/app-state.swift` | Shared | line 366: meetingNowOverlay publishes the candidate to the window |
 | `native/sources/native-app/models.swift` | Shared | line 2180: showMeetingNowOverlay and line 2426: meetingNowLeadTime store the settings with their coding keys and defaults |
 | `native/sources/native-app/settings-definitions.swift` | Shared | line 173: toggle declares `meeting_now_overlay`; line 675: menu declares `meeting_now_lead_time` |
-| `native/sources/native-app/settings-view.swift` | Handler | line 3728: settingsControl shows the Meeting overlay switch and the Overlay lead time menu in Meeting notifications |
+| `native/sources/native-app/settings-view.swift` | Handler | line 3738: settingsControl shows the Meeting overlay switch and the Overlay lead time menu in Meeting notifications |
 
 ### Validation And Tests
 

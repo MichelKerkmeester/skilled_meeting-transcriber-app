@@ -57,7 +57,7 @@ A dictation key also takes the models from an automatic pass on this Mac. `makeR
 | `native/sources/native-app/controller.swift` | Handler | line 13642: enqueueOrShowMeetingCompletionNotification is skipped for a pass with a guard |
 | `native/sources/native-app/models.swift` | Shared | line 2197: autoRetranscribeAfterMeeting stores the setting and defaults to on |
 | `native/sources/native-app/settings-definitions.swift` | Handler | line 36: toggle exposes the auto_full_pass setting |
-| `native/sources/native-app/settings-view.swift` | Handler | line 3669: settingsCompactRow draws "Re-transcribe after each meeting" under the recording format |
+| `native/sources/native-app/settings-view.swift` | Handler | line 3679: settingsCompactRow draws "Re-transcribe after each meeting" under the recording format |
 
 ### Validation And Tests
 
