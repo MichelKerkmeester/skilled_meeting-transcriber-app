@@ -37,7 +37,7 @@ Options:
     --write            Update the meeting's formattedNotes through
                        `transcriber-cli meetings update-notes`, after saving the
                        previous notes as notes-backup-ID-YYYY-MM-DD.md.
-    --all              Render or write every live meeting with notes.
+    --all              Render or write every live meeting whose notes hold a summary heading (Meeting Summary, Key Discussion Points, Discussion Points, Progress Updates or Action Items). Other meetings are skipped.
     --exclude ID       Skip this meeting ID with --all (repeatable).
     --dry-run          Print what would change without writing.
     --wait-for ID      Wait until a meeting is completed and its transcript and
@@ -1070,7 +1070,7 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     parser.add_argument("--scope", choices=("document", "body"), default="document")
     parser.add_argument("--output", help="Write output to this file")
     parser.add_argument("--write", action="store_true", help="Update Skilled Transcriber formattedNotes")
-    parser.add_argument("--all", action="store_true", help="Process every live meeting")
+    parser.add_argument("--all", action="store_true", help="Process every live meeting with a summary heading")
     parser.add_argument("--exclude", type=int, action="append", default=[],
                         help="Meeting ID to skip with --all (repeatable)")
     parser.add_argument("--dry-run", action="store_true")

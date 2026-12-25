@@ -6,7 +6,7 @@
 
 """
 Write each meeting's notes as Markdown into a tree under meeting-notes/ that
-mirrors the folders in Skilled Transcriber, in the same format as its own auto-export.
+mirrors the folders in Skilled Transcriber, in the same header-and-footer format as its own auto-export, except that for structured notes of a non-Granola meeting beginning ## Raw Transcript the app also resolves speaker labels and appends ---, ## Raw Transcript and the whole transcript when lines are missing, which render() does not write.
 Skilled Transcriber writes every new export flat into meeting-notes/; this script puts it in
 its folder, and rewrites exports after the notes were edited.
 
@@ -487,7 +487,10 @@ def render(m: Meeting, date: Optional[str] = None) -> str:
 
     Returns:
         The file content, without a final newline. It matches the app's own export only
-        when the date argument is the app's shown date, as written_now() passes.
+        when the date argument is the app's shown date, as written_now() passes, except
+        for structured notes of a non-Granola meeting beginning ## Raw Transcript, where
+        the app also resolves speaker labels and appends ---, ## Raw Transcript and the
+        whole transcript when lines are missing, which render() does not write.
     """
     date = date or m.date_line
     if m.source == GRANOLA_SOURCE:
@@ -663,7 +666,7 @@ def can_show(clock: int, minute: int) -> bool:
 
 
 def written_now(library: Library, export: ExportFile) -> List[Meeting]:
-    """List the meetings whose export would have these very bytes if it were written now."""
+    """List the meetings whose export render() would produce with these very bytes."""
     return [m for m in library.by_header.get((export.title, export.date), [])
             if export.text == render(m, export.shown_date)]
 
