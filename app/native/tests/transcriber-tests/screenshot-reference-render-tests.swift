@@ -5740,12 +5740,12 @@ enum ComponentCatalog {
                         row(kind.1) {
                             HStack(spacing: rem(12)) {
                                 Button {} label: { TranscriberButtonLabel("Save changes") }
-                                    .buttonStyle(.transcriber(kind.0))
+                                    .buttonStyle(.transcriber(kind.0, size: kind.1 == "quiet" ? .regular : nil))
                                 Button {} label: { TranscriberButtonLabel("Disabled") }
-                                    .buttonStyle(.transcriber(kind.0))
+                                    .buttonStyle(.transcriber(kind.0, size: kind.1 == "quiet" ? .regular : nil))
                                     .disabled(true)
                                 Button {} label: { Image(systemName: "plus").frame(width: rem(28), height: rem(28)) }
-                                    .buttonStyle(.transcriber(kind.0, shape: .circle))
+                                    .buttonStyle(.transcriber(kind.0, size: kind.1 == "quiet" ? .regular : nil, shape: .circle))
                             }
                         }
                     }
@@ -5859,7 +5859,7 @@ enum ComponentCatalog {
             },
             gallery("chip", "Filter chips on and off at the 28 point header size with the outline at half the height, and a dense row of chips at the 22 point step") { _ in
                 AnyView(VStack(alignment: .leading, spacing: rem(10)) {
-                    row("on") { Button {} label: { Text("Clients").padding(.horizontal, rem(10)).frame(minHeight: rem(28)) }.buttonStyle(.transcriber(.tinted, shape: .capsule)).transcriberSelectionOutline(true, radius: 14) }
+                    row("on") { Button {} label: { Text("Clients").padding(.horizontal, rem(10)).frame(minHeight: rem(28)) }.buttonStyle(.transcriber(.tinted, shape: .capsule)).overlay { TranscriberControlShape.capsule.strokeBorder(TranscriberTheme.textSecondary, lineWidth: 1).allowsHitTesting(false) } }
                     row("off") { Button {} label: { Text("Team").padding(.horizontal, rem(10)).frame(minHeight: rem(28)) }.buttonStyle(.transcriber(.quiet, shape: .capsule)) }
                     row("row of chips") {
                         HStack(spacing: rem(6)) {
@@ -6249,7 +6249,7 @@ enum ComponentCatalog {
             },
             gallery("inline-table-parts", "Editable table parts: the sortable header with its active column arrow, the three cell states, the sort chip, the value meter, the pinned and plain group lines, the disclosure triangle, a folded-out child row with its indent guide and the show-more child row", width: 900) { _ in
                 let columns: [TranscriberTableColumn<DictionarySortKey>] = DictionaryTable.columns
-                let layout = TranscriberInlineTableLayout.layout(columns, tableWidth: rem(600))
+                let layout = TranscriberInlineTableLayout.layout(columns, tableWidth: rem(600), scale: TranscriberTheme.zoom.factor)
                 return AnyView(VStack(alignment: .leading, spacing: rem(10)) {
                     row("header, A to Z") {
                         TranscriberTableHeader(layout: layout, activeKey: .word, ascending: true) { _ in }.frame(width: rem(600))
@@ -6257,9 +6257,9 @@ enum ComponentCatalog {
                     row("header, High to low") {
                         TranscriberTableHeader(layout: layout, activeKey: .threshold, ascending: false) { _ in }.frame(width: rem(600))
                     }
-                    row("cell at rest") { Text("Brennix Labs").font(TranscriberTheme.font(size: 13)).transcriberInlineCell(.rest).frame(width: rem(180), alignment: .leading) }
-                    row("cell, row hovered") { Text("Brennix Labs").font(TranscriberTheme.font(size: 13)).transcriberInlineCell(.hover).frame(width: rem(180), alignment: .leading) }
-                    row("cell, focused") { Text("Brennix Labs").font(TranscriberTheme.font(size: 13)).transcriberInlineCell(.focus).frame(width: rem(180), alignment: .leading) }
+                    row("cell at rest") { Text("Brennix Labs").font(TranscriberTheme.font(size: 13)).transcriberInlineCell(.rest).padding(.leading, rem(TranscriberInlineTableMetrics.horizontalInset)).frame(width: rem(180), alignment: .leading) }
+                    row("cell, row hovered") { Text("Brennix Labs").font(TranscriberTheme.font(size: 13)).transcriberInlineCell(.hover).padding(.leading, rem(TranscriberInlineTableMetrics.horizontalInset)).frame(width: rem(180), alignment: .leading) }
+                    row("cell, focused") { Text("Brennix Labs").font(TranscriberTheme.font(size: 13)).transcriberInlineCell(.focus).padding(.leading, rem(TranscriberInlineTableMetrics.horizontalInset)).frame(width: rem(180), alignment: .leading) }
                     row("sort chip") {
                         TranscriberTableSortChip(columns: columns, activeKey: .word, ascending: true) { _, _ in }
                     }
@@ -7062,6 +7062,7 @@ enum ComponentCatalog {
                             TranscriberListSectionHeader(title: "Today")
                             TranscriberListRow(icon: .symbol("waveform"), title: "Weekly standup", accessories: [.tag("Recorded", .neutral)], isSelected: true, onSelect: {}, onActivate: {})
                         }
+                        .padding(.horizontal, rem(TranscriberPageGrid.listPlateInset))
                     })
                     .frame(height: rem(180))
                 )
@@ -7359,10 +7360,10 @@ enum ComponentCatalog {
             gallery("message", "Message molecule: the user bubble on its raised surface and the flat assistant content") { _ in
                 AnyView(VStack(alignment: .leading, spacing: rem(10)) {
                     row("user") {
-                        TranscriberMessage(role: .user) { Text("Summarize the launch review") }
+                        TranscriberMessage(role: .user) { Text("Summarize the launch review").font(TranscriberTheme.body()) }
                     }
                     row("assistant") {
-                        TranscriberMessage(role: .assistant) { Text("The launch review settled the onboarding copy and the empty state wording.") }
+                        TranscriberMessage(role: .assistant) { Text("The launch review settled the onboarding copy and the empty state wording.").font(TranscriberTheme.body()) }
                     }
                 }.chatTheme(TranscriberTheme.metrics.chatElements))
             },
@@ -7700,11 +7701,13 @@ private struct GalleryLineNumberedEditor: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: rem(10)) {
-            TranscriberLineNumberedEditor(text: $text, highlightedLine: 7, minHeight: rem(170),
-                                     placeholder: "Empty layout", accessibilityLabel: "Output layout")
+            TranscriberLineNumberedEditor(text: $text, highlightedLine: 7, minHeight: rem(234),
+                                     placeholder: "Empty layout", accessibilityLabel: "Output layout",
+                                     placeholderInks: MeetingTemplatesPageLogic.placeholderInks)
                 .frame(width: rem(620))
             TranscriberLineNumberedEditor(text: .constant("# {{title}}\n\n## Summary\n{{summary}}"), isEditable: false,
-                                     accessibilityLabel: "Starter layout")
+                                     accessibilityLabel: "Starter layout",
+                                     placeholderInks: MeetingTemplatesPageLogic.placeholderInks)
                 .frame(width: rem(620))
         }
     }
