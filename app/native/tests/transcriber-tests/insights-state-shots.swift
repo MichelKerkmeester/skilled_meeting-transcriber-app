@@ -20,6 +20,8 @@ enum InsightsStateShots {
         // At 150 percent these pages stack, far past one and a half times their height at 100.
         let allApps = stackedAware(tall, at150: 4_500), stacked = stackedAware(tall, at150: 3_700)
         let withBadges = stackedAware(tall, at150: 4_200)
+        // Its own height at 150, so the page that pins the zoom does not draw the same picture again.
+        let narrow = stackedAware(NSSize(width: 520, height: 2000), at150: 3_600)
         return [
             insights("21s-insights-all-apps", "Other apps and Other types opened: every row in place, each with its words, and Show fewer at the end",
                      snapshot: figures(), open: [.apps, .meetingTypes], size: allApps, achievements: largeAchievements()),
@@ -80,7 +82,7 @@ enum InsightsStateShots {
                      snapshot: figures(), zoom: .percent150, size: NSSize(width: 1225, height: 1000),
                      hiddenCards: InsightsCard.allCases),
             insights("21ak-insights-one-narrow", "One narrow column with the same cards and the Cards action in sight",
-                     snapshot: figures(), size: NSSize(width: 520, height: 2000)),
+                     snapshot: figures(), size: narrow),
             insights("21al-insights-one-narrow-150", "The narrow card column at 150 percent zoom",
                      snapshot: figures(), zoom: .percent150, size: NSSize(width: 520, height: 3000)),
             refreshFailed("21n-insights-refresh-failed", "Earlier figures kept under the card of a failed refresh", size: window),

@@ -1176,6 +1176,8 @@ struct InsightsView: View {
                 ForEach(visible, id: \.self) { card in
                     let lone = rows.first { $0.contains(card) }?.count == 1
                     editableCard(card, data: data, inputs: inputs, lone: lone)
+                        // The layout reads the order of its direct children, so the held card is raised here.
+                        .zIndex(inputs.draggedCard == card ? 1 : 0)
                 }
             }
             .environment(\.insightsAppColumnWidth, inputs.appColumnWidth)

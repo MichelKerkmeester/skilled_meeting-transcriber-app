@@ -46,9 +46,9 @@ enum InsightsCard: String, CaseIterable, Codable, Hashable, Sendable {
         case .apps: return "app.dashed"
         case .meetingTypes: return "person.wave.2"
         case .models: return "cpu"
-        case .typingSuggestions: return "cursor.text"
+        case .typingSuggestions: return "text.cursor"
         case .achievements: return "star"
-        case .words: return "textformat.abc"
+        case .words: return "textformat"
         case .allTimeTotals: return "clock"
         case .curiosities: return "questionmark.circle"
         }

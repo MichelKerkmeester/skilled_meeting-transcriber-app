@@ -199,6 +199,9 @@ enum InsightsCardEditingMetrics {
     static var dropMarkerHeight: CGFloat { rem(3) }
     static var dropMarkerReach: CGFloat { TranscriberTheme.spacing2 }
     static var dragMinimumDistance: CGFloat { rem(2) }
+    /// Not to be seen, yet above zero: SwiftUI takes a view of no opacity away from the keyboard and
+    /// from VoiceOver, and the grip is where both reach the card.
+    static let restingControlsOpacity: Double = 0.001
 }
 
 // MARK: - 4. CARD FLOW LAYOUT
@@ -302,26 +305,21 @@ struct InsightsEditableCard<Content: View>: View {
     @ViewBuilder let content: () -> Content
 
     @State private var hovering = false
+    @FocusState private var hideFocused: Bool
 
     private var focused: Bool { inputs.focusedCard == card }
     private var dragging: Bool { inputs.draggedCard == card }
-    private var showsControls: Bool { hovering || restingHover || focused || dragging }
+    private var showsControls: Bool { hovering || restingHover || focused || hideFocused || dragging }
     private var fillsRow: Bool { card != .streak || inputs.narrow || lone }
 
     var body: some View {
         content()
             .id(card)
             .frame(maxWidth: fillsRow ? .infinity : nil)
-            .focusable()
-            .focused(focusedCard, equals: card)
-            .onKeyPress(.upArrow) { moveWithKeyboard(-1) }
-            .onKeyPress(.leftArrow) { moveWithKeyboard(-1) }
-            .onKeyPress(.downArrow) { moveWithKeyboard(1) }
-            .onKeyPress(.rightArrow) { moveWithKeyboard(1) }
             .accessibilityElement(children: .contain)
             .accessibilityLabel("\(card.title) card")
             .accessibilityIdentifier(InsightsCardEditing.itemID(card))
-            .accessibilityHint("Drag the grip or heading, or use the arrow keys to move this card.")
+            .accessibilityHint("Drag the grip or heading, or use the arrow keys on the grip, to move this card.")
             .accessibilityAction(named: "Move earlier") { actions.move(-1) }
             .accessibilityAction(named: "Move later") { actions.move(1) }
             .accessibilityAction(named: "Hide") { actions.hide() }
@@ -350,11 +348,14 @@ struct InsightsEditableCard<Content: View>: View {
             // identity, and the drag would end with the view that carries it.
             .transcriberElevation(dragging ? .drag : nil)
             .modifier(InsightsDragOffset(isHeld: dragging, motion: dragSession.motion))
-            .zIndex(dragging ? 1 : 0)
             // Outside the offset, so this reads the card's place in the page and never its own drag.
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
                 dragSession.updateFrame(card, frame)
             }
+    }
+
+    private func openMenu() {
+        _ = TranscriberSecondaryClickRegistry.shared.trigger(itemID: InsightsCardEditing.itemID(card))
     }
 
     private func moveWithKeyboard(_ offset: Int) -> KeyPress.Result {
@@ -365,9 +366,7 @@ struct InsightsEditableCard<Content: View>: View {
 
     private var controls: some View {
         HStack(spacing: InsightsCardEditingMetrics.controlsGap) {
-            Button {
-                _ = TranscriberSecondaryClickRegistry.shared.trigger(itemID: InsightsCardEditing.itemID(card))
-            } label: {
+            Button(action: openMenu) {
                 TranscriberGripDots()
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .frame(width: InsightsCardEditingMetrics.gripWidth,
@@ -379,8 +378,18 @@ struct InsightsEditableCard<Content: View>: View {
             .help("Drag \(card.title), or open card actions")
             .accessibilityLabel("Reorder \(card.title)")
             .accessibilityIdentifier("insights-card-grip-\(card.rawValue)")
-            .transcriberForcedFocus()
+            // The grip alone holds the card's keyboard place. A focusable card would take the keyboard
+            // from the rows, charts and tiles inside it.
+            .focusable()
             .focused(focusedCard, equals: card)
+            .onKeyPress(.upArrow) { moveWithKeyboard(-1) }
+            .onKeyPress(.leftArrow) { moveWithKeyboard(-1) }
+            .onKeyPress(.downArrow) { moveWithKeyboard(1) }
+            .onKeyPress(.rightArrow) { moveWithKeyboard(1) }
+            .onKeyPress(keys: [.return, .space]) { _ in
+                openMenu()
+                return .handled
+            }
 
             Button(action: actions.hide) {
                 TranscriberButtonLabel("Hide", leading: .eyeSlash)
@@ -389,11 +398,11 @@ struct InsightsEditableCard<Content: View>: View {
             .accessibilityLabel("Hide \(card.title)")
             .accessibilityIdentifier("insights-card-hide-\(card.rawValue)")
             .transcriberForcedFocus()
-            .focused(focusedCard, equals: card)
+            .focused($hideFocused)
         }
         .padding(.trailing, InsightsPageMetrics.cardPadding)
         .offset(y: -InsightsCardEditingMetrics.controlHeight / 2)
-        .opacity(showsControls ? 1 : 0)
+        .opacity(showsControls ? 1 : InsightsCardEditingMetrics.restingControlsOpacity)
         .allowsHitTesting(showsControls)
         .animation(TranscriberMotion.animation(TranscriberMotion.feedback, reduceMotion: inputs.reduceMotion),
                    value: showsControls)

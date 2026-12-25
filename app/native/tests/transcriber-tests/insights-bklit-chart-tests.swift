@@ -437,18 +437,21 @@ struct InsightsBklitChartTests {
         let refresh = String(view[start.lowerBound..<end.lowerBound])
         #expect(!refresh.contains("snapshot = nil"))
         #expect(!view.contains("snapshotRange"))
-        let breakdown = try #require(view.range(of: "private func breakdownRow"))
-        let next = try #require(view.range(of: "private func appBreakdownCard", range: breakdown.upperBound..<view.endIndex))
-        let row = String(view[breakdown.lowerBound..<next.lowerBound])
-        #expect(row.contains("HStackLayout(alignment: .top, spacing: cardGap)"))
-        #expect(row.contains("VStackLayout(spacing: cardGap)"))
-        #expect(row.contains("appBreakdownCard(data, tight: tight, stretches: stretches)"))
-        #expect(row.contains("meetingTypeCard(data, tight: tight, stretches: stretches)"))
-        // The models card moved to its own row beside the typing suggestions.
-        let modelRow = try #require(view.range(of: "private func modelRow"))
-        let modelEnd = try #require(view.range(of: "private func pairLayout", range: modelRow.upperBound..<view.endIndex))
-        let models = String(view[modelRow.lowerBound..<modelEnd.lowerBound])
-        #expect(models.contains("modelBreakdownCard(data, inputs: inputs, stretches: stretches)"))
+        // One layout holds every card, so a change of range or width moves cards and rebuilds none.
+        let cards = try #require(view.range(of: "private func cardRows"))
+        let next = try #require(view.range(of: "private func editableCard", range: cards.upperBound..<view.endIndex))
+        let rows = String(view[cards.lowerBound..<next.lowerBound])
+        #expect(rows.contains("InsightsCardFlowLayout(cards: visible, narrow: inputs.narrow, gap: inputs.cardGap)"))
+        #expect(rows.contains("ForEach(visible, id: \\.self)"))
+        // Two cards that share a row stretch to one height until one of them is opened.
+        #expect(rows.contains("appBreakdownCard(data, tight: inputs.tight,"))
+        #expect(rows.contains("meetingTypeCard(data, tight: inputs.tight,"))
+        #expect(rows.contains("stretches: inputs.openBreakdowns.isDisjoint(with: [.apps, .meetingTypes])"))
+        #expect(rows.contains("modelBreakdownCard(data, inputs: inputs,"))
+        #expect(rows.contains("stretches: !inputs.openBreakdowns.contains(.models)"))
+        let pair: [InsightsCard] = [.apps, .meetingTypes]
+        #expect(InsightsCardLayout.packing(pair, narrow: false) == [pair])
+        #expect(InsightsCardLayout.packing(pair, narrow: true) == [[.apps], [.meetingTypes]])
     }
 
     @Test("Breakdown rows stay visual and the chart tooltip fades with the tooltip roles")
@@ -662,7 +665,7 @@ struct InsightsBklitChartTests {
         #expect(view.contains(".transcriberScopeChip()"))
         #expect(view.contains("size: narrow ? .compact : .regular"))
         #expect(view.contains("if narrow {"))
-        #expect(view.contains("VStack(spacing: cardGap)"))
+        #expect(view.contains("gap: inputs.cardGap"))
         #expect(view.contains("TranscriberHeatmapPager(pages: pageState.pages, pageIndex: $streakPageIndex)"))
         #expect(view.contains("dailyFooterLead(footer)"))
         #expect(view.contains("dailyFooterTrail(data, metric: metric)"))

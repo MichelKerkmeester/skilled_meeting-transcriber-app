@@ -124,7 +124,7 @@ struct InsightsCardLayoutTests {
         #expect(hidden.order == standard.order)
         #expect(hidden.showing(.words) == standard)
 
-        var changed = standard
+        var changed = hidden
         let sections = InsightsCardEditing.menuSections(
             layout: hidden,
             available: Set(InsightsCard.allCases).subtracting([.words]),
@@ -275,7 +275,7 @@ struct InsightsCardLayoutTests {
         defer { probe.close() }
         await probe.settle(16)
 
-        try #require(probe.node(label: "Period totals card")).focus()
+        try #require(probe.node(label: "Reorder Period totals")).focus()
         await probe.settle()
         #expect(try #require(probe.node(label: "Hide Period totals")).press())
         await probe.settle()
@@ -301,10 +301,10 @@ struct InsightsCardLayoutTests {
                                       height: 2400 * TranscriberTheme.zoom.factor)
         defer { probe.close() }
         await probe.settle(16)
-        let card = try #require(probe.node(label: "Daily activity card"))
+        let card = try #require(probe.node(label: "Reorder Daily activity"))
         card.focus()
         await probe.settle()
-        #expect(card.isFocused)
+        #expect(probe.node(label: "Reorder Daily activity")?.isFocused == true)
         let before = isolated.store.load().order.firstIndex(of: .dailyActivity)!
         for type in [NSEvent.EventType.keyDown, .keyUp] {
             let event = try #require(NSEvent.keyEvent(
