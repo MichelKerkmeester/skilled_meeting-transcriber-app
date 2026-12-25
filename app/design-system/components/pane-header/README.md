@@ -15,7 +15,6 @@ The top of a detail pane, a main-window page, a full-width library page or an on
 - Use the `pane` style at the top of a detail pane or Models category pane.
 - Use the `setup` style at the top of an onboarding view: 24 over 14 heading with a 32 point gap to the content.
 - Use `TranscriberPathBar`, which has its own component page, for a main-window page that names its origin list and open page. No screen draws the breadcrumb form.
-- Use the full-width page header form for a library page's empty state, with its leading icon and optional trailing chip or control.
 - Use `TranscriberListSectionHeader` inside a list and `PageHeader` at the top of a whole page.
 - Pass the item's status through `titleInk` instead of a local styled Text.
 
