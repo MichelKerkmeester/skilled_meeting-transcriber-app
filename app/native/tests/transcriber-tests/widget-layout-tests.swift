@@ -249,6 +249,43 @@ struct WidgetLayoutTests {
         }
     }
 
+    // Fails when a kind asks for a larger box than its neighbours, so its whole tile is drawn smaller,
+    // or when a low Music tile gives up a button or the bar to stay at full size.
+    @Test("a low tile keeps Get ready and Music at full size, and Music keeps every control")
+    func lowTilesKeepSizeAndControls() async throws {
+        let low = CGSize(width: 182, height: 125)
+        let prep = WidgetSpot(kind: .calendar, look: "prep")
+        let music = WidgetSpot(kind: .music)
+        let compact = WidgetSpot(kind: .music, look: "compact")
+        for spot in [prep, music] {
+            #expect(WidgetView.contentScale(spot, in: low) == 1, "\(spot.kind.rawValue) is drawn smaller")
+        }
+        #expect(WidgetView.designBox(compact).height == 68)
+        // A page that gives each tile its height still gives Music the room for its tallest form.
+        #expect(WidgetView.fullBox(music).height == 150)
+        #expect(WidgetView.fullBox(compact).height == 68)
+        #expect(WidgetView.fullBox(prep).height == WidgetMetrics.designBox.height)
+
+        let data = sampleData()
+        var buttonHeights: [CGFloat] = []
+        for height in [low.height, 176] {
+            let size = CGSize(width: rem(low.width), height: rem(height))
+            let probe = RenderedViewProbe(
+                WidgetView(spot: music, data: data, reminders: sampleReminders(), stats: WidgetSystemStats(),
+                           live: false, now: fixedNow, box: size),
+                width: size.width, height: size.height)
+            defer { probe.close() }
+            await probe.settle()
+            for label in ["Previous track", "Next track", "Playback progress"] {
+                #expect(probe.node(label: label) != nil, "\(label) is gone at height \(height)")
+            }
+            let playPause = try #require(probe.node(label: "Pause") ?? probe.node(label: "Play"))
+            buttonHeights.append(playPause.frame.height)
+        }
+        // The low tile steps down to the smaller buttons, and a tall one keeps the regular ones.
+        #expect(buttonHeights.count == 2 && buttonHeights[0] < buttonHeights[1])
+    }
+
     @Test("system stats sample only while a widget watches")
     func systemStatsWatcher() throws {
         let stats = WidgetSystemStats()

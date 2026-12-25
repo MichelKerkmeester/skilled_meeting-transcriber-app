@@ -639,14 +639,12 @@ struct WidgetView: View {
     }
 
     /// The least box a kind's contents need before they are drawn smaller. The month, the cities and
-    /// the system rows show fewer lines in a low tile instead, as every list does.
+    /// the system rows show fewer lines in a low tile instead, as every list does, and Get ready and
+    /// Music step down to a shorter form, so their tiles read at the size of their neighbours.
     static func designBox(_ spot: WidgetSpot) -> CGSize {
         let base = WidgetMetrics.designBox
         switch (spot.kind, spot.look) {
-        case (.calendar, "prep"): return CGSize(width: 200, height: base.height)
         case (.music, "compact"): return CGSize(width: base.width, height: 68)
-        // The transport under the artist and the progress under it need more than the shared box.
-        case (.music, _): return CGSize(width: base.width, height: 150)
         default: return base
         }
     }
@@ -661,6 +659,9 @@ struct WidgetView: View {
         case (.systemStats, _):
             let rows = max(1, spot.options?.metrics?.count ?? 1)
             return CGSize(width: base.width, height: rows == 1 ? base.height : 56 + 32 * Double(rows) + secondLine(spot))
+        case (.music, "compact"): return designBox(spot)
+        // The song with its times on a line of their own. A lower tile draws it in a shorter form.
+        case (.music, _): return CGSize(width: base.width, height: 150)
         default: return designBox(spot)
         }
     }
@@ -2049,13 +2050,39 @@ private struct WidgetMusicView: View {
                 if data.musicBlocked {
                     blocked
                 } else {
-                    VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-                        song
-                        if let track = data.track, track.duration > 0 {
-                            WidgetSongProgress(track: track, now: now) { if live { data.seek(to: $0, now: now) } }
-                        }
+                    // A low tile gives up height before size: the times move onto the line of the
+                    // bar and the buttons get smaller, then the times leave. Play, previous,
+                    // next and the bar stay in every form.
+                    ViewThatFits(in: .vertical) {
+                        player(buttons: .regular, times: .below, spacing: TranscriberTheme.spacing8)
+                        player(buttons: .compact, times: .beside, spacing: TranscriberTheme.spacing4)
+                        player(buttons: .compact, times: .hidden, spacing: TranscriberTheme.spacing4)
                     }
                 }
+            }
+        }
+    }
+
+    private func player(buttons: TranscriberIconButtonStyle.Size, times: WidgetSongProgress.Times,
+                        spacing: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: spacing) {
+            if let track = data.track {
+                HStack(alignment: .top, spacing: TranscriberTheme.spacing8) {
+                    artwork
+                    VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
+                        Text(track.title)
+                            .font(TranscriberTheme.calloutMedium())
+                            .lineLimit(1)
+                        WidgetDetail(track.artist)
+                        transport(track, size: buttons)
+                    }
+                    Spacer(minLength: 0)
+                }
+                if track.duration > 0 {
+                    WidgetSongProgress(track: track, now: now, times: times) { if live { data.seek(to: $0, now: now) } }
+                }
+            } else {
+                nothingPlaying
             }
         }
     }
@@ -2067,68 +2094,58 @@ private struct WidgetMusicView: View {
         }
     }
 
+    /// The compact look keeps one row, with the way to pause as a bare glyph.
     @ViewBuilder private var song: some View {
         if let track = data.track {
-            if spot.look == "compact" {
-                // The compact look keeps one row, with the way to pause as a bare glyph.
-                HStack(spacing: TranscriberTheme.spacing8) {
-                    artwork
-                    lines(track.title, track.artist)
-                    Spacer(minLength: 0)
-                    playPauseButton(track)
-                }
-            } else {
-                HStack(alignment: .top, spacing: TranscriberTheme.spacing8) {
-                    artwork
-                    VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
-                        Text(track.title)
-                            .font(TranscriberTheme.calloutMedium())
-                            .lineLimit(1)
-                        WidgetDetail(track.artist)
-                        transport(track)
-                    }
-                    Spacer(minLength: 0)
-                }
-            }
-        } else {
             HStack(spacing: TranscriberTheme.spacing8) {
                 artwork
-                lines("Nothing playing", "Spotify or Music")
+                lines(track.title, track.artist)
+                Spacer(minLength: 0)
+                playPauseButton(track)
             }
+        } else {
+            nothingPlaying
+        }
+    }
+
+    private var nothingPlaying: some View {
+        HStack(spacing: TranscriberTheme.spacing8) {
+            artwork
+            lines("Nothing playing", "Spotify or Music")
         }
     }
 
     /// The transport under the artist: previous, pause and next as bare glyphs on the shared quiet
     /// icon button, in one row, with no boxed button face of their own.
-    private func transport(_ track: WidgetData.Track) -> some View {
+    private func transport(_ track: WidgetData.Track, size: TranscriberIconButtonStyle.Size) -> some View {
         HStack(spacing: TranscriberTheme.spacing8) {
             Button {
                 if live { data.stepTrack(to: false) }
             } label: {
                 TranscriberIcon(.arrowLeft, size: TranscriberTheme.glyphSmall, weight: .state)
             }
-            .buttonStyle(.transcriberIcon(size: .regular, tone: .quiet))
+            .buttonStyle(.transcriberIcon(size: size, tone: .quiet))
             .accessibilityLabel("Previous track")
             .help("Previous track")
-            playPauseButton(track)
+            playPauseButton(track, size: size)
             Button {
                 if live { data.stepTrack(to: true) }
             } label: {
                 TranscriberIcon(.arrowRight, size: TranscriberTheme.glyphSmall, weight: .state)
             }
-            .buttonStyle(.transcriberIcon(size: .regular, tone: .quiet))
+            .buttonStyle(.transcriberIcon(size: size, tone: .quiet))
             .accessibilityLabel("Next track")
             .help("Next track")
         }
     }
 
-    private func playPauseButton(_ track: WidgetData.Track) -> some View {
+    private func playPauseButton(_ track: WidgetData.Track, size: TranscriberIconButtonStyle.Size = .regular) -> some View {
         Button {
             if live { data.playPause() }
         } label: {
             TranscriberIcon(track.playing ? .pause : .play, size: TranscriberTheme.glyphSmall, weight: .state)
         }
-        .buttonStyle(.transcriberIcon(size: .regular, tone: .quiet))
+        .buttonStyle(.transcriberIcon(size: size, tone: .quiet))
         .accessibilityLabel(track.playing ? "Pause" : "Play")
         .help(track.playing ? "Pause" : "Play")
     }
@@ -2154,8 +2171,12 @@ private struct WidgetMusicView: View {
 /// Where the song is. A click or a drag moves it, and so do the left and right arrows while the
 /// keyboard is on it.
 private struct WidgetSongProgress: View {
+    /// Where the played and the whole time stand: under the bar, at its two ends, or nowhere.
+    enum Times { case below, beside, hidden }
+
     let track: WidgetData.Track
     let now: Date
+    var times = Times.below
     let onSeek: (Double) -> Void
     @Environment(\.widgetTile) private var tile
     @FocusState private var isFocused: Bool
@@ -2163,48 +2184,68 @@ private struct WidgetSongProgress: View {
     private var position: Double { track.position(at: now) }
 
     var body: some View {
-        VStack(spacing: WidgetMetrics.tightSpacing) {
-            WidgetProgress(fraction: position / track.duration)
-                .overlay {
-                    GeometryReader { proxy in
-                        Color.clear
-                            .contentShape(Rectangle().inset(by: -WidgetMetrics.tightSpacing))
-                            .gesture(
-                                DragGesture(minimumDistance: 0)
-                                    .onEnded { value in
-                                        let share = Double(min(max(0, value.location.x / max(1, proxy.size.width)), 1))
-                                        onSeek(share * track.duration)
-                                    }
-                            )
-                    }
+        switch times {
+        case .below:
+            VStack(spacing: WidgetMetrics.tightSpacing) {
+                bar
+                HStack {
+                    time(position)
+                    Spacer(minLength: 0)
+                    time(track.duration)
                 }
-                // The editor's board has keys of its own, so there the song takes none.
-                .focusable(!tile.isEditing)
-                .focused($isFocused)
-                .focusEffectDisabled()
-                .transcriberFocusRing(Capsule(), isFocused: isFocused)
-                .onKeyPress(.leftArrow) { step(-1) }
-                .onKeyPress(.rightArrow) { step(1) }
-                .accessibilityElement()
-                .accessibilityLabel("Playback progress")
-                .accessibilityValue("\(WidgetDateFormatting.clock(position)) of \(WidgetDateFormatting.clock(track.duration))")
-                .accessibilityAdjustableAction { direction in
-                    switch direction {
-                    case .increment: _ = step(1)
-                    case .decrement: _ = step(-1)
-                    @unknown default: break
-                    }
-                }
-            HStack {
-                Text(WidgetDateFormatting.clock(position))
-                Spacer(minLength: 0)
-                Text(WidgetDateFormatting.clock(track.duration))
             }
+        case .beside:
+            HStack(spacing: TranscriberTheme.spacing8) {
+                time(position)
+                bar
+                time(track.duration)
+            }
+        case .hidden:
+            bar
+        }
+    }
+
+    /// The bar speaks the position and the length, so the drawn times stay silent.
+    private func time(_ seconds: TimeInterval) -> some View {
+        Text(WidgetDateFormatting.clock(seconds))
             .font(TranscriberTheme.metadataRegular())
             .monospacedDigit()
             .foregroundStyle(TranscriberTheme.textTertiary)
             .accessibilityHidden(true)
-        }
+    }
+
+    private var bar: some View {
+        WidgetProgress(fraction: position / track.duration)
+            .overlay {
+                GeometryReader { proxy in
+                    Color.clear
+                        .contentShape(Rectangle().inset(by: -WidgetMetrics.tightSpacing))
+                        .gesture(
+                            DragGesture(minimumDistance: 0)
+                                .onEnded { value in
+                                    let share = Double(min(max(0, value.location.x / max(1, proxy.size.width)), 1))
+                                    onSeek(share * track.duration)
+                                }
+                        )
+                }
+            }
+            // The editor's board has keys of its own, so there the song takes none.
+            .focusable(!tile.isEditing)
+            .focused($isFocused)
+            .focusEffectDisabled()
+            .transcriberFocusRing(Capsule(), isFocused: isFocused)
+            .onKeyPress(.leftArrow) { step(-1) }
+            .onKeyPress(.rightArrow) { step(1) }
+            .accessibilityElement()
+            .accessibilityLabel("Playback progress")
+            .accessibilityValue("\(WidgetDateFormatting.clock(position)) of \(WidgetDateFormatting.clock(track.duration))")
+            .accessibilityAdjustableAction { direction in
+                switch direction {
+                case .increment: _ = step(1)
+                case .decrement: _ = step(-1)
+                @unknown default: break
+                }
+            }
     }
 
     private func step(_ direction: Double) -> KeyPress.Result {
