@@ -228,6 +228,7 @@ struct SidebarView: View {
             VStack(spacing: 0) {
                 startMeetingButton
                 livePill(id: liveID, live: true, paused: true)
+                    .padding(.top, -TranscriberTheme.spacing6)
                 livePill(id: processingID, live: false, paused: false)
                     .padding(.top, -TranscriberTheme.spacing6)
             }
@@ -939,6 +940,8 @@ struct SidebarView: View {
                                     .font(TranscriberTheme.metadata())
                                     .foregroundStyle(TranscriberTheme.warningText)
                                     .lineLimit(1)
+                                    // Clear of the focus ring that the field draws outside itself.
+                                    .padding(.top, TranscriberTheme.spacing4)
                                     .padding(.leading, SidebarTreeLayout.iconLeading(depth: depth) + sidebarRowHorizontalPadding)
                                     .accessibilityAddTraits(.isStaticText)
                                     .modifier(SidebarWholeRow())

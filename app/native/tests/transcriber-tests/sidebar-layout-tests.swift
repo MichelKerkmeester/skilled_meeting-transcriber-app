@@ -459,6 +459,18 @@ struct SidebarShortcutTests {
         #expect(SidebarFolderRename.warning(for: "Research", renaming: folders[2], in: folders) == nil)
     }
 
+    @Test("the rename warning clears the field's focus ring and the pills under Start meeting keep one gap")
+    func renameWarningAndPillGaps() throws {
+        let source = try sourceText("design-system/organisms/sidebar-view.swift")
+        let warning = try #require(source.range(of: "Text(renameWarning)"))
+        let leading = try #require(source.range(of: ".padding(.leading,", range: warning.upperBound..<source.endIndex))
+        #expect(source[warning.upperBound..<leading.lowerBound].contains(".padding(.top, TranscriberTheme.spacing4)"))
+        let both = try #require(source.range(of: "case .pausedAndProcessing(let liveID, let processingID):"))
+        let end = try #require(source.range(of: "private var startMeetingButton", range: both.upperBound..<source.endIndex))
+        #expect(source[both.upperBound..<end.lowerBound]
+            .components(separatedBy: ".padding(.top, -TranscriberTheme.spacing6)").count == 3)
+    }
+
     @Test("a folded parent names the selected folder it holds at any depth")
     func foldedParentHoldsSelection() {
         let folders = [
