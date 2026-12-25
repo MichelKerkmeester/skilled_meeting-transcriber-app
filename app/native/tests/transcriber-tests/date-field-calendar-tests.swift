@@ -307,7 +307,7 @@ struct DateFieldCalendarTests {
     func allDaySwitchStartsItsRow() throws {
         let root = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent()
-            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
         let view = try String(contentsOf: root.appendingPathComponent("native/sources/native-app/calendar-event-editing.swift"),
                               encoding: .utf8)
         let row = try #require(view.components(separatedBy: "if !sharesTimeRow {").last?
