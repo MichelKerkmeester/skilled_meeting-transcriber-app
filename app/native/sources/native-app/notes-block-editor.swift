@@ -3406,11 +3406,12 @@ struct NotesBlockEditor: View {
             ZStack(alignment: .topLeading) {
                 NotesDecorationLayout(geometry: geometry, width: width, clipHeight: height,
                                       rows: rows, ruleTargets: ruleTargets) {
+                    // No equatable() here: its wrapper is one child, and the layout has to see each part
+                    // to place it. The view compares itself, because it is Equatable.
                     NotesDecorationRows(rows: rows, isReadOnly: isReadOnly,
                                         isLayoutDocument: layout != nil,
                                         counterScope: session.controller.counterScope,
                                         actions: decorationActions)
-                        .equatable()
                 }
                 // Only the few blocks that draw more than the parts above, so the others cost nothing here.
                 ForEach(blocks.filter { $0.id == geometry.taskHeadingID || $0.kind == .toggle || geometry.drawnBlockIDs.contains($0.id) },

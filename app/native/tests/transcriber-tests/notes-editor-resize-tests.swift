@@ -262,6 +262,45 @@ struct NotesEditorResizeTests {
         expectSameSnapshot(actual, expected, label: label)
     }
 
+    /// A comparison of two editors passes when both are wrong in the same way, so this one holds the
+    /// parts to the lines of text they belong to.
+    @Test("every tick, chip and number stands on the line of its block, before and after a drag")
+    @MainActor
+    func partsStandOnTheirLines() async throws {
+        let fixture = NotesEditorResizeFixture(markdown: Self.inventedNote, width: 900)
+        defer { fixture.close() }
+        fixture.draw()
+        try await fixture.settled()
+        for width: CGFloat in [900, 760, 820] {
+            fixture.setWidth(width)
+            fixture.draw()
+            try await fixture.settled()
+            let session = try fixture.session()
+            let geometry = session.editorGeometry
+            let tasks = session.visibleBlocks.filter { if case .task = $0.kind { true } else { false } }
+            try #require(tasks.count >= 2)
+            let lines = try tasks.map { try #require(geometry.pairMiddles[$0.id] ?? geometry.firstLines[$0.id]?.middle) }.sorted()
+            let ticks = fixture.framesInPage { $0.hasPrefix("Mark as ") }
+            #expect(ticks.count == lines.count)
+            for (tick, line) in zip(ticks, lines) {
+                #expect(abs(tick.midY - line) <= 1, "at \(width) a tick at \(tick.midY) stands off its line at \(line)")
+                #expect(tick.minX < TranscriberTheme.spacing8, "at \(width) a tick stands at \(tick.minX), inside the text")
+            }
+            let owners = fixture.framesInPage { $0.hasPrefix("Owner,") }
+            try #require(!owners.isEmpty)
+            for owner in owners {
+                #expect(lines.contains { abs($0 - owner.midY) <= 1 }, "at \(width) an owner chip stands on no task line")
+            }
+            let times = fixture.framesInPage { $0.hasPrefix("Play from ") }
+            try #require(!times.isEmpty)
+            for time in times {
+                // The click area reaches a little past the chip that is drawn.
+                #expect(abs(time.maxX - geometry.width) <= rem(NotesEditorMetrics.chipHeight) / 4,
+                        "at \(width) a time ends at \(time.maxX), not at the end of the text")
+            }
+        }
+    }
+
     private static var inventedNote: String {
         var blocks = [
             "## Action items",
@@ -412,6 +451,21 @@ private final class NotesEditorResizeFixture {
         if label.count == 2, label.allSatisfy({ $0.isNumber }) { return true }
         let prefixes = ["Mark as ", "Owner,", "Due date,", "Play from ", "Seek from "]
         return prefixes.contains { label.hasPrefix($0) }
+    }
+
+    /// The parts whose words fit, from the top down, in the space of the pane that the text measures in.
+    func framesInPage(_ fits: (String) -> Bool) -> [CGRect] {
+        // The room under the title bar belongs to the window, not to the pane.
+        let top = host.safeAreaInsets.top
+        return NotesEditorAccessibilityNode.all(host)
+            .filter { node in node.label.map(fits) ?? false }
+            .map { node in
+                let inWindow = window.convertFromScreen(node.frame)
+                let inHost = host.convert(inWindow, from: nil)
+                let y = host.isFlipped ? inHost.minY : host.bounds.height - inHost.maxY
+                return CGRect(x: inHost.minX, y: y - top, width: inHost.width, height: inHost.height)
+            }
+            .sorted { $0.minY < $1.minY }
     }
 
     func pressLabel(_ label: String) -> Bool {
