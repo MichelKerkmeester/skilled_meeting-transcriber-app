@@ -427,6 +427,16 @@ struct SettingsReviewTests {
         #expect(view.contains("plannerModelAvailability == nil"))
     }
 
+    // Fails when Connect stands filled and enabled in Privacy mode with the saved key, where
+    // pressing it would change nothing the person can see.
+    @Test("Connect rests in Privacy mode until a new key is typed")
+    func connectRestsInPrivacyMode() throws {
+        let section = try Self.source("mistral-connection-settings.swift")
+        #expect(section.contains("!(isPrivateMode && typedKey == apiKey)"))
+        #expect(section.contains("isPrivateMode || (state == .connected && typedKey == apiKey) ? .secondary : .primary"))
+        #expect(section.contains(".disabled(!canConnect)"))
+    }
+
     @Test("The Quill prerequisite sits in the label column, before any Models navigation")
     func quillPrerequisiteInLabelColumn() throws {
         #expect(SettingsExperimentalCopy.prerequisiteReason(feature: "Quill", isAvailable: false)

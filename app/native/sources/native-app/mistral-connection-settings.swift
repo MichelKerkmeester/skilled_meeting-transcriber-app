@@ -176,8 +176,13 @@ struct MistralConnectionSection: View {
     private var hasKey: Bool { !apiKey.isEmpty }
     private var shownKey: String { unsavedKey.isEmpty ? apiKey : unsavedKey }
     private var typedKey: String { (draft ?? shownKey).trimmingCharacters(in: .whitespacesAndNewlines) }
-    /// A new key can be connected while the check of the old one still runs.
-    private var canConnect: Bool { !typedKey.isEmpty && (state != .testing || typedKey != apiKey) }
+    /// A new key can be connected while the check of the old one still runs. In Privacy mode
+    /// the saved key alone cannot connect, because connecting it would test a key Privacy
+    /// mode holds back, so only a newly typed key can be saved there.
+    private var canConnect: Bool {
+        !typedKey.isEmpty && (state != .testing || typedKey != apiKey)
+            && !(isPrivateMode && typedKey == apiKey)
+    }
 
     /// The click on a button leaves the cursor in the field, so the edit is ended here. Without
     /// that the field would save its text again later, also after Remove.
@@ -200,7 +205,7 @@ struct MistralConnectionSection: View {
                                         onSubmit: connect, handle: keyField)
                         .settingsFieldChrome()
                     button(MistralSettingsCopy.connectTitle,
-                           state == .connected && typedKey == apiKey ? .secondary : .primary, connect)
+                           isPrivateMode || (state == .connected && typedKey == apiKey) ? .secondary : .primary, connect)
                         .disabled(!canConnect)
                         .fixedSize()
                 }
