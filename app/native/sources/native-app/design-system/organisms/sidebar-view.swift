@@ -340,7 +340,9 @@ struct SidebarView: View {
                     if live {
                         pillClock
                     } else {
-                        ProgressView().transcriberSpinner()
+                        // The line gives the pill its height, so the spinner takes no more
+                        // than the line and the processing pill is as high as the paused one.
+                        ProgressView().transcriberSpinner().frame(height: TranscriberTheme.spacing12)
                     }
                 }
                 .font(TranscriberTheme.metadata())
@@ -430,7 +432,8 @@ struct SidebarView: View {
             .fill(TranscriberTheme.listHairline)
             .frame(width: SidebarViewMetrics.railRuleWidth, height: TranscriberTheme.hairline)
             .accessibilityHidden(true)
-            .modifier(SidebarWholeRow())
+            // A rule over rows the window cuts parts nothing, so it leaves with its first row.
+            .modifier(SidebarWholeRow(room: TranscriberTheme.spacing8 + SidebarViewMetrics.railItem.height))
     }
 
     /// The rail draws its rows under their tab names.
@@ -2275,6 +2278,8 @@ struct SidebarFadingScroll<Content: View>: View {
     /// Carries the cue above the list too while rows hide there, for a list whose first rows can
     /// leave with nothing else to say so. Its rows take `SidebarWholeRow` to stand clear of it.
     var cuesAbove = false
+    /// False for a list that rests on a whole row above its lower band, which the fade would cover.
+    var fadesBelow = true
     /// The room the content keeps under its last row, already scaled. That room is not a row, so
     /// it never counts as more below.
     var bottomInset: CGFloat = 0
@@ -2297,7 +2302,9 @@ struct SidebarFadingScroll<Content: View>: View {
             .overlay(alignment: .top) {
                 if cuesAbove { SidebarMoreAbove(reach: reach, cue: cue) }
             }
-            .overlay(alignment: .bottom) { SidebarScrollFade(reach: reach, surface: surface, edge: .bottom) }
+            .overlay(alignment: .bottom) {
+                if fadesBelow { SidebarScrollFade(reach: reach, surface: surface, edge: .bottom) }
+            }
             SidebarMoreBelow(reach: reach, cue: cue)
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { reach.listHeight = $0 }

@@ -857,6 +857,28 @@ struct SidebarTreeAndRailTests {
         #expect(source.contains("SidebarCueMark(cue: cue, words: Text(\"More above\"), glyph: .caretUp)"))
     }
 
+    @Test("A rail rule leaves with its first row and the processing pill keeps the height of its line")
+    func railRuleAndProcessingPill() throws {
+        // The drawing decisions live in the view, so this reads the source for them.
+        let source = try sourceOfSidebar()
+        #expect(source.contains(".modifier(SidebarWholeRow(room: TranscriberTheme.spacing8 + SidebarViewMetrics.railItem.height))"))
+        #expect(source.contains("ProgressView().transcriberSpinner().frame(height: TranscriberTheme.spacing12)"))
+    }
+
+    @Test("A recovery block that rests on a whole row takes no fade over it")
+    @MainActor
+    func restingRecoveryBlock() {
+        let rows = [0, 36, 72].map { CGRect(x: 0, y: CGFloat($0), width: 300, height: 28) }
+        func rests(content: CGFloat, rows: [CGRect]) -> Bool {
+            FailedDictationsLayout.restsOnWholeRow(contentHeight: content, cap: 100, rows: rows, band: 24)
+        }
+        #expect(rests(content: 200, rows: rows))
+        #expect(!rests(content: 90, rows: rows))
+        // A row too tall for the block is drawn cut, so the fade stays over it.
+        #expect(!rests(content: 200, rows: rows + [CGRect(x: 0, y: 36, width: 300, height: 120)]))
+        #expect(SidebarFadingScroll(surface: .black) { Color.clear }.fadesBelow)
+    }
+
     private func sourceOfSidebar() throws -> String {
         try String(contentsOf: URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()

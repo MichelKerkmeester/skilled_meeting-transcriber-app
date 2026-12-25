@@ -50,7 +50,10 @@ struct FailedDictationsView: View {
                 )
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { noticeHeight = $0 }
                 // The cap hides recordings, so the list says that it goes on and rests on whole lines.
-                SidebarFadingScroll(surface: TranscriberTheme.backgroundBase, keepsSystemScroller: true) {
+                SidebarFadingScroll(surface: TranscriberTheme.backgroundBase, keepsSystemScroller: true,
+                                    fadesBelow: !FailedDictationsLayout.restsOnWholeRow(
+                                        contentHeight: contentHeight, cap: scrollCap,
+                                        rows: Array(rowFrames.values), band: TranscriberTheme.spacing24)) {
                     VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
                         ForEach(appState.failedDictations) { record in
                             recording(record)
@@ -215,10 +218,21 @@ enum FailedDictationsLayout {
     /// A row taller than the viewport is drawn cut, so one that starts in sight keeps the whole cap.
     static func blockHeight(contentHeight: CGFloat, cap: CGFloat, rows: [CGRect], band: CGFloat) -> CGFloat {
         guard contentHeight > cap else { return contentHeight }
-        let viewport = cap - band
-        guard !rows.contains(where: { $0.height > viewport && $0.minY < viewport }),
-              let last = rows.map(\.maxY).filter({ $0 <= viewport + 0.5 }).max() else { return cap }
+        guard let last = wholeRowEnd(rows: rows, viewport: cap - band) else { return cap }
         return min(last + band, cap)
+    }
+
+    /// Whether the cut block ends right under a whole row. Nothing is cut there, so it takes no
+    /// fade, which would cover that row.
+    static func restsOnWholeRow(contentHeight: CGFloat, cap: CGFloat, rows: [CGRect], band: CGFloat) -> Bool {
+        contentHeight > cap && wholeRowEnd(rows: rows, viewport: cap - band) != nil
+    }
+
+    /// Where the last row that stands whole in `viewport` ends. Nil where a row too tall for it
+    /// starts in sight, or no row ends in it.
+    private static func wholeRowEnd(rows: [CGRect], viewport: CGFloat) -> CGFloat? {
+        guard !rows.contains(where: { $0.height > viewport && $0.minY < viewport }) else { return nil }
+        return rows.map(\.maxY).filter { $0 <= viewport + 0.5 }.max()
     }
 
     /// The most the recordings may take, with the band under them that says more hide below.
