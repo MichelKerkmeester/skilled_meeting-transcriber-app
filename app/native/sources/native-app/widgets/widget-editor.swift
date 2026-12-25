@@ -1050,7 +1050,7 @@ struct WidgetGalleryView: View {
             }
             .padding(.bottom, TranscriberTheme.spacing8)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: WidgetEditorMetrics.panelWidth - WidgetEditorMetrics.panelInset * 2),
-                                         spacing: TranscriberTheme.spacing12)], spacing: TranscriberTheme.spacing4) {
+                                         spacing: TranscriberTheme.spacing24)], spacing: TranscriberTheme.spacing4) {
                 ForEach(WidgetSpot.Kind.gallery, id: \.self) { kind in
                     row(kind)
                 }
@@ -1077,15 +1077,18 @@ struct WidgetGalleryView: View {
                     .foregroundStyle(pointed && !dimmed ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
                     .frame(width: WidgetEditorMetrics.rowIconTile, height: WidgetEditorMetrics.rowIconTile)
                     .background(TranscriberTheme.surfaceSelected, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
-                WidgetGalleryText(kind: kind, blocked: needsCalendar(kind), dimmed: dimmed)
-                Spacer(minLength: TranscriberTheme.spacing8)
                 if review != nil {
-                    // The words of the tiles' button for the same step. The description yields to them.
+                    // The words of the tiles' button for the same step. The description takes the
+                    // room the spacer would take, so its lines stand with the other rows.
+                    WidgetGalleryText(kind: kind, blocked: needsCalendar(kind), dimmed: dimmed)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     Text("Review access")
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.accentText)
                         .fixedSize()
                 } else {
+                    WidgetGalleryText(kind: kind, blocked: needsCalendar(kind), dimmed: dimmed)
+                    Spacer(minLength: TranscriberTheme.spacing8)
                     TranscriberIcon(.plus, size: TranscriberTheme.glyphSmall)
                         .foregroundStyle(pointed && !dimmed ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
                 }
@@ -1096,7 +1099,7 @@ struct WidgetGalleryView: View {
                         in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.transcriber(.quiet, size: .regular, shape: .rounded(TranscriberTheme.cornerMedium), bordered: false, compresses: false))
+        .buttonStyle(.transcriber(.quiet, size: .regular, shape: .rounded(TranscriberTheme.cornerMedium), bordered: false, compresses: false, disabledPlate: false))
         .disabled(dimmed)
         .onHover { inside in
             if inside { hovered = kind } else if hovered == kind { hovered = nil }
@@ -1232,7 +1235,7 @@ private struct WidgetInspectorView: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: TranscriberTheme.spacing12))
             : AnyLayout(HStackLayout(alignment: .top, spacing: TranscriberTheme.spacing16))
         let steppers = form.steppersShareLine
-            ? AnyLayout(HStackLayout(spacing: TranscriberTheme.spacing12))
+            ? AnyLayout(HStackLayout(spacing: TranscriberTheme.spacing16))
             : AnyLayout(VStackLayout(alignment: .leading, spacing: TranscriberTheme.spacing8))
         return VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
             heading
@@ -1491,11 +1494,16 @@ private struct WidgetInspectorView: View {
     }
 
     private func stepper(_ label: String, value: String, change: @escaping (Int) -> Void) -> some View {
-        HStack(spacing: TranscriberTheme.spacing6) {
+        // On one shared line the label hugs its buttons, so the first stepper does not read as
+        // the second one's. Stacked forms keep the spacer that sends the buttons to the edge.
+        let sharesLine = compact && form.steppersShareLine
+        return HStack(spacing: TranscriberTheme.spacing6) {
             Text(label)
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textSecondary)
-            Spacer(minLength: compact ? 0 : TranscriberTheme.spacing8)
+            if !sharesLine {
+                Spacer(minLength: compact ? 0 : TranscriberTheme.spacing8)
+            }
             stepButton("−", "Make \(label.lowercased()) smaller") { change(-1) }
             Text(value)
                 .font(TranscriberTheme.captionMedium())
@@ -1505,6 +1513,7 @@ private struct WidgetInspectorView: View {
                 .accessibilityLabel("\(label) \(value) tiles")
             stepButton("+", "Make \(label.lowercased()) larger") { change(1) }
         }
+        .fixedSize(horizontal: sharesLine, vertical: sharesLine)
     }
 
     private func stepButton(_ glyph: String, _ label: String, action: @escaping () -> Void) -> some View {
@@ -1911,10 +1920,16 @@ struct WidgetEditorView: View {
             if store.isUnreadable {
                 WidgetsUnreadableNotice(store: store)
             } else if sideBySide {
-                HStack(alignment: .top, spacing: TranscriberTheme.spacing16) {
-                    boardColumn
-                    panel
-                        .frame(width: WidgetEditorMetrics.panelWidth)
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+                    HStack(alignment: .top, spacing: TranscriberTheme.spacing16) {
+                        well
+                        panel
+                            .frame(width: WidgetEditorMetrics.panelWidth)
+                    }
+                    if !showsEmpty {
+                        boardHint
+                            .frame(width: boardSize.width + WidgetEditorMetrics.wellInset * 2, alignment: .leading)
+                    }
                 }
                 .fixedSize(horizontal: false, vertical: true)
             } else {
@@ -2010,15 +2025,23 @@ struct WidgetEditorView: View {
             .buttonStyle(.transcriber(.secondary, size: .regular))
     }
 
+    @ViewBuilder private var well: some View {
+        if showsEmpty { emptyWell } else { board }
+    }
+
+    /// The line under the well. Beside the panel it stands under the whole row, so the well and
+    /// the panel end together and the line takes only the well's width.
+    private var boardHint: some View {
+        Text(conflict ?? hint)
+            .font(TranscriberTheme.caption())
+            .foregroundStyle(conflict == nil ? TranscriberTheme.textSecondary : TranscriberTheme.warningText)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
     private var boardColumn: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-            if showsEmpty { emptyWell } else { board }
-            if !showsEmpty {
-                Text(conflict ?? hint)
-                    .font(TranscriberTheme.caption())
-                    .foregroundStyle(conflict == nil ? TranscriberTheme.textSecondary : TranscriberTheme.warningText)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            well
+            if !showsEmpty { boardHint }
         }
         .frame(maxWidth: .infinity, maxHeight: sideBySide ? .infinity : nil, alignment: .topLeading)
     }
