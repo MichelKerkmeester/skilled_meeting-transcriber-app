@@ -49,9 +49,9 @@ Hiding a skill removes it from the menu, the "/" list and the plus menu only. Ch
 
 ### Validation And Tests
 
-| File | Role |
-|---|---|
-| `native/tests/transcriber-tests/chat-skills-menu-tests.swift` | Grouping, order, moves and drops, hiding, "/" matching on the description, config and template coding, the import, the panel filter and heights, the sheet keys and no native menu |
+| File | Type | Role |
+|---|---|---|
+| `native/tests/transcriber-tests/chat-skills-menu-tests.swift` | Automated test | Grouping, order, moves and drops, hiding, "/" matching on the description, config and template coding, the import, the panel filter and heights, the sheet keys and no native menu |
 
 ---
 

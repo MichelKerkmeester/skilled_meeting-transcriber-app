@@ -49,9 +49,9 @@ Creativity sets the request temperature only where `ChatCreativityPolicy` allows
 
 ### Validation And Tests
 
-| File | Role |
-|---|---|
-| `native/tests/transcriber-tests/chat-settings-and-model-selector-tests.swift` | Precedence, old chats, display names, creativity support, picker rows and keys, composer alignment and key collisions |
+| File | Type | Role |
+|---|---|---|
+| `native/tests/transcriber-tests/chat-settings-and-model-selector-tests.swift` | Automated test | Precedence, old chats, display names, creativity support, picker rows and keys, composer alignment and key collisions |
 
 ---
 
