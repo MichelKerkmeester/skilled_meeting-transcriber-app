@@ -856,7 +856,7 @@ Each entry follows [`component-entry-template.md`](./component-entry-template.md
 
 A small label that names a status, a source or a tag beside the content it describes. Tier 1, a single component. Follows Untitled UI's Badge (`base/badges`) for its anatomy and its rule that status reads in words, and keeps the app's one size and rationed hues rather than Untitled UI's sizes and twelve colours.
 
-**Anatomy.** Three slots in drawing order. The container is a tag with the `cornerSmall` radius, 6pt of padding at the sides and 2pt above and below. The leading icon is optional: a Phosphor glyph at `glyphSmall` (14 points) in the label's ink through `TranscriberStoredIcon`. The label is one line of Inter 11 medium, or the monospaced face for a short identifier read as a token, such as a device name. A long label truncates at its tail once its column runs out, and the badge never grows past the column.
+**Anatomy.** Three slots in drawing order. The container is a tag with the `cornerSmall` radius, 6pt of padding at the sides and 2pt above and below. The optional leading status dot is a 6 point circle that carries the live state. The leading icon is optional: a Phosphor glyph at `glyphSmall` (14 points) in the label's ink through `TranscriberStoredIcon`. The label is one line of Inter 11 medium, or the monospaced face for a short identifier read as a token, such as a device name. A neutral label truncates at its tail once its column runs out. A status tone keeps its whole label so a row never collapses it to an ellipsis.
 
 **Variants and sizes.** One axis, `tone`, with six values. Each tone draws its text role on a 12 percent tint of the same hue, so a badge keeps its contrast on its own fill:
 
@@ -1076,7 +1076,7 @@ The toolbar chip that names the current sort key and its direction and opens the
 
 **Anatomy.** Four slots in drawing order: an `arrowsDownUp` Phosphor glyph at `glyphSmall` in `textSecondary`, the key label in 12 point medium `textPrimary`, a small direction arrow (`caretUp` or `caretDown`) at `glyphSmall` in `textTertiary` (up for ascending, down for descending), and a `caretDown` in `textTertiary`. The surface is `surfacePrimary` at `cornerSmall` with a `surfaceBorder` hairline, 24 points high.
 
-**Variants and sizes.** One size, in a full and a compact form. The direction arrow changes with the `ascending` property. The key label comes from the page's sort key, such as "Last meeting", "Name" or "Recorded time". The compact form, drawn in a narrow toolbar, keeps the icon, the direction arrow and the chevron and drops the key words, while `TranscriberSortChip.announcement(title:ascending:)` composes the label as `Sort: <field>, ascending` or `Sort: <field>, descending` and `TranscriberSortChip.help(title:ascending:)` composes the tooltip as `Sort by <field>, ascending` or `Sort by <field>, descending` from the same field and order parts, so the field and order announce together on focus and hover.
+**Variants and sizes.** One size, in a full and a compact form. The direction arrow changes with the `ascending` property. The key label comes from the page's sort key, such as "Last meeting", "Name" or "Recorded time". The compact form, drawn in a narrow toolbar, keeps the icon, the direction arrow and the chevron and drops the key words, while `TranscriberSortChip.announcement(title:ascending:)` composes the label as `Sort: <field>, ascending` or `Sort: <field>, descending` and `TranscriberSortChip.help(title:ascending:)` composes the tooltip as `Sort by <field>, ascending` or `Sort by <field>, descending` from the same field and order parts, with the field lowercased in the tooltip while `announcement(title:ascending:)` keeps its case, so the field and order announce together on focus and hover.
 
 **States.** Rest and open. While the Menu panel is open the panel draws over its anchor and the chip takes no separate fill. It never takes a disabled, selected or invalid state.
 
@@ -1219,7 +1219,7 @@ The searchable command list a screen opens from its action bar or Command-K: gro
 
 **States.** Rest, hover, selected, pressed, focused, disabled and child page. The highlighted row takes the selection plate, hover fills the row, disabled rows use tertiary ink once and destructive rows use coral. A bounded list scrolls the highlighted action into view as the arrows move. A list longer than its room fades under a small caret at its lower edge until its last row is in view.
 
-**Keyboard and accessibility.** Up and Down move and wrap, Return runs, Right opens a child page on its current row, or on the first enabled row when nothing is current, Left and Escape go back one level and close at the root, and Command-K toggles the panel. VoiceOver reads the menu roles, row title, value and state. A child page keeps its back row and Escape returns one page at a time before closing.
+**Keyboard and accessibility.** Up and Down move and wrap, Option-Up and Option-Down jump to the first and last rows, as Home and End do, Return runs, Right opens a child page on its current row, or on the first enabled row when nothing is current, Left and Escape go back one level and close at the root, and Command-K toggles the panel. VoiceOver reads the menu roles, row title, value and state. A child page keeps its back row and Escape returns one page at a time before closing.
 
 **Usage.**
 
@@ -2804,7 +2804,7 @@ The right rail of a finished meeting page. Tier 2, an organism with slots and th
 
 **Anatomy.** Named slots for the section heading, talk-time label, person row with a 68 by 4 point meter, chapter row and 44 point related meeting row. A hairline separates the rail and 16 point gaps separate sections.
 
-**Variants and sizes.** One 344 point rail. `ContextRailModel` derives sorted talk time, scaled meters, chapters from `mm:ss Title` markers, the active chapter and up to two related meetings.
+**Variants and sizes.** One rail on the meeting page, the width of a fluid side panel between 284 and 344 points. `ContextRailModel` derives sorted talk time, scaled meters, chapters from `mm:ss Title` markers, the active chapter and up to two related meetings.
 
 **States.** Rest, hover, pressed, focused and active chapter. The active chapter uses the raised fill. Empty sections hide and the talk meter hides with no durations.
 
@@ -2949,7 +2949,7 @@ The live device panel of the Bluetooth audio widget, where only an explicit devi
 
 **Variants and sizes.** The body is `loading`, `empty` or `devices`. A row's action is `output`, a `successText` check with Output, or the regular secondary buttons Use as output, Connect and Cancel. The full panel reserves the list height while loading or empty. A widget tile draws the same states at their natural height and as many rows as it fits, and writes Use where it is under 260 points wide. A tile under 220 points wide stacks each row: the name on its own line, then the status with the button, and the current output as the check alone, with Output in its help and Current output for VoiceOver. Where a tile leaves devices out, the count line under the rows is a button that opens Bluetooth settings and names the output when its row is one of those left out.
 
-**States.** Loading shows Looking for devices... over three `surfacePrimary` placeholder bars. Connecting swaps the pending row's button for Cancel and its status for Connecting... without moving the output check. Error keeps the last output and puts the reason with Retry beside the failed row. Empty explains pairing and offers Open Bluetooth settings.
+**States.** Loading shows Looking for devices... over three `surfacePrimary` placeholder bars. Connecting swaps the pending row's button for Cancel and its status for Connecting…, or Switching… when the pending device is already connected, without moving the output check. Error keeps the last output and puts the reason with Retry beside the failed row. Empty explains pairing and offers Open Bluetooth settings.
 
 **Keyboard and accessibility.** Tab follows device order and each button names its device in its help. After a keyboard Retry the focus goes to the failed device's own button, stays with that row while it connects and lands on the next device with a button when the row has none. A pointer press moves no focus, and once the person moves on to another control, inside or outside the panel, a settling operation leaves the keyboard there. VoiceOver reads each row as its name and status, then its action. The output state is read as Current output, so the check never carries meaning by colour alone.
 
