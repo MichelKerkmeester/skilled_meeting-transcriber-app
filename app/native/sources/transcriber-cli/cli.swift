@@ -922,7 +922,7 @@ enum MeetingsEndCommandSpec {
 struct MeetingsSignalsCommand: AsyncParsableCommand {
     static let configuration = CommandConfiguration(commandName: "signals", abstract: "Print the call end signals for one source. Read-only.")
     @OptionGroup var global: GlobalOptions
-    @Option(name: .long, help: "Bundle identifier to probe; defaults to the current source.") var bundle: String?
+    @Option(name: .long, help: "Bundle identifier to probe; when omitted, all processes are sampled and any browser meeting window reports a match.") var bundle: String?
     @Flag(name: .long, help: "Print one sample per second until --seconds passes.") var watch = false
     @Option(name: .long, help: "How long --watch keeps sampling.") var seconds: Double = 120
     @Flag(name: .long, help: "Also include the latest call_signal line from the detection log.") var followLog = false

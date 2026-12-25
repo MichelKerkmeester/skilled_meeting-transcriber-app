@@ -102,6 +102,16 @@ struct TranscriberCLITests {
         #expect(transcribe.contains("--send-audio-to-mistral does not lift"))
     }
 
+    @Test("the people query and signals bundle help state what each option searches")
+    func peopleQueryAndSignalsBundleHelpDescribeScope() {
+        let people = SpeakersPeopleCommand.helpMessage()
+            .split(whereSeparator: { $0.isWhitespace }).joined(separator: " ")
+        #expect(people.contains("Only people whose name or email holds a word that starts with these letters."))
+        let signals = MeetingsSignalsCommand.helpMessage()
+            .split(whereSeparator: { $0.isWhitespace }).joined(separator: " ")
+        #expect(signals.contains("Bundle identifier to probe; when omitted, all processes are sampled and any browser meeting window reports a match."))
+    }
+
     @Test("every app transcription model has a CLI choice and matching model identity")
     func appModelCatalogParity() throws {
         let existing: [TranscribeModel: BackendOption] = [

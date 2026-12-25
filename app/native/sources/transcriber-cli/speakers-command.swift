@@ -992,7 +992,7 @@ struct SpeakersCommand: ParsableCommand {
 struct SpeakersPeopleCommand: ParsableCommand {
     static let configuration = CommandConfiguration(commandName: "people", abstract: "List the known people and their confirmed voice samples. Read-only.")
     @OptionGroup var global: GlobalOptions
-    @Option(name: .long, help: "Only people whose name starts with these letters.") var query: String = ""
+    @Option(name: .long, help: "Only people whose name or email holds a word that starts with these letters.") var query: String = ""
     @Option(name: .long, help: "Maximum number of people to return, 1 to 100.") var limit: Int = 50
 
     func run() throws {
