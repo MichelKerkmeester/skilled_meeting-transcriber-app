@@ -381,13 +381,18 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
     private(set) var page: NotesBlockPage
     var document: NotesBlockDocument { page.document }
     private var presentation: NotesBlockPresentation { page.presentation }
+    /// Keeps the counts of one editor apart from those of others in the same process.
+    var counterScope: String { "notes editor \(ObjectIdentifier(self).hashValue)" }
+    /// The block lookup is rebuilt with the page, so overlay geometry never searches the document
+    /// once for every row.
+    private var blocksByID: [UUID: NotesBlock] = [:]
 
     var onMarkdownChange: ((String) -> Void)?
     var onSelectionChange: ((NSRange) -> Void)?
-    /// Hands over the frames already measured, because a page that settles before its owner starts
-    /// listening measures the same frames again and would never report them.
-    var onGeometryChange: (([UUID: CGRect]) -> Void)? {
-        didSet { if !blockFrames.isEmpty { onGeometryChange?(blockFrames) } }
+    /// Hands over the frames and width already measured, because a page that settles before its
+    /// owner starts listening measures the same geometry again and would never report it.
+    var onGeometryChange: ((NotesEditorGeometry) -> Void)? {
+        didSet { if let lastPublishedGeometry { onGeometryChange?(lastPublishedGeometry) } }
     }
     var onUndoAvailabilityChange: (() -> Void)?
     var onSlashRequested: ((UUID) -> Void)?
@@ -404,6 +409,7 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
     private(set) var lastPublishedMarkdown: String?
     private(set) var isRestyleDeferred = false
     private(set) var blockFrames: [UUID: CGRect] = [:]
+    private var lastPublishedGeometry: NotesEditorGeometry?
     /// Where the first text line of each block sits. The block frame also holds the line and
     /// paragraph spacing, unevenly, so a marker placed by the frame drifts off its text.
     private(set) var blockFirstLines: [UUID: NotesBlockFirstLine] = [:]
@@ -426,7 +432,6 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
     private var styledScale = TranscriberTheme.zoom.factor
     /// Blocks shown as drawn Markdown over their source, and the height each one takes.
     private(set) var drawnBlockIDs: Set<UUID> = []
-    private var reportedDrawnBlockIDs: Set<UUID> = []
     private var drawnHeights: [UUID: CGFloat] = [:]
     /// The source block the caret stands in, which shows its source while it does.
     private var enteredBlockID: UUID?
@@ -559,13 +564,54 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
     }
 
     func setWidth(_ width: CGFloat) {
-        guard abs(textContainer.size.width - width) > 0.5 || abs(textView.frame.width - width) > 0.5
+        // Exact, because the overlay is drawn at the width of the last measure.
+        guard textContainer.size.width != width || abs(textView.frame.width - width) > 0.5
             || styledScale != scale else { return }
+        let needsRestyle = widthDependentStyleChanged(for: width)
         textContainer.size = NSSize(width: width, height: 1_000_000)
         textView.frame.size.width = width
         textView.minSize = NSSize(width: width, height: 0)
         textView.maxSize = NSSize(width: width, height: CGFloat.greatestFiniteMagnitude)
-        applyStylesPreservingSelection()
+        if textView.hasMarkedText() {
+            // Composition owns the marked range until it commits. The commit draws at this width.
+            // The ticks and chips follow the new width now.
+            isRestyleDeferred = true
+            fitRoomBelowLastBlock()
+            measureBlockFrames()
+            return
+        }
+        if needsRestyle {
+            PerformanceCounters.count(.notesEditorRestyles, scope: counterScope)
+            applyStylesPreservingSelection()
+        } else {
+            // The attributed text keeps its styles when only the container changes. TextKit still
+            // lays out the new width, and the overlay receives the width with the resulting frames.
+            fitRoomBelowLastBlock()
+            measureBlockFrames()
+        }
+    }
+
+    /// Whether the new width changes a value embedded in the attributed string. Drawn blocks are
+    /// compared by identity here. Their own view reports a new height when its width changes it.
+    private func widthDependentStyleChanged(for width: CGFloat) -> Bool {
+        let newScale = scale
+        if newScale != styledScale { return true }
+        guard presentation == .rendered else { return false }
+        let oldMetrics = TranscriberMetrics(factor: styledScale)
+        let newMetrics = TranscriberMetrics(factor: newScale)
+        let oldProseTail = NotesEditorLayout.proseTailIndent(
+            columnWidth: textContainer.size.width, metrics: oldMetrics)
+        let newProseTail = NotesEditorLayout.proseTailIndent(columnWidth: width, metrics: newMetrics)
+        if oldProseTail != newProseTail { return true }
+        let blocks = page.visibleBlocks
+        let times = blocks.filter { $0.kind == .task }.map { $0.task?.timestamp?.display }
+        let newChipPlacement = NotesEditorLayout.chipPlacement(
+            columnWidth: width, times: times, metrics: newMetrics)
+        if newChipPlacement != chipPlacement { return true }
+        let newAccessoryBelow = taskHeadingID != nil && NotesEditorLayout.taskHeadingAccessoryStandsBelow(
+            columnWidth: width, progress: document.taskProgress().label, metrics: newMetrics)
+        if newAccessoryBelow != taskHeadingAccessoryBelow { return true }
+        return plannedDrawnBlockIDs(in: blocks) != drawnBlockIDs
     }
 
     // MARK: Display and styling
@@ -610,7 +656,7 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
         case .rendered:
             style.lineSpacing = rem(NotesEditorMetrics.bodyLineSpacing)
             // Rows take the whole column. Running text ends earlier, where a line is still easy to read.
-            let proseTail = -NotesEditorLayout.proseTail(columnWidth: textContainer.size.width)
+            let proseTail = NotesEditorLayout.proseTailIndent(columnWidth: textContainer.size.width)
             let room = rooms[block.id] ?? NotesEditorLayout.Room()
             style.paragraphSpacingBefore = room.before
             style.paragraphSpacing = room.after
@@ -717,7 +763,11 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
 
     private func attributedPage() -> NSAttributedString {
         let blocks = page.visibleBlocks
-        if presentation == .rendered { planLayout(of: blocks) }
+        if presentation == .rendered {
+            planLayout(of: blocks)
+        } else {
+            styledScale = scale
+        }
         let result = NSMutableAttributedString(string: page.shownText)
         let whole = NSRange(location: 0, length: result.length)
         result.addAttribute(.foregroundColor, value: baseColor, range: whole)
@@ -765,12 +815,22 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
             columnWidth: textContainer.size.width, progress: document.taskProgress().label)
         if taskHeadingAccessoryBelow, let taskHeadingID { rooms[taskHeadingID]?.after += NotesEditorLayout.chipLineHeight() }
         if let addRowBlockID { rooms[addRowBlockID]?.after += addRowHeight }
-        drawnBlockIDs = Set(blocks.filter { block in
+        drawnBlockIDs = plannedDrawnBlockIDs(in: blocks)
+        styledScale = scale
+    }
+
+    private func plannedDrawnBlockIDs(in blocks: [NotesBlock]) -> Set<UUID> {
+        Set(blocks.filter { block in
             NotesEditorLayout.isDrawn(block) && block.id != enteredBlockID
                 && (searchTerms.isEmpty || TranscriberSearchHighlightLogic.ranges(in: page.displayText(for: block), terms: searchTerms).isEmpty)
         }.map(\.id))
-        styledScale = scale
     }
+
+    private func rebuildBlockIndex() {
+        blocksByID = Dictionary(document.blocks.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+    }
+
+    func block(for id: UUID) -> NotesBlock? { blocksByID[id] }
 
     /// Gives the room of a block to its first and last line alone, so a block of several lines
     /// stays one piece, and adds the room of the suggestion card under its last line.
@@ -887,7 +947,7 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
         cardRoom = room
         applyStylesPreservingSelection()
         // Under the last block no text moves, but the row that stands below the card does.
-        onGeometryChange?(blockFrames)
+        publishGeometry(frames: blockFrames, force: true)
         guard let room, room.blockID == blockToReveal else { return }
         blockToReveal = nil
         // The height arrives during a layout pass, and the page cannot be laid out again inside it.
@@ -1105,6 +1165,7 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
 
     /// Draws the page into the text view and puts the selection where the page says it is.
     private func drawPage(selection: NSRange) {
+        rebuildBlockIndex()
         let wasInternal = internalChange
         internalChange = true
         defer { internalChange = wasInternal }
@@ -1372,6 +1433,7 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
         // A layout is stored text a model follows, so its edits add no byte the text did not bring.
         page.firstTextKeepsItsOwnEnding = isLayoutDocument
         let taken = page.takeEdit(textView.string, changes: edit?.changes, selection: textView.selectedRange())
+        rebuildBlockIndex()
         if taken.needsDrawing || isRestyleDeferred || (isLayoutDocument && needsChipRestyle) {
             drawPage(selection: taken.selection)
         } else {
@@ -1585,7 +1647,7 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
     }
 
     func taskMetadata(blockID: UUID) -> NotesTaskMetadata? {
-        document.blocks.first { $0.id == blockID }?.task
+        blocksByID[blockID]?.task
     }
 
     // MARK: Accessibility, geometry and layout measurement
@@ -1679,16 +1741,13 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
         addEmptyLastLine(to: &frames, firstLines: &firstLines, textBoxes: &textBoxes)
         let textBottom = max(laidOut + origin.y, (textBoxes.values.map(\.maxY).max() ?? 0) + textView.scrolledPast)
         // Drawn and written form of a block can take the same room, and its text can move inside a
-        // frame that stays. The overlay has to follow in both cases.
-        let isMoved = frames != blockFrames || textBoxes != blockTextBoxes || drawnBlockIDs != reportedDrawnBlockIDs
+        // frame that stays. The overlay has to follow in both cases. Width and scale are part of
+        // the same publication, including when the frames themselves did not move.
         blockFirstLines = firstLines
         blockPairMiddles = lineMiddles.compactMapValues { $0.count == 2 ? ($0[0] + $0[1]) / 2 : nil }
         blockTextBoxes = textBoxes
-        reportedDrawnBlockIDs = drawnBlockIDs
-        if isMoved {
-            blockFrames = frames
-            onGeometryChange?(frames)
-        }
+        blockFrames = frames
+        publishGeometry(frames: frames)
         chipView?.needsDisplay = true
         let hasNewHeight = abs(textBottom - drawnTextBottom) > 0.5
         drawnTextBottom = textBottom
@@ -1697,6 +1756,33 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
         // The text view keeps the lines it placed for its former height, so lines that moved down
         // past that height stay unpainted until it places its lines again.
         if hasNewHeight, presentation == .rendered { manager.textViewportLayoutController.layoutViewport() }
+    }
+
+    /// Publishes one complete snapshot, and only when one of its values changed. In particular a
+    /// width change with equal frames still reaches the overlay.
+    private func publishGeometry(frames: [UUID: CGRect], force: Bool = false) {
+        var bottoms: [UUID: CGFloat] = [:]
+        for block in page.visibleBlocks {
+            if let bottom = blockBottom(block.id) { bottoms[block.id] = bottom }
+        }
+        let geometry = NotesEditorGeometry(
+            frames: frames,
+            width: textContainer.size.width,
+            scale: scale,
+            firstLines: blockFirstLines,
+            textBoxes: blockTextBoxes,
+            pairMiddles: blockPairMiddles,
+            blockBottoms: bottoms,
+            addRowTop: addRowTop,
+            drawnBlockIDs: drawnBlockIDs,
+            chipPlacement: chipPlacement,
+            tasksHaveTime: tasksHaveTime,
+            taskHeadingID: taskHeadingID,
+            taskHeadingAccessoryBelow: taskHeadingAccessoryBelow,
+            addRowBlockID: addRowBlockID)
+        guard force || geometry != lastPublishedGeometry else { return }
+        lastPublishedGeometry = geometry
+        onGeometryChange?(geometry)
     }
 
     /// The text view draws only the lines inside its frame, and after room was added under a block,
@@ -1755,7 +1841,7 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
     /// The bottom of a block as a reader sees it: the rule under a row, or the last line of text.
     /// The room kept for a card and for the row that adds an action item lies below it.
     func blockBottom(_ id: UUID) -> CGFloat? {
-        guard let box = blockTextBoxes[id], let block = document.blocks.first(where: { $0.id == id }) else { return nil }
+        guard let box = blockTextBoxes[id], let block = blocksByID[id] else { return nil }
         guard NotesEditorLayout.isRow(block.kind) else { return box.maxY }
         return box.maxY + (rooms[id]?.after ?? 0) - (id == addRowBlockID ? addRowHeight : 0)
     }
@@ -1791,7 +1877,7 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
     /// The whole row of a task or decision, for the plate behind it.
     func rowFrame(_ id: UUID) -> CGRect? {
         guard let box = blockTextBoxes[id], let bottom = blockBottom(id),
-              let block = document.blocks.first(where: { $0.id == id }) else { return nil }
+              let block = blocksByID[id] else { return nil }
         let font = AppFonts.font(size: textSize(fontPointSize(for: block)))
         let above = NotesEditorLayout.isRow(block.kind)
             ? NotesEditorLayout.rowPadding(block.kind, font: font).above
@@ -1960,7 +2046,11 @@ final class NotesBlockEditorSession: ObservableObject {
     @Published var document: NotesBlockDocument
     @Published var selectedRange = NSRange(location: 0, length: 0)
     @Published var selectedBlockID: UUID?
-    @Published var blockFrames: [UUID: CGRect] = [:]
+    /// Frames and width arrive together. Readers of the overlay use this value rather than a
+    /// GeometryReader width that can be one pass ahead of the text layout.
+    @Published private(set) var editorGeometry = NotesEditorGeometry()
+    var blockFrames: [UUID: CGRect] { editorGeometry.frames }
+    var editorWidth: CGFloat { editorGeometry.width }
     @Published var scrollOffset: CGFloat = 0
     @Published var hoveredBlockID: UUID?
     @Published var focusedBlockID: UUID?
@@ -2061,8 +2151,8 @@ final class NotesBlockEditorSession: ObservableObject {
             self.selectedBlockID = self.controller.blockID(at: range.location)
             self.followSlash()
         }
-        controller.onGeometryChange = { [weak self] frames in
-            self?.blockFrames = frames
+        controller.onGeometryChange = { [weak self] geometry in
+            self?.editorGeometry = geometry
         }
         controller.onUndoAvailabilityChange = { [weak self] in
             guard let self else { return }
@@ -2616,6 +2706,13 @@ final class NotesBlockEditorSession: ObservableObject {
         return NotesTaskMetadata.displayName(for: slug, people: people)
     }
 
+    /// Reads the time when the control is pressed, so a reused decoration never seeks to an old value.
+    func seekTime(for blockID: UUID) {
+        guard let block = controller.block(for: blockID) else { return }
+        let seconds = block.task?.timestamp?.seconds ?? block.chipTime?.seconds
+        if let seconds { onSeek(seconds) }
+    }
+
     var ownerChoices: [String] {
         var names = people
         let existing = document.taskItems().compactMap(\.ownerSlug).map { displayName(for: $0) }
@@ -3014,6 +3111,9 @@ struct NotesBlockEditor: View {
         .onChange(of: columnWidth) { _, _ in
             session.isNarrow = compact
         }
+        .onChange(of: TranscriberTheme.zoom.factor) { _, _ in
+            session.controller.setWidth(session.controller.textContainer.size.width)
+        }
     }
 
     /// Without an action item there is nothing to group, so the note itself shows.
@@ -3226,17 +3326,18 @@ struct NotesBlockEditor: View {
     }
 
     /// The block frames without the room kept below a block, so a menu opens right under its text.
-    private var blockFramesToTheReader: [UUID: CGRect] {
-        Dictionary(uniqueKeysWithValues: session.blockFrames.map { id, frame in
-            let bottom = session.controller.blockBottom(id) ?? frame.maxY
+    private func blockFramesToTheReader(_ geometry: NotesEditorGeometry) -> [UUID: CGRect] {
+        Dictionary(uniqueKeysWithValues: geometry.frames.map { id, frame in
+            let bottom = geometry.blockBottoms[id] ?? frame.maxY
             return (id, CGRect(x: frame.minX, y: frame.minY, width: frame.width, height: max(bottom - frame.minY, 0)))
         })
     }
 
     /// The frames a drag draws on. The row that adds an action item belongs to no block, so a line
     /// for the drop stands above it.
-    private func dragFrames(_ frames: [UUID: CGRect]) -> [UUID: CGRect] {
-        guard let id = session.controller.addRowBlockID, let frame = blockFramesToTheReader[id] else { return frames }
+    private func dragFrames(_ geometry: NotesEditorGeometry) -> [UUID: CGRect] {
+        let frames = geometry.frames
+        guard let id = geometry.addRowBlockID, let frame = blockFramesToTheReader(geometry)[id] else { return frames }
         return frames.merging([id: frame]) { $1 }
     }
 
@@ -3291,31 +3392,35 @@ struct NotesBlockEditor: View {
                 y: middle - rem(NotesEditorMetrics.handleControlSize / 2 + NotesEditorMetrics.handlePaddingY))
     }
 
-    private func editorOverlay(width: CGFloat, height: CGFloat) -> some View {
+    private func editorOverlay(width proposedWidth: CGFloat, height: CGFloat) -> some View {
+        let geometry = session.editorGeometry
+        // A GeometryReader can announce a width before the text controller has measured it. Keep
+        // the last complete snapshot until the controller publishes the frames made at that width.
+        let width = geometry.width > 0 ? geometry.width : proposedWidth
         let blocks = session.visibleBlocks
-        let frames = session.blockFrames
+        let frames = geometry.frames
         let numbers = NotesEditorLayout.numbers(in: blocks)
         let ruleTargets = NotesEditorLayout.ruleTargets(in: blocks)
         return ZStack(alignment: .topLeading) {
             ZStack(alignment: .topLeading) {
-                ForEach(blocks) { block in
+                ForEach(blocks, id: \.id) { block in
                     if let frame = frames[block.id] {
-                        blockDecorations(block: block, ruleUnder: ruleTargets[block.id] ?? block.id, number: numbers[block.id], frame: frame, width: width, clipHeight: height)
+                        blockDecorations(block: block, ruleUnder: ruleTargets[block.id] ?? block.id, number: numbers[block.id], frame: frame, width: width, clipHeight: height, geometry: geometry)
                             .transcriberPictureState(forcedControlState(of: block.id))
                             .allowsHitTesting(!isReadOnly)
                     }
                 }
                 if let shown = handleBlockID, let frame = frames[shown], let block = blocks.first(where: { $0.id == shown }) {
-                    blockHandle(block, middle: session.controller.firstLineMiddle(shown) ?? frame.midY, blocks: blocks, frames: frames)
+                    blockHandle(block, middle: geometry.firstLineMiddle(shown) ?? frame.midY, blocks: blocks, frames: frames)
                 }
-                if let top = session.controller.addRowTop {
+                if let top = geometry.addRowTop {
                     Button { session.addTaskToList() } label: { addTaskLabel("Add action item") }
                         .buttonStyle(.transcriber(.quiet))
                         .accessibilityLabel("Add action item")
                         .accessibilityIdentifier("notes-add-task")
                         .offset(y: top)
                 }
-                if let anchor = session.suggestionModel.anchorBlockID, let bottom = session.controller.blockBottom(anchor) {
+                if let anchor = session.suggestionModel.anchorBlockID, let bottom = geometry.blockBottoms[anchor] {
                     let cardWidth = NotesEditorLayout.suggestionCardWidth(columnWidth: width)
                     suggestionCard(width: cardWidth)
                         .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { height in
@@ -3325,7 +3430,7 @@ struct NotesBlockEditor: View {
                         .offset(x: width - cardWidth, y: bottom + TranscriberTheme.spacing8)
                 }
                 if let dragID = session.dragPreviewBlockID, let block = blocks.first(where: { $0.id == dragID }) {
-                    let toTheReader = dragFrames(frames)
+                    let toTheReader = dragFrames(geometry)
                     dragLayer(block: block, number: numbers[dragID], blocks: blocks, frames: toTheReader, width: width)
                 }
             }
@@ -3440,52 +3545,93 @@ struct NotesBlockEditor: View {
         }
     }
 
+    private func decorationInput(for block: NotesBlock, number: Int?,
+                                 geometry: NotesEditorGeometry) -> NotesBlockDecorationInput {
+        let metadata = block.task
+        let timestamp = block.kind == .task ? metadata?.timestamp : block.chipTime
+        return NotesBlockDecorationInput(
+            blockID: block.id,
+            kind: block.kind,
+            task: metadata,
+            number: number,
+            isChecked: metadata?.isChecked ?? false,
+            ownerDisplayName: metadata?.ownerSlug.map { session.displayName(for: $0) },
+            dueLabel: TranscriberActionItemRowLogic.dueLabel(
+                isoDate: metadata?.dueDate, reference: session.referenceDate),
+            timestamp: timestamp,
+            reservesTime: geometry.tasksHaveTime,
+            playsTimes: playsTimes,
+            isReadOnly: isReadOnly,
+            forcedPictureState: forcedControlState(of: block.id),
+            zoomFactor: geometry.scale)
+    }
+
+    private var decorationActions: NotesBlockDecorationActions {
+        let session = self.session
+        return NotesBlockDecorationActions(
+            toggleTask: { id in session.controller.toggleTask(blockID: id) },
+            openOwner: { id in session.openOwnerMenu(for: id) },
+            openDue: { id in session.openDueMenu(for: id) },
+            seek: { id in session.seekTime(for: id) })
+    }
+
     @ViewBuilder
     private func blockDecorations(block: NotesBlock, ruleUnder: UUID, number: Int?, frame: CGRect, width: CGFloat,
-                                  clipHeight: CGFloat = .greatestFiniteMagnitude) -> some View {
-        let line = session.controller.blockFirstLines[block.id]
+                                  clipHeight: CGFloat, geometry: NotesEditorGeometry) -> some View {
+        let line = geometry.firstLines[block.id]
         let middle = line?.middle ?? frame.midY
-        let text = session.controller.blockTextBoxes[block.id] ?? frame
+        let text = geometry.textBoxes[block.id] ?? frame
+        let input = decorationInput(for: block, number: number, geometry: geometry)
+        let actions = decorationActions
         if case .task = block.kind, let metadata = block.task {
-            let controlMiddle = session.controller.taskControlMiddle(block.id) ?? middle
-            taskCheckbox(blockID: block.id, isChecked: metadata.isChecked, middle: controlMiddle)
+            let controlMiddle = geometry.pairMiddles[block.id] ?? middle
+            NotesBlockDecorationView(part: .taskCheckbox, input: input, actions: actions)
+                .equatable()
+                .offset(x: -rem(NotesEditorMetrics.taskCheckboxTapSize - NotesEditorMetrics.taskCheckboxSize) / 2,
+                        y: controlMiddle - rem(NotesEditorMetrics.taskCheckboxTapSize) / 2)
             // A task of a template has no owner or date to assign, so its empty chips stay away.
             if layout != nil, metadata.ownerSlug == nil, metadata.dueDate == nil, metadata.timestamp == nil {
                 EmptyView()
-            } else if session.controller.chipPlacement == .trailing {
-                taskChips(block: block, metadata: metadata)
+            } else if geometry.chipPlacement == .trailing {
+                NotesBlockDecorationView(part: .taskChips, input: input, actions: actions)
+                    .equatable()
                     .frame(width: width, alignment: .trailing)
                     .offset(y: controlMiddle - rem(NotesEditorMetrics.chipHeight) / 2)
             } else {
-                taskChips(block: block, metadata: metadata)
+                NotesBlockDecorationView(part: .taskChips, input: input, actions: actions)
+                    .equatable()
                     .frame(width: max(width - rem(NotesEditorMetrics.taskTextInset), 0), alignment: .leading)
                     .offset(x: rem(NotesEditorMetrics.taskTextInset), y: text.maxY + TranscriberTheme.spacing8)
             }
-            rowRule(under: block.id, width: width, clipHeight: clipHeight)
+            rowRule(under: block.id, width: width, clipHeight: clipHeight, geometry: geometry, input: input, actions: actions)
         } else if case .bulletedList = block.kind {
-            NotesListSign(mark: .bullet)
+            NotesBlockDecorationView(part: .bullet, input: input, actions: actions)
+                .equatable()
                 .offset(y: line.map { $0.baseline - AppFonts.font(size: TranscriberTheme.textSize(NotesEditorMetrics.bodySize)).ascender } ?? frame.minY)
                 .allowsHitTesting(false)
         } else if case .numberedList = block.kind {
-            decisionNumber(number, middle: middle)
-            if let timestamp = block.chipTime {
-                TranscriberTimeLink(time: timestamp.display, verb: playsTimes ? .play : .seek, showsGlyph: playsTimes, isChip: true,
-                               action: { session.onSeek(timestamp.seconds) })
+            NotesBlockDecorationView(part: .decisionNumber, input: input, actions: actions)
+                .equatable()
+                .offset(y: middle - rem(NotesEditorMetrics.taskCheckboxSize) / 2)
+                .allowsHitTesting(false)
+            if input.timestamp != nil {
+                NotesBlockDecorationView(part: .decisionTime, input: input, actions: actions)
+                    .equatable()
                     .frame(width: width, alignment: .trailing)
                     .offset(y: middle - rem(NotesEditorMetrics.chipHeight) / 2)
             }
             // Lines indented under the item belong to it, so its rule stands under the last of them.
-            rowRule(under: ruleUnder, width: width, clipHeight: clipHeight)
+            rowRule(under: ruleUnder, width: width, clipHeight: clipHeight, geometry: geometry, input: input, actions: actions)
         } else if case .heading = block.kind {
-            if block.id == session.controller.taskHeadingID {
-                let isBelow = session.controller.taskHeadingAccessoryBelow
+            if block.id == geometry.taskHeadingID {
+                let isBelow = geometry.taskHeadingAccessoryBelow
                 taskHeadingAccessory(isGrouped: false)
                     .frame(width: width, height: rem(NotesEditorMetrics.chipHeight), alignment: isBelow ? .leading : .trailing)
                     .offset(y: isBelow ? text.maxY + TranscriberTheme.spacing8 : middle - rem(NotesEditorMetrics.chipHeight) / 2)
             }
         } else if block.kind == .divider {
-            Rectangle()
-                .fill(TranscriberTheme.listBorder)
+            NotesBlockDecorationView(part: .divider, input: input, actions: actions)
+                .equatable()
                 .frame(width: width, height: TranscriberTheme.hairline)
                 .offset(x: 0, y: text.midY)
                 .allowsHitTesting(false)
@@ -3497,7 +3643,7 @@ struct NotesBlockEditor: View {
                 .offset(x: 0, y: middle - rem(NotesEditorMetrics.dueChipGlyphSize) / 2)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
-        } else if session.controller.drawnBlockIDs.contains(block.id) {
+        } else if geometry.drawnBlockIDs.contains(block.id) {
             drawnBlock(block, width: width)
                 .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { height in
                     session.controller.setDrawnHeight(height, for: block.id)
@@ -3563,19 +3709,23 @@ struct NotesBlockEditor: View {
         return bottom - TranscriberTheme.hairline < clipHeight
     }
 
-    /// The rule under a task or a decision, across the whole text column.
+    /// The rule under a task or a decision, across the whole text column. Its visibility and
+    /// position remain outside the equatable content.
     @ViewBuilder
-    private func rowRule(under blockID: UUID, width: CGFloat,
-                         clipHeight: CGFloat = .greatestFiniteMagnitude) -> some View {
-        let bottom = session.controller.blockBottom(blockID)
-        if Self.rowRuleIsVisible(frame: session.controller.blockFrames[blockID], bottom: bottom,
+    private func rowRule(under blockID: UUID, width: CGFloat, clipHeight: CGFloat,
+                         geometry: NotesEditorGeometry, input: NotesBlockDecorationInput,
+                         actions: NotesBlockDecorationActions) -> some View {
+        let bottom = geometry.blockBottoms[blockID]
+        if Self.rowRuleIsVisible(frame: geometry.frames[blockID], bottom: bottom,
                                  clipHeight: clipHeight), let bottom {
-            Rectangle()
-                .fill(TranscriberTheme.listHairline)
+            NotesBlockDecorationView(part: .rule, input: input, actions: actions)
+                .equatable()
                 .frame(width: width, height: TranscriberTheme.hairline)
                 .offset(x: 0, y: bottom - TranscriberTheme.hairline)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
+        } else {
+            EmptyView()
         }
     }
 

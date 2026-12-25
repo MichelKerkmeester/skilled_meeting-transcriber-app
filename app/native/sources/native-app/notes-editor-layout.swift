@@ -348,6 +348,13 @@ enum NotesEditorLayout {
     static func proseTail(columnWidth: CGFloat, metrics m: TranscriberMetrics = .live) -> CGFloat {
         max(columnWidth - m.rem(NotesEditorMetrics.proseWidth), 0)
     }
+
+    /// A positive tail indent counts from the leading edge. At the prose width it keeps the same
+    /// line ends when the column grows, and a narrower column keeps its full width.
+    static func proseTailIndent(columnWidth: CGFloat, metrics m: TranscriberMetrics = .live) -> CGFloat {
+        let proseWidth = m.rem(NotesEditorMetrics.proseWidth)
+        return columnWidth > proseWidth ? proseWidth : 0
+    }
 }
 
 /// Whether the action items of a note stand in their own order or by owner, kept on this Mac.

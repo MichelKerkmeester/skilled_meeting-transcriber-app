@@ -657,6 +657,7 @@ case "${shard}" in
       WindowResizeMeetingPageTests
       WindowResizeMeetingsListsTests
       LiveTranscriptGrowthTests
+      NotesEditorResizeTests
       MeetingsRowBodyRunsTests
       WindowResizeTests
     )

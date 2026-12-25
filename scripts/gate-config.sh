@@ -304,6 +304,7 @@ GATE_TEST_FILTERS=(
   WindowResizeMeetingPageTests
   WindowResizeMeetingsListsTests
   LiveTranscriptGrowthTests
+  NotesEditorResizeTests
   LibraryReadCacheTests
   ModelIdleKeeperTests
   TranscriptionCoordinatorIdleTests
