@@ -34,6 +34,9 @@ struct LiveRecordingTranscriptPane: View {
     var isOnlyPane = false
     /// The switch and the page bar of a narrow page name the transcript, so its header says Live only.
     var isNarrow = false
+    /// Where the header content and the rows start when this pane is the page, wider than the
+    /// page gutter the title stands on. Nil keeps the gutter on the leading edge too.
+    var leadingInset: CGFloat? = nil
     let speakerNames: MeetingSpeakerNamesModel?
     var speakerSections: ((TranscriptChatMessage) -> [TranscriberActionSection])? = nil
 
@@ -63,6 +66,15 @@ struct LiveRecordingTranscriptPane: View {
     /// The side margin of the header and the rows: the page's own, so they stand on the line of the
     /// recording bar over them. It is scaled already.
     private var gutter: CGFloat { TranscriberFluidLength.pageGutter.points(width: pageWidth) }
+
+    /// Where the header content and the rows start: the given leading edge alone, else the gutter.
+    /// It is scaled already, so nothing wraps it in `rem()` a second time.
+    private var leadingEdge: CGFloat { leadingInset ?? gutter }
+
+    /// How far the header content stands inside its trailing gutter to reach the leading edge.
+    /// The header keeps its own inset on both sides, so its hairline stays the full width of the
+    /// pane while its content moves.
+    private var headerLeadingOutset: CGFloat { max(leadingEdge - gutter, 0) }
 
     var body: some View {
         let rows = LiveTranscriptRows.rows(from: combinedTranscript, meetingStart: meetingStart, pauses: pauses)
@@ -95,7 +107,8 @@ struct LiveRecordingTranscriptPane: View {
                             partialTurn(speaker: "You", text: partialYou)
                         }
                     }
-                    .padding(.horizontal, gutter)
+                    .padding(.leading, leadingEdge)
+                    .padding(.trailing, gutter)
                     .padding(.vertical, TranscriberTheme.spacing16)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(LiveTranscriptScrollObserver { atBottom in
@@ -213,12 +226,15 @@ struct LiveRecordingTranscriptPane: View {
                 copyButton
             }),
             leading: {
-                if isNarrow {
-                    stateDot.opacity(isStarting ? 0 : 1)
-                } else {
-                    TranscriberIcon(.waveform, size: TranscriberTheme.glyphMedium)
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                Group {
+                    if isNarrow {
+                        stateDot.opacity(isStarting ? 0 : 1)
+                    } else {
+                        TranscriberIcon(.waveform, size: TranscriberTheme.glyphMedium)
+                            .foregroundStyle(TranscriberTheme.textSecondary)
+                    }
                 }
+                .padding(.leading, headerLeadingOutset)
             },
             accessory: {
                 if !isNarrow {
