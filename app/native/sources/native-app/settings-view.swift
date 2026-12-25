@@ -2514,13 +2514,19 @@ struct SettingsView: View {
                 SettingsDivider()
                 let plannerModel = ComputerUsePlannerClient.plannerModel(for: appState.config)
                 let isLocalPlanner = ComputerUseLocalPlanner.isLocal(plannerModel)
+                // One reason per row stands in the label column, so the readiness words
+                // leave while the availability reason is there.
+                let plannerProviderAvailability = settingAvailability("cua_backend")
                 settingsRow("Planner provider",
-                            description: SettingsExperimentalCopy.plannerReadiness(
-                                isLocal: isLocalPlanner,
-                                localModelReady: appState.settingsModelAvailability.localPlannerIDs.contains(plannerModel),
-                                isSignedIn: appState.isChatGPTAuthenticated),
+                            description: plannerProviderAvailability == nil
+                                ? SettingsExperimentalCopy.plannerReadiness(
+                                    isLocal: isLocalPlanner,
+                                    localModelReady: appState.settingsModelAvailability.localPlannerIDs.contains(plannerModel),
+                                    isSignedIn: appState.isChatGPTAuthenticated)
+                                : nil,
+                            availability: plannerProviderAvailability,
                             controlWidth: meetingControlWidth) {
-                    settingsControl("cua_backend")
+                    settingsControl("cua_backend", showsUnavailableReason: false)
                 }
                 SettingsDivider()
                 if !isLocalPlanner {
@@ -2529,18 +2535,22 @@ struct SettingsView: View {
                     }
                     SettingsDivider()
                 }
+                let plannerModelAvailability = settingAvailability("cua_model")
                 settingsRow(
                     "Planner model",
-                    description: isLocalPlanner
-                        ? "Planning runs on this Mac. No ChatGPT sign-in is needed."
-                        : (!appState.settingsModelAvailability.localPlannerIDs.isEmpty
-                            ? nil
-                            : "Download Gemma in Models to plan on this Mac."),
+                    description: plannerModelAvailability == nil
+                        ? (isLocalPlanner
+                            ? "Planning runs on this Mac. No ChatGPT sign-in is needed."
+                            : (!appState.settingsModelAvailability.localPlannerIDs.isEmpty
+                                ? nil
+                                : "Download Gemma in Models to plan on this Mac."))
+                        : nil,
+                    availability: plannerModelAvailability,
                     controlWidth: meetingControlWidth
                 ) {
                     // The stored model stays listed when it is not downloaded, so the menu names
                     // it. The identifier is left to the hover help and VoiceOver.
-                    settingsControl("cua_model",
+                    settingsControl("cua_model", showsUnavailableReason: false,
                         allowedChoiceIDs: (isLocalPlanner
                             ? appState.settingsModelAvailability.localPlannerIDs
                             : Set(SummaryModelPreset.computerUsePlannerModels.map(\.id)))

@@ -413,6 +413,20 @@ struct SettingsReviewTests {
         #expect(!view.contains("Summaries may send transcripts"))
     }
 
+    // Fails when a planner row gives its reason twice, once in each column, or lifts the menu.
+    @Test("Each planner row keeps one reason in its label column and none beside its menu")
+    func plannerRowsKeepOneReason() throws {
+        let view = try Self.source("settings-view.swift")
+        #expect(view.contains("let plannerProviderAvailability = settingAvailability(\"cua_backend\")"))
+        #expect(view.contains("availability: plannerProviderAvailability"))
+        #expect(view.contains("settingsControl(\"cua_backend\", showsUnavailableReason: false)"))
+        #expect(view.contains("let plannerModelAvailability = settingAvailability(\"cua_model\")"))
+        #expect(view.contains("availability: plannerModelAvailability"))
+        #expect(view.contains("settingsControl(\"cua_model\", showsUnavailableReason: false,"))
+        #expect(view.contains("plannerProviderAvailability == nil"))
+        #expect(view.contains("plannerModelAvailability == nil"))
+    }
+
     @Test("The Quill prerequisite sits in the label column, before any Models navigation")
     func quillPrerequisiteInLabelColumn() throws {
         #expect(SettingsExperimentalCopy.prerequisiteReason(feature: "Quill", isAvailable: false)
