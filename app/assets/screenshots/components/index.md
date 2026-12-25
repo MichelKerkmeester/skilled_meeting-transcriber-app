@@ -101,11 +101,11 @@ The component manifest in `app/design-system/components.json` names each compone
 | 74 | tool | Tool | `app/design-system/components/tool/README.md` | `app/native/sources/native-app/design-system/molecules/tool.swift` | [dark](./dark/tool.png) |
 | 75 | markdown-box | Markdown box | `app/design-system/components/markdown-box/README.md` | `app/native/sources/native-app/design-system/organisms/markdown-layout.swift` | [dark](./dark/markdown-box.png) |
 | 76 | markdown-response | Markdown response | `app/design-system/components/markdown-response/README.md` | `app/native/sources/native-app/design-system/organisms/markdown-response.swift` | [dark](./dark/markdown-response.png) |
-| 77 | sparkline | Sparkline | `app/design-system/components/sparkline/README.md` | `app/native/sources/native-app/design-system/molecules/sparkline.swift` | [dark](./dark/sparkline.png) |
-| 78 | achievement-badge | Achievement badge | `app/design-system/components/achievement-badge/README.md` | `app/native/sources/native-app/design-system/organisms/achievement-card.swift` | [dark](./dark/achievement-badge.png) |
-| 79 | achievement-card | Achievement card | `app/design-system/components/achievement-card/README.md` | `app/native/sources/native-app/design-system/organisms/achievement-card.swift` | [dark](./dark/achievement-card.png) |
-| 80 | achievement-gallery | Achievement gallery | `app/design-system/components/achievement-gallery/README.md` | `app/native/sources/native-app/design-system/organisms/achievement-card.swift` | [dark](./dark/achievement-gallery.png) |
-| 81 | settings-form-skeleton | Settings form skeleton | `app/design-system/components/settings-form-skeleton/README.md` | `app/native/sources/native-app/design-system/organisms/setting-row.swift` | [dark](./dark/settings-form-skeleton.png) |
+| 77 | achievement-badge | Achievement badge | `app/design-system/components/achievement-badge/README.md` | `app/native/sources/native-app/design-system/organisms/achievement-card.swift` | [dark](./dark/achievement-badge.png) |
+| 78 | achievement-card | Achievement card | `app/design-system/components/achievement-card/README.md` | `app/native/sources/native-app/design-system/organisms/achievement-card.swift` | [dark](./dark/achievement-card.png) |
+| 79 | achievement-gallery | Achievement gallery | `app/design-system/components/achievement-gallery/README.md` | `app/native/sources/native-app/design-system/organisms/achievement-card.swift` | [dark](./dark/achievement-gallery.png) |
+| 80 | settings-form-skeleton | Settings form skeleton | `app/design-system/components/settings-form-skeleton/README.md` | `app/native/sources/native-app/design-system/organisms/setting-row.swift` | [dark](./dark/settings-form-skeleton.png) |
+| 81 | pull-down-button | Pull-down button | `app/design-system/components/pull-down-button/README.md` | `app/native/sources/native-app/design-system/organisms/item-context-menu.swift` | [dark](./dark/pull-down-button.png) |
 
 ## Tier 2
 
@@ -113,31 +113,31 @@ The component manifest in `app/design-system/components.json` names each compone
 |---|---|---|---|---|---|
 | 1 | toolbar-tabs | Toolbar tabs | `app/design-system/components/toolbar-tabs/README.md` | `app/native/sources/native-app/design-system/molecules/toolbar-tabs.swift` | [dark](./dark/toolbar-tabs.png) |
 | 2 | action-panel | Action panel | `app/design-system/components/action-panel/README.md` | `app/native/sources/native-app/design-system/organisms/action-panel.swift` | [dark](./dark/action-panel.png) |
-| 3 | pull-down-button | Pull-down button | `app/design-system/components/pull-down-button/README.md` | `app/native/sources/native-app/design-system/organisms/item-context-menu.swift` | [dark](./dark/pull-down-button.png) |
-| 4 | menu-trigger | Menu trigger | `app/design-system/components/menu-trigger/README.md` | `app/native/sources/native-app/design-system/organisms/item-context-menu.swift` | [dark](./dark/menu-trigger.png) |
-| 5 | context-menu | Context menu | `app/design-system/components/context-menu/README.md` | `app/native/sources/native-app/design-system/organisms/item-context-menu.swift` | [dark](./dark/context-menu.png) |
-| 6 | inline-table-parts | Editable table | `app/design-system/components/editable-table/README.md` | `app/native/sources/native-app/design-system/organisms/editable-table.swift` | [dark](./dark/inline-table-parts.png) |
-| 7 | tile-grid | Tile grid | `app/design-system/components/tile-grid/README.md` | `app/native/sources/native-app/design-system/organisms/tile-grid.swift` | [dark](./dark/tile-grid.png) |
-| 8 | columns-browser | Columns browser | `app/design-system/components/columns-browser/README.md` | `app/native/sources/native-app/design-system/organisms/meetings-folder-browser.swift` | [dark](./dark/columns-browser.png) |
-| 9 | people-parts | Person card | `app/design-system/components/person-card/README.md` | `app/native/sources/native-app/design-system/organisms/person-card.swift` | [dark](./dark/people-parts.png) |
-| 10 | date-field | Date field | `app/design-system/components/date-field/README.md` | `app/native/sources/native-app/design-system/organisms/date-field.swift` | [dark](./dark/date-field.png) |
-| 11 | calendar | Calendar | `app/design-system/components/calendar/README.md` | `app/native/sources/native-app/design-system/organisms/date-field.swift` | [dark](./dark/calendar.png) |
-| 12 | sidebar | Sidebar | `app/design-system/components/sidebar/README.md` | `app/native/sources/native-app/design-system/organisms/sidebar-view.swift` | [dark](./dark/sidebar.png) |
-| 13 | sidebar-overlay | Sidebar overlay | `app/design-system/components/sidebar-overlay/README.md` | `app/native/sources/native-app/design-system/organisms/dashboard-sidebar-overlay.swift` | [dark](./dark/sidebar-overlay.png) |
-| 14 | setup-steps | Setup steps | `app/design-system/components/setup-steps/README.md` | `app/native/sources/native-app/design-system/molecules/setup-steps.swift` | [dark](./dark/setup-steps.png) |
-| 15 | context-rail | Context rail | `app/design-system/components/context-rail/README.md` | `app/native/sources/native-app/design-system/organisms/context-rail.swift` | [dark](./dark/context-rail.png) |
-| 16 | notes-toolbar | Notes toolbar | `app/design-system/components/notes-toolbar/README.md` | `app/native/sources/native-app/design-system/organisms/notes-toolbar.swift` | [dark](./dark/notes-toolbar.png) |
-| 17 | selection-bubble | Selection bubble | `app/design-system/components/selection-bubble/README.md` | `app/native/sources/native-app/design-system/organisms/selection-bubble.swift` | [dark](./dark/selection-bubble.png) |
-| 18 | bar-chart | Bar chart | `app/design-system/components/bar-chart/README.md` | `app/native/sources/native-app/design-system/organisms/bar-chart.swift` | [dark](./dark/bar-chart.png) |
-| 19 | calendar-heatmap | Calendar heatmap | `app/design-system/components/calendar-heatmap/README.md` | `app/native/sources/native-app/design-system/organisms/calendar-heatmap.swift` | [dark](./dark/calendar-heatmap.png) |
-| 20 | call-notice | Call notice | `app/design-system/components/call-notice/README.md` | `app/native/sources/native-app/design-system/organisms/call-notice.swift` | [dark](./dark/call-notice.png) |
-| 21 | meeting-now-overlay | Meeting now overlay | `app/design-system/components/meeting-now-overlay/README.md` | `app/native/sources/native-app/design-system/organisms/meeting-now-overlay.swift` | [dark](./dark/meeting-now-overlay.png) |
-| 22 | notch-instruction | Notch instruction | `app/design-system/components/notch-instruction/README.md` | `app/native/sources/native-app/design-system/organisms/notch-instruction.swift` | [dark](./dark/notch-instruction.png) |
-| 23 | quill-answer-panel | Quill answer panel | `app/design-system/components/quill-answer-panel/README.md` | `app/native/sources/native-app/design-system/organisms/quill-answer-panel.swift` | [dark](./dark/quill-answer-panel.png) |
-| 24 | recording-indicator-style-picker | Recording indicator style picker | `app/design-system/components/recording-indicator-style-picker/README.md` | `app/native/sources/native-app/design-system/organisms/recording-indicator-picker.swift` | [dark](./dark/recording-indicator-style-picker.png) |
-| 25 | donut-chart | Donut chart | `app/design-system/components/donut-chart/README.md` | `app/native/sources/native-app/design-system/organisms/donut-chart.swift` | [dark](./dark/donut-chart.png) |
-| 26 | meeting-model-control | Meeting model control | `app/design-system/components/meeting-model-control/README.md` | `app/native/sources/native-app/design-system/organisms/meeting-model-control.swift` | [dark](./dark/meeting-model-control.png) |
-| 27 | bluetooth-audio-panel | Bluetooth audio panel | `app/design-system/components/bluetooth-audio-panel/README.md` | `app/native/sources/native-app/design-system/organisms/bluetooth-audio-panel.swift` | [dark](./dark/bluetooth-audio-panel.png) |
+| 3 | menu-trigger | Menu trigger | `app/design-system/components/menu-trigger/README.md` | `app/native/sources/native-app/design-system/organisms/item-context-menu.swift` | [dark](./dark/menu-trigger.png) |
+| 4 | context-menu | Context menu | `app/design-system/components/context-menu/README.md` | `app/native/sources/native-app/design-system/organisms/item-context-menu.swift` | [dark](./dark/context-menu.png) |
+| 5 | inline-table-parts | Editable table | `app/design-system/components/editable-table/README.md` | `app/native/sources/native-app/design-system/organisms/editable-table.swift` | [dark](./dark/inline-table-parts.png) |
+| 6 | tile-grid | Tile grid | `app/design-system/components/tile-grid/README.md` | `app/native/sources/native-app/design-system/organisms/tile-grid.swift` | [dark](./dark/tile-grid.png) |
+| 7 | columns-browser | Columns browser | `app/design-system/components/columns-browser/README.md` | `app/native/sources/native-app/design-system/organisms/meetings-folder-browser.swift` | [dark](./dark/columns-browser.png) |
+| 8 | people-parts | Person card | `app/design-system/components/person-card/README.md` | `app/native/sources/native-app/design-system/organisms/person-card.swift` | [dark](./dark/people-parts.png) |
+| 9 | date-field | Date field | `app/design-system/components/date-field/README.md` | `app/native/sources/native-app/design-system/organisms/date-field.swift` | [dark](./dark/date-field.png) |
+| 10 | calendar | Calendar | `app/design-system/components/calendar/README.md` | `app/native/sources/native-app/design-system/organisms/date-field.swift` | [dark](./dark/calendar.png) |
+| 11 | sidebar | Sidebar | `app/design-system/components/sidebar/README.md` | `app/native/sources/native-app/design-system/organisms/sidebar-view.swift` | [dark](./dark/sidebar.png) |
+| 12 | sidebar-overlay | Sidebar overlay | `app/design-system/components/sidebar-overlay/README.md` | `app/native/sources/native-app/design-system/organisms/dashboard-sidebar-overlay.swift` | [dark](./dark/sidebar-overlay.png) |
+| 13 | setup-steps | Setup steps | `app/design-system/components/setup-steps/README.md` | `app/native/sources/native-app/design-system/molecules/setup-steps.swift` | [dark](./dark/setup-steps.png) |
+| 14 | context-rail | Context rail | `app/design-system/components/context-rail/README.md` | `app/native/sources/native-app/design-system/organisms/context-rail.swift` | [dark](./dark/context-rail.png) |
+| 15 | notes-toolbar | Notes toolbar | `app/design-system/components/notes-toolbar/README.md` | `app/native/sources/native-app/design-system/organisms/notes-toolbar.swift` | [dark](./dark/notes-toolbar.png) |
+| 16 | selection-bubble | Selection bubble | `app/design-system/components/selection-bubble/README.md` | `app/native/sources/native-app/design-system/organisms/selection-bubble.swift` | [dark](./dark/selection-bubble.png) |
+| 17 | bar-chart | Bar chart | `app/design-system/components/bar-chart/README.md` | `app/native/sources/native-app/design-system/organisms/bar-chart.swift` | [dark](./dark/bar-chart.png) |
+| 18 | calendar-heatmap | Calendar heatmap | `app/design-system/components/calendar-heatmap/README.md` | `app/native/sources/native-app/design-system/organisms/calendar-heatmap.swift` | [dark](./dark/calendar-heatmap.png) |
+| 19 | call-notice | Call notice | `app/design-system/components/call-notice/README.md` | `app/native/sources/native-app/design-system/organisms/call-notice.swift` | [dark](./dark/call-notice.png) |
+| 20 | meeting-now-overlay | Meeting now overlay | `app/design-system/components/meeting-now-overlay/README.md` | `app/native/sources/native-app/design-system/organisms/meeting-now-overlay.swift` | [dark](./dark/meeting-now-overlay.png) |
+| 21 | notch-instruction | Notch instruction | `app/design-system/components/notch-instruction/README.md` | `app/native/sources/native-app/design-system/organisms/notch-instruction.swift` | [dark](./dark/notch-instruction.png) |
+| 22 | quill-answer-panel | Quill answer panel | `app/design-system/components/quill-answer-panel/README.md` | `app/native/sources/native-app/design-system/organisms/quill-answer-panel.swift` | [dark](./dark/quill-answer-panel.png) |
+| 23 | recording-indicator-style-picker | Recording indicator style picker | `app/design-system/components/recording-indicator-style-picker/README.md` | `app/native/sources/native-app/design-system/organisms/recording-indicator-picker.swift` | [dark](./dark/recording-indicator-style-picker.png) |
+| 24 | donut-chart | Donut chart | `app/design-system/components/donut-chart/README.md` | `app/native/sources/native-app/design-system/organisms/donut-chart.swift` | [dark](./dark/donut-chart.png) |
+| 25 | meeting-model-control | Meeting model control | `app/design-system/components/meeting-model-control/README.md` | `app/native/sources/native-app/design-system/organisms/meeting-model-control.swift` | [dark](./dark/meeting-model-control.png) |
+| 26 | bluetooth-audio-panel | Bluetooth audio panel | `app/design-system/components/bluetooth-audio-panel/README.md` | `app/native/sources/native-app/design-system/organisms/bluetooth-audio-panel.swift` | [dark](./dark/bluetooth-audio-panel.png) |
+| 27 | sparkline | Sparkline | `app/design-system/components/sparkline/README.md` | `app/native/sources/native-app/design-system/molecules/sparkline.swift` | [dark](./dark/sparkline.png) |
 
 ## Extra galleries
 
