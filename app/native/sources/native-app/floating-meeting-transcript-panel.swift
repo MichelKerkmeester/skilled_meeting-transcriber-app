@@ -181,6 +181,9 @@ final class FloatingMeetingTranscriptPanelController {
     private let onOwnMenuClosed: () -> Void
     private var menuCloseObserver: NSObjectProtocol?
     private var hostingView: FirstMouseHostingView<FloatingMeetingTranscriptPanelView>?
+    /// The width the panel draws at, set from the frame it is shown in: the floating window's
+    /// own width, or the notch bar's width when it hangs under the bar.
+    private var panelWidth: CGFloat = FloatingMeetingTranscriptPlacement.panelSize.width
 
     init(
         usesNotchBackground: Bool = false,
@@ -240,8 +243,12 @@ final class FloatingMeetingTranscriptPanelController {
     func setTimeline(_ timeline: @escaping () -> LiveTranscriptTimeline?) { model.timeline = timeline }
 
     func show(in containerView: NSView, frame: NSRect) {
+        if frame.width > 0 { panelWidth = frame.width }
         let hostingView = hostingView ?? makeHostingView()
         self.hostingView = hostingView
+        if hostingView.rootView.width != panelWidth {
+            hostingView.rootView = makeRootView()
+        }
         if hostingView.superview !== containerView {
             hostingView.removeFromSuperview()
             containerView.addSubview(hostingView)
@@ -333,22 +340,25 @@ final class FloatingMeetingTranscriptPanelController {
     }
 
     private func makeHostingView() -> FirstMouseHostingView<FloatingMeetingTranscriptPanelView> {
-        let hostingView = FirstMouseHostingView(
-            rootView: FloatingMeetingTranscriptPanelView(
-                model: model,
-                usesNotchBackground: usesNotchBackground,
-                onHoverChanged: onHoverChanged,
-                onModelMenuPresent: { [weak self] id in self?.modelMenuRequestID = id },
-                onOpenNotes: onOpenNotes,
-                onDismiss: onDismiss,
-                onTogglePause: onTogglePause,
-                onSetCaptureMode: { [weak self] in self?.selectCaptureMode($0) },
-                onRetryCaptureMode: onRetryCaptureMode
-            )
-        )
+        let hostingView = FirstMouseHostingView(rootView: makeRootView())
         if usesNotchBackground { hostingView.appearance = NSAppearance(named: .darkAqua) }
         hostingView.wantsLayer = true
         return hostingView
+    }
+
+    private func makeRootView() -> FloatingMeetingTranscriptPanelView {
+        FloatingMeetingTranscriptPanelView(
+            model: model,
+            usesNotchBackground: usesNotchBackground,
+            width: panelWidth,
+            onHoverChanged: onHoverChanged,
+            onModelMenuPresent: { [weak self] id in self?.modelMenuRequestID = id },
+            onOpenNotes: onOpenNotes,
+            onDismiss: onDismiss,
+            onTogglePause: onTogglePause,
+            onSetCaptureMode: { [weak self] in self?.selectCaptureMode($0) },
+            onRetryCaptureMode: onRetryCaptureMode
+        )
     }
 }
 
@@ -357,6 +367,9 @@ final class FloatingMeetingTranscriptPanelController {
 struct FloatingMeetingTranscriptPanelView: View {
     let model: FloatingMeetingTranscriptModel
     let usesNotchBackground: Bool
+    /// The width the panel draws at: the floating window's own width, or the notch bar's width
+    /// when the panel hangs under the bar and joins it flush.
+    var width: CGFloat = FloatingMeetingTranscriptPlacement.panelSize.width
     let onHoverChanged: (Bool) -> Void
     /// Runs with the request id when the panel's own model menu opens.
     var onModelMenuPresent: (UUID) -> Void = { _ in }
@@ -398,7 +411,7 @@ struct FloatingMeetingTranscriptPanelView: View {
                 transcript
             }
             .frame(
-                width: FloatingMeetingTranscriptPlacement.panelSize.width,
+                width: width,
                 height: FloatingMeetingTranscriptPlacement.panelSize.height
             )
             .background {

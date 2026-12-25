@@ -717,12 +717,16 @@ final class NotchIndicatorController {
         }
         if showsTranscript, let instructionPanel {
             let size = FloatingMeetingTranscriptLayout.panelSize()
-            let frame = CGRect(x: geometry.expandedOriginX(width: size.width, in: screenBounds),
+            // The panel takes the bar's width and joins it flush, as the Quill answer does. It
+            // never narrows below the floating panel's own width.
+            let width = max(size.width, min(geometry.frame().width, screenBounds.width))
+            let frame = CGRect(x: geometry.expandedOriginX(width: width, in: screenBounds),
                 y: max(screenBounds.minY, geometry.cutout.minY - size.height),
-                width: size.width, height: size.height)
+                width: width, height: size.height)
             (instructionPanel as? NotchIndicatorPanel)?.acceptsKeyboardInput = false
             if !meetingTranscript.isVisible {
-                instructionPanel.contentView = NSView(frame: CGRect(origin: .zero, size: size))
+                instructionPanel.contentView = NSView(frame: CGRect(origin: .zero,
+                                                                     size: CGSize(width: width, height: size.height)))
             }
             instructionPanel.setFrame(frame, display: true)
             meetingTranscript.setAccent(Color(nsColor: accent))

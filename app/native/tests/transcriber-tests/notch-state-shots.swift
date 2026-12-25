@@ -126,11 +126,14 @@ enum NotchStateShots {
                     model.update(transcript: SampleLibrary.liveTranscript, partialYou: "",
                                  partialOthers: "And the release note goes out")
                     let size = FloatingMeetingTranscriptLayout.panelSize()
+                    // The controller gives the transcript the bar's width, not its own 360 points.
+                    let width = max(size.width, min(geometry.frame().width, screen.width))
                     let panel = FloatingMeetingTranscriptPanelView(model: model, usesNotchBackground: true,
+                                                                   width: width,
                                                                    onHoverChanged: { _ in }, onOpenNotes: {},
                                                                    onDismiss: {}, onTogglePause: {},
                                                                    onSetCaptureMode: { _ in })
-                    return (panel, size.width, size.height)
+                    return (panel, width, size.height)
                 }
             }
         }
