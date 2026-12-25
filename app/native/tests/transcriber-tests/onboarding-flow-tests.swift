@@ -374,8 +374,8 @@ struct OnboardingFlowTests {
         let source = try String(contentsOf: URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("sources/native-app/design-system/molecules/setup-steps.swift"), encoding: .utf8)
-        #expect(source.contains("Spacer(minLength: rem(14))"))
-        #expect(source.contains("Color.clear.frame(minHeight: rem(8), maxHeight: rem(24))"))
+        #expect(source.contains("Spacer(minLength: rem(Metrics.privacyLeastGap))"))
+        #expect(source.contains("Color.clear.frame(minHeight: rem(Metrics.privacyLeastFoot), maxHeight: rem(Metrics.privacyFoot))"))
         #expect(source.contains("Color.clear.frame(height: rem(Metrics.brandToSetupSpacing))"))
         #expect(!source.contains("privacyBottomPadding"))
     }

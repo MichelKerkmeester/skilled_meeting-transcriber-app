@@ -132,6 +132,11 @@ struct TranscriberSetupSteps: View {
         static let rowLabelSize: CGFloat = 13
         static let privacySpacing: CGFloat = 6
         static let privacyTopPadding: CGFloat = 16
+        /// The least room between the last step and the privacy line.
+        static let privacyLeastGap: CGFloat = 14
+        /// The foot under the privacy line, which gives way before the steps do.
+        static let privacyLeastFoot: CGFloat = 8
+        static let privacyFoot: CGFloat = 24
         static let privacyTitleSize: CGFloat = 12
         static let privacyBodySize: CGFloat = 12
         static let privacyLineHeight: CGFloat = 18
@@ -162,9 +167,9 @@ struct TranscriberSetupSteps: View {
                 .layoutPriority(1)
                 // The last step keeps its room above the privacy line in a capped window, and the
                 // line keeps a flexible foot that gives way before the steps do.
-                Spacer(minLength: rem(14))
+                Spacer(minLength: rem(Metrics.privacyLeastGap))
                 privacyBlock
-                Color.clear.frame(minHeight: rem(8), maxHeight: rem(24))
+                Color.clear.frame(minHeight: rem(Metrics.privacyLeastFoot), maxHeight: rem(Metrics.privacyFoot))
             }
             .frame(width: rem(TranscriberSetupStepsLogic.railWidth), alignment: .leading)
             Rectangle()
