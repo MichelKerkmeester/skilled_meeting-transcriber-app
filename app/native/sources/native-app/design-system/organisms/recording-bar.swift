@@ -600,7 +600,8 @@ extension MeetingLevelMeter {
     /// the first bar after the bar appears or after a pause lands a tenth of a second later, as
     /// it did when a loop of its own ten readings a second fed the wave.
     func feedBars(recorder: RecordingLevelRecorder, isPaused: Bool) {
-        stopFeedingBars()
+        clearBarFeed()
+        fedRecorder = recorder
         guard !isPaused else { return }
         barReading = { [weak self, weak recorder] in
             guard let self, let recorder else { return }
@@ -611,9 +612,16 @@ extension MeetingLevelMeter {
         }
     }
 
-    /// Stops feeding the wave. The readings go on without it, and nothing is fed again until a
-    /// feed is installed.
-    func stopFeedingBars() {
+    /// Stops feeding this wave. The readings go on without it, and nothing is fed again until a
+    /// feed is installed. When one bar replaces another, the new bar can appear before the old one
+    /// leaves, so a wave that no longer holds the feed ends nothing.
+    func stopFeedingBars(recorder: RecordingLevelRecorder) {
+        guard fedRecorder === recorder else { return }
+        clearBarFeed()
+    }
+
+    private func clearBarFeed() {
+        fedRecorder = nil
         barReading = nil
         readingStopped = nil
         readingsSinceBar = 0
@@ -634,7 +642,7 @@ private struct RecordingLevelReader: View {
             .onChange(of: isPaused, initial: true) { _, paused in
                 meter.feedBars(recorder: recorder, isPaused: paused)
             }
-            .onDisappear { meter.stopFeedingBars() }
+            .onDisappear { meter.stopFeedingBars(recorder: recorder) }
             .accessibilityHidden(true)
     }
 }

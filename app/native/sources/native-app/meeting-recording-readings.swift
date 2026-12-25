@@ -126,6 +126,8 @@ final class MeetingLevelMeter {
     /// so by readings that no longer come.
     @ObservationIgnored var readingStopped: (@MainActor () -> Void)?
     @ObservationIgnored var readingsSinceBar = 0
+    /// The wave the feed belongs to. Only this wave can end the feed.
+    @ObservationIgnored weak var fedRecorder: RecordingLevelRecorder?
     /// Keeps a test that counts this meter apart from one counting another meter beside it.
     let counterScope = "meeting-level-\(UUID().uuidString)"
     /// The reading interval each view on screen asked for.

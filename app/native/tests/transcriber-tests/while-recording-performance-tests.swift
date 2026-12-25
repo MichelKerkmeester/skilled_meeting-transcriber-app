@@ -88,7 +88,7 @@ struct WhileRecordingPerformanceTests {
         meter.feedBars(recorder: recorder, isPaused: false)
         let reader = NSObject()
         defer {
-            meter.stopFeedingBars()
+            meter.stopFeedingBars(recorder: recorder)
             meter.stopReading(ObjectIdentifier(reader))
         }
         meter.startReading(ObjectIdentifier(reader), every: MeetingLevelMeter.interval(reduceMotion: false))
@@ -127,7 +127,7 @@ struct WhileRecordingPerformanceTests {
         meter.feedBars(recorder: recorder, isPaused: true)
         let reader = NSObject()
         defer {
-            meter.stopFeedingBars()
+            meter.stopFeedingBars(recorder: recorder)
             meter.stopReading(ObjectIdentifier(reader))
         }
         meter.startReading(ObjectIdentifier(reader), every: MeetingLevelMeter.interval(reduceMotion: false))
@@ -142,6 +142,29 @@ struct WhileRecordingPerformanceTests {
         meter.read()
         #expect(PerformanceCounters.value(.recordingBarReadings, scope: meter.counterScope) == 1)
         #expect(recorder.history.levels.count == 1)
+    }
+
+    @Test("A recording bar that leaves after its successor appeared does not stop the successor's wave")
+    @MainActor
+    func leavingBarKeepsTheNextFeed() {
+        let meter = MeetingLevelMeter()
+        let leaving = RecordingLevelRecorder()
+        let next = RecordingLevelRecorder()
+        meter.power = { -20 }
+        let reader = NSObject()
+        meter.startReading(ObjectIdentifier(reader), every: MeetingLevelMeter.interval(reduceMotion: false))
+        defer { meter.stopReading(ObjectIdentifier(reader)) }
+
+        meter.feedBars(recorder: leaving, isPaused: false)
+        meter.feedBars(recorder: next, isPaused: false)
+        meter.stopFeedingBars(recorder: leaving)
+        for _ in 0..<3 { meter.read() }
+        #expect(next.history.levels.count == 1, "the wave of the new bar stood still")
+        #expect(leaving.history.levels.isEmpty)
+
+        meter.stopFeedingBars(recorder: next)
+        for _ in 0..<3 { meter.read() }
+        #expect(next.history.levels.count == 1, "the wave went on after its own bar left")
     }
 
     @Test("A hidden floating transcript panel keeps only the newest texts and shows them when shown")
