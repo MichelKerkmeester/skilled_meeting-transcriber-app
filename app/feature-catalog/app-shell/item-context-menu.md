@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 Right-clicking, Control-clicking or pressing Shift-F10 on an item opens the shared action panel anchored to it with only that item's actions, and Command-K labels its item and page groups.
 
-A person meets it on every list row, Today card, the Up next line, chip, sidebar row, search result and template row that has item actions. The panel opens below the item, flips above near the bottom edge and clamps inside the window.
+A person meets it on every list row, Today card, the Up next line, chip, sidebar row, search result and template row that has item actions. The floating panel starts at a derived screen point, then flips and clamps inside the screen's visible frame.
 
 ---
 
@@ -27,7 +27,7 @@ A person meets it on every list row, Today card, the Up next line, chip, sidebar
 
 ### Placement, presenter and keys
 
-`TranscriberContextMenuLayout.place` computes the panel placement from the item's bottom edge plus a 2 point gap, flips it above when there is no room below, clamps x between the window margins and never lets the panel exceed the action panel's own capped size. `TranscriberContextMenuCoordinator` keeps one optional request and one `TranscriberActionPanelState`, so a second request replaces the first. `TranscriberItemContextMenuPresenter` draws the outside-click catcher and `TranscriberActionPanel` at the placement, sends the query and actions through the coordinator, and closes on an outside click, Escape, a scroll, window resize, window resign or sheet presentation. The surface's `onClose` restores focus to its search field.
+`TranscriberContextMenuHostBridge.present` builds a `TranscriberMenuPanelRequest` and presents it through `TranscriberMenuPanelHost`. The request stores the secondary click's `pointX` and the item anchor. The floating panel's top-left starts at the derived screen point whose x is that `pointX` and whose y comes from the item anchor's `minY`, not from the pointer's y. `TranscriberMenuPanelLayout.place` then flips and clamps the panel inside the screen's visible frame with the 12-point context margin. `TranscriberContextMenuCoordinator` keeps one optional request and one `TranscriberActionPanelState`, so a second request replaces the first. The live host closes on an outside click, Escape, window resize, window resign or sheet presentation and installs no scroll-wheel monitor for this item-menu path. The surface's `onClose` restores focus to its search field.
 
 Shift-F10 and the context-menu key map to the item menu command, the panel owns arrows, Return and Escape through its key monitor, and the region exposes a Show actions accessibility action so VoiceOver reaches the same menu. The panel keeps the search field identifier `actionPanel.query`, searches, pages and runs every action the item already defines. The item title draws as the first group header in the anchored menu, and Command-K draws the item title above its item group and the page name above the global group.
 
@@ -43,7 +43,8 @@ Meetings rows, Today cards and the Up next line, the Activity and Dictations row
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/design-system/organisms/item-context-menu.swift` | Shared | line 51: TranscriberContextMenuLayout computes below, flip and clamp with place |
+| `native/sources/native-app/design-system/organisms/item-context-menu.swift` | Handler | TranscriberContextMenuHostBridge.present derives the screen point and presents through the live floating host |
+| `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | TranscriberMenuPanelLayout.place flips and clamps the floating panel inside the screen visible frame with the context margin |
 | `native/sources/native-app/design-system/organisms/item-context-menu.swift` | Shared | line 151: register keeps one visible region and its press closure for the window registry |
 | `native/sources/native-app/design-system/organisms/item-context-menu.swift` | Shared | line 209: trigger opens the item menu from its Show actions accessibility action |
 | `native/sources/native-app/design-system/organisms/item-context-menu.swift` | Shared | line 268: TranscriberSecondaryClickRegion reports a secondary click without taking hit tests |
@@ -60,9 +61,9 @@ Meetings rows, Today cards and the Up next line, the Activity and Dictations row
 
 | File | Type | Role |
 |---|---|---|
-| `native/tests/transcriber-tests/item-context-menu-tests.swift` | Automated test | Checks placement, the region registry, the command mapping and the coordinator state cases |
-| `native/tests/transcriber-tests/item-context-menu-convention-tests.swift` | Automated test | Checks the native menu scan and the 22 surveyed surfaces with probe cases |
-| `native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | Automated test | Draws the six anchored context menu fixture pictures |
+| `native/tests/transcriber-tests/item-context-menu-tests.swift` | Automated test | Checks the request, region registry, command mapping and coordinator state cases |
+| `native/tests/transcriber-tests/item-context-menu-convention-tests.swift` | Automated test | Checks the native menu scan and the 21 surveyed surfaces with probe cases |
+| `native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | Automated test | Draws the seven anchored context menu fixture pictures |
 
 ---
 

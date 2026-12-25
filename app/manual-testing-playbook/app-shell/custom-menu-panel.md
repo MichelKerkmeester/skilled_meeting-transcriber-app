@@ -36,7 +36,7 @@ Preconditions:
 3. On the Meetings page click the scope chip, press Down and type two letters of a folder name, then pick that folder's row with Return.
 4. Right-click a meeting row and move the pointer over a row.
 5. Open Settings and click a finite setting pop-up, then press Down and Return.
-6. Open a meeting, open the Export page and read its rows, then open Edit people and click the date field.
+6. Open a meeting, open the Export page and read its rows. Open Edit people for the speaker-picker check. Then open Chat's scope picker, enable **Date range** and click the **From** date field.
 7. In the calendar press Right, Page Down and then Return.
 8. Narrow the window until the meeting header becomes compact and look for the Actions button.
 9. Open the notification card chevron if a prompt is visible, or open a Models row chip, and read its choices.
@@ -55,7 +55,7 @@ Preconditions:
 - Step 3: the scope chip opens a List panel with a mark column, the typed prefix moves the highlight, and Return chooses the folder, closes the panel and opens the folder in the browser.
 - Step 4: the context menu opens at the pointer, the meeting row keeps a one point Mist outline while open, and an outside click closes it.
 - Step 5: the setting pop-ups share the column's right and left edges, the setting pop-up shows its current value, the opened list places the chosen row over the trigger with its title aligned and reaches the trigger's right edge, and the new choice is saved.
-- Step 6: the Export page lists the current document and the full meeting as PDF and Markdown before the save panel opens. The speaker picker and the calendar draw on the same custom floating surface, and no native popover is drawn.
+- Step 6: the Export page lists the current document and the full meeting as PDF and Markdown before the save panel opens. Edit people supplies the speaker-picker check. Chat's **From** date field and its calendar draw on the same custom floating surface, and no native popover is drawn.
 - Step 7: the calendar highlight moves one day and one month inside the allowed range, Return commits the day and closes the panel.
 - Step 8: the narrow header shows an Actions button with a Command-K key cap and no Export or More actions menu. It opens the same panel as Command-K.
 - Step 9: the notification chevron is a custom pull-down with a Record as section header and radio marks. The Models chip is a radio list with mark column icons kept.

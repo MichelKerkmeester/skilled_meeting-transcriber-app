@@ -1,6 +1,6 @@
 ---
 title: "Agent terminal"
-description: "An embedded terminal in the separate chat window that starts a login shell in the operator's agent folder only when the operator clicks Start, shows a permanent notice about where content goes and is off in private mode."
+description: "The Terminal face of the separate chat window starts a login shell in the operator's agent folder only when the operator clicks Start, shows a permanent notice about where content goes and is off in private mode."
 trigger_phrases:
   - "agent terminal"
   - "terminal guardrails"

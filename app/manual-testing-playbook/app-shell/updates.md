@@ -10,9 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that a local build without an update feed offers no working update check. It covers the application menu, the menu bar icon menu and the version card on the **About** tab of Settings.
-
-Design wave check: the sidebar Settings row carries the compact Update capsule at its label size while the whole label fits and shows only the arrow indicator before the label could wrap, with update availability announced on the same row.
+This scenario checks that a local build without an update feed offers no working update check. It covers the application menu, the menu bar icon menu and the version card on the **About** tab of Settings. The separate update-available fixture owns the sidebar badge check.
 
 ---
 

@@ -16,7 +16,7 @@ version: 1.0.0.0
 
 Skilled Transcriber draws its UI glyphs as Phosphor Icons (the pinned `@phosphor-icons/core` 2.1.1 subset) in the form of generated SwiftUI vectors in the design system atom `phosphor-icon.swift`. There are 200 names in three weights: Bold is the default line weight, Fill marks a state glyph and Regular is kept for display sizes of 24 points and up. Each icon frame is 1.2 times the SF point size it replaces.
 
-A person meets the icons in every menu, list row, toolbar, sidebar row, meeting page, chat surface, settings form, floating indicator and About notice. A stored SF Symbol name in a meeting template, chat skill or the `menu_bar_icon` setting is translated on read and never rewritten. The Quill mark (`QuillIcon`) is the one custom mark that stays custom. System-owned art stays on the system: the app icon, status bar mark and Cotypist template, App Shortcuts symbols, `apple.logo`, other apps' icons, brand logos and native controls.
+A person meets the icons in every menu, list row, toolbar, sidebar row, meeting page, chat surface, settings form, floating indicator and About notice. A stored SF Symbol name in a meeting template, chat skill or the `menu_icon` setting is translated on read and never rewritten. The Quill mark (`QuillIcon`) is the one custom mark that stays custom. System-owned art stays on the system: the app icon, status bar mark and Cotypist template, App Shortcuts symbols, `apple.logo`, other apps' icons, brand logos and native controls.
 
 ---
 

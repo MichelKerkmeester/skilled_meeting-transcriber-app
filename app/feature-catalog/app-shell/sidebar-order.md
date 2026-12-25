@@ -1,6 +1,6 @@
 ---
 title: "Reorder sidebar items and sections"
-description: "A person drags sidebar rows or whole sections, or uses their menus, and the app keeps both orders."
+description: "A person drags sidebar rows or whole sections, or uses their menus and VoiceOver actions, and the app keeps both orders."
 trigger_phrases:
   - "reorder sidebar items"
   - "sidebar order"

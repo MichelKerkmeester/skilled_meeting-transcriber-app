@@ -1,6 +1,6 @@
 ---
 title: "Onboarding permission gate"
-description: "The shared Permissions and Meetings onboarding view shows one card of permission rows with their purpose, status and Allow access action, plus the meeting start prompt or Manual choice, and keeps the real permission gate authoritative."
+description: "The shared Permissions and Meetings onboarding view shows one card of permission rows with their purpose, status and Allow access action, plus the meeting start prompt or Manual choice, and keeps the real permission gate authoritative. Set up later skips ungranted permissions and advances to the next active step or Finish. The Finish button completes setup and opens Meetings or Dictations according to completionTab."
 trigger_phrases:
   - "onboarding permission gate"
   - "permission step"
@@ -14,7 +14,9 @@ version: 1.1.0.0
 
 ## 1. OVERVIEW
 
-The shared Permissions and Meetings view of onboarding shows every required permission in one card with its purpose, status and action, beside the persistent On this Mac privacy promise and the Meeting setup choice when the use case includes meetings. Its heading reads "Set up access on your Mac" with "You can change these permissions later in System Settings.".
+The shared Permissions and Meetings onboarding view shows one card of permission rows with their purpose, status and Allow access action, plus the meeting start prompt or Manual choice, and keeps the real permission gate authoritative. Set up later skips ungranted permissions and advances to the next active step or Finish. The Finish button completes setup and opens Meetings or Dictations according to completionTab.
+
+Its heading reads "Set up access on your Mac" with "You can change these permissions later in System Settings.".
 
 A new user meets it after the Shortcut step, or after the Speech model step when the use case has no push to talk. A user who resumes a half finished setup meets it again when the access it needs is missing. The rail shows both Permissions and Meetings as current and counts `4–5 of 8` for the full dictation and meetings flow.
 

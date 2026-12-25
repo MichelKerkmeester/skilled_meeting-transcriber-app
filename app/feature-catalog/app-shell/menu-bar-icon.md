@@ -23,7 +23,7 @@ A person changes it on the "Settings" screen in the "Appearance" pane, under "Me
 
 `MenuBarIconRenderer.options` holds the available ids and labels. The **Transcriber Logo** choice (`transcriber`) draws the mark from the canonical app icon. `loadCanonicalMarkMask` crops the `canonicalMarkSourceRect` region, turns the blue waveform into a template mask and the renderer draws it at a fixed size. When the mask is unavailable, the renderer falls back to the bundled `menu_m_template` image or the `waveform` symbol.
 
-Every other choice builds an `NSImage` from an SF Symbol. The returned image is a template image in both paths. `statusTitle` builds the text beside the image from the dictation hotkey cue and an optional detail string.
+Every other choice first resolves through `TranscriberGlyphImage.image(forSFSymbol:)`, drawing the translated Phosphor glyph when a translation exists and falling back to the system symbol otherwise. The returned image is a template image in both paths. `statusTitle` builds the text beside the image from the dictation hotkey cue and an optional detail string.
 
 `menu_icon` is a text menu built from `MenuBarIconRenderer.options` and it writes `menuBarIcon` in the app config. `StatusBarController` calls `MenuBarIconRenderer.make` when it builds the status item and when `refreshIcon` runs after a config change. The floating indicator uses the same image for its idle state.
 

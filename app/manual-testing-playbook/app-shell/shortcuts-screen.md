@@ -1,6 +1,6 @@
 ---
 title: "MUE-195 -- Shortcuts screen"
-description: "This scenario checks Shortcuts screen for MUE-195: the table lists every shortcut, a click records into the key cap, Escape keeps the saved key and a taken key shows a conflict note."
+description: "This scenario checks Shortcuts screen for MUE-195: the table lists every shortcut, a click records into the key cap, Escape keeps the saved key and a non-exempt taken key shows a conflict note."
 version: 1.0.2.0
 ---
 
@@ -10,7 +10,7 @@ version: 1.0.2.0
 
 ## 1. OVERVIEW
 
-This scenario checks the **Shortcuts** page: one table of every shortcut grouped by prominent area headings, the key-cap recorder cell that takes the next key press, the cancel path that must keep the saved key, the amber note for a key that is already taken and the search by key. One conflict starts Replace shortcut, and several conflicts are visited in table order. It matters because a capture that goes wrong rewrites a global key for every app on the Mac, and the only way back is another capture.
+This scenario checks the **Shortcuts** page: one table of every shortcut grouped by prominent area headings, the key-cap recorder cell that takes the next key press, the cancel path that must keep the saved key, the amber note for a non-exempt key that is already taken and the search by key. One conflict starts Replace shortcut, and several conflicts are visited in table order. The exact shipped meeting-recording key is exempt only from the common-key warning on a fresh default configuration. Other global, menu and list conflicts still apply, and custom chords undergo the common-key check normally. It matters because a capture that goes wrong rewrites a global key for every app on the Mac, and the only way back is another capture.
 
 ---
 
@@ -24,11 +24,12 @@ Preconditions:
 - No dictation and no meeting recording is running.
 - The switch in the Availability column of the **Hold to edit with Quill** row is off.
 - The switch in the Availability column of the **Start or stop meeting recording** row is off.
+- A separate fresh default configuration is available for steps 15 and 16.
 - Note the key cap of the **Hold to dictate** row before step 3, so that Undo can put it back.
 
 - Feature ID: MUE-195
 - Feature Name: Shortcuts screen
-- Scenario Objective: Escape during a capture keeps the saved dictation key, a captured chord replaces it in its cell, one conflict starts Replace shortcut and Escape keeps the old keys, several conflicts are visited in table order and wrap, and the search finds rows by key.
+- Scenario Objective: Escape during a capture keeps the saved dictation key, and a captured chord replaces it in its cell. One conflict starts Replace shortcut and Escape keeps the old keys. Several conflicts are visited in table order and wrap. The search finds rows by key. The shipped meeting-recording key is exempt only from the common-key warning on a fresh default configuration.
 - Exact Prompt: `I want to give dictation a different key and see what happens when I change my mind halfway.`
 
 ### Exact Command Sequence
@@ -47,6 +48,8 @@ Preconditions:
 12. Press Command-K, type `mode` and press Escape.
 13. Clear the search, turn on the switch in the Availability column of **Start or stop meeting recording**, click its key cap and press and release Command-J. Wait until the cap reads `⌘J`.
 14. Click **2 conflicts** three times, reading the selected row after each press.
+15. In the separate fresh default configuration, select **Start or stop meeting recording**, choose **Reset to default** and turn on its **Availability** switch.
+16. In that fixture, click the key cap of **Start or stop meeting recording** and press and release Command-Option-R. Wait until the cap changes.
 
 ### Expected Signals
 
@@ -64,6 +67,8 @@ Preconditions:
 - Step 12: the one Actions panel opens under the Settings header and lists **Recording mode** and **Turn on hands-free mode** or **Turn off hands-free mode**. Escape closes it.
 - Step 13: **Start or stop meeting recording** shows `⌘J` with an amber conflict note, and the line under the search field reads **2 conflicts**.
 - Step 14: the selection moves to **Hold to edit with Quill**, then **Start or stop meeting recording**, then **Hold to edit with Quill** again in table order and with a wrap. No capture starts.
+- Step 15: on the fresh default configuration, **Start or stop meeting recording** shows its shipped `⌘⇧R` key without the common-key warning. Other global, menu and list checks still apply.
+- Step 16: the custom `⌘⌥R` chord shows the common-key warning, because the default-key exception does not extend to a custom chord.
 
 ### Evidence
 
@@ -71,8 +76,10 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the prominent headings are distinct, the cell takes the captured chord, Escape leaves the key from step 2 in place, Command-J on Quill shows the conflict note and the count, one conflict starts Replace shortcut and Escape keeps `⌘J`, two conflicts are visited in table order and wrap, the search finds both Command-J rows, and the chip and **Show first conflict** select **Hold to edit with Quill**.
-- FAIL when the cell keeps the old key after a captured chord, Escape replaces the saved key, the cell gives no prompt while a capture runs, a taken key shows no note, one conflict only selects its row, several conflicts skip a row or fail to wrap, a multiple-conflict press starts a capture, the search misses a row with that key, or the chip or **Show first conflict** leaves another row selected.
+- PASS when the prominent headings are distinct and the cell takes the captured chord. Escape leaves the key from step 2 in place. Command-J on Quill shows the conflict note and the count. One conflict starts Replace shortcut and Escape keeps `⌘J`. Two conflicts are visited in table order and wrap. The search finds both Command-J rows, and the chip and **Show first conflict** select **Hold to edit with Quill**.
+- PASS when the shipped meeting key has no common-key warning on the fresh default configuration and the custom chord does.
+- FAIL when the cell keeps the old key after a captured chord. Escape must not replace the saved key. The cell must prompt while a capture runs. A non-exempt taken key must show a note.
+- FAIL when the shipped default key or a custom chord gets the wrong common-key treatment. One conflict must not only select its row. Several conflicts must not skip a row or fail to wrap. A multiple-conflict press must not start a capture. The search must find every row with that key. The chip and **Show first conflict** must select **Hold to edit with Quill**.
 
 ### Failure Triage
 
@@ -86,7 +93,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example a dictation or a meeting is running, so a key capture is refused.
-- Undo: click the key cap of the **Hold to dictate** row and press the key noted in step 2 again. If that key was a single modifier, press and release that modifier alone. Select **Hold to edit with Quill**, press Command-K and choose **Reset to default**, then turn the **Quill shortcut** switch off. Select **Start or stop meeting recording**, choose **Reset to default** and turn the **Meeting recording shortcut** switch off.
+- Undo: click the key cap of the **Hold to dictate** row and press the key noted in step 2 again. If that key was a single modifier, press and release that modifier alone. Select **Hold to edit with Quill**, press Command-K and choose **Reset to default**, then turn the **Quill shortcut** switch off. Select **Start or stop meeting recording**, choose **Reset to default** and turn the **Meeting recording shortcut** switch off. Repeat that meeting-row reset and turn-off in the separate fresh default fixture.
 
 ---
 

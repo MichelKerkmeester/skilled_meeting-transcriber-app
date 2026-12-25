@@ -12,7 +12,7 @@ version: 1.0.0.0
 
 This scenario checks the sidebar as the navigation of the app. Each row must change the screen, the **Meetings** row must hold the folder list and the toggle must collapse the sidebar to icons and bring it back.
 
-Design wave check: the Settings row keeps the icon and whole word Settings on one line with the compact Update capsule beside it, which drops to its indicator arrow before the label truncates. Hover and keyboard focus show the same shortcut hint in the fixed count column, and a New tag retires after its destination is visited.
+Design wave check, only with a separate update-available fixture: the Settings row keeps the icon and whole word Settings on one line with a text-only Update or Ready capsule beside it. The indicator size keeps the word with tighter horizontal padding before the fixed Settings label could truncate. Hover and keyboard focus show the same shortcut hint in the fixed count column, and a New tag retires after its destination is visited.
 
 ---
 
@@ -23,6 +23,7 @@ Needs: recording, model-download, permission
 Preconditions:
 - Skilled Transcriber is open and the dashboard window is in front.
 - The sidebar is expanded, not the narrow icon rail.
+- The design wave check uses a separate update-available fixture. Skip only that check when no update fixture is available.
 
 - Feature ID: MUE-186
 - Feature Name: Sidebar navigation
@@ -61,6 +62,7 @@ Preconditions:
 28. Drag the **App** heading to the top, hold the pointer over **Chat**, and check Command-1, Chat and Terminal at the top and Settings at the foot. With a model preparation fixture, check that its card stays directly above App.
 29. Right-click a section heading and a movable destination row, choose **Move section up** and **Move section down**, then focus a heading and press Shift-F10. Check the same actions with VoiceOver.
 30. Choose **Reset sidebar order** and check the default rows and Library, Capture, App in the full sidebar and rail.
+31. If the update fixture is available, read the Settings row at its label size and at the narrower indicator size. Repeat with a downloaded-app-update fixture.
 
 ### Expected Signals
 
@@ -92,6 +94,7 @@ Preconditions:
 - Step 28: App moves with Chat and Terminal, Chat shows Command-1, Settings stays at the foot, and the model preparation card stays directly above App. The heading releases its hand after the drop, and movable destination rows keep the arrow.
 - Step 29: heading and movable-row menus offer both section moves and Reset sidebar order. The heading opens its menu from the keyboard and offers VoiceOver actions with a drag hint. Moves respect Reduce Motion.
 - Step 30: Reset restores both default orders and leaves an empty saved value. Row, section, folder and meeting drags never show one another's marks.
+- Step 31: the update fixture shows a text-only Update capsule and the downloaded-app fixture shows Ready. Both sizes keep the word, and the indicator size uses tighter horizontal padding while the Settings label stays whole.
 
 ### Evidence
 
@@ -99,8 +102,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when each row opens its screen, the tree folds and unfolds, the rail follows the saved section order and returns the full sidebar, whole sections move by pointer and menu, and Control-Command-S toggles the sidebar with the key shown in the menu, the tooltips and the Command-K panel.
-- FAIL when a row does not change the screen, the tree does not fold or the collapsed sidebar keeps the labels.
+- PASS when each row opens its screen and the tree folds and unfolds. The rail follows the saved section order and returns the full sidebar. Whole sections move by pointer and menu. Control-Command-S toggles the sidebar with the key shown in the menu, the tooltips and the Command-K panel. With an update fixture, the Settings row also keeps the Update or Ready word at both badge sizes.
+- FAIL when a row does not change the screen, the tree does not fold or the collapsed sidebar keeps the labels. With an update fixture, also FAIL when the badge loses its Update or Ready word or the Settings label truncates.
 
 ### Failure Triage
 

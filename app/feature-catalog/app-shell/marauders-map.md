@@ -32,7 +32,7 @@ When a finished dictation is delivered, `checkMaraudersMapActivation` passes the
 
 ### Settings
 
-The Appearance settings pane shows a "Meeting countdown audio" row once `maraudersMapUnlocked` is true. `maraudersMapPresets` supplies the preset clips in the row, and the button beside the choice opens the file chooser "Choose an audio clip" for an mp3, MPEG-4 audio, wav or aiff file, which `importCustomClip` copies into the support folder. The config keys `maraudersMapAudioClip` and `maraudersMapCustomAudioPath` keep the choice, and the shared settings catalog exposes the row as `marauders_audio`. The "Mischief Managed" button runs `resetMaraudersMap`, which stops the monitoring and restores the default clip. It also sets `maraudersMapUnlocked` back to false, so the Meeting countdown audio row leaves the Appearance pane and the feature must be unlocked again by speaking the phrase.
+The Appearance settings pane shows a "Meeting countdown audio" row once `maraudersMapUnlocked` is true. `maraudersMapPresets` supplies the preset clips in the row. `Custom…` opens the file chooser "Choose an audio clip" for an mp3, MPEG-4 audio, wav or aiff file, which `importCustomClip` copies into the support folder. The adjacent play/stop button previews the chosen clip and reads Preview sound or Stop preview. The config keys `maraudersMapAudioClip` and `maraudersMapCustomAudioPath` keep the choice, and the shared settings catalog exposes the row as `marauders_audio`. The "Mischief Managed" button runs `resetMaraudersMap`, which stops the monitoring and restores the default clip. It also sets `maraudersMapUnlocked` back to false, so the Meeting countdown audio row leaves the Appearance pane and the feature must be unlocked again by speaking the phrase.
 
 ---
 

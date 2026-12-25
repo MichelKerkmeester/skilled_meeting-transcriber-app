@@ -1,6 +1,6 @@
 ---
 title: "Custom Menu panel"
-description: "Every dropdown, context menu, picker list, pop-up button, pull-down, chip, status panel and date field is a custom design-system control: the Menu panel v2 family with its floating host, mark column, drill-in pages, type-to-select, full keyboard and AppKit accessibility bridge, plus the custom date field and calendar."
+description: "Every dropdown, context menu, picker list, pop-up button, pull-down, scope chip, status panel and date field is a custom design-system control from the Menu panel v2 family, with a mark column, drill-in pages, type-to-select, the full keyboard table, an AppKit menu accessibility bridge and a custom date field and calendar."
 trigger_phrases:
   - "custom menu panel"
   - "custom dropdown"

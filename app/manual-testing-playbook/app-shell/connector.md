@@ -34,35 +34,138 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Run `printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}' | transcriber-cli connector` and read the single reply line.
-2. Send the line `{"jsonrpc":"2.0","id":2,"method":"tools/list"}` to `transcriber-cli connector` on stdin and read the reply line.
-3. Send `{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"list_themes","arguments":{}}}` to `transcriber-cli connector` and read the JSON in the text content.
-4. Send `{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"get_theme_format","arguments":{}}}` and read the format guide.
-5. Send `{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"create_theme","arguments":{"name":"Fixture Fog","based_on":"zen","style":{"accent":"#9FC6D8","titleSize":999,"bogus":1}}}}` and read the reply.
-6. Send `{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"get_theme","arguments":{"id":"ID_FROM_STEP_5"}}}` with the id from step 5 and read the style.
-7. Send `{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"update_theme","arguments":{"id":"ID_FROM_STEP_5","name":"Fixture Dawn","style":{"glow":0.4}}}}` and read the reply.
-8. Send `{"jsonrpc":"2.0","id":8,"method":"tools/call","params":{"name":"apply_theme","arguments":{"theme_id":"ID_FROM_STEP_5"}}}` and read the reply.
-9. Quit and reopen Skilled Transcriber, open Settings then Appearance, and confirm Fixture Dawn is listed under Mine and marked In use.
-10. Send `{"jsonrpc":"2.0","id":9,"method":"tools/call","params":{"name":"preview_theme","arguments":{"id":"ID_FROM_STEP_5"}}}` and read the text and image content.
-11. Send `{"jsonrpc":"2.0","id":10,"method":"tools/call","params":{"name":"update_theme","arguments":{"id":"aurora","style":{"titleSize":40}}}}` and read the reply, then send `get_theme` for `aurora` and for the new copy id.
-12. Send `{"jsonrpc":"2.0","id":11,"method":"tools/call","params":{"name":"apply_theme","arguments":{"theme_id":"ID_FROM_STEP_5","scope":"calendar"}}}` and read the reply.
-13. Send `delete_theme` for the two created ids, then `list_themes` again, and read both replies.
+1. Keep this pipeline as a separate initialize-only check. Run `printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}' | transcriber-cli connector` and read the single reply line.
+2. Run the following Python 3 harness. It starts `transcriber-cli connector` once, keeps stdin open, writes each complete JSON-RPC request and reads its reply before the next request. It extracts the created and copied ids from the JSON text content and substitutes them into later requests.
+
+```python3
+import base64
+import json
+import struct
+import subprocess
+
+process = subprocess.Popen(
+    ["transcriber-cli", "connector"],
+    stdin=subprocess.PIPE,
+    stdout=subprocess.PIPE,
+    stderr=subprocess.PIPE,
+    text=True,
+    bufsize=1,
+)
+
+
+def printable(value):
+    if isinstance(value, list):
+        return [printable(item) for item in value]
+    if not isinstance(value, dict):
+        return value
+    if value.get("type") == "image" and "data" in value:
+        raw = base64.b64decode(value["data"])
+        if raw[:8] != b"\x89PNG\r\n\x1a\n":
+            raise RuntimeError("Tool returned a non-PNG image")
+        width, height = struct.unpack(">II", raw[16:24])
+        return {
+            "type": "image",
+            "mimeType": value.get("mimeType"),
+            "bytes": len(raw),
+            "width": width,
+            "height": height,
+        }
+    return {key: printable(item) for key, item in value.items()}
+
+
+def show(label, reply):
+    print("\n=== " + label + " ===")
+    print(json.dumps(printable(reply), indent=2, ensure_ascii=False))
+
+
+def rpc(request_id, method, params=None, label=None):
+    request = {"jsonrpc": "2.0", "id": request_id, "method": method}
+    if params is not None:
+        request["params"] = params
+    process.stdin.write(json.dumps(request, separators=(",", ":")) + "\n")
+    process.stdin.flush()
+    line = process.stdout.readline()
+    if not line:
+        raise RuntimeError("Connector closed stdout: " + process.stderr.read())
+    reply = json.loads(line)
+    if reply.get("id") != request_id:
+        raise RuntimeError("Reply id does not match request id")
+    show(label or method, reply)
+    return reply
+
+
+def tool(request_id, name, arguments):
+    return rpc(
+        request_id,
+        "tools/call",
+        {"name": name, "arguments": arguments},
+        label=name + " request " + str(request_id),
+    )
+
+
+def text_payload(reply):
+    content = reply["result"]["content"]
+    text = next(item["text"] for item in content if item["type"] == "text")
+    return json.loads(text)
+
+
+try:
+    rpc(1, "initialize", {"protocolVersion": "2025-06-18"})
+    rpc(2, "tools/list")
+    tool(3, "list_themes", {})
+    tool(4, "get_theme_format", {})
+
+    created_reply = tool(5, "create_theme", {
+        "name": "Fixture Fog",
+        "based_on": "zen",
+        "style": {"accent": "#9FC6D8", "titleSize": 999, "bogus": 1},
+    })
+    created_id = text_payload(created_reply)["id"]
+
+    tool(6, "get_theme", {"id": created_id})
+    tool(7, "update_theme", {
+        "id": created_id,
+        "name": "Fixture Dawn",
+        "style": {"glow": 0.4},
+    })
+    tool(8, "get_theme", {"id": created_id})
+    tool(9, "apply_theme", {"theme_id": created_id})
+
+    input("\nQuit and reopen Skilled Transcriber. Confirm Fixture Dawn under Settings, Appearance, then press Return: ")
+
+    tool(10, "preview_theme", {"id": created_id})
+    copied_reply = tool(11, "update_theme", {
+        "id": "aurora",
+        "style": {"titleSize": 40},
+    })
+    copied_id = text_payload(copied_reply)["id"]
+    tool(12, "get_theme", {"id": "aurora"})
+    tool(13, "get_theme", {"id": copied_id})
+    tool(14, "apply_theme", {"theme_id": created_id, "scope": "calendar"})
+
+    tool(15, "delete_theme", {"id": created_id})
+    tool(16, "delete_theme", {"id": copied_id})
+    tool(17, "list_themes", {})
+finally:
+    process.stdin.close()
+    process.wait(timeout=10)
+```
 
 ### Expected Signals
 
-- Step 1: one JSON-RPC reply line with id 1, protocolVersion 2025-06-18, the tools capability with listChanged false, serverInfo name skilled-transcriber and title Skilled Transcriber, and instructions that say the connector is local only and makes no network call.
-- Step 2: one reply line with eight tools named get_theme_format, list_themes, get_theme, create_theme, update_theme, apply_theme, delete_theme and preview_theme, each with an object input schema.
-- Step 3: in_use is midnight, sync is off, the themes list holds the designed, minimal and user themes, and there is no calendars key.
-- Step 4: the format guide lists every theme setting, its meaning and allowed values or range, including every effect, font, weight, layout, entrance and sound.
-- Step 5: the text JSON has an id starting with my-, name Fixture Fog, applied false and notes that ignored bogus and adjusted titleSize. The content also holds a PNG image.
-- Step 6: the style shows accent #9FC6D8, titleSize 110, effect none and bundledImage zen, so hostile or out-of-range values were cleaned.
-- Step 7: the reply keeps the same id and reads name Fixture Dawn with an empty notes list, and a follow-up get_theme shows glow 0.4.
-- Step 8: the reply text reads Now using Fixture Dawn for meetings.
-- Step 9: Settings, Appearance lists Fixture Dawn under Mine and marks it In use.
-- Step 10: the text says the preview uses a sample meeting and invented sample data only and reads no calendar or meeting data. The content also holds a 640 by 400 PNG image.
-- Step 11: the aurora update returns a new id starting with my-, a copied note that says Aurora is built in and names the copy, and the copy has titleSize 40 while the built-in Aurora still has titleSize 96.
-- Step 12: the reply is an error that says scope calendar is not supported, the connector is local and themes only and has no calendar access, and the selected theme does not change.
-- Step 13: each delete reads Deleted followed by the theme name, the list no longer holds the created themes, in_use is midnight and sync stays off.
+- Initialize, in both the separate pipeline and the harness: one JSON-RPC reply line with id 1 and protocolVersion 2025-06-18. The tools capability has listChanged false. serverInfo has name skilled-transcriber and title Skilled Transcriber. Instructions say the connector is local only and makes no network call.
+- Tools list: one reply line with eight tools named get_theme_format, list_themes, get_theme, create_theme, update_theme, apply_theme, delete_theme and preview_theme, each with an object input schema.
+- Initial list: in_use is midnight, sync is off, the themes list holds the designed, minimal and user themes, and there is no calendars key.
+- Format guide: it lists every theme setting, its meaning and allowed values or range, including every effect, font, weight, layout, entrance and sound.
+- Create: the text JSON has an id starting with my-, name Fixture Fog, applied false and notes that ignored bogus and adjusted titleSize. The content also holds a PNG image.
+- Get created theme: the style shows accent #9FC6D8, titleSize 110, effect fog and bundledImage zen, so hostile or out-of-range values were cleaned and the zen effect survived the patch.
+- Update created theme: the reply keeps the same id and reads name Fixture Dawn with an empty notes list. The follow-up get_theme reply shows glow 0.4, and later requests use that same id.
+- Apply: the reply text reads Now using Fixture Dawn for meetings.
+- Appearance after the harness pause: Settings, Appearance lists Fixture Dawn under Mine and marks it In use.
+- Preview: the text says the preview uses a sample meeting and invented sample data only and reads no calendar or meeting data. The image summary reports a 640 by 400 PNG image.
+- Built-in copy: the aurora update returns a new id starting with my- and a copied note that says Aurora is built in and names the copy. The follow-up replies show titleSize 40 in the copy and titleSize 96 in the built-in Aurora.
+- Calendar refusal: the reply is an error that says scope calendar is not supported, the connector is local and themes only and has no calendar access, and the selected theme does not change.
+- Deletes and final list: both full delete_theme requests read Deleted followed by the theme name. The final list no longer holds the created themes, in_use is midnight and sync stays off. The harness then closes stdin and the connector exits.
 
 ### Evidence
 

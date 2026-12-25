@@ -1,6 +1,6 @@
 ---
 title: "Shortcuts screen"
-description: "The Shortcuts screen lists every shortcut of the app in one table grouped by area and records a new key for a global shortcut in its key-cap cell."
+description: "The Shortcuts screen lists every shortcut of the app in one table grouped by prominent area headings and records a new key for a global shortcut in its key-cap cell. One conflict starts Replace shortcut, and several conflicts are visited in table order."
 trigger_phrases:
   - "shortcuts screen"
   - "change shortcut"
@@ -14,7 +14,7 @@ version: 1.0.2.0
 
 ## 1. OVERVIEW
 
-The Shortcuts screen lists every shortcut of the app in one table grouped by area and records a new key for a global shortcut in its key-cap cell.
+The Shortcuts screen lists every shortcut of the app in one table grouped by prominent area headings and records a new key for a global shortcut in its key-cap cell. One conflict starts Replace shortcut, and several conflicts are visited in table order.
 
 It is the "Shortcuts" tab of the Settings page, and a search in that window's toolbar lists matching shortcuts too. A feature tour step can scroll the screen to the recording mode control or to the computer use shortcut.
 
@@ -30,7 +30,7 @@ The four global shortcuts (meeting recording, dictation, Quill and the computer 
 
 Every other row is a key the app answers that cannot be changed, marked "Fixed": the key equivalents of the menu bar, read from the app's own main menu and named in sentence case like every other row ("Zoom in", "Close window", while the menu bar keeps "Zoom In"), and the keys the list screens and the meeting page answer themselves. The page is therefore a complete reference of the app's shortcuts.
 
-When the keys of a global shortcut that is on are already taken, the row shows an amber note beside its cap, such as "Conflicts with Ask about meetings in Chat", and a line under the search field shows a count chip such as "1 conflict". With one conflict, a press shows that row and starts Replace shortcut at once, even when the row is already selected and in view. Escape cancels the capture and keeps the old keys. With several conflicts, each press selects the next conflicted row in table order and wraps after the last, without starting a capture. When a search hides the target row, the chip clears the search and the row stays selected. `ShortcutConflictLogic` checks, in order, the other global shortcuts that are on, the menu bar, the list keys and the shortcuts other apps commonly use, such as Command-Space for Spotlight. `ShortcutConflictLogic.nextConflict` owns the visiting order.
+When the keys of a global shortcut that is on are already taken, the row shows an amber note beside its cap, such as "Conflicts with Ask about meetings in Chat", and a line under the search field shows a count chip such as "1 conflict". With one conflict, a press shows that row and starts Replace shortcut at once, even when the row is already selected and in view. Escape cancels the capture and keeps the old keys. With several conflicts, each press selects the next conflicted row in table order and wraps after the last, without starting a capture. When a search hides the target row, the chip clears the search and the row stays selected. `ShortcutConflictLogic` checks, in order, the other global shortcuts that are on, the menu bar, the list keys and the shortcuts other apps commonly use, such as Command-Space for Spotlight. On a fresh default configuration, the exact shipped meeting-recording key is exempt only from the common-key warning. Other global, menu and list conflicts still apply, and custom chords undergo the common-key check normally. `ShortcutConflictLogic.nextConflict` owns the visiting order.
 
 Command-K, or Actions in the Settings header, opens the Settings page's one action panel with the selected row's commands first: "Record new shortcut", "Reset to default", "Turn off" or "Turn on", "Review access" when permissions are missing, "Ask about meetings" (Command-J), "Recording mode" with a page of its two choices ("Hold to talk" and "Press to toggle", the current one checked), "Turn on hands-free mode" or "Turn off hands-free mode". "Show first conflict" follows while a key is taken and selects the first conflicted row without starting a capture, and "Reset all to defaults" comes last. The page's own commands, Find in settings, zoom and the sections, follow in the same panel. "Recording mode" is unavailable while push to talk is off, as its Options menu is, and "Press to toggle" first records a modifier and a key when the dictation shortcut has none. "Reset to default" saves the shipped key through the same verified setter as a recording.
 

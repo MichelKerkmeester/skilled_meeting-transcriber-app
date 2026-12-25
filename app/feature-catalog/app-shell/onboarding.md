@@ -70,7 +70,7 @@ A speech model that cannot run is dimmed, and the line that says why keeps its r
 
 | File | Type | Role |
 |---|---|---|
-| `native/tests/transcriber-tests/onboarding-flow-tests.swift` | Automated test | Step order per use case, six-view mapping, counts, Back, Set up later, resume and completion tab |
+| `native/tests/transcriber-tests/onboarding-flow-tests.swift` | Automated test | Step order per use case, eight-step/seven-view mapping, counts, Back, Set up later, resume and completion tab |
 | `native/tests/transcriber-tests/onboarding-progress-tests.swift` | Automated test | Progress schema five, step migration, meeting choice persistence and permission gate resume |
 | `native/tests/transcriber-tests/onboarding-redesign-tests.swift` | Automated test | Pure welcome cards, model comparison and download formatting, shortcut key mapping, permission rows, practice phases, finish quick reference and window metrics |
 | `native/tests/transcriber-tests/design-system-components-tests.swift` | Automated test | Setup steps model and rail state cases |
@@ -78,7 +78,7 @@ A speech model that cannot run is dimmed, and the line that says why keeps its r
 | `native/tests/transcriber-tests/design-system-molecule-tests.swift` | Automated test | List row setup accessories and pane header setup metrics |
 | `native/tests/transcriber-tests/design-system-organism-tests.swift` | Automated test | Action bar setup footer metrics |
 | `native/tests/transcriber-tests/design-system-manifest-tests.swift` | Automated test | Manifest entries and axes for the changed components |
-| `native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | Automated render | Six onboarding renders at 800 by 560 and the changed component galleries |
+| `native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | Automated render | Seven onboarding renders at 800 by 560 and the changed component galleries |
 
 ---
 

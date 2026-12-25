@@ -45,7 +45,7 @@ Preconditions:
 - Step 4: the shortcut runs to the end and shows a result.
 - Step 5: the result holds the same words that appeared in the text editor.
 - Step 6: the Skilled Transcriber icon leaves the menu bar.
-- Step 7: the same words come back. If the shortcut had to start Skilled Transcriber, its dashboard window may open, which is normal.
+- Step 7: the same words come back from the directly opened database and no dashboard opens. Get Last Dictation does not request app launch.
 
 ### Evidence
 

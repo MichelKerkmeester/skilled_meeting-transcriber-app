@@ -1,6 +1,6 @@
 ---
-title: "Status bar panel"
-description: "The status item button opens the custom status panel, which opens the dashboard, controls meeting recording, switches models and reaches settings and updates."
+title: "Menu bar menu"
+description: "The menu bar menu opens the dashboard, controls meeting recording, switches models and reaches settings and updates."
 trigger_phrases:
   - "menu bar menu"
   - "status bar menu"
@@ -9,7 +9,7 @@ trigger_phrases:
 version: 1.0.0.0
 ---
 
-# Status bar panel
+# Menu bar menu
 
 ## 1. OVERVIEW
 

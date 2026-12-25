@@ -31,14 +31,14 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Look at the sidebar: the Search row, Meetings, People, Dictionary, Dictations, Chat, Models, Settings and About rows.
+1. Look at the sidebar: the Search row, Meetings, People, Dictionary, Dictations, Chat and Settings rows. Open Settings and inspect the Models and About sections there.
 2. Press Command-K on the Meetings page and read the icon column of the actions panel.
-3. Open Settings and read the toolbar tab icons, then open About and press View notices.
+3. Read the Settings toolbar tab icons, then open About and click **Third-party notices**.
 4. In About, scroll the third-party notices list to the Phosphor Icons row.
-5. Click the menu bar icon and pick Microphone in the menu bar icon setting, then look at the status bar mark.
+5. Open **Settings**, choose **Appearance**, find **Menu bar icon** and pick **Microphone**. Then look at the status bar mark.
 6. Open a meeting template in Templates and read its icon in the list and the editor.
 7. Open an empty page, for example Search with no query result or an empty folder in the meetings browser.
-8. Start a dictation from the menu bar and read the recording control, then stop it.
+8. Press the configured global dictation shortcut to start a dictation and read the recording control. Stop the dictation with its configured shortcut or the stop control.
 9. Open the Meetings list and click the folder action, then look at the new-folder row.
 10. Open Quill from Settings and read the Quill header and its mark.
 11. Press Command-K and read the first row's icon on a row with a microphone action such as Attach a meeting.
@@ -48,8 +48,8 @@ Preconditions:
 
 - Step 1: every row glyph is a Phosphor icon in the bold line weight at the sidebar's 16 point frame and no glyph is a raw SF Symbol.
 - Step 2: the actions panel rows show their Phosphor glyphs at the small 14 point frame, with the check mark only on the chosen row.
-- Step 3: the Settings toolbar tabs show Phosphor glyphs at the small frame. The About notices list opens with the Phosphor Icons row reading MIT and Copyright (c) 2023 Phosphor Icons, and no Lucide row exists.
-- Step 4: the Phosphor Icons entry shows its MIT licence and the summary that it is SVG-to-SwiftUI converted icon artwork inside AI Elements Swift.
+- Step 3: the Settings toolbar tabs show Phosphor glyphs at the 16-point glyphMedium size. The About notices list opens with the Phosphor Icons row reading MIT and Copyright (c) 2023 Phosphor Icons, and no Lucide row exists.
+- Step 4: the Phosphor Icons entry shows its MIT licence and the summary `SVG-to-SwiftUI converted icon artwork in the design system icon atoms.`
 - Step 5: the menu bar icon choice draws as a template image at 18 points and follows the menu bar tint and the Skilled Transcriber logo choice keeps its own waveform mark.
 - Step 6: a template icon stored as an SF Symbol name (for example sparkles) draws as its Phosphor glyph, and an imported template with an unknown SF Symbol name falls back to the system symbol without changing its stored name.
 - Step 7: the empty state glyph is 32 points in the Regular weight, lighter than the Bold line glyphs beside it.

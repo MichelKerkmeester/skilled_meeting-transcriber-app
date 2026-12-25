@@ -1,6 +1,6 @@
 ---
 title: "MUE-255 -- Item context menu"
-description: "This scenario checks the anchored item context menu for MUE-255: right-click, Control-click and Shift-F10 open one item's actions below it, the menu flips above near the bottom, and outside click, Escape, scroll, resize and window resign close it and return focus."
+description: "This scenario checks the anchored item context menu for MUE-255: right-click, Control-click and Shift-F10 open one item's floating actions at a derived screen point. The panel flips and clamps inside the screen visible frame. Outside click, Escape, resize and window resign close it and return focus."
 version: 1.0.0.0
 ---
 
@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the anchored item context menu on a real Mac: a right click and a Control-click on a Meetings row, Shift-F10 on the selected row, the flip above near the bottom edge, the closes on outside click, Escape, scroll, resize and window resign, a disabled row, and VoiceOver naming the item and landing in the search field. The automated tests cover placement, the registry, the command mapping, the coordinator state and the source convention; they cannot drive a real pointer or VoiceOver.
+This scenario checks the anchored item context menu on a real Mac. A right click and a Control-click on a Meetings row and Shift-F10 on the selected row open the same panel. The panel flips and clamps inside the screen visible frame. Outside click, Escape, resize and window resign close it. A disabled item or empty resolved item sections open no menu. VoiceOver names the item and lands in the search field. The automated tests cover the registry, command mapping, coordinator state and source convention. They cannot drive a real pointer or VoiceOver.
 
 ---
 
@@ -21,12 +21,14 @@ Needs: none
 Preconditions:
 - Skilled Transcriber is installed and open, and setup is finished, so the dashboard opens in place of the setup window.
 - The fixture meetings are present and the Meetings list shows at least three rows.
+- The third row is a finished meeting, so step 2 uses the finished-fixture action list.
+- The Shortcuts fixture includes an editable row whose **Reset to default** action is disabled.
 - Note the selected page so Undo can return to it.
 
 - Feature ID: MUE-255
 - Feature Name: Item context menu
-- Scenario Objective: A right click, Control-click or Shift-F10 on an item opens one anchored action panel with only that item's actions, it flips and clamps inside the window, closes on the named triggers, ignores a disabled row and is reachable with VoiceOver.
-- Exact Prompt: `I want to right-click a meeting and see its own actions in the action panel below it, not the menu bar or the whole page.`
+- Scenario Objective: A right click, Control-click or Shift-F10 on an item opens one anchored action panel with only that item's actions at the derived screen point. It flips and clamps inside the screen visible frame with the 12-point context margin. Outside click, Escape, resize and window resign close it. A disabled item or empty resolved item sections open no menu. VoiceOver reaches the same panel.
+- Exact Prompt: `I want to right-click a meeting and see its own actions in a floating action panel, not the menu bar or the whole page.`
 
 ### Exact Command Sequence
 
@@ -34,26 +36,28 @@ Preconditions:
 2. Right-click the third row and read the panel.
 3. Press Escape, then right-click the same row again and press Shift-F10 instead.
 4. Press Escape, then Control-click the third row.
-5. Right-click a row near the bottom edge of the window and read where the panel opens.
-6. With a menu open, click outside the panel; repeat with Escape, scroll the list, resize the window and click another app to resign the window. After each close press the Down arrow once.
+5. Right-click a row near the bottom edge of the screen and read where the panel opens.
+6. With a menu open, click outside the panel. Repeat with Escape, resize the window and click another app to resign the window. After each close press the Down arrow once.
 7. Open a menu on a row, type `rename` in its search field and press Return.
-8. Select a row whose action is disabled, or a fixed Shortcuts row with no item actions, and right-click it.
-9. Turn on VoiceOver, focus the third row and use the Show actions custom action; listen for the item name and where focus lands, then press Escape.
-10. Open Command K on the Meetings page and read the group headers.
-11. Open the Dictionary menu on a word, choose Set threshold and read the second-level page; do the same for Merge with on a People row.
+8. Open Shortcuts and right-click a fixed row with no item sections.
+9. Right-click an editable Shortcuts row whose **Reset to default** action is disabled.
+10. Turn on VoiceOver, focus the third row and use the Show actions custom action. Listen for the item name and where focus lands, then press Escape.
+11. Open Command K on the Meetings page and read the group headers.
+12. Open the Dictionary menu on a word, choose Set threshold and read the second-level page. Do the same for Merge with on a People row.
 
 ### Expected Signals
 
-- Step 2: the action panel opens below the third row with Open meeting, Copy notes, Rename, Move to folder and Delete only, and no Start meeting or Import audio file.
-- Step 3: Escape closes the panel and returns focus to the list; Shift-F10 opens the same panel for the selected row.
+- Step 2: the finished fixture lists **Open meeting**, **Copy summary** or **Copy notes** as appropriate, **Rename…**, **Move to folder**, **Edit people…** and **Delete meeting…**. Page-only actions such as Start meeting and Import audio file… stay out of the menu.
+- Step 3: Escape closes the panel and returns focus to the list. Shift-F10 opens the same panel for the selected row.
 - Step 4: Control-click opens the same panel as a right click.
-- Step 5: the panel flips above the row near the bottom edge and stays fully inside the window.
-- Step 6: each trigger closes the panel, the row stays selected and is not opened, and the next Down arrow moves the list selection.
+- Step 5: the floating panel's top-left starts at the derived screen point whose x is the secondary click's `pointX` and whose y comes from the item anchor's `minY`. It flips and clamps inside the screen's visible frame with the 12-point context margin.
+- Step 6: each named trigger closes the panel. The row stays selected and is not opened. The next Down arrow moves the list selection.
 - Step 7: typing filters the actions and Return runs the Rename action.
-- Step 8: no menu opens on a disabled row.
-- Step 9: VoiceOver reads the item title, focus lands in the action panel search field and Escape closes the panel.
-- Step 10: the item group has the item title as its header and the global group has the page name as its header.
-- Step 11: the second-level threshold and merge pages open in the anchored panel and run a choice.
+- Step 8: a fixed Shortcuts row with no item sections opens no menu.
+- Step 9: an editable row with a disabled action still opens its menu and shows that action disabled.
+- Step 10: VoiceOver reads the item title, focus lands in the action panel search field and Escape closes the panel.
+- Step 11: the item group has the item title as its header and the global group has the page name as its header.
+- Step 12: the second-level threshold and merge pages open in the anchored panel and run a choice.
 
 ### Evidence
 
@@ -61,8 +65,9 @@ The verdict and one line of reason. Copy no meeting title, note text, name or ke
 
 ### Pass/Fail Criteria
 
-- PASS when steps 2 to 11 show every expected signal: only the item's actions below the row, the same path from Shift-F10 and Control-click, the flip and clamp, every close trigger returns focus, a disabled row opens nothing, VoiceOver names the item and lands in the search field, and Command-K labels both groups.
-- FAIL when a screen action appears in the item menu, a trigger leaves the panel open or opens the row, a second menu stacks, a disabled row opens a menu, or Command-K has no group headers.
+- PASS when steps 2 to 12 show every expected signal. The item's actions open at the derived screen point through right click, Control-click and Shift-F10. The panel flips and clamps inside the screen visible frame, and every named close trigger returns focus. No menu opens for a disabled item or empty resolved item sections. An editable row keeps its menu when one action is disabled. VoiceOver names the item and lands in the search field. Command-K labels both groups.
+- FAIL when a screen action appears in the item menu. A trigger must not leave the panel open or open the row. A second menu must not stack.
+- FAIL when a disabled item or empty resolved item sections opens a menu. An editable row must keep its menu when one action is disabled. Command-K must label both groups.
 
 ### Failure Triage
 

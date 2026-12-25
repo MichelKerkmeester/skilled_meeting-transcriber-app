@@ -1,6 +1,6 @@
 ---
 title: "Permissions settings"
-description: "The Permissions section of Settings lists each system permission with its grant state, a grant button and a button, shown while the pointer is on the row, that opens the matching System Settings pane."
+description: "The Permissions section of Settings lists each system permission with its grant state, a grant button and an always-visible arrow button that opens the matching System Settings pane."
 trigger_phrases:
   - "permissions settings"
   - "grant microphone access"
@@ -13,7 +13,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-The Permissions section of Settings lists each system permission with its grant state, a grant button and a button, shown while the pointer is on the row, that opens the matching System Settings pane.
+The Permissions section of Settings lists each system permission with its grant state, a grant button and an always-visible arrow button that opens the matching System Settings pane.
 
 A user meets it in the "General" pane of the "Settings" screen. A shortcut toggle that needs access calls `requestSettingsPermissions`, which opens the "General" pane and scrolls it to the section.
 

@@ -28,7 +28,7 @@ Preconditions:
 
 - Feature ID: MUE-242
 - Feature Name: Main window zoom
-- Scenario Objective: A zoom scales the main window and nothing else, keeps a running recording, an input method composition and the notes undo stack intact, answers its shortcuts on both layouts and leaves a usable page at 200 percent at the window minimum.
+- Scenario Objective: A zoom scales the main window and its presented surfaces, the Agent terminal font in the separate chat window and the onboarding window, while the documented floating exemptions stay fixed. It keeps a running recording, an input method composition and the notes undo stack intact, answers its shortcuts on both layouts and leaves a usable page at 200 percent at the window minimum.
 - Exact Prompt: `I want to make the Skilled Transcriber window larger and smaller like a web page, also while a meeting records.`
 
 ### Exact Command Sequence

@@ -3984,7 +3984,7 @@ See [`app-shell/onboarding.md`](app-shell/onboarding.md) for full implementation
 
 #### Description
 
-The permission step of onboarding asks for the system access the chosen use case needs and keeps its main button disabled until the access is granted, while the Set up later button continues without it and opens Meetings when the use case includes meetings and Dictations otherwise.
+The shared Permissions and Meetings onboarding view shows one card of permission rows with their purpose, status and Allow access action, plus the meeting start prompt or Manual choice, and keeps the real permission gate authoritative. Set up later skips ungranted permissions and advances to the next active step or Finish. The Finish button completes setup and opens Meetings or Dictations according to completionTab.
 
 #### Current Reality
 
@@ -4000,7 +4000,7 @@ See [`app-shell/onboarding-permissions.md`](app-shell/onboarding-permissions.md)
 
 #### Description
 
-The Permissions section of Settings lists each system permission with its grant state, a grant button and a button, shown while the pointer is on the row, that opens the matching System Settings pane.
+The Permissions section of Settings lists each system permission with its grant state, a grant button and an always-visible arrow button that opens the matching System Settings pane.
 
 #### Current Reality
 
@@ -4076,11 +4076,11 @@ See [`app-shell/keyboard-focus.md`](app-shell/keyboard-focus.md) for full implem
 
 ---
 
-### Connector
+### Local theme connector
 
 #### Description
 
-The `transcriber-cli connector` command runs a local MCP server over stdio that lists, reads, creates, updates, applies, deletes and previews meeting overlay themes on Veil's theme tool shape. It is local only and themes only, uses sample-data previews, reads no calendar or meeting data, makes no network call and keeps theme library sync off by default.
+A local MCP server in transcriber-cli over stdio that lists, reads, creates, updates, applies, deletes and previews meeting overlay themes on Veil's theme tool shape, with sample-data previews, no network call and theme library sync off by default.
 
 #### Current Reality
 
@@ -4308,7 +4308,7 @@ Right-clicking, Control-clicking or pressing Shift-F10 on an item opens the shar
 
 #### Current Reality
 
-Added by the fork feature `item-context-menu`. It starts at `TranscriberContextMenuLayout` in `item-context-menu.swift`.
+Added by the fork feature `item-context-menu`. It starts at `TranscriberContextMenuHostBridge.present` in `item-context-menu.swift` and `TranscriberMenuPanelLayout.place` in `menu-panel.swift`.
 
 #### Source Files
 
@@ -4320,7 +4320,7 @@ See [`app-shell/item-context-menu.md`](app-shell/item-context-menu.md) for full 
 
 #### Description
 
-Every changeable glyph in the app is a generated Phosphor SwiftUI vector: Bold for line glyphs, Fill for state glyphs, Regular for display sizes of 24 points and up, with composed badges for the weak matches and a read-time translation for stored SF Symbol names.
+Every changeable glyph in the app is a generated Phosphor SwiftUI vector: Bold for line glyphs, Fill for state glyphs, Regular for display sizes of 24 points and up, with composed badges on the sixteen weak matches and a read-time translation for stored SF Symbol names.
 
 #### Current Reality
 
@@ -4506,7 +4506,7 @@ The entries below are the fork's. Each line names the fork feature, the entry an
 | `custom-menu-panel` | [Custom Menu panel](app-shell/custom-menu-panel.md) | fork-added |
 | `responsive-sidebar-overlay` | [Responsive sidebar overlay](app-shell/sidebar-overlay.md) | fork-added |
 | `veil-sounds` | [Sound effects](app-shell/sound-effects.md) | fork-changed |
-| `veil-connector` | [Connector](app-shell/connector.md) | fork-added |
+| `veil-connector` | [Local theme connector](app-shell/connector.md) | fork-added |
 | `insights-achievements` | [Achievements](search-and-insights/contribution-milestone.md) | fork-changed |
 | `mistral-transcription` | [Mistral transcription](transcription-models/mistral-backend.md) | fork-added |
 | `meeting-model-choice` | [Model choice per meeting](meeting-recording/meeting-model-choice.md) | fork-added |

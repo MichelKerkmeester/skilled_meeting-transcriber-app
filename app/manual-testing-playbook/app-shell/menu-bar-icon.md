@@ -1,6 +1,6 @@
 ---
 title: "MUE-184 -- Menu bar icon"
-description: "This scenario checks Menu bar icon for MUE-184: the tile chosen in the Appearance pane replaces the mark in the menu bar and in the sidebar header."
+description: "This scenario checks Menu bar icon for MUE-184: the tile chosen in the Appearance pane replaces and restores the mark in the menu bar, while the sidebar header keeps its brand mark."
 version: 1.0.0.0
 ---
 
