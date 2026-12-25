@@ -1036,6 +1036,7 @@ struct MeetingDetailView: View {
                                       actionIsEnabled: controller.canRetranscribeMeeting(meeting),
                                       action: { openPanelPage(.retranscribe, title: "Re-transcribe", meeting: meeting) },
                                       help: "Choose a model for the saved recording")
+                        .padding(.top, playerTopMargin)
                         .accessibilityIdentifier("meeting.recording.recovery")
                 }
                 MeetingPlayerCard(recordingPath: path, playback: playback, isShort: pageIsShort)
@@ -2465,10 +2466,15 @@ extension MeetingDetailView {
                                     title: meeting.title,
                                     lazySections: { pageActionSections(for: meeting) }
                                 )
-                            retranscriptionStatus(for: meeting)
-                                .modifier(DocumentColumn(leading: documentInset(for: meeting), width: documentColumn(for: meeting)))
-                            untranscribedPartNotice(for: meeting)
-                                .modifier(DocumentColumn(leading: documentInset(for: meeting), width: documentColumn(for: meeting)))
+                            // Beside the right column these notices stand in the finished page's
+                            // leading column over the player, so the column starts at the header
+                            // rule instead of under them.
+                            if contextRailRoom(for: meeting) == 0 {
+                                retranscriptionStatus(for: meeting)
+                                    .modifier(DocumentColumn(leading: documentInset(for: meeting), width: documentColumn(for: meeting)))
+                                untranscribedPartNotice(for: meeting)
+                                    .modifier(DocumentColumn(leading: documentInset(for: meeting), width: documentColumn(for: meeting)))
+                            }
                             citationBanner(meeting)
                                 .modifier(DocumentColumn(leading: documentInset(for: meeting), width: documentColumn(for: meeting)))
                             if let failure = appState.meetingStartFailure, failure.meetingID == meeting.id {
@@ -2783,6 +2789,8 @@ extension MeetingDetailView {
             } else if peopleLoaded {
                 Button { showsPeopleSheet = true } label: { TranscriberButtonLabel(MeetingPeopleSheet.addTitle) }
                     .buttonStyle(.transcriber(.quiet))
+                    // The word ends on the page margin and the plate hangs one side padding outside it.
+                    .padding(.trailing, -rem(TranscriberControlSize.regular.sidePadding))
                     .help("\(MeetingPeopleSheet.addTitle) (\(MeetingDetailShortcuts.people.label))")
                     .fixedSize()
             }
@@ -2843,6 +2851,9 @@ extension MeetingDetailView {
             .foregroundStyle(TranscriberTheme.textSecondary)
             .padding(.horizontal, rem(MeetingPageMetrics.folderChipPaddingX))
             .frame(height: rem(MeetingPageMetrics.folderChipHeight))
+            // The bare face draws hover, open and the keyboard ring. The fill stands behind it,
+            // so the hover overlay stays visible over the chip's own surface.
+            .transcriberTriggerChrome(.bare)
             .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
         }
         // Its width stays free, so a long folder name shortens and pushes nothing off the line.
@@ -2966,6 +2977,14 @@ extension MeetingDetailView {
         let isMissing = recordingIsMissing(meeting)
         return HStack(alignment: .top, spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
+                if railWidth > 0 {
+                    retranscriptionStatus(for: meeting)
+                        .frame(width: column)
+                        .frame(maxWidth: .infinity, alignment: .center)
+                    untranscribedPartNotice(for: meeting)
+                        .frame(width: column)
+                        .frame(maxWidth: .infinity, alignment: .center)
+                }
                 if !isInProgress, path != nil || isMissing {
                     VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
                         recordingPartPicker(meeting, shownPath: path ?? "")
@@ -3335,7 +3354,13 @@ extension MeetingDetailView {
         let hasHeaderRow = hasSwitch || !menuChapters.isEmpty
         // A chapters or switch row costs the first heading its height, so a narrow page closes its gaps.
         let rowGap = pageIsNarrow ? rem(MeetingPageMetrics.notesHeaderRowGap) : TranscriberTheme.spacing8
-        let notesPane = VStack(alignment: .leading, spacing: hasHeaderRow ? rowGap : TranscriberTheme.spacing8) {
+        // On a narrow page the row stands clear of the tab rule and the first heading keeps its y:
+        // the room moves from under the row to over it. More than that over it would move the heading.
+        let headerRowSpacing: CGFloat = hasHeaderRow && pageIsNarrow ? 0
+            : hasHeaderRow ? rowGap : TranscriberTheme.spacing8
+        let headerRowTop: CGFloat = hasHeaderRow && pageIsNarrow ? TranscriberTheme.spacing8
+            : hasHeaderRow ? rowGap : pageIsShort ? 0 : TranscriberTheme.spacing8
+        let notesPane = VStack(alignment: .leading, spacing: headerRowSpacing) {
             notesHeaderRow(for: meeting, chapters: menuChapters)
             if emptySummary && emptyManual && !addingNotes && notesEditorRender == nil {
                 let add: () -> Void = {
@@ -3382,7 +3407,7 @@ extension MeetingDetailView {
             }
         }
         // On a short page the first line follows the tabs directly, unless a row stands between.
-        .padding(.top, hasHeaderRow ? rowGap : pageIsShort ? 0 : TranscriberTheme.spacing8)
+        .padding(.top, headerRowTop)
         .frame(width: columnWidth, alignment: .leading)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .opacity(documentMode == .notes ? 1 : 0)
@@ -3568,14 +3593,15 @@ extension MeetingDetailView {
                 recordingBar(meeting)
                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { recordingBarFrame = $0 }
                     .frame(minWidth: 0, maxWidth: .infinity)
-                captureRefusal(for: meeting)
+                captureRefusal(for: meeting, isShort: pageIsShort)
                 ActiveMeetingModelStrip(meetingID: meeting.id, controller: controller, appState: appState,
                                         showsControl: false)
-                MeetingAudioWarningNotice(appState: appState, meetingID: meeting.id)
+                MeetingAudioWarningNotice(appState: appState, meetingID: meeting.id, isShort: pageIsShort)
                 if appState.activeMeetingCaptureID == meeting.id {
                     MeetingSystemAudioNotice(status: appState.meetingCaptureStatus,
                                              isPaused: appState.isMeetingRecordingPaused, controller: controller,
-                                             microphoneIsHeard: appState.activeMeetingAudioWarning?.meetingID != meeting.id)
+                                             microphoneIsHeard: appState.activeMeetingAudioWarning?.meetingID != meeting.id,
+                                             isShort: pageIsShort)
                 }
                 MeetingScreenRecordingRow(meetingID: meeting.id, controller: controller, appState: appState)
             }
@@ -3600,6 +3626,10 @@ extension MeetingDetailView {
                                                 isPaused: appState.isMeetingRecordingPaused,
                                                 isOnlyPane: effective == .transcriptOnly,
                                                 isNarrow: pageIsNarrow,
+                                                leadingInset: effective == .transcriptOnly
+                                                    ? MeetingPageLayout.recordingTextInset(
+                                                        width: pageBlockWidth, factor: TranscriberTheme.zoom.factor)
+                                                    : nil,
                                                 speakerNames: speakerNames,
                                                 speakerSections: { message in
                                                     speakerSections(for: message, meeting: meeting, allowsLine: false)
@@ -3684,16 +3714,18 @@ extension MeetingDetailView {
                                            sections: menu.sections, size: .fitting))
     }
 
-    /// Under the bar on a page where the bar has no room for the words of a refused mode.
+    /// Under the bar on a page where the bar has no room for the words of a refused mode. On a
+    /// short page it keeps the room for the panes under it, as the notices beside it do.
     @ViewBuilder
-    private func captureRefusal(for meeting: MeetingRecord) -> some View {
+    private func captureRefusal(for meeting: MeetingRecord, isShort: Bool) -> some View {
         if !isRoomyRecordingBar, let mode = refusedMode(for: meeting) {
             TranscriberNotice(style: .warning,
                               message: TranscriberRecordingBarLogic.refusalText(MeetingCaptureModeControl.segmentTitle(for: mode)),
                               actionTitle: TranscriberRecordingBarLogic.retryTitle,
                               action: { controller.retryActiveMeetingCaptureMode() })
                 .transcriberPageGutter()
-                .padding(.vertical, TranscriberTheme.spacing8)
+                .padding(.top, isShort ? TranscriberTheme.spacing4 : TranscriberTheme.spacing8)
+                .padding(.bottom, isShort ? 0 : TranscriberTheme.spacing8)
         }
     }
 
@@ -3895,8 +3927,12 @@ extension MeetingDetailView {
                     VStack(spacing: 0) {
                         banner
                         ZStack {
-                            // The placed block takes any height, so this copy says what it needs.
-                            startNotesBlock(meeting).hidden().accessibilityHidden(true)
+                            // The placed block takes any height, so this copy measures it with the
+                            // room the placement keeps under its button. A page too low for that
+                            // room then takes the inline form instead of a squeezed block.
+                            startNotesBlock(meeting)
+                                .padding(.vertical, rem(TranscriberEmptyPlacementLogic.tightMargin))
+                                .hidden().accessibilityHidden(true)
                             startNotesBlock(meeting).transcriberEmptyPlacement()
                         }
                         .frame(width: notesWidth)
@@ -4341,10 +4377,14 @@ private struct HeaderPeopleControl: View {
                     TranscriberIcon(.caretDown, size: rem(MeetingPageMetrics.metadataIconSize))
                         .foregroundStyle(TranscriberTheme.textTertiary)
                 }
+                // The room inside the plate, given back outside it, so the words end on the page
+                // margin and the plate and its ring hang clear of the word.
+                .padding(.horizontal, TranscriberTheme.spacing8)
                 .frame(minHeight: TranscriberTheme.controlHeight)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.transcriber(.quiet))
+            .padding(.horizontal, -TranscriberTheme.spacing8)
             .transcriberPictureState(ringsCount ? .focused : nil)
             .help("People in this meeting")
             .accessibilityLabel("\(countText), opens the list")
