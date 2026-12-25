@@ -40,8 +40,8 @@ Runs as a macOS app at `/Applications/Skilled Transcriber.app` and as a skill in
 - **Ask Meetings** - chat with your notes and transcripts, attach meetings and open cited passages.
 - **Writing help** - Quill rewrites selected text from a spoken instruction, and Cotypist suggests the next words while you type, with a model on this Mac.
 - **Local models** - such as Parakeet, Nemotron, Whisper, Qwen3 ASR, SenseVoice, Cohere, Bodhan, Apple Speech, Phonon-2.5, MedASR, Gemma 4 E2B and E4B, Granite Speech 4.1 and Voxtral Mini, with optional hosted providers such as Mistral and OpenAI.
-- **Insights** - period and lifetime totals, a daily activity chart, dictation streaks and breakdowns by app, model and meeting type, all counted from the library on this Mac.
-- **Agent skill and CLI** - daily and weekly recaps, action items, filing rules, guarded folder moves and safe notes edits.
+- **Insights** - period and lifetime totals, a daily activity chart, dictation streaks and breakdowns by app, model and meeting type, all counted from the library on this Mac, on cards you can drag, hide and bring back.
+- **Agent skill and CLI** - daily and weekly recaps, action items, filing rules, folder changes with a backup and safe notes edits.
 - **Library tools** - search across everything, a dictionary of custom words you edit in place in a sortable table, People voice memory in the same kind of table, Shortcuts and Siri actions.
 
 &nbsp;
@@ -108,11 +108,11 @@ People is a sortable table of everyone with a stored voice, with each name, emai
 
 ### Insights
 
-Insights turns the library into figures that stay on this Mac. Pick a period from 7 days to All time for the totals of dictated and transcribed words, meetings and dictation pace, a Daily activity bar chart, a Dictation streaks calendar and breakdowns by app, speech model and meeting type. Save image writes a local aggregate PNG that names no meeting, person or template. A quiet period offers All time instead of empty cards.
+Insights turns the library into figures that stay on this Mac. Pick a period from 7 days to All time for the totals of dictated and transcribed words, meetings and dictation pace, a Daily activity bar chart, a Dictation streaks calendar and breakdowns by app, speech model and meeting type. Drag a card by its grip to move it or hide it, and the Cards button brings back what you hid, with Undo and Reset layout. Save image writes a local aggregate PNG that names no meeting, person or template. A quiet period offers All time instead of empty cards.
 
-### Action panel and settings
+### Sidebar, action panel and settings
 
-Every list screen shares the same keyboard model. Command K opens a filterable action panel with every action and its key. Settings is a regular page in the main window with its own section navigation for General, Dictation, Meetings, Appearance, Experimental, Models, Shortcuts and About and one search over every setting and shortcut. Command-comma opens it on its last section.
+Drag the Library, Capture and App sections of the sidebar into the order you want. Settings stays at the foot. A folder name that does not fit shows whole when you hover over it. Every list screen shares the same keyboard model. Command K opens a filterable action panel with every action and its key. Settings is a regular page in the main window with its own section navigation for General, Dictation, Meetings, Appearance, Experimental, Models, Shortcuts and About and one search over every setting and shortcut. Command-comma opens it on its last section.
 
 &nbsp;
 
@@ -128,13 +128,13 @@ Nothing syncs to a cloud account. The app sends no network analytics. The local 
 
 ## 4. AGENT SKILL AND CLI
 
-The skill sits in `sk-cli--skilled-transcriber/` at the repository root and loads in Claude Code, OpenCode and Pi, or any agent CLI that reads `AGENTS.md`. It teaches an agent how your library is laid out, which folders a meeting belongs in and which changes need the app closed and a dated backup first.
+The skill sits in `sk-cli--skilled-transcriber/` at the repository root and loads in Claude Code, OpenCode and Pi, or any agent CLI that reads `AGENTS.md`. It teaches an agent how your library is laid out, which folders a meeting belongs in and which changes need the app closed or a dated backup first.
 
 - **Your own local skill** - say "set up my local skill" and [the setup skill](sk-setup--skilled-transcriber/README.md) builds a private, git-ignored one with your colleagues, folders and meeting names.
 - **Daily and weekly recaps** - built from meeting notes and transcripts instead of screen capture, decision-first, with owners and sources.
 - **Open action items** - unticked items from app summaries and your written notes, grouped by owner.
 - **Filing rules** - your ordered folder rules, applied in order, with a question when a meeting sits on the edge of a rule.
-- **Guarded folder moves** - the move the CLI does not expose, done with the app closed, after a backup, with a read-back per meeting.
+- **Folder changes** - create, rename, move, reorder or delete a folder and file meetings through `transcriber-cli folders`, only when you ask. The app can stay open, each change makes a dated backup first and a delete shows what will move before it asks.
 - **Safe notes edits** - one summary line changed through `transcriber-cli meetings update-notes`, while your written notes stay untouched.
 - **Improvement workflows** - reading copies, speaker names only where the transcript proves them, model comparisons and batch re-summarization.
 
@@ -157,13 +157,14 @@ Ask in your own words, or start a task with a command. They work in Claude Code 
 
 ### The CLI
 
-The CLI binary is `transcriber-cli` inside the app bundle. It reads meetings, notes, transcripts, speakers, dictations and the dictionary as JSON, and it transcribes audio files with any installed model. Read the [Skill](sk-cli--skilled-transcriber/SKILL.md), the [User Guide](sk-cli--skilled-transcriber/references/user-guide.md), the [CLI capabilities](sk-cli--skilled-transcriber/references/cli-capabilities.md) and the [system map](sk-cli--skilled-transcriber/references/system-map.md) for the full contract.
+The CLI binary is `transcriber-cli` inside the app bundle. It reads meetings, notes, transcripts, speakers, dictations, folders and the dictionary as JSON, changes folders, speaker names and the dictionary, and transcribes audio files with any installed model. Read the [Skill](sk-cli--skilled-transcriber/SKILL.md), the [User Guide](sk-cli--skilled-transcriber/references/user-guide.md), the [CLI capabilities](sk-cli--skilled-transcriber/references/cli-capabilities.md) and the [system map](sk-cli--skilled-transcriber/references/system-map.md) for the full contract.
 
 ```bash
 export PATH="/Applications/Skilled Transcriber.app/Contents/MacOS:$PATH"
 transcriber-cli info
 transcriber-cli meetings list --limit 10
 transcriber-cli meetings get 42
+transcriber-cli folders list
 ```
 
 &nbsp;
@@ -214,7 +215,7 @@ Three building blocks sit in one folder:
 
 1. **Record and transcribe on the Mac.** The app captures your microphone and system audio, transcribes speech on-device by default and writes recordings, transcripts, notes and dictations to the library on disk.
 2. **Keep the library on disk.** Meetings, folders, people, notes, transcripts and audio live in `~/Library/Application\ Support/Skilled\ Transcriber/`. The SQLite database and the recordings folder are the single source of truth.
-3. **Let the skill read and file.** The skill calls the bundled `transcriber-cli` and a few Python helpers. Reads go through the CLI. Writes that the CLI does not support happen with the app closed, after a dated backup, and are read back before the agent reports them.
+3. **Let the skill read and file.** The skill calls the bundled `transcriber-cli` and a few Python helpers. Reads go through the CLI. Folder and speaker changes go through the CLI too, also while the app is open. Writes that the CLI does not support happen with the app closed, after a dated backup, and are read back before the agent reports them.
 
 ```text
  microphone and system audio
@@ -230,7 +231,7 @@ Three building blocks sit in one folder:
  ┌─────────────────────────────┐        ┌─────────────────────────────┐
  │ Library on this Mac         │◀──────▶│ Agent skill in your CLI     │
  │ library database, recordings│  reads │ recaps, actions, filing     │
- └─────────────────────────────┘  writes│ guarded moves, notes edits  │
+ └─────────────────────────────┘  writes│ folder changes, notes edits │
                                          └─────────────────────────────┘
 ```
 
@@ -248,7 +249,7 @@ The app is built for the keyboard. Every list shares search, selection, Return f
 | Command J | Open Ask Meetings chat |
 | Command F | Find in the open meeting's transcript, search everything or find a setting on the Settings page |
 | Command Shift F | Find words in the open chat in the chat window |
-| Command 1 to Command 7 | Open a sidebar page |
+| Command 1 to Command 7 | Open a sidebar page, counted from the top of the sidebar |
 | Command N | Start meeting from any page |
 | Shift Command N | Add a word in Dictionary or create a template in Templates |
 | Command R | Regenerate notes or rename a person |
