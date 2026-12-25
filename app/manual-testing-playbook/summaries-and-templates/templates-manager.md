@@ -35,7 +35,7 @@ Preconditions:
 3. Click **New template**.
 4. Type `Orchard recap` into the name field.
 5. Click the **Instructions** box and type `## Lantern Budget`, then a new line and `### Path Decision`.
-6. In the callout under **Output layout**, click **Create layout from headings**.
+6. In the callout under **Instructions**, click **Create layout from headings**.
 7. Click at the end of the **Lantern Budget** heading in the **Output layout** document, press Return, then open **Insert placeholder** and choose **Summary**.
 8. Under **Sample result**, click **Customer call** and then **Planning session** beside **Sample meeting**. Then click **Show as text** and **Show as document**.
 9. Press Command-S.

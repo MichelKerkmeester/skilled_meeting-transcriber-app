@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 Re-summarize sends a saved meeting through the summary backend again and replaces its generated notes.
 
-In this fork, a re-summarize keeps a stored template prompt when the stored template name is missing. A user runs it from the "Re-summarize" action on a saved meeting or from the "Re-summarize Notes?" alert after a transcript edit.
+In this fork, a re-summarize keeps a stored template prompt when the stored template name is missing. A user runs it from the "Regenerate summary" action (shown as "Apply template" when a template choice is pending) on a saved meeting or from the "Re-summarize Notes?" alert after a transcript edit.
 
 ---
 
@@ -39,7 +39,7 @@ The app checks the backend before it starts. When the backend is not configured,
 | `native/sources/native-app/speaker-name-summary-input.swift` | Shared | line 14: transcript of `SpeakerNameSummaryInput` reads a saved meeting's speaker names and names the transcript it sends |
 | `native/sources/native-app/meeting-summary-client.swift` | Shared | Builds the summary and title requests for the selected backend |
 | `native/sources/transcriber-core/meeting-templates.swift` | Shared | `MeetingTemplates.snapshot` builds the snapshot from the stored meeting values |
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | Provides the "Re-summarize" action and the "Re-summarize Notes?" alert |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | Provides the summary action and the "Re-summarize Notes?" alert |
 
 ### Validation And Tests
 

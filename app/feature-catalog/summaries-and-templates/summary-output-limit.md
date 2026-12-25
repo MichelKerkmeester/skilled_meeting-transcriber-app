@@ -46,7 +46,7 @@ The row uses the `summary_output_limit` control, declared with the title "Meetin
 | File | Type | Role |
 |---|---|---|
 | `native/tests/transcriber-tests/meeting-summary-client-tests.swift` | Automated test | Checks the output policy limits and the refusal of a cut or broken reply |
-| `native/tests/transcriber-tests/computer-use-settings-tests.swift` | Automated test | Checks that the summary_output_limit setting round trips through the stored config and stays unset for the ChatGPT and Claude Code backends |
+| `native/tests/transcriber-tests/computer-use-settings-tests.swift` | Automated test | Checks that the summary_output_limit setting round trips through the stored config and is rejected for the ChatGPT backend |
 
 ---
 

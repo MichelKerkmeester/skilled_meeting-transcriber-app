@@ -25,7 +25,7 @@ The "Summary provider" row uses the `summary_source` control. Its menu comes fro
 
 The choice is stored in `meetingSummaryBackend`. The backend lookup in `MeetingSummaryBackendOption` returns ChatGPT when the value is empty or unknown. `summaryConfiguration` copies the config with another backend and model for one request without changing the saved default.
 
-When Skilled Transcriber writes notes, `summarizeOnce` sends the request to the function for the chosen service. `MeetingTextGenerationClient` reads the same setting for meeting chat. Its `makeRequest` builds the URL and model for the HTTP services and applies the credential. `generate` routes the request through ChatGPT, Claude Code or an HTTP call.
+When Skilled Transcriber writes notes, `summarizeOnce` sends the request to the function for the chosen service. `MeetingTextGenerationClient` reads the same setting for meeting chat. Its `makeRequest` builds the URL and model for the HTTP services and applies the credential. `generate` routes the request through the native Gemma chat runtime, ChatGPT, Claude Code or an HTTP call.
 
 ---
 

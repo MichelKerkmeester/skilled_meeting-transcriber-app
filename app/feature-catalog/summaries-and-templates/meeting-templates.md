@@ -62,7 +62,7 @@ The drawn layout numbers its source lines and rings its well while the keyboard 
 
 ### Validation And Tests
 
-| File | Type | Automated test |
+| File | Type | Role |
 |---|---|---|
 | `native/tests/transcriber-tests/meeting-template-placeholder-tests.swift` | Automated test | Checks the placeholder grammar, escapes, app fill, model legend, validation errors, size limit and fixture previews |
 | `native/tests/transcriber-tests/meeting-templates-default-fallback-tests.swift` | Automated test | Checks the resolution order, stored snapshot skeleton, built-in starter skeletons and duplicate and reorder logic |
